@@ -335,6 +335,6 @@
   "copy": {
     "directory": "copy/chart/",
     "manifest": "copy/chart/manifest.json",
-    "digest": "sha256-8xNWTOmi2yuXOOnw9NgEGoJwb45LNM4wsBz44IWtSSQ="
+    "digest": "sha256-qbp9nY1zNzchXYoko167CiFlp3mX1WgcMG04OvQFwHI="
   }
 }

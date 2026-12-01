@@ -52,6 +52,7 @@ ordered by topic.
 | D-036 | A translucent text-selection tint | accepted | 2026-10-06 | owner (Telegram acceptance: Android text selection barely visible; chose 50% from a side-by-side comparison) |
 | D-039 | Code and terminal backgrounds: two pairs, two scopes | accepted | 2026-10-15 | owner (explicit choice: keep both, scope them) |
 | D-043 | Dim rose quote and reply bar for Telegram | accepted | 2026-12-01 | owner (Telegram card 250260077: "Bar #6e4448 (darkest)" after 250260076 "Still not dark enough") |
+| D-044 | Dim rose peer-name role for Telegram Desktop received quotes | accepted | 2026-12-01 | owner (Telegram card 250260093: "Names #a3676b (darker)") |
 
 ### Typography and density
 
@@ -557,6 +558,38 @@ and chose `#6e4448` (fill ~`#211212` on incoming bubbles, Telegram card
 **Status.** accepted · 2026-12-01 · owner (j3w1), choosing "Bar #6e4448
 (darkest)" on Telegram card 250260077 after "Still not dark enough" on
 250260076.
+
+## D-044 Dim rose peer-name role for Telegram Desktop received quotes
+
+**Decision.** New semantic role `color.text.peer-name` aliasing existing
+primitive `color.primitive.rose.350` (`#a3676b`; no new colour added).
+Permitted use: Telegram Desktop sender names
+(`desktop:historyPeer1NameFg`..`desktop:historyPeer8NameFg`) and the
+received-message quote bar and ~12% derived quote fill they drive, nothing
+else. Selected sender-name keys (`desktop:historyPeer1NameFgSelected`..`desktop:historyPeer8NameFgSelected`),
+userpic backgrounds, and Android sender names (`android:avatar_nameInMessage*`)
+stay unchanged. Contrast as text is below the 4.5:1 ordinary-text floor —
+4.35:1 on `surface.raised` (`#140b0b`), 4.33:1 on `ink.30` (`#160b0b`), and
+3.75:1 on `surface.accent` (`#3d0c0a`), and `spec/accessibility.md` already
+lists `#a3676b` as text as a heritage failure — recorded as an owner-accepted
+decision limit, never as a pass and never entered as a passing or decorative
+waiver pair in `spec/contrast.json`. Rule: `spec/foundations.md`, Text ladder;
+limits in `spec/accessibility.md`, Limitations; port use in
+`spec/portability.md`, Native ports.
+
+**Why.** Verified in Telegram Desktop `chat_style.cpp`: the quote bar and ~12%
+quote fill of received messages come from the sender's name colour keys
+(`historyPeer1NameFg`..`historyPeer8NameFg`), while `msgInReplyBarColor` only
+drives outgoing quotes on Desktop. Following the owner's request ("i just want
+a really dark background to the quotes in the telegram port", Telegram 2732)
+and screenshots (Telegram 2827), the owner knowingly chose `#a3676b` (derived
+quote fill ~`#271617` on `#160b0b`, ~`#251617` on `surface.raised` `#140b0b`) on
+Telegram card 250260093 ("Names #a3676b (darker)") so received quote fills stay
+dark. Rejected: `#bd787d` (fill ~`#2a1819`, 5.66:1) and keeping `text.bright`
+(`#ffa2a7`, fill ~`#321d1e`).
+
+**Status.** accepted · 2026-12-01 · owner (j3w1), choosing "Names #a3676b
+(darker)" on Telegram card 250260093.
 
 ## D-009 Density modes
 

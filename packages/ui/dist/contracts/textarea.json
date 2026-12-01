@@ -490,6 +490,6 @@
   "copy": {
     "directory": "copy/textarea/",
     "manifest": "copy/textarea/manifest.json",
-    "digest": "sha256-M3kJtwTtUn/FZjITHh4/lcCsk0a20INPt2uO0WasJlA="
+    "digest": "sha256-Cp810V6CzEcqZ4ua0kc7uzzq/S2XhNTmyUt/27ROR2c="
   }
 }

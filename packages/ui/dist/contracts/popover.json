@@ -557,6 +557,6 @@
   "copy": {
     "directory": "copy/popover/",
     "manifest": "copy/popover/manifest.json",
-    "digest": "sha256-cwMKYlDlGsl2/XlWYQz5bZiqHXSSSGZ6YmFO83Xlvvk="
+    "digest": "sha256-j8cSf4TDpRMkAf/2jJ4MpZO+tpJK38rq4AyEjRYJTVE="
   }
 }

@@ -511,6 +511,6 @@
   "copy": {
     "directory": "copy/menu/",
     "manifest": "copy/menu/manifest.json",
-    "digest": "sha256-l1TnxF9gZO3SL4TijIrwEurG0hA3ll7B5Ceytu97dZM="
+    "digest": "sha256-ghZn9YqFf2xaz2ovvBN+hqC+dwJz/P1Uduf13GVM3Zs="
   }
 }

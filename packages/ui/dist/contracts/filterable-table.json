@@ -745,6 +745,6 @@
   "copy": {
     "directory": "copy/filterable-table/",
     "manifest": "copy/filterable-table/manifest.json",
-    "digest": "sha256-v86chCeLDMsT3K0Q83fN8J9R3PuWQujjCZaRoxVTHy8="
+    "digest": "sha256-14/PDKcxZ7d80PhlGLZnLbC47dzb/La4Mir5KDB4dA8="
   }
 }

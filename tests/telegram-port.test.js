@@ -118,7 +118,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 386); // D-041 includes 25 developer primitives and two shared diff roles; D-043 adds rose.200 and border.quote-bar.
+  assert.equal(resolved.size, 387); // D-041 includes 25 developer primitives and two shared diff roles; D-043 adds rose.200 and border.quote-bar; D-044 adds text.peer-name.
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);
@@ -311,7 +311,7 @@ test("Desktop zip has ordered STORED entries, fixed metadata and a minimal valid
   assert.deepEqual([...inflateSync(chunks[1].data)], [0, ...android.get("chat_wallpaper").slice(0, 3), 0, ...android.get("chat_wallpaper_gradient_to").slice(0, 3)]);
 });
 
-test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep the requested hierarchy", () => {
+test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep the requested hierarchy", async () => {
   assert.equal(roleOf("android", "chat_wallpaper"), "color.surface.canvas");
   assert.equal(roleOf("android", "chat_wallpaper_gradient_to"), "color.surface.chrome");
   const wallpaper = [android.get("chat_wallpaper"), android.get("chat_wallpaper_gradient_to")];
@@ -353,6 +353,33 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.match(palette, /^msgOutReplyBarColor: #6e4448;$/m);
   assert.equal(roleOf("android", "chat_stickerReplyLine"), "color.border.active");
   assert.equal(roleOf("desktop", "msgImgReplyBarColor"), "color.text.accent-strong");
+  // D-044: Telegram Desktop sender names drive the received-message quote bar and 12% quote fill;
+  // map historyPeer1NameFg..historyPeer8NameFg to text.peer-name (#a3676b, aliasing rose.350)
+  // while leaving Selected, UserpicBg and Android avatar_nameInMessage* unchanged.
+  for (let n = 1; n <= 8; n++) {
+    const nameKey = `historyPeer${n}NameFg`, selectedKey = `historyPeer${n}NameFgSelected`, userpicKey = `historyPeer${n}UserpicBg`;
+    assert.equal(roleOf("desktop", nameKey), "color.text.peer-name", nameKey);
+    assert.equal(rgbHex(rgba("desktop", nameKey)), "#a3676b", nameKey);
+    assert.match(palette, new RegExp(`^${nameKey}: #a3676b;$`, "m"));
+    assert.equal(roleOf("desktop", selectedKey), "color.interaction.selection.text", selectedKey);
+    assert.notEqual(roleOf("desktop", userpicKey), "color.text.peer-name", userpicKey);
+  }
+  for (const key of registry.android.keys.filter(key => key.startsWith("avatar_nameInMessage"))) {
+    assert.equal(roleOf("android", key), "color.text.bright", `android:${key}`);
+  }
+  // D-044 honest contrast limit: #a3676b is below the 4.5:1 ordinary-text floor on message
+  // surfaces (4.35 on surface.raised #140b0b, 4.33 on ink.30 #160b0b, 3.75 on surface.accent #3d0c0a).
+  const peerOnIn = pairRatio("historyPeer1NameFg", "msgInBg");
+  const peerOnOut = pairRatio("historyPeer1NameFg", "msgOutBg");
+  const peerOnInk30 = evaluatePair({ fg: hexToColor("#a3676b"), bg: hexToColor("#160b0b"), min: 4.5 });
+  assert.equal(peerOnIn.pass, false, "peer-name on msgInBg is below 4.5:1");
+  assert.equal(peerOnIn.display, "4.35");
+  assert.equal(peerOnInk30.pass, false, "peer-name on ink.30 is below 4.5:1");
+  assert.equal(peerOnInk30.display, "4.33");
+  assert.equal(peerOnOut.pass, false, "peer-name on msgOutBg is below 4.5:1");
+  assert.equal(peerOnOut.display, "3.75");
+  const contrastReport = await readJson("exports/contrast.json");
+  assert.equal(contrastReport.pairs.filter(p => (p.fg === "color.text.peer-name" || p.bg === "color.text.peer-name") && p.pass).length, 0, "contrast report must never show text.peer-name as a pass");
 });
 
 test("on-fill foregrounds retain contrast, rose reading is explicit and semantic hues stay scoped", () => {

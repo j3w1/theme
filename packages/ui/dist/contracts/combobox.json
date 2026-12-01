@@ -543,6 +543,6 @@
   "copy": {
     "directory": "copy/combobox/",
     "manifest": "copy/combobox/manifest.json",
-    "digest": "sha256-uBcOdBUg7ft98IZl4bZ2Un3vkYIrdblcWOhn/eYKUrQ="
+    "digest": "sha256-aME3Vocg8b+AzGwU5uog0XT4vPD2Xfdb2xKfJLokOnQ="
   }
 }

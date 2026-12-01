@@ -653,6 +653,6 @@
   "copy": {
     "directory": "copy/compact-dashboard/",
     "manifest": "copy/compact-dashboard/manifest.json",
-    "digest": "sha256-vwGcXO8zEmwpOcRwrm+9Oir92xWo7GaPMhLAiekrrM4="
+    "digest": "sha256-zKyu6hGKbmbUj+MsM/5k5osjxLIE5soPOA4Oz7L1HO4="
   }
 }

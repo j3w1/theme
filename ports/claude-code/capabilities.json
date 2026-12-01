@@ -1954,6 +1954,11 @@
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.text.peer-name": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Telegram-only Desktop sender-name role (D-044); no Claude Code theme key takes it."
     }
   },
   "rollback": "Run node ports/claude-code/install.mjs restore in the same clone. By hand: set \"theme\" in ~/.claude/settings.json back to your previous theme (or remove the key) and delete ~/.claude/themes/j3w1.json."

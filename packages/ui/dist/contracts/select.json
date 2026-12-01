@@ -604,6 +604,6 @@
   "copy": {
     "directory": "copy/select/",
     "manifest": "copy/select/manifest.json",
-    "digest": "sha256-hrlUpC8+6MrnH/6hz4u03Ub+GerbVEQfIzdqqVwgHYk="
+    "digest": "sha256-EXLJYcan1LJV+lHGn4eNv1JT1BdOmDkP2VtveZX8kUk="
   }
 }

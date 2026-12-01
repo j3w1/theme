@@ -323,6 +323,6 @@
   "copy": {
     "directory": "copy/tree/",
     "manifest": "copy/tree/manifest.json",
-    "digest": "sha256-sSQun1xMGRPze6jgO8Gx2lXY3QbE9mhO5e7ZTCxUWPs="
+    "digest": "sha256-sr+mzSqiBIuUitYkQH7EhpUAtKxVA/M8uyOC7sj76XQ="
   }
 }

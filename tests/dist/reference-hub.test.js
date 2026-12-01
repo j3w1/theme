@@ -68,5 +68,5 @@ test("surface and text grid values remain separate literals with generated swatc
     walkMarkup(node, (child) => { if (attribute(child, "data-hex")) swatches++; });
     assert.ok(swatches > 0, attribute(node, "id"));
   });
-  assert.equal(rows, 31, "all surface and text hex values are audited");
+  assert.equal(rows, 32, "all surface and text hex values are audited");
 });

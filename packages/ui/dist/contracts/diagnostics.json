@@ -559,6 +559,6 @@
   "copy": {
     "directory": "copy/diagnostics/",
     "manifest": "copy/diagnostics/manifest.json",
-    "digest": "sha256-FqYDgtikRi8CDSl4HxplzX4GBOwn4pLHQTl6LiB7lBA="
+    "digest": "sha256-4Sym74MzFI1SdlZtvpdtOtkpjt4gWj7PNmSTWchAdig="
   }
 }

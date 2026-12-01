@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — radio-group
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-6UmX8hzczScP7EjMqNCL3bfRv41UlF0DqVUPMgSHlA8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-y48w2knBaiJh5Tr4RTvmnr8vaAhia2KayesW+T8pTYc=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/radio-group.json
 spec: spec/components/radio-group.md  site: https://j3w1.github.io/theme/reference/#c-radio-group
 maturity: stable  priority: R1

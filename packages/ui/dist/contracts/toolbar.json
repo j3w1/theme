@@ -509,6 +509,6 @@
   "copy": {
     "directory": "copy/toolbar/",
     "manifest": "copy/toolbar/manifest.json",
-    "digest": "sha256-7IjhQph48cJgkBCfWCmo+zyqo4DoSb8K6zmnJxy010Y="
+    "digest": "sha256-2tG6u0Tl9SXzsl6PDXix7KSzX38CcRJprY/zY1JiGOg="
   }
 }

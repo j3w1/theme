@@ -450,14 +450,6 @@
       "desktop:boxTitleFg",
       "desktop:boxTitleCloseFg",
       "desktop:boxTitleCloseFgOver",
-      "desktop:historyPeer1NameFg",
-      "desktop:historyPeer2NameFg",
-      "desktop:historyPeer3NameFg",
-      "desktop:historyPeer4NameFg",
-      "desktop:historyPeer5NameFg",
-      "desktop:historyPeer6NameFg",
-      "desktop:historyPeer7NameFg",
-      "desktop:historyPeer8NameFg",
       "desktop:notificationSampleNameFg",
       "desktop:mediaviewFileNameFg",
       "desktop:callNameFg",
@@ -467,6 +459,16 @@
       "desktop:walletTitleButtonCloseFgOver",
       "desktop:walletTitleButtonCloseFgActive",
       "desktop:walletTitleButtonCloseBgActiveOver"
+    ],
+    "color.text.peer-name": [
+      "desktop:historyPeer1NameFg",
+      "desktop:historyPeer2NameFg",
+      "desktop:historyPeer3NameFg",
+      "desktop:historyPeer4NameFg",
+      "desktop:historyPeer5NameFg",
+      "desktop:historyPeer6NameFg",
+      "desktop:historyPeer7NameFg",
+      "desktop:historyPeer8NameFg"
     ],
     "color.text.muted": [
       "android:dialogTextGray2",

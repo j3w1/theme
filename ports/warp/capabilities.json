@@ -1958,6 +1958,11 @@
       "state": "out-of-scope",
       "surface": "outside-terminal",
       "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.text.peer-name": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Telegram-only Desktop sender-name role (D-044); a terminal theme file carries terminal colours only."
     }
   },
   "rollback": "Orca: select your previous Dark Theme in Settings → Terminal Themes and remove the imported \"j3w1 theme\". Warp: select another theme and delete j3w1.yaml from its themes folder."

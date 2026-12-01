@@ -1966,6 +1966,11 @@
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
+    },
+    "color.text.peer-name": {
+      "state": "out-of-scope",
+      "surface": "interface",
+      "reason": "Telegram-only Desktop sender-name role (D-044); Obsidian has no peer-name colour role."
     }
   },
   "rollback": "Select the previous theme or Default in Settings → Appearance → Themes; restore both previous files together to roll back a j3w1 update."

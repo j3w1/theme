@@ -492,6 +492,6 @@
   "copy": {
     "directory": "copy/checkbox/",
     "manifest": "copy/checkbox/manifest.json",
-    "digest": "sha256-lJGTk99deDbMGK+d1b/VFF88jwE5LN+WLYIbS6mYcIo="
+    "digest": "sha256-kSITTxSUOqGF6xQnQnAPKz+jSt0Im1IMGg0lp0Py2EM="
   }
 }

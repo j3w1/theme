@@ -2653,6 +2653,7 @@
     "color.diff.removed.shared-word": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles.",
     "color.surface.overlay": "Native tooltip interiors use the black canvas; this adapter does not use a separate overlay fill.",
     "color.border.quote-bar": "Telegram-only decorative quote-bar role (D-043); outside Windows visual adapter scope.",
-    "color.primitive.rose.200": "Outside Windows visual adapter scope; preserve host semantics."
+    "color.primitive.rose.200": "Outside Windows visual adapter scope; preserve host semantics.",
+    "color.text.peer-name": "Telegram-only Desktop sender-name role (D-044); outside Windows visual adapter scope."
   }
 }

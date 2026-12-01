@@ -96,8 +96,10 @@ when work begins.
   maps `surface.accent` (outgoing bubbles; incoming stay `surface.raised`,
   timestamps on both `text.muted`), `interaction.text-selection.tint`
   (Android text selection; Desktop keeps `selection.bg` with near-white text),
-  and `border.quote-bar` (decorative quote and reply bars so Telegram's 12%
-  derived quote fill stays dark, D-043).
+  `border.quote-bar` (decorative quote and reply bars so Telegram's 12%
+  derived quote fill stays dark, D-043), and `text.peer-name` (Desktop sender
+  names `historyPeer1NameFg`..`historyPeer8NameFg` and the received-message
+  quote bar and 12% derived quote fill they drive, D-044).
   Claude Code's `userMessageBackground` keeps `interaction.selection.bg`, and
   Obsidian, which keeps the text colour, would suit the tint; each adoption is
   a separate change with its own import check (D-035, D-036).

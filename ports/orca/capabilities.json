@@ -1986,6 +1986,11 @@
       "state": "out-of-scope",
       "surface": "outside-terminal",
       "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.text.peer-name": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Telegram-only Desktop sender-name role (D-044); no Orca theme key takes this role."
     }
   },
   "rollback": "Select the previous app, editor and terminal themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script."

@@ -421,6 +421,7 @@
     "color.text.on-danger": "Interface colour role that no Claude Code theme key takes.",
     "color.text.on-light": "Interface colour role that no Claude Code theme key takes.",
     "color.text.on-selection": "Interface colour role that no Claude Code theme key takes.",
+    "color.text.peer-name": "Telegram-only Desktop sender-name role (D-044); no Claude Code theme key takes it.",
     "color.text.placeholder": "Interface colour role that no Claude Code theme key takes.",
     "color.text.prose": "No longer consumed by a Claude Code theme key; the host retains its other uses.",
     "density.comfortable.control-height": "Not a colour; a Claude Code theme carries colours only.",

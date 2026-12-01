@@ -1958,6 +1958,11 @@
       "state": "out-of-scope",
       "surface": "outside-codex",
       "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.text.peer-name": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Telegram-only Desktop sender-name role (D-044); a Codex tmTheme colours code only."
     }
   },
   "rollback": "Run node ports/codex/install.mjs restore in the same clone. By hand: set theme under [tui] in ~/.codex/config.toml back to your previous theme (or remove the line) and delete ~/.codex/themes/j3w1.tmTheme."
