@@ -741,6 +741,9 @@
     "color.primitive.modern.diff-shared-green": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.modern.diff-shared-red": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.diff.added.shared-word": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles.",
-    "color.diff.removed.shared-word": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles."
+    "color.diff.removed.shared-word": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles.",
+    "color.border.quote-bar": "Telegram-only decorative quote-bar role (D-043); Obsidian blockquotes keep their existing border role.",
+    "color.primitive.rose.200": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
+    "color.text.peer-name": "Telegram-only Desktop sender-name role (D-044); Obsidian has no peer-name colour role."
   }
 }

@@ -20,11 +20,11 @@
       "site/src/styles/partials/field.css": "sha256-WTZb/N3/3OT12dHJbvImC02NJBaOkGX8rQ+alodB3S0=",
       "site/src/styles/components/text-field.css": "sha256-7+qdAGWDYb/DiCLCXFkZQza4ZD7o1ZpPmdqR69w8TrU=",
       "LICENSE.md": "sha256-Ih5+DpqcNXGWJX6BbYgpt6psmJi9lGcXGJzuiU7elE0=",
-      "tokens/primitives.tokens.json": "sha256-+5ALj3StcjIgqCUMubKZz0Egg4Bhc32gY6o2ALxS7ys=",
-      "tokens/semantic.tokens.json": "sha256-KQRhemmP+WCIvndj37063ttK/iPNJCy5cySmK7cBaS4=",
+      "tokens/primitives.tokens.json": "sha256-oFUjGqehE83KQ+qo+rjWVlbAHgsyWR7ifLQGRi3Iqe4=",
+      "tokens/semantic.tokens.json": "sha256-Buq4C1cqn3n1ePmt6bAirJ+WsMDhFUqr7J2w1Uh2YFg=",
       "tokens/foundations.tokens.json": "sha256-rCrhBaYt63CHz5/v3r/oC5qF83JoqaM8O7kzQyDr8cY="
     },
-    "digest": "sha256-HpIXzmUUbO3FrDwNXJHxKtMg3HDHa1yM75BUwoWrb3A=",
+    "digest": "sha256-CjmO7X7duSvQ6set/HSGBJbhRjd2nQ/MfEtAvms9ZxQ=",
     "revisionPolicy": "Resolve these paths at the same pinned commit as this manifest. The hosted source viewer identifies its supplying commit; generated source files contain content digests, never a floating revision claim."
   },
   "dependencies": {
@@ -358,6 +358,6 @@
     "example.html": "sha256-9Scb3OuqAvTehG3p1ZCLXsk19yDS0joKqHmLyvo6nd8=",
     "two-instances.html": "sha256-+pCrhwEeXS+rJvnq/UtykCXOwiUNsgobLLMYfI7oha0=",
     "LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "README.md": "sha256-AasKLX3+Kz1Xafr4JpZo11vY4JD/CGUWVygV9q1EzMM="
+    "README.md": "sha256-jW1hCbikktRQgoF6Gjz2SqE2fpZBzQajiYRwD8idfGI="
   }
 }

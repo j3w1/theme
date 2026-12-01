@@ -534,6 +534,6 @@
   "copy": {
     "directory": "copy/text-field/",
     "manifest": "copy/text-field/manifest.json",
-    "digest": "sha256-rCM/JMQx1Vh0j4kK0EYdYMNkoX/M4ETG0usiFJxz5sA="
+    "digest": "sha256-HkQBjMMsjroZcZftkApI238Dy/A7I11f3YlCo0opwzE="
   }
 }

@@ -723,6 +723,33 @@
         "$description": "Saturated reds: selections, borders, focus, accents."
       },
       "rose": {
+        "200": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "$description": "D-043 dim rose for decorative Telegram reply and quote bars, keeping Telegram's 12% derived quote fill dark (~#211212 on incoming bubbles). Below 3:1 on message surfaces (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a); decorative only, never text or an indicator.",
+          "$extensions": {
+            "io.github.j3w1.theme": {
+              "status": "approved",
+              "origin": {
+                "kind": "derived",
+                "ref": "spec/decisions.md#d-043",
+                "note": "Owner-selected dim rose for Telegram reply and quote bars so the 12% derived quote fill stays dark (D-043)."
+              },
+              "approval": {
+                "decision": "D-043"
+              },
+              "textSafe": "none"
+            }
+          }
+        },
         "300": {
           "$value": {
             "colorSpace": "srgb",

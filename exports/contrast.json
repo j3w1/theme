@@ -1070,6 +1070,34 @@
       "waiver": null
     },
     {
+      "source": "spec/contrast.json",
+      "label": "quote bar on raised surface (decorative; D-043)",
+      "state": null,
+      "kind": "ui",
+      "min": 3,
+      "fg": "color.border.quote-bar",
+      "bg": "color.surface.raised",
+      "fgHex": "#6e4448",
+      "bgHex": "#140b0b",
+      "ratio": 2.39,
+      "pass": false,
+      "waiver": "decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043)"
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "quote bar on accent surface (decorative; D-043)",
+      "state": null,
+      "kind": "ui",
+      "min": 3,
+      "fg": "color.border.quote-bar",
+      "bg": "color.surface.accent",
+      "fgHex": "#6e4448",
+      "bgHex": "#3d0c0a",
+      "ratio": 2.06,
+      "pass": false,
+      "waiver": "decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043)"
+    },
+    {
       "source": "admin-form",
       "label": "admin-form default text",
       "state": "default",

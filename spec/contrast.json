@@ -76,6 +76,8 @@
     {"label":"bright text on accent surface","fg":"color.text.bright","bg":"color.surface.accent"},
     {"label":"link on accent surface","fg":"color.text.link","bg":"color.surface.accent"},
     {"label":"default text on text-selection tint","fg":"color.text.default","bg":"color.interaction.text-selection.tint"},
-    {"label":"bright text on text-selection tint","fg":"color.text.bright","bg":"color.interaction.text-selection.tint"}
+    {"label":"bright text on text-selection tint","fg":"color.text.bright","bg":"color.interaction.text-selection.tint"},
+    {"label":"quote bar on raised surface (decorative; D-043)","fg":"color.border.quote-bar","bg":"color.surface.raised","min":3,"kind":"ui","waiver":"decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043)"},
+    {"label":"quote bar on accent surface (decorative; D-043)","fg":"color.border.quote-bar","bg":"color.surface.accent","min":3,"kind":"ui","waiver":"decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043)"}
   ]
 }

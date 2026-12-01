@@ -450,14 +450,6 @@
       "desktop:boxTitleFg",
       "desktop:boxTitleCloseFg",
       "desktop:boxTitleCloseFgOver",
-      "desktop:historyPeer1NameFg",
-      "desktop:historyPeer2NameFg",
-      "desktop:historyPeer3NameFg",
-      "desktop:historyPeer4NameFg",
-      "desktop:historyPeer5NameFg",
-      "desktop:historyPeer6NameFg",
-      "desktop:historyPeer7NameFg",
-      "desktop:historyPeer8NameFg",
       "desktop:notificationSampleNameFg",
       "desktop:mediaviewFileNameFg",
       "desktop:callNameFg",
@@ -467,6 +459,16 @@
       "desktop:walletTitleButtonCloseFgOver",
       "desktop:walletTitleButtonCloseFgActive",
       "desktop:walletTitleButtonCloseBgActiveOver"
+    ],
+    "color.text.peer-name": [
+      "desktop:historyPeer1NameFg",
+      "desktop:historyPeer2NameFg",
+      "desktop:historyPeer3NameFg",
+      "desktop:historyPeer4NameFg",
+      "desktop:historyPeer5NameFg",
+      "desktop:historyPeer6NameFg",
+      "desktop:historyPeer7NameFg",
+      "desktop:historyPeer8NameFg"
     ],
     "color.text.muted": [
       "android:dialogTextGray2",
@@ -846,6 +848,12 @@
       "android:chat_emojiPanelStickerPackSelectorLine",
       "android:chat_messagePanelVideoFrame"
     ],
+    "color.border.quote-bar": [
+      "android:chat_inReplyLine",
+      "android:chat_outReplyLine",
+      "desktop:msgInReplyBarColor",
+      "desktop:msgOutReplyBarColor"
+    ],
     "color.interaction.focus.ring": [
       "android:dialogInputFieldActivated",
       "android:windowBackgroundWhiteInputFieldActivated",
@@ -1100,10 +1108,6 @@
       "android:chat_textSelectBackground"
     ],
     "color.interaction.scrollbar.thumb": [
-      "android:chat_inReplyLine",
-      "desktop:msgInReplyBarColor",
-      "android:chat_outReplyLine",
-      "desktop:msgOutReplyBarColor",
       "android:chat_inArticleCodeScrollbar",
       "android:chat_outArticleCodeScrollbar"
     ],
@@ -1328,6 +1332,7 @@
     "color.primitive.red.810": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.red.850": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.red.860": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
+    "color.primitive.rose.200": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.rose.300": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.rose.320": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.rose.350": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",

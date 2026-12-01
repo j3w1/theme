@@ -945,6 +945,6 @@
   "copy": {
     "directory": "copy/i3-window-frame/",
     "manifest": "copy/i3-window-frame/manifest.json",
-    "digest": "sha256-tymxA7Bl5qNxojSLtEglxy6s7F5Nbu4vwBdenp//+qU="
+    "digest": "sha256-6JwrvpgMlzpzfzG8ZuYDg3k1dstRpn6EgfbX+NazcQQ="
   }
 }

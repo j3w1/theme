@@ -735,6 +735,30 @@
             "decisionIds": []
           }
         },
+        "color.primitive.rose.200": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": null,
+          "description": "D-043 dim rose for decorative Telegram reply and quote bars, keeping Telegram's 12% derived quote fill dark (~#211212 on incoming bubbles). Below 3:1 on message surfaces (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a); decorative only, never text or an indicator.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-043",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Inspection only: consume semantic roles, not primitives.",
+            "decisionIds": []
+          }
+        },
         "color.primitive.rose.300": {
           "type": "color",
           "value": {
@@ -3353,6 +3377,30 @@
             "decisionIds": []
           }
         },
+        "color.text.peer-name": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.4039,
+              0.4196
+            ],
+            "alpha": 1,
+            "hex": "#a3676b"
+          },
+          "css": "#a3676b",
+          "aliasOf": "color.primitive.rose.350",
+          "description": "Telegram Desktop sender names and the received-message quote bar and 12% derived quote fill they drive (historyPeer1NameFg..historyPeer8NameFg), nothing else. Below the 4.5:1 ordinary-text floor on message bubbles (4.35:1 on surface.raised #140b0b, 4.33:1 on ink.30 #160b0b, 3.75:1 on surface.accent #3d0c0a); recorded as an owner-accepted decision limit so received quote fills stay dark (D-044).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-044",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.border.divider": {
           "type": "color",
           "value": {
@@ -3563,6 +3611,30 @@
           "status": "observed",
           "deprecated": false,
           "decisionId": null,
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.border.quote-bar": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": "color.primitive.rose.200",
+          "description": "Decorative quote and reply bar on Telegram only; not a control boundary or state indicator. Below the 3:1 non-text guideline (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-043).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-043",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -9524,6 +9596,30 @@
             "decisionIds": []
           }
         },
+        "color.primitive.rose.200": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": null,
+          "description": "D-043 dim rose for decorative Telegram reply and quote bars, keeping Telegram's 12% derived quote fill dark (~#211212 on incoming bubbles). Below 3:1 on message surfaces (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a); decorative only, never text or an indicator.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-043",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
         "color.primitive.rose.300": {
           "type": "color",
           "value": {
@@ -12142,6 +12238,30 @@
             "decisionIds": []
           }
         },
+        "color.text.peer-name": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.4039,
+              0.4196
+            ],
+            "alpha": 1,
+            "hex": "#a3676b"
+          },
+          "css": "#a3676b",
+          "aliasOf": "color.primitive.rose.350",
+          "description": "Telegram Desktop sender names and the received-message quote bar and 12% derived quote fill they drive (historyPeer1NameFg..historyPeer8NameFg), nothing else. Below the 4.5:1 ordinary-text floor on message bubbles (4.35:1 on surface.raised #140b0b, 4.33:1 on ink.30 #160b0b, 3.75:1 on surface.accent #3d0c0a); recorded as an owner-accepted decision limit so received quote fills stay dark (D-044).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-044",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
         "color.border.divider": {
           "type": "color",
           "value": {
@@ -12352,6 +12472,30 @@
           "status": "observed",
           "deprecated": false,
           "decisionId": null,
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.border.quote-bar": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": "color.primitive.rose.200",
+          "description": "Decorative quote and reply bar on Telegram only; not a control boundary or state indicator. Below the 3:1 non-text guideline (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-043).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-043",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -18313,6 +18457,30 @@
             "decisionIds": []
           }
         },
+        "color.primitive.rose.200": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": null,
+          "description": "D-043 dim rose for decorative Telegram reply and quote bars, keeping Telegram's 12% derived quote fill dark (~#211212 on incoming bubbles). Below 3:1 on message surfaces (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a); decorative only, never text or an indicator.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-043",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
         "color.primitive.rose.300": {
           "type": "color",
           "value": {
@@ -20931,6 +21099,30 @@
             "decisionIds": []
           }
         },
+        "color.text.peer-name": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.4039,
+              0.4196
+            ],
+            "alpha": 1,
+            "hex": "#a3676b"
+          },
+          "css": "#a3676b",
+          "aliasOf": "color.primitive.rose.350",
+          "description": "Telegram Desktop sender names and the received-message quote bar and 12% derived quote fill they drive (historyPeer1NameFg..historyPeer8NameFg), nothing else. Below the 4.5:1 ordinary-text floor on message bubbles (4.35:1 on surface.raised #140b0b, 4.33:1 on ink.30 #160b0b, 3.75:1 on surface.accent #3d0c0a); recorded as an owner-accepted decision limit so received quote fills stay dark (D-044).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-044",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
         "color.border.divider": {
           "type": "color",
           "value": {
@@ -21141,6 +21333,30 @@
           "status": "observed",
           "deprecated": false,
           "decisionId": null,
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.border.quote-bar": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": "color.primitive.rose.200",
+          "description": "Decorative quote and reply bar on Telegram only; not a control boundary or state indicator. Below the 3:1 non-text guideline (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-043).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-043",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

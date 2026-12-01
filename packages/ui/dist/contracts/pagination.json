@@ -376,6 +376,6 @@
   "copy": {
     "directory": "copy/pagination/",
     "manifest": "copy/pagination/manifest.json",
-    "digest": "sha256-3jopEwWmSZxgz3GQQiL7EELn6wiW3bCgpu0ITC4TN/s="
+    "digest": "sha256-R/mOvDUlLUPx+KE1bQqcaxB+er4tJKw733eSDdJ/rVo="
   }
 }
