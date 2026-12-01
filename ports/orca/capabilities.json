@@ -1976,6 +1976,16 @@
       "state": "out-of-scope",
       "surface": "outside-terminal",
       "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
+    },
+    "color.border.quote-bar": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Telegram-only decorative quote-bar role (D-043); no Orca theme key takes this role."
+    },
+    "color.primitive.rose.200": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
     }
   },
   "rollback": "Select the previous app, editor and terminal themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script."

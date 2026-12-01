@@ -422,6 +422,6 @@
   "copy": {
     "directory": "copy/sidebar-nav/",
     "manifest": "copy/sidebar-nav/manifest.json",
-    "digest": "sha256-YgoDK7BAqSbxF7MuK7lUyAX9mKtgM527ly9po/eRbRI="
+    "digest": "sha256-xq4Ex/XFiz7zUdmg3WVweQLXQloHMdfBC14iGAfOrFc="
   }
 }

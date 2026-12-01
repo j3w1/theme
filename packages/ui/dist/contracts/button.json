@@ -512,6 +512,6 @@
   "copy": {
     "directory": "copy/button/",
     "manifest": "copy/button/manifest.json",
-    "digest": "sha256-brenmghk8vaEoxhgUu30YJLDhXAnuRYenzmwr1eMkH8="
+    "digest": "sha256-0Pz5g/dzb5HsvKP2BH96xmuncEwJnQOTvEjdfuhnt1k="
   }
 }

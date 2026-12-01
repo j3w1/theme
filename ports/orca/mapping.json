@@ -622,6 +622,8 @@
     "color.code.bg": "No independent Orca public key consumes this role; owner-requested application fills use black while semantic text and diff colors remain explicit.",
     "color.surface.default": "No independent Orca public key consumes this role; owner-requested application fills use black while semantic text and diff colors remain explicit.",
     "color.surface.chrome": "No independent Orca public key consumes this role; owner-requested application fills use black while semantic text and diff colors remain explicit.",
-    "color.interaction.hover.bg": "No independent Orca public key consumes this role; owner-requested application fills use black while semantic text and diff colors remain explicit."
+    "color.interaction.hover.bg": "No independent Orca public key consumes this role; owner-requested application fills use black while semantic text and diff colors remain explicit.",
+    "color.border.quote-bar": "Telegram-only decorative quote-bar role (D-043); no Orca theme key takes this role.",
+    "color.primitive.rose.200": "Primitive; ports consume roles, never primitives."
   }
 }

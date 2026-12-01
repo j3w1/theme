@@ -410,6 +410,18 @@
       "selected-indicator-inactive": {
         "$value": "{color.primitive.red.400}",
         "$description": "Indicator bar when the container is not focused."
+      },
+      "quote-bar": {
+        "$value": "{color.primitive.rose.200}",
+        "$description": "Decorative quote and reply bar on Telegram only; not a control boundary or state indicator. Below the 3:1 non-text guideline (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-043).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-043"
+            }
+          }
+        }
       }
     },
     "interaction": {

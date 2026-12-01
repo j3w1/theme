@@ -527,6 +527,6 @@
   "copy": {
     "directory": "copy/terminal/",
     "manifest": "copy/terminal/manifest.json",
-    "digest": "sha256-EeZbxXHxZF3pInoTvkYUGWv+7u6e/BQ479sR4gR/+AQ="
+    "digest": "sha256-FXq1FK6RQVtMHz4U5NdCpsK+SZIIhQa3/g/dVbthPgs="
   }
 }

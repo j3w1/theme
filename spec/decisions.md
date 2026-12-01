@@ -51,6 +51,7 @@ ordered by topic.
 | D-035 | An accent surface for the user's own content | accepted | 2026-10-06 | owner (Telegram acceptance: own and other people's messages too similar; chose #3d0c0a from a side-by-side comparison) |
 | D-036 | A translucent text-selection tint | accepted | 2026-10-06 | owner (Telegram acceptance: Android text selection barely visible; chose 50% from a side-by-side comparison) |
 | D-039 | Code and terminal backgrounds: two pairs, two scopes | accepted | 2026-10-15 | owner (explicit choice: keep both, scope them) |
+| D-043 | Dim rose quote and reply bar for Telegram | accepted | 2026-12-01 | owner (Telegram card 250260077: "Bar #6e4448 (darkest)" after 250260076 "Still not dark enough") |
 
 ### Typography and density
 
@@ -528,6 +529,34 @@ Obsidian's code background; merging into `#0c0909`, which partly reverses
 D-023 and changes the code block Windows maps from `surface.code`.
 
 **Status.** accepted · 2026-10-15 · owner, choosing "Keep both, scope them".
+
+## D-043 Dim rose quote and reply bar for Telegram
+
+**Decision.** New primitive `color.primitive.rose.200` (`#6e4448`) and new
+semantic role `color.border.quote-bar` for decorative quote and reply bars on
+Telegram only (`android:chat_inReplyLine`, `android:chat_outReplyLine`,
+`desktop:msgInReplyBarColor`, `desktop:msgOutReplyBarColor`;
+`android:chat_stickerReplyLine` and `desktop:msgImgReplyBarColor` keep their
+existing roles). Not a control boundary or state indicator. Contrast is below
+the 3:1 non-text guideline — 2.39:1 on `surface.raised` (`#140b0b`), 2.38:1 on
+`ink.30` (`#160b0b`), and 2.06:1 on `surface.accent` (`#3d0c0a`) — recorded as
+a decision limit because the quote text carries the meaning and the bar is
+decoration. Rule: `spec/foundations.md`, Borders; limits in
+`spec/accessibility.md`, Limitations; port use in `spec/portability.md`, Native
+ports.
+
+**Why.** Telegram Desktop and Android derive the quote background fill at ~12%
+of the reply-bar colour with no separate fill key. The owner requested "i just
+want a really dark background to the quotes in the telegram port", rejected
+`#986f72` (fill ~`#261717`, Telegram card 250260076: "Still not dark enough"),
+and chose `#6e4448` (fill ~`#211212` on incoming bubbles, Telegram card
+250260077: "Bar #6e4448 (darkest)"). Rejected: `#8a5559` (fill ~`#241414`),
+`#986f72` (fill ~`#261717`, not dark enough), and keeping `border.active`
+(`#e53935`, red quote fill ~`#2f1110`).
+
+**Status.** accepted · 2026-12-01 · owner (j3w1), choosing "Bar #6e4448
+(darkest)" on Telegram card 250260077 after "Still not dark enough" on
+250260076.
 
 ## D-009 Density modes
 

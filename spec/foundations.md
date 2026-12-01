@@ -64,6 +64,10 @@ the one wider edge, at twice the emphasis width.
 - `border.control` (`#c81a1a`) is the edge of every form control at rest.
 - `border.active` (`#e53935`) marks the focused or active control.
 - `border.overlay` (`#c81a1a`) frames every floating layer.
+- `border.quote-bar` (`#6e4448`) is a decorative quote and reply bar on Telegram
+  only, never a control boundary or state indicator; it sits below 3:1 on
+  message surfaces by design so Telegram's 12% derived quote fill stays dark,
+  while the quote text carries the meaning (D-043).
 
 Styles: solid by default; dashed only for focus, drop targets and read-only
 fields; dotted for hints; double for conflicts. Radius is `0` everywhere,

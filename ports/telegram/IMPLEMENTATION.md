@@ -65,6 +65,7 @@ Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `cha
 | --- | --- |
 | Chat wallpaper | `surface.canvas` → `surface.chrome` |
 | Incoming / outgoing bubble | `surface.raised` / `surface.accent` (D-035) |
+| Incoming / outgoing quote and reply bars | `border.quote-bar` (D-043); decorative dim rose keeping Telegram's 12% derived quote fill dark |
 | Selected bubble | `interaction.selection.bg` |
 | Text selection | Android: `interaction.text-selection.tint` (D-036) on `chat_textSelectBackground`, which the incoming and outgoing highlights inherit; Desktop: `selection.bg`, with near-white selected text |
 | Message, body, composer and bot-keyboard text | `text.default` |
@@ -108,6 +109,7 @@ One theme titled "j3w1" holds an Android document (format `android`, `applicatio
   - Rose text stays at 4.5:1 or above where the tint is drawn under it (messages, the message field, instant view).
   - Below 4.5:1 while a selection lasts: selected text the tint covers (rich-editor tables and captions, the translation preview), links, code-block keyword, string and comment colours, and, in outgoing blocks only, number and constant colours. spec/accessibility.md (Limitations) states these limits; exports/contrast.md has the computed pairs.
 - **Platform keys differ.** Desktop exposes hover states that Android lacks. Android's outgoing-bubble gradient keys stay unset.
+- **Quote and reply bars (D-043).** Telegram Desktop and Android derive the quote background fill at ~12% of the reply-bar colour with no separate fill key. `chat_inReplyLine`, `chat_outReplyLine`, `msgInReplyBarColor` and `msgOutReplyBarColor` map to `border.quote-bar` (`#6e4448`), which sits below 3:1 on message bubbles (2.39:1 on `surface.raised`, 2.06:1 on `surface.accent`) so the derived quote fill stays dark; the quote text carries the meaning. Sticker and media reply bars (`chat_stickerReplyLine`, `msgImgReplyBarColor`) keep their existing roles.
 - **Desktop chat-list badges.** A deliberate, host-forced departure from the canonical Badge count variant (`action.primary.bg` with `action.primary.text`).
   - **Why:** Telegram Desktop reuses the draft-label and poll-icon colours as the reaction and poll badge fills, and uses one count colour per row state for every badge family. No dark fill can also be readable label text on the black row.
   - **The fills:** light pills with dark `text.on-light` counts. Unread pills are `text.accent-strong`, reaction and poll pills `text.default`, muted pills `text.muted`.

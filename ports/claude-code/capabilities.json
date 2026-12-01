@@ -1944,6 +1944,16 @@
       "state": "mapped",
       "surface": "theme-roles",
       "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
+    },
+    "color.border.quote-bar": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Telegram-only decorative quote-bar role (D-043); no Claude Code theme key takes it."
+    },
+    "color.primitive.rose.200": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Primitive; ports consume roles, never primitives."
     }
   },
   "rollback": "Run node ports/claude-code/install.mjs restore in the same clone. By hand: set \"theme\" in ~/.claude/settings.json back to your previous theme (or remove the key) and delete ~/.claude/themes/j3w1.json."

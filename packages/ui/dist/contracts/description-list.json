@@ -278,6 +278,6 @@
   "copy": {
     "directory": "copy/description-list/",
     "manifest": "copy/description-list/manifest.json",
-    "digest": "sha256-+9dXH//rDK/W20KV0hfWs2/MIahxMt+ZLEuiWv+n2jI="
+    "digest": "sha256-opDTl5jXItURNGu5V3GwLdHG2jbRP1+VKOjha+2Z9WY="
   }
 }

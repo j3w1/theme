@@ -33,6 +33,7 @@
   --color-primitive-red-810: #e95551;
   --color-primitive-red-850: #f73f35;
   --color-primitive-red-860: #f7463c;
+  --color-primitive-rose-200: #6e4448;
   --color-primitive-rose-300: #8a5559;
   --color-primitive-rose-320: #9e474a;
   --color-primitive-rose-350: #a3676b;
@@ -151,6 +152,7 @@
   --color-border-disabled: #482b2b;
   --color-border-selected-indicator: #e53935;
   --color-border-selected-indicator-inactive: #9e231f;
+  --color-border-quote-bar: #6e4448;
   --color-interaction-focus-ring: #e53935;
   --color-interaction-focus-ring-container: #ffa2a7;
   --color-interaction-selection-bg: #531310;

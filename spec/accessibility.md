@@ -143,6 +143,13 @@ recorded limit.
   do not certify every host, selected link or syntax span. The earlier
   rose-palette selection measurements are historical after D-041 and cannot
   be carried forward as current results.
+- `border.quote-bar` (`#6e4448`, D-043) sits below the 3:1 non-text guideline
+  on `surface.raised` (`#140b0b`) and `surface.accent` (`#3d0c0a`); computed
+  ratios are in `exports/contrast.md`. Telegram derives its ~12% quote
+  background fill from the reply-bar colour with no separate fill key; this
+  role is scoped to decorative Telegram quote and reply bars only, where the
+  quote text carries the meaning, and is never a control boundary or state
+  indicator.
 
 ## Verification evidence and freshness
 

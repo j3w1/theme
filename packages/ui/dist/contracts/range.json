@@ -546,6 +546,6 @@
   "copy": {
     "directory": "copy/range/",
     "manifest": "copy/range/manifest.json",
-    "digest": "sha256-4YO8dzfLf92cdZAYCOfdGTBy3ofq9BaXxWOC7Q3aPPU="
+    "digest": "sha256-OWvm1V954hQwA2aWSoklSvxWdArIkPiq8HS8xAyIbBg="
   }
 }

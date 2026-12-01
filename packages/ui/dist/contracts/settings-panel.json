@@ -821,6 +821,6 @@
   "copy": {
     "directory": "copy/settings-panel/",
     "manifest": "copy/settings-panel/manifest.json",
-    "digest": "sha256-9DEnGBz7bkyF6qpRN5H+I0LdHib7UbCVuy82ZDz4zQU="
+    "digest": "sha256-zsqQpB+gEaD1SNARF5VJvwYA66/QpVhJx7FQ4hfVIrM="
   }
 }

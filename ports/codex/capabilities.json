@@ -1948,6 +1948,16 @@
       "state": "out-of-scope",
       "surface": "outside-codex",
       "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
+    },
+    "color.border.quote-bar": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Telegram-only decorative quote-bar role (D-043); a Codex tmTheme colours code only."
+    },
+    "color.primitive.rose.200": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Primitive; ports consume roles, never primitives."
     }
   },
   "rollback": "Run node ports/codex/install.mjs restore in the same clone. By hand: set theme under [tui] in ~/.codex/config.toml back to your previous theme (or remove the line) and delete ~/.codex/themes/j3w1.tmTheme."

@@ -578,6 +578,6 @@
   "copy": {
     "directory": "copy/editor-search/",
     "manifest": "copy/editor-search/manifest.json",
-    "digest": "sha256-lCYfpa1Aa8jk51zx5Ul+VQYnCYGHffSdrge8XlQ8yk8="
+    "digest": "sha256-v44jhRdC0H+z0YeLTK6Ft1hsgiFfMHF8xCPi+qsM3I0="
   }
 }

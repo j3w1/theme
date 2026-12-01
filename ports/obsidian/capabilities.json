@@ -1956,6 +1956,16 @@
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles."
+    },
+    "color.border.quote-bar": {
+      "state": "out-of-scope",
+      "surface": "interface",
+      "reason": "Telegram-only decorative quote-bar role (D-043); Obsidian blockquotes keep their existing border role."
+    },
+    "color.primitive.rose.200": {
+      "state": "out-of-scope",
+      "surface": "primitives",
+      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     }
   },
   "rollback": "Select the previous theme or Default in Settings → Appearance → Themes; restore both previous files together to roll back a j3w1 update."

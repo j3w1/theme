@@ -882,6 +882,6 @@
   "copy": {
     "directory": "copy/form-builder/",
     "manifest": "copy/form-builder/manifest.json",
-    "digest": "sha256-eyjOn72ZLHv0+PImvNl/mOxS83UuaVdr6vFEmimfYHY="
+    "digest": "sha256-U9mfl3homxUN/LDutV0nEJ8j59lyA+/raVxD8+yLHM8="
   }
 }

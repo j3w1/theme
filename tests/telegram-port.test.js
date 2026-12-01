@@ -118,7 +118,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 384); // D-041 includes 25 developer primitives and two shared diff roles.
+  assert.equal(resolved.size, 386); // D-041 includes 25 developer primitives and two shared diff roles; D-043 adds rose.200 and border.quote-bar.
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);
@@ -341,6 +341,18 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   for (const key of registry.android.keys.filter(key => /^windowBackgroundWhiteBlue(?:Text\d*|Icon|Button)$/.test(key))) assert.equal(roleOf("android", key), "color.text.accent-strong", key);
   assert.equal(roleOf("android", "voipgroup_lastSeenTextUnscrolled"), "color.text.subtle");
   assert.equal(roleOf("android", "voipgroup_mutedIconUnscrolled"), "color.text.muted");
+  // D-043: incoming and outgoing quote/reply bars use dim rose border.quote-bar (#6e4448)
+  // so Telegram's 12% derived quote fill stays dark; sticker and media reply bars keep their roles.
+  for (const [target, key] of [["android", "chat_inReplyLine"], ["android", "chat_outReplyLine"], ["desktop", "msgInReplyBarColor"], ["desktop", "msgOutReplyBarColor"]]) {
+    assert.equal(roleOf(target, key), "color.border.quote-bar", `${target}:${key}`);
+    assert.equal(rgbHex(rgba(target, key)), "#6e4448", `${target}:${key}`);
+  }
+  assert.match(artifacts[0].text, /^chat_inReplyLine=-9550776$/m);
+  assert.match(artifacts[0].text, /^chat_outReplyLine=-9550776$/m);
+  assert.match(palette, /^msgInReplyBarColor: #6e4448;$/m);
+  assert.match(palette, /^msgOutReplyBarColor: #6e4448;$/m);
+  assert.equal(roleOf("android", "chat_stickerReplyLine"), "color.border.active");
+  assert.equal(roleOf("desktop", "msgImgReplyBarColor"), "color.text.accent-strong");
 });
 
 test("on-fill foregrounds retain contrast, rose reading is explicit and semantic hues stay scoped", () => {

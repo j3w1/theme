@@ -1948,6 +1948,16 @@
       "state": "out-of-scope",
       "surface": "desktop",
       "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
+    },
+    "color.border.quote-bar": {
+      "state": "out-of-scope",
+      "surface": "desktop",
+      "reason": "Telegram-only decorative quote-bar role (D-043); outside Windows visual adapter scope."
+    },
+    "color.primitive.rose.200": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
     }
   },
   "rollback": "Run install.ps1 -Action Restore for original settings, or add -Latest for the previous transaction; Uninstall also removes owned theme assets."

@@ -195,6 +195,11 @@
       "surface": "primitives",
       "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
     },
+    "color.primitive.rose.200": {
+      "state": "out-of-scope",
+      "surface": "primitives",
+      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
+    },
     "color.primitive.rose.300": {
       "state": "out-of-scope",
       "surface": "primitives",
@@ -624,6 +629,11 @@
       "state": "mapped",
       "surface": "controls",
       "reason": "Canonical color.border.active; native keys are listed in mapping.json and use no derived colours."
+    },
+    "color.border.quote-bar": {
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.border.quote-bar (D-043); decorative Telegram quote and reply bars keeping the 12% derived quote fill dark."
     },
     "color.border.overlay": {
       "state": "unsupported",

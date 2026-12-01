@@ -550,6 +550,6 @@
   "copy": {
     "directory": "copy/error-state/",
     "manifest": "copy/error-state/manifest.json",
-    "digest": "sha256-ipZTYFw/hfzYQOfLF0nT74aP6A4ILAUmbEGNs/dSIWw="
+    "digest": "sha256-grLKCY0nnm5NxPzVijnNFjiXt8CoXRavapk1K3b9MwA="
   }
 }
