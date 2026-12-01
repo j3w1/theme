@@ -816,8 +816,6 @@
       "android:player_progressBackground"
     ],
     "color.border.control": [
-      "android:chat_inReplyLine",
-      "desktop:msgInReplyBarColor",
       "android:dialogInputField",
       "android:dialogCheckboxSquareUnchecked",
       "android:dialogRadioBackground",
@@ -832,7 +830,6 @@
       "android:radioBackgroundChecked",
       "android:actionBarTabLine",
       "android:chat_attachActiveTab",
-      "android:chat_outReplyLine",
       "android:chat_stickerReplyLine",
       "android:chat_inPreviewLine",
       "android:chat_outPreviewLine",
@@ -845,7 +842,6 @@
       "android:profile_tabSelectedLine",
       "android:location_actionActiveIcon",
       "desktop:sliderBgActive",
-      "desktop:msgOutReplyBarColor",
       "desktop:overviewCheckBorder",
       "android:chat_emojiPanelStickerPackSelectorLine",
       "android:chat_messagePanelVideoFrame"
@@ -1104,6 +1100,10 @@
       "android:chat_textSelectBackground"
     ],
     "color.interaction.scrollbar.thumb": [
+      "android:chat_inReplyLine",
+      "desktop:msgInReplyBarColor",
+      "android:chat_outReplyLine",
+      "desktop:msgOutReplyBarColor",
       "android:chat_inArticleCodeScrollbar",
       "android:chat_outArticleCodeScrollbar"
     ],
