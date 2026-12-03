@@ -281,6 +281,6 @@
   "copy": {
     "directory": "copy/skip-link/",
     "manifest": "copy/skip-link/manifest.json",
-    "digest": "sha256-f71R8u4Dg8iEi2IrMazwwmTA5xX73Qr6MZrocg/OHI0="
+    "digest": "sha256-effzRu9W0CcoboRCxahxeDO8At7En7b1f+V0o8cdC6U="
   }
 }

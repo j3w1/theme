@@ -451,6 +451,6 @@
   "copy": {
     "directory": "copy/segmented-control/",
     "manifest": "copy/segmented-control/manifest.json",
-    "digest": "sha256-IUUu4swcYODjqKjzwV/MDqvXfwYTihPISQDkUvWh5Ds="
+    "digest": "sha256-uTtZ2V4bD5pYHseFuK4wGbAhx8kWovl2NU1QyCHeDZk="
   }
 }

@@ -80,6 +80,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | link on accent surface | — | text | `color.text.link` #f73f35 | `color.surface.accent` #3d0c0a | 4.55 | 4.5 | pass |
 | default text on text-selection tint | — | text | `color.text.default` #e99499 | `color.interaction.text-selection.tint` #480a08 | 6.91 | 4.5 | pass |
 | bright text on text-selection tint | — | text | `color.text.bright` #ffa2a7 | `color.interaction.text-selection.tint` #480a08 | 8.28 | 4.5 | pass |
+| quote bar on raised surface (decorative; D-043) | — | ui | `color.border.quote-bar` #6e4448 | `color.surface.raised` #140b0b | 2.39 | 3 | waived: decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043) |
+| quote bar on accent surface (decorative; D-043) | — | ui | `color.border.quote-bar` #6e4448 | `color.surface.accent` #3d0c0a | 2.06 | 3 | waived: decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043) |
 | admin-form default text | default | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | admin-form default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
 | admin-form invalid text | invalid | text | `color.status.danger.text` #f07178 | `color.status.danger.tint` #2b0e0d | 6.27 | 4.5 | pass |
@@ -434,6 +436,12 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | ring on a modified row | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.diff.modified.bg` #1f1a0c | 4.10 | 3 | pass |
 | ring on the selected row | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.interaction.selection.bg` #531310 | 3.38 | 3 | pass |
 | fold button text | — | text | `color.text.link` #f73f35 | `color.diff.header-bg` #241010 | 4.94 | 4.5 | pass |
+| positive added diff count on canvas | — | text | `color.status.success.text` #82d9a0 | `color.code.bg` #000000 | 12.38 | 4.5 | pass |
+| positive removed diff count on canvas | — | text | `color.status.danger.text` #f07178 | `color.code.bg` #000000 | 7.34 | 4.5 | pass |
+| zero diff count on canvas | — | text | `color.text.muted` #d4868b | `color.code.bg` #000000 | 7.58 | 4.5 | pass |
+| positive added diff count on default surface | — | text | `color.status.success.text` #82d9a0 | `color.surface.default` #0d0707 | 11.79 | 4.5 | pass |
+| positive removed diff count on default surface | — | text | `color.status.danger.text` #f07178 | `color.surface.default` #0d0707 | 6.98 | 4.5 | pass |
+| zero diff count on default surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
 | disclosure default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
 | disclosure default border | default | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | Primary content | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |

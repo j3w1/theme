@@ -122,7 +122,11 @@
     "row.ring": "color.interaction.focus.ring",
     "row.bg-selected": "color.interaction.selection.bg",
     "row.text-selected": "color.interaction.selection.text",
-    "row.ring-selected": "color.interaction.focus.ring"
+    "row.ring-selected": "color.interaction.focus.ring",
+    "count.added": "color.status.success.text",
+    "count.removed": "color.status.danger.text",
+    "count.zero": "color.text.muted",
+    "count.text": "color.text.default"
   },
   "status": {
     "implemented": true,
@@ -155,6 +159,8 @@
       "color.interaction.selection.text",
       "color.interaction.text-selection.bg",
       "color.interaction.text-selection.text",
+      "color.status.danger.text",
+      "color.status.success.text",
       "color.surface.canvas",
       "color.text.bright",
       "color.text.default",
@@ -170,12 +176,15 @@
       "font.family.mono",
       "font.line-height.code",
       "font.line-height.ui-md",
+      "font.line-height.ui-sm",
       "font.size.code",
       "font.size.ui-md",
+      "font.size.ui-sm",
       "font.weight.bold",
       "font.weight.regular",
       "motion.duration.base",
       "radius.none",
+      "space.12",
       "space.2",
       "space.32",
       "space.4",
@@ -217,6 +226,7 @@
       "color.primitive.modern.divider",
       "color.primitive.modern.green",
       "color.primitive.modern.hover",
+      "color.primitive.modern.red",
       "color.primitive.paper.90",
       "color.primitive.red.100",
       "color.primitive.red.50",
@@ -226,6 +236,8 @@
       "color.primitive.rose.650",
       "color.primitive.rose.700",
       "color.primitive.rose.800",
+      "color.status.danger.text",
+      "color.status.success.text",
       "color.surface.canvas",
       "color.text.bright",
       "color.text.default",
@@ -241,12 +253,15 @@
       "font.family.mono",
       "font.line-height.code",
       "font.line-height.ui-md",
+      "font.line-height.ui-sm",
       "font.size.code",
       "font.size.ui-md",
+      "font.size.ui-sm",
       "font.weight.bold",
       "font.weight.regular",
       "motion.duration.base",
       "radius.none",
+      "space.12",
       "space.2",
       "space.32",
       "space.4",
@@ -369,6 +384,16 @@
         "reason": "Use within the role's documented scope and restrictions.",
         "decisionIds": []
       },
+      "color.status.danger.text": {
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
+      },
+      "color.status.success.text": {
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
+      },
       "color.surface.canvas": {
         "action": "use",
         "reason": "Use within the role's documented scope and restrictions.",
@@ -444,12 +469,22 @@
         "reason": "Use within the role's documented scope and restrictions.",
         "decisionIds": []
       },
+      "font.line-height.ui-sm": {
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
+      },
       "font.size.code": {
         "action": "use",
         "reason": "Use within the role's documented scope and restrictions.",
         "decisionIds": []
       },
       "font.size.ui-md": {
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
+      },
+      "font.size.ui-sm": {
         "action": "use",
         "reason": "Use within the role's documented scope and restrictions.",
         "decisionIds": []
@@ -470,6 +505,11 @@
         "decisionIds": []
       },
       "radius.none": {
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
+      },
+      "space.12": {
         "action": "use",
         "reason": "Use within the role's documented scope and restrictions.",
         "decisionIds": []
@@ -505,6 +545,6 @@
   "copy": {
     "directory": "copy/diff-view/",
     "manifest": "copy/diff-view/manifest.json",
-    "digest": "sha256-+WxMtgpQNJ3+lFK8yMOk31zJaBRyc2WDGP4nAMhcw5w="
+    "digest": "sha256-hD1DWWH3NT2yZDas6c0j1czmJBjQ3mMJ011gNpoWSzo="
   }
 }

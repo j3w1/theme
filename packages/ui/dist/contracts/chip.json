@@ -374,6 +374,6 @@
   "copy": {
     "directory": "copy/chip/",
     "manifest": "copy/chip/manifest.json",
-    "digest": "sha256-/0sqxzgtBr0tFAOrEiNlgNrJBvGNl0XxKvFpbulIAuY="
+    "digest": "sha256-gs2iFNQ0KKLh3PeMtcPLokYkIW1VzBrelJXeth+UFlk="
   }
 }

@@ -143,6 +143,24 @@ recorded limit.
   do not certify every host, selected link or syntax span. The earlier
   rose-palette selection measurements are historical after D-041 and cannot
   be carried forward as current results.
+- `border.quote-bar` (`#6e4448`, D-043) sits below the 3:1 non-text guideline
+  on `surface.raised` (`#140b0b`) and `surface.accent` (`#3d0c0a`); computed
+  ratios are in `exports/contrast.md`. Telegram derives its ~12% quote
+  background fill from the reply-bar colour with no separate fill key; this
+  role is scoped to decorative Telegram quote and reply bars only, where the
+  quote text carries the meaning, and is never a control boundary or state
+  indicator.
+- `text.peer-name` (`#a3676b`, D-044) sits below the 4.5:1 ordinary-text floor
+  on Telegram message bubbles (`surface.raised` `#140b0b`, `ink.30` `#160b0b`,
+  and `surface.accent` `#3d0c0a`; measured ratios are recorded in
+  `spec/decisions.md` and `tests/telegram-port.test.js`), and `#a3676b` as
+  text is already listed above as a heritage failure. Telegram Desktop derives
+  the received-message quote bar and ~12% quote fill from the sender name keys
+  (`historyPeer1NameFg`..`historyPeer8NameFg`) with no separate fill key; the
+  owner knowingly chose `#a3676b` (Telegram card 250260093) so received quote
+  fills stay dark. This role is scoped solely to Telegram Desktop sender names
+  and the received quote bar/fill they drive, and is never counted as a
+  contrast pass.
 
 ## Verification evidence and freshness
 

@@ -446,6 +446,6 @@
   "copy": {
     "directory": "copy/alert/",
     "manifest": "copy/alert/manifest.json",
-    "digest": "sha256-YGHHGbIzNjFFo1bPOR7Y3i3b5NZXCLkgzh1dQLIFBYQ="
+    "digest": "sha256-Gkp2UTAH/TsE6GPd2dsl4f4QEzzxsjw5LWvhtMo8FmQ="
   }
 }

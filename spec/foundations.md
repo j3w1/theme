@@ -39,6 +39,7 @@ Never tint photos, video, document content or user-defined data colours.
 | `text.muted` | secondary text; the darkest colour permitted for ordinary chrome text |
 | `text.subtle` | metadata, comments, line numbers |
 | `text.disabled` | disabled controls only (exempt under WCAG 1.4.3; at least 3:1 by policy) |
+| `text.peer-name` | Telegram Desktop sender names and the received-message quote bar and 12% derived quote fill they drive only (`#a3676b`, below 4.5:1 on message bubbles; owner-accepted decision limit, D-044) |
 | `text.accent` | restrained red accent text on canvas and default surfaces |
 | `text.accent-strong` | red emphasis suitable for raised surfaces |
 | `text.link` | underlined links; hover uses `text.link-hover` on `interaction.hover.bg` |
@@ -64,6 +65,10 @@ the one wider edge, at twice the emphasis width.
 - `border.control` (`#c81a1a`) is the edge of every form control at rest.
 - `border.active` (`#e53935`) marks the focused or active control.
 - `border.overlay` (`#c81a1a`) frames every floating layer.
+- `border.quote-bar` (`#6e4448`) is a decorative quote and reply bar on Telegram
+  only, never a control boundary or state indicator; it sits below 3:1 on
+  message surfaces by design so Telegram's 12% derived quote fill stays dark,
+  while the quote text carries the meaning (D-043).
 
 Styles: solid by default; dashed only for focus, drop targets and read-only
 fields; dotted for hints; double for conflicts. Radius is `0` everywhere,
@@ -144,14 +149,30 @@ Diagnostics:
 - hint: dotted `text.subtle`;
 - unused: `text.muted` with a dotted underline.
 
-Diffs:
+Diffs (D-001, D-045):
 
-- added: `#0f1a0e` line background, green gutter mark and `+`; word-level
-  additions as a 2px green underline (no fill, so text contrast is untouched);
-- removed: `#2b0e0d` background, red gutter mark and `−`; word-level removals
-  underlined and struck through;
-- modified: `#1f1a0c` background, amber gutter mark and `~`;
+- added: `#0f1a0e` line background, green gutter mark (`color.diff.added.gutter`)
+  and `+`; word-level additions as a 2px green underline (no fill, so text
+  contrast is untouched);
+- removed: `#2b0e0d` background, red gutter mark (`color.diff.removed.gutter`)
+  and `−`; word-level removals underlined and struck through;
+- modified: `#1f1a0c` background, amber gutter mark (`color.diff.modified.gutter`)
+  and `~`;
 - conflicts: a double `#f73f35` border.
+- **Diff markers and counts (D-045).** Whenever diff markers or diff counts are
+  shown (`+N/-N`, added/removed line counts, `+/-` markers on diff lines, code
+  `▲`/`▼` deltas), the `+` part uses `color.status.success.text` (`#82d9a0`)
+  and the `-` part uses `color.status.danger.text` (`#f07178`), while a zero
+  count (`+0` or `-0`) stays muted (`color.text.muted`, `#d4868b`) and the
+  slash and surrounding text stay normal text (`color.text.default`, `#e99499`).
+  For diff line markers in a diff gutter, `color.diff.added.gutter` (`#82d9a0`)
+  and `color.diff.removed.gutter` (`#e53935`) are the sanctioned green and red
+  roles. Contrast must stay at least AA (`4.5:1` for text; `3:1` for the bold
+  gutter `−` glyph paired with its fill) on the canvas and on every surface
+  where the marker or count appears. A marker is never colour alone: the `+`/`-`
+  (or `−`) glyph always stays as text. This rule is normative everywhere a diff
+  count or diff marker appears, including outside `diff-view` (for example, a
+  file list showing `+36/-0`).
 
 Always keep textual markers and existing status icons.
 
