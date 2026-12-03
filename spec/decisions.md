@@ -53,6 +53,7 @@ ordered by topic.
 | D-039 | Code and terminal backgrounds: two pairs, two scopes | accepted | 2026-10-15 | owner (explicit choice: keep both, scope them) |
 | D-043 | Dim rose quote and reply bar for Telegram | accepted | 2026-12-01 | owner (Telegram card 250260077: "Bar #6e4448 (darkest)" after 250260076 "Still not dark enough") |
 | D-044 | Dim rose peer-name role for Telegram Desktop received quotes | accepted | 2026-12-01 | owner (Telegram card 250260093: "Names #a3676b (darker)") |
+| D-045 | Diff markers and diff counts use status green/red and muted zero | accepted | 2026-12-02 | owner (j3w1) |
 
 ### Typography and density
 
@@ -590,6 +591,44 @@ dark. Rejected: `#bd787d` (fill ~`#2a1819`, 5.66:1) and keeping `text.bright`
 
 **Status.** accepted · 2026-12-01 · owner (j3w1), choosing "Names #a3676b
 (darker)" on Telegram card 250260093.
+
+## D-045 Diff markers and diff counts use status green/red and muted zero
+
+**Decision.** Whenever diff markers or diff counts are shown (`+N/-N`,
+added/removed line counts, `+/-` markers on diff lines, code `▲`/`▼` deltas) —
+both in `diff-view` and outside it (such as `+36/-0` in a file list) — the `+`
+part uses `color.status.success.text` (`#82d9a0`), the `-` part uses
+`color.status.danger.text` (`#f07178`), a zero count (`+0` or `-0`) stays muted
+(`color.text.muted`, `#d4868b`), and the slash and surrounding text stay normal
+text (`color.text.default`, `#e99499`). Contrast stays at least AA (`4.5:1`) on
+the canvas and on the surfaces where it is used (on `color.surface.canvas`
+`#000000`: 12.38:1, 7.34:1, 7.58:1, 9.16:1; on `color.surface.default`
+`#0d0707`: 11.79:1, 6.98:1, 7.22:1, 8.72:1; verified via
+`scripts/lib/contrast.mjs`). A marker is never colour alone: the `+`/`-` (or
+`−`) glyph stays as text. Existing diff-view gutter line markers keep their
+sanctioned green and red roles `color.diff.added.gutter` (`#82d9a0`, 10.54:1
+on `color.diff.added.bg`, 12.38:1 on canvas) and `color.diff.removed.gutter`
+(`#e53935`, 4.97:1 on canvas, 4.24:1 bold `−` on `color.diff.removed.bg` paired
+with the glyph and fill). No new colour or role is introduced. Rule:
+`spec/foundations.md`, Status, diagnostics and diffs;
+`spec/components/diff-view.md`.
+
+**Why.** Owner request (j3w1, via Director): "whenever diff markers are used the
++ and - signs respect green and red"; wherever a diff count or diff line is
+shown (`+N/-N`, added/removed line counts, `+/-` markers on diff lines, code
+`▲`/`▼` deltas), the `+` part uses `color.status.success.text`, the `-` part
+uses `color.status.danger.text`, `+0` or `-0` stays muted (`color.text.muted`),
+the slash and surrounding text stay normal text, and the `+`/`-` glyph stays
+as text. Alternatives considered and rejected: (1) recolouring only the
+`diff-view` gutter (leaves diff counts and file-list summaries such as `+36/-0`
+and code deltas inconsistent, and `color.diff.added.gutter` /
+`color.diff.removed.gutter` already serve as the sanctioned green and red roles
+for line markers); (2) adding new diff-count semantic roles (rejected: the
+existing approved status and text roles `color.status.success.text`,
+`color.status.danger.text`, `color.text.muted` and `color.text.default` suffice,
+so no new colour or role is needed).
+
+**Status.** accepted · 2026-12-02 · owner (j3w1).
 
 ## D-009 Density modes
 

@@ -136,6 +136,35 @@ j3w1-diff-view .diff-view-row-hunk .diff-view-marker {
 j3w1-diff-view .diff-view-range {
   color: var(--color-text-muted);
 }
+j3w1-diff-view .diff-view-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-block-start: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-code-bg);
+  border: var(--border-width-default) solid var(--color-border-divider);
+  color: var(--color-text-default);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-ui-sm);
+  line-height: var(--font-line-height-ui-sm);
+}
+
+j3w1-diff-view .diff-view-count {
+  white-space: nowrap;
+}
+
+j3w1-diff-view .diff-view-count-added {
+  color: var(--color-status-success-text);
+}
+
+j3w1-diff-view .diff-view-count-removed {
+  color: var(--color-status-danger-text);
+}
+
+j3w1-diff-view .diff-view-count-zero {
+  color: var(--color-text-muted);
+}
 j3w1-diff-view .diff-view-word-added {
   background: transparent;
   color: inherit;
