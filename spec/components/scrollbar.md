@@ -109,11 +109,11 @@ keyboard:
     action: Scrolls the focused region to the start or end.
 responsive: Bounded to max-width 100% so it never widens the page at 320px or 200% zoom. Vertical scrolling stays inside max-height; two-axis containers scroll horizontally within their own frame without causing page overflow.
 portability:
-  web: Apply color-scheme dark, scrollbar-color var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track) and scrollbar-width thin on the document root (base.css) and on any opt-in .scrollbar container, paired with the 12px ::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb (default, :hover, :active) and ::-webkit-scrollbar-corner rules. Reset scrollbar-color to auto under forced-colors active.
+  web: Apply color-scheme dark, scrollbar-color var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track) and scrollbar-width thin on the document root (base.css) and on any opt-in .scrollbar container, with the 12px ::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb (default, :hover, :active) and ::-webkit-scrollbar-corner rules inside an @supports not scrollbar-color block, because engines that implement scrollbar-color ignore the pseudo-elements. Reset scrollbar-color to auto under forced-colors active.
   nativeFallbacks:
     - "Obsidian: maps --scrollbar-bg, --scrollbar-thumb-bg, --scrollbar-active-thumb-bg and --scrollbar-radius: 0px."
     - "Windows native and Windhawk: maps ScrollBarTrackFill, ScrollBarThumbBackground/Fill, ScrollBarThumbFillPointerOver/Pressed and native Explorer/PowerToys scrollbar hooks."
-    - "Telegram Android: maps article code scrollbars to color.interaction.scrollbar.thumb; Desktop and hosts without scrollbar hooks keep host scrollbars."
+    - "Telegram: Android maps article code scrollbars and Desktop maps scrollBarBg, scrollBarBgOver, scrollBg, scrollBgOver and the history counterparts to the scrollbar roles (ports/telegram/mapping.json); hosts without scrollbar hooks keep host scrollbars."
 fixtures:
   - FX-320
   - FX-360
@@ -153,7 +153,11 @@ mechanics.
 
 - `.scrollbar` sets `color-scheme: dark`, `overflow: auto`, `scrollbar-width: thin`,
   and `scrollbar-color: var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track)`.
-- In WebKit/Blink engines, `::-webkit-scrollbar` is `12px` wide and `12px` tall;
+- Engines that implement `scrollbar-color` (Chromium, Firefox, current Safari) draw
+  a thin scrollbar with the rest thumb and the track only: the standard
+  properties cannot style thumb hover or drag, so those states do not change
+  there. Only engines without `scrollbar-color` (`@supports not`) get the
+  `::-webkit-scrollbar` contract below: `::-webkit-scrollbar` is `12px` wide and `12px` tall;
   `::-webkit-scrollbar-track` and `::-webkit-scrollbar-corner` take
   `{color.interaction.scrollbar.track}` (`#000000`); `::-webkit-scrollbar-thumb`
   takes `{color.interaction.scrollbar.thumb}` (`#c81a1a`) with a `2px`

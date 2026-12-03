@@ -9,7 +9,7 @@
     "stability": "release",
     "policy": "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens."
   },
-  "sourceDigest": "sha256-YZ++XDjd1IQsddcACuxZRUhd990FpnWcdgwuUV6oa7A=",
+  "sourceDigest": "sha256-Wqs4II8sfBEWa5m5sHwboHcV+yxuFVDqylfvIi4eZ6o=",
   "id": "scrollbar",
   "family": "display",
   "maturity": "stable",
@@ -422,11 +422,11 @@
   ],
   "responsive": "Bounded to max-width 100% so it never widens the page at 320px or 200% zoom. Vertical scrolling stays inside max-height; two-axis containers scroll horizontally within their own frame without causing page overflow.",
   "portability": {
-    "web": "Apply color-scheme dark, scrollbar-color var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track) and scrollbar-width thin on the document root (base.css) and on any opt-in .scrollbar container, paired with the 12px ::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb (default, :hover, :active) and ::-webkit-scrollbar-corner rules. Reset scrollbar-color to auto under forced-colors active.",
+    "web": "Apply color-scheme dark, scrollbar-color var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track) and scrollbar-width thin on the document root (base.css) and on any opt-in .scrollbar container, with the 12px ::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb (default, :hover, :active) and ::-webkit-scrollbar-corner rules inside an @supports not scrollbar-color block, because engines that implement scrollbar-color ignore the pseudo-elements. Reset scrollbar-color to auto under forced-colors active.",
     "nativeFallbacks": [
       "Obsidian: maps --scrollbar-bg, --scrollbar-thumb-bg, --scrollbar-active-thumb-bg and --scrollbar-radius: 0px.",
       "Windows native and Windhawk: maps ScrollBarTrackFill, ScrollBarThumbBackground/Fill, ScrollBarThumbFillPointerOver/Pressed and native Explorer/PowerToys scrollbar hooks.",
-      "Telegram Android: maps article code scrollbars to color.interaction.scrollbar.thumb; Desktop and hosts without scrollbar hooks keep host scrollbars."
+      "Telegram: Android maps article code scrollbars and Desktop maps scrollBarBg, scrollBarBgOver, scrollBg, scrollBgOver and the history counterparts to the scrollbar roles (ports/telegram/mapping.json); hosts without scrollbar hooks keep host scrollbars."
     ]
   },
   "fixtures": [

@@ -45,29 +45,30 @@ j3w1-scrollbar .scrollbar:focus-visible {
   outline: var(--focus-ring-container);
   outline-offset: var(--focus-offset-container);
 }
+@supports not (scrollbar-color: auto) {
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
 
-j3w1-scrollbar .scrollbar::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-track {
+    background: var(--color-interaction-scrollbar-track);
+  }
 
-j3w1-scrollbar .scrollbar::-webkit-scrollbar-track {
-  background: var(--color-interaction-scrollbar-track);
-}
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-interaction-scrollbar-thumb);
+    border: var(--space-2) solid var(--color-interaction-scrollbar-track);
+    border-radius: var(--radius-none);
+  }
 
-j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb {
-  background: var(--color-interaction-scrollbar-thumb);
-  border: var(--space-2) solid var(--color-interaction-scrollbar-track);
-  border-radius: var(--radius-none);
-}
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb:hover,
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb:active {
+    background: var(--color-interaction-scrollbar-thumb-hover);
+  }
 
-j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb:hover,
-j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb:active {
-  background: var(--color-interaction-scrollbar-thumb-hover);
-}
-
-j3w1-scrollbar .scrollbar::-webkit-scrollbar-corner {
-  background: var(--color-interaction-scrollbar-track);
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-corner {
+    background: var(--color-interaction-scrollbar-track);
+  }
 }
 
 j3w1-scrollbar .scrollbar-list {

@@ -310,6 +310,6 @@
   "copy": {
     "directory": "copy/scrollbar/",
     "manifest": "copy/scrollbar/manifest.json",
-    "digest": "sha256-eI6m5wyqWS4r/IfTKW0gjPp5vL+ezF144MP31fEQ2wc="
+    "digest": "sha256-0CgSDWKm0FIeLkx0n5iCAb8ft/NRqqEx5hth6t+sjd0="
   }
 }

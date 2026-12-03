@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — scrollbar
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-YZ++XDjd1IQsddcACuxZRUhd990FpnWcdgwuUV6oa7A=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-Wqs4II8sfBEWa5m5sHwboHcV+yxuFVDqylfvIi4eZ6o=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/scrollbar.json
 spec: spec/components/scrollbar.md  site: https://j3w1.github.io/theme/reference/#c-scrollbar
 maturity: stable  priority: R1
@@ -40,10 +40,10 @@ Keyboard:
 
 ARIA: Native scrollable region with tabindex="0", role="region" and an accessible name
 Responsive: Bounded to max-width 100% so it never widens the page at 320px or 200% zoom. Vertical scrolling stays inside max-height; two-axis containers scroll horizontally within their own frame without causing page overflow.
-Portability: Apply color-scheme dark, scrollbar-color var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track) and scrollbar-width thin on the document root (base.css) and on any opt-in .scrollbar container, paired with the 12px ::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb (default, :hover, :active) and ::-webkit-scrollbar-corner rules. Reset scrollbar-color to auto under forced-colors active.
+Portability: Apply color-scheme dark, scrollbar-color var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track) and scrollbar-width thin on the document root (base.css) and on any opt-in .scrollbar container, with the 12px ::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb (default, :hover, :active) and ::-webkit-scrollbar-corner rules inside an @supports not scrollbar-color block, because engines that implement scrollbar-color ignore the pseudo-elements. Reset scrollbar-color to auto under forced-colors active.
   native: Obsidian: maps --scrollbar-bg, --scrollbar-thumb-bg, --scrollbar-active-thumb-bg and --scrollbar-radius: 0px.
   native: Windows native and Windhawk: maps ScrollBarTrackFill, ScrollBarThumbBackground/Fill, ScrollBarThumbFillPointerOver/Pressed and native Explorer/PowerToys scrollbar hooks.
-  native: Telegram Android: maps article code scrollbars to color.interaction.scrollbar.thumb; Desktop and hosts without scrollbar hooks keep host scrollbars.
+  native: Telegram: Android maps article code scrollbars and Desktop maps scrollBarBg, scrollBarBgOver, scrollBg, scrollBgOver and the history counterparts to the scrollbar roles (ports/telegram/mapping.json); hosts without scrollbar hooks keep host scrollbars.
 
 Rules: use only these values; no invented colours; radius 0; borders 1px (2px emphasis); focus is a 1px dashed ring, selection is a fill;
 do not restyle unrelated elements; report deviations per agents/consume.md; record theme.lock.json at the pinned revision.
