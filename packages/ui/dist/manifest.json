@@ -12917,11 +12917,11 @@
       "copy": {
         "directory": "copy/form-builder/",
         "files": {
-          "runtime/register/form-builder.js": "sha256-OT4/Vq06PyX9LOCfMlxpvF+P1hic0oaO0zuecSH0J9M=",
-          "runtime/chunks/form-builder-CC96xFZi.js": "sha256-Hr1OSB4IaRl03hMktzhVqjkG/VKV67Q2npNzyBakpr8=",
+          "runtime/register/form-builder.js": "sha256-YfZIpKa65sRiKcUciizz6ckNCYhvqTmZnsHygIfruCA=",
+          "runtime/chunks/form-builder-aJj3XNmA.js": "sha256-HTnmZWxs4IBlqSq1ah6JfcoD97g6DMhTnXR4rvUcTl8=",
           "runtime/chunks/element-DcrNU9Wh.js": "sha256-K12Hi4AEpZEosnfTD6MzmDSw+hv7REmmrIycBycQhpY=",
           "runtime/chunks/choice-DqwWT5pJ.js": "sha256-PO0KJ2PRfy2FN9q9+VSvDnxi1skgfEZswjJnJcZIakA=",
-          "runtime/chunks/form-builder-Ca4aIlpn.js": "sha256-tUsUt7Zx4+wiVgyqFjp8qbyC8aah2dVHudpT3CEc8+8=",
+          "runtime/chunks/form-builder-DyU0efIK.js": "sha256-bnKvai7pxr+4PiiqeryzqeeX110QjC9N14Hq9F+5Ma4=",
           "runtime/chunks/form-workflow-pkr_lxtL.js": "sha256-rYchPoayYHCn+Cw6g1NpKtLUCKTJh7HlUTW/EfXqI+w=",
           "runtime/chunks/markup-AopKpwOF.js": "sha256-/Dn3cWEmlRQzeQAPVf+C0AooVb1pdIQeNeqd1fQVoPc=",
           "tokens.css": "sha256-GXIjs8Tikj+BbY0W2eFit/wT9dQ71BYN/UFzT/dIe7I=",
@@ -12930,7 +12930,7 @@
           "element.html": "sha256-WUjDiy4tZKp/CS/g5I/hIUQY0Mci0zrItPW5k4K7As4=",
           "index.html": "sha256-640gpCzARRbVwXUct1TM0s5GcegFiYevcWBsg7VSOqI=",
           "README.md": "sha256-MGlPh4CEW6DLecBSj7Ym9ww3NAGe8r5V9uANRpZLY48=",
-          "manifest.json": "sha256-7Swd/6GZQ3VcxIpkAb8InxqTFWjBUIiVhJzRnFRaqrI="
+          "manifest.json": "sha256-aH0i3WXeekoyESavBNSAHJrN4dfkBtHihj41Ar6w/xo="
         }
       }
     },
@@ -28716,7 +28716,11 @@
         "row.ring": "color.interaction.focus.ring",
         "row.bg-selected": "color.interaction.selection.bg",
         "row.text-selected": "color.interaction.selection.text",
-        "row.ring-selected": "color.interaction.focus.ring"
+        "row.ring-selected": "color.interaction.focus.ring",
+        "count.added": "color.status.success.text",
+        "count.removed": "color.status.danger.text",
+        "count.zero": "color.text.muted",
+        "count.text": "color.text.default"
       },
       "status": {
         "implemented": true,
@@ -28749,6 +28753,8 @@
           "color.interaction.selection.text",
           "color.interaction.text-selection.bg",
           "color.interaction.text-selection.text",
+          "color.status.danger.text",
+          "color.status.success.text",
           "color.surface.canvas",
           "color.text.bright",
           "color.text.default",
@@ -28764,12 +28770,15 @@
           "font.family.mono",
           "font.line-height.code",
           "font.line-height.ui-md",
+          "font.line-height.ui-sm",
           "font.size.code",
           "font.size.ui-md",
+          "font.size.ui-sm",
           "font.weight.bold",
           "font.weight.regular",
           "motion.duration.base",
           "radius.none",
+          "space.12",
           "space.2",
           "space.32",
           "space.4",
@@ -28811,6 +28820,7 @@
           "color.primitive.modern.divider",
           "color.primitive.modern.green",
           "color.primitive.modern.hover",
+          "color.primitive.modern.red",
           "color.primitive.paper.90",
           "color.primitive.red.100",
           "color.primitive.red.50",
@@ -28820,6 +28830,8 @@
           "color.primitive.rose.650",
           "color.primitive.rose.700",
           "color.primitive.rose.800",
+          "color.status.danger.text",
+          "color.status.success.text",
           "color.surface.canvas",
           "color.text.bright",
           "color.text.default",
@@ -28835,12 +28847,15 @@
           "font.family.mono",
           "font.line-height.code",
           "font.line-height.ui-md",
+          "font.line-height.ui-sm",
           "font.size.code",
           "font.size.ui-md",
+          "font.size.ui-sm",
           "font.weight.bold",
           "font.weight.regular",
           "motion.duration.base",
           "radius.none",
+          "space.12",
           "space.2",
           "space.32",
           "space.4",
@@ -28963,6 +28978,16 @@
             "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
+          "color.status.danger.text": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          },
+          "color.status.success.text": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          },
           "color.surface.canvas": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -29038,12 +29063,22 @@
             "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
+          "font.line-height.ui-sm": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          },
           "font.size.code": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "font.size.ui-md": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          },
+          "font.size.ui-sm": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
@@ -29064,6 +29099,11 @@
             "decisionIds": []
           },
           "radius.none": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          },
+          "space.12": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
@@ -29105,12 +29145,12 @@
           "runtime/chunks/choice-DqwWT5pJ.js": "sha256-PO0KJ2PRfy2FN9q9+VSvDnxi1skgfEZswjJnJcZIakA=",
           "runtime/chunks/display-l54fb8vw.js": "sha256-xfzo614uMLlSbZc5l+o4vHvrL8yBjQAcV/HJdmPUJ/g=",
           "tokens.css": "sha256-GXIjs8Tikj+BbY0W2eFit/wT9dQ71BYN/UFzT/dIe7I=",
-          "component.css": "sha256-zQ+2X33S+1rlKgj8VvnNJSfS/ujlxlYAFFAC3vC+8MU=",
+          "component.css": "sha256-yVeNf4HRjChQ8s5r8hrKWyBblAWNtpmazszH9GAfu1g=",
           "LICENSE.md": "sha256-qIhhY3s7J0Mo6RsjJ0tLGwDZv4hHq8knuhm+YGjpzh0=",
-          "element.html": "sha256-t7cx4Y+4qhIPiwFbRPz+6U12N/CFATPTfG7/iZf85zs=",
-          "index.html": "sha256-qm8fbs91KUEOm2ss0XShYkbQLzgXVk9OpdrVHfg6Wjg=",
+          "element.html": "sha256-CfRN3RXNgmDHxxyXtIxiQyZNDMUjTwN1JBWSS2hGIt8=",
+          "index.html": "sha256-xRtVBNgqeGQ6exwLalGbQ1B3WC/6QiS+iyxYgMVNKLU=",
           "README.md": "sha256-2/6IFU4JJZ25X3ZvCCwHM1P9pvt3nJHAUfxoS/Ubi/0=",
-          "manifest.json": "sha256-U6pr5952DukC/4onURyS1fMdm2Ws3VNgn5rTzquCOkM="
+          "manifest.json": "sha256-hD1DWWH3NT2yZDas6c0j1czmJBjQ3mMJ011gNpoWSzo="
         }
       }
     },

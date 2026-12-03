@@ -120,6 +120,38 @@
   color: var(--color-text-muted);
 }
 
+/* diff counts: +N uses success text, -N uses danger text, +0/-0 stays muted;
+   the slash and surrounding text stay normal text */
+.diff-view-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-block-start: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-code-bg);
+  border: var(--border-width-default) solid var(--color-border-divider);
+  color: var(--color-text-default);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-ui-sm);
+  line-height: var(--font-line-height-ui-sm);
+}
+
+.diff-view-count {
+  white-space: nowrap;
+}
+
+.diff-view-count-added {
+  color: var(--color-status-success-text);
+}
+
+.diff-view-count-removed {
+  color: var(--color-status-danger-text);
+}
+
+.diff-view-count-zero {
+  color: var(--color-text-muted);
+}
+
 /* word-level: decoration only, never a fill */
 .diff-view-word-added {
   background: transparent;

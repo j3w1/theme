@@ -59,6 +59,10 @@ tokens:
   row.bg-selected: color.interaction.selection.bg
   row.text-selected: color.interaction.selection.text
   row.ring-selected: color.interaction.focus.ring
+  count.added: color.status.success.text
+  count.removed: color.status.danger.text
+  count.zero: color.text.muted
+  count.text: color.text.default
 stateTokens:
   default: { fg: color.text.default, bg: color.code.bg, border: color.border.control }
   hover: { fg: color.text.default, bg: color.interaction.hover.bg }
@@ -88,6 +92,12 @@ contrast:
   - { fg: color.interaction.focus.ring, bg: color.diff.modified.bg, min: 3, kind: ui, state: focus-visible, label: "ring on a modified row" }
   - { fg: color.interaction.focus.ring, bg: color.interaction.selection.bg, min: 3, kind: ui, state: focus-visible, label: "ring on the selected row" }
   - { fg: color.text.link, bg: color.diff.header-bg, label: "fold button text" }
+  - { fg: color.status.success.text, bg: color.code.bg, label: "positive added diff count on canvas" }
+  - { fg: color.status.danger.text, bg: color.code.bg, label: "positive removed diff count on canvas" }
+  - { fg: color.text.muted, bg: color.code.bg, label: "zero diff count on canvas" }
+  - { fg: color.status.success.text, bg: color.surface.default, label: "positive added diff count on default surface" }
+  - { fg: color.status.danger.text, bg: color.surface.default, label: "positive removed diff count on default surface" }
+  - { fg: color.text.muted, bg: color.surface.default, label: "zero diff count on default surface" }
 anatomy:
   - part: root
     description: The table on code.bg inside a 1px border.control box; the caption names the file pair.
@@ -105,6 +115,8 @@ anatomy:
     description: A header row whose button reads "… N unchanged lines" with a chevron; it controls a hidden <tbody> of context rows.
   - part: conflict
     description: The block from <<<<<<< to >>>>>>> inside a 3px double conflict-border; the three marker rows on header-bg in text.bright.
+  - part: count
+    description: Optional diff summary counts (+N / -N) where non-zero additions use status.success.text, non-zero removals use status.danger.text, +0 and -0 stay text.muted, and the slash and surrounding text stay text.default.
 keyboard:
   - key: Tab / Shift+Tab
     action: Moves between the fold buttons and any row the host makes focusable; rows are not stops in a plain table.
@@ -134,6 +146,20 @@ compact: false
 The `+`, `−` and `~` markers are content, present in every state and every
 profile; word-level underlines leave the text contrast untouched.
 
+**Diff markers and counts (D-045).** Whenever a diff count or diff marker is
+shown (`+N/-N`, added/removed line counts, `+/-` markers on diff lines, code
+`▲`/`▼` deltas), the `+` part uses `{color.status.success.text}` and the `-`
+part uses `{color.status.danger.text}`; a zero count (`+0` or `-0`) stays
+muted (`{color.text.muted}`), and the slash and surrounding text stay normal
+text (`{color.text.default}`). Contrast must stay at least AA (`4.5:1`) on
+the canvas and on every surface where the count or marker is used, and a marker
+is never colour alone: the `+`/`-` (or `−`) glyph stays as text. For diff-view
+line markers in the gutter, `{color.diff.added.gutter}` and
+`{color.diff.removed.gutter}` are the sanctioned green and red roles paired with
+the `+`/`−` glyphs and row fills. This rule also applies normatively to any
+diff count outside the `diff-view` component (for example, a file list showing
+`+36/-0`).
+
 ## Anatomy
 
 Root `.diff-view` with `.diff-view-unified`, `-split`, `-word-level` or
@@ -145,7 +171,12 @@ Root `.diff-view` with `.diff-view-unified`, `-split`, `-word-level` or
 `-cell-added` (an empty `-cell-blank` faces an added line); conflict adds
 `-row-ours` and `-row-theirs`. Word spans: `.diff-view-word-added` (2px
 underline in {color.diff.added.emphasis}) and `.diff-view-word-removed`
-(underline plus line-through in {color.diff.removed.emphasis}). Fold:
+(underline plus line-through in {color.diff.removed.emphasis}). Diff count
+summaries use `.diff-view-counts` and `.diff-view-count` in
+`{color.text.default}`, with `.diff-view-count-added` in
+`{color.status.success.text}`, `.diff-view-count-removed` in
+`{color.status.danger.text}` and `.diff-view-count-zero` for `+0`/`-0` in
+`{color.text.muted}`. Fold:
 `.diff-view-fold` with SVG chevron `.diff-view-chevron` and labels
 `-fold-collapsed` and `-fold-expanded`; folded rows are `<tbody
 class="diff-view-folded" hidden>`. Line numbers use {color.text.muted}, not
@@ -174,9 +205,11 @@ read without page overflow. The chevron turns within the motion budget.
 ## Accessibility
 
 Each marker sits in its own cell, so a screen reader announces `+` or `−`
-before the line and monochrome print keeps the distinction. Word-level
-changes use `text-decoration`, never a fill, so row text keeps 4.5:1 on
-every diff fill. The `−` marker is a bold glyph on its own fill and is held
+before the line and monochrome print keeps the distinction. Diff counts retain
+their `+` and `-` glyphs as text and meet the `4.5:1` contrast floor on the
+canvas and panel surfaces, with zero counts kept in `{color.text.muted}`.
+Word-level changes use `text-decoration`, never a fill, so row text keeps 4.5:1
+on every diff fill. The `−` marker is a bold glyph on its own fill and is held
 to the 3:1 graphics floor. Folded rows are `hidden`, not visually clipped,
 so they are not read while collapsed. Conflict markers are the literal
 `<<<<<<<`, `=======` and `>>>>>>>` lines.
@@ -190,8 +223,9 @@ the `diff` group and change with the profile; the markers do not.
 
 ## Non-examples
 
-Red and green fills without `+`/`−`. Word-level changes as a bright fill
-that pushes text below 4.5:1. A removed line in `text.disabled` or struck
-through whole. Collapsed hunks only visually clipped and still read out.
-Purple conflict blocks. Hover that recolours the code text. Round-cornered
-hunk cards. A selected row that drops the marker.
+Red and green fills without `+`/`−`. Diff counts coloured without `+`/`-`
+glyphs, or `+0`/`-0` highlighted in green or red instead of `{color.text.muted}`.
+Word-level changes as a bright fill that pushes text below 4.5:1. A removed line
+in `text.disabled` or struck through whole. Collapsed hunks only visually
+clipped and still read out. Purple conflict blocks. Hover that recolours the
+code text. Round-cornered hunk cards. A selected row that drops the marker.

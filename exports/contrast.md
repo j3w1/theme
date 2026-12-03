@@ -436,6 +436,12 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | ring on a modified row | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.diff.modified.bg` #1f1a0c | 4.10 | 3 | pass |
 | ring on the selected row | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.interaction.selection.bg` #531310 | 3.38 | 3 | pass |
 | fold button text | — | text | `color.text.link` #f73f35 | `color.diff.header-bg` #241010 | 4.94 | 4.5 | pass |
+| positive added diff count on canvas | — | text | `color.status.success.text` #82d9a0 | `color.code.bg` #000000 | 12.38 | 4.5 | pass |
+| positive removed diff count on canvas | — | text | `color.status.danger.text` #f07178 | `color.code.bg` #000000 | 7.34 | 4.5 | pass |
+| zero diff count on canvas | — | text | `color.text.muted` #d4868b | `color.code.bg` #000000 | 7.58 | 4.5 | pass |
+| positive added diff count on default surface | — | text | `color.status.success.text` #82d9a0 | `color.surface.default` #0d0707 | 11.79 | 4.5 | pass |
+| positive removed diff count on default surface | — | text | `color.status.danger.text` #f07178 | `color.surface.default` #0d0707 | 6.98 | 4.5 | pass |
+| zero diff count on default surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
 | disclosure default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
 | disclosure default border | default | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | Primary content | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
