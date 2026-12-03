@@ -82,6 +82,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | bright text on text-selection tint | — | text | `color.text.bright` #ffa2a7 | `color.interaction.text-selection.tint` #480a08 | 8.28 | 4.5 | pass |
 | quote bar on raised surface (decorative; D-043) | — | ui | `color.border.quote-bar` #6e4448 | `color.surface.raised` #140b0b | 2.39 | 3 | waived: decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043) |
 | quote bar on accent surface (decorative; D-043) | — | ui | `color.border.quote-bar` #6e4448 | `color.surface.accent` #3d0c0a | 2.06 | 3 | waived: decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043) |
+| scrollbar thumb on track (D-046) | — | ui | `color.interaction.scrollbar.thumb` #c81a1a | `color.interaction.scrollbar.track` #000000 | 3.62 | 3 | pass |
+| scrollbar thumb hover on track (D-046) | — | ui | `color.interaction.scrollbar.thumb-hover` #e53935 | `color.interaction.scrollbar.track` #000000 | 4.97 | 3 | pass |
 | admin-form default text | default | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | admin-form default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
 | admin-form invalid text | invalid | text | `color.status.danger.text` #f07178 | `color.status.danger.tint` #2b0e0d | 6.27 | 4.5 | pass |
@@ -714,6 +716,17 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | Control boundary | — | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | Button label | — | text | `color.action.secondary.text` #ffa2a7 | `color.surface.default` #0d0707 | 10.45 | 4.5 | pass |
 | Button label on hover | — | text | `color.action.secondary.text` #ffa2a7 | `color.action.secondary.hover-bg` #630f0d | 6.84 | 4.5 | pass |
+| scrollbar default text | default | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
+| scrollbar hover text | hover | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
+| scrollbar active text | active | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
+| scrollbar focus-visible text | focus-visible | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
+| scrollbar focus-visible outline | focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.surface.canvas` #000000 | 10.98 | 3 | pass |
+| Scrollbar thumb on track | default | ui | `color.interaction.scrollbar.thumb` #c81a1a | `color.interaction.scrollbar.track` #000000 | 3.62 | 3 | pass |
+| Scrollbar thumb hover on track | hover | ui | `color.interaction.scrollbar.thumb-hover` #e53935 | `color.interaction.scrollbar.track` #000000 | 4.97 | 3 | pass |
+| Scrollbar thumb active on track | active | ui | `color.interaction.scrollbar.thumb-hover` #e53935 | `color.interaction.scrollbar.track` #000000 | 4.97 | 3 | pass |
+| Container focus ring on canvas | focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.surface.canvas` #000000 | 10.98 | 3 | pass |
+| Region body text on canvas | — | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
+| Region metadata on canvas | — | text | `color.text.muted` #d4868b | `color.surface.canvas` #000000 | 7.58 | 4.5 | pass |
 | search-field default text | default | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | search-field default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
 | search-field hover text | hover | text | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 4.5 | pass |

@@ -43,6 +43,7 @@
 @import './timeline.css';
 @import './chart.css';
 @import './kbd.css';
+@import './scrollbar.css';
 @import './alert.css';
 @import './toast.css';
 @import './progress.css';

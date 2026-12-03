@@ -52,7 +52,7 @@ define(
     }
   }
 );
-define("link field fieldset radio-group segmented-control breadcrumbs skip-link card list description-list badge kbd timeline skeleton loading-indicator progress", "native", "content");
+define("link field fieldset radio-group segmented-control breadcrumbs skip-link card list description-list badge kbd scrollbar timeline skeleton loading-indicator progress", "native", "content");
 define(
   "text-field textarea select checkbox range number-field search-field date-picker time-picker",
   "native",

@@ -106,7 +106,7 @@ and rollback; declared status and import evidence are under
 | Windows 11 native and Windhawk theme | [j3w1-terminal-chrome.json](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/ports/windows/dist/j3w1-terminal-chrome.json) | [download](https://j3w1.github.io/theme/ports/windows/j3w1-terminal-chrome.json) | Use the single pinned ports/windows/install.ps1 lifecycle; chrome changes share its saved rollback. | experimental; import evidence not verified |
 <!-- downloads:end -->
 
-**Build a web app.** Use the official `@j3w1/ui` package: all 67 inventory
+**Build a web app.** Use the official `@j3w1/ui` package: all 68 inventory
 entries as native HTML, typed Custom Elements, per-component imports and
 complete copy distributions. [`docs/ui-consumption.md`](docs/ui-consumption.md)
 covers the package, copy and native mapping routes. For the official
@@ -313,6 +313,7 @@ the sources.
 | `radio-group` | forms-basic | R1 | yes | yes | yes |
 | `range` | forms-basic | R2 | yes | yes | — |
 | `repeater` | forms-advanced | R2 | yes | yes | — |
+| `scrollbar` | display | R1 | yes | yes | — |
 | `search-field` | forms-basic | R1 | yes | yes | — |
 | `segmented-control` | actions | R2 | yes | yes | — |
 | `select` | forms-basic | R1 | yes | yes | yes |

@@ -566,6 +566,6 @@
   "copy": {
     "directory": "copy/time-picker/",
     "manifest": "copy/time-picker/manifest.json",
-    "digest": "sha256-TcJ2Om9JbUuSqc8tT62ZZD64DIGTpMjjVs1ajXYRYNk="
+    "digest": "sha256-nCFDVabRKuJ7foiAorwUlRuna3tbET97+zG1vF4K/rI="
   }
 }

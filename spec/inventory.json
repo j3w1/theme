@@ -46,6 +46,7 @@
     { "id": "timeline", "family": "display", "priority": "R2" },
     { "id": "chart", "family": "display", "priority": "R2" },
     { "id": "kbd", "family": "display", "priority": "R2" },
+    { "id": "scrollbar", "family": "display", "priority": "R1" },
     { "id": "alert", "family": "feedback", "priority": "R1" },
     { "id": "toast", "family": "feedback", "priority": "R1" },
     { "id": "progress", "family": "feedback", "priority": "R1" },

@@ -560,36 +560,36 @@
       "scrollbar": {
         "track": {
           "$value": "{color.primitive.ink.0}",
-          "$description": "D-041 interaction.scrollbar.track: color.primitive.ink.0.",
+          "$description": "True-black scrollbar track (D-046).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-046"
               }
             }
           }
         },
         "thumb": {
-          "$value": "{color.primitive.modern.control}",
-          "$description": "D-041 interaction.scrollbar.thumb: color.primitive.modern.control.",
+          "$value": "{color.primitive.red.650}",
+          "$description": "Red scrollbar thumb at rest (3.62:1 on the true-black track; passes 3:1 non-text floor; D-046).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-046"
               }
             }
           }
         },
         "thumb-hover": {
-          "$value": "{color.primitive.modern.muted}",
-          "$description": "D-041 interaction.scrollbar.thumb-hover: color.primitive.modern.muted.",
+          "$value": "{color.primitive.red.800}",
+          "$description": "Brighter red scrollbar thumb on hover and active drag (4.97:1 on the true-black track; 1.37:1 hover delta vs rest thumb; D-046).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-046"
               }
             }
           }

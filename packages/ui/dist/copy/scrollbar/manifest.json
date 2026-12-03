@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "component": "scrollbar",
+  "version": "4.0.0",
+  "contract": "https://github.com/j3w1/theme/blob/v4.0.0/spec/components/scrollbar.md",
+  "dependencies": [
+    "register/scrollbar.js",
+    "components/scrollbar.js",
+    "chunks/element-DcrNU9Wh.js",
+    "chunks/choice-DqwWT5pJ.js",
+    "chunks/native-D61761VL.js"
+  ],
+  "files": {
+    "runtime/register/scrollbar.js": "sha256-NvAj5MnxqY8wz0TZKmV3nj92BzJaDw12pD8z5qvruQw=",
+    "runtime/components/scrollbar.js": "sha256-bzMqg6cWUKGl82/llC1Y6ZQBxhiopDAHTzLa9vdMva8=",
+    "runtime/chunks/element-DcrNU9Wh.js": "sha256-K12Hi4AEpZEosnfTD6MzmDSw+hv7REmmrIycBycQhpY=",
+    "runtime/chunks/choice-DqwWT5pJ.js": "sha256-PO0KJ2PRfy2FN9q9+VSvDnxi1skgfEZswjJnJcZIakA=",
+    "runtime/chunks/native-D61761VL.js": "sha256-OpLgNJ3+fyz2fjrs+MXXNkgIZfOW56wVOJ3ZbguLteE=",
+    "tokens.css": "sha256-CiXdDIGxImUdNRp59UA5hds84clGbKjCmnDnUu6hX50=",
+    "component.css": "sha256-RYFLwsbwz6j9RSLc4dZBlRQkHezGbt8na3aC1Av54Bw=",
+    "LICENSE.md": "sha256-qIhhY3s7J0Mo6RsjJ0tLGwDZv4hHq8knuhm+YGjpzh0=",
+    "element.html": "sha256-Nqo6sEkAn827VXHMYlkEitSXjJvKUAbXyHoqCV43LPE=",
+    "index.html": "sha256-qjVj2H9tdqKeWLYU4jP/J4wrtXW1ZfyF6cAXKO9u9Vk=",
+    "README.md": "sha256-uXqsTttODYPtNs3rJwXiXXhiN7sJehRpfX5V96/o3PA="
+  }
+}

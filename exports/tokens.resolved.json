@@ -4015,10 +4015,10 @@
           },
           "css": "#000000",
           "aliasOf": "color.primitive.ink.0",
-          "description": "D-041 interaction.scrollbar.track: color.primitive.ink.0.",
+          "description": "True-black scrollbar track (D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -4030,19 +4030,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.5961,
-              0.4353,
-              0.4471
+              0.7843,
+              0.102,
+              0.102
             ],
             "alpha": 1,
-            "hex": "#986f72"
+            "hex": "#c81a1a"
           },
-          "css": "#986f72",
-          "aliasOf": "color.primitive.modern.control",
-          "description": "D-041 interaction.scrollbar.thumb: color.primitive.modern.control.",
+          "css": "#c81a1a",
+          "aliasOf": "color.primitive.red.650",
+          "description": "Red scrollbar thumb at rest (3.62:1 on the true-black track; passes 3:1 non-text floor; D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -4054,19 +4054,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.8314,
-              0.5255,
-              0.5451
+              0.898,
+              0.2235,
+              0.2078
             ],
             "alpha": 1,
-            "hex": "#d4868b"
+            "hex": "#e53935"
           },
-          "css": "#d4868b",
-          "aliasOf": "color.primitive.modern.muted",
-          "description": "D-041 interaction.scrollbar.thumb-hover: color.primitive.modern.muted.",
+          "css": "#e53935",
+          "aliasOf": "color.primitive.red.800",
+          "description": "Brighter red scrollbar thumb on hover and active drag (4.97:1 on the true-black track; 1.37:1 hover delta vs rest thumb; D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -12876,10 +12876,10 @@
           },
           "css": "#000000",
           "aliasOf": "color.primitive.ink.0",
-          "description": "D-041 interaction.scrollbar.track: color.primitive.ink.0.",
+          "description": "True-black scrollbar track (D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -12891,19 +12891,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.5961,
-              0.4353,
-              0.4471
+              0.7843,
+              0.102,
+              0.102
             ],
             "alpha": 1,
-            "hex": "#986f72"
+            "hex": "#c81a1a"
           },
-          "css": "#986f72",
-          "aliasOf": "color.primitive.modern.control",
-          "description": "D-041 interaction.scrollbar.thumb: color.primitive.modern.control.",
+          "css": "#c81a1a",
+          "aliasOf": "color.primitive.red.650",
+          "description": "Red scrollbar thumb at rest (3.62:1 on the true-black track; passes 3:1 non-text floor; D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -12915,19 +12915,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.8314,
-              0.5255,
-              0.5451
+              0.898,
+              0.2235,
+              0.2078
             ],
             "alpha": 1,
-            "hex": "#d4868b"
+            "hex": "#e53935"
           },
-          "css": "#d4868b",
-          "aliasOf": "color.primitive.modern.muted",
-          "description": "D-041 interaction.scrollbar.thumb-hover: color.primitive.modern.muted.",
+          "css": "#e53935",
+          "aliasOf": "color.primitive.red.800",
+          "description": "Brighter red scrollbar thumb on hover and active drag (4.97:1 on the true-black track; 1.37:1 hover delta vs rest thumb; D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -21737,10 +21737,10 @@
           },
           "css": "#000000",
           "aliasOf": "color.primitive.ink.0",
-          "description": "D-041 interaction.scrollbar.track: color.primitive.ink.0.",
+          "description": "True-black scrollbar track (D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
@@ -21752,19 +21752,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.5961,
-              0.4353,
-              0.4471
+              0.7843,
+              0.102,
+              0.102
             ],
             "alpha": 1,
-            "hex": "#986f72"
+            "hex": "#c81a1a"
           },
-          "css": "#986f72",
-          "aliasOf": "color.primitive.modern.control",
-          "description": "D-041 interaction.scrollbar.thumb: color.primitive.modern.control.",
+          "css": "#c81a1a",
+          "aliasOf": "color.primitive.red.650",
+          "description": "Red scrollbar thumb at rest (3.62:1 on the true-black track; passes 3:1 non-text floor; D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
@@ -21776,19 +21776,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.8314,
-              0.5255,
-              0.5451
+              0.898,
+              0.2235,
+              0.2078
             ],
             "alpha": 1,
-            "hex": "#d4868b"
+            "hex": "#e53935"
           },
-          "css": "#d4868b",
-          "aliasOf": "color.primitive.modern.muted",
-          "description": "D-041 interaction.scrollbar.thumb-hover: color.primitive.modern.muted.",
+          "css": "#e53935",
+          "aliasOf": "color.primitive.red.800",
+          "description": "Brighter red scrollbar thumb on hover and active drag (4.97:1 on the true-black track; 1.37:1 hover delta vs rest thumb; D-046).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-046",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

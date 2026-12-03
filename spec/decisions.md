@@ -54,6 +54,7 @@ ordered by topic.
 | D-043 | Dim rose quote and reply bar for Telegram | accepted | 2026-12-01 | owner (Telegram card 250260077: "Bar #6e4448 (darkest)" after 250260076 "Still not dark enough") |
 | D-044 | Dim rose peer-name role for Telegram Desktop received quotes | accepted | 2026-12-01 | owner (Telegram card 250260093: "Names #a3676b (darker)") |
 | D-045 | Diff markers and diff counts use status green/red and muted zero | accepted | 2026-12-02 | owner (j3w1) |
+| D-046 | Black scrollbar track, red thumb and `scrollbar` component | accepted | 2026-12-03 | owner (j3w1 via lead relay D17) |
 
 ### Typography and density
 
@@ -629,6 +630,49 @@ existing approved status and text roles `color.status.success.text`,
 so no new colour or role is needed).
 
 **Status.** accepted · 2026-12-02 · owner (j3w1).
+
+## D-046 Black scrollbar track, red thumb and `scrollbar` component
+
+**Decision.** Standardize the default scrollbar across the theme, `@j3w1/ui` and
+native ports as a true-black track with a red thumb, using existing primitives
+with no new colour minted:
+
+- `color.interaction.scrollbar.track`: `{color.primitive.ink.0}` (`#000000`,
+  unchanged).
+- `color.interaction.scrollbar.thumb`: `{color.primitive.red.650}` (`#c81a1a`,
+  replaces `color.primitive.modern.control` `#986f72`; `3.62:1` on the `#000000`
+  track, passing the `3:1` WCAG 1.4.11 non-text floor).
+- `color.interaction.scrollbar.thumb-hover`: `{color.primitive.red.800}`
+  (`#e53935`, replaces `color.primitive.modern.muted` `#d4868b`; `4.97:1` on the
+  `#000000` track, passing the `3:1` non-text floor; `1.37:1` against the rest
+  thumb as a supplementary hover/active state cue).
+
+Add a first-class `scrollbar` component (`spec/components/scrollbar.md`,
+`spec/components/scrollbar.demo.html`, `site/src/styles/components/scrollbar.css`)
+providing a `.scrollbar` class for opt-in scroll containers using the same
+12px square WebKit contract, `scrollbar-color` / `scrollbar-width: thin`,
+`color-scheme: dark`, and `forced-colors: active` fallback as the page scrollbar
+in `site/src/styles/base.css`. Rule: `spec/foundations.md`, Interaction states;
+`spec/components/scrollbar.md`; contrast ledger in `spec/accessibility.md` and
+`exports/contrast.md`.
+
+**Why.** Owner instruction (j3w1 via lead relay D17): "the default
+scrollbar for j3w1 theme must be a black track and a carefully picked red color
+for the thumb ... let j3w1/theme build its own scrollbar components". Under
+D-041 the scrollbar thumb had drifted to rose-grey (`#986f72` / `#d4868b`) and
+had no component specification or reusable container class. Using the existing
+red control/border (`red.650` `#c81a1a`) and active/focus (`red.800` `#e53935`)
+primitives keeps the scrollbar on-identity, passes WCAG 1.4.11 non-text contrast
+on the true-black track, and requires no new primitive. Rejected: minting a new
+red primitive; keeping rose-grey `#986f72` / `#d4868b`; styling only the root
+`html` scrollbar without a reusable component spec and `.scrollbar` container
+class.
+
+**Status.** accepted · 2026-12-03 · owner (j3w1 via lead relay D17: "the default
+scrollbar for j3w1 theme must be a black track and a carefully picked red color
+for the thumb ... let j3w1/theme build its own scrollbar components").
+Supersedes D-041 for `color.interaction.scrollbar.thumb` and
+`color.interaction.scrollbar.thumb-hover`.
 
 ## D-009 Density modes
 

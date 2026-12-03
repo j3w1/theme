@@ -4,7 +4,7 @@ import { openSpec, rgbToHex } from "../helpers.mjs";
 import { token } from "../tokens.mjs";
 import { readJson } from "../../../scripts/lib/fs.mjs";
 
-const metadataComponents = ["avatar", "button-group", "chart", "command-palette", "compact-dashboard", "description-list", "disclosure", "editor-search", "error-state", "file-browser", "kbd", "popover", "range", "repeater", "segmented-control", "skeleton", "timeline", "tree", "button", "wizard", "search-field", "file-input", "progress", "code-editor"];
+const metadataComponents = ["avatar", "button-group", "chart", "command-palette", "compact-dashboard", "description-list", "disclosure", "editor-search", "error-state", "file-browser", "kbd", "popover", "range", "repeater", "scrollbar", "segmented-control", "skeleton", "timeline", "tree", "button", "wizard", "search-field", "file-input", "progress", "code-editor"];
 for (const id of metadataComponents) {
   const component = await readJson(`exports/components/${id}.json`);
   test(`${id}: its declared state matrix remains available`, verification({

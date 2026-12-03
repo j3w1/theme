@@ -65,6 +65,6 @@ test("the published package carries one distinct substituted id per component", 
       ids.set(id, value);
     }
   }
-  assert.equal(ids.size, 67);
+  assert.equal(ids.size, 68);
   assert.equal(new Set(ids.values()).size, ids.size);
 });

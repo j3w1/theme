@@ -569,6 +569,6 @@
   "copy": {
     "directory": "copy/empty-state/",
     "manifest": "copy/empty-state/manifest.json",
-    "digest": "sha256-k3dk7D7ApxfR8u8kytFxBUp0s4edP+YAkT1AlSkl/Ik="
+    "digest": "sha256-tdpEPOoFX4cn2wrFzjT5hKnlbh/UwUavmXwL+slzXsw="
   }
 }

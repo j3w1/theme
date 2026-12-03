@@ -1,0 +1,49 @@
+j3w1/theme implementation brief — scrollbar
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-YZ++XDjd1IQsddcACuxZRUhd990FpnWcdgwuUV6oa7A=
+pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/scrollbar.json
+spec: spec/components/scrollbar.md  site: https://j3w1.github.io/theme/reference/#c-scrollbar
+maturity: stable  priority: R1
+
+Summary: Standardized true-black track and red thumb scrollbar for the page and opt-in scroll containers.
+
+Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
+Tokens (resolved):
+  root.bg                                 #000000  ({color.surface.canvas})  use
+  root.text                               #e99499  ({color.text.default})  use
+  root.border                             #482b2b  ({color.border.default})  use
+  root.ring                               #ffa2a7  ({color.interaction.focus.ring-container})  use
+  secondary.text                          #d4868b  ({color.text.muted})  use
+  divider.border                          #482b2b  ({color.border.divider})  use
+  track.bg                                #000000  ({color.interaction.scrollbar.track})  use
+  thumb.bg                                #c81a1a  ({color.interaction.scrollbar.thumb})  use
+  thumb.hover-bg                          #e53935  ({color.interaction.scrollbar.thumb-hover})  use
+  dependency.role-border-width-default    1px  ({border.width.default})  use
+  dependency.role-focus-offset-container  -3px  ({focus.offset-container})  use
+  dependency.role-focus-ring-container    2px solid #ffa2a7  ({focus.ring-container})  use
+  dependency.role-radius-none             0px  ({radius.none})  use
+  dependency.role-space-2                 2px  ({space.2})  use
+  dependency.role-space-4                 4px  ({space.4})  use
+  dependency.role-space-8                 8px  ({space.8})  use
+  dependency.role-space-12                12px  ({space.12})  use
+
+States: default, hover, active, focus-visible
+  default: `{color.interaction.scrollbar.thumb}` (`#c81a1a`) thumb on `{color.interaction.scrollbar.track}` (`#000000`) track (meets 3:1 non-text floor). [Native scrollbar geometry and thumb position.]
+  hover: `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor; hover delta vs rest thumb is below 3:1 as a supplementary pointer cue). [Pointer cursor and native scrollbar hit target.]
+  active: `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). [Live scroll position movement.]
+  focus-visible: 2px solid `{color.interaction.focus.ring-container}` ring at `{focus.offset-container}` (`-3px`) on the scrollable region. [Container focus ring and keyboard scrolling.]
+
+Keyboard:
+  Tab: Focuses the scrollable region when it carries tabindex="0", drawing the 2px solid container focus ring.
+  ArrowUp / ArrowDown / ArrowLeft / ArrowRight: Scrolls the focused region incrementally along the matching axis.
+  PageUp / PageDown: Scrolls the focused region by one viewport height.
+  Home / End: Scrolls the focused region to the start or end.
+
+ARIA: Native scrollable region with tabindex="0", role="region" and an accessible name
+Responsive: Bounded to max-width 100% so it never widens the page at 320px or 200% zoom. Vertical scrolling stays inside max-height; two-axis containers scroll horizontally within their own frame without causing page overflow.
+Portability: Apply color-scheme dark, scrollbar-color var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track) and scrollbar-width thin on the document root (base.css) and on any opt-in .scrollbar container, paired with the 12px ::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb (default, :hover, :active) and ::-webkit-scrollbar-corner rules. Reset scrollbar-color to auto under forced-colors active.
+  native: Obsidian: maps --scrollbar-bg, --scrollbar-thumb-bg, --scrollbar-active-thumb-bg and --scrollbar-radius: 0px.
+  native: Windows native and Windhawk: maps ScrollBarTrackFill, ScrollBarThumbBackground/Fill, ScrollBarThumbFillPointerOver/Pressed and native Explorer/PowerToys scrollbar hooks.
+  native: Telegram Android: maps article code scrollbars to color.interaction.scrollbar.thumb; Desktop and hosts without scrollbar hooks keep host scrollbars.
+
+Rules: use only these values; no invented colours; radius 0; borders 1px (2px emphasis); focus is a 1px dashed ring, selection is a fill;
+do not restyle unrelated elements; report deviations per agents/consume.md; record theme.lock.json at the pinned revision.

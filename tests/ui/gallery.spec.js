@@ -11,7 +11,7 @@ test("every packed component variant connects without runtime errors", { annotat
     const cards = [...document.querySelectorAll(".gallery-card")];
     return { ids: [...new Set(cards.map(card => card.dataset.component))], failures: cards.filter(card => card.querySelector(`j3w1-${card.dataset.component}`)?.dataset.j3w1Component !== card.dataset.component).map(card => `${card.dataset.component}/${card.dataset.variant}`) };
   });
-  expect(result.ids).toHaveLength(67);
+  expect(result.ids).toHaveLength(68);
   expect(result.failures).toEqual([]);
   expect(errors).toEqual([]);
 });

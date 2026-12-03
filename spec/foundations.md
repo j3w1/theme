@@ -99,6 +99,7 @@ Every interactive component declares which of these apply and demonstrates every
 | expanded / collapsed | SVG chevron rotated 0 / 90° within the motion budget | `aria-expanded` |
 | current | 2px `border.selected-indicator` and `text.bright` | indicator bar |
 | drop-target / dragging | dashed `interaction.drop-target` border; `interaction.marquee` fill | dashed pattern |
+| scrollbar (D-046) | `interaction.scrollbar.track` (`#000000`) with `interaction.scrollbar.thumb` (`#c81a1a`) and `interaction.scrollbar.thumb-hover` (`#e53935`) on hover/active, meeting the 3:1 non-text floor on the track; 12px square WebKit bar and `scrollbar-width: thin` (`spec/components/scrollbar.md`) | native scroll thumb geometry, keyboard scroll and system colours under `forced-colors: active` |
 
 Rules that apply everywhere:
 

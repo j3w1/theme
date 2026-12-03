@@ -318,34 +318,34 @@
     {
       "target": "Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root@ConsciousStates > Grid > Microsoft.UI.Xaml.Controls.Primitives.Thumb#VerticalThumb",
       "styles": [
-        "Background=#986f72",
-        "Background@Collapsed=#986f72",
-        "Background@Expanded=#d4868b",
-        "Background@CollapsedWithoutAnimation=#986f72",
-        "Background@ExpandedWithoutAnimation=#d4868b"
+        "Background=#c81a1a",
+        "Background@Collapsed=#c81a1a",
+        "Background@Expanded=#e53935",
+        "Background@CollapsedWithoutAnimation=#c81a1a",
+        "Background@ExpandedWithoutAnimation=#e53935"
       ]
     },
     {
       "target": "Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root@CommonStates > Grid > Border#VerticalPanningThumb",
       "styles": [
-        "Background=#986f72",
+        "Background=#c81a1a",
         "Background@Disabled=#0d0707"
       ]
     },
     {
       "target": "Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root@ConsciousStates > Grid > Microsoft.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb",
       "styles": [
-        "Background=#986f72",
-        "Background@Collapsed=#986f72",
-        "Background@Expanded=#d4868b",
-        "Background@CollapsedWithoutAnimation=#986f72",
-        "Background@ExpandedWithoutAnimation=#d4868b"
+        "Background=#c81a1a",
+        "Background@Collapsed=#c81a1a",
+        "Background@Expanded=#e53935",
+        "Background@CollapsedWithoutAnimation=#c81a1a",
+        "Background@ExpandedWithoutAnimation=#e53935"
       ]
     },
     {
       "target": "Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root@CommonStates > Grid > Border#HorizontalPanningThumb",
       "styles": [
-        "Background=#986f72",
+        "Background=#c81a1a",
         "Background@Disabled=#0d0707"
       ]
     },
@@ -385,11 +385,11 @@
     "TextOnAccentFillColorPrimary=#ffa2a7",
     "SystemAccentColor=#e53935",
     "SystemControlHighlightAccentBrush=#e53935",
-    "ScrollBarThumbBackground=#986f72",
-    "ScrollBarPanningThumbBackground=#986f72",
-    "ScrollBarThumbFill=#986f72",
-    "ScrollBarThumbFillPointerOver=#d4868b",
-    "ScrollBarThumbFillPressed=#d4868b",
+    "ScrollBarThumbBackground=#c81a1a",
+    "ScrollBarPanningThumbBackground=#c81a1a",
+    "ScrollBarThumbFill=#c81a1a",
+    "ScrollBarThumbFillPointerOver=#e53935",
+    "ScrollBarThumbFillPressed=#e53935",
     "ScrollBarThumbFillDisabled=#0d0707",
     "ScrollBarPanningThumbBackgroundDisabled=#0d0707",
     "ScrollBarThumbBorderBrush=#000000",

@@ -55,3 +55,15 @@ test("waiver reasons carry no computed ratios that can become stale", () => {
   }
 });
 
+test("D-046 scrollbar component and contrast pairs use black track and red thumb", () => {
+  const scrollbar = byId.get("scrollbar");
+  assert.ok(scrollbar, "scrollbar component is registered");
+  assert.equal(scrollbar.tokens["track.bg"], "color.interaction.scrollbar.track");
+  assert.equal(scrollbar.tokens["thumb.bg"], "color.interaction.scrollbar.thumb");
+  assert.equal(scrollbar.tokens["thumb.hover-bg"], "color.interaction.scrollbar.thumb-hover");
+  const thumbPair = pairs.find(pair => pair.source === "scrollbar" && pair.fgPath === "color.interaction.scrollbar.thumb" && pair.bgPath === "color.interaction.scrollbar.track");
+  const hoverPair = pairs.find(pair => pair.source === "scrollbar" && pair.fgPath === "color.interaction.scrollbar.thumb-hover" && pair.bgPath === "color.interaction.scrollbar.track");
+  assert.ok(thumbPair && thumbPair.pass && thumbPair.waiver === null, "scrollbar thumb on track passes without waiver");
+  assert.ok(hoverPair && hoverPair.pass && hoverPair.waiver === null, "scrollbar thumb hover on track passes without waiver");
+});
+

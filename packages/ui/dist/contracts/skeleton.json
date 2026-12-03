@@ -279,6 +279,6 @@
   "copy": {
     "directory": "copy/skeleton/",
     "manifest": "copy/skeleton/manifest.json",
-    "digest": "sha256-R1y4o4/Po5vESdDsTwkW9v03xNEBm+0fpk8xKyBnVy0="
+    "digest": "sha256-uWp034nOse7mAeJXz85Y2k9d8Taj1ceQPvs6kviP/+g="
   }
 }

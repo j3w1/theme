@@ -24,11 +24,11 @@
       "total": 11
     },
     "display": {
-      "specified": 11,
-      "demonstrated": 11,
+      "specified": 12,
+      "demonstrated": 12,
       "tested": 1,
       "testImplemented": 1,
-      "total": 11
+      "total": 12
     },
     "navigation": {
       "specified": 10,
@@ -530,6 +530,16 @@
     "repeater": {
       "family": "forms-advanced",
       "priority": "R2",
+      "maturity": "stable",
+      "specified": true,
+      "demonstrated": true,
+      "tested": false,
+      "testImplemented": false,
+      "states": 4
+    },
+    "scrollbar": {
+      "family": "display",
+      "priority": "R1",
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,

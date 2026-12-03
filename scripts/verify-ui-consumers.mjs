@@ -24,7 +24,7 @@ const binary = (name, args) => execFileSync(process.execPath, [path.join(root, "
 binary("typescript/bin/tsc", ["-p", "tsconfig.json"]);
 // Exercise real ESM exports in Node; declaration checking alone cannot detect
 // an application bundler accidentally dropping public library exports.
-execFileSync(process.execPath, ["--input-type=module", "-e", "import * as ui from '@j3w1/ui'; import { mountBuilder } from '@j3w1/ui/enhance/form-builder'; import { mountWorkflow } from '@j3w1/ui/enhance/form-workflow'; if(Object.keys(ui).length!==67 || typeof mountBuilder!=='function' || typeof mountWorkflow!=='function') throw new Error('Missing packed public exports');"], { cwd: root, stdio: "pipe" });
+execFileSync(process.execPath, ["--input-type=module", "-e", "import * as ui from '@j3w1/ui'; import { mountBuilder } from '@j3w1/ui/enhance/form-builder'; import { mountWorkflow } from '@j3w1/ui/enhance/form-workflow'; if(Object.keys(ui).length!==68 || typeof mountBuilder!=='function' || typeof mountWorkflow!=='function') throw new Error('Missing packed public exports');"], { cwd: root, stdio: "pipe" });
 binary("vite/bin/vite.js", ["build"]);
 binary("astro/bin/astro.mjs", ["build"]);
 // Copy consumption runs the installed CLI and uses only its packed dependency closure.
