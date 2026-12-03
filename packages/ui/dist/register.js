@@ -43,6 +43,7 @@ import "./register/data-table.js";
 import "./register/timeline.js";
 import "./register/chart.js";
 import "./register/kbd.js";
+import "./register/scrollbar.js";
 import "./register/alert.js";
 import "./register/toast.js";
 import "./register/progress.js";

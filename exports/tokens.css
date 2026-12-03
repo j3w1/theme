@@ -170,8 +170,8 @@
   --color-interaction-marquee: rgb(145 20 16 / 12%);
   --color-interaction-drop-target: #e53935;
   --color-interaction-scrollbar-track: #000000;
-  --color-interaction-scrollbar-thumb: #986f72;
-  --color-interaction-scrollbar-thumb-hover: #d4868b;
+  --color-interaction-scrollbar-thumb: #c81a1a;
+  --color-interaction-scrollbar-thumb-hover: #e53935;
   --color-action-primary-bg: #7d1310;
   --color-action-primary-text: #ffa2a7;
   --color-action-primary-hover-bg: #911410;

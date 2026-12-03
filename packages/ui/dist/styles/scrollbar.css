@@ -1,0 +1,138 @@
+j3w1-scrollbar { display: block; }
+j3w1-scrollbar {
+  color-scheme: dark;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-default);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-ui-md);
+  line-height: var(--font-line-height-ui-md);
+}
+j3w1-scrollbar, j3w1-scrollbar *, j3w1-scrollbar *::before, j3w1-scrollbar *::after { box-sizing: border-box; }
+j3w1-scrollbar :where(button, input, select, textarea):where(:not([class])) { font: inherit; }
+j3w1-scrollbar ::selection {
+  background: var(--color-interaction-text-selection-bg);
+  color: var(--color-interaction-text-selection-text);
+}
+j3w1-scrollbar .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+j3w1-scrollbar .scrollbar {
+  box-sizing: border-box;
+  color-scheme: dark;
+  display: block;
+  max-width: 100%;
+  max-height: calc(var(--font-size-ui-md) * 11);
+  overflow: auto;
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-surface-canvas);
+  color: var(--color-text-default);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-none);
+  scrollbar-color: var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track);
+  scrollbar-width: thin;
+}
+
+j3w1-scrollbar .scrollbar:focus-visible {
+  outline: var(--focus-ring-container);
+  outline-offset: var(--focus-offset-container);
+}
+@supports not (scrollbar-color: auto) {
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-track {
+    background: var(--color-interaction-scrollbar-track);
+  }
+
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-interaction-scrollbar-thumb);
+    border: var(--space-2) solid var(--color-interaction-scrollbar-track);
+    border-radius: var(--radius-none);
+  }
+
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb:hover,
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-thumb:active {
+    background: var(--color-interaction-scrollbar-thumb-hover);
+  }
+
+  j3w1-scrollbar .scrollbar::-webkit-scrollbar-corner {
+    background: var(--color-interaction-scrollbar-track);
+  }
+}
+
+j3w1-scrollbar .scrollbar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+j3w1-scrollbar .scrollbar-wide {
+  min-width: calc(var(--font-size-ui-md) * 44);
+}
+
+j3w1-scrollbar .scrollbar-item {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-width-default) solid var(--color-border-divider);
+}
+
+j3w1-scrollbar .scrollbar-item:last-child {
+  border-bottom: 0;
+}
+
+j3w1-scrollbar .scrollbar-meta {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+@media (forced-colors: active) {
+  j3w1-scrollbar .scrollbar {
+    scrollbar-color: auto;
+  }
+
+  j3w1-scrollbar .scrollbar:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+j3w1-scrollbar [hidden] { display: none !important; }
+j3w1-scrollbar .j3w1-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+j3w1-scrollbar .j3w1-readonly-text { white-space: pre; overflow: auto; font: inherit; }
+j3w1-scrollbar dialog.dialog:modal, j3w1-scrollbar dialog.command-palette-dialog:modal {
+  position: fixed; inset: 0; margin: auto;
+  max-width: calc(100vw - var(--space-32)); max-height: calc(100dvh - var(--space-32)); overflow: auto;
+}
+j3w1-scrollbar dialog.drawer:modal { position: fixed; inset-block: 0; margin-block: 0; max-height: 100dvh; height: 100dvh; overflow: auto; }
+j3w1-scrollbar dialog.drawer-start:modal { inset-inline-start: 0; inset-inline-end: auto; margin-inline: 0; }
+j3w1-scrollbar dialog.drawer-end:modal { inset-inline-end: 0; inset-inline-start: auto; margin-inline: 0; }
+j3w1-scrollbar .menu-list, j3w1-scrollbar .combobox-listbox, j3w1-scrollbar .tooltip-popup, j3w1-scrollbar .popover-panel { z-index: var(--z-popover); }
+j3w1-scrollbar .tooltip-popup:not([hidden]) { display: block; width: max-content; max-width: min(calc(var(--font-size-ui-md) * 24), calc(100vw - var(--space-32))); }
+j3w1-scrollbar .combobox-option[aria-selected=true] { background: var(--color-interaction-selection-bg); color: var(--color-interaction-selection-text); }
+j3w1-scrollbar .menu-list [role=menu] { min-width: calc(var(--font-size-ui-md) * 10); }
+j3w1-scrollbar [data-tree-toggle] { border: 0; padding: 0 var(--space-4); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+j3w1-scrollbar .file-input-zone[data-dragging=true] { outline: var(--border-width-emphasis) dashed var(--color-interaction-drop-target); }
+j3w1-scrollbar .data-table-resize { cursor: col-resize; touch-action: none; }
+j3w1-scrollbar .wizard-panel[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  j3w1-scrollbar, j3w1-scrollbar * { scroll-behavior: auto; animation: none; transition: none; }
+}
+@media (forced-colors: active) {
+  j3w1-scrollbar .chart-series { fill: CanvasText; stroke: CanvasText; }
+  j3w1-scrollbar [aria-selected=true] { border-inline-start: var(--border-width-emphasis) solid Highlight; }
+}

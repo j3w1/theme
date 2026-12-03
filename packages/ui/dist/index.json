@@ -317,6 +317,13 @@
       "examples": "examples/kbd.json"
     },
     {
+      "id": "scrollbar",
+      "name": "Scrollbar",
+      "maturity": "stable",
+      "contract": "contracts/scrollbar.json",
+      "examples": "examples/scrollbar.json"
+    },
+    {
       "id": "alert",
       "name": "Alert",
       "maturity": "stable",

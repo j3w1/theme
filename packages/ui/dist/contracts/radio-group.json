@@ -419,6 +419,6 @@
   "copy": {
     "directory": "copy/radio-group/",
     "manifest": "copy/radio-group/manifest.json",
-    "digest": "sha256-ZeM5sck4cR63zKbM1jYrKfwaFpnNNmBzFi7dnOo7Uws="
+    "digest": "sha256-V1jro0ihdUI27lreE3qDDM8UR9G0QKo8DQ3iTu8QuXY="
   }
 }

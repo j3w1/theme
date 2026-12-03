@@ -621,6 +621,6 @@
   "copy": {
     "directory": "copy/file-input/",
     "manifest": "copy/file-input/manifest.json",
-    "digest": "sha256-LIPiMHHxenaVp2/ql8QT+bqLp+ohkcw2xzRqPQT0Fd4="
+    "digest": "sha256-/+u2dkcOt3tVw+BlN43L/i5DWzvmXkoWC6CFkuEvFFw="
   }
 }

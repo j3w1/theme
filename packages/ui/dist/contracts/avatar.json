@@ -273,6 +273,6 @@
   "copy": {
     "directory": "copy/avatar/",
     "manifest": "copy/avatar/manifest.json",
-    "digest": "sha256-w7V32FXmWQi6J7Jga7XPnxEM0/hUHNmmjJD3up4kGBo="
+    "digest": "sha256-SVtxQ6/25p37E7BpV0qo70+T8vyrDi/BuFDdD0SZH2k="
   }
 }

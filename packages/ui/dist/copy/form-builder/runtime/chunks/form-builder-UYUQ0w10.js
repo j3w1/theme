@@ -69,7 +69,7 @@ var identity_default = {
 	name: "j3w1-theme",
 	version: "4.0.0",
 	profile: "default",
-	sourceDigest: "sha256-289/EqswYZS4x10QnQnYxLSxLS/LKKL34u8CzfVDHeI="
+	sourceDigest: "sha256-6GQZwXPEb1w6pGqBf/YHmR1c4A8KlL20fj7NH2Gyzq4="
 };
 // packages/ui/src/internal/form-builder.js
 var templates = {

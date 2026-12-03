@@ -322,6 +322,6 @@
   "copy": {
     "directory": "copy/link/",
     "manifest": "copy/link/manifest.json",
-    "digest": "sha256-qwo1Gk8w9wt/4HcqIKk7dSRqPA7Sn1wYTK1CljWb1uM="
+    "digest": "sha256-fMHS9ikStAWkSSfvTbWuQStkibaD9Ysa1wVnhuxFhMo="
   }
 }

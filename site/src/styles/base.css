@@ -31,18 +31,32 @@ body {
   color: var(--color-interaction-text-selection-text);
 }
 
-::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
+/* Engines with the standard scrollbar-color ignore ::-webkit-scrollbar, so the
+   pseudo-element rules apply only where the standard property is missing. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-interaction-scrollbar-thumb);
-  border: 2px solid var(--color-interaction-scrollbar-track);
-}
+  ::-webkit-scrollbar-track {
+    background: var(--color-interaction-scrollbar-track);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-interaction-scrollbar-thumb-hover);
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-interaction-scrollbar-thumb);
+    border: var(--space-2) solid var(--color-interaction-scrollbar-track);
+    border-radius: var(--radius-none);
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--color-interaction-scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--color-interaction-scrollbar-track);
+  }
 }
 
 h1,
@@ -262,6 +276,10 @@ svg {
 }
 
 @media (forced-colors: active) {
+  html {
+    scrollbar-color: auto;
+  }
+
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,

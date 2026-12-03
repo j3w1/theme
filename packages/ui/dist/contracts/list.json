@@ -394,6 +394,6 @@
   "copy": {
     "directory": "copy/list/",
     "manifest": "copy/list/manifest.json",
-    "digest": "sha256-hVl6t+LCYKDIBwVCxnVle7ocWdb0u099lcewDYcdWc8="
+    "digest": "sha256-X1SW/MEejwUQ7MMQpURStbjbCaRK7GjXXRLCokLEB+Y="
   }
 }

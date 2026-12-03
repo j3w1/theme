@@ -1,0 +1,92 @@
+/* scrollbar — opt-in scrollable container carrying the D-046 black track and
+   red thumb contract. Every colour comes from semantic tokens. */
+
+.scrollbar {
+  box-sizing: border-box;
+  color-scheme: dark;
+  display: block;
+  max-width: 100%;
+  max-height: 11rem;
+  overflow: auto;
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-surface-canvas);
+  color: var(--color-text-default);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-none);
+  scrollbar-color: var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track);
+  scrollbar-width: thin;
+}
+
+.scrollbar:focus-visible,
+[data-state-focus-visible] .scrollbar {
+  outline: var(--focus-ring-container);
+  outline-offset: var(--focus-offset-container);
+}
+
+/* Chromium and Firefox implement scrollbar-color, which disables the
+   ::-webkit-scrollbar pseudo-elements, so they apply only without it. */
+@supports not (scrollbar-color: auto) {
+  .scrollbar::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  .scrollbar::-webkit-scrollbar-track {
+    background: var(--color-interaction-scrollbar-track);
+  }
+
+  .scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-interaction-scrollbar-thumb);
+    border: var(--space-2) solid var(--color-interaction-scrollbar-track);
+    border-radius: var(--radius-none);
+  }
+
+  .scrollbar::-webkit-scrollbar-thumb:hover,
+  .scrollbar::-webkit-scrollbar-thumb:active,
+  [data-state-hover] .scrollbar::-webkit-scrollbar-thumb,
+  [data-state-active] .scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-interaction-scrollbar-thumb-hover);
+  }
+
+  .scrollbar::-webkit-scrollbar-corner {
+    background: var(--color-interaction-scrollbar-track);
+  }
+}
+
+.scrollbar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.scrollbar-wide {
+  min-width: 44rem;
+}
+
+.scrollbar-item {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-width-default) solid var(--color-border-divider);
+}
+
+.scrollbar-item:last-child {
+  border-bottom: 0;
+}
+
+.scrollbar-meta {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+@media (forced-colors: active) {
+  .scrollbar {
+    scrollbar-color: auto;
+  }
+
+  .scrollbar:focus-visible,
+  [data-state-focus-visible] .scrollbar {
+    outline-color: Highlight;
+  }
+}

@@ -9,7 +9,7 @@ Pin a tag or commit and use the same revision for every file. Never read `main`.
 - [Reading protocol](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/agents/consume.md): the seven steps, what you may not do, the lock and report formats
 - [Manifest](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/theme.json): profiles, entry points, export paths
 - [Compact spec](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/theme.compact.md): approved values, state rules, ten component briefs
-- [Implementation index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/packages/ui/dist/index.json): bounded discovery for all 67 official implementations
+- [Implementation index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/packages/ui/dist/index.json): bounded discovery for all 68 official implementations
 - [Consumption guide](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/docs/ui-consumption.md): package, copy and mapping modes in HTML, Vue, React and Astro
 - [Implementation manifest](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/packages/ui/dist/manifest.json): APIs, dependency closures, copy file digests and canonical links; actual execution evidence is separate
 

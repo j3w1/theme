@@ -627,6 +627,6 @@
   "copy": {
     "directory": "copy/file-browser/",
     "manifest": "copy/file-browser/manifest.json",
-    "digest": "sha256-dBZhE3HBDmp2MW0S3vCBuXooDYIr4DLU9DH/KUX9CAs="
+    "digest": "sha256-j5k0WC93dT5a0T5NPkNcNiDezaJ4B2LnwOCtlwOTteA="
   }
 }

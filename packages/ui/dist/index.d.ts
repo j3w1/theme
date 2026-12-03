@@ -43,6 +43,7 @@ export { J3w1DataTable } from './components/data-table.js';
 export { J3w1Timeline } from './components/timeline.js';
 export { J3w1Chart } from './components/chart.js';
 export { J3w1Kbd } from './components/kbd.js';
+export { J3w1Scrollbar } from './components/scrollbar.js';
 export { J3w1Alert } from './components/alert.js';
 export { J3w1Toast } from './components/toast.js';
 export { J3w1Progress } from './components/progress.js';

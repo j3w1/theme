@@ -700,6 +700,6 @@
   "copy": {
     "directory": "copy/dialog/",
     "manifest": "copy/dialog/manifest.json",
-    "digest": "sha256-qCFymzjU9WpixB9fQfQqLEplGX+QFOyLiY0Iq6qKlyE="
+    "digest": "sha256-w95crpylz7KG0l0kXxyLObUK1LV008DXvH9GmxTM274="
   }
 }

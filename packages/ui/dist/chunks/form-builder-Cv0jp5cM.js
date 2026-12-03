@@ -1,5 +1,5 @@
 import { t as J3w1Element } from "./element-DcrNU9Wh.js";
-import { t as mountBuilder } from "./form-builder-DyU0efIK.js";
+import { t as mountBuilder } from "./form-builder-UYUQ0w10.js";
 // packages/ui/src/behaviors/form-builder.js
 function formBuilder(root, { signal }) {
 	const editor = root.querySelector("[data-builder]");
@@ -21,7 +21,7 @@ function formBuilder(root, { signal }) {
 var J3w1FormBuilder = class extends J3w1Element {
 	static componentId = "form-builder";
 	static version = "4.0.0";
-	static implementationId = "sha256-FMfgnP0qN4N2bcfPnmpNfENTJNDIIvUQHBV4SaPKjgw=";
+	static implementationId = "sha256-M8ZByeWYzzqjw7oAx/l2JS86/sNnrA6sRAk4o4Hs/JY=";
 	static connect = formBuilder;
 	static upgradeProperties = [
 		"disabled",

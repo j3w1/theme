@@ -580,6 +580,6 @@
   "copy": {
     "directory": "copy/date-picker/",
     "manifest": "copy/date-picker/manifest.json",
-    "digest": "sha256-q14E7JksYmzqcd8JS+JWYyFVSvghoQaa/O3UrnYJDK4="
+    "digest": "sha256-FENuY9XRgiC+trTvEeWAozvchBpFme3SPVsho7/4M88="
   }
 }

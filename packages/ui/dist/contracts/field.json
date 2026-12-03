@@ -372,6 +372,6 @@
   "copy": {
     "directory": "copy/field/",
     "manifest": "copy/field/manifest.json",
-    "digest": "sha256-Hvo5vP408hXZ8oDZjJx7ClyF9BWl/M9qTBsQxROmghw="
+    "digest": "sha256-U04vEyjpHWGxzRdLgSKHoywLk/2b4+t8Ufs5EN6lZdw="
   }
 }

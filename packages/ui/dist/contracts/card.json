@@ -376,6 +376,6 @@
   "copy": {
     "directory": "copy/card/",
     "manifest": "copy/card/manifest.json",
-    "digest": "sha256-3uBkrPlzZW4Nj0XhY01XsrhlsUT1FoqvYw+IdPzsToI="
+    "digest": "sha256-qNke+uCwa9+RU4W5jHcBfLrLcSYc4TOQjQMlQGcAm2s="
   }
 }
