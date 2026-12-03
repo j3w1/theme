@@ -93,9 +93,9 @@ anatomy:
   - part: root
     description: Scrollable container carrying .scrollbar, color-scheme dark, scrollbar-color and scrollbar-width thin, plus tabindex="0", role="region" and an accessible name so keyboard users can scroll it.
   - part: track
-    description: True-black scrollbar gutter (color.interaction.scrollbar.track, #000000), 12px wide/tall in WebKit engines.
+    description: True-black scrollbar gutter (color.interaction.scrollbar.track, #000000), 12px wide/tall only in engines without scrollbar-color; elsewhere the host draws a thin bar with this colour.
   - part: thumb
-    description: Square red draggable thumb (color.interaction.scrollbar.thumb, #c81a1a at rest; color.interaction.scrollbar.thumb-hover, #e53935 on hover and active drag) inset by a 2px track border with zero radius.
+    description: Square red draggable thumb (color.interaction.scrollbar.thumb, #c81a1a at rest; color.interaction.scrollbar.thumb-hover, #e53935 on hover and active drag where the engine exposes thumb states) inset by a 2px track border with zero radius in the ::-webkit-scrollbar branch.
   - part: corner
     description: Two-axis intersection filled with color.interaction.scrollbar.track so no light native square appears.
 keyboard:
@@ -113,7 +113,7 @@ portability:
   nativeFallbacks:
     - "Obsidian: maps --scrollbar-bg, --scrollbar-thumb-bg, --scrollbar-active-thumb-bg and --scrollbar-radius: 0px."
     - "Windows native and Windhawk: maps ScrollBarTrackFill, ScrollBarThumbBackground/Fill, ScrollBarThumbFillPointerOver/Pressed and native Explorer/PowerToys scrollbar hooks."
-    - "Telegram: Android maps article code scrollbars and Desktop maps scrollBarBg, scrollBarBgOver, scrollBg, scrollBgOver and the history counterparts to the scrollbar roles (ports/telegram/mapping.json); hosts without scrollbar hooks keep host scrollbars."
+    - "Telegram: only Android article code scrollbars take color.interaction.scrollbar.thumb. Desktop scrollBarBg, scrollBarBgOver, scrollBg, scrollBgOver and the history counterparts are mapped to color.interaction.marquee, and the track and thumb-hover roles have no separate Telegram hook (ports/telegram/capabilities.json). Hosts without scrollbar hooks keep host scrollbars."
 fixtures:
   - FX-320
   - FX-360
@@ -162,16 +162,17 @@ mechanics.
   `{color.interaction.scrollbar.track}` (`#000000`); `::-webkit-scrollbar-thumb`
   takes `{color.interaction.scrollbar.thumb}` (`#c81a1a`) with a `2px`
   `{color.interaction.scrollbar.track}` border and `{radius.none}` (`0px`).
-- Hovering or dragging the thumb (`:hover`, `:active`) shifts the thumb to
-  `{color.interaction.scrollbar.thumb-hover}` (`#e53935`).
+- In that branch only, hovering or dragging the thumb (`:hover`, `:active`)
+  shifts the thumb to `{color.interaction.scrollbar.thumb-hover}` (`#e53935`).
+  Engines with `scrollbar-color` keep the rest thumb in every state.
 
 ## States
 
 | State | Visual | Non-colour channel |
 | --- | --- | --- |
 | default | `{color.interaction.scrollbar.thumb}` (`#c81a1a`) thumb on `{color.interaction.scrollbar.track}` (`#000000`) track (meets 3:1 non-text floor). | Native scrollbar geometry and thumb position. |
-| hover | `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor; hover delta vs rest thumb is below 3:1 as a supplementary pointer cue). | Pointer cursor and native scrollbar hit target. |
-| active | `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). | Live scroll position movement. |
+| hover | Where the engine exposes thumb states (the `::-webkit-scrollbar` branch): `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor; hover delta vs rest thumb is below 3:1 as a supplementary pointer cue). | Pointer cursor and native scrollbar hit target. |
+| active | Same limit as hover: `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). | Live scroll position movement. |
 | focus-visible | 2px solid `{color.interaction.focus.ring-container}` ring at `{focus.offset-container}` (`-3px`) on the scrollable region. | Container focus ring and keyboard scrolling. |
 
 ## Keyboard

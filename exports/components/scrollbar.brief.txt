@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — scrollbar
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-Wqs4II8sfBEWa5m5sHwboHcV+yxuFVDqylfvIi4eZ6o=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-FqaP5TEXVvQZLaSQZLvB+CTPFmDbBf1EnTHewhee/EY=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/scrollbar.json
 spec: spec/components/scrollbar.md  site: https://j3w1.github.io/theme/reference/#c-scrollbar
 maturity: stable  priority: R1
@@ -28,8 +28,8 @@ Tokens (resolved):
 
 States: default, hover, active, focus-visible
   default: `{color.interaction.scrollbar.thumb}` (`#c81a1a`) thumb on `{color.interaction.scrollbar.track}` (`#000000`) track (meets 3:1 non-text floor). [Native scrollbar geometry and thumb position.]
-  hover: `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor; hover delta vs rest thumb is below 3:1 as a supplementary pointer cue). [Pointer cursor and native scrollbar hit target.]
-  active: `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). [Live scroll position movement.]
+  hover: Where the engine exposes thumb states (the `::-webkit-scrollbar` branch): `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor; hover delta vs rest thumb is below 3:1 as a supplementary pointer cue). [Pointer cursor and native scrollbar hit target.]
+  active: Same limit as hover: `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). [Live scroll position movement.]
   focus-visible: 2px solid `{color.interaction.focus.ring-container}` ring at `{focus.offset-container}` (`-3px`) on the scrollable region. [Container focus ring and keyboard scrolling.]
 
 Keyboard:
@@ -43,7 +43,7 @@ Responsive: Bounded to max-width 100% so it never widens the page at 320px or 20
 Portability: Apply color-scheme dark, scrollbar-color var(--color-interaction-scrollbar-thumb) var(--color-interaction-scrollbar-track) and scrollbar-width thin on the document root (base.css) and on any opt-in .scrollbar container, with the 12px ::-webkit-scrollbar, ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb (default, :hover, :active) and ::-webkit-scrollbar-corner rules inside an @supports not scrollbar-color block, because engines that implement scrollbar-color ignore the pseudo-elements. Reset scrollbar-color to auto under forced-colors active.
   native: Obsidian: maps --scrollbar-bg, --scrollbar-thumb-bg, --scrollbar-active-thumb-bg and --scrollbar-radius: 0px.
   native: Windows native and Windhawk: maps ScrollBarTrackFill, ScrollBarThumbBackground/Fill, ScrollBarThumbFillPointerOver/Pressed and native Explorer/PowerToys scrollbar hooks.
-  native: Telegram: Android maps article code scrollbars and Desktop maps scrollBarBg, scrollBarBgOver, scrollBg, scrollBgOver and the history counterparts to the scrollbar roles (ports/telegram/mapping.json); hosts without scrollbar hooks keep host scrollbars.
+  native: Telegram: only Android article code scrollbars take color.interaction.scrollbar.thumb. Desktop scrollBarBg, scrollBarBgOver, scrollBg, scrollBgOver and the history counterparts are mapped to color.interaction.marquee, and the track and thumb-hover roles have no separate Telegram hook (ports/telegram/capabilities.json). Hosts without scrollbar hooks keep host scrollbars.
 
 Rules: use only these values; no invented colours; radius 0; borders 1px (2px emphasis); focus is a 1px dashed ring, selection is a fill;
 do not restyle unrelated elements; report deviations per agents/consume.md; record theme.lock.json at the pinned revision.

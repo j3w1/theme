@@ -12917,11 +12917,11 @@
       "copy": {
         "directory": "copy/form-builder/",
         "files": {
-          "runtime/register/form-builder.js": "sha256-NRE561u1w7bAST1CGO8IyKaw1VtY9Rb4ZzpIgkHJP2M=",
-          "runtime/chunks/form-builder-AFVITWi1.js": "sha256-KB0s12y8YI8Xz1wIHHd57iNREq97BTjduZuzU9At0aI=",
+          "runtime/register/form-builder.js": "sha256-eFrUdEVR0CC8esmqwKjaqKrvGbJxt4/vAqgbQkxbH0g=",
+          "runtime/chunks/form-builder-Cv0jp5cM.js": "sha256-fgnZmhEI9w/VYJz6Dleg/WNGvyW+GIyzr5BI0T32iHI=",
           "runtime/chunks/element-DcrNU9Wh.js": "sha256-K12Hi4AEpZEosnfTD6MzmDSw+hv7REmmrIycBycQhpY=",
           "runtime/chunks/choice-DqwWT5pJ.js": "sha256-PO0KJ2PRfy2FN9q9+VSvDnxi1skgfEZswjJnJcZIakA=",
-          "runtime/chunks/form-builder-DJ4X6jST.js": "sha256-ZRGWRtq0kcdOcbshPKyBCyTud9eTooVXISdFLxYpDsU=",
+          "runtime/chunks/form-builder-UYUQ0w10.js": "sha256-GVj/Yo7OGJeSLOZjVeswJr+wzhzeOabq4TNS3Vznb48=",
           "runtime/chunks/form-workflow-pkr_lxtL.js": "sha256-rYchPoayYHCn+Cw6g1NpKtLUCKTJh7HlUTW/EfXqI+w=",
           "runtime/chunks/markup-AopKpwOF.js": "sha256-/Dn3cWEmlRQzeQAPVf+C0AooVb1pdIQeNeqd1fQVoPc=",
           "tokens.css": "sha256-CiXdDIGxImUdNRp59UA5hds84clGbKjCmnDnUu6hX50=",
@@ -12930,7 +12930,7 @@
           "element.html": "sha256-WUjDiy4tZKp/CS/g5I/hIUQY0Mci0zrItPW5k4K7As4=",
           "index.html": "sha256-640gpCzARRbVwXUct1TM0s5GcegFiYevcWBsg7VSOqI=",
           "README.md": "sha256-MGlPh4CEW6DLecBSj7Ym9ww3NAGe8r5V9uANRpZLY48=",
-          "manifest.json": "sha256-Is3jPFyXNnl94M11p9vvO9ptdAJOLE+SuhEQUPLWTLY="
+          "manifest.json": "sha256-G3yNvKnfGspUhaRnoAjnvJoKLqx3Ww7zcXx/grveCnI="
         }
       }
     },

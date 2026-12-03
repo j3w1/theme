@@ -634,7 +634,7 @@ so no new colour or role is needed).
 ## D-046 Black scrollbar track, red thumb and `scrollbar` component
 
 **Decision.** Standardize the default scrollbar across the theme, `@j3w1/ui` and
-the native ports whose mappings expose scrollbar keys (see `ports/*/mapping.json`; hosts without hooks keep host scrollbars) as a true-black track with a red thumb, using existing primitives
+the native ports whose mappings expose scrollbar keys (see `ports/*/mapping.json`; Telegram Desktop maps its scroll keys to `color.interaction.marquee`, not the scrollbar roles, and hosts without hooks keep host scrollbars) as a true-black track with a red thumb, using existing primitives
 with no new colour minted:
 
 - `color.interaction.scrollbar.track`: `{color.primitive.ink.0}` (`#000000`,
