@@ -356,6 +356,6 @@
   "copy": {
     "directory": "copy/icon-button/",
     "manifest": "copy/icon-button/manifest.json",
-    "digest": "sha256-IsN9ZM3S4OufQzrwXKR3P3RYT1TwS262FjyrEBDcltk="
+    "digest": "sha256-KtQB5cL3G6TGlLlTv62mkC15wvZVTNxuHSS2gt2mXhI="
   }
 }

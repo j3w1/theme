@@ -630,6 +630,6 @@
   "copy": {
     "directory": "copy/wizard/",
     "manifest": "copy/wizard/manifest.json",
-    "digest": "sha256-Hz8ZADjGMRoEwQQvrlakAGQKIRTQcK0Fkf4caPEmKKU="
+    "digest": "sha256-eGTVpXofNK3d1iYclIR1Nl8RluLeQ/7JUGzEJ3MDFbE="
   }
 }

@@ -545,6 +545,6 @@
   "copy": {
     "directory": "copy/diff-view/",
     "manifest": "copy/diff-view/manifest.json",
-    "digest": "sha256-hqVVJVN8FapIV+OICO1bkkG5RYg//bOtNobKDwS7z04="
+    "digest": "sha256-hLpWrhODmOW0rl0AnHy/uCnfVaFjdjbyrKyzTQrjaRo="
   }
 }

@@ -297,6 +297,6 @@
   "copy": {
     "directory": "copy/progress/",
     "manifest": "copy/progress/manifest.json",
-    "digest": "sha256-oW7E5wCgTL6GDC/WBpbdPoicP7CU9Bdrnk+xLWDJCxw="
+    "digest": "sha256-gQ9Rt72ZituVvOP7SqFSqwpxlcNtLL1I3doy0IerYEM="
   }
 }

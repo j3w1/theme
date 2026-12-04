@@ -7379,7 +7379,7 @@
             {"kind":"contrast","component":"dialog","part":null,"state":"focus-visible","variant":null,"surface":"color.action.primary.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/dialog.md","pointer":"/contrast/7","line":69}},
             {"kind":"contrast","component":"filterable-table","part":null,"state":"selected","variant":null,"surface":"color.interaction.selection.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/filterable-table.md","pointer":"/contrast/7","line":87}},
             {"kind":"contrast","component":"i3-window-frame","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"kind":"contrast","component":"wizard","part":null,"state":"focus-visible","variant":null,"surface":"color.action.primary.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/wizard.md","pointer":"/contrast/8","line":70}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.selection.bg","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/39","line":43}},
             {"kind":"part","component":"button","part":"root.ring","state":null,"variant":null,"surface":null,"nativeKey":null,"port":null,"source":{"file":"spec/components/button.md","pointer":"/tokens/root.ring","line":35}},
@@ -7448,7 +7448,7 @@
             {"fg":"color.interaction.focus.ring-container","bg":"color.code.current-line","label":"code-editor focus-visible outline","state":"focus-visible","source":{"file":"spec/components/code-editor.md","pointer":"/stateTokens/focus-visible","line":71}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.interaction.selection.bg","label":"container focus ring on selection","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/39","line":43}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.interaction.selection.bg","label":"ring on a selected row","state":"selected","source":{"file":"spec/components/filterable-table.md","pointer":"/contrast/7","line":87}},
-            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"container ring on the window surface","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"scrollbar focus-visible outline","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.chrome-alt","label":"i3-window-frame focus-visible outline","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/stateTokens/focus-visible","line":66}},
@@ -8190,9 +8190,9 @@
         "color.interaction.scrollbar.thumb-hover": {
           "path": "color.interaction.scrollbar.thumb-hover",
           "group": "interaction",
-          "css": "#e53935",
+          "css": "#9e231f",
           "variable": "--color-interaction-scrollbar-thumb-hover",
-          "description": "Brighter red scrollbar thumb on hover and active drag (4.97:1 on the true-black track; 1.37:1 hover delta vs rest thumb; D-046).",
+          "description": "Darker red scrollbar thumb on hover and active drag (2.71:1 on the true-black track, below the 3:1 non-text floor; the rest thumb carries the 3:1; D-047).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -8208,11 +8208,11 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-046"
+              "decision": "D-047"
             }
           },
           "aliases": [
-            "color.primitive.red.800"
+            "color.primitive.red.400"
           ],
           "usedByAliases": [],
           "unmappedPorts": [
@@ -8225,7 +8225,7 @@
             {"port":"warp","reason":"Interface colour role; a terminal theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.interaction.scrollbar.thumb-hover","line":179}}
           ],
           "uses": [
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"hover","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"kind":"part","component":"scrollbar","part":"thumb.hover-bg","state":null,"variant":null,"surface":null,"nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/tokens/thumb.hover-bg","line":38}},
@@ -8245,8 +8245,8 @@
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"windows-11-file-explorer-styler | Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root@ConsciousStates > Grid > Microsoft.UI.Xaml.Controls.Primitives.Thumb#VerticalThumb | Background@ExpandedWithoutAnimation","port":"windows","source":{"file":"ports/windows/mapping.json","pointer":"/mappings/color.interaction.scrollbar.thumb-hover/4","line":2050}}
           ],
           "contrast": [
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-047)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb hover on track","state":"hover","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}}
           ]
         },
@@ -8288,7 +8288,7 @@
             {"port":"warp","reason":"Interface colour role; a terminal theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.interaction.scrollbar.track","line":180}}
           ],
           "uses": [
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"default","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/0","line":62}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"hover","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/78","line":82}},
@@ -8330,8 +8330,8 @@
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"terminal-chrome.resource.ScrollBarTrackStrokePointerOver","port":"windows","source":{"file":"ports/windows/mapping.json","pointer":"/mappings/color.interaction.scrollbar.track/29","line":2358}}
           ],
           "contrast": [
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-047)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb hover on track","state":"hover","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"fg":"color.interaction.scrollbar.thumb","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/78","line":82}},
             {"fg":"color.interaction.scrollbar.thumb","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb on track","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/0","line":62}}
@@ -12907,7 +12907,8 @@
             "color.action.primary.border",
             "color.border.selected-indicator-inactive",
             "color.border.strong",
-            "color.chart.axis"
+            "color.chart.axis",
+            "color.interaction.scrollbar.thumb-hover"
           ],
           "unmappedPorts": [
             {"port":"chatgpt","reason":"Primitive; ports consume roles, never primitives.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.primitive.red.400","line":215}},
@@ -13324,7 +13325,6 @@
             "color.diff.removed.gutter",
             "color.interaction.drop-target",
             "color.interaction.focus.ring",
-            "color.interaction.scrollbar.thumb-hover",
             "color.status.danger.border",
             "color.text.accent"
           ],
@@ -15736,9 +15736,9 @@
             {"kind":"contrast","component":"number-field","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/number-field.md","pointer":"/contrast/8","line":68}},
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/0","line":42}},
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/1","line":43}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"kind":"contrast","component":"text-field","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/text-field.md","pointer":"/contrast/4","line":80}},
             {"kind":"contrast","component":"textarea","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/textarea.md","pointer":"/contrast/4","line":69}},
             {"kind":"contrast","component":"time-picker","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/0","line":67}},
@@ -16068,7 +16068,7 @@
             {"fg":"color.diagnostic.warning.text","bg":"color.surface.canvas","label":"warning diagnostic text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/54","line":58}},
             {"fg":"color.icon.decorative","bg":"color.surface.canvas","label":"decorative icon on canvas (graphic)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/62","line":66}},
             {"fg":"color.interaction.drop-target","bg":"color.surface.canvas","label":"drop-zone dashed border at rest","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/1","line":64}},
-            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"container ring on the window surface","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"scrollbar focus-visible outline","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
             {"fg":"color.interaction.focus.ring","bg":"color.surface.canvas","label":"file-input focus-visible outline","state":"focus-visible","source":{"file":"spec/components/file-input.md","pointer":"/stateTokens/focus-visible","line":59}},
@@ -16105,7 +16105,7 @@
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"loading-indicator reduced-motion fg","state":"reduced-motion","source":{"file":"spec/components/loading-indicator.md","pointer":"/stateTokens/reduced-motion","line":30}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"number-field read-only fg","state":"read-only","source":{"file":"spec/components/number-field.md","pointer":"/stateTokens/read-only","line":58}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"progress default fg","state":"default","source":{"file":"spec/components/progress.md","pointer":"/stateTokens/default","line":39}},
-            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar active fg","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/active","line":55}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar default fg","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/default","line":49}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar focus-visible fg","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
@@ -16130,7 +16130,7 @@
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/field.md","pointer":"/contrast/1","line":38}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/1","line":70}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"muted text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/6","line":10}},
-            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"status, hint and help text on the canvas","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/2","line":65}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"toast stacked fg","state":"stacked","source":{"file":"spec/components/toast.md","pointer":"/stateTokens/stacked","line":60}},
             {"fg":"color.text.prose","bg":"color.surface.canvas","label":"prose on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/4","line":8}},
@@ -19741,7 +19741,7 @@
             {"kind":"contrast","component":"radio-group","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/radio-group.md","pointer":"/contrast/0","line":57}},
             {"kind":"contrast","component":"range","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/range.md","pointer":"/contrast/0","line":49}},
             {"kind":"contrast","component":"repeater","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/repeater.md","pointer":"/contrast/0","line":56}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"kind":"contrast","component":"segmented-control","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/segmented-control.md","pointer":"/contrast/0","line":67}},
             {"kind":"contrast","component":"select","part":null,"state":null,"variant":null,"surface":"color.surface.raised","nativeKey":null,"port":null,"source":{"file":"spec/components/select.md","pointer":"/contrast/1","line":63}},
             {"kind":"contrast","component":"skeleton","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/skeleton.md","pointer":"/contrast/0","line":44}},
@@ -20537,7 +20537,7 @@
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"loading-indicator reduced-motion fg","state":"reduced-motion","source":{"file":"spec/components/loading-indicator.md","pointer":"/stateTokens/reduced-motion","line":30}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"number-field read-only fg","state":"read-only","source":{"file":"spec/components/number-field.md","pointer":"/stateTokens/read-only","line":58}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"progress default fg","state":"default","source":{"file":"spec/components/progress.md","pointer":"/stateTokens/default","line":39}},
-            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar active fg","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/active","line":55}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar default fg","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/default","line":49}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar focus-visible fg","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
@@ -21370,7 +21370,7 @@
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/1","line":43}},
             {"kind":"contrast","component":"range","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/range.md","pointer":"/contrast/1","line":52}},
             {"kind":"contrast","component":"repeater","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/repeater.md","pointer":"/contrast/1","line":59}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"kind":"contrast","component":"search-field","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/search-field.md","pointer":"/contrast/4","line":63}},
             {"kind":"contrast","component":"search-field","part":null,"state":null,"variant":null,"surface":"color.surface.input","nativeKey":null,"port":null,"source":{"file":"spec/components/search-field.md","pointer":"/contrast/1","line":60}},
             {"kind":"contrast","component":"segmented-control","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/segmented-control.md","pointer":"/contrast/1","line":70}},
@@ -21659,7 +21659,7 @@
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/field.md","pointer":"/contrast/1","line":38}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/1","line":70}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"muted text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/6","line":10}},
-            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"status, hint and help text on the canvas","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/2","line":65}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"toast stacked fg","state":"stacked","source":{"file":"spec/components/toast.md","pointer":"/stateTokens/stacked","line":60}},
             {"fg":"color.text.muted","bg":"color.surface.chrome","label":"i3-window-frame container-inactive fg","state":"container-inactive","source":{"file":"spec/components/i3-window-frame.md","pointer":"/stateTokens/container-inactive","line":68}},
@@ -21765,45 +21765,41 @@
           ],
           "uses": [
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:avatar_text","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/6","line":738}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachAudioIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/27","line":759}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachAudioIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/23","line":755}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachCheckBoxCheck","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/9","line":741}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachContactIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/29","line":761}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachFileIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/32","line":764}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachGalleryIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/28","line":760}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachContactIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/25","line":757}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachFileIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/28","line":760}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachGalleryIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/24","line":756}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/10","line":742}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachLocationIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/31","line":763}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachPollIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/30","line":762}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_emojiPanelBadgeText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/34","line":766}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachLocationIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/27","line":759}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_attachPollIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/26","line":758}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_emojiPanelBadgeText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/30","line":762}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_goDownButtonCounter","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/11","line":743}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_inLoaderPhotoIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/38","line":770}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_inMediaIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/23","line":755}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_outLoaderPhotoIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/37","line":769}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_outMediaIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/24","line":756}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_inLoaderPhotoIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/34","line":766}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_inMediaIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/19","line":751}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_outLoaderPhotoIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/33","line":765}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_outMediaIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/20","line":752}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chats_actionIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/8","line":740}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chats_actionUnreadIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/36","line":768}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chats_menuCloud","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/35","line":767}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chats_actionUnreadIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/32","line":764}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chats_menuCloud","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/31","line":763}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chats_unreadCounterText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/7","line":739}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:checkboxCheck","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/4","line":736}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:checkboxSquareCheck","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/3","line":735}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:dialogBadgeText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/33","line":765}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:dialogCameraIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/39","line":771}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:dialogBadgeText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/29","line":761}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:dialogCameraIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/35","line":767}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:dialogCheckboxSquareCheck","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/0","line":732}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:dialogRoundCheckBoxCheck","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/1","line":733}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:fastScrollText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/5","line":737}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:featuredStickers_buttonText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/12","line":744}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:location_sendLocationIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/14","line":746}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:musicPicker_buttonIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/26","line":758}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:musicPicker_checkboxCheck","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/25","line":757}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:picker_badgeText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/13","line":745}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:location_sendLocationIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/13","line":745}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:musicPicker_buttonIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/22","line":754}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:musicPicker_checkboxCheck","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/21","line":753}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:picker_badgeText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/12","line":744}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:switchTrackBlueThumbChecked","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/2","line":734}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:activeButtonFgOver","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/16","line":748}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:activeButtonSecondaryFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/17","line":749}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:historyFileInIconFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/20","line":752}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:historyFileOutIconFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/21","line":753}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:settingsIconFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/19","line":751}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:sideBarBadgeFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/22","line":754}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:trayCounterFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/18","line":750}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:windowFgActive","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/15","line":747}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:historyFileInIconFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/16","line":748}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:historyFileOutIconFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/17","line":749}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:settingsIconFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/15","line":747}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:sideBarBadgeFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/18","line":750}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:trayCounterFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-action/14","line":746}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"windhawk.resource.TextOnAccentFillColorPrimary","port":"windows","source":{"file":"ports/windows/mapping.json","pointer":"/mappings/color.text.on-action/0","line":1497}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"windows-11-notification-center-styler | CalendarView | TodayForeground","port":"windows","source":{"file":"ports/windows/mapping.json","pointer":"/mappings/color.text.on-action/1","line":1498}}
           ],
@@ -21843,9 +21839,13 @@
             {"port":"windows","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.text.on-danger","line":2457}}
           ],
           "uses": [
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_sentErrorIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/1","line":775}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chats_sentErrorIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/0","line":774}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:titleButtonCloseFgOver","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/2","line":776}}
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_sentErrorIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/1","line":771}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chats_sentErrorIcon","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/0","line":770}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:featuredStickers_buttonText","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/3","line":773}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:activeButtonFgOver","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/5","line":775}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:activeButtonSecondaryFg","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/6","line":776}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:titleButtonCloseFgActiveOver","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/2","line":772}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"desktop:windowFgActive","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.text.on-danger/4","line":774}}
           ],
           "contrast": []
         },
@@ -30410,7 +30410,7 @@
             {"kind":"contrast","component":"dialog","part":null,"state":"focus-visible","variant":null,"surface":"color.action.primary.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/dialog.md","pointer":"/contrast/7","line":69}},
             {"kind":"contrast","component":"filterable-table","part":null,"state":"selected","variant":null,"surface":"color.interaction.selection.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/filterable-table.md","pointer":"/contrast/7","line":87}},
             {"kind":"contrast","component":"i3-window-frame","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"kind":"contrast","component":"wizard","part":null,"state":"focus-visible","variant":null,"surface":"color.action.primary.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/wizard.md","pointer":"/contrast/8","line":70}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.selection.bg","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/39","line":43}},
             {"kind":"part","component":"button","part":"root.ring","state":null,"variant":null,"surface":null,"nativeKey":null,"port":null,"source":{"file":"spec/components/button.md","pointer":"/tokens/root.ring","line":35}},
@@ -30466,7 +30466,7 @@
             {"fg":"color.interaction.focus.ring-container","bg":"color.code.current-line","label":"code-editor focus-visible outline","state":"focus-visible","source":{"file":"spec/components/code-editor.md","pointer":"/stateTokens/focus-visible","line":71}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.interaction.selection.bg","label":"container focus ring on selection","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/39","line":43}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.interaction.selection.bg","label":"ring on a selected row","state":"selected","source":{"file":"spec/components/filterable-table.md","pointer":"/contrast/7","line":87}},
-            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"container ring on the window surface","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"scrollbar focus-visible outline","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.chrome-alt","label":"i3-window-frame focus-visible outline","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/stateTokens/focus-visible","line":66}},
@@ -30809,9 +30809,9 @@
         "color.interaction.scrollbar.thumb-hover": {
           "path": "color.interaction.scrollbar.thumb-hover",
           "group": "interaction",
-          "css": "#e53935",
+          "css": "#9e231f",
           "variable": "--color-interaction-scrollbar-thumb-hover",
-          "description": "Brighter red scrollbar thumb on hover and active drag (4.97:1 on the true-black track; 1.37:1 hover delta vs rest thumb; D-046).",
+          "description": "Darker red scrollbar thumb on hover and active drag (2.71:1 on the true-black track, below the 3:1 non-text floor; the rest thumb carries the 3:1; D-047).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -30827,23 +30827,23 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-046"
+              "decision": "D-047"
             }
           },
           "aliases": [
-            "color.primitive.red.800"
+            "color.primitive.red.400"
           ],
           "usedByAliases": [],
           "unmappedPorts": [],
           "uses": [
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"hover","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"kind":"part","component":"scrollbar","part":"thumb.hover-bg","state":null,"variant":null,"surface":null,"nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/tokens/thumb.hover-bg","line":38}}
           ],
           "contrast": [
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-047)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb hover on track","state":"hover","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}}
           ]
         },
@@ -30877,7 +30877,7 @@
           "usedByAliases": [],
           "unmappedPorts": [],
           "uses": [
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"default","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/0","line":62}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"hover","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/78","line":82}},
@@ -30885,8 +30885,8 @@
             {"kind":"part","component":"scrollbar","part":"track.bg","state":null,"variant":null,"surface":null,"nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/tokens/track.bg","line":36}}
           ],
           "contrast": [
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-047)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb hover on track","state":"hover","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"fg":"color.interaction.scrollbar.thumb","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/78","line":82}},
             {"fg":"color.interaction.scrollbar.thumb","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb on track","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/0","line":62}}
@@ -34316,7 +34316,8 @@
             "color.action.primary.border",
             "color.border.selected-indicator-inactive",
             "color.border.strong",
-            "color.chart.axis"
+            "color.chart.axis",
+            "color.interaction.scrollbar.thumb-hover"
           ],
           "unmappedPorts": [],
           "uses": [],
@@ -34653,7 +34654,6 @@
             "color.diff.removed.gutter",
             "color.interaction.drop-target",
             "color.interaction.focus.ring",
-            "color.interaction.scrollbar.thumb-hover",
             "color.status.danger.border",
             "color.text.accent"
           ],
@@ -36561,9 +36561,9 @@
             {"kind":"contrast","component":"number-field","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/number-field.md","pointer":"/contrast/8","line":68}},
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/0","line":42}},
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/1","line":43}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"kind":"contrast","component":"text-field","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/text-field.md","pointer":"/contrast/4","line":80}},
             {"kind":"contrast","component":"textarea","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/textarea.md","pointer":"/contrast/4","line":69}},
             {"kind":"contrast","component":"time-picker","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/0","line":67}},
@@ -36677,7 +36677,7 @@
             {"fg":"color.diagnostic.warning.text","bg":"color.surface.canvas","label":"warning diagnostic text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/54","line":58}},
             {"fg":"color.icon.decorative","bg":"color.surface.canvas","label":"decorative icon on canvas (graphic)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/62","line":66}},
             {"fg":"color.interaction.drop-target","bg":"color.surface.canvas","label":"drop-zone dashed border at rest","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/1","line":64}},
-            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"container ring on the window surface","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"scrollbar focus-visible outline","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
             {"fg":"color.interaction.focus.ring","bg":"color.surface.canvas","label":"file-input focus-visible outline","state":"focus-visible","source":{"file":"spec/components/file-input.md","pointer":"/stateTokens/focus-visible","line":59}},
@@ -36714,7 +36714,7 @@
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"loading-indicator reduced-motion fg","state":"reduced-motion","source":{"file":"spec/components/loading-indicator.md","pointer":"/stateTokens/reduced-motion","line":30}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"number-field read-only fg","state":"read-only","source":{"file":"spec/components/number-field.md","pointer":"/stateTokens/read-only","line":58}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"progress default fg","state":"default","source":{"file":"spec/components/progress.md","pointer":"/stateTokens/default","line":39}},
-            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar active fg","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/active","line":55}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar default fg","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/default","line":49}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar focus-visible fg","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
@@ -36739,7 +36739,7 @@
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/field.md","pointer":"/contrast/1","line":38}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/1","line":70}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"muted text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/6","line":10}},
-            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"status, hint and help text on the canvas","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/2","line":65}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"toast stacked fg","state":"stacked","source":{"file":"spec/components/toast.md","pointer":"/stateTokens/stacked","line":60}},
             {"fg":"color.text.prose","bg":"color.surface.canvas","label":"prose on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/4","line":8}},
@@ -39303,7 +39303,7 @@
             {"kind":"contrast","component":"radio-group","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/radio-group.md","pointer":"/contrast/0","line":57}},
             {"kind":"contrast","component":"range","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/range.md","pointer":"/contrast/0","line":49}},
             {"kind":"contrast","component":"repeater","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/repeater.md","pointer":"/contrast/0","line":56}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"kind":"contrast","component":"segmented-control","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/segmented-control.md","pointer":"/contrast/0","line":67}},
             {"kind":"contrast","component":"select","part":null,"state":null,"variant":null,"surface":"color.surface.raised","nativeKey":null,"port":null,"source":{"file":"spec/components/select.md","pointer":"/contrast/1","line":63}},
             {"kind":"contrast","component":"skeleton","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/skeleton.md","pointer":"/contrast/0","line":44}},
@@ -39594,7 +39594,7 @@
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"loading-indicator reduced-motion fg","state":"reduced-motion","source":{"file":"spec/components/loading-indicator.md","pointer":"/stateTokens/reduced-motion","line":30}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"number-field read-only fg","state":"read-only","source":{"file":"spec/components/number-field.md","pointer":"/stateTokens/read-only","line":58}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"progress default fg","state":"default","source":{"file":"spec/components/progress.md","pointer":"/stateTokens/default","line":39}},
-            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar active fg","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/active","line":55}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar default fg","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/default","line":49}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar focus-visible fg","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
@@ -40212,7 +40212,7 @@
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/1","line":43}},
             {"kind":"contrast","component":"range","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/range.md","pointer":"/contrast/1","line":52}},
             {"kind":"contrast","component":"repeater","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/repeater.md","pointer":"/contrast/1","line":59}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"kind":"contrast","component":"search-field","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/search-field.md","pointer":"/contrast/4","line":63}},
             {"kind":"contrast","component":"search-field","part":null,"state":null,"variant":null,"surface":"color.surface.input","nativeKey":null,"port":null,"source":{"file":"spec/components/search-field.md","pointer":"/contrast/1","line":60}},
             {"kind":"contrast","component":"segmented-control","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/segmented-control.md","pointer":"/contrast/1","line":70}},
@@ -40342,7 +40342,7 @@
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/field.md","pointer":"/contrast/1","line":38}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/1","line":70}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"muted text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/6","line":10}},
-            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"status, hint and help text on the canvas","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/2","line":65}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"toast stacked fg","state":"stacked","source":{"file":"spec/components/toast.md","pointer":"/stateTokens/stacked","line":60}},
             {"fg":"color.text.muted","bg":"color.surface.chrome","label":"i3-window-frame container-inactive fg","state":"container-inactive","source":{"file":"spec/components/i3-window-frame.md","pointer":"/stateTokens/container-inactive","line":68}},
@@ -48118,7 +48118,7 @@
             {"kind":"contrast","component":"dialog","part":null,"state":"focus-visible","variant":null,"surface":"color.action.primary.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/dialog.md","pointer":"/contrast/7","line":69}},
             {"kind":"contrast","component":"filterable-table","part":null,"state":"selected","variant":null,"surface":"color.interaction.selection.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/filterable-table.md","pointer":"/contrast/7","line":87}},
             {"kind":"contrast","component":"i3-window-frame","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"kind":"contrast","component":"wizard","part":null,"state":"focus-visible","variant":null,"surface":"color.action.primary.bg","nativeKey":null,"port":null,"source":{"file":"spec/components/wizard.md","pointer":"/contrast/8","line":70}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.selection.bg","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/39","line":43}},
             {"kind":"part","component":"button","part":"root.ring","state":null,"variant":null,"surface":null,"nativeKey":null,"port":null,"source":{"file":"spec/components/button.md","pointer":"/tokens/root.ring","line":35}},
@@ -48174,7 +48174,7 @@
             {"fg":"color.interaction.focus.ring-container","bg":"color.code.current-line","label":"code-editor focus-visible outline","state":"focus-visible","source":{"file":"spec/components/code-editor.md","pointer":"/stateTokens/focus-visible","line":71}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.interaction.selection.bg","label":"container focus ring on selection","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/39","line":43}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.interaction.selection.bg","label":"ring on a selected row","state":"selected","source":{"file":"spec/components/filterable-table.md","pointer":"/contrast/7","line":87}},
-            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"container ring on the window surface","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"scrollbar focus-visible outline","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.chrome-alt","label":"i3-window-frame focus-visible outline","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/stateTokens/focus-visible","line":66}},
@@ -48517,9 +48517,9 @@
         "color.interaction.scrollbar.thumb-hover": {
           "path": "color.interaction.scrollbar.thumb-hover",
           "group": "interaction",
-          "css": "#e53935",
+          "css": "#9e231f",
           "variable": "--color-interaction-scrollbar-thumb-hover",
-          "description": "Brighter red scrollbar thumb on hover and active drag (4.97:1 on the true-black track; 1.37:1 hover delta vs rest thumb; D-046).",
+          "description": "Darker red scrollbar thumb on hover and active drag (2.71:1 on the true-black track, below the 3:1 non-text floor; the rest thumb carries the 3:1; D-047).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -48535,23 +48535,23 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-046"
+              "decision": "D-047"
             }
           },
           "aliases": [
-            "color.primitive.red.800"
+            "color.primitive.red.400"
           ],
           "usedByAliases": [],
           "unmappedPorts": [],
           "uses": [
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"hover","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"kind":"part","component":"scrollbar","part":"thumb.hover-bg","state":null,"variant":null,"surface":null,"nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/tokens/thumb.hover-bg","line":38}}
           ],
           "contrast": [
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-047)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb hover on track","state":"hover","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}}
           ]
         },
@@ -48585,7 +48585,7 @@
           "usedByAliases": [],
           "unmappedPorts": [],
           "uses": [
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"active","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"default","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/0","line":62}},
             {"kind":"contrast","component":"scrollbar","part":null,"state":"hover","variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.interaction.scrollbar.track","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/78","line":82}},
@@ -48593,8 +48593,8 @@
             {"kind":"part","component":"scrollbar","part":"track.bg","state":null,"variant":null,"surface":null,"nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/tokens/track.bg","line":36}}
           ],
           "contrast": [
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":74}},
-            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb active on track","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/2","line":75}},
+            {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb hover on track (D-047)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/79","line":83}},
             {"fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb hover on track","state":"hover","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/1","line":68}},
             {"fg":"color.interaction.scrollbar.thumb","bg":"color.interaction.scrollbar.track","label":"scrollbar thumb on track (D-046)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/78","line":82}},
             {"fg":"color.interaction.scrollbar.thumb","bg":"color.interaction.scrollbar.track","label":"Scrollbar thumb on track","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/0","line":62}}
@@ -52007,7 +52007,8 @@
             "color.action.primary.border",
             "color.border.selected-indicator-inactive",
             "color.border.strong",
-            "color.chart.axis"
+            "color.chart.axis",
+            "color.interaction.scrollbar.thumb-hover"
           ],
           "unmappedPorts": [],
           "uses": [],
@@ -52334,7 +52335,6 @@
             "color.diff.removed.gutter",
             "color.interaction.drop-target",
             "color.interaction.focus.ring",
-            "color.interaction.scrollbar.thumb-hover",
             "color.status.danger.border",
             "color.terminal.ansi.1",
             "color.text.accent"
@@ -54244,9 +54244,9 @@
             {"kind":"contrast","component":"number-field","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/number-field.md","pointer":"/contrast/8","line":68}},
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/0","line":42}},
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/1","line":43}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":"focus-visible","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"kind":"contrast","component":"text-field","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/text-field.md","pointer":"/contrast/4","line":80}},
             {"kind":"contrast","component":"textarea","part":null,"state":"read-only","variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/textarea.md","pointer":"/contrast/4","line":69}},
             {"kind":"contrast","component":"time-picker","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/0","line":67}},
@@ -54360,7 +54360,7 @@
             {"fg":"color.diagnostic.warning.text","bg":"color.surface.canvas","label":"warning diagnostic text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/54","line":58}},
             {"fg":"color.icon.decorative","bg":"color.surface.canvas","label":"decorative icon on canvas (graphic)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/62","line":66}},
             {"fg":"color.interaction.drop-target","bg":"color.surface.canvas","label":"drop-zone dashed border at rest","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/1","line":64}},
-            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":80}},
+            {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"Container focus ring on canvas","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/3","line":82}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"container ring on the window surface","state":"focus-visible","source":{"file":"spec/components/i3-window-frame.md","pointer":"/contrast/6","line":77}},
             {"fg":"color.interaction.focus.ring-container","bg":"color.surface.canvas","label":"scrollbar focus-visible outline","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
             {"fg":"color.interaction.focus.ring","bg":"color.surface.canvas","label":"file-input focus-visible outline","state":"focus-visible","source":{"file":"spec/components/file-input.md","pointer":"/stateTokens/focus-visible","line":59}},
@@ -54397,7 +54397,7 @@
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"loading-indicator reduced-motion fg","state":"reduced-motion","source":{"file":"spec/components/loading-indicator.md","pointer":"/stateTokens/reduced-motion","line":30}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"number-field read-only fg","state":"read-only","source":{"file":"spec/components/number-field.md","pointer":"/stateTokens/read-only","line":58}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"progress default fg","state":"default","source":{"file":"spec/components/progress.md","pointer":"/stateTokens/default","line":39}},
-            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar active fg","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/active","line":55}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar default fg","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/default","line":49}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar focus-visible fg","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
@@ -54422,7 +54422,7 @@
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/field.md","pointer":"/contrast/1","line":38}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/1","line":70}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"muted text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/6","line":10}},
-            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"status, hint and help text on the canvas","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/2","line":65}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"toast stacked fg","state":"stacked","source":{"file":"spec/components/toast.md","pointer":"/stateTokens/stacked","line":60}},
             {"fg":"color.text.prose","bg":"color.surface.canvas","label":"prose on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/4","line":8}},
@@ -57075,7 +57075,7 @@
             {"kind":"contrast","component":"radio-group","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/radio-group.md","pointer":"/contrast/0","line":57}},
             {"kind":"contrast","component":"range","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/range.md","pointer":"/contrast/0","line":49}},
             {"kind":"contrast","component":"repeater","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/repeater.md","pointer":"/contrast/0","line":56}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"kind":"contrast","component":"segmented-control","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/segmented-control.md","pointer":"/contrast/0","line":67}},
             {"kind":"contrast","component":"select","part":null,"state":null,"variant":null,"surface":"color.surface.raised","nativeKey":null,"port":null,"source":{"file":"spec/components/select.md","pointer":"/contrast/1","line":63}},
             {"kind":"contrast","component":"skeleton","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/skeleton.md","pointer":"/contrast/0","line":44}},
@@ -57366,7 +57366,7 @@
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"loading-indicator reduced-motion fg","state":"reduced-motion","source":{"file":"spec/components/loading-indicator.md","pointer":"/stateTokens/reduced-motion","line":30}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"number-field read-only fg","state":"read-only","source":{"file":"spec/components/number-field.md","pointer":"/stateTokens/read-only","line":58}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"progress default fg","state":"default","source":{"file":"spec/components/progress.md","pointer":"/stateTokens/default","line":39}},
-            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":86}},
+            {"fg":"color.text.default","bg":"color.surface.canvas","label":"Region body text on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/4","line":88}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar active fg","state":"active","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/active","line":55}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar default fg","state":"default","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/default","line":49}},
             {"fg":"color.text.default","bg":"color.surface.canvas","label":"scrollbar focus-visible fg","state":"focus-visible","source":{"file":"spec/components/scrollbar.md","pointer":"/stateTokens/focus-visible","line":58}},
@@ -57987,7 +57987,7 @@
             {"kind":"contrast","component":"progress","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/progress.md","pointer":"/contrast/1","line":43}},
             {"kind":"contrast","component":"range","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/range.md","pointer":"/contrast/1","line":52}},
             {"kind":"contrast","component":"repeater","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/repeater.md","pointer":"/contrast/1","line":59}},
-            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"kind":"contrast","component":"scrollbar","part":null,"state":null,"variant":null,"surface":"color.surface.canvas","nativeKey":null,"port":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"kind":"contrast","component":"search-field","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/search-field.md","pointer":"/contrast/4","line":63}},
             {"kind":"contrast","component":"search-field","part":null,"state":null,"variant":null,"surface":"color.surface.input","nativeKey":null,"port":null,"source":{"file":"spec/components/search-field.md","pointer":"/contrast/1","line":60}},
             {"kind":"contrast","component":"segmented-control","part":null,"state":null,"variant":null,"surface":"color.surface.default","nativeKey":null,"port":null,"source":{"file":"spec/components/segmented-control.md","pointer":"/contrast/1","line":70}},
@@ -58117,7 +58117,7 @@
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/field.md","pointer":"/contrast/1","line":38}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"help text on the canvas","state":null,"source":{"file":"spec/components/time-picker.md","pointer":"/contrast/1","line":70}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"muted text on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/6","line":10}},
-            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":89}},
+            {"fg":"color.text.muted","bg":"color.surface.canvas","label":"Region metadata on canvas","state":null,"source":{"file":"spec/components/scrollbar.md","pointer":"/contrast/5","line":91}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"status, hint and help text on the canvas","state":null,"source":{"file":"spec/components/file-input.md","pointer":"/contrast/2","line":65}},
             {"fg":"color.text.muted","bg":"color.surface.canvas","label":"toast stacked fg","state":"stacked","source":{"file":"spec/components/toast.md","pointer":"/stateTokens/stacked","line":60}},
             {"fg":"color.text.muted","bg":"color.surface.chrome","label":"i3-window-frame container-inactive fg","state":"container-inactive","source":{"file":"spec/components/i3-window-frame.md","pointer":"/stateTokens/container-inactive","line":68}},

@@ -71,12 +71,14 @@ contrast:
     kind: ui
     state: hover
     label: Scrollbar thumb hover on track
+    waiver: "hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047)"
   - fg: color.interaction.scrollbar.thumb-hover
     bg: color.interaction.scrollbar.track
     min: 3
     kind: ui
     state: active
     label: Scrollbar thumb active on track
+    waiver: "hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047)"
   - fg: color.interaction.focus.ring-container
     bg: color.surface.canvas
     min: 3
@@ -95,7 +97,7 @@ anatomy:
   - part: track
     description: True-black scrollbar gutter (color.interaction.scrollbar.track, #000000), 12px wide/tall only in engines without scrollbar-color; elsewhere the host draws a thin bar with this colour.
   - part: thumb
-    description: Square red draggable thumb (color.interaction.scrollbar.thumb, #c81a1a at rest; color.interaction.scrollbar.thumb-hover, #e53935 on hover and active drag where the engine exposes thumb states) inset by a 2px track border with zero radius in the ::-webkit-scrollbar branch.
+    description: Square red draggable thumb (color.interaction.scrollbar.thumb, #c81a1a at rest; color.interaction.scrollbar.thumb-hover, #9e231f on hover and active drag where the engine exposes thumb states) inset by a 2px track border with zero radius in the ::-webkit-scrollbar branch.
   - part: corner
     description: Two-axis intersection filled with color.interaction.scrollbar.track so no light native square appears.
 keyboard:
@@ -163,7 +165,7 @@ mechanics.
   takes `{color.interaction.scrollbar.thumb}` (`#c81a1a`) with a `2px`
   `{color.interaction.scrollbar.track}` border and `{radius.none}` (`0px`).
 - In that branch only, hovering or dragging the thumb (`:hover`, `:active`)
-  shifts the thumb to `{color.interaction.scrollbar.thumb-hover}` (`#e53935`).
+  shifts the thumb to `{color.interaction.scrollbar.thumb-hover}` (`#9e231f`).
   Engines with `scrollbar-color` keep the rest thumb in every state.
 
 ## States
@@ -171,8 +173,8 @@ mechanics.
 | State | Visual | Non-colour channel |
 | --- | --- | --- |
 | default | `{color.interaction.scrollbar.thumb}` (`#c81a1a`) thumb on `{color.interaction.scrollbar.track}` (`#000000`) track (meets 3:1 non-text floor). | Native scrollbar geometry and thumb position. |
-| hover | Where the engine exposes thumb states (the `::-webkit-scrollbar` branch): `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor; hover delta vs rest thumb is below 3:1 as a supplementary pointer cue). | Pointer cursor and native scrollbar hit target. |
-| active | Same limit as hover: `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). | Live scroll position movement. |
+| hover | Where the engine exposes thumb states (the `::-webkit-scrollbar` branch): `{color.interaction.scrollbar.thumb-hover}` (`#9e231f`) thumb on `{color.interaction.scrollbar.track}` (below the 3:1 non-text floor by j3w1's D-047 choice; the rest thumb carries the 3:1 and hover is a supplementary pointer cue). | Pointer cursor and native scrollbar hit target. |
+| active | Same limit as hover: `{color.interaction.scrollbar.thumb-hover}` (`#9e231f`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). | Live scroll position movement. |
 | focus-visible | 2px solid `{color.interaction.focus.ring-container}` ring at `{focus.offset-container}` (`-3px`) on the scrollable region. | Container focus ring and keyboard scrolling. |
 
 ## Keyboard
@@ -186,10 +188,12 @@ Home/End.
 
 - Thumb on track (`#c81a1a` on `#000000`) passes the `3:1` WCAG 1.4.11
   non-text floor; computed ratios are in `exports/contrast.md` and D-046.
-- Hover/active thumb on track (`#e53935` on `#000000`) passes the `3:1`
-  non-text floor.
-- Hover thumb vs rest thumb (`#e53935` vs `#c81a1a`) sits below `3:1` and is a
-  supplementary pointer cue, never the only channel.
+- Hover/active thumb on track (`#9e231f` on `#000000`, D-047) is below the `3:1`
+  non-text floor (ratio in `exports/contrast.md`). Hover darkens the thumb, which
+  stays visible at rest and meets the floor, so the state change is a supplementary pointer cue, never the
+  only channel (recorded waiver in the contrast list).
+- Hover thumb vs rest thumb (`#9e231f` vs `#c81a1a`) is a small delta, the same
+  kind of cue.
 - Under `forced-colors: active`, `scrollbar-color` resets to `auto` so the host
   paints system high-contrast scrollbars, and the region focus ring uses
   `Highlight`.

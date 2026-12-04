@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — scrollbar
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-FqaP5TEXVvQZLaSQZLvB+CTPFmDbBf1EnTHewhee/EY=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-WLXsba/hUl3lgI91J1FMwp9zX6ZvWuS4lWbJ4HQwdO8=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/scrollbar.json
 spec: spec/components/scrollbar.md  site: https://j3w1.github.io/theme/reference/#c-scrollbar
 maturity: stable  priority: R1
@@ -16,7 +16,7 @@ Tokens (resolved):
   divider.border                          #482b2b  ({color.border.divider})  use
   track.bg                                #000000  ({color.interaction.scrollbar.track})  use
   thumb.bg                                #c81a1a  ({color.interaction.scrollbar.thumb})  use
-  thumb.hover-bg                          #e53935  ({color.interaction.scrollbar.thumb-hover})  use
+  thumb.hover-bg                          #9e231f  ({color.interaction.scrollbar.thumb-hover})  use
   dependency.role-border-width-default    1px  ({border.width.default})  use
   dependency.role-focus-offset-container  -3px  ({focus.offset-container})  use
   dependency.role-focus-ring-container    2px solid #ffa2a7  ({focus.ring-container})  use
@@ -28,8 +28,8 @@ Tokens (resolved):
 
 States: default, hover, active, focus-visible
   default: `{color.interaction.scrollbar.thumb}` (`#c81a1a`) thumb on `{color.interaction.scrollbar.track}` (`#000000`) track (meets 3:1 non-text floor). [Native scrollbar geometry and thumb position.]
-  hover: Where the engine exposes thumb states (the `::-webkit-scrollbar` branch): `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor; hover delta vs rest thumb is below 3:1 as a supplementary pointer cue). [Pointer cursor and native scrollbar hit target.]
-  active: Same limit as hover: `{color.interaction.scrollbar.thumb-hover}` (`#e53935`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). [Live scroll position movement.]
+  hover: Where the engine exposes thumb states (the `::-webkit-scrollbar` branch): `{color.interaction.scrollbar.thumb-hover}` (`#9e231f`) thumb on `{color.interaction.scrollbar.track}` (below the 3:1 non-text floor by j3w1's D-047 choice; the rest thumb carries the 3:1 and hover is a supplementary pointer cue). [Pointer cursor and native scrollbar hit target.]
+  active: Same limit as hover: `{color.interaction.scrollbar.thumb-hover}` (`#9e231f`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). [Live scroll position movement.]
   focus-visible: 2px solid `{color.interaction.focus.ring-container}` ring at `{focus.offset-container}` (`-3px`) on the scrollable region. [Container focus ring and keyboard scrolling.]
 
 Keyboard:

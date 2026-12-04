@@ -395,6 +395,6 @@
   "copy": {
     "directory": "copy/tabs/",
     "manifest": "copy/tabs/manifest.json",
-    "digest": "sha256-9EugZeHq/99SKlmw7oqElVTNzXGGGwfrgRwaMdoTq10="
+    "digest": "sha256-PH3oYHQ8wbh7rlfwob/YHxg3No+Cal1AwopfLOCsU3E="
   }
 }

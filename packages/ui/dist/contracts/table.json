@@ -419,6 +419,6 @@
   "copy": {
     "directory": "copy/table/",
     "manifest": "copy/table/manifest.json",
-    "digest": "sha256-pLYme/FSLVl7haE2YF9YMNrcovufRVf1u/lbhBBSRUQ="
+    "digest": "sha256-QVscHCMuortXEjpRSWUBpJ0Q/dpcs7hPsZTibKzFtmg="
   }
 }

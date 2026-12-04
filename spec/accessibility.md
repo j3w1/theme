@@ -41,8 +41,8 @@ and `exports/contrast.md`):
 | Pair | Foreground | Background | Floor / note |
 | --- | --- | --- | --- |
 | Scrollbar thumb on track | `color.interaction.scrollbar.thumb` (`#c81a1a`) | `color.interaction.scrollbar.track` (`#000000`) | ≥ 3:1 non-text (WCAG 1.4.11); pass |
-| Scrollbar thumb hover on track | `color.interaction.scrollbar.thumb-hover` (`#e53935`) | `color.interaction.scrollbar.track` (`#000000`) | ≥ 3:1 non-text (WCAG 1.4.11); pass |
-| Scrollbar thumb hover vs rest thumb | `color.interaction.scrollbar.thumb-hover` (`#e53935`) | `color.interaction.scrollbar.thumb` (`#c81a1a`) | Below 3:1; hover state delta only (supplementary pointer cue, never the only channel) |
+| Scrollbar thumb hover on track | `color.interaction.scrollbar.thumb-hover` (`#9e231f`) | `color.interaction.scrollbar.track` (`#000000`) | Below the 3:1 non-text floor; waived (D-047): hover only darkens the thumb, which passes at rest, and is never the only channel |
+| Scrollbar thumb hover vs rest thumb | `color.interaction.scrollbar.thumb-hover` (`#9e231f`) | `color.interaction.scrollbar.thumb` (`#c81a1a`) | Below 3:1; hover state delta only (supplementary pointer cue, never the only channel) |
 
 ## Text hierarchy
 

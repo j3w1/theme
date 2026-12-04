@@ -303,6 +303,6 @@
   "copy": {
     "directory": "copy/disclosure/",
     "manifest": "copy/disclosure/manifest.json",
-    "digest": "sha256-sM/Q5CRPEZcgZtc0HP1lep9gJrM493rSQeh6mP5UBpQ="
+    "digest": "sha256-NzyUW1vD7nguMvvSBC9oDeCjTaip5mlKyHDrgefBm/c="
   }
 }

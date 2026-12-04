@@ -332,6 +332,6 @@
   "copy": {
     "directory": "copy/breadcrumbs/",
     "manifest": "copy/breadcrumbs/manifest.json",
-    "digest": "sha256-IPfvVX7WFnKhs8umohjh3IOnmBDX9ebNE3GdtjCTmeQ="
+    "digest": "sha256-eCJjiEMV7r4Q6FYElSLCveR6Dz7DKvuvJbcJg+cWFAg="
   }
 }

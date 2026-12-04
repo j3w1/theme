@@ -741,12 +741,8 @@
       "android:chat_attachCheckBoxCheck",
       "android:chat_attachIcon",
       "android:chat_goDownButtonCounter",
-      "android:featuredStickers_buttonText",
       "android:picker_badgeText",
       "android:location_sendLocationIcon",
-      "desktop:windowFgActive",
-      "desktop:activeButtonFgOver",
-      "desktop:activeButtonSecondaryFg",
       "desktop:trayCounterFg",
       "desktop:settingsIconFg",
       "desktop:historyFileInIconFg",
@@ -773,7 +769,11 @@
     "color.text.on-danger": [
       "android:chats_sentErrorIcon",
       "android:chat_sentErrorIcon",
-      "desktop:titleButtonCloseFgOver"
+      "desktop:titleButtonCloseFgActiveOver",
+      "android:featuredStickers_buttonText",
+      "desktop:windowFgActive",
+      "desktop:activeButtonFgOver",
+      "desktop:activeButtonSecondaryFg"
     ],
     "color.border.divider": [
       "android:dialogGrayLine",

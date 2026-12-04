@@ -369,6 +369,6 @@
   "copy": {
     "directory": "copy/fieldset/",
     "manifest": "copy/fieldset/manifest.json",
-    "digest": "sha256-mxUUkUJ+katcyovK8dyMrWsQGGJqMeXO0+i7VlKqpPk="
+    "digest": "sha256-/05CBESqJQ9KF000YPE8QaqEhu/GCydPxUyIQvS3MVw="
   }
 }

@@ -284,6 +284,6 @@
   "copy": {
     "directory": "copy/loading-indicator/",
     "manifest": "copy/loading-indicator/manifest.json",
-    "digest": "sha256-BDASX5r+q4FvkZzYYGQtpOndOqrzPAIDl4ZdG/PFjxQ="
+    "digest": "sha256-JLHy+g1d89tcHRVXOuaWrC7Ey5YK9EsUuJ8CTliEO0c="
   }
 }

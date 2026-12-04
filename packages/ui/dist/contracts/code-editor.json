@@ -533,6 +533,6 @@
   "copy": {
     "directory": "copy/code-editor/",
     "manifest": "copy/code-editor/manifest.json",
-    "digest": "sha256-gnTuc77FlmlZjJA3/pxCWXhb0PB5m+yp1EyUuyDTH5k="
+    "digest": "sha256-MrAzPkS+3auCHqHZ8i3yYpj4SDCkZ/mgtajGDPu1F84="
   }
 }

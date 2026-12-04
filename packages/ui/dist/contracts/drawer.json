@@ -695,6 +695,6 @@
   "copy": {
     "directory": "copy/drawer/",
     "manifest": "copy/drawer/manifest.json",
-    "digest": "sha256-u3ro3mNgmE82YwM9fUU807ngtQ/DcMcc07g8jC9PY6g="
+    "digest": "sha256-u5Fa2oPBkhmWwzuDwZb8NNyOQePmlK1587U6OPYoGEI="
   }
 }

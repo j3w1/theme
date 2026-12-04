@@ -64,6 +64,6 @@ test("D-046 scrollbar component and contrast pairs use black track and red thumb
   const thumbPair = pairs.find(pair => pair.source === "scrollbar" && pair.fgPath === "color.interaction.scrollbar.thumb" && pair.bgPath === "color.interaction.scrollbar.track");
   const hoverPair = pairs.find(pair => pair.source === "scrollbar" && pair.fgPath === "color.interaction.scrollbar.thumb-hover" && pair.bgPath === "color.interaction.scrollbar.track");
   assert.ok(thumbPair && thumbPair.pass && thumbPair.waiver === null, "scrollbar thumb on track passes without waiver");
-  assert.ok(hoverPair && hoverPair.pass && hoverPair.waiver === null, "scrollbar thumb hover on track passes without waiver");
+  assert.ok(hoverPair && hoverPair.waiver && /D-047/.test(hoverPair.waiver), "scrollbar thumb hover on track is below the floor only under the D-047 waiver");
 });
 
