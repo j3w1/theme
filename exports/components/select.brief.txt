@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — select
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-WLXsba/hUl3lgI91J1FMwp9zX6ZvWuS4lWbJ4HQwdO8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-gtZGEbtBg3c2wgnPl1ysly7FeWJ2qnjaNHvovA6iEpc=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/select.json
 spec: spec/components/select.md  site: https://j3w1.github.io/theme/reference/#c-select
 maturity: stable  priority: R1

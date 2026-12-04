@@ -729,6 +729,7 @@
       "android:dialogTextBlue3"
     ],
     "color.text.on-action": [
+      "desktop:historyPeerUserpicFg",
       "android:dialogCheckboxSquareCheck",
       "android:dialogRoundCheckBoxCheck",
       "android:switchTrackBlueThumbChecked",

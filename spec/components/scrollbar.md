@@ -174,7 +174,7 @@ mechanics.
 | --- | --- | --- |
 | default | `{color.interaction.scrollbar.thumb}` (`#c81a1a`) thumb on `{color.interaction.scrollbar.track}` (`#000000`) track (meets 3:1 non-text floor). | Native scrollbar geometry and thumb position. |
 | hover | Where the engine exposes thumb states (the `::-webkit-scrollbar` branch): `{color.interaction.scrollbar.thumb-hover}` (`#9e231f`) thumb on `{color.interaction.scrollbar.track}` (below the 3:1 non-text floor by j3w1's D-047 choice; the rest thumb carries the 3:1 and hover is a supplementary pointer cue). | Pointer cursor and native scrollbar hit target. |
-| active | Same limit as hover: `{color.interaction.scrollbar.thumb-hover}` (`#9e231f`) thumb while dragging on `{color.interaction.scrollbar.track}` (meets 3:1 non-text floor). | Live scroll position movement. |
+| active | Same limit as hover: `{color.interaction.scrollbar.thumb-hover}` (`#9e231f`) thumb while dragging on `{color.interaction.scrollbar.track}` (below the 3:1 non-text floor, waived under D-047 as for hover). | Live scroll position movement. |
 | focus-visible | 2px solid `{color.interaction.focus.ring-container}` ring at `{focus.offset-container}` (`-3px`) on the scrollable region. | Container focus ring and keyboard scrolling. |
 
 ## Keyboard
