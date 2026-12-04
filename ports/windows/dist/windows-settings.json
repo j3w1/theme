@@ -127,13 +127,13 @@
       "id": "j3w1-explorer-native",
       "version": "1.8.11",
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "84f368d4e536a03c8ca9e7da7bf543a04128105deb0f9c42bcaab7612ffed2d6"
+      "sha256": "559fa1f2efcdf579bdd386410240f5592f33a67571711d10b18a07736698c8ff"
     },
     {
       "id": "j3w1-powertoys-preview",
       "version": "1.1.2",
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "2b38f455485fbd0a9277107c6cba2f41741580aca734427dd4f570deb8d6306b"
+      "sha256": "b2e8fb20b2c8e0f5c619164a296b41d9c29b759a1afc0ef262358b0279d8d360"
     },
     {
       "id": "j3w1-calculator",
@@ -151,19 +151,19 @@
       "id": "j3w1-notepad-chrome",
       "version": "1.2.40",
       "path": "dist/j3w1-notepad-chrome.wh.cpp",
-      "sha256": "118f8b2234d335e09f47227316fd5959fb0d97a2737a1c1ebf38fead14ed9e6b"
+      "sha256": "382dc1d2bc3d54c037ddc3c54314f8636225807beda1ea1c583ba4c0c21dc8ef"
     },
     {
       "id": "j3w1-paint-chrome",
       "version": "1.0.37",
       "path": "dist/j3w1-paint-chrome.wh.cpp",
-      "sha256": "26f93c3a97dd024c4e0d3d7eefa8dfef342ef5b805227f00bf384340e1cfca26"
+      "sha256": "56865a24146a577d8ffd617628ef8b53981b2428f032c3a9493ea07fb45dcfda"
     },
     {
       "id": "j3w1-terminal-chrome",
       "version": "1.0.21",
       "path": "dist/j3w1-terminal-chrome.wh.cpp",
-      "sha256": "4d112fd2a6f537b545ee9b4880478d480b55df3446cbb24c8cfebc2827f8af21"
+      "sha256": "273353879e5c80136d56662d615a8ef5006caf85a6e8e972b82cb966fae44074"
     },
     {
       "id": "j3w1-powertoys-markdown",

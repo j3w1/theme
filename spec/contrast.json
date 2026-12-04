@@ -80,6 +80,6 @@
     {"label":"quote bar on raised surface (decorative; D-043)","fg":"color.border.quote-bar","bg":"color.surface.raised","min":3,"kind":"ui","waiver":"decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043)"},
     {"label":"quote bar on accent surface (decorative; D-043)","fg":"color.border.quote-bar","bg":"color.surface.accent","min":3,"kind":"ui","waiver":"decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043)"},
     {"label":"scrollbar thumb on track (D-046)","fg":"color.interaction.scrollbar.thumb","bg":"color.interaction.scrollbar.track","min":3,"kind":"ui"},
-    {"label":"scrollbar thumb hover on track (D-046)","fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","min":3,"kind":"ui"}
+    {"label":"scrollbar thumb hover on track (D-047)","fg":"color.interaction.scrollbar.thumb-hover","bg":"color.interaction.scrollbar.track","min":3,"kind":"ui","waiver":"hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047)"}
   ]
 }

@@ -630,6 +630,6 @@
   "copy": {
     "directory": "copy/command-palette/",
     "manifest": "copy/command-palette/manifest.json",
-    "digest": "sha256-JjZB9h24bq39TgP0qPNBaA66PTaUJ/wv5HW2e7ptKeI="
+    "digest": "sha256-j+fduB7IPeptTW+L3FusqBDp/zNfC1/toxjVcHe2cGY="
   }
 }

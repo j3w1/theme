@@ -606,6 +606,6 @@
   "copy": {
     "directory": "copy/number-field/",
     "manifest": "copy/number-field/manifest.json",
-    "digest": "sha256-Oc0b7+RW0p9J8aY9YfqfP7b+UXQUcFif5oycmb4Oock="
+    "digest": "sha256-nKk31avr9dkZSffG6LHInNs4Rll4Dqdr8O9+sWqIVmw="
   }
 }

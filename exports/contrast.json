@@ -1113,17 +1113,17 @@
     },
     {
       "source": "spec/contrast.json",
-      "label": "scrollbar thumb hover on track (D-046)",
+      "label": "scrollbar thumb hover on track (D-047)",
       "state": null,
       "kind": "ui",
       "min": 3,
       "fg": "color.interaction.scrollbar.thumb-hover",
       "bg": "color.interaction.scrollbar.track",
-      "fgHex": "#e53935",
+      "fgHex": "#9e231f",
       "bgHex": "#000000",
-      "ratio": 4.97,
-      "pass": true,
-      "waiver": null
+      "ratio": 2.71,
+      "pass": false,
+      "waiver": "hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047)"
     },
     {
       "source": "admin-form",
@@ -10065,11 +10065,11 @@
       "min": 3,
       "fg": "color.interaction.scrollbar.thumb-hover",
       "bg": "color.interaction.scrollbar.track",
-      "fgHex": "#e53935",
+      "fgHex": "#9e231f",
       "bgHex": "#000000",
-      "ratio": 4.97,
-      "pass": true,
-      "waiver": null
+      "ratio": 2.71,
+      "pass": false,
+      "waiver": "hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047)"
     },
     {
       "source": "scrollbar",
@@ -10079,11 +10079,11 @@
       "min": 3,
       "fg": "color.interaction.scrollbar.thumb-hover",
       "bg": "color.interaction.scrollbar.track",
-      "fgHex": "#e53935",
+      "fgHex": "#9e231f",
       "bgHex": "#000000",
-      "ratio": 4.97,
-      "pass": true,
-      "waiver": null
+      "ratio": 2.71,
+      "pass": false,
+      "waiver": "hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047)"
     },
     {
       "source": "scrollbar",

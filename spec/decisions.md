@@ -55,6 +55,7 @@ ordered by topic.
 | D-044 | Dim rose peer-name role for Telegram Desktop received quotes | accepted | 2026-12-01 | owner (Telegram card 250260093: "Names #a3676b (darker)") |
 | D-045 | Diff markers and diff counts use status green/red and muted zero | accepted | 2026-12-02 | owner (j3w1) |
 | D-046 | Black scrollbar track, red thumb and `scrollbar` component | accepted | 2026-12-03 | owner (j3w1 via lead relay D17) |
+| D-047 | Darker scrollbar thumb hover and white Telegram button text | accepted | 2026-12-03 | owner (j3w1 via decisions D55 and D52, issue #121) |
 
 ### Typography and density
 
@@ -673,6 +674,32 @@ scrollbar for j3w1 theme must be a black track and a carefully picked red color
 for the thumb ... let j3w1/theme build its own scrollbar components").
 Supersedes D-041 for `color.interaction.scrollbar.thumb` and
 `color.interaction.scrollbar.thumb-hover`.
+
+## D-047 Darker scrollbar thumb hover and white Telegram button text
+
+**Decision.** Two changes, both j3w1's decisions relayed through issue #121, using existing primitives and roles with no new colour:
+
+- `color.interaction.scrollbar.thumb-hover`: `{color.primitive.red.400}`
+  (`#9e231f`, replaces `red.800` `#e53935`). The thumb turns darker on hover and
+  drag. Contrast on the `#000000` track is `2.71:1`, below the `3:1` non-text
+  floor, and `1.33:1` against the rest thumb. The rest thumb (`#c81a1a`,
+  `3.62:1`) stays the control that meets the floor; the hover colour is a waived
+  supplementary cue, recorded as a waiver in `spec/contrast.json` and the
+  scrollbar component. This supersedes D-046 for `thumb-hover` only.
+- Telegram button text is white: the four Telegram keys that carry button text
+  (`android:featuredStickers_buttonText`, `desktop:windowFgActive`,
+  `desktop:activeButtonFgOver`, `desktop:activeButtonSecondaryFg`) move from
+  `color.text.on-action` (bright rose `#ffa2a7`) to the existing
+  `color.text.on-danger` (`#f9faf9`, white) in `ports/telegram/mapping.json`. The
+  canonical `on-action` role and every other port are unchanged. Other keys under
+  `on-action` (icons, badges, checkmarks) keep bright rose.
+
+**Why.** j3w1 chose both values (D55: "the scrollbar thumb turns
+darker on hover, to #9e231f"; D52: "Telegram buttons use white text"). A consumer's scrollbar test pin waits for a theme pin that carries them.
+Rejected: changing `color.text.on-action` for every port (D52 names Telegram
+only); a new white role (an existing white role fits).
+
+**Status.** accepted · 2026-12-03 · owner (j3w1 via D55 and D52, issue #121).
 
 ## D-009 Density modes
 

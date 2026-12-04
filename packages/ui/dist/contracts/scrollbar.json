@@ -146,6 +146,7 @@
       "color.primitive.modern.divider",
       "color.primitive.paper.90",
       "color.primitive.red.100",
+      "color.primitive.red.400",
       "color.primitive.red.50",
       "color.primitive.red.650",
       "color.primitive.red.800",
@@ -310,6 +311,6 @@
   "copy": {
     "directory": "copy/scrollbar/",
     "manifest": "copy/scrollbar/manifest.json",
-    "digest": "sha256-0CgSDWKm0FIeLkx0n5iCAb8ft/NRqqEx5hth6t+sjd0="
+    "digest": "sha256-vWv/GfFwL+x59iRE2/VPBBGOqNfD7iP8uKm/d7Nd26I="
   }
 }

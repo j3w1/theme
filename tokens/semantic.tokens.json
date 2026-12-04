@@ -583,13 +583,13 @@
           }
         },
         "thumb-hover": {
-          "$value": "{color.primitive.red.800}",
-          "$description": "Brighter red scrollbar thumb on hover and active drag (4.97:1 on the true-black track; 1.37:1 hover delta vs rest thumb; D-046).",
+          "$value": "{color.primitive.red.400}",
+          "$description": "Darker red scrollbar thumb on hover and active drag (2.71:1 on the true-black track, below the 3:1 non-text floor; the rest thumb carries the 3:1; D-047).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-046"
+                "decision": "D-047"
               }
             }
           }

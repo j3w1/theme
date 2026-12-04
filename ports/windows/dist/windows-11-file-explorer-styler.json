@@ -320,9 +320,9 @@
       "styles": [
         "Background=#c81a1a",
         "Background@Collapsed=#c81a1a",
-        "Background@Expanded=#e53935",
+        "Background@Expanded=#9e231f",
         "Background@CollapsedWithoutAnimation=#c81a1a",
-        "Background@ExpandedWithoutAnimation=#e53935"
+        "Background@ExpandedWithoutAnimation=#9e231f"
       ]
     },
     {
@@ -337,9 +337,9 @@
       "styles": [
         "Background=#c81a1a",
         "Background@Collapsed=#c81a1a",
-        "Background@Expanded=#e53935",
+        "Background@Expanded=#9e231f",
         "Background@CollapsedWithoutAnimation=#c81a1a",
-        "Background@ExpandedWithoutAnimation=#e53935"
+        "Background@ExpandedWithoutAnimation=#9e231f"
       ]
     },
     {
@@ -388,8 +388,8 @@
     "ScrollBarThumbBackground=#c81a1a",
     "ScrollBarPanningThumbBackground=#c81a1a",
     "ScrollBarThumbFill=#c81a1a",
-    "ScrollBarThumbFillPointerOver=#e53935",
-    "ScrollBarThumbFillPressed=#e53935",
+    "ScrollBarThumbFillPointerOver=#9e231f",
+    "ScrollBarThumbFillPressed=#9e231f",
     "ScrollBarThumbFillDisabled=#0d0707",
     "ScrollBarPanningThumbBackgroundDisabled=#0d0707",
     "ScrollBarThumbBorderBrush=#000000",

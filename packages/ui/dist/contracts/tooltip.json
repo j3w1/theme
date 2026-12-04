@@ -375,6 +375,6 @@
   "copy": {
     "directory": "copy/tooltip/",
     "manifest": "copy/tooltip/manifest.json",
-    "digest": "sha256-LnpYZTRF+ts68B92nXQnvwLheSYQW2yFBYm29LeVuAE="
+    "digest": "sha256-+bXco/VZz2OGrZQUfhSHzPh1ISk0p0gYeiqJ1pr942k="
   }
 }

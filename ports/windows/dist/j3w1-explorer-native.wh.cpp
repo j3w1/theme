@@ -20,7 +20,7 @@
 - border: "#482b2b"
 - pin: "#e53935"
 - scrollbar: "#c81a1a"
-- scrollbarHover: "#e53935"
+- scrollbarHover: "#9e231f"
 - disabled: "#a3676b"
 - textSelection: "#420f0c"
 - textSelectionText: "#f4eeee"

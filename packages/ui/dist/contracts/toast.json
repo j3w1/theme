@@ -523,6 +523,6 @@
   "copy": {
     "directory": "copy/toast/",
     "manifest": "copy/toast/manifest.json",
-    "digest": "sha256-nbMNSFBr8e+DGAeiFa/nZG08P839xUOX5zmRIrX07Tc="
+    "digest": "sha256-LB47b71HYCvgEF7Adyfi4KcMIKv3eYv/ZFY/5KWfvDQ="
   }
 }

@@ -396,6 +396,6 @@
   "copy": {
     "directory": "copy/switch/",
     "manifest": "copy/switch/manifest.json",
-    "digest": "sha256-XrmShuj5MYxT9DFZKJF2SIr7QAGfqjOK7u7JKT9S1QI="
+    "digest": "sha256-ei37I3h6NcnbJZ7umxHtAxFxFPW+4IwO1N3DzxeNfB8="
   }
 }

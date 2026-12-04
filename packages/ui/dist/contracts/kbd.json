@@ -261,6 +261,6 @@
   "copy": {
     "directory": "copy/kbd/",
     "manifest": "copy/kbd/manifest.json",
-    "digest": "sha256-6o24Y2mtfC+lW4ryETXEhCo8PXkR14nob5WUGhuO+f0="
+    "digest": "sha256-nURrTKEhe3KXvOPs/S6IQCzxzIPvURUz0beN8Qrb0Uw="
   }
 }

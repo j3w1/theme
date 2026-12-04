@@ -83,7 +83,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | quote bar on raised surface (decorative; D-043) | — | ui | `color.border.quote-bar` #6e4448 | `color.surface.raised` #140b0b | 2.39 | 3 | waived: decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043) |
 | quote bar on accent surface (decorative; D-043) | — | ui | `color.border.quote-bar` #6e4448 | `color.surface.accent` #3d0c0a | 2.06 | 3 | waived: decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043) |
 | scrollbar thumb on track (D-046) | — | ui | `color.interaction.scrollbar.thumb` #c81a1a | `color.interaction.scrollbar.track` #000000 | 3.62 | 3 | pass |
-| scrollbar thumb hover on track (D-046) | — | ui | `color.interaction.scrollbar.thumb-hover` #e53935 | `color.interaction.scrollbar.track` #000000 | 4.97 | 3 | pass |
+| scrollbar thumb hover on track (D-047) | — | ui | `color.interaction.scrollbar.thumb-hover` #9e231f | `color.interaction.scrollbar.track` #000000 | 2.71 | 3 | waived: hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047) |
 | admin-form default text | default | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | admin-form default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
 | admin-form invalid text | invalid | text | `color.status.danger.text` #f07178 | `color.status.danger.tint` #2b0e0d | 6.27 | 4.5 | pass |
@@ -722,8 +722,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | scrollbar focus-visible text | focus-visible | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
 | scrollbar focus-visible outline | focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.surface.canvas` #000000 | 10.98 | 3 | pass |
 | Scrollbar thumb on track | default | ui | `color.interaction.scrollbar.thumb` #c81a1a | `color.interaction.scrollbar.track` #000000 | 3.62 | 3 | pass |
-| Scrollbar thumb hover on track | hover | ui | `color.interaction.scrollbar.thumb-hover` #e53935 | `color.interaction.scrollbar.track` #000000 | 4.97 | 3 | pass |
-| Scrollbar thumb active on track | active | ui | `color.interaction.scrollbar.thumb-hover` #e53935 | `color.interaction.scrollbar.track` #000000 | 4.97 | 3 | pass |
+| Scrollbar thumb hover on track | hover | ui | `color.interaction.scrollbar.thumb-hover` #9e231f | `color.interaction.scrollbar.track` #000000 | 2.71 | 3 | waived: hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047) |
+| Scrollbar thumb active on track | active | ui | `color.interaction.scrollbar.thumb-hover` #9e231f | `color.interaction.scrollbar.track` #000000 | 2.71 | 3 | waived: hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047) |
 | Container focus ring on canvas | focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.surface.canvas` #000000 | 10.98 | 3 | pass |
 | Region body text on canvas | — | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
 | Region metadata on canvas | — | text | `color.text.muted` #d4868b | `color.surface.canvas` #000000 | 7.58 | 4.5 | pass |

@@ -279,6 +279,6 @@
   "copy": {
     "directory": "copy/timeline/",
     "manifest": "copy/timeline/manifest.json",
-    "digest": "sha256-iFQPIT7RrHzxwuYmjqFj7LnBsI1qhdp5N5icRk3kBpM="
+    "digest": "sha256-NitJaoTvO0k5/YP8USyLw2ez0Rr+Jz2N49gPSCHZMH0="
   }
 }

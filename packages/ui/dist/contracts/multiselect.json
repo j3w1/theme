@@ -651,6 +651,6 @@
   "copy": {
     "directory": "copy/multiselect/",
     "manifest": "copy/multiselect/manifest.json",
-    "digest": "sha256-Q0S9MMQi10EtKO8Hc8KhjOScCn08GuoVIrcigz2QaA8="
+    "digest": "sha256-e8CxshDAo32UBLKh+6oIv8UR7xzszxQgC3b68fQu91Q="
   }
 }

@@ -913,6 +913,6 @@
   "copy": {
     "directory": "copy/admin-form/",
     "manifest": "copy/admin-form/manifest.json",
-    "digest": "sha256-4hyjCNdwOyAC0Cpi7IpMfQo2wnL8r2/Kv6Ca6epQZg8="
+    "digest": "sha256-op6mqLzdzE2JTcDETm+sXTTZABVvGjdyWbTfOkHYAE8="
   }
 }

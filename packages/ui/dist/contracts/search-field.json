@@ -492,6 +492,6 @@
   "copy": {
     "directory": "copy/search-field/",
     "manifest": "copy/search-field/manifest.json",
-    "digest": "sha256-XtyIpBX0GD/T6HqoJkv/1YiOrRNZSJSN77zLSV2lR5k="
+    "digest": "sha256-0jX4HfRMpAL/Kxn2x6/RDV3B8z0aCqXoHyxveru8IiM="
   }
 }
