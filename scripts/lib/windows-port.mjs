@@ -196,20 +196,15 @@ export function windowsArtifacts({manifest,host,resolved}){
   val(role);
   return [key,windowsStyleValue(key,resolved.get(role))];
  }));
- const fixedCheck=(expr,parts)=>`FixedModuleVersion(${expr},MAKELONG(${parts[1]},${parts[0]}),MAKELONG(${parts[3]},${parts[2]}))`;
+ const mv=p=>`{MAKELONG(${p[1]},${p[0]}),MAKELONG(${p[3]},${p[2]})}`;
+ const hostModuleSets=parsedSets.map(({versions:v,digests:d})=>
+  `    {${mv(v.explorerFixedVersion)},${mv(v.FRAME)},${mv(v.DUI)},${mv(v.COMCTL)},${mv(v.WIC)},${mv(v.SHELLCOMMON)},"${d.WIC}","${d.SHELLCOMMON}"}`
+ ).join(',\n');
  const folderSubs=Object.fromEntries(Object.entries(folderGeometry).map(([name,points])=>['FOLDER_'+name.toUpperCase(),points.map(([x,y])=>'{'+x+','+y+'}').join(',')]));
  const folderSource=renderWindowsTemplate(readFileSync(path.join(repoRoot,'ports/windows/src/folder-glyph.cpp.in'),'utf8'),folderSubs,'folder source');
- const bitmapSubs={
-  WIC_MATCH:parsedSets.map(({versions:{WIC:p},digests:{WIC:h}})=>`(${fixedCheck('module',p)} && Digest(module,"${h}"))`).join(' || '),
-  SHELLCOMMON_MATCH:parsedSets.map(({versions:{SHELLCOMMON:p},digests:{SHELLCOMMON:h}})=>`(${fixedCheck('module',p)} && Digest(module,"${h}"))`).join(' || ')
- };
- const bitmapSource=readFileSync(path.join(repoRoot,'ports/windows/src/folder-bitmap.cpp.in'),'utf8').replace(/@([A-Z0-9_]+)@/g,(_,key)=>{
-  if(!(key in bitmapSubs))throw Error('Unknown folder bitmap placeholder '+key);return bitmapSubs[key];
- });
+ const bitmapSource=readFileSync(path.join(repoRoot,'ports/windows/src/folder-bitmap.cpp.in'),'utf8');
  const substitutions={FOLDER_BITMAP:bitmapSource,FOLDER_RENDERER:folderSource,...Object.fromEntries(Object.entries(nativeSettings).map(([key,value])=>[key.toUpperCase(),value])),VERSION:native.version,
-  EXPLORER_VERSION_MATCH:parsedSets.map(({versions:{explorerFixedVersion:p}})=>`(version->dwFileVersionMS==MAKELONG(${p[1]},${p[0]}) && version->dwFileVersionLS==MAKELONG(${p[3]},${p[2]}))`).join(' || '),
-  COMCTL_VERSION_MATCH:parsedSets.map(({versions:{COMCTL:p}})=>fixedCheck('entry.hModule',p)).join(' || '),
-  MARQUEE_MODULE_MATCH:parsedSets.map(({versions:{FRAME:f,DUI:d}})=>`(${fixedCheck('frame',f)} && ${fixedCheck('dui',d)})`).join(' || ')};
+  HOST_MODULE_SETS:hostModuleSets};
  const nativeSource=renderWindowsTemplate(readFileSync(path.join(repoRoot,'ports/windows/src/j3w1-explorer-native.wh.cpp.in'),'utf8'),substitutions,'native source');
  artifacts.push({path:`dist/${id}.wh.cpp`,text:nativeSource});
  json(`${id}.json`,nativeSettings);

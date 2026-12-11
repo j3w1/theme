@@ -718,9 +718,36 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
  assert.equal(settings.marquee,'#1f911410');
  assert.equal(settings.marqueeBorder,'#e53935');
  const source=fs.readFileSync(path.join(repoRoot,'ports/windows/dist/j3w1-explorer-native.wh.cpp'),'utf8');
- assert.match(source,/\(FixedModuleVersion\(frame,MAKELONG\(0,10\),MAKELONG\(10068,26100\)\) && FixedModuleVersion\(dui,MAKELONG\(0,10\),MAKELONG\(9818,26100\)\)\)/);
- assert.match(source,/\(FixedModuleVersion\(frame,MAKELONG\(0,10\),MAKELONG\(10248,26100\)\) && FixedModuleVersion\(dui,MAKELONG\(0,10\),MAKELONG\(10248,26100\)\)\)/);
+ assert.match(source,/static constexpr HostModuleSet admittedHosts\[\]=\{/);
+ assert.match(source,/\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(9818,26100\)\},\{MAKELONG\(10,6\),MAKELONG\(9818,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10075,26100\)\},"b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9","3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c"/);
+ assert.match(source,/\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(10,6\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a"/);
+ assert.match(source,/SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)/);
+ assert.match(source,/admittedHost\.store\(selectedHost\)/);
+ assert.match(source,/if\(!host \|\| !FixedModuleVersion\(frame,host->frame\.ms,host->frame\.ls\)\s*\|\| !FixedModuleVersion\(dui,host->dui\.ms,host->dui\.ls\)\)return false;/);
+ assert.match(source,/FixedModuleVersion\(entry\.hModule,host->comctl\.ms,host->comctl\.ls\)/);
+ assert.match(source,/FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)/);
+ assert.match(source,/if\(!host \|\| !FixedModuleVersion\(module,host->shellcommon\.ms,host->shellcommon\.ls\)\s*\|\| !Digest\(module,host->shellcommonSha256\)\)return false;/);
  assert.doesNotMatch(source,/@[A-Z0-9_]+@/);
+ // Parse admittedHosts from the generated C++ and verify single-host binding refuses every cross-host swap.
+ const table=source.slice(source.indexOf('admittedHosts[]={'),source.indexOf('};',source.indexOf('admittedHosts[]={')));
+ const rows=[...table.matchAll(/\{\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},"([a-f0-9]{64})","([a-f0-9]{64})"\}/g)]
+  .map(m=>({explorer:`${m[2]}.${m[1]}.${m[4]}.${m[3]}`,frame:`${m[6]}.${m[5]}.${m[8]}.${m[7]}`,dui:`${m[10]}.${m[9]}.${m[12]}.${m[11]}`,comctl:`${m[14]}.${m[13]}.${m[16]}.${m[15]}`,wic:`${m[18]}.${m[17]}.${m[20]}.${m[19]}`,shellcommon:`${m[22]}.${m[21]}.${m[24]}.${m[23]}`,wicSha256:m[25],shellcommonSha256:m[26]}));
+ assert.equal(rows.length,2);
+ const admitAll=candidate=>{
+  const host=rows.find(r=>r.explorer===candidate.explorer);
+  if(!host)return false;
+  return candidate.frame===host.frame&&candidate.dui===host.dui&&candidate.comctl===host.comctl
+   &&candidate.wic===host.wic&&candidate.wicSha256===host.wicSha256
+   &&candidate.shellcommon===host.shellcommon&&candidate.shellcommonSha256===host.shellcommonSha256;
+ };
+ assert.equal(admitAll(rows[0]),true);assert.equal(admitAll(rows[1]),true);
+ for(const [base,other] of [[rows[0],rows[1]],[rows[1],rows[0]]]){
+  for(const field of ['explorer','frame','dui','comctl','wic','wicSha256','shellcommon','shellcommonSha256'])
+   assert.equal(admitAll({...base,[field]:other[field]}),false,`cross-host ${field} must refuse`);
+  assert.equal(admitAll({...base,frame:other.frame,dui:other.dui}),false,'cross-host frame+dui pair must refuse');
+  assert.equal(admitAll({...base,wic:other.wic,wicSha256:other.wicSha256}),false,'cross-host wic+digest pair must refuse');
+  assert.equal(admitAll({...base,shellcommon:other.shellcommon,shellcommonSha256:other.shellcommonSha256}),false,'cross-host shellcommon+digest pair must refuse');
+ }
 });
 
 function explorerFailureRecordContract(source){

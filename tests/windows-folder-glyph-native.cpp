@@ -68,24 +68,33 @@ int main(int argc,char** argv){
  // Test native hashing/version inspection independently of COM initialization,
  // then exercise all admission combinations with controlled API results.
  auto wicModule=LoadLibraryW(L"windowscodecs.dll");assert(wicModule);
- bool actualReviewed=(FixedModuleVersion(wicModule,MAKELONG(0,10),MAKELONG(10068,26100))&&FolderBitmap::Digest(wicModule,fixtureWicDigest))
-  ||(FixedModuleVersion(wicModule,MAKELONG(0,10),MAKELONG(10248,26100))&&FolderBitmap::Digest(wicModule,fixtureWicDigest10248));
+ // Unselected host refuses WIC initialization regardless of the loaded binary.
+ assert(!FolderBitmap::Init());FolderBitmap::Uninit();
+ bool actualReviewed=FixedModuleVersion(wicModule,MAKELONG(0,10),MAKELONG(10068,26100))&&FolderBitmap::Digest(wicModule,fixtureWicDigest);
  assert(!FolderBitmap::Digest(wicModule,"0000000000000000000000000000000000000000000000000000000000000000"));
+ admittedHost.store(&admittedHosts[0]);
  assert(FolderBitmap::Init()==actualReviewed);FolderBitmap::Uninit();
  printf("Native WIC identity: %s; unsupported identities remain refused.\n",actualReviewed?"reviewed":"unreviewed");
  fixtureWicPins=true;
  for(bool version:{false,true})for(bool hash:{false,true}) {
   fixtureWicVersion=version;fixtureWicHash=hash;fixtureVersionCalls=fixtureHashCalls=fixtureHookCalls=0;
   assert(FolderBitmap::Init()==(version&&hash));
-  assert(fixtureVersionCalls==(version&&hash?1u:2u)&&fixtureHashCalls==(version?1u:0u)&&fixtureHookCalls==(version&&hash?1u:0u));
+  assert(fixtureVersionCalls==1&&fixtureHashCalls==(version?1u:0u)&&fixtureHookCalls==(version&&hash?1u:0u));
   assert((FolderBitmap::retainedFactory!=nullptr)==(version&&hash));FolderBitmap::Uninit();
  }
  fixtureWicVersion=fixtureWicHash=true;fixtureHookFailure=true;
  assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureHookFailure=false;
  fixtureRetiredWic=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureRetiredWic=false;
- fixtureWic10248=true;assert(FolderBitmap::Init()&&FolderBitmap::retainedFactory);FolderBitmap::Uninit();
+ // 10075 host must refuse 10248 WIC (even with valid 10248 version + hash) and cross-host hashes.
+ fixtureWic10248=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
  fixtureWicCrossHash=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
  fixtureWic10248=false;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureWicCrossHash=false;
+ // 10248 host admits only 10248 WIC; 10075 WIC and cross-host hashes refuse.
+ admittedHost.store(&admittedHosts[1]);
+ assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
+ fixtureWic10248=true;assert(FolderBitmap::Init()&&FolderBitmap::retainedFactory);FolderBitmap::Uninit();
+ fixtureWicCrossHash=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureWicCrossHash=false;fixtureWic10248=false;
+ admittedHost.store(&admittedHosts[0]);
  // Exercise both preexisting COM apartments. Initialization must not unbalance
  // an MTA when CoInitializeEx reports RPC_E_CHANGED_MODE.
  assert(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)));
@@ -100,7 +109,7 @@ int main(int argc,char** argv){
  DWORD handlesBefore=0,handlesAfter=0;assert(GetProcessHandleCount(GetCurrentProcess(),&handlesBefore));
  for(unsigned n=0;n<4;n++){assert(FolderBitmap::Init());FolderBitmap::Uninit();}
  assert(GetProcessHandleCount(GetCurrentProcess(),&handlesAfter)&&handlesAfter==handlesBefore);
- fixtureWicPins=false;FreeLibrary(wicModule);
+ admittedHost.store(nullptr);fixtureWicPins=false;FreeLibrary(wicModule);
  const COLORREF fill=RGB(125,19,16),edge=RGB(229,57,53);
  assert(FolderGlyph::Build(fill,edge));assert(FolderGlyph::frames.size()==13);
  INITCOMMONCONTROLSEX controls{sizeof(controls),ICC_WIN95_CLASSES};assert(InitCommonControlsEx(&controls));

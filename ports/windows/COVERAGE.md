@@ -8,13 +8,16 @@ exact pins (26300.10248 awaits Windows-side symbol/hook and live probes as
 recorded in [COMPATIBILITY.md](COMPATIBILITY.md)); Calculator remains
 11.2607.0.0. The preceding 9974 shell host is retired.
 
-A live Full update and its installer Test passed with all thirteen adapters
-enabled. Bounded observations showed themed Explorer lists/chrome, Calculator,
-Notepad editor/chrome, Paint controls, Settings, Start and both PowerToys code
-and Markdown previews. Terminal's adapter was observed loaded. These checks do
-not establish every interaction, first-frame, DPI, accessibility, clean-install
-or new-sign-in state. Earlier owner acceptances below retain their recorded
-host scope; the port remains experimental.
+On **26300.10075**, a live Full update and its installer Test passed with all
+thirteen adapters enabled. Bounded observations on 26300.10075 showed themed
+Explorer lists/chrome, Calculator, Notepad editor/chrome, Paint controls,
+Settings, Start and both PowerToys code and Markdown previews; Terminal's
+adapter was observed loaded. These checks do not establish every interaction,
+first-frame, DPI, accessibility, clean-install or new-sign-in state.
+**26300.10248** has measured identity evidence only, with no installed,
+lifecycle or visual acceptance (and its updated app/PowerToys runtimes are
+measured-only, not admitted). Earlier owner acceptances below retain their
+recorded host scope; the port remains experimental.
 
 The Windows installer applies the adapters listed below. It does not make every
 application inherit a global j3w1 palette. Windows personalization, Win32 theme

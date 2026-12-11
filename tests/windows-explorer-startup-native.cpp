@@ -185,14 +185,16 @@ static void FailureRecords() {
   if(preserved!=expected)fprintf(stderr,"Fixture stage=%u preserved=%lu expected=%lu\n",stage,preserved,expected);
   assert(preserved==expected);
   if(stage) {
+   assert(admittedHost.load()==nullptr);
    assert(InitFlow::glyphOwned==0&&InitFlow::bitmapOwned==0&&InitFlow::brushOwned==0&&InitFlow::moduleOwned==0);
    auto record=read();assert(record.find("\"stage\":"+std::to_string(stage)+",")!=std::string::npos);
    bool native=stage==3||stage==4||stage==5||stage==8||stage==15||stage==17||stage==18;
    assert(record.find(native?"\"nativeAvailable\":true":"\"nativeAvailable\":false")!=std::string::npos);
    assert(record.find(stage<15?"\"glyphCom\":null":"\"glyphCom\":")!=std::string::npos);
   } else {
+   assert(admittedHost.load()==&admittedHosts[0]);
    assert(!std::filesystem::exists(file)&&InitFlow::enabled.load());
-   InitFlow::FolderBitmap::Uninit();InitFlow::FolderGlyph::Uninit();InitFlow::FlowDeleteObject(InitFlow::backgroundBrush);
+   InitFlow::FolderBitmap::Uninit();admittedHost.store(nullptr);InitFlow::FolderGlyph::Uninit();InitFlow::FlowDeleteObject(InitFlow::backgroundBrush);
    InitFlow::backgroundBrush=nullptr;InitFlow::moduleOwned=0;InitFlow::ownedExplorerFrame=InitFlow::ownedExplorerDui=nullptr;
   }
   clear();
@@ -233,21 +235,33 @@ static void FailureRecords() {
  assert(GetProcessHandleCount(GetCurrentProcess(),&after)&&before==after);
  puts("PASS: closed stages/errors, exact process identity, no success write, exclusive collision, locked ancestors, unsafe paths/identity, write/flush/exception failure and stable handles (scratch only)");
 }
-static void Reset(){assert(modulePaths.empty());loads=frees=hooks=failLoad=0;wrongPath=wrongVersion=truncatePath=failDirectory=retiredFrame=mixedDui=use10248=crossHostMix=false;}
+static void Reset(){assert(modulePaths.empty());loads=frees=hooks=failLoad=0;wrongPath=wrongVersion=truncatePath=failDirectory=retiredFrame=mixedDui=use10248=crossHostMix=false;admittedHost.store(nullptr);}
 int main(){
  assert(!GetModuleHandleW(L"ExplorerFrame.dll")&&!GetModuleHandleW(L"dui70.dll"));
+ // Unselected host must refuse marquee initialization even with valid module versions.
+ {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ // 10075 host admits only the 10075 FRAME+DUI pair; 10248 pair and cross-host mixes refuse.
+ admittedHost.store(&admittedHosts[0]);
  {ExplorerRenderingModules modules;assert(modules.Load());assert(loads==2);assert(InitMarquee(modules.frame,modules.dui));assert(hooks==4);assert(!modules.Load());}
  assert(frees==2);Reset();
- use10248=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(loads==2);assert(InitMarquee(modules.frame,modules.dui));assert(hooks==4);}assert(frees==2);Reset();
- crossHostMix=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- use10248=true;crossHostMix=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ admittedHost.store(&admittedHosts[0]);use10248=true;
+ {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ admittedHost.store(&admittedHosts[0]);crossHostMix=true;
+ {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ // 10248 host admits only the 10248 FRAME+DUI pair; 10075 pair and cross-host mixes refuse.
+ admittedHost.store(&admittedHosts[1]);use10248=true;
+ {ExplorerRenderingModules modules;assert(modules.Load());assert(loads==2);assert(InitMarquee(modules.frame,modules.dui));assert(hooks==4);}assert(frees==2);Reset();
+ admittedHost.store(&admittedHosts[1]);
+ {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ admittedHost.store(&admittedHosts[1]);use10248=true;crossHostMix=true;
+ {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
  for(unsigned failure=1;failure<=2;++failure){failLoad=failure;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==failure&&frees==failure-1);Reset();}
  wrongPath=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==1&&frees==1);Reset();
  truncatePath=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(frees==1);Reset();
  failDirectory=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==0);Reset();
- wrongVersion=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- retiredFrame=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- mixedDui=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ admittedHost.store(&admittedHosts[0]);wrongVersion=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ admittedHost.store(&admittedHosts[0]);retiredFrame=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ admittedHost.store(&admittedHosts[0]);mixedDui=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
  {ExplorerRenderingModules modules;assert(modules.Load());ownedExplorerFrame=modules.frame;ownedExplorerDui=modules.dui;modules.frame=modules.dui=nullptr;}
  assert(frees==0&&modulePaths.size()==2);ReleaseExplorerRenderingModules();assert(frees==2);ReleaseExplorerRenderingModules();assert(frees==2);Reset();
  FailureRecords();

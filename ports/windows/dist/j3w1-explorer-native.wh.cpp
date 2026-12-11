@@ -333,6 +333,22 @@ static bool FixedModuleVersion(HMODULE module,DWORD ms,DWORD ls) {
         && VerQueryValueW(bytes.data(),L"\\",(void**)&version,&length)
         && length>=sizeof(*version) && version->dwFileVersionMS==ms && version->dwFileVersionLS==ls;
 }
+struct ModuleVersion { DWORD ms,ls; };
+struct HostModuleSet {
+    ModuleVersion explorer,frame,dui,comctl,wic,shellcommon;
+    const char* wicSha256;
+    const char* shellcommonSha256;
+};
+static constexpr HostModuleSet admittedHosts[]={
+    {{MAKELONG(0,10),MAKELONG(10068,26100)},{MAKELONG(0,10),MAKELONG(10068,26100)},{MAKELONG(0,10),MAKELONG(9818,26100)},{MAKELONG(10,6),MAKELONG(9818,26100)},{MAKELONG(0,10),MAKELONG(10068,26100)},{MAKELONG(0,10),MAKELONG(10075,26100)},"b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9","3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c"},
+    {{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(10,6),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a"}
+};
+static std::atomic<const HostModuleSet*> admittedHost{nullptr};
+static const HostModuleSet* SelectHost(DWORD ms,DWORD ls) noexcept {
+    for(const auto& host:admittedHosts)
+        if(host.explorer.ms==ms && host.explorer.ls==ls)return &host;
+    return nullptr;
+}
 using ImageListDrawFn=HRESULT(__cdecl*)(void*,IMAGELISTDRAWPARAMS*);
 static ImageListDrawFn originalImageListDraw;
 static decltype(&ImageList_GetImageCount) imageListCount;
@@ -638,7 +654,9 @@ static bool Caller(void* address) noexcept {
         reinterpret_cast<LPCWSTR>(address),&module)||module!=GetModuleHandleW(L"windowsudk.shellcommon.dll"))return false;
     std::lock_guard guard(moduleLock);
     if(retainedShell)return module==retainedShell;
-    if(!((FixedModuleVersion(module,MAKELONG(0,10),MAKELONG(10075,26100)) && Digest(module,"3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c")) || (FixedModuleVersion(module,MAKELONG(0,10),MAKELONG(10248,26100)) && Digest(module,"70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a"))))return false;
+    const HostModuleSet* host=admittedHost.load();
+    if(!host || !FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls)
+       || !Digest(module,host->shellcommonSha256))return false;
     // Retain the admitted module until hook cleanup so a recycled handle cannot
     // inherit an earlier module's admission. Missing/unknown callers pass through.
     return GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,reinterpret_cast<LPCWSTR>(address),&retainedShell)!=FALSE;
@@ -657,6 +675,8 @@ static HRESULT STDMETHODCALLTYPE Hook(IWICImagingFactory* factory,HICON icon,IWI
     return Convert(factory,icon,result,reviewed);
 }
 static bool Init(HRESULT* observed=nullptr,HRESULT* creation=nullptr) noexcept {
+    const HostModuleSet* host=admittedHost.load();
+    if(!host)return false;
     HRESULT apartment=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
     if(observed)*observed=apartment;
     if(FAILED(apartment)&&apartment!=RPC_E_CHANGED_MODE)return false;
@@ -675,7 +695,8 @@ static bool Init(HRESULT* observed=nullptr,HRESULT* creation=nullptr) noexcept {
         auto function=(*reinterpret_cast<void***>(factory))[22];HMODULE module=nullptr;
         ready=GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
             reinterpret_cast<LPCWSTR>(function),&module)&&module==GetModuleHandleW(L"windowscodecs.dll")
-            &&((FixedModuleVersion(module,MAKELONG(0,10),MAKELONG(10068,26100)) && Digest(module,"b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9")) || (FixedModuleVersion(module,MAKELONG(0,10),MAKELONG(10248,26100)) && Digest(module,"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c")))
+            &&FixedModuleVersion(module,host->wic.ms,host->wic.ls)
+            &&Digest(module,host->wicSha256)
             &&Wh_SetFunctionHook(function,reinterpret_cast<void*>(Hook),reinterpret_cast<void**>(&originalConvert));
     }
     if(ready){retainedFactory=factory;factory=nullptr;}
@@ -748,12 +769,14 @@ static HICON WINAPI FolderIconHook(HIMAGELIST images,int index,UINT flags) {
     return FolderGlyph::Acquire(icon,flags,reviewed);
 }
 static bool InitNavigationPin() {
+    const HostModuleSet* host=admittedHost.load();
+    if(!host)return false;
     HANDLE snapshot=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE,GetCurrentProcessId());
     if(snapshot==INVALID_HANDLE_VALUE)return false;
     MODULEENTRY32W entry{};entry.dwSize=sizeof(entry);HMODULE module=nullptr;
     if(Module32FirstW(snapshot,&entry))do {
         if(_wcsicmp(entry.szModule,L"comctl32.dll")==0
-           && (FixedModuleVersion(entry.hModule,MAKELONG(10,6),MAKELONG(9818,26100)) || FixedModuleVersion(entry.hModule,MAKELONG(10,6),MAKELONG(10248,26100)))) {
+           && FixedModuleVersion(entry.hModule,host->comctl.ms,host->comctl.ls)) {
             if(module){CloseHandle(snapshot);return false;}module=entry.hModule;
         }
     }while(Module32NextW(snapshot,&entry));
@@ -800,7 +823,9 @@ static void ReleaseExplorerRenderingModules() noexcept {
     ownedExplorerDui=nullptr;ownedExplorerFrame=nullptr;
 }
 static bool InitMarquee(HMODULE frame,HMODULE dui) {
-    if(!((FixedModuleVersion(frame,MAKELONG(0,10),MAKELONG(10068,26100)) && FixedModuleVersion(dui,MAKELONG(0,10),MAKELONG(9818,26100))) || (FixedModuleVersion(frame,MAKELONG(0,10),MAKELONG(10248,26100)) && FixedModuleVersion(dui,MAKELONG(0,10),MAKELONG(10248,26100)))))return false;
+    const HostModuleSet* host=admittedHost.load();
+    if(!host || !FixedModuleVersion(frame,host->frame.ms,host->frame.ls)
+       || !FixedModuleVersion(dui,host->dui.ms,host->dui.ls))return false;
     marqueeVtable=FindExactSymbol(frame,L"const UIMarqueeSelector::`vftable'{for `DirectUI::Element'}");
     itemsViewVtable=FindExactSymbol(frame,L"const UIItemsView::`vftable'{for `DirectUI::HWNDElement'}");
     elementRoot=(ElementRootFn)FindExactSymbol(dui,L"public: class DirectUI::Element * __cdecl DirectUI::Element::GetRoot(void)");
@@ -1306,9 +1331,15 @@ BOOL Wh_ModInit() {
     failure.Check(VersionSize,size!=0,Win32);
     std::vector<BYTE> bytes(size);
     VS_FIXEDFILEINFO* version=nullptr;UINT length=0;
+    struct HostGuard {
+        bool committed=false;
+        ~HostGuard(){if(!committed)admittedHost.store(nullptr);}
+    } hostGuard;
+    const HostModuleSet* selectedHost=nullptr;
     if(!size || !failure.Check(VersionInfo,GetFileVersionInfoW(executable,0,size,bytes.data())!=FALSE,Win32)
         || !failure.Check(VersionValue,VerQueryValueW(bytes.data(),L"\\",(void**)&version,&length)!=FALSE)
-        || !failure.Check(VersionMatch,length>=sizeof(*version) && ((version->dwFileVersionMS==MAKELONG(0,10) && version->dwFileVersionLS==MAKELONG(10068,26100)) || (version->dwFileVersionMS==MAKELONG(0,10) && version->dwFileVersionLS==MAKELONG(10248,26100))))) {return FALSE;}
+        || !failure.Check(VersionMatch,length>=sizeof(*version) && (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr)) {return FALSE;}
+    admittedHost.store(selectedHost);
     themeClass=(ThemeClassFn)GetProcAddress(GetModuleHandleW(L"uxtheme.dll"),MAKEINTRESOURCEA(74));
     if(!failure.Check(ThemeClass,themeClass!=nullptr,Win32)) {return FALSE;}
     ExplorerRenderingModules renderers;
@@ -1350,10 +1381,10 @@ BOOL Wh_ModInit() {
         && Wh_SetFunctionHook((void*)DrawThemeBackgroundEx,(void*)BackgroundExHook,(void**)&originalDrawThemeBackgroundEx);
 
     if(!failure.Check(Hooks,hooked)) {DeleteObject(backgroundBrush);backgroundBrush=nullptr;FolderBitmap::Uninit();FolderGlyph::Uninit();}
-    if(hooked){ownedExplorerFrame=renderers.frame;ownedExplorerDui=renderers.dui;renderers.frame=nullptr;renderers.dui=nullptr;}
+    if(hooked){ownedExplorerFrame=renderers.frame;ownedExplorerDui=renderers.dui;renderers.frame=nullptr;renderers.dui=nullptr;hostGuard.committed=true;}
     enabled.store(hooked);
     return hooked;
 }
 void Wh_ModAfterInit() {EnumWindows(RefreshFolderCaption,0);EnumWindows(RepaintFolder,0);}
 void Wh_ModBeforeUninit() { enabled.store(false);RestoreCaptions(); }
-void Wh_ModUninit() { FolderBitmap::Uninit();FolderGlyph::Uninit();if(backgroundBrush) {DeleteObject(backgroundBrush);backgroundBrush=nullptr;} EnumWindows(RepaintFolder,0);ReleaseExplorerRenderingModules(); }
+void Wh_ModUninit() { FolderBitmap::Uninit();admittedHost.store(nullptr);FolderGlyph::Uninit();if(backgroundBrush) {DeleteObject(backgroundBrush);backgroundBrush=nullptr;} EnumWindows(RepaintFolder,0);ReleaseExplorerRenderingModules(); }
