@@ -708,27 +708,7 @@ test('Calculator uses an exact package and separate primary, disabled and intera
  assert.deepEqual(await readJson('ports/windows/dist/j3w1-calculator.json'),{enabled:1});
 });
 
-test('Explorer marquee settings encode canonical alpha and module compatibility',async()=>{
- const settings=await readJson('ports/windows/dist/j3w1-explorer-native.json');
- const tokens=await defaultTokens();
- for(const [key,role] of Object.entries((await readJson('ports/windows/host.json')).nativeExplorer)){
-  if(key==='version')continue;
-  assert.equal(settings[key],windowsStyleValue(key,{type:tokens[role].type,resolved:tokens[role].value}));
- }
- assert.equal(settings.marquee,'#1f911410');
- assert.equal(settings.marqueeBorder,'#e53935');
- const source=fs.readFileSync(path.join(repoRoot,'ports/windows/dist/j3w1-explorer-native.wh.cpp'),'utf8');
- assert.match(source,/static constexpr HostModuleSet admittedHosts\[\]=\{/);
- assert.match(source,/\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(9818,26100\)\},\{MAKELONG\(10,6\),MAKELONG\(9818,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10075,26100\)\},"b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9","3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c"/);
- assert.match(source,/\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(10,6\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a"/);
- assert.match(source,/SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)/);
- assert.match(source,/admittedHost\.store\(selectedHost\)/);
- assert.match(source,/if\(!host \|\| !FixedModuleVersion\(frame,host->frame\.ms,host->frame\.ls\)\s*\|\| !FixedModuleVersion\(dui,host->dui\.ms,host->dui\.ls\)\)return false;/);
- assert.match(source,/FixedModuleVersion\(entry\.hModule,host->comctl\.ms,host->comctl\.ls\)/);
- assert.match(source,/FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)/);
- assert.match(source,/if\(!host \|\| !FixedModuleVersion\(module,host->shellcommon\.ms,host->shellcommon\.ls\)\s*\|\| !Digest\(module,host->shellcommonSha256\)\)return false;/);
- assert.doesNotMatch(source,/@[A-Z0-9_]+@/);
- // Assert directly against each generated guard body that no hardcoded version/digest bypasses admittedHost.
+function explorerHostBindingContract(source){
  const sliceFn=(startMark,endMark)=>{
   const start=source.indexOf(startMark),end=source.indexOf(endMark,start);
   assert.ok(start>=0&&end>start,`missing generated block ${startMark}`);
@@ -744,11 +724,46 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
   assert.match(body,/const HostModuleSet\* host=admittedHost\.load\(\);/,`${name} must read admittedHost`);
   assert.doesNotMatch(body,/MAKELONG\(|[a-f0-9]{64}/,`${name} must not hardcode versions or digests outside admittedHost`);
  }
+ assert.match(marqueeFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host \|\| !FixedModuleVersion\(frame,host->frame\.ms,host->frame\.ls\)\s*\|\| !FixedModuleVersion\(dui,host->dui\.ms,host->dui\.ls\)\)return false;/);
+ assert.match(navPinFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host\)return false;/);
+ assert.match(navPinFn,/if\(_wcsicmp\(entry\.szModule,L"comctl32\.dll"\)==0\s*&& FixedModuleVersion\(entry\.hModule,host->comctl\.ms,host->comctl\.ls\)\)\s*\{\s*if\(module\)\{CloseHandle\(snapshot\);return false;\}module=entry\.hModule;/);
+ assert.match(callerFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host \|\| !FixedModuleVersion\(module,host->shellcommon\.ms,host->shellcommon\.ls\)\s*\|\| !Digest\(module,host->shellcommonSha256\)\)return false;/);
+ assert.match(bitmapInitFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host\)return false;/);
+ assert.match(bitmapInitFn,/ready=GetModuleHandleExW\([\s\S]*?&&module==GetModuleHandleW\(L"windowscodecs\.dll"\)\s*&&FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)\s*&&Wh_SetFunctionHook\(/);
  assert.match(modInitFn,/struct HostGuard[\s\S]*admittedHost\.store\(nullptr\)/);
- assert.match(modInitFn,/selectedHost=SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)/);
+ assert.match(modInitFn,/failure\.Check\(VersionMatch,length>=sizeof\(\*version\) && \(selectedHost=SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)\)!=nullptr\)/);
  assert.match(modInitFn,/admittedHost\.store\(selectedHost\);/);
  assert.match(modInitFn,/hostGuard\.committed=true;/);
  assert.match(modUninitFn,/admittedHost\.store\(nullptr\);/);
+}
+
+test('Explorer marquee settings encode canonical alpha and module compatibility',async()=>{
+ const settings=await readJson('ports/windows/dist/j3w1-explorer-native.json');
+ const tokens=await defaultTokens();
+ for(const [key,role] of Object.entries((await readJson('ports/windows/host.json')).nativeExplorer)){
+  if(key==='version')continue;
+  assert.equal(settings[key],windowsStyleValue(key,{type:tokens[role].type,resolved:tokens[role].value}));
+ }
+ assert.equal(settings.marquee,'#1f911410');
+ assert.equal(settings.marqueeBorder,'#e53935');
+ const source=fs.readFileSync(path.join(repoRoot,'ports/windows/dist/j3w1-explorer-native.wh.cpp'),'utf8');
+ assert.match(source,/static constexpr HostModuleSet admittedHosts\[\]=\{/);
+ assert.match(source,/\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(9818,26100\)\},\{MAKELONG\(10,6\),MAKELONG\(9818,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10075,26100\)\},"b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9","3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c"/);
+ assert.match(source,/\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(10,6\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a"/);
+ assert.doesNotMatch(source,/@[A-Z0-9_]+@/);
+ explorerHostBindingContract(source);
+ // Negative checks: moving any binding expression outside its guard into unrelated code must fail the contract.
+ const moveOut=(target,replacement)=>{
+  assert.ok(source.includes(target),`expected target in generated source: ${target}`);
+  return source.replace(target,replacement)+`\nstatic void UnrelatedGuardBypass() { /* ${target} */ }\n`;
+ };
+ for(const [label,mutated] of [
+  ['marquee FRAME/DUI moved out',moveOut('if(!host || !FixedModuleVersion(frame,host->frame.ms,host->frame.ls)\n       || !FixedModuleVersion(dui,host->dui.ms,host->dui.ls))return false;','if(!host)return false;')],
+  ['COMCTL moved out',moveOut('&& FixedModuleVersion(entry.hModule,host->comctl.ms,host->comctl.ls)','&& true')],
+  ['WIC moved out',moveOut('&&FixedModuleVersion(module,host->wic.ms,host->wic.ls)\n            &&Digest(module,host->wicSha256)','&&true')],
+  ['SHELLCOMMON moved out',moveOut('if(!host || !FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls)\n       || !Digest(module,host->shellcommonSha256))return false;','if(!host)return false;')],
+  ['SelectHost moved out',moveOut('(selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr','true')],
+ ])assert.throws(()=>explorerHostBindingContract(mutated),label);
  // Parse admittedHosts from the generated C++ and verify 1-to-1 match with host.json and unique explorer versions.
  const hostSets=(await readJson('ports/windows/host.json')).nativeExplorerModuleSets;
  const table=source.slice(source.indexOf('admittedHosts[]={'),source.indexOf('};',source.indexOf('admittedHosts[]={')));
