@@ -2,20 +2,71 @@
 
 ## Compatibility boundary
 
-The current source candidate is Windows 11 x64 build 26300.10075 with redesigned
-Start. Explorer and StartDocked are 10.0.26100.10068, Settings is
-10.0.26100.10075, Search is 2610.23000.200.0 and Client.CBS is 1000.26100.505.0.
-ExplorerFrame/WIC are fixed 10068; shellcommon is fixed 10075; DUI/Common Controls
-retain 9818. Full hashes bind WIC, shellcommon, Settings and system XAML.
+The current source candidates are Windows 11 x64 builds 26300.10075 and
+26300.10248, both with redesigned Start (`status: "candidate"`).
+
+- **26300.10075** (retained): Explorer and StartDocked are 10.0.26100.10068,
+  Settings is 10.0.26100.10075, ShellExperienceHost is 10.0.26100.9818, Search
+  is 2610.23000.200.0 and Client.CBS is 1000.26100.505.0. ExplorerFrame/WIC are
+  fixed 10068; `windowsudk.shellcommon.dll` is fixed 10075; DUI/Common Controls
+  retain 9818. Full hashes bind WIC, `windowsudk.shellcommon.dll`, Settings and
+  system XAML (`Windows.UI.Xaml.dll` `cda98b58...`).
+- **26300.10248** (added): Explorer display version remains 10.0.26100.10068
+  while `explorerFixedVersion` is 10.0.26100.10248; StartDocked, Settings and
+  ShellExperienceHost are 10.0.26100.10248; Search remains 2610.23000.200.0;
+  Start package remains 10.0.26100.4768; shell package remains
+  10.0.26100.10068; Client.CBS is 1000.26100.506.0. All five native Explorer
+  modules are fixed 10248 (`comctl32.dll` 6.10.26100.10248,
+  `explorerframe.dll`, `DUI70.dll`, `windowscodecs.dll`, and
+  `windowsudk.shellcommon.dll` — `SHELLCOMMON` is `windowsudk.shellcommon.dll`,
+  never `Windows.Internal.ShellCommon.dll`). Native Explorer checks paired
+  per-host module sets and full WIC/shellcommon hashes so mixed 10075/10248
+  module sets remain refused. `SystemSettings.exe` retains its exact unchanged
+  SHA-256 while `Windows.UI.Xaml.dll` adds the measured 10248 SHA-256
+  (`4bc8d53a...`) alongside 10075's pin (`cda98b58...`) for Settings startup
+  admission only.
+
 All eight bundled adapters are included. Notepad 11.2609.11.0 and Paint
 11.2609.441.0 load WinUI 2.7.0.0; Terminal is 1.25.3131.0 and Calculator
 remains 11.2607.0.0. Package, RichEdit, XAML and diagnostics bridge identities
-were measured separately. No version range or unchecked RVA is admitted.
-PowerToys 0.102.3101.0 retains the exact Monaco template and all four Markdown
-headers. An isolated SDK controller in WebView 158.0.4370.45 measured the five
-public method RVAs and passed transparent/black/original background round trips,
-empty HTML/about:blank calls and Close. These observations establish identity and
-public-call admission, not navigation completion or exhaustive rendered acceptance.
+were measured separately on 26300.10075. No version range or unchecked RVA is
+admitted. PowerToys 0.102.3101.0 retains the exact Monaco template and all four
+Markdown headers on 26300.10075. An isolated SDK controller in WebView
+158.0.4370.45 measured the five public method RVAs and passed
+transparent/black/original background round trips, empty HTML/about:blank calls
+and Close. These observations establish identity and public-call admission on
+26300.10075, not navigation completion or exhaustive rendered acceptance.
+
+**Unverified 26300.10248 items (guarded / measured-only, not admitted):**
+Measured 26300.10248 evidence establishes shell/module/package identities only;
+it does not verify binary ABI/symbol resolution, native compilation, hook
+initialization or rendered acceptance on 26300.10248. Updated application
+runtimes and PowerToys observed on the 26300.10248 host are **measured-only,
+not admitted**; existing app/PowerToys/runtime guards remain pinned to their
+26300.10075 versions and hashes and fail closed (refuse) on 26300.10248:
+
+1. `ExplorerFrame.dll` and `DUI70.dll` (10.0.26100.10248) marquee symbols
+   (`UIMarqueeSelector`, `UIItemsView`, `DirectUI::Element::GetRoot`,
+   `PaintBackground`, `PaintBorder`, `DirectUI::HWNDElement::GetHWND`) remain
+   gated at runtime by `FindExactSymbol` (fail closed if any symbol changed).
+2. `comctl32.dll` (6.10.26100.10248) `CImageList::Draw` symbol hook and
+   `ImageList_*` bindings remain gated at runtime by `FindExactSymbol`.
+3. `windowscodecs.dll` (10.0.26100.10248) `IWICImagingFactory::CreateBitmapFromHICON`
+   (slot 22) hook and `windowsudk.shellcommon.dll` caller ownership require
+   live 10248 verification.
+4. Settings startup (`Windows.UI.Xaml.dll` 10.0.26100.10248) in-process
+   CoreWindow bindings require live 10248 verification.
+5. Application runtimes and PowerToys on 26300.10248 are **measured-only, not
+   admitted**: `WindowsAppRuntime.2 2.7.2.0` (observed vs pinned `2.7.0.0`,
+   so `j3w1-notepad-chrome` and `j3w1-paint-chrome` refuse on 10248),
+   `PowerToys 0.102.3290.0` (observed vs pinned `0.102.3101.0`, so
+   `j3w1-powertoys-preview` and `j3w1-powertoys-markdown` refuse on 10248),
+   `j3w1-powertoys-markdown` `nativeHost` (`prevhost.exe` and `explorer.exe`
+   10.0.26100.10248), `j3w1-terminal-chrome` (pinned to 10075's
+   `Windows.UI.Xaml.dll` `cda98b58...`, so it refuses 10248's `4bc8d53a...`),
+   Notepad RichEdit (`editorSha256`), Calculator runtime, and WebView2 RVAs.
+   No version or hash guard was widened for these updated app/PowerToys
+   runtimes.
 
 ### Preceding candidate history
 

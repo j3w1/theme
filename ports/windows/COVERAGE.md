@@ -1,10 +1,12 @@
 # Windows and application coverage
 
-The current 26300.10075 source candidate includes all five pinned shell stylers
-and eight bundled adapters, with no lifecycle exclusions. Notepad 11.2609.11.0,
-Paint 11.2609.441.0, Terminal 1.25.3131.0, PowerToys 0.102.3101.0,
-WinUI 2.7.0.0 and WebView 158.0.4370.45 have separately measured exact pins;
-Calculator remains 11.2607.0.0. The preceding 9974 shell host is retired.
+The current 26300.10075 and 26300.10248 source candidates include all five
+pinned shell stylers and eight bundled adapters, with no lifecycle exclusions.
+Notepad 11.2609.11.0, Paint 11.2609.441.0, Terminal 1.25.3131.0, PowerToys
+0.102.3101.0, WinUI 2.7.0.0 and WebView 158.0.4370.45 have separately measured
+exact pins (26300.10248 awaits Windows-side symbol/hook and live probes as
+recorded in [COMPATIBILITY.md](COMPATIBILITY.md)); Calculator remains
+11.2607.0.0. The preceding 9974 shell host is retired.
 
 A live Full update and its installer Test passed with all thirteen adapters
 enabled. Bounded observations showed themed Explorer lists/chrome, Calculator,

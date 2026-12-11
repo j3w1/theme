@@ -168,34 +168,48 @@ export function windowsArtifacts({manifest,host,resolved}){
  })}));
  const stylerVariants=Object.fromEntries(host.stylers.filter(s=>s.variants).map(s=>[s.id,Object.fromEntries(Object.entries(s.variants).map(([layout,items])=>[layout,targets(items)]))]));
  const native=host.nativeExplorer,id='j3w1-explorer-native';
+ const versionParts=(version,label)=>{
+  if(typeof version!=='string'||!/^\d+\.\d+\.\d+\.\d+$/.test(version)||version.split('.').some(p=>Number(p)>65535))throw Error(label);
+  return version.split('.');
+ };
+ const shaList=(single,multi,label)=>{
+  const list=multi??(single===undefined?[]:[single]);
+  if(!Array.isArray(list)||!list.length||new Set(list).size!==list.length||list.some(h=>typeof h!=='string'||!/^[a-f0-9]{64}$/.test(h)))throw Error(label);
+  return list;
+ };
  const fixed=[...new Set(host.compatibility.map(c=>c.explorerFixedVersion))];
- if(fixed.length!==1 || !/^\d+\.\d+\.\d+\.\d+$/.test(fixed[0]))throw Error('Native Explorer requires one exact fixed executable version');
- const parts=fixed[0].split('.');
- if(parts.some(p=>Number(p)>65535))throw Error('Invalid native Explorer fixed version');
+ if(!fixed.length)throw Error('Native Explorer requires exact fixed executable versions');
+ for(const v of fixed)versionParts(v,'Invalid native Explorer fixed version');
+ const moduleSets=host.nativeExplorerModuleSets;
+ if(!Array.isArray(moduleSets)||moduleSets.length!==fixed.length||new Set(moduleSets.map(s=>s.explorerFixedVersion)).size!==fixed.length||fixed.some(v=>!moduleSets.some(s=>s.explorerFixedVersion===v)))
+  throw Error('Native Explorer module sets must match compatibility fixed executable versions');
+ const parsedSets=moduleSets.map(set=>{
+  const versions=Object.fromEntries(['explorerFixedVersion','FRAME','DUI','COMCTL','WIC','SHELLCOMMON'].map(key=>[key,versionParts(set[key],'Invalid native Explorer module version')]));
+  const digests=Object.fromEntries(['WIC','SHELLCOMMON'].map(key=>{
+   const digest=set.digests?.[key];
+   if(typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest))throw Error('Missing native Explorer module digest '+key);
+   return [key,digest];
+  }));
+  return {versions,digests};
+ });
  const nativeSettings=Object.fromEntries(Object.entries(native).filter(([key])=>key!=='version').map(([key,role])=>{
   val(role);
   return [key,windowsStyleValue(key,resolved.get(role))];
  }));
- const moduleParts=Object.fromEntries(Object.entries(host.nativeExplorerModules).map(([key,version])=>{
-  if(!/^\d+\.\d+\.\d+\.\d+$/.test(version)||version.split('.').some(p=>Number(p)>65535))throw Error('Invalid native Explorer module version');
-  return [key,version.split('.')];
- }));
- const moduleSubs=Object.fromEntries(['FRAME','DUI','COMCTL','WIC','SHELLCOMMON'].flatMap(key=>{
-  if(!moduleParts[key])throw Error(`Missing native Explorer module ${key}`);
-  return ['MAJOR','MINOR','BUILD','REVISION'].map((field,i)=>[`${key}_${field}`,moduleParts[key][i]]);
- }));
+ const fixedCheck=(expr,parts)=>`FixedModuleVersion(${expr},MAKELONG(${parts[1]},${parts[0]}),MAKELONG(${parts[3]},${parts[2]}))`;
  const folderSubs=Object.fromEntries(Object.entries(folderGeometry).map(([name,points])=>['FOLDER_'+name.toUpperCase(),points.map(([x,y])=>'{'+x+','+y+'}').join(',')]));
  const folderSource=renderWindowsTemplate(readFileSync(path.join(repoRoot,'ports/windows/src/folder-glyph.cpp.in'),'utf8'),folderSubs,'folder source');
- const moduleDigests=Object.fromEntries(['WIC','SHELLCOMMON'].map(key=>{
-  const digest=host.nativeExplorerModuleDigests?.[key];
-  if(typeof digest!=='string'||! /^[a-f0-9]{64}$/.test(digest))throw Error('Missing native Explorer module digest '+key);
-  return [key+'_SHA256',digest];
- }));
+ const bitmapSubs={
+  WIC_MATCH:parsedSets.map(({versions:{WIC:p},digests:{WIC:h}})=>`(${fixedCheck('module',p)} && Digest(module,"${h}"))`).join(' || '),
+  SHELLCOMMON_MATCH:parsedSets.map(({versions:{SHELLCOMMON:p},digests:{SHELLCOMMON:h}})=>`(${fixedCheck('module',p)} && Digest(module,"${h}"))`).join(' || ')
+ };
  const bitmapSource=readFileSync(path.join(repoRoot,'ports/windows/src/folder-bitmap.cpp.in'),'utf8').replace(/@([A-Z0-9_]+)@/g,(_,key)=>{
-  const values={...moduleSubs,...moduleDigests};if(!(key in values))throw Error('Unknown folder bitmap placeholder '+key);return values[key];
+  if(!(key in bitmapSubs))throw Error('Unknown folder bitmap placeholder '+key);return bitmapSubs[key];
  });
  const substitutions={FOLDER_BITMAP:bitmapSource,FOLDER_RENDERER:folderSource,...Object.fromEntries(Object.entries(nativeSettings).map(([key,value])=>[key.toUpperCase(),value])),VERSION:native.version,
-  VERSION_MAJOR:parts[0],VERSION_MINOR:parts[1],VERSION_BUILD:parts[2],VERSION_REVISION:parts[3],...moduleSubs};
+  EXPLORER_VERSION_MATCH:parsedSets.map(({versions:{explorerFixedVersion:p}})=>`(version->dwFileVersionMS==MAKELONG(${p[1]},${p[0]}) && version->dwFileVersionLS==MAKELONG(${p[3]},${p[2]}))`).join(' || '),
+  COMCTL_VERSION_MATCH:parsedSets.map(({versions:{COMCTL:p}})=>fixedCheck('entry.hModule',p)).join(' || '),
+  MARQUEE_MODULE_MATCH:parsedSets.map(({versions:{FRAME:f,DUI:d}})=>`(${fixedCheck('frame',f)} && ${fixedCheck('dui',d)})`).join(' || ')};
  const nativeSource=renderWindowsTemplate(readFileSync(path.join(repoRoot,'ports/windows/src/j3w1-explorer-native.wh.cpp.in'),'utf8'),substitutions,'native source');
  artifacts.push({path:`dist/${id}.wh.cpp`,text:nativeSource});
  json(`${id}.json`,nativeSettings);
@@ -326,10 +340,11 @@ export function windowsArtifacts({manifest,host,resolved}){
  bundledMods.push({id:markdown.id,version:markdown.version,path:`dist/${markdown.id}.wh.cpp`,sha256:sha256Hex(markdown.source)});
  const startup=host.settingsStartup;
  const dependencies=JSON.parse(readFileSync(path.join(repoRoot,'ports/windows/dependencies.json'),'utf8'));
+ const xamlSha256s=shaList(startup.xamlSha256,startup.xamlSha256s,'Settings startup requires exact source and binary identities');
  if(startup.sourceSha256!==dependencies.mods.find(m=>m.id==='windows-11-settings-styler')?.sha256
-  ||!['executableSha256','xamlSha256'].every(key=>/^[a-f0-9]{64}$/.test(startup[key])))throw Error('Settings startup requires exact source and binary identities');
+  ||!/^[a-f0-9]{64}$/.test(startup.executableSha256))throw Error('Settings startup requires exact source and binary identities');
  const replacement=readFileSync(path.join(repoRoot,'ports/windows/src/settings-core-window.cpp.in'),'utf8')
-  .replace('@EXECUTABLE_SHA256@',startup.executableSha256).replace('@XAML_SHA256@',startup.xamlSha256);
+  .replace('@EXECUTABLE_SHA256@',startup.executableSha256).replace('"@XAML_SHA256S@"',xamlSha256s.map(h=>`"${h}"`).join(','));
  const settingsStartup={sourceSha256:startup.sourceSha256,replacement};
  const adapterExclusions=host.adapterExclusions??[];
  if(!Array.isArray(adapterExclusions)||new Set(adapterExclusions).size!==adapterExclusions.length

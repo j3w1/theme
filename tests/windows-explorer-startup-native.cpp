@@ -53,7 +53,7 @@ static BOOL WINAPI FixtureFlush(HANDLE file) {++flushes;if(fault==Fault::Flush){
 static std::map<HMODULE,std::wstring> modulePaths;
 static unsigned loads=0,frees=0,hooks=0,failLoad=0;
 static bool wrongPath=false,wrongVersion=false,truncatePath=false,failDirectory=false;
-static bool readingFrame=false,retiredFrame=false,mixedDui=false;
+static bool readingFrame=false,retiredFrame=false,mixedDui=false,use10248=false,crossHostMix=false;
 static UINT WINAPI FixtureDirectory(LPWSTR path,UINT count){if(failDirectory)return count;wcscpy(path,L"C:\\Windows\\System32");return static_cast<UINT>(wcslen(path));}
 static HMODULE WINAPI FixtureLoad(LPCWSTR path,HANDLE file,DWORD flags){
  assert(!file&&flags==LOAD_LIBRARY_SEARCH_SYSTEM32);++loads;if(loads==failLoad)return nullptr;
@@ -64,7 +64,7 @@ static BOOL WINAPI FixtureFree(HMODULE module){assert(modulePaths.erase(module)=
 static DWORD WINAPI FixtureName(HMODULE module,LPWSTR path,DWORD count){if(truncatePath)return count;auto found=modulePaths.find(module);if(found==modulePaths.end())return 0;wcscpy(path,found->second.c_str());return static_cast<DWORD>(found->second.size());}
 static DWORD WINAPI FixtureVersionSize(LPCWSTR,LPDWORD){return 1;}
 static BOOL WINAPI FixtureVersionInfo(LPCWSTR path,DWORD,DWORD,LPVOID){readingFrame=wcsstr(path,L"ExplorerFrame.dll")!=nullptr;return TRUE;}
-static BOOL WINAPI FixtureVersionQuery(LPCVOID,LPCWSTR,LPVOID* result,PUINT size){static VS_FIXEDFILEINFO version{};version.dwFileVersionMS=wrongVersion?0:MAKELONG(0,10);version.dwFileVersionLS=MAKELONG(readingFrame?(retiredFrame?9974:10068):(mixedDui?10068:9818),26100);*result=&version;*size=sizeof(version);return TRUE;}
+static BOOL WINAPI FixtureVersionQuery(LPCVOID,LPCWSTR,LPVOID* result,PUINT size){static VS_FIXEDFILEINFO version{};version.dwFileVersionMS=wrongVersion?0:MAKELONG(0,10);WORD frameRev=retiredFrame?9974:(use10248?10248:10068);WORD duiRev=crossHostMix?(use10248?9818:10248):(mixedDui?10068:(use10248?10248:9818));version.dwFileVersionLS=MAKELONG(readingFrame?frameRev:duiRev,26100);*result=&version;*size=sizeof(version);return TRUE;}
 static BOOL Wh_SetFunctionHook(void*,void*,void**){++hooks;return TRUE;}
 static PCWSTR Wh_GetStringSetting(PCWSTR){return L"#000000";}
 static void Wh_FreeStringSetting(PCWSTR){}
@@ -156,7 +156,7 @@ static BOOL Wh_SetFunctionHook(void*,void*,void**){++hookCalls;return fail!=20;}
 static void FailureRecords() {
  int count=0;auto args=CommandLineToArgvW(GetCommandLineW(),&count);assert(args&&count==2);diagnosticRoot=args[1];LocalFree(args);
  auto directory=std::filesystem::path(diagnosticRoot)/L"j3w1-theme"/L"windows"/L"diagnostics";
- auto file=directory/L"j3w1-explorer-native-1.8.11-init-failure.json";
+ auto file=directory/L"j3w1-explorer-native-1.8.12-init-failure.json";
  auto read=[&](){std::ifstream input(file,std::ios::binary);return std::string(std::istreambuf_iterator<char>(input),{});};
  auto clear=[&](){fault=Fault::None;creates=writes=flushes=0;std::filesystem::remove(file);};
  auto emit=[&](){SetLastError(0x12345678);bool result=InitFailure::Write(15,InitFailure::HResult,0x80010106,true,RPC_E_CHANGED_MODE,false,S_OK);assert(GetLastError()==0x12345678);return result;};
@@ -233,11 +233,14 @@ static void FailureRecords() {
  assert(GetProcessHandleCount(GetCurrentProcess(),&after)&&before==after);
  puts("PASS: closed stages/errors, exact process identity, no success write, exclusive collision, locked ancestors, unsafe paths/identity, write/flush/exception failure and stable handles (scratch only)");
 }
-static void Reset(){assert(modulePaths.empty());loads=frees=hooks=failLoad=0;wrongPath=wrongVersion=truncatePath=failDirectory=retiredFrame=mixedDui=false;}
+static void Reset(){assert(modulePaths.empty());loads=frees=hooks=failLoad=0;wrongPath=wrongVersion=truncatePath=failDirectory=retiredFrame=mixedDui=use10248=crossHostMix=false;}
 int main(){
  assert(!GetModuleHandleW(L"ExplorerFrame.dll")&&!GetModuleHandleW(L"dui70.dll"));
  {ExplorerRenderingModules modules;assert(modules.Load());assert(loads==2);assert(InitMarquee(modules.frame,modules.dui));assert(hooks==4);assert(!modules.Load());}
  assert(frees==2);Reset();
+ use10248=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(loads==2);assert(InitMarquee(modules.frame,modules.dui));assert(hooks==4);}assert(frees==2);Reset();
+ crossHostMix=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ use10248=true;crossHostMix=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
  for(unsigned failure=1;failure<=2;++failure){failLoad=failure;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==failure&&frees==failure-1);Reset();}
  wrongPath=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==1&&frees==1);Reset();
  truncatePath=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(frees==1);Reset();

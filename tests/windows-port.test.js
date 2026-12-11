@@ -718,8 +718,8 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
  assert.equal(settings.marquee,'#1f911410');
  assert.equal(settings.marqueeBorder,'#e53935');
  const source=fs.readFileSync(path.join(repoRoot,'ports/windows/dist/j3w1-explorer-native.wh.cpp'),'utf8');
- assert.match(source,/FixedModuleVersion\(frame,MAKELONG\(0,10\),MAKELONG\(10068,26100\)\)/);
- assert.match(source,/FixedModuleVersion\(dui,MAKELONG\(0,10\),MAKELONG\(9818,26100\)\)/);
+ assert.match(source,/\(FixedModuleVersion\(frame,MAKELONG\(0,10\),MAKELONG\(10068,26100\)\) && FixedModuleVersion\(dui,MAKELONG\(0,10\),MAKELONG\(9818,26100\)\)\)/);
+ assert.match(source,/\(FixedModuleVersion\(frame,MAKELONG\(0,10\),MAKELONG\(10248,26100\)\) && FixedModuleVersion\(dui,MAKELONG\(0,10\),MAKELONG\(10248,26100\)\)\)/);
  assert.doesNotMatch(source,/@[A-Z0-9_]+@/);
 });
 
@@ -737,7 +737,7 @@ function explorerFailureRecordContract(source){
  assert.match(helper,/CreateFileW\(parent\.c_str\(\),FILE_LIST_DIRECTORY\|FILE_READ_ATTRIBUTES,FILE_SHARE_READ,nullptr,\s*OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS\|FILE_FLAG_OPEN_REPARSE_POINT,nullptr\)/);
  assert.match(helper,/CreateFileW\(path\.c_str\(\),GENERIC_WRITE\|FILE_READ_ATTRIBUTES,0,nullptr,CREATE_NEW,\s*FILE_ATTRIBUTE_NORMAL\|FILE_FLAG_OPEN_REPARSE_POINT,nullptr\)/);
  assert.ok(helper.includes(String.raw`path+=L"\\j3w1-theme\\windows\\diagnostics";`));
- assert.ok(helper.includes(String.raw`path+=L"\\j3w1-explorer-native-1.8.11-init-failure.json";`));
+ assert.ok(helper.includes(String.raw`path+=L"\\j3w1-explorer-native-1.8.12-init-failure.json";`));
  assert.equal((helper.match(/WriteFile\(/g)||[]).length,1);assert.equal((helper.match(/FlushFileBuffers\(/g)||[]).length,1);
  assert.match(helper,/WriteFile\(file\.value,record,static_cast<DWORD>\(size\),&written,nullptr\)/);
  assert.match(helper,/size<=0\|\|size>=static_cast<int>\(sizeof\(record\)\)/);
@@ -758,7 +758,7 @@ function explorerFailureRecordContract(source){
  const keys=[...helper.matchAll(/\\"([A-Za-z]+)\\":/g)].map(m=>m[1]);
  assert.deepEqual(keys,['protocol','adapterVersion','pid','creationFiletime','stage','nativeKind','nativeAvailable','nativeValue','glyphCom','bitmapCom']);
  // The exception admits only the exact reviewed writer, not arbitrary code in a named namespace.
- assert.equal(sha(Buffer.from(helper)),'0e6ab6ea33fc473f4db3827cec2bb483354200a12285c84a409e0f8269909337');
+ assert.equal(sha(Buffer.from(helper)),'883f62f9600c7a16bacf4de8bd2b0311133dfd273dd6cc3841fee55b83ead271');
  return outside;
 }
 
@@ -769,7 +769,7 @@ test('Explorer failure record retains closed data, admission and exclusive path 
   source+'\nvoid ForeignWrite(){WriteFile(nullptr,nullptr,0,nullptr,nullptr);}\n',
   source+'\nvoid ForeignOpen(){CreateFileW(L"unreviewed",GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);}\n',
   source.replace('namespace InitFailure {','namespace InitFailure {\nvoid ForeignWrite(){WriteFile(nullptr,nullptr,0,nullptr,nullptr);}'),
-  source.replace('j3w1-explorer-native-1.8.11-init-failure.json','other-init-failure.json'),
+  source.replace('j3w1-explorer-native-1.8.12-init-failure.json','other-init-failure.json'),
   source.replace('CREATE_NEW','OPEN_ALWAYS'),
   source.replace('GENERIC_WRITE|FILE_READ_ATTRIBUTES,0,nullptr,CREATE_NEW','GENERIC_WRITE|FILE_READ_ATTRIBUTES,FILE_SHARE_WRITE,nullptr,CREATE_NEW'),
   source+'\nnamespace InitFailure {}\n',
@@ -1456,6 +1456,7 @@ test('bundled native source is generated, pinned and rejected on tampering',t=>{
  assert.match(outside,/CreateFileW\(path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr\)/);
  assert.match(text,/GetModuleFileNameW\(module,path/);
  assert.match(text,/MAKELONG\(9818,26100\)/);
+ assert.match(text,/MAKELONG\(10248,26100\)/);
  fs.appendFileSync(file,'\n// changed');
  const result=f.run('Apply',f.args);assert.notEqual(result.status,0);assert.match(result.stderr,/Missing verified mod source/);
  assert.deepEqual(f.db(),{});

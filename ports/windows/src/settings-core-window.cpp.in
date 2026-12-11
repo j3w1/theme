@@ -1,8 +1,9 @@
 // Owned startup and recovery boundary for the pinned Settings rendering adapter.
 // No window text, document data or pixels participate in admission.
 #include <bcrypt.h>
+#include <initializer_list>
 namespace j3w1Settings {
-static bool DigestFile(const std::wstring& path,const char* expected) {
+static bool DigestFileAny(const std::wstring& path,std::initializer_list<const char*> expected) {
     HANDLE file=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,
         OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
     if(file==INVALID_HANDLE_VALUE)return false;
@@ -20,11 +21,14 @@ static bool DigestFile(const std::wstring& path,const char* expected) {
         ok=ok&&BCryptFinishHash(hash,digest,sizeof(digest),0)>=0;
         const char hex[]="0123456789abcdef";char actual[65]{};
         for(size_t i=0;i<32;i++){actual[i*2]=hex[digest[i]>>4];actual[i*2+1]=hex[digest[i]&15];}
-        ok=ok&&strcmp(actual,expected)==0;
+        if(ok){ok=false;for(const char* candidate:expected)if(strcmp(actual,candidate)==0){ok=true;break;}}
     }
     if(hash)BCryptDestroyHash(hash);
     if(algorithm)BCryptCloseAlgorithmProvider(algorithm,0);
     CloseHandle(file);return ok;
+}
+static bool DigestFile(const std::wstring& path,const char* expected) {
+    return DigestFileAny(path,{expected});
 }
 static bool Admit() {
     wchar_t exe[32768]{},system[32768]{},modulePath[32768]{};
@@ -37,7 +41,7 @@ static bool Admit() {
         &&moduleLength&&moduleLength<32768
         &&_wcsicmp(exe,(std::wstring(system)+L"\\ImmersiveControlPanel\\SystemSettings.exe").c_str())==0
         &&DigestFile(exe,"@EXECUTABLE_SHA256@")
-        &&DigestFile(modulePath,"@XAML_SHA256@")
+        &&DigestFileAny(modulePath,{"@XAML_SHA256S@"})
         &&SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(contrast),&contrast,0)
         &&!(contrast.dwFlags&HCF_HIGHCONTRASTON);
 }

@@ -26,15 +26,16 @@ static BOOL WINAPI FixtureDraw(IMAGELISTDRAWPARAMS* request){Extended(request);a
 // The CI host is not the reviewed desktop. Substitute only the metadata
 // returned by native APIs inside this synthetic executable; production DLLs
 // retain their exact version and complete file-hash admission.
-static bool fixtureWicPins=false,fixtureWicVersion=false,fixtureWicHash=false,fixtureHookFailure=false,fixtureRetiredWic=false;
+static bool fixtureWicPins=false,fixtureWicVersion=false,fixtureWicHash=false,fixtureHookFailure=false,fixtureRetiredWic=false,fixtureWic10248=false,fixtureWicCrossHash=false;
 static unsigned fixtureVersionCalls=0,fixtureHashCalls=0,fixtureHookCalls=0;
 static constexpr char fixtureWicDigest[]="b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9";
+static constexpr char fixtureWicDigest10248[]="68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c";
 static BOOL WINAPI FixtureQueryVersion(LPCVOID block,LPCWSTR key,LPVOID* output,PUINT size) {
  BOOL result=::VerQueryValueW(block,key,output,size);
  if(fixtureWicPins&&result&&key&&wcscmp(key,L"\\")==0&&output&&*output&&size&&*size>=sizeof(VS_FIXEDFILEINFO)) {
   ++fixtureVersionCalls;auto version=static_cast<VS_FIXEDFILEINFO*>(*output);
   version->dwFileVersionMS=fixtureWicVersion?MAKELONG(0,10):0;
-  version->dwFileVersionLS=fixtureWicVersion?MAKELONG(fixtureRetiredWic?9974:10068,26100):0;
+  version->dwFileVersionLS=fixtureWicVersion?MAKELONG(fixtureRetiredWic?9974:(fixtureWic10248?10248:10068),26100):0;
  }
  return result;
 }
@@ -42,8 +43,9 @@ static NTSTATUS WINAPI FixtureFinishHash(BCRYPT_HASH_HANDLE hash,PUCHAR output,U
  NTSTATUS result=::BCryptFinishHash(hash,output,size,flags);
  if(fixtureWicPins&&result>=0&&output&&size==32) {
   ++fixtureHashCalls;
+  const char* digest=(fixtureWic10248!=fixtureWicCrossHash)?fixtureWicDigest10248:fixtureWicDigest;
   auto nibble=[](char c)->BYTE{return c>='a'?c-'a'+10:c-'0';};
-  for(unsigned n=0;n<32;n++)output[n]=static_cast<BYTE>((nibble(fixtureWicDigest[n*2])<<4)|nibble(fixtureWicDigest[n*2+1]));
+  for(unsigned n=0;n<32;n++)output[n]=static_cast<BYTE>((nibble(digest[n*2])<<4)|nibble(digest[n*2+1]));
   if(!fixtureWicHash)output[0]^=1;
  }
  return result;
@@ -66,8 +68,8 @@ int main(int argc,char** argv){
  // Test native hashing/version inspection independently of COM initialization,
  // then exercise all admission combinations with controlled API results.
  auto wicModule=LoadLibraryW(L"windowscodecs.dll");assert(wicModule);
- bool actualReviewed=FixedModuleVersion(wicModule,MAKELONG(0,10),MAKELONG(10068,26100))
-  &&FolderBitmap::Digest(wicModule,fixtureWicDigest);
+ bool actualReviewed=(FixedModuleVersion(wicModule,MAKELONG(0,10),MAKELONG(10068,26100))&&FolderBitmap::Digest(wicModule,fixtureWicDigest))
+  ||(FixedModuleVersion(wicModule,MAKELONG(0,10),MAKELONG(10248,26100))&&FolderBitmap::Digest(wicModule,fixtureWicDigest10248));
  assert(!FolderBitmap::Digest(wicModule,"0000000000000000000000000000000000000000000000000000000000000000"));
  assert(FolderBitmap::Init()==actualReviewed);FolderBitmap::Uninit();
  printf("Native WIC identity: %s; unsupported identities remain refused.\n",actualReviewed?"reviewed":"unreviewed");
@@ -75,12 +77,15 @@ int main(int argc,char** argv){
  for(bool version:{false,true})for(bool hash:{false,true}) {
   fixtureWicVersion=version;fixtureWicHash=hash;fixtureVersionCalls=fixtureHashCalls=fixtureHookCalls=0;
   assert(FolderBitmap::Init()==(version&&hash));
-  assert(fixtureVersionCalls==1&&fixtureHashCalls==(version?1u:0u)&&fixtureHookCalls==(version&&hash?1u:0u));
+  assert(fixtureVersionCalls==(version&&hash?1u:2u)&&fixtureHashCalls==(version?1u:0u)&&fixtureHookCalls==(version&&hash?1u:0u));
   assert((FolderBitmap::retainedFactory!=nullptr)==(version&&hash));FolderBitmap::Uninit();
  }
  fixtureWicVersion=fixtureWicHash=true;fixtureHookFailure=true;
  assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureHookFailure=false;
  fixtureRetiredWic=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureRetiredWic=false;
+ fixtureWic10248=true;assert(FolderBitmap::Init()&&FolderBitmap::retainedFactory);FolderBitmap::Uninit();
+ fixtureWicCrossHash=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
+ fixtureWic10248=false;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureWicCrossHash=false;
  // Exercise both preexisting COM apartments. Initialization must not unbalance
  // an MTA when CoInitializeEx reports RPC_E_CHANGED_MODE.
  assert(SUCCEEDED(CoInitializeEx(nullptr,COINIT_MULTITHREADED)));
