@@ -729,8 +729,8 @@ function explorerHostBindingContract(source){
  assert.match(navPinFn,/if\(_wcsicmp\(entry\.szModule,L"comctl32\.dll"\)==0\s*&& FixedModuleVersion\(entry\.hModule,host->comctl\.ms,host->comctl\.ls\)\)\s*\{\s*if\(module\)\{CloseHandle\(snapshot\);return false;\}module=entry\.hModule;/);
  assert.match(callerFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host \|\| !FixedModuleVersion\(module,host->shellcommon\.ms,host->shellcommon\.ls\)\s*\|\| !Digest\(module,host->shellcommonSha256\)\)return false;/);
  assert.match(bitmapInitFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host\)return false;/);
- assert.match(bitmapInitFn,/ready=GetModuleHandleExW\([\s\S]*?&&module==GetModuleHandleW\(L"windowscodecs\.dll"\)\s*&&FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)\s*&&Wh_SetFunctionHook\(/);
- assert.match(modInitFn,/struct HostGuard[\s\S]*admittedHost\.store\(nullptr\)/);
+ assert.match(bitmapInitFn,/ready=GetModuleHandleExW\(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS\|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,\s*reinterpret_cast<LPCWSTR>\(function\),&module\)&&module==GetModuleHandleW\(L"windowscodecs\.dll"\)\s*&&FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)\s*&&Wh_SetFunctionHook\(function,reinterpret_cast<void\*>\(Hook\),reinterpret_cast<void\*\*>\(&originalConvert\)\);/);
+ assert.match(modInitFn,/struct HostGuard \{\s*bool committed=false;\s*~HostGuard\(\)\{if\(!committed\)admittedHost\.store\(nullptr\);\}\s*\} hostGuard;/);
  assert.match(modInitFn,/failure\.Check\(VersionMatch,length>=sizeof\(\*version\) && \(selectedHost=SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)\)!=nullptr\)/);
  assert.match(modInitFn,/admittedHost\.store\(selectedHost\);/);
  assert.match(modInitFn,/hostGuard\.committed=true;/);
@@ -753,16 +753,24 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
  assert.doesNotMatch(source,/@[A-Z0-9_]+@/);
  explorerHostBindingContract(source);
  // Negative checks: moving any binding expression outside its guard into unrelated code must fail the contract.
- const moveOut=(target,replacement)=>{
+ const replaceExact=(target,replacement)=>{
   assert.ok(source.includes(target),`expected target in generated source: ${target}`);
-  return source.replace(target,replacement)+`\nstatic void UnrelatedGuardBypass() { /* ${target} */ }\n`;
+  return source.replace(target,replacement);
  };
+ const moveOut=(target,replacement)=>replaceExact(target,replacement)+`\nstatic void UnrelatedGuardBypass() { /* ${target} */ }\n`;
  for(const [label,mutated] of [
   ['marquee FRAME/DUI moved out',moveOut('if(!host || !FixedModuleVersion(frame,host->frame.ms,host->frame.ls)\n       || !FixedModuleVersion(dui,host->dui.ms,host->dui.ls))return false;','if(!host)return false;')],
   ['COMCTL moved out',moveOut('&& FixedModuleVersion(entry.hModule,host->comctl.ms,host->comctl.ls)','&& true')],
   ['WIC moved out',moveOut('&&FixedModuleVersion(module,host->wic.ms,host->wic.ls)\n            &&Digest(module,host->wicSha256)','&&true')],
   ['SHELLCOMMON moved out',moveOut('if(!host || !FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls)\n       || !Digest(module,host->shellcommonSha256))return false;','if(!host)return false;')],
   ['SelectHost moved out',moveOut('(selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr','true')],
+  ['WIC || true bypass',replaceExact(')&&module==',') || true &&module==')],
+  ['COMCTL || true bypass',replaceExact('&& FixedModuleVersion(entry.hModule,host->comctl.ms,host->comctl.ls)','|| true && FixedModuleVersion(entry.hModule,host->comctl.ms,host->comctl.ls)')],
+  ['FRAME short-circuit bypass',replaceExact('!FixedModuleVersion(frame,host->frame.ms,host->frame.ls)','(false && !FixedModuleVersion(frame,host->frame.ms,host->frame.ls))')],
+  ['DUI short-circuit bypass',replaceExact('!FixedModuleVersion(dui,host->dui.ms,host->dui.ls)','(false && !FixedModuleVersion(dui,host->dui.ms,host->dui.ls))')],
+  ['SHELLCOMMON version short-circuit bypass',replaceExact('!FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls)','(false && !FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls))')],
+  ['SHELLCOMMON digest short-circuit bypass',replaceExact('!Digest(module,host->shellcommonSha256)','(false && !Digest(module,host->shellcommonSha256))')],
+  ['SelectHost || true bypass',replaceExact('&& (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr','|| true && (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr')],
  ])assert.throws(()=>explorerHostBindingContract(mutated),label);
  // Parse admittedHosts from the generated C++ and verify 1-to-1 match with host.json and unique explorer versions.
  const hostSets=(await readJson('ports/windows/host.json')).nativeExplorerModuleSets;
