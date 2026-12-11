@@ -2058,6 +2058,22 @@
       "build": 26300,
       "ubr": 10075,
       "status": "candidate"
+    },
+    {
+      "searchVersion": "2610.23000.200.0",
+      "explorerFixedVersion": "10.0.26100.10248",
+      "architecture": "X64",
+      "shellPackageVersion": "10.0.26100.10068",
+      "shellExperienceVersion": "10.0.26100.10248",
+      "startDockedVersion": "10.0.26100.10248",
+      "explorerVersion": "10.0.26100.10068",
+      "settingsVersion": "10.0.26100.10248",
+      "startLayout": "redesigned",
+      "startPackageVersion": "10.0.26100.4768",
+      "clientPackageVersion": "1000.26100.506.0",
+      "build": 26300,
+      "ubr": 10248,
+      "status": "candidate"
     }
   ],
   "limitations": [
@@ -2068,7 +2084,7 @@
     "Static cursor shapes preserve roles; host accessibility pointer overrides take priority."
   ],
   "nativeExplorer": {
-    "version": "1.8.11",
+    "version": "1.8.12",
     "background": "color.surface.canvas",
     "foreground": "color.text.default",
     "hover": "color.interaction.hover.bg",
@@ -2090,13 +2106,32 @@
     "folderFill": "color.action.primary.bg",
     "folderEdge": "color.border.active"
   },
-  "nativeExplorerModules": {
-    "FRAME": "10.0.26100.10068",
-    "DUI": "10.0.26100.9818",
-    "COMCTL": "6.10.26100.9818",
-    "WIC": "10.0.26100.10068",
-    "SHELLCOMMON": "10.0.26100.10075"
-  },
+  "nativeExplorerModuleSets": [
+    {
+      "explorerFixedVersion": "10.0.26100.10068",
+      "FRAME": "10.0.26100.10068",
+      "DUI": "10.0.26100.9818",
+      "COMCTL": "6.10.26100.9818",
+      "WIC": "10.0.26100.10068",
+      "SHELLCOMMON": "10.0.26100.10075",
+      "digests": {
+        "WIC": "b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9",
+        "SHELLCOMMON": "3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c"
+      }
+    },
+    {
+      "explorerFixedVersion": "10.0.26100.10248",
+      "FRAME": "10.0.26100.10248",
+      "DUI": "10.0.26100.10248",
+      "COMCTL": "6.10.26100.10248",
+      "WIC": "10.0.26100.10248",
+      "SHELLCOMMON": "10.0.26100.10248",
+      "digests": {
+        "WIC": "68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c",
+        "SHELLCOMMON": "70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a"
+      }
+    }
+  ],
   "monacoPreview": {
     "version": "1.1.2",
     "hostVersion": "0.102.3101.0",
@@ -2898,10 +2933,6 @@
       "ButtonInactiveForegroundColor": "color.text.muted"
     }
   },
-  "nativeExplorerModuleDigests": {
-    "WIC": "b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9",
-    "SHELLCOMMON": "3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c"
-  },
   "terminalChrome": {
     "version": "1.0.21",
     "packageFullName": "Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe",
@@ -2914,7 +2945,10 @@
   "settingsStartup": {
     "sourceSha256": "7424d3b2298d06b4c8dc0e2b16a6e49011c4af2e97ec92ef28ecd2ad53bf8571",
     "executableSha256": "2586f96e5b250da73caaa9f92e763b2e8af60750001b8a0ce8292bae17b0eabb",
-    "xamlSha256": "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b"
+    "xamlSha256s": [
+      "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b",
+      "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e"
+    ]
   },
   "adapterExclusions": []
 }

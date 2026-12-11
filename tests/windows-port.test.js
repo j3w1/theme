@@ -708,6 +708,39 @@ test('Calculator uses an exact package and separate primary, disabled and intera
  assert.deepEqual(await readJson('ports/windows/dist/j3w1-calculator.json'),{enabled:1});
 });
 
+// Source-shape contract for generated Explorer host-binding guards; behavioral
+// coverage lives in tests/windows-explorer-startup-native.cpp and
+// tests/windows-folder-glyph-native.cpp (run via tests/windows-native.test.js).
+function explorerHostBindingContract(source){
+ const sliceFn=(startMark,endMark)=>{
+  const start=source.indexOf(startMark),end=source.indexOf(endMark,start);
+  assert.ok(start>=0&&end>start,`missing generated block ${startMark}`);
+  return source.slice(start,end);
+ };
+ const marqueeFn=sliceFn('static bool InitMarquee(HMODULE frame,HMODULE dui) {','// TrackPopupMenu');
+ const navPinFn=sliceFn('static bool InitNavigationPin() {','// Windhawk can initialize');
+ const callerFn=sliceFn('static bool Caller(void* address) noexcept {','static HRESULT Convert(');
+ const bitmapInitFn=sliceFn('static bool Init(HRESULT* observed=nullptr,HRESULT* creation=nullptr) noexcept {','static void Uninit() {');
+ const modInitFn=sliceFn('BOOL Wh_ModInit() {','void Wh_ModAfterInit()');
+ const modUninitFn=sliceFn('void Wh_ModUninit() {','\n');
+ for(const [name,body] of [['InitMarquee',marqueeFn],['InitNavigationPin',navPinFn],['FolderBitmap::Caller',callerFn],['FolderBitmap::Init',bitmapInitFn]]){
+  assert.match(body,/const HostModuleSet\* host=admittedHost\.load\(\);/,`${name} must read admittedHost`);
+  assert.doesNotMatch(body,/MAKELONG\(|[a-f0-9]{64}/,`${name} must not hardcode versions or digests outside admittedHost`);
+ }
+ assert.match(marqueeFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host \|\| !FixedModuleVersion\(frame,host->frame\.ms,host->frame\.ls\)\s*\|\| !FixedModuleVersion\(dui,host->dui\.ms,host->dui\.ls\)\)return false;/);
+ assert.match(navPinFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host\)return false;/);
+ assert.match(navPinFn,/if\(_wcsicmp\(entry\.szModule,L"comctl32\.dll"\)==0\s*&& FixedModuleVersion\(entry\.hModule,host->comctl\.ms,host->comctl\.ls\)\)\s*\{\s*if\(module\)\{CloseHandle\(snapshot\);return false;\}module=entry\.hModule;\s*\}\s*\}while\(Module32NextW\(snapshot,&entry\)\);/);
+ assert.equal((navPinFn.match(/\bmodule\s*=/g)||[]).length,2,'COMCTL module is assigned only at initialization and inside the full admission chain');
+ assert.match(callerFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host \|\| !FixedModuleVersion\(module,host->shellcommon\.ms,host->shellcommon\.ls\)\s*\|\| !Digest\(module,host->shellcommonSha256\)\)return false;/);
+ assert.match(bitmapInitFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host\)return false;/);
+ assert.match(bitmapInitFn,/if\(SUCCEEDED\(created\)\) \{\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*auto function=\(\*reinterpret_cast<void\*\*\*>\(factory\)\)\[22\];HMODULE module=nullptr;\s*ready=GetModuleHandleExW\(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS\|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,\s*reinterpret_cast<LPCWSTR>\(function\),&module\)&&module==GetModuleHandleW\(L"windowscodecs\.dll"\)\s*&&FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)\s*&&Wh_SetFunctionHook\(function,reinterpret_cast<void\*>\(Hook\),reinterpret_cast<void\*\*>\(&originalConvert\)\);\s*\}/);
+ assert.equal((bitmapInitFn.match(/Wh_SetFunctionHook\(/g)||[]).length,1,'WIC hook is installed only inside the complete admission condition');
+ assert.match(modInitFn,/struct HostGuard \{\s*bool committed=false;\s*~HostGuard\(\)\{if\(!committed\)admittedHost\.store\(nullptr\);\}\s*\} hostGuard;/);
+ assert.match(modInitFn,/if\(!size \|\| !failure\.Check\(VersionInfo,GetFileVersionInfoW\(executable,0,size,bytes\.data\(\)\)!=FALSE,Win32\)\s*\|\| !failure\.Check\(VersionValue,VerQueryValueW\(bytes\.data\(\),L"\\\\",\(void\*\*\)&version,&length\)!=FALSE\)\s*\|\| !failure\.Check\(VersionMatch,length>=sizeof\(\*version\) && \(selectedHost=SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)\)!=nullptr\)\) \{return FALSE;\}\s*admittedHost\.store\(selectedHost\);/);
+ assert.match(modInitFn,/hostGuard\.committed=true;/);
+ assert.match(modUninitFn,/admittedHost\.store\(nullptr\);/);
+}
+
 test('Explorer marquee settings encode canonical alpha and module compatibility',async()=>{
  const settings=await readJson('ports/windows/dist/j3w1-explorer-native.json');
  const tokens=await defaultTokens();
@@ -718,9 +751,59 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
  assert.equal(settings.marquee,'#1f911410');
  assert.equal(settings.marqueeBorder,'#e53935');
  const source=fs.readFileSync(path.join(repoRoot,'ports/windows/dist/j3w1-explorer-native.wh.cpp'),'utf8');
- assert.match(source,/FixedModuleVersion\(frame,MAKELONG\(0,10\),MAKELONG\(10068,26100\)\)/);
- assert.match(source,/FixedModuleVersion\(dui,MAKELONG\(0,10\),MAKELONG\(9818,26100\)\)/);
+ assert.match(source,/static constexpr HostModuleSet admittedHosts\[\]=\{/);
+ assert.match(source,/\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(9818,26100\)\},\{MAKELONG\(10,6\),MAKELONG\(9818,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10068,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10075,26100\)\},"b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9","3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c"/);
+ assert.match(source,/\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(10,6\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},\{MAKELONG\(0,10\),MAKELONG\(10248,26100\)\},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a"/);
  assert.doesNotMatch(source,/@[A-Z0-9_]+@/);
+ explorerHostBindingContract(source);
+ // Negative checks: moving any binding expression outside its guard into unrelated code must fail the contract.
+ const replaceExact=(target,replacement)=>{
+  assert.ok(source.includes(target),`expected target in generated source: ${target}`);
+  return source.replace(target,replacement);
+ };
+ const moveOut=(target,replacement)=>replaceExact(target,replacement)+`\nstatic void UnrelatedGuardBypass() { /* ${target} */ }\n`;
+ for(const [label,mutated] of [
+  ['marquee FRAME/DUI moved out',moveOut('if(!host || !FixedModuleVersion(frame,host->frame.ms,host->frame.ls)\n       || !FixedModuleVersion(dui,host->dui.ms,host->dui.ls))return false;','if(!host)return false;')],
+  ['COMCTL moved out',moveOut('&& FixedModuleVersion(entry.hModule,host->comctl.ms,host->comctl.ls)','&& true')],
+  ['WIC moved out',moveOut('&&FixedModuleVersion(module,host->wic.ms,host->wic.ls)\n            &&Digest(module,host->wicSha256)','&&true')],
+  ['SHELLCOMMON moved out',moveOut('if(!host || !FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls)\n       || !Digest(module,host->shellcommonSha256))return false;','if(!host)return false;')],
+  ['SelectHost moved out',moveOut('(selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr','true')],
+  ['WIC || true bypass',replaceExact(')&&module==',') || true &&module==')],
+  ['COMCTL || true bypass',replaceExact('&& FixedModuleVersion(entry.hModule,host->comctl.ms,host->comctl.ls)','|| true && FixedModuleVersion(entry.hModule,host->comctl.ms,host->comctl.ls)')],
+  ['FRAME short-circuit bypass',replaceExact('!FixedModuleVersion(frame,host->frame.ms,host->frame.ls)','(false && !FixedModuleVersion(frame,host->frame.ms,host->frame.ls))')],
+  ['DUI short-circuit bypass',replaceExact('!FixedModuleVersion(dui,host->dui.ms,host->dui.ls)','(false && !FixedModuleVersion(dui,host->dui.ms,host->dui.ls))')],
+  ['SHELLCOMMON version short-circuit bypass',replaceExact('!FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls)','(false && !FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls))')],
+  ['SHELLCOMMON digest short-circuit bypass',replaceExact('!Digest(module,host->shellcommonSha256)','(false && !Digest(module,host->shellcommonSha256))')],
+  ['SelectHost || true bypass',replaceExact('&& (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr','|| true && (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr')],
+  ['SelectHost && false bypass',replaceExact('!failure.Check(VersionMatch,length>=sizeof(*version) && (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr)) {return FALSE;}','!failure.Check(VersionMatch,length>=sizeof(*version) && (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr) && false) {return FALSE;}')],
+  ['COMCTL else assignment bypass',replaceExact('if(module){CloseHandle(snapshot);return false;}module=entry.hModule;\n        }\n    }while(Module32NextW(snapshot,&entry));','if(module){CloseHandle(snapshot);return false;}module=entry.hModule;\n        } else {module=entry.hModule;}\n    }while(Module32NextW(snapshot,&entry));')],
+  ['WIC pre-hook if(false) bypass',replaceExact('        ready=GetModuleHandleExW(','        Wh_SetFunctionHook(function,reinterpret_cast<void*>(Hook),reinterpret_cast<void**>(&originalConvert));\n        if(false) ready=GetModuleHandleExW(')],
+ ])assert.throws(()=>explorerHostBindingContract(mutated),label);
+ // Parse admittedHosts from the generated C++ and verify 1-to-1 match with host.json and unique explorer versions.
+ const hostSets=(await readJson('ports/windows/host.json')).nativeExplorerModuleSets;
+ const table=source.slice(source.indexOf('admittedHosts[]={'),source.indexOf('};',source.indexOf('admittedHosts[]={')));
+ const rows=[...table.matchAll(/\{\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},"([a-f0-9]{64})","([a-f0-9]{64})"\}/g)]
+  .map(m=>({explorer:`${m[2]}.${m[1]}.${m[4]}.${m[3]}`,frame:`${m[6]}.${m[5]}.${m[8]}.${m[7]}`,dui:`${m[10]}.${m[9]}.${m[12]}.${m[11]}`,comctl:`${m[14]}.${m[13]}.${m[16]}.${m[15]}`,wic:`${m[18]}.${m[17]}.${m[20]}.${m[19]}`,shellcommon:`${m[22]}.${m[21]}.${m[24]}.${m[23]}`,wicSha256:m[25],shellcommonSha256:m[26]}));
+ assert.equal(rows.length,hostSets.length);
+ assert.equal(new Set(rows.map(r=>r.explorer)).size,rows.length,'each host set must have a unique explorer fixed version');
+ for(let i=0;i<hostSets.length;i++){
+  assert.deepEqual(rows[i],{explorer:hostSets[i].explorerFixedVersion,frame:hostSets[i].FRAME,dui:hostSets[i].DUI,comctl:hostSets[i].COMCTL,wic:hostSets[i].WIC,shellcommon:hostSets[i].SHELLCOMMON,wicSha256:hostSets[i].digests.WIC,shellcommonSha256:hostSets[i].digests.SHELLCOMMON});
+ }
+ const admitAll=candidate=>{
+  const host=rows.find(r=>r.explorer===candidate.explorer);
+  if(!host)return false;
+  return candidate.frame===host.frame&&candidate.dui===host.dui&&candidate.comctl===host.comctl
+   &&candidate.wic===host.wic&&candidate.wicSha256===host.wicSha256
+   &&candidate.shellcommon===host.shellcommon&&candidate.shellcommonSha256===host.shellcommonSha256;
+ };
+ assert.equal(admitAll(rows[0]),true);assert.equal(admitAll(rows[1]),true);
+ for(const [base,other] of [[rows[0],rows[1]],[rows[1],rows[0]]]){
+  for(const field of ['explorer','frame','dui','comctl','wic','wicSha256','shellcommon','shellcommonSha256'])
+   assert.equal(admitAll({...base,[field]:other[field]}),false,`cross-host ${field} must refuse`);
+  assert.equal(admitAll({...base,frame:other.frame,dui:other.dui}),false,'cross-host frame+dui pair must refuse');
+  assert.equal(admitAll({...base,wic:other.wic,wicSha256:other.wicSha256}),false,'cross-host wic+digest pair must refuse');
+  assert.equal(admitAll({...base,shellcommon:other.shellcommon,shellcommonSha256:other.shellcommonSha256}),false,'cross-host shellcommon+digest pair must refuse');
+ }
 });
 
 function explorerFailureRecordContract(source){
@@ -737,7 +820,7 @@ function explorerFailureRecordContract(source){
  assert.match(helper,/CreateFileW\(parent\.c_str\(\),FILE_LIST_DIRECTORY\|FILE_READ_ATTRIBUTES,FILE_SHARE_READ,nullptr,\s*OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS\|FILE_FLAG_OPEN_REPARSE_POINT,nullptr\)/);
  assert.match(helper,/CreateFileW\(path\.c_str\(\),GENERIC_WRITE\|FILE_READ_ATTRIBUTES,0,nullptr,CREATE_NEW,\s*FILE_ATTRIBUTE_NORMAL\|FILE_FLAG_OPEN_REPARSE_POINT,nullptr\)/);
  assert.ok(helper.includes(String.raw`path+=L"\\j3w1-theme\\windows\\diagnostics";`));
- assert.ok(helper.includes(String.raw`path+=L"\\j3w1-explorer-native-1.8.11-init-failure.json";`));
+ assert.ok(helper.includes(String.raw`path+=L"\\j3w1-explorer-native-1.8.12-init-failure.json";`));
  assert.equal((helper.match(/WriteFile\(/g)||[]).length,1);assert.equal((helper.match(/FlushFileBuffers\(/g)||[]).length,1);
  assert.match(helper,/WriteFile\(file\.value,record,static_cast<DWORD>\(size\),&written,nullptr\)/);
  assert.match(helper,/size<=0\|\|size>=static_cast<int>\(sizeof\(record\)\)/);
@@ -758,7 +841,7 @@ function explorerFailureRecordContract(source){
  const keys=[...helper.matchAll(/\\"([A-Za-z]+)\\":/g)].map(m=>m[1]);
  assert.deepEqual(keys,['protocol','adapterVersion','pid','creationFiletime','stage','nativeKind','nativeAvailable','nativeValue','glyphCom','bitmapCom']);
  // The exception admits only the exact reviewed writer, not arbitrary code in a named namespace.
- assert.equal(sha(Buffer.from(helper)),'0e6ab6ea33fc473f4db3827cec2bb483354200a12285c84a409e0f8269909337');
+ assert.equal(sha(Buffer.from(helper)),'883f62f9600c7a16bacf4de8bd2b0311133dfd273dd6cc3841fee55b83ead271');
  return outside;
 }
 
@@ -769,7 +852,7 @@ test('Explorer failure record retains closed data, admission and exclusive path 
   source+'\nvoid ForeignWrite(){WriteFile(nullptr,nullptr,0,nullptr,nullptr);}\n',
   source+'\nvoid ForeignOpen(){CreateFileW(L"unreviewed",GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);}\n',
   source.replace('namespace InitFailure {','namespace InitFailure {\nvoid ForeignWrite(){WriteFile(nullptr,nullptr,0,nullptr,nullptr);}'),
-  source.replace('j3w1-explorer-native-1.8.11-init-failure.json','other-init-failure.json'),
+  source.replace('j3w1-explorer-native-1.8.12-init-failure.json','other-init-failure.json'),
   source.replace('CREATE_NEW','OPEN_ALWAYS'),
   source.replace('GENERIC_WRITE|FILE_READ_ATTRIBUTES,0,nullptr,CREATE_NEW','GENERIC_WRITE|FILE_READ_ATTRIBUTES,FILE_SHARE_WRITE,nullptr,CREATE_NEW'),
   source+'\nnamespace InitFailure {}\n',
@@ -1456,6 +1539,7 @@ test('bundled native source is generated, pinned and rejected on tampering',t=>{
  assert.match(outside,/CreateFileW\(path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr\)/);
  assert.match(text,/GetModuleFileNameW\(module,path/);
  assert.match(text,/MAKELONG\(9818,26100\)/);
+ assert.match(text,/MAKELONG\(10248,26100\)/);
  fs.appendFileSync(file,'\n// changed');
  const result=f.run('Apply',f.args);assert.notEqual(result.status,0);assert.match(result.stderr,/Missing verified mod source/);
  assert.deepEqual(f.db(),{});

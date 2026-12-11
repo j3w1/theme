@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "559fa1f2efcdf579bdd386410240f5592f33a67571711d10b18a07736698c8ff"
+      "sha256": "bab861049df8040248007022a41c5d01cc6d44d78195bd645c61262dbbbf2ae7"
     },
     {
       "path": "dist/j3w1-explorer-native.json",
@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "1455f0c4e0cc1dddc45a313781f5c29d910354c64bd1b1bfdb22be5ed30abcea"
+      "sha256": "f1c4413956b9da0d958a5f43e2ae6c078f3891a0da602eb82e9fcde66f3cb308"
     },
     {
       "path": "dist/terminal-fragment.json",
@@ -212,7 +212,7 @@
     },
     {
       "path": "host.json",
-      "sha256": "e1510c31f1b198e9c92a84bcbbd20c96a1dc11c088c1403001d0fad6f3832efc"
+      "sha256": "31865c13b9088f6cfd72dc7e7c7b80ab7256a8ba8a2e0ed0cacb84b4ac7e3338"
     }
   ]
 }

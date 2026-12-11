@@ -45,8 +45,9 @@ static bool Caller(void* address) noexcept {
         reinterpret_cast<LPCWSTR>(address),&module)||module!=GetModuleHandleW(L"windowsudk.shellcommon.dll"))return false;
     std::lock_guard guard(moduleLock);
     if(retainedShell)return module==retainedShell;
-    if(!FixedModuleVersion(module,MAKELONG(@SHELLCOMMON_MINOR@,@SHELLCOMMON_MAJOR@),MAKELONG(@SHELLCOMMON_REVISION@,@SHELLCOMMON_BUILD@))
-       ||!Digest(module,"@SHELLCOMMON_SHA256@"))return false;
+    const HostModuleSet* host=admittedHost.load();
+    if(!host || !FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls)
+       || !Digest(module,host->shellcommonSha256))return false;
     // Retain the admitted module until hook cleanup so a recycled handle cannot
     // inherit an earlier module's admission. Missing/unknown callers pass through.
     return GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,reinterpret_cast<LPCWSTR>(address),&retainedShell)!=FALSE;
@@ -65,6 +66,8 @@ static HRESULT STDMETHODCALLTYPE Hook(IWICImagingFactory* factory,HICON icon,IWI
     return Convert(factory,icon,result,reviewed);
 }
 static bool Init(HRESULT* observed=nullptr,HRESULT* creation=nullptr) noexcept {
+    const HostModuleSet* host=admittedHost.load();
+    if(!host)return false;
     HRESULT apartment=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
     if(observed)*observed=apartment;
     if(FAILED(apartment)&&apartment!=RPC_E_CHANGED_MODE)return false;
@@ -83,8 +86,8 @@ static bool Init(HRESULT* observed=nullptr,HRESULT* creation=nullptr) noexcept {
         auto function=(*reinterpret_cast<void***>(factory))[22];HMODULE module=nullptr;
         ready=GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
             reinterpret_cast<LPCWSTR>(function),&module)&&module==GetModuleHandleW(L"windowscodecs.dll")
-            &&FixedModuleVersion(module,MAKELONG(@WIC_MINOR@,@WIC_MAJOR@),MAKELONG(@WIC_REVISION@,@WIC_BUILD@))
-            &&Digest(module,"@WIC_SHA256@")
+            &&FixedModuleVersion(module,host->wic.ms,host->wic.ls)
+            &&Digest(module,host->wicSha256)
             &&Wh_SetFunctionHook(function,reinterpret_cast<void*>(Hook),reinterpret_cast<void**>(&originalConvert));
     }
     if(ready){retainedFactory=factory;factory=nullptr;}
