@@ -708,6 +708,9 @@ test('Calculator uses an exact package and separate primary, disabled and intera
  assert.deepEqual(await readJson('ports/windows/dist/j3w1-calculator.json'),{enabled:1});
 });
 
+// Source-shape contract for generated Explorer host-binding guards; behavioral
+// coverage lives in tests/windows-explorer-startup-native.cpp and
+// tests/windows-folder-glyph-native.cpp (run via tests/windows-native.test.js).
 function explorerHostBindingContract(source){
  const sliceFn=(startMark,endMark)=>{
   const start=source.indexOf(startMark),end=source.indexOf(endMark,start);
@@ -726,13 +729,14 @@ function explorerHostBindingContract(source){
  }
  assert.match(marqueeFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host \|\| !FixedModuleVersion\(frame,host->frame\.ms,host->frame\.ls\)\s*\|\| !FixedModuleVersion\(dui,host->dui\.ms,host->dui\.ls\)\)return false;/);
  assert.match(navPinFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host\)return false;/);
- assert.match(navPinFn,/if\(_wcsicmp\(entry\.szModule,L"comctl32\.dll"\)==0\s*&& FixedModuleVersion\(entry\.hModule,host->comctl\.ms,host->comctl\.ls\)\)\s*\{\s*if\(module\)\{CloseHandle\(snapshot\);return false;\}module=entry\.hModule;/);
+ assert.match(navPinFn,/if\(_wcsicmp\(entry\.szModule,L"comctl32\.dll"\)==0\s*&& FixedModuleVersion\(entry\.hModule,host->comctl\.ms,host->comctl\.ls\)\)\s*\{\s*if\(module\)\{CloseHandle\(snapshot\);return false;\}module=entry\.hModule;\s*\}\s*\}while\(Module32NextW\(snapshot,&entry\)\);/);
+ assert.equal((navPinFn.match(/\bmodule\s*=/g)||[]).length,2,'COMCTL module is assigned only at initialization and inside the full admission chain');
  assert.match(callerFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host \|\| !FixedModuleVersion\(module,host->shellcommon\.ms,host->shellcommon\.ls\)\s*\|\| !Digest\(module,host->shellcommonSha256\)\)return false;/);
  assert.match(bitmapInitFn,/const HostModuleSet\* host=admittedHost\.load\(\);\s*if\(!host\)return false;/);
- assert.match(bitmapInitFn,/ready=GetModuleHandleExW\(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS\|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,\s*reinterpret_cast<LPCWSTR>\(function\),&module\)&&module==GetModuleHandleW\(L"windowscodecs\.dll"\)\s*&&FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)\s*&&Wh_SetFunctionHook\(function,reinterpret_cast<void\*>\(Hook\),reinterpret_cast<void\*\*>\(&originalConvert\)\);/);
+ assert.match(bitmapInitFn,/if\(SUCCEEDED\(created\)\) \{\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*auto function=\(\*reinterpret_cast<void\*\*\*>\(factory\)\)\[22\];HMODULE module=nullptr;\s*ready=GetModuleHandleExW\(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS\|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,\s*reinterpret_cast<LPCWSTR>\(function\),&module\)&&module==GetModuleHandleW\(L"windowscodecs\.dll"\)\s*&&FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)\s*&&Wh_SetFunctionHook\(function,reinterpret_cast<void\*>\(Hook\),reinterpret_cast<void\*\*>\(&originalConvert\)\);\s*\}/);
+ assert.equal((bitmapInitFn.match(/Wh_SetFunctionHook\(/g)||[]).length,1,'WIC hook is installed only inside the complete admission condition');
  assert.match(modInitFn,/struct HostGuard \{\s*bool committed=false;\s*~HostGuard\(\)\{if\(!committed\)admittedHost\.store\(nullptr\);\}\s*\} hostGuard;/);
- assert.match(modInitFn,/failure\.Check\(VersionMatch,length>=sizeof\(\*version\) && \(selectedHost=SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)\)!=nullptr\)/);
- assert.match(modInitFn,/admittedHost\.store\(selectedHost\);/);
+ assert.match(modInitFn,/if\(!size \|\| !failure\.Check\(VersionInfo,GetFileVersionInfoW\(executable,0,size,bytes\.data\(\)\)!=FALSE,Win32\)\s*\|\| !failure\.Check\(VersionValue,VerQueryValueW\(bytes\.data\(\),L"\\\\",\(void\*\*\)&version,&length\)!=FALSE\)\s*\|\| !failure\.Check\(VersionMatch,length>=sizeof\(\*version\) && \(selectedHost=SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)\)!=nullptr\)\) \{return FALSE;\}\s*admittedHost\.store\(selectedHost\);/);
  assert.match(modInitFn,/hostGuard\.committed=true;/);
  assert.match(modUninitFn,/admittedHost\.store\(nullptr\);/);
 }
@@ -771,6 +775,9 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
   ['SHELLCOMMON version short-circuit bypass',replaceExact('!FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls)','(false && !FixedModuleVersion(module,host->shellcommon.ms,host->shellcommon.ls))')],
   ['SHELLCOMMON digest short-circuit bypass',replaceExact('!Digest(module,host->shellcommonSha256)','(false && !Digest(module,host->shellcommonSha256))')],
   ['SelectHost || true bypass',replaceExact('&& (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr','|| true && (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr')],
+  ['SelectHost && false bypass',replaceExact('!failure.Check(VersionMatch,length>=sizeof(*version) && (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr)) {return FALSE;}','!failure.Check(VersionMatch,length>=sizeof(*version) && (selectedHost=SelectHost(version->dwFileVersionMS,version->dwFileVersionLS))!=nullptr) && false) {return FALSE;}')],
+  ['COMCTL else assignment bypass',replaceExact('if(module){CloseHandle(snapshot);return false;}module=entry.hModule;\n        }\n    }while(Module32NextW(snapshot,&entry));','if(module){CloseHandle(snapshot);return false;}module=entry.hModule;\n        } else {module=entry.hModule;}\n    }while(Module32NextW(snapshot,&entry));')],
+  ['WIC pre-hook if(false) bypass',replaceExact('        ready=GetModuleHandleExW(','        Wh_SetFunctionHook(function,reinterpret_cast<void*>(Hook),reinterpret_cast<void**>(&originalConvert));\n        if(false) ready=GetModuleHandleExW(')],
  ])assert.throws(()=>explorerHostBindingContract(mutated),label);
  // Parse admittedHosts from the generated C++ and verify 1-to-1 match with host.json and unique explorer versions.
  const hostSets=(await readJson('ports/windows/host.json')).nativeExplorerModuleSets;
