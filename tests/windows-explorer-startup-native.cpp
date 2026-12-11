@@ -1,5 +1,6 @@
 // Synthetic loader and metadata; no injection, desktop input or restart.
 #include <windows.h>
+#include <tlhelp32.h>
 #include <cassert>
 #include <cwchar>
 #include <map>
@@ -53,7 +54,11 @@ static BOOL WINAPI FixtureFlush(HANDLE file) {++flushes;if(fault==Fault::Flush){
 static std::map<HMODULE,std::wstring> modulePaths;
 static unsigned loads=0,frees=0,hooks=0,failLoad=0;
 static bool wrongPath=false,wrongVersion=false,truncatePath=false,failDirectory=false;
-static bool readingFrame=false,retiredFrame=false,mixedDui=false,use10248=false,crossHostMix=false;
+static unsigned readingModule=0; // 0=dui, 1=frame, 2=comctl
+static WORD fixtureFrameRev=10068,fixtureDuiRev=9818,fixtureComctlRev=9818;
+static bool fixtureComctlSnap=false;
+static const HMODULE fixtureComctlModule=reinterpret_cast<HMODULE>(static_cast<uintptr_t>(0x4001));
+static const HANDLE fixtureComctlHandle=reinterpret_cast<HANDLE>(static_cast<uintptr_t>(0x4002));
 static UINT WINAPI FixtureDirectory(LPWSTR path,UINT count){if(failDirectory)return count;wcscpy(path,L"C:\\Windows\\System32");return static_cast<UINT>(wcslen(path));}
 static HMODULE WINAPI FixtureLoad(LPCWSTR path,HANDLE file,DWORD flags){
  assert(!file&&flags==LOAD_LIBRARY_SEARCH_SYSTEM32);++loads;if(loads==failLoad)return nullptr;
@@ -63,8 +68,30 @@ static HMODULE WINAPI FixtureLoad(LPCWSTR path,HANDLE file,DWORD flags){
 static BOOL WINAPI FixtureFree(HMODULE module){assert(modulePaths.erase(module)==1);++frees;return TRUE;}
 static DWORD WINAPI FixtureName(HMODULE module,LPWSTR path,DWORD count){if(truncatePath)return count;auto found=modulePaths.find(module);if(found==modulePaths.end())return 0;wcscpy(path,found->second.c_str());return static_cast<DWORD>(found->second.size());}
 static DWORD WINAPI FixtureVersionSize(LPCWSTR,LPDWORD){return 1;}
-static BOOL WINAPI FixtureVersionInfo(LPCWSTR path,DWORD,DWORD,LPVOID){readingFrame=wcsstr(path,L"ExplorerFrame.dll")!=nullptr;return TRUE;}
-static BOOL WINAPI FixtureVersionQuery(LPCVOID,LPCWSTR,LPVOID* result,PUINT size){static VS_FIXEDFILEINFO version{};version.dwFileVersionMS=wrongVersion?0:MAKELONG(0,10);WORD frameRev=retiredFrame?9974:(use10248?10248:10068);WORD duiRev=crossHostMix?(use10248?9818:10248):(mixedDui?10068:(use10248?10248:9818));version.dwFileVersionLS=MAKELONG(readingFrame?frameRev:duiRev,26100);*result=&version;*size=sizeof(version);return TRUE;}
+static BOOL WINAPI FixtureVersionInfo(LPCWSTR path,DWORD,DWORD,LPVOID){readingModule=wcsstr(path,L"comctl32.dll")?2:(wcsstr(path,L"ExplorerFrame.dll")?1:0);return TRUE;}
+static BOOL WINAPI FixtureVersionQuery(LPCVOID,LPCWSTR,LPVOID* result,PUINT size){
+ static VS_FIXEDFILEINFO version{};
+ if(readingModule==2){version.dwFileVersionMS=wrongVersion?0:MAKELONG(10,6);version.dwFileVersionLS=MAKELONG(fixtureComctlRev,26100);}
+ else {version.dwFileVersionMS=wrongVersion?0:MAKELONG(0,10);version.dwFileVersionLS=MAKELONG(readingModule==1?fixtureFrameRev:fixtureDuiRev,26100);}
+ *result=&version;*size=sizeof(version);return TRUE;
+}
+static HANDLE WINAPI FixtureSnapshot(DWORD flags,DWORD pid){return fixtureComctlSnap?fixtureComctlHandle:CreateToolhelp32Snapshot(flags,pid);}
+static BOOL WINAPI FixtureModuleFirst(HANDLE snap,LPMODULEENTRY32W entry){
+ if(fixtureComctlSnap&&snap==fixtureComctlHandle){entry->hModule=fixtureComctlModule;wcscpy(entry->szModule,L"comctl32.dll");return TRUE;}
+ return Module32FirstW(snap,entry);
+}
+static BOOL WINAPI FixtureModuleNext(HANDLE snap,LPMODULEENTRY32W entry){
+ if(fixtureComctlSnap&&snap==fixtureComctlHandle)return FALSE;
+ return Module32NextW(snap,entry);
+}
+static BOOL WINAPI FixtureCloseHandle(HANDLE handle){
+ if(fixtureComctlSnap&&handle==fixtureComctlHandle)return TRUE;
+ return CloseHandle(handle);
+}
+static FARPROC WINAPI FixtureProcAddress(HMODULE module,LPCSTR name){
+ if(fixtureComctlSnap&&module==fixtureComctlModule)return reinterpret_cast<FARPROC>(1);
+ return GetProcAddress(module,name);
+}
 static BOOL Wh_SetFunctionHook(void*,void*,void**){++hooks;return TRUE;}
 static PCWSTR Wh_GetStringSetting(PCWSTR){return L"#000000";}
 static void Wh_FreeStringSetting(PCWSTR){}
@@ -75,7 +102,8 @@ static PCWSTR symbols[]={
  L"public: class DirectUI::Element * __cdecl DirectUI::Element::GetRoot(void)",
  L"public: virtual struct HWND__ * __cdecl DirectUI::HWNDElement::GetHWND(void)",
  L"public: void __cdecl DirectUI::Element::PaintBackground(struct HDC__ *,class DirectUI::Value *,struct tagRECT const &,struct tagRECT const &,struct tagRECT const &,struct tagRECT const &)",
- L"public: void __cdecl DirectUI::Element::PaintBorder(struct HDC__ *,class DirectUI::Value *,struct tagRECT *,struct tagRECT const &)"};
+ L"public: void __cdecl DirectUI::Element::PaintBorder(struct HDC__ *,class DirectUI::Value *,struct tagRECT *,struct tagRECT const &)",
+ L"public: virtual long __cdecl CImageList::Draw(struct _IMAGELISTDRAWPARAMS *)"};
 static unsigned symbolAt;
 static HANDLE Wh_FindFirstSymbol(HMODULE module,void*,WH_FIND_SYMBOL* value){assert(modulePaths.contains(module));symbolAt=0;value->address=(void*)1;value->symbol=symbols[0];return (HANDLE)1;}
 static BOOL Wh_FindNextSymbol(HANDLE,WH_FIND_SYMBOL* value){if(++symbolAt==sizeof(symbols)/sizeof(*symbols))return FALSE;value->address=(void*)1;value->symbol=symbols[symbolAt];return TRUE;}
@@ -87,6 +115,11 @@ static void Wh_FindCloseSymbol(HANDLE){}
 #define GetFileVersionInfoSizeW FixtureVersionSize
 #define GetFileVersionInfoW FixtureVersionInfo
 #define VerQueryValueW FixtureVersionQuery
+#define CreateToolhelp32Snapshot FixtureSnapshot
+#define Module32FirstW FixtureModuleFirst
+#define Module32NextW FixtureModuleNext
+#define CloseHandle FixtureCloseHandle
+#define GetProcAddress FixtureProcAddress
 #define SHGetKnownFolderPath FixtureKnown
 #define CreateFileW FixtureFile
 #define GetFileInformationByHandle FixtureIdentity
@@ -94,6 +127,11 @@ static void Wh_FindCloseSymbol(HANDLE){}
 #define WriteFile FixtureWrite
 #define FlushFileBuffers FixtureFlush
 #include "../ports/windows/dist/j3w1-explorer-native.wh.cpp"
+#undef CreateToolhelp32Snapshot
+#undef Module32FirstW
+#undef Module32NextW
+#undef CloseHandle
+#undef GetProcAddress
 #undef CreateFileW
 #undef GetFileInformationByHandle
 #undef GetFinalPathNameByHandleW
@@ -124,8 +162,9 @@ static HMODULE GetModuleHandleW(LPCWSTR){return (HMODULE)1;}
 static DWORD GetModuleFileNameW(HMODULE,LPWSTR text,DWORD){if(fail==3){SetLastError(ERROR_BAD_EXE_FORMAT);return 0;}wcscpy(text,L"fixture");return 7;}
 static DWORD GetFileVersionInfoSizeW(LPCWSTR,LPDWORD){if(fail==4){SetLastError(ERROR_BAD_EXE_FORMAT);return 0;}return 1;}
 static BOOL GetFileVersionInfoW(LPCWSTR,DWORD,DWORD,LPVOID){if(fail==5){SetLastError(ERROR_BAD_EXE_FORMAT);return FALSE;}return TRUE;}
+static WORD explorerRev=10068;
 static BOOL VerQueryValueW(LPCVOID,LPCWSTR,LPVOID* result,PUINT size) {
- static VS_FIXEDFILEINFO version{};version.dwFileVersionMS=MAKELONG(0,10);version.dwFileVersionLS=fail==7?0:MAKELONG(10068,26100);
+ static VS_FIXEDFILEINFO version{};version.dwFileVersionMS=MAKELONG(0,10);version.dwFileVersionLS=fail==7?0:MAKELONG(explorerRev,26100);
  *result=&version;*size=sizeof(version);return fail!=6;
 }
 static FARPROC GetProcAddress(HMODULE,LPCSTR){if(fail==8){SetLastError(ERROR_BAD_EXE_FORMAT);return nullptr;}return reinterpret_cast<FARPROC>(1);}
@@ -199,6 +238,12 @@ static void FailureRecords() {
   }
   clear();
  }
+ // Verify 10248 Explorer fixed version selects host 1 cleanly and resets on cleanup.
+ InitFlow::fail=0;InitFlow::explorerRev=10248;InitFlow::glyphCalls=InitFlow::bitmapCalls=InitFlow::hookCalls=0;
+ assert(InitFlow::Wh_ModInit()&&admittedHost.load()==&admittedHosts[1]&&!std::filesystem::exists(file));
+ InitFlow::FolderBitmap::Uninit();admittedHost.store(nullptr);InitFlow::FolderGlyph::Uninit();InitFlow::FlowDeleteObject(InitFlow::backgroundBrush);
+ InitFlow::backgroundBrush=nullptr;InitFlow::moduleOwned=0;InitFlow::ownedExplorerFrame=InitFlow::ownedExplorerDui=nullptr;
+ InitFlow::explorerRev=10068;clear();
  // Same bitmap admission failure with no failed HRESULT remains unavailable.
  InitFlow::fail=18;InitFlow::factoryFailure=false;assert(!InitFlow::Wh_ModInit());
  assert(read().find("\"stage\":18,\"nativeKind\":0,\"nativeAvailable\":false,\"nativeValue\":0")!=std::string::npos);
@@ -235,33 +280,48 @@ static void FailureRecords() {
  assert(GetProcessHandleCount(GetCurrentProcess(),&after)&&before==after);
  puts("PASS: closed stages/errors, exact process identity, no success write, exclusive collision, locked ancestors, unsafe paths/identity, write/flush/exception failure and stable handles (scratch only)");
 }
-static void Reset(){assert(modulePaths.empty());loads=frees=hooks=failLoad=0;wrongPath=wrongVersion=truncatePath=failDirectory=retiredFrame=mixedDui=use10248=crossHostMix=false;admittedHost.store(nullptr);}
+static void Reset(){assert(modulePaths.empty());loads=frees=hooks=failLoad=0;wrongPath=wrongVersion=truncatePath=failDirectory=fixtureComctlSnap=false;fixtureFrameRev=10068;fixtureDuiRev=9818;fixtureComctlRev=9818;admittedHost.store(nullptr);}
 int main(){
  assert(!GetModuleHandleW(L"ExplorerFrame.dll")&&!GetModuleHandleW(L"dui70.dll"));
- // Unselected host must refuse marquee initialization even with valid module versions.
- {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- // 10075 host admits only the 10075 FRAME+DUI pair; 10248 pair and cross-host mixes refuse.
- admittedHost.store(&admittedHosts[0]);
- {ExplorerRenderingModules modules;assert(modules.Load());assert(loads==2);assert(InitMarquee(modules.frame,modules.dui));assert(hooks==4);assert(!modules.Load());}
- assert(frees==2);Reset();
- admittedHost.store(&admittedHosts[0]);use10248=true;
- {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- admittedHost.store(&admittedHosts[0]);crossHostMix=true;
- {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- // 10248 host admits only the 10248 FRAME+DUI pair; 10075 pair and cross-host mixes refuse.
- admittedHost.store(&admittedHosts[1]);use10248=true;
- {ExplorerRenderingModules modules;assert(modules.Load());assert(loads==2);assert(InitMarquee(modules.frame,modules.dui));assert(hooks==4);}assert(frees==2);Reset();
- admittedHost.store(&admittedHosts[1]);
- {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- admittedHost.store(&admittedHosts[1]);use10248=true;crossHostMix=true;
- {ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
+ auto checkMarquee=[](const HostModuleSet* host,WORD frameRev,WORD duiRev,bool expect){
+  admittedHost.store(host);fixtureFrameRev=frameRev;fixtureDuiRev=duiRev;
+  {ExplorerRenderingModules modules;assert(modules.Load());assert(loads==2);assert(InitMarquee(modules.frame,modules.dui)==expect);assert(hooks==(expect?4u:0u));if(expect)assert(!modules.Load());}
+  assert(frees==2);Reset();
+ };
+ // Unselected host refuses marquee initialization for both hosts' valid module pairs.
+ checkMarquee(nullptr,10068,9818,false);
+ checkMarquee(nullptr,10248,10248,false);
+ // 10075 host admits only (10068,9818); FRAME swap, DUI swap, and 10248 pair all refuse.
+ checkMarquee(&admittedHosts[0],10068,9818,true);
+ checkMarquee(&admittedHosts[0],10248,9818,false);
+ checkMarquee(&admittedHosts[0],10068,10248,false);
+ checkMarquee(&admittedHosts[0],10248,10248,false);
+ // 10248 host admits only (10248,10248); FRAME swap, DUI swap, and 10075 pair all refuse.
+ checkMarquee(&admittedHosts[1],10248,10248,true);
+ checkMarquee(&admittedHosts[1],10068,10248,false);
+ checkMarquee(&admittedHosts[1],10248,9818,false);
+ checkMarquee(&admittedHosts[1],10068,9818,false);
+ // Retired/mixed/wrong versions under host 0 still refuse.
+ checkMarquee(&admittedHosts[0],9974,9818,false);
+ checkMarquee(&admittedHosts[0],10068,10068,false);
+ wrongVersion=true;checkMarquee(&admittedHosts[0],10068,9818,false);
+ // Behavioral COMCTL (InitNavigationPin) single-host binding: both hosts and both cross-host swaps.
+ auto checkComctl=[](const HostModuleSet* host,WORD comctlRev,bool expect){
+  admittedHost.store(host);fixtureComctlSnap=true;fixtureComctlRev=comctlRev;
+  modulePaths[fixtureComctlModule]=L"C:\\Windows\\System32\\comctl32.dll";
+  assert(InitNavigationPin()==expect);assert(hooks==(expect?2u:0u));
+  modulePaths.erase(fixtureComctlModule);Reset();
+ };
+ checkComctl(nullptr,9818,false);
+ checkComctl(nullptr,10248,false);
+ checkComctl(&admittedHosts[0],9818,true);
+ checkComctl(&admittedHosts[0],10248,false);
+ checkComctl(&admittedHosts[1],10248,true);
+ checkComctl(&admittedHosts[1],9818,false);
  for(unsigned failure=1;failure<=2;++failure){failLoad=failure;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==failure&&frees==failure-1);Reset();}
  wrongPath=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==1&&frees==1);Reset();
  truncatePath=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(frees==1);Reset();
  failDirectory=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==0);Reset();
- admittedHost.store(&admittedHosts[0]);wrongVersion=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- admittedHost.store(&admittedHosts[0]);retiredFrame=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
- admittedHost.store(&admittedHosts[0]);mixedDui=true;{ExplorerRenderingModules modules;assert(modules.Load());assert(!InitMarquee(modules.frame,modules.dui));assert(hooks==0);}assert(frees==2);Reset();
  {ExplorerRenderingModules modules;assert(modules.Load());ownedExplorerFrame=modules.frame;ownedExplorerDui=modules.dui;modules.frame=modules.dui=nullptr;}
  assert(frees==0&&modulePaths.size()==2);ReleaseExplorerRenderingModules();assert(frees==2);ReleaseExplorerRenderingModules();assert(frees==2);Reset();
  FailureRecords();

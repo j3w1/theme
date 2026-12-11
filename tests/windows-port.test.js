@@ -728,11 +728,37 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
  assert.match(source,/FixedModuleVersion\(module,host->wic\.ms,host->wic\.ls\)\s*&&Digest\(module,host->wicSha256\)/);
  assert.match(source,/if\(!host \|\| !FixedModuleVersion\(module,host->shellcommon\.ms,host->shellcommon\.ls\)\s*\|\| !Digest\(module,host->shellcommonSha256\)\)return false;/);
  assert.doesNotMatch(source,/@[A-Z0-9_]+@/);
- // Parse admittedHosts from the generated C++ and verify single-host binding refuses every cross-host swap.
+ // Assert directly against each generated guard body that no hardcoded version/digest bypasses admittedHost.
+ const sliceFn=(startMark,endMark)=>{
+  const start=source.indexOf(startMark),end=source.indexOf(endMark,start);
+  assert.ok(start>=0&&end>start,`missing generated block ${startMark}`);
+  return source.slice(start,end);
+ };
+ const marqueeFn=sliceFn('static bool InitMarquee(HMODULE frame,HMODULE dui) {','// TrackPopupMenu');
+ const navPinFn=sliceFn('static bool InitNavigationPin() {','// Windhawk can initialize');
+ const callerFn=sliceFn('static bool Caller(void* address) noexcept {','static HRESULT Convert(');
+ const bitmapInitFn=sliceFn('static bool Init(HRESULT* observed=nullptr,HRESULT* creation=nullptr) noexcept {','static void Uninit() {');
+ const modInitFn=sliceFn('BOOL Wh_ModInit() {','void Wh_ModAfterInit()');
+ const modUninitFn=sliceFn('void Wh_ModUninit() {','\n');
+ for(const [name,body] of [['InitMarquee',marqueeFn],['InitNavigationPin',navPinFn],['FolderBitmap::Caller',callerFn],['FolderBitmap::Init',bitmapInitFn]]){
+  assert.match(body,/const HostModuleSet\* host=admittedHost\.load\(\);/,`${name} must read admittedHost`);
+  assert.doesNotMatch(body,/MAKELONG\(|[a-f0-9]{64}/,`${name} must not hardcode versions or digests outside admittedHost`);
+ }
+ assert.match(modInitFn,/struct HostGuard[\s\S]*admittedHost\.store\(nullptr\)/);
+ assert.match(modInitFn,/selectedHost=SelectHost\(version->dwFileVersionMS,version->dwFileVersionLS\)/);
+ assert.match(modInitFn,/admittedHost\.store\(selectedHost\);/);
+ assert.match(modInitFn,/hostGuard\.committed=true;/);
+ assert.match(modUninitFn,/admittedHost\.store\(nullptr\);/);
+ // Parse admittedHosts from the generated C++ and verify 1-to-1 match with host.json and unique explorer versions.
+ const hostSets=(await readJson('ports/windows/host.json')).nativeExplorerModuleSets;
  const table=source.slice(source.indexOf('admittedHosts[]={'),source.indexOf('};',source.indexOf('admittedHosts[]={')));
  const rows=[...table.matchAll(/\{\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},"([a-f0-9]{64})","([a-f0-9]{64})"\}/g)]
   .map(m=>({explorer:`${m[2]}.${m[1]}.${m[4]}.${m[3]}`,frame:`${m[6]}.${m[5]}.${m[8]}.${m[7]}`,dui:`${m[10]}.${m[9]}.${m[12]}.${m[11]}`,comctl:`${m[14]}.${m[13]}.${m[16]}.${m[15]}`,wic:`${m[18]}.${m[17]}.${m[20]}.${m[19]}`,shellcommon:`${m[22]}.${m[21]}.${m[24]}.${m[23]}`,wicSha256:m[25],shellcommonSha256:m[26]}));
- assert.equal(rows.length,2);
+ assert.equal(rows.length,hostSets.length);
+ assert.equal(new Set(rows.map(r=>r.explorer)).size,rows.length,'each host set must have a unique explorer fixed version');
+ for(let i=0;i<hostSets.length;i++){
+  assert.deepEqual(rows[i],{explorer:hostSets[i].explorerFixedVersion,frame:hostSets[i].FRAME,dui:hostSets[i].DUI,comctl:hostSets[i].COMCTL,wic:hostSets[i].WIC,shellcommon:hostSets[i].SHELLCOMMON,wicSha256:hostSets[i].digests.WIC,shellcommonSha256:hostSets[i].digests.SHELLCOMMON});
+ }
  const admitAll=candidate=>{
   const host=rows.find(r=>r.explorer===candidate.explorer);
   if(!host)return false;
