@@ -6,7 +6,7 @@
 // @author j3w1
 // @include explorer.exe
 // @architecture x86-64
-// @compilerOptions -luxtheme -lgdi32 -luser32 -lversion -lmsimg32 -ldwmapi -lshell32 -lcomctl32 -luuid -lole32 -lwindowscodecs -lbcrypt
+// @compilerOptions -luxtheme -lgdi32 -luser32 -lversion -lmsimg32 -ldwmapi -lshell32 -lcomctl32 -luuid -lole32 -lwindowscodecs -lbcrypt -ladvapi32
 // ==/WindhawkMod==
 // ==WindhawkModSettings==
 /*
@@ -338,14 +338,19 @@ struct HostModuleSet {
     ModuleVersion explorer,frame,dui,comctl,wic,shellcommon;
     const char* wicSha256;
     const char* shellcommonSha256;
+    DWORD ubr;
 };
 static constexpr HostModuleSet admittedHosts[]={
 @HOST_MODULE_SETS@
 };
 static std::atomic<const HostModuleSet*> admittedHost{nullptr};
 static const HostModuleSet* SelectHost(DWORD ms,DWORD ls) noexcept {
+    // Servicing updates can share explorer.exe but change caller identities.
+    DWORD ubr=0,size=sizeof(ubr);
+    if(RegGetValueW(HKEY_LOCAL_MACHINE,L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+                    L"UBR",RRF_RT_REG_DWORD,nullptr,&ubr,&size)!=ERROR_SUCCESS || size!=sizeof(ubr))return nullptr;
     for(const auto& host:admittedHosts)
-        if(host.explorer.ms==ms && host.explorer.ls==ls)return &host;
+        if(host.explorer.ms==ms && host.explorer.ls==ls && host.ubr==ubr)return &host;
     return nullptr;
 }
 using ImageListDrawFn=HRESULT(__cdecl*)(void*,IMAGELISTDRAWPARAMS*);

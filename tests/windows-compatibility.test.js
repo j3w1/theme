@@ -5,7 +5,7 @@ import {FINGERPRINT_KEYS,shellCompatibility,stylerSettings} from '../ports/windo
 
 const host=JSON.parse(readFileSync(new URL('../ports/windows/host.json',import.meta.url)));
 const known=host.compatibility[0];
-test('26300.10075 and 26300.10248 replace retired hosts without admitting adjacent updates or mixed identities',()=>{
+test('26300.10075, 26300.10248 and 26300.10251 replace retired hosts without admitting adjacent updates or mixed identities',()=>{
  const actual10075={build:26300,ubr:10075,architecture:'X64',explorerVersion:'10.0.26100.10068',
   explorerFixedVersion:'10.0.26100.10068',startDockedVersion:'10.0.26100.10068',
   settingsVersion:'10.0.26100.10075',shellExperienceVersion:'10.0.26100.9818',
@@ -18,11 +18,15 @@ test('26300.10075 and 26300.10248 replace retired hosts without admitting adjace
   shellPackageVersion:'10.0.26100.10068',clientPackageVersion:'1000.26100.506.0',startLayout:'redesigned'};
  assert.equal(shellCompatibility(actual10075,host.compatibility).compatible,true);
  assert.equal(shellCompatibility(actual10248,host.compatibility).compatible,true);
+ const actual10251={...actual10248,ubr:10251};
+ assert.deepEqual(host.compatibility[2],{...actual10251,status:'candidate'});
+ assert.equal(shellCompatibility(actual10251,host.compatibility).compatible,true);
+ assert.equal(shellCompatibility({...actual10251,explorerFixedVersion:'10.0.26100.10251'},host.compatibility).compatible,false);
  for(const build of [26200,26300]){
   const retired={...actual10075,build,ubr:9550,explorerFixedVersion:'10.0.26100.9549',startDockedVersion:'10.0.26100.9549'};
   assert.equal(shellCompatibility(retired,host.compatibility).compatible,false);
  }
- for(const ubr of [9711,9817,9818,9819,9973,9974,9975,10074,10076,10247,10249]){
+ for(const ubr of [9711,9817,9818,9819,9973,9974,9975,10074,10076,10247,10249,10250,10252]){
   assert.equal(shellCompatibility({...actual10075,ubr},host.compatibility).compatible,false);
   assert.equal(shellCompatibility({...actual10248,ubr},host.compatibility).compatible,false);
  }

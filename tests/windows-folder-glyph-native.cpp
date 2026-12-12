@@ -27,7 +27,9 @@ static BOOL WINAPI FixtureDraw(IMAGELISTDRAWPARAMS* request){Extended(request);a
 // returned by native APIs inside this synthetic executable; production DLLs
 // retain their exact version and complete file-hash admission.
 static bool fixtureWicPins=false,fixtureWicVersion=false,fixtureWicHash=false,fixtureHookFailure=false,fixtureRetiredWic=false,fixtureWic10248=false,fixtureWicCrossHash=false;
-static bool fixtureShellPins=false,fixtureShell10248=false,fixtureShellCrossHash=false;
+static bool fixtureShellPins=false;
+static WORD fixtureShellRev=0;
+static const char* fixtureShellHash=nullptr;
 static HMODULE fixtureShellModule=nullptr;
 static int fixtureShellSentinel=0;
 static unsigned fixtureVersionCalls=0,fixtureHashCalls=0,fixtureHookCalls=0;
@@ -35,13 +37,14 @@ static constexpr char fixtureWicDigest[]="b6fcacdc292471f4871451af8fb7a3aa6035c8
 static constexpr char fixtureWicDigest10248[]="68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c";
 static constexpr char fixtureShellDigest[]="3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c";
 static constexpr char fixtureShellDigest10248[]="70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a";
+static constexpr char fixtureShellDigest10251[]="842ba966c40bccc7edbb49c6f3705c13e945d32905c0fd067c71fca1b222e722";
 static BOOL WINAPI FixtureQueryVersion(LPCVOID block,LPCWSTR key,LPVOID* output,PUINT size) {
  BOOL result=::VerQueryValueW(block,key,output,size);
  if((fixtureWicPins||fixtureShellPins)&&result&&key&&wcscmp(key,L"\\")==0&&output&&*output&&size&&*size>=sizeof(VS_FIXEDFILEINFO)) {
   ++fixtureVersionCalls;auto version=static_cast<VS_FIXEDFILEINFO*>(*output);
   if(fixtureShellPins) {
    version->dwFileVersionMS=MAKELONG(0,10);
-   version->dwFileVersionLS=MAKELONG(fixtureShell10248?10248:10075,26100);
+   version->dwFileVersionLS=MAKELONG(fixtureShellRev,26100);
   } else {
    version->dwFileVersionMS=fixtureWicVersion?MAKELONG(0,10):0;
    version->dwFileVersionLS=fixtureWicVersion?MAKELONG(fixtureRetiredWic?9974:(fixtureWic10248?10248:10068),26100):0;
@@ -54,7 +57,7 @@ static NTSTATUS WINAPI FixtureFinishHash(BCRYPT_HASH_HANDLE hash,PUCHAR output,U
  if((fixtureWicPins||fixtureShellPins)&&result>=0&&output&&size==32) {
   ++fixtureHashCalls;
   const char* digest=fixtureShellPins
-   ?((fixtureShell10248!=fixtureShellCrossHash)?fixtureShellDigest10248:fixtureShellDigest)
+   ?fixtureShellHash
    :((fixtureWic10248!=fixtureWicCrossHash)?fixtureWicDigest10248:fixtureWicDigest);
   auto nibble=[](char c)->BYTE{return c>='a'?c-'a'+10:c-'0';};
   for(unsigned n=0;n<32;n++)output[n]=static_cast<BYTE>((nibble(digest[n*2])<<4)|nibble(digest[n*2+1]));
@@ -105,6 +108,8 @@ int main(int argc,char** argv){
  assert(FolderBitmap::Init()==actualReviewed10075);FolderBitmap::Uninit();
  admittedHost.store(&admittedHosts[1]);
  assert(FolderBitmap::Init()==actualReviewed10248);FolderBitmap::Uninit();
+ admittedHost.store(&admittedHosts[2]);
+ assert(FolderBitmap::Init()==actualReviewed10248);FolderBitmap::Uninit();
  admittedHost.store(&admittedHosts[0]);
  printf("Native WIC identity: %s; unsupported identities remain refused.\n",(actualReviewed10075||actualReviewed10248)?"reviewed":"unreviewed");
  fixtureWicPins=true;
@@ -121,32 +126,26 @@ int main(int argc,char** argv){
  fixtureWic10248=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
  fixtureWicCrossHash=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
  fixtureWic10248=false;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureWicCrossHash=false;
- // 10248 host admits only 10248 WIC; 10075 WIC and cross-host hashes refuse.
- admittedHost.store(&admittedHosts[1]);
- assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
- fixtureWic10248=true;assert(FolderBitmap::Init()&&FolderBitmap::retainedFactory);FolderBitmap::Uninit();
- fixtureWicCrossHash=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
- fixtureWic10248=false;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureWicCrossHash=false;
- // Behavioral SHELLCOMMON (FolderBitmap::Caller) single-host binding: both hosts and all cross-host swaps.
+ // Both newer hosts share the exact 10248 WIC identity.
+ for(int i:{1,2}){
+  admittedHost.store(&admittedHosts[i]);
+  assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
+  fixtureWic10248=true;assert(FolderBitmap::Init()&&FolderBitmap::retainedFactory);FolderBitmap::Uninit();
+  fixtureWicCrossHash=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
+  fixtureWic10248=false;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureWicCrossHash=false;
+ }
+ // Independently vary the caller version and hash against every selected host.
  fixtureWicPins=false;fixtureShellPins=true;fixtureShellModule=wicModule;
- auto checkShell=[](const HostModuleSet* host,bool v10248,bool crossHash,bool expect){
-  admittedHost.store(host);fixtureShell10248=v10248;fixtureShellCrossHash=crossHash;
+ const WORD revisions[]={10075,10248,10251};
+ const char* hashes[]={fixtureShellDigest,fixtureShellDigest10248,fixtureShellDigest10251};
+ for(int h=-1;h<3;++h)for(int v=0;v<3;++v)for(int d=0;d<3;++d){
+  admittedHost.store(h<0?nullptr:&admittedHosts[h]);
+  fixtureShellRev=revisions[v];fixtureShellHash=hashes[d];
+  bool expect=h==v&&h==d;
   assert(FolderBitmap::Caller(&fixtureShellSentinel)==expect);
   assert((FolderBitmap::retainedShell!=nullptr)==expect);
   FolderBitmap::Uninit();assert(FolderBitmap::retainedShell==nullptr);
- };
- checkShell(nullptr,false,false,false);
- checkShell(nullptr,true,false,false);
- // 10075 host admits only 10075 version + 10075 digest.
- checkShell(&admittedHosts[0],false,false,true);
- checkShell(&admittedHosts[0],true,false,false);
- checkShell(&admittedHosts[0],false,true,false);
- checkShell(&admittedHosts[0],true,true,false);
- // 10248 host admits only 10248 version + 10248 digest.
- checkShell(&admittedHosts[1],true,false,true);
- checkShell(&admittedHosts[1],false,false,false);
- checkShell(&admittedHosts[1],true,true,false);
- checkShell(&admittedHosts[1],false,true,false);
+ }
  fixtureShellPins=false;fixtureShellModule=nullptr;fixtureWicPins=true;
  admittedHost.store(&admittedHosts[0]);
  // Exercise both preexisting COM apartments. Initialization must not unbalance

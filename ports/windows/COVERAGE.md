@@ -1,10 +1,10 @@
 # Windows and application coverage
 
-The current 26300.10075 and 26300.10248 source candidates include all five
+The current 26300.10075, 26300.10248 and 26300.10251 source candidates include all five
 pinned shell stylers and eight bundled adapters, with no lifecycle exclusions.
 Notepad 11.2609.11.0, Paint 11.2609.441.0, Terminal 1.25.3131.0, PowerToys
 0.102.3101.0, WinUI 2.7.0.0 and WebView 158.0.4370.45 have separately measured
-exact pins (26300.10248 awaits Windows-side symbol/hook and live probes as
+exact pins (26300.10248 and 26300.10251 await Windows-side symbol/hook and live probes as
 recorded in [COMPATIBILITY.md](COMPATIBILITY.md)); Calculator remains
 11.2607.0.0. The preceding 9974 shell host is retired.
 
@@ -14,8 +14,8 @@ Explorer lists/chrome, Calculator, Notepad editor/chrome, Paint controls,
 Settings, Start and both PowerToys code and Markdown previews; Terminal's
 adapter was observed loaded. These checks do not establish every interaction,
 first-frame, DPI, accessibility, clean-install or new-sign-in state.
-**26300.10248** has measured identity evidence only, with no installed,
-lifecycle or visual acceptance (and its updated app/PowerToys runtimes are
+**26300.10248** and **26300.10251** have measured identity evidence only, with no installed,
+lifecycle or visual acceptance (and their updated app/PowerToys runtimes are
 measured-only, not admitted). Earlier owner acceptances below retain their
 recorded host scope; the port remains experimental.
 

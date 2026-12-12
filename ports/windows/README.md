@@ -158,11 +158,11 @@ these outcomes is a successful installation or restored styling pass.
 
 ## What changes
 
-The current 26300.10075 and 26300.10248 Full candidates include all eight
+The current 26300.10075, 26300.10248 and 26300.10251 Full candidates include all eight
 bundled adapters and the five pinned shell stylers. Exact identities were
 measured for Notepad 11.2609.11.0, Paint 11.2609.441.0, Terminal 1.25.3131.0,
 PowerToys 0.102.3101.0, WinUI runtime 2.7.0.0 and WebView 158.0.4370.45 on
-26300.10075; 26300.10248 adds exact shell, native Explorer module and system
+26300.10075; 26300.10248 and 26300.10251 add exact shell, native Explorer module and system
 XAML pins while retaining fail-closed runtime guards for unprobed hooks.
 The unchanged four Markdown header identities and Monaco template were checked.
 The port remains experimental; matching identities do not establish full visual acceptance.
@@ -267,7 +267,7 @@ preserve the emitted adapter bytes when behavior is unchanged.
 
 ### Explorer initialization failure record
 
-Explorer adapter 1.8.12 can emit one protocol-1 numeric failure record. This is
+Explorer adapter 1.8.13 can emit one protocol-1 numeric failure record. This is
 diagnostic evidence, not admission, a successful initialization or visual
 acceptance. It preserves all existing fail-closed checks and COM policy.
 The closed stages, in original initialization order, are:
@@ -300,7 +300,7 @@ every validated ancestor without write/delete sharing through exclusive
 (less than 1024 bytes) and flush. Unavailable, aliased, non-directory, reparse,
 ambiguous or replaced identities fail closed without a fallback. No directory
 is created by the adapter. The sole name is
-`j3w1-explorer-native-1.8.12-init-failure.json`; no overwrite, append, alternate
+`j3w1-explorer-native-1.8.13-init-failure.json`; no overwrite, append, alternate
 name, retry, repair or pruning occurs. Diagnostic errors preserve initialization
 outcomes and the caller's last error. Partial or malformed output is unavailable
 evidence and is never silently repaired. The flush outcome is not recorded and

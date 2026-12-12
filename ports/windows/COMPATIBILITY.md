@@ -2,8 +2,8 @@
 
 ## Compatibility boundary
 
-The current source candidates are Windows 11 x64 builds 26300.10075 and
-26300.10248, both with redesigned Start (`status: "candidate"`).
+The current source candidates are Windows 11 x64 builds 26300.10075,
+26300.10248 and 26300.10251, all with redesigned Start (`status: "candidate"`).
 
 - **26300.10075** (retained): Explorer and StartDocked are 10.0.26100.10068,
   Settings is 10.0.26100.10075, ShellExperienceHost is 10.0.26100.9818, Search
@@ -11,7 +11,7 @@ The current source candidates are Windows 11 x64 builds 26300.10075 and
   fixed 10068; `windowsudk.shellcommon.dll` is fixed 10075; DUI/Common Controls
   retain 9818. Full hashes bind WIC, `windowsudk.shellcommon.dll`, Settings and
   system XAML (`Windows.UI.Xaml.dll` `cda98b58...`).
-- **26300.10248** (added): Explorer display version remains 10.0.26100.10068
+- **26300.10248** (retained): Explorer display version remains 10.0.26100.10068
   while `explorerFixedVersion` is 10.0.26100.10248; StartDocked, Settings and
   ShellExperienceHost are 10.0.26100.10248; Search remains 2610.23000.200.0;
   Start package remains 10.0.26100.4768; shell package remains
@@ -25,6 +25,15 @@ The current source candidates are Windows 11 x64 builds 26300.10075 and
   SHA-256 while `Windows.UI.Xaml.dll` adds the measured 10248 SHA-256
   (`4bc8d53a...`) alongside 10075's pin (`cda98b58...`) for Settings startup
   admission only.
+- **26300.10251** matches 10248 except for the UBR and one of 28 measured
+  files. `windowsudk.shellcommon.dll` is 10.0.26100.10251 with SHA-256
+  `842ba966c40bccc7edbb49c6f3705c13e945d32905c0fd067c71fca1b222e722`.
+  Explorer selects one module set by exact registry UBR and Explorer fixed
+  version. A missing or unmatched UBR refuses selection. The WIC caller check
+  refuses the other build's shellcommon in either direction. It uses module
+  identity only (version and hash), with no offsets or ABI claim.
+  The 10248 verification gaps below apply equally to 10251. Updated app,
+  PowerToys and WindowsAppRuntime identities remain measured-only and refused.
 
 All eight bundled adapters are included. Notepad 11.2609.11.0 and Paint
 11.2609.441.0 load WinUI 2.7.0.0; Terminal is 1.25.3131.0 and Calculator
