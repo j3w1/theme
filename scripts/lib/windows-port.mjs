@@ -177,12 +177,13 @@ export function windowsArtifacts({manifest,host,resolved}){
   if(!Array.isArray(list)||!list.length||new Set(list).size!==list.length||list.some(h=>typeof h!=='string'||!/^[a-f0-9]{64}$/.test(h)))throw Error(label);
   return list;
  };
- const fixed=[...new Set(host.compatibility.map(c=>c.explorerFixedVersion))];
- if(!fixed.length)throw Error('Native Explorer requires exact fixed executable versions');
- for(const v of fixed)versionParts(v,'Invalid native Explorer fixed version');
  const moduleSets=host.nativeExplorerModuleSets;
- if(!Array.isArray(moduleSets)||moduleSets.length!==fixed.length||new Set(moduleSets.map(s=>s.explorerFixedVersion)).size!==fixed.length||fixed.some(v=>!moduleSets.some(s=>s.explorerFixedVersion===v)))
-  throw Error('Native Explorer module sets must match compatibility fixed executable versions');
+ const candidates=host.compatibility;
+ if(!Array.isArray(moduleSets)||!candidates.length||moduleSets.length!==candidates.length||
+    new Set(moduleSets.map(s=>s.ubr)).size!==moduleSets.length||
+    moduleSets.some(s=>!Number.isInteger(s.ubr)||s.ubr<=0||s.ubr>0xffffffff||
+     !candidates.some(c=>c.ubr===s.ubr&&c.explorerFixedVersion===s.explorerFixedVersion)))
+  throw Error('Native Explorer module sets must match unique compatibility UBRs and fixed executable versions');
  const parsedSets=moduleSets.map(set=>{
   const versions=Object.fromEntries(['explorerFixedVersion','FRAME','DUI','COMCTL','WIC','SHELLCOMMON'].map(key=>[key,versionParts(set[key],'Invalid native Explorer module version')]));
   const digests=Object.fromEntries(['WIC','SHELLCOMMON'].map(key=>{
@@ -190,15 +191,15 @@ export function windowsArtifacts({manifest,host,resolved}){
    if(typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest))throw Error('Missing native Explorer module digest '+key);
    return [key,digest];
   }));
-  return {versions,digests};
+  return {versions,digests,ubr:set.ubr};
  });
  const nativeSettings=Object.fromEntries(Object.entries(native).filter(([key])=>key!=='version').map(([key,role])=>{
   val(role);
   return [key,windowsStyleValue(key,resolved.get(role))];
  }));
  const mv=p=>`{MAKELONG(${p[1]},${p[0]}),MAKELONG(${p[3]},${p[2]})}`;
- const hostModuleSets=parsedSets.map(({versions:v,digests:d})=>
-  `    {${mv(v.explorerFixedVersion)},${mv(v.FRAME)},${mv(v.DUI)},${mv(v.COMCTL)},${mv(v.WIC)},${mv(v.SHELLCOMMON)},"${d.WIC}","${d.SHELLCOMMON}"}`
+ const hostModuleSets=parsedSets.map(({versions:v,digests:d,ubr})=>
+  `    {${mv(v.explorerFixedVersion)},${mv(v.FRAME)},${mv(v.DUI)},${mv(v.COMCTL)},${mv(v.WIC)},${mv(v.SHELLCOMMON)},"${d.WIC}","${d.SHELLCOMMON}",${ubr}}`
  ).join(',\n');
  const folderSubs=Object.fromEntries(Object.entries(folderGeometry).map(([name,points])=>['FOLDER_'+name.toUpperCase(),points.map(([x,y])=>'{'+x+','+y+'}').join(',')]));
  const folderSource=renderWindowsTemplate(readFileSync(path.join(repoRoot,'ports/windows/src/folder-glyph.cpp.in'),'utf8'),folderSubs,'folder source');

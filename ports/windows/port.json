@@ -9,7 +9,8 @@
   "format": "windows-theme",
   "targetVersions": [
     "26300.10075",
-    "26300.10248"
+    "26300.10248",
+    "26300.10251"
   ],
   "testedVersions": [],
   "os": [

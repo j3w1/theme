@@ -125,9 +125,9 @@
   "bundledMods": [
     {
       "id": "j3w1-explorer-native",
-      "version": "1.8.12",
+      "version": "1.8.13",
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "bab861049df8040248007022a41c5d01cc6d44d78195bd645c61262dbbbf2ae7"
+      "sha256": "511bd75ac0df23f3194a732740d5a530b88719c9cafb256dc0b4070d91e35645"
     },
     {
       "id": "j3w1-powertoys-preview",
@@ -208,6 +208,22 @@
       "clientPackageVersion": "1000.26100.506.0",
       "build": 26300,
       "ubr": 10248,
+      "status": "candidate"
+    },
+    {
+      "searchVersion": "2610.23000.200.0",
+      "explorerFixedVersion": "10.0.26100.10248",
+      "architecture": "X64",
+      "shellPackageVersion": "10.0.26100.10068",
+      "shellExperienceVersion": "10.0.26100.10248",
+      "startDockedVersion": "10.0.26100.10248",
+      "explorerVersion": "10.0.26100.10068",
+      "settingsVersion": "10.0.26100.10248",
+      "startLayout": "redesigned",
+      "startPackageVersion": "10.0.26100.4768",
+      "clientPackageVersion": "1000.26100.506.0",
+      "build": 26300,
+      "ubr": 10251,
       "status": "candidate"
     }
   ],
