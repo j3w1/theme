@@ -3655,7 +3655,8 @@
       "themeRevision": "edf3c50d768f1f8663a2e8e470c4f21a69718b0f",
       "profile": "default",
       "targetVersions": [
-        "26300.10075"
+        "26300.10075",
+        "26300.10248"
       ],
       "testedVersions": [],
       "os": [
@@ -3665,7 +3666,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-Wph7eLYndQWVKhVTB3H8ATclBeaeK/9y6Vxd0KhujKw=",
+      "subjectDigest": "sha256-DR5y6YHSQqBswWAIE7rDLslLV5dF6LgM3lW7N8oEdCI=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {
@@ -3694,7 +3695,7 @@
         }
       },
       "files": [
-        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-FFXwxODMHd3EWjE3gfXCnZEDVMZL0bG/2yK+XtMKvOo="},
+        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-8cRBOVa52g2Vil9D4q5sB484kaDaYC64Lp/N5m88swg="},
         {"path":"dist/terminal-fragment.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-fragment.json","digest":"sha256-ueGK1sonkqOooVn2IH2JWSEcFExz4jrgEfJKha6kshI="},
         {"path":"dist/terminal-theme.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-theme.json","digest":"sha256-duddM2Lojjtf96yUFMRVePSIGODdFKL0YpGxXkLhw3g="},
         {"path":"dist/fancyzones-layouts.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/fancyzones-layouts.json","digest":"sha256-tBt1KjS7Azw5TOrDrDOkysIFDNwU5rnHUtMZHr9CwRI="},
@@ -3723,8 +3724,8 @@
         {"path":"dist/j3w1-pin.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-pin.cur","digest":"sha256-YMoFMCRCo6hoBhSOJlEsciiYnvmGICxtErmdS0SrJeg="},
         {"path":"dist/j3w1-person.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-person.cur","digest":"sha256-be/7eNvDKI8kadus9JedWvDVjQMqn8h+6hKTq6Q2Sas="},
         {"path":"dist/runtime.cjs","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/runtime.cjs","digest":"sha256-ZnWFZ8DkHjT4A4Q2IEEr2GBr0gir6Y7HLU0pA96YyqY="},
-        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-7LZhhQBKPnwjZvaBypPv6tWXtrVt3HQCsG/wJ/5n5OM="},
-        {"path":"dist/j3w1-explorer-native.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.wh.cpp","digest":"sha256-VZ+h8u/N9Xm904ZBAkD1WS8zpnVxcR0QsYoHc2aYyP8="},
+        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-Q4uTUG3SxaWwVXgjUgCDd5UJjECsGa7kkfdF5YP7k54="},
+        {"path":"dist/j3w1-explorer-native.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.wh.cpp","digest":"sha256-urhhBJ34BAJIAHAipBxdAcxtRNeBlb1kXGEmLbu/Kuc="},
         {"path":"dist/j3w1-explorer-native.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.json","digest":"sha256-B/FDjFQK3MQaFatSfjqjSrANiNjWlWb88/U3k9plQ2U="},
         {"path":"dist/j3w1-powertoys-preview.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.wh.cpp","digest":"sha256-suj7ILLI4PXGGRZKKWtB2cKbdZoa/A7yYjWLAnnY02A="},
         {"path":"dist/j3w1-powertoys-preview.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.json","digest":"sha256-+lwIdlLbogmrj/YARkIQargB+Gxd4ZfFpIhE2gZtznM="},

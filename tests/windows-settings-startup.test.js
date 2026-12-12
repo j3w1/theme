@@ -30,16 +30,18 @@ test('Settings source adaptation rejects missing and ambiguous anchors before co
   assert.throws(()=>settingsStylerSource(bytes,{sourceSha256:hash(bytes),replacement}),/structure differs/);
  assert.throws(()=>settingsStylerSource(fixture,{sourceSha256:hash(fixture),replacement:replacement+'@UNRESOLVED@'}),/Invalid Settings/);
 });
-test('Generated Settings startup admission pins both executable and XAML binary',()=>{
+test('Generated Settings startup admission pins both executable and XAML binaries',()=>{
  const source=path.join(repoRoot,'ports/windows');
  const settings=JSON.parse(fs.readFileSync(path.join(source,'dist/windows-settings.json')));
  const host=JSON.parse(fs.readFileSync(path.join(source,'host.json')));
  const deps=JSON.parse(fs.readFileSync(path.join(source,'dependencies.json')));
  const patch=settings.settingsStartup;
  assert.equal(patch.sourceSha256,deps.mods.find(m=>m.id==='windows-11-settings-styler').sha256);
- for(const field of ['executableSha256','xamlSha256'])assert.ok(patch.replacement.includes(host.settingsStartup[field]));
+ assert.ok(patch.replacement.includes(host.settingsStartup.executableSha256));
+ assert.ok(Array.isArray(host.settingsStartup.xamlSha256s)&&host.settingsStartup.xamlSha256s.length===2);
+ for(const xamlSha of host.settingsStartup.xamlSha256s)assert.ok(patch.replacement.includes(xamlSha));
  const own=fs.readFileSync(path.join(source,'src/settings-core-window.cpp.in'),'utf8');
- assert.equal(patch.replacement,own.replace('@EXECUTABLE_SHA256@',host.settingsStartup.executableSha256).replace('@XAML_SHA256@',host.settingsStartup.xamlSha256));
+ assert.equal(patch.replacement,own.replace('@EXECUTABLE_SHA256@',host.settingsStartup.executableSha256).replace('"@XAML_SHA256S@"',host.settingsStartup.xamlSha256s.map(h=>`"${h}"`).join(',')));
 });
 
 test('Settings derived source journals both pins, restores the prior adapter, and refuses altered cache',t=>{
