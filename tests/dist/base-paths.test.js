@@ -82,6 +82,10 @@ test("no root-absolute URL escapes the base path, and every internal reference r
       // protocol-relative URL sentinel. These are not HTTP resource requests.
       // portal.spec.js visits every destination and asserts actual request paths.
       if (file.startsWith("dist/demo/assets/") && (hashDestinations.includes(m[1]) || m[1] === "//")) continue;
+      // Vue Router prefixes its history URL with "/." + base + destination.
+      // Keep checking standalone "/." literals and every other asset path.
+      if (file.startsWith("dist/demo/assets/") && m[1] === "/." &&
+          /^\s*\+\s*[\w$]+\s*\+\s*[\w$]+\b/.test(text.slice(m.index + m[0].length))) continue;
       problems.push(`${file}: string literal ${m[1]} looks root-absolute`);
     }
   }
