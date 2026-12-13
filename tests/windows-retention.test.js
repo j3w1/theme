@@ -26,6 +26,46 @@ function fixture(t) {
   return { root, mod, tx, save, history };
 }
 
+// Accounting only. The installer-backed fixture lives in windows-port.test.js.
+function schemaTwo(t) {
+  const f = fixture(t);
+  Object.assign(f.history, {
+    schemaVersion: 2,
+    lifecycleRevision: f.tx.revision,
+    lifecycleRuntimeSha256: 'b'.repeat(64),
+    lifecycleManifestSha256: 'c'.repeat(64),
+    lockscreenAcceptances: [{ status: 'committed' }, { status: 'rolledback' }]
+  });
+  f.save();
+  return f;
+}
+
+test('schema two reports settled transactions with valid accounting fields', t => {
+  const f = schemaTwo(t);
+  const report = inventory(f.root);
+  assert.equal(report.revision, f.tx.revision);
+  assert.equal(report.unchangedBytes, 2);
+});
+
+for (const [label, damage, expected] of [
+  ['missing runtime digest', h => delete h.lifecycleRuntimeSha256, /lifecycleRuntimeSha256/],
+  ['invalid runtime digest', h => h.lifecycleRuntimeSha256 = 'g'.repeat(64), /lifecycleRuntimeSha256/],
+  ['missing manifest digest', h => delete h.lifecycleManifestSha256, /lifecycleManifestSha256/],
+  ['invalid manifest digest', h => h.lifecycleManifestSha256 = 'c'.repeat(63), /lifecycleManifestSha256/],
+  ['missing history', h => delete h.lockscreenAcceptances, /acceptance history/],
+  ['non-array history', h => h.lockscreenAcceptances = {}, /acceptance history/],
+  ['invalid status', h => h.lockscreenAcceptances[0].status = 'other', /receipt status/],
+  ['pending status', h => h.lockscreenAcceptances[0].status = 'pending', /receipt status/],
+  ['wrong lifecycle revision', h => h.lifecycleRevision = 'd'.repeat(40), /Unsettled/]
+]) {
+  test('schema two rejects ' + label, t => {
+    const f = schemaTwo(t);
+    damage(f.history);
+    f.save();
+    assert.throws(() => inventory(f.root), expected);
+  });
+}
+
 test('inventory refuses redirected releases before listing them', t => {
   const { root } = fixture(t);
   const directory = path.join(root, 'releases');
@@ -79,7 +119,16 @@ test('missing exports and a missing backup directory both fail inventory', t => 
   fs.unlinkSync(mod.backup);
   assert.throws(() => inventory(root), /Missing referenced export/);
   fs.rmdirSync(path.dirname(mod.backup));
-  assert.throws(() => inventory(root), /Missing referenced export/);
+  assert.throws(() => inventory(root), /Missing backups directory/);
+});
+
+test('missing backups directory is explicit even without any references', t => {
+  const { root, mod, tx, save } = fixture(t);
+  tx.mods = [];
+  save();
+  fs.unlinkSync(mod.backup);
+  fs.rmdirSync(path.dirname(mod.backup));
+  assert.throws(() => inventory(root), /Missing backups directory/);
 });
 
 test('corrupt paths and absent digests cannot pass as verified recovery', t => {
