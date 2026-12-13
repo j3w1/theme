@@ -3,7 +3,7 @@
 ## Compatibility boundary
 
 The current source candidates are Windows 11 x64 builds 26300.10075,
-26300.10248 and 26300.10251, all with redesigned Start (`status: "candidate"`).
+26300.10248, 26300.10251 and 26300.10253, all with redesigned Start (`status: "candidate"`).
 
 - **26300.10075** (retained): Explorer and StartDocked are 10.0.26100.10068,
   Settings is 10.0.26100.10075, ShellExperienceHost is 10.0.26100.9818, Search
@@ -32,8 +32,13 @@ The current source candidates are Windows 11 x64 builds 26300.10075,
   version. A missing or unmatched UBR refuses selection. The WIC caller check
   refuses the other build's shellcommon in either direction. It uses module
   identity only (version and hash), with no offsets or ABI claim.
-  The 10248 verification gaps below apply equally to 10251. Updated app,
-  PowerToys and WindowsAppRuntime identities remain measured-only and refused.
+- **26300.10253** matches 10251 except for the UBR and one measured file:
+  `windowsudk.shellcommon.dll` is 10.0.26100.10253 with SHA-256
+  `77357cbc5c9da0c7f6852e48020728769bc5537767ee1716c5cff2df94d745b6`. All six
+  shell host binaries and the remaining native Explorer modules are identical
+  to 10251. Explorer selects its module set by exact registry UBR and Explorer
+  fixed version; cross-host shellcommon identities remain refused in every
+  direction. 26300.10253 has measured identity evidence only (untested live).
 
 All eight bundled adapters are included. Notepad 11.2609.11.0 and Paint
 11.2609.441.0 load WinUI 2.7.0.0; Terminal is 1.25.3131.0 and Calculator
@@ -46,13 +51,51 @@ transparent/black/original background round trips, empty HTML/about:blank calls
 and Close. These observations establish identity and public-call admission on
 26300.10075, not navigation completion or exhaustive rendered acceptance.
 
-**Unverified 26300.10248 items (guarded / measured-only, not admitted):**
-Measured 26300.10248 evidence establishes shell/module/package identities only;
+**PowerToys 0.102.3290.0 preview admission (measured pins only; 0.102.3101.0 retained):**
+- `j3w1-powertoys-preview` (`monacoPreview` 1.1.3) admits exact PowerToys fixed
+  versions `0.102.3101.0` and `0.102.3290.0` (verified on live
+  `PowerToys.MonacoPreviewHandler.exe` `0.102.3290.0`, SHA-256
+  `766d7804...21afb`) paired with the exact unchanged
+  `Assets\Monaco\index.html` SHA-256
+  (`7e8f2bfb81aa6498bd2d236c3eae54c8e42633cf288f9299df62d2537b553bac`, verified
+  identical on disk; direct file-open of `index.html` was not traced). No
+  version range is admitted.
+- `j3w1-powertoys-markdown` (`markdownPreview` 1.4.5):
+  - Native outer preview backing (`prevhost.exe`) retains exact `prevhost.exe`
+    `10.0.26100.8115` (`0402afd1...d95e`, unchanged on z11) and admits the
+    measured 10248/10251/10253 `explorer.exe` SHA-256 (`d01d48a0...ac3d5`)
+    alongside 10075's (`b7641e46...80900`).
+  - Handler startup (`PowerToys.MarkdownPreviewHandler.exe`) binds exact paired
+    3-binary tuples (`hostSha256` + `controlSha256` + `helperSha256`) for
+    `0.102.3101.0` and `0.102.3290.0` (`654611a6...`, `230c7e3d...`,
+    `59dc508f...`, verified loaded in the live handler process); mixed
+    3101/3290 binary sets fail closed.
+  - WebView2 boundary hooks (`webviewBoundaries`) and Markdown generated HTML
+    header pins (`headers`) remain unchanged and fail closed for unmeasured
+    runtimes/headers. On hosts with WebView2 `158.0.4370.61`, `prevhost.exe`
+    backing and the WinForms loading surface initialize while WebView2 HTML
+    boundary hooking refuses until measured.
+
+**Still unmeasured on z11 (guards unchanged and refusing):**
+- needs z11 measurement: `EmbeddedBrowserWebView.dll` `158.0.4370.61` full
+  SHA-256 and 5 public COM method RVAs (`navigateToStringRva`, `navigateRva`,
+  `backgroundGetterRva`, `backgroundSetterRva`, `controllerCloseRva`) via
+  isolated WebView2 SDK controller probe (`ports/windows/host.json`
+  `markdownPreview.webviewBoundaries`).
+- needs z11 measurement: `PowerToys.FilePreviewCommon.dll` `0.102.3290.0`
+  `MarkdownHelper` generated HTML header SHA-256s, lengths, `styleOffset` and
+  `styleLength` for all 4 variants (`dark`/`light` x `localImages`
+  `false`/`true`) via isolated empty-content helper probe
+  (`ports/windows/host.json` `markdownPreview.headers`).
+
+**Unverified 26300.10248 / 26300.10251 / 26300.10253 items (guarded / measured-only, not admitted):**
+Measured 26300.10248/10251/10253 evidence establishes shell/module/package identities only;
 it does not verify binary ABI/symbol resolution, native compilation, hook
-initialization or rendered acceptance on 26300.10248. Updated application
-runtimes and PowerToys observed on the 26300.10248 host are **measured-only,
-not admitted**; existing app/PowerToys/runtime guards remain pinned to their
-26300.10075 versions and hashes and fail closed (refuse) on 26300.10248:
+initialization or rendered acceptance on 26300.10248 or 26300.10253 (26300.10251
+has a bounded Explorer/Settings/Start live check only). Updated application
+runtimes observed on these hosts remain **measured-only, not admitted**;
+existing app chrome/editor guards remain pinned to their 26300.10075 versions
+and hashes and fail closed (refuse):
 
 1. `ExplorerFrame.dll` and `DUI70.dll` (10.0.26100.10248) marquee symbols
    (`UIMarqueeSelector`, `UIItemsView`, `DirectUI::Element::GetRoot`,
@@ -62,20 +105,16 @@ not admitted**; existing app/PowerToys/runtime guards remain pinned to their
    `ImageList_*` bindings remain gated at runtime by `FindExactSymbol`.
 3. `windowscodecs.dll` (10.0.26100.10248) `IWICImagingFactory::CreateBitmapFromHICON`
    (slot 22) hook and `windowsudk.shellcommon.dll` caller ownership require
-   live 10248 verification.
+   live 10253 verification.
 4. Settings startup (`Windows.UI.Xaml.dll` 10.0.26100.10248) in-process
-   CoreWindow bindings require live 10248 verification.
-5. Application runtimes and PowerToys on 26300.10248 are **measured-only, not
+   CoreWindow bindings require live 10253 verification.
+5. Application runtimes on 26300.10248/10251/10253 remain **measured-only, not
    admitted**: `WindowsAppRuntime.2 2.7.2.0` (observed vs pinned `2.7.0.0`,
-   so `j3w1-notepad-chrome` and `j3w1-paint-chrome` refuse on 10248),
-   `PowerToys 0.102.3290.0` (observed vs pinned `0.102.3101.0`, so
-   `j3w1-powertoys-preview` and `j3w1-powertoys-markdown` refuse on 10248),
-   `j3w1-powertoys-markdown` `nativeHost` (`prevhost.exe` and `explorer.exe`
-   10.0.26100.10248), `j3w1-terminal-chrome` (pinned to 10075's
-   `Windows.UI.Xaml.dll` `cda98b58...`, so it refuses 10248's `4bc8d53a...`),
-   Notepad RichEdit (`editorSha256`), Calculator runtime, and WebView2 RVAs.
-   No version or hash guard was widened for these updated app/PowerToys
-   runtimes.
+   so `j3w1-notepad-chrome` and `j3w1-paint-chrome` refuse),
+   `j3w1-terminal-chrome` (pinned to 10075's `Windows.UI.Xaml.dll` `cda98b58...`,
+   so it refuses `4bc8d53a...`), Notepad RichEdit (`editorSha256`), Calculator
+   runtime, and WebView2 `158.0.4370.61` RVAs (listed above). No version or
+   hash guard was widened for these updated app runtimes.
 
 ### Preceding candidate history
 

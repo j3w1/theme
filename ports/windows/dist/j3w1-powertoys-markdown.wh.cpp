@@ -2,7 +2,7 @@
 // @id j3w1-powertoys-markdown
 // @name j3w1 Windows preview backing and PowerToys Markdown
 // @description Exact-version black and rose Markdown rendering adapter
-// @version 1.4.4
+// @version 1.4.5
 // @author j3w1
 // @include PowerToys.MarkdownPreviewHandler.exe
 // @include prevhost.exe
@@ -31,6 +31,11 @@
 
 // Only identities and offsets of the reviewed generated headers are retained.
 // No upstream template, previewed document, URI or filename is embedded/logged.
+struct MarkdownHostPin {const char* hostSha256,*controlSha256,*helperSha256;};
+static constexpr MarkdownHostPin markdownHostPins[]={
+ {"f842df3e1bd6f806d0b7d5d163a5dc793a2afe7ee5c55e452cd1c58a880c8af0","00f022bcdd148154512d52a0b4107f8141df283875a064b28547dcfcdaac807d","4aedea9f7b2374a315112b1433155f2eb06d65b7f0d0e2c78ea25d3e2ede2902"}, // 0.102.3101.0
+ {"654611a6c50d30a70b8d1e0cdd4e51323c8731aa99383e63b77a9912ddb60871","230c7e3d2fccc3fb2551b44c409595ddf3313b10436db945729f3d9206840699","59dc508fdc7fc3796bdc5469ee0a058d396a17496e159dcc924f4310b8b6747b"}, // 0.102.3290.0
+};
 struct HeaderPin {size_t length,styleOffset,styleLength;const char* sha256;};
 static constexpr HeaderPin headers[]={
  {2461,175,2249,"8a07eee9ee0b2317281ad2509d57e2db301db69bca04687e76b300e44a2c602d"},
@@ -190,6 +195,11 @@ static bool PreviewOwnerAlive(DWORD process) {
   return WaitForSingleObject(owner.lifetime,0)==WAIT_TIMEOUT;
  }return false;
 }
+static constexpr const char* previewExplorerSha256s[]={"b7641e46f3c8f4855957661e6b2f87e982ab869e320901e7cc6fb0eb34b80900","d01d48a0fa6fa89fa408b1927eee1c3793ecf75b13e2c35c4dc2e5fa043ac3d5"};
+static bool AdmittedPreviewExplorer(const std::wstring& exe) {
+ for(const char* expected:previewExplorerSha256s)if(DigestFile(exe,expected))return true;
+ return false;
+}
 static BOOL CALLBACK DiscoverPreviewOwner(HWND window,LPARAM) {
  wchar_t name[64]{};DWORD process=0;
  if(!GetClassNameW(window,name,64)||_wcsicmp(name,L"CabinetWClass")
@@ -206,7 +216,7 @@ static BOOL CALLBACK DiscoverPreviewOwner(HWND window,LPARAM) {
  wchar_t exe[32768]{};DWORD length=std::size(exe);
  try{
   if(QueryFullProcessImageNameW(lifetime,0,exe,&length)&&length<std::size(exe)
-   &&DigestFile(exe,"b7641e46f3c8f4855957661e6b2f87e982ab869e320901e7cc6fb0eb34b80900")&&CachePreviewOwner(process,lifetime))return TRUE;
+   &&AdmittedPreviewExplorer(exe)&&CachePreviewOwner(process,lifetime))return TRUE;
  }catch(...){} // Native notifications must retain fallback after allocation failure.
  CloseHandle(lifetime);return TRUE;
 }
@@ -582,6 +592,13 @@ static HMODULE WINAPI LoadHook(LPCWSTR path,HANDLE file,DWORD flags){
   }catch(...){}
  }SetLastError(error);return module;
 }
+static bool AdmittedMarkdownHost(const std::wstring& exe,const std::wstring& folder){
+ const std::wstring control=folder+L"\\PowerToys.MarkdownPreviewHandler.dll";
+ const std::wstring helper=folder+L"\\PowerToys.FilePreviewCommon.dll";
+ for(const auto& pin:markdownHostPins)
+  if(DigestFile(exe,pin.hostSha256)&&DigestFile(control,pin.controlSha256)&&DigestFile(helper,pin.helperSha256))return true;
+ return false;
+}
 BOOL Wh_ModInit(){
  wchar_t exe[32768]{};DWORD length=GetModuleFileNameW(nullptr,exe,32768);if(!length||length>=32768||HighContrast())return FALSE;
  std::wstring folder=exe;auto split=folder.find_last_of(L'\\');
@@ -589,8 +606,7 @@ BOOL Wh_ModInit(){
  if(_wcsicmp(folder.c_str()+split+1,L"prevhost.exe")==0)return InitNativePreviewHost(folder);
  if(_wcsicmp(folder.c_str()+split+1,L"PowerToys.MarkdownPreviewHandler.exe"))return FALSE;
  folder.resize(split);
- if(!DigestFile(exe,"f842df3e1bd6f806d0b7d5d163a5dc793a2afe7ee5c55e452cd1c58a880c8af0")||!DigestFile(folder+L"\\PowerToys.MarkdownPreviewHandler.dll","00f022bcdd148154512d52a0b4107f8141df283875a064b28547dcfcdaac807d")
-  ||!DigestFile(folder+L"\\PowerToys.FilePreviewCommon.dll","4aedea9f7b2374a315112b1433155f2eb06d65b7f0d0e2c78ea25d3e2ede2902"))return FALSE;
+ if(!AdmittedMarkdownHost(exe,folder))return FALSE;
  PWSTR low=nullptr;if(FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppDataLow,0,nullptr,&low)))return FALSE;
  tempFolder=low;CoTaskMemFree(low);tempFolder+=L"\\Microsoft\\PowerToys\\MarkdownPreview-Temp\\";
  enabled=Wh_GetIntSetting(L"enabled")!=0;

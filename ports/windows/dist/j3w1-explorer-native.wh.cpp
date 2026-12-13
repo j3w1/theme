@@ -2,7 +2,7 @@
 // @id j3w1-explorer-native
 // @name j3w1 Explorer native colors
 // @description Generated native Explorer canvas and text adapter; exact host only
-// @version 1.8.13
+// @version 1.8.14
 // @author j3w1
 // @include explorer.exe
 // @architecture x86-64
@@ -343,7 +343,8 @@ struct HostModuleSet {
 static constexpr HostModuleSet admittedHosts[]={
     {{MAKELONG(0,10),MAKELONG(10068,26100)},{MAKELONG(0,10),MAKELONG(10068,26100)},{MAKELONG(0,10),MAKELONG(9818,26100)},{MAKELONG(10,6),MAKELONG(9818,26100)},{MAKELONG(0,10),MAKELONG(10068,26100)},{MAKELONG(0,10),MAKELONG(10075,26100)},"b6fcacdc292471f4871451af8fb7a3aa6035c83f96d56c4cc02ec7b823b282d9","3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c",10075},
     {{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(10,6),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a",10248},
-    {{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(10,6),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10251,26100)},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","842ba966c40bccc7edbb49c6f3705c13e945d32905c0fd067c71fca1b222e722",10251}
+    {{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(10,6),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10251,26100)},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","842ba966c40bccc7edbb49c6f3705c13e945d32905c0fd067c71fca1b222e722",10251},
+    {{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(10,6),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10248,26100)},{MAKELONG(0,10),MAKELONG(10253,26100)},"68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c","77357cbc5c9da0c7f6852e48020728769bc5537767ee1716c5cff2df94d745b6",10253}
 };
 static std::atomic<const HostModuleSet*> admittedHost{nullptr};
 static const HostModuleSet* SelectHost(DWORD ms,DWORD ls) noexcept {
@@ -1299,12 +1300,12 @@ static bool Write(unsigned stage,Kind kind,DWORD code,bool glyphReached,HRESULT 
         if(glyphReached)snprintf(glyphValue,sizeof(glyphValue),"%lu",static_cast<DWORD>(glyph));
         if(bitmapReached)snprintf(bitmapValue,sizeof(bitmapValue),"%lu",static_cast<DWORD>(bitmap));
         int size=snprintf(record,sizeof(record),
-            "{\"protocol\":1,\"adapterVersion\":\"1.8.13\",\"pid\":%lu,\"creationFiletime\":\"%llu\","
+            "{\"protocol\":1,\"adapterVersion\":\"1.8.14\",\"pid\":%lu,\"creationFiletime\":\"%llu\","
             "\"stage\":%u,\"nativeKind\":%u,\"nativeAvailable\":%s,\"nativeValue\":%lu,"
             "\"glyphCom\":%s,\"bitmapCom\":%s}\n",GetCurrentProcessId(),stamp.QuadPart,stage,
             static_cast<unsigned>(kind),kind==Unavailable?"false":"true",code,glyphValue,bitmapValue);
         if(size<=0||size>=static_cast<int>(sizeof(record)))return false;
-        path+=L"\\j3w1-explorer-native-1.8.13-init-failure.json";
+        path+=L"\\j3w1-explorer-native-1.8.14-init-failure.json";
         Handle file(CreateFileW(path.c_str(),GENERIC_WRITE|FILE_READ_ATTRIBUTES,0,nullptr,CREATE_NEW,
             FILE_ATTRIBUTE_NORMAL|FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
         if(!Identity(file.value,path,false,parent.dwVolumeSerialNumber))return false;

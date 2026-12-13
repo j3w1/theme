@@ -29,6 +29,11 @@ static bool PreviewOwnerAlive(DWORD process) {
   return WaitForSingleObject(owner.lifetime,0)==WAIT_TIMEOUT;
  }return false;
 }
+static constexpr const char* previewExplorerSha256s[]={@PREVIEW_EXPLORER_SHA256S@};
+static bool AdmittedPreviewExplorer(const std::wstring& exe) {
+ for(const char* expected:previewExplorerSha256s)if(DigestFile(exe,expected))return true;
+ return false;
+}
 static BOOL CALLBACK DiscoverPreviewOwner(HWND window,LPARAM) {
  wchar_t name[64]{};DWORD process=0;
  if(!GetClassNameW(window,name,64)||_wcsicmp(name,L"CabinetWClass")
@@ -45,7 +50,7 @@ static BOOL CALLBACK DiscoverPreviewOwner(HWND window,LPARAM) {
  wchar_t exe[32768]{};DWORD length=std::size(exe);
  try{
   if(QueryFullProcessImageNameW(lifetime,0,exe,&length)&&length<std::size(exe)
-   &&DigestFile(exe,"@PREVIEW_EXPLORER_SHA256@")&&CachePreviewOwner(process,lifetime))return TRUE;
+   &&AdmittedPreviewExplorer(exe)&&CachePreviewOwner(process,lifetime))return TRUE;
  }catch(...){} // Native notifications must retain fallback after allocation failure.
  CloseHandle(lifetime);return TRUE;
 }

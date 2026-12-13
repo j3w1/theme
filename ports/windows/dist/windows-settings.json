@@ -125,15 +125,15 @@
   "bundledMods": [
     {
       "id": "j3w1-explorer-native",
-      "version": "1.8.13",
+      "version": "1.8.14",
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "511bd75ac0df23f3194a732740d5a530b88719c9cafb256dc0b4070d91e35645"
+      "sha256": "26084a5f8f9b5bcce0ebbb0e5be08597688c4319b66935e4bdd57d1c6045ea25"
     },
     {
       "id": "j3w1-powertoys-preview",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "b2e8fb20b2c8e0f5c619164a296b41d9c29b759a1afc0ef262358b0279d8d360"
+      "sha256": "510892042b5c97a64ec21449e6e24c0b734ca34ab5360ae1ed5c62a8e826fbc2"
     },
     {
       "id": "j3w1-calculator",
@@ -167,9 +167,9 @@
     },
     {
       "id": "j3w1-powertoys-markdown",
-      "version": "1.4.4",
+      "version": "1.4.5",
       "path": "dist/j3w1-powertoys-markdown.wh.cpp",
-      "sha256": "d4f0b911a7af68ec163fa25fa416f205da3bc292d4ec822ad936d6fac4189a2b"
+      "sha256": "97075f32f4f735b53f9184ee958d74716507dcd6c4d99b6fbe0a09cf15f1b7b9"
     }
   ],
   "adapterExclusions": [],
@@ -224,6 +224,22 @@
       "clientPackageVersion": "1000.26100.506.0",
       "build": 26300,
       "ubr": 10251,
+      "status": "candidate"
+    },
+    {
+      "searchVersion": "2610.23000.200.0",
+      "explorerFixedVersion": "10.0.26100.10248",
+      "architecture": "X64",
+      "shellPackageVersion": "10.0.26100.10068",
+      "shellExperienceVersion": "10.0.26100.10248",
+      "startDockedVersion": "10.0.26100.10248",
+      "explorerVersion": "10.0.26100.10068",
+      "settingsVersion": "10.0.26100.10248",
+      "startLayout": "redesigned",
+      "startPackageVersion": "10.0.26100.4768",
+      "clientPackageVersion": "1000.26100.506.0",
+      "build": 26300,
+      "ubr": 10253,
       "status": "candidate"
     }
   ],

@@ -158,12 +158,14 @@ these outcomes is a successful installation or restored styling pass.
 
 ## What changes
 
-The current 26300.10075, 26300.10248 and 26300.10251 Full candidates include all eight
-bundled adapters and the five pinned shell stylers. Exact identities were
-measured for Notepad 11.2609.11.0, Paint 11.2609.441.0, Terminal 1.25.3131.0,
-PowerToys 0.102.3101.0, WinUI runtime 2.7.0.0 and WebView 158.0.4370.45 on
-26300.10075; 26300.10248 and 26300.10251 add exact shell, native Explorer module and system
-XAML pins while retaining fail-closed runtime guards for unprobed hooks.
+The current 26300.10075, 26300.10248, 26300.10251 and 26300.10253 Full
+candidates include all eight bundled adapters and the five pinned shell
+stylers. Exact identities were measured for Notepad 11.2609.11.0, Paint
+11.2609.441.0, Terminal 1.25.3131.0, PowerToys 0.102.3101.0, WinUI runtime
+2.7.0.0 and WebView 158.0.4370.45 on 26300.10075; 26300.10248, 26300.10251 and
+26300.10253 add exact shell, native Explorer module, system XAML and measured
+PowerToys 0.102.3290.0 preview pins while retaining fail-closed runtime guards
+for unprobed hooks and unmeasured WebView2/app runtimes.
 The unchanged four Markdown header identities and Monaco template were checked.
 The port remains experimental; matching identities do not establish full visual acceptance.
 

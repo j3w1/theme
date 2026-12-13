@@ -3657,7 +3657,8 @@
       "targetVersions": [
         "26300.10075",
         "26300.10248",
-        "26300.10251"
+        "26300.10251",
+        "26300.10253"
       ],
       "testedVersions": [],
       "os": [
@@ -3667,7 +3668,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-/GXnSxzvd/yRX4BmLNyWZC/kMENtoPTWQSJI/MeSMaQ=",
+      "subjectDigest": "sha256-i/1vUMzyBowPT2Mi2fSbYNj2u9noHPuBJ62yH6t7gJE=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {
@@ -3696,7 +3697,7 @@
         }
       },
       "files": [
-        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-RH1zBx1IYX6HfQTdD+9kVGfgGOzo4BJ2fC8JHYxv5ts="},
+        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-Fb/8UhXOmLfWFaDt6xgBUjyBmDtDd4DNW78VFKxOJG4="},
         {"path":"dist/terminal-fragment.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-fragment.json","digest":"sha256-ueGK1sonkqOooVn2IH2JWSEcFExz4jrgEfJKha6kshI="},
         {"path":"dist/terminal-theme.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-theme.json","digest":"sha256-duddM2Lojjtf96yUFMRVePSIGODdFKL0YpGxXkLhw3g="},
         {"path":"dist/fancyzones-layouts.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/fancyzones-layouts.json","digest":"sha256-tBt1KjS7Azw5TOrDrDOkysIFDNwU5rnHUtMZHr9CwRI="},
@@ -3725,14 +3726,14 @@
         {"path":"dist/j3w1-pin.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-pin.cur","digest":"sha256-YMoFMCRCo6hoBhSOJlEsciiYnvmGICxtErmdS0SrJeg="},
         {"path":"dist/j3w1-person.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-person.cur","digest":"sha256-be/7eNvDKI8kadus9JedWvDVjQMqn8h+6hKTq6Q2Sas="},
         {"path":"dist/runtime.cjs","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/runtime.cjs","digest":"sha256-ZnWFZ8DkHjT4A4Q2IEEr2GBr0gir6Y7HLU0pA96YyqY="},
-        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-nDSO7+Tgecrl/YgW3eY99xpEPjRLQs8KEtX9Wfqqxr8="},
-        {"path":"dist/j3w1-explorer-native.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.wh.cpp","digest":"sha256-URvXWsDfI/MZSnMnQNWlMLiHGcnK+yVtwLQHDZHjVkU="},
+        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-lsozvTApcdkUjRzvVtr69u54sE/f/zn34OIHACItNpQ="},
+        {"path":"dist/j3w1-explorer-native.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.wh.cpp","digest":"sha256-JghKX4+bW8zg67sOW+CFl2iMQxm2aTXkvdV9HGBF6iU="},
         {"path":"dist/j3w1-explorer-native.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.json","digest":"sha256-B/FDjFQK3MQaFatSfjqjSrANiNjWlWb88/U3k9plQ2U="},
-        {"path":"dist/j3w1-powertoys-preview.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.wh.cpp","digest":"sha256-suj7ILLI4PXGGRZKKWtB2cKbdZoa/A7yYjWLAnnY02A="},
+        {"path":"dist/j3w1-powertoys-preview.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.wh.cpp","digest":"sha256-UQiSBCtcl6ZOwhRJ5uJMC3NMo0q1Ngrh7VxiqOgm+8I="},
         {"path":"dist/j3w1-powertoys-preview.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.json","digest":"sha256-+lwIdlLbogmrj/YARkIQargB+Gxd4ZfFpIhE2gZtznM="},
         {"path":"dist/j3w1-calculator.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-calculator.wh.cpp","digest":"sha256-uX5tCv+cZGX4hlb7+zdF99olnPWP1AW4+2XpbhdkKjw="},
         {"path":"dist/j3w1-calculator.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-calculator.json","digest":"sha256-+lwIdlLbogmrj/YARkIQargB+Gxd4ZfFpIhE2gZtznM="},
-        {"path":"dist/j3w1-powertoys-markdown.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-markdown.wh.cpp","digest":"sha256-1PC5EaevaOwWP6JfpBbyBdo7wpLU7IIq2TbW+sQYmis="},
+        {"path":"dist/j3w1-powertoys-markdown.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-markdown.wh.cpp","digest":"sha256-lwdfMvT3NbU/kYTulY10cWUH3NbE2ZtvvgoJzxXxt7k="},
         {"path":"dist/j3w1-powertoys-markdown.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-markdown.json","digest":"sha256-+lwIdlLbogmrj/YARkIQargB+Gxd4ZfFpIhE2gZtznM="},
         {"path":"dist/markdown-theme.css","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/markdown-theme.css","digest":"sha256-1ocW3pXgLJoMq/DsYeulr4jan5DjAzkvKWAbbhYiKbU="},
         {"path":"dist/j3w1-folder.ico","install":"Run the single pinned ports/windows/install.ps1; folder defaults are included in its saved rollback.","source":"ports/windows/dist/j3w1-folder.ico","digest":"sha256-u7se2WhFGTHeghKcgAIeJHjvMsjZ5RgvjU01oemZ81Y="},

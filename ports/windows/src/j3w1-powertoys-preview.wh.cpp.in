@@ -101,6 +101,15 @@ static HRESULT WINAPI ProgressBackgroundHook(HTHEME theme,HDC dc,int part,int st
     }
     DeleteObject(bitmap);DeleteDC(buffer);return FAILED(result)?native():result;
 }
+struct HostVersion { DWORD ms, ls; };
+static constexpr HostVersion admittedHostVersions[]={
+@HOST_VERSIONS@
+};
+static bool AdmittedHostVersion(DWORD ms,DWORD ls) noexcept {
+    for(const auto& host:admittedHostVersions)
+        if(host.ms==ms && host.ls==ls) return true;
+    return false;
+}
 static bool ReviewedVersion(const wchar_t* exe) {
     DWORD ignored=0,size=GetFileVersionInfoSizeW(exe,&ignored);
     if(!size || size>1024*1024) return false;
@@ -109,8 +118,7 @@ static bool ReviewedVersion(const wchar_t* exe) {
     return GetFileVersionInfoW(exe,0,size,data.data())
         && VerQueryValueW(data.data(),L"\\",reinterpret_cast<void**>(&fixed),&length)
         && length>=sizeof(*fixed) && fixed->dwSignature==0xfeef04bd
-        && fixed->dwFileVersionMS==MAKELONG(@VERSION_MINOR@,@VERSION_MAJOR@)
-        && fixed->dwFileVersionLS==MAKELONG(@VERSION_REVISION@,@VERSION_BUILD@);
+        && AdmittedHostVersion(fixed->dwFileVersionMS,fixed->dwFileVersionLS);
 }
 static bool ReviewedTemplate(const std::string& bytes) {
     BCRYPT_ALG_HANDLE algorithm=nullptr;BCRYPT_HASH_HANDLE hash=nullptr;

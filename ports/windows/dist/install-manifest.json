@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "511bd75ac0df23f3194a732740d5a530b88719c9cafb256dc0b4070d91e35645"
+      "sha256": "26084a5f8f9b5bcce0ebbb0e5be08597688c4319b66935e4bdd57d1c6045ea25"
     },
     {
       "path": "dist/j3w1-explorer-native.json",
@@ -12,7 +12,7 @@
     },
     {
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "b2e8fb20b2c8e0f5c619164a296b41d9c29b759a1afc0ef262358b0279d8d360"
+      "sha256": "510892042b5c97a64ec21449e6e24c0b734ca34ab5360ae1ed5c62a8e826fbc2"
     },
     {
       "path": "dist/j3w1-powertoys-preview.json",
@@ -60,7 +60,7 @@
     },
     {
       "path": "dist/j3w1-powertoys-markdown.wh.cpp",
-      "sha256": "d4f0b911a7af68ec163fa25fa416f205da3bc292d4ec822ad936d6fac4189a2b"
+      "sha256": "97075f32f4f735b53f9184ee958d74716507dcd6c4d99b6fbe0a09cf15f1b7b9"
     },
     {
       "path": "dist/markdown-theme.css",
@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "447d73071d48617e877d04dd0fef645467e018ece8e012767c2f091d8c6fe6db"
+      "sha256": "15bffc5215ce98b7d615a0edeb1801523c81983b437780cd5bbf1514ac4e246e"
     },
     {
       "path": "dist/terminal-fragment.json",
@@ -212,7 +212,7 @@
     },
     {
       "path": "host.json",
-      "sha256": "b102a78b2cf5c5b18c4776dcd36dda347b4799686839077801e5c2641ac0d601"
+      "sha256": "3f4d4daa4f6bb761a661faafe0840cd475474d18dfcc9f2a908ee7c3b580671b"
     }
   ]
 }

@@ -31,6 +31,10 @@
 
 // Only identities and offsets of the reviewed generated headers are retained.
 // No upstream template, previewed document, URI or filename is embedded/logged.
+struct MarkdownHostPin {const char* hostSha256,*controlSha256,*helperSha256;};
+static constexpr MarkdownHostPin markdownHostPins[]={
+@MARKDOWN_HOST_PINS@
+};
 struct HeaderPin {size_t length,styleOffset,styleLength;const char* sha256;};
 static constexpr HeaderPin headers[]={
 @HEADER_PINS@
@@ -240,6 +244,13 @@ static HMODULE WINAPI LoadHook(LPCWSTR path,HANDLE file,DWORD flags){
   }catch(...){}
  }SetLastError(error);return module;
 }
+static bool AdmittedMarkdownHost(const std::wstring& exe,const std::wstring& folder){
+ const std::wstring control=folder+L"\\PowerToys.MarkdownPreviewHandler.dll";
+ const std::wstring helper=folder+L"\\PowerToys.FilePreviewCommon.dll";
+ for(const auto& pin:markdownHostPins)
+  if(DigestFile(exe,pin.hostSha256)&&DigestFile(control,pin.controlSha256)&&DigestFile(helper,pin.helperSha256))return true;
+ return false;
+}
 BOOL Wh_ModInit(){
  wchar_t exe[32768]{};DWORD length=GetModuleFileNameW(nullptr,exe,32768);if(!length||length>=32768||HighContrast())return FALSE;
  std::wstring folder=exe;auto split=folder.find_last_of(L'\\');
@@ -247,8 +258,7 @@ BOOL Wh_ModInit(){
  if(_wcsicmp(folder.c_str()+split+1,L"prevhost.exe")==0)return InitNativePreviewHost(folder);
  if(_wcsicmp(folder.c_str()+split+1,L"PowerToys.MarkdownPreviewHandler.exe"))return FALSE;
  folder.resize(split);
- if(!DigestFile(exe,"@HOST_SHA256@")||!DigestFile(folder+L"\\PowerToys.MarkdownPreviewHandler.dll","@CONTROL_SHA256@")
-  ||!DigestFile(folder+L"\\PowerToys.FilePreviewCommon.dll","@HELPER_SHA256@"))return FALSE;
+ if(!AdmittedMarkdownHost(exe,folder))return FALSE;
  PWSTR low=nullptr;if(FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppDataLow,0,nullptr,&low)))return FALSE;
  tempFolder=low;CoTaskMemFree(low);tempFolder+=L"\\Microsoft\\PowerToys\\MarkdownPreview-Temp\\";
  enabled=Wh_GetIntSetting(L"enabled")!=0;
