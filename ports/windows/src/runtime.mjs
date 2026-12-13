@@ -370,8 +370,7 @@ function stageMods(tx){
   const src=safe(mod.sourcePath);if(!fs.existsSync(src)||hash(fs.readFileSync(src))!==mod.sha256)throw Error(`Missing verified mod source: ${mod.id}`);
   if(wh(['mod','show',mod.id],true))throw Error(`An upstream-ID copy of ${mod.id} is already installed. Resolve that duplicate explicitly before staging the pinned local adapter.`);
   const installedId='local@'+mod.id;
-  const before=wh(['mod','show',installedId],true),backup=path.join(state,'backups',tx.id+'-'+mod.id+'.json');
-  if(before){fs.mkdirSync(path.dirname(backup),{recursive:true});wh(['data','export','--out',backup,'--mods',installedId,'--no-app-settings','--offline']);}
+  const before=wh(['mod','show',installedId],true);
   const beforeSettings=before?wh(['mod','settings','get',installedId]):null;
   const prior=history.transactions.filter(t=>t.status==='applied').at(-1)?.mods?.find(m=>m.id===installedId);
   const reuse=before?.metadata?.version===mod.version&&prior?.sourceSha256===mod.sha256
@@ -381,6 +380,25 @@ function stageMods(tx){
   // Keep its verified live instance attached instead of cycling its hooks.
   const unchanged=reuse&&before.config.disabled===false
    &&Object.entries(values).every(([key,value])=>String((beforeSettings.settings??beforeSettings)[key])===String(value));
+  let backup=null;
+  if(before){
+   const directory=safe(path.join(state,'backups'));
+   fs.mkdirSync(directory,{recursive:true});
+   const target=safe(path.join(directory,tx.id+'-'+mod.id+'.json'));
+   if(fs.existsSync(target))throw Error('Export destination already exists');
+   wh(['data','export','--out',target,'--mods',installedId,'--no-app-settings','--offline']);
+   backup=target;
+   // Only discard this transaction's new export, before recording it.
+   // Older journal references must continue to resolve independently.
+   if(unchanged&&prior.unchanged===true&&prior.backup&&path.dirname(prior.backup)===directory&&
+      prior.backup!==target&&fs.existsSync(safe(prior.backup))){
+    const previous=fs.readFileSync(safe(prior.backup));
+    if(hash(previous)===prior.backupSha256&&previous.equals(fs.readFileSync(safe(target)))){
+     fs.unlinkSync(safe(target));
+     backup=prior.backup;
+    }
+   }
+  }
   tx.mods.push({id:installedId,sourceId:mod.id,version:mod.version,sourceSha256:mod.sha256,
    ...(mod.upstreamSourceSha256?{upstreamSourceSha256:mod.upstreamSourceSha256}:{}),
    before:before?{id:before.id,version:before.metadata?.version,config:before.config}:null,beforeSettings,backup:before?backup:null,

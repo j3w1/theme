@@ -25,11 +25,13 @@ repository, copy the [skill](../../skills/windows-theme-update/SKILL.md) to
 5. Compare the current installation with the prior receipt. Preserve the capable
    installer, in-progress transactions, original values needed for uninstall and
    registered plugin paths. Run `node scripts/windows/retention.mjs` to inspect
-   export ownership and eligible bytes. After successful verification and review,
-   run `node scripts/windows/retention.mjs --prune <journalSha256>` with the
-   returned digest. Repeat the report and installer Test. Only hash-matching
-   exports of unchanged adapters qualify. Recovery skips these records before
-   importing files. Keep the existing journal as the recovery checkpoint.
+   export ownership, retained installers and shared files. Preserve every
+   journal reference. The installer reuses the previous unchanged adapter's
+   export only when its recorded digest and the new export's exact bytes match.
+   It discards only the redundant file created during that operation. Keep
+   historical recovery inputs and report changed or unknown files for review.
+   Offline fixture tests use simulated adapters. A real uninstall requires
+   separate live evidence. The retention command is read-only.
 6. Update the current result in COVERAGE.md in place. Keep machine admission
    in host.json and compatibility boundaries in COMPATIBILITY.md. For a retired
    host, check other supported hosts, references, generated outputs and tests

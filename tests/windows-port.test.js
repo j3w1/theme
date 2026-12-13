@@ -1398,21 +1398,70 @@ test('lock-screen consent Plan and Update never print synthetic image bytes on e
  for(const action of ['Plan','Update']){const r=f.ok(action,args);assert.ok(!r.stdout.includes(f.chosen.value));assert.ok(!r.stderr.includes(f.chosen.value));}
 });
 
-test('Full offline recovery after export cleanup preserves original ownership', async t => {
- const { inventory, prune } = await import('../scripts/windows/retention.mjs');
+test('Full fixture shares identical exports and preserves recovery across Latest and Uninstall', async t => {
+ const { inventory } = await import('../scripts/windows/retention.mjs');
  const f = lockChoiceFixture(t, true);
  const args = f.prepare();
  f.ok('Update', { ...args, ...f.consent() });
- const plan = inventory(f.state);
- assert.ok(plan.eligibleBytes > 0);
- assert.equal(prune(f.state, plan.journalSha256).removedBytes, plan.eligibleBytes);
- f.ok('Test', args);
+ const verify = () => {
+  for (const tx of f.journal().transactions) {
+   for (const mod of tx.mods) {
+    if (mod.backup) assert.equal(sha(fs.readFileSync(mod.backup)), mod.backupSha256);
+   }
+  }
+ };
+ const previous = f.journal().transactions.at(-1).mods;
+ const config = readConfig(f.terminal);
+ config.profiles.list.push({ guid: 'new-profile', commandline: 'keep-profile' });
+ write(f.terminal, config);
  f.ok('Update', args);
- assert.equal(inventory(f.state).eligibleBytes, 0);
+ verify();
+ const current = f.journal().transactions.at(-1).mods;
+ assert.ok(current.length > 0);
+ assert.deepEqual(current.map(m => m.backup), previous.map(m => m.backup));
+ assert.ok(inventory(f.state).files.every(file => file.references === 2));
+ f.ok('Test', args);
+ verify();
+ const count = f.journal().transactions.length;
+ f.ok('Update', args);
+ assert.equal(f.journal().transactions.length, count);
+ verify();
+ f.ok('Restore', { ...args, latest: true });
+ verify();
+ f.ok('Test', args);
  f.ok('Uninstall', args);
+ verify();
  assert.deepEqual(read(f.file), f.chosen);
  assert.ok(f.journal().transactions.every(tx => tx.status === 'restored'));
  assert.deepEqual(f.db(), { appSettings: { disableUpdateCheck: false } });
+});
+
+test('a different export or a changed adapter always receives a new recovery file', t => {
+ const f = windhawkFixture(t, 'protocol');
+ f.ok('Apply', f.args);
+ f.ok('Update', { ...f.args, revision: '2'.repeat(40) });
+ const journal = f.journal();
+ const previous = journal.transactions.at(-1).mods;
+ // Same JSON data with different bytes must not be shared.
+ fs.appendFileSync(previous[1].backup, ' ');
+ previous[1].backupSha256 = sha(fs.readFileSync(previous[1].backup));
+ write(path.join(f.state, 'journal.json'), journal);
+ const file = path.join(f.args.source, 'dist/fixture-styler.json');
+ const config = read(file);
+ config.controlStyles[0].styles[0] = 'Foreground=#ffa2a7';
+ write(file, config);
+ const args = { ...f.args, revision: '3'.repeat(40) };
+ f.ok('Update', args);
+ const current = f.journal().transactions.at(-1).mods;
+ assert.equal(current[0].unchanged, false);
+ assert.equal(current[1].unchanged, true);
+ for (const [i, mod] of current.entries()) {
+  assert.notEqual(mod.backup, previous[i].backup);
+  assert.equal(sha(fs.readFileSync(previous[i].backup)), previous[i].backupSha256);
+  assert.equal(sha(fs.readFileSync(mod.backup)), mod.backupSha256);
+ }
+ f.ok('Test', args);
+ f.ok('Uninstall', args);
 });
 
 test('Full lock-screen recovery refuses an older guard boundary before any mutation',t=>{

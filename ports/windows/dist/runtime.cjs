@@ -2006,16 +2006,28 @@ function stageMods(tx) {
     if (!import_node_fs2.default.existsSync(src) || sha256Hex(import_node_fs2.default.readFileSync(src)) !== mod.sha256) throw Error(`Missing verified mod source: ${mod.id}`);
     if (wh(["mod", "show", mod.id], true)) throw Error(`An upstream-ID copy of ${mod.id} is already installed. Resolve that duplicate explicitly before staging the pinned local adapter.`);
     const installedId = "local@" + mod.id;
-    const before = wh(["mod", "show", installedId], true), backup = import_node_path2.default.join(state, "backups", tx.id + "-" + mod.id + ".json");
-    if (before) {
-      import_node_fs2.default.mkdirSync(import_node_path2.default.dirname(backup), { recursive: true });
-      wh(["data", "export", "--out", backup, "--mods", installedId, "--no-app-settings", "--offline"]);
-    }
+    const before = wh(["mod", "show", installedId], true);
     const beforeSettings = before ? wh(["mod", "settings", "get", installedId]) : null;
     const prior = history.transactions.filter((t) => t.status === "applied").at(-1)?.mods?.find((m) => m.id === installedId);
     const reuse = before?.metadata?.version === mod.version && prior?.sourceSha256 === mod.sha256 && eq(beforeSettings, prior.settings) && sameModArtifact(before, compiledReceipt(prior));
     const values = flattenStylerSettings(stylerSettings(json(import_node_path2.default.join(source, "dist", mod.id + ".json")), settings.stylerVariants?.[mod.id], compatibility().startLayout));
     const unchanged = reuse && before.config.disabled === false && Object.entries(values).every(([key, value]) => String((beforeSettings.settings ?? beforeSettings)[key]) === String(value));
+    let backup = null;
+    if (before) {
+      const directory = safe(import_node_path2.default.join(state, "backups"));
+      import_node_fs2.default.mkdirSync(directory, { recursive: true });
+      const target = safe(import_node_path2.default.join(directory, tx.id + "-" + mod.id + ".json"));
+      if (import_node_fs2.default.existsSync(target)) throw Error("Export destination already exists");
+      wh(["data", "export", "--out", target, "--mods", installedId, "--no-app-settings", "--offline"]);
+      backup = target;
+      if (unchanged && prior.unchanged === true && prior.backup && import_node_path2.default.dirname(prior.backup) === directory && prior.backup !== target && import_node_fs2.default.existsSync(safe(prior.backup))) {
+        const previous = import_node_fs2.default.readFileSync(safe(prior.backup));
+        if (sha256Hex(previous) === prior.backupSha256 && previous.equals(import_node_fs2.default.readFileSync(safe(target)))) {
+          import_node_fs2.default.unlinkSync(safe(target));
+          backup = prior.backup;
+        }
+      }
+    }
     tx.mods.push({
       id: installedId,
       sourceId: mod.id,
