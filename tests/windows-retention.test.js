@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { inventory } from '../scripts/windows/retention.mjs';
+import { inventory, prune } from '../scripts/windows/retention.mjs';
 
 function fixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'theme-retention-')));
@@ -48,4 +48,28 @@ test('refuse unsettled and ambiguous journals', t => {
   tx.mods.push(mod);
   save();
   assert.throws(() => inventory(root), /Duplicate/);
+});
+
+test('pruning preserves the journal, obeys locking and resumes after partial cleanup', t => {
+  const { root, tx, mod, save } = fixture(t);
+  function add(sourceId, unchanged) {
+    const backup = path.join(root, 'backups', tx.id + '-' + sourceId + '.json');
+    fs.copyFileSync(mod.backup, backup);
+    tx.mods.push({ ...mod, id: 'local@' + sourceId, sourceId, backup, unchanged });
+    return backup;
+  }
+  const required = add('original', false);
+  const extra = add('extra', true);
+  save();
+  const { journalSha256 } = inventory(root);
+  const lock = path.join(root, 'lifecycle.lock');
+  fs.writeFileSync(lock, 'busy');
+  assert.throws(() => prune(root, journalSha256), /EEXIST/);
+  fs.unlinkSync(lock);
+  assert.throws(() => prune(root, '0'.repeat(64)), /Journal changed/);
+  fs.unlinkSync(extra);
+  assert.equal(prune(root, journalSha256).removedBytes, 2);
+  assert.equal(prune(root, journalSha256).removedBytes, 0);
+  assert.equal(fs.readFileSync(required, 'utf8'), '{}');
+  assert.equal(inventory(root).journalSha256, journalSha256);
 });

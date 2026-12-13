@@ -24,8 +24,12 @@ repository, copy the [skill](../../skills/windows-theme-update/SKILL.md) to
    and known unsupported. Redact account information before sharing evidence.
 5. Compare the current installation with the prior receipt. Preserve the capable
    installer, in-progress transactions, original values needed for uninstall and
-   registered plugin paths. Leave ambiguous files in place. Follow the supported
-   cleanup lifecycle when available. Today's installer provides no prune action.
+   registered plugin paths. Run `node scripts/windows/retention.mjs` to inspect
+   export ownership and eligible bytes. After successful verification and review,
+   run `node scripts/windows/retention.mjs --prune <journalSha256>` with the
+   returned digest. Repeat the report and installer Test. Only hash-matching
+   exports of unchanged adapters qualify. Recovery skips these records before
+   importing files. Keep the existing journal as the recovery checkpoint.
 6. Update the current result in COVERAGE.md in place. Keep machine admission
    in host.json and compatibility boundaries in COMPATIBILITY.md. For a retired
    host, check other supported hosts, references, generated outputs and tests

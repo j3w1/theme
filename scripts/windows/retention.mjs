@@ -71,8 +71,41 @@ export function inventory(root) {
   };
 }
 
+// The existing journal is the checkpoint. Restore skips unchanged adapters
+// before opening any export. A retry enumerates only remaining files.
+export function prune(root, expected) {
+  checked(root, true);
+  const lock = path.join(root, 'lifecycle.lock');
+  const fd = fs.openSync(lock, 'wx', 0o600);
+  try {
+    fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, action: 'Prune' }));
+    const plan = inventory(root);
+    if (plan.journalSha256 !== expected) throw Error('Journal changed since inspection');
+    let removedBytes = 0;
+    for (const entry of plan.files) {
+      if (!entry.sha256) continue;
+      const file = path.join(root, 'backups', entry.name);
+      checked(path.dirname(file), true);
+      checked(file);
+      if (digest(fs.readFileSync(file)) !== entry.sha256) throw Error('Export changed');
+      fs.unlinkSync(file);
+      removedBytes += entry.size;
+    }
+    const after = inventory(root);
+    if (after.journalSha256 !== expected || after.eligibleBytes) throw Error('Verify cleanup state');
+    return { removedBytes, revision: after.revision, journalSha256: expected };
+  } finally {
+    fs.closeSync(fd);
+    fs.unlinkSync(lock);
+  }
+}
+
 if (import.meta.main) {
   const root = path.join(process.env.LOCALAPPDATA, 'j3w1-theme', 'windows');
-  console.log(JSON.stringify(inventory(root), null, 2));
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 2 || args[0] !== '--prune' || !/^[a-f0-9]{64}$/.test(args[1]))) {
+    throw Error('Expected --prune followed by the inspected journal SHA-256');
+  }
+  console.log(JSON.stringify(args.length ? prune(root, args[1]) : inventory(root), null, 2));
 }
 
