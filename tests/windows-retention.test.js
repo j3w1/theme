@@ -28,7 +28,7 @@ function fixture(t) {
 test('report preserves modified exports, unknown files and rollback dependencies', t => {
   const { root, mod, save } = fixture(t);
   fs.writeFileSync(path.join(root, 'backups', 'foreign.json'), 'owned elsewhere');
-  assert.equal(inventory(root).eligibleBytes, 2);
+  assert.equal(inventory(root).unchangedBytes, 2);
   mod.unchanged = false;
   save();
   assert.equal(inventory(root).eligibleBytes, 0);
@@ -48,4 +48,13 @@ test('refuse unsettled and ambiguous journals', t => {
   tx.mods.push(mod);
   save();
   assert.throws(() => inventory(root), /Duplicate/);
+});
+
+test('ordinary schema one Full installations keep referenced exports', t => {
+  const { root, tx } = fixture(t);
+  fs.writeFileSync(path.join(root, 'journal.json'), JSON.stringify({ schemaVersion: 1, transactions: [tx] }));
+  const report = inventory(root);
+  assert.equal(report.eligibleBytes, 0);
+  assert.equal(report.unchangedBytes, 2);
+  assert.equal(report.files[0].reason, 'referenced unchanged export');
 });
