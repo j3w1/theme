@@ -192,7 +192,7 @@
     },
     {
       "path": "dist/runtime.cjs",
-      "sha256": "9a28b6e3220f9c1187ea00923017153d0c9eec5fddff5ef79cef62124f4820bf"
+      "sha256": "4f81c7bc5daccb1d4cc699a50abe9a502e5ee3fde4498634d0650b4b887d45f5"
     },
     {
       "path": "install.ps1",

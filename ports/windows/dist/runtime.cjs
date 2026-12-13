@@ -1955,11 +1955,41 @@ function previousManagedMod(tx, id) {
   return history.transactions.slice(0, history.transactions.indexOf(tx)).filter((t) => t.status === "applied").at(-1)?.mods?.find((m) => m.id === id);
 }
 function exportedSourceDigest(file, id) {
-  const data = json(file);
+  return sourceDigest(json(file), id);
+}
+function sourceDigest(data, id) {
   if (data.format !== "windhawk-user-data-v1" || !Array.isArray(data.mods)) return null;
   const mods = data.mods.filter((m) => m.modId === id);
   if (mods.length !== 1 || typeof mods[0].source !== "string") return null;
   return sha256Hex(Buffer.from(mods[0].source.replace(/\r\n/g, "\n")));
+}
+function matchingExport(prior, target, bytes) {
+  if (!prior?.unchanged || !prior.backup || prior.backup === target || import_node_path2.default.dirname(prior.backup) !== import_node_path2.default.dirname(target)) return null;
+  let fd;
+  try {
+    const file = safe(prior.backup);
+    fd = import_node_fs2.default.openSync(file, "r");
+    const identity = import_node_fs2.default.fstatSync(fd, { bigint: true });
+    if (!identity.isFile() || identity.nlink !== 1n || identity.size !== BigInt(bytes.length)) return null;
+    const previous = import_node_fs2.default.readFileSync(fd);
+    if (!previous.equals(bytes) || sha256Hex(previous) !== prior.backupSha256) return null;
+    const stable = () => {
+      try {
+        const now = import_node_fs2.default.lstatSync(safe(file), { bigint: true });
+        return now.isFile() && now.dev === identity.dev && now.ino === identity.ino && now.ctimeNs === identity.ctimeNs && now.mtimeNs === identity.mtimeNs && now.size === identity.size;
+      } catch {
+        return false;
+      }
+    };
+    if (!stable()) return null;
+    const handle = fd;
+    fd = void 0;
+    return { file, stable, close: () => import_node_fs2.default.closeSync(handle) };
+  } catch {
+    return null;
+  } finally {
+    if (fd !== void 0) import_node_fs2.default.closeSync(fd);
+  }
 }
 function sameRestoredConfig(actual, expected) {
   const { libraryFileName: a, ...left } = actual ?? {}, { libraryFileName: b, ...right } = expected ?? {};
@@ -2012,7 +2042,7 @@ function stageMods(tx) {
     const reuse = before?.metadata?.version === mod.version && prior?.sourceSha256 === mod.sha256 && eq(beforeSettings, prior.settings) && sameModArtifact(before, compiledReceipt(prior));
     const values = flattenStylerSettings(stylerSettings(json(import_node_path2.default.join(source, "dist", mod.id + ".json")), settings.stylerVariants?.[mod.id], compatibility().startLayout));
     const unchanged = reuse && before.config.disabled === false && Object.entries(values).every(([key, value]) => String((beforeSettings.settings ?? beforeSettings)[key]) === String(value));
-    let backup = null;
+    let backup = null, exportBytes = null;
     if (before) {
       const directory = safe(import_node_path2.default.join(state, "backups"));
       import_node_fs2.default.mkdirSync(directory, { recursive: true });
@@ -2020,13 +2050,7 @@ function stageMods(tx) {
       if (import_node_fs2.default.existsSync(target)) throw Error("Export destination already exists");
       wh(["data", "export", "--out", target, "--mods", installedId, "--no-app-settings", "--offline"]);
       backup = target;
-      if (unchanged && prior.unchanged === true && prior.backup && import_node_path2.default.dirname(prior.backup) === directory && prior.backup !== target && import_node_fs2.default.existsSync(safe(prior.backup))) {
-        const previous = import_node_fs2.default.readFileSync(safe(prior.backup));
-        if (sha256Hex(previous) === prior.backupSha256 && previous.equals(import_node_fs2.default.readFileSync(safe(target)))) {
-          import_node_fs2.default.unlinkSync(safe(target));
-          backup = prior.backup;
-        }
-      }
+      exportBytes = import_node_fs2.default.readFileSync(safe(target));
     }
     tx.mods.push({
       id: installedId,
@@ -2037,13 +2061,28 @@ function stageMods(tx) {
       before: before ? { id: before.id, version: before.metadata?.version, config: before.config } : null,
       beforeSettings,
       backup: before ? backup : null,
-      backupSha256: before ? sha256Hex(import_node_fs2.default.readFileSync(safe(backup))) : null,
-      beforeSourceSha256: before && prior?.sourceSha256 === exportedSourceDigest(backup, installedId) ? prior.sourceSha256 : null,
+      backupSha256: before ? sha256Hex(exportBytes) : null,
+      beforeSourceSha256: before && prior?.sourceSha256 === sourceDigest(JSON.parse(exportBytes.toString("utf8").replace(/^\uFEFF/, "")), installedId) ? prior.sourceSha256 : null,
       reused: reuse,
       unchanged,
       ...unchanged ? { settings: beforeSettings, artifact: modArtifact(before) } : {}
     });
-    persist();
+    const shared = unchanged ? matchingExport(prior, backup, exportBytes) : null;
+    if (shared) {
+      const record = tx.mods.at(-1);
+      try {
+        record.backup = shared.file;
+        persist();
+        if (shared.stable() && import_node_fs2.default.readFileSync(safe(backup)).equals(exportBytes)) {
+          import_node_fs2.default.unlinkSync(safe(backup));
+        } else {
+          record.backup = backup;
+          persist();
+        }
+      } finally {
+        shared.close();
+      }
+    } else persist();
     if (unchanged) {
       console.error("Keeping the verified active adapter unchanged: " + mod.id + ".");
       continue;

@@ -1398,6 +1398,41 @@ test('lock-screen consent Plan and Update never print synthetic image bytes on e
  for(const action of ['Plan','Update']){const r=f.ok(action,args);assert.ok(!r.stdout.includes(f.chosen.value));assert.ok(!r.stderr.includes(f.chosen.value));}
 });
 
+test('export comparison rejects alias, replacement and in-place modification', t => {
+ const dir = fs.realpathSync(scratchDirSync(t, 'export-identity-'));
+ const file = path.join(dir, 'old.json');
+ const fresh = path.join(dir, 'new.json');
+ const bytes = Buffer.from('same data');
+ fs.writeFileSync(file, bytes);
+ fs.writeFileSync(fresh, bytes);
+ const prior = { unchanged: true, backup: file, backupSha256: sha(bytes) };
+ const code = fs.readFileSync(path.join(source, 'src/runtime.mjs'), 'utf8');
+ const compare = runInNewContext(code.slice(code.indexOf('function matchingExport('),
+  code.indexOf('function sameRestoredConfig(')) + '\nmatchingExport', {
+  fs, path, hash: sha, safe(p) {
+   if (fs.lstatSync(p).isSymbolicLink()) throw Error('link');
+   return p;
+  }
+ });
+ const open = compare(prior, fresh, bytes);
+ try {
+  fs.writeFileSync(file, 'modified content');
+  assert.equal(open.stable(), false);
+ } finally { open.close(); }
+ fs.writeFileSync(file, bytes);
+ const replaced = compare(prior, fresh, bytes);
+ try {
+  fs.renameSync(file, path.join(dir, 'moved.json'));
+  fs.writeFileSync(file, bytes);
+  assert.equal(replaced.stable(), false);
+ } finally { replaced.close(); }
+ fs.unlinkSync(file);
+ assert.equal(compare(prior, fresh, bytes), null);
+ fs.symlinkSync(dir, file, 'junction');
+ assert.equal(compare(prior, fresh, bytes), null);
+ assert.deepEqual(fs.readFileSync(fresh), bytes);
+});
+
 test('Full fixture shares identical exports and preserves recovery across Latest and Uninstall', async t => {
  const { inventory } = await import('../scripts/windows/retention.mjs');
  const f = lockChoiceFixture(t, true);

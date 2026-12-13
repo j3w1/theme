@@ -320,13 +320,42 @@ function previousManagedMod(tx,id) {
  return history.transactions.slice(0,history.transactions.indexOf(tx)).filter(t=>t.status==='applied').at(-1)?.mods?.find(m=>m.id===id);
 }
 function exportedSourceDigest(file,id) {
- const data=json(file);
+ return sourceDigest(json(file),id);
+}
+function sourceDigest(data,id) {
  if(data.format!=='windhawk-user-data-v1'||!Array.isArray(data.mods))return null;
  const mods=data.mods.filter(m=>m.modId===id);
  if(mods.length!==1||typeof mods[0].source!=='string')return null;
  // Windhawk exports source using CRLF. Only normalize that representation;
  // preserve all other bytes, including the exact trailing newline.
  return hash(Buffer.from(mods[0].source.replace(/\r\n/g,'\n')));
+}
+// The previous export is optional. Keep the new file if the old one is
+// unavailable, ambiguous or changes while the journal is being written.
+function matchingExport(prior,target,bytes){
+ if(!prior?.unchanged||!prior.backup||prior.backup===target||
+    path.dirname(prior.backup)!==path.dirname(target))return null;
+ let fd;
+ try{
+  const file=safe(prior.backup);
+  fd=fs.openSync(file,'r');
+  const identity=fs.fstatSync(fd,{bigint:true});
+  if(!identity.isFile()||identity.nlink!==1n||identity.size!==BigInt(bytes.length))return null;
+  const previous=fs.readFileSync(fd);
+  if(!previous.equals(bytes)||hash(previous)!==prior.backupSha256)return null;
+  const stable=()=>{
+   try{
+    const now=fs.lstatSync(safe(file),{bigint:true});
+    return now.isFile()&&now.dev===identity.dev&&now.ino===identity.ino&&
+     now.ctimeNs===identity.ctimeNs&&now.mtimeNs===identity.mtimeNs&&now.size===identity.size;
+   }catch{return false;}
+  };
+  if(!stable())return null;
+  const handle=fd;
+  fd=undefined;
+  return {file,stable,close:()=>fs.closeSync(handle)};
+ }catch{return null;}
+ finally{if(fd!==undefined)fs.closeSync(fd);}
 }
 function sameRestoredConfig(actual,expected) {
  const {libraryFileName:a,...left}=actual??{}, {libraryFileName:b,...right}=expected??{};
@@ -380,7 +409,7 @@ function stageMods(tx){
   // Keep its verified live instance attached instead of cycling its hooks.
   const unchanged=reuse&&before.config.disabled===false
    &&Object.entries(values).every(([key,value])=>String((beforeSettings.settings??beforeSettings)[key])===String(value));
-  let backup=null;
+  let backup=null,exportBytes=null;
   if(before){
    const directory=safe(path.join(state,'backups'));
    fs.mkdirSync(directory,{recursive:true});
@@ -388,23 +417,28 @@ function stageMods(tx){
    if(fs.existsSync(target))throw Error('Export destination already exists');
    wh(['data','export','--out',target,'--mods',installedId,'--no-app-settings','--offline']);
    backup=target;
-   // Only discard this transaction's new export, before recording it.
-   // Older journal references must continue to resolve independently.
-   if(unchanged&&prior.unchanged===true&&prior.backup&&path.dirname(prior.backup)===directory&&
-      prior.backup!==target&&fs.existsSync(safe(prior.backup))){
-    const previous=fs.readFileSync(safe(prior.backup));
-    if(hash(previous)===prior.backupSha256&&previous.equals(fs.readFileSync(safe(target)))){
-     fs.unlinkSync(safe(target));
-     backup=prior.backup;
-    }
-   }
+   exportBytes=fs.readFileSync(safe(target));
   }
   tx.mods.push({id:installedId,sourceId:mod.id,version:mod.version,sourceSha256:mod.sha256,
    ...(mod.upstreamSourceSha256?{upstreamSourceSha256:mod.upstreamSourceSha256}:{}),
    before:before?{id:before.id,version:before.metadata?.version,config:before.config}:null,beforeSettings,backup:before?backup:null,
-   backupSha256:before?hash(fs.readFileSync(safe(backup))):null,
-   beforeSourceSha256:before&&prior?.sourceSha256===exportedSourceDigest(backup,installedId)?prior.sourceSha256:null,reused:reuse,unchanged,
-   ...(unchanged?{settings:beforeSettings,artifact:modArtifact(before)}:{})});persist();
+   backupSha256:before?hash(exportBytes):null,
+   beforeSourceSha256:before&&prior?.sourceSha256===sourceDigest(JSON.parse(exportBytes.toString('utf8').replace(/^\uFEFF/,'')),installedId)?prior.sourceSha256:null,reused:reuse,unchanged,
+   ...(unchanged?{settings:beforeSettings,artifact:modArtifact(before)}:{})});
+  const shared=unchanged?matchingExport(prior,backup,exportBytes):null;
+  if(shared){
+   const record=tx.mods.at(-1);
+   try{
+    record.backup=shared.file;
+    persist();
+    if(shared.stable()&&fs.readFileSync(safe(backup)).equals(exportBytes)){
+     fs.unlinkSync(safe(backup));
+    }else{
+     record.backup=backup;
+     persist();
+    }
+   }finally{shared.close();}
+  }else persist();
   if(unchanged){console.error('Keeping the verified active adapter unchanged: '+mod.id+'.');continue;}
   if(reuse){
    console.error('Reusing the verified compiled adapter: '+mod.id+'.');
