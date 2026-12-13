@@ -9,6 +9,9 @@ detail on `/components/<id>/`, and `/reference/contrast/` and
 
 ## Required reading, in order
 
+For a workstation request such as “Windows updated, apply the theme”, start
+with [the Windows update procedure](ports/windows/UPDATE.md).
+
 1. `README.md`, then `theme.json` (versions, profiles, entry points).
 2. `spec/identity.md`, `spec/foundations.md`, `spec/accessibility.md`,
    `spec/portability.md`, and `spec/decisions.md` (what is approved and what

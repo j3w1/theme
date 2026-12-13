@@ -19,10 +19,13 @@ adapter was observed loaded. On **26300.10251**, a bounded Full update and
 installer Test passed with observed Explorer, Settings and partial Start
 surfaces; PowerToys preview rendering on 0.102.3290.0 was not yet tested.
 These checks do not establish every interaction, first-frame, DPI,
-accessibility, clean-install or new-sign-in state. **26300.10248** and
-**26300.10253** have measured identity evidence only, with no installed,
-lifecycle or visual acceptance (26300.10253 is untested live; updated app
-runtimes and WebView2 `158.0.4370.61` remain measured-only, not admitted).
+accessibility, clean-install or new-sign-in state. **26300.10248** has measured
+identity evidence here. On **26300.10253**, revision
+`eaf9fadedc2e20b4c0d1bc09034476d125399145` passed Full Update and Test.
+Repeating Update preserved the journal byte for byte and Test passed again.
+Explorer showed a black empty preview and themed code when displaying a real
+package.json. A real README.md still showed gray, pale text and blue links.
+Settings Home cards remain open. Repeat the [visual checks](UPDATE.md) on each update.
 Earlier owner acceptances below retain their recorded host scope; the port
 remains experimental.
 

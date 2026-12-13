@@ -38,7 +38,7 @@ The current source candidates are Windows 11 x64 builds 26300.10075,
   shell host binaries and the remaining native Explorer modules are identical
   to 10251. Explorer selects its module set by exact registry UBR and Explorer
   fixed version; cross-host shellcommon identities remain refused in every
-  direction. 26300.10253 has measured identity evidence only (untested live).
+  direction. See [coverage](COVERAGE.md) for the bounded 10253 Full installation and preview results.
 
 All eight bundled adapters are included. Notepad 11.2609.11.0 and Paint
 11.2609.441.0 load WinUI 2.7.0.0; Terminal is 1.25.3131.0 and Calculator
@@ -91,8 +91,8 @@ and Close. These observations establish identity and public-call admission on
 **Unverified 26300.10248 / 26300.10251 / 26300.10253 items (guarded / measured-only, not admitted):**
 Measured 26300.10248/10251/10253 evidence establishes shell/module/package identities only;
 it does not verify binary ABI/symbol resolution, native compilation, hook
-initialization or rendered acceptance on 26300.10248 or 26300.10253 (26300.10251
-has a bounded Explorer/Settings/Start live check only). Updated application
+initialization or rendered acceptance. Separate live observations for 10251
+and 10253 are recorded in [coverage](COVERAGE.md). Updated application
 runtimes observed on these hosts remain **measured-only, not admitted**;
 existing app chrome/editor guards remain pinned to their 26300.10075 versions
 and hashes and fail closed (refuse):

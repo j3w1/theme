@@ -72,6 +72,9 @@ A draft candidate is not a published release.
 
 ## Update and test
 
+After Windows Update, use the [Windows update procedure](UPDATE.md). It covers
+build admission, the existing installer, live application checks and retention.
+
 <!-- update:start -->
 Install commands appear here once v4.0.0 is released.
 <!-- update:end -->
