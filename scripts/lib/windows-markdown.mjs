@@ -10,11 +10,22 @@ import {toCss} from './tokens.mjs';
 export function windowsMarkdownArtifacts(host,resolved){
  const md=host.markdownPreview,id='j3w1-powertoys-markdown';
  if(!md||!/^\d+\.\d+\.\d+$/.test(md.version))throw Error('Markdown requires a version');
- if(!/^\d+\.\d+\.\d+\.\d+$/.test(md.hostVersion))throw Error('Invalid Markdown hostVersion');
- for(const key of ['hostSha256','controlSha256','helperSha256'])if(!/^[a-f0-9]{64}$/.test(md[key]))throw Error('Invalid Markdown '+key);
+ const hostPins=md.hostPins??(md.hostVersion===undefined?[]:[{hostVersion:md.hostVersion,hostSha256:md.hostSha256,controlSha256:md.controlSha256,helperSha256:md.helperSha256}]);
+ if(!Array.isArray(hostPins)||!hostPins.length||hostPins.length>8)throw Error('Markdown requires bounded reviewed host identities');
+ const hostVersions=new Set(),hostDigests=new Set();
+ for(const pin of hostPins){
+  if(!pin||!/^\d+\.\d+\.\d+\.\d+$/.test(pin.hostVersion)||hostVersions.has(pin.hostVersion))throw Error('Invalid or duplicate Markdown hostVersion');
+  hostVersions.add(pin.hostVersion);
+  for(const key of ['hostSha256','controlSha256','helperSha256'])if(!/^[a-f0-9]{64}$/.test(pin[key]))throw Error('Invalid Markdown '+key);
+  if(hostDigests.has(pin.hostSha256))throw Error('Duplicate Markdown hostSha256');
+  hostDigests.add(pin.hostSha256);
+ }
  const native=md.nativeHost;
+ const explorerSha256s=native?.explorerSha256s??(native?.explorerSha256===undefined?[]:[native.explorerSha256]);
  if(!native||!/^\d+\.\d+\.\d+\.\d+$/.test(native.version)||native.version.split('.').some(p=>Number(p)>65535)
-  ||! /^[a-f0-9]{64}$/.test(native.sha256)||! /^[a-f0-9]{64}$/.test(native.explorerSha256))throw Error('Invalid native preview host identity');
+  ||!/^[a-f0-9]{64}$/.test(native.sha256)
+  ||!Array.isArray(explorerSha256s)||!explorerSha256s.length||new Set(explorerSha256s).size!==explorerSha256s.length
+  ||explorerSha256s.some(h=>typeof h!=='string'||!/^[a-f0-9]{64}$/.test(h)))throw Error('Invalid native preview host identity');
  if(!Array.isArray(md.webviewBoundaries)||!md.webviewBoundaries.length||md.webviewBoundaries.length>8)throw Error('Markdown requires bounded reviewed WebView identities');
  const versions=new Set(),digests=new Set();
  for(const pin of md.webviewBoundaries) {
@@ -44,8 +55,8 @@ export function windowsMarkdownArtifacts(host,resolved){
  if(md.headers.some(pin=>css.length>pin.styleLength))throw Error('Markdown CSS exceeds admitted extent');
  const rgb=role=>{const color=roles[role];if(!/^#[a-f0-9]{6}$/i.test(color))throw Error('Loading surface requires an opaque semantic color');return hexRgb(color).join(',');};
  const subs={LOADING_BACKGROUND:rgb('CANVAS'),LOADING_FOREGROUND:rgb('PROSE'),VERSION:md.version,HEADER_PINS:md.headers.map(p=>` {${p.length},${p.styleOffset},${p.styleLength},"${p.sha256}"},`).join('\n'),
-  PALETTE_CSS:css,HOST_SHA256:md.hostSha256,CONTROL_SHA256:md.controlSha256,HELPER_SHA256:md.helperSha256,
-  PREVIEW_HOST_SHA256:native.sha256,PREVIEW_EXPLORER_SHA256:native.explorerSha256,
+  PALETTE_CSS:css,MARKDOWN_HOST_PINS:hostPins.map(p=>` {"${p.hostSha256}","${p.controlSha256}","${p.helperSha256}"}, // ${p.hostVersion}`).join('\n'),
+  PREVIEW_HOST_SHA256:native.sha256,PREVIEW_EXPLORER_SHA256S:explorerSha256s.map(h=>`"${h}"`).join(','),
   BROWSER_ENV:'FF'+roles.CANVAS.slice(1).toUpperCase(),
   BROWSER_PINS:md.webviewBoundaries.map(p=>' {"'+p.sha256+'",'+['navigateToStringRva','navigateRva','backgroundGetterRva','backgroundSetterRva','controllerCloseRva'].map(key=>'0x'+(p[key]??0).toString(16)).join(',')+'}, // '+p.version).join('\n'),
   BROWSER_DISPATCH:md.webviewBoundaries.map((_,i)=>'  case '+i+':return HookBoundary<'+i+'>(module);').join('\n')};

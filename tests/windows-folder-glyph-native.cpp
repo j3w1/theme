@@ -38,6 +38,7 @@ static constexpr char fixtureWicDigest10248[]="68b93fc64f78c44adbbf5922144c9f07f
 static constexpr char fixtureShellDigest[]="3e1e5ffd4a4cbf01126d05daeff09a418500f285a46ebe5ce5a2a492c5564c1c";
 static constexpr char fixtureShellDigest10248[]="70b164993084d510bfe142ad130e0032af1b7562b1d6221f6d2ed6945d72193a";
 static constexpr char fixtureShellDigest10251[]="842ba966c40bccc7edbb49c6f3705c13e945d32905c0fd067c71fca1b222e722";
+static constexpr char fixtureShellDigest10253[]="77357cbc5c9da0c7f6852e48020728769bc5537767ee1716c5cff2df94d745b6";
 static BOOL WINAPI FixtureQueryVersion(LPCVOID block,LPCWSTR key,LPVOID* output,PUINT size) {
  BOOL result=::VerQueryValueW(block,key,output,size);
  if((fixtureWicPins||fixtureShellPins)&&result&&key&&wcscmp(key,L"\\")==0&&output&&*output&&size&&*size>=sizeof(VS_FIXEDFILEINFO)) {
@@ -110,6 +111,8 @@ int main(int argc,char** argv){
  assert(FolderBitmap::Init()==actualReviewed10248);FolderBitmap::Uninit();
  admittedHost.store(&admittedHosts[2]);
  assert(FolderBitmap::Init()==actualReviewed10248);FolderBitmap::Uninit();
+ admittedHost.store(&admittedHosts[3]);
+ assert(FolderBitmap::Init()==actualReviewed10248);FolderBitmap::Uninit();
  admittedHost.store(&admittedHosts[0]);
  printf("Native WIC identity: %s; unsupported identities remain refused.\n",(actualReviewed10075||actualReviewed10248)?"reviewed":"unreviewed");
  fixtureWicPins=true;
@@ -126,8 +129,8 @@ int main(int argc,char** argv){
  fixtureWic10248=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
  fixtureWicCrossHash=true;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
  fixtureWic10248=false;assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);fixtureWicCrossHash=false;
- // Both newer hosts share the exact 10248 WIC identity.
- for(int i:{1,2}){
+ // Newer hosts share the exact 10248 WIC identity.
+ for(int i:{1,2,3}){
   admittedHost.store(&admittedHosts[i]);
   assert(!FolderBitmap::Init()&&!FolderBitmap::retainedFactory);
   fixtureWic10248=true;assert(FolderBitmap::Init()&&FolderBitmap::retainedFactory);FolderBitmap::Uninit();
@@ -136,9 +139,9 @@ int main(int argc,char** argv){
  }
  // Independently vary the caller version and hash against every selected host.
  fixtureWicPins=false;fixtureShellPins=true;fixtureShellModule=wicModule;
- const WORD revisions[]={10075,10248,10251};
- const char* hashes[]={fixtureShellDigest,fixtureShellDigest10248,fixtureShellDigest10251};
- for(int h=-1;h<3;++h)for(int v=0;v<3;++v)for(int d=0;d<3;++d){
+ const WORD revisions[]={10075,10248,10251,10253};
+ const char* hashes[]={fixtureShellDigest,fixtureShellDigest10248,fixtureShellDigest10251,fixtureShellDigest10253};
+ for(int h=-1;h<4;++h)for(int v=0;v<4;++v)for(int d=0;d<4;++d){
   admittedHost.store(h<0?nullptr:&admittedHosts[h]);
   fixtureShellRev=revisions[v];fixtureShellHash=hashes[d];
   bool expect=h==v&&h==d;

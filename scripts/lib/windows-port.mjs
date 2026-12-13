@@ -211,11 +211,15 @@ export function windowsArtifacts({manifest,host,resolved}){
  json(`${id}.json`,nativeSettings);
  const bundledMods=[{id,version:native.version,path:`dist/${id}.wh.cpp`,sha256:sha256Hex(nativeSource)}];
  const preview=host.monacoPreview,previewId='j3w1-powertoys-preview';
- if(!/^\d+\.\d+\.\d+\.\d+$/.test(preview.hostVersion)||! /^[a-f0-9]{64}$/.test(preview.templateSha256))throw Error('Preview requires exact host and template identities');
- const previewParts=preview.hostVersion.split('.');
- if(previewParts.some(p=>Number(p)>65535))throw Error('Invalid preview fixed version');
+ const previewVersions=preview.hostVersions??(preview.hostVersion===undefined?[]:[preview.hostVersion]);
+ if(!Array.isArray(previewVersions)||!previewVersions.length||new Set(previewVersions).size!==previewVersions.length
+  ||!/^[a-f0-9]{64}$/.test(preview.templateSha256))throw Error('Preview requires exact host and template identities');
+ const previewHostVersions=previewVersions.map(v=>{
+  const parts=versionParts(v,'Invalid preview fixed version');
+  return `    ${mv(parts)}, // ${v}`;
+ }).join('\n');
  const previewColors=Object.fromEntries(Object.entries(preview.colors).map(([key,role])=>[key,val(role)]));
- const previewSubs={VERSION:preview.version,VERSION_MAJOR:previewParts[0],VERSION_MINOR:previewParts[1],VERSION_BUILD:previewParts[2],VERSION_REVISION:previewParts[3],
+ const previewSubs={VERSION:preview.version,HOST_VERSIONS:previewHostVersions,
   TEMPLATE_SHA256:preview.templateSha256,COLORS_JSON:JSON.stringify(previewColors),
   LOADING_BACKGROUND:rgb(val(preview.loading.background)).join(','),
   LOADING_FOREGROUND:rgb(val(preview.loading.foreground)).join(','),

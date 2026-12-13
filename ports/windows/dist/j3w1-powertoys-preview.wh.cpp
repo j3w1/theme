@@ -2,7 +2,7 @@
 // @id j3w1-powertoys-preview
 // @name j3w1 PowerToys text preview
 // @description Token palette for the exact reviewed Monaco preview template
-// @version 1.1.2
+// @version 1.1.3
 // @author j3w1
 // @include PowerToys.MonacoPreviewHandler.exe
 // @architecture x86-64
@@ -163,6 +163,16 @@ static HRESULT WINAPI ProgressBackgroundHook(HTHEME theme,HDC dc,int part,int st
     }
     DeleteObject(bitmap);DeleteDC(buffer);return FAILED(result)?native():result;
 }
+struct HostVersion { DWORD ms, ls; };
+static constexpr HostVersion admittedHostVersions[]={
+    {MAKELONG(102,0),MAKELONG(0,3101)}, // 0.102.3101.0
+    {MAKELONG(102,0),MAKELONG(0,3290)}, // 0.102.3290.0
+};
+static bool AdmittedHostVersion(DWORD ms,DWORD ls) noexcept {
+    for(const auto& host:admittedHostVersions)
+        if(host.ms==ms && host.ls==ls) return true;
+    return false;
+}
 static bool ReviewedVersion(const wchar_t* exe) {
     DWORD ignored=0,size=GetFileVersionInfoSizeW(exe,&ignored);
     if(!size || size>1024*1024) return false;
@@ -171,8 +181,7 @@ static bool ReviewedVersion(const wchar_t* exe) {
     return GetFileVersionInfoW(exe,0,size,data.data())
         && VerQueryValueW(data.data(),L"\\",reinterpret_cast<void**>(&fixed),&length)
         && length>=sizeof(*fixed) && fixed->dwSignature==0xfeef04bd
-        && fixed->dwFileVersionMS==MAKELONG(102,0)
-        && fixed->dwFileVersionLS==MAKELONG(0,3101);
+        && AdmittedHostVersion(fixed->dwFileVersionMS,fixed->dwFileVersionLS);
 }
 static bool ReviewedTemplate(const std::string& bytes) {
     BCRYPT_ALG_HANDLE algorithm=nullptr;BCRYPT_HASH_HANDLE hash=nullptr;

@@ -205,7 +205,7 @@ static BOOL Wh_SetFunctionHook(void*,void*,void**){++hookCalls;return fail!=20;}
 static void FailureRecords() {
  int count=0;auto args=CommandLineToArgvW(GetCommandLineW(),&count);assert(args&&count==2);diagnosticRoot=args[1];LocalFree(args);
  auto directory=std::filesystem::path(diagnosticRoot)/L"j3w1-theme"/L"windows"/L"diagnostics";
- auto file=directory/L"j3w1-explorer-native-1.8.13-init-failure.json";
+ auto file=directory/L"j3w1-explorer-native-1.8.14-init-failure.json";
  auto read=[&](){std::ifstream input(file,std::ios::binary);return std::string(std::istreambuf_iterator<char>(input),{});};
  auto clear=[&](){fault=Fault::None;creates=writes=flushes=0;std::filesystem::remove(file);};
  auto emit=[&](){SetLastError(0x12345678);bool result=InitFailure::Write(15,InitFailure::HResult,0x80010106,true,RPC_E_CHANGED_MODE,false,S_OK);assert(GetLastError()==0x12345678);return result;};
@@ -249,12 +249,13 @@ static void FailureRecords() {
   clear();
  }
  // Shared Explorer version must select exactly the matching UBR.
- for(DWORD ubr:{0u,1u,10075u,10250u,10252u}){
+ for(DWORD ubr:{0u,1u,10075u,10250u,10252u,10254u}){
   fixtureUbr=ubr;
   assert(!SelectHost(MAKELONG(0,10),MAKELONG(10248,26100)));
  }
- for(int i:{1,2}){
-  fixtureUbr=i==1?10248:10251;
+ const DWORD sharedUbrs[]={10248u,10251u,10253u};
+ for(int i=1;i<=3;++i){
+  fixtureUbr=sharedUbrs[i-1];
   assert(!SelectHost(MAKELONG(0,10),MAKELONG(10068,26100)));
   InitFlow::fail=0;InitFlow::explorerRev=10248;InitFlow::glyphCalls=InitFlow::bitmapCalls=InitFlow::hookCalls=0;
   assert(InitFlow::Wh_ModInit()&&admittedHost.load()==&admittedHosts[i]&&!std::filesystem::exists(file));
@@ -324,6 +325,10 @@ int main(){
  checkMarquee(&admittedHosts[2],10068,10248,false);
  checkMarquee(&admittedHosts[2],10248,9818,false);
  checkMarquee(&admittedHosts[2],10068,9818,false);
+ checkMarquee(&admittedHosts[3],10248,10248,true);
+ checkMarquee(&admittedHosts[3],10068,10248,false);
+ checkMarquee(&admittedHosts[3],10248,9818,false);
+ checkMarquee(&admittedHosts[3],10068,9818,false);
  // Retired/mixed/wrong versions under host 0 still refuse.
  checkMarquee(&admittedHosts[0],9974,9818,false);
  checkMarquee(&admittedHosts[0],10068,10068,false);
@@ -343,6 +348,8 @@ int main(){
  checkComctl(&admittedHosts[1],9818,false);
  checkComctl(&admittedHosts[2],10248,true);
  checkComctl(&admittedHosts[2],9818,false);
+ checkComctl(&admittedHosts[3],10248,true);
+ checkComctl(&admittedHosts[3],9818,false);
  for(unsigned failure=1;failure<=2;++failure){failLoad=failure;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==failure&&frees==failure-1);Reset();}
  wrongPath=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(loads==1&&frees==1);Reset();
  truncatePath=true;{ExplorerRenderingModules modules;assert(!modules.Load());}assert(frees==1);Reset();

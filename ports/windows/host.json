@@ -2090,6 +2090,22 @@
       "build": 26300,
       "ubr": 10251,
       "status": "candidate"
+    },
+    {
+      "searchVersion": "2610.23000.200.0",
+      "explorerFixedVersion": "10.0.26100.10248",
+      "architecture": "X64",
+      "shellPackageVersion": "10.0.26100.10068",
+      "shellExperienceVersion": "10.0.26100.10248",
+      "startDockedVersion": "10.0.26100.10248",
+      "explorerVersion": "10.0.26100.10068",
+      "settingsVersion": "10.0.26100.10248",
+      "startLayout": "redesigned",
+      "startPackageVersion": "10.0.26100.4768",
+      "clientPackageVersion": "1000.26100.506.0",
+      "build": 26300,
+      "ubr": 10253,
+      "status": "candidate"
     }
   ],
   "limitations": [
@@ -2100,7 +2116,7 @@
     "Static cursor shapes preserve roles; host accessibility pointer overrides take priority."
   ],
   "nativeExplorer": {
-    "version": "1.8.13",
+    "version": "1.8.14",
     "background": "color.surface.canvas",
     "foreground": "color.text.default",
     "hover": "color.interaction.hover.bg",
@@ -2161,11 +2177,27 @@
         "SHELLCOMMON": "842ba966c40bccc7edbb49c6f3705c13e945d32905c0fd067c71fca1b222e722"
       },
       "ubr": 10251
+    },
+    {
+      "explorerFixedVersion": "10.0.26100.10248",
+      "FRAME": "10.0.26100.10248",
+      "DUI": "10.0.26100.10248",
+      "COMCTL": "6.10.26100.10248",
+      "WIC": "10.0.26100.10248",
+      "SHELLCOMMON": "10.0.26100.10253",
+      "digests": {
+        "WIC": "68b93fc64f78c44adbbf5922144c9f07f6b06b94260d843aaab1e49a26a6592c",
+        "SHELLCOMMON": "77357cbc5c9da0c7f6852e48020728769bc5537767ee1716c5cff2df94d745b6"
+      },
+      "ubr": 10253
     }
   ],
   "monacoPreview": {
-    "version": "1.1.2",
-    "hostVersion": "0.102.3101.0",
+    "version": "1.1.3",
+    "hostVersions": [
+      "0.102.3101.0",
+      "0.102.3290.0"
+    ],
     "templateSha256": "7e8f2bfb81aa6498bd2d236c3eae54c8e42633cf288f9299df62d2537b553bac",
     "colors": {
       "editor.background": "color.surface.canvas",
@@ -2413,11 +2445,21 @@
     "buttonStyleTarget": "CalculatorApp.Controls.CalculatorButton, CalculatorApp, Version=11.2607.0.0, Culture=neutral, PublicKeyToken=null"
   },
   "markdownPreview": {
-    "version": "1.4.4",
-    "hostVersion": "0.102.3101.0",
-    "hostSha256": "f842df3e1bd6f806d0b7d5d163a5dc793a2afe7ee5c55e452cd1c58a880c8af0",
-    "controlSha256": "00f022bcdd148154512d52a0b4107f8141df283875a064b28547dcfcdaac807d",
-    "helperSha256": "4aedea9f7b2374a315112b1433155f2eb06d65b7f0d0e2c78ea25d3e2ede2902",
+    "version": "1.4.5",
+    "hostPins": [
+      {
+        "hostVersion": "0.102.3101.0",
+        "hostSha256": "f842df3e1bd6f806d0b7d5d163a5dc793a2afe7ee5c55e452cd1c58a880c8af0",
+        "controlSha256": "00f022bcdd148154512d52a0b4107f8141df283875a064b28547dcfcdaac807d",
+        "helperSha256": "4aedea9f7b2374a315112b1433155f2eb06d65b7f0d0e2c78ea25d3e2ede2902"
+      },
+      {
+        "hostVersion": "0.102.3290.0",
+        "hostSha256": "654611a6c50d30a70b8d1e0cdd4e51323c8731aa99383e63b77a9912ddb60871",
+        "controlSha256": "230c7e3d2fccc3fb2551b44c409595ddf3313b10436db945729f3d9206840699",
+        "helperSha256": "59dc508fdc7fc3796bdc5469ee0a058d396a17496e159dcc924f4310b8b6747b"
+      }
+    ],
     "headers": [
       {
         "theme": "dark",
@@ -2552,7 +2594,10 @@
     "nativeHost": {
       "version": "10.0.26100.8115",
       "sha256": "0402afd1e3231da4841a093040f861b1af321f3dd6740c879de9d1e3d600d95e",
-      "explorerSha256": "b7641e46f3c8f4855957661e6b2f87e982ab869e320901e7cc6fb0eb34b80900"
+      "explorerSha256s": [
+        "b7641e46f3c8f4855957661e6b2f87e982ab869e320901e7cc6fb0eb34b80900",
+        "d01d48a0fa6fa89fa408b1927eee1c3793ecf75b13e2c35c4dc2e5fa043ac3d5"
+      ]
     }
   },
   "notepadNative": {

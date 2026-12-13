@@ -788,9 +788,11 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
  const rows=[...table.matchAll(/\{\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},"([a-f0-9]{64})","([a-f0-9]{64})",(\d+)\}/g)]
   .map(m=>({explorer:`${m[2]}.${m[1]}.${m[4]}.${m[3]}`,frame:`${m[6]}.${m[5]}.${m[8]}.${m[7]}`,dui:`${m[10]}.${m[9]}.${m[12]}.${m[11]}`,comctl:`${m[14]}.${m[13]}.${m[16]}.${m[15]}`,wic:`${m[18]}.${m[17]}.${m[20]}.${m[19]}`,shellcommon:`${m[22]}.${m[21]}.${m[24]}.${m[23]}`,wicSha256:m[25],shellcommonSha256:m[26],ubr:Number(m[27])}));
  assert.equal(rows.length,hostSets.length);
- assert.deepEqual(rows.map(r=>r.ubr),[10075,10248,10251]);
+ assert.deepEqual(rows.map(r=>r.ubr),[10075,10248,10251,10253]);
  assert.deepEqual(rows[2],{...rows[1],ubr:10251,shellcommon:'10.0.26100.10251',
   shellcommonSha256:'842ba966c40bccc7edbb49c6f3705c13e945d32905c0fd067c71fca1b222e722'});
+ assert.deepEqual(rows[3],{...rows[1],ubr:10253,shellcommon:'10.0.26100.10253',
+  shellcommonSha256:'77357cbc5c9da0c7f6852e48020728769bc5537767ee1716c5cff2df94d745b6'});
  for(let i=0;i<hostSets.length;i++){
   assert.deepEqual(rows[i],{ubr:hostSets[i].ubr,explorer:hostSets[i].explorerFixedVersion,frame:hostSets[i].FRAME,dui:hostSets[i].DUI,comctl:hostSets[i].COMCTL,wic:hostSets[i].WIC,shellcommon:hostSets[i].SHELLCOMMON,wicSha256:hostSets[i].digests.WIC,shellcommonSha256:hostSets[i].digests.SHELLCOMMON});
  }
@@ -809,7 +811,7 @@ test('Explorer marquee settings encode canonical alpha and module compatibility'
    assert.equal(admitAll({...base,shellcommon:other.shellcommon,shellcommonSha256:other.shellcommonSha256}),false);
   }
  }
- for(const [base,other] of [[rows[0],rows[1]],[rows[1],rows[0]],[rows[0],rows[2]],[rows[2],rows[0]]]){
+ for(const [base,other] of [[rows[0],rows[1]],[rows[1],rows[0]],[rows[0],rows[2]],[rows[2],rows[0]],[rows[0],rows[3]],[rows[3],rows[0]]]){
   for(const field of ['explorer','frame','dui','comctl','wic','wicSha256','shellcommon','shellcommonSha256'])
    assert.equal(admitAll({...base,[field]:other[field]}),false,`cross-host ${field} must refuse`);
   assert.equal(admitAll({...base,frame:other.frame,dui:other.dui}),false,'cross-host frame+dui pair must refuse');
@@ -832,7 +834,7 @@ function explorerFailureRecordContract(source){
  assert.match(helper,/CreateFileW\(parent\.c_str\(\),FILE_LIST_DIRECTORY\|FILE_READ_ATTRIBUTES,FILE_SHARE_READ,nullptr,\s*OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS\|FILE_FLAG_OPEN_REPARSE_POINT,nullptr\)/);
  assert.match(helper,/CreateFileW\(path\.c_str\(\),GENERIC_WRITE\|FILE_READ_ATTRIBUTES,0,nullptr,CREATE_NEW,\s*FILE_ATTRIBUTE_NORMAL\|FILE_FLAG_OPEN_REPARSE_POINT,nullptr\)/);
  assert.ok(helper.includes(String.raw`path+=L"\\j3w1-theme\\windows\\diagnostics";`));
- assert.ok(helper.includes(String.raw`path+=L"\\j3w1-explorer-native-1.8.13-init-failure.json";`));
+ assert.ok(helper.includes(String.raw`path+=L"\\j3w1-explorer-native-1.8.14-init-failure.json";`));
  assert.equal((helper.match(/WriteFile\(/g)||[]).length,1);assert.equal((helper.match(/FlushFileBuffers\(/g)||[]).length,1);
  assert.match(helper,/WriteFile\(file\.value,record,static_cast<DWORD>\(size\),&written,nullptr\)/);
  assert.match(helper,/size<=0\|\|size>=static_cast<int>\(sizeof\(record\)\)/);
@@ -853,7 +855,7 @@ function explorerFailureRecordContract(source){
  const keys=[...helper.matchAll(/\\"([A-Za-z]+)\\":/g)].map(m=>m[1]);
  assert.deepEqual(keys,['protocol','adapterVersion','pid','creationFiletime','stage','nativeKind','nativeAvailable','nativeValue','glyphCom','bitmapCom']);
  // The exception admits only the exact reviewed writer, not arbitrary code in a named namespace.
- assert.equal(sha(Buffer.from(helper)),'fa117f6b02e359980b9aab585cb478166621e671340b3cb4cef7f97e64c1a510');
+ assert.equal(sha(Buffer.from(helper)),'cd62081f16f27f2a238f82d5573fe7bd31fc13c8b4404c94d2b5cd3463921962');
  return outside;
 }
 
@@ -864,7 +866,7 @@ test('Explorer failure record retains closed data, admission and exclusive path 
   source+'\nvoid ForeignWrite(){WriteFile(nullptr,nullptr,0,nullptr,nullptr);}\n',
   source+'\nvoid ForeignOpen(){CreateFileW(L"unreviewed",GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);}\n',
   source.replace('namespace InitFailure {','namespace InitFailure {\nvoid ForeignWrite(){WriteFile(nullptr,nullptr,0,nullptr,nullptr);}'),
-  source.replace('j3w1-explorer-native-1.8.13-init-failure.json','other-init-failure.json'),
+  source.replace('j3w1-explorer-native-1.8.14-init-failure.json','other-init-failure.json'),
   source.replace('CREATE_NEW','OPEN_ALWAYS'),
   source.replace('GENERIC_WRITE|FILE_READ_ATTRIBUTES,0,nullptr,CREATE_NEW','GENERIC_WRITE|FILE_READ_ATTRIBUTES,FILE_SHARE_WRITE,nullptr,CREATE_NEW'),
   source+'\nnamespace InitFailure {}\n',
@@ -1565,7 +1567,16 @@ test('preview adapter is pinned and journaled; taskbar edge uses the canonical d
  const file=path.join(f.args.source,mod.path),bytes=fs.readFileSync(file);
  assert.equal(sha(bytes),mod.sha256);
  assert.doesNotMatch(bytes.toString(),/@[A-Z0-9_]+@/);
- assert.match(bytes.toString(),/7e8f2bfb81aa6498bd2d236c3eae54c8e42633cf288f9299df62d2537b553bac/);
+ const previewText=bytes.toString();
+ assert.match(previewText,/7e8f2bfb81aa6498bd2d236c3eae54c8e42633cf288f9299df62d2537b553bac/);
+ const previewTable=previewText.slice(previewText.indexOf('admittedHostVersions[]={'),previewText.indexOf('};',previewText.indexOf('admittedHostVersions[]={')));
+ const previewVersions=[...previewTable.matchAll(/\{MAKELONG\((\d+),(\d+)\),MAKELONG\((\d+),(\d+)\)\},\s*\/\/\s*(\d+\.\d+\.\d+\.\d+)/g)]
+  .map(m=>({parsed:`${m[2]}.${m[1]}.${m[4]}.${m[3]}`,comment:m[5]}));
+ assert.deepEqual(previewVersions.map(v=>v.parsed),['0.102.3101.0','0.102.3290.0']);
+ assert.deepEqual(previewVersions.map(v=>v.comment),['0.102.3101.0','0.102.3290.0']);
+ const admittedSet=new Set(previewVersions.map(v=>v.parsed));
+ for(const v of ['0.102.3100.0','0.102.3102.0','0.102.3289.0','0.102.3291.0'])assert.equal(admittedSet.has(v),false);
+ assert.match(previewText,/&& AdmittedHostVersion\(fixed->dwFileVersionMS,fixed->dwFileVersionLS\);/);
  f.ok('Apply',f.args);f.ok('Test',f.args);
  assert.equal(f.db()['local@j3w1-powertoys-preview'].config.disabled,false);
  assert.equal(f.db()['local@j3w1-powertoys-preview'].settings.enabled,'1');
