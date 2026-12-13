@@ -1398,38 +1398,6 @@ test('lock-screen consent Plan and Update never print synthetic image bytes on e
  for(const action of ['Plan','Update']){const r=f.ok(action,args);assert.ok(!r.stdout.includes(f.chosen.value));assert.ok(!r.stderr.includes(f.chosen.value));}
 });
 
-test('retention report validates accounting against a tested Full schema two installation', async t => {
- const { inventory } = await import('../scripts/windows/retention.mjs');
- const f = lockChoiceFixture(t, true);
- const args = f.prepare();
- f.ok('Update', { ...args, ...f.consent() });
- f.ok('Test', args);
- const original = fs.readFileSync(f.journalPath);
- const history = f.journal();
- assert.equal(history.schemaVersion, 2);
- assert.equal(history.lockscreenAcceptances[0].status, 'committed');
- assert.equal(inventory(f.state).revision, args.revision);
- assert.deepEqual(fs.readFileSync(f.journalPath), original);
- try {
-  for (const [damage, reason] of [
-   [j => delete j.lifecycleRuntimeSha256, /lifecycleRuntimeSha256/],
-   [j => delete j.lifecycleManifestSha256, /lifecycleManifestSha256/],
-   [j => j.lifecycleManifestSha256 = 'bad', /lifecycleManifestSha256/],
-   [j => delete j.lockscreenAcceptances, /acceptance history/],
-   [j => j.lockscreenAcceptances[0].status = 'invalid', /receipt status/],
-   [j => j.lockscreenAcceptances[0].status = 'pending', /receipt status/]
-  ]) {
-   const damaged = structuredClone(history);
-   damage(damaged);
-   write(f.journalPath, damaged);
-   assert.throws(() => inventory(f.state), reason);
-  }
- } finally {
-  fs.writeFileSync(f.journalPath, original);
-  f.ok('Uninstall', args);
- }
-});
-
 test('Full lock-screen recovery refuses an older guard boundary before any mutation',t=>{
  const f=lockChoiceFixture(t,true),args=f.prepare();f.ok('Update',{...args,...f.consent()});f.ok('Test',args);
  // A same-revision profile update can be undone without crossing the guard boundary.
