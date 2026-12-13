@@ -87,12 +87,14 @@ export function inventory(root) {
     if (owner.references > 1) return { name, size, reason: 'shared recovery', references: owner.references };
     return { name, size, reason: mod.unchanged === true ? 'referenced unchanged export' : 'preserve recovery' };
   });
+  const releases = path.join(root, 'releases');
+  checked(releases, true);
   return {
     scope: 'file accounting only; journal and receipt validity is established only by the official installer Test',
     revision: current.revision,
     journalSha256: digest(snapshot),
     transactions: journal.transactions.length,
-    releases: fs.readdirSync(path.join(root, 'releases')).map(revision => ({
+    releases: fs.readdirSync(releases).map(revision => ({
       revision, reason: revision === current.revision ? 'active installer' :
         journal.transactions.some(tx => tx.revision === revision) ? 'transaction history' : 'unknown owner'
     })),
