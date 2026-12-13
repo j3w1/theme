@@ -15,15 +15,46 @@ function fixture(t) {
   const id = randomUUID();
   const backup = path.join(root, 'backups', id + '-test-styler.json');
   fs.writeFileSync(backup, '{}');
-  const mod = { id: 'local@test-styler', sourceId: 'test-styler', backup,
+  const mod = { id: 'local@test-styler', sourceId: 'test-styler', backup, before: { id: 'local@test-styler', version: '1.0', config: {} },
     backupSha256: createHash('sha256').update('{}').digest('hex'), reused: true, unchanged: true };
-  const tx = { id, revision, mode: 'Full', status: 'applied', mods: [mod] };
+  const tx = { id, revision, mode: 'Full', status: 'applied', mods: [mod], operations: [], documents: [] };
+  const history = { schemaVersion: 2, lifecycleRevision: revision,
+    lifecycleRuntimeSha256: 'b'.repeat(64), lifecycleManifestSha256: 'c'.repeat(64),
+    lockscreenAcceptances: [], transactions: [tx] };
   const save = () => fs.writeFileSync(path.join(root, 'journal.json'),
-    JSON.stringify({ schemaVersion: 2, lifecycleRevision: revision, transactions: [tx] }));
+    JSON.stringify(history));
   save();
   fs.writeFileSync(path.join(root, 'current.json'), JSON.stringify({ revision, mode: 'Full' }));
-  return { root, mod, tx, save };
+  return { root, mod, tx, save, history };
 }
+
+for (const [label, damage, reason] of [
+  ['missing runtime', f => delete f.history.lifecycleRuntimeSha256, /lifecycleRuntimeSha256/],
+  ['missing manifest', f => delete f.history.lifecycleManifestSha256, /lifecycleManifestSha256/],
+  ['invalid manifest', f => f.history.lifecycleManifestSha256 = 'bad', /lifecycleManifestSha256/],
+  ['missing receipts', f => delete f.history.lockscreenAcceptances, /acceptance history/],
+  ['invalid receipt', f => f.history.lockscreenAcceptances.push({ status: 'invalid' }), /receipt status/],
+  ['pending receipt', f => f.history.lockscreenAcceptances.push({ status: 'pending' }), /receipt status/],
+  ['missing mods', f => delete f.tx.mods, /mods array/],
+  ['null mods', f => f.tx.mods = null, /mods array/],
+  ['invalid mods', f => f.tx.mods = {}, /mods array/],
+  ['missing backup', f => delete f.mod.backup, /required backup/],
+  ['null backup', f => f.mod.backup = null, /required backup/]
+]) {
+  test('inventory rejects ' + label, t => {
+    const f = fixture(t);
+    damage(f);
+    f.save();
+    assert.throws(() => inventory(f.root), reason);
+  });
+}
+
+test('a first installation has no previous export', t => {
+  const { tx, root, save } = fixture(t);
+  tx.mods.push({ id: 'local@new', before: null, backup: null, backupSha256: null });
+  save();
+  assert.match(inventory(root).scope, /file accounting only.*official installer Test/);
+});
 
 test('report preserves modified exports, unknown files and rollback dependencies', t => {
   const { root, mod, save } = fixture(t);
