@@ -2038,7 +2038,12 @@
         "NavigationViewItemBackgroundSelectedPressed": "color.interaction.selection.bg",
         "NavigationViewItemForegroundSelectedPressed": "color.interaction.selection.text",
         "NavigationViewItemBackgroundSelectedDisabled": "color.interaction.disabled.bg",
-        "NavigationViewItemForegroundSelectedDisabled": "color.text.disabled"
+        "NavigationViewItemForegroundSelectedDisabled": "color.text.disabled",
+        "CardBackgroundFillColorDefaultBrush": "color.surface.default",
+        "CardBackgroundFillColorSecondaryBrush": "color.surface.raised",
+        "CardStrokeColorDefaultBrush": "color.border.divider",
+        "LayerFillColorDefaultBrush": "color.surface.default",
+        "LayerOnMicaBaseAltFillColorDefaultBrush": "color.surface.canvas"
       }
     }
   ],

@@ -604,6 +604,11 @@
     "NavigationViewItemBackgroundSelectedPressed=#531310",
     "NavigationViewItemForegroundSelectedPressed=#f4eeee",
     "NavigationViewItemBackgroundSelectedDisabled=#0d0707",
-    "NavigationViewItemForegroundSelectedDisabled=#a3676b"
+    "NavigationViewItemForegroundSelectedDisabled=#a3676b",
+    "CardBackgroundFillColorDefaultBrush=#0d0707",
+    "CardBackgroundFillColorSecondaryBrush=#140b0b",
+    "CardStrokeColorDefaultBrush=#482b2b",
+    "LayerFillColorDefaultBrush=#0d0707",
+    "LayerOnMicaBaseAltFillColorDefaultBrush=#000000"
   ]
 }
