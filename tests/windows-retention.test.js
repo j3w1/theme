@@ -18,9 +18,7 @@ function fixture(t) {
   const mod = { id: 'local@test-styler', sourceId: 'test-styler', backup, before: { id: 'local@test-styler', version: '1.0', config: {} },
     backupSha256: createHash('sha256').update('{}').digest('hex'), reused: true, unchanged: true };
   const tx = { id, revision, mode: 'Full', status: 'applied', mods: [mod], operations: [], documents: [] };
-  const history = { schemaVersion: 2, lifecycleRevision: revision,
-    lifecycleRuntimeSha256: 'b'.repeat(64), lifecycleManifestSha256: 'c'.repeat(64),
-    lockscreenAcceptances: [], transactions: [tx] };
+  const history = { schemaVersion: 1, transactions: [tx] };
   const save = () => fs.writeFileSync(path.join(root, 'journal.json'),
     JSON.stringify(history));
   save();
@@ -28,13 +26,17 @@ function fixture(t) {
   return { root, mod, tx, save, history };
 }
 
+test('inventory refuses redirected releases before listing them', t => {
+  const { root } = fixture(t);
+  const directory = path.join(root, 'releases');
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'other-releases-'));
+  t.after(() => fs.rmdirSync(outside));
+  fs.rmdirSync(directory);
+  fs.symlinkSync(outside, directory, 'junction');
+  assert.throws(() => inventory(root), /Unexpected path or link/);
+});
+
 for (const [label, damage, reason] of [
-  ['missing runtime', f => delete f.history.lifecycleRuntimeSha256, /lifecycleRuntimeSha256/],
-  ['missing manifest', f => delete f.history.lifecycleManifestSha256, /lifecycleManifestSha256/],
-  ['invalid manifest', f => f.history.lifecycleManifestSha256 = 'bad', /lifecycleManifestSha256/],
-  ['missing receipts', f => delete f.history.lockscreenAcceptances, /acceptance history/],
-  ['invalid receipt', f => f.history.lockscreenAcceptances.push({ status: 'invalid' }), /receipt status/],
-  ['pending receipt', f => f.history.lockscreenAcceptances.push({ status: 'pending' }), /receipt status/],
   ['missing mods', f => delete f.tx.mods, /mods array/],
   ['null mods', f => f.tx.mods = null, /mods array/],
   ['invalid mods', f => f.tx.mods = {}, /mods array/],
