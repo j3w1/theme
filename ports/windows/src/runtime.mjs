@@ -333,7 +333,7 @@ function sourceDigest(data,id) {
 // The previous export is optional. Keep the new file if the old one is
 // unavailable, ambiguous or changes while the journal is being written.
 function matchingExport(prior,target,bytes){
- if(!prior?.unchanged||!prior.backup||prior.backup===target||
+ if(prior?.unchanged!==true||typeof prior.backup!=='string'||prior.backup===target||
     path.dirname(prior.backup)!==path.dirname(target))return null;
  let fd;
  try{
@@ -431,7 +431,7 @@ function stageMods(tx){
    try{
     record.backup=shared.file;
     persist();
-    if(shared.stable()&&fs.readFileSync(safe(backup)).equals(exportBytes)){
+    if(fs.readFileSync(safe(backup)).equals(exportBytes)&&shared.stable()){
      fs.unlinkSync(safe(backup));
     }else{
      record.backup=backup;

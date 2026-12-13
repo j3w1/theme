@@ -1964,7 +1964,7 @@ function sourceDigest(data, id) {
   return sha256Hex(Buffer.from(mods[0].source.replace(/\r\n/g, "\n")));
 }
 function matchingExport(prior, target, bytes) {
-  if (!prior?.unchanged || !prior.backup || prior.backup === target || import_node_path2.default.dirname(prior.backup) !== import_node_path2.default.dirname(target)) return null;
+  if (prior?.unchanged !== true || typeof prior.backup !== "string" || prior.backup === target || import_node_path2.default.dirname(prior.backup) !== import_node_path2.default.dirname(target)) return null;
   let fd;
   try {
     const file = safe(prior.backup);
@@ -2073,7 +2073,7 @@ function stageMods(tx) {
       try {
         record.backup = shared.file;
         persist();
-        if (shared.stable() && import_node_fs2.default.readFileSync(safe(backup)).equals(exportBytes)) {
+        if (import_node_fs2.default.readFileSync(safe(backup)).equals(exportBytes) && shared.stable()) {
           import_node_fs2.default.unlinkSync(safe(backup));
         } else {
           record.backup = backup;

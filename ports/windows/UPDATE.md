@@ -31,7 +31,8 @@ repository, copy the [skill](../../skills/windows-theme-update/SKILL.md) to
    It discards only the redundant file created during that operation. Keep
    historical recovery inputs and report changed or unknown files for review.
    Offline fixture tests use simulated adapters. A real uninstall requires
-   separate live evidence. The retention command is read-only.
+   separate live evidence. The retention command provides file accounting only.
+   Only the official installer Test establishes journal and receipt validity.
 6. Update the current result in COVERAGE.md in place. Keep machine admission
    in host.json and compatibility boundaries in COMPATIBILITY.md. For a retired
    host, check other supported hosts, references, generated outputs and tests
