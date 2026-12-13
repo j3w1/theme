@@ -1951,45 +1951,33 @@
           }
         },
         {
-          "target": "SystemSettings.View.CardView",
-          "styles": {
-            "Background": "color.surface.default",
-            "BorderBrush": "color.border.divider"
-          }
-        },
-        {
           "target": "SystemSettings.View.CardView > StackPanel#BackgroundStackPanel",
           "styles": {
-            "Background": "color.surface.default",
-            "BorderBrush": "color.border.divider"
+            "Background": "color.surface.default"
           }
         },
         {
           "target": "SystemSettings.View.RecommendedCard",
           "styles": {
-            "Background": "color.surface.default",
-            "BorderBrush": "color.border.divider"
+            "Background": "color.surface.default"
           }
         },
         {
           "target": "SystemSettings.View.EntityItem",
           "styles": {
-            "Background": "color.surface.default",
-            "BorderBrush": "color.border.divider"
+            "Background": "color.surface.default"
           }
         },
         {
           "target": "SystemSettings.View.ExpanderToggleButton#ContainerButton",
           "styles": {
-            "Background": "color.surface.default",
-            "BorderBrush": "color.border.divider"
+            "Background": "color.surface.default"
           }
         },
         {
           "target": "SystemSettings.View.ExpandItemsControl",
           "styles": {
-            "Background": "color.surface.default",
-            "BorderBrush": "color.border.divider"
+            "Background": "color.surface.default"
           }
         }
       ],

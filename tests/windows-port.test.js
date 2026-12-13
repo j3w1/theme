@@ -669,7 +669,7 @@ test('Settings custom navigation frame overrides its native pointer states while
  for(const mod of host.stylers.filter(mod=>mod.id!==id))assert.ok(!mod.targets.some(rule=>rule.target===target));
 });
 
-test('Settings surface probes add only the six targeted controlStyles rules without altering existing rules',async()=>{
+test('Settings surface probes add only the five Background-only controlStyles rules without altering existing rules',async()=>{
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
  const tokens=await defaultTokens(),id='windows-11-settings-styler';
  const settings=host.stylers.find(m=>m.id===id);
@@ -692,7 +692,6 @@ test('Settings surface probes add only the six targeted controlStyles rules with
   'SystemSettings.View.SettingsNavigationViewItem > Grid#NVIRootGrid > Microsoft.UI.Xaml.Controls.Primitives.NavigationViewItemPresenter#NavigationViewItemPresenter > Grid#LayoutRoot@PointerStates',
  ];
  const probeTargets=[
-  'SystemSettings.View.CardView',
   'SystemSettings.View.CardView > StackPanel#BackgroundStackPanel',
   'SystemSettings.View.RecommendedCard',
   'SystemSettings.View.EntityItem',
@@ -701,16 +700,14 @@ test('Settings surface probes add only the six targeted controlStyles rules with
  ];
  assert.deepEqual(settings.targets.map(rule=>rule.target),[...baselineTargets,...probeTargets]);
  assert.deepEqual(payload.controlStyles.map(rule=>rule.target),[...host.menuTargets.map(rule=>rule.target),...baselineTargets,...probeTargets]);
- const expectedStyles=[
-  'Background='+tokens['color.surface.default'].css,
-  'BorderBrush='+tokens['color.border.divider'].css,
- ];
+ assert.ok(!payload.controlStyles.some(entry=>entry.target==='SystemSettings.View.CardView'),'Plain CardView probe must stay removed');
+ const expectedStyles=['Background='+tokens['color.surface.default'].css];
  for(const target of probeTargets){
   const rule=payload.controlStyles.find(entry=>entry.target===target);
   assert.ok(rule,'Missing probe rule '+target);
   assert.deepEqual(rule.styles,expectedStyles,'Unexpected styles for '+target);
   assert.ok(mapping.mappings['color.surface.default'].includes(id+' | '+target+' | Background'));
-  assert.ok(mapping.mappings['color.border.divider'].includes(id+' | '+target+' | BorderBrush'));
+  assert.ok(!mapping.mappings['color.border.divider'].includes(id+' | '+target+' | BorderBrush'));
   for(const mod of host.stylers.filter(mod=>mod.id!==id))
    assert.ok(!mod.targets.some(entry=>entry.target===target),'Settings probe leaked into '+mod.id+': '+target);
  }
