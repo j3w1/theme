@@ -37,6 +37,9 @@ export function inventory(root) {
   for (const tx of journal.transactions) {
     for (const mod of tx.mods ?? []) {
       if (!mod.backup) continue;
+      if (!path.isAbsolute(mod.backup) || path.dirname(mod.backup) !== directory) {
+        throw Error('Export reference outside recovery directory');
+      }
       const key = path.resolve(mod.backup).toLowerCase();
       const owner = owners.get(key);
       if (owner && (owner.tx === tx || owner.mod.id !== mod.id ||
@@ -47,13 +50,18 @@ export function inventory(root) {
     }
   }
   const names = fs.existsSync(directory) ? fs.readdirSync(directory) : [];
+  const present = new Set(names.map(name => path.join(directory, name).toLowerCase()));
+  for (const [key, owner] of owners) {
+    if (!present.has(key)) throw Error('Missing referenced export: ' + path.basename(owner.mod.backup));
+  }
   const files = names.sort().map(name => {
     const file = path.join(directory, name);
     const { size } = checked(file);
     const owner = owners.get(file.toLowerCase());
     if (!owner) return { name, size, reason: 'unknown owner' };
     const { mod } = owner;
-    if (mod.backupSha256 && digest(fs.readFileSync(file)) !== mod.backupSha256) {
+    if (!mod.backupSha256) return { name, size, reason: 'unverified recovery' };
+    if (digest(fs.readFileSync(file)) !== mod.backupSha256) {
       return { name, size, reason: 'content changed' };
     }
     if (owner.references > 1) return { name, size, reason: 'shared recovery', references: owner.references };
