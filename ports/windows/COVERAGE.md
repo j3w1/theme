@@ -1,15 +1,7 @@
 # Windows and application coverage
 
-The current 26300.10075, 26300.10248, 26300.10251 and 26300.10253 source
-candidates include all five pinned shell stylers and eight bundled adapters,
-with no lifecycle exclusions. Notepad 11.2609.11.0, Paint 11.2609.441.0,
-Terminal 1.25.3131.0, PowerToys 0.102.3101.0, WinUI 2.7.0.0 and WebView
-158.0.4370.45 have separately measured exact pins on 26300.10075; PowerToys
-0.102.3290.0 adds exact measured Monaco, `prevhost.exe`/`explorer.exe` backing
-and paired Markdown handler binary pins while leaving WebView2 `158.0.4370.61`
-and `0.102.3290.0` Markdown headers unmeasured and refusing (recorded in
-[COMPATIBILITY.md](COMPATIBILITY.md)); Calculator remains 11.2607.0.0. The
-preceding 9974 shell host is retired.
+See [compatibility](COMPATIBILITY.md) for exact host and application pins.
+The observations below apply only to the listed build and provider.
 
 On **26300.10075**, a live Full update and its installer Test passed with all
 thirteen adapters enabled. Bounded observations on 26300.10075 showed themed
@@ -19,10 +11,13 @@ adapter was observed loaded. On **26300.10251**, a bounded Full update and
 installer Test passed with observed Explorer, Settings and partial Start
 surfaces; PowerToys preview rendering on 0.102.3290.0 was not yet tested.
 These checks do not establish every interaction, first-frame, DPI,
-accessibility, clean-install or new-sign-in state. **26300.10248** and
-**26300.10253** have measured identity evidence only, with no installed,
-lifecycle or visual acceptance (26300.10253 is untested live; updated app
-runtimes and WebView2 `158.0.4370.61` remain measured-only, not admitted).
+accessibility, clean-install or new-sign-in state. **26300.10248** has measured
+identity evidence here. On **26300.10253**, revision
+`eaf9fadedc2e20b4c0d1bc09034476d125399145` passed Full Update and Test.
+Repeating Update preserved the journal byte for byte and Test passed again.
+Explorer showed a black empty preview and themed code when displaying a real
+package.json. A real README.md still showed gray, pale text and blue links.
+Settings Home cards remain open. Repeat the [visual checks](UPDATE.md) on each update.
 Earlier owner acceptances below retain their recorded host scope; the port
 remains experimental.
 
@@ -101,16 +96,10 @@ rose border. Other Search states and accessibility acceptance remain open.
 
 ## Current owner scope and historical evidence
 
-The owner reports ordinary Explorer toolbar tooltips working normally and no
-Explorer preview stalls. The withdrawn tooltip comparison and its missing
-crash record are retained below as historical investigation limits; they are
-not current correction requests. Do not reintroduce that comparison merely to
-close its old evidence gap. Small and large Markdown previews remain accepted.
-Paint's drawing surround is excluded from further recoloring. Clean-install
-readiness uses the existing installer fixtures; no fresh-machine, VM or sign-in
-test is claimed or requested. Earlier unresolved labels below describe their
-recorded candidates and are superseded by this current scope and the inventory
-above.
+Earlier Markdown acceptance covers the previously tested provider. The
+current 0.102.3290.0 Markdown preview still renders with its own colors.
+Paint’s drawing surround remains excluded. Historical observations do not
+carry forward to a changed host or application.
 
 The owner accepted ordinary Start, notification and Settings menus after the
 shared-menu update. Subsequent screenshots establish separate textbox command

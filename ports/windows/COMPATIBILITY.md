@@ -38,7 +38,7 @@ The current source candidates are Windows 11 x64 builds 26300.10075,
   shell host binaries and the remaining native Explorer modules are identical
   to 10251. Explorer selects its module set by exact registry UBR and Explorer
   fixed version; cross-host shellcommon identities remain refused in every
-  direction. 26300.10253 has measured identity evidence only (untested live).
+  direction. See [coverage](COVERAGE.md) for the bounded 10253 Full installation and preview results.
 
 All eight bundled adapters are included. Notepad 11.2609.11.0 and Paint
 11.2609.441.0 load WinUI 2.7.0.0; Terminal is 1.25.3131.0 and Calculator
@@ -91,8 +91,8 @@ and Close. These observations establish identity and public-call admission on
 **Unverified 26300.10248 / 26300.10251 / 26300.10253 items (guarded / measured-only, not admitted):**
 Measured 26300.10248/10251/10253 evidence establishes shell/module/package identities only;
 it does not verify binary ABI/symbol resolution, native compilation, hook
-initialization or rendered acceptance on 26300.10248 or 26300.10253 (26300.10251
-has a bounded Explorer/Settings/Start live check only). Updated application
+initialization or rendered acceptance. Separate live observations for 10251
+and 10253 are recorded in [coverage](COVERAGE.md). Updated application
 runtimes observed on these hosts remain **measured-only, not admitted**;
 existing app chrome/editor guards remain pinned to their 26300.10075 versions
 and hashes and fail closed (refuse):
@@ -118,79 +118,9 @@ and hashes and fail closed (refuse):
 
 ### Preceding candidate history
 
-The preceding source candidate was Windows 11 x64 build 26300.9974 with the
-redesigned Start layout. It replaces the retired 26300.9818, 26300.9711, 26200.9550 and 26300.9550
-candidates; those builds no longer qualify for Full mode. `host.json` records exact Explorer, StartDocked, SystemSettings,
-ShellExperienceHost and SearchHost versions, plus Start, shell and Client.CBS
-package versions. A changed, absent or unreadable input refuses Full mode.
-This rollover is one exact current host, not dual-host support. Explorer's display
-version remains 10.0.26100.9818 while its fixed version is 10.0.26100.9974.
-The measured loaded module set is ExplorerFrame, WindowsCodecs and
-windowsudk.shellcommon at fixed 9974, DUI and system XAML at fixed 9818,
-and Common Controls at 6.10.26100.9818. WIC and shellcommon retain complete
-file-hash guards. The unchanged Settings executable/system XAML hashes remain
-pinned. These measured identities and source changes do not establish native
-compiler, hook-initialization or rendered acceptance for this successor.
-
-That core Full candidate explicitly excluded `j3w1-notepad-native`,
-`j3w1-notepad-chrome`, `j3w1-powertoys-preview` and
-`j3w1-powertoys-markdown`. Installed Notepad 11.2609.11.0,
-PowerToys 0.102.3101.0 and WebView 157.0.4341.46 are outside their reviewed
-component boundaries. Their existing source, artifacts and exact guards remain;
-no package/hash/RVA has been guessed or widened. The generated source-owned
-exclusion list is reported by Plan and consumed before staging/activation.
-An existing owned excluded adapter requires official Restore first; any other
-installed copy requires explicit ownership resolution. No unrelated mod is disabled.
-Native PowerToys settings are separate from its excluded preview hooks. Paint,
-Calculator and Terminal still require their exact unchanged package/runtime pins.
-
-The preceding 26300.9818 readout changed the shell executable versions, Explorer's fixed
-version, and the shell package to 10.0.26100.9818. Search is 2609.12000.100.0
-and Client.CBS is 1000.26100.385.0; the Start package remains
-10.0.26100.4768. ExplorerFrame and DirectUI retain older display-version
-strings but their fixed versions are 10.0.26100.9818. Common Controls,
-Windows Imaging Component, shellcommon and system XAML have new exact
-identities. Adapter pins use observed versions and hashes, not an assumed
-common revision across all Windows files.
-
-The folder-bitmap caller pin names `windowsudk.shellcommon.dll`, whose exact
-hash is separate from `ShellCommonCommonProxyStub.dll`. Substituting the proxy
-DLL's hash rejects the tab-folder caller even when both modules share a fixed
-version. Native Explorer's loaded-module presence must also be checked during
-appearance review: enabled configuration and an installer Test pass do not
-prove successful in-process initialization.
-
-Terminal's separate package pin remains 1.24.12741.0. Notepad remains
-11.2607.14.0; Paint is now 11.2609.401.0. Both running applications load
-Windows App Runtime 2.6.5.0. Their chrome adapters pin the measured XAML
-module and diagnostics bridge by full hash. The earlier Paint package and
-2.6.4.0 runtime pins refused these updated applications, leaving native gray
-chrome even while Notepad's separate editor adapter remained active. A Store
-runtime update can therefore require a chrome update without changing the
-Windows build or Notepad package. No version range is admitted. Its status bar
-uses the neutral text roles and canvas background, including the existing
-scoped override for its local translucent template backing. The frame accent
-is independent of the status bar. These identity checks do not establish
-installed appearance or symbol resolution.
-
-PowerToys preview handlers are pinned to installed version 0.102.2933.0.
-Monaco's HTML template is byte-identical to the preceding supported version.
-An isolated invocation of the installed Markdown helper with empty content
-reproduced all four existing header hashes, lengths and CSS extents (dark/light,
-local images disabled/enabled). The Markdown executable, control assembly and
-helper assembly pins are updated to their measured full hashes; no template
-extent or document-content boundary was relaxed.
-
-WebView2 156.0.4314.58 also requires a separate Markdown boundary entry. An
-isolated empty controller created with the public WebView2 SDK measured
-NavigateToString at RVA 0x88510, Navigate at 0x88470, the Controller2 background
-getter at 0x56750, setter at 0x56810 and Close at 0x54c60. All five addresses
-belonged to executable memory in the same complete-hash-pinned module. The
-transparent-white, opaque-black and original background round trips passed;
-empty HTML navigation, about:blank navigation and Close returned success.
-Those calls do not establish navigation completion or installed preview
-appearance. Markdown adapter 1.4.3 retains the earlier reviewed runtime entries
-and their separate original-call storage; no version range is admitted.
+Use the exact candidates above and host.json for current admission. A Store
+update can change an application runtime independently of Windows. Recheck
+the installed packages and both preview providers after each update.
 
 Start detection reads the same three feature-state inputs as pinned Start Menu
 Styler 1.7. It does not modify feature flags. Default/unknown/query failure is
