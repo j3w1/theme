@@ -218,8 +218,7 @@ function captureChildFailure(action,result,{synthetic=false,platform=process.pla
  }catch{}
  return result;
 }
-function fixture(t) {
- const state=scratchDirSync(t, 'j3w1-windows-test-');
+function fixture(t, state=scratchDirSync(t, 'j3w1-windows-test-')) {
  const terminal=path.join(state,'fixture/terminal/settings.json');
  const before='\uFEFF{\n // keep this comment\n "profiles": {"list": [{"guid":"one","commandline":"keep-one","font":{"size":17},"colorScheme":"j3w1zsh"},{"guid":"two","commandline":"keep-two"}]},\n "keybindings": [{"command":"paste","keys":"ctrl+v"}],\n}\n';
  write(terminal,before);
@@ -1113,8 +1112,8 @@ test('Command Palette uses the installed structured color contract and preserves
  write(file,original);f.ok('Apply');const got=read(file);assert.equal(got.Theme,'Dark');assert.equal(got.ColorizationMode,'CustomColor');assert.equal(got.CustomThemeColor.A,255);assert.equal(typeof got.CustomThemeColor.R,'number');assert.equal(got.SingleClickActivates,false);f.ok('Restore');assert.deepEqual(read(file),original);
 });
 
-function windhawkFixture(t,scope='all'){
- const f=fixture(t),copy=path.join(f.state,'source');fs.cpSync(source,copy,{recursive:true});
+function windhawkFixture(t,scope='all',state){
+ const f=fixture(t,state),copy=path.join(f.state,'source');fs.cpSync(source,copy,{recursive:true});
  const id='fixture-styler',bytes=Buffer.from('// pinned mod source');write(path.join(f.state,'downloads',id+'.wh.cpp'),bytes.toString());
  write(path.join(copy,'dependencies.json'),{mods:[{id,version:'1.0',sha256:sha(bytes)}]});
  write(path.join(copy,'dist',id+'.json'),{theme:'',controlStyles:[{target:'TextBlock',styles:['Foreground=#e99499']}]});
@@ -1286,8 +1285,8 @@ test('recoverable lock-screen image is journaled and restored; later image edits
 
 // All image values and cache identities in these cases are synthetic fixtures.
 const lockValueSha=value=>sha(Buffer.from(JSON.stringify({exists:value.exists,extension:value.extension,value:value.value})));
-function lockChoiceFixture(t,full=false){
- const f=full?windhawkFixture(t,'protocol'):fixture(t),file=path.join(f.state,'fixture/lockscreen.json'),journalPath=path.join(f.state,'journal.json');
+function lockChoiceFixture(t,full=false,prepared){
+ const f=prepared??(full?windhawkFixture(t,'protocol'):fixture(t)),file=path.join(f.state,'fixture/lockscreen.json'),journalPath=path.join(f.state,'journal.json');
  const original={exists:true,value:Buffer.from('synthetic original').toString('base64'),extension:'.jpg'},chosen={...original,value:Buffer.from('synthetic owner choice').toString('base64')};
  write(file,original);f.ok('Apply',full?f.args:{});const originalHistory=f.journal();write(file,chosen);
  const prepare=(revision='2'.repeat(40))=>{
@@ -1499,19 +1498,33 @@ test('a different export or a changed adapter always receives a new recovery fil
  f.ok('Uninstall', args);
 });
 
-test('retention report validates accounting against a tested Full schema two installation', async t => {
- const { inventory } = await import('../scripts/windows/retention.mjs');
- const f = lockChoiceFixture(t, true);
- const args = f.prepare();
- f.ok('Update', { ...args, ...f.consent() });
- f.ok('Test', args);
- const original = fs.readFileSync(f.journalPath);
- const history = f.journal();
- assert.equal(history.schemaVersion, 2);
- assert.equal(history.lockscreenAcceptances[0].status, 'committed');
- assert.equal(inventory(f.state).revision, args.revision);
- assert.deepEqual(fs.readFileSync(f.journalPath), original);
+test('retention report validates accounting against a tested Full schema two installation', t => {
+ const local = fs.realpathSync(scratchDirSync(t, 'retention-cli-'));
+ const base = windhawkFixture(t, 'protocol', path.join(local, 'j3w1-theme', 'windows'));
+ const journal = path.join(base.state, 'journal.json');
+ const report = () => {
+  const result = spawnSync(process.execPath, [path.join(repoRoot, 'scripts/windows/retention.mjs')], {
+   env: { ...process.env, LOCALAPPDATA: local }, encoding: 'utf8', timeout: 30000
+  });
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  return result;
+ };
+ let original;
+ let args = base.args;
  try {
+  const f = lockChoiceFixture(t, true, base);
+  args = f.prepare();
+  f.ok('Update', { ...args, ...f.consent() });
+  f.ok('Test', args);
+  original = fs.readFileSync(journal);
+  const history = f.journal();
+  assert.equal(history.schemaVersion, 2);
+  assert.equal(history.lockscreenAcceptances[0].status, 'committed');
+  const valid = report();
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(JSON.parse(valid.stdout).revision, args.revision);
+  assert.deepEqual(fs.readFileSync(journal), original);
   for (const [damage, reason] of [
    [j => delete j.lifecycleRuntimeSha256, /lifecycleRuntimeSha256/],
    [j => delete j.lifecycleManifestSha256, /lifecycleManifestSha256/],
@@ -1523,11 +1536,18 @@ test('retention report validates accounting against a tested Full schema two ins
    const damaged = structuredClone(history);
    damage(damaged);
    write(f.journalPath, damaged);
-   assert.throws(() => inventory(f.state), reason);
+   const before = fs.readFileSync(journal);
+   const invalid = report();
+   assert.equal(invalid.status, 1);
+   assert.match(invalid.stderr, reason);
+   assert.deepEqual(fs.readFileSync(journal), before);
   }
  } finally {
-  fs.writeFileSync(f.journalPath, original);
-  f.ok('Uninstall', args);
+  try {
+   if (original) fs.writeFileSync(journal, original);
+  } finally {
+   if (fs.existsSync(journal)) base.ok('Uninstall', args);
+  }
  }
 });
 
