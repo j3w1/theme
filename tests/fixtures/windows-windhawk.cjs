@@ -17,17 +17,7 @@ function record(kind){activity[kind]++;fs.writeFileSync(activityFile,JSON.string
 const missing=()=>{console.log(JSON.stringify({schemaVersion:1,success:false,error:{code:'MOD_NOT_INSTALLED',message:'Missing'}}));process.exit(1);};
 if(args[0]==='app'){if(args[2]==='set')db.appSettings={disableUpdateCheck:args[4]==='true'};done({settings:db.appSettings??{disableUpdateCheck:false}});}
 else if(args[0]==='data'){
- if(args[1]==='export'){
-  const id=args[args.indexOf('--mods')+1];
-  const output=args[args.indexOf('--out')+1];
-  const archive=JSON.stringify({format:'windhawk-user-data-v1',mods:[{modId:id,version:db[id].metadata.version,source:sources[id]??'// unmanaged fixture source',settings:db[id].settings,fixtureState:db[id]}]});
-  if(fs.existsSync(path.join(state,'edit-during-export'))){
-   db[id].settings.extraDefault='owner edit';
-   fs.writeFileSync(file,JSON.stringify(db));
-  }
-  if(output==='-')process.stdout.write(archive);
-  else{fs.writeFileSync(output,archive);done({});}
- }
+ if(args[1]==='export'){const id=args[args.indexOf('--mods')+1];fs.writeFileSync(args[args.indexOf('--out')+1],JSON.stringify({format:'windhawk-user-data-v1',mods:[{modId:id,version:db[id].metadata.version,source:sources[id]??'// unmanaged fixture source',settings:db[id].settings,fixtureState:db[id]}]}));done({});}
  else {if(!raw.includes('--yes'))throw Error('data import requires --yes');record('imports');const imported=JSON.parse(fs.readFileSync(args[2],'utf8'));
   for(const m of imported.mods){
    db[m.modId]=m.fixtureState;sources[m.modId]=m.source;

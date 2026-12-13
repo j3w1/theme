@@ -90,55 +90,6 @@ function settingsStylerSource(bytes, patch) {
   return Buffer.from(source2);
 }
 
-// scripts/windows/unchanged-adapter.mjs
-var import_node_util = require("node:util");
-var import_node_path = __toESM(require("node:path"), 1);
-var digest2 = (value) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
-var object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-function originalObservation(mod) {
-  const history2 = mod.compilationHistory ?? [];
-  const receipts = mod.restorationReceipts ?? [];
-  if (!Array.isArray(history2) || !Array.isArray(receipts) || history2.length !== receipts.length) {
-    throw Error("Invalid unchanged adapter recompile history");
-  }
-  for (const [index, receipt] of receipts.entries()) {
-    const next = history2[index + 1]?.artifact ?? mod.artifact;
-    if (history2[index].sourceSha256 !== mod.sourceSha256 || receipt.sourceSha256 !== mod.sourceSha256 || !(0, import_node_util.isDeepStrictEqual)(receipt.artifact, next) || !digest2(next?.sha256) || next.id !== mod.id || next.version !== mod.version || !object(next.config)) {
-      throw Error("Invalid unchanged adapter recompile receipt");
-    }
-  }
-  return history2.length ? history2[0].artifact : mod.artifact;
-}
-function validateUnchangedAdapters(transactions, state2, { accounting = false } = {}) {
-  const owners = /* @__PURE__ */ new Map();
-  let active;
-  for (const tx of transactions) {
-    if (!Array.isArray(tx.mods)) throw Error("Missing or invalid mods array");
-    for (const mod of tx.mods) {
-      if (mod?.backup != null) {
-        if (typeof mod.backup !== "string" || !mod.backup || !accounting && !digest2(mod.backupSha256)) {
-          throw Error("Missing required backup or digest");
-        }
-        if (import_node_path.default.dirname(mod.backup) !== import_node_path.default.join(state2, "backups") || import_node_path.default.basename(mod.backup) !== tx.id + "-" + mod.sourceId + ".json") {
-          throw Error("Export reference outside recovery directory or inconsistent owner");
-        }
-        continue;
-      }
-      if (mod?.before === null && mod.backup === null && !mod.unchanged) continue;
-      const owner = owners.get(mod?.unchangedOwner);
-      const prior = owner?.mods.find((entry) => entry.id === mod.id);
-      const observed = originalObservation(mod);
-      const artifacts = prior ? [prior.artifact, ...(prior.compilationHistory ?? []).map((r) => r.artifact)] : [];
-      const candidates = tx.status === "restored" ? artifacts : [prior?.artifact];
-      if (!prior || !owner.id || tx.status !== "restored" && owner !== active || !object(mod.before) || mod.backup !== null || mod.backupSha256 !== null || mod.beforeSourceSha256 !== null || mod.unchanged !== true || mod.reused !== true || typeof mod.sourceId !== "string" || !mod.sourceId || mod.id !== "local@" + mod.sourceId || mod.id !== mod.before.id || mod.id !== observed?.id || !mod.version || mod.version !== mod.before.version || mod.version !== observed.version || !digest2(mod.sourceSha256) || mod.sourceSha256 !== prior.sourceSha256 || !digest2(observed.sha256) || mod.before.config?.disabled !== false || !mod.before.config.libraryFileName || !(0, import_node_util.isDeepStrictEqual)(mod.before.config, observed.config) || !candidates.some((compiled) => object(compiled?.config) && (0, import_node_util.isDeepStrictEqual)(observed, { ...compiled, config: { ...compiled.config, disabled: false } })) || !object(mod.settings) || !(0, import_node_util.isDeepStrictEqual)(mod.settings, mod.beforeSettings) || !(0, import_node_util.isDeepStrictEqual)(mod.settings, prior.settings)) {
-        throw Error("Missing required backup or invalid unchanged adapter");
-      }
-    }
-    owners.set(tx.id, tx);
-    if (tx.status === "applied") active = tx;
-  }
-}
-
 // ports/windows/src/settings-arguments.mjs
 var WINDOWS_COMMAND_LINE_BUDGET = 3e4;
 var argumentCost = (value) => 2 * String(value).length + 3;
@@ -167,10 +118,10 @@ function settingsArgumentBatches(command, prefix, values) {
 
 // ports/windows/src/runtime.mjs
 var import_node_fs2 = __toESM(require("node:fs"), 1);
-var import_node_path3 = __toESM(require("node:path"), 1);
+var import_node_path2 = __toESM(require("node:path"), 1);
 var import_node_crypto3 = __toESM(require("node:crypto"), 1);
 var import_node_child_process = require("node:child_process");
-var import_node_util2 = require("node:util");
+var import_node_util = require("node:util");
 
 // node_modules/jsonc-parser/lib/esm/impl/scanner.js
 function createScanner(text, ignoreTrivia = false) {
@@ -880,10 +831,10 @@ function parse(text, errors = [], options = ParseOptions.DEFAULT) {
   }
   const visitor = {
     onObjectBegin: () => {
-      const object2 = {};
-      onValue(object2);
+      const object = {};
+      onValue(object);
       previousParents.push(currentParent);
-      currentParent = object2;
+      currentParent = object;
       currentProperty = null;
     },
     onObjectProperty: (name) => {
@@ -968,12 +919,12 @@ function parseTree(text, errors = [], options = ParseOptions.DEFAULT) {
   }
   return result;
 }
-function findNodeAtLocation(root2, path4) {
+function findNodeAtLocation(root2, path3) {
   if (!root2) {
     return void 0;
   }
   let node = root2;
-  for (let segment of path4) {
+  for (let segment of path3) {
     if (typeof segment === "string") {
       if (node.type !== "object" || !Array.isArray(node.children)) {
         return void 0;
@@ -1327,14 +1278,14 @@ function getNodeType(value) {
 
 // node_modules/jsonc-parser/lib/esm/impl/edit.js
 function setProperty(text, originalPath, value, options) {
-  const path4 = originalPath.slice();
+  const path3 = originalPath.slice();
   const errors = [];
   const root2 = parseTree(text, errors);
   let parent = void 0;
   let lastSegment = void 0;
-  while (path4.length > 0) {
-    lastSegment = path4.pop();
-    parent = findNodeAtLocation(root2, path4);
+  while (path3.length > 0) {
+    lastSegment = path3.pop();
+    parent = findNodeAtLocation(root2, path3);
     if (parent === void 0 && value !== void 0) {
       if (typeof lastSegment === "string") {
         value = { [lastSegment]: value };
@@ -1520,8 +1471,8 @@ var ParseErrorCode;
   ParseErrorCode2[ParseErrorCode2["InvalidEscapeCharacter"] = 15] = "InvalidEscapeCharacter";
   ParseErrorCode2[ParseErrorCode2["InvalidCharacter"] = 16] = "InvalidCharacter";
 })(ParseErrorCode || (ParseErrorCode = {}));
-function modify(text, path4, value, options) {
-  return setProperty(text, path4, value, options);
+function modify(text, path3, value, options) {
+  return setProperty(text, path3, value, options);
 }
 function applyEdits(text, edits) {
   let sortedEdits = edits.slice(0).sort((a, b) => {
@@ -1546,11 +1497,11 @@ function applyEdits(text, edits) {
 
 // scripts/lib/host-install/files.mjs
 var import_node_fs = __toESM(require("node:fs"), 1);
-var import_node_path2 = __toESM(require("node:path"), 1);
+var import_node_path = __toESM(require("node:path"), 1);
 var import_node_crypto2 = require("node:crypto");
 var sha256Hex = (bytes) => (0, import_node_crypto2.createHash)("sha256").update(bytes).digest("hex");
 function writeDurableTemp(target, bytes, { mode = 384 } = {}) {
-  const temp = import_node_path2.default.join(import_node_path2.default.dirname(target), `.${import_node_path2.default.basename(target)}.j3w1-${(0, import_node_crypto2.randomUUID)()}.tmp`);
+  const temp = import_node_path.default.join(import_node_path.default.dirname(target), `.${import_node_path.default.basename(target)}.j3w1-${(0, import_node_crypto2.randomUUID)()}.tmp`);
   let fd;
   try {
     fd = import_node_fs.default.openSync(temp, "wx", mode);
@@ -1587,23 +1538,23 @@ function replaceDurableTemp(temp, target, {
 
 // ports/windows/src/runtime.mjs
 var args = JSON.parse(import_node_fs2.default.readFileSync(0, "utf8"));
-var source = import_node_path3.default.resolve(args.source);
-var state = import_node_path3.default.resolve(args.state);
+var source = import_node_path2.default.resolve(args.source);
+var state = import_node_path2.default.resolve(args.state);
 var action = args.action;
 var fixture = args.fixture === true;
 if (args.restoreColorizationIntensity && action !== "Restore") throw Error("Colorization intensity recovery is only available with Restore");
 if (process.platform !== "win32" && !fixture) throw Error("Run on native Windows.");
 var read = (p) => import_node_fs2.default.readFileSync(safe(p), "utf8");
 var json = (p) => JSON.parse(read(p).replace(/^\uFEFF/, ""));
-var eq = import_node_util2.isDeepStrictEqual;
-var root = fixture ? import_node_path3.default.join(state, "fixture") : process.env.LOCALAPPDATA;
-var settings = json(import_node_path3.default.join(source, "dist/windows-settings.json"));
+var eq = import_node_util.isDeepStrictEqual;
+var root = fixture ? import_node_path2.default.join(state, "fixture") : process.env.LOCALAPPDATA;
+var settings = json(import_node_path2.default.join(source, "dist/windows-settings.json"));
 var v = settings.values;
-var journal = import_node_path3.default.join(state, "journal.json");
+var journal = import_node_path2.default.join(state, "journal.json");
 safe(source);
 safe(state);
 var mutating = !["Plan", "Test"].includes(action);
-var lock = import_node_path3.default.join(state, "lifecycle.lock");
+var lock = import_node_path2.default.join(state, "lifecycle.lock");
 var lockFd;
 if (mutating) {
   import_node_fs2.default.mkdirSync(state, { recursive: true });
@@ -1621,7 +1572,6 @@ if (mutating) {
 var journalInput = import_node_fs2.default.existsSync(journal) ? import_node_fs2.default.readFileSync(safe(journal)) : null;
 var history = journalInput ? JSON.parse(journalInput.toString("utf8").replace(/^\uFEFF/, "")) : { schemaVersion: 1, transactions: [] };
 if (![1, 2].includes(history.schemaVersion) || !Array.isArray(history.transactions)) throw Error("Unsupported recovery journal");
-validateUnchangedAdapters(history.transactions, state);
 if (history.schemaVersion === 1 && ["lockscreenAcceptances", "lifecycleRevision", "lifecycleRuntimeSha256", "lifecycleManifestSha256"].some((key) => Object.hasOwn(history, key))) throw Error("Schema1 journal carries unvalidated capable recovery fields");
 var journalInputSha = journalInput ? sha256Hex(journalInput) : null;
 var opId = (op) => JSON.stringify([op.kind, op.key, op.name, op.path, op.profile, op.member, op.keys]);
@@ -1634,23 +1584,23 @@ function validImage(value) {
 }
 function capableCache(revision, expectedRuntime, expectedManifest) {
   if (!/^[0-9a-f]{40}$/.test(revision ?? "")) throw Error("Invalid capable lifecycle revision");
-  const release = safe(import_node_path3.default.join(state, "releases", revision)), manifestPath = safe(import_node_path3.default.join(release, "install-manifest.json")), manifest = json(manifestPath), marker = json(import_node_path3.default.join(release, "verified.json"));
+  const release = safe(import_node_path2.default.join(state, "releases", revision)), manifestPath = safe(import_node_path2.default.join(release, "install-manifest.json")), manifest = json(manifestPath), marker = json(import_node_path2.default.join(release, "verified.json"));
   if (marker.revision !== revision || marker.manifestSha256.toLowerCase() !== sha256Hex(import_node_fs2.default.readFileSync(manifestPath)) || expectedManifest && marker.manifestSha256.toLowerCase() !== expectedManifest || manifest.schemaVersion !== 1) throw Error("Capable recovery manifest changed");
   for (const name of ["install.ps1", "dependencies.json", "dist/runtime.cjs"]) {
-    const entries = manifest.files.filter((f) => f.path === name), file = safe(import_node_path3.default.join(release, name));
+    const entries = manifest.files.filter((f) => f.path === name), file = safe(import_node_path2.default.join(release, name));
     if (entries.length !== 1 || !/^[0-9a-f]{64}$/.test(entries[0].sha256) || sha256Hex(import_node_fs2.default.readFileSync(file)) !== entries[0].sha256) throw Error("Capable recovery cache missing or changed");
   }
-  const runtimeHash = sha256Hex(import_node_fs2.default.readFileSync(import_node_path3.default.join(release, "dist/runtime.cjs")));
+  const runtimeHash = sha256Hex(import_node_fs2.default.readFileSync(import_node_path2.default.join(release, "dist/runtime.cjs")));
   if (expectedRuntime && runtimeHash !== expectedRuntime) throw Error("Capable recovery runtime changed");
   return { release, runtimeHash, manifestHash: marker.manifestSha256.toLowerCase() };
 }
 function savedCapableRecovery(release) {
-  const lines = read(import_node_path3.default.join(state, "recovery-commands.txt")).replace(/^\uFEFF/, "").trim().split(/\r?\n/), actions = ["Test", "Restore -Latest", "Restore", "Uninstall"];
+  const lines = read(import_node_path2.default.join(state, "recovery-commands.txt")).replace(/^\uFEFF/, "").trim().split(/\r?\n/), actions = ["Test", "Restore -Latest", "Restore", "Uninstall"];
   if (lines.length !== 4) throw Error("Capable recovery commands unavailable");
   for (const [i, line] of lines.entries()) {
     const match = line.match(/^& '((?:[^']|'')+)' -NoProfile -File '((?:[^']|'')+)' -StateRoot '((?:[^']|'')+)' -Action (.+)$/);
     const real = (p) => import_node_fs2.default.realpathSync.native(p.replaceAll("''", "'")).toLowerCase();
-    if (!match || match[4] !== actions[i] || real(match[1]) !== real(args.guardPwsh ?? args.pwsh) || real(match[2]) !== real(import_node_path3.default.join(release, "install.ps1")) || real(match[3]) !== real(state)) throw Error("Capable recovery commands differ");
+    if (!match || match[4] !== actions[i] || real(match[1]) !== real(args.guardPwsh ?? args.pwsh) || real(match[2]) !== real(import_node_path2.default.join(release, "install.ps1")) || real(match[3]) !== real(state)) throw Error("Capable recovery commands differ");
   }
 }
 function choiceFor(op, pending) {
@@ -1683,20 +1633,20 @@ function lockscreenTarget(now) {
   return lockscreenChoice?.value ?? (owner && choiceFor(owner.op)?.value) ?? null;
 }
 function safe(p) {
-  p = import_node_path3.default.resolve(p);
-  for (let q = p; ; q = import_node_path3.default.dirname(q)) {
+  p = import_node_path2.default.resolve(p);
+  for (let q = p; ; q = import_node_path2.default.dirname(q)) {
     try {
       if (import_node_fs2.default.lstatSync(q).isSymbolicLink()) throw Error(`Reparse/symlink refused: ${q}`);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
-    if (import_node_path3.default.dirname(q) === q) break;
+    if (import_node_path2.default.dirname(q) === q) break;
   }
   return p;
 }
 function atomic(p, b) {
   safe(p);
-  import_node_fs2.default.mkdirSync(import_node_path3.default.dirname(p), { recursive: true });
+  import_node_fs2.default.mkdirSync(import_node_path2.default.dirname(p), { recursive: true });
   const temp = writeDurableTemp(p, b);
   try {
     replaceDurableTemp(temp, p, { beforeAttempt: () => safe(p) });
@@ -1710,7 +1660,7 @@ function persist() {
 var fixtureRefreshCount = 0;
 function ps(request) {
   if (fixture) {
-    const p = import_node_path3.default.join(root, "registry.json"), reg = import_node_fs2.default.existsSync(p) ? json(p) : {};
+    const p = import_node_path2.default.join(root, "registry.json"), reg = import_node_fs2.default.existsSync(p) ? json(p) : {};
     if (request.operation === "get") return reg[request.key + "|" + request.name] ?? { exists: false };
     if (request.operation === "set") {
       const key = request.key + "|" + request.name;
@@ -1727,26 +1677,26 @@ function ps(request) {
         atomic(p, JSON.stringify(reg));
       }
       for (const file of step?.files ?? []) {
-        const dest = safe(import_node_path3.default.resolve(root, file.path));
-        if (!dest.startsWith(import_node_path3.default.resolve(root) + import_node_path3.default.sep) || typeof file.value !== "string") throw Error("Invalid fixture refresh file");
+        const dest = safe(import_node_path2.default.resolve(root, file.path));
+        if (!dest.startsWith(import_node_path2.default.resolve(root) + import_node_path2.default.sep) || typeof file.value !== "string") throw Error("Invalid fixture refresh file");
         atomic(dest, file.value);
       }
     }
     return { ok: true };
   }
-  const r = (0, import_node_child_process.spawnSync)(args.pwsh, ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", import_node_path3.default.join(source, "adapter.ps1")], { input: JSON.stringify(request), encoding: "utf8", windowsHide: true });
+  const r = (0, import_node_child_process.spawnSync)(args.pwsh, ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", import_node_path2.default.join(source, "adapter.ps1")], { input: JSON.stringify(request), encoding: "utf8", windowsHide: true });
   if (r.status !== 0) throw Error(`Windows adapter failed: ${r.stderr.trim()}`);
   return JSON.parse(r.stdout.trim());
 }
 function lockscreen(request) {
   if (fixture) {
-    const file = import_node_path3.default.join(root, "lockscreen.json");
+    const file = import_node_path2.default.join(root, "lockscreen.json");
     if (request.operation === "get") return import_node_fs2.default.existsSync(file) ? json(file) : { exists: false };
     atomic(file, JSON.stringify(request.value));
     return { ok: true };
   }
-  const executable = import_node_path3.default.join(process.env.windir, "System32/WindowsPowerShell/v1.0/powershell.exe");
-  const result = (0, import_node_child_process.spawnSync)(executable, ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", import_node_path3.default.join(source, "lockscreen.ps1")], { input: JSON.stringify(request), encoding: "utf8", windowsHide: true, maxBuffer: 32 * 1024 * 1024 });
+  const executable = import_node_path2.default.join(process.env.windir, "System32/WindowsPowerShell/v1.0/powershell.exe");
+  const result = (0, import_node_child_process.spawnSync)(executable, ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", import_node_path2.default.join(source, "lockscreen.ps1")], { input: JSON.stringify(request), encoding: "utf8", windowsHide: true, maxBuffer: 32 * 1024 * 1024 });
   if (result.status !== 0) throw Error(`Lock-screen API failed: ${result.stderr.trim()}`);
   return JSON.parse(result.stdout.trim());
 }
@@ -1800,7 +1750,7 @@ function get(op) {
 function put(op, value) {
   if (op.kind === "lockscreen") {
     if (!value.exists || ![".jpg", ".jpeg", ".png", ".bmp"].includes(value.extension)) throw Error("Invalid lock-screen recovery image");
-    const bytes = Buffer.from(value.value, "base64"), file = import_node_path3.default.join(state, "recovery", "lockscreen-" + sha256Hex(bytes) + value.extension);
+    const bytes = Buffer.from(value.value, "base64"), file = import_node_path2.default.join(state, "recovery", "lockscreen-" + sha256Hex(bytes) + value.extension);
     atomic(file, bytes);
     lockscreen({ operation: "set", path: file, value });
     return;
@@ -1833,18 +1783,18 @@ function put(op, value) {
 var ops = [];
 if (["Plan", "Apply", "Update"].includes(action)) {
   const reg = (key, name, value, type = "DWord") => ops.push({ kind: "registry", key, name, after: { exists: true, value, type } });
-  const file = (dest, from) => ops.push({ kind: "file", path: safe(dest), after: { exists: true, value: import_node_fs2.default.readFileSync(import_node_path3.default.join(source, "dist", from)).toString("base64") } });
+  const file = (dest, from) => ops.push({ kind: "file", path: safe(dest), after: { exists: true, value: import_node_fs2.default.readFileSync(import_node_path2.default.join(source, "dist", from)).toString("base64") } });
   const set = (p, keys, value) => ops.push({ kind: "json", path: safe(p), keys, after: { exists: true, value } });
   const member = (p, collection, key, value, item) => ops.push({ kind: "json", path: safe(p), keys: [], member: { collection, key, value }, after: { exists: true, value: item } });
   if (args.mode === "Full" && (!fixture || args.fixtureWindhawk)) {
-    const startupTarget = safe(args.guardPwsh ?? args.pwsh ?? (fixture ? import_node_path3.default.join(state, "fixture/runtime/pwsh.exe") : null));
+    const startupTarget = safe(args.guardPwsh ?? args.pwsh ?? (fixture ? import_node_path2.default.join(state, "fixture/runtime/pwsh.exe") : null));
     const quote = (value) => '"' + String(value).replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1") + '"';
     for (const value of [startupTarget, source, state]) if (/[\r\n\0"]/.test(value)) throw Error("Invalid startup guard path");
-    const startupArguments = `-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -File ${quote(import_node_path3.default.join(source, "install.ps1"))} -Action Guard -StateRoot ${quote(state)}`;
-    const ownedStartup = history.transactions.filter((tx) => tx.status === "applied").flatMap((tx) => tx.operations).filter((op) => op.applied && op.kind === "file" && import_node_path3.default.basename(op.path) === "j3w1-theme-guard.lnk").at(-1);
+    const startupArguments = `-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -File ${quote(import_node_path2.default.join(source, "install.ps1"))} -Action Guard -StateRoot ${quote(state)}`;
+    const ownedStartup = history.transactions.filter((tx) => tx.status === "applied").flatMap((tx) => tx.operations).filter((op) => op.applied && op.kind === "file" && import_node_path2.default.basename(op.path) === "j3w1-theme-guard.lnk").at(-1);
     const startupSpec = { target: startupTarget, arguments: startupArguments, workingDirectory: source };
     if (ownedStartup?.after?.exists) startupSpec.expectedShortcut = { path: ownedStartup.path, value: ownedStartup.after.value };
-    const startup = fixture ? { path: import_node_path3.default.join(root, "startup/j3w1-theme-guard.lnk"), value: Buffer.from(JSON.stringify({ target: startupTarget, arguments: startupArguments, workingDirectory: source })).toString("base64") } : ps({ operation: "startupShortcut", ...startupSpec });
+    const startup = fixture ? { path: import_node_path2.default.join(root, "startup/j3w1-theme-guard.lnk"), value: Buffer.from(JSON.stringify({ target: startupTarget, arguments: startupArguments, workingDirectory: source })).toString("base64") } : ps({ operation: "startupShortcut", ...startupSpec });
     if (typeof startup.path !== "string" || typeof startup.value !== "string" || !startup.value) throw Error("Invalid startup shortcut result");
     ops.push({ kind: "file", path: safe(startup.path), after: { exists: true, value: startup.value } });
     ops.push({ kind: "registry", key: "Software\\Microsoft\\Windows\\CurrentVersion\\Run", name: "j3w1ThemeGuard", after: { exists: false } });
@@ -1865,34 +1815,34 @@ if (["Plan", "Apply", "Update"].includes(action)) {
   ops.at(-1).planningSnapshot = colorization;
   reg("Software\\Microsoft\\Windows\\DWM", "ColorPrevalence", 1);
   reg("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent", "AccentColorMenu", abgr);
-  const assets = import_node_path3.default.join(state, "assets");
-  file(import_node_path3.default.join(assets, "j3w1-wallpaper.bmp"), "j3w1-wallpaper.bmp");
+  const assets = import_node_path2.default.join(state, "assets");
+  file(import_node_path2.default.join(assets, "j3w1-wallpaper.bmp"), "j3w1-wallpaper.bmp");
   for (const open of [false, true]) {
     const name = "j3w1-folder" + (open ? "-open" : "") + ".ico";
-    file(import_node_path3.default.join(assets, name), name);
-    reg("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Icons", open ? "4" : "3", import_node_path3.default.join(assets, name), "String");
+    file(import_node_path2.default.join(assets, name), name);
+    reg("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Icons", open ? "4" : "3", import_node_path2.default.join(assets, name), "String");
   }
-  for (const category of ["Folder", "Directory"]) reg("Software\\Classes\\" + category + "\\DefaultIcon", "", import_node_path3.default.join(assets, "j3w1-folder.ico"), "String");
+  for (const category of ["Folder", "Directory"]) reg("Software\\Classes\\" + category + "\\DefaultIcon", "", import_node_path2.default.join(assets, "j3w1-folder.ico"), "String");
   const lockBaseline = lockscreen({ operation: "get" });
   const chosenLockscreen = lockscreenTarget(lockBaseline);
-  if (lockBaseline.exists) ops.push({ kind: "lockscreen", after: chosenLockscreen ?? { exists: true, value: import_node_fs2.default.readFileSync(import_node_path3.default.join(source, "dist/j3w1-wallpaper.bmp")).toString("base64"), extension: ".bmp" } });
-  reg("Control Panel\\Desktop", "Wallpaper", import_node_path3.default.join(assets, "j3w1-wallpaper.bmp"), "String");
+  if (lockBaseline.exists) ops.push({ kind: "lockscreen", after: chosenLockscreen ?? { exists: true, value: import_node_fs2.default.readFileSync(import_node_path2.default.join(source, "dist/j3w1-wallpaper.bmp")).toString("base64"), extension: ".bmp" } });
+  reg("Control Panel\\Desktop", "Wallpaper", import_node_path2.default.join(assets, "j3w1-wallpaper.bmp"), "String");
   reg("Control Panel\\Desktop", "WallpaperStyle", "10", "String");
   reg("Control Panel\\Desktop", "TileWallpaper", "0", "String");
   const cursorNames = ["Arrow", "Help", "AppStarting", "Wait", "Crosshair", "IBeam", "NWPen", "No", "SizeNS", "SizeWE", "SizeNWSE", "SizeNESW", "SizeAll", "UpArrow", "Hand", "Pin", "Person"];
   for (const name of cursorNames) {
     const f = "j3w1-" + name.toLowerCase() + ".cur";
-    file(import_node_path3.default.join(assets, f), f);
-    reg("Control Panel\\Cursors", name, import_node_path3.default.join(assets, f), "ExpandString");
+    file(import_node_path2.default.join(assets, f), f);
+    reg("Control Panel\\Cursors", name, import_node_path2.default.join(assets, f), "ExpandString");
   }
   if (/[\r\n]/.test(assets)) throw Error("Theme asset path contains a line break");
-  const themeText = read(import_node_path3.default.join(source, "dist/j3w1.theme")).replaceAll("%LOCALAPPDATA%\\j3w1-theme\\windows\\assets", assets.replaceAll("/", "\\"));
-  ops.push({ kind: "file", path: safe(import_node_path3.default.join(root, "Microsoft/Windows/Themes/j3w1-managed.theme")), after: { exists: true, value: Buffer.from(themeText).toString("base64") } });
-  const terminal = fixture ? import_node_path3.default.join(root, "terminal/settings.json") : import_node_path3.default.join(root, "Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json");
+  const themeText = read(import_node_path2.default.join(source, "dist/j3w1.theme")).replaceAll("%LOCALAPPDATA%\\j3w1-theme\\windows\\assets", assets.replaceAll("/", "\\"));
+  ops.push({ kind: "file", path: safe(import_node_path2.default.join(root, "Microsoft/Windows/Themes/j3w1-managed.theme")), after: { exists: true, value: Buffer.from(themeText).toString("base64") } });
+  const terminal = fixture ? import_node_path2.default.join(root, "terminal/settings.json") : import_node_path2.default.join(root, "Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json");
   if (import_node_fs2.default.existsSync(terminal)) {
-    file(import_node_path3.default.join(root, "Microsoft/Windows Terminal/Fragments/j3w1/j3w1.json"), "terminal-fragment.json");
+    file(import_node_path2.default.join(root, "Microsoft/Windows Terminal/Fragments/j3w1/j3w1.json"), "terminal-fragment.json");
     const config = parseConfig(read(terminal));
-    member(terminal, ["themes"], "name", "j3w1", json(import_node_path3.default.join(source, "dist/terminal-theme.json")));
+    member(terminal, ["themes"], "name", "j3w1", json(import_node_path2.default.join(source, "dist/terminal-theme.json")));
     set(terminal, ["theme"], "j3w1");
     set(terminal, ["profiles", "defaults", "colorScheme"], "j3w1");
     set(terminal, ["profiles", "defaults", "font", "face"], "SauceCodePro NFM");
@@ -1906,9 +1856,9 @@ if (["Plan", "Apply", "Update"].includes(action)) {
       }
     }
   }
-  const pt = import_node_path3.default.join(root, "Microsoft/PowerToys");
+  const pt = import_node_path2.default.join(root, "Microsoft/PowerToys");
   for (const [module2, props] of Object.entries({ FancyZones: { fancyzones_zoneHighlightColor: v["powertoys.highlight"], fancyzones_zoneColor: v["powertoys.inactive"], fancyzones_zoneBorderColor: v["powertoys.border"], fancyzones_zoneNumberColor: v["powertoys.number"], fancyzones_systemTheme: false }, AlwaysOnTop: { "frame-color": v["native.accent"], "frame-accent-color": false, "frame-opacity": 100, "frame-thickness": 2, "round-corners-enabled": false } })) {
-    const f = import_node_path3.default.join(pt, module2, "settings.json");
+    const f = import_node_path2.default.join(pt, module2, "settings.json");
     if (import_node_fs2.default.existsSync(f)) {
       const x = parseConfig(read(f));
       for (const [k, val] of Object.entries(props)) {
@@ -1917,12 +1867,12 @@ if (["Plan", "Apply", "Update"].includes(action)) {
       }
     }
   }
-  const layouts = import_node_path3.default.join(pt, "FancyZones/custom-layouts.json");
+  const layouts = import_node_path2.default.join(pt, "FancyZones/custom-layouts.json");
   if (import_node_fs2.default.existsSync(layouts)) {
-    const added = json(import_node_path3.default.join(source, "dist/fancyzones-layouts.json"))["custom-layouts"];
+    const added = json(import_node_path2.default.join(source, "dist/fancyzones-layouts.json"))["custom-layouts"];
     for (const item of added) member(layouts, ["custom-layouts"], "uuid", item.uuid, item);
   }
-  const cmdpal = import_node_path3.default.join(root, "Packages/Microsoft.CommandPalette_8wekyb3d8bbwe/LocalState/settings.json");
+  const cmdpal = import_node_path2.default.join(root, "Packages/Microsoft.CommandPalette_8wekyb3d8bbwe/LocalState/settings.json");
   if (import_node_fs2.default.existsSync(cmdpal)) {
     const x = parseConfig(read(cmdpal));
     if (!x.CustomThemeColor || !["A", "R", "G", "B"].every((k) => Number.isInteger(x.CustomThemeColor[k]))) throw Error("Unsupported Command Palette color schema");
@@ -1953,7 +1903,7 @@ function assertExcludedAdaptersAbsent() {
   for (const id of excluded) for (const installedId of [id, "local@" + id])
     if (wh(["mod", "show", installedId], true)) throw Error("Excluded adapter is already installed; resolve its ownership explicitly before this candidate: " + installedId);
 }
-var windhawk = import_node_path3.default.join(state, "tools/windhawk/2.0.0-alpha.6/windhawk-cli.exe");
+var windhawk = import_node_path2.default.join(state, "tools/windhawk/2.0.0-alpha.6/windhawk-cli.exe");
 function whLaunch() {
   return { command: fixture && args.fixtureWindhawk ? process.execPath : windhawk, prefix: fixture && args.fixtureWindhawk ? [args.fixtureWindhawk, state] : [] };
 }
@@ -1974,7 +1924,7 @@ function wh(argv, allowMissing = false) {
 var fixtureEngineRunning = args.fixtureEngineStopped !== true;
 function engineRunning(waitMs = 0) {
   if (fixture) return fixtureEngineRunning;
-  return ps({ operation: "engine", path: safe(import_node_path3.default.join(import_node_path3.default.dirname(windhawk), "windhawk.exe")), waitMs }).running === true;
+  return ps({ operation: "engine", path: safe(import_node_path2.default.join(import_node_path2.default.dirname(windhawk), "windhawk.exe")), waitMs }).running === true;
 }
 function startWindhawk() {
   if (engineRunning()) return;
@@ -1983,7 +1933,7 @@ function startWindhawk() {
     fixtureEngineRunning = true;
     return;
   }
-  const executable = safe(import_node_path3.default.join(import_node_path3.default.dirname(windhawk), "windhawk.exe"));
+  const executable = safe(import_node_path2.default.join(import_node_path2.default.dirname(windhawk), "windhawk.exe"));
   if (!import_node_fs2.default.existsSync(executable)) throw Error("Retained theme engine is missing");
   const child = (0, import_node_child_process.spawn)(executable, ["-tray-only"], { detached: true, stdio: "ignore", windowsHide: true });
   child.on("error", () => {
@@ -1994,7 +1944,7 @@ function startWindhawk() {
 function modArtifact(shown) {
   const name = shown?.config?.libraryFileName;
   if (typeof name !== "string" || !name.startsWith(shown.id + "_") || !/^[A-Za-z0-9@._-]+\.dll$/.test(name)) return null;
-  const file = safe(import_node_path3.default.join(import_node_path3.default.dirname(windhawk), "AppData/Engine/Mods/64", name));
+  const file = safe(import_node_path2.default.join(import_node_path2.default.dirname(windhawk), "AppData/Engine/Mods/64", name));
   if (!import_node_fs2.default.existsSync(file) || !import_node_fs2.default.statSync(file).isFile()) return null;
   return { id: shown.id, version: shown.metadata?.version, config: shown.config, sha256: sha256Hex(import_node_fs2.default.readFileSync(file)) };
 }
@@ -2005,43 +1955,20 @@ function previousManagedMod(tx, id) {
   return history.transactions.slice(0, history.transactions.indexOf(tx)).filter((t) => t.status === "applied").at(-1)?.mods?.find((m) => m.id === id);
 }
 function exportedSourceDigest(file, id) {
-  return sourceDigest(json(file), id);
-}
-function sourceDigest(data, id) {
+  const data = json(file);
   if (data.format !== "windhawk-user-data-v1" || !Array.isArray(data.mods)) return null;
   const mods = data.mods.filter((m) => m.modId === id);
   if (mods.length !== 1 || typeof mods[0].source !== "string") return null;
   return sha256Hex(Buffer.from(mods[0].source.replace(/\r\n/g, "\n")));
-}
-function snapshotAdapter(before) {
-  const { command, prefix } = whLaunch();
-  const result = (0, import_node_child_process.spawnSync)(
-    command,
-    [...prefix, "data", "export", "--out", "-", "--mods", before.id, "--no-app-settings", "--offline"],
-    { windowsHide: true, maxBuffer: 8 * 1024 * 1024 }
-  );
-  if (result.error) throw result.error;
-  if (result.status !== 0) throw Error("Adapter export failed: " + before.id);
-  const data = JSON.parse(result.stdout.toString("utf8").replace(/^\uFEFF/, ""));
-  const sourceSha256 = sourceDigest(data, before.id);
-  const entry = data.mods?.[0];
-  const settings2 = wh(["mod", "settings", "get", before.id]);
-  const normalized = Object.fromEntries(Object.entries(entry?.settings ?? {}).map(([key, value]) => [key, Number.isInteger(value) ? String(value) : value]));
-  const shown = wh(["mod", "show", before.id]);
-  if (!sourceSha256 || data.mods.length !== 1 || entry.version !== before.metadata.version || !eq(normalized, settings2.settings) || shown.metadata.version !== entry.version || !eq(before.config, shown.config)) {
-    throw Error("Adapter changed during export: " + before.id);
-  }
-  return { bytes: result.stdout, settings: settings2, sourceSha256 };
 }
 function sameRestoredConfig(actual, expected) {
   const { libraryFileName: a, ...left } = actual ?? {}, { libraryFileName: b, ...right } = expected ?? {};
   return typeof a === "string" && typeof b === "string" && eq(left, right);
 }
 function sameModArtifact(shown, recorded) {
-  return !!recorded && artifactMatches(modArtifact(shown), recorded);
-}
-function artifactMatches(actual, recorded) {
-  return !!recorded && actual !== null && actual.id === recorded.id && actual.version === recorded.version && actual.sha256 === recorded.sha256 && eq(actual.config, { ...recorded.config, disabled: actual.config.disabled });
+  if (!recorded) return false;
+  const actual = modArtifact(shown);
+  return actual !== null && actual.id === recorded.id && actual.version === recorded.version && actual.sha256 === recorded.sha256 && eq(actual.config, { ...recorded.config, disabled: actual.config.disabled });
 }
 function sameSettingKeys(a, b) {
   const left = a?.settings, right = b?.settings;
@@ -2055,23 +1982,23 @@ function stageMods(tx) {
   }
   if (!compat()) throw Error("Unsupported Windows/shell fingerprint. Full mode refused; Native remains available.");
   if (!fixture && !import_node_fs2.default.existsSync(windhawk)) throw Error("Pinned Windhawk CLI missing. Run the dependency bootstrap first.");
-  const deps = json(import_node_path3.default.join(source, "dependencies.json"));
+  const deps = json(import_node_path2.default.join(source, "dependencies.json"));
   const allBundled = settings.bundledMods ?? [], excluded = adapterExclusions();
   for (const mod of allBundled) if (!/^[a-z0-9-]+$/.test(mod.id) || mod.path !== `dist/${mod.id}.wh.cpp` || !/^[a-f0-9]{64}$/.test(mod.sha256)) throw Error("Invalid bundled Windhawk source");
   assertExcludedAdaptersAbsent();
   const bundled = allBundled.filter((mod) => !excluded.has(mod.id));
   const upstream = deps.mods.map((mod) => {
-    const sourcePath = safe(import_node_path3.default.join(state, "downloads", mod.id + ".wh.cpp"));
+    const sourcePath = safe(import_node_path2.default.join(state, "downloads", mod.id + ".wh.cpp"));
     if (mod.id !== "windows-11-settings-styler") return { ...mod, sourcePath };
     if (settings.settingsStartup?.sourceSha256 !== mod.sha256) throw Error("Settings startup dependency pin differs");
     const adapted = settingsStylerSource(import_node_fs2.default.readFileSync(sourcePath), settings.settingsStartup), sha256 = sha256Hex(adapted);
-    const derived = safe(import_node_path3.default.join(state, "downloads", "derived", mod.id + "-" + sha256 + ".wh.cpp"));
+    const derived = safe(import_node_path2.default.join(state, "downloads", "derived", mod.id + "-" + sha256 + ".wh.cpp"));
     if (import_node_fs2.default.existsSync(derived)) {
       if (sha256Hex(import_node_fs2.default.readFileSync(derived)) !== sha256) throw Error("Settings derived source cache differs");
     } else atomic(derived, adapted);
     return { ...mod, sourcePath: derived, upstreamSourceSha256: mod.sha256, sha256 };
   });
-  const mods = [...upstream, ...bundled.map((m) => ({ ...m, sourcePath: import_node_path3.default.join(source, m.path) }))];
+  const mods = [...upstream, ...bundled.map((m) => ({ ...m, sourcePath: import_node_path2.default.join(source, m.path) }))];
   if (new Set(mods.map((m) => m.id)).size !== mods.length) throw Error("Duplicate Windhawk adapter identity");
   for (const [index, mod] of mods.entries()) {
     console.error(`Preparing theme adapter ${index + 1} of ${mods.length}: ${mod.id}. Compilation can take a minute.`);
@@ -2079,24 +2006,17 @@ function stageMods(tx) {
     if (!import_node_fs2.default.existsSync(src) || sha256Hex(import_node_fs2.default.readFileSync(src)) !== mod.sha256) throw Error(`Missing verified mod source: ${mod.id}`);
     if (wh(["mod", "show", mod.id], true)) throw Error(`An upstream-ID copy of ${mod.id} is already installed. Resolve that duplicate explicitly before staging the pinned local adapter.`);
     const installedId = "local@" + mod.id;
-    const before = wh(["mod", "show", installedId], true), backup = import_node_path3.default.join(state, "backups", tx.id + "-" + mod.id + ".json");
-    const snapshot = before ? snapshotAdapter(before) : null;
-    const beforeSettings = snapshot?.settings ?? null;
-    const owner = history.transactions.filter((t) => t.status === "applied").at(-1);
-    const prior = owner?.mods?.find((m) => m.id === installedId);
-    if (snapshot && prior?.sourceSha256 && snapshot.sourceSha256 !== prior.sourceSha256)
-      throw Error("Managed adapter source changed: " + installedId);
-    const observed = before && prior ? modArtifact(before) : null;
-    const reuse = before?.metadata?.version === mod.version && prior?.sourceSha256 === mod.sha256 && eq(beforeSettings, prior.settings) && artifactMatches(observed, compiledReceipt(prior));
-    const values = flattenStylerSettings(stylerSettings(json(import_node_path3.default.join(source, "dist", mod.id + ".json")), settings.stylerVariants?.[mod.id], compatibility().startLayout));
-    const unchanged = reuse && before.config.disabled === false && Object.entries(values).every(([key, value]) => String((beforeSettings.settings ?? beforeSettings)[key]) === String(value));
-    const needsExport = before && !unchanged;
-    if (before) import_node_fs2.default.mkdirSync(safe(import_node_path3.default.dirname(backup)), { recursive: true });
-    if (needsExport) {
-      import_node_fs2.default.writeFileSync(safe(backup), snapshot.bytes, { flag: "wx", flush: true });
-      if (!import_node_fs2.default.readFileSync(safe(backup)).equals(snapshot.bytes)) throw Error("Adapter export readback failed");
+    const before = wh(["mod", "show", installedId], true), backup = import_node_path2.default.join(state, "backups", tx.id + "-" + mod.id + ".json");
+    if (before) {
+      import_node_fs2.default.mkdirSync(import_node_path2.default.dirname(backup), { recursive: true });
+      wh(["data", "export", "--out", backup, "--mods", installedId, "--no-app-settings", "--offline"]);
     }
-    const record = {
+    const beforeSettings = before ? wh(["mod", "settings", "get", installedId]) : null;
+    const prior = history.transactions.filter((t) => t.status === "applied").at(-1)?.mods?.find((m) => m.id === installedId);
+    const reuse = before?.metadata?.version === mod.version && prior?.sourceSha256 === mod.sha256 && eq(beforeSettings, prior.settings) && sameModArtifact(before, compiledReceipt(prior));
+    const values = flattenStylerSettings(stylerSettings(json(import_node_path2.default.join(source, "dist", mod.id + ".json")), settings.stylerVariants?.[mod.id], compatibility().startLayout));
+    const unchanged = reuse && before.config.disabled === false && Object.entries(values).every(([key, value]) => String((beforeSettings.settings ?? beforeSettings)[key]) === String(value));
+    tx.mods.push({
       id: installedId,
       sourceId: mod.id,
       version: mod.version,
@@ -2104,16 +2024,13 @@ function stageMods(tx) {
       ...mod.upstreamSourceSha256 ? { upstreamSourceSha256: mod.upstreamSourceSha256 } : {},
       before: before ? { id: before.id, version: before.metadata?.version, config: before.config } : null,
       beforeSettings,
-      backup: needsExport ? backup : null,
-      backupSha256: needsExport ? sha256Hex(snapshot.bytes) : null,
-      beforeSourceSha256: needsExport && prior?.sourceSha256 === snapshot.sourceSha256 ? prior.sourceSha256 : null,
+      backup: before ? backup : null,
+      backupSha256: before ? sha256Hex(import_node_fs2.default.readFileSync(safe(backup))) : null,
+      beforeSourceSha256: before && prior?.sourceSha256 === exportedSourceDigest(backup, installedId) ? prior.sourceSha256 : null,
       reused: reuse,
       unchanged,
-      ...unchanged ? { unchangedOwner: owner.id, settings: beforeSettings, artifact: observed } : {}
-    };
-    const candidate = { ...tx, mods: [...tx.mods, record] };
-    validateUnchangedAdapters(history.transactions.map((item) => item === tx ? candidate : item), state);
-    tx.mods.push(record);
+      ...unchanged ? { settings: beforeSettings, artifact: modArtifact(before) } : {}
+    });
     persist();
     if (unchanged) {
       console.error("Keeping the verified active adapter unchanged: " + mod.id + ".");
@@ -2146,7 +2063,7 @@ function colorizationIntensityRecovery(op, now) {
   const intensity = Math.floor(op.before.value / 16777216);
   return intensity !== 255 && Math.floor(op.after.value / 16777216) === 255 && now.value === intensity * 16777216 + op.after.value % 16777216;
 }
-var currentPath = import_node_path3.default.join(state, "current.json");
+var currentPath = import_node_path2.default.join(state, "current.json");
 function updatePointer() {
   const active = history.transactions.filter((t) => t.status === "applied").at(-1);
   if (active) atomic(currentPath, JSON.stringify({ revision: active.revision, mode: active.mode }) + "\n");
@@ -2206,8 +2123,7 @@ function restore(tx) {
           prior.restorationReceipts.push({ restoredBy: tx.id, sourceSha256: prior.sourceSha256, artifact });
           prior.artifact = artifact;
         }
-      } else if (mod.before === null) wh(["--yes", "mod", "remove", mod.id]);
-      else throw Error("Missing recovery export for existing adapter");
+      } else wh(["--yes", "mod", "remove", mod.id]);
       const restored = wh(["mod", "show", mod.id], true);
       mod.restorePending = restored ? { exists: true, version: restored.metadata?.version, config: restored.config, settings: wh(["mod", "settings", "get", mod.id]), artifact: modArtifact(restored) } : { exists: false };
       persist();
@@ -2453,7 +2369,7 @@ if (action === "Plan") {
     const tx = { id: import_node_crypto3.default.randomUUID(), revision: args.revision, mode: args.mode, status: "applying", operations: planned, documents, mods: [] };
     if (lockscreenChoice) {
       if (!/^[0-9a-f]{64}$/.test(args.cacheManifestSha256 ?? "")) throw Error("Verified capable manifest binding required");
-      const capability = capableCache(args.revision, sha256Hex(import_node_fs2.default.readFileSync(import_node_path3.default.join(source, "dist/runtime.cjs"))), args.cacheManifestSha256);
+      const capability = capableCache(args.revision, sha256Hex(import_node_fs2.default.readFileSync(import_node_path2.default.join(source, "dist/runtime.cjs"))), args.cacheManifestSha256);
       savedCapableRecovery(capability.release);
       if (sha256Hex(import_node_fs2.default.readFileSync(journal)) !== journalInputSha || !eq(get({ kind: "lockscreen" }), lockscreenChoice.value)) throw Error("Concurrent edit before lock-screen acceptance");
       history.schemaVersion = 2;
@@ -2492,7 +2408,7 @@ if (action === "Plan") {
       if (lockscreenChoice && !eq(get({ kind: "lockscreen" }), lockscreenChoice.value)) throw Error("Concurrent edit before lock-screen acceptance commit");
       if (history.schemaVersion === 2) {
         if (!/^[0-9a-f]{64}$/.test(args.cacheManifestSha256 ?? "")) throw Error("Verified capable manifest binding required");
-        const capability = capableCache(args.revision, sha256Hex(import_node_fs2.default.readFileSync(import_node_path3.default.join(source, "dist/runtime.cjs"))), args.cacheManifestSha256);
+        const capability = capableCache(args.revision, sha256Hex(import_node_fs2.default.readFileSync(import_node_path2.default.join(source, "dist/runtime.cjs"))), args.cacheManifestSha256);
         savedCapableRecovery(capability.release);
         history.lifecycleRevision = args.revision;
         history.lifecycleRuntimeSha256 = capability.runtimeHash;

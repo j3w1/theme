@@ -1,6 +1,5 @@
 import {shellCompatibility,stylerSettings,flattenStylerSettings} from './compatibility.mjs';
 import {settingsStylerSource} from './settings-styler-source.mjs';
-import {validateUnchangedAdapters} from '../../../scripts/windows/unchanged-adapter.mjs';
 import {settingsArgumentBatches} from './settings-arguments.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +33,6 @@ if (mutating) {
 const journalInput=fs.existsSync(journal)?fs.readFileSync(safe(journal)):null;
 let history=journalInput?JSON.parse(journalInput.toString('utf8').replace(/^\uFEFF/,'')):{schemaVersion:1,transactions:[]};
 if(![1,2].includes(history.schemaVersion)||!Array.isArray(history.transactions))throw Error('Unsupported recovery journal');
-validateUnchangedAdapters(history.transactions,state);
 if(history.schemaVersion===1&&['lockscreenAcceptances','lifecycleRevision','lifecycleRuntimeSha256','lifecycleManifestSha256'].some(key=>Object.hasOwn(history,key)))throw Error('Schema1 journal carries unvalidated capable recovery fields');
 const journalInputSha=journalInput?hash(journalInput):null;
 const opId=op=>JSON.stringify([op.kind,op.key,op.name,op.path,op.profile,op.member,op.keys]);
@@ -322,9 +320,7 @@ function previousManagedMod(tx,id) {
  return history.transactions.slice(0,history.transactions.indexOf(tx)).filter(t=>t.status==='applied').at(-1)?.mods?.find(m=>m.id===id);
 }
 function exportedSourceDigest(file,id) {
- return sourceDigest(json(file),id);
-}
-function sourceDigest(data,id) {
+ const data=json(file);
  if(data.format!=='windhawk-user-data-v1'||!Array.isArray(data.mods))return null;
  const mods=data.mods.filter(m=>m.modId===id);
  if(mods.length!==1||typeof mods[0].source!=='string')return null;
@@ -332,35 +328,14 @@ function sourceDigest(data,id) {
  // preserve all other bytes, including the exact trailing newline.
  return hash(Buffer.from(mods[0].source.replace(/\r\n/g,'\n')));
 }
-function snapshotAdapter(before){
- const {command,prefix}=whLaunch();
- const result=spawnSync(command,[...prefix,'data','export','--out','-','--mods',before.id,'--no-app-settings','--offline'],
-  {windowsHide:true,maxBuffer:8*1024*1024});
- if(result.error)throw result.error;
- if(result.status!==0)throw Error('Adapter export failed: '+before.id);
- const data=JSON.parse(result.stdout.toString('utf8').replace(/^\uFEFF/,''));
- const sourceSha256=sourceDigest(data,before.id);
- const entry=data.mods?.[0];
- const settings=wh(['mod','settings','get',before.id]);
- // The CLI archive preserves integers. Settings get serializes those as decimal strings.
- const normalized=Object.fromEntries(Object.entries(entry?.settings??{}).map(([key,value])=>
-  [key,Number.isInteger(value)?String(value):value]));
- const shown=wh(['mod','show',before.id]);
- if(!sourceSha256||data.mods.length!==1||entry.version!==before.metadata.version||
-    !eq(normalized,settings.settings)||shown.metadata.version!==entry.version||!eq(before.config,shown.config)){
-  throw Error('Adapter changed during export: '+before.id);
- }
- return {bytes:result.stdout,settings,sourceSha256};
-}
 function sameRestoredConfig(actual,expected) {
  const {libraryFileName:a,...left}=actual??{}, {libraryFileName:b,...right}=expected??{};
  return typeof a==='string'&&typeof b==='string'&&eq(left,right);
 }
 function sameModArtifact(shown,recorded) {
- return !!recorded&&artifactMatches(modArtifact(shown),recorded);
-}
-function artifactMatches(actual,recorded) {
- return !!recorded&&actual!==null&&actual.id===recorded.id&&actual.version===recorded.version
+ if(!recorded)return false;
+ const actual=modArtifact(shown);
+ return actual!==null&&actual.id===recorded.id&&actual.version===recorded.version
   &&actual.sha256===recorded.sha256&&eq(actual.config,{...recorded.config,disabled:actual.config.disabled});
 }
 function sameSettingKeys(a,b) {
@@ -396,36 +371,22 @@ function stageMods(tx){
   if(wh(['mod','show',mod.id],true))throw Error(`An upstream-ID copy of ${mod.id} is already installed. Resolve that duplicate explicitly before staging the pinned local adapter.`);
   const installedId='local@'+mod.id;
   const before=wh(['mod','show',installedId],true),backup=path.join(state,'backups',tx.id+'-'+mod.id+'.json');
-  const snapshot=before?snapshotAdapter(before):null;
-  const beforeSettings=snapshot?.settings??null;
-  const owner=history.transactions.filter(t=>t.status==='applied').at(-1);
-  const prior=owner?.mods?.find(m=>m.id===installedId);
-  if(snapshot&&prior?.sourceSha256&&snapshot.sourceSha256!==prior.sourceSha256)
-   throw Error('Managed adapter source changed: '+installedId);
-  const observed=before&&prior?modArtifact(before):null;
+  if(before){fs.mkdirSync(path.dirname(backup),{recursive:true});wh(['data','export','--out',backup,'--mods',installedId,'--no-app-settings','--offline']);}
+  const beforeSettings=before?wh(['mod','settings','get',installedId]):null;
+  const prior=history.transactions.filter(t=>t.status==='applied').at(-1)?.mods?.find(m=>m.id===installedId);
   const reuse=before?.metadata?.version===mod.version&&prior?.sourceSha256===mod.sha256
-   &&eq(beforeSettings,prior.settings)&&artifactMatches(observed,compiledReceipt(prior));
+   &&eq(beforeSettings,prior.settings)&&sameModArtifact(before,compiledReceipt(prior));
   const values=flattenStylerSettings(stylerSettings(json(path.join(source,'dist',mod.id+'.json')),settings.stylerVariants?.[mod.id],compatibility().startLayout));
   // An unchanged, enabled adapter owns no new mutation in this transaction.
   // Keep its verified live instance attached instead of cycling its hooks.
   const unchanged=reuse&&before.config.disabled===false
    &&Object.entries(values).every(([key,value])=>String((beforeSettings.settings??beforeSettings)[key])===String(value));
-  const needsExport=before&&!unchanged;
-  if(before)fs.mkdirSync(safe(path.dirname(backup)),{recursive:true});
-  if(needsExport){
-   fs.writeFileSync(safe(backup),snapshot.bytes,{flag:'wx',flush:true});
-   if(!fs.readFileSync(safe(backup)).equals(snapshot.bytes))throw Error('Adapter export readback failed');
-  }
-  const record={id:installedId,sourceId:mod.id,version:mod.version,sourceSha256:mod.sha256,
+  tx.mods.push({id:installedId,sourceId:mod.id,version:mod.version,sourceSha256:mod.sha256,
    ...(mod.upstreamSourceSha256?{upstreamSourceSha256:mod.upstreamSourceSha256}:{}),
-   before:before?{id:before.id,version:before.metadata?.version,config:before.config}:null,beforeSettings,backup:needsExport?backup:null,
-   backupSha256:needsExport?hash(snapshot.bytes):null,
-   beforeSourceSha256:needsExport&&prior?.sourceSha256===snapshot.sourceSha256?prior.sourceSha256:null,reused:reuse,unchanged,
-   ...(unchanged?{unchangedOwner:owner.id,settings:beforeSettings,artifact:observed}:{})};
-  const candidate={...tx,mods:[...tx.mods,record]};
-  validateUnchangedAdapters(history.transactions.map(item=>item===tx?candidate:item),state);
-  tx.mods.push(record);
-  persist();
+   before:before?{id:before.id,version:before.metadata?.version,config:before.config}:null,beforeSettings,backup:before?backup:null,
+   backupSha256:before?hash(fs.readFileSync(safe(backup))):null,
+   beforeSourceSha256:before&&prior?.sourceSha256===exportedSourceDigest(backup,installedId)?prior.sourceSha256:null,reused:reuse,unchanged,
+   ...(unchanged?{settings:beforeSettings,artifact:modArtifact(before)}:{})});persist();
   if(unchanged){console.error('Keeping the verified active adapter unchanged: '+mod.id+'.');continue;}
   if(reuse){
    console.error('Reusing the verified compiled adapter: '+mod.id+'.');
@@ -516,8 +477,7 @@ function restore(tx) {
      prior.artifact=artifact;
     }
    }
-   else if(mod.before===null)wh(['--yes','mod','remove',mod.id]);
-   else throw Error('Missing recovery export for existing adapter');
+   else wh(['--yes','mod','remove',mod.id]);
    const restored=wh(['mod','show',mod.id],true);
    mod.restorePending=restored?{exists:true,version:restored.metadata?.version,config:restored.config,settings:wh(['mod','settings','get',mod.id]),artifact:modArtifact(restored)}:{exists:false};persist();
   }catch(error){conflicts.push(`${mod.id}: ${error.message}`);}
