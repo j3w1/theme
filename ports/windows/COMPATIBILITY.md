@@ -107,7 +107,13 @@ and hashes and fail closed (refuse):
    (slot 22) hook and `windowsudk.shellcommon.dll` caller ownership require
    live 10253 verification.
 4. Settings startup (`Windows.UI.Xaml.dll` 10.0.26100.10248) in-process
-   CoreWindow bindings require live 10253 verification.
+   CoreWindow bindings require live 10253 verification. Settings styler
+   `*Brush` resource keys (`CardBackgroundFillColorDefaultBrush`,
+   `CardBackgroundFillColorSecondaryBrush`, `CardStrokeColorDefaultBrush`,
+   `LayerFillColorDefaultBrush`, `LayerOnMicaBaseAltFillColorDefaultBrush`) are
+   added on the hypothesis from the investigation; visual effect on the Home
+   cards is to be confirmed live on z11, and 26300.10253 Settings Home remains
+   unaccepted until then.
 5. Application runtimes on 26300.10248/10251/10253 remain **measured-only, not
    admitted**: `WindowsAppRuntime.2 2.7.2.0` (observed vs pinned `2.7.0.0`,
    so `j3w1-notepad-chrome` and `j3w1-paint-chrome` refuse),

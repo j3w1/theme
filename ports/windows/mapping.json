@@ -311,7 +311,8 @@
       "paint-chrome.resource.ToolTipBackground",
       "terminal-chrome.resource.ToolTipBackgroundBrush",
       "terminal-chrome.resource.ToolTipBackground",
-      "windows-11-settings-styler | SystemSettings.View.SettingsNavigationViewItem > Grid#NVIRootGrid > Microsoft.UI.Xaml.Controls.Primitives.NavigationViewItemPresenter#NavigationViewItemPresenter > Grid#LayoutRoot@PointerStates | Background@Normal"
+      "windows-11-settings-styler | SystemSettings.View.SettingsNavigationViewItem > Grid#NVIRootGrid > Microsoft.UI.Xaml.Controls.Primitives.NavigationViewItemPresenter#NavigationViewItemPresenter > Grid#LayoutRoot@PointerStates | Background@Normal",
+      "windows-11-settings-styler.resource.LayerOnMicaBaseAltFillColorDefaultBrush"
     ],
     "color.terminal.cursor": [
       "terminal.cursor"
@@ -1015,7 +1016,8 @@
       "windows-11-notification-center-styler | JumpViewUI.SystemItemListViewItem > Grid#LayoutRoot@CommonStates > Border#BackgroundBorder | Background@Normal",
       "windows-11-notification-center-styler | JumpViewUI.SystemItemListViewItem > Grid#LayoutRoot@CommonStates > Border#BackgroundBorder | Background@Disabled",
       "windows-11-notification-center-styler | JumpViewUI.JumpListListViewItem > Grid#LayoutRoot@CommonStates > Border#BackgroundBorder | Background@Normal",
-      "windows-11-notification-center-styler | JumpViewUI.JumpListListViewItem > Grid#LayoutRoot@CommonStates > Border#BackgroundBorder | Background@Disabled"
+      "windows-11-notification-center-styler | JumpViewUI.JumpListListViewItem > Grid#LayoutRoot@CommonStates > Border#BackgroundBorder | Background@Disabled",
+      "windows-11-settings-styler.resource.CardBackgroundFillColorSecondaryBrush"
     ],
     "color.border.control": [
       "powertoys.border",
@@ -1207,7 +1209,9 @@
       "windows-11-start-menu-styler | StartMenu.CategoryControl > Grid > Border | Background",
       "windows-11-file-explorer-styler | Grid#NavigationBarControlGrid | Background",
       "windows-11-notification-center-styler | Border#AcrylicBorder | Background",
-      "windows-11-notification-center-styler | Border#ItemOpaquePlating | Background"
+      "windows-11-notification-center-styler | Border#ItemOpaquePlating | Background",
+      "windows-11-settings-styler.resource.CardBackgroundFillColorDefaultBrush",
+      "windows-11-settings-styler.resource.LayerFillColorDefaultBrush"
     ],
     "color.surface.input": [
       "windhawk.resource.ControlFillColorDefault",
@@ -2011,7 +2015,8 @@
       "windhawk.menu | AppBarSeparator > Grid#RootGrid > Rectangle#SeparatorRectangle | Fill",
       "windows-11-notification-center-styler | Grid#SystemItemsContainer > Rectangle | Fill",
       "windows-11-notification-center-styler | JumpViewUI.JumpListListViewItem > Grid#LayoutRoot > ContentPresenter#ContentPresenter > Grid#LayoutRoot > Rectangle | Fill",
-      "windows-11-settings-styler.resource.NavigationViewItemSeparatorForeground"
+      "windows-11-settings-styler.resource.NavigationViewItemSeparatorForeground",
+      "windows-11-settings-styler.resource.CardStrokeColorDefaultBrush"
     ],
     "color.interaction.scrollbar.thumb": [
       "nativeExplorer.scrollbar",
