@@ -38,7 +38,7 @@ repository, copy the [skill](../../skills/windows-theme-update/SKILL.md) to
 
 | Required live case | Acceptance |
 |---|---|
-| Settings Home | Inspect Recommended settings, its header, Sound, Display and Taskbar rows, Cloud storage, dividers and keyboard focus. Compare each flat interior with its designated palette role. A passing Colors page does not cover Home. |
+| Settings Home | Inspect Recommended settings, its header, the currently displayed rows (recommendations change), Cloud storage, dividers and keyboard focus. Compare each flat interior with its designated palette role. A passing Colors page does not cover Home. |
 | Explorer empty pane | Confirm the preview pane is visible and inspect the frame and prompt. |
 | Explorer code | Select the checkout's package.json. Wait for its recognizable text and inspect the content canvas, gutter, text and scrollbar. |
 | Explorer Markdown | Select README.md and wait for a rendered heading and link. Inspect the content background and link. Return to package.json to check switching providers. |

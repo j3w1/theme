@@ -1398,6 +1398,23 @@ test('lock-screen consent Plan and Update never print synthetic image bytes on e
  for(const action of ['Plan','Update']){const r=f.ok(action,args);assert.ok(!r.stdout.includes(f.chosen.value));assert.ok(!r.stderr.includes(f.chosen.value));}
 });
 
+test('Full offline recovery after export cleanup preserves original ownership', async t => {
+ const { inventory, prune } = await import('../scripts/windows/retention.mjs');
+ const f = lockChoiceFixture(t, true);
+ const args = f.prepare();
+ f.ok('Update', { ...args, ...f.consent() });
+ const plan = inventory(f.state);
+ assert.ok(plan.eligibleBytes > 0);
+ assert.equal(prune(f.state, plan.journalSha256).removedBytes, plan.eligibleBytes);
+ f.ok('Test', args);
+ f.ok('Update', args);
+ assert.equal(inventory(f.state).eligibleBytes, 0);
+ f.ok('Uninstall', args);
+ assert.deepEqual(read(f.file), f.chosen);
+ assert.ok(f.journal().transactions.every(tx => tx.status === 'restored'));
+ assert.deepEqual(f.db(), { appSettings: { disableUpdateCheck: false } });
+});
+
 test('Full lock-screen recovery refuses an older guard boundary before any mutation',t=>{
  const f=lockChoiceFixture(t,true),args=f.prepare();f.ok('Update',{...args,...f.consent()});f.ok('Test',args);
  // A same-revision profile update can be undone without crossing the guard boundary.
