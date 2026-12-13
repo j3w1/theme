@@ -29,14 +29,34 @@ test('report preserves modified exports, unknown files and rollback dependencies
   const { root, mod, save } = fixture(t);
   fs.writeFileSync(path.join(root, 'backups', 'foreign.json'), 'owned elsewhere');
   assert.equal(inventory(root).unchangedBytes, 2);
+  const reason = file => inventory(root).files.find(item => item.name === path.basename(file)).reason;
+  assert.equal(reason('foreign.json'), 'unknown owner');
   mod.unchanged = false;
   save();
-  assert.equal(inventory(root).eligibleBytes, 0);
+  assert.equal(reason(mod.backup), 'preserve recovery');
   mod.unchanged = true;
   save();
   fs.writeFileSync(mod.backup, 'edited');
-  assert.equal(inventory(root).eligibleBytes, 0);
+  assert.equal(reason(mod.backup), 'content changed');
   assert.equal(fs.readFileSync(mod.backup, 'utf8'), 'edited');
+});
+
+test('missing exports and a missing backup directory both fail inventory', t => {
+  const { root, mod } = fixture(t);
+  fs.unlinkSync(mod.backup);
+  assert.throws(() => inventory(root), /Missing referenced export/);
+  fs.rmdirSync(path.dirname(mod.backup));
+  assert.throws(() => inventory(root), /Missing referenced export/);
+});
+
+test('corrupt paths and absent digests cannot pass as verified recovery', t => {
+  const { root, mod, save } = fixture(t);
+  delete mod.backupSha256;
+  save();
+  assert.equal(inventory(root).files[0].reason, 'unverified recovery');
+  mod.backup = path.join(root, 'current.json');
+  save();
+  assert.throws(() => inventory(root), /outside recovery directory/);
 });
 
 test('refuse unsettled and ambiguous journals', t => {
