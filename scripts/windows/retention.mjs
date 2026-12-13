@@ -23,20 +23,40 @@ export function inventory(root) {
   const snapshot = read('journal.json');
   const journal = JSON.parse(snapshot);
   const current = JSON.parse(read('current.json'));
+  if (!Array.isArray(journal.transactions)) throw Error('Missing transactions');
+  const bindings = ['lifecycleRuntimeSha256', 'lifecycleManifestSha256'];
+  if (journal.schemaVersion === 1 &&
+      [...bindings, 'lifecycleRevision', 'lockscreenAcceptances'].some(key => Object.hasOwn(journal, key))) {
+    throw Error('Unexpected schema one lifecycle fields');
+  }
+  if (journal.schemaVersion === 2) {
+    for (const field of bindings) {
+      if (typeof journal[field] !== 'string' || !/^[a-f0-9]{64}$/.test(journal[field])) {
+        throw Error('Invalid recovery digest: ' + field);
+      }
+    }
+    if (!Array.isArray(journal.lockscreenAcceptances)) throw Error('Missing lock-screen acceptance history');
+    for (const receipt of journal.lockscreenAcceptances) {
+      if (!['committed', 'rolledback'].includes(receipt?.status)) {
+        throw Error('Invalid or pending lock-screen receipt status');
+      }
+    }
+  }
   const active = journal.transactions.filter(tx => tx.status === 'applied').at(-1);
   if (![1, 2].includes(journal.schemaVersion) || !active || current.mode !== 'Full' ||
       active.mode !== current.mode || active.revision !== current.revision ||
       (journal.schemaVersion === 2 && journal.lifecycleRevision !== current.revision) || !/^[a-f0-9]{40}$/.test(current.revision) ||
-      journal.transactions.some(tx => !['applied', 'restored'].includes(tx.status)) ||
-      journal.lockscreenAcceptances?.some(r => r.status === 'pending')) {
+      journal.transactions.some(tx => !['applied', 'restored'].includes(tx.status))) {
     throw Error('Unsettled or unsupported recovery state');
   }
   const directory = path.join(root, 'backups');
   if (fs.existsSync(directory)) checked(directory, true);
   const owners = new Map();
   for (const tx of journal.transactions) {
-    for (const mod of tx.mods ?? []) {
-      if (!mod.backup) continue;
+    if (!Array.isArray(tx.mods)) throw Error('Missing or invalid mods array');
+    for (const mod of tx.mods) {
+      if (mod?.before === null && mod.backup === null) continue;
+      if (typeof mod?.backup !== 'string' || !mod.backup) throw Error('Missing required backup');
       if (!path.isAbsolute(mod.backup) || path.dirname(mod.backup) !== directory) {
         throw Error('Export reference outside recovery directory');
       }
@@ -68,6 +88,7 @@ export function inventory(root) {
     return { name, size, reason: mod.unchanged === true ? 'referenced unchanged export' : 'preserve recovery' };
   });
   return {
+    scope: 'file accounting only; journal and receipt validity is established only by the official installer Test',
     revision: current.revision,
     journalSha256: digest(snapshot),
     transactions: journal.transactions.length,
