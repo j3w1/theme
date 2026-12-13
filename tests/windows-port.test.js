@@ -1410,21 +1410,24 @@ test('retention report validates accounting against a tested Full schema two ins
  assert.equal(history.lockscreenAcceptances[0].status, 'committed');
  assert.equal(inventory(f.state).revision, args.revision);
  assert.deepEqual(fs.readFileSync(f.journalPath), original);
- for (const [damage, reason] of [
-  [j => delete j.lifecycleRuntimeSha256, /lifecycleRuntimeSha256/],
-  [j => delete j.lifecycleManifestSha256, /lifecycleManifestSha256/],
-  [j => j.lifecycleManifestSha256 = 'bad', /lifecycleManifestSha256/],
-  [j => delete j.lockscreenAcceptances, /acceptance history/],
-  [j => j.lockscreenAcceptances[0].status = 'invalid', /receipt status/],
-  [j => j.lockscreenAcceptances[0].status = 'pending', /receipt status/]
- ]) {
-  const damaged = structuredClone(history);
-  damage(damaged);
-  write(f.journalPath, damaged);
-  assert.throws(() => inventory(f.state), reason);
+ try {
+  for (const [damage, reason] of [
+   [j => delete j.lifecycleRuntimeSha256, /lifecycleRuntimeSha256/],
+   [j => delete j.lifecycleManifestSha256, /lifecycleManifestSha256/],
+   [j => j.lifecycleManifestSha256 = 'bad', /lifecycleManifestSha256/],
+   [j => delete j.lockscreenAcceptances, /acceptance history/],
+   [j => j.lockscreenAcceptances[0].status = 'invalid', /receipt status/],
+   [j => j.lockscreenAcceptances[0].status = 'pending', /receipt status/]
+  ]) {
+   const damaged = structuredClone(history);
+   damage(damaged);
+   write(f.journalPath, damaged);
+   assert.throws(() => inventory(f.state), reason);
+  }
+ } finally {
+  fs.writeFileSync(f.journalPath, original);
+  f.ok('Uninstall', args);
  }
- fs.writeFileSync(f.journalPath, original);
- f.ok('Uninstall', args);
 });
 
 test('Full lock-screen recovery refuses an older guard boundary before any mutation',t=>{
