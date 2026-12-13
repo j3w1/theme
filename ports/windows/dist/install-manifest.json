@@ -104,7 +104,7 @@
     },
     {
       "path": "dist/windows-11-settings-styler.json",
-      "sha256": "fa79ac92ebca55d41946451e3fd9bd21d4f4b79106f6f65f37441e2d58db0f31"
+      "sha256": "f1339bb027fe91b6554e67097014809699301d6cc0c51ea57b7c9b447d46ea83"
     },
     {
       "path": "dist/j3w1-wallpaper.bmp",
@@ -212,7 +212,7 @@
     },
     {
       "path": "host.json",
-      "sha256": "21d7c99746fd252a053042de4c68ca8976a9a99101dc8b7c792af86bffe26b2d"
+      "sha256": "474bb2c8d4af545b86f69ffe06d54db7416ba586a655eb5fd65897dec4db754f"
     }
   ]
 }

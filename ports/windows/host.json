@@ -1949,6 +1949,36 @@
             "Background@PressedSelected": "color.interaction.selection.bg",
             "CornerRadius": "radius.none"
           }
+        },
+        {
+          "target": "SystemSettings.View.CardView > StackPanel#BackgroundStackPanel",
+          "styles": {
+            "Background": "color.surface.default"
+          }
+        },
+        {
+          "target": "SystemSettings.View.RecommendedCard",
+          "styles": {
+            "Background": "color.surface.default"
+          }
+        },
+        {
+          "target": "SystemSettings.View.EntityItem",
+          "styles": {
+            "Background": "color.surface.default"
+          }
+        },
+        {
+          "target": "SystemSettings.View.ExpanderToggleButton#ContainerButton",
+          "styles": {
+            "Background": "color.surface.default"
+          }
+        },
+        {
+          "target": "SystemSettings.View.ExpandItemsControl",
+          "styles": {
+            "Background": "color.surface.default"
+          }
         }
       ],
       "resources": {

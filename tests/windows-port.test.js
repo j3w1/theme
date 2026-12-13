@@ -669,6 +669,50 @@ test('Settings custom navigation frame overrides its native pointer states while
  for(const mod of host.stylers.filter(mod=>mod.id!==id))assert.ok(!mod.targets.some(rule=>rule.target===target));
 });
 
+test('Settings surface probes add only the five Background-only controlStyles rules without altering existing rules',async()=>{
+ const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
+ const tokens=await defaultTokens(),id='windows-11-settings-styler';
+ const settings=host.stylers.find(m=>m.id===id);
+ const payload=await readJson('ports/windows/dist/'+id+'.json');
+ const baselineTargets=[
+  'TextBlock',
+  'Control',
+  'SystemSettings.View.RootPage',
+  'Grid#RootPageGrid',
+  'Button',
+  'Button > ContentPresenter@CommonStates',
+  'Microsoft.UI.Xaml.Controls.SplitButton',
+  'CalendarView',
+  'Windows.UI.Xaml.Controls.Primitives.ListViewItemPresenter',
+  'Border#StatusTextPopupBorder',
+  'SystemSettings.View.SettingsCommandSearchBox > StackPanel#SettingsCommandSearchBoxBackground',
+  'TextBox#CommandSearchTextBox',
+  'TextBox#CommandSearchTextBox > Grid@CommonStates > Border#BorderElement',
+  'TextBox#CommandSearchTextBox > Grid@CommonStates > TextBlock#PlaceholderTextContentPresenter',
+  'SystemSettings.View.SettingsNavigationViewItem > Grid#NVIRootGrid > Microsoft.UI.Xaml.Controls.Primitives.NavigationViewItemPresenter#NavigationViewItemPresenter > Grid#LayoutRoot@PointerStates',
+ ];
+ const probeTargets=[
+  'SystemSettings.View.CardView > StackPanel#BackgroundStackPanel',
+  'SystemSettings.View.RecommendedCard',
+  'SystemSettings.View.EntityItem',
+  'SystemSettings.View.ExpanderToggleButton#ContainerButton',
+  'SystemSettings.View.ExpandItemsControl',
+ ];
+ assert.deepEqual(settings.targets.map(rule=>rule.target),[...baselineTargets,...probeTargets]);
+ assert.deepEqual(payload.controlStyles.map(rule=>rule.target),[...host.menuTargets.map(rule=>rule.target),...baselineTargets,...probeTargets]);
+ assert.ok(!payload.controlStyles.some(entry=>entry.target==='SystemSettings.View.CardView'),'Plain CardView probe must stay removed');
+ const expectedStyles=['Background='+tokens['color.surface.default'].css];
+ for(const target of probeTargets){
+  const rule=payload.controlStyles.find(entry=>entry.target===target);
+  assert.ok(rule,'Missing probe rule '+target);
+  assert.deepEqual(rule.styles,expectedStyles,'Unexpected styles for '+target);
+  assert.ok(mapping.mappings['color.surface.default'].includes(id+' | '+target+' | Background'));
+  assert.ok(!mapping.mappings['color.border.divider'].includes(id+' | '+target+' | BorderBrush'));
+  for(const mod of host.stylers.filter(mod=>mod.id!==id))
+   assert.ok(!mod.targets.some(entry=>entry.target===target),'Settings probe leaked into '+mod.id+': '+target);
+ }
+});
+
 test('XAML color values preserve RGB and encode transparency in native ARGB order',async()=>{
  const value=alpha=>({type:'color',resolved:{colorSpace:'srgb',hex:'#112233',alpha}});
  for(const [alpha,expected]of [[0,'#00112233'],[.12,'#1f112233'],[.5,'#80112233'],[1,'#112233']])
