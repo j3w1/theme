@@ -1397,107 +1397,6 @@ test('lock-screen consent Plan and Update never print synthetic image bytes on e
  for(const action of ['Plan','Update']){const r=f.ok(action,args);assert.ok(!r.stdout.includes(f.chosen.value));assert.ok(!r.stderr.includes(f.chosen.value));}
 });
 
-test('export comparison rejects alias, replacement and in-place modification', t => {
- const dir = fs.realpathSync(scratchDirSync(t, 'export-identity-'));
- const file = path.join(dir, 'old.json');
- const fresh = path.join(dir, 'new.json');
- const bytes = Buffer.from('same data');
- fs.writeFileSync(file, bytes);
- fs.writeFileSync(fresh, bytes);
- const prior = { unchanged: true, backup: file, backupSha256: sha(bytes) };
- const code = fs.readFileSync(path.join(source, 'src/runtime.mjs'), 'utf8');
- const compare = runInNewContext(code.slice(code.indexOf('function matchingExport('),
-  code.indexOf('function sameRestoredConfig(')) + '\nmatchingExport', {
-  fs, path, hash: sha, safe(p) {
-   if (fs.lstatSync(p).isSymbolicLink()) throw Error('link');
-   return p;
-  }
- });
- const open = compare(prior, fresh, bytes);
- try {
-  fs.writeFileSync(file, 'modified content');
-  assert.equal(open.stable(), false);
- } finally { open.close(); }
- fs.writeFileSync(file, bytes);
- const replaced = compare(prior, fresh, bytes);
- try {
-  fs.renameSync(file, path.join(dir, 'moved.json'));
-  fs.writeFileSync(file, bytes);
-  assert.equal(replaced.stable(), false);
- } finally { replaced.close(); }
- fs.unlinkSync(file);
- assert.equal(compare(prior, fresh, bytes), null);
- fs.symlinkSync(dir, file, 'junction');
- assert.equal(compare(prior, fresh, bytes), null);
- assert.deepEqual(fs.readFileSync(fresh), bytes);
-});
-
-test('Full fixture shares identical exports and preserves recovery across Latest and Uninstall', async t => {
- const { inventory } = await import('../scripts/windows/retention.mjs');
- const f = lockChoiceFixture(t, true);
- const args = f.prepare();
- f.ok('Update', { ...args, ...f.consent() });
- const verify = () => {
-  for (const tx of f.journal().transactions) {
-   for (const mod of tx.mods) {
-    if (mod.backup) assert.equal(sha(fs.readFileSync(mod.backup)), mod.backupSha256);
-   }
-  }
- };
- const previous = f.journal().transactions.at(-1).mods;
- const config = readConfig(f.terminal);
- config.profiles.list.push({ guid: 'new-profile', commandline: 'keep-profile' });
- write(f.terminal, config);
- f.ok('Update', args);
- verify();
- const current = f.journal().transactions.at(-1).mods;
- assert.ok(current.length > 0);
- assert.deepEqual(current.map(m => m.backup), previous.map(m => m.backup));
- assert.ok(inventory(f.state).files.every(file => file.references === 2));
- f.ok('Test', args);
- verify();
- const count = f.journal().transactions.length;
- f.ok('Update', args);
- assert.equal(f.journal().transactions.length, count);
- verify();
- f.ok('Restore', { ...args, latest: true });
- verify();
- f.ok('Test', args);
- f.ok('Uninstall', args);
- verify();
- assert.deepEqual(read(f.file), f.chosen);
- assert.ok(f.journal().transactions.every(tx => tx.status === 'restored'));
- assert.deepEqual(f.db(), { appSettings: { disableUpdateCheck: false } });
-});
-
-test('a different export or a changed adapter always receives a new recovery file', t => {
- const f = windhawkFixture(t, 'protocol');
- f.ok('Apply', f.args);
- f.ok('Update', { ...f.args, revision: '2'.repeat(40) });
- const journal = f.journal();
- const previous = journal.transactions.at(-1).mods;
- // Same JSON data with different bytes must not be shared.
- fs.appendFileSync(previous[1].backup, ' ');
- previous[1].backupSha256 = sha(fs.readFileSync(previous[1].backup));
- write(path.join(f.state, 'journal.json'), journal);
- const file = path.join(f.args.source, 'dist/fixture-styler.json');
- const config = read(file);
- config.controlStyles[0].styles[0] = 'Foreground=#ffa2a7';
- write(file, config);
- const args = { ...f.args, revision: '3'.repeat(40) };
- f.ok('Update', args);
- const current = f.journal().transactions.at(-1).mods;
- assert.equal(current[0].unchanged, false);
- assert.equal(current[1].unchanged, true);
- for (const [i, mod] of current.entries()) {
-  assert.notEqual(mod.backup, previous[i].backup);
-  assert.equal(sha(fs.readFileSync(previous[i].backup)), previous[i].backupSha256);
-  assert.equal(sha(fs.readFileSync(mod.backup)), mod.backupSha256);
- }
- f.ok('Test', args);
- f.ok('Uninstall', args);
-});
-
 function uninstallRetentionFixture(base, args) {
  if (!fs.existsSync(path.join(base.state, 'journal.json'))) return;
  const history = base.journal();
@@ -1791,6 +1690,51 @@ test('Markdown adapter settings and source follow setup update, Test and rollbac
  assert.equal(f.db()['local@j3w1-powertoys-markdown'],undefined);
 });
 
+test('unchanged adapters need no exports through repeated updates, Latest and uninstall', async t => {
+ const { inventory } = await import('../scripts/windows/retention.mjs');
+ const f = lockChoiceFixture(t, true);
+ const args = f.prepare();
+ const baseline = f.db();
+ const backups = path.join(f.state, 'backups');
+ const list = () => fs.existsSync(backups) ? fs.readdirSync(backups) : [];
+ const original = list();
+ f.ok('Update', { ...args, ...f.consent() });
+ const history = f.journal();
+ const records = history.transactions.at(-1).mods;
+ assert.ok(records.length > 0);
+ assert.ok(records.every(m => m.unchanged && m.backup === null && m.backupSha256 === null));
+ assert.deepEqual(list(), original);
+ f.ok('Test', args);
+ const journal = fs.readFileSync(f.journalPath);
+ try {
+  for (const field of ['before', 'beforeSettings', 'artifact', 'sourceSha256', 'reused',
+   'unchanged', 'unchangedOwner', 'settings', 'backup', 'backupSha256', 'beforeSourceSha256']) {
+   const damaged = structuredClone(history);
+   delete damaged.transactions.at(-1).mods[0][field];
+   write(f.journalPath, damaged);
+   assert.throws(() => inventory(f.state), /invalid unchanged adapter/, field);
+   const refusal = f.run('Test', args);
+   assert.notEqual(refusal.status, 0, field);
+   assert.match(refusal.stderr, /invalid unchanged adapter/);
+  }
+ } finally {
+  fs.writeFileSync(f.journalPath, journal);
+ }
+ f.ok('Update', args);
+ assert.deepEqual(fs.readFileSync(f.journalPath), journal);
+ const config = readConfig(f.terminal);
+ config.profiles.list.push({ guid: 'second-update', commandline: 'keep' });
+ write(f.terminal, config);
+ f.ok('Update', args);
+ assert.deepEqual(list(), original);
+ f.ok('Restore', { ...args, latest: true });
+ f.ok('Test', args);
+ assert.deepEqual(f.db(), baseline);
+ f.ok('Uninstall', args);
+ assert.deepEqual(f.db(), { appSettings: { disableUpdateCheck: false } });
+ assert.deepEqual(read(f.file), f.chosen);
+});
+
 test('verified adapters survive a revision-only update and Latest rollback without live mutations',t=>{
  const f=windhawkFixture(t,'protocol'),activity=()=>read(path.join(f.state,'fixture-windhawk-activity.json'));
  f.ok('Apply',f.args);const baseline=f.db(),compiled=activity().compiles,mutations=activity().mutations;
@@ -1814,6 +1758,9 @@ test('a settings update and Latest rollback leave unrelated verified adapters ac
  f.ok('Update',{...f.args,revision:'2'.repeat(40)});f.ok('Test',f.args);
  assert.equal(f.journal().transactions[1].mods[0].unchanged,false);
  assert.equal(f.journal().transactions[1].mods[1].unchanged,true);
+ const [changed, unchanged] = f.journal().transactions[1].mods;
+ assert.equal(sha(fs.readFileSync(changed.backup)), changed.backupSha256);
+ assert.equal(unchanged.backup, null);
  f.ok('Restore',{...f.args,latest:true});
  assert.ok(activity().mutations.slice(count).every(a=>!a.includes('local@j3w1-explorer-native')));
  assert.deepEqual(f.db(),baseline);f.ok('Test',f.args);

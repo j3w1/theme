@@ -1,5 +1,6 @@
 import {shellCompatibility,stylerSettings,flattenStylerSettings} from './compatibility.mjs';
 import {settingsStylerSource} from './settings-styler-source.mjs';
+import {validateUnchangedAdapters} from '../../../scripts/windows/unchanged-adapter.mjs';
 import {settingsArgumentBatches} from './settings-arguments.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,6 +34,7 @@ if (mutating) {
 const journalInput=fs.existsSync(journal)?fs.readFileSync(safe(journal)):null;
 let history=journalInput?JSON.parse(journalInput.toString('utf8').replace(/^\uFEFF/,'')):{schemaVersion:1,transactions:[]};
 if(![1,2].includes(history.schemaVersion)||!Array.isArray(history.transactions))throw Error('Unsupported recovery journal');
+validateUnchangedAdapters(history.transactions);
 if(history.schemaVersion===1&&['lockscreenAcceptances','lifecycleRevision','lifecycleRuntimeSha256','lifecycleManifestSha256'].some(key=>Object.hasOwn(history,key)))throw Error('Schema1 journal carries unvalidated capable recovery fields');
 const journalInputSha=journalInput?hash(journalInput):null;
 const opId=op=>JSON.stringify([op.kind,op.key,op.name,op.path,op.profile,op.member,op.keys]);
@@ -320,42 +322,13 @@ function previousManagedMod(tx,id) {
  return history.transactions.slice(0,history.transactions.indexOf(tx)).filter(t=>t.status==='applied').at(-1)?.mods?.find(m=>m.id===id);
 }
 function exportedSourceDigest(file,id) {
- return sourceDigest(json(file),id);
-}
-function sourceDigest(data,id) {
+ const data=json(file);
  if(data.format!=='windhawk-user-data-v1'||!Array.isArray(data.mods))return null;
  const mods=data.mods.filter(m=>m.modId===id);
  if(mods.length!==1||typeof mods[0].source!=='string')return null;
  // Windhawk exports source using CRLF. Only normalize that representation;
  // preserve all other bytes, including the exact trailing newline.
  return hash(Buffer.from(mods[0].source.replace(/\r\n/g,'\n')));
-}
-// The previous export is optional. Keep the new file if the old one is
-// unavailable, ambiguous or changes while the journal is being written.
-function matchingExport(prior,target,bytes){
- if(prior?.unchanged!==true||typeof prior.backup!=='string'||prior.backup===target||
-    path.dirname(prior.backup)!==path.dirname(target))return null;
- let fd;
- try{
-  const file=safe(prior.backup);
-  fd=fs.openSync(file,'r');
-  const identity=fs.fstatSync(fd,{bigint:true});
-  if(!identity.isFile()||identity.nlink!==1n||identity.size!==BigInt(bytes.length))return null;
-  const previous=fs.readFileSync(fd);
-  if(!previous.equals(bytes)||hash(previous)!==prior.backupSha256)return null;
-  const stable=()=>{
-   try{
-    const now=fs.lstatSync(safe(file),{bigint:true});
-    return now.isFile()&&now.dev===identity.dev&&now.ino===identity.ino&&
-     now.ctimeNs===identity.ctimeNs&&now.mtimeNs===identity.mtimeNs&&now.size===identity.size;
-   }catch{return false;}
-  };
-  if(!stable())return null;
-  const handle=fd;
-  fd=undefined;
-  return {file,stable,close:()=>fs.closeSync(handle)};
- }catch{return null;}
- finally{if(fd!==undefined)fs.closeSync(fd);}
 }
 function sameRestoredConfig(actual,expected) {
  const {libraryFileName:a,...left}=actual??{}, {libraryFileName:b,...right}=expected??{};
@@ -399,9 +372,10 @@ function stageMods(tx){
   const src=safe(mod.sourcePath);if(!fs.existsSync(src)||hash(fs.readFileSync(src))!==mod.sha256)throw Error(`Missing verified mod source: ${mod.id}`);
   if(wh(['mod','show',mod.id],true))throw Error(`An upstream-ID copy of ${mod.id} is already installed. Resolve that duplicate explicitly before staging the pinned local adapter.`);
   const installedId='local@'+mod.id;
-  const before=wh(['mod','show',installedId],true);
+  const before=wh(['mod','show',installedId],true),backup=path.join(state,'backups',tx.id+'-'+mod.id+'.json');
   const beforeSettings=before?wh(['mod','settings','get',installedId]):null;
-  const prior=history.transactions.filter(t=>t.status==='applied').at(-1)?.mods?.find(m=>m.id===installedId);
+  const owner=history.transactions.filter(t=>t.status==='applied').at(-1);
+  const prior=owner?.mods?.find(m=>m.id===installedId);
   const reuse=before?.metadata?.version===mod.version&&prior?.sourceSha256===mod.sha256
    &&eq(beforeSettings,prior.settings)&&sameModArtifact(before,compiledReceipt(prior));
   const values=flattenStylerSettings(stylerSettings(json(path.join(source,'dist',mod.id+'.json')),settings.stylerVariants?.[mod.id],compatibility().startLayout));
@@ -409,36 +383,17 @@ function stageMods(tx){
   // Keep its verified live instance attached instead of cycling its hooks.
   const unchanged=reuse&&before.config.disabled===false
    &&Object.entries(values).every(([key,value])=>String((beforeSettings.settings??beforeSettings)[key])===String(value));
-  let backup=null,exportBytes=null;
-  if(before){
-   const directory=safe(path.join(state,'backups'));
-   fs.mkdirSync(directory,{recursive:true});
-   const target=safe(path.join(directory,tx.id+'-'+mod.id+'.json'));
-   if(fs.existsSync(target))throw Error('Export destination already exists');
-   wh(['data','export','--out',target,'--mods',installedId,'--no-app-settings','--offline']);
-   backup=target;
-   exportBytes=fs.readFileSync(safe(target));
-  }
+  const needsExport=before&&!unchanged;
+  if(before)fs.mkdirSync(safe(path.dirname(backup)),{recursive:true});
+  if(needsExport)wh(['data','export','--out',backup,'--mods',installedId,'--no-app-settings','--offline']);
   tx.mods.push({id:installedId,sourceId:mod.id,version:mod.version,sourceSha256:mod.sha256,
    ...(mod.upstreamSourceSha256?{upstreamSourceSha256:mod.upstreamSourceSha256}:{}),
-   before:before?{id:before.id,version:before.metadata?.version,config:before.config}:null,beforeSettings,backup:before?backup:null,
-   backupSha256:before?hash(exportBytes):null,
-   beforeSourceSha256:before&&prior?.sourceSha256===sourceDigest(JSON.parse(exportBytes.toString('utf8').replace(/^\uFEFF/,'')),installedId)?prior.sourceSha256:null,reused:reuse,unchanged,
-   ...(unchanged?{settings:beforeSettings,artifact:modArtifact(before)}:{})});
-  const shared=unchanged?matchingExport(prior,backup,exportBytes):null;
-  if(shared){
-   const record=tx.mods.at(-1);
-   try{
-    record.backup=shared.file;
-    persist();
-    if(fs.readFileSync(safe(backup)).equals(exportBytes)&&shared.stable()){
-     fs.unlinkSync(safe(backup));
-    }else{
-     record.backup=backup;
-     persist();
-    }
-   }finally{shared.close();}
-  }else persist();
+   before:before?{id:before.id,version:before.metadata?.version,config:before.config}:null,beforeSettings,backup:needsExport?backup:null,
+   backupSha256:needsExport?hash(fs.readFileSync(safe(backup))):null,
+   beforeSourceSha256:needsExport&&prior?.sourceSha256===exportedSourceDigest(backup,installedId)?prior.sourceSha256:null,reused:reuse,unchanged,
+   ...(unchanged?{unchangedOwner:owner.id,settings:beforeSettings,artifact:modArtifact(before)}:{})});
+  if(unchanged)validateUnchangedAdapters(history.transactions);
+  persist();
   if(unchanged){console.error('Keeping the verified active adapter unchanged: '+mod.id+'.');continue;}
   if(reuse){
    console.error('Reusing the verified compiled adapter: '+mod.id+'.');

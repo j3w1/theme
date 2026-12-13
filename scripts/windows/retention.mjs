@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { validateUnchangedAdapters } from './unchanged-adapter.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -53,10 +54,10 @@ export function inventory(root) {
   if (!fs.existsSync(directory)) throw Error('Missing backups directory');
   checked(directory, true);
   const owners = new Map();
+  validateUnchangedAdapters(journal.transactions);
   for (const tx of journal.transactions) {
-    if (!Array.isArray(tx.mods)) throw Error('Missing or invalid mods array');
     for (const mod of tx.mods) {
-      if (mod?.before === null && mod.backup === null) continue;
+      if (mod.backup === null) continue;
       if (typeof mod?.backup !== 'string' || !mod.backup) throw Error('Missing required backup');
       if (!path.isAbsolute(mod.backup) || path.dirname(mod.backup) !== directory) {
         throw Error('Export reference outside recovery directory');

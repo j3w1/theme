@@ -26,13 +26,19 @@ repository, copy the [skill](../../skills/windows-theme-update/SKILL.md) to
    installer, in-progress transactions, original values needed for uninstall and
    registered plugin paths. Run `node scripts/windows/retention.mjs` to inspect
    export ownership, retained installers and shared files. Preserve every
-   journal reference. The installer reuses the previous unchanged adapter's
-   export only when its recorded digest and the new export's exact bytes match.
-   It discards only the redundant file created during that operation. Keep
-   historical recovery inputs and report changed or unknown files for review.
-   Offline fixture tests use simulated adapters. A real uninstall requires
-   separate live evidence. The retention command provides file accounting only.
-   Only the official installer Test establishes journal and receipt validity.
+   journal reference. Under the lifecycle lock, an enabled adapter with matching
+   version, source digest, compiled artifact, configuration, saved settings and
+   desired settings needs no mutation or new export. Changed adapters retain
+   independent recovery files. The journal records the verified unchanged
+   state. Both the installer and inventory validate it against prior ownership.
+   Restore -Latest skips that adapter. Uninstall continues through previous
+   transactions. Retained runtimes inspected on the original workstation use
+   the same skip before any adapter import or removal.
+
+   Official Test verifies managed state and compatibility. Inventory checks
+   the presence of referenced exports and compares available digests. Report
+   missing, changed and unknown files separately. Restore -Latest and Uninstall
+   were tested with simulated adapters only. Neither ran on the live workstation.
 6. Update the current result in COVERAGE.md in place. Keep machine admission
    in host.json and compatibility boundaries in COMPATIBILITY.md. For a retired
    host, check other supported hosts, references, generated outputs and tests

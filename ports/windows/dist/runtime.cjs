@@ -90,6 +90,31 @@ function settingsStylerSource(bytes, patch) {
   return Buffer.from(source2);
 }
 
+// scripts/windows/unchanged-adapter.mjs
+var import_node_util = require("node:util");
+var digest2 = (value) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+var object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+function validateUnchangedAdapters(transactions) {
+  const owners = /* @__PURE__ */ new Map();
+  let active;
+  for (const tx of transactions) {
+    if (!Array.isArray(tx.mods)) throw Error("Missing or invalid mods array");
+    for (const mod of tx.mods) {
+      if (mod?.backup != null) continue;
+      if (mod?.before === null && mod.backup === null && !mod.unchanged) continue;
+      const owner = owners.get(mod?.unchangedOwner);
+      const prior = owner?.mods.find((entry) => entry.id === mod.id);
+      const artifacts = prior ? [prior.artifact, ...(prior.restorationReceipts ?? []).map((r) => r.artifact)] : [];
+      const candidates = tx.status === "restored" ? artifacts : artifacts.slice(-1);
+      if (!prior || !owner.id || tx.status !== "restored" && owner !== active || !object(mod.before) || mod.backup !== null || mod.backupSha256 !== null || mod.beforeSourceSha256 !== null || mod.unchanged !== true || mod.reused !== true || typeof mod.sourceId !== "string" || !mod.sourceId || mod.id !== "local@" + mod.sourceId || mod.id !== mod.before.id || mod.id !== mod.artifact?.id || !mod.version || mod.version !== mod.before.version || mod.version !== mod.artifact.version || !digest2(mod.sourceSha256) || mod.sourceSha256 !== prior.sourceSha256 || !digest2(mod.artifact.sha256) || mod.before.config?.disabled !== false || !mod.before.config.libraryFileName || !(0, import_node_util.isDeepStrictEqual)(mod.before.config, mod.artifact.config) || !candidates.some((compiled) => object(compiled?.config) && (0, import_node_util.isDeepStrictEqual)(mod.artifact, { ...compiled, config: { ...compiled.config, disabled: false } })) || !object(mod.settings) || !(0, import_node_util.isDeepStrictEqual)(mod.settings, mod.beforeSettings) || !(0, import_node_util.isDeepStrictEqual)(mod.settings, prior.settings)) {
+        throw Error("Missing required backup or invalid unchanged adapter");
+      }
+    }
+    owners.set(tx.id, tx);
+    if (tx.status === "applied") active = tx;
+  }
+}
+
 // ports/windows/src/settings-arguments.mjs
 var WINDOWS_COMMAND_LINE_BUDGET = 3e4;
 var argumentCost = (value) => 2 * String(value).length + 3;
@@ -121,7 +146,7 @@ var import_node_fs2 = __toESM(require("node:fs"), 1);
 var import_node_path2 = __toESM(require("node:path"), 1);
 var import_node_crypto3 = __toESM(require("node:crypto"), 1);
 var import_node_child_process = require("node:child_process");
-var import_node_util = require("node:util");
+var import_node_util2 = require("node:util");
 
 // node_modules/jsonc-parser/lib/esm/impl/scanner.js
 function createScanner(text, ignoreTrivia = false) {
@@ -831,10 +856,10 @@ function parse(text, errors = [], options = ParseOptions.DEFAULT) {
   }
   const visitor = {
     onObjectBegin: () => {
-      const object = {};
-      onValue(object);
+      const object2 = {};
+      onValue(object2);
       previousParents.push(currentParent);
-      currentParent = object;
+      currentParent = object2;
       currentProperty = null;
     },
     onObjectProperty: (name) => {
@@ -1546,7 +1571,7 @@ if (args.restoreColorizationIntensity && action !== "Restore") throw Error("Colo
 if (process.platform !== "win32" && !fixture) throw Error("Run on native Windows.");
 var read = (p) => import_node_fs2.default.readFileSync(safe(p), "utf8");
 var json = (p) => JSON.parse(read(p).replace(/^\uFEFF/, ""));
-var eq = import_node_util.isDeepStrictEqual;
+var eq = import_node_util2.isDeepStrictEqual;
 var root = fixture ? import_node_path2.default.join(state, "fixture") : process.env.LOCALAPPDATA;
 var settings = json(import_node_path2.default.join(source, "dist/windows-settings.json"));
 var v = settings.values;
@@ -1572,6 +1597,7 @@ if (mutating) {
 var journalInput = import_node_fs2.default.existsSync(journal) ? import_node_fs2.default.readFileSync(safe(journal)) : null;
 var history = journalInput ? JSON.parse(journalInput.toString("utf8").replace(/^\uFEFF/, "")) : { schemaVersion: 1, transactions: [] };
 if (![1, 2].includes(history.schemaVersion) || !Array.isArray(history.transactions)) throw Error("Unsupported recovery journal");
+validateUnchangedAdapters(history.transactions);
 if (history.schemaVersion === 1 && ["lockscreenAcceptances", "lifecycleRevision", "lifecycleRuntimeSha256", "lifecycleManifestSha256"].some((key) => Object.hasOwn(history, key))) throw Error("Schema1 journal carries unvalidated capable recovery fields");
 var journalInputSha = journalInput ? sha256Hex(journalInput) : null;
 var opId = (op) => JSON.stringify([op.kind, op.key, op.name, op.path, op.profile, op.member, op.keys]);
@@ -1955,41 +1981,11 @@ function previousManagedMod(tx, id) {
   return history.transactions.slice(0, history.transactions.indexOf(tx)).filter((t) => t.status === "applied").at(-1)?.mods?.find((m) => m.id === id);
 }
 function exportedSourceDigest(file, id) {
-  return sourceDigest(json(file), id);
-}
-function sourceDigest(data, id) {
+  const data = json(file);
   if (data.format !== "windhawk-user-data-v1" || !Array.isArray(data.mods)) return null;
   const mods = data.mods.filter((m) => m.modId === id);
   if (mods.length !== 1 || typeof mods[0].source !== "string") return null;
   return sha256Hex(Buffer.from(mods[0].source.replace(/\r\n/g, "\n")));
-}
-function matchingExport(prior, target, bytes) {
-  if (prior?.unchanged !== true || typeof prior.backup !== "string" || prior.backup === target || import_node_path2.default.dirname(prior.backup) !== import_node_path2.default.dirname(target)) return null;
-  let fd;
-  try {
-    const file = safe(prior.backup);
-    fd = import_node_fs2.default.openSync(file, "r");
-    const identity = import_node_fs2.default.fstatSync(fd, { bigint: true });
-    if (!identity.isFile() || identity.nlink !== 1n || identity.size !== BigInt(bytes.length)) return null;
-    const previous = import_node_fs2.default.readFileSync(fd);
-    if (!previous.equals(bytes) || sha256Hex(previous) !== prior.backupSha256) return null;
-    const stable = () => {
-      try {
-        const now = import_node_fs2.default.lstatSync(safe(file), { bigint: true });
-        return now.isFile() && now.dev === identity.dev && now.ino === identity.ino && now.ctimeNs === identity.ctimeNs && now.mtimeNs === identity.mtimeNs && now.size === identity.size;
-      } catch {
-        return false;
-      }
-    };
-    if (!stable()) return null;
-    const handle = fd;
-    fd = void 0;
-    return { file, stable, close: () => import_node_fs2.default.closeSync(handle) };
-  } catch {
-    return null;
-  } finally {
-    if (fd !== void 0) import_node_fs2.default.closeSync(fd);
-  }
 }
 function sameRestoredConfig(actual, expected) {
   const { libraryFileName: a, ...left } = actual ?? {}, { libraryFileName: b, ...right } = expected ?? {};
@@ -2036,22 +2032,16 @@ function stageMods(tx) {
     if (!import_node_fs2.default.existsSync(src) || sha256Hex(import_node_fs2.default.readFileSync(src)) !== mod.sha256) throw Error(`Missing verified mod source: ${mod.id}`);
     if (wh(["mod", "show", mod.id], true)) throw Error(`An upstream-ID copy of ${mod.id} is already installed. Resolve that duplicate explicitly before staging the pinned local adapter.`);
     const installedId = "local@" + mod.id;
-    const before = wh(["mod", "show", installedId], true);
+    const before = wh(["mod", "show", installedId], true), backup = import_node_path2.default.join(state, "backups", tx.id + "-" + mod.id + ".json");
     const beforeSettings = before ? wh(["mod", "settings", "get", installedId]) : null;
-    const prior = history.transactions.filter((t) => t.status === "applied").at(-1)?.mods?.find((m) => m.id === installedId);
+    const owner = history.transactions.filter((t) => t.status === "applied").at(-1);
+    const prior = owner?.mods?.find((m) => m.id === installedId);
     const reuse = before?.metadata?.version === mod.version && prior?.sourceSha256 === mod.sha256 && eq(beforeSettings, prior.settings) && sameModArtifact(before, compiledReceipt(prior));
     const values = flattenStylerSettings(stylerSettings(json(import_node_path2.default.join(source, "dist", mod.id + ".json")), settings.stylerVariants?.[mod.id], compatibility().startLayout));
     const unchanged = reuse && before.config.disabled === false && Object.entries(values).every(([key, value]) => String((beforeSettings.settings ?? beforeSettings)[key]) === String(value));
-    let backup = null, exportBytes = null;
-    if (before) {
-      const directory = safe(import_node_path2.default.join(state, "backups"));
-      import_node_fs2.default.mkdirSync(directory, { recursive: true });
-      const target = safe(import_node_path2.default.join(directory, tx.id + "-" + mod.id + ".json"));
-      if (import_node_fs2.default.existsSync(target)) throw Error("Export destination already exists");
-      wh(["data", "export", "--out", target, "--mods", installedId, "--no-app-settings", "--offline"]);
-      backup = target;
-      exportBytes = import_node_fs2.default.readFileSync(safe(target));
-    }
+    const needsExport = before && !unchanged;
+    if (before) import_node_fs2.default.mkdirSync(safe(import_node_path2.default.dirname(backup)), { recursive: true });
+    if (needsExport) wh(["data", "export", "--out", backup, "--mods", installedId, "--no-app-settings", "--offline"]);
     tx.mods.push({
       id: installedId,
       sourceId: mod.id,
@@ -2060,29 +2050,15 @@ function stageMods(tx) {
       ...mod.upstreamSourceSha256 ? { upstreamSourceSha256: mod.upstreamSourceSha256 } : {},
       before: before ? { id: before.id, version: before.metadata?.version, config: before.config } : null,
       beforeSettings,
-      backup: before ? backup : null,
-      backupSha256: before ? sha256Hex(exportBytes) : null,
-      beforeSourceSha256: before && prior?.sourceSha256 === sourceDigest(JSON.parse(exportBytes.toString("utf8").replace(/^\uFEFF/, "")), installedId) ? prior.sourceSha256 : null,
+      backup: needsExport ? backup : null,
+      backupSha256: needsExport ? sha256Hex(import_node_fs2.default.readFileSync(safe(backup))) : null,
+      beforeSourceSha256: needsExport && prior?.sourceSha256 === exportedSourceDigest(backup, installedId) ? prior.sourceSha256 : null,
       reused: reuse,
       unchanged,
-      ...unchanged ? { settings: beforeSettings, artifact: modArtifact(before) } : {}
+      ...unchanged ? { unchangedOwner: owner.id, settings: beforeSettings, artifact: modArtifact(before) } : {}
     });
-    const shared = unchanged ? matchingExport(prior, backup, exportBytes) : null;
-    if (shared) {
-      const record = tx.mods.at(-1);
-      try {
-        record.backup = shared.file;
-        persist();
-        if (import_node_fs2.default.readFileSync(safe(backup)).equals(exportBytes) && shared.stable()) {
-          import_node_fs2.default.unlinkSync(safe(backup));
-        } else {
-          record.backup = backup;
-          persist();
-        }
-      } finally {
-        shared.close();
-      }
-    } else persist();
+    if (unchanged) validateUnchangedAdapters(history.transactions);
+    persist();
     if (unchanged) {
       console.error("Keeping the verified active adapter unchanged: " + mod.id + ".");
       continue;
