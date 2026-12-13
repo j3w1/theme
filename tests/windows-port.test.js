@@ -588,6 +588,14 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
   expected['NavigationViewItemBackground'+suffix]=bg;
   expected['NavigationViewItemForeground'+suffix]=fg;
  }
+ const cardLayerBrushes={
+  CardBackgroundFillColorDefaultBrush:'color.surface.default',
+  CardBackgroundFillColorSecondaryBrush:'color.surface.raised',
+  CardStrokeColorDefaultBrush:'color.border.divider',
+  LayerFillColorDefaultBrush:'color.surface.default',
+  LayerOnMicaBaseAltFillColorDefaultBrush:'color.surface.canvas',
+ };
+ Object.assign(expected,cardLayerBrushes);
  assert.deepEqual(settings.resources,expected);
  const mapping=await readJson('ports/windows/mapping.json');
  for(const [key,role]of Object.entries(expected))assert.ok(mapping.mappings[role].includes(settings.id+'.resource.'+key));
@@ -595,8 +603,16 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
   const payload=await readJson('ports/windows/dist/'+mod.id+'.json');
   const actual=Object.fromEntries(payload.themeResourceVariables.map(v=>v.split('=')));
   assert.equal(Object.keys(actual).length,payload.themeResourceVariables.length,'Duplicate resource aliases');
-  for(const [key,role]of Object.entries({...host.resources,...(mod.id===settings.id?expected:{})}))
+  const expectedResources={...host.resources,...(mod.id===settings.id?expected:mod.resources??{})};
+  assert.equal(Object.keys(actual).length,Object.keys(expectedResources).length,'Unexpected resource count in '+mod.id);
+  for(const [key,role]of Object.entries(expectedResources))
    assert.equal(actual[key],windowsStyleValue(key,{type:tokens[role].type,resolved:tokens[role].value}));
+  if(mod.id===settings.id){
+   for(const [key,role]of Object.entries(cardLayerBrushes))
+    assert.equal(actual[key],windowsStyleValue(key,{type:tokens[role].type,resolved:tokens[role].value}),'Missing or mismatched Settings brush '+key);
+   assert.equal(payload.theme,'');
+   assert.equal(payload.controlStyles.length,host.menuTargets.length+settings.targets.length);
+  }
   if(mod.id!==settings.id){
    if(!['windows-11-notification-center-styler','windows-11-taskbar-styler'].includes(mod.id))assert.equal(mod.resources,undefined);
    for(const key of Object.keys(expected))
