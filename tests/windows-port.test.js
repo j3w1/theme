@@ -1397,6 +1397,49 @@ test('lock-screen consent Plan and Update never print synthetic image bytes on e
  for(const action of ['Plan','Update']){const r=f.ok(action,args);assert.ok(!r.stdout.includes(f.chosen.value));assert.ok(!r.stderr.includes(f.chosen.value));}
 });
 
+function uninstallRetentionFixture(base, args) {
+ if (!fs.existsSync(path.join(base.state, 'journal.json'))) return;
+ const history = base.journal();
+ const accepted = history.lockscreenAcceptances?.some(r => r.status === 'committed');
+ // lockChoiceFixture changes the synthetic image before Update accepts it.
+ if (!accepted) {
+  const applied = history.transactions.find(tx => tx.status === 'applied');
+  const lock = applied?.operations.find(op => op.kind === 'lockscreen' && op.applied);
+  if (lock) write(path.join(base.state, 'fixture/lockscreen.json'), lock.after);
+ }
+ base.ok('Uninstall', args);
+}
+
+test('retention cleanup restores the applied fixture image on early failure', t => {
+ const base = windhawkFixture(t, 'protocol');
+ const failure = Error('prepare interrupted');
+ assert.throws(() => {
+  try {
+   lockChoiceFixture(t, true, base);
+   throw failure;
+  } finally {
+   uninstallRetentionFixture(base, base.args);
+  }
+ }, error => error === failure);
+ assert.ok(base.journal().transactions.every(tx => tx.status === 'restored'));
+ assert.deepEqual(base.db(), { appSettings: { disableUpdateCheck: false } });
+});
+
+test('retention cleanup after Update rollback leaves no fixture ownership', t => {
+ const base = windhawkFixture(t, 'protocol');
+ let args = base.args;
+ try {
+  const f = lockChoiceFixture(t, true, base);
+  args = f.prepare();
+  const result = f.run('Update', { ...args, ...f.consent(), failAfter: 1 });
+  assert.notEqual(result.status, 0);
+  assert.equal(f.journal().lockscreenAcceptances[0].status, 'rolledback');
+ } finally {
+  uninstallRetentionFixture(base, args);
+ }
+ assert.ok(base.journal().transactions.every(tx => tx.status === 'restored'));
+});
+
 test('retention report validates accounting against a tested Full schema two installation', t => {
  const local = fs.realpathSync(scratchDirSync(t, 'retention-cli-'));
  const base = windhawkFixture(t, 'protocol', path.join(local, 'j3w1-theme', 'windows'));
@@ -1445,7 +1488,7 @@ test('retention report validates accounting against a tested Full schema two ins
   try {
    if (original) fs.writeFileSync(journal, original);
   } finally {
-   if (fs.existsSync(journal)) base.ok('Uninstall', args);
+   uninstallRetentionFixture(base, args);
   }
  }
 });
