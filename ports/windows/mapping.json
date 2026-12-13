@@ -1211,7 +1211,13 @@
       "windows-11-notification-center-styler | Border#AcrylicBorder | Background",
       "windows-11-notification-center-styler | Border#ItemOpaquePlating | Background",
       "windows-11-settings-styler.resource.CardBackgroundFillColorDefaultBrush",
-      "windows-11-settings-styler.resource.LayerFillColorDefaultBrush"
+      "windows-11-settings-styler.resource.LayerFillColorDefaultBrush",
+      "windows-11-settings-styler | SystemSettings.View.CardView | Background",
+      "windows-11-settings-styler | SystemSettings.View.CardView > StackPanel#BackgroundStackPanel | Background",
+      "windows-11-settings-styler | SystemSettings.View.RecommendedCard | Background",
+      "windows-11-settings-styler | SystemSettings.View.EntityItem | Background",
+      "windows-11-settings-styler | SystemSettings.View.ExpanderToggleButton#ContainerButton | Background",
+      "windows-11-settings-styler | SystemSettings.View.ExpandItemsControl | Background"
     ],
     "color.surface.input": [
       "windhawk.resource.ControlFillColorDefault",
@@ -2016,7 +2022,13 @@
       "windows-11-notification-center-styler | Grid#SystemItemsContainer > Rectangle | Fill",
       "windows-11-notification-center-styler | JumpViewUI.JumpListListViewItem > Grid#LayoutRoot > ContentPresenter#ContentPresenter > Grid#LayoutRoot > Rectangle | Fill",
       "windows-11-settings-styler.resource.NavigationViewItemSeparatorForeground",
-      "windows-11-settings-styler.resource.CardStrokeColorDefaultBrush"
+      "windows-11-settings-styler.resource.CardStrokeColorDefaultBrush",
+      "windows-11-settings-styler | SystemSettings.View.CardView | BorderBrush",
+      "windows-11-settings-styler | SystemSettings.View.CardView > StackPanel#BackgroundStackPanel | BorderBrush",
+      "windows-11-settings-styler | SystemSettings.View.RecommendedCard | BorderBrush",
+      "windows-11-settings-styler | SystemSettings.View.EntityItem | BorderBrush",
+      "windows-11-settings-styler | SystemSettings.View.ExpanderToggleButton#ContainerButton | BorderBrush",
+      "windows-11-settings-styler | SystemSettings.View.ExpandItemsControl | BorderBrush"
     ],
     "color.interaction.scrollbar.thumb": [
       "nativeExplorer.scrollbar",

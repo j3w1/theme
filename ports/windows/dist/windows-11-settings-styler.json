@@ -332,6 +332,48 @@
         "Background@PressedSelected=#531310",
         "CornerRadius=0"
       ]
+    },
+    {
+      "target": "SystemSettings.View.CardView",
+      "styles": [
+        "Background=#0d0707",
+        "BorderBrush=#482b2b"
+      ]
+    },
+    {
+      "target": "SystemSettings.View.CardView > StackPanel#BackgroundStackPanel",
+      "styles": [
+        "Background=#0d0707",
+        "BorderBrush=#482b2b"
+      ]
+    },
+    {
+      "target": "SystemSettings.View.RecommendedCard",
+      "styles": [
+        "Background=#0d0707",
+        "BorderBrush=#482b2b"
+      ]
+    },
+    {
+      "target": "SystemSettings.View.EntityItem",
+      "styles": [
+        "Background=#0d0707",
+        "BorderBrush=#482b2b"
+      ]
+    },
+    {
+      "target": "SystemSettings.View.ExpanderToggleButton#ContainerButton",
+      "styles": [
+        "Background=#0d0707",
+        "BorderBrush=#482b2b"
+      ]
+    },
+    {
+      "target": "SystemSettings.View.ExpandItemsControl",
+      "styles": [
+        "Background=#0d0707",
+        "BorderBrush=#482b2b"
+      ]
     }
   ],
   "themeResourceVariables": [

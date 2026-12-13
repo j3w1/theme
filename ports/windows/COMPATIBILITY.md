@@ -113,7 +113,15 @@ and hashes and fail closed (refuse):
    `LayerFillColorDefaultBrush`, `LayerOnMicaBaseAltFillColorDefaultBrush`) are
    added on the hypothesis from the investigation; visual effect on the Home
    cards is to be confirmed live on z11, and 26300.10253 Settings Home remains
-   unaccepted until then.
+   unaccepted until then. Targeted Settings `controlStyles` probes (each using
+   `color.surface.default` / `color.border.divider`; live confirmation on z11
+   decides whether each stays):
+   - `SystemSettings.View.CardView`: unconfirmed probe for surface (a) Home Recommended settings card container; live confirmation on z11 decides whether it stays.
+   - `SystemSettings.View.CardView > StackPanel#BackgroundStackPanel`: unconfirmed probe for surface (a) Home `CardView` header/subtitle background panel based on log order only; live confirmation on z11 decides whether it stays.
+   - `SystemSettings.View.RecommendedCard`: unconfirmed probe for surface (a) Home Recommended settings card control; live confirmation on z11 decides whether it stays.
+   - `SystemSettings.View.EntityItem`: unconfirmed probe for surface (b) Colors Transparency row (and non-button entity rows in surface (c)); live confirmation on z11 decides whether it stays.
+   - `SystemSettings.View.ExpanderToggleButton#ContainerButton`: unconfirmed probe for surface (c) Colors accent-colour expander header container; live confirmation on z11 decides whether it stays.
+   - `SystemSettings.View.ExpandItemsControl`: unconfirmed probe for surface (c) Colors accent-colour expander group body container; live confirmation on z11 decides whether it stays.
 5. Application runtimes on 26300.10248/10251/10253 remain **measured-only, not
    admitted**: `WindowsAppRuntime.2 2.7.2.0` (observed vs pinned `2.7.0.0`,
    so `j3w1-notepad-chrome` and `j3w1-paint-chrome` refuse),
