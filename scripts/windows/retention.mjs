@@ -54,7 +54,7 @@ export function inventory(root) {
   if (!fs.existsSync(directory)) throw Error('Missing backups directory');
   checked(directory, true);
   const owners = new Map();
-  validateUnchangedAdapters(journal.transactions);
+  validateUnchangedAdapters(journal.transactions, root, { accounting: true });
   for (const tx of journal.transactions) {
     for (const mod of tx.mods) {
       if (mod.backup === null) continue;

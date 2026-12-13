@@ -26,13 +26,18 @@ repository, copy the [skill](../../skills/windows-theme-update/SKILL.md) to
    installer, in-progress transactions, original values needed for uninstall and
    registered plugin paths. Run `node scripts/windows/retention.mjs` to inspect
    export ownership, retained installers and shared files. Preserve every
-   journal reference. Under the lifecycle lock, an enabled adapter with matching
+   journal reference. The installer reads an offline export into memory and
+   compares its source, version and settings with the managed installation.
+   Under the lifecycle lock, an enabled adapter with matching
    version, source digest, compiled artifact, configuration, saved settings and
    desired settings needs no mutation or new export. Changed adapters retain
-   independent recovery files. The journal records the verified unchanged
+   independent recovery files written from that snapshot. Source drift or an
+   inconsistent snapshot stops the update. The journal records the verified unchanged
    state. Both the installer and inventory validate it against prior ownership.
    Restore -Latest skips that adapter. Uninstall continues through previous
-   transactions. Retained runtimes inspected on the original workstation use
+   transactions. When offline recovery recompiles an adapter, validation uses
+   its original compilation for historical ownership and its latest receipt for
+   current checks. Retained runtimes inspected on the original workstation use
    the same skip before any adapter import or removal.
 
    Official Test verifies managed state and compatibility. Inventory checks
