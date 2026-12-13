@@ -50,7 +50,8 @@ export function inventory(root) {
     throw Error('Unsettled or unsupported recovery state');
   }
   const directory = path.join(root, 'backups');
-  if (fs.existsSync(directory)) checked(directory, true);
+  if (!fs.existsSync(directory)) throw Error('Missing backups directory');
+  checked(directory, true);
   const owners = new Map();
   for (const tx of journal.transactions) {
     if (!Array.isArray(tx.mods)) throw Error('Missing or invalid mods array');
@@ -69,7 +70,7 @@ export function inventory(root) {
       owners.set(key, { tx, mod, references: (owner?.references ?? 0) + 1 });
     }
   }
-  const names = fs.existsSync(directory) ? fs.readdirSync(directory) : [];
+  const names = fs.readdirSync(directory);
   const present = new Set(names.map(name => path.join(directory, name).toLowerCase()));
   for (const [key, owner] of owners) {
     if (!present.has(key)) throw Error('Missing referenced export: ' + path.basename(owner.mod.backup));
