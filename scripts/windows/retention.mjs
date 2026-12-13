@@ -38,8 +38,12 @@ export function inventory(root) {
     for (const mod of tx.mods ?? []) {
       if (!mod.backup) continue;
       const key = path.resolve(mod.backup).toLowerCase();
-      if (owners.has(key)) throw Error('Duplicate export reference');
-      owners.set(key, { tx, mod });
+      const owner = owners.get(key);
+      if (owner && (owner.tx === tx || owner.mod.id !== mod.id ||
+          !mod.backupSha256 || owner.mod.backupSha256 !== mod.backupSha256)) {
+        throw Error('Duplicate export reference with ambiguous ownership');
+      }
+      owners.set(key, { tx, mod, references: (owner?.references ?? 0) + 1 });
     }
   }
   const names = fs.existsSync(directory) ? fs.readdirSync(directory) : [];
@@ -52,6 +56,7 @@ export function inventory(root) {
     if (mod.backupSha256 && digest(fs.readFileSync(file)) !== mod.backupSha256) {
       return { name, size, reason: 'content changed' };
     }
+    if (owner.references > 1) return { name, size, reason: 'shared recovery', references: owner.references };
     return { name, size, reason: mod.unchanged === true ? 'referenced unchanged export' : 'preserve recovery' };
   });
   return {
