@@ -10,9 +10,9 @@ name: ci
 # list reporter, so it can never publish a partial evidence matrix.
 #
 # A push to main that changes the site runs the whole matrix with evidence:
-# the browser suite in parallel shards merged into one evidence report, the
-# packed consumers on three engines, then deploy. A push that does not change
-# the site deploys nothing and takes about a minute.
+# the browser suite in parallel shards merged into one evidence report, then
+# deploy. A push that does not change the site deploys nothing and takes about
+# a minute.
 #
 # release-gate is the only required check. It recomputes the plan and checks
 # that every job ran exactly when the plan said it should, and passed.

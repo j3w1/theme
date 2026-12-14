@@ -162,7 +162,7 @@
       "site": true
     },
     {
-      "why": "The package is proven by the packed consumers on three engines.",
+      "why": "The package is proven by sources, unit tests, build, smoke and page browser checks.",
       "paths": [
         "packages/ui/**",
         "tests/ui/**",
