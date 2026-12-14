@@ -9,7 +9,6 @@ websites, apps, editors, terminals and native theme formats. It publishes:
 
 - a design-system portal: **https://j3w1.github.io/theme/**;
 - the complete static specification: **https://j3w1.github.io/theme/reference/**;
-- an independently written [Vue demo](https://j3w1.github.io/theme/demo/);
 - machine-readable exports for agents, the official `@j3w1/ui` web package and
   ready-made application themes.
 
@@ -108,8 +107,7 @@ and rollback; declared status and import evidence are under
 
 **Build a web app.** Use the official `@j3w1/ui` package: all 68 inventory
 entries as native HTML, typed Custom Elements, per-component imports and
-complete copy distributions. [`docs/ui-consumption.md`](docs/ui-consumption.md)
-covers the package, copy and native mapping routes. For the official
+complete copy distributions. For the official
 implementations, read `packages/ui/dist/index.json`, then the
 `contracts/<id>.json` and `examples/<id>.json` you need; the installed
 `j3w1-ui kit` command prepares bounded framework, package, copy or mapping
@@ -166,50 +164,22 @@ the palette came from, and the three profiles (`default`, `heritage-ansi`,
 - **Specification:** [identity](spec/identity.md),
   [foundations](spec/foundations.md), [accessibility](spec/accessibility.md),
   [portability](spec/portability.md), the [decision log](spec/decisions.md),
-  [form patterns](spec/form-patterns.md), the
-  [Figma bridge](spec/figma-bridge.md) and one file per component under
+  [form patterns](spec/form-patterns.md) and one file per component under
   `spec/components/`.
 - **Portal tools:** the
-  [component workbench](https://j3w1.github.io/theme/workbench/), the
   [token usage explorer](https://j3w1.github.io/theme/tokens/),
   [standalone recipes](https://j3w1.github.io/theme/recipes/), the
-  [task-kit builder](https://j3w1.github.io/theme/kit/), the
   [release comparison](https://j3w1.github.io/theme/releases/), the
-  [port capability explorer](https://j3w1.github.io/theme/ports/), the
-  [validation and recovery pattern](https://j3w1.github.io/theme/patterns/validation-recovery/),
-  the [form builder](https://j3w1.github.io/theme/builder/) and the
-  [Figma Variables bridge](https://j3w1.github.io/theme/figma/). Each page
-  states its own limits; canonical specimens, normative content and reporting
-  links work without JavaScript.
-- **Implementation:** [`docs/ui-consumption.md`](docs/ui-consumption.md) and
-  [`docs/ui-architecture.md`](docs/ui-architecture.md).
+  [port capability explorer](https://j3w1.github.io/theme/ports/) and the
+  [validation and recovery pattern](https://j3w1.github.io/theme/patterns/validation-recovery/).
+  Each page states its own limits; canonical specimens and normative content
+  work without JavaScript.
 - **Ports:** [`ports/README.md`](ports/README.md) says which guide you need.
-- **History:** [`CHANGELOG.md`](CHANGELOG.md), the decision log and the
-  migration notes for [True Black / Rose](docs/true-black-rose-migration.md)
-  and [rose typography](docs/rose-typography-migration.md).
-- **Contributing:** [`AGENTS.md`](AGENTS.md); `CLAUDE.md` imports it. To change
-  how the theme looks, use [design mode](docs/design-mode.md)
-  (`npm run design`), a working tool, not a gate.
+- **History:** [`CHANGELOG.md`](CHANGELOG.md) and the decision log.
+- **Contributing:** [`AGENTS.md`](AGENTS.md); `CLAUDE.md` imports it.
 
 ## Local commands
 
-Run these from a checkout with full Git history (CI uses `fetch-depth: 0`);
-each tool page above states its limits.
-
-- `npm run task:kit -- --components <ids> --task "<task>" --integration-id <id> --integration-version <n> --out <new-dir>`
-  writes a task kit; `--ref` takes a full commit or release tag, `--mode minimal`
-  omits only the optional recipes. `--out` must be a new directory under an
-  existing, unredirected parent; keep that parent stable while writing (the
-  writer is not an OS sandbox against concurrent changes). The legacy
-  `consumption:kit` refuses an existing directory, so pick a new `--out` for
-  each rerun.
-- `npm run release:compare -- --from <tag|commit> --to <tag|commit> --out <new-dir>`
-  compares two pinned revisions; `--profile` picks one common profile and
-  `--migrations <file>` names explicit role renames. Comparable revisions are
-  the reviewed pins in `site/releases.json`.
-- `npm run parity:private -- --config <file outside the repository>` runs the
-  private parity harness ([protocol](templates/private-parity/README.md)); with
-  no target it prints a not-run record.
 - Browser tests use port 4173; set `PW_PORT` to a free port (for example
   `PW_PORT=4174 npm run test:browser`) when another checkout is testing.
 
@@ -228,8 +198,8 @@ each tool page above states its limits.
 | `site/` | The Astro source of the design-system portal, complete reference and token tools, built to `dist/` and deployed to `/theme/` by CI |
 | `references/` | Pinned provenance, catalogued historical implementations, excerpts, and any reference screenshots with their provenance |
 | `ports/` | One folder per app, each with a manifest, mapping, generated theme file and evidence; Orca, Claude Code and Codex also hold their installer and one guide (`ports/README.md` says which one you need) |
-| `templates/` | Starting points for a port, a component and the fresh-agent consumption task |
-| `tests/` | Source tests, `dist/` tests, browser tests, consumption fixtures |
+| `templates/` | Starting points for a port and a component |
+| `tests/` | Source tests, `dist/` tests, browser tests |
 
 ## Application ports
 
@@ -297,7 +267,7 @@ the sources.
 | `file-browser` | composed | R2 | yes | yes | — |
 | `file-input` | forms-advanced | R1 | yes | yes | — |
 | `filterable-table` | composed | R1 | yes | yes | — |
-| `form-builder` | forms-advanced | L | yes | yes | yes |
+| `form-builder` | forms-advanced | L | yes | yes | — |
 | `i3-window-frame` | composed | R1 | yes | yes | — |
 | `icon-button` | actions | R1 | yes | yes | — |
 | `kbd` | display | R2 | yes | yes | — |

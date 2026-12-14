@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
-import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
+import { readText, repoRoot } from "../scripts/lib/fs.mjs";
 import { git } from "../scripts/tooling/git.mjs";
-import { uiConsumptionGuide, packageReadmeGenerator } from "../scripts/lib/generators.mjs";
 import { luminanceHex } from "../scripts/lib/contrast.mjs";
 
 /* The optional revision reads the same regression inputs from Git, without
@@ -18,19 +17,6 @@ const moduleOf = async file => {
     (_, prefix, quote, relative) => `${prefix}${quote}${new URL(relative, location).href}${quote};`);
   return import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 };
-
-test("R-a: every install and copy command pins the manifest package version", async () => {
-  const guide = await sourceOf("docs/ui-consumption.md");
-  const manifest = await readJson("theme.json");
-  const pins = [...guide.matchAll(/(?:@j3w1\/ui@|j3w1-ui-)(\d+\.\d+\.\d+)/g)].map(match => match[1]);
-  assert.equal(pins.length, 4);
-  assert.deepEqual(pins, Array(4).fill(manifest.version));
-  const future = uiConsumptionGuide(guide, "99.0.0");
-  assert.equal([...future.matchAll(/99\.0\.0/g)].length, 4);
-  const result = await packageReadmeGenerator.run({ check: true, manifest: { ...manifest, version: "99.0.0" } });
-  assert.ok(result.changed.includes("docs/ui-consumption.md"), "check mode detects command drift in the source guide");
-  assert.ok(result.changed.includes("packages/ui/README.md"));
-});
 
 test("R-l: encoded port brightness keeps its bytes and is named separately from WCAG luminance", async () => {
   const helpers = await moduleOf("scripts/lib/port-artifacts.mjs");

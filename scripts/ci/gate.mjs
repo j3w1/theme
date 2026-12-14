@@ -27,7 +27,6 @@ const expected = {
   "windows-native": cheap,
   build: has("build"),
   browser: plan.shards.length > 0,
-  consumers: has("consumers"),
   evidence: plan.matrix,
 };
 for (const [job, want] of Object.entries(expected)) {

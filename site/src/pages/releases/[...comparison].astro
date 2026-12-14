@@ -46,7 +46,7 @@ const models = PREVIEW_IDS.map((component) => {
     <div><dt>After</dt><dd><code>{report.to.revision}</code> · version {report.to.version ?? "unknown"} · {report.to.profileStatus ?? "unknown"}</dd></div>
     <div><dt>Evidence formats</dt><dd>Contract {report.from.contractSchemaVersion ?? "unsupported"} → {report.to.contractSchemaVersion ?? "unsupported"}; execution schema {report.from.evidenceSchemaVersion ?? "unavailable"} → {report.to.evidenceSchemaVersion ?? "unavailable"}; shared renderer {report.rendererVersion}.</dd></div>
     <div><dt>Semantic comparison</dt><dd>{report.semanticStatus}; {report.changes.length} recorded changes.</dd></div>
-    <div><dt>Visual execution</dt><dd>Not run by this report. <a class="link" href={withBase("verification/")}>Recorded browser evidence</a> has its own scope and digests.</dd></div>
+    <div><dt>Visual execution</dt><dd>Not run by this report. Recorded browser evidence has its own scope and digests.</dd></div>
   </dl>
   <section class="site-section">
     <h2>Historical availability</h2>

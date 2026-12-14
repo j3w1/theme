@@ -22,8 +22,7 @@ bundles are also supported.
 Choose `copy` to own the full source, or `mapping` for a host the package does
 not fit; native hosts need mapping mode. Kits include the canonical contracts,
 their dependency closure and the shared accessibility/identity rules; they do
-not declare your app verified. `docs/ui-consumption.md` has the exact
-installation, framework binding and runtime checks. Until npm publication (an
+not declare your app verified. Until npm publication (an
 owner release action), use the release tarball and its published integrity
 metadata. Canonical mappings keep the lock and deviation workflow below.
 

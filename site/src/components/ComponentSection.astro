@@ -9,7 +9,6 @@ import StateMatrix from "./StateMatrix.astro";
 import ContrastReport from "./ContrastReport.astro";
 import { splitVariants } from "../../../scripts/lib/spec.mjs";
 import { RECIPE_IDS } from "../../../schemas/recipe.mjs";
-import { PREVIEW_IDS } from "../../../schemas/playground.mjs";
 
 interface Props {
   entry: any;
@@ -44,12 +43,9 @@ const statusTags = [coverage?.specified && "specified", coverage?.demonstrated &
     <nav class="component-links" aria-label={`${c.name} specification`}>
       <a class="link link-standalone" data-legacy-target href={`${destination}#${anchors.component(c.id)}`}>Full specification →</a>
       <a class="link" id={anchors.states(c.id)} data-legacy-target href={`${destination}#${anchors.states(c.id)}`}>State matrix</a>
-      {PREVIEW_IDS.includes(c.id) && <a class="link" id={anchors.workbench(c.id, "embedded")} data-legacy-target href={`${destination}#${anchors.workbench(c.id, "embedded")}`}>Live controls</a>}
       {headings.map((heading: { slug: string; text: string }) => <a class="link" id={heading.slug} data-legacy-target href={`${destination}#${heading.slug}`}>{heading.text}</a>)}
     </nav>
   </> : <>
-  <p><a href={withBase(`report/?component=${encodeURIComponent(c.id)}`)}>Report an issue with this component</a></p>
-  {PREVIEW_IDS.includes(c.id) && <div class="workbench-entry"><p><a href={withBase(`workbench/${c.id}/`)}>Open component workbench</a> <button type="button" class="button button-secondary js-only" data-workbench-open={withBase(`workbench/${c.id}/`)} aria-controls={anchors.workbench(c.id, "embedded")} aria-expanded="false">Open live controls here</button></p><div id={anchors.workbench(c.id, "embedded")} data-workbench-slot></div></div>}
   {RECIPE_IDS.includes(c.id) && <p><a href={withBase(`recipes/${c.id}/`)}>View source and copy recipe</a> · <a href={withBase(`exports/recipes/${c.id}/example.html`)} download>Download standalone example</a>{c.id === "dialog" && " — visual-only; modal behavior is host-owned."}</p>}
 
   <div class="block">
@@ -101,7 +97,6 @@ const statusTags = [coverage?.specified && "specified", coverage?.demonstrated &
     <p>
       <a href={withBase(`exports/components/${c.id}.json`)}>Component JSON</a> ·
       <a href={withBase(`exports/components/${c.id}.brief.txt`)}>Implementation brief</a> ·
-      <a href={withBase(`kit/?components=${c.id}`)}>Build a task kit</a> ·
       <button type="button" class="button button-secondary js-only" data-copy-brief={withBase(`exports/components/${c.id}.brief.txt`)}>Copy implementation brief</button>
     </p>
     {c.related.length > 0 && <p>Related: {c.related.map((r: string) => <><a href={withBase(`components/${r}/#${anchors.component(r)}`)}><code>{r}</code></a> </>)}</p>}

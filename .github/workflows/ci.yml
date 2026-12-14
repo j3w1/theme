@@ -51,7 +51,6 @@ jobs:
       checks: ${{ steps.plan.outputs.checks }}
       build: ${{ steps.plan.outputs.build }}
       smoke: ${{ steps.plan.outputs.smoke }}
-      consumers: ${{ steps.plan.outputs.consumers }}
       browser: ${{ steps.plan.outputs.browser }}
       shards: ${{ steps.plan.outputs.shards }}
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -407,43 +406,11 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
 
-  consumers:
-    needs: select
-    if: needs.select.outputs.consumers == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - uses: ./.github/actions/playwright
-        with:
-          browsers: chromium firefox webkit
-      - name: Install packed HTML, Vue, React, Astro and copy consumers
-        run: npm run ui:consumers
-      - name: Cross-browser native forms, lifecycle, keyboard and complete copy flows
-        run: npm run test:ui
-      - name: Record package, fixture and protocol identities
-        run: npm run ui:report
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ui-consumer-evidence
-          path: .cache/ui-evidence/report.json
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: ui-consumer-failures
-          path: .cache/ui-evidence/
-          include-hidden-files: true
-
   # The deployment path only: one evidence report from every shard, checked
   # against the unchanged specimens, then the Pages artifact.
   evidence:
-    needs: [select, checks, build, browser, consumers]
-    if: needs.select.outputs.matrix == 'true' && !cancelled() && needs.checks.result == 'success' && needs.build.result == 'success' && needs.browser.result == 'success' && needs.consumers.result == 'success'
+    needs: [select, checks, build, browser]
+    if: needs.select.outputs.matrix == 'true' && !cancelled() && needs.checks.result == 'success' && needs.build.result == 'success' && needs.browser.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -459,10 +426,6 @@ jobs:
         with:
           name: site-dist
           path: dist
-      - uses: actions/download-artifact@v8
-        with:
-          name: ui-consumer-evidence
-          path: .cache/ui-evidence
       - uses: actions/download-artifact@v8
         with:
           pattern: blob-report-*
@@ -482,26 +445,12 @@ jobs:
           CI: "1"
       - name: The evidence records every configured test in every project
         run: node scripts/ci/evidence-complete.mjs
-      - name: Publish execution report alongside unchanged specimens
-        run: npm run verification:report
-      - name: Validate report, evidence and immutable specimen digest
-        run: npm run verification:check
-      - name: Publish matching packed-consumer evidence
-        run: npm run ui:publish-evidence
-      - uses: ./.github/actions/playwright
-        with:
-          browsers: chromium
-      - name: Report keyboard, filtering and no-JS checks
-        run: npm run test:verification
-        env:
-          CI: "1"
       - uses: actions/upload-artifact@v7
         if: success()
         with:
           name: verification-evidence
           path: |
             test-results/evidence*.json
-            dist/verification/
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v5
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -517,7 +466,7 @@ jobs:
           if-no-files-found: ignore
 
   release-gate:
-    needs: [select, checks, windows-port, windows-lockscreen, windows-install, windows-native, build, browser, consumers, evidence]
+    needs: [select, checks, windows-port, windows-lockscreen, windows-install, windows-native, build, browser, evidence]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 3

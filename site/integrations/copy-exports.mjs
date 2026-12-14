@@ -20,7 +20,6 @@ export default function copyExports() {
         const out = fileURLToPath(dir);
         await copyDir(path.join(repoRoot, "exports"), path.join(out, "exports"));
         await copyDir(path.join(repoRoot, "packages/ui/dist"), path.join(out, "ui"));
-        await copyDir(path.join(repoRoot, "apps/demo/dist"), path.join(out, "demo"));
         const release = await readJson(".cache/packages/release.json");
         await fs.mkdir(path.join(out, "downloads"), { recursive: true });
         await fs.copyFile(path.join(repoRoot, ".cache/packages", release.file), path.join(out, "downloads", release.file));

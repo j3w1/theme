@@ -337,7 +337,6 @@ export const buildLlms = ({ manifest }) => {
     `- [Manifest](${raw}theme.json): profiles, entry points, export paths`,
       `- [Compact spec](${raw}exports/theme.compact.md): approved values, state rules, ten component briefs`,
       `- [Implementation index](${raw}packages/ui/dist/index.json): bounded discovery for all 68 official implementations`,
-      `- [Consumption guide](${raw}docs/ui-consumption.md): package, copy and mapping modes in HTML, Vue, React and Astro`,
       `- [Implementation manifest](${raw}packages/ui/dist/manifest.json): APIs, dependency closures, copy file digests and canonical links; actual execution evidence is separate`,
     "",
     "## Data",

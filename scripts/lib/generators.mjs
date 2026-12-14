@@ -285,36 +285,6 @@ export const readmeGenerator = {
   },
 };
 
-/* packages/ui/README.md is the npm package's front page and
-   docs/ui-consumption.md is the guide the site renders at /implement/. The
-   guide is the one source; the package README is its generated copy. */
-export const PACKAGE_README = "packages/ui/README.md";
-export const packageReadmeOf = (guide) => `<!-- Generated from docs/ui-consumption.md by npm run generate; edit that file. -->\n\n${guide}`;
-
-export const uiConsumptionGuide = (guide, version) => {
-  const commands = {
-    "ui-install": `npm install --save-exact @j3w1/ui@${version}`,
-    "ui-tarball": `npm install --save-exact ./j3w1-ui-${version}.tgz`,
-    "ui-copy": `npx --package=@j3w1/ui@${version} j3w1-ui copy dialog --out ./vendor/j3w1/dialog\nnpx --package=@j3w1/ui@${version} j3w1-ui kit --components text-field,button,dialog --out ./vendor/j3w1/task`,
-  };
-  for (const [name, command] of Object.entries(commands)) {
-    guide = replaceMarkerBlock(guide, name, "```sh\n" + command + "\n```");
-  }
-  return guide;
-};
-
-export const packageReadmeGenerator = {
-  name: "package README",
-  async run({ check, manifest }) {
-    const changed = [];
-    const files = [];
-    const guide = uiConsumptionGuide(await readText("docs/ui-consumption.md"), manifest.version);
-    await write("docs/ui-consumption.md", guide, { check, changed, files });
-    await write(PACKAGE_README, packageReadmeOf(guide), { check, changed, files });
-    return { files, changed };
-  },
-};
-
 export const digestsGenerator = {
   name: "digests",
   async run({ manifest, check }) {
@@ -326,13 +296,4 @@ export const digestsGenerator = {
   },
 };
 
-export const figmaGenerator = {
-  name: "Figma Variables adapter",
-  async run({ manifest, check }) {
-    const files = ["exports/figma/importer.mjs"], changed = [];
-    if (await writeOrCheck(files[0], `// j3w1 theme ${manifest.version}; generated from the independently authored Variables adapter.\n` + await readText("scripts/lib/figma-importer.mjs"), { check })) changed.push(files[0]);
-    return { files, changed };
-  },
-};
-
-export const GENERATORS = [schemasGenerator, tokensGenerator, contrastGenerator, componentsGenerator, patternGenerator, figmaGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, packageReadmeGenerator, { name: "official UI distribution", run: buildUI }, taskInputsGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, { name: "official UI distribution", run: buildUI }, taskInputsGenerator, digestsGenerator];

@@ -12,7 +12,7 @@ const defs = coverageLedger.definitions as Record<string, string>;
 <div class="block" id="coverage-ledger">
   <h3>Coverage ledger</h3>
   <p><em>Specified</em>: {defs.specified}. <em>Demonstrated</em>: {defs.demonstrated}. <em>Test implemented</em>: {defs.testImplemented}. Computed from the sources, never declared.</p>
-  <p>Execution results are separate: <a href={withBase("verification/")}>verification summaries and full matrix</a>. Missing browser or manual evidence is not run.</p>
+  <p>Execution results are recorded separately from the static specification. Missing browser or manual evidence is not run.</p>
   {rows.length === 0 ? (
     <p>No components are specified yet.</p>
   ) : (
@@ -34,7 +34,7 @@ const defs = coverageLedger.definitions as Record<string, string>;
         <tbody>
           {rows.map(([id, c]) => (
             <tr>
-              <td><a href={withBase(`components/${id}/#${anchors.component(id)}`)}><code>{id}</code></a> · <a href={`${withBase("verification/")}#${anchors.verification(id)}`}>evidence</a></td>
+              <td><a href={withBase(`components/${id}/#${anchors.component(id)}`)}><code>{id}</code></a></td>
               <td>{c.family}</td>
               <td>{c.priority}</td>
               <td>{c.specified ? <span class="status-pass">yes</span> : "—"}</td>

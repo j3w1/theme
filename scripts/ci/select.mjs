@@ -30,7 +30,6 @@ export const CONTROLS = [
   "scripts/ci/**",
   "package.json",
   "package-lock.json",
-  "apps/*/package.json",
   "packages/*/package.json",
   "playwright*.config.mjs",
   "astro.config.mjs",
@@ -145,7 +144,7 @@ export function plan({ registry, event, paths, full = false, reason = null, spec
   }
   if (floor) {
     site = true;
-    for (const p of ["sources", "unit", "unit-install", "unit-install-windows", "build", "smoke", "consumers"]) proofs.add(p);
+    for (const p of ["sources", "unit", "unit-install", "unit-install-windows", "build", "smoke"]) proofs.add(p);
   }
   if (browser.size || floor) proofs.add("build");
   // The deployment path: a push to main that changes the site runs the whole
@@ -153,7 +152,7 @@ export function plan({ registry, event, paths, full = false, reason = null, spec
   const matrix = event === "push" ? site : event === "workflow_dispatch" && floor;
   // The deployment path always validates the sources too, so the evidence job
   // (which needs the checks job) can always run.
-  if (matrix) { proofs.add("sources"); proofs.add("build"); proofs.add("consumers"); }
+  if (matrix) { proofs.add("sources"); proofs.add("build"); }
   const browserSpecs = matrix || floor ? ALL_BROWSER : [...browser].sort();
   const needsBrowser = browserSpecs === ALL_BROWSER || browserSpecs.length > 0;
   // Playwright shards in contiguous blocks, which here is one project per
@@ -225,7 +224,6 @@ function main(argv) {
       checks: String(CHEAP.some(has)),
       build: String(has("build")),
       smoke: String(has("smoke")),
-      consumers: String(has("consumers")),
       browser: String(result.shards.length > 0),
       shards: JSON.stringify(result.shards),
       matrix: String(result.matrix),

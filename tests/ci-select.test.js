@@ -56,7 +56,6 @@ test("a component change on a pull request runs its spec and the page-wide check
   const p = run("pull_request", ["spec/components/button.md", "site/src/styles/components/button.css"]);
   assert.deepEqual(p.browser, ["components/button", "hex-swatches", "page", "spec-tables"]);
   assert.ok(p.proofs.includes("build") && p.proofs.includes("smoke"));
-  assert.ok(!p.proofs.includes("consumers"));
   assert.deepEqual(p.shards, ["all:1/1"]);
   assert.equal(p.matrix, false);
 });
@@ -72,15 +71,14 @@ test("the same component change on main runs the whole matrix and deploys", () =
   assert.equal(p.deploy, true);
   assert.equal(p.browser, "all");
   assert.deepEqual(p.shards, FULL_SHARDS);
-  assert.ok(p.proofs.includes("consumers"));
 });
 
 test("a broad rule is a floor: an unclaimed path or a control file runs everything", () => {
-  for (const file of ["tokens/semantic.tokens.json", "scripts/lib/exports.mjs", "package-lock.json", "apps/demo/package.json", "packages/ui/package.json", ".github/workflows/ci.yml", "scripts/ci/proofs.json"]) {
+  for (const file of ["tokens/semantic.tokens.json", "scripts/lib/exports.mjs", "package-lock.json", "packages/ui/package.json", ".github/workflows/ci.yml", "scripts/ci/proofs.json"]) {
     const p = run("pull_request", [file]);
     assert.equal(p.floor, true, file);
     assert.equal(p.browser, "all", file);
-    for (const proof of ["sources", "unit", "unit-install", "unit-install-windows", "build", "smoke", "consumers"]) assert.ok(p.proofs.includes(proof), `${file}: ${proof}`);
+    for (const proof of ["sources", "unit", "unit-install", "unit-install-windows", "build", "smoke"]) assert.ok(p.proofs.includes(proof), `${file}: ${proof}`);
   }
 });
 
@@ -111,9 +109,9 @@ test("Telegram publisher sources require source and unit proofs; published artif
 });
 
 test("the plan hash is stable and covers the decision", () => {
-  const a = run("pull_request", ["docs/design-mode.md"]);
-  const b = run("pull_request", ["docs/design-mode.md"]);
-  const c = run("push", ["docs/design-mode.md"]);
+  const a = run("pull_request", ["docs/ci.md"]);
+  const b = run("pull_request", ["docs/ci.md"]);
+  const c = run("push", ["docs/ci.md"]);
   assert.equal(a.planHash, b.planHash);
   assert.notEqual(a.planHash, c.planHash);
 });
@@ -121,7 +119,7 @@ test("the plan hash is stable and covers the decision", () => {
 test("release-gate refuses a skipped selected job and a plan that does not recompute", () => {
   const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   const planJson = execFileSync("node", ["scripts/ci/select.mjs", "--event", "workflow_dispatch", "--head", head], { encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: "", GITHUB_STEP_SUMMARY: "" } });
-  const good = { select: { result: "success" }, checks: { result: "success" }, "windows-port": { result: "success" }, "windows-lockscreen": { result: "success" }, "windows-install": { result: "success" }, "windows-native": { result: "success" }, build: { result: "success" }, browser: { result: "success" }, consumers: { result: "success" }, evidence: { result: "success" } };
+  const good = { select: { result: "success" }, checks: { result: "success" }, "windows-port": { result: "success" }, "windows-lockscreen": { result: "success" }, "windows-install": { result: "success" }, "windows-native": { result: "success" }, build: { result: "success" }, browser: { result: "success" }, evidence: { result: "success" } };
   const gate = (needs, planText = planJson) => {
     try {
       execFileSync("node", ["scripts/ci/gate.mjs"], { encoding: "utf8", stdio: "pipe", env: { ...process.env, NEEDS: JSON.stringify(needs), PLAN: planText } });
@@ -232,7 +230,7 @@ test("a file that browser specs import runs those specs and counts as a site cha
   assert.equal(push.site, true);
   assert.equal(push.deploy, true);
   const helper = run("pull_request", ["tests/ui/choice-helper.mjs"]);
-  for (const spec of ["portal", "usage", "workbench"]) assert.ok(helper.browser.includes(spec), spec);
+  for (const spec of ["portal", "usage"]) assert.ok(helper.browser.includes(spec), spec);
 });
 
 test("the import graph only adds: an unclaimed imported file still runs everything", () => {
