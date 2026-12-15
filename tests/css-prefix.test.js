@@ -229,17 +229,58 @@ const checkSelectorList = (selectorList, layer, violations, context = "selector"
   }
 };
 
-/* Validates a shipped @j3w1/ui stylesheet:
-   - Every rule and @scope lives inside a j3.* cascade layer (no unlayered rules).
-   - Inside @layer j3.tokens, only :root and [data-profile]/[data-density] token
-     scopes appear (no class or element selectors).
-   - Inside @layer j3.base and @layer j3.components (and any other non-token layer),
-     every rule selector and @scope root/limit selector carries a .j3-* class token
-     and no unprefixed class selector. */
-export const findPrefixViolations = (css) => {
-  const root = postcss.parse(normalizeCss(css));
-  const violations = [];
+const unescapeLeadingAtRuleNames = (css) => {
+  let out = "";
+  let i = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === "/" && css[i + 1] === "*") {
+      const next = consumeComment(css, i);
+      out += css.slice(i, next);
+      i = next;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const next = consumeString(css, i);
+      out += css.slice(i, next);
+      i = next;
+      continue;
+    }
+    if (ch === "\\") {
+      const next = consumeEscape(css, i).next;
+      out += css.slice(i, next);
+      i = next;
+      continue;
+    }
+    if (ch === "@" && css[i + 1] === "\\" && !isNewline(css[i + 2])) {
+      const ident = consumeIdent(css, i + 1);
+      if (ident.value) {
+        out += `@${ident.value}`;
+        i = ident.next;
+        continue;
+      }
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+};
 
+const parseSourceCss = (css) => {
+  try {
+    return postcss.parse(css);
+  } catch (err) {
+    if (err?.name !== "CssSyntaxError") throw err;
+    try {
+      return postcss.parse(unescapeLeadingAtRuleNames(css));
+    } catch (retryErr) {
+      if (retryErr?.name !== "CssSyntaxError") throw retryErr;
+      return null;
+    }
+  }
+};
+
+const checkRules = (root, violations) => {
   root.walkRules((rule) => {
     if (rule.parent?.type === "atrule" && /keyframes$/i.test(rule.parent.name)) return;
     const layer = enclosingLayer(rule);
@@ -249,8 +290,25 @@ export const findPrefixViolations = (css) => {
     }
     checkSelectorList(rule.selector, layer, violations);
   });
+};
 
-  root.walkAtRules("scope", (atRule) => {
+/* Validates a shipped @j3w1/ui stylesheet:
+   - Every rule and @scope lives inside a j3.* cascade layer (no unlayered rules).
+   - Inside @layer j3.tokens, only :root and [data-profile]/[data-density] token
+     scopes appear (no class or element selectors).
+   - Inside @layer j3.base and @layer j3.components (and any other non-token layer),
+     every rule selector and @scope root/limit selector carries a .j3-* class token
+     and no unprefixed class selector. */
+export const findPrefixViolations = (css) => {
+  const violations = [];
+
+  const sourceRoot = parseSourceCss(css);
+  if (sourceRoot) checkRules(sourceRoot, violations);
+
+  const normalizedRoot = postcss.parse(normalizeCss(css));
+  checkRules(normalizedRoot, violations);
+
+  normalizedRoot.walkAtRules("scope", (atRule) => {
     const params = atRule.params.trim();
     const layer = enclosingLayer(atRule);
     if (!layer || !layer.startsWith("j3.")) {
@@ -262,7 +320,7 @@ export const findPrefixViolations = (css) => {
     }
   });
 
-  return violations;
+  return [...new Set(violations)];
 };
 
 const collectLayers = (css) => {
@@ -313,6 +371,17 @@ test(
     const tokensCss = await readText(distTokensPath);
     assert.deepEqual(collectLayers(tokensCss), ["j3.tokens"]);
     assert.deepEqual(findPrefixViolations(tokensCss), []);
+    const emptyForeignTokensViolations = findPrefixViolations(
+      `${tokensCss}\n@layer j3.tokens { .foreign { /* reserved */ } }\n`,
+    );
+    assert.ok(
+      emptyForeignTokensViolations.length > 0,
+      "rejects empty-body .foreign rule appended to dist/tokens.css",
+    );
+    assert.ok(
+      emptyForeignTokensViolations.some((v) => v.includes(".foreign")),
+      "flags .foreign when empty-body rule is appended to dist/tokens.css",
+    );
   },
 );
 
@@ -323,6 +392,12 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
   assert.ok(findPrefixViolations("@layer j3.components { .j3-button .label { color: red; } }").length > 0, "rejects unprefixed descendant class");
   assert.ok(findPrefixViolations("@layer j3.base { .j3-ok, .bad { color: red; } }").length > 0, "rejects unprefixed class in list");
   assert.ok(findPrefixViolations("@layer j3.tokens { .button { --x: 1; } }").length > 0, "rejects class inside j3.tokens");
+  const emptyTokenLayerRule = findPrefixViolations("@layer j3.tokens { .foreign { /* reserved */ } }");
+  assert.ok(emptyTokenLayerRule.length > 0, "rejects empty-body .foreign rule inside @layer j3.tokens");
+  assert.ok(
+    emptyTokenLayerRule.some((v) => v.includes(".foreign")),
+    "flags .foreign in empty-body rule inside @layer j3.tokens",
+  );
   assert.ok(findPrefixViolations("@layer j3.components { .j3-button.\\62 ad { color: red; } }").length > 0, "rejects CSS hex-escaped unprefixed class chained after .j3-button");
   assert.ok(findPrefixViolations("@layer j3.components { .j3-button.\\31 23 { color: red; } }").length > 0, "rejects CSS numeric-escaped unprefixed class");
   assert.ok(findPrefixViolations("@layer j3.components { .j3-button.foo\\:bar { color: red; } }").length > 0, "rejects escaped-punctuation unprefixed class");
