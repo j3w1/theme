@@ -86,6 +86,7 @@ only the owner changes a status.
 - Commit font binaries, vendor template material, credentials or private
   project data. `scripts/lib/private-material.mjs` holds the scan; the words
   it forbids are not repeated anywhere else.
+- Font files only in fonts/, only when listed with a checksum.
 - Link to or import from the user site outside `/theme/`; there is no live
   import from `j3w1.github.io` and no bidirectional synchronisation.
 - Mark a port `verified` without a real import and matching evidence.
