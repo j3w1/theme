@@ -158,6 +158,15 @@ const enclosingLayer = (rule) => {
   return null;
 };
 
+const parseAtRuleHeader = (atRule) => {
+  const raw = `${atRule.name}${atRule.raws.afterName ?? ""}${atRule.params}`;
+  const ident = consumeIdent(raw, 0);
+  return {
+    name: ident.value.toLowerCase(),
+    params: raw.slice(ident.next).trim(),
+  };
+};
+
 const extractScopeSelectorLists = (params) => {
   const lists = [];
   let depth = 0;
@@ -238,13 +247,15 @@ export const findPrefixViolations = (css) => {
     checkSelectorList(rule.selector, layer, violations);
   });
 
-  root.walkAtRules(/^scope$/i, (atRule) => {
+  root.walkAtRules((atRule) => {
+    const { name, params } = parseAtRuleHeader(atRule);
+    if (name !== "scope") return;
     const layer = enclosingLayer(atRule);
     if (!layer || !layer.startsWith("j3.")) {
-      violations.push(`unlayered @scope outside @layer j3.*: ${atRule.params}`);
+      violations.push(`unlayered @scope outside @layer j3.*: ${params}`);
       return;
     }
-    for (const selectorList of extractScopeSelectorLists(atRule.params)) {
+    for (const selectorList of extractScopeSelectorLists(params)) {
       checkSelectorList(selectorList, layer, violations, "@scope selector");
     }
   });
@@ -336,6 +347,18 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
   assert.equal(scopeBoth.length, 2, "flags both @scope root and limit foreign selectors");
   assert.ok(scopeBoth.some((v) => v.includes(".foreign")), "flags @scope root .foreign");
   assert.ok(scopeBoth.some((v) => v.includes(".also-foreign")), "flags @scope limit .also-foreign");
+  const escapedScope = findPrefixViolations(
+    "@layer j3.components { @sc\\ope (.foreign) to (.also-foreign) { .j3-button { color: red } } }",
+  );
+  assert.equal(escapedScope.length, 2, "flags both root and limit foreign selectors on escaped @sc\\ope");
+  assert.ok(escapedScope.some((v) => v.includes(".foreign")), "flags escaped @sc\\ope root .foreign");
+  assert.ok(escapedScope.some((v) => v.includes(".also-foreign")), "flags escaped @sc\\ope limit .also-foreign");
+  const hexEscapedScope = findPrefixViolations(
+    "@layer j3.components { @SC\\4f PE (.foreign) to (.also-foreign) { .j3-button { color: red } } }",
+  );
+  assert.equal(hexEscapedScope.length, 2, "flags both root and limit foreign selectors on hex-escaped @SC\\4f PE");
+  assert.ok(hexEscapedScope.some((v) => v.includes(".foreign")), "flags hex-escaped @scope root .foreign");
+  assert.ok(hexEscapedScope.some((v) => v.includes(".also-foreign")), "flags hex-escaped @scope limit .also-foreign");
   assert.ok(
     findPrefixViolations("@layer j3.components { @scope (.j3-card) to (.also-foreign) { .j3-button { color: red } } }").length > 0,
     "rejects foreign @scope limit selector",
