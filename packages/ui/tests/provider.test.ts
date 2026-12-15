@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import { defineComponent, h } from "vue";
+import { describe, expect, it, vi } from "vitest";
+import { defineComponent, h, nextTick } from "vue";
 import J3w1UI, { J3Provider, useJ3Config } from "../src/index";
 
 const ConfigReader = defineComponent({
@@ -99,5 +99,51 @@ describe("J3Provider and plugin", () => {
     J3w1UI.install?.(fakeApp as never);
     expect(registered).toContain("J3Button");
     expect(registered).toContain("J3Provider");
+  });
+
+  it("initialises data-window-inactive from document.hasFocus(), updates on window blur/focus, and cleans up listeners", async () => {
+    const hasFocusSpy = vi.spyOn(document, "hasFocus").mockReturnValue(true);
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const removeSpy = vi.spyOn(window, "removeEventListener");
+
+    try {
+      const focusedWrapper = mount(J3Provider);
+      expect(focusedWrapper.get(".j3-provider").attributes("data-window-inactive")).toBeUndefined();
+
+      window.dispatchEvent(new Event("blur"));
+      await nextTick();
+      expect(focusedWrapper.get(".j3-provider").attributes("data-window-inactive")).toBe("");
+
+      window.dispatchEvent(new Event("focus"));
+      await nextTick();
+      expect(focusedWrapper.get(".j3-provider").attributes("data-window-inactive")).toBeUndefined();
+
+      const blurListener = addSpy.mock.calls.find(([type]) => type === "blur")?.[1];
+      const focusListener = addSpy.mock.calls.find(([type]) => type === "focus")?.[1];
+      expect(blurListener).toBeTypeOf("function");
+      expect(focusListener).toBeTypeOf("function");
+
+      focusedWrapper.unmount();
+      expect(removeSpy).toHaveBeenCalledWith("blur", blurListener);
+      expect(removeSpy).toHaveBeenCalledWith("focus", focusListener);
+
+      hasFocusSpy.mockReturnValue(false);
+      const unfocusedWrapper = mount(J3Provider);
+      expect(unfocusedWrapper.get(".j3-provider").attributes("data-window-inactive")).toBe("");
+
+      window.dispatchEvent(new Event("focus"));
+      await nextTick();
+      expect(unfocusedWrapper.get(".j3-provider").attributes("data-window-inactive")).toBeUndefined();
+
+      window.dispatchEvent(new Event("blur"));
+      await nextTick();
+      expect(unfocusedWrapper.get(".j3-provider").attributes("data-window-inactive")).toBe("");
+
+      unfocusedWrapper.unmount();
+    } finally {
+      hasFocusSpy.mockRestore();
+      addSpy.mockRestore();
+      removeSpy.mockRestore();
+    }
   });
 });

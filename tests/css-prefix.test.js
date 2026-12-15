@@ -158,12 +158,72 @@ const enclosingLayer = (rule) => {
   return null;
 };
 
+const extractScopeSelectorLists = (params) => {
+  const lists = [];
+  let depth = 0;
+  let start = -1;
+  for (let i = 0; i < params.length; ) {
+    const ch = params[i];
+    if (ch === "/" && params[i + 1] === "*") {
+      i = consumeComment(params, i);
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      i = consumeString(params, i);
+      continue;
+    }
+    if (ch === "\\") {
+      i = consumeEscape(params, i).next;
+      continue;
+    }
+    if (ch === "(") {
+      if (depth === 0) start = i + 1;
+      depth += 1;
+    } else if (ch === ")" && depth > 0) {
+      depth -= 1;
+      if (depth === 0) {
+        const inner = params.slice(start, i).trim();
+        if (inner) lists.push(inner);
+        start = -1;
+      }
+    }
+    i += 1;
+  }
+  if (depth > 0 && start >= 0) {
+    const tail = params.slice(start).trim();
+    if (tail) lists.push(tail);
+  }
+  return lists;
+};
+
+const checkSelectorList = (selectorList, layer, violations, context = "selector") => {
+  for (const selector of splitSelectors(selectorList)) {
+    if (layer === "j3.tokens") {
+      if (!TOKEN_LAYER_ALLOWED.test(selector)) {
+        violations.push(`disallowed ${context} in @layer j3.tokens: ${selector}`);
+      }
+      continue;
+    }
+    // Every class name anywhere in the selector must start with .j3-
+    const classes = extractClassNames(selector);
+    const badClasses = classes.filter((name) => !name.startsWith("j3-"));
+    if (badClasses.length > 0) {
+      violations.push(`non-.j3- class (${badClasses.map((c) => `.${c}`).join(", ")}) in ${context}: ${selector}`);
+      continue;
+    }
+    if (classes.length === 0) {
+      violations.push(`${context} lacks .j3- prefix in @layer ${layer}: ${selector}`);
+    }
+  }
+};
+
 /* Validates a shipped @j3w1/ui stylesheet:
-   - Every rule lives inside a j3.* cascade layer (no unlayered rules).
+   - Every rule and @scope lives inside a j3.* cascade layer (no unlayered rules).
    - Inside @layer j3.tokens, only :root and [data-profile]/[data-density] token
      scopes appear (no class or element selectors).
    - Inside @layer j3.base and @layer j3.components (and any other non-token layer),
-     every selector carries a .j3-* class token and no unprefixed class selector. */
+     every rule selector and @scope root/limit selector carries a .j3-* class token
+     and no unprefixed class selector. */
 export const findPrefixViolations = (css) => {
   const root = postcss.parse(css);
   const violations = [];
@@ -175,23 +235,17 @@ export const findPrefixViolations = (css) => {
       violations.push(`unlayered rule outside @layer j3.*: ${rule.selector}`);
       return;
     }
-    for (const selector of splitSelectors(rule.selector)) {
-      if (layer === "j3.tokens") {
-        if (!TOKEN_LAYER_ALLOWED.test(selector)) {
-          violations.push(`disallowed selector in @layer j3.tokens: ${selector}`);
-        }
-        continue;
-      }
-      // Every class name anywhere in the selector must start with .j3-
-      const classes = extractClassNames(selector);
-      const badClasses = classes.filter((name) => !name.startsWith("j3-"));
-      if (badClasses.length > 0) {
-        violations.push(`non-.j3- class (${badClasses.map((c) => `.${c}`).join(", ")}) in selector: ${selector}`);
-        continue;
-      }
-      if (classes.length === 0) {
-        violations.push(`selector lacks .j3- prefix in @layer ${layer}: ${selector}`);
-      }
+    checkSelectorList(rule.selector, layer, violations);
+  });
+
+  root.walkAtRules(/^scope$/i, (atRule) => {
+    const layer = enclosingLayer(atRule);
+    if (!layer || !layer.startsWith("j3.")) {
+      violations.push(`unlayered @scope outside @layer j3.*: ${atRule.params}`);
+      return;
+    }
+    for (const selectorList of extractScopeSelectorLists(atRule.params)) {
+      checkSelectorList(selectorList, layer, violations, "@scope selector");
     }
   });
 
@@ -275,6 +329,25 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
     findPrefixViolations("@layer j3.components { .\\6a 3-button.j3-按钮 { color: var(--x); } }"),
     [],
     "allows CSS-escaped .j3- class and non-ASCII suffix on .j3- class",
+  );
+  const scopeBoth = findPrefixViolations(
+    "@layer j3.components { @scope (.foreign) to (.also-foreign) { .j3-button { color: red } } }",
+  );
+  assert.equal(scopeBoth.length, 2, "flags both @scope root and limit foreign selectors");
+  assert.ok(scopeBoth.some((v) => v.includes(".foreign")), "flags @scope root .foreign");
+  assert.ok(scopeBoth.some((v) => v.includes(".also-foreign")), "flags @scope limit .also-foreign");
+  assert.ok(
+    findPrefixViolations("@layer j3.components { @scope (.j3-card) to (.also-foreign) { .j3-button { color: red } } }").length > 0,
+    "rejects foreign @scope limit selector",
+  );
+  assert.ok(
+    findPrefixViolations("@layer j3.components { @scope to (.also-foreign) { .j3-button { color: red } } }").length > 0,
+    "rejects foreign @scope limit selector without explicit root",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@layer j3.components { @scope (.j3-card) to (.j3-nested) { .j3-button { color: var(--x); } } }"),
+    [],
+    "allows .j3- prefixed @scope root and limit selectors",
   );
   assert.deepEqual(findPrefixViolations("@layer j3.tokens { :root { --x: 1; } } @layer j3.components { .j3-button:hover { color: var(--x); } }"), []);
 });

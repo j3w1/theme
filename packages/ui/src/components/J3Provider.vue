@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide } from "vue";
+import { computed, onBeforeUnmount, onMounted, provide, ref } from "vue";
 import { J3_CONFIG_KEY, useJ3Config, type J3Motion, type J3Selectable, type ResolvedJ3Config } from "../config";
 
 export interface J3ProviderProps {
@@ -26,6 +26,36 @@ const resolved = computed<ResolvedJ3Config>(() => ({
   dev: props.dev ?? parent.value.dev,
 }));
 
+const isWindowInactive = (): boolean =>
+  typeof document !== "undefined" && typeof document.hasFocus === "function"
+    ? !document.hasFocus()
+    : false;
+
+const windowInactive = ref(isWindowInactive());
+
+const handleWindowBlur = () => {
+  windowInactive.value = true;
+};
+
+const handleWindowFocus = () => {
+  windowInactive.value = false;
+};
+
+onMounted(() => {
+  windowInactive.value = isWindowInactive();
+  if (typeof window !== "undefined") {
+    window.addEventListener("blur", handleWindowBlur);
+    window.addEventListener("focus", handleWindowFocus);
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof window !== "undefined") {
+    window.removeEventListener("blur", handleWindowBlur);
+    window.removeEventListener("focus", handleWindowFocus);
+  }
+});
+
 provide(J3_CONFIG_KEY, resolved);
 </script>
 
@@ -34,6 +64,7 @@ provide(J3_CONFIG_KEY, resolved);
     class="j3-provider"
     :data-j3-motion="resolved.motion === 'reduce' ? 'reduce' : undefined"
     :data-j3-selectable="String(resolved.selectable)"
+    :data-window-inactive="windowInactive ? '' : undefined"
     :lang="resolved.locale"
   >
     <slot />
