@@ -16,7 +16,7 @@ export const orcaFolder = (commit) => `$env:LOCALAPPDATA\\j3w1-theme\\orca\\rele
 export const orcaScript = (commit, script) => `pwsh -NoProfile -File "${orcaFolder(commit)}\\ports\\orca\\install\\${script}"`;
 export const orcaOneLiner = (commit) => `& ([scriptblock]::Create((Invoke-RestMethod ${RAW}/${commit}/ports/orca/install/Get-J3w1Orca.ps1))) -Revision ${commit} -Apply`;
 export const devboxLines = (app, commit) => [
-  `git pull --ff-only --tags${app === "codex" ? " && npm ci" : ""}`,
+  `git pull --ff-only --tags${app === "codex" ? " && pnpm install --frozen-lockfile" : ""}`,
   `node ports/${app}/install.mjs apply --revision ${commit}`,
 ];
 
@@ -112,7 +112,7 @@ const blocks = {
       "",
       ...fence("sh", devboxLines("codex", commit), "   "),
       "",
-      "   `npm ci` installs the TOML parser the installer uses to check `config.toml` before it writes anything.",
+      "   `pnpm install --frozen-lockfile` installs the TOML parser the installer uses to check `config.toml` before it writes anything.",
       "2. Start a new Codex session. A running session keeps the theme it started with.",
       "3. Check it:",
       "",

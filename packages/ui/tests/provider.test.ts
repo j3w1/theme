@@ -1,0 +1,103 @@
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import { defineComponent, h } from "vue";
+import J3w1UI, { J3Provider, useJ3Config } from "../src/index";
+
+const ConfigReader = defineComponent({
+  setup() {
+    const config = useJ3Config();
+    return () => h("output", JSON.stringify(config.value));
+  },
+});
+
+describe("J3Provider and plugin", () => {
+  it("uses DEFAULT_J3_CONFIG when props are omitted and renders data-j3-selectable=true", () => {
+    const wrapper = mount(J3Provider, {
+      slots: { default: () => h(ConfigReader) },
+    });
+
+    const root = wrapper.get(".j3-provider");
+    expect(root.attributes("data-j3-selectable")).toBe("true");
+    expect(root.attributes("data-j3-motion")).toBeUndefined();
+    expect(root.attributes("lang")).toBe("en");
+    expect(JSON.parse(wrapper.get("output").text())).toEqual({
+      selectable: true,
+      motion: "auto",
+      locale: "en",
+      dev: false,
+    });
+  });
+
+  it("provides explicit overrides and lets nested providers inherit omitted boolean-like props", () => {
+    const wrapper = mount(J3Provider, {
+      props: { locale: "es", motion: "reduce", selectable: false, dev: true },
+      slots: { default: () => h(ConfigReader) },
+    });
+
+    expect(wrapper.get(".j3-provider").attributes("data-j3-motion")).toBe("reduce");
+    expect(wrapper.get(".j3-provider").attributes("data-j3-selectable")).toBe("false");
+    expect(wrapper.get(".j3-provider").attributes("lang")).toBe("es");
+    expect(JSON.parse(wrapper.get("output").text())).toEqual({
+      selectable: false,
+      motion: "reduce",
+      locale: "es",
+      dev: true,
+    });
+
+    // Nested provider omitting selectable and dev must inherit parent's true values
+    // (Vue Boolean prop casting must not clobber omitted props to false).
+    const nested = mount(J3Provider, {
+      props: { selectable: true, dev: true, locale: "en" },
+      slots: {
+        default: () =>
+          h(
+            J3Provider,
+            { locale: "es", motion: "reduce" },
+            { default: () => h(ConfigReader) },
+          ),
+      },
+    });
+
+    const providers = nested.findAll(".j3-provider");
+    expect(providers).toHaveLength(2);
+    expect(providers[0].attributes("data-j3-selectable")).toBe("true");
+    expect(providers[1].attributes("data-j3-selectable")).toBe("true");
+    expect(providers[1].attributes("data-j3-motion")).toBe("reduce");
+    expect(providers[1].attributes("lang")).toBe("es");
+    expect(JSON.parse(nested.get("output").text())).toEqual({
+      selectable: true,
+      motion: "reduce",
+      locale: "es",
+      dev: true,
+    });
+
+    // Explicit selectable=true inside a selectable=false parent restores data-j3-selectable="true".
+    const reenabled = mount(J3Provider, {
+      props: { selectable: false },
+      slots: {
+        default: () =>
+          h(
+            J3Provider,
+            { selectable: true },
+            { default: () => h(ConfigReader) },
+          ),
+      },
+    });
+    const nestedProviders = reenabled.findAll(".j3-provider");
+    expect(nestedProviders[0].attributes("data-j3-selectable")).toBe("false");
+    expect(nestedProviders[1].attributes("data-j3-selectable")).toBe("true");
+    expect(JSON.parse(reenabled.get("output").text()).selectable).toBe(true);
+  });
+
+  it("registers exported components via Vue plugin install", () => {
+    const registered: string[] = [];
+    const fakeApp = {
+      component(name: string) {
+        registered.push(name);
+      },
+    };
+    J3w1UI.install?.(fakeApp as never);
+    expect(registered).toContain("J3Button");
+    expect(registered).toContain("J3Provider");
+  });
+});

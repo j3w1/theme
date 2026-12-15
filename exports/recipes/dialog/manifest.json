@@ -10,7 +10,8 @@
     "files": {
       "theme.json": "sha256-M6YnnhussoaYCa37J0loH4NgosP0GjyVqFSp7QlS4Ow=",
       "site/recipes.json": "sha256-71h0SYIOKbPRh+V/IhtLV7ZGuX90wfmeo84Rx0sm494=",
-      "scripts/lib/recipe-generator.mjs": "sha256-Bx+XV4uu1Ha1lvB+SFJ08FwyhsJFXITpvg37hICAdTM=",
+      "scripts/lib/recipe-generator.mjs": "sha256-YjAAS9fjq1n3OVJ3Tvdto74Kx/03tZnSOvWB1hSTziA=",
+      "scripts/lib/css-closure.mjs": "sha256-xBPPlQoT8hg5VPwJXHG4jlKfwZ1dWB3IQCFbN/VZsjk=",
       "scripts/lib/recipe-css.mjs": "sha256-pYVBZWuIylisk1RECCR78awarge02KZZwVi9+nyBwlw=",
       "scripts/lib/recipe-markup.mjs": "sha256-pxTFKTEWI1f86ScNw0e2ZfSFkdba5Zs6a7GhmMbIUUQ=",
       "scripts/lib/markup.mjs": "sha256-VbP1LaVzZwTrklUjCiwB7kN/feI9Zg29+Nt1ANkDF0k=",
@@ -25,7 +26,7 @@
       "tokens/semantic.tokens.json": "sha256-Y/1yQityaBQQ9fZGCkCOqNbKXyUnUf+DnMb5acm7iMo=",
       "tokens/foundations.tokens.json": "sha256-rCrhBaYt63CHz5/v3r/oC5qF83JoqaM8O7kzQyDr8cY="
     },
-    "digest": "sha256-jmXB9ANwnxalM3nYuQnTdzdnPDPSSFC2S92uPJoxHWM=",
+    "digest": "sha256-KtpBjR+KFpsXKq+YcFv8vr+zcJ32ycPZtuYsvr5aZOk=",
     "revisionPolicy": "Resolve these paths at the same pinned commit as this manifest. The hosted source viewer identifies its supplying commit; generated source files contain content digests, never a floating revision claim."
   },
   "dependencies": {
@@ -557,6 +558,6 @@
     "example.html": "sha256-tmrm7tsbM0d23rPE1yirt8f6i1caLe58sCa+bP9/20s=",
     "two-instances.html": "sha256-6I0iinjGM5M2kdmELDJZC6Xx2wHmEmQr+uI9BpRtze8=",
     "LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "README.md": "sha256-Iw20jz2Zst5etjC75uzjGfVmYZfShj0Sb9QC7L5xAZA="
+    "README.md": "sha256-S0OYW0Ckxn0h1Us0L0rLn7Ncj9CXsksoz8hbyJNQT7M="
   }
 }

@@ -1,6 +1,0 @@
-import { J3w1Element } from '../element.js';
-export declare class J3w1ButtonGroup extends J3w1Element { static readonly componentId: 'button-group'; static readonly version: '4.0.0';
-  refresh(): void;
-  focus(options?: FocusOptions): void;
-}
-declare global { interface HTMLElementTagNameMap { 'j3w1-button-group': J3w1ButtonGroup; } }

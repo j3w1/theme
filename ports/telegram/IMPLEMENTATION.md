@@ -4,19 +4,19 @@
 
 ```
 tokens/ (default profile) + mapping.json (native keys prefixed android: / desktop:)
-                 │  npm run generate (deterministic)
+                 │  pnpm run generate (deterministic)
        ┌─────────┴──────────┐
 dist/j3w1.attheme    dist/j3w1.tdesktop-theme
   (Android)            (Desktop: zip of colors.tdesktop-theme + background.png)
        └─────────┬──────────┘
      one Telegram Cloud Theme, slug in cloud.json
                  ├── Telegram's Theme Editor: IMPORT FILE, SAVE AND APPLY THEME (no API application)
-                 └── npm run telegram:publish (optional; api_id/api_hash)
+                 └── pnpm run telegram:publish (optional; api_id/api_hash)
                  │
      https://t.me/addtheme/<slug>  →  Apply on Android and on Telegram Desktop
 ```
 
-`npm run generate` writes both files through `scripts/lib/telegram-port.mjs`. They are committed and never edited by hand. The cloud theme is a distribution channel, not a palette source: every change starts in the tokens or the mapping, is regenerated, and is then imported or published.
+`pnpm run generate` writes both files through `scripts/lib/telegram-port.mjs`. They are committed and never edited by hand. The cloud theme is a distribution channel, not a palette source: every change starts in the tokens or the mapping, is regenerated, and is then imported or published.
 
 Unchanged tokens always produce identical bytes:
 - **Android:** signed 32-bit ARGB values, upstream key order, LF line endings, no timestamps.
@@ -145,7 +145,7 @@ One theme titled "j3w1" holds an Android document (format `android`, `applicatio
 
 **CI.** A gate job without an environment decides first. It runs only on a push to `main` after `release-gate`, and passes only when the commit is the current tip of `main` and the dist files changed since the last successful Telegram publication. So a refused or rerun workflow records no deployment, and an older revision is never republished. The environment-bound publish job then runs one at a time with read-only permissions and no persisted credentials. Secrets appear only in its publish step, and the publisher checks the tip of `main` again. CI only updates the theme recorded in `cloud.json`, and only after the owner has set it `verified`; it never creates one.
 
-**Without credentials.** `npm run generate`, `check`, `validate`, the tests and the Theme Editor route never read Telegram credentials or contact Telegram. Only `publish.mjs` and the opt-in CI job do.
+**Without credentials.** `pnpm run generate`, `check`, `validate`, the tests and the Theme Editor route never read Telegram credentials or contact Telegram. Only `publish.mjs` and the opt-in CI job do.
 
 ## Verification
 

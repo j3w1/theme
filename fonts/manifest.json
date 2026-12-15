@@ -1,0 +1,213 @@
+{
+  "families": [
+    {
+      "family": "Hack Nerd Font",
+      "role": "UI, documents and code",
+      "version": "Hack 3.003 / Nerd Fonts 3.5.1",
+      "source": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/Hack.zip",
+      "licence": "hack-nerd-font/LICENSE.md",
+      "files": [
+        {
+          "path": "hack-nerd-font/ttf/HackNerdFont-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "format": "ttf",
+          "sha256": "add70efb723227c08400c4d0f0068cf9f1783e22f6702b811bafbf3f5920902c"
+        },
+        {
+          "path": "hack-nerd-font/ttf/HackNerdFont-BoldItalic.ttf",
+          "weight": 700,
+          "style": "italic",
+          "format": "ttf",
+          "sha256": "81f1b2b159e934f29c355814ce4f0e7bcbc3926a46a4c46da89f7e0bb7873ad9"
+        },
+        {
+          "path": "hack-nerd-font/ttf/HackNerdFont-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "format": "ttf",
+          "sha256": "c54feb21d2296e112aea1867284343aef67173046b05e4446d700e1acc7aec9e"
+        },
+        {
+          "path": "hack-nerd-font/ttf/HackNerdFont-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "format": "ttf",
+          "sha256": "8cba545f0ab36d8f313a448676df9988d6c679a014ffed863e52305844e7b113"
+        },
+        {
+          "path": "hack-nerd-font/woff2/HackNerdFont-Bold.woff2",
+          "weight": 700,
+          "style": "normal",
+          "format": "woff2",
+          "sha256": "a5d1e996f9c41dce26e91a8814c682a9ee813cc7e9cc61ffe16b632a642ba5cc"
+        },
+        {
+          "path": "hack-nerd-font/woff2/HackNerdFont-BoldItalic.woff2",
+          "weight": 700,
+          "style": "italic",
+          "format": "woff2",
+          "sha256": "24bbc3dfa74b9774d493161fa8fd4a9673b1fbdba49673656bc67d7c02b327d4"
+        },
+        {
+          "path": "hack-nerd-font/woff2/HackNerdFont-Italic.woff2",
+          "weight": 400,
+          "style": "italic",
+          "format": "woff2",
+          "sha256": "610df329a84c83b7b82d0ef0aadd5b347b7899e559bbf80ce033df6575108536"
+        },
+        {
+          "path": "hack-nerd-font/woff2/HackNerdFont-Regular.woff2",
+          "weight": 400,
+          "style": "normal",
+          "format": "woff2",
+          "sha256": "f59cc005454b7b9c56719d156e88f4ca884b7dfdf1bfba432c6ab7661c7d8a99"
+        }
+      ]
+    },
+    {
+      "family": "Hack Nerd Font Mono",
+      "role": "Fixed cell terminals",
+      "version": "Hack 3.003 / Nerd Fonts 3.5.1",
+      "source": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/Hack.zip",
+      "licence": "hack-nerd-font/LICENSE.md",
+      "files": [
+        {
+          "path": "hack-nerd-font/ttf/HackNerdFontMono-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "format": "ttf",
+          "sha256": "7c2c76c26ff80fb546798b204ae519335573417c969eb3142d202298722d3832"
+        },
+        {
+          "path": "hack-nerd-font/ttf/HackNerdFontMono-BoldItalic.ttf",
+          "weight": 700,
+          "style": "italic",
+          "format": "ttf",
+          "sha256": "ad9e8d4504c0ffaab07ff44bb98cc0cfd67655df9cda97f5c9fc15e77b301497"
+        },
+        {
+          "path": "hack-nerd-font/ttf/HackNerdFontMono-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "format": "ttf",
+          "sha256": "7b45fbee724e4a58bca6e23d176006d6334cdc848d0ec53ec38daef252900fa8"
+        },
+        {
+          "path": "hack-nerd-font/ttf/HackNerdFontMono-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "format": "ttf",
+          "sha256": "e5aeb58577a8acf2b42083e4a07ce48bd53116fdd868636403cadb5b547351be"
+        },
+        {
+          "path": "hack-nerd-font/woff2/HackNerdFontMono-Bold.woff2",
+          "weight": 700,
+          "style": "normal",
+          "format": "woff2",
+          "sha256": "18f84ce36badab3c477b090e8f8ad9245dedea1c7b328a177e60ffd291f034c0"
+        },
+        {
+          "path": "hack-nerd-font/woff2/HackNerdFontMono-BoldItalic.woff2",
+          "weight": 700,
+          "style": "italic",
+          "format": "woff2",
+          "sha256": "fb07d476920307b81b92522cf31d325f33940635c295ffaa365ada54cccc07e5"
+        },
+        {
+          "path": "hack-nerd-font/woff2/HackNerdFontMono-Italic.woff2",
+          "weight": 400,
+          "style": "italic",
+          "format": "woff2",
+          "sha256": "993f0796f601fdbb962b89f866053bc955754f7e90f492959552471e14ce240a"
+        },
+        {
+          "path": "hack-nerd-font/woff2/HackNerdFontMono-Regular.woff2",
+          "weight": 400,
+          "style": "normal",
+          "format": "woff2",
+          "sha256": "2a3bb73ad2e56dbe193d619fdaf099cb0c73e617330ea95fc24c0840f39e4706"
+        }
+      ]
+    },
+    {
+      "family": "Inter",
+      "role": "Messages and proportional text",
+      "version": "4.1",
+      "source": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+      "licence": "inter/LICENSE.txt",
+      "files": [
+        {
+          "path": "inter/ttf/Inter-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "format": "ttf",
+          "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f"
+        },
+        {
+          "path": "inter/ttf/Inter-BoldItalic.ttf",
+          "weight": 700,
+          "style": "italic",
+          "format": "ttf",
+          "sha256": "948405a16cdc62701da5f4005ed068ca5f4d27061d98f7974ccfc37831d9581d"
+        },
+        {
+          "path": "inter/ttf/Inter-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "format": "ttf",
+          "sha256": "bbc051dd204b5019a1aa0bc0ae2aa8a05ab13e7a3f979fa357631dc7feb6833a"
+        },
+        {
+          "path": "inter/ttf/Inter-Medium.ttf",
+          "weight": 500,
+          "style": "normal",
+          "format": "ttf",
+          "sha256": "97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872"
+        },
+        {
+          "path": "inter/ttf/Inter-MediumItalic.ttf",
+          "weight": 500,
+          "style": "italic",
+          "format": "ttf",
+          "sha256": "51c2c8d7c36f7c26e6e2678b5c3069b329bde9a081154553b0f5bc2d4fc14075"
+        },
+        {
+          "path": "inter/ttf/Inter-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "format": "ttf",
+          "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82"
+        },
+        {
+          "path": "inter/ttf/Inter-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "format": "ttf",
+          "sha256": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3"
+        },
+        {
+          "path": "inter/ttf/Inter-SemiBoldItalic.ttf",
+          "weight": 600,
+          "style": "italic",
+          "format": "ttf",
+          "sha256": "eff2930c3d3b35d3fcf5f76252b6baef4c3e907d9d2fde1d16cf5d417f8deef4"
+        },
+        {
+          "path": "inter/woff2/InterVariable-Italic.woff2",
+          "weight": "100 900",
+          "style": "italic",
+          "format": "woff2",
+          "sha256": "e564f652916db6c139570fefb9524a77c4d48f30c92928de9db19b6b5c7a262a"
+        },
+        {
+          "path": "inter/woff2/InterVariable.woff2",
+          "weight": "100 900",
+          "style": "normal",
+          "format": "woff2",
+          "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+@font-face{font-family:"Hack Nerd Font";font-style:normal;font-weight:700;font-display:swap;src:url("./hack-nerd-font/woff2/HackNerdFont-Bold.woff2") format("woff2")}
+@font-face{font-family:"Hack Nerd Font";font-style:italic;font-weight:700;font-display:swap;src:url("./hack-nerd-font/woff2/HackNerdFont-BoldItalic.woff2") format("woff2")}
+@font-face{font-family:"Hack Nerd Font";font-style:italic;font-weight:400;font-display:swap;src:url("./hack-nerd-font/woff2/HackNerdFont-Italic.woff2") format("woff2")}
+@font-face{font-family:"Hack Nerd Font";font-style:normal;font-weight:400;font-display:swap;src:url("./hack-nerd-font/woff2/HackNerdFont-Regular.woff2") format("woff2")}
+@font-face{font-family:"Hack Nerd Font Mono";font-style:normal;font-weight:700;font-display:swap;src:url("./hack-nerd-font/woff2/HackNerdFontMono-Bold.woff2") format("woff2")}
+@font-face{font-family:"Hack Nerd Font Mono";font-style:italic;font-weight:700;font-display:swap;src:url("./hack-nerd-font/woff2/HackNerdFontMono-BoldItalic.woff2") format("woff2")}
+@font-face{font-family:"Hack Nerd Font Mono";font-style:italic;font-weight:400;font-display:swap;src:url("./hack-nerd-font/woff2/HackNerdFontMono-Italic.woff2") format("woff2")}
+@font-face{font-family:"Hack Nerd Font Mono";font-style:normal;font-weight:400;font-display:swap;src:url("./hack-nerd-font/woff2/HackNerdFontMono-Regular.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:italic;font-weight:100 900;size-adjust:100.1789%;font-display:swap;src:url("./inter/woff2/InterVariable-Italic.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;size-adjust:100.1789%;font-display:swap;src:url("./inter/woff2/InterVariable.woff2") format("woff2")}

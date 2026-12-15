@@ -9,7 +9,7 @@ import { EXTENSIONS_KEY } from "../../schemas/tokens.mjs";
 import { themeSchema } from "../../schemas/theme.mjs";
 import { portSchema } from "../../schemas/port.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, assertCapabilities } from "../../schemas/port-capabilities.mjs";
-import { safeKitPath } from "../../schemas/task-kit.mjs";
+import { safeKitPath } from "../../schemas/safe-path.mjs";
 import { portMappingSchema, assertPortMapping } from "../../schemas/usage.mjs";
 import { releaseCatalogueSchema } from "../../schemas/release-comparison.mjs";
 import { catalogueSchema, screenshotProvenanceSchema, sourcesSchema } from "../../schemas/provenance.mjs";

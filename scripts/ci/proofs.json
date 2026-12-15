@@ -1,183 +1,58 @@
 {
-  "schemaVersion": 1,
-  "about": "Which checks a changed path needs (D-031). A path gets cheaper only when a rule below claims it. Any path no rule claims runs every check: a broad rule is a floor, never a verdict. Control files, which always run everything, are listed in select.mjs; a file that browser specs import runs those specs whatever rule claims it.",
+  "schemaVersion": 3,
+  "about": "Describes the v5 CI pipeline that .github/workflows/ci.yml actually runs. Every push, pull_request, and workflow_dispatch executes the full 8-job mandatory pipeline gated by release-gate; conditional jobs run only when their workflow triggers match. Path-based subsetting is disabled while ci.yml runs the mandatory pipeline unconditionally (a docs/ci.md-only PR plans the full mandatory set, matching ci.yml). Control files are listed in select.mjs. The old 4.0 Astro site build, tests/dist/*.test.js, and site-dependent tests/browser/ specs are explicitly deferred until Job 4 replaces the site (see docs/ci.md).",
+  "mandatory": [
+    "check",
+    "pack",
+    "clean-install-proof",
+    "ui-browser",
+    "windows-port",
+    "windows-lockscreen",
+    "windows-install",
+    "windows-native"
+  ],
   "proofs": {
-    "sources": "npm run validate && npm run check",
-    "unit": "node --test on tests/*.test.js, without the two installer suites",
-    "unit-install": "node --test tests/host-install.test.js (Claude Code and Codex installers)",
-    "unit-install-windows": "node --test tests/orca-install.test.js (the Orca Windows installer, PowerShell 7)",
-    "build": "npm run build && npm run test:dist",
-    "smoke": "npm run test:smoke",
-    "browser": "the named Playwright specs in tests/browser, all four projects, plain list reporter"
+    "check": "pnpm run validate && pnpm run check && pnpm test && pnpm --filter @j3w1/ui typecheck && pnpm --filter @j3w1/ui test",
+    "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js && pnpm run ui:pack",
+    "clean-install-proof": "pnpm run ui:proof (node scripts/verify-clean-install.mjs)",
+    "ui-browser": "pnpm run test:browser:ui && pnpm run test:browser:ports",
+    "windows-port": "windows-latest: node --test --test-concurrency=1 --test-skip-pattern=lock-screen tests/windows-port.test.js",
+    "windows-lockscreen": "windows-latest: node --test --test-concurrency=1 --test-name-pattern=lock-screen tests/windows-port.test.js",
+    "windows-install": "windows-latest: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js",
+    "windows-native": "windows-latest: ./scripts/ci/prepare-windows-compiler.ps1 && node --test tests/windows-native.test.js"
   },
-  "rules": [
-    {
-      "why": "The Claude Code and Codex installers are not part of the site; their own suite proves them.",
-      "paths": [
-        "ports/claude-code/install.mjs",
-        "ports/codex/install.mjs",
-        "tests/host-install.test.js"
+  "conditional": {
+    "release": {
+      "events": [
+        "push"
       ],
-      "proofs": [
-        "sources",
-        "unit",
-        "unit-install"
-      ],
-      "site": false
+      "condition": "push to refs/tags/v* after pack, clean-install-proof, and release-gate succeed",
+      "gatesRelease": false,
+      "command": "gh release create <tag> .cache/packages/*.tgz .cache/packages/release.json --verify-tag --generate-notes"
     },
-    {
-      "why": "The Orca Windows installer is not part of the site. Its PowerShell suite proves it; the devbox suite reads its host map and specimen, and the guide test checks the paths the guides print.",
-      "paths": [
-        "ports/orca/install/**",
-        "ports/orca/host.json",
-        "ports/orca/src/**",
-        "tests/orca-install.test.js"
+    "telegram-gate": {
+      "events": [
+        "push"
       ],
-      "proofs": [
-        "sources",
-        "unit",
-        "unit-install",
-        "unit-install-windows"
-      ],
-      "site": false
+      "condition": "push to refs/heads/main when vars.TELEGRAM_PUBLISH == 'enabled' after release-gate succeeds",
+      "gatesRelease": false,
+      "command": "node scripts/ci/deployed.mjs <repo> telegram && git diff --quiet <previous> HEAD -- ports/telegram/dist"
     },
-    {
-      "why": "Telegram publishing and its contract are not rendered; source and mock-transport tests prove them.",
-      "paths": [
-        "ports/telegram/publish.mjs",
-        "ports/telegram/src/**",
-        "ports/telegram/PUBLISHING.md",
-        "ports/telegram/IMPLEMENTATION.md",
-        "ports/telegram/cloud.json",
-        "tests/telegram-publish.test.js",
-        "tests/telegram-port.test.js"
+    "telegram": {
+      "events": [
+        "push"
       ],
-      "proofs": [
-        "sources",
-        "unit"
-      ],
-      "site": false
+      "condition": "after telegram-gate outputs publish=true",
+      "gatesRelease": false,
+      "command": "node ports/telegram/publish.mjs --ci --ref <sha>"
     },
-    {
-      "why": "Agent and repository notes are not rendered.",
-      "paths": [
-        "AGENTS.md",
-        "CLAUDE.md",
-        ".github/dependabot.yml",
-        ".gitignore",
-        ".gitattributes"
+    "dependabot-refresh": {
+      "events": [
+        "pull_request"
       ],
-      "proofs": [
-        "sources",
-        "unit"
-      ],
-      "site": false
-    },
-    {
-      "why": "A unit test proves itself; unit tests do not feed the site.",
-      "paths": [
-        "tests/*.test.js"
-      ],
-      "proofs": [
-        "sources",
-        "unit"
-      ],
-      "site": false
-    },
-    {
-      "why": "Prose renders on the site: rebuild it and check that it still loads.",
-      "paths": [
-        "README.md",
-        "CHANGELOG.md",
-        "LICENSE.md",
-        "docs/**",
-        "agents/**",
-        "spec/*.md",
-        "templates/**",
-        "references/**"
-      ],
-      "proofs": [
-        "sources",
-        "unit",
-        "build",
-        "smoke",
-        "browser:page",
-        "browser:spec-tables"
-      ],
-      "site": true
-    },
-    {
-      "why": "One component: its own browser spec, plus the page-wide checks that cover every component.",
-      "paths": [
-        "spec/components/{id}.md",
-        "spec/components/{id}.demo.html",
-        "site/src/styles/components/{id}.css",
-        "exports/components/{id}.json",
-        "exports/components/{id}.brief.txt",
-        "tests/browser/components/{id}.spec.js"
-      ],
-      "proofs": [
-        "sources",
-        "unit",
-        "build",
-        "smoke",
-        "browser:components/{id}",
-        "browser:page",
-        "browser:hex-swatches",
-        "browser:spec-tables"
-      ],
-      "site": true
-    },
-    {
-      "why": "Ports render on the Ports page and in the downloads: their descriptions, mappings, guides and dist files.",
-      "paths": [
-        "ports/README.md",
-        "ports/*/README.md",
-        "ports/*/port.json",
-        "ports/*/mapping.json",
-        "ports/*/capabilities.json",
-        "ports/*/dist/**",
-        "ports/*/evidence/**"
-      ],
-      "proofs": [
-        "sources",
-        "unit",
-        "build",
-        "smoke",
-        "browser:ports",
-        "browser:page"
-      ],
-      "site": true
-    },
-    {
-      "why": "One browser spec proves itself.",
-      "paths": [
-        "tests/browser/{name}.spec.js"
-      ],
-      "proofs": [
-        "sources",
-        "build",
-        "browser:{name}"
-      ],
-      "site": true
-    },
-    {
-      "why": "The package is proven by sources, unit tests, build, smoke and page browser checks.",
-      "paths": [
-        "packages/ui/**",
-        "tests/ui/**",
-        "scripts/build-ui.mjs",
-        "scripts/pack-ui.mjs",
-        "scripts/lib/ui-consumer-examples.mjs"
-      ],
-      "proofs": [
-        "sources",
-        "unit",
-        "build",
-        "smoke",
-        "browser:page"
-      ],
-      "site": true
+      "condition": "pull_request opened by dependabot[bot] (informational patch proposal only; never gates release-gate)",
+      "gatesRelease": false,
+      "command": "node scripts/ci/dependabot-refresh.mjs --classify && node scripts/ci/dependabot-refresh.mjs"
     }
-  ]
+  }
 }

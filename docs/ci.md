@@ -1,90 +1,41 @@
-# CI
+# CI (v5)
 
-How CI picks the checks a change runs (D-031). `scripts/ci/select.mjs`
-computes the plan; run it before you push:
+How CI verifies changes on the v5 workspace (`pnpm`, Node `24.22.3`).
 
+## Triggers and pipeline
+
+`.github/workflows/ci.yml` runs the mandatory 8-job v5 pipeline unconditionally on every `push` (all branches and tags), every `pull_request`, and `workflow_dispatch`:
+
+- `check`: `pnpm install --frozen-lockfile`, `pnpm run validate`, `pnpm run check`, `pnpm test`, `pnpm --filter @j3w1/ui typecheck`, and `pnpm --filter @j3w1/ui test`.
+- `pack` (needs `check`): `pnpm --filter @j3w1/ui build`, `REQUIRE_UI_DIST=1 node --test tests/density-default.test.js`, and `pnpm run ui:pack` (uploads the packed tarball and `release.json`).
+- `clean-install-proof` (needs `pack`): installs Chromium through `./.github/actions/playwright` and runs `node scripts/verify-clean-install.mjs`, which checks the tarball contract (including `dist/index.d.ts`, `dist/styles.css`, and `dist/tokens.css`), installs the tarball into a fresh temp Vite + Vue 3.5 + TypeScript app outside the workspace, runs `vue-tsc --noEmit` with `skipLibCheck: false`, runs `vite build`, mounts the built app in headless Chromium with its CSS loaded and verifies a real click interaction, and checks the optional `@j3w1/ui/code` fallback without Shiki.
+- `ui-browser` (needs `check`): installs Chromium through `./.github/actions/playwright` and runs both `pnpm run test:browser:ui` (`packages/ui/tests/browser/ui.spec.mjs`, axe + focus ring + keyboard + forced-colors) and `pnpm run test:browser:ports` (`playwright.ui.config.mjs`: `tests/browser/windows-markdown.spec.js` and `tests/browser/windows-search.spec.js`).
+- Windows port jobs (4 jobs on `windows-latest`): `windows-port`, `windows-lockscreen`, `windows-install`, and `windows-native` (using `scripts/ci/prepare-windows-compiler.ps1`).
+- `release-gate`: the required gate job, requiring all 8 mandatory jobs (`check`, `pack`, `clean-install-proof`, `ui-browser`, `windows-port`, `windows-lockscreen`, `windows-install`, and `windows-native`).
+
+Event-conditional jobs (never gate `release-gate`):
+
+- `release`: runs only on `v*` tag pushes after `pack`, `clean-install-proof`, and `release-gate` succeed (`contents: write` is confined to this job; no draft releases).
+- `telegram-gate` / `telegram`: opt-in, `main`-only Telegram Cloud Theme publication after `release-gate` succeeds when `vars.TELEGRAM_PUBLISH == 'enabled'`.
+- `dependabot-refresh`: informational-only patch proposal on `dependabot[bot]` PRs; never gates `release-gate`.
+
+## Inspecting the CI plan
+
+Inspect the exact v5 CI job plan with:
+
+```sh
+node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
-node scripts/ci/select.mjs --event pull_request --base origin/main --head HEAD
-```
 
-CI is `select` → checks → `release-gate`.
+`scripts/ci/proofs.json` and `scripts/ci/select.mjs` mirror `.github/workflows/ci.yml` directly: every push, pull request (including a `docs/ci.md`-only PR), and `workflow_dispatch` plans all 8 mandatory jobs (`check`, `pack`, `clean-install-proof`, `ui-browser`, `windows-port`, `windows-lockscreen`, `windows-install`, `windows-native`) plus any conditional jobs matching the event and `--ref`. Path-based subsetting is disabled while `ci.yml` runs the mandatory set unconditionally. Control files (`CONTROLS` in `scripts/ci/select.mjs`) are still recorded in the plan reasons.
 
-Hosted workflows pin Node to the quoted exact patch `"24.22.3"`, the
-[Node 24 security release](https://nodejs.org/en/blog/release/v24.22.3), so
-setup-node cannot reuse an older Node 24 patch. This pin leaves local Node 24
-support, the dependency graph and npm policy unchanged.
+Run the full Linux-executable v5 local suite with `pnpm run test:all` (the 4 `windows-*` jobs run on `windows-latest` in CI).
 
-The `checks` job runs two matrix entries in parallel: `cheap` keeps source
-validation, generated-file drift and the selected unit files; `install` keeps
-the selected host and Orca installer suites. Each retains the 15-minute job
-limit. `fail-fast: false` lets both finish, and their aggregate result must
-pass before evidence or `release-gate` can pass. Proof selection, test files,
-assertions and child deadlines are unchanged.
+## Explicitly deferred 4.0 Astro site suites (until Job 4)
 
-This separates installer work from the variable unit-phase duration observed
-in [issue #92](https://github.com/j3w1/theme/issues/92). The same candidate's
-[first attempt](https://github.com/j3w1/theme/actions/runs/44018253610/job/133821332309)
-spent 696.3 seconds in units and 18.9 in host installers before the Orca phase
-was cancelled at the job deadline. Its
-[retry](https://github.com/j3w1/theme/actions/runs/44018253610/job/133829981875)
-completed those phases in 647.9, 17.6 and 170.6 seconds. An
-[earlier passing main](https://github.com/j3w1/theme/actions/runs/44014450894/job/133808966593)
-used the same selected commands and test files and took 428.2, 14.9 and
-164.8 seconds. Matching synthetic Windows port lifecycle cases account for
-628.6 seconds of the failed unit phase versus 383.7 in that earlier pass;
-these cumulative case durations are not additional phases. The logs support
-serial budget exhaustion and variable unit work, without establishing why
-those cases ran slower, a dependency cause, or a shared cause with #88.
+By branch decision, the old 4.0 Astro portal is not built or patched on `v5`; Job 4 replaces it. The following retained tests only consume the old 4.0 Astro site (`dist/`) and are explicitly excluded from `ci.yml`, `scripts/ci/proofs.json`, and `pnpm run test:all` until Job 4 replaces them:
 
-The `build` job collects best-effort, labelled pre-install facts in
-`${{ runner.temp }}/theme-build-npm-diagnostics/facts.txt`: Node/npm versions,
-npm's `omit`, `include`, `os`, `cpu` and `libc` configuration, and a small
-runtime object with Node version, platform, architecture and runtime glibc
-version. Blank or null platform overrides mean automatic selection; they do
-not prove npm's internal detected platform. Observed runtime facts are
-separate. Failed queries are `unknown`; failed directory or file writes can
-leave facts unavailable and do not gate installation or building.
+- `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
+- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`, `validation-recovery.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also referenced retired v4 `/theme/ui/enhance/*` subpaths.)
 
-Only the existing `npm ci` step sets `npm_config_logs_dir` to the sibling
-`install/` directory. Default verbosity and log rotation limits stay in place;
-later npm commands use their default directory and cannot rotate the retained
-installation logs. On failure, the existing `build-results` artifact includes
-this diagnostic root alongside `test-results/` and `playwright-report/`, with
-its existing missing-file and default retention policy. Successful-job files
-expire with the hosted runner; there is no success upload.
-
-Combining workspace and runner-temp paths makes their common ancestor the
-archive root. On GitHub's Ubuntu runner, its relative layout is
-`_temp/theme-build-npm-diagnostics/facts.txt`,
-`_temp/theme-build-npm-diagnostics/install/`,
-`theme/theme/test-results/` and `theme/theme/playwright-report/`. Existing
-reports keep their bytes, under the longer paths. Logs preserve only events
-npm emitted; they cannot recover discarded optional-dependency errors, and
-files are not guaranteed if npm cannot start/write or the runner is lost.
-Retaining these diagnostics does not explain or resolve [#99](https://github.com/j3w1/theme/issues/99).
-
-The shared Playwright action installs the locked browsers and their system
-packages on each runner. Browser binaries are not restored from a cross-run
-cache: different Ubuntu releases can share a browser revision while requiring
-different native libraries. This follows [Playwright's CI guidance](https://playwright.dev/docs/ci#caching-browsers).
-
-- `select` reads the changed paths and `scripts/ci/proofs.json`; a path gets
-  cheaper only when a rule claims it. Unclaimed paths and control files
-  (workflows, the selector and registry, `package.json`, the lockfile, the
-  Playwright configs) run every check. On a pull request the base commit's
-  control list also applies, so a change cannot make itself cheaper. A file a
-  browser spec imports runs that spec and counts as a site change.
-- A pull request runs only the selected checks, unit tests and build in
-  parallel; browser subsets write no evidence (D-028).
-- A push to `main` that changes the site runs the whole matrix in shards
-  (desktop in four parts; projects read from the Playwright config), with
-  packed consumers in parallel. Blob reports merge once into the evidence
-  reporter, which refuses a missing shard or configured test; then the
-  verification report and deployment. No site change, no deployment. Changed
-  paths count from the last commit that reached Pages.
-- `release-gate`, the only required check, recomputes the plan from Git with
-  the same code and checks each job ran as planned and passed.
-- `fullyParallel`, two workers per CI job, zero retries. The page axe scan is
-  two tests (colour contrast; every other rule) covering exactly the tagged
-  rules. Only an unnarrowed `playwright test`, or the merge of every shard,
-  writes evidence.
+The shared browser fixtures (`tests/browser/evidence-fixture.mjs`, `tests/browser/verification.mjs`, `tests/browser/helpers.mjs`, `tests/browser/tokens.mjs`) remain active and clean of deleted package subpaths, and the two site-independent retained port browser specs (`tests/browser/windows-markdown.spec.js` and `tests/browser/windows-search.spec.js`) run in `ui-browser` and `pnpm run test:all` via `playwright.ui.config.mjs`. Neither active v5 Playwright config writes `test-results/evidence.json` while the 4.0 site-wide suite is deferred.

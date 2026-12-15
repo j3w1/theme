@@ -6,7 +6,6 @@
    prune what no generator claims. */
 
 import { z } from "zod";
-import { buildUI } from "../build-ui.mjs";
 import { formSchema } from "../../schemas/form-schema.mjs";
 import { patternExportSchema } from "../../schemas/pattern.mjs";
 import { patternGenerator } from "./patterns.mjs";
@@ -35,7 +34,6 @@ import { taskInputsSchema, kitRequestSchema } from "../../schemas/task-kit.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, portCatalogueSchema } from "../../schemas/port-capabilities.mjs";
 import { portCatalogueGenerator, readPortDescription } from "./port-capabilities.mjs";
 import { installerSpecimenGenerator, portArtifactsGenerator } from "./port-artifacts.mjs";
-import { privateParitySchema } from "../../schemas/private-parity.mjs";
 import { guideBlocks, INSTALL_GUIDES } from "./install-guides.mjs";
 import { buildChatgptPresets, chatgptReadmeBlock, CHATGPT_SOURCE } from "./chatgpt-port.mjs";
 import { releaseComparisonSchema, releaseCatalogueSchema, releaseMigrationSchema } from "../../schemas/release-comparison.mjs";
@@ -72,7 +70,6 @@ export const schemasGenerator = {
     await emit("port-capabilities", portCapabilitiesSchema(z));
     await emit("port-catalogue", portCatalogueSchema(z));
     await emit("port-import-evidence", portImportEvidenceSchema(z));
-    await emit("private-parity", privateParitySchema(z));
     await emit("recipe-dependencies", recipeDependenciesSchema(z));
     await emit("task-inputs", taskInputsSchema(z));
     await emit("task-kit-request", kitRequestSchema(z));
@@ -296,4 +293,4 @@ export const digestsGenerator = {
   },
 };
 
-export const GENERATORS = [schemasGenerator, tokensGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, { name: "official UI distribution", run: buildUI }, taskInputsGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, taskInputsGenerator, digestsGenerator];

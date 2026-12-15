@@ -1,32 +1,13 @@
 name: ci
 
-# select → checks → release-gate (D-031, amending D-028).
-#
-# select reads the changed paths and scripts/ci/proofs.json and decides which
-# checks this change needs. A path gets cheaper only when a rule claims it;
-# anything unclaimed, and every control file, runs everything.
-#
-# Pull requests run only the selected checks. A browser subset uses the plain
-# list reporter, so it can never publish a partial evidence matrix.
-#
-# A push to main that changes the site runs the whole matrix with evidence:
-# the browser suite in parallel shards merged into one evidence report, then
-# deploy. A push that does not change the site deploys nothing and takes about
-# a minute.
-#
-# release-gate is the only required check. It recomputes the plan and checks
-# that every job ran exactly when the plan said it should, and passed.
+# check -> pack -> clean-install-proof plus ui-browser on every push and PR.
+# Port jobs (Windows x4, Telegram, Dependabot refresh) stay active.
+# Release creation and upload run only on v* tag pushes after proof and gate pass.
 
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      base:
-        description: Optional base commit; with it, only the checks those changes need run. Without it, everything runs.
-        type: string
-        default: ""
 
 permissions:
   contents: read
@@ -35,102 +16,117 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  ASTRO_TELEMETRY_DISABLED: "1"
-
 jobs:
-  select:
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      contents: read
-      deployments: read
-    outputs:
-      plan: ${{ steps.plan.outputs.plan }}
-      plan_hash: ${{ steps.plan.outputs.plan_hash }}
-      checks: ${{ steps.plan.outputs.checks }}
-      build: ${{ steps.plan.outputs.build }}
-      smoke: ${{ steps.plan.outputs.smoke }}
-      browser: ${{ steps.plan.outputs.browser }}
-      shards: ${{ steps.plan.outputs.shards }}
-      matrix: ${{ steps.plan.outputs.matrix }}
-      deploy: ${{ steps.plan.outputs.deploy }}
-      base: ${{ steps.base.outputs.base }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-      # On main the base is the last commit that reached Pages, so a change
-      # that failed to deploy is still counted by the next push.
-      - id: base
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          DISPATCH_BASE: ${{ inputs.base }}
-        run: |
-          if [ "$EVENT" = pull_request ]; then base="$PR_BASE"
-          elif [ "$EVENT" = push ]; then
-            base=$(node scripts/ci/deployed.mjs "$GITHUB_REPOSITORY" || true)
-          else base="$DISPATCH_BASE"; fi
-          echo "base=$base" >> "$GITHUB_OUTPUT"
-      - id: plan
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ steps.base.outputs.base }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          args=(--event "$EVENT" --head "$HEAD_SHA")
-          [ -n "$BASE" ] && args+=(--base "$BASE")
-          node scripts/ci/select.mjs "${args[@]}"
-
-  # Source/unit and installer phases have independent 15-minute budgets.
-  # The aggregate checks result requires both; neither cancels the other.
-  checks:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        stage: [cheap, install]
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Selected checks, ${{ matrix.stage }}
-        run: node scripts/ci/run.mjs ${{ matrix.stage }}
-        env:
-          PLAN: ${{ needs.select.outputs.plan }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate sources and private-material rules
+        run: pnpm run validate
+      - name: Check committed generated outputs
+        run: pnpm run check
+      - name: Run repository unit and Linux port tests
+        run: pnpm test
+      - name: Typecheck and test @j3w1/ui
+        run: |
+          pnpm --filter @j3w1/ui typecheck
+          pnpm --filter @j3w1/ui test
 
-  # The Windows workloads run as four jobs so each keeps its own 15-minute
-  # limit: generated port contracts, split by the complementary lock-screen
-  # name filters into windows-port and windows-lockscreen (every test in the
-  # file runs in exactly one of them), the installer lifecycle, and the native
-  # compiler with offscreen regressions. release-gate requires all four.
+  pack:
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build, verify density tokens, and pack @j3w1/ui
+        run: |
+          pnpm --filter @j3w1/ui build
+          REQUIRE_UI_DIST=1 node --test tests/density-default.test.js
+          pnpm run ui:pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ui-package-tarball
+          path: .cache/packages/
+          retention-days: 7
+          if-no-files-found: error
+
+  clean-install-proof:
+    needs: [pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-package-tarball
+          path: .cache/packages
+      - name: Verify clean install outside the workspace
+        run: node scripts/verify-clean-install.mjs
+
+  ui-browser:
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - name: Run @j3w1/ui Vue axe and Playwright browser checks
+        run: pnpm run test:browser:ui
+      - name: Run site-independent Windows port browser checks
+        run: pnpm run test:browser:ports
+
+  # Four Windows port jobs so each keeps its own 15-minute limit.
   windows-port:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Generated Windows port contracts
         shell: pwsh
         env:
@@ -148,19 +144,18 @@ jobs:
           if-no-files-found: ignore
 
   windows-lockscreen:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Generated Windows lock-screen contracts
         shell: pwsh
         env:
@@ -178,37 +173,35 @@ jobs:
           if-no-files-found: ignore
 
   windows-install:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Native Windows lifecycle
         shell: pwsh
         run: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js
 
   windows-native:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Prepare the pinned native compiler without applying a theme
         shell: pwsh
         run: ./scripts/ci/prepare-windows-compiler.ps1 -Root "$env:RUNNER_TEMP/j3w1-native-toolchain"
@@ -232,18 +225,19 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-          cache: npm
+          cache: pnpm
       - id: classify
-        name: Detect npm manifest and lockfile changes
+        name: Detect pnpm manifest and lockfile changes
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/ci/dependabot-refresh.mjs --classify --base "$BASE" --head "$HEAD_SHA"
       - if: steps.classify.outputs.eligible == 'true'
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: pnpm install --frozen-lockfile
       - id: refresh
         if: steps.classify.outputs.eligible == 'true'
         name: Generate, check and prepare a patch
@@ -261,250 +255,59 @@ jobs:
       - if: failure() && steps.refresh.outcome == 'skipped'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: printf '### Dependabot npm refresh failed\n\nDependency installation or classification failed at PR head `%s`; no patch was published. Selected checks remain independent.\n' "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
-
-  # The site, its dist gates and the smoke check, in parallel with the unit
-  # tests. The browser shards start when this job, smoke included, passes.
-  build:
-    needs: select
-    if: needs.select.outputs.build == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - name: Collect best-effort npm installation facts
-        continue-on-error: true
-        timeout-minutes: 1
-        run: |
-          diagnostics="$RUNNER_TEMP/theme-build-npm-diagnostics"
-          mkdir -p "$diagnostics"
-          record() {
-            label=$1
-            shift
-            value=$("$@" 2>/dev/null) || value=unknown
-            printf '%s: %s\n' "$label" "$value"
-          }
-          {
-            record 'node --version' node --version
-            record 'npm --version' npm --version
-            for key in omit include os cpu libc; do
-              record "npm config get $key" npm config get "$key"
-            done
-            record runtime node -e 'console.log(JSON.stringify({version: process.version, platform: process.platform, arch: process.arch, glibcVersionRuntime: process.report.getReport().header.glibcVersionRuntime ?? null}))'
-          } > "$diagnostics/facts.txt"
-      - run: npm ci --prefer-offline --no-audit --no-fund
-        env:
-          npm_config_logs_dir: ${{ runner.temp }}/theme-build-npm-diagnostics/install
-      - name: Build the site under /theme/
-        run: npm run build
-        env:
-          GITHUB_SHA: ${{ github.sha }}
-      - name: Base paths, consistency and private-material gates on dist/
-        run: npm run test:dist
-      - uses: actions/upload-artifact@v7
-        with:
-          name: site-dist
-          path: dist
-          retention-days: 7
-          include-hidden-files: true
-      - uses: ./.github/actions/playwright
-        if: needs.select.outputs.smoke == 'true'
-        with:
-          browsers: chromium
-      - name: The built site loads, renders from the tokens and takes a keyboard
-        if: needs.select.outputs.smoke == 'true'
-        run: npm run test:smoke
-        env:
-          CI: "1"
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: build-results
-          path: |
-            test-results/
-            playwright-report/
-            ${{ runner.temp }}/theme-build-npm-diagnostics
-          if-no-files-found: ignore
-
-  # Selected specs on a pull request (plain reporter); the whole suite in
-  # shards with blob reports on the deployment path.
-  browser:
-    needs: [select, build]
-    if: needs.select.outputs.browser == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: ${{ fromJSON(needs.select.outputs.shards) }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - id: npm-install
-        run: npm ci --prefer-offline --no-audit --no-fund
-        env:
-          npm_config_logs_dir: ${{ runner.temp }}/theme-browser-npm-diagnostics/install
-      - name: Stage failed browser npm ci logs
-        if: failure() && steps.npm-install.outcome == 'failure'
-        continue-on-error: true
-        run: |
-          diagnostics="$RUNNER_TEMP/theme-browser-npm-diagnostics"
-          shopt -s nullglob
-          for first in "$diagnostics"/install/*-debug-0.log; do
-            # Lifecycle scripts can inherit the log directory. Match the
-            # top-level argv and retain rotated parts of that same npm log.
-            [[ -f "$first" && ! -L "$first" ]] || continue
-            grep -qE '^[0-9]+ verbose argv "ci" "--prefer-offline" "--no-audit" "--no-fund"$' "$first" || continue
-            mkdir -p "$diagnostics/upload"
-            for part in "${first%-debug-0.log}"-debug-[0-9]*.log; do
-              [[ -f "$part" && ! -L "$part" ]] || continue
-              cp -- "$part" "$diagnostics/upload/"
-            done
-          done
-      - name: Upload failed browser npm install logs
-        if: failure() && steps.npm-install.outcome == 'failure'
-        uses: actions/upload-artifact@v7
-        with:
-          name: browser-npm-install-${{ strategy.job-index }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/theme-browser-npm-diagnostics/upload
-          if-no-files-found: ignore
-      - uses: actions/download-artifact@v8
-        with:
-          name: site-dist
-          path: dist
-      - uses: ./.github/actions/playwright
-        with:
-          browsers: chromium
-      - name: Browser suite, ${{ matrix.shard }}
-        run: node scripts/ci/run.mjs browser ${{ matrix.shard }}
-        env:
-          CI: "1"
-          PLAN: ${{ needs.select.outputs.plan }}
-          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip
-      - uses: actions/upload-artifact@v7
-        if: always() && needs.select.outputs.matrix == 'true'
-        with:
-          name: blob-report-${{ strategy.job-index }}
-          path: blob-report
-          retention-days: 7
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: browser-results-${{ strategy.job-index }}
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
-
-  # The deployment path only: one evidence report from every shard, checked
-  # against the unchanged specimens, then the Pages artifact.
-  evidence:
-    needs: [select, checks, build, browser]
-    if: needs.select.outputs.matrix == 'true' && !cancelled() && needs.checks.result == 'success' && needs.build.result == 'success' && needs.browser.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - uses: actions/download-artifact@v8
-        with:
-          name: site-dist
-          path: dist
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: blob-report-*
-          path: all-blob-reports
-          merge-multiple: true
-      - name: Every shard sent its report
-        env:
-          SHARDS: ${{ needs.select.outputs.shards }}
-        run: |
-          want=$(node -p "JSON.parse(process.env.SHARDS).length")
-          got=$(ls all-blob-reports/*.zip | wc -l)
-          echo "blob reports: $got of $want"
-          [ "$got" = "$want" ]
-      - name: One evidence report from every shard
-        run: npx playwright merge-reports --config playwright.merge.config.mjs ./all-blob-reports
-        env:
-          CI: "1"
-      - name: The evidence records every configured test in every project
-        run: node scripts/ci/evidence-complete.mjs
-      - uses: actions/upload-artifact@v7
-        if: success()
-        with:
-          name: verification-evidence
-          path: |
-            test-results/evidence*.json
-          if-no-files-found: error
-      - uses: actions/upload-pages-artifact@v5
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: dist
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: verification-evidence-refused
-          path: |
-            test-results/evidence*.json
-            playwright-report/
-          if-no-files-found: ignore
+        run: printf '### Dependabot pnpm refresh failed\n\nDependency installation or classification failed at PR head `%s`; no patch was published. Required checks remain independent.\n' "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   release-gate:
-    needs: [select, checks, windows-port, windows-lockscreen, windows-install, windows-native, build, browser, evidence]
+    needs: [check, pack, clean-install-proof, ui-browser, windows-port, windows-lockscreen, windows-install, windows-native]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - name: Verify every required check passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          node -e '
+            const needs = JSON.parse(process.env.NEEDS);
+            const bad = Object.entries(needs).filter(([, v]) => v.result !== "success");
+            if (bad.length) {
+              console.error("Failed or incomplete required jobs:", bad.map(([k, v]) => `${k}=${v.result}`).join(", "));
+              process.exit(1);
+            }
+            console.log("All required checks succeeded:", Object.keys(needs).join(", "));
+          '
+
+  # Release creation and tarball upload run ONLY on v* tag pushes after proof passes.
+  release:
+    needs: [pack, clean-install-proof, release-gate]
+    if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.clean-install-proof.result == 'success' && needs.release-gate.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/download-artifact@v8
         with:
-          node-version: "24.22.3"
-      - name: Every selected check ran and passed; the plan recomputes
+          name: ui-package-tarball
+          path: .cache/packages
+      - name: Create GitHub release and upload verified package tarball
         env:
-          NEEDS: ${{ toJSON(needs) }}
-          PLAN: ${{ needs.select.outputs.plan }}
-        run: node scripts/ci/gate.mjs
-
-  deploy:
-    needs: [select, release-gate]
-    if: ${{ !cancelled() && needs.select.outputs.deploy == 'true' && needs.release-gate.result == 'success' }}
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            .cache/packages/*.tgz \
+            .cache/packages/release.json \
+            --verify-tag \
+            --generate-notes
 
   # Owner opt-in only. Telegram artifacts can change without a Pages deployment.
   # The decision runs in a job without an environment, so a refusal or a no-op
   # never records a deployment; only an actual publication does.
   telegram-gate:
-    needs: [select, release-gate, deploy]
+    needs: [release-gate]
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TELEGRAM_PUBLISH == 'enabled' && needs.release-gate.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -568,11 +371,12 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --ignore-scripts
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - id: publish
         name: Publish and verify Telegram Cloud Theme
         run: node ports/telegram/publish.mjs --ci --ref "$GITHUB_SHA"

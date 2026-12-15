@@ -1,0 +1,396 @@
+#!/usr/bin/env node
+/* Clean-install proof for @j3w1/ui:
+   1. Inspects the packed tarball (no workspace:* specifiers, zero runtime deps,
+      optional shiki peer, core gzip JS <= 60 KB, Shiki absent from core, clean
+      index.d.ts without CSS side-effect import, tokens.css density contract).
+   2. Creates a fresh Vite + Vue 3.5 + TypeScript app in os.tmpdir() outside
+      the workspace and installs the packed tarball.
+   3. Runs vue-tsc --noEmit with skipLibCheck: false (including GlobalComponents
+      usage), vite build, and executes the consumer app's real client mount with
+      built CSS loaded in a headless Chromium browser, asserting mounted DOM,
+      computed token/density styles, and a real user interaction.
+   4. Verifies optional @j3w1/ui/code fallback when Shiki is not installed. */
+
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { chromium } from "@playwright/test";
+import postcss from "postcss";
+import { execPnpmSync } from "./tooling/npm.mjs";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
+
+const COMPACT_DENSITY = {
+  "--density-control-height": "24px",
+  "--density-row-height": "28px",
+  "--density-control-padding-x": "8px",
+  "--density-icon": "12px",
+  "--density-gap": "2px",
+};
+
+const COMFORTABLE_DENSITY = {
+  "--density-control-height": "32px",
+  "--density-row-height": "36px",
+  "--density-control-padding-x": "12px",
+  "--density-icon": "16px",
+  "--density-gap": "4px",
+};
+
+function resolveTarball(argv) {
+  const idx = argv.indexOf("--tarball");
+  if (idx >= 0) {
+    const provided = argv[idx + 1];
+    if (!provided) throw new Error("--tarball requires a path");
+    return path.resolve(provided);
+  }
+  const releaseFile = path.join(repoRoot, ".cache/packages/release.json");
+  if (!existsSync(releaseFile)) {
+    throw new Error("No packed tarball found at .cache/packages/release.json; run pnpm run ui:pack first or pass --tarball <path>");
+  }
+  const release = JSON.parse(readFileSync(releaseFile, "utf8"));
+  const tarball = path.join(repoRoot, ".cache/packages", release.file);
+  if (!existsSync(tarball)) throw new Error(`Tarball listed in release.json is missing: ${tarball}`);
+  return tarball;
+}
+
+function readTarEntry(tarball, entry) {
+  return execFileSync("tar", ["-xOf", tarball, entry], { maxBuffer: 16 * 1024 * 1024 });
+}
+
+function assertDensityContract(tokensCss) {
+  const root = postcss.parse(tokensCss);
+  const declarationsOf = (...selectors) => {
+    const rule = root.nodes.find((node) => node.type === "rule" && selectors.every((s) => node.selectors.includes(s)));
+    assert.ok(rule, `packed tokens.css missing rule for ${selectors.join(", ")}`);
+    return Object.fromEntries(rule.nodes.filter((node) => node.type === "decl").map((decl) => [decl.prop, decl.value]));
+  };
+  const compact = declarationsOf(":root", '[data-density="compact"]');
+  for (const [prop, value] of Object.entries(COMPACT_DENSITY)) {
+    assert.equal(compact[prop], value, `packed tokens.css compact ${prop}`);
+  }
+  const comfortable = declarationsOf('[data-density="comfortable"]');
+  for (const [prop, value] of Object.entries(COMFORTABLE_DENSITY)) {
+    assert.equal(comfortable[prop], value, `packed tokens.css comfortable ${prop}`);
+  }
+}
+
+function verifyTarballContract(tarball) {
+  const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
+  assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
+  const pkg = JSON.parse(pkgRaw);
+  assert.equal(pkg.name, "@j3w1/ui");
+  assert.deepEqual(pkg.dependencies ?? {}, {}, "core @j3w1/ui must keep zero runtime dependencies");
+  assert.ok(pkg.peerDependencies?.vue, "vue peerDependency must be declared");
+  assert.equal(pkg.peerDependenciesMeta?.shiki?.optional, true, "shiki must be an optional peer dependency");
+  assert.equal(pkg.exports?.["./styles.css"], "./dist/styles.css", "./styles.css subpath export must exist");
+  assert.equal(pkg.exports?.["./tokens.css"], "./dist/tokens.css", "./tokens.css subpath export must exist");
+
+  const coreJs = readTarEntry(tarball, "package/dist/index.js");
+  const gzipped = gzipSync(coreJs, { level: 9 });
+  assert.ok(
+    gzipped.length <= CORE_GZIP_BUDGET_BYTES,
+    `core dist/index.js gzipped size ${gzipped.length} exceeds ${CORE_GZIP_BUDGET_BYTES} bytes`,
+  );
+  assert.doesNotMatch(coreJs.toString("utf8"), /shiki/i, "core dist/index.js must not reference shiki");
+
+  const indexDts = readTarEntry(tarball, "package/dist/index.d.ts").toString("utf8");
+  assert.doesNotMatch(indexDts, /\.css["']/, "published index.d.ts must not contain CSS side-effect imports");
+  assert.match(indexDts, /declare module ["']vue["']/, "published index.d.ts must augment vue");
+  assert.match(indexDts, /interface GlobalComponents/, "published index.d.ts must declare GlobalComponents");
+
+  const stylesCss = readTarEntry(tarball, "package/dist/styles.css").toString("utf8");
+  assert.match(stylesCss, /\.j3-button/, "packed dist/styles.css must include J3Button styles");
+
+  const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
+  assertDensityContract(tokensCss);
+
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, budget ${CORE_GZIP_BUDGET_BYTES} B)`);
+}
+
+function writeApp(dir, tarball) {
+  const put = (rel, content) => {
+    const full = path.join(dir, rel);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, content);
+  };
+
+  put(
+    "package.json",
+    JSON.stringify(
+      {
+        name: "j3w1-clean-install-proof",
+        private: true,
+        type: "module",
+        scripts: {
+          build: "vite build",
+          typecheck: "vue-tsc --noEmit",
+        },
+        dependencies: {
+          "@j3w1/ui": `file:${tarball}`,
+          vue: "3.5.47",
+        },
+        devDependencies: {
+          "@vitejs/plugin-vue": "6.1.1",
+          typescript: "5.9.3",
+          vite: "8.4.2",
+          "vue-tsc": "3.4.1",
+        },
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+
+  put(
+    "tsconfig.json",
+    JSON.stringify(
+      {
+        compilerOptions: {
+          target: "ES2023",
+          module: "ESNext",
+          moduleResolution: "bundler",
+          lib: ["ES2023", "DOM", "DOM.Iterable"],
+          types: ["vite/client"],
+          strict: true,
+          skipLibCheck: false,
+          noEmit: true,
+        },
+        include: ["src/**/*.ts", "src/**/*.vue"],
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+
+  put(
+    "vite.config.ts",
+    `import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [vue()],
+});
+`,
+  );
+
+  put(
+    "index.html",
+    `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Clean-install proof</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+`,
+  );
+
+  put(
+    "src/GlobalUsage.vue",
+    `<script setup lang="ts">
+// Uses globally registered J3Provider and J3Button without local imports to
+// prove GlobalComponents augmentation under vue-tsc with skipLibCheck: false.
+</script>
+
+<template>
+  <J3Provider>
+    <J3Button variant="secondary">Global</J3Button>
+  </J3Provider>
+</template>
+`,
+  );
+
+  put(
+    "src/App.vue",
+    `<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Provider } from "@j3w1/ui";
+import GlobalUsage from "./GlobalUsage.vue";
+
+const count = ref(0);
+function onSave(): void {
+  count.value += 1;
+}
+</script>
+
+<template>
+  <J3Provider locale="en" motion="reduce">
+    <J3Button variant="primary" @click="onSave">Save proof ({{ count }})</J3Button>
+    <div data-density="comfortable" data-test="comfortable-zone">
+      <GlobalUsage />
+    </div>
+  </J3Provider>
+</template>
+`,
+  );
+
+  put(
+    "src/main.ts",
+    `import "@j3w1/ui/styles.css";
+import { createApp } from "vue";
+import J3w1UI from "@j3w1/ui";
+import App from "./App.vue";
+
+createApp(App).use(J3w1UI).mount("#app");
+`,
+  );
+
+  put(
+    "src/verify-code-fallback.mjs",
+    `import assert from "node:assert/strict";
+import { highlightCode, isShikiAvailable } from "@j3w1/ui/code";
+
+assert.equal(await isShikiAvailable(), false, "shiki is not installed in the clean consumer app");
+const code = await highlightCode("const ok = true;", "ts");
+assert.equal(code.usedShiki, false);
+assert.equal(code.fallback, true);
+assert.match(code.html, /const ok = true;/);
+console.log("Optional @j3w1/ui/code fallback without Shiki OK");
+`,
+  );
+}
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+};
+
+function startDistServer(distDir) {
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      const reqPath = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
+      const rel = reqPath === "/" ? "index.html" : reqPath.replace(/^\/+/, "");
+      const full = path.resolve(distDir, rel);
+      if (!full.startsWith(distDir + path.sep) && full !== distDir) {
+        res.writeHead(403).end("Forbidden");
+        return;
+      }
+      if (!existsSync(full)) {
+        res.writeHead(404).end("Not found");
+        return;
+      }
+      const ext = path.extname(full);
+      res.writeHead(200, { "content-type": MIME[ext] ?? "application/octet-stream" });
+      res.end(readFileSync(full));
+    });
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      resolve({ server, url: `http://127.0.0.1:${address.port}/` });
+    });
+  });
+}
+
+async function verifyRealBrowserMount(distDir) {
+  const { server, url } = await startDistServer(distDir);
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+
+    await page.goto(url, { waitUntil: "networkidle" });
+
+    const provider = page.locator(".j3-provider").first();
+    await provider.waitFor({ state: "visible" });
+    assert.equal(await provider.getAttribute("data-j3-motion"), "reduce");
+    assert.equal(await provider.getAttribute("data-j3-selectable"), "true");
+    assert.equal(await provider.getAttribute("lang"), "en");
+
+    const primary = page.locator("button.j3-button--primary");
+    assert.equal((await primary.textContent())?.trim(), "Save proof (0)");
+    assert.equal(await primary.getAttribute("data-j3-selectable"), "true");
+
+    const styles = await primary.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        bg: s.backgroundColor,
+        borderRadius: s.borderRadius,
+        densityHeight: s.getPropertyValue("--density-control-height").trim(),
+      };
+    });
+    assert.equal(styles.bg, "rgb(125, 19, 16)", "built CSS must apply --color-action-primary-bg (#7d1310)");
+    assert.equal(styles.borderRadius, "0px", "built CSS must apply --radius-none");
+    assert.equal(styles.densityHeight, "24px", "compact density must be the default");
+
+    const comfortableHeight = await page
+      .locator('[data-test="comfortable-zone"] button.j3-button')
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("--density-control-height").trim());
+    assert.equal(comfortableHeight, "32px", "data-density=comfortable must opt in to 32px controls");
+
+    // Verify nested provider in GlobalUsage inherited selectable=true.
+    const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button');
+    assert.equal(await globalButton.getAttribute("data-j3-selectable"), "true");
+
+    // Verify real client interaction updates mounted reactive state.
+    await primary.click();
+    assert.equal((await primary.textContent())?.trim(), "Save proof (1)");
+
+    assert.deepEqual(errors, [], `Consumer app must mount and interact with zero browser errors: ${errors.join("; ")}`);
+    console.log("Real Chromium browser mount, built CSS styles, density contract, and click interaction OK");
+  } finally {
+    await browser?.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+async function main(argv) {
+  const tarball = resolveTarball(argv);
+  verifyTarballContract(tarball);
+
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-clean-install-proof-"));
+  try {
+    writeApp(tmpDir, tarball);
+    execPnpmSync(["install", "--ignore-workspace", "--no-lockfile"], {
+      cwd: tmpDir,
+      stdio: "inherit",
+    });
+    execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
+      cwd: tmpDir,
+      stdio: "inherit",
+    });
+    execPnpmSync(["exec", "vite", "build"], {
+      cwd: tmpDir,
+      stdio: "inherit",
+    });
+
+    const assetsDir = path.join(tmpDir, "dist/assets");
+    const assets = readdirSync(assetsDir);
+    const cssFile = assets.find((f) => f.endsWith(".css"));
+    const jsFile = assets.find((f) => f.endsWith(".js"));
+    assert.ok(cssFile, "vite build must emit a CSS bundle from @j3w1/ui/styles.css");
+    assert.ok(jsFile, "vite build must emit a JS bundle");
+    const builtCss = readFileSync(path.join(assetsDir, cssFile), "utf8");
+    assert.match(builtCss, /\.j3-button/, "built CSS must include J3Button styles");
+    assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
+
+    await verifyRealBrowserMount(path.join(tmpDir, "dist"));
+
+    execFileSync(process.execPath, ["src/verify-code-fallback.mjs"], {
+      cwd: tmpDir,
+      stdio: "inherit",
+    });
+    console.log("Clean-install proof PASSED");
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+await main(process.argv.slice(2));

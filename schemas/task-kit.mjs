@@ -1,4 +1,6 @@
 import { INTEGRATION_KINDS } from "./lock.mjs";
+import { safeKitPath } from "./safe-path.mjs";
+export { safeKitPath };
 export const KIT_MODES = ["standard", "minimal"];
 export const kitRequestSchema = (z) => z.object({
   revision: z.string().regex(/^[a-f0-9]{40}$/),
@@ -9,7 +11,6 @@ export const kitRequestSchema = (z) => z.object({
   task: z.string().trim().min(1).max(12000),
   mode: z.enum(KIT_MODES),
 }).strict();
-export const safeKitPath = (name) => typeof name === "string" && name.split("/").every((part) => /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(part) && !part.endsWith(".") && !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part));
 export const taskInputsSchema = (z) => z.object({
   schemaVersion: z.literal(1), theme: z.literal("j3w1-theme"), version: z.string(), profile: z.string(),
   sharedFiles: z.array(z.string()), sharedTokens: z.array(z.string()), usageDigest: z.string(),

@@ -1,10 +1,13 @@
 /* The only place the repository names what must never be published: vendor
-   template identifiers, the private project the reference screenshots came
-   from, font binaries, credentials. AGENTS.md points here instead of
+   template identifiers, private project/host names, internal tracking markers,
+   unlisted font binaries, credentials. AGENTS.md points here instead of
    repeating the words. This file is excluded from its own scan. */
 
+import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import postcss from "postcss";
+import valueParser from "postcss-value-parser";
 import { repoRoot } from "./fs.mjs";
 
 export const SELF = "scripts/lib/private-material.mjs";
@@ -17,6 +20,20 @@ export const FORBIDDEN_TERMS = [
   "@core/",
   "@layouts/",
   "casaelida",
+  "dev-casaelida",
+  "1688toPL",
+  "TradeOps",
+  "CE00012345",
+];
+
+/* Case-sensitive hostnames and internal tracking markers. Kept here so test
+   files do not repeat the literals. */
+export const FORBIDDEN_PATTERNS = [
+  { pattern: /\bALLY\b/, sample: "ALLY" },
+  { pattern: /\bZ11\b/, sample: "Z11" },
+  { pattern: /\u2605\d+/, sample: "\u2605294" },
+  { pattern: /\u2714\d+/, sample: "\u2714211" },
+  { pattern: /\bSPOT-/, sample: "SPOT-12" },
 ];
 
 export const CREDENTIAL_PATTERNS = [
@@ -44,49 +61,414 @@ export const BINARY_EXTENSIONS = [".png", ".webp", ".jpg", ".jpeg", ".gif", ".ic
 export const IMAGE_EXTENSIONS = [".png", ".webp"];
 export const IMAGE_DIRECTORIES = ["references/", "ports/"];
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
+/* Narrow font exception: listed fonts in fonts/ may be up to 3 MB. */
+export const MAX_FONT_FILE_BYTES = 3 * 1024 * 1024;
 /* The single specification page and the full Markdown export are large on
    purpose; text gets a higher ceiling, binaries keep the 2 MB one. */
 export const MAX_TEXT_FILE_BYTES = 12 * 1024 * 1024;
 const TEXT_EXTENSIONS = [".html", ".md", ".json", ".css", ".js", ".mjs", ".txt", ".svg", ".xml"];
+const MARKUP_EXTENSIONS = [".html", ".htm", ".vue", ".astro", ".svelte", ".svg", ".xml", ".xhtml"];
+
+const sha256Hex = (buffer) => createHash("sha256").update(buffer).digest("hex");
+
+/* OpenType/TrueType 32-bit big-endian table checksum (spec: pad to 4 bytes). */
+const sfntTableChecksum = (buffer, offset, length) => {
+  let sum = 0;
+  const end = offset + length;
+  for (let i = offset; i < end; i += 4) {
+    const b0 = buffer[i] ?? 0;
+    const b1 = i + 1 < end ? buffer[i + 1] : 0;
+    const b2 = i + 2 < end ? buffer[i + 2] : 0;
+    const b3 = i + 3 < end ? buffer[i + 3] : 0;
+    sum = (sum + (((b0 << 24) >>> 0) | (b1 << 16) | (b2 << 8) | b3)) >>> 0;
+  }
+  return sum;
+};
+
+/* For a verified SFNT TrueType binary, exclude only the checksum-verified
+   `glyf` binary glyph-outline table when scanning for short text tokens (which
+   otherwise collide with random 3-byte coordinate sequences in upstream TTFs).
+   All metadata tables (`name`, `post`, etc.), trailing data, and all non-SFNT
+   or synthetic font buffers are scanned in full. */
+const fontPayloadText = (buffer) => {
+  if (buffer.length >= 12) {
+    const version = buffer.readUInt32BE(0);
+    if (version === 0x00010000 || version === 0x74727565) {
+      const numTables = buffer.readUInt16BE(4);
+      if (numTables > 0 && 12 + numTables * 16 <= buffer.length) {
+        let valid = true;
+        let glyf = null;
+        for (let i = 0; i < numTables; i += 1) {
+          const off = 12 + i * 16;
+          const tag = buffer.subarray(off, off + 4).toString("ascii");
+          const checksum = buffer.readUInt32BE(off + 4);
+          const offset = buffer.readUInt32BE(off + 8);
+          const length = buffer.readUInt32BE(off + 12);
+          if (offset + length > buffer.length) {
+            valid = false;
+            break;
+          }
+          if (tag === "glyf") {
+            if (sfntTableChecksum(buffer, offset, length) !== checksum) {
+              valid = false;
+              break;
+            }
+            glyf = { offset, length };
+          }
+        }
+        if (valid && glyf) {
+          return Buffer.concat([
+            buffer.subarray(0, glyf.offset),
+            Buffer.from("\n"),
+            buffer.subarray(glyf.offset + glyf.length),
+          ]).toString("utf8");
+        }
+      }
+    }
+  }
+  return buffer.toString("utf8");
+};
 
 const termPattern = (term) => {
   const escaped = term.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-  return /^[a-z]/i.test(term) && /[a-z]$/i.test(term) ? new RegExp(`\\b${escaped}\\b`, "i") : new RegExp(escaped, "i");
+  const startWord = /^[a-z0-9]/i.test(term);
+  const endWord = /[a-z0-9]$/i.test(term);
+  return new RegExp(`${startWord ? "\\b" : ""}${escaped}${endWord ? "\\b" : ""}`, "i");
 };
 
 const isFontBuffer = (buffer) => FONT_MAGIC.some((magic) => buffer.subarray(0, magic.length).equals(magic));
 
+const isSafeFontsRel = (rel) => {
+  if (typeof rel !== "string" || !rel || rel.includes("\\")) return false;
+  const normalized = path.posix.normalize(rel);
+  return normalized === rel && !normalized.startsWith("../") && normalized !== ".." && !path.posix.isAbsolute(normalized);
+};
+
+const isWithinDir = (realFile, realDir) => {
+  const rel = path.relative(realDir, realFile);
+  return Boolean(rel) && rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+};
+
+/* Resolve the repository root and its fonts/ directory via realpath and verify
+   that fonts/ itself stays inside the repository root (rejecting a symlinked
+   fonts/ directory that escapes the repo or redirects elsewhere). */
+const resolveFontsDir = async (root) => {
+  try {
+    const realRoot = await fs.realpath(root);
+    const expectedFontsDir = path.join(realRoot, "fonts");
+    const realFontsDir = await fs.realpath(path.join(root, "fonts"));
+    if (!isWithinDir(realFontsDir, realRoot) || realFontsDir !== expectedFontsDir) return null;
+    return { realRoot, realFontsDir };
+  } catch {
+    return null;
+  }
+};
+
+/* Load the narrow font allow-list from fonts/SHA256SUMS + fonts/manifest.json.
+   Only real font files (verified by magic bytes) whose resolved real paths stay
+   inside both the repository root and fonts/, appear in BOTH files with matching
+   SHA-256, and have a verified sibling licence file inside fonts/ qualify. Any
+   missing, escaping, or malformed metadata fails closed (empty allow-list). */
+export const loadVerifiedFonts = async (root = repoRoot) => {
+  const verified = new Map();
+  const fontsDirs = await resolveFontsDir(root);
+  if (!fontsDirs) return verified;
+  const { realRoot, realFontsDir } = fontsDirs;
+  let sumsText;
+  let manifest;
+  try {
+    sumsText = await fs.readFile(path.join(realFontsDir, "SHA256SUMS"), "utf8");
+    manifest = JSON.parse(await fs.readFile(path.join(realFontsDir, "manifest.json"), "utf8"));
+  } catch {
+    return verified;
+  }
+
+  const sums = new Map();
+  for (const rawLine of sumsText.split(/\r?\n/)) {
+    if (!rawLine) continue;
+    const match = /^([0-9a-f]{64})  (.+)$/.exec(rawLine);
+    if (!match || !isSafeFontsRel(match[2])) return new Map();
+    sums.set(match[2], match[1]);
+  }
+
+  if (!Array.isArray(manifest?.families)) return new Map();
+  for (const family of manifest.families) {
+    if (!isSafeFontsRel(family?.licence) || !Array.isArray(family?.files)) continue;
+    const licenceHash = sums.get(family.licence);
+    if (!licenceHash) continue;
+    let licenceBytes;
+    try {
+      const realLicence = await fs.realpath(path.join(root, "fonts", family.licence));
+      if (!isWithinDir(realLicence, realRoot) || !isWithinDir(realLicence, realFontsDir)) continue;
+      licenceBytes = await fs.readFile(realLicence);
+    } catch {
+      continue;
+    }
+    if (sha256Hex(licenceBytes) !== licenceHash) continue;
+    const familyDir = path.posix.dirname(family.licence);
+    if (!familyDir || familyDir === ".") continue;
+
+    for (const entry of family.files) {
+      if (!isSafeFontsRel(entry?.path)) continue;
+      if (!FONT_EXTENSIONS.includes(path.posix.extname(entry.path).toLowerCase())) continue;
+      if (!entry.path.startsWith(`${familyDir}/`)) continue;
+      if (typeof entry.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(entry.sha256)) continue;
+      if (sums.get(entry.path) !== entry.sha256) continue;
+      let entryBytes;
+      try {
+        const realEntry = await fs.realpath(path.join(root, "fonts", entry.path));
+        if (!isWithinDir(realEntry, realRoot) || !isWithinDir(realEntry, realFontsDir)) continue;
+        entryBytes = await fs.readFile(realEntry);
+      } catch {
+        continue;
+      }
+      if (!isFontBuffer(entryBytes)) continue;
+      if (sha256Hex(entryBytes) !== entry.sha256) continue;
+      verified.set(`fonts/${entry.path}`, {
+        sha256: entry.sha256,
+        licence: `fonts/${family.licence}`,
+      });
+    }
+  }
+  return verified;
+};
+
+/* Check a single @font-face url(...) value. Only relative URLs that stay inside
+   the repo and point to a verified font listed in fonts/ are permitted. */
+const isAllowedFontUrl = (file, rawUrl, verifiedFonts) => {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith("//") || trimmed.startsWith("/")) return false;
+  const withoutQuery = trimmed.split(/[?#]/)[0];
+  if (!withoutQuery || withoutQuery.includes("\\")) return false;
+  const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(file), withoutQuery));
+  if (resolved.startsWith("../") || resolved === ".." || path.posix.isAbsolute(resolved)) return false;
+  return verifiedFonts.has(resolved);
+};
+
+/* Extract every balanced `@font-face ... { ... }` block from non-CSS text while
+   tolerating CSS whitespace and block comments between `@font-face` and `{` and
+   respecting CSS quotes, backslash escapes, and block comments inside the body.
+   Returns null on unterminated comments or `@font-face {` blocks (fail closed). */
+const extractFontFaceBlocks = (text) => {
+  const blocks = [];
+  const re = /@font-face(?![a-z0-9_-])/gi;
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    const start = match.index;
+    let j = start + match[0].length;
+    while (j < text.length) {
+      if (/\s/.test(text[j])) {
+        j += 1;
+        continue;
+      }
+      if (text[j] === "/" && text[j + 1] === "*") {
+        const endComment = text.indexOf("*/", j + 2);
+        if (endComment < 0) return null;
+        j = endComment + 2;
+        continue;
+      }
+      break;
+    }
+    if (text[j] !== "{") continue;
+    let i = j + 1;
+    let depth = 1;
+    let quote = null;
+    while (i < text.length && depth > 0) {
+      const ch = text[i];
+      if (quote) {
+        if (ch === "\\") {
+          i += 2;
+          continue;
+        }
+        if (ch === quote) quote = null;
+        i += 1;
+        continue;
+      }
+      if (ch === "/" && text[i + 1] === "*") {
+        const endComment = text.indexOf("*/", i + 2);
+        if (endComment < 0) return null;
+        i = endComment + 2;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        i += 1;
+        continue;
+      }
+      if (ch === "{") depth += 1;
+      else if (ch === "}") depth -= 1;
+      i += 1;
+    }
+    if (depth !== 0 || quote) return null;
+    blocks.push(text.slice(start, i));
+    re.lastIndex = i;
+  }
+  return blocks;
+};
+
+/* Extract `<style>...</style>` CSS bodies from HTML/Vue/Astro documents so
+   PostCSS parses embedded stylesheets directly (including comments anywhere
+   valid CSS allows them). Returns the extracted CSS bodies and the text with
+   matched style elements blanked out so outer text is still scanned. */
+const extractEmbeddedStyles = (text) => {
+  const styleBodies = [];
+  const remainder = text.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_full, body) => {
+    if (/@font-face/i.test(body)) styleBodies.push(body);
+    return " ";
+  });
+  return { styleBodies, remainder };
+};
+
+/* Parse a CSS `src` descriptor value with postcss-value-parser and verify EVERY
+   url(...) reference resolves to a verified relative font inside fonts/. */
+const validateFontFaceSrcValue = (file, value, verifiedFonts) => {
+  const parsed = valueParser(value);
+  let valid = true;
+  parsed.walk((node) => {
+    if (!valid) return false;
+    if (node.type === "function" && node.value.toLowerCase() === "url") {
+      if (node.unclosed) {
+        valid = false;
+        return false;
+      }
+      const meaningful = node.nodes.filter((n) => n.type !== "space" && n.type !== "comment");
+      if (!meaningful.length) {
+        valid = false;
+        return false;
+      }
+      let rawUrl;
+      if (meaningful.length === 1 && meaningful[0].type === "string") {
+        if (meaningful[0].unclosed) {
+          valid = false;
+          return false;
+        }
+        rawUrl = meaningful[0].value;
+      } else if (meaningful.every((n) => n.type === "word" || n.type === "div")) {
+        // Unquoted URL must not contain whitespace between tokens.
+        const inner = node.nodes.slice(
+          node.nodes.indexOf(meaningful[0]),
+          node.nodes.lastIndexOf(meaningful.at(-1)) + 1,
+        );
+        if (inner.some((n) => n.type === "space" || n.type === "comment")) {
+          valid = false;
+          return false;
+        }
+        rawUrl = valueParser.stringify(inner);
+      } else {
+        valid = false;
+        return false;
+      }
+      if (!isAllowedFontUrl(file, rawUrl, verifiedFonts)) {
+        valid = false;
+        return false;
+      }
+      return false;
+    }
+    if (node.type === "word" && /^url\(/i.test(node.value)) {
+      valid = false;
+      return false;
+    }
+  });
+  return valid;
+};
+
+const validateCssSnippets = (file, snippets, verifiedFonts) => {
+  for (const css of snippets) {
+    let ast;
+    try {
+      ast = postcss.parse(css);
+    } catch {
+      return true;
+    }
+    let bad = false;
+    ast.walkAtRules(/^font-face$/i, (atRule) => {
+      atRule.walkDecls(/^src$/i, (decl) => {
+        if (!validateFontFaceSrcValue(file, decl.value, verifiedFonts)) bad = true;
+      });
+    });
+    if (bad) return true;
+  }
+  return false;
+};
+
+const hasInvalidFontFace = (file, ext, text, verifiedFonts) => {
+  if (!/@font-face/i.test(text)) return false;
+  if (ext === ".css") return validateCssSnippets(file, [text], verifiedFonts);
+  let scanText = text;
+  if (MARKUP_EXTENSIONS.includes(ext)) {
+    const { styleBodies, remainder } = extractEmbeddedStyles(text);
+    if (validateCssSnippets(file, styleBodies, verifiedFonts)) return true;
+    scanText = remainder;
+  }
+  const blocks = extractFontFaceBlocks(scanText);
+  if (blocks === null) return true;
+  return validateCssSnippets(file, blocks, verifiedFonts);
+};
+
 /* Scans repo-relative files. Returns an array of { file, problem }. */
-export const scanFiles = async (files, { textOnly = false } = {}) => {
+export const scanFiles = async (files, { textOnly = false, root = repoRoot } = {}) => {
+  const verifiedFonts = await loadVerifiedFonts(root);
+  const fontsDirs = await resolveFontsDir(root);
   const findings = [];
   for (const file of files) {
     if (file === SELF) continue;
     const ext = path.extname(file).toLowerCase();
-    const full = path.join(repoRoot, file);
+    const full = path.join(root, file);
     const buffer = await fs.readFile(full);
-    const limit = TEXT_EXTENSIONS.includes(ext) ? MAX_TEXT_FILE_BYTES : MAX_FILE_BYTES;
+    const listedFont = file.startsWith("fonts/") ? verifiedFonts.get(file) : undefined;
+    let isApprovedFont = false;
+    if (listedFont && fontsDirs && isFontBuffer(buffer) && sha256Hex(buffer) === listedFont.sha256) {
+      const realFull = await fs.realpath(full).catch(() => null);
+      isApprovedFont = Boolean(
+        realFull && isWithinDir(realFull, fontsDirs.realRoot) && isWithinDir(realFull, fontsDirs.realFontsDir),
+      );
+    }
+
+    const limit = isApprovedFont
+      ? MAX_FONT_FILE_BYTES
+      : TEXT_EXTENSIONS.includes(ext)
+        ? MAX_TEXT_FILE_BYTES
+        : MAX_FILE_BYTES;
     if (buffer.length > limit) findings.push({ file, problem: `exceeds ${limit} bytes` });
-    if (FONT_EXTENSIONS.includes(ext)) findings.push({ file, problem: "font binary by extension" });
-    if (isFontBuffer(buffer)) findings.push({ file, problem: "font binary by magic bytes" });
+
+    if (!isApprovedFont) {
+      if (FONT_EXTENSIONS.includes(ext)) findings.push({ file, problem: "font binary by extension" });
+      if (isFontBuffer(buffer)) findings.push({ file, problem: "font binary by magic bytes" });
+    }
     if (IMAGE_EXTENSIONS.includes(ext) && !IMAGE_DIRECTORIES.some((dir) => file.startsWith(dir))) {
       findings.push({ file, problem: "images belong under references/ or ports/*/evidence/" });
     }
     if (BINARY_EXTENSIONS.includes(ext)) continue;
-    if (textOnly && buffer.includes(0)) continue;
-    const text = buffer.toString("utf8");
+
+    const text = isApprovedFont ? fontPayloadText(buffer) : buffer.toString("utf8");
+    const isBinaryPayload = buffer.includes(0);
+    if (textOnly && isBinaryPayload) {
+      if (isApprovedFont) {
+        for (const term of FORBIDDEN_TERMS) {
+          if (termPattern(term).test(text)) findings.push({ file, problem: `contains forbidden term (see ${SELF})` });
+        }
+        for (const { pattern } of FORBIDDEN_PATTERNS) {
+          if (pattern.test(text)) findings.push({ file, problem: `contains forbidden term (see ${SELF})` });
+        }
+        for (const pattern of CREDENTIAL_PATTERNS) {
+          if (pattern.test(text)) findings.push({ file, problem: `matches credential pattern ${pattern}` });
+        }
+      }
+      continue;
+    }
+
     for (const term of FORBIDDEN_TERMS) {
       if (termPattern(term).test(text)) findings.push({ file, problem: `contains forbidden term (see ${SELF})` });
+    }
+    for (const { pattern } of FORBIDDEN_PATTERNS) {
+      if (pattern.test(text)) findings.push({ file, problem: `contains forbidden term (see ${SELF})` });
     }
     for (const pattern of CREDENTIAL_PATTERNS) {
       if (pattern.test(text)) findings.push({ file, problem: `matches credential pattern ${pattern}` });
     }
-    if (/@font-face/i.test(text)) {
-      for (const src of text.matchAll(/src\s*:\s*([^;}]+)/gi)) {
-        const value = src[1];
-        if (/url\(/i.test(value) && !/^\s*(?:local\([^)]*\)\s*,?\s*)+$/i.test(value)) {
-          findings.push({ file, problem: "@font-face src may contain local() only" });
-        }
-      }
+    if (hasInvalidFontFace(file, ext, text, verifiedFonts)) {
+      findings.push({ file, problem: "@font-face src may contain local() or relative repo URLs to listed fonts only" });
     }
     if (/data:(?:font|application\/(?:x-)?font|application\/octet-stream;base64,d09G)/i.test(text)) findings.push({ file, problem: "embedded font data URI" });
     if (/https?:\/\/j3w1\.github\.io\/(?!theme\/)/.test(text)) findings.push({ file, problem: "links to the user site outside /theme/ (no live imports from j3w1.github.io)" });

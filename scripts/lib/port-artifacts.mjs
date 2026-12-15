@@ -17,7 +17,7 @@ import { validatePorts } from "./validators.mjs";
 import { claudeThemeText, codexTmTheme } from "./host-install/generators.mjs";
 import { makeResolver } from "./host-install/source.mjs";
 import { resolveSpecimen } from "./host-install/specimen.mjs";
-import { safeKitPath } from "../../schemas/task-kit.mjs";
+import { safeKitPath } from "../../schemas/safe-path.mjs";
 import { windowsArtifacts } from "./windows-port.mjs";
 import { obsidianArtifacts } from "./obsidian-port.mjs";
 import { telegramArtifacts } from "./telegram-port.mjs";

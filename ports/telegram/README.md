@@ -55,7 +55,7 @@ To stop using j3w1, choose another theme in Telegram's chat or appearance settin
 - **The link opens a web page.** Open it on a device with Telegram installed, or paste it into any Telegram chat (Saved Messages works) and tap it there.
 - **Colours change at night on Android.** Auto-night mode switched to its night theme. Pick j3w1 for night too, or turn auto-night off, in Telegram's chat settings.
 - **One chat looks different.** That chat has its own chat theme; reset it from the chat's menu.
-- **Desktop says "Sorry, this theme doesn't include a version for Telegram Desktop."** The cloud theme lacks its Desktop document. The owner imports `j3w1.tdesktop-theme` in the Theme Editor's TDesktop tab and saves (or runs `npm run telegram:publish`). The file install works meanwhile.
+- **Desktop says "Sorry, this theme doesn't include a version for Telegram Desktop."** The cloud theme lacks its Desktop document. The owner imports `j3w1.tdesktop-theme` in the Theme Editor's TDesktop tab and saves (or runs `pnpm run telegram:publish`). The file install works meanwhile.
 - **Android says "Sorry, this color theme doesn't support your device yet."** The cloud theme lacks its Android document. The owner imports `j3w1.attheme` in the Android tab and saves.
 - **The theme reverted after 15 seconds on Desktop.** Click **Keep changes** after applying a file.
 
