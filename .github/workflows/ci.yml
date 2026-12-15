@@ -1,13 +1,11 @@
 name: ci
 
-# check -> pack -> clean-install-proof on every push and PR.
+# check -> pack -> clean-install-proof plus ui-browser on every push and PR.
 # Port jobs (Windows x4, Telegram, Dependabot refresh) stay active.
-# Release creation and upload run only on v* tag pushes after proof passes.
+# Release creation and upload run only on v* tag pushes after proof and gate pass.
 
 on:
   push:
-    branches: [main, v5]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -57,9 +55,10 @@ jobs:
           node-version: "24.22.3"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Build and pack @j3w1/ui
+      - name: Build, verify density tokens, and pack @j3w1/ui
         run: |
           pnpm --filter @j3w1/ui build
+          REQUIRE_UI_DIST=1 node --test tests/density-default.test.js
           pnpm run ui:pack
       - uses: actions/upload-artifact@v7
         with:
@@ -71,7 +70,7 @@ jobs:
   clean-install-proof:
     needs: [pack]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -81,12 +80,38 @@ jobs:
         with:
           node-version: "24.22.3"
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
       - uses: actions/download-artifact@v8
         with:
           name: ui-package-tarball
           path: .cache/packages
       - name: Verify clean install outside the workspace
         run: node scripts/verify-clean-install.mjs
+
+  ui-browser:
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - name: Run @j3w1/ui Vue axe and Playwright browser checks
+        run: pnpm run test:browser:ui
+      - name: Run site-independent Windows port browser checks
+        run: pnpm run test:browser:ports
 
   # Four Windows port jobs so each keeps its own 15-minute limit.
   windows-port:
@@ -233,7 +258,7 @@ jobs:
         run: printf '### Dependabot pnpm refresh failed\n\nDependency installation or classification failed at PR head `%s`; no patch was published. Required checks remain independent.\n' "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   release-gate:
-    needs: [check, pack, clean-install-proof, windows-port, windows-lockscreen, windows-install, windows-native]
+    needs: [check, pack, clean-install-proof, ui-browser, windows-port, windows-lockscreen, windows-install, windows-native]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 3

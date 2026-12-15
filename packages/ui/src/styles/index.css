@@ -2,6 +2,25 @@
 
 @import "../../../../exports/tokens.css" layer(j3.tokens);
 
+@layer j3.tokens {
+  :root,
+  [data-density="compact"] {
+    --density-control-height: var(--density-compact-control-height);
+    --density-row-height: var(--density-compact-row-height);
+    --density-control-padding-x: var(--density-compact-control-padding-x);
+    --density-icon: var(--density-compact-icon);
+    --density-gap: var(--density-compact-gap);
+  }
+
+  [data-density="comfortable"] {
+    --density-control-height: var(--density-comfortable-control-height);
+    --density-row-height: var(--density-comfortable-row-height);
+    --density-control-padding-x: var(--density-comfortable-control-padding-x);
+    --density-icon: var(--density-comfortable-icon);
+    --density-gap: var(--density-comfortable-gap);
+  }
+}
+
 @layer j3.base {
   :where(.j3-provider) {
     color: var(--color-text-default);
@@ -35,52 +54,61 @@
 
 @layer j3.components {
   .j3-button {
+    --_j3-ring: var(--color-interaction-focus-ring);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-8);
-    min-height: 28px;
-    padding: var(--space-4) var(--space-12);
-    border: 1px solid var(--color-action-secondary-border);
+    gap: var(--space-4);
+    min-height: var(--density-control-height, 24px);
+    padding: 0 var(--density-control-padding-x, 8px);
+    border: var(--border-width-default) solid var(--color-action-secondary-border);
     border-radius: var(--radius-none);
     background-color: var(--color-action-secondary-bg);
     color: var(--color-action-secondary-text);
     font-family: var(--font-family-mono);
     font-size: var(--font-size-ui-sm);
     font-weight: var(--font-weight-regular);
-    line-height: 1.25;
+    line-height: var(--font-line-height-ui-sm);
     cursor: pointer;
+    outline: 0;
   }
 
-  .j3-button:hover:not(:disabled) {
-    background-color: var(--color-action-secondary-hover-bg);
+  .j3-button:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  .j3-button:focus-visible {
+    outline: var(--border-width-default) dashed var(--_j3-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (hover: hover) {
+    .j3-button:hover:not(:disabled) {
+      background-color: var(--color-action-secondary-hover-bg);
+    }
   }
 
   .j3-button:active:not(:disabled) {
     background-color: var(--color-action-secondary-pressed-bg);
-  }
-
-  .j3-button:focus-visible {
-    outline: 2px solid var(--color-interaction-focus-ring);
-    outline-offset: var(--space-2);
+    border-color: var(--color-border-active);
   }
 
   .j3-button--primary {
+    --_j3-ring: var(--color-interaction-focus-ring-container);
     background-color: var(--color-action-primary-bg);
     border-color: var(--color-action-primary-border);
     color: var(--color-action-primary-text);
   }
 
-  .j3-button--primary:hover:not(:disabled) {
-    background-color: var(--color-action-primary-hover-bg);
+  @media (hover: hover) {
+    .j3-button--primary:hover:not(:disabled) {
+      background-color: var(--color-action-primary-hover-bg);
+    }
   }
 
   .j3-button--primary:active:not(:disabled) {
     background-color: var(--color-action-primary-pressed-bg);
-  }
-
-  .j3-button--primary:focus-visible {
-    outline-color: var(--color-interaction-focus-ring-container);
+    border-color: var(--color-action-primary-border);
   }
 
   .j3-button--tertiary {
@@ -89,8 +117,15 @@
     color: var(--color-action-tertiary-text);
   }
 
-  .j3-button--tertiary:hover:not(:disabled) {
-    background-color: var(--color-action-tertiary-hover-bg);
+  @media (hover: hover) {
+    .j3-button--tertiary:hover:not(:disabled) {
+      background-color: var(--color-action-tertiary-hover-bg);
+    }
+  }
+
+  .j3-button--tertiary:active:not(:disabled) {
+    background-color: var(--color-interaction-pressed-bg);
+    border-color: var(--color-border-active);
   }
 
   .j3-button--danger {
@@ -99,10 +134,30 @@
     color: var(--color-action-destructive-text);
   }
 
+  @media (hover: hover) {
+    .j3-button--danger:hover:not(:disabled) {
+      --_j3-ring: var(--color-action-destructive-hover-text);
+      background-color: var(--color-action-destructive-hover-bg);
+      color: var(--color-action-destructive-hover-text);
+    }
+  }
+
+  .j3-button--danger:active:not(:disabled) {
+    background-color: var(--color-action-destructive-pressed-bg);
+    border-color: var(--color-action-destructive-border);
+    color: var(--color-action-destructive-hover-text);
+  }
+
   .j3-button:disabled {
     border-color: var(--color-border-disabled);
-    background-color: var(--color-surface-default);
+    background-color: var(--color-interaction-disabled-bg);
     color: var(--color-text-disabled);
     cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .j3-button:focus-visible {
+      outline-color: Highlight;
+    }
   }
 }

@@ -1,3 +1,4 @@
+import "../../src/styles/index.css";
 import { createApp, defineComponent, h, ref } from "vue";
 import J3w1UI, { J3Button, J3Provider } from "../../src/index";
 

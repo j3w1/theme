@@ -6,7 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
-import { converge, digest, run, redactor, stateDirectory, atomicJson, gitAdapter, parseArgs, liveTransport } from "../ports/telegram/publish.mjs";
+import { converge, digest, HELP, run, redactor, stateDirectory, atomicJson, gitAdapter, parseArgs, liveTransport } from "../ports/telegram/publish.mjs";
 import { ARTIFACTS } from "../ports/telegram/src/contract.mjs";
 
 const artifacts = { android: Buffer.from("fixture android\n"), tdesktop: Buffer.from([0, 255, 17, 33, 10]) };
@@ -839,5 +839,34 @@ test("release change gate publishes only the tip of main with new bytes, and rer
       assert.equal((await fs.readFile(outputFile, "utf8")).trim(), `publish=${want}`);
       assert.equal(result.stdout.includes("::notice::"), notice);
     }
+  }
+});
+
+test("pnpm run telegram:publish forwards CLI arguments without standalone -- and guide matches", async () => {
+  const pnpmCmd = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+  assert.doesNotMatch(HELP, /telegram:publish\s+--\s/, "HELP must not show standalone -- which pnpm forwards literally");
+
+  const guide = await fs.readFile("ports/telegram/PUBLISHING.md", "utf8");
+  assert.doesNotMatch(guide, /\bnpm run\b/, "PUBLISHING.md must use pnpm commands, not npm run");
+  assert.doesNotMatch(guide, /telegram:publish\s+--\s/, "PUBLISHING.md must not instruct standalone -- with pnpm");
+  for (const invocation of [
+    "pnpm run telegram:publish",
+    "pnpm run telegram:publish rollback --ref <tag-or-commit>",
+    "pnpm run telegram:publish ci-enable",
+    "pnpm run telegram:publish disconnect",
+    "pnpm run telegram:publish disconnect --ci",
+  ]) {
+    assert.ok(guide.includes(invocation), `PUBLISHING.md missing ${invocation}`);
+  }
+
+  for (const args of [
+    ["run", "telegram:publish", "--help"],
+    ["run", "telegram:publish", "rollback", "--ref", "v1.0.0", "--help"],
+    ["run", "telegram:publish", "ci-enable", "--help"],
+    ["run", "telegram:publish", "disconnect", "--ci", "--help"],
+  ]) {
+    const res = spawnSync(pnpmCmd, args, { encoding: "utf8" });
+    assert.equal(res.status, 0, `${args.join(" ")} failed: ${res.stdout}\n${res.stderr}`);
+    assert.ok(res.stdout.includes("Usage: pnpm run telegram:publish [publish]"), `${args.join(" ")} missing HELP`);
   }
 });

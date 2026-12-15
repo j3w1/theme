@@ -9,7 +9,14 @@ export interface J3ProviderProps {
   dev?: boolean;
 }
 
-const props = defineProps<J3ProviderProps>();
+// Preserve `undefined` for omitted Boolean-like props so Vue's runtime Boolean
+// coercion does not turn omitted `selectable` or `dev` into `false`.
+const props = withDefaults(defineProps<J3ProviderProps>(), {
+  selectable: undefined,
+  motion: undefined,
+  locale: undefined,
+  dev: undefined,
+});
 const parent = useJ3Config();
 
 const resolved = computed<ResolvedJ3Config>(() => ({

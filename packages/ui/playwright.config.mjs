@@ -7,6 +7,7 @@ const port = Number(process.env.PW_UI_PORT || 4179);
 
 export default defineConfig({
   testDir: path.join(pkgRoot, "tests/browser"),
+  outputDir: path.join(pkgRoot, "../../test-results/ui"),
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
@@ -28,10 +29,12 @@ export default defineConfig({
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      metadata: { viewport: { width: 1280, height: 800 }, javaScript: true },
     },
     {
       name: "narrow",
       use: { ...devices["Desktop Chrome"], viewport: { width: 360, height: 740 } },
+      metadata: { viewport: { width: 360, height: 740 }, javaScript: true },
     },
   ],
 });

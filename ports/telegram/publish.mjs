@@ -371,10 +371,10 @@ export async function liveTransport(auth, { deviceModel = "j3w1 theme publisher"
   };
 }
 
-export const HELP = `Usage: pnpm run telegram:publish -- [publish] [--ref REV] [--dry-run] [--ci]
-       pnpm run telegram:publish -- rollback --ref TAG_OR_SHA
-       pnpm run telegram:publish -- ci-enable
-       pnpm run telegram:publish -- disconnect [--ci]
+export const HELP = `Usage: pnpm run telegram:publish [publish] [--ref REV] [--dry-run] [--ci]
+       pnpm run telegram:publish rollback --ref TAG_OR_SHA
+       pnpm run telegram:publish ci-enable
+       pnpm run telegram:publish disconnect [--ci]
 
 Publishes one j3w1 Telegram Cloud Theme with Android and Desktop documents.
 Artifacts are read from committed Git objects and checked against their export.
@@ -536,7 +536,7 @@ export async function run(argv, deps = {}) {
       if (!options.ci && !cloud.slug && result.readbackVerified) {
         const next = assertCloudConfig({ ...cloud, slug: result.slug });
         await io.writeFile(path.join(repo, "ports/telegram/cloud.json"), `${JSON.stringify(next, null, 2)}\n`);
-        log("New cloud theme recorded in cloud.json: run npm run generate, commit, then check the install link on Android and Telegram Desktop");
+        log("New cloud theme recorded in cloud.json: run pnpm run generate, commit, then check the install link on Android and Telegram Desktop");
       }
     }
     log(`${result.result}: ${Object.entries(result.formats).map(([format, outcome]) => `${format} ${outcome}`).join(", ")}\n${installLink(result.slug)}`);

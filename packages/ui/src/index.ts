@@ -1,4 +1,3 @@
-import "./styles/index.css";
 import type { App, Plugin } from "vue";
 import J3Button from "./components/J3Button.vue";
 import J3Provider from "./components/J3Provider.vue";
@@ -11,10 +10,13 @@ export type { J3Config, J3Motion, J3Selectable, ResolvedJ3Config } from "./confi
 
 export const VERSION = "5.0.0-alpha.0";
 
-export const components = {
+export const components: {
+  readonly J3Button: typeof J3Button;
+  readonly J3Provider: typeof J3Provider;
+} = {
   J3Button,
   J3Provider,
-} as const;
+};
 
 export function install(app: App): void {
   for (const [name, component] of Object.entries(components)) {
@@ -25,3 +27,10 @@ export function install(app: App): void {
 const J3w1UI: Plugin = { install };
 
 export default J3w1UI;
+
+declare module "vue" {
+  export interface GlobalComponents {
+    J3Button: typeof J3Button;
+    J3Provider: typeof J3Provider;
+  }
+}

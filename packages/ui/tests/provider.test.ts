@@ -11,19 +11,64 @@ const ConfigReader = defineComponent({
 });
 
 describe("J3Provider and plugin", () => {
-  it("provides defaults and supports nested overrides", () => {
+  it("uses DEFAULT_J3_CONFIG when props are omitted and renders data-j3-selectable=true", () => {
     const wrapper = mount(J3Provider, {
-      props: { locale: "es", motion: "reduce", selectable: false },
+      slots: { default: () => h(ConfigReader) },
+    });
+
+    const root = wrapper.get(".j3-provider");
+    expect(root.attributes("data-j3-selectable")).toBe("true");
+    expect(root.attributes("data-j3-motion")).toBeUndefined();
+    expect(root.attributes("lang")).toBe("en");
+    expect(JSON.parse(wrapper.get("output").text())).toEqual({
+      selectable: true,
+      motion: "auto",
+      locale: "en",
+      dev: false,
+    });
+  });
+
+  it("provides explicit overrides and lets nested providers inherit omitted boolean-like props", () => {
+    const wrapper = mount(J3Provider, {
+      props: { locale: "es", motion: "reduce", selectable: false, dev: true },
       slots: { default: () => h(ConfigReader) },
     });
 
     expect(wrapper.get(".j3-provider").attributes("data-j3-motion")).toBe("reduce");
+    expect(wrapper.get(".j3-provider").attributes("data-j3-selectable")).toBe("false");
     expect(wrapper.get(".j3-provider").attributes("lang")).toBe("es");
     expect(JSON.parse(wrapper.get("output").text())).toEqual({
       selectable: false,
       motion: "reduce",
       locale: "es",
-      dev: false,
+      dev: true,
+    });
+
+    // Nested provider omitting selectable and dev must inherit parent's true values
+    // (Vue Boolean prop casting must not clobber omitted props to false).
+    const nested = mount(J3Provider, {
+      props: { selectable: true, dev: true, locale: "en" },
+      slots: {
+        default: () =>
+          h(
+            J3Provider,
+            { locale: "es", motion: "reduce" },
+            { default: () => h(ConfigReader) },
+          ),
+      },
+    });
+
+    const providers = nested.findAll(".j3-provider");
+    expect(providers).toHaveLength(2);
+    expect(providers[0].attributes("data-j3-selectable")).toBe("true");
+    expect(providers[1].attributes("data-j3-selectable")).toBe("true");
+    expect(providers[1].attributes("data-j3-motion")).toBe("reduce");
+    expect(providers[1].attributes("lang")).toBe("es");
+    expect(JSON.parse(nested.get("output").text())).toEqual({
+      selectable: true,
+      motion: "reduce",
+      locale: "es",
+      dev: true,
     });
   });
 

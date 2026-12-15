@@ -6,18 +6,44 @@ import { parse as parseYaml } from "yaml";
 const source = readFileSync(".github/workflows/ci.yml", "utf8");
 const workflow = parseYaml(source);
 
-test("ci.yml runs check -> pack -> clean-install-proof on every push and PR", () => {
-  assert.ok(workflow.on.push, "push trigger present");
+test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on every branch/tag push and PR", () => {
+  assert.ok("push" in workflow.on, "push trigger present");
+  assert.equal(workflow.on.push?.branches, undefined, "push trigger must cover all branches, not only a subset");
+  assert.equal(workflow.on.push?.tags, undefined, "push trigger must cover all tags as well as branches");
+  assert.equal(workflow.on.push?.["branches-ignore"], undefined, "push trigger must not ignore branches");
+  assert.equal(workflow.on.push?.["tags-ignore"], undefined, "push trigger must not ignore tags");
   assert.ok("pull_request" in workflow.on, "pull_request trigger present");
-  assert.deepEqual(workflow.on.push.tags, ["v*"]);
   assert.deepEqual(workflow.permissions, { contents: "read" });
 
   assert.ok(workflow.jobs.check, "check job present");
   assert.deepEqual(workflow.jobs.pack.needs, ["check"]);
+  assert.ok(
+    workflow.jobs.pack.steps.some((s) => s.run?.includes("tests/density-default.test.js")),
+    "pack verifies the density-default contract against built packages/ui/dist/tokens.css",
+  );
   assert.deepEqual(workflow.jobs["clean-install-proof"].needs, ["pack"]);
   assert.ok(
     workflow.jobs["clean-install-proof"].steps.some((s) => s.run?.includes("scripts/verify-clean-install.mjs")),
     "clean-install-proof runs verify-clean-install.mjs",
+  );
+  assert.ok(
+    workflow.jobs["clean-install-proof"].steps.some((s) => s.uses === "./.github/actions/playwright"),
+    "clean-install-proof installs Playwright Chromium for real browser mount",
+  );
+
+  assert.ok(workflow.jobs["ui-browser"], "ui-browser job present");
+  assert.deepEqual(workflow.jobs["ui-browser"].needs, ["check"]);
+  assert.ok(
+    workflow.jobs["ui-browser"].steps.some((s) => s.uses === "./.github/actions/playwright"),
+    "ui-browser installs Playwright Chromium",
+  );
+  assert.ok(
+    workflow.jobs["ui-browser"].steps.some((s) => s.run?.includes("test:browser:ui")),
+    "ui-browser runs the @j3w1/ui Vue axe/Playwright suite",
+  );
+  assert.ok(
+    workflow.jobs["ui-browser"].steps.some((s) => s.run?.includes("test:browser:ports")),
+    "ui-browser runs the site-independent Windows port browser specs",
   );
 });
 
@@ -44,13 +70,13 @@ test("ci.yml keeps all required port and ops jobs listed and wired into release-
   );
 
   const gateNeeds = workflow.jobs["release-gate"].needs;
-  for (const job of ["check", "pack", "clean-install-proof", "windows-port", "windows-lockscreen", "windows-install", "windows-native"]) {
+  for (const job of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native"]) {
     assert.ok(gateNeeds.includes(job), `release-gate must require ${job}`);
   }
   assert.ok(!gateNeeds.includes("dependabot-refresh"), "dependabot-refresh must never gate release-gate");
 });
 
-test("release runs only on v* tag pushes after proof passes, with no draft releases and no write perms on PRs", () => {
+test("release runs only on v* tag pushes after proof and gate pass, with no draft releases and no write perms on PRs", () => {
   const release = workflow.jobs.release;
   assert.ok(release, "release job present");
   assert.ok(release.needs.includes("clean-install-proof"), "release depends on clean-install-proof");
@@ -69,9 +95,11 @@ test("release runs only on v* tag pushes after proof passes, with no draft relea
   }
 });
 
-test("ci.yml uses pnpm throughout and has no remaining npm ci commands", () => {
+test("ci.yml uses pnpm throughout and has no remaining npm ci or deleted site/smoke commands", () => {
   assert.doesNotMatch(source, /\bnpm ci\b/);
-  for (const name of ["check", "pack", "windows-port", "windows-lockscreen", "windows-install", "windows-native", "dependabot-refresh", "telegram"]) {
+  assert.doesNotMatch(source, /\btest:smoke\b/);
+  assert.doesNotMatch(source, /\btest:dist\b/);
+  for (const name of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native", "dependabot-refresh", "telegram"]) {
     const job = workflow.jobs[name];
     assert.ok(job.steps.some((s) => s.uses?.startsWith("pnpm/action-setup@")), `${name} sets up pnpm`);
     assert.ok(job.steps.some((s) => s.run?.startsWith("pnpm install --frozen-lockfile")), `${name} installs with frozen pnpm lockfile`);

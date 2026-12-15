@@ -35,34 +35,36 @@ Generated, never edited by hand: `exports/`, `schemas/json/`,
 `site/src/styles/tokens.generated.css`, `packages/ui/dist/`, the port files
 under `ports/*/dist/`, `ports/orca/install/specimen.json`, and the marker
 blocks in `README.md`, `agents/consume.md` and the port guides. Edit their
-sources and run `npm run generate`.
+sources and run `pnpm run generate`.
 
 ## The check loop
 
-CI picks the checks a change needs (D-031, `docs/ci.md`); `release-gate` is the only required
-check and passes when every selected check passed. See the plan before you
-push:
+CI rules and the v5 check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
+and `scripts/ci/select.mjs`); `release-gate` is the required check and passes
+when every required job passed. See the plan before you push:
 
 ```
-node scripts/ci/select.mjs --event pull_request --base origin/main --head HEAD
+node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
 
-Run what it selects, usually `npm run generate` (after any source change; `npm
-run check` only reports drift), `npm run validate`, `npm run check`, `npm
-test`, `npm run build && npm run test:dist`, and `npm run test:smoke`. Build
-like CI with `GITHUB_SHA` set to the full commit; a pinned build refuses
-uncommitted generated files, so commit first. Browser runs use port 4173; set
-`PW_PORT` to a free port when another checkout is testing.
+Run what it selects: `pnpm run generate` (after any source change; `pnpm run
+check` only reports drift), `pnpm run validate`, `pnpm run check`, `pnpm test`,
+`pnpm --filter @j3w1/ui build`, `pnpm --filter @j3w1/ui typecheck`,
+`pnpm --filter @j3w1/ui test`, `pnpm run ui:pack`, `pnpm run ui:proof`,
+`pnpm run test:browser:ui` (port `PW_UI_PORT`, default 4179), and
+`pnpm run test:browser:ports`.
 
-`npm run test:all` is the whole suite, with the browser part in parallel. Run
-it when you changed rendering, tokens, components or the package, and say so
-in the pull request. On `main`, CI runs the whole matrix for every site change
-before it deploys; the workflow dispatch runs it on any branch.
+`pnpm run test:all` runs every retained suite that can execute on v5 (source
+validation, drift check, `@j3w1/ui` build/typecheck/unit tests, root unit and
+port tests including the density contract, package pack + clean-install proof,
+and the `@j3w1/ui` and site-independent Windows port Playwright suites). The
+old 4.0 Astro site build, `tests/dist/*.test.js`, and site-dependent
+`tests/browser/` specs are explicitly deferred until Job 4 replaces the site
+(`docs/ci.md`).
 
-Only the whole suite writes execution evidence. A subset (`test:smoke`, the
-specs a pull request selects, one spec, shard or project) writes none and
-never claims coverage. Report checks that were not run separately from checks
-that passed.
+Only the whole suite writes execution evidence. A subset (the specs a pull
+request selects, one spec, shard or project) writes none and never claims
+coverage. Report checks that were not run separately from checks that passed.
 
 ## What you may do without a decision
 
@@ -96,7 +98,7 @@ only the owner changes a status.
 
 ## Conventions
 
-npm with `npm ci`, Node 24, ES modules, no linter (the contract tests are the
+pnpm workspace with `pnpm install --frozen-lockfile`, Node 24, ES modules, no linter (the contract tests are the
 style guide), generated files committed and drift-checked, LF line endings,
 kebab-case ids, closed lists in `schemas/`. Anchors come only from
 `scripts/lib/anchors.mjs`. Outputs contain no timestamps and no commit hashes,
@@ -133,10 +135,11 @@ This summarises the rules above and in `README.md`; it adds none.
 
 - Work happens on a task branch and reaches `main` through one pull request,
   delivered as a Pod objective with `pod deliver`.
-- The checks are the ones the selector picks (D-031, `docs/ci.md`). Run them
-  before you push, and the whole suite when the check loop above asks for it.
-  `release-gate` on the exact head is the only required check. Only the whole
-  suite writes execution evidence.
+- The CI checks and deferred 4.0 site suites are documented in `docs/ci.md`
+  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). Run the selected checks
+  before you push, and `pnpm run test:all` when changing tokens, components,
+  the package, or CI. `release-gate` on the exact head is the required check.
+  Only the whole suite writes execution evidence.
 - A merge takes the exact reviewed candidate, a green `release-gate` on that
   head, and any live acceptance the objective's criteria name.
 - Releases are tags. `theme.json` records the release and its commit, and

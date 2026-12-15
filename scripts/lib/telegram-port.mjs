@@ -143,7 +143,7 @@ export const telegramReadmeBlock = (manifest, cloud) => {
     "A theme installed from a file never updates by itself.",
   );
   if (!cloud.slug) {
-    lines.push("", "The owner publishes the cloud theme with Telegram's Theme Editor or `npm run telegram:publish`; see [Publishing](PUBLISHING.md).");
+    lines.push("", "The owner publishes the cloud theme with Telegram's Theme Editor or `pnpm run telegram:publish`; see [Publishing](PUBLISHING.md).");
     return lines.join("\n");
   }
   lines.push(

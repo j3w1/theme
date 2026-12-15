@@ -30,7 +30,14 @@ describe("J3Button", () => {
     expect(wrapper.emitted("click")).toBeUndefined();
   });
 
-  it("inherits selectable from J3Provider and allows component override", () => {
+  it("inherits selectable from J3Provider (including default true) and allows component override", () => {
+    const defaultProvider = mount(J3Provider, {
+      slots: {
+        default: () => h(J3Button, null, { default: () => "Default" }),
+      },
+    });
+    expect(defaultProvider.get("button").attributes("data-j3-selectable")).toBe("true");
+
     const inherited = mount(J3Provider, {
       props: { selectable: false },
       slots: {

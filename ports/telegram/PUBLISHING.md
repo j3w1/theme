@@ -18,7 +18,7 @@ There are two ways to put new files into the cloud theme. Both update the **same
 | Needs | a Telegram login in a browser | a Telegram API application from my.telegram.org |
 | Checks the result | by eye, on both clients | by downloading both documents and comparing bytes |
 
-The colours always come from the j3w1 tokens and `mapping.json`. Change them there, run `npm run generate`, and publish the new files. Never recolour the theme in the editor: the next import replaces any hand edit.
+The colours always come from the j3w1 tokens and `mapping.json`. Change them there, run `pnpm run generate`, and publish the new files. Never recolour the theme in the editor: the next import replaces any hand edit.
 
 ## Publish with Telegram's Theme Editor
 
@@ -45,14 +45,14 @@ The editor gives every key a file leaves out Telegram's default colour. The gene
 1. **Android:** open the install link on the phone, check the preview, and tap **Apply**.
 2. **Desktop:** open the same link on Windows with Telegram Desktop installed. If a web page opens, press **Apply Theme** on it. Click **Apply this theme**, then **Keep changes** if Telegram asks.
 3. **Look at the main screens** on both clients, as [Verification](IMPLEMENTATION.md#verification) lists. Then restart Telegram Desktop and confirm the theme stays.
-4. **Record the result.** Record each client as a real-import entry in `port.json` `evidence`, with its report under `evidence/`. Then set `"verified": true` in `cloud.json`, run `npm run generate`, and commit. The README then leads with the install link.
+4. **Record the result.** Record each client as a real-import entry in `port.json` `evidence`, with its report under `evidence/`. Then set `"verified": true` in `cloud.json`, run `pnpm run generate`, and commit. The README then leads with the install link.
 
 ## Automatic publishing (optional)
 
 This route needs Telegram user API credentials (`api_id` and `api_hash`) from <https://my.telegram.org/apps>. Nothing else depends on it: installing, testing and updating the theme all work through the Theme Editor.
 
 ```sh
-npm run telegram:publish
+pnpm run telegram:publish
 ```
 
 Run it in an interactive terminal from a clean checkout (after `pnpm install --frozen-lockfile`), at the commit you want to publish: it always publishes `HEAD`. Earlier revisions go through [rollback](#rolling-back).
@@ -62,7 +62,7 @@ Run it in an interactive terminal from a clean checkout (after `pnpm install --f
 1. **Checks the revision.**
    - Reads `dist/j3w1.attheme` and `dist/j3w1.tdesktop-theme` from the committed revision.
    - Refuses if their digests differ from that revision's `exports/port-capabilities.json`.
-   - Refuses uncommitted changes under `ports/telegram`, `tokens` or `exports`, and runs `npm run check` and `npm run validate`.
+   - Refuses uncommitted changes under `ports/telegram`, `tokens` or `exports`, and runs `pnpm run check` and `pnpm run validate`.
 2. **Sets up, only what is missing.**
    - Links <https://my.telegram.org/apps> and asks, with hidden input, for your `api_id` and `api_hash`, phone number, the login code Telegram sends, and your two-step verification password if you use one.
    - Telegram sends at most one login code per run.
@@ -78,18 +78,18 @@ Run it in an interactive terminal from a clean checkout (after `pnpm install --f
 5. **Verifies.**
    - Downloads both documents again and checks bytes, type, title, slug and ownership.
    - Prints the install link and writes a receipt to `…/telegram/receipts/`.
-6. **New theme only.** Records the new slug in `ports/telegram/cloud.json`. Run `npm run generate` and commit, then [check the install link](#check-the-install-link). `verified` stays false until you do.
+6. **New theme only.** Records the new slug in `ports/telegram/cloud.json`. Run `pnpm run generate` and commit, then [check the install link](#check-the-install-link). `verified` stays false until you do.
 
 **Edge cases:**
 - A run with nothing to change reports `unchanged`.
 - After an interrupted or uncertain write, the next attempt reads the cloud state before writing anything, so just run the command again.
 - Flood waits are honoured up to 10 minutes (2 in CI).
-- `-- --dry-run` stops after the comparison and writes nothing.
+- `--dry-run` stops after the comparison and writes nothing.
 
 ### Rolling back
 
 ```sh
-npm run telegram:publish -- rollback --ref <tag-or-commit>
+pnpm run telegram:publish rollback --ref <tag-or-commit>
 ```
 
 This republishes an earlier reviewed revision to the same theme and the same link. The revision must be a tag or an ancestor of `origin/main`. You confirm it by typing `ROLLBACK` followed by the full commit id it prints. If automatic publishing is enabled, also revert the change on `main`, or the next release publishes it again.
@@ -99,7 +99,7 @@ On the Theme Editor route, rolling back means importing the files of the earlier
 ### Automatic publishing on release
 
 ```sh
-npm run telegram:publish -- ci-enable
+pnpm run telegram:publish ci-enable
 ```
 
 CI only updates the theme recorded in `cloud.json`, and only once `verified` is true. Both this command and the CI job refuse until then.
@@ -114,8 +114,8 @@ From then on, a push to `main` that passes `release-gate` and changes `ports/tel
 ### Disconnecting
 
 ```sh
-npm run telegram:publish -- disconnect        # this computer
-npm run telegram:publish -- disconnect --ci   # the GitHub environment
+pnpm run telegram:publish disconnect        # this computer
+pnpm run telegram:publish disconnect --ci   # the GitHub environment
 ```
 
 Each asks you to type a confirmation, then deletes the stored credentials. The local command also logs its session out and deletes the local receipts. The CI command turns automatic publishing off before deleting the secrets.

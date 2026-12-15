@@ -144,12 +144,13 @@ test("refresh is read-only, runs only for Dependabot PRs and cannot satisfy rele
   assert.ok(workflow.jobs["release-gate"].needs.includes("check"));
 });
 
-test("pnpm control changes still select the full compatibility suite", () => {
+test("pnpm control changes still select the full v5 verification suite", () => {
   const registry = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
   for (const file of ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "packages/ui/package.json"]) {
-    const result = plan({ registry, event: "pull_request", paths: [file], specExists: () => true, importers: {} });
+    const result = plan({ registry, event: "pull_request", paths: [file], importers: {} });
     assert.equal(result.floor, true, file);
-    assert.equal(result.browser, "all", file);
-    for (const check of ["sources", "unit", "unit-install", "unit-install-windows", "build", "smoke"]) assert.ok(result.proofs.includes(check), `${file}: ${check}`);
+    for (const check of ["sources", "unit", "unit-install", "unit-install-windows", "ui", "pack", "clean-install-proof", "ui-browser"]) {
+      assert.ok(result.proofs.includes(check), `${file}: ${check}`);
+    }
   }
 });

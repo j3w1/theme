@@ -80,17 +80,20 @@ test("the scanner catches each class of forbidden material", async () => {
 
 test("narrow font exception allows verified fonts/ entries and rejects unlisted, misplaced, oversized and external cases", async (t) => {
   // Real committed fonts/ and fonts/fonts.css pass the scan.
-  const realFindings = await scanFiles([
-    "fonts/fonts.css",
-    "fonts/README.md",
-    "fonts/SOURCES.md",
-    "fonts/manifest.json",
-    "fonts/SHA256SUMS",
-    "fonts/hack-nerd-font/ttf/HackNerdFont-Regular.ttf",
-    "fonts/hack-nerd-font/woff2/HackNerdFont-Regular.woff2",
-    "fonts/inter/ttf/Inter-Regular.ttf",
-    "fonts/inter/woff2/InterVariable.woff2",
-  ]);
+  const realFindings = await scanFiles(
+    [
+      "fonts/fonts.css",
+      "fonts/README.md",
+      "fonts/SOURCES.md",
+      "fonts/manifest.json",
+      "fonts/SHA256SUMS",
+      "fonts/hack-nerd-font/ttf/HackNerdFont-Regular.ttf",
+      "fonts/hack-nerd-font/woff2/HackNerdFont-Regular.woff2",
+      "fonts/inter/ttf/Inter-Regular.ttf",
+      "fonts/inter/woff2/InterVariable.woff2",
+    ],
+    { textOnly: true },
+  );
   assert.deepEqual(realFindings, []);
 
   // Build an isolated synthetic repo root to test every narrow-exception rejection path.
@@ -170,6 +173,172 @@ test("narrow font exception allows verified fonts/ entries and rejects unlisted,
   await put("fonts/fam/woff2/ok.woff2", Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(1024, 9)]));
   const tamperedFindings = await scanFiles(["fonts/fam/woff2/ok.woff2"], { root });
   assert.ok(tamperedFindings.some((f) => /font binary/.test(f.problem)));
+});
+
+test("font exception requires real in-tree font magic bytes and keeps credential/private-material checks", async (t) => {
+  const root = await scratchDir(t, "font-hardening-");
+  const put = async (rel, content) => {
+    const full = path.join(root, rel);
+    await fs.mkdir(path.dirname(full), { recursive: true });
+    await fs.writeFile(full, content);
+  };
+
+  const licence = Buffer.from("MIT License\n");
+  const realFont = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(256, 1)]);
+  const fakeFont = Buffer.from("not actually a font binary at all\n");
+  const credFont = Buffer.concat([
+    Buffer.from("wOF2"),
+    Buffer.alloc(16, 0),
+    Buffer.from("ghp_" + "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"),
+  ]);
+  const termFont = Buffer.concat([
+    Buffer.from("wOF2"),
+    Buffer.alloc(16, 0),
+    Buffer.from(`embedded ${FORBIDDEN_TERMS[0]} metadata`),
+  ]);
+  const patternFont = Buffer.concat([
+    Buffer.from("wOF2"),
+    Buffer.from(`embedded ${FORBIDDEN_PATTERNS[0].sample} metadata`),
+  ]);
+  const outsideTarget = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(256, 7)]);
+
+  await put("fonts/fam/LICENSE.md", licence);
+  await put("fonts/fam/woff2/real.woff2", realFont);
+  await put("fonts/fam/woff2/fake.woff2", fakeFont);
+  await put("fonts/fam/woff2/cred.woff2", credFont);
+  await put("fonts/fam/woff2/term.woff2", termFont);
+  await put("fonts/fam/woff2/pattern.woff2", patternFont);
+  await put("outside/escaped.woff2", outsideTarget);
+  await fs.symlink(
+    path.join(root, "outside/escaped.woff2"),
+    path.join(root, "fonts/fam/woff2/link.woff2"),
+  );
+
+  const files = [
+    ["fam/woff2/real.woff2", realFont],
+    ["fam/woff2/fake.woff2", fakeFont],
+    ["fam/woff2/cred.woff2", credFont],
+    ["fam/woff2/term.woff2", termFont],
+    ["fam/woff2/pattern.woff2", patternFont],
+    ["fam/woff2/link.woff2", outsideTarget],
+  ];
+
+  await put(
+    "fonts/manifest.json",
+    JSON.stringify(
+      {
+        families: [
+          {
+            family: "Fam",
+            licence: "fam/LICENSE.md",
+            files: files.map(([rel, buf]) => ({ path: rel, sha256: sha256Hex(buf) })),
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  );
+  await put(
+    "fonts/SHA256SUMS",
+    [
+      `${sha256Hex(licence)}  fam/LICENSE.md`,
+      ...files.map(([rel, buf]) => `${sha256Hex(buf)}  ${rel}`),
+    ].join("\n") + "\n",
+  );
+
+  // Clean real in-tree font passes.
+  assert.deepEqual(await scanFiles(["fonts/fam/woff2/real.woff2"], { root }), []);
+
+  // Listed file without font magic bytes is rejected (no exception granted).
+  const fakeFindings = await scanFiles(["fonts/fam/woff2/fake.woff2"], { root });
+  assert.ok(fakeFindings.some((f) => /font binary by extension/.test(f.problem)));
+
+  // Symlink inside fonts/ resolving outside fonts/ is rejected even with matching checksum.
+  const linkFindings = await scanFiles(["fonts/fam/woff2/link.woff2"], { root });
+  assert.ok(linkFindings.some((f) => /font binary/.test(f.problem)));
+
+  // Listed real fonts still run credential and private-material checks (both textOnly false and true).
+  const credFindings = await scanFiles(["fonts/fam/woff2/cred.woff2"], { root });
+  assert.ok(credFindings.some((f) => /credential/.test(f.problem)));
+  const credTextOnlyFindings = await scanFiles(["fonts/fam/woff2/cred.woff2"], { root, textOnly: true });
+  assert.ok(credTextOnlyFindings.some((f) => /credential/.test(f.problem)));
+
+  const termFindings = await scanFiles(["fonts/fam/woff2/term.woff2"], { root });
+  assert.ok(termFindings.some((f) => /forbidden term/.test(f.problem)));
+  const termTextOnlyFindings = await scanFiles(["fonts/fam/woff2/term.woff2"], { root, textOnly: true });
+  assert.ok(termTextOnlyFindings.some((f) => /forbidden term/.test(f.problem)));
+
+  const patternFindings = await scanFiles(["fonts/fam/woff2/pattern.woff2"], { root });
+  assert.ok(patternFindings.some((f) => /forbidden term/.test(f.problem)));
+});
+
+test("@font-face descriptor parser validates every src url including semicolons, comments, multiple urls and nested blocks", async (t) => {
+  const root = await scratchDir(t, "font-face-parse-");
+  const put = async (rel, content) => {
+    const full = path.join(root, rel);
+    await fs.mkdir(path.dirname(full), { recursive: true });
+    await fs.writeFile(full, content);
+  };
+
+  const licence = Buffer.from("MIT License\n");
+  const okFont = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(256, 2)]);
+  await put("fonts/fam/LICENSE.md", licence);
+  await put("fonts/fam/woff2/ok.woff2", okFont);
+  await put(
+    "fonts/manifest.json",
+    JSON.stringify({
+      families: [{ family: "Fam", licence: "fam/LICENSE.md", files: [{ path: "fam/woff2/ok.woff2", sha256: sha256Hex(okFont) }] }],
+    }),
+  );
+  await put(
+    "fonts/SHA256SUMS",
+    `${sha256Hex(licence)}  fam/LICENSE.md\n${sha256Hex(okFont)}  fam/woff2/ok.woff2\n`,
+  );
+
+  // Valid multi-source declaration with local() + comment + listed relative URL passes.
+  await put(
+    "fonts/valid.css",
+    `@layer fonts { ${AT_FONT_FACE} { font-family: "Fam"; src: local("Fam"), /* comment */ url("./fam/woff2/ok.woff2") format("woff2"); } }\n`,
+  );
+  assert.deepEqual(await scanFiles(["fonts/valid.css"], { root }), []);
+
+  // Every invalid form must be rejected.
+  const invalidCases = [
+    [
+      "fonts/second-url-bad.css",
+      `${AT_FONT_FACE} { font-family: "Fam"; src: url("./fam/woff2/ok.woff2") format("woff2"), url("https://cdn.example.test/extra.woff2") format("woff2"); }\n`,
+    ],
+    [
+      "fonts/semicolon-in-url.css",
+      `${AT_FONT_FACE} { font-family: "Fam"; src: url("https://cdn.example.test/font;v=1.woff2") format("woff2"); }\n`,
+    ],
+    [
+      "fonts/multiple-src-decls.css",
+      `${AT_FONT_FACE} { font-family: "Fam"; src: url("./fam/woff2/ok.woff2"); src: url("./fam/woff2/missing.woff2"); }\n`,
+    ],
+    [
+      "fonts/commented-bad.css",
+      `${AT_FONT_FACE} { font-family: "Fam"; src: /* ok */ url("https://cdn.example.test/bad.woff2"); }\n`,
+    ],
+    [
+      "fonts/nested-layer-bad.css",
+      `@layer fonts { ${AT_FONT_FACE} { font-family: "Fam"; src: url("../outside.woff2"); } }\n`,
+    ],
+    [
+      "fonts/embedded.html",
+      `<style>${AT_FONT_FACE} { font-family: "Fam"; src: url("https://cdn.example.test/a;b}c.woff2"); }</style>\n`,
+    ],
+  ];
+
+  for (const [rel, content] of invalidCases) {
+    await put(rel, content);
+    const findings = await scanFiles([rel], { root });
+    assert.ok(
+      findings.some((f) => /font-face src/.test(f.problem)),
+      `expected @font-face rejection for ${rel}, got ${JSON.stringify(findings)}`,
+    );
+  }
 });
 
 test("the forbidden list lives only in the scanner module", async () => {
