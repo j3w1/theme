@@ -1,13 +1,11 @@
-/* Which built routes receive the inline hex swatch decoration (D-014). The
-   site build and design mode's live proxy both read this list, so the two
-   sides of a comparison are decorated identically. Paths are built-file
-   paths relative to the site root, such as "tokens/index.html". */
+/* Which built routes receive the inline hex swatch decoration (D-014). Paths
+   are built-file paths relative to the site root, such as "tokens/index.html". */
 
 export const HEX_DECORATION = Object.freeze({
   /* Single pages. */
   pages: ["index.html", "reference/index.html"],
   /* Every HTML file under these trees, with today's token matches. */
-  trees: ["reference/", "tokens/", "ports/", "recipes/", "kit/", "workbench/", "preview/", "components/", "foundations/", "tools/", "patterns/", "builder/", "figma/", "implement/", "agents/"],
+  trees: ["reference/", "tokens/", "ports/", "recipes/", "components/", "foundations/", "patterns/", "implement/", "agents/"],
   /* Historical literals keep their exact fill without today's token matches. */
   historicalTrees: ["releases/"],
   /* Reconstructed specimens keep their exact, digest-recorded bytes. */

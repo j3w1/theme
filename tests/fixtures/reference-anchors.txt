@@ -402,7 +402,6 @@ t-color-primitive-ansi-readable-14
 t-color-primitive-ansi-readable-15
 f-actions
 c-button
-workbench-button-embedded
 button-states
 c-button--purpose
 c-button--anatomy
@@ -458,7 +457,6 @@ c-field--accessibility
 c-field--portability
 c-field--non-examples
 c-text-field
-workbench-text-field-embedded
 text-field-states
 c-text-field--purpose
 c-text-field--anatomy
@@ -486,7 +484,6 @@ c-select--accessibility
 c-select--portability
 c-select--non-examples
 c-checkbox
-workbench-checkbox-embedded
 checkbox-states
 c-checkbox--purpose
 c-checkbox--anatomy
@@ -624,7 +621,6 @@ c-repeater--portability
 c-repeater--non-examples
 f-navigation
 c-tabs
-workbench-tabs-embedded
 tabs-states
 c-tabs--purpose
 c-tabs--anatomy
@@ -652,7 +648,6 @@ c-pagination--accessibility
 c-pagination--portability
 c-pagination--non-examples
 c-sidebar-nav
-workbench-sidebar-nav-embedded
 sidebar-nav-states
 c-sidebar-nav--purpose
 c-sidebar-nav--anatomy
@@ -753,7 +748,6 @@ c-chip--accessibility
 c-chip--portability
 c-chip--non-examples
 c-table
-workbench-table-embedded
 table-states
 c-table--purpose
 c-table--anatomy
@@ -863,7 +857,6 @@ c-tooltip--accessibility
 c-tooltip--portability
 c-tooltip--non-examples
 c-dialog
-workbench-dialog-embedded
 dialog-states
 c-dialog--purpose
 c-dialog--anatomy
@@ -1049,12 +1042,6 @@ d-form-patterns
 d-form-patterns--scope
 d-form-patterns--interaction
 d-form-patterns--evidence-and-limits
-d-figma-bridge
-d-figma-bridge--supported-mapping
-d-figma-bridge--generate-a-pinned-payload
-d-figma-bridge--reviewed-import-route
-d-figma-bridge--rollback-and-conflicts
-d-figma-bridge--actual-verification-status
 d-accessibility
 d-accessibility--what-is-claimed
 d-accessibility--contrast

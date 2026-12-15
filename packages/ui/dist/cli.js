@@ -48,7 +48,6 @@ async function copy() {
     files.set("kit.json", Buffer.from(JSON.stringify(kit, null, 2) + "\n"));
     for (const entry of closure.values()) files.set(`canonical/${entry.id}.json`, await fs.readFile(path.join(root, "canonical", `${entry.id}.json`)));
     for (const name of ["consume.md", "accessibility.md", "identity.md"]) files.set(`rules/${name}`, await fs.readFile(path.join(root, "rules", name)));
-    files.set("integration.md", await fs.readFile(path.join(root, "consumption.md")));
     if (mode !== "copy") {
       for (const entry of entries) files.set(`examples/${entry.id}.json`, await fs.readFile(path.join(root, "examples", `${entry.id}.json`)));
       files.set("LICENSE.md", await fs.readFile(path.join(root, "LICENSE.md")));

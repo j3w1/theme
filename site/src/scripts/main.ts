@@ -10,7 +10,6 @@ import { initProfile } from "./profile";
 import { initReset } from "./reset";
 import { initPrint } from "./print";
 import { initToc } from "./toc";
-import { initWorkbenchEntry } from "./workbench-entry";
 
 
 /* The shared layout has already marked <html> with .js. */
@@ -22,5 +21,4 @@ initFilter();
 initReset();
 initPrint();
 initToc();
-initWorkbenchEntry();
 

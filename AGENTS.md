@@ -32,8 +32,7 @@ keys in port mappings, test facts in evidence records (D-000). A contradiction
 between spec and tokens is a defect to resolve, not a choice to make.
 
 Generated, never edited by hand: `exports/`, `schemas/json/`,
-`site/src/styles/tokens.generated.css`, `packages/ui/dist/`,
-`packages/ui/README.md` (a copy of `docs/ui-consumption.md`), the port files
+`site/src/styles/tokens.generated.css`, `packages/ui/dist/`, the port files
 under `ports/*/dist/`, `ports/orca/install/specimen.json`, and the marker
 blocks in `README.md`, `agents/consume.md` and the port guides. Edit their
 sources and run `npm run generate`.
@@ -64,9 +63,6 @@ Only the whole suite writes execution evidence. A subset (`test:smoke`, the
 specs a pull request selects, one spec, shard or project) writes none and
 never claims coverage. Report checks that were not run separately from checks
 that passed.
-
-Design mode (`npm run design`, `docs/design-mode.md`) is a working tool, not a
-gate: nothing it shows is evidence, and it approves nothing.
 
 ## What you may do without a decision
 
@@ -125,10 +121,8 @@ text and machine exports stay unchanged. The three gates are
 - Every browser test needs an explicit `verification` annotation naming its
   component, category, states, variants and limits, and uses the shared
   evidence fixture for the real environment metadata.
-- After the browser suite, run `npm run verification:report`, then
-  `npm run verification:check`, then `npm run test:verification`.
-- Keep the exact specimen bytes. Run records go in the ignored `test-results/`
-  and the published `dist/verification/`, never in the committed exports.
+- Keep the exact specimen bytes. Run records go in the ignored `test-results/`,
+  never in the committed exports.
 - Do not claim a manual keyboard or screen-reader pass without a recorded
   protocol and environment.
 

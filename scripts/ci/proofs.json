@@ -8,8 +8,7 @@
     "unit-install-windows": "node --test tests/orca-install.test.js (the Orca Windows installer, PowerShell 7)",
     "build": "npm run build && npm run test:dist",
     "smoke": "npm run test:smoke",
-    "browser": "the named Playwright specs in tests/browser, all four projects, plain list reporter",
-    "consumers": "npm run ui:consumers && npm run test:ui && npm run ui:report"
+    "browser": "the named Playwright specs in tests/browser, all four projects, plain list reporter"
   },
   "rules": [
     {
@@ -163,24 +162,19 @@
       "site": true
     },
     {
-      "why": "The package is proven by the packed consumers on three engines.",
+      "why": "The package is proven by sources, unit tests, build, smoke and page browser checks.",
       "paths": [
         "packages/ui/**",
-        "apps/demo/**",
         "tests/ui/**",
         "scripts/build-ui.mjs",
         "scripts/pack-ui.mjs",
-        "scripts/verify-ui-consumers.mjs",
-        "scripts/ui-verification-report.mjs",
-        "scripts/lib/ui-consumer-examples.mjs",
-        "scripts/lib/ui-evidence.mjs"
+        "scripts/lib/ui-consumer-examples.mjs"
       ],
       "proofs": [
         "sources",
         "unit",
         "build",
         "smoke",
-        "consumers",
         "browser:page"
       ],
       "site": true

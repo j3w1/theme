@@ -3,9 +3,7 @@ import { verification } from "./verification.mjs";
 import { test, expect } from "./evidence-fixture.mjs";
 import AxeBuilder from "@axe-core/playwright";
 import { openSpec } from "./helpers.mjs";
-import { hashDestinations } from "../../apps/demo/src/navigation.js";
-import { readJson } from "../../scripts/lib/fs.mjs";
-const { annotation } = verification({ component: "page", category: "enhancements", states: [], variants: [], note: "Portal navigation, canonical reference migration, per-component runtime loading, static normative content, and local Vue workflows. Automated desktop/narrow/no-JS scopes only; no manual accessibility claim." });
+const { annotation } = verification({ component: "page", category: "enhancements", states: [], variants: [], note: "Portal navigation, canonical reference migration, per-component runtime loading, and static normative content. Automated desktop/narrow/no-JS scopes only; no manual accessibility claim." });
 test("portal retains specification content and opens its compact command utility", { annotation }, async ({ page }, info) => {
   const audit = await openSpec(page, "./");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The j3w1 UI theme");
@@ -80,54 +78,6 @@ test("portal overview meets the automated accessibility scan", { annotation }, a
   await openSpec(page,"./");
   expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze()).violations).toEqual([]);
 });
-test("Vue records support list, edit, validation, detail and reset", { annotation }, async ({ page }, info) => {
-  test.skip(info.project.name==="nojs", "The explicitly client-rendered Vue application requires JavaScript; the portal remains static.");
-  const audit=await openSpec(page,"demo/#/records/products");
-  await page.getByRole("searchbox",{name:"Search products"}).fill("Atlas");
-  await page.getByRole("link",{name:"Atlas product",exact:true}).click();
-  await page.getByRole("link",{name:"Edit record →"}).click();
-  const name=page.getByRole("textbox",{name:"Product name"});await name.fill("");await page.getByRole("button",{name:"Save product",exact:true}).click();
-  expect(await name.evaluate(input=>input.validity.valueMissing)).toBe(true);await page.keyboard.press("Escape");
-  await name.fill("Atlas edited locally");await page.getByRole("button",{name:"Save product",exact:true}).click();
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Atlas edited locally");
-  await page.getByRole("button",{name:"Reset demo ↻"}).click();await expect(page.getByRole("heading",{level:1})).toHaveText("Atlas product");
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);audit.assertClean();
-});
-test("every Vue destination resolves under the Pages base and graph bars use canonical red", { annotation }, async ({ page }, info) => {
-  test.skip(info.project.name==="nojs", "The Vue application requires JavaScript; all desktop, narrow and zoom configurations traverse its destinations.");
-  const audit=await openSpec(page,"demo/#/dashboards/analytics");
-  const tokens=await readJson("exports/tokens.resolved.json");
-  const red=tokens.profiles[tokens.defaultProfile].tokens["color.chart.series-2"].css;
-  const rgb=red.replace(/^#/,"").match(/../g).map(value=>Number.parseInt(value,16));
-  await expect(page.locator("j3w1-chart .chart-series")).toHaveCSS("fill",`rgb(${rgb.join(", ")})`);
-  const color = path => { const hex=tokens.profiles[tokens.defaultProfile].tokens[path].css; return `rgb(${hex.slice(1).match(/../g).map(value=>Number.parseInt(value,16)).join(", ")})`; };
-  const link=page.getByRole("link",{name:"Open the work board →"});
-  await expect(link).toHaveCSS("color",color("color.text.link"));
-  await expect(link).toHaveCSS("text-decoration-line","underline");
-  await expect(page.locator("main h1")).toHaveCSS("color",color("color.text.heading"));
-  await expect(page.locator("j3w1-chart thead th").first()).toHaveCSS("color",color("color.text.bright"));
-  await expect(page.locator("j3w1-chart tbody th").first()).toHaveCSS("color",color("color.text.default"));
-  await link.hover();await expect(link).toHaveCSS("color",color("color.text.link-hover"));
-  for(const destination of hashDestinations) {
-    await page.goto(`demo/#${destination}`);
-    await expect(page.locator(".demo-topline")).toContainText(`Workspace / ${destination.split('/').filter(Boolean).join(' / ')}`);
-    await expect(page.locator("main h1")).toBeVisible();
-    await expect(page.locator(".demo-specimen:empty")).toHaveCount(0);
-    await expect(page.locator('select:visible')).toHaveCount(0);
-    await page.waitForLoadState("networkidle");
-    await expect(page.locator("main")).not.toContainText("Unknown component");
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    for(const href of await page.locator('.demo-sidebar nav a').evaluateAll(nodes=>nodes.map(node=>node.href)))expect(new URL(href).pathname).toBe("/theme/demo/");
-  }
-  await page.locator('.demo-command [data-open]').click();
-  const command = page.locator('.demo-command').getByRole('dialog');
-  await command.getByRole('combobox').fill('analytics');
-  await expect(command.getByRole('option')).toHaveCount(1);
-  if (info.project.name === 'desktop') expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.demo-topline')).toContainText('Workspace / dashboards / analytics');
-  audit.assertClean();
-});
 
 test("agent-kit selection prepares bounded framework and mode commands", { annotation }, async ({ page }, info) => {
   test.skip(info.project.name==="nojs","No-JS readers receive the complete static command and canonical instructions.");
@@ -155,18 +105,6 @@ test('standalone public control enhancement preserves forms and restores native 
   await page.getByRole('button',{name:'Restore controls',exact:true}).click();
   await expect(page.locator('select:visible')).toHaveCount(2);await expect(page.locator('.j3w1-choice')).toHaveCount(0);
   await expect(page.getByLabel('Destination',{exact:true})).toHaveValue('two');
-});
-
-test('themed task choices move the card and retain keyboard focus', {annotation}, async ({page},info) => {
-  test.skip(info.project.name==='nojs','The Vue workflow requires JavaScript; native control fallback is verified separately.');
-  const audit=await openSpec(page,'demo/#/apps/kanban');
-  const name='Move Review native form flow';
-  await chooseOptions(page.getByRole('combobox',{name,exact:true}),'Review');
-  await expect(page.locator('.kanban > section').filter({has:page.getByRole('heading',{name:'Review',exact:true,level:2})})).toContainText('Review native form flow');
-  await expect(page.getByRole('combobox',{name,exact:true})).toBeFocused();
-  await page.getByRole('combobox',{name,exact:true}).press('ArrowDown');
-  await expect(page.getByRole('option',{name:'Review',exact:true})).toHaveAttribute('aria-selected','true');
-  await page.keyboard.press('Escape');audit.assertClean();
 });
 
 test("a copy button returns to its own label after quick repeated copies (R-g)", { annotation }, async ({ page }, info) => {

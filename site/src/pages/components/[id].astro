@@ -49,7 +49,6 @@ const links = [
   [`ui/copy/${id}/index.html`, "Standalone example ↗"],
   [`ui/copy/${id}/manifest.json`, "Copy file manifest"],
   [`exports/components/${id}.json`, "Canonical JSON"],
-  [`demo/#/components/${id}`, "Vue gallery ↗"],
   [`agents/?component=${id}`, "Prepare an agent kit →"],
 ];
 ---
@@ -104,7 +103,7 @@ const links = [
   <section class="site-section">
     <h2>Dependencies and verification</h2>
     <p>Registered components: {item.dependencies.length ? item.dependencies.join(", ") : "none"}. Style dependencies: {item.styleDependencies.length ? item.styleDependencies.join(", ") : "none"}.</p>
-    <p>Package presence establishes an available implementation. Actual passes depend on the tested artifact and environment. <a class="link" href={withBase(`verification/#${anchorFor.verification(id)}`)}>Read specification execution evidence</a>; <a class="link" href={withBase("verification/ui.json")}>read packed-consumer evidence</a>; <a class="link" href={`#${anchorFor.states(id)}`}>inspect the complete state matrix</a>.</p>
+    <p>Package presence establishes an available implementation. Actual passes depend on the tested artifact and environment. <a class="link" href={`#${anchorFor.states(id)}`}>Inspect the complete state matrix</a>.</p>
     <p><a class="link link-standalone" href={withBase("ui/manifest.json")}>Full implementation manifest, API and token dependency closure</a></p>
   </section>
   <section class="site-section">

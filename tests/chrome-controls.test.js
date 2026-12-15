@@ -8,14 +8,13 @@ import test from "node:test";
 import postcss from "postcss";
 import { listFiles, readText } from "../scripts/lib/fs.mjs";
 
-/* Chrome stylesheets: the site's own stylesheets and the demo app's. Not
-   chrome: component stylesheets and their partials, the generated tokens,
-   and the two component-level sources the package builds controls.css and
-   the recipes from (themed-controls.css, recipe-foundation.css). */
+/* Chrome stylesheets: the site's own stylesheets. Not chrome: component
+   stylesheets and their partials, the generated tokens, and the two
+   component-level sources the package builds controls.css and the recipes
+   from (themed-controls.css, recipe-foundation.css). */
 const COMPONENT_LEVEL = new Set(["tokens.generated.css", "themed-controls.css", "recipe-foundation.css"]);
 const chrome = [
   ...(await listFiles("site/src/styles", { filter: (f) => /^site\/src\/styles\/[^/]+\.css$/.test(f) && !COMPONENT_LEVEL.has(f.split("/").pop()) })),
-  "apps/demo/src/style.css",
 ];
 
 /* The last compound of a selector targets a button: the element, a class

@@ -15,7 +15,7 @@ const { annotation } = verification({
   category: "appearance",
   states: [],
   variants: [],
-  note: "Site chrome on one page per SiteLayout template, desktop and narrow: visible buttons outside specimens, live examples, density-scoped previews and the choice renderer's own parts share the canonical compact .button box; no anchor carries a button class; /builder/ and /patterns/validation-recovery/ show the filled primary. Computed styles only; not a visual or manual review.",
+  note: "Site chrome on one page per SiteLayout template, desktop and narrow: visible buttons outside specimens, live examples, density-scoped previews and the choice renderer's own parts share the canonical compact .button box; no anchor carries a button class; /patterns/validation-recovery/ shows the filled primary. Computed styles only; not a visual or manual review.",
 });
 
 const tokens = await readJson("exports/tokens.resolved.json");
@@ -26,9 +26,9 @@ const comparison = `${firstRelease}/${firstRelease}/${[...releases.profiles].sor
 
 const routes = [
   "", "reference/", "reference/contrast/", "reference/decisions/", "reference/fixtures/", "ports/ghostty/", "foundations/", "components/", "components/button/", "components/dialog/", "components/form-builder/",
-  "patterns/", "patterns/validation-recovery/", "tokens/", "tokens/color.action.primary.bg/", "tools/",
+  "patterns/", "patterns/validation-recovery/", "tokens/", "tokens/color.action.primary.bg/",
   "implement/", "agents/", "ports/", "releases/", `releases/${comparison}`, "recipes/",
-  "recipes/button/", "kit/", "builder/", "workbench/", "workbench/button/", "report/", "figma/", "no-such-page/",
+  "recipes/button/", "no-such-page/",
 ];
 
 /* Specimens, live examples, previews with their own density, and the parts
@@ -73,7 +73,7 @@ for (const route of routes) {
   });
 }
 
-for (const route of ["builder/", "patterns/validation-recovery/"]) {
+for (const route of ["patterns/validation-recovery/"]) {
   test(`/${route} shows the filled primary action (R-b)`, { annotation }, async ({ page }, info) => {
     test.skip(!["desktop", "narrow"].includes(info.project.name), "The tools are measured at the desktop and narrow widths.");
     await openSpec(page, route);

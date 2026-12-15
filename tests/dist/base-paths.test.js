@@ -7,7 +7,6 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { listFiles, readJson, readText, repoRoot } from "../../scripts/lib/fs.mjs";
-import { hashDestinations } from "../../apps/demo/src/navigation.js";
 import { parse } from "parse5";
 import { walkMarkup } from "../../scripts/lib/markup.mjs";
 
@@ -78,14 +77,6 @@ test("no root-absolute URL escapes the base path, and every internal reference r
     const text = await readText(file);
     for (const m of text.matchAll(/["'`](\/(?!theme\/)[a-z0-9_./-]+)["'`]/gi)) {
       if (m[1].startsWith("/theme")) continue;
-      // The Vue Router bundle contains registered hash destinations and its
-      // protocol-relative URL sentinel. These are not HTTP resource requests.
-      // portal.spec.js visits every destination and asserts actual request paths.
-      if (file.startsWith("dist/demo/assets/") && (hashDestinations.includes(m[1]) || m[1] === "//")) continue;
-      // Vue Router prefixes its history URL with "/." + base + destination.
-      // Keep checking standalone "/." literals and every other asset path.
-      if (file.startsWith("dist/demo/assets/") && m[1] === "/." &&
-          /^\s*\+\s*[\w$]+\s*\+\s*[\w$]+\b/.test(text.slice(m.index + m[0].length))) continue;
       problems.push(`${file}: string literal ${m[1]} looks root-absolute`);
     }
   }
@@ -104,7 +95,6 @@ test("canonical, og:url and the nojekyll marker are correct", async () => {
 /* R-j: fragments are part of the link contract, including links between pages. */
 test("every same-site HTML link fragment names a real target on its destination", async () => {
   const pages = new Map();
-  const inventory = await readJson("spec/inventory.json");
   for (const file of distFiles.filter((file) => file.endsWith(".html"))) {
     const ids = new Set(), links = [];
     walkMarkup(parse(await readText(file)), (node) => {
@@ -130,7 +120,6 @@ test("every same-site HTML link fragment names a real target on its destination"
       const page = pages.get(candidate) ?? pages.get(candidate + "/index.html");
       if (!page) continue; // Download fragments (JSON evidence, SVG) are not HTML ids.
       const hash = decodeURIComponent(target.hash.slice(1));
-      if (route.startsWith("demo/") && (hashDestinations.includes(hash) || /^\/components\/[a-z0-9-]+$/.test(hash) && inventory.components.some((component) => hash === `/components/${component.id}`))) continue; // Vue's registered hash routes.
       if (!page.ids.has(hash)) problems.add(`${file}: ${href} -> missing #${hash}`);
     }
   }

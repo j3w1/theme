@@ -144,10 +144,10 @@ test("refresh is read-only, runs only for Dependabot PRs and cannot satisfy rele
 
 test("npm control changes still select the full compatibility suite", () => {
   const registry = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
-  for (const file of ["package.json", "package-lock.json", "apps/demo/package.json", "packages/ui/package.json"]) {
+  for (const file of ["package.json", "package-lock.json", "packages/ui/package.json"]) {
     const result = plan({ registry, event: "pull_request", paths: [file], specExists: () => true, importers: {} });
     assert.equal(result.floor, true, file);
     assert.equal(result.browser, "all", file);
-    for (const check of ["sources", "unit", "unit-install", "unit-install-windows", "build", "smoke", "consumers"]) assert.ok(result.proofs.includes(check), `${file}: ${check}`);
+    for (const check of ["sources", "unit", "unit-install", "unit-install-windows", "build", "smoke"]) assert.ok(result.proofs.includes(check), `${file}: ${check}`);
   }
 });

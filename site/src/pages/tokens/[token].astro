@@ -18,7 +18,6 @@ const primary = usageIndex.profiles.default.tokens[path];
     <a class="link link-standalone" href={withBase(`tokens/?query=${encodeURIComponent(path)}`)}>Find related usage</a>
     <a class="link link-standalone" href={`${withBase("reference/")}#${anchorFor.token(path)}`}>Specification anchor</a>
     <a class="link link-standalone" href={`${withBase("reference/contrast/")}#contrast-report`}>Measured contrast report (default profile)</a>
-    <a class="link link-standalone" href={withBase(`report/?token=${encodeURIComponent(path)}`)}>Report an issue with this token</a>
   </div>
   <div class="site-actions js-only">
     <code>{path}</code>

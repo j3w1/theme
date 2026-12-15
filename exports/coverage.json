@@ -61,8 +61,8 @@
     "forms-advanced": {
       "specified": 8,
       "demonstrated": 8,
-      "tested": 1,
-      "testImplemented": 1,
+      "tested": 0,
+      "testImplemented": 0,
       "total": 8
     }
   },
@@ -383,8 +383,8 @@
       "maturity": "draft",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 4
     },
     "i3-window-frame": {

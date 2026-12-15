@@ -4,7 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { init, parse } from "es-module-lexer";
-import { repoRoot, readJson, listFiles } from "../../scripts/lib/fs.mjs";
+import { repoRoot, readJson } from "../../scripts/lib/fs.mjs";
 
 async function initialScriptBytes(relative) {
   await init;
@@ -27,12 +27,10 @@ async function initialScriptBytes(relative) {
   return {gzipBytes,files:seen.size};
 }
 
-test("initial JavaScript, lazy chunks and the complete package stay within measured budgets",async()=>{
-  const demo=await initialScriptBytes("demo/index.html"),portal=await initialScriptBytes("index.html");
-  assert.ok(demo.gzipBytes<=64*1024,`Vue initial JS: ${demo.gzipBytes} gzip bytes exceeds 64 KiB`);
+test("initial JavaScript and the complete package stay within measured budgets",async()=>{
+  const portal=await initialScriptBytes("index.html");
   assert.ok(portal.gzipBytes<=32*1024,`Portal initial JS: ${portal.gzipBytes} gzip bytes exceeds 32 KiB`);
-  for(const file of await listFiles("dist/demo/assets")) if(file.endsWith(".js")) assert.ok(gzipSync(await fs.readFile(path.join(repoRoot,file))).length<=192*1024,`${file} exceeds the 192 KiB gzip lazy-chunk budget`);
   const release=await readJson("dist/downloads/release.json");
   assert.ok(release.bytes<=2*1024*1024,`Complete package: ${release.bytes} exceeds 2 MiB`);
-  console.log(`Payload: Vue initial ${demo.gzipBytes} gzip bytes (${demo.files} modules); portal initial ${portal.gzipBytes} gzip bytes (${portal.files} modules); tarball ${release.bytes} bytes.`);
+  console.log(`Payload: portal initial ${portal.gzipBytes} gzip bytes (${portal.files} modules); tarball ${release.bytes} bytes.`);
 });
