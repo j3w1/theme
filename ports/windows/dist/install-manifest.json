@@ -60,11 +60,11 @@
     },
     {
       "path": "dist/j3w1-powertoys-markdown.wh.cpp",
-      "sha256": "97075f32f4f735b53f9184ee958d74716507dcd6c4d99b6fbe0a09cf15f1b7b9"
+      "sha256": "dceb00fdd74c5632eaad95333789e5a0aee3c6b5ba1e6f250c9ca92ae073840a"
     },
     {
       "path": "dist/markdown-theme.css",
-      "sha256": "d68716de95e02c9a0cabf0ec61eba5af88da9f90e303392f29601b6e162229b5"
+      "sha256": "902bcb1fdeff5c52d95b0383bb6fe3157e6968802bd2d0eca95339de08c201f6"
     },
     {
       "path": "dist/j3w1-powertoys-markdown.json",
@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "15bffc5215ce98b7d615a0edeb1801523c81983b437780cd5bbf1514ac4e246e"
+      "sha256": "73ddcb98ca29b172f659b04ee762685f3a03471382cc5e987ffd4d5094c16910"
     },
     {
       "path": "dist/terminal-fragment.json",
@@ -92,7 +92,7 @@
     },
     {
       "path": "dist/windows-11-start-menu-styler.json",
-      "sha256": "33215fb3c7265c38a2e2f7debcf1969fb397c7b0018ae7cc23829c7e7e863672"
+      "sha256": "935b852a5947e962f964ee52c1bafdc12f87c8e5c9902825ffc1453f2407a9fe"
     },
     {
       "path": "dist/windows-11-file-explorer-styler.json",
@@ -100,7 +100,7 @@
     },
     {
       "path": "dist/windows-11-notification-center-styler.json",
-      "sha256": "3e031357518bf6d888e772156ca601c85c62a6721de12cfd641eca8aaa568628"
+      "sha256": "4882836ce81c69b8bf0a3fdac6c81d05546c2fa3e8f4de5ce16ceec5f5c5855b"
     },
     {
       "path": "dist/windows-11-settings-styler.json",
@@ -192,11 +192,11 @@
     },
     {
       "path": "dist/runtime.cjs",
-      "sha256": "66758567c0e41e34f803843620412bd8606bd208abe98ec72d4d2903de98caa6"
+      "sha256": "521332f53f228ff7585849ce518abeb8beaa547c6ed082497a2f1c24692f587f"
     },
     {
       "path": "install.ps1",
-      "sha256": "7cecc69b2ae9e52458ac040f817277740b2e1a58d4d1ace0b6b3ba89df4881e0"
+      "sha256": "470c0a230cb30292c8babde1c5ffcc8322d846468965152eca0988a245ace23e"
     },
     {
       "path": "adapter.ps1",
@@ -208,11 +208,11 @@
     },
     {
       "path": "dependencies.json",
-      "sha256": "d886fdf91111d0baf557a841e1bba8cf9513a6ffcb15cf010be8ec5567294877"
+      "sha256": "f7562675a3236401c9d073d4b80e02823f99da3444fece2b775a031e2a399ece"
     },
     {
       "path": "host.json",
-      "sha256": "474bb2c8d4af545b86f69ffe06d54db7416ba586a655eb5fd65897dec4db754f"
+      "sha256": "41ba3a1597537d3b4b9af2ed80880267c37fea34b0a4ba3f881af53a46e9f724"
     }
   ]
 }

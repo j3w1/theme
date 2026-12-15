@@ -29,6 +29,906 @@
     }
   },
   "roles": {
+    "border.width.default": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "border.width.emphasis": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "breakpoint.lg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "breakpoint.md": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "breakpoint.sm": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "breakpoint.xs": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.destructive.border": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.destructive.filled-bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.destructive.filled-text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.destructive.hover-bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.destructive.hover-text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.destructive.pressed-bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.destructive.text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.primary.bg": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.action.primary.border": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Named native button resource family, restored through the pinned styler lifecycle; live state acceptance remains separate."
+    },
+    "color.action.primary.hover-bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical semantic role mapped to generated shell XAML styling; native observation determines matched surfaces."
+    },
+    "color.action.primary.pressed-bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical semantic role mapped to generated shell XAML styling; native observation determines matched surfaces."
+    },
+    "color.action.primary.text": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Mapped to the exact-package Notepad chrome resource adapter; native geometry is retained."
+    },
+    "color.action.secondary.bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+    },
+    "color.action.secondary.border": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+    },
+    "color.action.secondary.hover-bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+    },
+    "color.action.secondary.pressed-bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+    },
+    "color.action.secondary.text": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+    },
+    "color.action.tertiary.hover-bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.action.tertiary.text": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.border.active": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.border.control": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.border.default": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
+    },
+    "color.border.disabled": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
+    },
+    "color.border.divider": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.border.overlay": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Scoped native Explorer popup menu color; native geometry and input remain host-owned."
+    },
+    "color.border.quote-bar": {
+      "state": "out-of-scope",
+      "surface": "desktop",
+      "reason": "Telegram-only decorative quote-bar role (D-043); outside Windows visual adapter scope."
+    },
+    "color.border.selected-indicator": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.border.selected-indicator-inactive": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.border.strong": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.chart.axis": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.chart.grid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.chart.label": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.chart.series-1": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.chart.series-2": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.chart.series-3": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.chart.series-4": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.bracket-match": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.caret": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.current-line": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.gutter-bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.gutter-rule": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.attribute": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.constant": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.escape": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.function": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.number": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.operator": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.property": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.string": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.hued.type": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.indent-guide": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.line-number": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.line-number-active": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.search-current-bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.search-current-text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.search-match-bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.selection-bg": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.code.syntax.attribute": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.comment": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.constant": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.deprecated": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.escape": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.function": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.heading": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.invalid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.keyword": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.number": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.operator": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.property": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.punctuation": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.string": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.tag": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.type": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.syntax.variable": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.code.whitespace": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.error.bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.error.stripe": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.error.text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.error.underline": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.hint.underline": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.info.text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.info.underline": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.unused.text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.warning.stripe": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.warning.text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diagnostic.warning.underline": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.added.bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.added.emphasis": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.added.gutter": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.added.shared-word": {
+      "state": "out-of-scope",
+      "surface": "desktop",
+      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
+    },
+    "color.diff.conflict-border": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.header-bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.modified.bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.modified.gutter": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.removed.bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.removed.emphasis": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.removed.gutter": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.diff.removed.shared-word": {
+      "state": "out-of-scope",
+      "surface": "desktop",
+      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
+    },
+    "color.icon.decorative": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.icon.default": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.interaction.disabled.bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
+    },
+    "color.interaction.drop-target": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Exact-version Explorer marquee border color; solid native border geometry remains a documented deviation."
+    },
+    "color.interaction.focus.ring": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.interaction.focus.ring-container": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.interaction.hover.bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.interaction.hover.bg-strong": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Scoped native Explorer popup menu color; native geometry and input remain host-owned."
+    },
+    "color.interaction.marquee": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Exact-version Explorer UIMarqueeSelector background, cached system-brush fill and constant-alpha composition; unknown controls and high contrast retain host rendering."
+    },
+    "color.interaction.pressed.bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.interaction.scrollbar.thumb": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.interaction.scrollbar.thumb-hover": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Native Explorer color adapter."
+    },
+    "color.interaction.scrollbar.track": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Native WinUI chrome scrollbar brush resources; live state acceptance remains separate."
+    },
+    "color.interaction.selection.bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.interaction.selection.inactive-bg": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Native Explorer color adapter."
+    },
+    "color.interaction.selection.inactive-text": {
+      "state": "mapped",
+      "surface": "terminal",
+      "reason": "Exact-package Terminal tab-resource mapping; rendered acceptance remains separate."
+    },
+    "color.interaction.selection.text": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "color.interaction.text-selection.bg": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.interaction.text-selection.text": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.interaction.text-selection.tint": {
+      "state": "out-of-scope",
+      "surface": "desktop",
+      "reason": "The Windows adapters retain native selection foregrounds and their existing opaque selection or marquee mappings; no host requiring this tint is admitted."
+    },
+    "color.primitive.alpha.black-55": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.alpha.black-65": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.alpha.red-12": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.alpha.red-50": {
+      "state": "out-of-scope",
+      "surface": "desktop",
+      "reason": "Primitive inspection value; Windows consumes canonical semantic roles only."
+    },
+    "color.primitive.alpha.red-6": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.alpha.transparent": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.amber.500": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.amber.600": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.amber.tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.1": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.10": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.12": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.13": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.14": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.15": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.4": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.8": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi-readable.9": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.0": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.1": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.10": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.11": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.12": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.13": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.14": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.15": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.2": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.3": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.4": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.5": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.6": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.7": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.8": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ansi.9": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.blue.500": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.blue.600": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.blue.tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.brand.1688-brand": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.alipay": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.facebook": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.instagram": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.jd": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.pinduoduo": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.taobao": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.telegram": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.tiktok": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.tmall": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.wechat": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.whatsapp": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.xiaohongshu": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.brand.yape": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.coral.700": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.green.500": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.green.600": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.green.tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.primitive.ink.0": {
       "state": "unsupported",
       "surface": "unsupported",
@@ -79,10 +979,480 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.red.50": {
+    "color.primitive.modern.amber": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.blue": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.bright": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.bright-amber": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.bright-blue": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.bright-cyan": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.bright-green": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.bright-red": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.bright-violet": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.control": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.cyan": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.diff-shared-green": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.diff-shared-red": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.disabled": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.divider": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.green": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.hover": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.muted": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.overlay": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.panel": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.raised": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.red": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.subtle": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.modern.violet": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.paper.100": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.paper.90": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.ramp.gold-0": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.gold-100": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.gold-150": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.gold-175": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.gold-200": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.gold-25": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.gold-50": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.green-0": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.green-100": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.green-150": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.green-200": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.green-25": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.green-250": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.green-50": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-0": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-100": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-150": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-200": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-250": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-300": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-350": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-400": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-50": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-600": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.red-75": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-0": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-100": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-150": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-200": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-250": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-300": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-350": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-400": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-450": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-50": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-500": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-550": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.rose-600": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.sky-0": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.sky-100": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.sky-150": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.sky-200": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.sky-225": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.sky-50": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.violet-0": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.violet-100": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.violet-150": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.violet-200": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.violet-50": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-0": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-100": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-150": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-200": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-250": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-300": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-350": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-375": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-400": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-425": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-450": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-50": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-500": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-550": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-600": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-625": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-650": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-700": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.wine-750": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
     },
     "color.primitive.red.100": {
       "state": "unsupported",
@@ -114,12 +1484,22 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.primitive.red.40": {
+      "state": "out-of-scope",
+      "surface": "desktop",
+      "reason": "Primitive inspection value; Windows consumes canonical semantic roles only."
+    },
     "color.primitive.red.400": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.primitive.red.450": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.primitive.red.50": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
@@ -174,6 +1554,11 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.primitive.rose.200": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.primitive.rose.300": {
       "state": "unsupported",
       "surface": "unsupported",
@@ -219,220 +1604,140 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.coral.700": {
+    "color.status.danger.border": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.paper.90": {
+    "color.status.danger.fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.paper.100": {
+    "color.status.danger.on-fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.amber.500": {
+    "color.status.danger.text": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.amber.600": {
+    "color.status.danger.tint": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.amber.tint": {
+    "color.status.info.border": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.green.500": {
+    "color.status.info.fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.green.600": {
+    "color.status.info.on-fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.green.tint": {
+    "color.status.info.text": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.blue.500": {
+    "color.status.info.tint": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.blue.600": {
+    "color.status.neutral.border": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.blue.tint": {
+    "color.status.neutral.fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.alpha.transparent": {
+    "color.status.neutral.on-fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.alpha.black-55": {
+    "color.status.neutral.text": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.alpha.black-65": {
+    "color.status.neutral.tint": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.alpha.red-6": {
+    "color.status.success.border": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.alpha.red-12": {
+    "color.status.success.fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.0": {
+    "color.status.success.on-fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.1": {
+    "color.status.success.text": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.2": {
+    "color.status.success.tint": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.3": {
+    "color.status.warning.border": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.4": {
+    "color.status.warning.fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.5": {
+    "color.status.warning.on-fill": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.6": {
+    "color.status.warning.text": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.7": {
+    "color.status.warning.tint": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.ansi.8": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi.9": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi.10": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi.11": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi.12": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi.13": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi.14": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi.15": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.1": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.4": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.8": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.9": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.10": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.12": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.13": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.14": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.ansi-readable.15": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.surface.desktop": {
-      "state": "mapped",
+    "color.surface.accent": {
+      "state": "out-of-scope",
       "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "reason": "Outgoing-message surfaces are outside the Windows visual adapter scope; native application content remains unchanged."
+    },
+    "color.surface.backdrop": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.surface.canvas": {
       "state": "mapped",
@@ -449,827 +1754,42 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.surface.sunken": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    "color.surface.code": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
     },
     "color.surface.default": {
       "state": "mapped",
       "surface": "desktop",
       "reason": "Canonical semantic role mapped by host.json."
     },
-    "color.surface.raised": {
+    "color.surface.desktop": {
       "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.surface.overlay": {
-      "state": "out-of-scope",
-      "surface": "shell",
-      "reason": "Native tooltip interiors use the black canvas; this adapter does not use a separate overlay fill."
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
     },
     "color.surface.input": {
       "state": "mapped",
       "surface": "desktop",
       "reason": "Canonical semantic role mapped by host.json."
     },
-    "color.surface.backdrop": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    "color.surface.overlay": {
+      "state": "out-of-scope",
+      "surface": "shell",
+      "reason": "Native tooltip interiors use the black canvas; this adapter does not use a separate overlay fill."
     },
-    "color.surface.code": {
+    "color.surface.raised": {
       "state": "mapped",
       "surface": "powertoys",
       "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.surface.sunken": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.surface.terminal": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.text.default": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.text.bright": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.text.prose": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.text.muted": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.text.subtle": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.text.disabled": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.text.placeholder": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Settings search placeholder paint follows the observed native input states; rendered acceptance is separate."
-    },
-    "color.text.accent": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.text.accent-strong": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.text.link": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.text.link-underline": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.text.link-hover": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.text.on-selection": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.text.on-action": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.text.on-danger": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.text.on-light": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.text.inverse": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.text.heading": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.text.highlight": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.border.divider": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.border.default": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
-    },
-    "color.border.strong": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.border.control": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.border.active": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.border.overlay": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Scoped native Explorer popup menu color; native geometry and input remain host-owned."
-    },
-    "color.border.disabled": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
-    },
-    "color.border.selected-indicator": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.border.selected-indicator-inactive": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.interaction.focus.ring": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.interaction.focus.ring-container": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.interaction.selection.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.interaction.selection.text": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.interaction.selection.inactive-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Native Explorer color adapter."
-    },
-    "color.interaction.selection.inactive-text": {
-      "state": "mapped",
-      "surface": "terminal",
-      "reason": "Exact-package Terminal tab-resource mapping; rendered acceptance remains separate."
-    },
-    "color.interaction.text-selection.bg": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.interaction.text-selection.text": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "color.interaction.hover.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.interaction.hover.bg-strong": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Scoped native Explorer popup menu color; native geometry and input remain host-owned."
-    },
-    "color.interaction.pressed.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.interaction.disabled.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
-    },
-    "color.interaction.marquee": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Exact-version Explorer UIMarqueeSelector background, cached system-brush fill and constant-alpha composition; unknown controls and high contrast retain host rendering."
-    },
-    "color.interaction.drop-target": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Exact-version Explorer marquee border color; solid native border geometry remains a documented deviation."
-    },
-    "color.interaction.scrollbar.track": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Native WinUI chrome scrollbar brush resources; live state acceptance remains separate."
-    },
-    "color.interaction.scrollbar.thumb": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.interaction.scrollbar.thumb-hover": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Native Explorer color adapter."
-    },
-    "color.action.primary.bg": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.action.primary.text": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Mapped to the exact-package Notepad chrome resource adapter; native geometry is retained."
-    },
-    "color.action.primary.hover-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated shell XAML styling; native observation determines matched surfaces."
-    },
-    "color.action.primary.pressed-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated shell XAML styling; native observation determines matched surfaces."
-    },
-    "color.action.primary.border": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Named native button resource family, restored through the pinned styler lifecycle; live state acceptance remains separate."
-    },
-    "color.action.secondary.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
-    },
-    "color.action.secondary.text": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
-    },
-    "color.action.secondary.border": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
-    },
-    "color.action.secondary.hover-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
-    },
-    "color.action.secondary.pressed-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
-    },
-    "color.action.tertiary.text": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
-    },
-    "color.action.tertiary.hover-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.action.destructive.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.action.destructive.border": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.action.destructive.hover-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.action.destructive.hover-text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.action.destructive.pressed-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.action.destructive.filled-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.action.destructive.filled-text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.danger.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.danger.fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.danger.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.danger.tint": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.danger.border": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.warning.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.warning.fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.warning.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.warning.tint": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.warning.border": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.success.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.success.fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.success.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.success.tint": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.success.border": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.info.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.info.fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.info.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.info.tint": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.info.border": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.neutral.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.neutral.fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.neutral.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.neutral.tint": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.status.neutral.border": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.current-line": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.gutter-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.line-number": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.line-number-active": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.gutter-rule": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.caret": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.selection-bg": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.code.search-match-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.search-current-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.search-current-text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.bracket-match": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.indent-guide": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.whitespace": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.keyword": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.string": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.comment": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.number": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.constant": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.function": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.variable": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.type": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.operator": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.punctuation": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.property": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.heading": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.tag": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.attribute": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.escape": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.invalid": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.syntax.deprecated": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.string": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.number": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.constant": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.function": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.attribute": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.escape": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.type": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.property": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.code.hued.operator": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.error.underline": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.error.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.error.stripe": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.error.bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.warning.underline": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.warning.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.warning.stripe": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.info.underline": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.info.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.hint.underline": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diagnostic.unused.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.added.bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.added.gutter": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.added.emphasis": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.removed.bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.removed.gutter": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.removed.emphasis": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.modified.bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.modified.gutter": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.conflict-border": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.header-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.terminal.bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.terminal.fg": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.terminal.cursor": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.terminal.selection-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.terminal.selection-text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.terminal.prompt-bg": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.terminal.prompt-text": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
@@ -1280,6 +1800,36 @@
       "reason": "Canonical semantic role mapped by host.json."
     },
     "color.terminal.ansi.1": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.terminal.ansi.10": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.terminal.ansi.11": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.terminal.ansi.12": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.terminal.ansi.13": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.terminal.ansi.14": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.terminal.ansi.15": {
       "state": "mapped",
       "surface": "desktop",
       "reason": "Canonical semantic role mapped by host.json."
@@ -1324,307 +1874,692 @@
       "surface": "desktop",
       "reason": "Canonical semantic role mapped by host.json."
     },
-    "color.terminal.ansi.10": {
+    "color.terminal.bg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.terminal.cursor": {
       "state": "mapped",
       "surface": "desktop",
       "reason": "Canonical semantic role mapped by host.json."
     },
-    "color.terminal.ansi.11": {
+    "color.terminal.fg": {
       "state": "mapped",
       "surface": "desktop",
       "reason": "Canonical semantic role mapped by host.json."
     },
-    "color.terminal.ansi.12": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.terminal.ansi.13": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.terminal.ansi.14": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.terminal.ansi.15": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
-    },
-    "color.chart.series-1": {
+    "color.terminal.prompt-bg": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.chart.series-2": {
+    "color.terminal.prompt-text": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.chart.series-3": {
+    "color.terminal.selection-bg": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.chart.series-4": {
+    "color.terminal.selection-text": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.chart.axis": {
+    "color.text.accent": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.chart.grid": {
+    "color.text.accent-strong": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.chart.label": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.icon.default": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.icon.decorative": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "space.0": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "space.1": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "space.2": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "space.4": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "space.8": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "space.12": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "space.16": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "space.24": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "space.32": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "space.48": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "border.width.default": {
+    "color.text.bright": {
       "state": "mapped",
       "surface": "shell",
       "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
     },
-    "border.width.emphasis": {
+    "color.text.default": {
       "state": "mapped",
       "surface": "shell",
       "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
     },
-    "radius.none": {
+    "color.text.disabled": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.text.heading": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.text.highlight": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.text.inverse": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.text.link": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.text.link-hover": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.text.link-underline": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.text.muted": {
       "state": "mapped",
       "surface": "shell",
       "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
     },
-    "font.family.mono": {
+    "color.text.on-action": {
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
+    },
+    "color.text.on-danger": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.text.on-light": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.text.on-selection": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.text.peer-name": {
+      "state": "out-of-scope",
+      "surface": "desktop",
+      "reason": "Telegram-only Desktop sender-name role (D-044); outside Windows visual adapter scope."
+    },
+    "color.text.placeholder": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Settings search placeholder paint follows the observed native input states; rendered acceptance is separate."
+    },
+    "color.text.prose": {
       "state": "mapped",
       "surface": "powertoys",
       "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
     },
-    "font.weight.regular": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "font.weight.bold": {
+    "color.text.subtle": {
       "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "surface": "desktop",
+      "reason": "Canonical semantic role mapped by host.json."
     },
-    "font.size.ui-sm": {
+    "color.v5.1688-brand": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.size.ui-md": {
+    "color.v5.accent": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.size.ui-lg": {
+    "color.v5.active": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.size.reading": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.size.code": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.size.terminal": {
+    "color.v5.alipay": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.size.display": {
+    "color.v5.bright": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.size.title": {
+    "color.v5.callout-warning": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.size.h1": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.size.h2": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.size.h3": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.size.caption": {
+    "color.v5.canvas": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.line-height.ui-sm": {
+    "color.v5.cap": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.line-height.ui-md": {
+    "color.v5.chip-remove": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.line-height.ui-lg": {
+    "color.v5.code-line": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.line-height.reading": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.line-height.code": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.line-height.terminal": {
+    "color.v5.code-surface": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.line-height.display": {
+    "color.v5.control": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.line-height.title": {
+    "color.v5.danger": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.line-height.h1": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.line-height.h2": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.line-height.h3": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
-    },
-    "font.line-height.caption": {
+    "color.v5.diff-add": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "font.letter-spacing.terminal": {
+    "color.v5.diff-change": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "density.compact.control-height": {
+    "color.v5.diff-remove": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "density.compact.row-height": {
+    "color.v5.disabled-border": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "density.compact.control-padding-x": {
+    "color.v5.divider": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "density.compact.icon": {
+    "color.v5.divider-accent": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "density.compact.gap": {
+    "color.v5.divider-start": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.edge": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.ember": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.facebook": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.focus": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.frame-hover": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.ghost-hover": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.gold": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.gold-line": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.gold-solid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.gold-tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.green": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.green-line": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.green-solid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.green-tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.hairline": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.header-separator": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.heading": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.hint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.hover": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.inline-frame": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.inline-tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.instagram": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.jd": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.keyword": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.line": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.link": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.message-own": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.money-in": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.money-label": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.money-neutral": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.money-note": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.money-out": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.money-out-fill": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.muted": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.panel": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.pinduoduo": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.primary": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.primary-hover": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.raised": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.red-line": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.red-solid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.red-tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.rose": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.search-hit": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.select": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.selected": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.selection": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.selection-inactive": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.sky": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.sky-line": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.sky-solid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.sky-tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.status-danger": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.status-info": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.status-ok": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.status-quiet": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.status-violet": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.status-warn": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.string": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.structure": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.subtle": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.surface": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-bracket": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-comment": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-function": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-keyword": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-number": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-operator": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-plain": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-property": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-punctuation": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-string": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-tag": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.syntax-type": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.taobao": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.telegram": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.thumb-expanded": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.thumb-indicator": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.tiktok": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.tmall": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.track": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.violet": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.violet-line": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.violet-solid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.violet-tint": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.wechat": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.whatsapp": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.xiaohongshu": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.yape": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.zebra": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
@@ -1634,17 +2569,7 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "density.comfortable.row-height": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
     "density.comfortable.control-padding-x": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "density.comfortable.icon": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
@@ -1654,17 +2579,37 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "focus.ring": {
+    "density.comfortable.icon": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "focus.ring-container": {
+    "density.comfortable.row-height": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "focus.ring-contrast": {
+    "density.compact.control-height": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "density.compact.control-padding-x": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "density.compact.gap": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "density.compact.icon": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "density.compact.row-height": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
@@ -1684,67 +2629,157 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "motion.duration.fast": {
+    "focus.ring": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "motion.duration.base": {
+    "focus.ring-container": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "motion.duration.slow": {
+    "focus.ring-contrast": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "shadow.floating": {
+    "font.family.mono": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.mono (Hack Nerd Font) for Theme 5.0 Windows font migration (D-049)."
+    },
+    "font.letter-spacing.terminal": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "layout.measure": {
+    "font.line-height.caption": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "font.line-height.code": {
       "state": "mapped",
       "surface": "powertoys",
       "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
     },
-    "layout.content-max": {
+    "font.line-height.display": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "font.line-height.h1": {
       "state": "mapped",
       "surface": "powertoys",
       "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
     },
-    "layout.app-max": {
+    "font.line-height.h2": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.line-height.h3": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.line-height.reading": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.line-height.terminal": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "breakpoint.xs": {
+    "font.line-height.title": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "breakpoint.sm": {
+    "font.line-height.ui-lg": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "breakpoint.md": {
+    "font.line-height.ui-md": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "breakpoint.lg": {
+    "font.line-height.ui-sm": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "icon.size.sm": {
+    "font.size.caption": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "icon.size.md": {
+    "font.size.code": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.size.display": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "font.size.h1": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.size.h2": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.size.h3": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.size.reading": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.size.terminal": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "font.size.title": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "font.size.ui-lg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "font.size.ui-md": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "font.size.ui-sm": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "font.weight.bold": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "font.weight.regular": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
@@ -1754,27 +2789,457 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
+    "icon.size.md": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "icon.size.sm": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
     "icon.stroke": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
+    "layout.app-max": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "layout.content-max": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "layout.measure": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "motion.duration.base": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "motion.duration.fast": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "motion.duration.slow": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "radius.none": {
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+    },
+    "shadow.floating": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "space.0": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "space.1": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "space.12": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "space.16": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "space.2": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "space.24": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "space.32": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "space.4": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "space.48": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "space.8": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "v5.motion.busy-turn": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.collapse-time": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.copy-hold": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.expand-time": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.motion": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.motion-ease": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.motion-fast": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.motion-regular": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.motion-slow": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.progress-slide": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.quick": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.regular": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.rest-delay": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.motion.slow": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.arc-size": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.bubble": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.check-slot": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.chip-height": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.composer-radius": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.control-height": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.control-icon-gap": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.control-padding": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.expanded": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.gap": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.gutter": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.hair": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.icon-size": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.indicator": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.joined": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.key-radius": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.link-icon-gap": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.link-underline-width": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.option-height": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.option-inset": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.option-touch-height": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.panel-padding": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.progress-height": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-10": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-12": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-16": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-2": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-20": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-24": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-4": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-6": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-8": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-lg": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-xl": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.space-xs": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.size.touch-size": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.state.disabled-opacity": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-caption": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-cjk": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-h1": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-h2": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-h3": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-h4": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-inline": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-lead": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-mono": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-panel": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-reading": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-sans": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.font-ui": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.leading-heading": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.leading-reading": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.leading-ui": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.measure": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "v5.type.mono": {
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
     "z.canvas": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "z.raised": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "z.popover": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "z.drawer": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
@@ -1784,7 +3249,17 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "z.toast": {
+    "z.drawer": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "z.popover": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "z.raised": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
@@ -1794,175 +3269,10 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.primitive.red.40": {
-      "state": "out-of-scope",
-      "surface": "desktop",
-      "reason": "Primitive inspection value; Windows consumes canonical semantic roles only."
-    },
-    "color.primitive.alpha.red-50": {
-      "state": "out-of-scope",
-      "surface": "desktop",
-      "reason": "Primitive inspection value; Windows consumes canonical semantic roles only."
-    },
-    "color.surface.accent": {
-      "state": "out-of-scope",
-      "surface": "desktop",
-      "reason": "Outgoing-message surfaces are outside the Windows visual adapter scope; native application content remains unchanged."
-    },
-    "color.interaction.text-selection.tint": {
-      "state": "out-of-scope",
-      "surface": "desktop",
-      "reason": "The Windows adapters retain native selection foregrounds and their existing opaque selection or marquee mappings; no host requiring this tint is admitted."
-    },
-    "color.primitive.modern.panel": {
+    "z.toast": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.raised": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.overlay": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.hover": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.divider": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.control": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.disabled": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.subtle": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.muted": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.bright": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.red": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.green": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.amber": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.blue": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.violet": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.cyan": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.bright-red": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.bright-green": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.bright-amber": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.bright-blue": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.bright-violet": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.bright-cyan": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.diff-shared-green": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.primitive.modern.diff-shared-red": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.diff.added.shared-word": {
-      "state": "out-of-scope",
-      "surface": "desktop",
-      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
-    },
-    "color.diff.removed.shared-word": {
-      "state": "out-of-scope",
-      "surface": "desktop",
-      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
-    },
-    "color.border.quote-bar": {
-      "state": "out-of-scope",
-      "surface": "desktop",
-      "reason": "Telegram-only decorative quote-bar role (D-043); outside Windows visual adapter scope."
-    },
-    "color.primitive.rose.200": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.text.peer-name": {
-      "state": "out-of-scope",
-      "surface": "desktop",
-      "reason": "Telegram-only Desktop sender-name role (D-044); outside Windows visual adapter scope."
     }
   },
   "rollback": "Run install.ps1 -Action Restore for original settings, or add -Latest for the previous transaction; Uninstall also removes owned theme assets."

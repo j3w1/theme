@@ -1606,7 +1606,7 @@ test('Start geometry and font values use XAML syntax without changing layout or 
  assert.ok(acrylic.styles.includes('BorderBrush='+tokens['color.border.overlay'].css));
  const fonts=all.filter(t=>t.styles.some(s=>s.startsWith('FontFamily=')));
  assert.ok(fonts.length>0);
- for(const t of fonts){assert.match(t.target,/^TextBlock#[A-Za-z]+$/);assert.ok(t.styles.includes('FontFamily=SauceCodePro NFM'));}
+ for(const t of fonts){assert.match(t.target,/^TextBlock#[A-Za-z]+$/);assert.ok(t.styles.includes('FontFamily=Hack Nerd Font'));}
  for(const t of all)for(const style of t.styles){
   assert.doesNotMatch(style,/^(?:Visibility|Width|Height|MinWidth|MaxWidth|Margin|Padding|FontSize|Text|Glyph|Source|RenderTransform|FocusVisualPrimaryBrush|FocusVisualSecondaryBrush)=/);
   if(/^(?:CornerRadius|BorderThickness)=/.test(style))assert.match(style,/=\d+$/);

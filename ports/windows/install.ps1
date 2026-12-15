@@ -421,7 +421,7 @@ function Test-ThemeFont {
  if($Fixture){return (Test-Path -LiteralPath (Join-Path $StateRoot 'fixture/font-registered.json'))}
 
  foreach($keyPath in @('HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts','HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts')){
-  if(Test-Path -LiteralPath $keyPath){if(@((Get-Item -LiteralPath $keyPath).GetValueNames()|Where-Object {$_ -match '^SauceCodePro NFM(?: Regular)? \(TrueType\)$'}).Count){return $true}}
+  if(Test-Path -LiteralPath $keyPath){if(@((Get-Item -LiteralPath $keyPath).GetValueNames()|Where-Object {$_ -match '^Hack Nerd Font(?: Regular)? \(TrueType\)$'}).Count){return $true}}
  }
  return $false
 }
@@ -430,7 +430,7 @@ function Install-ThemeFont($Font,[string]$Downloads){
  $previous=if(Test-Path -LiteralPath $receipt){Get-Content -LiteralPath $receipt -Raw|ConvertFrom-Json}else{$null}
  if((Test-ThemeFont) -and (-not $previous -or $previous.status -eq 'installed')){return}
  if($previous -and $previous.sourceSha256 -ne $Font.sha256){throw 'An incomplete font dependency from a different pin needs recovery first'}
- $archive=Join-Path $Downloads 'SourceCodePro.zip';Get-VerifiedDownload $Font $archive
+ $archive=Join-Path $Downloads 'Hack.zip';Get-VerifiedDownload $Font $archive
  $folder=if($Fixture){Join-Path $StateRoot 'fixture/fonts'}else{Join-Path $env:LOCALAPPDATA 'Microsoft/Windows/Fonts'};Assert-SafePath $folder
  [IO.Directory]::CreateDirectory($folder)|Out-Null
  $fontKey='HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'

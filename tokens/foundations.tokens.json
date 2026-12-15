@@ -593,5 +593,1090 @@
     "skip-link": {
       "$value": 1000
     }
+  },
+  "v5": {
+    "$description": "Theme 5.0 v1.28 foundation tokens (size, type, motion, state; D-049).",
+    "size": {
+      "$type": "dimension",
+      "$description": "Theme 5.0 v1.28 spacing and geometry tokens (D-049).",
+      "control-height": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token control-height (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "control-padding": {
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token control-padding (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "chip-height": {
+        "$value": {
+          "value": 22,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token chip-height (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "option-height": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token option-height (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "option-touch-height": {
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token option-touch-height (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "option-inset": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token option-inset (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "check-slot": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token check-slot (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "touch-size": {
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token touch-size (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "gap": {
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token gap (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "panel-padding": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token panel-padding (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "gutter": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token gutter (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "indicator": {
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token indicator (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "expanded": {
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token expanded (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "bubble": {
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token bubble (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "joined": {
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token joined (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "composer-radius": {
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token composer-radius (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "key-radius": {
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token key-radius (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "arc-size": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token arc-size (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "progress-height": {
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token progress-height (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "icon-size": {
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token icon-size (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-xs": {
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-xs (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-lg": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-lg (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-xl": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-xl (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-2": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-2 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-4": {
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-4 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-6": {
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-6 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-8": {
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-8 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-10": {
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-10 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-12": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-12 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-16": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-16 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-20": {
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-20 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "space-24": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token space-24 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "hair": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token hair (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "link-underline-width": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token link-underline-width (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "link-icon-gap": {
+        "$value": {
+          "value": 0.25,
+          "unit": "em"
+        },
+        "$description": "Theme 5.0 size token link-icon-gap (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "control-icon-gap": {
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 size token control-icon-gap (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      }
+    },
+    "type": {
+      "$description": "Theme 5.0 v1.28 typography tokens (D-049).",
+      "font-ui": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11.5,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-ui (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-caption": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-caption (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-panel": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-panel (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-reading": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-reading (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-h1": {
+        "$type": "dimension",
+        "$value": {
+          "value": 22,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-h1 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-h2": {
+        "$type": "dimension",
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-h2 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "leading-ui": {
+        "$type": "number",
+        "$value": 1.5,
+        "$description": "Theme 5.0 typography number leading-ui (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "leading-reading": {
+        "$type": "number",
+        "$value": 1.6,
+        "$description": "Theme 5.0 typography number leading-reading (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "leading-heading": {
+        "$type": "number",
+        "$value": 1.3,
+        "$description": "Theme 5.0 typography number leading-heading (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-h3": {
+        "$type": "dimension",
+        "$value": {
+          "value": 15,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-h3 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-h4": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-h4 (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "measure": {
+        "$type": "dimension",
+        "$value": {
+          "value": 72,
+          "unit": "ch"
+        },
+        "$description": "Theme 5.0 typography dimension measure (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "Hack Nerd Font",
+          "Hack Nerd Font Mono"
+        ],
+        "$description": "Theme 5.0 primary monospace font families (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-cjk": {
+        "$type": "fontFamily",
+        "$value": [
+          "J3 CJK",
+          "Microsoft YaHei UI",
+          "Microsoft YaHei",
+          "PingFang SC",
+          "HarmonyOS Sans SC",
+          "Noto Sans CJK SC",
+          "Source Han Sans SC"
+        ],
+        "$description": "Theme 5.0 CJK fallback stack (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-sans": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "J3 CJK",
+          "Microsoft YaHei UI",
+          "Microsoft YaHei",
+          "PingFang SC",
+          "HarmonyOS Sans SC",
+          "Noto Sans CJK SC",
+          "Source Han Sans SC",
+          "Apple Color Emoji",
+          "Segoe UI Emoji",
+          "Noto Color Emoji",
+          "sans-serif"
+        ],
+        "$description": "Theme 5.0 proportional message font stack with Inter (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-lead": {
+        "$type": "dimension",
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-lead (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "font-inline": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12.6,
+          "unit": "px"
+        },
+        "$description": "Theme 5.0 typography dimension font-inline (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "Hack Nerd Font",
+          "Hack Nerd Font Mono",
+          "J3 CJK",
+          "Microsoft YaHei UI",
+          "Microsoft YaHei",
+          "PingFang SC",
+          "HarmonyOS Sans SC",
+          "Noto Sans CJK SC",
+          "Source Han Sans SC",
+          "monospace"
+        ],
+        "$description": "Theme 5.0 full monospace stack (Hack Nerd Font, Hack Nerd Font Mono, CJK fallback, monospace; D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      }
+    },
+    "motion": {
+      "$description": "Theme 5.0 v1.28 motion duration and easing tokens (D-049).",
+      "quick": {
+        "$type": "duration",
+        "$value": "{v5.motion.motion-fast}",
+        "$description": "Theme 5.0 motion alias quick -> motion-fast (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "regular": {
+        "$type": "duration",
+        "$value": "{v5.motion.motion-regular}",
+        "$description": "Theme 5.0 motion alias regular -> motion-regular (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": "{v5.motion.motion-slow}",
+        "$description": "Theme 5.0 motion alias slow -> motion-slow (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "expand-time": {
+        "$type": "duration",
+        "$value": {
+          "value": 80,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration expand-time (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "collapse-time": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration collapse-time (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "rest-delay": {
+        "$type": "duration",
+        "$value": {
+          "value": 1000,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration rest-delay (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "busy-turn": {
+        "$type": "duration",
+        "$value": {
+          "value": 650,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration busy-turn (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "progress-slide": {
+        "$type": "duration",
+        "$value": {
+          "value": 1100,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration progress-slide (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "motion-fast": {
+        "$type": "duration",
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration motion-fast (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "motion-regular": {
+        "$type": "duration",
+        "$value": {
+          "value": 140,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration motion-regular (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "motion-slow": {
+        "$type": "duration",
+        "$value": {
+          "value": 240,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration motion-slow (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "motion": {
+        "$type": "duration",
+        "$value": "{v5.motion.motion-regular}",
+        "$description": "Theme 5.0 motion alias motion -> motion-regular (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "motion-ease": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ],
+        "$description": "Theme 5.0 standard easing curve (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      },
+      "copy-hold": {
+        "$type": "duration",
+        "$value": {
+          "value": 1200,
+          "unit": "ms"
+        },
+        "$description": "Theme 5.0 motion duration copy-hold (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      }
+    },
+    "state": {
+      "$description": "Theme 5.0 v1.28 state tokens (D-049).",
+      "disabled-opacity": {
+        "$type": "number",
+        "$value": 0.38,
+        "$description": "Theme 5.0 state token disabled-opacity (D-049).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "proposed",
+            "approval": {
+              "decision": "D-049"
+            }
+          }
+        }
+      }
+    }
   }
 }

@@ -346,19 +346,19 @@
     {
       "target": "TextBlock#NotificationsTextBlock",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {
       "target": "Grid#GroupTitleGrid > TextBlock#Title",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {
       "target": "Grid#ToastTitleBar > TextBlock#SenderName",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {

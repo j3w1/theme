@@ -56,6 +56,7 @@ ordered by topic.
 | D-045 | Diff markers and diff counts use status green/red and muted zero | accepted | 2026-12-02 | owner (j3w1) |
 | D-046 | Black scrollbar track, red thumb and `scrollbar` component | accepted | 2026-12-03 | owner (j3w1 via lead relay D17) |
 | D-047 | Darker scrollbar thumb hover and white Telegram button text | accepted | 2026-12-03 | owner (j3w1 via decisions D55 and D52, issue #121) |
+| D-048 | Theme 5.0 tone ramps and expanded semantic colour roles | proposed | 2026-12-15 | — |
 
 ### Typography and density
 
@@ -65,6 +66,7 @@ ordered by topic.
 | D-033 | Rose prose, semantic content headings and inherited bold | accepted | 2026-09-28 | owner (explicit implementation plan) |
 | D-037 | Display and title type sizes | accepted | 2026-10-14 | owner (G2 authority review) |
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
+| D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | proposed | 2026-12-15 | — |
 
 ### Interaction and components
 
@@ -77,6 +79,7 @@ ordered by topic.
 | D-025 | Theme interactive controls throughout the portal and demo | accepted | 2026-09-09 | owner (explicit native-control replacement request) |
 | D-040 | One contrast focus ring for fills and invalid fields | accepted | 2026-10-15 | owner (explicit choice: one role, focus.ring-contrast) |
 | D-042 | Hover helpers follow the pointer; long ones scroll and pin | accepted | 2026-11-06 | j3w1 (answered Accept D-042 on CE card oq-95b0074a4e1c13c6bd1652ce) |
+| D-050 | Theme 5.0 CSS cascade layers, `.j3-` class prefix, and 1px solid focus ring | proposed | 2026-12-15 | — |
 
 ### Site, tools and distribution
 
@@ -1040,3 +1043,104 @@ Rejected: private storage edits and UI automation (less reproducible), and
 binary theme patching.
 
 **Status.** accepted · 2026-09-28 · owner, explicit implementation plan approval.
+
+## D-048 Theme 5.0 tone ramps and expanded semantic colour roles
+
+**Decision.** Add the Theme 5.0 frozen v1.28 seven-hue tone ramps (68 primitive
+steps under `color.primitive.ramp.*`: `wine-0` through `wine-750`, `rose-0`
+through `rose-600`, `red-0` through `red-600`, `green-0` through `green-250`,
+`gold-0` through `gold-200`, `violet-0` through `violet-200`, and `sky-0`
+through `sky-225`), the 14 platform/brand identity colour primitives under
+`color.primitive.brand.*`, and the 111 Theme 5.0 semantic colour roles under
+`color.v5.*` (each ramp-backed role aliasing its ramp primitive). Expose the
+v5 custom properties (`--wine-*`, `--rose-*`, `--red-*`, `--green-*`,
+`--gold-*`, `--violet-*`, `--sky-*`, and the `--<role>` short aliases)
+additively inside `@layer j3.tokens` in `exports/tokens.css`.
+
+Existing approved 4.0 roles keep their approved values until the owner accepts
+this decision. Pending owner acceptance, the following approved 4.0 role values
+are proposed to move to their v5 equivalents: `color.surface.default`
+(`#0d0707` → `#000000`), `color.surface.raised` (`#140b0b` → `#070303`),
+`color.surface.overlay` (`#1c1010` → `#000000`), `color.surface.accent`
+(`#3d0c0a` → `#1a0908`), `color.surface.code` (`#000000` → `#070303`),
+`color.border.divider` (`#482b2b` → `#2a1a1a`), `color.border.disabled`
+(`#482b2b` → `#2a1a1a`), `color.interaction.hover.bg` (`#1c1010` → `#0d0707`),
+`color.interaction.selection.bg` (`#531310` → `#140808`),
+`color.interaction.text-selection.bg` (`#420f0c` → `#5a1512`),
+`color.status.danger.text` (`#f07178` → `#ff6f61`),
+`color.status.warning.text` (`#e5c07b` → `#f2c672`),
+`color.status.info.text` (`#82b4ff` → `#8ac4ff`), the `color.code.syntax.*`
+roles (moving from D-041 hues to v5 syntax roles: plain `#d8bbbe`, keyword
+`#ff5e73`, bracket `#f73f35`, operator `#d4868b`, property `#ffa2a7`,
+function `#82b4ff`, type `#d9a6ff`, string `#7ee3a8`, number `#f2c672`, tag
+`#f07178`, comment `#b06f73`), and `color.chart.series-1`/`series-2` swap.
+Rule: `spec/foundations.md`, `exports/contrast.json`.
+
+**Why.** The Theme 5.0 visual specification consolidates every colour onto
+seven anchored ramps with fixed anchors (`#000000`, `#e53935`, `#c81a1a`,
+`#e99499`, `#f4eeee`), adds explicit money, status-surface (`*-tint`, `*-line`,
+`*-solid`), diff-change, inline-code, and syntax-bracket/tag/operator roles,
+and keeps body contrast at least 7:1 and all other text at least 4.5:1 across
+every surface. Keeping approved 4.0 roles untouched while staging all v5 tokens
+as `proposed` lets `@j3w1/ui` and tests consume the exact v1.28 palette without
+silently mutating owner-approved 4.0 contracts. Rejected: overwriting approved
+D-041/D-027/D-023 values before owner acceptance; inventing values outside the
+frozen v1.28 bundle.
+
+**Status.** proposed · 2026-12-15.
+
+## D-049 Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens
+
+**Decision.** Add the Theme 5.0 foundation tokens from the frozen v1.28 bundle
+under `v5.size.*` (36 spacing, control, chip, option, touch-target, bubble,
+scrollbar, hairline, and icon-gap dimensions), `v5.type.*` (17 type sizes,
+line heights, measure `72ch`, `font-mono` `"Hack Nerd Font", "Hack Nerd Font Mono"`,
+`font-cjk`, `font-sans` with Inter 4.1, and full monospace stack `mono`),
+`v5.motion.*` (14 duration and easing tokens: fast `100ms`, regular `140ms`,
+slow `240ms`, expand `80ms`, collapse `200ms`, rest delay `1000ms`, busy turn
+`650ms`, progress slide `1100ms`, copy hold `1200ms`, and
+`cubic-bezier(0.2, 0, 0, 1)`), and `v5.state.disabled-opacity` (`0.38`).
+Point the Windows port font bindings (`ports/windows`) at `v5.type.mono` so
+Windows Terminal, Start Menu styler, and PowerToys Markdown preview use
+`Hack Nerd Font`.
+
+Existing 4.0 `font.family.mono` (`SauceCodePro NFM`), `font.size.*`,
+`font.line-height.*`, `motion.duration.*`, and `density.comfortable.*` remain
+unchanged until owner acceptance and the 5.0 release (other app ports keep
+their existing `font.family.mono` binding until regenerated in the release).
+Pending owner acceptance, this decision also proposes retiring
+`SauceCodePro NFM` across all remaining ports, updating `font.size.*` and
+`motion.duration.*` to the v5 scale, and retiring `density.comfortable.*`.
+Rule: `spec/foundations.md`, `fonts/manifest.json`.
+
+**Why.** Theme 5.0 standardizes on self-hosted Hack Nerd Font for interface,
+documents, and code, Inter 4.1 for human message prose, one compact control
+scale, and three canonical motion durations (`100ms`, `140ms`, `240ms`). Adding
+these under `v5.*` as `proposed` gives Windows and `@j3w1/ui` exact token
+bindings from the frozen v1.28 bundle while keeping other ports' artifacts and
+4.0 density contracts intact until release. Rejected: removing
+`density.comfortable.*` or rewriting non-Windows port artifacts before release.
+
+**Status.** proposed · 2026-12-15.
+
+## D-050 Theme 5.0 CSS cascade layers, `.j3-` class prefix, and 1px solid focus ring
+
+**Decision.** Organize the `@j3w1/ui` stylesheet into explicit CSS cascade
+layers `@layer j3.tokens, j3.base, j3.components;` with `exports/tokens.css`
+emitting into `@layer j3.tokens`, and require every class selector in the
+shipped `@j3w1/ui` package stylesheet to carry the `.j3-` prefix. Propose
+updating the focus indicator contract from 1px dashed (D-006) to a 1px solid
+keyboard-only ring (with text fields using border-only focus and no layout
+shift) and applying `v5.state.disabled-opacity` (`0.38`) on disabled controls
+once accepted by the owner; until accepted, `J3Button` keeps its current
+verified 1px dashed focus geometry and contrast contract.
+Rule: `packages/ui/src/styles/index.css`.
+
+**Why.** Explicit cascade layers let consuming applications override or compose
+with `@j3w1/ui` predictably without specificity wars, and the `.j3-` prefix
+prevents class collisions in host apps. Keeping `J3Button`'s current verified
+focus-ring geometry until D-050 is accepted avoids weakening existing browser
+tests. Rejected: unlayered global rules or unprefixed utility/component classes
+in `@j3w1/ui`.
+
+**Status.** proposed · 2026-12-15.

@@ -18,6 +18,7 @@
         "fontWeight",
         "number",
         "duration",
+        "cubicBezier",
         "border",
         "typography",
         "shadow"

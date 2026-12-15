@@ -10,7 +10,7 @@ foreach($fn in $ast.FindAll({param($n) $n -is [Management.Automation.Language.Fu
  if($fn.Name -in $names){. ([scriptblock]::Create($fn.Extent.Text))}
 }
 $downloads=Join-Path $Root 'downloads';New-Item -ItemType Directory $downloads|Out-Null
-$archive=Join-Path $downloads 'SourceCodePro.zip'
+$archive=Join-Path $downloads 'Hack.zip'
 $zip=[IO.Compression.ZipFile]::Open($archive,[IO.Compression.ZipArchiveMode]::Create)
 try{foreach($name in @('Regular','Bold','Italic','BoldItalic')){$entry=$zip.CreateEntry("$name.ttf");$stream=$entry.Open();try{$bytes=[Text.Encoding]::UTF8.GetBytes("fixture $name");$stream.Write($bytes)}finally{$stream.Dispose()}}}finally{$zip.Dispose()}
 $font=[pscustomobject]@{version='fixture';sha256=(Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant();url='https://example.invalid/unavailable';files=[pscustomobject]@{'Regular.ttf'='Regular';'Bold.ttf'='Bold';'Italic.ttf'='Italic';'BoldItalic.ttf'='BoldItalic'}}

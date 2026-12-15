@@ -263,43 +263,43 @@
     {
       "target": "TextBlock#DisplayName",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {
       "target": "TextBlock#AppDisplayName",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {
       "target": "TextBlock#PinnedListHeaderText",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {
       "target": "TextBlock#AllListHeadingText",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {
       "target": "TextBlock#UserTileNameText",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {
       "target": "TextBlock#PlaceholderText",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {
       "target": "TextBlock#RecommendedListHeaderText",
       "styles": [
-        "FontFamily=SauceCodePro NFM"
+        "FontFamily=Hack Nerd Font"
       ]
     },
     {

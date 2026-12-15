@@ -1845,13 +1845,13 @@ if (["Plan", "Apply", "Update"].includes(action)) {
     member(terminal, ["themes"], "name", "j3w1", json(import_node_path2.default.join(source, "dist/terminal-theme.json")));
     set(terminal, ["theme"], "j3w1");
     set(terminal, ["profiles", "defaults", "colorScheme"], "j3w1");
-    set(terminal, ["profiles", "defaults", "font", "face"], "SauceCodePro NFM");
+    set(terminal, ["profiles", "defaults", "font", "face"], "Hack Nerd Font");
     set(terminal, ["profiles", "defaults", "opacity"], 100);
     set(terminal, ["profiles", "defaults", "useAcrylic"], false);
     for (const profile of config.profiles?.list ?? []) {
       const key = profile.guid ? "guid" : "name", identity = { key, value: profile[key] };
       if (!identity.value || config.profiles.list.filter((p) => p[key] === identity.value).length !== 1) throw Error("Terminal profiles need unique GUIDs or names before theming");
-      for (const [keys, value] of [[["colorScheme"], "j3w1"], [["font", "face"], "SauceCodePro NFM"], [["opacity"], 100], [["useAcrylic"], false]]) {
+      for (const [keys, value] of [[["colorScheme"], "j3w1"], [["font", "face"], "Hack Nerd Font"], [["opacity"], 100], [["useAcrylic"], false]]) {
         ops.push({ kind: "json", path: safe(terminal), keys, profile: identity, after: { exists: true, value } });
       }
     }
