@@ -7,6 +7,7 @@ import { gitFiles, repoRoot } from "../scripts/lib/fs.mjs";
 import {
   FORBIDDEN_PATTERNS,
   FORBIDDEN_TERMS,
+  loadVerifiedFonts,
   MAX_FILE_BYTES,
   MAX_FONT_FILE_BYTES,
   SELF,
@@ -198,7 +199,13 @@ test("font exception requires real in-tree font magic bytes and keeps credential
   ]);
   const patternFont = Buffer.concat([
     Buffer.from("wOF2"),
+    Buffer.alloc(16, 0),
     Buffer.from(`embedded ${FORBIDDEN_PATTERNS[0].sample} metadata`),
+  ]);
+  const markerFont = Buffer.concat([
+    Buffer.from("wOF2"),
+    Buffer.alloc(16, 0),
+    Buffer.from(`embedded ${FORBIDDEN_PATTERNS[2].sample} tracking marker`),
   ]);
   const outsideTarget = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(256, 7)]);
 
@@ -208,6 +215,7 @@ test("font exception requires real in-tree font magic bytes and keeps credential
   await put("fonts/fam/woff2/cred.woff2", credFont);
   await put("fonts/fam/woff2/term.woff2", termFont);
   await put("fonts/fam/woff2/pattern.woff2", patternFont);
+  await put("fonts/fam/woff2/marker.woff2", markerFont);
   await put("outside/escaped.woff2", outsideTarget);
   await fs.symlink(
     path.join(root, "outside/escaped.woff2"),
@@ -220,6 +228,7 @@ test("font exception requires real in-tree font magic bytes and keeps credential
     ["fam/woff2/cred.woff2", credFont],
     ["fam/woff2/term.woff2", termFont],
     ["fam/woff2/pattern.woff2", patternFont],
+    ["fam/woff2/marker.woff2", markerFont],
     ["fam/woff2/link.woff2", outsideTarget],
   ];
 
@@ -269,8 +278,51 @@ test("font exception requires real in-tree font magic bytes and keeps credential
   const termTextOnlyFindings = await scanFiles(["fonts/fam/woff2/term.woff2"], { root, textOnly: true });
   assert.ok(termTextOnlyFindings.some((f) => /forbidden term/.test(f.problem)));
 
-  const patternFindings = await scanFiles(["fonts/fam/woff2/pattern.woff2"], { root });
-  assert.ok(patternFindings.some((f) => /forbidden term/.test(f.problem)));
+  // Listed synthetic fonts containing NUL bytes + FORBIDDEN_PATTERNS (hostnames and
+  // private tracking markers) must be flagged in BOTH normal and textOnly tracked-file modes.
+  for (const rel of ["fonts/fam/woff2/pattern.woff2", "fonts/fam/woff2/marker.woff2"]) {
+    const normalFindings = await scanFiles([rel], { root });
+    assert.ok(normalFindings.some((f) => /forbidden term/.test(f.problem)), `${rel} (normal)`);
+    const trackedFindings = await scanFiles([rel], { root, textOnly: true });
+    assert.ok(trackedFindings.some((f) => /forbidden term/.test(f.problem)), `${rel} (textOnly)`);
+  }
+});
+
+test("fonts/ directory symlink escaping the repository is rejected by both allow-list and scanner", async (t) => {
+  const base = await scratchDir(t, "font-dir-symlink-");
+  const repo = path.join(base, "repo");
+  const externalFonts = path.join(base, "external-fonts");
+  await fs.mkdir(repo, { recursive: true });
+  await fs.mkdir(path.join(externalFonts, "fam/woff2"), { recursive: true });
+
+  const licence = Buffer.from("MIT License\n");
+  const font = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(256, 3)]);
+  await fs.writeFile(path.join(externalFonts, "fam/LICENSE.md"), licence);
+  await fs.writeFile(path.join(externalFonts, "fam/woff2/ok.woff2"), font);
+  await fs.writeFile(
+    path.join(externalFonts, "manifest.json"),
+    JSON.stringify({
+      families: [{ family: "Fam", licence: "fam/LICENSE.md", files: [{ path: "fam/woff2/ok.woff2", sha256: sha256Hex(font) }] }],
+    }),
+  );
+  await fs.writeFile(
+    path.join(externalFonts, "SHA256SUMS"),
+    `${sha256Hex(licence)}  fam/LICENSE.md\n${sha256Hex(font)}  fam/woff2/ok.woff2\n`,
+  );
+
+  // Symlink repo/fonts -> ../external-fonts (outside the repository root).
+  await fs.symlink(externalFonts, path.join(repo, "fonts"));
+
+  const verified = await loadVerifiedFonts(repo);
+  assert.equal(verified.size, 0, "symlinked fonts/ directory outside repo must yield an empty allow-list");
+
+  for (const textOnly of [false, true]) {
+    const findings = await scanFiles(["fonts/fam/woff2/ok.woff2"], { root: repo, textOnly });
+    assert.ok(
+      findings.some((f) => /font binary/.test(f.problem)),
+      `symlinked fonts/ directory must be rejected (textOnly=${textOnly}), got ${JSON.stringify(findings)}`,
+    );
+  }
 });
 
 test("@font-face descriptor parser validates every src url including semicolons, comments, multiple urls and nested blocks", async (t) => {
@@ -296,14 +348,20 @@ test("@font-face descriptor parser validates every src url including semicolons,
     `${sha256Hex(licence)}  fam/LICENSE.md\n${sha256Hex(okFont)}  fam/woff2/ok.woff2\n`,
   );
 
-  // Valid multi-source declaration with local() + comment + listed relative URL passes.
+  // Valid multi-source declaration with local() + comments (including between at-rule and brace) passes.
   await put(
     "fonts/valid.css",
-    `@layer fonts { ${AT_FONT_FACE} { font-family: "Fam"; src: local("Fam"), /* comment */ url("./fam/woff2/ok.woff2") format("woff2"); } }\n`,
+    `@layer fonts { ${AT_FONT_FACE} /* c */ { font-family: "Fam"; src /* c */ : local("Fam"), /* comment */ url("./fam/woff2/ok.woff2") format("woff2"); } }\n`,
   );
   assert.deepEqual(await scanFiles(["fonts/valid.css"], { root }), []);
 
-  // Every invalid form must be rejected.
+  await put(
+    "fonts/valid.html",
+    `<style>${AT_FONT_FACE} /* c */ { font-family: "Fam"; src: url("./fam/woff2/ok.woff2") format("woff2"); }</style>\n`,
+  );
+  assert.deepEqual(await scanFiles(["fonts/valid.html"], { root }), []);
+
+  // Every invalid form must be rejected (CSS, HTML <style>, HTML/text with comments between @font-face and `{`).
   const invalidCases = [
     [
       "fonts/second-url-bad.css",
@@ -319,7 +377,7 @@ test("@font-face descriptor parser validates every src url including semicolons,
     ],
     [
       "fonts/commented-bad.css",
-      `${AT_FONT_FACE} { font-family: "Fam"; src: /* ok */ url("https://cdn.example.test/bad.woff2"); }\n`,
+      `${AT_FONT_FACE} /* c */ { font-family: "Fam"; src /* d */ : /* ok */ url("https://cdn.example.test/bad.woff2"); }\n`,
     ],
     [
       "fonts/nested-layer-bad.css",
@@ -328,6 +386,22 @@ test("@font-face descriptor parser validates every src url including semicolons,
     [
       "fonts/embedded.html",
       `<style>${AT_FONT_FACE} { font-family: "Fam"; src: url("https://cdn.example.test/a;b}c.woff2"); }</style>\n`,
+    ],
+    [
+      "fonts/comment-before-brace-style.html",
+      `<style>${AT_FONT_FACE} /* c */ { src: url(https://example.invalid/x.woff2) }</style>\n`,
+    ],
+    [
+      "fonts/comment-before-brace-raw.html",
+      `<div>${AT_FONT_FACE} /* c */ { src: url(https://example.invalid/x.woff2) }</div>\n`,
+    ],
+    [
+      "fonts/comment-before-brace-multi-src.html",
+      `<style>${AT_FONT_FACE} /* a */ /* b */ { src: url("./fam/woff2/ok.woff2"); src/* c */: url(https://example.invalid/x.woff2); }</style>\n`,
+    ],
+    [
+      "fonts/comment-before-brace.js",
+      `export const css = \`${AT_FONT_FACE} /* c */ { src: url(https://example.invalid/x.woff2) }\`;\n`,
     ],
   ];
 

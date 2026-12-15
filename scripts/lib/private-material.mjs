@@ -67,8 +67,67 @@ export const MAX_FONT_FILE_BYTES = 3 * 1024 * 1024;
    purpose; text gets a higher ceiling, binaries keep the 2 MB one. */
 export const MAX_TEXT_FILE_BYTES = 12 * 1024 * 1024;
 const TEXT_EXTENSIONS = [".html", ".md", ".json", ".css", ".js", ".mjs", ".txt", ".svg", ".xml"];
+const MARKUP_EXTENSIONS = [".html", ".htm", ".vue", ".astro", ".svelte", ".svg", ".xml", ".xhtml"];
 
 const sha256Hex = (buffer) => createHash("sha256").update(buffer).digest("hex");
+
+/* OpenType/TrueType 32-bit big-endian table checksum (spec: pad to 4 bytes). */
+const sfntTableChecksum = (buffer, offset, length) => {
+  let sum = 0;
+  const end = offset + length;
+  for (let i = offset; i < end; i += 4) {
+    const b0 = buffer[i] ?? 0;
+    const b1 = i + 1 < end ? buffer[i + 1] : 0;
+    const b2 = i + 2 < end ? buffer[i + 2] : 0;
+    const b3 = i + 3 < end ? buffer[i + 3] : 0;
+    sum = (sum + (((b0 << 24) >>> 0) | (b1 << 16) | (b2 << 8) | b3)) >>> 0;
+  }
+  return sum;
+};
+
+/* For a verified SFNT TrueType binary, exclude only the checksum-verified
+   `glyf` binary glyph-outline table when scanning for short text tokens (which
+   otherwise collide with random 3-byte coordinate sequences in upstream TTFs).
+   All metadata tables (`name`, `post`, etc.), trailing data, and all non-SFNT
+   or synthetic font buffers are scanned in full. */
+const fontPayloadText = (buffer) => {
+  if (buffer.length >= 12) {
+    const version = buffer.readUInt32BE(0);
+    if (version === 0x00010000 || version === 0x74727565) {
+      const numTables = buffer.readUInt16BE(4);
+      if (numTables > 0 && 12 + numTables * 16 <= buffer.length) {
+        let valid = true;
+        let glyf = null;
+        for (let i = 0; i < numTables; i += 1) {
+          const off = 12 + i * 16;
+          const tag = buffer.subarray(off, off + 4).toString("ascii");
+          const checksum = buffer.readUInt32BE(off + 4);
+          const offset = buffer.readUInt32BE(off + 8);
+          const length = buffer.readUInt32BE(off + 12);
+          if (offset + length > buffer.length) {
+            valid = false;
+            break;
+          }
+          if (tag === "glyf") {
+            if (sfntTableChecksum(buffer, offset, length) !== checksum) {
+              valid = false;
+              break;
+            }
+            glyf = { offset, length };
+          }
+        }
+        if (valid && glyf) {
+          return Buffer.concat([
+            buffer.subarray(0, glyf.offset),
+            Buffer.from("\n"),
+            buffer.subarray(glyf.offset + glyf.length),
+          ]).toString("utf8");
+        }
+      }
+    }
+  }
+  return buffer.toString("utf8");
+};
 
 const termPattern = (term) => {
   const escaped = term.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
@@ -85,20 +144,39 @@ const isSafeFontsRel = (rel) => {
   return normalized === rel && !normalized.startsWith("../") && normalized !== ".." && !path.posix.isAbsolute(normalized);
 };
 
-const isWithinDir = (realFile, realDir) => realFile.startsWith(`${realDir}${path.sep}`);
+const isWithinDir = (realFile, realDir) => {
+  const rel = path.relative(realDir, realFile);
+  return Boolean(rel) && rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+};
+
+/* Resolve the repository root and its fonts/ directory via realpath and verify
+   that fonts/ itself stays inside the repository root (rejecting a symlinked
+   fonts/ directory that escapes the repo or redirects elsewhere). */
+const resolveFontsDir = async (root) => {
+  try {
+    const realRoot = await fs.realpath(root);
+    const expectedFontsDir = path.join(realRoot, "fonts");
+    const realFontsDir = await fs.realpath(path.join(root, "fonts"));
+    if (!isWithinDir(realFontsDir, realRoot) || realFontsDir !== expectedFontsDir) return null;
+    return { realRoot, realFontsDir };
+  } catch {
+    return null;
+  }
+};
 
 /* Load the narrow font allow-list from fonts/SHA256SUMS + fonts/manifest.json.
    Only real font files (verified by magic bytes) whose resolved real paths stay
-   inside fonts/, appear in BOTH files with matching SHA-256, and have a
-   verified sibling licence file inside fonts/ qualify. Any missing or malformed
-   metadata fails closed (empty allow-list). */
+   inside both the repository root and fonts/, appear in BOTH files with matching
+   SHA-256, and have a verified sibling licence file inside fonts/ qualify. Any
+   missing, escaping, or malformed metadata fails closed (empty allow-list). */
 export const loadVerifiedFonts = async (root = repoRoot) => {
   const verified = new Map();
-  let realFontsDir;
+  const fontsDirs = await resolveFontsDir(root);
+  if (!fontsDirs) return verified;
+  const { realRoot, realFontsDir } = fontsDirs;
   let sumsText;
   let manifest;
   try {
-    realFontsDir = await fs.realpath(path.join(root, "fonts"));
     sumsText = await fs.readFile(path.join(realFontsDir, "SHA256SUMS"), "utf8");
     manifest = JSON.parse(await fs.readFile(path.join(realFontsDir, "manifest.json"), "utf8"));
   } catch {
@@ -121,7 +199,7 @@ export const loadVerifiedFonts = async (root = repoRoot) => {
     let licenceBytes;
     try {
       const realLicence = await fs.realpath(path.join(root, "fonts", family.licence));
-      if (!isWithinDir(realLicence, realFontsDir)) continue;
+      if (!isWithinDir(realLicence, realRoot) || !isWithinDir(realLicence, realFontsDir)) continue;
       licenceBytes = await fs.readFile(realLicence);
     } catch {
       continue;
@@ -139,7 +217,7 @@ export const loadVerifiedFonts = async (root = repoRoot) => {
       let entryBytes;
       try {
         const realEntry = await fs.realpath(path.join(root, "fonts", entry.path));
-        if (!isWithinDir(realEntry, realFontsDir)) continue;
+        if (!isWithinDir(realEntry, realRoot) || !isWithinDir(realEntry, realFontsDir)) continue;
         entryBytes = await fs.readFile(realEntry);
       } catch {
         continue;
@@ -168,18 +246,32 @@ const isAllowedFontUrl = (file, rawUrl, verifiedFonts) => {
   return verifiedFonts.has(resolved);
 };
 
-/* Extract every balanced `@font-face { ... }` block from non-CSS text while
-   respecting CSS quotes, backslash escapes, and block comments. Returns null on
-   unterminated `@font-face {` blocks (fail closed). */
+/* Extract every balanced `@font-face ... { ... }` block from non-CSS text while
+   tolerating CSS whitespace and block comments between `@font-face` and `{` and
+   respecting CSS quotes, backslash escapes, and block comments inside the body.
+   Returns null on unterminated comments or `@font-face {` blocks (fail closed). */
 const extractFontFaceBlocks = (text) => {
   const blocks = [];
-  const re = /@font-face(?=\s*\{)/gi;
+  const re = /@font-face(?![a-z0-9_-])/gi;
   let match;
   while ((match = re.exec(text)) !== null) {
     const start = match.index;
-    const openBrace = text.indexOf("{", start);
-    if (openBrace < 0) return null;
-    let i = openBrace + 1;
+    let j = start + match[0].length;
+    while (j < text.length) {
+      if (/\s/.test(text[j])) {
+        j += 1;
+        continue;
+      }
+      if (text[j] === "/" && text[j + 1] === "*") {
+        const endComment = text.indexOf("*/", j + 2);
+        if (endComment < 0) return null;
+        j = endComment + 2;
+        continue;
+      }
+      break;
+    }
+    if (text[j] !== "{") continue;
+    let i = j + 1;
     let depth = 1;
     let quote = null;
     while (i < text.length && depth > 0) {
@@ -210,8 +302,22 @@ const extractFontFaceBlocks = (text) => {
     }
     if (depth !== 0 || quote) return null;
     blocks.push(text.slice(start, i));
+    re.lastIndex = i;
   }
   return blocks;
+};
+
+/* Extract `<style>...</style>` CSS bodies from HTML/Vue/Astro documents so
+   PostCSS parses embedded stylesheets directly (including comments anywhere
+   valid CSS allows them). Returns the extracted CSS bodies and the text with
+   matched style elements blanked out so outer text is still scanned. */
+const extractEmbeddedStyles = (text) => {
+  const styleBodies = [];
+  const remainder = text.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_full, body) => {
+    if (/@font-face/i.test(body)) styleBodies.push(body);
+    return " ";
+  });
+  return { styleBodies, remainder };
 };
 
 /* Parse a CSS `src` descriptor value with postcss-value-parser and verify EVERY
@@ -267,10 +373,7 @@ const validateFontFaceSrcValue = (file, value, verifiedFonts) => {
   return valid;
 };
 
-const hasInvalidFontFace = (file, ext, text, verifiedFonts) => {
-  if (!/@font-face/i.test(text)) return false;
-  const snippets = ext === ".css" ? [text] : extractFontFaceBlocks(text);
-  if (snippets === null) return true;
+const validateCssSnippets = (file, snippets, verifiedFonts) => {
   for (const css of snippets) {
     let ast;
     try {
@@ -289,10 +392,24 @@ const hasInvalidFontFace = (file, ext, text, verifiedFonts) => {
   return false;
 };
 
+const hasInvalidFontFace = (file, ext, text, verifiedFonts) => {
+  if (!/@font-face/i.test(text)) return false;
+  if (ext === ".css") return validateCssSnippets(file, [text], verifiedFonts);
+  let scanText = text;
+  if (MARKUP_EXTENSIONS.includes(ext)) {
+    const { styleBodies, remainder } = extractEmbeddedStyles(text);
+    if (validateCssSnippets(file, styleBodies, verifiedFonts)) return true;
+    scanText = remainder;
+  }
+  const blocks = extractFontFaceBlocks(scanText);
+  if (blocks === null) return true;
+  return validateCssSnippets(file, blocks, verifiedFonts);
+};
+
 /* Scans repo-relative files. Returns an array of { file, problem }. */
 export const scanFiles = async (files, { textOnly = false, root = repoRoot } = {}) => {
   const verifiedFonts = await loadVerifiedFonts(root);
-  const realFontsDir = await fs.realpath(path.join(root, "fonts")).catch(() => null);
+  const fontsDirs = await resolveFontsDir(root);
   const findings = [];
   for (const file of files) {
     if (file === SELF) continue;
@@ -301,9 +418,11 @@ export const scanFiles = async (files, { textOnly = false, root = repoRoot } = {
     const buffer = await fs.readFile(full);
     const listedFont = file.startsWith("fonts/") ? verifiedFonts.get(file) : undefined;
     let isApprovedFont = false;
-    if (listedFont && realFontsDir && isFontBuffer(buffer) && sha256Hex(buffer) === listedFont.sha256) {
+    if (listedFont && fontsDirs && isFontBuffer(buffer) && sha256Hex(buffer) === listedFont.sha256) {
       const realFull = await fs.realpath(full).catch(() => null);
-      isApprovedFont = Boolean(realFull && isWithinDir(realFull, realFontsDir));
+      isApprovedFont = Boolean(
+        realFull && isWithinDir(realFull, fontsDirs.realRoot) && isWithinDir(realFull, fontsDirs.realFontsDir),
+      );
     }
 
     const limit = isApprovedFont
@@ -322,12 +441,15 @@ export const scanFiles = async (files, { textOnly = false, root = repoRoot } = {
     }
     if (BINARY_EXTENSIONS.includes(ext)) continue;
 
-    const text = buffer.toString("utf8");
+    const text = isApprovedFont ? fontPayloadText(buffer) : buffer.toString("utf8");
     const isBinaryPayload = buffer.includes(0);
     if (textOnly && isBinaryPayload) {
       if (isApprovedFont) {
         for (const term of FORBIDDEN_TERMS) {
           if (termPattern(term).test(text)) findings.push({ file, problem: `contains forbidden term (see ${SELF})` });
+        }
+        for (const { pattern } of FORBIDDEN_PATTERNS) {
+          if (pattern.test(text)) findings.push({ file, problem: `contains forbidden term (see ${SELF})` });
         }
         for (const pattern of CREDENTIAL_PATTERNS) {
           if (pattern.test(text)) findings.push({ file, problem: `matches credential pattern ${pattern}` });

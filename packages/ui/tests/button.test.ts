@@ -53,5 +53,13 @@ describe("J3Button", () => {
       },
     });
     expect(overridden.get("button").attributes("data-j3-selectable")).toBe("all");
+
+    const overriddenTrue = mount(J3Provider, {
+      props: { selectable: false },
+      slots: {
+        default: () => h(J3Button, { selectable: true }, { default: () => "Selectable" }),
+      },
+    });
+    expect(overriddenTrue.get("button").attributes("data-j3-selectable")).toBe("true");
   });
 });

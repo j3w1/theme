@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
+import { spawnPnpmSync } from "../scripts/tooling/npm.mjs";
 import { parse } from "yaml";
 import { converge, digest, HELP, run, redactor, stateDirectory, atomicJson, gitAdapter, parseArgs, liveTransport } from "../ports/telegram/publish.mjs";
 import { ARTIFACTS } from "../ports/telegram/src/contract.mjs";
@@ -843,7 +844,6 @@ test("release change gate publishes only the tip of main with new bytes, and rer
 });
 
 test("pnpm run telegram:publish forwards CLI arguments without standalone -- and guide matches", async () => {
-  const pnpmCmd = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
   assert.doesNotMatch(HELP, /telegram:publish\s+--\s/, "HELP must not show standalone -- which pnpm forwards literally");
 
   const guide = await fs.readFile("ports/telegram/PUBLISHING.md", "utf8");
@@ -865,7 +865,7 @@ test("pnpm run telegram:publish forwards CLI arguments without standalone -- and
     ["run", "telegram:publish", "ci-enable", "--help"],
     ["run", "telegram:publish", "disconnect", "--ci", "--help"],
   ]) {
-    const res = spawnSync(pnpmCmd, args, { encoding: "utf8" });
+    const res = spawnPnpmSync(args, { encoding: "utf8" });
     assert.equal(res.status, 0, `${args.join(" ")} failed: ${res.stdout}\n${res.stderr}`);
     assert.ok(res.stdout.includes("Usage: pnpm run telegram:publish [publish]"), `${args.join(" ")} missing HELP`);
   }

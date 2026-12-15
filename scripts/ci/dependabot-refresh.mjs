@@ -3,7 +3,7 @@
 // checkout's index or changes the PR; the patch is not a compatibility check.
 
 import { gitBytes } from "../tooling/git.mjs";
-import { execFileSync } from "node:child_process";
+import { execPnpmSync } from "../tooling/npm.mjs";
 import { appendFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -73,7 +73,7 @@ export function workspacesOf(dir) {
   return JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8")).workspaces ?? [];
 }
 
-export function refresh(dir, { run = (args) => execFileSync("pnpm", args, { cwd: dir, stdio: "inherit" }), patchFile }) {
+export function refresh(dir, { run = (args) => execPnpmSync(args, { cwd: dir, stdio: "inherit" }), patchFile }) {
   if (git(dir, ["status", "--porcelain", "-z", "--untracked-files=all"]).length) throw new Error("Checkout is not clean before regeneration");
   run(["run", "generate"]);
   run(["run", "check"]);

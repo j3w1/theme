@@ -21,9 +21,9 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
+import { execPnpmSync } from "./tooling/npm.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const pnpmCmd = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
 
 const COMPACT_DENSITY = {
@@ -358,15 +358,15 @@ async function main(argv) {
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-clean-install-proof-"));
   try {
     writeApp(tmpDir, tarball);
-    execFileSync(pnpmCmd, ["install", "--ignore-workspace", "--no-lockfile"], {
+    execPnpmSync(["install", "--ignore-workspace", "--no-lockfile"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
-    execFileSync(pnpmCmd, ["exec", "vue-tsc", "--noEmit"], {
+    execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
-    execFileSync(pnpmCmd, ["exec", "vite", "build"], {
+    execPnpmSync(["exec", "vite", "build"], {
       cwd: tmpDir,
       stdio: "inherit",
     });

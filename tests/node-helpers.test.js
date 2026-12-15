@@ -5,6 +5,7 @@ import path from "node:path";
 import { rgb, rgbToHex, rgbCssToHex, colorValue } from "../scripts/lib/color.mjs";
 import { hexToColor, TokenError } from "../scripts/lib/tokens.mjs";
 import { escapeHtml } from "../scripts/lib/markup.mjs";
+import { pnpmLaunch } from "../scripts/tooling/npm.mjs";
 import { scratchDirSync, withScratch } from "./helpers/scratch.mjs";
 import { readJsonWithBom } from "./helpers/json.mjs";
 
@@ -29,4 +30,55 @@ test("scratch cleanup covers rejection and synchronous fixture teardown", async 
   assert.deepEqual(readJsonWithBom(file), { value: 1 });
   teardown();
   assert.equal(existsSync(sync), false);
+});
+
+test("pnpmLaunch keeps direct pnpm on Linux and uses Windows-safe paths on win32", () => {
+  const linux = pnpmLaunch(["install", "--frozen-lockfile"], { platform: "linux", env: {} });
+  assert.deepEqual(linux, {
+    command: "pnpm",
+    args: ["install", "--frozen-lockfile"],
+    options: {},
+  });
+
+  // win32 without npm_execpath launches pnpm.cmd through ComSpec /d /s /c (never bare pnpm.cmd).
+  const winFallback = pnpmLaunch(
+    ["--filter", "@j3w1/ui", "pack", "--pack-destination", "C:\\My Dir\\packages", "--json"],
+    { platform: "win32", env: { ComSpec: "C:\\Windows\\System32\\cmd.exe" } },
+  );
+  assert.equal(winFallback.command, "C:\\Windows\\System32\\cmd.exe");
+  assert.deepEqual(winFallback.args, [
+    "/d",
+    "/s",
+    "/c",
+    '"pnpm.cmd --filter @j3w1/ui pack --pack-destination "C:\\My Dir\\packages" --json"',
+  ]);
+  assert.deepEqual(winFallback.options, { windowsVerbatimArguments: true });
+
+  // win32 with npm_execpath pointing to pnpm's JS CLI invokes node directly without cmd.exe.
+  const winPnpmCjs = pnpmLaunch(["run", "telegram:publish", "--help"], {
+    platform: "win32",
+    execPath: "C:\\Program Files\\nodejs\\node.exe",
+    env: { npm_execpath: "C:\\Users\\dev\\AppData\\Local\\pnpm\\pnpm.cjs" },
+  });
+  assert.deepEqual(winPnpmCjs, {
+    command: "C:\\Program Files\\nodejs\\node.exe",
+    args: ["C:\\Users\\dev\\AppData\\Local\\pnpm\\pnpm.cjs", "run", "telegram:publish", "--help"],
+    options: {},
+  });
+
+  // win32 with npm_execpath pointing to npm-cli.js must NOT run npm; it falls back to cmd.exe + pnpm.cmd.
+  const winNpmExec = pnpmLaunch(["install", "--ignore-workspace"], {
+    platform: "win32",
+    execPath: "C:\\Program Files\\nodejs\\node.exe",
+    env: { npm_execpath: "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js" },
+  });
+  assert.equal(winNpmExec.command, "cmd.exe");
+  assert.deepEqual(winNpmExec.args, ["/d", "/s", "/c", '"pnpm.cmd install --ignore-workspace"']);
+  assert.deepEqual(winNpmExec.options, { windowsVerbatimArguments: true });
+
+  // Control characters in Windows cmd arguments are rejected.
+  assert.throws(
+    () => pnpmLaunch(["run", "bad\narg"], { platform: "win32", env: {} }),
+    /control character/,
+  );
 });

@@ -32,39 +32,43 @@ keys in port mappings, test facts in evidence records (D-000). A contradiction
 between spec and tokens is a defect to resolve, not a choice to make.
 
 Generated, never edited by hand: `exports/`, `schemas/json/`,
-`site/src/styles/tokens.generated.css`, `packages/ui/dist/`, the port files
-under `ports/*/dist/`, `ports/orca/install/specimen.json`, and the marker
-blocks in `README.md`, `agents/consume.md` and the port guides. Edit their
-sources and run `pnpm run generate`.
+`site/src/styles/tokens.generated.css`, the port files under `ports/*/dist/`,
+`ports/orca/install/specimen.json`, and the marker blocks in `README.md`,
+`agents/consume.md` and the port guides. Edit their sources and run
+`pnpm run generate`. Built (gitignored, never committed): `packages/ui/dist/`
+is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 
 ## The check loop
 
 CI rules and the v5 check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
-and `scripts/ci/select.mjs`); `release-gate` is the required check and passes
-when every required job passed. See the plan before you push:
+and `scripts/ci/select.mjs`); `ci.yml` runs the mandatory 8-job v5 pipeline
+unconditionally on every push, pull request, and `workflow_dispatch`, and
+`release-gate` is the required check. Inspect the CI plan before you push:
 
 ```
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
 
-Run what it selects: `pnpm run generate` (after any source change; `pnpm run
-check` only reports drift), `pnpm run validate`, `pnpm run check`, `pnpm test`,
-`pnpm --filter @j3w1/ui build`, `pnpm --filter @j3w1/ui typecheck`,
+Run the v5 checks locally: `pnpm run generate` (after any source change;
+`pnpm run check` only reports drift), `pnpm run validate`, `pnpm run check`,
+`pnpm test`, `pnpm --filter @j3w1/ui build`, `pnpm --filter @j3w1/ui typecheck`,
 `pnpm --filter @j3w1/ui test`, `pnpm run ui:pack`, `pnpm run ui:proof`,
 `pnpm run test:browser:ui` (port `PW_UI_PORT`, default 4179), and
 `pnpm run test:browser:ports`.
 
-`pnpm run test:all` runs every retained suite that can execute on v5 (source
-validation, drift check, `@j3w1/ui` build/typecheck/unit tests, root unit and
-port tests including the density contract, package pack + clean-install proof,
-and the `@j3w1/ui` and site-independent Windows port Playwright suites). The
-old 4.0 Astro site build, `tests/dist/*.test.js`, and site-dependent
-`tests/browser/` specs are explicitly deferred until Job 4 replaces the site
-(`docs/ci.md`).
+`pnpm run test:all` runs every retained suite that can execute on Linux on v5
+(source validation, drift check, `@j3w1/ui` build/typecheck/unit tests, root
+unit and port tests including the density contract, package pack + clean-install
+proof, and the `@j3w1/ui` and site-independent Windows port Playwright suites);
+the 4 `windows-*` jobs run on `windows-latest` in CI. The old 4.0 Astro site
+build, `tests/dist/*.test.js`, and site-dependent `tests/browser/` specs are
+explicitly deferred until Job 4 replaces the site (`docs/ci.md`).
 
-Only the whole suite writes execution evidence. A subset (the specs a pull
-request selects, one spec, shard or project) writes none and never claims
-coverage. Report checks that were not run separately from checks that passed.
+On v5, the active Playwright suites (`test:browser:ui` and `test:browser:ports`)
+use the `list` reporter and do not write `test-results/evidence.json` while the
+4.0 site-wide suite is deferred until Job 4. Still keep explicit `verification`
+annotations and the shared evidence fixture on every browser test, and report
+checks that were not run separately from checks that passed.
 
 ## What you may do without a decision
 
@@ -85,9 +89,9 @@ only the owner changes a status.
 
 - Weaken a test, add a tolerance, or remove a state to obtain a green result.
 - Add a literal colour to a stylesheet or demo; only token variables.
-- Commit font binaries, vendor template material, credentials or private
-  project data. `scripts/lib/private-material.mjs` holds the scan; the words
-  it forbids are not repeated anywhere else.
+- Commit vendor template material, credentials or private project data.
+  `scripts/lib/private-material.mjs` holds the scan; the words it forbids are
+  not repeated anywhere else.
 - Font files only in fonts/, only when listed with a checksum.
 - Link to or import from the user site outside `/theme/`; there is no live
   import from `j3w1.github.io` and no bidirectional synchronisation.
@@ -135,16 +139,21 @@ This summarises the rules above and in `README.md`; it adds none.
 
 - Work happens on a task branch and reaches `main` through one pull request,
   delivered as a Pod objective with `pod deliver`.
-- The CI checks and deferred 4.0 site suites are documented in `docs/ci.md`
-  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). Run the selected checks
-  before you push, and `pnpm run test:all` when changing tokens, components,
-  the package, or CI. `release-gate` on the exact head is the required check.
-  Only the whole suite writes execution evidence.
+- The CI pipeline and deferred 4.0 site suites are documented in `docs/ci.md`
+  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). `ci.yml` runs the
+  mandatory 8-job v5 pipeline on every push, pull request, and
+  `workflow_dispatch`; run `pnpm run test:all` before you push. `release-gate`
+  on the exact head is the required check. Active v5 Playwright runs do not
+  write `test-results/evidence.json` while the 4.0 site-wide suite is deferred
+  until Job 4.
 - A merge takes the exact reviewed candidate, a green `release-gate` on that
   head, and any live acceptance the objective's criteria name.
 - Releases are tags. `theme.json` records the release and its commit, and
-  consumers and exports pin the tag, never `main`. A push to `main` that
-  changes the site runs the whole matrix and deploys the Pages portal.
+  consumers and exports pin the tag, never `main`. On `v5`, GitHub release
+  creation and tarball upload run only on `v*` tag pushes after `pack`,
+  `clean-install-proof`, and `release-gate` pass; Pages portal deployment is
+  deferred until Job 4 replaces the 4.0 site (opt-in Telegram publication runs
+  on `main` pushes after `release-gate`).
 
 ## CE Meta integration
 

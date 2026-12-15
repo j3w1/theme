@@ -70,6 +70,23 @@ describe("J3Provider and plugin", () => {
       locale: "es",
       dev: true,
     });
+
+    // Explicit selectable=true inside a selectable=false parent restores data-j3-selectable="true".
+    const reenabled = mount(J3Provider, {
+      props: { selectable: false },
+      slots: {
+        default: () =>
+          h(
+            J3Provider,
+            { selectable: true },
+            { default: () => h(ConfigReader) },
+          ),
+      },
+    });
+    const nestedProviders = reenabled.findAll(".j3-provider");
+    expect(nestedProviders[0].attributes("data-j3-selectable")).toBe("false");
+    expect(nestedProviders[1].attributes("data-j3-selectable")).toBe("true");
+    expect(JSON.parse(reenabled.get("output").text()).selectable).toBe(true);
   });
 
   it("registers exported components via Vue plugin install", () => {

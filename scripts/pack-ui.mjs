@@ -1,14 +1,11 @@
 import { promises as fs } from "node:fs";
-import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { repoRoot, sha256, stableJson } from "./lib/fs.mjs";
-import { packedPackage } from "./tooling/npm.mjs";
+import { execPnpmSync, packedPackage } from "./tooling/npm.mjs";
 
 const directory = path.join(repoRoot, ".cache/packages");
 await fs.mkdir(directory, { recursive: true });
-const pnpmCmd = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-const raw = execFileSync(
-  pnpmCmd,
+const raw = execPnpmSync(
   ["--filter", "@j3w1/ui", "pack", "--pack-destination", directory, "--json"],
   { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
 );

@@ -1,26 +1,56 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { browserImporters, CONTROLS, globToRegExp, plan, summary } from "../scripts/ci/select.mjs";
+import { parse as parseYaml } from "yaml";
+import { browserImporters, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary } from "../scripts/ci/select.mjs";
 
 const rawRegistry = readFileSync("scripts/ci/proofs.json", "utf8");
 const registry = JSON.parse(rawRegistry);
-const importers = browserImporters();
-const run = (event, paths, extra = {}) => plan({ registry, event, paths, importers, ...extra });
+const workflow = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
+const ciDoc = readFileSync("docs/ci.md", "utf8");
+const run = (event, paths, extra = {}) => plan({ registry, event, paths, ...extra });
 
-test("proofs.json describes only real v5 workflow proofs with no deleted smoke, test:dist, or v4 generators", () => {
+const EXPECTED_MANDATORY = [
+  "check",
+  "clean-install-proof",
+  "pack",
+  "ui-browser",
+  "windows-install",
+  "windows-lockscreen",
+  "windows-native",
+  "windows-port",
+];
+
+const EXPECTED_CONDITIONAL = [
+  "dependabot-refresh",
+  "release",
+  "telegram",
+  "telegram-gate",
+];
+
+test("proofs.json matches every mandatory and conditional job in ci.yml with no retired v4 proofs", () => {
   assert.equal(registry.proofs.smoke, undefined, "deleted smoke proof must not be listed");
   assert.equal(registry.proofs.build, undefined, "old 4.0 Astro build/test:dist proof must not be listed");
-  for (const proof of ["sources", "unit", "unit-install", "unit-install-windows", "ui", "pack", "clean-install-proof", "ui-browser"]) {
-    assert.ok(registry.proofs[proof], `missing v5 proof: ${proof}`);
-  }
   assert.doesNotMatch(rawRegistry, /test:smoke|test:dist|build-ui\.mjs|ui-consumer-examples\.mjs|\bnpm run\b/);
 
-  const declared = new Set(Object.keys(registry.proofs));
-  for (const rule of registry.rules) {
-    for (const proof of rule.proofs) {
-      assert.ok(declared.has(proof), `rule references undeclared proof: ${proof}`);
-    }
+  const gateNeeds = [...workflow.jobs["release-gate"].needs].sort();
+  assert.deepEqual(gateNeeds, EXPECTED_MANDATORY);
+  assert.deepEqual([...registry.mandatory].sort(), gateNeeds, "registry.mandatory must match release-gate.needs");
+  assert.deepEqual([...MANDATORY_JOBS].sort(), gateNeeds, "select.mjs MANDATORY_JOBS must match release-gate.needs");
+  assert.deepEqual(Object.keys(registry.proofs).sort(), gateNeeds, "registry.proofs keys must match mandatory CI jobs");
+
+  const workflowNonGateNonMandatory = Object.keys(workflow.jobs)
+    .filter((name) => name !== "release-gate" && !gateNeeds.includes(name))
+    .sort();
+  assert.deepEqual(workflowNonGateNonMandatory, EXPECTED_CONDITIONAL);
+  assert.deepEqual(
+    Object.keys(registry.conditional).sort(),
+    workflowNonGateNonMandatory,
+    "registry.conditional must match all non-mandatory ci.yml jobs",
+  );
+
+  for (const job of [...EXPECTED_MANDATORY, ...EXPECTED_CONDITIONAL, "release-gate"]) {
+    assert.ok(ciDoc.includes(`\`${job}\``), `docs/ci.md must document job ${job}`);
   }
 });
 
@@ -31,45 +61,47 @@ test("globs: ** crosses folders, * does not, {name} captures one segment", () =>
   assert.ok(!globToRegExp("a/**/b").re.test("a/xb"));
 });
 
-test("package changes select ui, pack, clean-install-proof and ui-browser", () => {
-  for (const file of ["packages/ui/src/index.ts", "scripts/pack-ui.mjs", "scripts/verify-clean-install.mjs"]) {
-    const p = run("pull_request", [file]);
-    assert.equal(p.floor, false, file);
-    for (const proof of ["sources", "unit", "ui", "pack", "clean-install-proof", "ui-browser"]) {
-      assert.ok(p.proofs.includes(proof), `${file} should select ${proof}`);
-    }
-  }
-});
-
-test("Windows port browser specs and shared evidence fixtures trigger ui-browser", () => {
-  for (const file of [
-    "ports/windows/dist/markdown-theme.css",
-    "tests/browser/windows-search.spec.js",
-    "tests/browser/evidence-fixture.mjs",
+test("docs-only, port-only, and package PRs all plan the full mandatory v5 pipeline that ci.yml actually runs", () => {
+  for (const paths of [
+    ["docs/ci.md"],
+    ["AGENTS.md", "docs/ci.md"],
+    ["ports/telegram/publish.mjs"],
+    ["ports/orca/install/J3w1Orca.psm1"],
+    ["packages/ui/src/index.ts"],
+    ["tokens/semantic.tokens.json"],
   ]) {
-    const p = run("pull_request", [file]);
-    assert.ok(p.proofs.includes("ui-browser"), `${file} must trigger ui-browser`);
+    const p = run("pull_request", paths);
+    assert.equal(p.floor, true, `${paths.join(",")}: ci.yml runs mandatory pipeline unconditionally`);
+    assert.deepEqual(p.proofs, EXPECTED_MANDATORY, `${paths.join(",")}: must plan all 8 mandatory jobs`);
+    assert.deepEqual(p.conditional, ["dependabot-refresh"]);
   }
 });
 
-test("installer, telegram, and docs-only rules stay narrow without claiming control files", () => {
-  const orca = run("push", ["ports/orca/install/J3w1Orca.psm1", "tests/orca-install.test.js"]);
-  assert.deepEqual(orca.proofs, ["sources", "unit", "unit-install", "unit-install-windows"]);
-  assert.equal(orca.floor, false);
+test("push and workflow_dispatch events report matching mandatory and conditional jobs", () => {
+  const pushGeneric = run("push", ["docs/ci.md"]);
+  assert.deepEqual(pushGeneric.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushGeneric.conditional, ["release", "telegram", "telegram-gate"]);
 
-  const telegram = run("push", ["ports/telegram/publish.mjs", "ports/telegram/PUBLISHING.md"]);
-  assert.deepEqual(telegram.proofs, ["sources", "unit"]);
-  assert.equal(telegram.floor, false);
+  const pushTag = run("push", ["package.json"], { ref: "refs/tags/v5.0.0" });
+  assert.deepEqual(pushTag.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushTag.conditional, ["release"]);
 
-  const docs = run("pull_request", ["AGENTS.md", "docs/ci.md"]);
-  assert.deepEqual(docs.proofs, ["sources", "unit"]);
-  assert.equal(docs.floor, false);
+  const pushMain = run("push", ["ports/telegram/dist/j3w1.tdesktop-theme"], { ref: "refs/heads/main" });
+  assert.deepEqual(pushMain.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushMain.conditional, ["telegram", "telegram-gate"]);
+
+  const pushBranch = run("push", ["docs/ci.md"], { ref: "refs/heads/v5" });
+  assert.deepEqual(pushBranch.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushBranch.conditional, []);
+
+  const manual = run("workflow_dispatch", null, { full: true });
+  assert.equal(manual.floor, true);
+  assert.deepEqual(manual.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(manual.conditional, []);
 });
 
-test("unclaimed paths, control files, unknown paths and --full run every v5 proof", () => {
+test("control files are recorded in reasons and browserImporters discovers active v5 browser fixtures", () => {
   for (const file of [
-    "tokens/semantic.tokens.json",
-    "scripts/lib/exports.mjs",
     "package.json",
     "pnpm-lock.yaml",
     "packages/ui/package.json",
@@ -79,23 +111,24 @@ test("unclaimed paths, control files, unknown paths and --full run every v5 proo
   ]) {
     const p = run("pull_request", [file]);
     assert.equal(p.floor, true, file);
-    for (const proof of ["sources", "unit", "unit-install", "unit-install-windows", "ui", "pack", "clean-install-proof", "ui-browser"]) {
-      assert.ok(p.proofs.includes(proof), `${file}: missing ${proof}`);
-    }
-    assert.ok(!p.proofs.includes("smoke"), `${file}: must not include deleted smoke proof`);
+    assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
+    assert.ok(p.reasons.includes(`${file}: control file`), `${file} should be noted as a control file`);
   }
-
-  assert.equal(run("push", null).floor, true);
-  assert.equal(run("workflow_dispatch", [], { full: true }).floor, true);
   assert.ok(CONTROLS.includes("pnpm-lock.yaml"));
   assert.ok(CONTROLS.includes("packages/*/playwright.config.mjs"));
+
+  const importers = browserImporters();
+  assert.ok(Object.hasOwn(importers, "tests/browser/evidence-fixture.mjs"));
 });
 
-test("planHash is stable and summary formats cleanly", () => {
+test("planHash is stable and summary formats mandatory and conditional jobs cleanly", () => {
   const a = run("pull_request", ["docs/ci.md"]);
   const b = run("pull_request", ["docs/ci.md"]);
   const c = run("push", ["docs/ci.md"]);
   assert.equal(a.planHash, b.planHash);
   assert.notEqual(a.planHash, c.planHash);
-  assert.match(summary(a), /Plan `[0-9a-f]{12}`/);
+  const text = summary(a);
+  assert.match(text, /Plan `[0-9a-f]{12}`/);
+  assert.match(text, /windows-port/);
+  assert.match(text, /dependabot-refresh/);
 });
