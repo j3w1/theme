@@ -1,6 +1,0 @@
-import { J3w1Element } from '../element.js';
-export declare class J3w1SettingsPanel extends J3w1Element { static readonly componentId: 'settings-panel'; static readonly version: '4.0.0';
-  refresh(): void;
-  focus(options?: FocusOptions): void;
-}
-declare global { interface HTMLElementTagNameMap { 'j3w1-settings-panel': J3w1SettingsPanel; } }

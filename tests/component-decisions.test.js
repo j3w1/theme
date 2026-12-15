@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadComponents } from "../scripts/lib/spec.mjs";
 import { loadDeclaredPairs, validateTokens } from "../scripts/lib/validators.mjs";
-import { cssSourceClosure } from "../scripts/lib/ui-distribution.mjs";
+import { cssSourceClosure } from "../scripts/lib/css-closure.mjs";
 
 const components = await loadComponents();
 const byId = new Map(components.map(component => [component.id, component]));

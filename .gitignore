@@ -10,3 +10,4 @@ node_modules/
 /blob-report/
 /blob-*/
 /all-blob-reports/
+/packages/ui/dist/

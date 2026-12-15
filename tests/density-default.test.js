@@ -15,7 +15,7 @@ const declarations = (css, ...selectors) => {
 const COMPACT = { "--density-control-height": "24px", "--density-row-height": "28px", "--density-control-padding-x": "8px", "--density-icon": "12px", "--density-gap": "2px" };
 const COMFORTABLE = { "--density-control-height": "32px", "--density-row-height": "36px", "--density-control-padding-x": "12px", "--density-icon": "16px", "--density-gap": "4px" };
 
-for (const file of ["site/src/styles/tokens.generated.css", "packages/ui/dist/tokens.css"]) {
+for (const file of ["site/src/styles/tokens.generated.css"]) {
   test(`${file} defines compact on :root and keeps comfortable opt-in`, async () => {
     const css = await readText(file);
     const compact = declarations(css, ":root", '[data-density="compact"]');

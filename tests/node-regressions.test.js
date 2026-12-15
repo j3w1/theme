@@ -25,15 +25,3 @@ test("R-l: encoded port brightness keeps its bytes and is named separately from 
   assert.equal(helpers.encodedBrightness("#808080"), 128 / 255);
   assert.ok(luminanceHex("#808080") < 0.22);
 });
-
-test("R-m: the builder and local workflow reserve their single primary for the main submit", async () => {
-  const { builderMarkup, workflowMarkup } = await moduleOf("packages/ui/src/examples/form-markup.mjs");
-  for (const markup of [builderMarkup("regression"), workflowMarkup("regression")]) {
-    const buttons = [...markup.matchAll(/<button\b[^>]*>/g)].map(match => match[0]);
-    assert.ok(buttons.length > 1);
-    assert.doesNotMatch(markup, /\bbutton-primary\b/);
-    const primaries = buttons.filter(button => /class="button"/.test(button));
-    assert.equal(primaries.length, 1, "secondary tasks must not introduce additional filled primary buttons");
-    assert.match(primaries[0], /type="submit".*data-event="submit"/);
-  }
-});

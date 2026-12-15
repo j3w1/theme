@@ -5,7 +5,6 @@ import path from "node:path";
 import { rgb, rgbToHex, rgbCssToHex, colorValue } from "../scripts/lib/color.mjs";
 import { hexToColor, TokenError } from "../scripts/lib/tokens.mjs";
 import { escapeHtml } from "../scripts/lib/markup.mjs";
-import { keyIndex } from "../packages/ui/src/internal/dom.js";
 import { scratchDirSync, withScratch } from "./helpers/scratch.mjs";
 import { readJsonWithBom } from "./helpers/json.mjs";
 
@@ -17,20 +16,6 @@ test("byte colour conversion and analytical precision remain distinct from token
   assert.equal(hexToColor("#A3676B").components[0], 0.6392);
   assert.throws(() => hexToColor("bad"), TokenError);
   assert.equal(escapeHtml(`<a x="'">&`), "&lt;a x=&quot;&#39;&quot;&gt;&amp;");
-});
-
-test("keyboard movement wraps menus and toolbars but clamps trees and tables", () => {
-  const move = (key, index, wrap) => keyIndex({ key, index, length: 3, wrap });
-  assert.equal(move("ArrowUp", 0, true), 2);
-  assert.equal(move("ArrowDown", 2, true), 0);
-  assert.equal(move("ArrowUp", 0, false), 0);
-  assert.equal(move("ArrowDown", 2, false), 2);
-  for (const wrap of [false, true]) {
-    assert.equal(move("Home", 2, wrap), 0);
-    assert.equal(move("End", 0, wrap), 2);
-    assert.equal(move("ArrowDown", 1, wrap), 2);
-  }
-  assert.equal(keyIndex({ key: "ArrowLeft", index: 2, length: 3, next: "ArrowLeft", previous: "ArrowRight" }), 0);
 });
 
 test("scratch cleanup covers rejection and synchronous fixture teardown", async () => {

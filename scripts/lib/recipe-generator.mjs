@@ -4,7 +4,7 @@ import { readJson, readText, sha256, stableJson, writeOrCheck, pruneOrphans } fr
 import { splitVariants } from "./spec.mjs";
 import { instantiateRecipe } from "./recipe-markup.mjs";
 import { scopeRecipeCss, recipeTokenCss } from "./recipe-css.mjs";
-import { cssSourceClosure } from "./ui-distribution.mjs";
+import { cssSourceClosure } from "./css-closure.mjs";
 
 /* A recipe style with its relative @imports (shared component partials)
    inlined, dependencies first, exactly as the package build resolves them. */

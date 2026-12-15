@@ -11,7 +11,7 @@ import { pinnedKitSource } from "./task-kit-source.mjs";
 import { readRelease, compareReleases, comparisonMarkdown } from "./release-comparison.mjs";
 import { releaseCatalogueSchema } from "../../schemas/release-comparison.mjs";
 import { PREVIEW_IDS } from "../../schemas/playground.mjs";
-import { cssSourceClosure } from './ui-distribution.mjs';
+import { cssSourceClosure } from './css-closure.mjs';
 
 export const assertHistoricalMarkup = (html) => {
   const tree = parseFragment(html);
