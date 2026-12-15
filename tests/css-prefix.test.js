@@ -1,9 +1,21 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
 import postcss from "postcss";
 import { readText, repoRoot } from "../scripts/lib/fs.mjs";
+
+const require = createRequire(import.meta.url);
+const { transform: lightningTransform } = createRequire(require.resolve("vite"))("lightningcss");
+
+const normalizeCss = (css) =>
+  lightningTransform({
+    filename: "input.css",
+    code: Buffer.from(css),
+    minify: false,
+    errorRecovery: true,
+  }).code.toString("utf8");
 
 const TOKEN_LAYER_ALLOWED = /^(?::root|\[data-(?:profile|density)=[^\]]+\])$/;
 const EXPECTED_LAYERS = ["j3.tokens", "j3.base", "j3.components"];
@@ -158,15 +170,6 @@ const enclosingLayer = (rule) => {
   return null;
 };
 
-const parseAtRuleHeader = (atRule) => {
-  const raw = `${atRule.name}${atRule.raws.afterName ?? ""}${atRule.params}`;
-  const ident = consumeIdent(raw, 0);
-  return {
-    name: ident.value.toLowerCase(),
-    params: raw.slice(ident.next).trim(),
-  };
-};
-
 const extractScopeSelectorLists = (params) => {
   const lists = [];
   let depth = 0;
@@ -234,7 +237,7 @@ const checkSelectorList = (selectorList, layer, violations, context = "selector"
      every rule selector and @scope root/limit selector carries a .j3-* class token
      and no unprefixed class selector. */
 export const findPrefixViolations = (css) => {
-  const root = postcss.parse(css);
+  const root = postcss.parse(normalizeCss(css));
   const violations = [];
 
   root.walkRules((rule) => {
@@ -247,9 +250,8 @@ export const findPrefixViolations = (css) => {
     checkSelectorList(rule.selector, layer, violations);
   });
 
-  root.walkAtRules((atRule) => {
-    const { name, params } = parseAtRuleHeader(atRule);
-    if (name !== "scope") return;
+  root.walkAtRules("scope", (atRule) => {
+    const params = atRule.params.trim();
     const layer = enclosingLayer(atRule);
     if (!layer || !layer.startsWith("j3.")) {
       violations.push(`unlayered @scope outside @layer j3.*: ${params}`);
@@ -264,7 +266,7 @@ export const findPrefixViolations = (css) => {
 };
 
 const collectLayers = (css) => {
-  const root = postcss.parse(css);
+  const root = postcss.parse(normalizeCss(css));
   const layers = [];
   root.walkAtRules("layer", (atRule) => {
     if (!atRule.nodes) {
@@ -366,6 +368,41 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
   assert.ok(
     findPrefixViolations("@layer j3.components { @scope to (.also-foreign) { .j3-button { color: red } } }").length > 0,
     "rejects foreign @scope limit selector without explicit root",
+  );
+  const commentSeparatedLimitScope = findPrefixViolations(
+    "@layer j3.components { @scop\\65\t/**/to (.foreign) { .j3-button { color: red } } }",
+  );
+  assert.equal(commentSeparatedLimitScope.length, 1, "flags foreign limit selector on @scop\\65\\t/**/to");
+  assert.ok(
+    commentSeparatedLimitScope.some((v) => v.includes(".foreign")),
+    "flags .foreign on escaped comment-separated limit-only @scope",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@layer j3.components { @sc\\6f\t/**/pe (.foreign) { .j3-button { color: red } } }"),
+    [],
+    "does not false-match @sc\\6f\\t/**/pe as @scope",
+  );
+  const escapedLimitOnlyScope = findPrefixViolations(
+    "@layer j3.components { @sc\\ope to (.foreign) { .j3-button { color: red } } }",
+  );
+  assert.equal(escapedLimitOnlyScope.length, 1, "flags foreign limit selector on limit-only escaped @sc\\ope to");
+  assert.ok(
+    escapedLimitOnlyScope.some((v) => v.includes(".foreign")),
+    "flags .foreign on limit-only escaped @sc\\ope to",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@layer j3.components { @\\73 cope (.j3-root) to (.j3-limit) { .j3-button {} } }"),
+    [],
+    "handles leading-escaped @\\73 cope with .j3- root and limit without throwing",
+  );
+  const leadingEscapedForeignScope = findPrefixViolations(
+    "@layer j3.components { @\\73 cope (.foreign) to (.also-foreign) { .j3-button {} } }",
+  );
+  assert.equal(leadingEscapedForeignScope.length, 2, "flags both foreign selectors on leading-escaped @\\73 cope");
+  assert.ok(leadingEscapedForeignScope.some((v) => v.includes(".foreign")), "flags leading-escaped @scope root .foreign");
+  assert.ok(
+    leadingEscapedForeignScope.some((v) => v.includes(".also-foreign")),
+    "flags leading-escaped @scope limit .also-foreign",
   );
   assert.deepEqual(
     findPrefixViolations("@layer j3.components { @scope (.j3-card) to (.j3-nested) { .j3-button { color: var(--x); } } }"),
