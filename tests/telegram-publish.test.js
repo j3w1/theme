@@ -763,7 +763,7 @@ test("Telegram CI is opt-in main-only, decides in a job without an environment, 
   const job = workflow.jobs.telegram;
   // A refused or no-op run must never record a successful deployment, so the
   // decision lives in a job that has no environment at all.
-  assert.deepEqual(gateJob.needs, ["select", "release-gate", "deploy"]);
+  assert.deepEqual(gateJob.needs, ["release-gate"]);
   assert.equal(gateJob.environment, undefined);
   assert.equal(gateJob.if, "${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TELEGRAM_PUBLISH == 'enabled' && needs.release-gate.result == 'success' }}");
   assert.ok(!gateJob.if.includes("needs.deploy.result") && !gateJob.if.includes("pull_request"));
@@ -777,7 +777,7 @@ test("Telegram CI is opt-in main-only, decides in a job without an environment, 
   assert.deepEqual(job.permissions, { contents: "read" });
   const checkout = job.steps.find(s => s.uses?.startsWith("actions/checkout"));
   assert.deepEqual(checkout.with, { ref: "${{ github.sha }}", "fetch-depth": 0, "persist-credentials": false });
-  assert.ok(job.steps.some(s => s.run === "npm ci --ignore-scripts"));
+  assert.ok(job.steps.some(s => s.run === "pnpm install --frozen-lockfile --ignore-scripts"));
   const publish = job.steps.find(s => s.id === "publish");
   assert.equal(publish.run, 'node ports/telegram/publish.mjs --ci --ref "$GITHUB_SHA"');
   assert.deepEqual(Object.keys(publish.env).sort(), ["TELEGRAM_API_HASH", "TELEGRAM_API_ID", "TELEGRAM_SESSION"]);
