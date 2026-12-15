@@ -55,7 +55,7 @@ This route needs Telegram user API credentials (`api_id` and `api_hash`) from <h
 npm run telegram:publish
 ```
 
-Run it in an interactive terminal from a clean checkout (after `npm ci`), at the commit you want to publish: it always publishes `HEAD`. Earlier revisions go through [rollback](#rolling-back).
+Run it in an interactive terminal from a clean checkout (after `pnpm install --frozen-lockfile`), at the commit you want to publish: it always publishes `HEAD`. Earlier revisions go through [rollback](#rolling-back).
 
 **What the command does:**
 

@@ -183,12 +183,12 @@ export function gitAdapter(repo = ROOT, exec = command) {
     resolve: async ref => (await git(["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`])).toString().trim(),
     read: (rev, file) => git(["show", `${rev}:${file}`]),
     dirty: async () => Boolean((await git(["status", "--porcelain", "--untracked-files=all", "--", "ports/telegram", "tokens", "exports"])).length),
-    // The same scripts `npm run check` and `npm run validate` run, started
-    // with this Node directly so no npm shim is needed (Windows included).
+    // The same scripts `pnpm run check` and `pnpm run validate` run, started
+    // with this Node directly so no pnpm shim is needed (Windows included).
     checks: async () => {
       for (const [check, script] of [["check", ["scripts/generate.mjs", "--check"]], ["validate", ["scripts/validate.mjs"]]]) {
         try { await exec(process.execPath, script, { cwd: repo }); }
-        catch { throw new Error(`npm run ${check} failed; run it locally to inspect the source defects`); }
+        catch { throw new Error(`pnpm run ${check} failed; run it locally to inspect the source defects`); }
       }
     },
     remoteTip: async () => (await git(["ls-remote", "--exit-code", "origin", "refs/heads/main"])).toString().split(/\s/)[0],
@@ -371,10 +371,10 @@ export async function liveTransport(auth, { deviceModel = "j3w1 theme publisher"
   };
 }
 
-export const HELP = `Usage: npm run telegram:publish -- [publish] [--ref REV] [--dry-run] [--ci]
-       npm run telegram:publish -- rollback --ref TAG_OR_SHA
-       npm run telegram:publish -- ci-enable
-       npm run telegram:publish -- disconnect [--ci]
+export const HELP = `Usage: pnpm run telegram:publish -- [publish] [--ref REV] [--dry-run] [--ci]
+       pnpm run telegram:publish -- rollback --ref TAG_OR_SHA
+       pnpm run telegram:publish -- ci-enable
+       pnpm run telegram:publish -- disconnect [--ci]
 
 Publishes one j3w1 Telegram Cloud Theme with Android and Desktop documents.
 Artifacts are read from committed Git objects and checked against their export.

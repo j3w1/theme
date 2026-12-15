@@ -3,7 +3,7 @@
    reference implementations and roadmap candidates live in references/ and
    spec/decisions.md, never here. */
 
-import { safeKitPath } from "./task-kit.mjs";
+import { safeKitPath } from "./safe-path.mjs";
 
 /* The native formats ports publish, a closed list. A format with an emitter
    in scripts/lib/port-artifacts.mjs is generated; a new port adds its format

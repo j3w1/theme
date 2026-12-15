@@ -314,7 +314,7 @@ export const tomlParser = async () => {
     try {
       ({ parse } = await import("smol-toml"));
     } catch (error) {
-      throw new EditError(`checking config.toml needs the smol-toml package, which this checkout has not installed (${error.code ?? error.message}); run npm ci in the checkout and try again. Nothing was written`);
+      throw new EditError(`checking config.toml needs the smol-toml package, which this checkout has not installed (${error.code ?? error.message}); run pnpm install --frozen-lockfile in the checkout and try again. Nothing was written`);
     }
     /* Every valid TOML integer is a signed 64-bit one; beyond 2^53 it is read
        as a BigInt rather than refused as invalid. */

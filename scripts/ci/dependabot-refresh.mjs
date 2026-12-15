@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Proposes generated changes for an npm Dependabot PR. Never stages in the
+// Proposes generated changes for a pnpm Dependabot PR. Never stages in the
 // checkout's index or changes the PR; the patch is not a compatibility check.
 
 import { gitBytes } from "../tooling/git.mjs";
 import { execFileSync } from "node:child_process";
-import { appendFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,11 +19,14 @@ const generatedFiles = new Set([
 ]);
 
 export const isGenerated = (file) => generatedFiles.has(file) ||
-  /^(?:exports|schemas\/json|packages\/ui\/dist)\/.+/.test(file) ||
+  /^(?:exports|schemas\/json)\/.+/.test(file) ||
   /^ports\/[^/]+\/dist\/.+/.test(file);
 
 export const isNpmBump = (paths, workspaces) => paths.some((file) =>
-  file === "package.json" || file === "package-lock.json" || workspaces.some((workspace) => file === `${workspace}/package.json`));
+  file === "package.json" ||
+  file === "pnpm-lock.yaml" ||
+  file === "pnpm-workspace.yaml" ||
+  workspaces.some((workspace) => file === `${workspace}/package.json`));
 
 const git = (dir, args, options = {}) => gitBytes(args, { cwd: dir, maxBuffer: 64 * 1024 * 1024, ...options });
 const lines = (bytes) => bytes.toString("utf8").split("\0").filter(Boolean);
@@ -35,9 +38,42 @@ export function prPaths(dir, base, head) {
   return lines(git(dir, ["diff", "--name-only", "--no-renames", "-z", fork, head]));
 }
 
-export const workspacesOf = (dir) => JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8")).workspaces ?? [];
+/* Read pnpm-workspace.yaml patterns (supporting explicit paths and single-level
+   "dir/*" globs), falling back to package.json workspaces if no yaml exists. */
+export function workspacesOf(dir) {
+  const wsFile = path.join(dir, "pnpm-workspace.yaml");
+  if (existsSync(wsFile)) {
+    const patterns = [];
+    let inPackages = false;
+    for (const raw of readFileSync(wsFile, "utf8").split(/\r?\n/)) {
+      const line = raw.replace(/#.*$/, "").trimEnd();
+      if (/^packages\s*:/.test(line)) { inPackages = true; continue; }
+      if (inPackages && /^\S/.test(line)) break;
+      if (!inPackages) continue;
+      const m = /^\s*-\s*["']?([^"'\s]+)["']?\s*$/.exec(line);
+      if (m) patterns.push(m[1].replace(/\/+$/, ""));
+    }
+    const found = new Set();
+    for (const pattern of patterns) {
+      if (pattern.endsWith("/*")) {
+        const parent = pattern.slice(0, -2);
+        const absParent = path.join(dir, parent);
+        if (!existsSync(absParent)) continue;
+        for (const entry of readdirSync(absParent, { withFileTypes: true })) {
+          if (entry.isDirectory() && existsSync(path.join(absParent, entry.name, "package.json"))) {
+            found.add(`${parent}/${entry.name}`);
+          }
+        }
+      } else if (!pattern.startsWith("!")) {
+        found.add(pattern);
+      }
+    }
+    return [...found].sort();
+  }
+  return JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8")).workspaces ?? [];
+}
 
-export function refresh(dir, { run = (args) => execFileSync("npm", args, { cwd: dir, stdio: "inherit" }), patchFile }) {
+export function refresh(dir, { run = (args) => execFileSync("pnpm", args, { cwd: dir, stdio: "inherit" }), patchFile }) {
   if (git(dir, ["status", "--porcelain", "-z", "--untracked-files=all"]).length) throw new Error("Checkout is not clean before regeneration");
   run(["run", "generate"]);
   run(["run", "check"]);
@@ -74,19 +110,19 @@ function main(argv) {
   const eligible = isNpmBump(paths, workspacesOf(root));
   if (argv.includes("--classify")) {
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `eligible=${eligible}\n`);
-    if (!eligible && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Dependabot npm refresh\n\nNo npm manifest or lockfile changed at \`${head}\`; no patch is needed.\n`);
+    if (!eligible && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Dependabot pnpm refresh\n\nNo pnpm manifest or lockfile changed at \`${head}\`; no patch is needed.\n`);
     return;
   }
-  if (!eligible) throw new Error("Not an npm manifest/lockfile bump");
+  if (!eligible) throw new Error("Not a pnpm manifest/lockfile bump");
   const patchFile = path.resolve(root, ".cache/dependabot-refresh.patch");
   try {
     const result = refresh(root, { patchFile });
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `patch=${result.patch}\n`);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, result.patch
-      ? `### Dependabot npm refresh\n\n${result.changed.length} generated paths changed at PR head \`${head}\`. Download artifact \`dependabot-generated-patch\`, check out that exact head, then run \`git apply --check dependabot-refresh.patch && git apply dependabot-refresh.patch\`. Review and run selected CI checks; this patch is not evidence of compatibility.\n`
-      : `### Dependabot npm refresh\n\nNo generated drift at PR head \`${head}\`; no patch is needed. Selected checks still determine compatibility.\n`);
+      ? `### Dependabot pnpm refresh\n\n${result.changed.length} generated paths changed at PR head \`${head}\`. Download artifact \`dependabot-generated-patch\`, check out that exact head, then run \`git apply --check dependabot-refresh.patch && git apply dependabot-refresh.patch\`. Review and run selected CI checks; this patch is not evidence of compatibility.\n`
+      : `### Dependabot pnpm refresh\n\nNo generated drift at PR head \`${head}\`; no patch is needed. Selected checks still determine compatibility.\n`);
   } catch (error) {
-    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Dependabot npm refresh failed\n\nRegeneration or generated-file checking failed at PR head \`${head}\`: ${error.message}. No patch was published; investigate the failing job and selected checks.\n`);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Dependabot pnpm refresh failed\n\nRegeneration or generated-file checking failed at PR head \`${head}\`: ${error.message}. No patch was published; investigate the failing job and selected checks.\n`);
     throw error;
   }
 }

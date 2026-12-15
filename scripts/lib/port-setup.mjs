@@ -27,7 +27,7 @@ Options:
   --windows-mode <mode>   Full (default) or Native; no silent fallback
   --shell-prompt          opt in to the generated Agnoster override on macOS/Linux
   --dry-run               show the plan; no downloads, app calls or writes
-  --skip-dependencies     refuse missing Codex parser instead of running npm ci
+  --skip-dependencies     refuse missing Codex parser instead of running pnpm install --frozen-lockfile
   --non-interactive       require --ports; never prompt for a selection
   --help                 show this help
 
@@ -176,11 +176,11 @@ function installPrompt(plan, log) {
 
 function dependencies(plan, run, log) {
   if (!plan.targets.some(t => t.id === "codex")) return;
-  try { createRequire(path.join(plan.root, "package.json")).resolve("smol-toml"); return; } catch { /* npm ci below */ }
-  if (plan.options.skipDependencies) throw new Error("Codex needs the repository dependencies. Run npm ci, or omit --skip-dependencies");
-  log("Installing this checkout's locked dependencies with npm ci...");
-  if (plan.platform === "win32") run(plan.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", "npm.cmd ci"], plan);
-  else run("npm", ["ci"], plan);
+  try { createRequire(path.join(plan.root, "package.json")).resolve("smol-toml"); return; } catch { /* pnpm install below */ }
+  if (plan.options.skipDependencies) throw new Error("Codex needs the repository dependencies. Run pnpm install --frozen-lockfile, or omit --skip-dependencies");
+  log("Installing this checkout's locked dependencies with pnpm install --frozen-lockfile...");
+  if (plan.platform === "win32") run(plan.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", "pnpm.cmd install --frozen-lockfile"], plan);
+  else run("pnpm", ["install", "--frozen-lockfile"], plan);
 }
 
 export function executePlan(plan, { run = runCommand, log = console.log } = {}) {

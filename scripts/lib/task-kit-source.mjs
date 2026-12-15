@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { repoRoot } from "./fs.mjs";
-import { safeKitPath } from "../../schemas/task-kit.mjs";
+import { safeKitPath } from "../../schemas/safe-path.mjs";
 const exec = promisify(execFile);
 const git = async (args) => (await exec("git", args, { cwd: repoRoot, encoding: "utf8", maxBuffer: 16 * 1024 * 1024, windowsHide: true })).stdout;
 export const pinnedKitSource = async (ref = null) => {
