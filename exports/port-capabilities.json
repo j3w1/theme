@@ -5764,7 +5764,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-ixPqt1li4D9OMIn9N+A5eSVavGac6le65dMkJIyGJe4=",
+      "subjectDigest": "sha256-35DxbrR2yp8dbq67TQetxRSlWkgOoEaMdC4aUDIFIgk=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {
@@ -5822,7 +5822,7 @@
         {"path":"dist/j3w1-pin.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-pin.cur","digest":"sha256-YMoFMCRCo6hoBhSOJlEsciiYnvmGICxtErmdS0SrJeg="},
         {"path":"dist/j3w1-person.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-person.cur","digest":"sha256-be/7eNvDKI8kadus9JedWvDVjQMqn8h+6hKTq6Q2Sas="},
         {"path":"dist/runtime.cjs","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/runtime.cjs","digest":"sha256-UhMy9T8ij/dYWEnOUYq+uL6qVHxu0IJJei8cJGkvWH8="},
-        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-4QTpJnfIum9/z8N2TQ30YB7ajtLad1n7P6oUwUWChVs="},
+        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-yVRfB++yENVXcgFGfZPY6hdoo3CNMIpttRwcE0RXuIU="},
         {"path":"dist/j3w1-explorer-native.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.wh.cpp","digest":"sha256-JghKX4+bW8zg67sOW+CFl2iMQxm2aTXkvdV9HGBF6iU="},
         {"path":"dist/j3w1-explorer-native.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.json","digest":"sha256-B/FDjFQK3MQaFatSfjqjSrANiNjWlWb88/U3k9plQ2U="},
         {"path":"dist/j3w1-powertoys-preview.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.wh.cpp","digest":"sha256-UQiSBCtcl6ZOwhRJ5uJMC3NMo0q1Ngrh7VxiqOgm+8I="},

@@ -196,7 +196,7 @@
     },
     {
       "path": "install.ps1",
-      "sha256": "470c0a230cb30292c8babde1c5ffcc8322d846468965152eca0988a245ace23e"
+      "sha256": "c7f99b4bb3621ca81e89a58b15a08ab69e91ee2eec84e6ac4d0db4fed8d08d11"
     },
     {
       "path": "adapter.ps1",

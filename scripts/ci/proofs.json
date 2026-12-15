@@ -13,7 +13,7 @@
   ],
   "proofs": {
     "check": "pnpm run validate && pnpm run check && pnpm test && pnpm --filter @j3w1/ui typecheck && pnpm --filter @j3w1/ui test",
-    "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js && pnpm run ui:pack",
+    "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js && pnpm run ui:pack",
     "clean-install-proof": "pnpm run ui:proof (node scripts/verify-clean-install.mjs)",
     "ui-browser": "pnpm run test:browser:ui && pnpm run test:browser:ports",
     "windows-port": "windows-latest: node --test --test-concurrency=1 --test-skip-pattern=lock-screen tests/windows-port.test.js",

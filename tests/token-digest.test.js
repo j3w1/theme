@@ -93,7 +93,19 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
       assert.ok(css.includes(`${shortName}: ${token.css};`), `tokens.css exports brand ${shortName}`);
     }
   }
-  for (const shortVar of ["--control-height: 24px;", "--font-ui: 11.5px;", "--motion-fast: 100ms;", "--motion-regular: 140ms;", "--motion-slow: 240ms;", "--disabled-opacity: 0.38;", '--mono: var(--font-mono), var(--font-cjk), monospace;']) {
+  for (const shortVar of [
+    "--control-height: 24px;",
+    "--font-ui: 11.5px;",
+    "--motion-fast: 100ms;",
+    "--motion-regular: 140ms;",
+    "--motion-slow: 240ms;",
+    "--disabled-opacity: 0.38;",
+    "--mono: var(--font-mono), var(--font-cjk), monospace;",
+    "--hair: 1px;",
+    "--link-underline-width: var(--hair);",
+  ]) {
     assert.ok(css.includes(shortVar), `tokens.css includes ${shortVar}`);
   }
+  assert.match(css, /@media \(min-resolution: 2dppx\) \{\s*:root \{\s*--hair: 0\.5px;\s*\}\s*\}/);
+  assert.match(css, /@media \(min-resolution: 3dppx\) \{\s*:root \{\s*--hair: 0\.334px;\s*\}\s*\}/);
 });

@@ -9,7 +9,10 @@ import { readText, repoRoot } from "../scripts/lib/fs.mjs";
    compact values where no data-density is set, and comfortable stays opt-in. */
 
 const declarations = (css, ...selectors) => {
-  const rule = postcss.parse(css).nodes.find((node) => node.type === "rule" && selectors.every((s) => node.selectors.includes(s)));
+  let rule = null;
+  postcss.parse(css).walkRules((node) => {
+    if (!rule && selectors.every((s) => node.selectors.includes(s))) rule = node;
+  });
   assert.ok(rule, `no rule for ${selectors.join(", ")}`);
   return Object.fromEntries(rule.nodes.filter((node) => node.type === "decl").map((decl) => [decl.prop, decl.value]));
 };

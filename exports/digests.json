@@ -147,7 +147,7 @@
     "exports/forms/templates.json": "sha256-k2e6tcvD0k6hUCU+l+1itDIeEGjAzxvq8bCmewl8XRg=",
     "exports/llms.txt": "sha256-qSjkYyIMw5dMJ4Or8oloQyK+engHlem+xF0xi9kdTG4=",
     "exports/patterns/validation-recovery.json": "sha256-Ju2U+MW3s9Ddmhfk+D4YK4i0zOdi0Zg1/igukENLsFk=",
-    "exports/port-capabilities.json": "sha256-iVU8fZvTO9TVc1RmsLU8jb+zC3gFRmIodl56/opNmY4=",
+    "exports/port-capabilities.json": "sha256-3j1u0LI+SeuC2sCDYJzvZsh7j+mhHg41OQWuxoJ9VWo=",
     "exports/recipes/button/LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
     "exports/recipes/button/README.md": "sha256-dLJPzuQaytiubFUVA1un9+IOV+RwTrCwmA0I1a9nBq4=",
     "exports/recipes/button/component.css": "sha256-fO1HSQ+wy0Zku8pqVotCypnOH+iDz8SAX9GxMspxA8U=",
@@ -179,11 +179,11 @@
     "exports/recipes/text-field/template.html": "sha256-IlSlLS7sPC3MLqIdxMRQUP4sFnn/58lwM3AFALtdY3c=",
     "exports/recipes/text-field/tokens.css": "sha256-0gFFEGEdjD7b8sZ7+Y4iIP94xuaZxxxnPnnzkhYKLTc=",
     "exports/recipes/text-field/two-instances.html": "sha256-+pCrhwEeXS+rJvnq/UtykCXOwiUNsgobLLMYfI7oha0=",
-    "exports/task-inputs.json": "sha256-XvQ71hQOkvELc5em3dI70siilsavYiLtAhkmMeQy/10=",
+    "exports/task-inputs.json": "sha256-Chcy+Xfer+GXal2cdrdQfRh3s4hdZH5TLShdEb8uVNs=",
     "exports/theme.compact.md": "sha256-MLwU4fL2okaKTIFGS5+/q/sckLUmfC0WJjdOkCg70OU=",
     "exports/theme.full.md": "sha256-46coVdN7+mxUTt38G3EmtILBfLP1ylBo2bRbiA3A2Hw=",
     "exports/token-usage.json": "sha256-MKGcKoS+Uexbg4zDnJX7ueB1O2IsYsf15yhOibpaACY=",
-    "exports/tokens.css": "sha256-Afh577I8YRPf2dQ+s5wo2e9qVeJMGFv08yeP/EVqArM=",
+    "exports/tokens.css": "sha256-0qFJCAiLwCqv1/CS9b965QJIgqjHVQUwHH1nwzmeYBw=",
     "exports/tokens.resolved.json": "sha256-NkFxzqQev8zwOORht1dIRAkiLyJPfIRYhKBvyHqEWKU="
   }
 }

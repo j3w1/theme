@@ -859,7 +859,7 @@
     --space-10: 10px;
     --space-20: 20px;
     --hair: 1px;
-    --link-underline-width: 1px;
+    --link-underline-width: var(--hair);
     --link-icon-gap: 0.25em;
     --control-icon-gap: 8px;
     --font-ui: 11.5px;
@@ -895,6 +895,18 @@
     --motion-ease: cubic-bezier(0.2, 0, 0, 1);
     --copy-hold: 1200ms;
     --disabled-opacity: 0.38;
+  }
+
+  @media (min-resolution: 2dppx) {
+    :root {
+      --hair: 0.5px;
+    }
+  }
+
+  @media (min-resolution: 3dppx) {
+    :root {
+      --hair: 0.334px;
+    }
   }
 
   [data-profile="heritage-ansi"] {

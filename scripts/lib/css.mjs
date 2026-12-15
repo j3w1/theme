@@ -47,7 +47,12 @@ const v5Declarations = (resolved, indent = "    ") => {
   }
   for (const [path, token] of resolved) {
     if (path.startsWith("v5.size.")) {
-      push(`--${path.slice("v5.size.".length)}`, toCss(token.type, token.resolved));
+      const key = path.slice("v5.size.".length);
+      if (key === "link-underline-width") {
+        push("--link-underline-width", "var(--hair)");
+      } else {
+        push(`--${key}`, toCss(token.type, token.resolved));
+      }
     }
   }
   for (const [path, token] of resolved) {
@@ -91,6 +96,22 @@ export const buildCss = ({ profiles, defaultId }) => {
     ...v5Declarations(base),
     "  }",
   ];
+  if (base.has("v5.size.hair")) {
+    out.push(
+      "",
+      "  @media (min-resolution: 2dppx) {",
+      "    :root {",
+      "      --hair: 0.5px;",
+      "    }",
+      "  }",
+      "",
+      "  @media (min-resolution: 3dppx) {",
+      "    :root {",
+      "      --hair: 0.334px;",
+      "    }",
+      "  }",
+    );
+  }
   for (const [id, resolved] of profiles) {
     if (id === defaultId) continue;
     const changed = declarations(resolved, (path, token) => {
@@ -105,15 +126,16 @@ export const buildCss = ({ profiles, defaultId }) => {
 
 /* Density and profile attribute hooks the site relies on. */
 export const buildDensityCss = (resolved) => {
-  const lines = [];
+  const lines = ["@layer j3.tokens {"];
   for (const mode of ["compact", "comfortable"]) {
     // compact is the default density: it also applies where no data-density is set (D-038).
-    lines.push(mode === "compact" ? `:root, [data-density="compact"] {` : `[data-density="${mode}"] {`);
+    lines.push(mode === "compact" ? `  :root, [data-density="compact"] {` : `  [data-density="${mode}"] {`);
     for (const key of ["control-height", "row-height", "control-padding-x", "icon", "gap"]) {
       const token = resolved.get(`density.${mode}.${key}`);
-      lines.push(`  --density-${key}: ${toCss(token.type, token.resolved)};`);
+      lines.push(`    --density-${key}: ${toCss(token.type, token.resolved)};`);
     }
-    lines.push("}");
+    lines.push("  }");
   }
+  lines.push("}");
   return `${lines.join("\n")}\n`;
 };

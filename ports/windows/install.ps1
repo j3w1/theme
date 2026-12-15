@@ -429,7 +429,7 @@ function Install-ThemeFont($Font,[string]$Downloads){
  $receipt=Join-Path $StateRoot 'font-dependency.json';Assert-SafePath $receipt
  $previous=if(Test-Path -LiteralPath $receipt){Get-Content -LiteralPath $receipt -Raw|ConvertFrom-Json}else{$null}
  if((Test-ThemeFont) -and (-not $previous -or $previous.status -eq 'installed')){return}
- if($previous -and $previous.sourceSha256 -ne $Font.sha256){throw 'An incomplete font dependency from a different pin needs recovery first'}
+ if($previous -and $previous.status -ne 'installed' -and $previous.sourceSha256 -ne $Font.sha256){throw 'An incomplete font dependency from a different pin needs recovery first'}
  $archive=Join-Path $Downloads 'Hack.zip';Get-VerifiedDownload $Font $archive
  $folder=if($Fixture){Join-Path $StateRoot 'fixture/fonts'}else{Join-Path $env:LOCALAPPDATA 'Microsoft/Windows/Fonts'};Assert-SafePath $folder
  [IO.Directory]::CreateDirectory($folder)|Out-Null

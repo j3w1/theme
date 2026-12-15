@@ -23,6 +23,7 @@
 
 @layer j3.base {
   :where(.j3-provider) {
+    --_j3-selection: var(--selection);
     color-scheme: dark;
     color: var(--color-text-default);
     background-color: var(--color-surface-canvas);
@@ -38,9 +39,13 @@
     box-sizing: border-box;
   }
 
+  :where([data-window-inactive] .j3-provider, .j3-provider[data-window-inactive]) {
+    --_j3-selection: var(--selection-inactive);
+  }
+
   :where(.j3-provider)::selection,
   :where(.j3-provider) ::selection {
-    background-color: var(--selection);
+    background-color: var(--_j3-selection);
     color: var(--heading);
   }
 
