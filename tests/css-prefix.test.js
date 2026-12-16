@@ -17,7 +17,7 @@ const normalizeCss = (css) =>
     errorRecovery: true,
   }).code.toString("utf8");
 
-const TOKEN_LAYER_ALLOWED = /^(?::root|\[\s*data-(?:profile|density)\s*=\s*[^\s\]][^\]]*\])$/;
+const TOKEN_LAYER_ALLOWED = /^(?::root|\[[ \t\n\r\f]*data-(?:profile|density)[ \t\n\r\f]*=[ \t\n\r\f]*[^ \t\n\r\f\]][^\]]*\])$/;
 const EXPECTED_LAYERS = ["j3.tokens", "j3.base", "j3.components"];
 
 const isHex = (ch) => /^[0-9a-fA-F]$/.test(ch);
@@ -552,5 +552,31 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
     findPrefixViolations('@layer j3.tokens { [ data-profile = "dark" ] { --x: 1; } }'),
     [],
     "allows whitespace inside brackets in [data-profile] selector inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [\u00A0data-density="compact"] { --x: 1; } }').length > 0,
+    "rejects U+00A0 before data-density inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [data-density\u00A0="compact"] { --x: 1; } }').length > 0,
+    "rejects U+00A0 after data-density inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [data-profile\u00A0="dark"] { --x: 1; } }').length > 0,
+    "rejects U+00A0 after data-profile inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [\uFEFFdata-density="compact"] { --x: 1; } }').length > 0,
+    "rejects U+FEFF before data-density inside @layer j3.tokens",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@layer j3.tokens { [data-density=\u00A0] { --x: 1; } }"),
+    [],
+    "allows U+00A0 as the whole unquoted value in [data-density] inside @layer j3.tokens",
+  );
+  assert.deepEqual(
+    findPrefixViolations('@layer j3.tokens { [ \t\ndata-density\r\f=\t\n"compact" ] { --x: 1; } }'),
+    [],
+    "allows real CSS spaces, tabs, and newlines in [data-density] inside @layer j3.tokens",
   );
 });
