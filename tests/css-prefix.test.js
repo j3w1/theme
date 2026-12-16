@@ -17,7 +17,7 @@ const normalizeCss = (css) =>
     errorRecovery: true,
   }).code.toString("utf8");
 
-const TOKEN_LAYER_ALLOWED = /^(?::root|\[data-(?:profile|density)=[^\]]+\])$/;
+const TOKEN_LAYER_ALLOWED = /^(?::root|\[[ \t\n\r\f]*data-(?:profile|density)[ \t\n\r\f]*=[ \t\n\r\f]*[^ \t\n\r\f\]][^\]]*\])$/;
 const EXPECTED_LAYERS = ["j3.tokens", "j3.base", "j3.components"];
 
 const isHex = (ch) => /^[0-9a-fA-F]$/.test(ch);
@@ -164,7 +164,7 @@ const splitSelectors = (selectorList) => {
 const enclosingLayer = (rule) => {
   let parent = rule.parent;
   while (parent) {
-    if (parent.type === "atrule" && parent.name === "layer") return parent.params.trim();
+    if (parent.type === "atrule" && parent.name.toLowerCase() === "layer") return parent.params.trim();
     parent = parent.parent;
   }
   return null;
@@ -253,10 +253,31 @@ const unescapeLeadingAtRuleNames = (css) => {
       continue;
     }
     if (ch === "@" && css[i + 1] === "\\" && !isNewline(css[i + 2])) {
-      const ident = consumeIdent(css, i + 1);
-      if (ident.value) {
-        out += `@${ident.value}`;
-        i = ident.next;
+      let j = i + 1;
+      let decoded = "";
+      while (j < css.length) {
+        if (css[j] === "\\") {
+          if (j + 1 < css.length && isNewline(css[j + 1])) break;
+          const esc = consumeEscape(css, j);
+          if (!isIdentCodePoint(esc.value.codePointAt(0))) {
+            if (!decoded) break;
+            decoded += css.slice(j, esc.next);
+            j = esc.next;
+            continue;
+          }
+          decoded += esc.value;
+          j = esc.next;
+          continue;
+        }
+        const cp = css.codePointAt(j);
+        if (!isIdentCodePoint(cp)) break;
+        const c = String.fromCodePoint(cp);
+        decoded += c;
+        j += c.length;
+      }
+      if (decoded) {
+        out += `@${decoded}`;
+        i = j;
         continue;
       }
     }
@@ -308,7 +329,7 @@ export const findPrefixViolations = (css) => {
   const normalizedRoot = postcss.parse(normalizeCss(css));
   checkRules(normalizedRoot, violations);
 
-  normalizedRoot.walkAtRules("scope", (atRule) => {
+  normalizedRoot.walkAtRules(/^scope$/i, (atRule) => {
     const params = atRule.params.trim();
     const layer = enclosingLayer(atRule);
     if (!layer || !layer.startsWith("j3.")) {
@@ -326,7 +347,7 @@ export const findPrefixViolations = (css) => {
 const collectLayers = (css) => {
   const root = postcss.parse(normalizeCss(css));
   const layers = [];
-  root.walkAtRules("layer", (atRule) => {
+  root.walkAtRules(/^layer$/i, (atRule) => {
     if (!atRule.nodes) {
       for (const name of atRule.params.split(",").map((s) => s.trim()).filter(Boolean)) {
         if (!layers.includes(name)) layers.push(name);
@@ -382,6 +403,22 @@ test(
       emptyForeignTokensViolations.some((v) => v.includes(".foreign")),
       "flags .foreign when empty-body rule is appended to dist/tokens.css",
     );
+    const escapedAtValueSnippet =
+      "@layer j3.tokens { @\\73 cope (:root) { :root { --x: @\\3b foo; } } .foreign {} }";
+    for (const [label, css] of [
+      ["dist/tokens.css", tokensCss],
+      ["dist/styles.css", stylesCss],
+    ]) {
+      const escapedAtValueViolations = findPrefixViolations(`${css}\n${escapedAtValueSnippet}\n`);
+      assert.ok(
+        escapedAtValueViolations.length > 0,
+        `rejects escaped at-keyword in custom property + empty .foreign appended to ${label}`,
+      );
+      assert.ok(
+        escapedAtValueViolations.some((v) => v.includes(".foreign")),
+        `flags .foreign when escaped at-keyword + empty rule is appended to ${label}`,
+      );
+    }
   },
 );
 
@@ -485,4 +522,61 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
     "allows .j3- prefixed @scope root and limit selectors",
   );
   assert.deepEqual(findPrefixViolations("@layer j3.tokens { :root { --x: 1; } } @layer j3.components { .j3-button:hover { color: var(--x); } }"), []);
+  const escapedAtValueEmptyForeign = findPrefixViolations(
+    "@layer j3.tokens { @\\73 cope (:root) { :root { --x: @\\3b foo; } } .foreign {} }",
+  );
+  assert.ok(
+    escapedAtValueEmptyForeign.length > 0,
+    "rejects empty .foreign after escaped @scope and escaped at-keyword in custom property value",
+  );
+  assert.ok(
+    escapedAtValueEmptyForeign.some((v) => v.includes(".foreign")),
+    "flags .foreign when escaped at-keyword inside custom property precedes empty rule",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@LAYER j3.components { .j3-button {} }"),
+    [],
+    "allows uppercase @LAYER with valid empty .j3- rule",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@LAYER j3.components { @SCOPE (.j3-card) to (.j3-nested) { .j3-button { color: var(--x); } } }"),
+    [],
+    "allows uppercase @LAYER and @SCOPE with valid .j3- selectors",
+  );
+  assert.deepEqual(
+    findPrefixViolations('@layer j3.tokens { [data-density = "compact"] { --x: 1; } }'),
+    [],
+    "allows whitespace around = in [data-density] selector inside @layer j3.tokens",
+  );
+  assert.deepEqual(
+    findPrefixViolations('@layer j3.tokens { [ data-profile = "dark" ] { --x: 1; } }'),
+    [],
+    "allows whitespace inside brackets in [data-profile] selector inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [\u00A0data-density="compact"] { --x: 1; } }').length > 0,
+    "rejects U+00A0 before data-density inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [data-density\u00A0="compact"] { --x: 1; } }').length > 0,
+    "rejects U+00A0 after data-density inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [data-profile\u00A0="dark"] { --x: 1; } }').length > 0,
+    "rejects U+00A0 after data-profile inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [\uFEFFdata-density="compact"] { --x: 1; } }').length > 0,
+    "rejects U+FEFF before data-density inside @layer j3.tokens",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@layer j3.tokens { [data-density=\u00A0] { --x: 1; } }"),
+    [],
+    "allows U+00A0 as the whole unquoted value in [data-density] inside @layer j3.tokens",
+  );
+  assert.deepEqual(
+    findPrefixViolations('@layer j3.tokens { [ \t\ndata-density\r\f=\t\n"compact" ] { --x: 1; } }'),
+    [],
+    "allows real CSS spaces, tabs, and newlines in [data-density] inside @layer j3.tokens",
+  );
 });
