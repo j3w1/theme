@@ -1,295 +1,344 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
-import postcss from "postcss";
+import { ident, tokenize, tokenTypes } from "css-tree";
 import { readText, repoRoot } from "../scripts/lib/fs.mjs";
 
-const require = createRequire(import.meta.url);
-const { transform: lightningTransform } = createRequire(require.resolve("vite"))("lightningcss");
-
-const normalizeCss = (css) =>
-  lightningTransform({
-    filename: "input.css",
-    code: Buffer.from(css),
-    minify: false,
-    errorRecovery: true,
-  }).code.toString("utf8");
-
-const TOKEN_LAYER_ALLOWED = /^(?::root|\[data-(?:profile|density)=[^\]]+\])$/;
 const EXPECTED_LAYERS = ["j3.tokens", "j3.base", "j3.components"];
 
-const isHex = (ch) => /^[0-9a-fA-F]$/.test(ch);
-const isNewline = (ch) => ch === "\n" || ch === "\r" || ch === "\f";
-const isWhitespace = (ch) => ch === " " || ch === "\t" || isNewline(ch);
-const isIdentStartCodePoint = (cp) =>
-  (cp >= 0x41 && cp <= 0x5a) || (cp >= 0x61 && cp <= 0x7a) || cp === 0x5f || cp >= 0x80;
-const isIdentCodePoint = (cp) => isIdentStartCodePoint(cp) || (cp >= 0x30 && cp <= 0x39) || cp === 0x2d;
+const {
+  AtKeyword,
+  CDC,
+  CDO,
+  Colon,
+  Comma,
+  Comment,
+  Delim,
+  Function: FunctionToken,
+  Ident,
+  LeftCurlyBracket,
+  LeftParenthesis,
+  LeftSquareBracket,
+  RightCurlyBracket,
+  RightParenthesis,
+  RightSquareBracket,
+  Semicolon,
+  String: StringToken,
+  WhiteSpace,
+} = tokenTypes;
 
-const consumeEscape = (src, i) => {
-  let j = i + 1;
-  if (j >= src.length) return { value: "\uFFFD", next: j };
-  if (isHex(src[j])) {
-    let hex = "";
-    while (j < src.length && hex.length < 6 && isHex(src[j])) {
-      hex += src[j];
-      j += 1;
+const CLOSE_FOR_OPEN = new Map([
+  [LeftCurlyBracket, RightCurlyBracket],
+  [LeftParenthesis, RightParenthesis],
+  [LeftSquareBracket, RightSquareBracket],
+  [FunctionToken, RightParenthesis],
+]);
+
+const tokenizeCss = (css) => {
+  const tokens = [];
+  tokenize(css, (type, start, end) => {
+    tokens.push({ type, start, end, raw: css.slice(start, end) });
+  });
+  return tokens;
+};
+
+// Parse a CSS Syntax Level 3 component-value list, preserving empty blocks and exact token boundaries.
+const parseComponentValues = (tokens, state, stopType = null) => {
+  const values = [];
+  while (state.index < tokens.length) {
+    const token = tokens[state.index];
+    if (stopType !== null && token.type === stopType) {
+      state.index += 1;
+      break;
     }
-    if (j < src.length) {
-      if (src[j] === "\r" && src[j + 1] === "\n") j += 2;
-      else if (isWhitespace(src[j])) j += 1;
+    state.index += 1;
+    const closeType = CLOSE_FOR_OPEN.get(token.type);
+    if (closeType !== undefined) {
+      const start = token.start;
+      const children = parseComponentValues(tokens, state, closeType);
+      const end = state.index > 0 ? tokens[state.index - 1].end : token.end;
+      values.push({
+        kind: token.type === FunctionToken ? "function" : "block",
+        openType: token.type,
+        name: token.type === FunctionToken ? ident.decode(token.raw.slice(0, -1)) : null,
+        start,
+        end,
+        children,
+      });
+    } else {
+      values.push({
+        kind: "token",
+        type: token.type,
+        start: token.start,
+        end: token.end,
+        raw: token.raw,
+      });
     }
-    const cp = Number.parseInt(hex, 16);
-    const valid = cp !== 0 && cp <= 0x10ffff && !(cp >= 0xd800 && cp <= 0xdfff);
-    return { value: valid ? String.fromCodePoint(cp) : "\uFFFD", next: j };
   }
-  const cp = src.codePointAt(j);
-  const char = String.fromCodePoint(cp);
-  return { value: char, next: j + char.length };
+  return values;
 };
 
-const consumeString = (src, i) => {
-  const quote = src[i];
-  let j = i + 1;
-  while (j < src.length) {
-    if (src[j] === "\\") {
-      if (src[j + 1] === "\r" && src[j + 2] === "\n") j += 3;
-      else j += 2;
-      continue;
+const isIgnored = (node) =>
+  node.kind === "token" && (node.type === WhiteSpace || node.type === Comment);
+
+const stripIgnored = (values) => values.filter((v) => !isIgnored(v));
+
+const sliceValues = (css, values) => {
+  if (values.length === 0) return "";
+  return css.slice(values[0].start, values[values.length - 1].end).trim();
+};
+
+const splitByComma = (values) => {
+  const parts = [];
+  let current = [];
+  for (const node of values) {
+    if (node.kind === "token" && node.type === Comma) {
+      parts.push(current);
+      current = [];
+    } else {
+      current.push(node);
     }
-    if (src[j] === quote) return j + 1;
-    j += 1;
   }
-  return j;
+  parts.push(current);
+  return parts;
 };
 
-const consumeComment = (src, i) => {
-  const end = src.indexOf("*/", i + 2);
-  return end === -1 ? src.length : end + 2;
-};
-
-const consumeIdent = (src, i) => {
-  let j = i;
-  let value = "";
-  while (j < src.length) {
-    if (src[j] === "\\") {
-      if (j + 1 < src.length && isNewline(src[j + 1])) break;
-      const esc = consumeEscape(src, j);
-      value += esc.value;
-      j = esc.next;
-      continue;
+const parseLayerName = (values) => {
+  const sig = stripIgnored(values);
+  if (sig.length === 0) return "";
+  const parts = [];
+  for (let i = 0; i < sig.length; i += 1) {
+    const node = sig[i];
+    if (i > 0 && sig[i - 1].end !== node.start) return null;
+    if (i % 2 === 0) {
+      if (node.kind !== "token" || node.type !== Ident) return null;
+      parts.push(ident.decode(node.raw));
+    } else if (node.kind !== "token" || node.type !== Delim || node.raw !== ".") {
+      return null;
     }
-    const cp = src.codePointAt(j);
-    if (!isIdentCodePoint(cp)) break;
-    const ch = String.fromCodePoint(cp);
-    value += ch;
-    j += ch.length;
   }
-  return { value, next: j };
+  if (sig.length % 2 === 0) return null;
+  return parts.join(".");
 };
 
-const extractClassNames = (selector) => {
-  const classes = [];
-  let i = 0;
-  let attrDepth = 0;
-  while (i < selector.length) {
-    const ch = selector[i];
-    if (ch === "/" && selector[i + 1] === "*") {
-      i = consumeComment(selector, i);
-      continue;
+const isAllowedTokenLayerSelector = (values) => {
+  const sig = stripIgnored(values);
+  if (sig.length === 2) {
+    return (
+      sig[0].kind === "token" &&
+      sig[0].type === Colon &&
+      sig[1].kind === "token" &&
+      sig[1].type === Ident &&
+      sig[0].end === sig[1].start &&
+      ident.decode(sig[1].raw).toLowerCase() === "root"
+    );
+  }
+  if (sig.length === 1 && sig[0].kind === "block" && sig[0].openType === LeftSquareBracket) {
+    const inner = stripIgnored(sig[0].children);
+    if (inner.length !== 3 && inner.length !== 4) return false;
+    const [attrName, matcher, attrVal, flag] = inner;
+    if (attrName.kind !== "token" || attrName.type !== Ident) return false;
+    const decodedAttr = ident.decode(attrName.raw).toLowerCase();
+    if (decodedAttr !== "data-profile" && decodedAttr !== "data-density") return false;
+    if (matcher.kind !== "token" || matcher.type !== Delim || matcher.raw !== "=") return false;
+    if (attrVal.kind !== "token" || (attrVal.type !== StringToken && attrVal.type !== Ident)) return false;
+    if (flag !== undefined) {
+      if (flag.kind !== "token" || flag.type !== Ident) return false;
+      const decodedFlag = ident.decode(flag.raw).toLowerCase();
+      if (decodedFlag !== "i" && decodedFlag !== "s") return false;
     }
-    if (ch === '"' || ch === "'") {
-      i = consumeString(selector, i);
-      continue;
-    }
-    if (ch === "\\") {
-      i = consumeEscape(selector, i).next;
-      continue;
-    }
-    if (ch === "[") {
-      attrDepth += 1;
-      i += 1;
-      continue;
-    }
-    if (ch === "]") {
-      if (attrDepth > 0) attrDepth -= 1;
-      i += 1;
-      continue;
-    }
-    if (attrDepth === 0 && ch === ".") {
-      const ident = consumeIdent(selector, i + 1);
-      if (ident.next > i + 1) {
-        classes.push(ident.value);
-        i = ident.next;
-        continue;
+    return true;
+  }
+  return false;
+};
+
+const extractClassNames = (values, classes = []) => {
+  for (let i = 0; i < values.length; i += 1) {
+    const node = values[i];
+    if (node.kind === "token" && node.type === Delim && node.raw === ".") {
+      const next = values[i + 1];
+      if (next && next.kind === "token" && next.type === Ident && node.end === next.start) {
+        classes.push(ident.decode(next.raw));
+        i += 1;
       }
+      continue;
     }
-    i += 1;
+    if (node.kind === "block" && node.openType === LeftSquareBracket) {
+      // Attribute selectors: never treat dots inside [...] as class selectors.
+      continue;
+    }
+    if (node.kind === "block" || node.kind === "function") {
+      extractClassNames(node.children, classes);
+    }
   }
   return classes;
 };
 
-const splitSelectors = (selectorList) => {
-  const parts = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < selectorList.length; ) {
-    const ch = selectorList[i];
-    if (ch === "/" && selectorList[i + 1] === "*") {
-      i = consumeComment(selectorList, i);
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      i = consumeString(selectorList, i);
-      continue;
-    }
-    if (ch === "\\") {
-      i = consumeEscape(selectorList, i).next;
-      continue;
-    }
-    if (ch === "(" || ch === "[") depth += 1;
-    else if (ch === ")" || ch === "]") depth -= 1;
-    else if (ch === "," && depth === 0) {
-      parts.push(selectorList.slice(start, i).trim());
-      start = i + 1;
-    }
-    i += 1;
-  }
-  const tail = selectorList.slice(start).trim();
-  if (tail) parts.push(tail);
-  return parts;
-};
-
-const enclosingLayer = (rule) => {
-  let parent = rule.parent;
-  while (parent) {
-    if (parent.type === "atrule" && parent.name === "layer") return parent.params.trim();
-    parent = parent.parent;
-  }
-  return null;
-};
-
-const extractScopeSelectorLists = (params) => {
+const extractScopeSelectorLists = (preludeValues) => {
   const lists = [];
-  let depth = 0;
-  let start = -1;
-  for (let i = 0; i < params.length; ) {
-    const ch = params[i];
-    if (ch === "/" && params[i + 1] === "*") {
-      i = consumeComment(params, i);
-      continue;
+  for (const node of preludeValues) {
+    if (node.kind === "block" && node.openType === LeftParenthesis) {
+      lists.push(node.children);
     }
-    if (ch === '"' || ch === "'") {
-      i = consumeString(params, i);
-      continue;
-    }
-    if (ch === "\\") {
-      i = consumeEscape(params, i).next;
-      continue;
-    }
-    if (ch === "(") {
-      if (depth === 0) start = i + 1;
-      depth += 1;
-    } else if (ch === ")" && depth > 0) {
-      depth -= 1;
-      if (depth === 0) {
-        const inner = params.slice(start, i).trim();
-        if (inner) lists.push(inner);
-        start = -1;
-      }
-    }
-    i += 1;
-  }
-  if (depth > 0 && start >= 0) {
-    const tail = params.slice(start).trim();
-    if (tail) lists.push(tail);
   }
   return lists;
 };
 
-const checkSelectorList = (selectorList, layer, violations, context = "selector") => {
-  for (const selector of splitSelectors(selectorList)) {
-    if (layer === "j3.tokens") {
-      if (!TOKEN_LAYER_ALLOWED.test(selector)) {
-        violations.push(`disallowed ${context} in @layer j3.tokens: ${selector}`);
+const checkSelectorList = (css, values, layer, violations, { context = "selector", inStyleRule = false } = {}) => {
+  const isTokenLayer = layer === "j3.tokens" || layer.startsWith("j3.tokens.");
+  for (const selectorValues of splitByComma(values)) {
+    const selectorText = sliceValues(css, selectorValues);
+    if (!selectorText) continue;
+    if (isTokenLayer) {
+      if (!isAllowedTokenLayerSelector(selectorValues)) {
+        violations.push(`disallowed ${context} in @layer ${layer}: ${selectorText}`);
       }
       continue;
     }
     // Every class name anywhere in the selector must start with .j3-
-    const classes = extractClassNames(selector);
+    const classes = extractClassNames(selectorValues);
     const badClasses = classes.filter((name) => !name.startsWith("j3-"));
     if (badClasses.length > 0) {
-      violations.push(`non-.j3- class (${badClasses.map((c) => `.${c}`).join(", ")}) in ${context}: ${selector}`);
+      violations.push(
+        `non-.j3- class (${badClasses.map((c) => `.${c}`).join(", ")}) in ${context}: ${selectorText}`,
+      );
       continue;
     }
-    if (classes.length === 0) {
-      violations.push(`${context} lacks .j3- prefix in @layer ${layer}: ${selector}`);
+    if (classes.length === 0 && !inStyleRule) {
+      violations.push(`${context} lacks .j3- prefix in @layer ${layer}: ${selectorText}`);
     }
   }
 };
 
-const unescapeLeadingAtRuleNames = (css) => {
-  let out = "";
+const startsCustomPropertyDeclaration = (values, startIndex) => {
+  const first = values[startIndex];
+  if (!first || first.kind !== "token" || first.type !== Ident) return false;
+  if (!ident.decode(first.raw).startsWith("--")) return false;
+  let j = startIndex + 1;
+  while (j < values.length && isIgnored(values[j])) j += 1;
+  const second = values[j];
+  return Boolean(second && second.kind === "token" && second.type === Colon);
+};
+
+const walkStatements = (css, values, { layer, inStyleRule, layers, violations }) => {
   let i = 0;
-  while (i < css.length) {
-    const ch = css[i];
-    if (ch === "/" && css[i + 1] === "*") {
-      const next = consumeComment(css, i);
-      out += css.slice(i, next);
-      i = next;
+  while (i < values.length) {
+    const node = values[i];
+    if (
+      isIgnored(node) ||
+      (node.kind === "token" && (node.type === Semicolon || node.type === CDO || node.type === CDC))
+    ) {
+      i += 1;
       continue;
     }
-    if (ch === '"' || ch === "'") {
-      const next = consumeString(css, i);
-      out += css.slice(i, next);
-      i = next;
-      continue;
-    }
-    if (ch === "\\") {
-      const next = consumeEscape(css, i).next;
-      out += css.slice(i, next);
-      i = next;
-      continue;
-    }
-    if (ch === "@" && css[i + 1] === "\\" && !isNewline(css[i + 2])) {
-      const ident = consumeIdent(css, i + 1);
-      if (ident.value) {
-        out += `@${ident.value}`;
-        i = ident.next;
+
+    if (node.kind === "token" && node.type === AtKeyword) {
+      const atName = ident.decode(node.raw.slice(1)).toLowerCase();
+      i += 1;
+      const prelude = [];
+      let block = null;
+      while (i < values.length) {
+        const cur = values[i];
+        i += 1;
+        if (cur.kind === "token" && cur.type === Semicolon) break;
+        if (cur.kind === "block" && cur.openType === LeftCurlyBracket) {
+          block = cur;
+          break;
+        }
+        prelude.push(cur);
+      }
+
+      if (atName === "layer") {
+        if (!block) {
+          for (const part of splitByComma(prelude)) {
+            const name = parseLayerName(part);
+            if (name) {
+              const fullName = layer ? `${layer}.${name}` : name;
+              if (!layers.includes(fullName)) layers.push(fullName);
+            }
+          }
+        } else {
+          const name = parseLayerName(prelude);
+          let nextLayer = null;
+          if (name === "") {
+            nextLayer = layer;
+          } else if (name !== null) {
+            nextLayer = layer ? `${layer}.${name}` : name;
+            if (!layers.includes(nextLayer)) layers.push(nextLayer);
+          }
+          walkStatements(css, block.children, { layer: nextLayer, inStyleRule, layers, violations });
+        }
         continue;
       }
+
+      if (atName === "scope") {
+        if (!layer || !layer.startsWith("j3.")) {
+          violations.push(`unlayered @scope outside @layer j3.*: ${sliceValues(css, prelude)}`);
+        } else {
+          for (const selectorValues of extractScopeSelectorLists(prelude)) {
+            checkSelectorList(css, selectorValues, layer, violations, {
+              context: "@scope selector",
+              inStyleRule: false,
+            });
+          }
+        }
+        if (block) {
+          walkStatements(css, block.children, { layer, inStyleRule: false, layers, violations });
+        }
+        continue;
+      }
+
+      if (/keyframes$/i.test(atName)) {
+        continue;
+      }
+
+      if (block) {
+        walkStatements(css, block.children, { layer, inStyleRule, layers, violations });
+      }
+      continue;
     }
-    out += ch;
-    i += 1;
+
+    if (inStyleRule && startsCustomPropertyDeclaration(values, i)) {
+      while (i < values.length) {
+        const cur = values[i];
+        i += 1;
+        if (cur.kind === "token" && cur.type === Semicolon) break;
+      }
+      continue;
+    }
+
+    const prelude = [];
+    let block = null;
+    while (i < values.length) {
+      const cur = values[i];
+      i += 1;
+      if (cur.kind === "token" && cur.type === Semicolon) break;
+      if (cur.kind === "block" && cur.openType === LeftCurlyBracket) {
+        block = cur;
+        break;
+      }
+      prelude.push(cur);
+    }
+
+    if (block) {
+      if (!layer || !layer.startsWith("j3.")) {
+        violations.push(`unlayered rule outside @layer j3.*: ${sliceValues(css, prelude)}`);
+      } else {
+        checkSelectorList(css, prelude, layer, violations, { context: "selector", inStyleRule });
+      }
+      walkStatements(css, block.children, { layer, inStyleRule: true, layers, violations });
+    }
   }
-  return out;
 };
 
-const parseSourceCss = (css) => {
-  try {
-    return postcss.parse(css);
-  } catch (err) {
-    if (err?.name !== "CssSyntaxError") throw err;
-    try {
-      return postcss.parse(unescapeLeadingAtRuleNames(css));
-    } catch (retryErr) {
-      if (retryErr?.name !== "CssSyntaxError") throw retryErr;
-      return null;
-    }
-  }
-};
-
-const checkRules = (root, violations) => {
-  root.walkRules((rule) => {
-    if (rule.parent?.type === "atrule" && /keyframes$/i.test(rule.parent.name)) return;
-    const layer = enclosingLayer(rule);
-    if (!layer || !layer.startsWith("j3.")) {
-      violations.push(`unlayered rule outside @layer j3.*: ${rule.selector}`);
-      return;
-    }
-    checkSelectorList(rule.selector, layer, violations);
-  });
+const analyzeCss = (css) => {
+  const tokens = tokenizeCss(css);
+  const rootValues = parseComponentValues(tokens, { index: 0 });
+  const layers = [];
+  const violations = [];
+  walkStatements(css, rootValues, { layer: null, inStyleRule: false, layers, violations });
+  return { layers, violations: [...new Set(violations)] };
 };
 
 /* Validates a shipped @j3w1/ui stylesheet:
@@ -299,45 +348,9 @@ const checkRules = (root, violations) => {
    - Inside @layer j3.base and @layer j3.components (and any other non-token layer),
      every rule selector and @scope root/limit selector carries a .j3-* class token
      and no unprefixed class selector. */
-export const findPrefixViolations = (css) => {
-  const violations = [];
+export const findPrefixViolations = (css) => analyzeCss(css).violations;
 
-  const sourceRoot = parseSourceCss(css);
-  if (sourceRoot) checkRules(sourceRoot, violations);
-
-  const normalizedRoot = postcss.parse(normalizeCss(css));
-  checkRules(normalizedRoot, violations);
-
-  normalizedRoot.walkAtRules("scope", (atRule) => {
-    const params = atRule.params.trim();
-    const layer = enclosingLayer(atRule);
-    if (!layer || !layer.startsWith("j3.")) {
-      violations.push(`unlayered @scope outside @layer j3.*: ${params}`);
-      return;
-    }
-    for (const selectorList of extractScopeSelectorLists(params)) {
-      checkSelectorList(selectorList, layer, violations, "@scope selector");
-    }
-  });
-
-  return [...new Set(violations)];
-};
-
-const collectLayers = (css) => {
-  const root = postcss.parse(normalizeCss(css));
-  const layers = [];
-  root.walkAtRules("layer", (atRule) => {
-    if (!atRule.nodes) {
-      for (const name of atRule.params.split(",").map((s) => s.trim()).filter(Boolean)) {
-        if (!layers.includes(name)) layers.push(name);
-      }
-    } else {
-      const name = atRule.params.trim();
-      if (name && !layers.includes(name)) layers.push(name);
-    }
-  });
-  return layers;
-};
+const collectLayers = (css) => analyzeCss(css).layers;
 
 test("packages/ui/src/styles/index.css uses @layer j3.* in order, .j3- prefixes on every selector, inactive-window selection, and zero colour literals", async () => {
   const css = await readText("packages/ui/src/styles/index.css");
@@ -382,6 +395,23 @@ test(
       emptyForeignTokensViolations.some((v) => v.includes(".foreign")),
       "flags .foreign when empty-body rule is appended to dist/tokens.css",
     );
+
+    const escapedScopeSnippet =
+      "@layer j3.tokens { @\\73 cope (:root) { :root { --x: @\\3b foo; } } .foreign {} }";
+    for (const [label, baseCss] of [
+      ["dist/tokens.css", tokensCss],
+      ["dist/styles.css", stylesCss],
+    ]) {
+      const violations = findPrefixViolations(`${baseCss}\n${escapedScopeSnippet}\n`);
+      assert.ok(
+        violations.length > 0,
+        `rejects escaped @scope + custom-property + empty .foreign appended to ${label}`,
+      );
+      assert.ok(
+        violations.some((v) => v.includes(".foreign")),
+        `flags .foreign when escaped @scope + custom-property + empty .foreign is appended to ${label}`,
+      );
+    }
   },
 );
 
@@ -485,4 +515,74 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
     "allows .j3- prefixed @scope root and limit selectors",
   );
   assert.deepEqual(findPrefixViolations("@layer j3.tokens { :root { --x: 1; } } @layer j3.components { .j3-button:hover { color: var(--x); } }"), []);
+
+  // Issue #136 case 1: escaped at-keyword inside a custom-property value plus an empty unprefixed rule
+  const escapedCustomPropForeign = findPrefixViolations(
+    "@layer j3.tokens { @\\73 cope (:root) { :root { --x: @\\3b foo; } } .foreign {} }",
+  );
+  assert.ok(
+    escapedCustomPropForeign.length > 0,
+    "rejects empty .foreign after escaped @scope with escaped at-keyword in custom property",
+  );
+  assert.ok(
+    escapedCustomPropForeign.some((v) => v.includes(".foreign")),
+    "flags .foreign after escaped @scope with escaped at-keyword in custom property",
+  );
+
+  // Issue #136 case 2: valid CSS that previously false-positived
+  const uppercaseLayerCss = "@LAYER j3.components { .j3-button {} }";
+  assert.deepEqual(collectLayers(uppercaseLayerCss), ["j3.components"], "recognizes case-insensitive @LAYER");
+  assert.deepEqual(findPrefixViolations(uppercaseLayerCss), [], "allows valid empty .j3-button in uppercase @LAYER");
+  assert.deepEqual(
+    collectLayers("@LAYER j3.tokens, j3.base, j3.components;"),
+    EXPECTED_LAYERS,
+    "recognizes case-insensitive @LAYER statement list",
+  );
+  assert.deepEqual(
+    findPrefixViolations('@layer j3.tokens { [data-density = "compact"] { --x: 1; } }'),
+    [],
+    "allows whitespace around = in [data-density = \"compact\"] inside @layer j3.tokens",
+  );
+  assert.deepEqual(
+    findPrefixViolations(
+      '@layer j3.tokens { [data-profile = "default"] { --x: 1; } [data-density /* comment */ = "comfortable"] { --y: 2; } }',
+    ),
+    [],
+    "allows whitespace and comments around = in data-profile/data-density selectors inside @layer j3.tokens",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@layer j3.tokens { :root { --x: { .not-a-rule {} }; } }"),
+    [],
+    "does not treat braced custom-property values as nested rules",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@layer j3.components { .j3-button { &:hover { color: var(--x); } } }"),
+    [],
+    "allows nested &:hover inside a .j3- prefixed rule",
+  );
+
+  // Nested rules and escaped/nested @layer edge cases
+  assert.ok(
+    findPrefixViolations("@layer j3.components { .j3-button { .bad {} } }").some((v) => v.includes(".bad")),
+    "flags unprefixed nested rule inside .j3- rule",
+  );
+  assert.ok(
+    findPrefixViolations("@layer j3.components { .j3-button { @media (hover: hover) { .bad {} } } }").some((v) =>
+      v.includes(".bad"),
+    ),
+    "flags unprefixed rule inside @media nested in .j3- rule",
+  );
+  assert.ok(
+    findPrefixViolations("@\\6c ayer j3.components { .bad {} }").some((v) => v.includes(".bad")),
+    "flags unprefixed rule inside escaped @\\6c ayer",
+  );
+  assert.ok(
+    findPrefixViolations("@layer j3 { @layer components { .bad {} } }").some((v) => v.includes(".bad")),
+    "flags unprefixed rule inside nested @layer j3 { @layer components { ... } }",
+  );
+  assert.deepEqual(
+    findPrefixViolations("@layer j3 { @layer components { .j3-button {} } }"),
+    [],
+    "allows .j3- rule inside nested @layer j3 { @layer components { ... } }",
+  );
 });

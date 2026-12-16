@@ -204,6 +204,9 @@ importers:
       astro:
         specifier: 7.4.14
         version: 7.4.14(@astrojs/markdown-remark@7.3.10)(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
+      css-tree:
+        specifier: 3.2.1
+        version: 3.2.1
       es-module-lexer:
         specifier: 3.0.5
         version: 3.0.5
