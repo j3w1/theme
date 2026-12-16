@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { execFileSync } from "node:child_process";
+import { listFiles, readJson, readText, repoRoot, sha256 } from "../scripts/lib/fs.mjs";
+import { portTokenDigestGenerator } from "../scripts/lib/generators.mjs";
+import { buildPlan, parseOptions, PORTS } from "../scripts/lib/port-setup.mjs";
+
+test("all 9 ports carry the exact generated tokenDigest of exports/tokens.resolved.json", async () => {
+  const resolvedBytes = await readText("exports/tokens.resolved.json");
+  const expectedDigest = sha256(resolvedBytes);
+  const digests = await readJson("exports/digests.json");
+  assert.equal(digests.files["exports/tokens.resolved.json"], expectedDigest);
+
+  const portDirs = [...new Set((await listFiles("ports")).map((f) => f.split("/")[1]).filter((d) => d && !d.endsWith(".md")))].sort();
+  assert.deepEqual(portDirs, [...PORTS].sort());
+
+  for (const id of portDirs) {
+    const port = await readJson(`ports/${id}/port.json`);
+    assert.equal(port.tokenDigest, expectedDigest, `ports/${id}/port.json tokenDigest matches exports/tokens.resolved.json`);
+  }
+});
+
+test("portTokenDigestGenerator passes clean check and flags stale digests without writing", async () => {
+  const expectedDigest = sha256(await readText("exports/tokens.resolved.json"));
+  const clean = await portTokenDigestGenerator.run({ check: true, tokenDigest: expectedDigest });
+  assert.equal(clean.files.length, PORTS.length);
+  assert.deepEqual(clean.changed, []);
+
+  const stale = await portTokenDigestGenerator.run({ check: true, tokenDigest: "sha256-staleDigestForTestOnly000000000000000000=" });
+  assert.equal(stale.changed.length, PORTS.length);
+  for (const id of PORTS) {
+    assert.ok(stale.changed.includes(`ports/${id}/port.json`), `stale check flags ports/${id}/port.json`);
+  }
+});
+
+test("port-setup still refuses a stale tokenDigest", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "j3w1-stale-digest-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const write = (rel, text) => {
+    const full = path.join(root, rel);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, text);
+  };
+  const bytes = '{"fixture":"v5"}\n';
+  const digest = sha256(bytes);
+  write("exports/tokens.resolved.json", bytes);
+  write("exports/digests.json", JSON.stringify({ files: { "exports/tokens.resolved.json": digest } }));
+  write("package.json", '{"type":"module"}');
+  for (const id of PORTS) {
+    const port = JSON.parse(fs.readFileSync(path.join(repoRoot, `ports/${id}/port.json`), "utf8"));
+    port.tokenDigest = id === "warp" ? "sha256-staleDigestForTestOnly000000000000000000=" : digest;
+    write(`ports/${id}/port.json`, JSON.stringify(port));
+    for (const file of port.files) write(`ports/${id}/${file.path}`, "pinned\n");
+  }
+  const git = (args) => execFileSync("git", ["-C", root, ...args], { stdio: "pipe" }).toString().trim();
+  git(["init", "--quiet"]);
+  git(["add", "."]);
+  git(["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "init"]);
+
+  assert.throws(
+    () => buildPlan(parseOptions(["--ports", "warp", "--dry-run"]), { root, platform: "linux", home: root, env: process.env }),
+    /token digest is stale/,
+  );
+  const okPlan = buildPlan(parseOptions(["--ports", "ghostty", "--dry-run"]), { root, platform: "linux", home: root, env: process.env });
+  assert.equal(okPlan.targets[0].id, "ghostty");
+});
+
+test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom properties in @layer j3.tokens", async () => {
+  const resolved = (await readJson("exports/tokens.resolved.json")).profiles.default.tokens;
+  const css = await readText("exports/tokens.css");
+  assert.match(css, /^@layer j3\.tokens \{/m);
+
+  const rampTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.primitive.ramp."));
+  const brandTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.primitive.brand."));
+  const v5ColorTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.v5."));
+  assert.equal(rampTokens.length, 68);
+  assert.equal(brandTokens.length, 14);
+  assert.equal(v5ColorTokens.length, 111);
+
+  for (const [tokenPath, token] of rampTokens) {
+    const shortName = `--${tokenPath.slice("color.primitive.ramp.".length)}`;
+    assert.ok(css.includes(`${shortName}: ${token.css};`), `tokens.css exports ${shortName}`);
+  }
+  for (const [tokenPath, token] of v5ColorTokens) {
+    const shortName = `--${tokenPath.slice("color.v5.".length)}`;
+    if (token.aliasOf?.startsWith("color.primitive.ramp.")) {
+      const step = token.aliasOf.slice("color.primitive.ramp.".length);
+      assert.ok(css.includes(`${shortName}: var(--${step});`), `tokens.css aliases ${shortName} -> --${step}`);
+    } else {
+      assert.ok(css.includes(`${shortName}: ${token.css};`), `tokens.css exports brand ${shortName}`);
+    }
+  }
+  for (const shortVar of [
+    "--control-height: 24px;",
+    "--font-ui: 11.5px;",
+    "--motion-fast: 100ms;",
+    "--motion-regular: 140ms;",
+    "--motion-slow: 240ms;",
+    "--disabled-opacity: 0.38;",
+    "--mono: var(--font-mono), var(--font-cjk), monospace;",
+    "--hair: 1px;",
+    "--link-underline-width: var(--hair);",
+  ]) {
+    assert.ok(css.includes(shortVar), `tokens.css includes ${shortVar}`);
+  }
+  assert.match(css, /@media \(min-resolution: 2dppx\) \{\s*:root \{\s*--hair: 0\.5px;\s*\}\s*\}/);
+  assert.match(css, /@media \(min-resolution: 3dppx\) \{\s*:root \{\s*--hair: 0\.334px;\s*\}\s*\}/);
+});

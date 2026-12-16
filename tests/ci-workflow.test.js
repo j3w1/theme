@@ -21,6 +21,10 @@ test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on every 
     workflow.jobs.pack.steps.some((s) => s.run?.includes("tests/density-default.test.js")),
     "pack verifies the density-default contract against built packages/ui/dist/tokens.css",
   );
+  assert.ok(
+    workflow.jobs.pack.steps.some((s) => s.run?.includes("tests/css-prefix.test.js")),
+    "pack verifies the CSS prefix and layer contract against freshly built @j3w1/ui CSS",
+  );
   assert.deepEqual(workflow.jobs["clean-install-proof"].needs, ["pack"]);
   assert.ok(
     workflow.jobs["clean-install-proof"].steps.some((s) => s.run?.includes("scripts/verify-clean-install.mjs")),

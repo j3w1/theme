@@ -21,7 +21,7 @@
     "powertoys.inactive": "color.surface.raised",
     "powertoys.border": "color.border.control",
     "powertoys.number": "color.text.bright",
-    "font.family": "font.family.mono",
+    "font.family": "v5.type.mono",
     "terminal.ansi.0": "color.terminal.ansi.0",
     "terminal.ansi.1": "color.terminal.ansi.1",
     "terminal.ansi.2": "color.terminal.ansi.2",
@@ -642,43 +642,43 @@
         {
           "target": "TextBlock#DisplayName",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
           "target": "TextBlock#AppDisplayName",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
           "target": "TextBlock#PinnedListHeaderText",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
           "target": "TextBlock#AllListHeadingText",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
           "target": "TextBlock#UserTileNameText",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
           "target": "TextBlock#PlaceholderText",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
           "target": "TextBlock#RecommendedListHeaderText",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
@@ -1352,19 +1352,19 @@
         {
           "target": "TextBlock#NotificationsTextBlock",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
           "target": "Grid#GroupTitleGrid > TextBlock#Title",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
           "target": "Grid#ToastTitleBar > TextBlock#SenderName",
           "styles": {
-            "FontFamily": "font.family.mono"
+            "FontFamily": "v5.type.mono"
           }
         },
         {
@@ -2544,7 +2544,7 @@
       "SELECTION": "color.interaction.text-selection.bg",
       "SELECTION_TEXT": "color.interaction.text-selection.text",
       "SCROLLBAR": "color.interaction.scrollbar.thumb",
-      "FONT": "font.family.mono",
+      "FONT": "v5.type.mono",
       "CODE_BORDER": "color.border.control",
       "READING_SIZE": "font.size.reading",
       "READING_LINE": "font.line-height.reading",

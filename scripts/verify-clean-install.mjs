@@ -66,7 +66,10 @@ function readTarEntry(tarball, entry) {
 function assertDensityContract(tokensCss) {
   const root = postcss.parse(tokensCss);
   const declarationsOf = (...selectors) => {
-    const rule = root.nodes.find((node) => node.type === "rule" && selectors.every((s) => node.selectors.includes(s)));
+    let rule = null;
+    root.walkRules((node) => {
+      if (!rule && selectors.every((s) => node.selectors.includes(s))) rule = node;
+    });
     assert.ok(rule, `packed tokens.css missing rule for ${selectors.join(", ")}`);
     return Object.fromEntries(rule.nodes.filter((node) => node.type === "decl").map((decl) => [decl.prop, decl.value]));
   };

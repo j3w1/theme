@@ -194,6 +194,75 @@
     "space.4",
     "space.48",
     "space.8",
+    "v5.motion.busy-turn",
+    "v5.motion.collapse-time",
+    "v5.motion.copy-hold",
+    "v5.motion.expand-time",
+    "v5.motion.motion",
+    "v5.motion.motion-ease",
+    "v5.motion.motion-fast",
+    "v5.motion.motion-regular",
+    "v5.motion.motion-slow",
+    "v5.motion.progress-slide",
+    "v5.motion.quick",
+    "v5.motion.regular",
+    "v5.motion.rest-delay",
+    "v5.motion.slow",
+    "v5.size.arc-size",
+    "v5.size.bubble",
+    "v5.size.check-slot",
+    "v5.size.chip-height",
+    "v5.size.composer-radius",
+    "v5.size.control-height",
+    "v5.size.control-icon-gap",
+    "v5.size.control-padding",
+    "v5.size.expanded",
+    "v5.size.gap",
+    "v5.size.gutter",
+    "v5.size.hair",
+    "v5.size.icon-size",
+    "v5.size.indicator",
+    "v5.size.joined",
+    "v5.size.key-radius",
+    "v5.size.link-icon-gap",
+    "v5.size.link-underline-width",
+    "v5.size.option-height",
+    "v5.size.option-inset",
+    "v5.size.option-touch-height",
+    "v5.size.panel-padding",
+    "v5.size.progress-height",
+    "v5.size.space-10",
+    "v5.size.space-12",
+    "v5.size.space-16",
+    "v5.size.space-2",
+    "v5.size.space-20",
+    "v5.size.space-24",
+    "v5.size.space-4",
+    "v5.size.space-6",
+    "v5.size.space-8",
+    "v5.size.space-lg",
+    "v5.size.space-xl",
+    "v5.size.space-xs",
+    "v5.size.touch-size",
+    "v5.state.disabled-opacity",
+    "v5.type.font-caption",
+    "v5.type.font-cjk",
+    "v5.type.font-h1",
+    "v5.type.font-h2",
+    "v5.type.font-h3",
+    "v5.type.font-h4",
+    "v5.type.font-inline",
+    "v5.type.font-lead",
+    "v5.type.font-mono",
+    "v5.type.font-panel",
+    "v5.type.font-reading",
+    "v5.type.font-sans",
+    "v5.type.font-ui",
+    "v5.type.leading-heading",
+    "v5.type.leading-reading",
+    "v5.type.leading-ui",
+    "v5.type.measure",
+    "v5.type.mono",
     "z.canvas",
     "z.dialog",
     "z.drawer",
@@ -202,7 +271,7 @@
     "z.skip-link",
     "z.toast"
   ],
-  "usageDigest": "sha256-+tJo5NEUNbjzqR6kwA6r/BQZv45GRLSZ+gXfiJFr52M=",
+  "usageDigest": "sha256-MKGcKoS+Uexbg4zDnJX7ueB1O2IsYsf15yhOibpaACY=",
   "tokenDependencies": {
     "border.width.default": [],
     "border.width.emphasis": [],
@@ -661,6 +730,20 @@
     "color.primitive.blue.500": [],
     "color.primitive.blue.600": [],
     "color.primitive.blue.tint": [],
+    "color.primitive.brand.1688-brand": [],
+    "color.primitive.brand.alipay": [],
+    "color.primitive.brand.facebook": [],
+    "color.primitive.brand.instagram": [],
+    "color.primitive.brand.jd": [],
+    "color.primitive.brand.pinduoduo": [],
+    "color.primitive.brand.taobao": [],
+    "color.primitive.brand.telegram": [],
+    "color.primitive.brand.tiktok": [],
+    "color.primitive.brand.tmall": [],
+    "color.primitive.brand.wechat": [],
+    "color.primitive.brand.whatsapp": [],
+    "color.primitive.brand.xiaohongshu": [],
+    "color.primitive.brand.yape": [],
     "color.primitive.coral.700": [],
     "color.primitive.green.500": [],
     "color.primitive.green.600": [],
@@ -702,6 +785,74 @@
     "color.primitive.modern.violet": [],
     "color.primitive.paper.100": [],
     "color.primitive.paper.90": [],
+    "color.primitive.ramp.gold-0": [],
+    "color.primitive.ramp.gold-100": [],
+    "color.primitive.ramp.gold-150": [],
+    "color.primitive.ramp.gold-175": [],
+    "color.primitive.ramp.gold-200": [],
+    "color.primitive.ramp.gold-25": [],
+    "color.primitive.ramp.gold-50": [],
+    "color.primitive.ramp.green-0": [],
+    "color.primitive.ramp.green-100": [],
+    "color.primitive.ramp.green-150": [],
+    "color.primitive.ramp.green-200": [],
+    "color.primitive.ramp.green-25": [],
+    "color.primitive.ramp.green-250": [],
+    "color.primitive.ramp.green-50": [],
+    "color.primitive.ramp.red-0": [],
+    "color.primitive.ramp.red-100": [],
+    "color.primitive.ramp.red-150": [],
+    "color.primitive.ramp.red-200": [],
+    "color.primitive.ramp.red-250": [],
+    "color.primitive.ramp.red-300": [],
+    "color.primitive.ramp.red-350": [],
+    "color.primitive.ramp.red-400": [],
+    "color.primitive.ramp.red-50": [],
+    "color.primitive.ramp.red-600": [],
+    "color.primitive.ramp.red-75": [],
+    "color.primitive.ramp.rose-0": [],
+    "color.primitive.ramp.rose-100": [],
+    "color.primitive.ramp.rose-150": [],
+    "color.primitive.ramp.rose-200": [],
+    "color.primitive.ramp.rose-250": [],
+    "color.primitive.ramp.rose-300": [],
+    "color.primitive.ramp.rose-350": [],
+    "color.primitive.ramp.rose-400": [],
+    "color.primitive.ramp.rose-450": [],
+    "color.primitive.ramp.rose-50": [],
+    "color.primitive.ramp.rose-500": [],
+    "color.primitive.ramp.rose-550": [],
+    "color.primitive.ramp.rose-600": [],
+    "color.primitive.ramp.sky-0": [],
+    "color.primitive.ramp.sky-100": [],
+    "color.primitive.ramp.sky-150": [],
+    "color.primitive.ramp.sky-200": [],
+    "color.primitive.ramp.sky-225": [],
+    "color.primitive.ramp.sky-50": [],
+    "color.primitive.ramp.violet-0": [],
+    "color.primitive.ramp.violet-100": [],
+    "color.primitive.ramp.violet-150": [],
+    "color.primitive.ramp.violet-200": [],
+    "color.primitive.ramp.violet-50": [],
+    "color.primitive.ramp.wine-0": [],
+    "color.primitive.ramp.wine-100": [],
+    "color.primitive.ramp.wine-150": [],
+    "color.primitive.ramp.wine-200": [],
+    "color.primitive.ramp.wine-250": [],
+    "color.primitive.ramp.wine-300": [],
+    "color.primitive.ramp.wine-350": [],
+    "color.primitive.ramp.wine-375": [],
+    "color.primitive.ramp.wine-400": [],
+    "color.primitive.ramp.wine-425": [],
+    "color.primitive.ramp.wine-450": [],
+    "color.primitive.ramp.wine-50": [],
+    "color.primitive.ramp.wine-500": [],
+    "color.primitive.ramp.wine-550": [],
+    "color.primitive.ramp.wine-600": [],
+    "color.primitive.ramp.wine-625": [],
+    "color.primitive.ramp.wine-650": [],
+    "color.primitive.ramp.wine-700": [],
+    "color.primitive.ramp.wine-750": [],
     "color.primitive.red.100": [],
     "color.primitive.red.150": [],
     "color.primitive.red.200": [],
@@ -984,6 +1135,339 @@
     "color.text.subtle": [
       "color.primitive.rose.600"
     ],
+    "color.v5.1688-brand": [
+      "color.primitive.brand.1688-brand"
+    ],
+    "color.v5.accent": [
+      "color.primitive.ramp.red-250"
+    ],
+    "color.v5.active": [
+      "color.primitive.ramp.red-200"
+    ],
+    "color.v5.alipay": [
+      "color.primitive.brand.alipay"
+    ],
+    "color.v5.bright": [
+      "color.primitive.ramp.rose-500"
+    ],
+    "color.v5.callout-warning": [
+      "color.primitive.ramp.gold-200"
+    ],
+    "color.v5.canvas": [
+      "color.primitive.ramp.wine-0"
+    ],
+    "color.v5.cap": [
+      "color.primitive.ramp.wine-50"
+    ],
+    "color.v5.chip-remove": [
+      "color.primitive.ramp.red-600"
+    ],
+    "color.v5.code-line": [
+      "color.primitive.ramp.wine-500"
+    ],
+    "color.v5.code-surface": [
+      "color.primitive.ramp.wine-50"
+    ],
+    "color.v5.control": [
+      "color.primitive.ramp.red-150"
+    ],
+    "color.v5.danger": [
+      "color.primitive.ramp.red-350"
+    ],
+    "color.v5.diff-add": [
+      "color.primitive.ramp.green-25"
+    ],
+    "color.v5.diff-change": [
+      "color.primitive.ramp.gold-25"
+    ],
+    "color.v5.diff-remove": [
+      "color.primitive.ramp.wine-375"
+    ],
+    "color.v5.disabled-border": [
+      "color.primitive.ramp.wine-350"
+    ],
+    "color.v5.divider": [
+      "color.primitive.ramp.wine-350"
+    ],
+    "color.v5.divider-accent": [
+      "color.primitive.ramp.wine-625"
+    ],
+    "color.v5.divider-start": [
+      "color.primitive.ramp.wine-425"
+    ],
+    "color.v5.edge": [
+      "color.primitive.ramp.rose-100"
+    ],
+    "color.v5.ember": [
+      "color.primitive.ramp.rose-250"
+    ],
+    "color.v5.facebook": [
+      "color.primitive.brand.facebook"
+    ],
+    "color.v5.focus": [
+      "color.primitive.ramp.red-200"
+    ],
+    "color.v5.frame-hover": [
+      "color.primitive.ramp.wine-650"
+    ],
+    "color.v5.ghost-hover": [
+      "color.primitive.ramp.wine-100"
+    ],
+    "color.v5.gold": [
+      "color.primitive.ramp.gold-200"
+    ],
+    "color.v5.gold-line": [
+      "color.primitive.ramp.gold-50"
+    ],
+    "color.v5.gold-solid": [
+      "color.primitive.ramp.gold-100"
+    ],
+    "color.v5.gold-tint": [
+      "color.primitive.ramp.gold-0"
+    ],
+    "color.v5.green": [
+      "color.primitive.ramp.green-200"
+    ],
+    "color.v5.green-line": [
+      "color.primitive.ramp.green-50"
+    ],
+    "color.v5.green-solid": [
+      "color.primitive.ramp.green-100"
+    ],
+    "color.v5.green-tint": [
+      "color.primitive.ramp.green-0"
+    ],
+    "color.v5.hairline": [
+      "color.primitive.ramp.wine-250"
+    ],
+    "color.v5.header-separator": [
+      "color.primitive.ramp.wine-375"
+    ],
+    "color.v5.heading": [
+      "color.primitive.ramp.rose-600"
+    ],
+    "color.v5.hint": [
+      "color.primitive.ramp.rose-150"
+    ],
+    "color.v5.hover": [
+      "color.primitive.ramp.wine-100"
+    ],
+    "color.v5.inline-frame": [
+      "color.primitive.ramp.red-75"
+    ],
+    "color.v5.inline-tint": [
+      "color.primitive.ramp.wine-50"
+    ],
+    "color.v5.instagram": [
+      "color.primitive.brand.instagram"
+    ],
+    "color.v5.jd": [
+      "color.primitive.brand.jd"
+    ],
+    "color.v5.keyword": [
+      "color.primitive.ramp.rose-400"
+    ],
+    "color.v5.line": [
+      "color.primitive.ramp.wine-500"
+    ],
+    "color.v5.link": [
+      "color.primitive.ramp.red-250"
+    ],
+    "color.v5.message-own": [
+      "color.primitive.ramp.wine-200"
+    ],
+    "color.v5.money-in": [
+      "color.primitive.ramp.green-200"
+    ],
+    "color.v5.money-label": [
+      "color.primitive.ramp.rose-300"
+    ],
+    "color.v5.money-neutral": [
+      "color.primitive.ramp.rose-600"
+    ],
+    "color.v5.money-note": [
+      "color.primitive.ramp.rose-150"
+    ],
+    "color.v5.money-out": [
+      "color.primitive.ramp.red-300"
+    ],
+    "color.v5.money-out-fill": [
+      "color.primitive.ramp.red-200"
+    ],
+    "color.v5.muted": [
+      "color.primitive.ramp.rose-300"
+    ],
+    "color.v5.panel": [
+      "color.primitive.ramp.wine-200"
+    ],
+    "color.v5.pinduoduo": [
+      "color.primitive.brand.pinduoduo"
+    ],
+    "color.v5.primary": [
+      "color.primitive.ramp.wine-600"
+    ],
+    "color.v5.primary-hover": [
+      "color.primitive.ramp.wine-700"
+    ],
+    "color.v5.raised": [
+      "color.primitive.ramp.wine-50"
+    ],
+    "color.v5.red-line": [
+      "color.primitive.ramp.red-50"
+    ],
+    "color.v5.red-solid": [
+      "color.primitive.ramp.red-100"
+    ],
+    "color.v5.red-tint": [
+      "color.primitive.ramp.red-0"
+    ],
+    "color.v5.rose": [
+      "color.primitive.ramp.rose-350"
+    ],
+    "color.v5.search-hit": [
+      "color.primitive.ramp.gold-50"
+    ],
+    "color.v5.select": [
+      "color.primitive.ramp.wine-400"
+    ],
+    "color.v5.selected": [
+      "color.primitive.ramp.wine-150"
+    ],
+    "color.v5.selection": [
+      "color.primitive.ramp.wine-450"
+    ],
+    "color.v5.selection-inactive": [
+      "color.primitive.ramp.wine-400"
+    ],
+    "color.v5.sky": [
+      "color.primitive.ramp.sky-200"
+    ],
+    "color.v5.sky-line": [
+      "color.primitive.ramp.sky-50"
+    ],
+    "color.v5.sky-solid": [
+      "color.primitive.ramp.sky-100"
+    ],
+    "color.v5.sky-tint": [
+      "color.primitive.ramp.sky-0"
+    ],
+    "color.v5.status-danger": [
+      "color.primitive.ramp.red-400"
+    ],
+    "color.v5.status-info": [
+      "color.primitive.ramp.sky-225"
+    ],
+    "color.v5.status-ok": [
+      "color.primitive.ramp.green-150"
+    ],
+    "color.v5.status-quiet": [
+      "color.primitive.ramp.rose-450"
+    ],
+    "color.v5.status-violet": [
+      "color.primitive.ramp.violet-150"
+    ],
+    "color.v5.status-warn": [
+      "color.primitive.ramp.gold-175"
+    ],
+    "color.v5.string": [
+      "color.primitive.ramp.green-250"
+    ],
+    "color.v5.structure": [
+      "color.primitive.ramp.wine-550"
+    ],
+    "color.v5.subtle": [
+      "color.primitive.ramp.rose-200"
+    ],
+    "color.v5.surface": [
+      "color.primitive.ramp.wine-0"
+    ],
+    "color.v5.syntax-bracket": [
+      "color.primitive.ramp.red-250"
+    ],
+    "color.v5.syntax-comment": [
+      "color.primitive.ramp.rose-150"
+    ],
+    "color.v5.syntax-function": [
+      "color.primitive.ramp.sky-200"
+    ],
+    "color.v5.syntax-keyword": [
+      "color.primitive.ramp.rose-250"
+    ],
+    "color.v5.syntax-number": [
+      "color.primitive.ramp.gold-200"
+    ],
+    "color.v5.syntax-operator": [
+      "color.primitive.ramp.rose-300"
+    ],
+    "color.v5.syntax-plain": [
+      "color.primitive.ramp.rose-450"
+    ],
+    "color.v5.syntax-property": [
+      "color.primitive.ramp.rose-500"
+    ],
+    "color.v5.syntax-punctuation": [
+      "color.primitive.ramp.rose-300"
+    ],
+    "color.v5.syntax-string": [
+      "color.primitive.ramp.green-250"
+    ],
+    "color.v5.syntax-tag": [
+      "color.primitive.ramp.red-300"
+    ],
+    "color.v5.syntax-type": [
+      "color.primitive.ramp.violet-200"
+    ],
+    "color.v5.taobao": [
+      "color.primitive.brand.taobao"
+    ],
+    "color.v5.telegram": [
+      "color.primitive.brand.telegram"
+    ],
+    "color.v5.text": [
+      "color.primitive.ramp.rose-350"
+    ],
+    "color.v5.thumb-expanded": [
+      "color.primitive.ramp.wine-750"
+    ],
+    "color.v5.thumb-indicator": [
+      "color.primitive.ramp.red-150"
+    ],
+    "color.v5.tiktok": [
+      "color.primitive.brand.tiktok"
+    ],
+    "color.v5.tmall": [
+      "color.primitive.brand.tmall"
+    ],
+    "color.v5.track": [
+      "color.primitive.ramp.wine-300"
+    ],
+    "color.v5.violet": [
+      "color.primitive.ramp.violet-200"
+    ],
+    "color.v5.violet-line": [
+      "color.primitive.ramp.violet-50"
+    ],
+    "color.v5.violet-solid": [
+      "color.primitive.ramp.violet-100"
+    ],
+    "color.v5.violet-tint": [
+      "color.primitive.ramp.violet-0"
+    ],
+    "color.v5.wechat": [
+      "color.primitive.brand.wechat"
+    ],
+    "color.v5.whatsapp": [
+      "color.primitive.brand.whatsapp"
+    ],
+    "color.v5.xiaohongshu": [
+      "color.primitive.brand.xiaohongshu"
+    ],
+    "color.v5.yape": [
+      "color.primitive.brand.yape"
+    ],
+    "color.v5.zebra": [
+      "color.primitive.ramp.wine-100"
+    ],
     "density.comfortable.control-height": [],
     "density.comfortable.control-padding-x": [],
     "density.comfortable.gap": [],
@@ -1062,6 +1546,83 @@
     "space.4": [],
     "space.48": [],
     "space.8": [],
+    "v5.motion.busy-turn": [],
+    "v5.motion.collapse-time": [],
+    "v5.motion.copy-hold": [],
+    "v5.motion.expand-time": [],
+    "v5.motion.motion": [
+      "v5.motion.motion-regular"
+    ],
+    "v5.motion.motion-ease": [],
+    "v5.motion.motion-fast": [],
+    "v5.motion.motion-regular": [],
+    "v5.motion.motion-slow": [],
+    "v5.motion.progress-slide": [],
+    "v5.motion.quick": [
+      "v5.motion.motion-fast"
+    ],
+    "v5.motion.regular": [
+      "v5.motion.motion-regular"
+    ],
+    "v5.motion.rest-delay": [],
+    "v5.motion.slow": [
+      "v5.motion.motion-slow"
+    ],
+    "v5.size.arc-size": [],
+    "v5.size.bubble": [],
+    "v5.size.check-slot": [],
+    "v5.size.chip-height": [],
+    "v5.size.composer-radius": [],
+    "v5.size.control-height": [],
+    "v5.size.control-icon-gap": [],
+    "v5.size.control-padding": [],
+    "v5.size.expanded": [],
+    "v5.size.gap": [],
+    "v5.size.gutter": [],
+    "v5.size.hair": [],
+    "v5.size.icon-size": [],
+    "v5.size.indicator": [],
+    "v5.size.joined": [],
+    "v5.size.key-radius": [],
+    "v5.size.link-icon-gap": [],
+    "v5.size.link-underline-width": [],
+    "v5.size.option-height": [],
+    "v5.size.option-inset": [],
+    "v5.size.option-touch-height": [],
+    "v5.size.panel-padding": [],
+    "v5.size.progress-height": [],
+    "v5.size.space-10": [],
+    "v5.size.space-12": [],
+    "v5.size.space-16": [],
+    "v5.size.space-2": [],
+    "v5.size.space-20": [],
+    "v5.size.space-24": [],
+    "v5.size.space-4": [],
+    "v5.size.space-6": [],
+    "v5.size.space-8": [],
+    "v5.size.space-lg": [],
+    "v5.size.space-xl": [],
+    "v5.size.space-xs": [],
+    "v5.size.touch-size": [],
+    "v5.state.disabled-opacity": [],
+    "v5.type.font-caption": [],
+    "v5.type.font-cjk": [],
+    "v5.type.font-h1": [],
+    "v5.type.font-h2": [],
+    "v5.type.font-h3": [],
+    "v5.type.font-h4": [],
+    "v5.type.font-inline": [],
+    "v5.type.font-lead": [],
+    "v5.type.font-mono": [],
+    "v5.type.font-panel": [],
+    "v5.type.font-reading": [],
+    "v5.type.font-sans": [],
+    "v5.type.font-ui": [],
+    "v5.type.leading-heading": [],
+    "v5.type.leading-reading": [],
+    "v5.type.leading-ui": [],
+    "v5.type.measure": [],
+    "v5.type.mono": [],
     "z.canvas": [],
     "z.dialog": [],
     "z.drawer": [],
@@ -1072,82 +1633,82 @@
   },
   "files": {
     "agents/consume.md": "sha256-OGqXCriIANR8yVxIAyf1my/mzGwvrSq33sx1BU97RAw=",
-    "exports/components/admin-form.json": "sha256-0cr8Vi44qjgmtvnYzyCOjtH6Fu9eDPCYMqtv0ZlFq5w=",
-    "exports/components/alert.json": "sha256-bDQGvyBTrEkQLYYywpaTh9sHSpllp3e9UTYjPQs58nU=",
-    "exports/components/avatar.json": "sha256-JUmwKrsPCHohbpWL7NsbvxeTDl0xq6Nco0mKuAl+Cc4=",
-    "exports/components/badge.json": "sha256-cXb2wocUPJnnS8aqRwnZ8iqFrB/+GDCqsV5T31AiDyc=",
-    "exports/components/breadcrumbs.json": "sha256-btv5+WugbD6PLdVo83XjkxtD3SU6HDRHFJFkc3Zrulc=",
-    "exports/components/button-group.json": "sha256-0p4bjftKT3N0MEtYx0qRSw/V96XGBHsAvKnW0CawlDA=",
-    "exports/components/button.json": "sha256-dYvZMRNDjwWsIYk6MVKju2UgkJBb4iQaX0sVXKEeYKI=",
-    "exports/components/card.json": "sha256-2KB8Yk2PO0S8b2uyzqKNr9D/RiqtprqtO4mGe4qtMiw=",
-    "exports/components/chart.json": "sha256-r/UpuYzzNcdNjzAlBkFqs2B11lvpEuJKYGmLN0+dtqU=",
-    "exports/components/checkbox.json": "sha256-8CKtwrR+tWB+CDDlkb8TkE1F+pWJ2MaPYhnMm2IiceI=",
-    "exports/components/chip.json": "sha256-tLKmWDkyzVvE/mucLOD/OCpKsdStA6rI22eAyXLfG6w=",
-    "exports/components/code-editor.json": "sha256-XWCjBbX6Xb8IPiBY8/BYh8i2jvGd102vJ328jRbBiOI=",
-    "exports/components/combobox.json": "sha256-OTsmjGIQCqYfoeBjmYahILjCd/QUaa+YUsjt3FCSZxI=",
-    "exports/components/command-palette.json": "sha256-c+5YPSAPzcac8DlGjLNIgCVb+Fjfblvn5w8wzxERaSI=",
-    "exports/components/compact-dashboard.json": "sha256-YAfZPFzu7o5DxY4bIJZ03uXRhh2c/CUUn8AJ1EEXJEw=",
-    "exports/components/data-table.json": "sha256-seHsBivyxPpwsPpct3y+qYuZS6WUpAQmITYJd6KGL0E=",
-    "exports/components/date-picker.json": "sha256-lXsgNCRDldgcjdoTEc+sgymeOXlqzpIBh5Td5MmHzHk=",
-    "exports/components/description-list.json": "sha256-46J8MOCixK0dswAZnTpw2L3hQHOwMU76GkrHOp8qWg8=",
-    "exports/components/diagnostics.json": "sha256-OLxZMcNqErerc36PMkPtyw4WtspAiT7bxXqELuEx/Co=",
-    "exports/components/dialog.json": "sha256-T8+0A5Qzls4cx7LQxRvFbYBQU2tue7E8b8wOJSPm9sY=",
-    "exports/components/diff-view.json": "sha256-KvyAYRSS7gjhoK4nGzWabjO14rW4RxZEYDCOh61PogI=",
-    "exports/components/disclosure.json": "sha256-XGoyvMNI1xS2ZxraMEQqDM/eptDTVwa12eWK50sJYTI=",
-    "exports/components/drawer.json": "sha256-glkKu1ivUnCUSqD39RTpmxL+YwdbgNU/nYjwYmmtgUk=",
-    "exports/components/editor-search.json": "sha256-jt7l+Sv2M5TOZ5Z/g0+Gvje+eHZ2MqMc/2aa+FT+Y5Q=",
-    "exports/components/empty-state.json": "sha256-r6+Uv4oqUXz9w/qVrY2r51MFoHqnfd24BzZUhGdjXuU=",
-    "exports/components/error-state.json": "sha256-x+OA/cXijmzr5LAiYxk94DXLCuDWf6oqKxZi5EnUzqg=",
-    "exports/components/field.json": "sha256-qftD8BnImzBxrS8NuFyHjweapt8bB2J0wf2oAHvaQ6c=",
-    "exports/components/fieldset.json": "sha256-oZjqY2Z3Up1ncx2HWk7pTp0NhYS4RXBU/HPtlIq7zvM=",
-    "exports/components/file-browser.json": "sha256-0/0NpyQ45ysXIFJqQcZHU+bq+okGpBCdj+pCihoSnNM=",
-    "exports/components/file-input.json": "sha256-33Vang1AcLVHf4tyHjwe0zu8HDmbaSEPcgvFOL3Yjvg=",
-    "exports/components/filterable-table.json": "sha256-HEn5Rjax+B62SeY28nwYuLL4YhoD/JS4hZGv/wl89R4=",
-    "exports/components/form-builder.json": "sha256-SIVGeYEWMSQW8e72jtSjLp1kpK5STI3hhO96h0BczxY=",
-    "exports/components/i3-window-frame.json": "sha256-+l1NMMOxorMf1WDoDnS2oOit0EpMwXwVDqm6+eKnhMo=",
-    "exports/components/icon-button.json": "sha256-zyhLgd5pSgh0mHp0LIvHajUek9AP+zbc6fB0NxyGJfQ=",
-    "exports/components/kbd.json": "sha256-jXPk0/uAEBuOS4u45Z7VlUm8TgijxtwzJveJi0l668o=",
-    "exports/components/link.json": "sha256-IlKON80W9VXzkwDPNDUctEMp+LG+ZeQOmh4HXu5llqI=",
-    "exports/components/list.json": "sha256-ovk4zp08DkAkmh7EP8aanf/CbxAT8vgDWEEYiriH56g=",
-    "exports/components/loading-indicator.json": "sha256-Atnp47RP4ycVul8slXpROxL7iLqk2rOCy/ffjs34B3g=",
-    "exports/components/menu.json": "sha256-uFq+5ZQ/kJbjwRufuXqFeS9IJJVhqW0v6fSFkoflcus=",
-    "exports/components/multiselect.json": "sha256-ZjUKAt24ptBCos9SpTmHoYzfeEV8SxPwlKbV1CC3JLg=",
-    "exports/components/number-field.json": "sha256-rPhhODH6OtrFzxIwP2/lzxHt+SgFNtsrS10l2KOpaHs=",
-    "exports/components/pagination.json": "sha256-kc4a4DzcdYzU+PqAylExxHwxPB38jt5LNr8W11/Gr70=",
-    "exports/components/popover.json": "sha256-anfhcPj4BEpBA9CzuuneIEevvkKdhF7QGjGAQCJeP+g=",
-    "exports/components/progress.json": "sha256-6aArOghp/3cE49aqLgv+CAhnu1lq7G3dPyOUDJ49IQ8=",
-    "exports/components/radio-group.json": "sha256-hYhf7zBT3SWV+Q5aaUS9t1BZm7P1IjI85rpoV6hG49Q=",
-    "exports/components/range.json": "sha256-DGaRuJXfgK2YiTriHwI0HUVtiXT/Bp7J+azTf99X/m4=",
-    "exports/components/repeater.json": "sha256-P8MogPNUTeeow7iTPhnyh4XCSwMFJrKH+BbZJG4Dfpw=",
-    "exports/components/scrollbar.json": "sha256-uCbRZFLk/ZPucSc7CS3Ir4Ph9ur8Hef9+ZOvKjtOl34=",
-    "exports/components/search-field.json": "sha256-YY02feKQS2Ig1Ru0ZOuAx0KC7kCH3qaJZA/0bw/wQWY=",
-    "exports/components/segmented-control.json": "sha256-hYWY5ka+Y0A+0lriWiqQuVTJI5S+t+rxQxp8LFEFkI4=",
-    "exports/components/select.json": "sha256-Xe9w9klCsNlx/ILE7quZqLL1J1VwhgAcdo3jS6+hUJM=",
-    "exports/components/settings-panel.json": "sha256-hGGKe1r6JTUGm5wqF9b0Go9n2hI+S+W+Df4Y1QQcbRM=",
-    "exports/components/sidebar-nav.json": "sha256-feYpoRYVumY1HUMPfj6UgNKnTKaTq7R+5AncefZ5x/8=",
-    "exports/components/skeleton.json": "sha256-cf7HPlYpdxpNY4TZ2xuNerut2zQP8CY4mcW0NgLhjvg=",
-    "exports/components/skip-link.json": "sha256-7uV3cJtCmDZFIFEZPWuDa2fAoYE5NvlPx72wpWUa1mU=",
-    "exports/components/switch.json": "sha256-FYjQAug/N8QqjoeA+ePZMNVCNo8pzzghH0Nkpf8f1C8=",
-    "exports/components/table.json": "sha256-MnlMKp1bJCAY9QMpN6VE+VfZKpNA55zBPBmtNg1vWww=",
-    "exports/components/tabs.json": "sha256-MKO0i7kirv8Xbe4cDaHTnZ7ggTe5DqiFVV15mnM20IU=",
-    "exports/components/terminal.json": "sha256-y9p6fvEnRT8EslWg1DKJZnRhh23D8fTbF3BFsX+Zmm8=",
-    "exports/components/text-field.json": "sha256-PIEEOechznvauCXS4YzR8J4x7Zucp3t2GSAroL2BJPA=",
-    "exports/components/textarea.json": "sha256-ekwJzMyJ8T+liCt3FHBLJvK6gVY8/twlK8HKMNzbnJA=",
-    "exports/components/time-picker.json": "sha256-ZIADaYqW+yoTnL1XjuIpAP+eZSuQTcgxw+fZdjnvrO0=",
-    "exports/components/timeline.json": "sha256-uCkPtSK2o3Sm1rq8HpA+WZB70BXbV9kQw560VU2aXwM=",
-    "exports/components/toast.json": "sha256-/BINAGOVyIEs8qqN5IzQYm2AzIjiqNwt/OvVeDbuAWk=",
-    "exports/components/toolbar.json": "sha256-CVuh1ISoMbpLUqxojcHpQFc73tx5y1ak1dRSwXFqDdk=",
-    "exports/components/tooltip.json": "sha256-JWRg7Md8OJB5uiod/Ma+Q3nZZITxtKHb2M3Beff4DrM=",
-    "exports/components/tree.json": "sha256-Z+dlyhseYgz5ekE/5tyZ9xGZzCco6STeC0tP1o0CNas=",
-    "exports/components/wizard.json": "sha256-FnUv3/cPgoevEmVIKn+EBFDnEDv9dYmekuBbQejl8yo=",
-    "exports/port-capabilities.json": "sha256-41VVEwYYZDmS7kGRFUjjO4fUJrjUYxGd58Z3JnHd5J0=",
+    "exports/components/admin-form.json": "sha256-qhK4X3rObmu2zuKRP3tuT/3Dtb9aH1JvC2FG8MRdKRI=",
+    "exports/components/alert.json": "sha256-Gk6WAUQV5fqmXiapaR8MvKStdAxeJw5Hchh32Nu/ChM=",
+    "exports/components/avatar.json": "sha256-NCbItdnhx+06gMZpnvhrszBiPHKIrZuBwrA/9zF4cE4=",
+    "exports/components/badge.json": "sha256-qUub9VVi/mtap5DwOvhiALHkHpzD5YissRXt0uijJyY=",
+    "exports/components/breadcrumbs.json": "sha256-Fq3ZR3PfC9DMdev6l1oimMqlrUwPQuJl4tDVduojm/o=",
+    "exports/components/button-group.json": "sha256-UlYFBA1724DtFpQHn5Gdi1NB8kuIW/jWXgGYvh5Kz4U=",
+    "exports/components/button.json": "sha256-bP7lD4Fnw4jeP/gfIYBkZsPBA3OEe6HDn3RpNnwn84Q=",
+    "exports/components/card.json": "sha256-9FV1APxJniGfvgeIGVEJyS7bvbED5zNprauIhXvVAQ0=",
+    "exports/components/chart.json": "sha256-05mQlGWQC7cScN5gdEvwDiSBeMIDh3e87GQ+izUojpM=",
+    "exports/components/checkbox.json": "sha256-BbPQz/F7dZSjW8dY21f9+EFCVEPi+VPrbCPoyI9EvnQ=",
+    "exports/components/chip.json": "sha256-5xRLyZW+hpdhxrw6DMBum+VE9ekE1SX03t7+MINDE34=",
+    "exports/components/code-editor.json": "sha256-HNs9mXBMijfmRAc35e5bdAsp7rE6fKLR2p2q4L/6tv0=",
+    "exports/components/combobox.json": "sha256-L+aeGWfTxF+xqLb8JoxtqgKugoZxCVHc0DdtGrgpV/M=",
+    "exports/components/command-palette.json": "sha256-k0F2rGXL0suohLIQDAB7EQkXAV3s9xKoUSaApPx5w9Y=",
+    "exports/components/compact-dashboard.json": "sha256-8Vw7yVDpW1D1gc0yylEXJZwYd0k9zeoF7c4QyxTTVG8=",
+    "exports/components/data-table.json": "sha256-D76ZMkIlK9cwuvRzqigMUJr8xKt5Xdfg4xrKILnzYaw=",
+    "exports/components/date-picker.json": "sha256-7un7sxfdxlgxsDcvpV7ABt5yHkPerfbX7Xb1oVO8NXE=",
+    "exports/components/description-list.json": "sha256-DKM8zr02g5aEtaKHHqbGfCyQ8TwiPRR6/9TyDZLhoHE=",
+    "exports/components/diagnostics.json": "sha256-XDcNw/7xGdJ8rTb4tFgiSBzagz/W6/e6Z1XHRkOUsAU=",
+    "exports/components/dialog.json": "sha256-x6joJnUK2LSypMMUVRORNIC5TVo7BBEqu1WjqLslKSA=",
+    "exports/components/diff-view.json": "sha256-VmK+8HS+i25+gB35MeOyHtPQSCU62TKvtq27EqmPeXk=",
+    "exports/components/disclosure.json": "sha256-Irr+4LUTeGJ7YQkGudU9ywULn12TDpLLGMLKp6X9J6Y=",
+    "exports/components/drawer.json": "sha256-2h4VqkFrn5RNrSewdvYv0+N8GMCCnchmpoIMBa1ke/8=",
+    "exports/components/editor-search.json": "sha256-GBqFVBcQDy0PIHKMAyJbsLRQA4KSFFW1j0U117X7QpE=",
+    "exports/components/empty-state.json": "sha256-DTpK6kA34XSUyZqqWozLeR0oWUAPT4Htj4u/F/vTEX0=",
+    "exports/components/error-state.json": "sha256-XFCj6Ky3pkRvc6hhflLC7EPOwG7x/wCMNMzlq8sRsCE=",
+    "exports/components/field.json": "sha256-XS4az2zJeZEGvRozWfQaUn5BpE0QXaSdT+7xp0/pFm0=",
+    "exports/components/fieldset.json": "sha256-bZk7ZaEo84SCIYLlIGwJYjDs95nogSbCe9T4Cqg5ZW0=",
+    "exports/components/file-browser.json": "sha256-rvP0LOxnn1sVzb7cGy0O0/WOAP+3OtAIJMIqsQYrYvk=",
+    "exports/components/file-input.json": "sha256-1xAq6Ngxm1CPPagOjSTukguZA/JIzX7LsQIL7HweRZE=",
+    "exports/components/filterable-table.json": "sha256-m55ODNVjtlG1ncP6Sbzs+zMvsr4fAXRbuIwLEoOinXg=",
+    "exports/components/form-builder.json": "sha256-euKkc4WziaHgUglebd3CAhHCvr6nS9yrem1RRK2wtpc=",
+    "exports/components/i3-window-frame.json": "sha256-jBwb0SuY/bDGULDAneFnSwlob85YtsoD/f31qe2Z3CA=",
+    "exports/components/icon-button.json": "sha256-oqRPbcajOg/LfXnp1oopkTl14upOraL3MYPhLoy5OS0=",
+    "exports/components/kbd.json": "sha256-YzMNS3M4PE4mb4cSZl4bLSyB+ompXXV1XQKfIIhCV5I=",
+    "exports/components/link.json": "sha256-aHjPTJNwOrDeav1XqrQlSdQN5LF35sEQ3gTl8aurDnM=",
+    "exports/components/list.json": "sha256-XAtTjdIB77o5ppu+Y6JMhfIQC4+UOxoSotgfStvG3+8=",
+    "exports/components/loading-indicator.json": "sha256-0tILT5ALQV22UE+dMB4qBQKH8BEnbp/kP1ErGk0nPYo=",
+    "exports/components/menu.json": "sha256-1FNiWQhIHQBk7mDrmyWr1ocs6EisSTzr7gOllwDWTTU=",
+    "exports/components/multiselect.json": "sha256-lEyIrxRAR/G88BUDmQNVJFLONF3KZAeLYVPLwIS+gUo=",
+    "exports/components/number-field.json": "sha256-8TuKwdhqG3yOervX8X8YZ9iDewnnODE/3biw/2UNayE=",
+    "exports/components/pagination.json": "sha256-7apG5v1hh/qWZ+pbpSmsjmisEcaZN+VNz/wlDFXCamk=",
+    "exports/components/popover.json": "sha256-2/9Z/fBOCxtyLsuAgO+KgNeF0VWDsUI9cDxmQsM7fH0=",
+    "exports/components/progress.json": "sha256-eT6vgK+tlSXMTI/YBE3CadsGu34kOQjOpJL2Ipk0cYM=",
+    "exports/components/radio-group.json": "sha256-2k/DELoYUV7r4Al7gVznvGmV8ezAniCI44NyTDkszRU=",
+    "exports/components/range.json": "sha256-Fwkj0/neQE9HP2DfkPHRrBgUDEOAwag404YYe2lmYR0=",
+    "exports/components/repeater.json": "sha256-bceWf334nR0/YnFYaPu+F69rFb+mE83nsClKRrnaAdQ=",
+    "exports/components/scrollbar.json": "sha256-kuIKT+yUicSolag6IwsXBWs7zFObObL82xLXFr33bPg=",
+    "exports/components/search-field.json": "sha256-GyOZ0/gsArZ5/JnxQjx8whLulLhcWtbTMSk366JoMys=",
+    "exports/components/segmented-control.json": "sha256-uChBN3oKINI6h2ybpZNatot7wv/icZwfrAdLanqs0nw=",
+    "exports/components/select.json": "sha256-9LWnPgsDNNij1mgSS7HRh97O4D6CjGj8pXVfryAmjvU=",
+    "exports/components/settings-panel.json": "sha256-dbCZkNOHpm5hqJdlqw6WUbBDXs2xEjn9NIEjdkVuhxA=",
+    "exports/components/sidebar-nav.json": "sha256-i9wUcksK7rKfAx8WgvsSq1QWBRtieoDWFxCRj83Pn5Q=",
+    "exports/components/skeleton.json": "sha256-QPmNaB/B4AiZqQngLQ0VPPz25Mqy5Pp4cKP7ni8ECZs=",
+    "exports/components/skip-link.json": "sha256-LFSG7FzTKTM+s7UHklF66GemGPiWnPBjagqh9L6nyIY=",
+    "exports/components/switch.json": "sha256-vprpq1ePesB7KI5Qs8Mq1Y4NGb2NSQADod7PdUYIxAQ=",
+    "exports/components/table.json": "sha256-HlMgKnAbTzXj9vRyO3/ddyWVErlL5aTWGOMHMNC+NDk=",
+    "exports/components/tabs.json": "sha256-E6cJhL8KT1LOttyQYeztjZbBNHwneK6wdTOcHSm2TyY=",
+    "exports/components/terminal.json": "sha256-gEWlbQwh7asGIgLrCZd92yWbZ20WDY6anISbT2pMrgg=",
+    "exports/components/text-field.json": "sha256-cE8rFpAmZq5+qixvkypyzq1UtQmesbCWgTb2FqBiZHA=",
+    "exports/components/textarea.json": "sha256-fRdxJlLaC8TWkpbsP7nM9j8X+OFE22pf01vsq17wya8=",
+    "exports/components/time-picker.json": "sha256-pMnP7g37hl9GikifPOVPZrY/wXa7bXUFgr03mc4hUp0=",
+    "exports/components/timeline.json": "sha256-a9kCe5MdxjdgvW8/3ZXCrdV5cly+AElsVzH8zV0rXGQ=",
+    "exports/components/toast.json": "sha256-u3OeY1aeveKnXjLwcJeKWgFuXt+nbXgXhuSVDf1c4KU=",
+    "exports/components/toolbar.json": "sha256-ywzu8UCtCEWxLqP1l0k0HOZ3Z6MzfOFDSOCf2poVfeg=",
+    "exports/components/tooltip.json": "sha256-PCbAD3Y07x+EpzpPR7z8R1oTjaLT9Jn2m8n4c6gVCns=",
+    "exports/components/tree.json": "sha256-DkBxfBqJh8BTZwp8U+j3HUq4UDQWhbA/Nm3zBVR3mvI=",
+    "exports/components/wizard.json": "sha256-pAdM0KlIL2bCgnClFFv+PBOJEsGc/CzSrrH2bMyyJaE=",
+    "exports/port-capabilities.json": "sha256-3j1u0LI+SeuC2sCDYJzvZsh7j+mhHg41OQWuxoJ9VWo=",
     "exports/recipes/button/component.css": "sha256-fO1HSQ+wy0Zku8pqVotCypnOH+iDz8SAX9GxMspxA8U=",
     "exports/recipes/button/example.html": "sha256-4B2wGJr9wcM4Gd8XDvQQ/HklBVFzgFCQFhj/6f6IG+8=",
     "exports/recipes/button/foundation.css": "sha256-jm66ZdmdAhTyMVQIMKhzVZZm/NhB5ZbLq8g3UASzy98=",
     "exports/recipes/button/LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "exports/recipes/button/manifest.json": "sha256-pzwoJ5sa6TotOS5qqjmoxsm8KBeUudX90P/GlnmOAbU=",
+    "exports/recipes/button/manifest.json": "sha256-2QrJphcOuiXJz6NTvsPR64ClQV3wJSDT6Le88Vjt1Lk=",
     "exports/recipes/button/markup.html": "sha256-be2Beb08aKEqIKaDsxTq8IJdSdfNPJyWS2M5aav7R7k=",
-    "exports/recipes/button/README.md": "sha256-0KUivyF3KqjBSwAo9FvI5kiq1ZbhaPeR9C/kTjOKfx8=",
+    "exports/recipes/button/README.md": "sha256-dLJPzuQaytiubFUVA1un9+IOV+RwTrCwmA0I1a9nBq4=",
     "exports/recipes/button/template.html": "sha256-FfylFZ+qzMUFxQKnIdqJiYmC8p4F+cNxK8BJSTo8XU8=",
     "exports/recipes/button/tokens.css": "sha256-SSjGE97CwWJEj0dJ9y2dRWEXflWTkktp6jlzLppQ+AM=",
     "exports/recipes/button/two-instances.html": "sha256-tS6QJLEu6eRMhPcmwvyr0yKxzCsY6Eml3qkm8TlmTL0=",
@@ -1155,9 +1716,9 @@
     "exports/recipes/dialog/example.html": "sha256-tmrm7tsbM0d23rPE1yirt8f6i1caLe58sCa+bP9/20s=",
     "exports/recipes/dialog/foundation.css": "sha256-jm66ZdmdAhTyMVQIMKhzVZZm/NhB5ZbLq8g3UASzy98=",
     "exports/recipes/dialog/LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "exports/recipes/dialog/manifest.json": "sha256-3KaUIM0hMDWuZtuB+jtBAwhSXTdE5BsH38WDLDRX3/g=",
+    "exports/recipes/dialog/manifest.json": "sha256-sQbxOc4rB/cbyZ4BkRRXvroF71BCgYy4d2ppaKCtUu0=",
     "exports/recipes/dialog/markup.html": "sha256-3KkpFAZ9Id+n/Pmpuu4Os4Wea88fXD39tHcFoCINEDQ=",
-    "exports/recipes/dialog/README.md": "sha256-S0OYW0Ckxn0h1Us0L0rLn7Ncj9CXsksoz8hbyJNQT7M=",
+    "exports/recipes/dialog/README.md": "sha256-/SLsABs0x94XWlJd5V2Vr7uD4LUVPo1bBtatVcCYEy4=",
     "exports/recipes/dialog/template.html": "sha256-ekYfQWlHu6z/dh7Wi1W3GZayMjEjxB5ru5nU7CKIqMg=",
     "exports/recipes/dialog/tokens.css": "sha256-ok8queKEkLGrkiAYZ1aT2zEAp1RNvj89zhZeSst6aIA=",
     "exports/recipes/dialog/two-instances.html": "sha256-6I0iinjGM5M2kdmELDJZC6Xx2wHmEmQr+uI9BpRtze8=",
@@ -1165,14 +1726,14 @@
     "exports/recipes/text-field/example.html": "sha256-9Scb3OuqAvTehG3p1ZCLXsk19yDS0joKqHmLyvo6nd8=",
     "exports/recipes/text-field/foundation.css": "sha256-jm66ZdmdAhTyMVQIMKhzVZZm/NhB5ZbLq8g3UASzy98=",
     "exports/recipes/text-field/LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "exports/recipes/text-field/manifest.json": "sha256-g2fqC18jEApva2AS6o5uSve6ZCHvB/V4+BlRXBpyPjQ=",
+    "exports/recipes/text-field/manifest.json": "sha256-wkjAeI/BnaiGgOUqDMwMdobGjRbUnb4BeqIUOxhllCg=",
     "exports/recipes/text-field/markup.html": "sha256-wARfGY6V60eMUhV8JNGMhY+EnikQvcPlSqkD5WPOULo=",
-    "exports/recipes/text-field/README.md": "sha256-dmFkVuDpCadS1+iuL5TS4UqsLJ5KxLLbtcuV/nMWBSU=",
+    "exports/recipes/text-field/README.md": "sha256-IoWSajXzGhCFiWjErO4XyzZ0bGF/FFqcY9nSdYUNRIo=",
     "exports/recipes/text-field/template.html": "sha256-IlSlLS7sPC3MLqIdxMRQUP4sFnn/58lwM3AFALtdY3c=",
     "exports/recipes/text-field/tokens.css": "sha256-0gFFEGEdjD7b8sZ7+Y4iIP94xuaZxxxnPnnzkhYKLTc=",
     "exports/recipes/text-field/two-instances.html": "sha256-+pCrhwEeXS+rJvnq/UtykCXOwiUNsgobLLMYfI7oha0=",
-    "exports/theme.compact.md": "sha256-fh3y95ebGNb8Mv8ZuzODsWD1bhAstEzmh+73EHQAnvU=",
-    "exports/tokens.resolved.json": "sha256-DZe+ptpPPt3G/d5IOToMY8rCORyXX3s3IcpI4lTxArU=",
+    "exports/theme.compact.md": "sha256-MLwU4fL2okaKTIFGS5+/q/sckLUmfC0WJjdOkCg70OU=",
+    "exports/tokens.resolved.json": "sha256-NkFxzqQev8zwOORht1dIRAkiLyJPfIRYhKBvyHqEWKU=",
     "LICENSE.md": "sha256-Ih5+DpqcNXGWJX6BbYgpt6psmJi9lGcXGJzuiU7elE0=",
     "schemas/json/theme.lock.schema.json": "sha256-y6m+IekX0jzgI6Rhel1Vx33fgz8RIT5A2OPyBL0qlXw=",
     "spec/accessibility.md": "sha256-Qdz+0gaNggIybofn3lcjZwoTE+bAph60Zn/q3OdO0z0=",
@@ -1247,7 +1808,7 @@
     "spec/foundations.md": "sha256-VieWXqV8jD5ghyAv1waJ4I8EUPS63XM49Bt2LtrhUOI=",
     "spec/identity.md": "sha256-k1Qny6hGgnhHtMLRgNpaM8zESA21dFFsCjVyOA0qTqw=",
     "spec/portability.md": "sha256-cYXHCvX7qCiPXhgNq8rXjdgAjGpDyRwu9vuMIy+rNGY=",
-    "theme.json": "sha256-M6YnnhussoaYCa37J0loH4NgosP0GjyVqFSp7QlS4Ow="
+    "theme.json": "sha256-/LdKmo+beg8BgGjiozzmv3SvHqQIHiq4prxPyc+qa0o="
   },
   "components": {
     "admin-form": {

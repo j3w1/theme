@@ -146,6 +146,7 @@ export const toCss = (type, value) => {
     case "color": return value.alpha !== undefined && value.alpha < 1 ? rgbaCss(value) : value.hex;
     case "dimension": return `${trimNumber(value.value)}${value.unit}`;
     case "duration": return `${trimNumber(value.value)}${value.unit}`;
+    case "cubicBezier": return `cubic-bezier(${value.map(trimNumber).join(", ")})`;
     case "fontFamily": return (Array.isArray(value) ? value : [value]).map(quoteFamily).join(", ");
     case "fontWeight": return String(value);
     case "number": return trimNumber(value);

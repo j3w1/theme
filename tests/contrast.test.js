@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { composite, evaluatePair, ratio, round2 } from "../scripts/lib/contrast.mjs";
+import { composite, contrastHex, evaluatePair, luminance, ratio, round2 } from "../scripts/lib/contrast.mjs";
+import { readJson } from "../scripts/lib/fs.mjs";
 import { hexToColor } from "../scripts/lib/tokens.mjs";
 import { loadDeclaredPairs, validateContrast, validateTokens } from "../scripts/lib/validators.mjs";
 
@@ -46,4 +47,42 @@ test("every declared pair passes or carries a waiver, and waivers are decorative
   }
   const declared = await loadDeclaredPairs({ ...tokens, components: [] });
   assert.equal(declared.length, pairs.length);
+});
+
+test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0 contrast floors", async () => {
+  const report = await readJson("exports/contrast.json");
+  const resolved = (await readJson("exports/tokens.resolved.json")).profiles.default.tokens;
+  assert.ok(Array.isArray(report.pairs) && report.pairs.length >= 1100);
+
+  for (const pair of report.pairs) {
+    if (!pair.pass) {
+      assert.ok(pair.waiver, `${pair.label} fails in exports/contrast.json without a waiver`);
+      if (pair.source === "spec/contrast.json") {
+        assert.equal(pair.kind, "ui", `only decorative ui pairs may be waived in spec/contrast.json (${pair.label})`);
+      }
+    }
+  }
+
+  // Theme 5.0 body text >= 7:1 on all five surfaces and status tints, all other v5 pairs pass.
+  const v5Pairs = report.pairs.filter((p) => p.fg.startsWith("color.v5."));
+  assert.ok(v5Pairs.length >= 140, `expected >= 140 Theme 5.0 pairs in exports/contrast.json, got ${v5Pairs.length}`);
+  for (const pair of v5Pairs) {
+    assert.equal(pair.pass, true, `v5 contrast pair must pass: ${pair.label} (${pair.ratio} < ${pair.min})`);
+    assert.equal(pair.waiver, null, `v5 contrast pair must not rely on a waiver: ${pair.label}`);
+  }
+
+  // Theme 5.0 status tones keep equal perceptual lightness (L* range <= 2.3).
+  const statusKeys = ["status-info", "status-warn", "status-ok", "status-danger", "status-quiet", "status-violet"];
+  const lightness = statusKeys.map((k) => {
+    const y = luminance(resolved[`color.v5.${k}`].value);
+    return 116 * Math.cbrt(y) - 16;
+  });
+  assert.ok(
+    Math.max(...lightness) - Math.min(...lightness) <= 2.3,
+    `status L* spread too wide: ${Math.min(...lightness).toFixed(2)}..${Math.max(...lightness).toFixed(2)}`,
+  );
+
+  // Known-bad pair must be detected below 4.5:1.
+  const badRatio = contrastHex(resolved["color.v5.hint"].css, resolved["color.v5.selection"].css);
+  assert.ok(badRatio < 4.5, `known-bad v5 hint on selection must measure < 4.5:1 (got ${badRatio.toFixed(2)})`);
 });

@@ -8,7 +8,7 @@
   "source": {
     "algorithm": "sha256 over LF file bytes, base64",
     "files": {
-      "theme.json": "sha256-M6YnnhussoaYCa37J0loH4NgosP0GjyVqFSp7QlS4Ow=",
+      "theme.json": "sha256-/LdKmo+beg8BgGjiozzmv3SvHqQIHiq4prxPyc+qa0o=",
       "site/recipes.json": "sha256-71h0SYIOKbPRh+V/IhtLV7ZGuX90wfmeo84Rx0sm494=",
       "scripts/lib/recipe-generator.mjs": "sha256-YjAAS9fjq1n3OVJ3Tvdto74Kx/03tZnSOvWB1hSTziA=",
       "scripts/lib/css-closure.mjs": "sha256-xBPPlQoT8hg5VPwJXHG4jlKfwZ1dWB3IQCFbN/VZsjk=",
@@ -22,11 +22,11 @@
       "site/src/styles/partials/field.css": "sha256-WTZb/N3/3OT12dHJbvImC02NJBaOkGX8rQ+alodB3S0=",
       "site/src/styles/components/dialog.css": "sha256-LsgLtsmzj87glU24kBSLeKNmpLIUDCqe3ojq5+mrXEs=",
       "LICENSE.md": "sha256-Ih5+DpqcNXGWJX6BbYgpt6psmJi9lGcXGJzuiU7elE0=",
-      "tokens/primitives.tokens.json": "sha256-oFUjGqehE83KQ+qo+rjWVlbAHgsyWR7ifLQGRi3Iqe4=",
-      "tokens/semantic.tokens.json": "sha256-Y/1yQityaBQQ9fZGCkCOqNbKXyUnUf+DnMb5acm7iMo=",
-      "tokens/foundations.tokens.json": "sha256-rCrhBaYt63CHz5/v3r/oC5qF83JoqaM8O7kzQyDr8cY="
+      "tokens/primitives.tokens.json": "sha256-Q2Bqw+HVB67UBHByiX+riUKtPoCYUaGUQ9MiA3M/o2A=",
+      "tokens/semantic.tokens.json": "sha256-K18r4caD9H3Uk4bNHwJiVL7SZFxJJ9bWvKROBaoUUmU=",
+      "tokens/foundations.tokens.json": "sha256-GN/2stKfC1ctgeICzHMjXqwTacQ/MQyVAl9yV7OR16U="
     },
-    "digest": "sha256-KtpBjR+KFpsXKq+YcFv8vr+zcJ32ycPZtuYsvr5aZOk=",
+    "digest": "sha256-ZNSFbGtUibSO/6oT8dWro4Kk3c13UpvVOCJVL3/DiwQ=",
     "revisionPolicy": "Resolve these paths at the same pinned commit as this manifest. The hosted source viewer identifies its supplying commit; generated source files contain content digests, never a floating revision claim."
   },
   "dependencies": {
@@ -558,6 +558,6 @@
     "example.html": "sha256-tmrm7tsbM0d23rPE1yirt8f6i1caLe58sCa+bP9/20s=",
     "two-instances.html": "sha256-6I0iinjGM5M2kdmELDJZC6Xx2wHmEmQr+uI9BpRtze8=",
     "LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "README.md": "sha256-S0OYW0Ckxn0h1Us0L0rLn7Ncj9CXsksoz8hbyJNQT7M="
+    "README.md": "sha256-/SLsABs0x94XWlJd5V2Vr7uD4LUVPo1bBtatVcCYEy4="
   }
 }

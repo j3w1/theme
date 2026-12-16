@@ -16,6 +16,7 @@ export const TOKEN_TYPES = [
   "fontWeight",
   "number",
   "duration",
+  "cubicBezier",
   "border",
   "typography",
   "shadow",
@@ -42,10 +43,13 @@ export const colorValueSchema = (z) =>
     );
 
 export const dimensionValueSchema = (z) =>
-  z.object({ value: z.number(), unit: z.enum(["px", "rem"]) }).strict();
+  z.object({ value: z.number(), unit: z.enum(["px", "rem", "em", "ch"]) }).strict();
 
 export const durationValueSchema = (z) =>
   z.object({ value: z.number().min(0), unit: z.enum(["ms", "s"]) }).strict();
+
+export const cubicBezierValueSchema = (z) =>
+  z.tuple([z.number().min(0).max(1), z.number(), z.number().min(0).max(1), z.number()]);
 
 export const fontFamilyValueSchema = (z) => z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]);
 
@@ -92,6 +96,7 @@ export const valueSchemaFor = (z, type) => {
     case "color": return colorValueSchema(z);
     case "dimension": return dimensionValueSchema(z);
     case "duration": return durationValueSchema(z);
+    case "cubicBezier": return cubicBezierValueSchema(z);
     case "fontFamily": return fontFamilyValueSchema(z);
     case "fontWeight": return fontWeightValueSchema(z);
     case "number": return numberValueSchema(z);

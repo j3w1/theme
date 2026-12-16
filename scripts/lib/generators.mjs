@@ -12,7 +12,7 @@ import { patternGenerator } from "./patterns.mjs";
 import { evidenceSchema } from "../../schemas/evidence.mjs";
 import { eligibilitySchema } from "../../schemas/eligibility.mjs";
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
-import { digestMap, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, stableJson, writeOrCheck } from "./fs.mjs";
+import { digestMap, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
 import { buildCss, buildDensityCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
@@ -93,7 +93,8 @@ export const schemasGenerator = {
 
 export const tokensGenerator = {
   name: "tokens",
-  async run({ manifest, profiles, defaultId, check }) {
+  async run(context) {
+    const { manifest, profiles, defaultId, check } = context;
     const changed = [];
     const files = [];
     const resolved = {};
@@ -101,11 +102,32 @@ export const tokensGenerator = {
       resolved[profile.id] = { status: profile.status, default: profile.default, overlay: profile.overlay ?? null, tokens: toResolvedExport(profiles.get(profile.id), profile) };
     }
     const json = { schemaVersion: 1, theme: manifest.name, version: manifest.version, tokenFormat: manifest.tokenFormat.spec, defaultProfile: defaultId, release: releaseOf(manifest.version), profiles: resolved };
-    await write("exports/tokens.resolved.json", stableJson(json), { check, changed, files });
+    const resolvedText = stableJson(json);
+    context.tokenDigest = sha256(resolvedText);
+    await write("exports/tokens.resolved.json", resolvedText, { check, changed, files });
     const css = buildCss({ profiles, defaultId });
     await write("exports/tokens.css", css, { check, changed, files });
     await write("site/src/styles/tokens.generated.css", `${css}\n${buildDensityCss(profiles.get(defaultId))}`, { check, changed, files });
     return { files, changed, note: `${profiles.get(defaultId).size} tokens × ${profiles.size} profiles` };
+  },
+};
+
+export const portTokenDigestGenerator = {
+  name: "port token digests",
+  async run(context) {
+    const { check } = context;
+    const tokenDigest = context.tokenDigest ?? sha256(await readText("exports/tokens.resolved.json"));
+    const files = [];
+    const changed = [];
+    const dirs = [...new Set((await listFiles("ports")).map((f) => f.split("/")[1]).filter((d) => d && !d.endsWith(".md")))].sort();
+    for (const dir of dirs) {
+      const file = `ports/${dir}/port.json`;
+      if (!(await exists(file))) continue;
+      const port = await readJson(file);
+      const updated = { ...port, tokenDigest };
+      await write(file, `${JSON.stringify(updated, null, 2)}\n`, { check, changed, files });
+    }
+    return { files, changed, note: `${files.length} ports` };
   },
 };
 
@@ -293,4 +315,4 @@ export const digestsGenerator = {
   },
 };
 
-export const GENERATORS = [schemasGenerator, tokensGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, taskInputsGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, taskInputsGenerator, digestsGenerator];

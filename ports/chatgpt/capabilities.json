@@ -204,6 +204,11 @@
       "surface": "borders",
       "reason": "ChatGPT draws its own borders; there is no border colour setting."
     },
+    "color.border.quote-bar": {
+      "state": "unsupported",
+      "surface": "borders",
+      "reason": "ChatGPT draws its own borders; there is no border colour setting."
+    },
     "color.border.selected-indicator": {
       "state": "unsupported",
       "surface": "borders",
@@ -524,6 +529,11 @@
       "surface": "status-colours",
       "reason": "ChatGPT exposes only the diff added, diff removed and skill colours; other status and diff roles have no setting."
     },
+    "color.diff.added.shared-word": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
+    },
     "color.diff.conflict-border": {
       "state": "unsupported",
       "surface": "status-colours",
@@ -558,6 +568,11 @@
       "state": "unsupported",
       "surface": "status-colours",
       "reason": "ChatGPT exposes only the diff added, diff removed and skill colours; other status and diff roles have no setting."
+    },
+    "color.diff.removed.shared-word": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
     },
     "color.icon.decorative": {
       "state": "unsupported",
@@ -654,6 +669,11 @@
       "surface": "interaction",
       "reason": "Focus, hover, pressed and selection colours are derived by ChatGPT from the accent and contrast; only the accent is set."
     },
+    "color.interaction.text-selection.tint": {
+      "state": "unsupported",
+      "surface": "interaction",
+      "reason": "Focus, hover, pressed and selection colours are derived by ChatGPT from the accent and contrast; only the accent is set."
+    },
     "color.primitive.alpha.black-55": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
@@ -665,6 +685,11 @@
       "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.primitive.alpha.red-12": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.alpha.red-50": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
@@ -834,6 +859,76 @@
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
     },
+    "color.primitive.brand.1688-brand": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.alipay": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.facebook": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.instagram": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.jd": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.pinduoduo": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.taobao": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.telegram": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.tiktok": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.tmall": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.wechat": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.whatsapp": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.xiaohongshu": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.brand.yape": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
     "color.primitive.coral.700": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
@@ -904,12 +999,477 @@
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
     },
+    "color.primitive.modern.amber": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.blue": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.bright": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.bright-amber": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.bright-blue": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.bright-cyan": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.bright-green": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.bright-red": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.bright-violet": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.control": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.cyan": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.diff-shared-green": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.diff-shared-red": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.disabled": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.divider": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.green": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.hover": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.muted": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.overlay": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.panel": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.raised": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.red": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.subtle": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.text": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.modern.violet": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
     "color.primitive.paper.100": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.primitive.paper.90": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.gold-0": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.gold-100": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.gold-150": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.gold-175": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.gold-200": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.gold-25": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.gold-50": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.green-0": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.green-100": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.green-150": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.green-200": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.green-25": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.green-250": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.green-50": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-0": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-100": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-150": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-200": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-250": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-300": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-350": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-400": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-50": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-600": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.red-75": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-0": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-100": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-150": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-200": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-250": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-300": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-350": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-400": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-450": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-50": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-500": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-550": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.rose-600": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.sky-0": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.sky-100": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.sky-150": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.sky-200": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.sky-225": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.sky-50": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.violet-0": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.violet-100": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.violet-150": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.violet-200": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.violet-50": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-0": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-100": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-150": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-200": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-250": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-300": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-350": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-375": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-400": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-425": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-450": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-50": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-500": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-550": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-600": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-625": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-650": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-700": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.wine-750": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
@@ -940,6 +1500,11 @@
       "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.primitive.red.350": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.red.40": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
@@ -1005,6 +1570,11 @@
       "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.primitive.red.860": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.rose.200": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
@@ -1178,6 +1748,11 @@
       "state": "unsupported",
       "surface": "status-colours",
       "reason": "ChatGPT exposes only the diff added, diff removed and skill colours; other status and diff roles have no setting."
+    },
+    "color.surface.accent": {
+      "state": "unsupported",
+      "surface": "surfaces",
+      "reason": "ChatGPT has one background and no separate surface for the user's own messages."
     },
     "color.surface.backdrop": {
       "state": "unsupported",
@@ -1379,6 +1954,16 @@
       "surface": "text-ladder",
       "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
     },
+    "color.text.heading": {
+      "state": "unsupported",
+      "surface": "text-ladder",
+      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
+    },
+    "color.text.highlight": {
+      "state": "unsupported",
+      "surface": "text-ladder",
+      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
+    },
     "color.text.inverse": {
       "state": "unsupported",
       "surface": "text-ladder",
@@ -1424,6 +2009,11 @@
       "surface": "text-ladder",
       "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
     },
+    "color.text.peer-name": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Telegram-only Desktop sender-name role (D-044); ChatGPT has no peer-name colour setting."
+    },
     "color.text.placeholder": {
       "state": "unsupported",
       "surface": "text-ladder",
@@ -1438,6 +2028,561 @@
       "state": "unsupported",
       "surface": "text-ladder",
       "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+    },
+    "color.v5.1688-brand": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.accent": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.active": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.alipay": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.bright": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.callout-warning": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.canvas": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.cap": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.chip-remove": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.code-line": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.code-surface": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.control": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.danger": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.diff-add": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.diff-change": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.diff-remove": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.disabled-border": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.divider": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.divider-accent": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.divider-start": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.edge": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.ember": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.facebook": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.focus": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.frame-hover": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.ghost-hover": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.gold": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.gold-line": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.gold-solid": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.gold-tint": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.green": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.green-line": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.green-solid": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.green-tint": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.hairline": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.header-separator": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.heading": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.hint": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.hover": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.inline-frame": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.inline-tint": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.instagram": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.jd": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.keyword": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.line": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.link": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.message-own": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.money-in": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.money-label": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.money-neutral": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.money-note": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.money-out": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.money-out-fill": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.muted": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.panel": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.pinduoduo": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.primary": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.primary-hover": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.raised": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.red-line": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.red-solid": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.red-tint": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.rose": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.search-hit": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.select": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.selected": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.selection": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.selection-inactive": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.sky": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.sky-line": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.sky-solid": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.sky-tint": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.status-danger": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.status-info": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.status-ok": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.status-quiet": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.status-violet": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.status-warn": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.string": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.structure": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.subtle": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.surface": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-bracket": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-comment": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-function": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-keyword": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-number": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-operator": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-plain": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-property": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-punctuation": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-string": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-tag": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.syntax-type": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.taobao": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.telegram": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.text": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.thumb-expanded": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.thumb-indicator": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.tiktok": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.tmall": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.track": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.violet": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.violet-line": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.violet-solid": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.violet-tint": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.wechat": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.whatsapp": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.xiaohongshu": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.yape": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
+    },
+    "color.v5.zebra": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this proposed 5.0 colour role."
     },
     "density.comfortable.control-height": {
       "state": "out-of-scope",
@@ -1544,11 +2689,6 @@
       "surface": "typography",
       "reason": "ChatGPT uses its own fonts (the UI and code font can be chosen by name, but the port leaves them as the system default)."
     },
-    "font.line-height.title": {
-      "state": "unsupported",
-      "surface": "typography",
-      "reason": "ChatGPT uses its own fonts (the UI and code font can be chosen by name, but the port leaves them as the system default)."
-    },
     "font.line-height.h1": {
       "state": "unsupported",
       "surface": "typography",
@@ -1570,6 +2710,11 @@
       "reason": "ChatGPT uses its own fonts (the UI and code font can be chosen by name, but the port leaves them as the system default)."
     },
     "font.line-height.terminal": {
+      "state": "unsupported",
+      "surface": "typography",
+      "reason": "ChatGPT uses its own fonts (the UI and code font can be chosen by name, but the port leaves them as the system default)."
+    },
+    "font.line-height.title": {
       "state": "unsupported",
       "surface": "typography",
       "reason": "ChatGPT uses its own fonts (the UI and code font can be chosen by name, but the port leaves them as the system default)."
@@ -1604,11 +2749,6 @@
       "surface": "typography",
       "reason": "ChatGPT has only a UI size and a code size."
     },
-    "font.size.title": {
-      "state": "unsupported",
-      "surface": "typography",
-      "reason": "ChatGPT has only a UI size and a code size."
-    },
     "font.size.h1": {
       "state": "unsupported",
       "surface": "typography",
@@ -1630,6 +2770,11 @@
       "reason": "Set by UI font size."
     },
     "font.size.terminal": {
+      "state": "unsupported",
+      "surface": "typography",
+      "reason": "ChatGPT has only a UI size and a code size."
+    },
+    "font.size.title": {
       "state": "unsupported",
       "surface": "typography",
       "reason": "ChatGPT has only a UI size and a code size."
@@ -1769,6 +2914,351 @@
       "surface": "outside-chatgpt",
       "reason": "Not an appearance setting ChatGPT exposes (geometry, spacing, motion, layout or breakpoints)."
     },
+    "v5.motion.busy-turn": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.collapse-time": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.copy-hold": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.expand-time": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.motion": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.motion-ease": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.motion-fast": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.motion-regular": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.motion-slow": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.progress-slide": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.quick": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.regular": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.rest-delay": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.motion.slow": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.arc-size": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.bubble": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.check-slot": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.chip-height": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.composer-radius": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.control-height": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.control-icon-gap": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.control-padding": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.expanded": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.gap": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.gutter": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.hair": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.icon-size": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.indicator": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.joined": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.key-radius": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.link-icon-gap": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.link-underline-width": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.option-height": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.option-inset": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.option-touch-height": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.panel-padding": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.progress-height": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-10": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-12": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-16": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-2": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-20": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-24": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-4": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-6": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-8": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-lg": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-xl": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.space-xs": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.size.touch-size": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.state.disabled-opacity": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-caption": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-cjk": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-h1": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-h2": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-h3": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-h4": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-inline": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-lead": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-mono": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-panel": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-reading": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-sans": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.font-ui": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.leading-heading": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.leading-reading": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.leading-ui": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.measure": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
+    "v5.type.mono": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+    },
     "z.canvas": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
@@ -1803,186 +3293,6 @@
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
       "reason": "Not an appearance setting ChatGPT exposes (geometry, spacing, motion, layout or breakpoints)."
-    },
-    "color.text.heading": {
-      "state": "unsupported",
-      "surface": "text-ladder",
-      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
-    },
-    "color.text.highlight": {
-      "state": "unsupported",
-      "surface": "text-ladder",
-      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
-    },
-    "color.interaction.text-selection.tint": {
-      "state": "unsupported",
-      "surface": "interaction",
-      "reason": "Focus, hover, pressed and selection colours are derived by ChatGPT from the accent and contrast; only the accent is set."
-    },
-    "color.primitive.alpha.red-50": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.40": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.surface.accent": {
-      "state": "unsupported",
-      "surface": "surfaces",
-      "reason": "ChatGPT has one background and no separate surface for the user's own messages."
-    },
-    "color.primitive.modern.panel": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.raised": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.overlay": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.hover": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.divider": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.control": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.disabled": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.subtle": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.muted": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.text": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.red": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.green": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.amber": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.blue": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.violet": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.cyan": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-red": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-green": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-amber": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-blue": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-violet": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-cyan": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.diff-shared-green": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.diff-shared-red": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.diff.added.shared-word": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
-    },
-    "color.diff.removed.shared-word": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
-    },
-    "color.border.quote-bar": {
-      "state": "unsupported",
-      "surface": "borders",
-      "reason": "ChatGPT draws its own borders; there is no border colour setting."
-    },
-    "color.primitive.rose.200": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.text.peer-name": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Telegram-only Desktop sender-name role (D-044); ChatGPT has no peer-name colour setting."
     }
   },
   "rollback": "In ChatGPT: Settings > Appearance, import the theme copied before, or choose another theme and set back each row of the preset table that was changed. Nothing is installed on disk."

@@ -1,6 +1,6 @@
 @layer j3.tokens, j3.base, j3.components;
 
-@import "../../../../exports/tokens.css" layer(j3.tokens);
+@import "../../../../exports/tokens.css";
 
 @layer j3.tokens {
   :root,
@@ -23,21 +23,47 @@
 
 @layer j3.base {
   :where(.j3-provider) {
+    --_j3-selection: var(--selection);
+    color-scheme: dark;
     color: var(--color-text-default);
     background-color: var(--color-surface-canvas);
-    font-family: var(--font-family-mono);
+    font-family: var(--mono);
     font-size: var(--font-size-ui-md);
+    font-synthesis: none;
   }
 
-  :where([data-j3-selectable="true"]) {
+  :where(.j3-provider),
+  :where(.j3-provider) *,
+  :where(.j3-provider) *::before,
+  :where(.j3-provider) *::after {
+    box-sizing: border-box;
+  }
+
+  :where([data-window-inactive] .j3-provider, .j3-provider[data-window-inactive]) {
+    --_j3-selection: var(--selection-inactive);
+  }
+
+  :where(.j3-provider)::selection,
+  :where(.j3-provider) ::selection {
+    background-color: var(--_j3-selection);
+    color: var(--heading);
+  }
+
+  :where(.j3-provider[data-j3-selectable="true"]),
+  :where(.j3-provider [data-j3-selectable="true"]),
+  :where(.j3-button[data-j3-selectable="true"]) {
     user-select: text;
   }
 
-  :where([data-j3-selectable="false"]) {
+  :where(.j3-provider[data-j3-selectable="false"]),
+  :where(.j3-provider [data-j3-selectable="false"]),
+  :where(.j3-button[data-j3-selectable="false"]) {
     user-select: none;
   }
 
-  :where([data-j3-selectable="all"]) {
+  :where(.j3-provider[data-j3-selectable="all"]),
+  :where(.j3-provider [data-j3-selectable="all"]),
+  :where(.j3-button[data-j3-selectable="all"]) {
     user-select: all;
   }
 
@@ -49,8 +75,8 @@
     }
   }
 
-  :where([data-j3-motion="reduce"]),
-  :where([data-j3-motion="reduce"]) * {
+  :where(.j3-provider[data-j3-motion="reduce"]),
+  :where(.j3-provider[data-j3-motion="reduce"]) * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
@@ -62,17 +88,17 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-4);
-    min-height: var(--density-control-height, 24px);
-    padding: 0 var(--density-control-padding-x, 8px);
+    gap: var(--control-icon-gap);
+    min-height: var(--density-control-height, var(--control-height));
+    padding: 0 var(--density-control-padding-x, var(--control-padding));
     border: var(--border-width-default) solid var(--color-action-secondary-border);
     border-radius: var(--radius-none);
     background-color: var(--color-action-secondary-bg);
     color: var(--color-action-secondary-text);
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-ui-sm);
+    font-family: var(--mono);
+    font-size: var(--font-ui);
     font-weight: var(--font-weight-regular);
-    line-height: var(--font-line-height-ui-sm);
+    line-height: var(--leading-ui);
     cursor: pointer;
     outline: 0;
   }

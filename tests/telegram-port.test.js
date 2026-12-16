@@ -118,7 +118,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 387); // D-041 includes 25 developer primitives and two shared diff roles; D-043 adds rose.200 and border.quote-bar; D-044 adds text.peer-name.
+  assert.equal(resolved.size, 649); // 387 (D-041/D-043/D-044) + 262 proposed Theme 5.0 tokens (D-048/D-049).
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);
