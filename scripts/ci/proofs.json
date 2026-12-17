@@ -1,25 +1,43 @@
 {
-  "schemaVersion": 3,
-  "about": "Describes the v5 CI pipeline that .github/workflows/ci.yml actually runs. Every push, pull_request, and workflow_dispatch executes the full 8-job mandatory pipeline gated by release-gate; conditional jobs run only when their workflow triggers match. Path-based subsetting is disabled while ci.yml runs the mandatory pipeline unconditionally (a docs/ci.md-only PR plans the full mandatory set, matching ci.yml). Control files are listed in select.mjs. The old 4.0 Astro site build, tests/dist/*.test.js, and site-dependent tests/browser/ specs are explicitly deferred until Job 4 replaces the site (see docs/ci.md).",
+  "schemaVersion": 4,
+  "about": "release-gate always verifies selection, mandatory jobs and each routed result. Commands follow frozen install except select, which uses Node alone. Linux jobs run whole files for the selected ports. Any port requires every Windows job. Publication and Dependabot conditions are independent.",
   "mandatory": [
+    "select",
     "check",
     "pack",
     "clean-install-proof",
     "ui-browser",
-    "windows-port",
-    "windows-lockscreen",
+    "linux-core",
+    "linux-exports"
+  ],
+  "routed": [
+    "linux-host",
+    "linux-orca",
+    "linux-ports",
+    "linux-windows",
+    "linux-windows-port",
     "windows-install",
-    "windows-native"
+    "windows-lockscreen",
+    "windows-native",
+    "windows-port"
   ],
   "proofs": {
-    "check": "pnpm run validate && pnpm run check && pnpm test && pnpm --filter @j3w1/ui typecheck && pnpm --filter @j3w1/ui test",
+    "check": "pnpm run generate && changes=$(git status --porcelain --untracked-files=all) && printf '%s\\n' \"$changes\" && test -z \"$changes\" && pnpm run validate && pnpm run check && pnpm --filter @j3w1/ui typecheck && pnpm --filter @j3w1/ui test",
+    "clean-install-proof": "node scripts/verify-clean-install.mjs",
+    "linux-core": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-exports": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-host": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-orca": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-ports": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-windows": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-windows-port": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js && pnpm run ui:pack",
-    "clean-install-proof": "pnpm run ui:proof (node scripts/verify-clean-install.mjs)",
+    "select": "node scripts/ci/select.mjs --event \"$GITHUB_EVENT_NAME\" --base \"$BASE\" --head \"$HEAD_SHA\" --ref \"$GITHUB_REF\"",
     "ui-browser": "pnpm run test:browser:ui && pnpm run test:browser:ports",
-    "windows-port": "windows-latest: node --test --test-concurrency=1 --test-skip-pattern=lock-screen tests/windows-port.test.js",
-    "windows-lockscreen": "windows-latest: node --test --test-concurrency=1 --test-name-pattern=lock-screen tests/windows-port.test.js",
     "windows-install": "windows-latest: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js",
-    "windows-native": "windows-latest: ./scripts/ci/prepare-windows-compiler.ps1 && node --test tests/windows-native.test.js"
+    "windows-lockscreen": "windows-latest: node --test --test-concurrency=1 --test-name-pattern=lock-screen tests/windows-port.test.js",
+    "windows-native": "windows-latest: ./scripts/ci/prepare-windows-compiler.ps1 -Root \"$env:RUNNER_TEMP/j3w1-native-toolchain\" && node --test tests/windows-native.test.js",
+    "windows-port": "windows-latest: node --test --test-concurrency=1 --test-skip-pattern=lock-screen tests/windows-port.test.js"
   },
   "conditional": {
     "release": {
@@ -36,7 +54,7 @@
       ],
       "condition": "push to refs/heads/main when vars.TELEGRAM_PUBLISH == 'enabled' after release-gate succeeds",
       "gatesRelease": false,
-      "command": "node scripts/ci/deployed.mjs <repo> telegram && git diff --quiet <previous> HEAD -- ports/telegram/dist"
+      "command": "Check the current main tip, then node scripts/ci/deployed.mjs <repo> telegram. Publish on first deployment or changed ports/telegram/dist bytes since an ancestor deployment."
     },
     "telegram": {
       "events": [
@@ -52,7 +70,7 @@
       ],
       "condition": "pull_request opened by dependabot[bot] (informational patch proposal only; never gates release-gate)",
       "gatesRelease": false,
-      "command": "node scripts/ci/dependabot-refresh.mjs --classify && node scripts/ci/dependabot-refresh.mjs"
+      "command": "node scripts/ci/dependabot-refresh.mjs --classify --base <base> --head <head>, then only if eligible: pnpm install --frozen-lockfile && node scripts/ci/dependabot-refresh.mjs --base <base> --head <head>"
     }
   }
 }

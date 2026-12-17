@@ -41,9 +41,9 @@ is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 ## The check loop
 
 CI rules and the v5 check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
-and `scripts/ci/select.mjs`); `ci.yml` runs the mandatory 8-job v5 pipeline
-unconditionally on every push, pull request, and `workflow_dispatch`, and
-`release-gate` is the required check. Inspect the CI plan before you push:
+and `scripts/ci/select.mjs`). Every push, pull request and `workflow_dispatch`
+runs the core checks and selects applicable port jobs. Tags run all nine
+ports. `release-gate` is the required check. Inspect the CI plan before you push:
 
 ```
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
@@ -137,12 +137,12 @@ text and machine exports stay unchanged. The three gates are
 
 This summarises the rules above and in `README.md`; it adds none.
 
-- Work happens on a task branch and reaches `main` through one pull request,
-  delivered as a Pod objective with `pod deliver`.
+- Work happens on a task branch and reaches its target through one pull
+  request, delivered as a Pod objective with `pod deliver`. Theme 5.0 work
+  targets `v5`.
 - The CI pipeline and deferred 4.0 site suites are documented in `docs/ci.md`
-  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). `ci.yml` runs the
-  mandatory 8-job v5 pipeline on every push, pull request, and
-  `workflow_dispatch`; run `pnpm run test:all` before you push. `release-gate`
+  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). Run
+  `pnpm run test:all` before you push. `release-gate`
   on the exact head is the required check. Active v5 Playwright runs do not
   write `test-results/evidence.json` while the 4.0 site-wide suite is deferred
   until Job 4.

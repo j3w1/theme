@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import path from "node:path";
+import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
-import { browserImporters, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary } from "../scripts/ci/select.mjs";
+import { scratchDirSync } from "./helpers/scratch.mjs";
+import { PORTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
+import { browserImporters, changedPaths, verifyGate, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary } from "../scripts/ci/select.mjs";
 
 const rawRegistry = readFileSync("scripts/ci/proofs.json", "utf8");
 const registry = JSON.parse(rawRegistry);
@@ -13,13 +17,22 @@ const run = (event, paths, extra = {}) => plan({ registry, event, paths, ...extr
 const EXPECTED_MANDATORY = [
   "check",
   "clean-install-proof",
+  "linux-core",
+  "linux-exports",
   "pack",
+  "select",
   "ui-browser",
+];
+const WINDOWS = [
   "windows-install",
   "windows-lockscreen",
   "windows-native",
   "windows-port",
 ];
+
+const ROUTED = ["linux-host", "linux-orca", "linux-ports", "linux-windows", "linux-windows-port", ...WINDOWS];
+const ALL = [...EXPECTED_MANDATORY, ...ROUTED].sort();
+const ALL_PORTS = ["chatgpt", "claude-code", "codex", "ghostty", "obsidian", "orca", "telegram", "warp", "windows"];
 
 const EXPECTED_CONDITIONAL = [
   "dependabot-refresh",
@@ -34,10 +47,13 @@ test("proofs.json matches every mandatory and conditional job in ci.yml with no 
   assert.doesNotMatch(rawRegistry, /test:smoke|test:dist|build-ui\.mjs|ui-consumer-examples\.mjs|\bnpm run\b/);
 
   const gateNeeds = [...workflow.jobs["release-gate"].needs].sort();
-  assert.deepEqual(gateNeeds, EXPECTED_MANDATORY);
-  assert.deepEqual([...registry.mandatory].sort(), gateNeeds, "registry.mandatory must match release-gate.needs");
-  assert.deepEqual([...MANDATORY_JOBS].sort(), gateNeeds, "select.mjs MANDATORY_JOBS must match release-gate.needs");
-  assert.deepEqual(Object.keys(registry.proofs).sort(), gateNeeds, "registry.proofs keys must match mandatory CI jobs");
+  assert.deepEqual(gateNeeds, ALL);
+  assert.deepEqual([...registry.mandatory].sort(), EXPECTED_MANDATORY);
+  assert.deepEqual([...registry.routed].sort(), ROUTED);
+  assert.deepEqual([...MANDATORY_JOBS].sort(), EXPECTED_MANDATORY);
+  assert.deepEqual(Object.keys(registry.proofs).sort(), gateNeeds);
+  assert.deepEqual(PORTS, ALL_PORTS);
+  assert.deepEqual(readdirSync("ports", { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(), ALL_PORTS);
 
   const workflowNonGateNonMandatory = Object.keys(workflow.jobs)
     .filter((name) => name !== "release-gate" && !gateNeeds.includes(name))
@@ -49,8 +65,18 @@ test("proofs.json matches every mandatory and conditional job in ci.yml with no 
     "registry.conditional must match all non-mandatory ci.yml jobs",
   );
 
-  for (const job of [...EXPECTED_MANDATORY, ...EXPECTED_CONDITIONAL, "release-gate"]) {
+  for (const job of [...ALL, ...EXPECTED_CONDITIONAL, "release-gate"]) {
     assert.ok(ciDoc.includes(`\`${job}\``), `docs/ci.md must document job ${job}`);
+  }
+});
+
+test("all proof descriptions follow the workflow commands after install", () => {
+  for (const name of ALL) {
+    const job = workflow.jobs[name];
+    const commands = job.steps.filter(step => step.id !== "store").flatMap((step) => step.run?.trim().split("\n") ?? []);
+    if (name !== "select") assert.equal(commands.shift(), "pnpm install --frozen-lockfile", name);
+    const prefix = job["runs-on"] === "windows-latest" ? "windows-latest: " : "";
+    assert.equal(registry.proofs[name], prefix + commands.join(" && "), name);
   }
 });
 
@@ -61,20 +87,124 @@ test("globs: ** crosses folders, * does not, {name} captures one segment", () =>
   assert.ok(!globToRegExp("a/**/b").re.test("a/xb"));
 });
 
-test("docs-only, port-only, and package PRs all plan the full mandatory v5 pipeline that ci.yml actually runs", () => {
-  for (const paths of [
-    ["docs/ci.md"],
-    ["AGENTS.md", "docs/ci.md"],
-    ["ports/telegram/publish.mjs"],
-    ["ports/orca/install/J3w1Orca.psm1"],
-    ["packages/ui/src/index.ts"],
-    ["tokens/semantic.tokens.json"],
-  ]) {
-    const p = run("pull_request", paths);
-    assert.equal(p.floor, true, `${paths.join(",")}: ci.yml runs mandatory pipeline unconditionally`);
-    assert.deepEqual(p.proofs, EXPECTED_MANDATORY, `${paths.join(",")}: must plan all 8 mandatory jobs`);
-    assert.deepEqual(p.conditional, ["dependabot-refresh"]);
+function results(p) {
+  const needs = Object.fromEntries(ALL.map(job => [job, { result: p.proofs.includes(job) ? "success" : "skipped" }]));
+  needs.select.outputs = { ports: JSON.stringify(p.ports), proofs: JSON.stringify(p.proofs) };
+  return needs;
+}
+
+for (const [label, paths, ports, extra = {}, event = "pull_request"] of [
+  ["docs", ["AGENTS.md", "docs/ci.md"], []],
+  ["component and regenerated metadata", ["packages/ui/src/index.ts", "spec/components/button.md", "exports/components/button.json", "exports/digests.json", "exports/theme.full.md"], []],
+  ["one port", ["ports/warp/dist/j3w1.yaml"], ["warp"]],
+  ["regenerated contrast report", ["spec/contrast.json", "exports/contrast.json", "exports/contrast.md", "exports/digests.json"], ["telegram"]],
+  ["agent host map", ["ports/codex/host.json"], ["codex", "orca"]],
+  ["mixed ports", ["ports/telegram/publish.mjs", "ports/orca/install/J3w1Orca.psm1"], ["orca", "telegram"]],
+  ["overlay token", ["tokens/profiles/extended.tokens.json"], ALL_PORTS],
+  ["resolved tokens", ["exports/tokens.resolved.json"], ALL_PORTS],
+  ["shared generator", ["scripts/lib/port-artifacts.mjs"], ALL_PORTS],
+  ["shared schema", ["schemas/json/port-mapping.schema.json"], ALL_PORTS],
+  ["setup", ["setup.mjs"], ALL_PORTS],
+  ["shared host installer", ["scripts/lib/host-install/files.mjs"], ALL_PORTS],
+  ["test helpers", ["tests/helpers/powershell.mjs"], ALL_PORTS],
+  ["dedicated generator", ["scripts/lib/obsidian-port.mjs"], ["obsidian"]],
+  ["dedicated schema", ["schemas/chatgpt.mjs"], ["chatgpt"]],
+  ["host schema", ["schemas/lock.mjs"], ["claude-code", "codex", "orca"]],
+  ["tool", ["scripts/tooling/npm.mjs"], ["telegram"]],
+  ["compiler", ["scripts/ci/prepare-windows-compiler.ps1"], ["windows"]],
+  ["unknown mixed input", ["docs/ci.md", "ports/warp/port.json", "scripts/lib/new-input.mjs"], ALL_PORTS],
+  ["unknown port", ["ports/new/host.json"], ALL_PORTS],
+  ["missing history", null, ALL_PORTS],
+  ["tag", [], ALL_PORTS, { ref: "refs/tags/nightly" }, "push"],
+  ["manual", ["docs/ci.md"], ALL_PORTS, {}, "workflow_dispatch"],
+  ["explicit full", [], ALL_PORTS, { full: true }],
+]) {
+  test(label + " selects the exact jobs and rejects failed or skipped proofs", () => {
+    const p = run(event, paths, extra);
+    assert.deepEqual(p.ports, ports);
+    const expected = [...EXPECTED_MANDATORY];
+    if (ports.length) expected.push("linux-ports", ...WINDOWS);
+    if (ports.some(id => ["claude-code", "codex", "orca"].includes(id))) expected.push("linux-host");
+    if (ports.includes("orca")) expected.push("linux-orca");
+    if (ports.includes("windows")) expected.push("linux-windows", "linux-windows-port");
+    assert.equal(p.floor, true);
+    assert.deepEqual(p.proofs, expected.sort());
+    if (event === "pull_request") assert.deepEqual(p.conditional, ["dependabot-refresh"]);
+    const needs = results(p);
+    verifyGate(needs, event, extra.ref);
+    for (const name of ALL) {
+      for (const result of ["failure", "cancelled", expected.includes(name) ? "skipped" : "success"]) {
+        assert.throws(() => verifyGate({ ...needs, [name]: { ...needs[name], result } }, event, extra.ref), name);
+      }
+    }
+  });
+}
+
+test("missing results, invalid selection and a narrow tag cannot pass", () => {
+  const needs = results(run("pull_request", ["docs/ci.md"]));
+  assert.throws(() => verifyGate(needs, "push", "refs/tags/v5"));
+  for (const outputs of [{}, { ports: "[]", proofs: "[]" }, { ...needs.select.outputs, ports: '["unknown"]' }]) {
+    assert.throws(() => verifyGate({ ...needs, select: { result: "success", outputs } }));
   }
+  delete needs["windows-native"];
+  assert.throws(() => verifyGate(needs));
+});
+
+test("all root files have one full-run owner and dedicated suites follow the selected ports", () => {
+  const all = linuxJobs(PORTS).flatMap(job => shardFiles(job, PORTS));
+  assert.deepEqual(all.sort(), readdirSync("tests").filter(f => f.endsWith(".test.js")).map(f => "tests/" + f).sort());
+  const warp = linuxJobs(["warp"]).flatMap(job => shardFiles(job, ["warp"]));
+  assert.ok(warp.includes("tests/port-setup.test.js"));
+  assert.ok(warp.includes("tests/port-artifacts.test.js"));
+  assert.ok(!warp.some(f => /\/(?:windows|orca|obsidian|telegram|host|chatgpt)-/.test(f)));
+  for (const id of ["chatgpt", "obsidian", "telegram"]) {
+    const selected = shardFiles("linux-ports", [id]);
+    assert.ok(selected.includes("tests/" + id + "-port.test.js"));
+    assert.ok(selected.every(f => warp.includes(f) || f.startsWith("tests/" + id + "-")));
+  }
+  assert.throws(() => shardFiles("linux-core", [], []), /Empty shard/);
+  assert.throws(() => shardFiles("linux-windows", ["warp"]), /unselected/);
+  assert.deepEqual(shardFiles("linux-core", [], ["new.test.js"]), ["tests/new.test.js"]);
+});
+
+test("the shard command fails on empty files, skipped-only suites and failed assertions", t => {
+  const cwd = scratchDirSync(t, "ci-shard-");
+  mkdirSync(path.join(cwd, "tests"));
+  const env = { ...process.env, PORTS: "[]" };
+  delete env.NODE_TEST_CONTEXT;
+  for (const [code, expected] of [
+    ["", 1],
+    ['test.skip("skipped", () => {})', 1],
+    ['test("broken", () => { throw Error("fixture") })', 1],
+    ['test("passing", () => {})', 0],
+  ]) {
+    writeFileSync(path.join(cwd, "tests/fixture.test.js"), 'const test = require("node:test");' + code);
+    const child = spawnSync(process.execPath, [path.resolve("scripts/ci/shards.mjs"), "linux-core"], { cwd, env, encoding: "utf8" });
+    assert.equal(child.status, expected, child.stdout + child.stderr);
+  }
+});
+
+test("PR merge base and push endpoints retain deletions, both rename sides and unusual names", t => {
+  const cwd = scratchDirSync(t, "ci-diff-");
+  const git = (...args) => execFileSync("git", ["-c", "user.email=ci@example.org", "-c", "user.name=CI", ...args], { cwd, encoding: "utf8" }).trim();
+  function commit() {
+    git("add", ".");
+    git("commit", "-qm", "fixture");
+    return git("rev-parse", "HEAD");
+  }
+  git("init", "-q");
+  mkdirSync(path.join(cwd, "ports/warp"), { recursive: true });
+  writeFileSync(path.join(cwd, "ports/warp/source"), "original");
+  const fork = commit();
+  writeFileSync(path.join(cwd, "base-only"), "removed by push");
+  const base = commit();
+  git("checkout", "-q", "--detach", fork);
+  const target = process.platform === "win32" ? "new name" : "new\nname ";
+  renameSync(path.join(cwd, "ports/warp/source"), path.join(cwd, target));
+  const head = commit();
+  assert.deepEqual(changedPaths(base, head, "pull_request", cwd), [target, "ports/warp/source"]);
+  assert.deepEqual(changedPaths(base, head, "push", cwd), ["base-only", target, "ports/warp/source"]);
+  assert.equal(changedPaths("0".repeat(40), head, "push", cwd), null);
 });
 
 test("push and workflow_dispatch events report matching mandatory and conditional jobs", () => {
@@ -83,11 +213,11 @@ test("push and workflow_dispatch events report matching mandatory and conditiona
   assert.deepEqual(pushGeneric.conditional, ["release", "telegram", "telegram-gate"]);
 
   const pushTag = run("push", ["package.json"], { ref: "refs/tags/v5.0.0" });
-  assert.deepEqual(pushTag.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushTag.proofs, ALL);
   assert.deepEqual(pushTag.conditional, ["release"]);
 
   const pushMain = run("push", ["ports/telegram/dist/j3w1.tdesktop-theme"], { ref: "refs/heads/main" });
-  assert.deepEqual(pushMain.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushMain.proofs, [...EXPECTED_MANDATORY, "linux-ports", ...WINDOWS].sort());
   assert.deepEqual(pushMain.conditional, ["telegram", "telegram-gate"]);
 
   const pushBranch = run("push", ["docs/ci.md"], { ref: "refs/heads/v5" });
@@ -96,7 +226,7 @@ test("push and workflow_dispatch events report matching mandatory and conditiona
 
   const manual = run("workflow_dispatch", null, { full: true });
   assert.equal(manual.floor, true);
-  assert.deepEqual(manual.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(manual.proofs, ALL);
   assert.deepEqual(manual.conditional, []);
 });
 
@@ -111,7 +241,7 @@ test("control files are recorded in reasons and browserImporters discovers activ
   ]) {
     const p = run("pull_request", [file]);
     assert.equal(p.floor, true, file);
-    assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
+    assert.deepEqual(p.proofs, ALL);
     assert.ok(p.reasons.includes(`${file}: control file`), `${file} should be noted as a control file`);
   }
   assert.ok(CONTROLS.includes("pnpm-lock.yaml"));
@@ -129,6 +259,7 @@ test("planHash is stable and summary formats mandatory and conditional jobs clea
   assert.notEqual(a.planHash, c.planHash);
   const text = summary(a);
   assert.match(text, /Plan `[0-9a-f]{12}`/);
-  assert.match(text, /windows-port/);
+  assert.match(text, /linux-core/);
+  assert.match(summary(run("push", null)), /windows-port/);
   assert.match(text, /dependabot-refresh/);
 });
