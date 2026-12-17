@@ -179,9 +179,8 @@ adds `testImplemented` and keeps `tested` as a compatibility alias meaning the
 test file exists; component JSON and family totals use the same definitions.
 No coverage Boolean proves an execution or WCAG conformance.
 
-**Execution evidence.** The static verification report gives per-test
-outcomes and per-component summaries. Evidence schemaVersion 1 records, for
-each result:
+**Execution evidence.** Evidence schemaVersion 1 records the following
+for each result.
 
 - the method (automated or manual), category and component;
 - the states and variants it explicitly covers (empty lists mean
@@ -198,38 +197,29 @@ protocol records. The automated suite targets Chromium; other engines stay not
 run.
 
 **Freshness.** A claim is current only while the tested artifact's digest and
-a broad source fingerprint both match. The fingerprint covers tracked contract
-sources, schemas, generators, site code, tests, agent guidance, CI
-configuration and the package lockfile, so an unrelated change can stale more
-evidence than strictly needed. A stale record keeps its real outcome and
-reference but no longer shows a current pass.
+a broad source fingerprint both match. Changes to tracked contract sources,
+schemas, generators, site code, tests, agent guidance or CI configuration can
+stale earlier evidence. Keep the outcome and reference of a stale record
+without presenting it as a current pass.
 
-**How the report is built.**
+**Run the active checks.** After a frozen pnpm install and Chromium setup,
+run `pnpm run test:browser:ui` for the Vue components and
+`pnpm run test:browser:ports` for the Windows Markdown and Search CSS
+fixtures. Each test declares its verification scope and uses the shared
+fixture to annotate the observed environment. Both suites use the list
+reporter. Neither produces `test-results/evidence.json` or a static
+verification report while the site suite is deferred.
 
-1. A build first publishes a static not-run report and a subject manifest.
-2. The browser reporter checks that source and specimen assets still match
-   that subject before it publishes execution evidence.
-3. Report generation writes only under `dist/verification/` and checks that
-   every specimen byte is unchanged.
-4. The report's own presentation has a separate static and browser gate; it
-   never certifies itself.
+**Static report contract (deferred).** Start with a not-run report and a
+subject manifest. Before publishing per-test outcomes and per-component
+summaries, check that the sources and specimen assets match that subject.
+Write the report only under `dist/verification/` and verify every specimen
+byte is unchanged. Check the report's presentation with separate static and
+browser tests so it never certifies itself.
 
-Run timestamps and revisions live only in this post-test evidence, outside the
-committed exports and their digests, so no hash depends on itself.
-
-**Run it locally.**
-
-1. Build the site.
-2. Run the browser suite.
-3. Run `npm run verification:report`, then `npm run verification:check`, then
-   `npm run test:verification`.
-
-A local run names its local execution and digests and is never presented as
-hosted CI evidence.
-
-**Record a manual protocol.** Pass a schema-valid evidence document to
-`node scripts/verification-report.mjs <repo-relative-evidence.json>`, carrying
-the real tested digests, the browser and environment, and a `protocol:`
-reference with the protocol identifier and recorded observations. Keep the
-protocol with the evidence; never copy private artifacts into this public
+**Record a manual protocol.** Keep a schema-valid record with the tested
+digests, actual browser and environment, a `protocol:` reference, the protocol
+identifier and observations. Keep the protocol with the evidence. Identify
+local runs as local. Keep timestamps and revisions outside committed exports,
+preserve the specimen bytes and never copy private artifacts into this public
 repository.
