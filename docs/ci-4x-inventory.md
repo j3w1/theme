@@ -2,8 +2,7 @@
 
 **Job A keeps the Astro portal.** Rows marked **deferred to D2 cutover**
 name the replacement and checks required before removal. D2 must preserve
-any behavior still missing from that replacement. DELETE identifies a
-separate removal candidate for review. KEEP identifies a live dependency or
+any behavior still missing from that replacement. KEEP identifies a live dependency or
 retained contract. Keep every retained feature test until its replacement passes, even
 when the old runner is deferred. Never turn a missing suite into a pass.
 
@@ -41,14 +40,27 @@ downloads and pinned historical data until equivalent checks pass.
   Version 4.0.0 in the root manifest is still validated against `theme.json`
   and the changelog. The UI package has its own version.
 
+## Job A removals
+
+The reverse scan at `8dd58d8d` covered tracked imports, package scripts,
+generators, workflows, tests, docs and the evidence inputs. The React examples
+named on the deferred portal and in the changelog are labels and historical
+source paths. No source imports either package. The evidence digest includes
+the root manifest, Astro config and site integration, so earlier evidence may
+be stale after a manifest edit. It has no package-specific React input.
+
+| Removed | Reason and peer scan | Retained checks |
+| --- | --- | --- |
+| `package.json` root dev dependency `react-dom` | `pnpm why -r` found only the direct declaration. Removing it also pruned its sole-use dependency `scheduler` from `pnpm-lock.yaml`. | Frozen install, Vue build, typecheck, unit tests and `ui:pack`. |
+| `package.json` root dev dependency `react` | Only `react-dom` required the peer. After pnpm removed both, neither remains in the lockfile or `pnpm why -r`. | The packed manifest has Vue and optional Shiki peers. The unchanged `clean-install-proof` installs that archive in a Vue/Vite app with no React input and checks the built app in Chromium. |
+
 ## Entry points and build integrations
 
 | Decision | Repository path or key | Dependencies and reason | Replacement or condition |
 | --- | --- | --- | --- |
 | deferred to D2 cutover | `astro.config.mjs`, `package.json` scripts `dev`, `preview` | Astro CLI discovers this config, which owns the site directories, base and integrations. Root `build` already builds and packs the Vue library. | D2 prerendered site build, dev server and preview under `/theme/`. Retire together when replacement portal dev, preview, build and base-path checks pass. Preserve `build`. |
 | deferred to D2 cutover | Root `tsconfig.json`, `package.json` dev dependencies `astro`, `@astrojs/markdown-remark` | Root config extends Astro and includes site sources. Astro config uses the Markdown processor. UI has its own TS config. Selector names the root config as a control. | D2 site TypeScript configuration and prerendered Markdown pages. After Astro removal, verify the new content parser, anchors, typecheck and frozen install. Refresh control list and lockfile. |
-| DELETE | `package.json` dev dependencies `react`, `react-dom` | No direct source importer found. UI uses Vue. Lockfile entries alone cannot prove peer requirements. | Remove direct declarations only after checking peers, frozen install, build and clean consumer proof. |
-| deferred to D2 cutover | `site/integrations/verification.mjs` | Only Astro config imports this empty hook. It produces no subject or evidence. | D2 prerendered build without the empty hook. Remove its registration together. No output to replace. Preserve evidence contracts below. |
+| deferred to D2 cutover | `site/integrations/verification.mjs` | Only Astro config imports this empty hook. The portal build failed with and without it on missing 4.x imports, including the retired consumer examples and component inputs. | Keep the hook and registration until a portal build succeeds without them. Preserve evidence contracts below. |
 | deferred to D2 cutover | `site/integrations/{copy-exports,rehype-spec,shiki-theme}.mjs` | Astro config loads all three for kit and port downloads, headings and highlighting. Dist consistency and reference tests consume results. | D2 versioned downloads, canonical links and prerendered kit examples. Require byte-equal downloads, stable anchors, pinned sources and token-based highlighting in the new build. |
 | deferred to D2 cutover | `site/integrations/{hex-swatches,release-comparisons}.mjs` | Astro post-processing hooks use hex helpers and release renderers. Dist and browser suites exercise their output. | D2 theme explorer and versioned comparison pages. Replace hooks after swatch, copy fidelity, comparison routes and historical rendering checks pass. Keep the shared libraries. |
 | deferred to D2 cutover | `site/public/{favicon.svg,robots.txt}` | Copied by Astro through `publicDir`. The layout references the icon. | D2 SEO assets, including the icon and robots policy. Reuse or explicitly replace both static URLs and verify under the base path. |

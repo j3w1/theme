@@ -26,7 +26,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
 | `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
-| `ui-browser` | After `check` | Install Chromium and run `pnpm run test:browser:ui` for the Vue harness and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
+| `ui-browser` | After `check` | Install Chromium and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
 | `windows-port` | Any port | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Any port | Run the complementary `lock-screen` subset serially |
 | `windows-install` | Any port | Run Windows install, font, compatibility and setup tests serially |
@@ -99,6 +99,29 @@ Run `pnpm run test:all` for the active Linux suites. The four native runner
 jobs require `windows-latest`. Local runs can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
+## Visual harness self-test
+
+`node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
+comparison in [visual.mjs](../scripts/ci/visual.mjs). To render the synthetic
+fixtures, run `pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs`
+with the same Playwright Chromium installed by `ui-browser`. This exercises
+only the harness. Activate each ported check with its batch.
+
+The desktop and narrow projects each render a reference and an independent
+matching specimen. Deliberate one-pixel changes, shifted boxes, missing
+elements, unmatched selectors and empty check lists must fail. Each selector
+must identify exactly one visible box. Captures use the bundled Chromium
+version, a checksum-verified Hack Nerd Font, fixed clock, locale, time zone,
+dark scheme, scale and reduced motion. Fixtures receive fixed JSON data and
+set `data-visual-ready="true"` after rendering. The harness waits for the
+font, image decoding and two animation frames.
+
+Local and hosted OS images can rasterize differently. Keep the reference
+and candidate on the same runner. Each capture carries a fingerprint of the
+OS, browser, font, viewport, settings and data. The test writes it under
+`test-results/ui/` and the comparator rejects mismatches before reading
+pixels. Review the Chromium version lock when upgrading Playwright.
+
 ## Deferred 4.0 Astro site suites
 
 The v5 build packs the UI library. It does not build or deploy the old portal.
@@ -109,7 +132,7 @@ Until the portal is replaced, the workflow and
 - Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`, `validation-recovery.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
 
 Both active configs (`packages/ui/playwright.config.mjs` and
-`playwright.ui.config.mjs`) use the list reporter. All three active specs
+`playwright.ui.config.mjs`) use the list reporter. All four active specs
 import `tests/browser/evidence-fixture.mjs` and `tests/browser/verification.mjs`.
 The portal-only helpers `helpers.mjs` and `tokens.mjs` belong to the deferred
 specs. Neither active suite writes `test-results/evidence.json`.
