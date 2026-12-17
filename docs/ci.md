@@ -116,9 +116,10 @@ dark scheme, scale and reduced motion. Fixtures receive fixed JSON data and
 set `data-visual-ready="true"` after rendering. The harness waits for the
 font, image decoding and two animation frames.
 
-Local and hosted OS images can rasterize differently. Keep the reference
-and candidate on the same runner. Each capture carries a fingerprint of the
-OS, browser, font, viewport, settings and data. The test writes it under
+The hosted UI browser job uses Ubuntu 24.04. Keep the reference and candidate
+on the same runner because OS images can rasterize differently. Each capture
+carries a fingerprint of the OS, browser, font, viewport, settings and data.
+The test writes it under
 `test-results/ui/` and the comparator rejects mismatches before reading
 pixels. Review the Chromium version lock when upgrading Playwright.
 
