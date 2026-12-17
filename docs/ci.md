@@ -26,7 +26,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
 | `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
-| `ui-browser` | After `check` | Install Chromium and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
+| `ui-browser` | After `check` | Use the pinned Playwright image and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
 | `windows-port` | Any port | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Any port | Run the complementary `lock-screen` subset serially |
 | `windows-install` | Any port | Run Windows install, font, compatibility and setup tests serially |
@@ -40,7 +40,8 @@ count. The selector takes the union over all paths. Docs and UI changes
 stay on core. Port files select their owner, with Orca also selected for
 Claude Code and Codex host maps. Dedicated generators follow their ports.
 Shared setup, host-install code, tokens, shared generators and CI controls
-select every port. See the [input table](ci-measurements.md#selection-inputs)
+select every port. Changes to the contrast source or report select Telegram
+because its suite checks the report for peer-name contrast. See the [input table](ci-measurements.md#selection-inputs)
 for schema, tooling and test edges.
 
 Unknown inputs, incomplete history, manual runs and **all tags** select all
@@ -50,8 +51,10 @@ Windows CSS browser specs stay with the UI browser checks on every change.
 The regeneration step must match the clean checkout before digest checks
 or port suites start. Downstream jobs check out that same revision.
 
-`release-gate` is the single result to require in repository settings.
-Its `always()` step reconstructs the job list from the selected ports,
+`release-gate` is the single result to require in repository settings. Only
+the cumulative pull request comparison publishes that check name. Pushes,
+tags and manual runs use `release-gate (non-PR)` and run the same gate code.
+Its `always()` job reconstructs the job list from the selected ports,
 checks it against the selector output and expects a result for every job.
 Only an explicitly unselected job may report skipped. Failures, cancellations,
 missing results, malformed outputs and unexpected skips fail the gate.
@@ -116,12 +119,12 @@ dark scheme, scale and reduced motion. Fixtures receive fixed JSON data and
 set `data-visual-ready="true"` after rendering. The harness waits for the
 font, image decoding and two animation frames.
 
-The hosted UI browser job uses Ubuntu 24.04. Keep the reference and candidate
-on the same runner because OS images can rasterize differently. Each capture
-carries a fingerprint of the OS, browser, font, viewport, settings and data.
-The test writes it under
-`test-results/ui/` and the comparator rejects mismatches before reading
-pixels. Review the Chromium version lock when upgrading Playwright.
+The hosted UI browser job pins the Playwright Ubuntu 24.04 image by digest
+to lock system rendering libraries. Each capture records the image identity
+when running there, plus the OS, browser, font, viewport, settings and data.
+The test writes that fingerprint under `test-results/ui/` and the comparator
+rejects mismatches before reading pixels. Update the image digest and Chromium
+version together when upgrading Playwright.
 
 ## Deferred 4.0 Astro site suites
 

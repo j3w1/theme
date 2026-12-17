@@ -162,3 +162,19 @@ test("dependency caches have exact per-job and trust-boundary keys", () => {
     }
   }
 });
+
+test("only the cumulative pull request run publishes the required check name", () => {
+  assert.equal(
+    workflow.jobs["release-gate"].name,
+    "${{ github.event_name == 'pull_request' && 'release-gate' || 'release-gate (non-PR)' }}",
+  );
+});
+
+test("hosted UI browser checks keep the renderer image and its recorded identity fixed", () => {
+  const job = workflow.jobs["ui-browser"];
+  const version = JSON.parse(readFileSync("package.json", "utf8")).devDependencies["@playwright/test"];
+  assert.equal(job.container.image.split(":")[1], `v${version}-noble@sha256`);
+  assert.match(job.container.image.split(":")[2], /^[a-f0-9]{64}$/);
+  assert.equal(job.env.VISUAL_RUNNER_IMAGE, job.container.image);
+  assert.equal(job.steps.find(step => step.uses === "./.github/actions/playwright").with["system-deps"], "false");
+});

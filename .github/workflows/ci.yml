@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-          echo "runtime=$ImageOS-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
+          echo "runtime=${VISUAL_RUNNER_IMAGE:-$ImageOS}-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
       - &cache
         uses: actions/cache@v5
         with:
@@ -181,6 +181,10 @@ jobs:
   ui-browser:
     needs: [check]
     runs-on: ubuntu-24.04
+    container:
+      image: &visual-image mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c
+    env:
+      VISUAL_RUNNER_IMAGE: *visual-image
     timeout-minutes: 15
     steps:
       - *checkout
@@ -192,6 +196,7 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           browsers: chromium
+          system-deps: "false"
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
         run: pnpm run test:browser:ui
       - name: Run site-independent Windows port browser checks
@@ -337,6 +342,7 @@ jobs:
         run: printf '### Dependabot pnpm refresh failed\n\nDependency installation or classification failed at PR head `%s`; no patch was published. Required checks remain independent.\n' "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   release-gate:
+    name: ${{ github.event_name == 'pull_request' && 'release-gate' || 'release-gate (non-PR)' }}
     needs: [select, check, pack, clean-install-proof, ui-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, linux-windows-port, windows-port, windows-lockscreen, windows-install, windows-native]
     if: always()
     runs-on: ubuntu-latest

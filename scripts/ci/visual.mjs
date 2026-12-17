@@ -59,7 +59,9 @@ export async function captureVisual(page, { html, data, selectors }) {
       const matches = document.querySelectorAll(selector);
       if (matches.length !== 1) throw new Error(`${selector} matched ${matches.length}, expected 1`);
       const { x, y, width, height } = matches[0].getBoundingClientRect();
-      if (!width || !height || !matches[0].checkVisibility()) throw new Error(`${selector} is hidden`);
+      if (!width || !height || !matches[0].checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
+        throw new Error(`${selector} is hidden`);
+      }
       return { selector, x, y, width, height };
     });
   }, { selectors, clock, options: visualOptions });
@@ -67,6 +69,7 @@ export async function captureVisual(page, { html, data, selectors }) {
     ...visualOptions, version: browser.version(), viewport: page.viewportSize(),
     os: [os.type(), os.version(), os.release(), os.arch(),
       process.platform === "linux" ? digest(readFileSync("/etc/os-release")) : null],
+    image: process.env.VISUAL_RUNNER_IMAGE ?? null,
     font: face.sha256, clock, data: digest(json),
   };
   const png = await page.screenshot({ animations: "disabled", caret: "hide" });

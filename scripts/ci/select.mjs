@@ -153,6 +153,8 @@ function portsFor(file, controls, reasons) {
   // These two CI tools have narrower owners than the scripts/ci/** default.
   if (file === "scripts/ci/deployed.mjs" || file === "scripts/tooling/npm.mjs") return ["telegram"];
   if (file === "scripts/ci/prepare-windows-compiler.ps1") return ["windows"];
+  // The Telegram suite rejects passing peer-name pairs in the contrast report.
+  if (file === "spec/contrast.json" || file === "exports/contrast.json") return ["telegram"];
   if (controls.some(g => matches(g, file))) {
     reasons.push(file + ": control file");
     return PORTS;

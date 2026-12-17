@@ -20,6 +20,8 @@ test(
         .pixel::after { content: ""; position: absolute; top: 0; left: 0;
           width: 1px; height: 1px; background: var(--color-action-primary-bg) }
         #sample.shift { margin-left: 1px }
+        .invisible #label { visibility: hidden }
+        .transparent #label { opacity: 0 }
       </style>
       <div id="sample" class="${variant}"><span id="label"></span></div>
       <script>
@@ -38,6 +40,8 @@ test(
     const shifted = await capture("shift");
     assert.throws(() => assertVisual(reference, shifted), /geometry mismatch/);
     await assert.rejects(capture("missing"), /#label matched 0/);
+    await assert.rejects(capture("invisible"), /#label is hidden/);
+    await assert.rejects(capture("transparent"), /#label is hidden/);
     await assert.rejects(capture("", ["#typo"]), /#typo matched 0/);
     await assert.rejects(capture("", []), /No visual checks requested/);
   },
