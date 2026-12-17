@@ -1,0 +1,322 @@
+# CI measurements and proposed lanes
+
+**Aim for a median of 180 seconds on docs and component PRs** from the first job
+starting through `release-gate` completing. The three v5 pushes took 645,
+699 and 803 seconds (median 699). Their Linux unit and port step alone took 527, 559 and
+674 seconds. Removing Windows runners alone cannot reach the target.
+
+## GitHub Actions sample
+
+I used `gh run list --workflow ci.yml --branch <branch> --limit 10` and
+`gh api repos/{owner}/{repo}/actions/runs/<id>/{jobs,logs}`. These were
+all push runs, attempt one. The latest v5 run is the Job A base. Earlier
+v5 runs include an older pack step. Main still used the npm and Astro
+workflow, so its timings are separate.
+
+Each cell gives **successful jobs / p50 seconds / maximum seconds**.
+Wall time is job `completed_at` minus `started_at`, including runner setup
+steps and excluding queue and upstream waits. For even samples p50 is the
+mean of the middle pair. Cold means setup-node logged a missing npm or
+pnpm cache, warm means it logged restoration from a node-cache key. These
+labels apply per job, even within a run. They say nothing about browser
+downloads or OS caches. A dash means no observations, never zero cost.
+No skipped jobs contribute time. The sample is too small to attribute duration
+differences to the cache.
+
+### v5 · three runs
+
+Runs in descending order were `49788239314`, `49682595458` and
+`49569671052`. All succeeded. The oldest missed both OS caches on the
+first jobs, but its later Linux jobs restored a cache. No cold observations
+exist for those downstream jobs. None of the four conditional jobs ran.
+
+| Job | Cold | Warm | No dependency cache |
+| --- | ---: | ---: | ---: |
+| `check` | 1 / 562 / 562 | 2 / 647 / 707 | — |
+| `clean-install-proof` | — | 3 / 52 / 71 | — |
+| `dependabot-refresh` | — | — | — |
+| `pack` | — | 3 / 28 / 32 | — |
+| `release` | — | — | — |
+| `release-gate` | — | — | 3 / 3 / 4 |
+| `telegram` | — | — | — |
+| `telegram-gate` | — | — | — |
+| `ui-browser` | — | 3 / 56 / 61 | — |
+| `windows-install` | 1 / 264 / 264 | 2 / 285.5 / 345 | — |
+| `windows-lockscreen` | 1 / 165 / 165 | 2 / 238 / 268 | — |
+| `windows-native` | 1 / 318 / 318 | 2 / 348.5 / 380 | — |
+| `windows-port` | 1 / 391 / 391 | 2 / 514.5 / 634 | — |
+
+### main · ten runs
+
+Runs were `49100893143`, `49091760862`, `49088369687`, `49085920686`,
+`49084962561`, `49080445627`, `49076526548`, `48959960297`, `48959909729`
+and `48764454688`. In `49084962561` desktop shard 1 and the gate failed,
+and evidence and deploy were skipped. Other successful jobs from that run
+are included. The nine successful runs took 669 seconds p50 and 900 maximum
+through the gate. The three conditional rows without observations were skipped.
+
+| Job | Cold | Warm | No dependency cache |
+| --- | ---: | ---: | ---: |
+| `browser (desktop:1/4)` | — | 9 / 64 / 83 | — |
+| `browser (desktop:2/4)` | — | 10 / 66.5 / 80 | — |
+| `browser (desktop:3/4)` | — | 10 / 241.5 / 276 | — |
+| `browser (desktop:4/4)` | — | 10 / 120 / 136 | — |
+| `browser (narrow:1/1)` | — | 10 / 162 / 170 | — |
+| `browser (nojs:1/1)` | — | 10 / 77.5 / 98 | — |
+| `browser (zoom200:1/1)` | — | 10 / 150 / 163 | — |
+| `build` | — | 10 / 129.5 / 158 | — |
+| `checks (cheap)` | — | 10 / 532 / 779 | — |
+| `checks (install)` | — | 10 / 209.5 / 255 | — |
+| `consumers` | — | 10 / 185 / 224 | — |
+| `dependabot-refresh` | — | — | — |
+| `deploy` | — | — | 9 / 11 / 70 |
+| `evidence` | — | 9 / 74 / 89 | — |
+| `release-gate` | — | 9 / 12 / 18 | — |
+| `select` | 2 / 11 / 11 | 8 / 13 / 20 | — |
+| `telegram` | — | — | — |
+| `telegram-gate` | — | — | — |
+| `windows-install` | 2 / 294 / 317 | 8 / 261.5 / 291 | — |
+| `windows-lockscreen` | 2 / 137.5 / 142 | 8 / 163.5 / 237 | — |
+| `windows-native` | 2 / 287.5 / 292 | 8 / 294 / 390 | — |
+| `windows-port` | 2 / 442 / 528 | 8 / 426 / 632 | — |
+
+## Local file timings
+
+I used Linux x64, Node 24.22.3 and pnpm 12.29.0 after a frozen install
+and UI build. I timed one process per file with a monotonic clock, one
+pass in path order and one repeat. The commands were
+`REQUIRE_UI_DIST=1 node --test --test-reporter=tap <file>` and
+`pnpm --filter @j3w1/ui exec vitest run tests/<file>`. I retimed the
+selector twice after adding its command check. The first pass and repeat
+are local proxies only. Both used an existing dependency store and the OS
+cache was uncontrolled. The repeat overlapped other checks on the same
+host. Do not infer a cache speedup from these pairs.
+
+Wall milliseconds include startup, imports and teardown. Counts are per
+invocation. A zero-pass row times discovery and skips only. Missing pwsh,
+native Windows, dash and BusyBox account for the local gaps. All 63 root
+files and five Vitest files are listed.
+
+| File | First ms | Repeat ms | Passed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| `tests/agent-port-colors.test.js` | 569 | 454 | 3 | 0 |
+| `tests/chatgpt-port.test.js` | 184 | 162 | 13 | 0 |
+| `tests/chrome-controls.test.js` | 234 | 172 | 5 | 0 |
+| `tests/ci-select.test.js` | 141 | 124 | 7 | 0 |
+| `tests/ci-workflow.test.js` | 134 | 114 | 4 | 0 |
+| `tests/component-decisions.test.js` | 963 | 805 | 5 | 0 |
+| `tests/contrast.test.js` | 612 | 504 | 4 | 0 |
+| `tests/css-closure.test.js` | 173 | 141 | 1 | 0 |
+| `tests/css-prefix.test.js` | 204 | 169 | 4 | 0 |
+| `tests/density-default.test.js` | 151 | 115 | 3 | 0 |
+| `tests/dependabot-refresh.test.js` | 3324 | 2937 | 8 | 0 |
+| `tests/eligibility.test.js` | 514 | 478 | 3 | 0 |
+| `tests/encoding.test.js` | 193 | 170 | 1 | 0 |
+| `tests/evidence-scope.test.js` | 176 | 129 | 1 | 0 |
+| `tests/exports.test.js` | 7953 | 6518 | 6 | 0 |
+| `tests/fonts.test.js` | 241 | 198 | 3 | 0 |
+| `tests/form-builder.test.js` | 193 | 152 | 2 | 0 |
+| `tests/form-model.test.js` | 224 | 186 | 3 | 0 |
+| `tests/foundation-selection.test.js` | 378 | 341 | 1 | 0 |
+| `tests/hex-literals.test.js` | 114 | 104 | 3 | 0 |
+| `tests/host-install.test.js` | 56065 | 47997 | 58 | 0 |
+| `tests/install-guides.test.js` | 227 | 231 | 6 | 0 |
+| `tests/json-records.test.js` | 86 | 90 | 2 | 0 |
+| `tests/manifest.test.js` | 228 | 229 | 4 | 0 |
+| `tests/node-helpers.test.js` | 130 | 145 | 3 | 0 |
+| `tests/node-regressions.test.js` | 225 | 206 | 1 | 0 |
+| `tests/obsidian-android-install.test.js` | 1075 | 991 | 19 | 2 |
+| `tests/obsidian-cascade.test.js` | 1311 | 1130 | 25 | 0 |
+| `tests/obsidian-port.test.js` | 464 | 406 | 11 | 0 |
+| `tests/orca-install.test.js` | 486 | 432 | 2 | 50 |
+| `tests/orca-theme.test.js` | 108 | 98 | 5 | 0 |
+| `tests/port-artifact-sets.test.js` | 5681 | 5058 | 6 | 0 |
+| `tests/port-artifacts.test.js` | 1492 | 1222 | 15 | 0 |
+| `tests/port-capabilities.test.js` | 1458 | 1118 | 4 | 0 |
+| `tests/port-contrast.test.js` | 149 | 161 | 10 | 0 |
+| `tests/port-preservation.test.js` | 235 | 216 | 6 | 0 |
+| `tests/port-setup.test.js` | 9099 | 7772 | 11 | 0 |
+| `tests/private-material.test.js` | 2737 | 2277 | 8 | 0 |
+| `tests/readable-heritage.test.js` | 118 | 93 | 6 | 0 |
+| `tests/recipes.test.js` | 373 | 317 | 5 | 0 |
+| `tests/references.test.js` | 354 | 313 | 2 | 0 |
+| `tests/release-comparison.test.js` | 365 | 332 | 9 | 0 |
+| `tests/site-source.test.js` | 189 | 153 | 6 | 0 |
+| `tests/spec-prose.test.js` | 334 | 305 | 2 | 0 |
+| `tests/specimen-markup.test.js` | 732 | 620 | 4 | 0 |
+| `tests/telegram-port.test.js` | 1154 | 1039 | 21 | 0 |
+| `tests/telegram-publish.test.js` | 1749 | 1513 | 39 | 0 |
+| `tests/token-digest.test.js` | 1219 | 1170 | 4 | 0 |
+| `tests/tokens.test.js` | 1511 | 1462 | 9 | 0 |
+| `tests/usage.test.js` | 1950 | 1769 | 5 | 0 |
+| `tests/windows-atomic.test.js` | 86 | 73 | 2 | 0 |
+| `tests/windows-compatibility.test.js` | 86 | 72 | 3 | 0 |
+| `tests/windows-font.test.js` | 88 | 78 | 1 | 1 |
+| `tests/windows-install.test.js` | 102 | 92 | 0 | 18 |
+| `tests/windows-markdown.test.js` | 196 | 149 | 8 | 0 |
+| `tests/windows-menu.test.js` | 147 | 98 | 3 | 0 |
+| `tests/windows-native.test.js` | 94 | 89 | 0 | 29 |
+| `tests/windows-port.test.js` | 277993 | 303245 | 133 | 0 |
+| `tests/windows-retention.test.js` | 102 | 119 | 23 | 0 |
+| `tests/windows-settings-arguments.test.js` | 422 | 592 | 3 | 0 |
+| `tests/windows-settings-startup.test.js` | 3004 | 4179 | 4 | 0 |
+| `tests/windows-setup.test.js` | 79 | 116 | 0 | 10 |
+| `tests/windows-text-popup.test.js` | 104 | 150 | 6 | 0 |
+| `packages/ui/tests/bundle-budget.test.ts` | 816 | 886 | 2 | 0 |
+| `packages/ui/tests/button.test.ts` | 891 | 924 | 3 | 0 |
+| `packages/ui/tests/code.test.ts` | 572 | 788 | 3 | 0 |
+| `packages/ui/tests/css-prefix.test.ts` | 468 | 583 | 2 | 0 |
+| `packages/ui/tests/provider.test.ts` | 694 | 853 | 4 | 0 |
+
+### Browser and platform gaps
+
+No local browser or Windows runner was in scope. The eight deferred dist
+files and 27 deferred portal specs in the [inventory](ci-4x-inventory.md)
+have no built v5 portal to exercise. They have no v5 timing. Native C++
+fixtures, PowerShell scripts and headers run under their parent Node files.
+
+For the three active browser files, I summed the list reporter's case
+durations by file in each v5 `ui-browser` log. All three runs were warm.
+These are **case sums**, which exclude startup and can overlap. The two
+browser steps took 5 and 3 seconds p50 respectively (UI and ports).
+
+| File | Cases per run | p50 ms | Max ms |
+| --- | ---: | ---: | ---: |
+| `packages/ui/tests/browser/ui.spec.mjs` | 4 | 3105 | 3240 |
+| `tests/browser/windows-markdown.spec.js` | 2 | 306 | 363 |
+| `tests/browser/windows-search.spec.js` | 10 | 4025 | 4259 |
+
+## Port costs
+
+The first two numeric columns sum named TAP cases for each ID in
+`port-contrast`, `port-artifacts` and `port-preservation`. Each has one
+contrast case. The five single-file formats also have two mapping and
+header cases. Six formats have a historical preservation case. These
+milliseconds exclude shared setup. The last column identifies additional
+whole files measured above. Shared file costs cannot be assigned uniquely
+to one port.
+
+| Port | First ms | Repeat ms | Additional checks and platform |
+| --- | ---: | ---: | --- |
+| chatgpt | 14.75 | 15.69 | `chatgpt-port` on Linux |
+| claude-code | 2.59 | 2.28 | Linux `agent-port-colors` and `host-install`, shared with Codex |
+| codex | 6.66 | 4.68 | Same agent files and setup parser checks |
+| ghostty | 2.10 | 1.70 | Shared artifacts and setup on Linux. The Orca formatter and native file share rendering code. |
+| obsidian | 5.54 | 5.54 | Three `obsidian-*` files on Linux, including shell fixtures and static Windows helper checks |
+| orca | 1.74 | 1.61 | `orca-theme`, shared `host-install` and `orca-install` (PowerShell 7.4+ on Linux) |
+| telegram | 1.73 | 1.43 | `telegram-port` and `telegram-publish` on Linux with fixtures |
+| warp | 19.79 | 15.52 | Artifact cases and replacement/backup behavior in Linux `port-setup` |
+| windows | 1.26 | 1.39 | All `windows-*` files, browser CSS fixtures and four hosted Windows jobs |
+
+Keep shared artifact sets, catalogue, capability, contrast, preservation,
+guides, setup and token digest assertions. No other port has a dedicated
+Windows runner requirement. The four jobs are still a policy requirement
+on **every** port change. Native DLL and offscreen tests, the shell Startup
+link and the Windows PowerShell 5.1 setup pass need Windows. PowerShell 7
+also exercises lifecycle fixtures on Linux. A structural test does not
+establish an actual host import.
+
+### Hosted case costs behind the skips
+
+I matched passing test names from the local TAP files to v5 job logs,
+including both Windows setup engine names. Values are the sum of matched
+case seconds per run, rounded. One cold and two warm samples per row.
+The oldest run had one font case and the others had two. Linux install
+excludes the native Startup case. Job wall times above include setup and
+teardown and remain the basis for the lane target.
+
+| Runner and file or subset | Cold | Warm p50 | Warm max |
+| --- | ---: | ---: | ---: |
+| Linux `host-install` | 26.69 | 24.24 | 24.55 |
+| Linux `orca-install` | 293.54 | 200.99 | 205.04 |
+| Linux `windows-install` | 152.33 | 140.43 | 146.15 |
+| Linux `windows-setup` | 15.65 | 9.62 | 10.18 |
+| Linux `windows-font` | 1.88 | 1.43 | 1.55 |
+| Linux `windows-port` | 487.51 | 584.25 | 641.62 |
+| Windows `windows-port` excluding lock screen | 343.34 | 455.51 | 576.35 |
+| Windows `windows-port` lock screen | 119.72 | 188.49 | 219.77 |
+| Windows `windows-install` | 194.69 | 216.93 | 263.48 |
+| Windows `windows-font` | 0.85 | 1.15 | 1.37 |
+| Windows `windows-compatibility` | <0.01 | <0.01 | <0.01 |
+| Windows `windows-setup` | 13.64 | 14.30 | 16.98 |
+| Windows `windows-native` | 223.27 | 262.58 | 288.22 |
+
+The 133 Linux `windows-port` cases alone consumed 488–642 seconds summed
+per run. The 52 Orca installer cases also exceed the proposed PR target
+in each sample. Move these files with their port lanes. Do not add their
+times together to predict elapsed savings because Node runs files in parallel.
+
+## Proposed routing for review
+
+This is a design only. [Current CI](ci.md) still runs the full pipeline.
+Keep a core lane for validation including the private-material scan, committed
+output drift, non-port unit contracts, UI typecheck and tests, pack with built
+CSS and density checks, UI browser tests and **clean-install-proof with
+`skipLibCheck: false`** on the actual artifact. Keep authorization and
+publishing separate. Never narrow a lane on branch name alone.
+
+The warm medians for pack and proof plus the gate median total 83 seconds
+on the sequential path. That leaves about 97 seconds for planning, core
+checks, handoffs and runner delays. UI browser can overlap pack and proof.
+These are planning estimates. Measure the end-to-end PR median after rollout.
+Separate long Linux lifecycle files from `pnpm test` in CI by explicit test
+ownership, preserving the full local command. Check that the union covers
+every discovered file and that each selected suite executes assertions.
+Run shared tests once per applicable change, including mixed files in full
+until finer splits have passing parity tests.
+
+### Selection inputs
+
+Compute the union over changed paths including both sides of renames and
+deletions. Use the PR merge base or the push before/after pair. A tag push
+of **any** name, a full dispatch, missing history, an incomplete diff or
+unclassified routing inputs select **all nine ports and all four Windows
+jobs**. Ordinary docs and UI-only changes stay on core. Treat generated
+source drift as a failure even when no port test lane is selected.
+
+| Path or input | Port selection and dependency |
+| --- | --- |
+| `ports/<id>/**` including generated files and evidence | Select that ID and its shared contracts. The two agent host maps also feed the Orca specimen. A change to shared `ports/README.md` selects the catalogue and all ports. |
+| `theme.json`, `tokens/**`, `exports/tokens.resolved.json` | All nine. Every `port.json` hashes the **whole** resolved export including non-default profiles. A role-only diff misses digest invalidation. |
+| `scripts/generate.mjs`, `scripts/lib/{generators,port-artifacts,validators,tokens,color,contrast,eligibility,fs,port-capabilities,port-presentation,install-guides,exports,usage,usage-generator}.mjs` | All nine. Shared validation, format dispatch, mappings, guides, catalogue, usage and export digests cross port boundaries. Ghostty and Warp emit inline in `port-artifacts.mjs`. Orca also calls the Ghostty formatter. |
+| `schemas/{theme,tokens,roles,port,port-capabilities,usage,safe-path,eligibility}.mjs` and corresponding emitted schemas | All nine through profile validation, mapping checks, safe filenames and catalogue validation. Route `schemas/chatgpt.mjs` to ChatGPT and `schemas/lock.mjs` to host installer tests. Other proven UI-only schemas stay on core. Unknown schema edges widen to all. |
+| `setup.{cmd,mjs}`, `scripts/lib/port-setup.mjs`, shared port tests, helpers and preservation fixtures | Shared setup reads all nine manifests and pinned exports. Run all nine for shared inputs. For dedicated tests use their port, including Windows native fixtures and browser specs. |
+| `scripts/lib/host-install/**`, `ports/{claude-code,codex}/host.json` | Claude Code, Codex and Orca share the resolver and specimen. A single host map needs its owner and Orca. For `host-install/files.mjs` also include Windows (generator and bundled runtime), Obsidian Android and the six-port preservation suite. |
+| `scripts/lib/chatgpt-port.mjs`, `scripts/lib/obsidian-port.mjs`, `scripts/lib/orca-port.mjs`, `scripts/lib/telegram-port.mjs` | Corresponding port. Inputs include ChatGPT presets and samples, Obsidian role map and installers, Orca host/theme/specimen JSON, Telegram cloud configuration, contract and key/coverage registries. |
+| `scripts/lib/windows-{port,template,folder-icon,markdown}.mjs`, `scripts/windows/**`, `scripts/ci/prepare-windows-compiler.ps1`, `tests/windows-*`, `tests/helpers/windows-*` | Windows. The generator reads host and dependency JSON, scripts, logo, native templates and bundled runtime. Include Markdown and Search browser checks. |
+| `package.json`, workspace manifests, `pnpm-{lock,workspace}.yaml`, CI selector, registry, workflows and actions | Treat shared dependency, runner and routing changes as generator or port test infrastructure changes. Select all nine conservatively. Map `scripts/ci/deployed.mjs` to Telegram. |
+| `scripts/tooling/{git,npm}.mjs` | Git feeds selection and Dependabot refresh. Use full coverage for selection changes. The pnpm wrapper feeds pack, clean proof, refresh and Telegram tests. Include Telegram and core, widening to all when dependency resolution changes. The deferred portal CLI and static server have no port importers. |
+
+On ordinary diffs the four Windows jobs run together for **any port change**
+(including non-Windows ports) or changes to generators and their transitive
+inputs. Include Windows test/toolchain changes as Windows port changes.
+A shared setup, dependency or control change that invalidates the port graph
+must take the full path. Keep all four on tags. The Linux port-browser step
+can move out of the UI suite only when its Windows coverage is preserved.
+
+### Gate, cache and verification
+
+1. Trigger the workflow on every event. Have one always-reported required
+   result, `release-gate`. Require a successful plan and core jobs. Check
+   every selected job for success and accept a skip only for an explicitly
+   unselected job. Fail on missing results, malformed plans, cancellation or
+   unexpected skips. Do not require conditional publication jobs. Configure
+   the single required GitHub check separately at rollout.
+2. Cancel only superseded PR runs. Give tag runs unique concurrency groups
+   per run and attempt with cancellation disabled so pending tags cannot
+   displace each other.
+3. Isolate package stores by runner image, architecture, Node, pnpm,
+   lockfile, lane and trust boundary. Key any browser cache separately by
+   exact OS and locked browser revision. Never restore PR outputs into a tag
+   job. Pass the same run's tarball via artifact to an empty external
+   consumer. Never cache generated port bytes as proof.
+4. Start clean, regenerate with `pnpm run generate` and fail on tracked or
+   new generated differences before relying on `pnpm run check` or digest
+   tests. Generation resolves tokens, updates port token digests, emits
+   artifacts and the specimen, then hashes the catalogue and exports. Compare
+   against the original checkout so regeneration cannot hide drift.
+5. Prove the plan with a Warp-only edit (Warp, shared checks and all four
+   Windows jobs), an agent host map (owner plus Orca), a token overlay
+   (all nine), a docs-only PR (core), a tag with no diff (all nine), and
+   negative cases for missing history, a failed selected job and zero
+   matches. These routing tests are pending implementation.

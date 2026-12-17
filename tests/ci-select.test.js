@@ -54,6 +54,16 @@ test("proofs.json matches every mandatory and conditional job in ci.yml with no 
   }
 });
 
+test("mandatory proof descriptions follow the workflow commands after install", () => {
+  for (const name of EXPECTED_MANDATORY) {
+    const job = workflow.jobs[name];
+    const commands = job.steps.flatMap((step) => step.run?.trim().split("\n") ?? []);
+    assert.equal(commands.shift(), "pnpm install --frozen-lockfile", name);
+    const prefix = job["runs-on"] === "windows-latest" ? "windows-latest: " : "";
+    assert.equal(registry.proofs[name], prefix + commands.join(" && "), name);
+  }
+});
+
 test("globs: ** crosses folders, * does not, {name} captures one segment", () => {
   assert.ok(globToRegExp("packages/ui/**").re.test("packages/ui/src/components/J3Button.vue"));
   assert.ok(!globToRegExp("tests/*.test.js").re.test("tests/dist/a.test.js"));

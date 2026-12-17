@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Reports the exact v5 CI pipeline that .github/workflows/ci.yml runs (D-031).
+// Local inventory of release-gate prerequisites and possible conditional jobs.
+// ci.yml does not invoke this selector. Event and ref alone cannot resolve
+// PR authorship, opt-in variables, upstream results or publication decisions.
 // Node built-ins only, so it runs before any dependency install. The same
 // inputs always give the same plan.
 //
@@ -33,8 +35,7 @@ export const MANDATORY_JOBS = [
   "windows-native",
 ];
 
-// Control files are always flagged in plan reasons and protected across base
-// and head commits.
+// Base and head control files inform plan reasons only (up to 40 reasons).
 export const CONTROLS = [
   ".github/workflows/**",
   ".github/actions/**",
@@ -51,7 +52,7 @@ export const CONTROLS = [
 
 // Active v5 browser specs: the @j3w1/ui Playwright suite plus the two
 // site-independent Windows port browser specs. Site-dependent tests/browser/
-// specs are deferred until Job 4 replaces the 4.0 Astro site (docs/ci.md).
+// specs are deferred pending the portal replacement (docs/ci.md).
 const ACTIVE_BROWSER_SPECS = [
   "packages/ui/tests/browser/ui.spec.mjs",
   "tests/browser/windows-markdown.spec.js",
@@ -141,7 +142,7 @@ function conditionalJobsFor(registry, event, ref) {
 export function plan({ registry, event, paths, full = false, reason = null, ref = null, controls = CONTROLS }) {
   const mandatory = [...new Set(registry.mandatory ?? MANDATORY_JOBS)].sort();
   const reasons = [
-    "ci.yml runs the full mandatory v5 pipeline unconditionally on every push, pull_request, and workflow_dispatch",
+    "Every push, pull_request and workflow_dispatch requires all eight jobs to succeed for release-gate",
   ];
   if (full) reasons.push(reason ?? "full run requested");
   if (paths === null) reasons.push(reason ?? "the changed paths could not be determined");
@@ -181,7 +182,7 @@ export function summary(p) {
     "",
     `- Changed paths: ${p.paths ?? "unknown"} (mandatory v5 pipeline runs on every event)`,
     `- Mandatory jobs (release-gate): ${p.proofs.join(", ")}`,
-    `- Event-conditional jobs: ${p.conditional.length ? p.conditional.join(", ") : "none"}`,
+    `- Conditional candidates by event and ref (runtime conditions still apply): ${p.conditional.length ? p.conditional.join(", ") : "none"}`,
     ...(p.reasons.length ? ["", "Reasons:", ...p.reasons.map((r) => `- ${r}`)] : []),
     "",
   ].join("\n");
@@ -197,7 +198,7 @@ function main(argv) {
   const full = argv.includes("--full");
   const registry = JSON.parse(readFileSync(registryPath, "utf8"));
   const paths = event === "workflow_dispatch" && !base ? null : changedPaths(base, head);
-  const reason = event === "workflow_dispatch" && !base ? "manual dispatch without a base runs everything" : null;
+  const reason = event === "workflow_dispatch" && !base ? "manual dispatch without a base requires all eight prerequisites" : null;
   const controls = [...new Set([...CONTROLS, ...baseControls(base)])].sort();
   const result = { ...plan({ registry, event, paths, full, reason, ref, controls }), base: base ?? null, head };
   const json = JSON.stringify(result);

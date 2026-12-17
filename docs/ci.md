@@ -1,41 +1,75 @@
-# CI (v5)
+# CI on v5
 
-How CI verifies changes on the v5 workspace (`pnpm`, Node `24.22.3`).
+The [workflow](../.github/workflows/ci.yml) defines the current checks. See
+[measurements and proposed routing](ci-measurements.md) for the design under
+review and the [4.x inventory](ci-4x-inventory.md) for the deferred portal.
 
-## Triggers and pipeline
+## What runs
 
-`.github/workflows/ci.yml` runs the mandatory 8-job v5 pipeline unconditionally on every `push` (all branches and tags), every `pull_request`, and `workflow_dispatch`:
+Every branch or tag push, pull request and manual dispatch requires the same
+eight jobs. Each uses Node 24.22.3 and `pnpm install --frozen-lockfile`.
+Only pull requests cancel an in-progress run for the same workflow, event and
+ref. The four Windows jobs start alongside `check`.
 
-- `check`: `pnpm install --frozen-lockfile`, `pnpm run validate`, `pnpm run check`, `pnpm test`, `pnpm --filter @j3w1/ui typecheck`, and `pnpm --filter @j3w1/ui test`.
-- `pack` (needs `check`): `pnpm --filter @j3w1/ui build`, `REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js`, and `pnpm run ui:pack` (uploads the packed tarball and `release.json`).
-- `clean-install-proof` (needs `pack`): installs Chromium through `./.github/actions/playwright` and runs `node scripts/verify-clean-install.mjs`, which checks the tarball contract (including `dist/index.d.ts`, `dist/styles.css`, and `dist/tokens.css`), installs the tarball into a fresh temp Vite + Vue 3.5 + TypeScript app outside the workspace, runs `vue-tsc --noEmit` with `skipLibCheck: false`, runs `vite build`, mounts the built app in headless Chromium with its CSS loaded and verifies a real click interaction, and checks the optional `@j3w1/ui/code` fallback without Shiki.
-- `ui-browser` (needs `check`): installs Chromium through `./.github/actions/playwright` and runs both `pnpm run test:browser:ui` (`packages/ui/tests/browser/ui.spec.mjs`, axe + focus ring + keyboard + forced-colors) and `pnpm run test:browser:ports` (`playwright.ui.config.mjs`: `tests/browser/windows-markdown.spec.js` and `tests/browser/windows-search.spec.js`).
-- Windows port jobs (4 jobs on `windows-latest`): `windows-port`, `windows-lockscreen`, `windows-install`, and `windows-native` (using `scripts/ci/prepare-windows-compiler.ps1`).
-- `release-gate`: the required gate job, requiring all 8 mandatory jobs (`check`, `pack`, `clean-install-proof`, `ui-browser`, `windows-port`, `windows-lockscreen`, `windows-install`, and `windows-native`).
+| Job | Needs | What it checks |
+| --- | --- | --- |
+| `check` | — | `pnpm run validate` including the private-material scan, `pnpm run check` for generated drift, `pnpm test` for root unit and Linux port tests, then UI typecheck and Vitest |
+| `pack` | `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
+| `clean-install-proof` | `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
+| `ui-browser` | `check` | Install Chromium and run `pnpm run test:browser:ui` for the Vue harness and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
+| `windows-port` | — | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
+| `windows-lockscreen` | — | Run the complementary `lock-screen` subset serially |
+| `windows-install` | — | Run Windows install, font, compatibility and setup tests serially |
+| `windows-native` | — | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
 
-Event-conditional jobs (never gate `release-gate`):
+The required result is `release-gate`. Its `always()` job inspects all eight
+results. A failed, cancelled or skipped prerequisite fails the gate, including
+when an upstream failure kept a dependent job from starting.
 
-- `release`: runs only on `v*` tag pushes after `pack`, `clean-install-proof`, and `release-gate` succeed (`contents: write` is confined to this job; no draft releases).
-- `telegram-gate` / `telegram`: opt-in, `main`-only Telegram Cloud Theme publication after `release-gate` succeeds when `vars.TELEGRAM_PUBLISH == 'enabled'`.
-- `dependabot-refresh`: informational-only patch proposal on `dependabot[bot]` PRs; never gates `release-gate`.
+## Conditional jobs
 
-## Inspecting the CI plan
+None of these jobs contributes to the gate.
 
-Inspect the exact v5 CI job plan with:
+- `release` creates a GitHub release on a `v*` tag push after `pack`,
+  `clean-install-proof` and `release-gate` succeed. It uploads the verified
+  tarball and release metadata. Only this job has write access to contents.
+- `telegram-gate` runs on successful gated pushes to `main` with
+  `vars.TELEGRAM_PUBLISH == 'enabled'`. It permits only the current tip and
+  either a first deployment or changed `ports/telegram/dist` bytes relative to
+  a previously deployed ancestor. Only `publish=true` starts `telegram`.
+- `dependabot-refresh` examines the PR head for PRs authored by
+  `dependabot[bot]`. Eligible pnpm changes can produce a patch artifact.
+  The proposal is informational.
+
+## Local inspection
 
 ```sh
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
 
-`scripts/ci/proofs.json` and `scripts/ci/select.mjs` mirror `.github/workflows/ci.yml` directly: every push, pull request (including a `docs/ci.md`-only PR), and `workflow_dispatch` plans all 8 mandatory jobs (`check`, `pack`, `clean-install-proof`, `ui-browser`, `windows-port`, `windows-lockscreen`, `windows-install`, `windows-native`) plus any conditional jobs matching the event and `--ref`. Path-based subsetting is disabled while `ci.yml` runs the mandatory set unconditionally. Control files (`CONTROLS` in `scripts/ci/select.mjs`) are still recorded in the plan reasons.
+The workflow never calls this selector. Its `proofs` list comes from
+`scripts/ci/proofs.json` and mirrors the eight prerequisites even for a
+docs-only PR. Control paths can add reasons. The `conditional` list shows
+candidates by event and ref. For example, every PR lists `dependabot-refresh`.
+A push without `--ref` or `GITHUB_REF` lists all push candidates. The CLI
+cannot determine authorship, repository settings, deployment state or job
+outcomes from a diff.
 
-Run the full Linux-executable v5 local suite with `pnpm run test:all` (the 4 `windows-*` jobs run on `windows-latest` in CI).
+Run `pnpm run test:all` for the active Linux suites. The four native runner
+jobs require `windows-latest`. Local runs can skip platform-specific tests
+or tests requiring PowerShell. Check the reported skip counts.
 
-## Explicitly deferred 4.0 Astro site suites (until Job 4)
+## Deferred 4.0 Astro site suites
 
-By branch decision, the old 4.0 Astro portal is not built or patched on `v5`; Job 4 replaces it. The following retained tests only consume the old 4.0 Astro site (`dist/`) and are explicitly excluded from `ci.yml`, `scripts/ci/proofs.json`, and `pnpm run test:all` until Job 4 replaces them:
+The v5 build packs the UI library. It does not build or deploy the old portal.
+Until the portal is replaced, the workflow and
+`pnpm run test:all` exclude the following suites.
 
 - `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
-- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`, `validation-recovery.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also referenced retired v4 `/theme/ui/enhance/*` subpaths.)
+- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`, `validation-recovery.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
 
-The shared browser fixtures (`tests/browser/evidence-fixture.mjs`, `tests/browser/verification.mjs`, `tests/browser/helpers.mjs`, `tests/browser/tokens.mjs`) remain active and clean of deleted package subpaths, and the two site-independent retained port browser specs (`tests/browser/windows-markdown.spec.js` and `tests/browser/windows-search.spec.js`) run in `ui-browser` and `pnpm run test:all` via `playwright.ui.config.mjs`. Neither active v5 Playwright config writes `test-results/evidence.json` while the 4.0 site-wide suite is deferred.
+Both active configs (`packages/ui/playwright.config.mjs` and
+`playwright.ui.config.mjs`) use the list reporter. All three active specs
+import `tests/browser/evidence-fixture.mjs` and `tests/browser/verification.mjs`.
+The portal-only helpers `helpers.mjs` and `tokens.mjs` belong to the deferred
+specs. Neither active suite writes `test-results/evidence.json`.
