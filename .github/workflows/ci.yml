@@ -1,7 +1,6 @@
 name: ci
 
-# check -> pack -> clean-install-proof plus ui-browser on every push and PR.
-# Port jobs (Windows x4, Telegram, Dependabot refresh) stay active.
+# One release-gate covers core checks, selected Linux shards and Windows jobs.
 # Release creation and upload run only on v* tag pushes after proof and gate pass.
 
 on:
@@ -13,47 +12,138 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || format('{0}-{1}', github.run_id, github.run_attempt) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ports: ${{ steps.plan.outputs.ports }}
+      proofs: ${{ steps.plan.outputs.proofs }}
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - &node-only
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/ci/select.mjs --event "$GITHUB_EVENT_NAME" --base "$BASE" --head "$HEAD_SHA" --ref "$GITHUB_REF"
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
+      - *checkout
+      - &pnpm
+        uses: pnpm/action-setup@v4
+      - &node
+        uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-          cache: pnpm
+          package-manager-cache: false
+      - &store
+        id: store
+        shell: bash
+        run: |
+          echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+          echo "runtime=$ImageOS-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
+      - &cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.store.outputs.runtime }}-${{ github.event_name }}-${{ github.ref_type }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json') }}
       - run: pnpm install --frozen-lockfile
+      - name: Regenerate ports and reject tracked or new output drift
+        run: |
+          pnpm run generate
+          changes=$(git status --porcelain --untracked-files=all)
+          printf '%s\n' "$changes"
+          test -z "$changes"
       - name: Validate sources and private-material rules
         run: pnpm run validate
       - name: Check committed generated outputs
         run: pnpm run check
-      - name: Run repository unit and Linux port tests
-        run: pnpm test
       - name: Typecheck and test @j3w1/ui
         run: |
           pnpm --filter @j3w1/ui typecheck
           pnpm --filter @j3w1/ui test
+
+  linux-core:
+    needs: [select, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: &shard
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - name: Run all files assigned to this shard
+        env:
+          PORTS: ${{ needs.select.outputs.ports }}
+        run: node scripts/ci/shards.mjs "$GITHUB_JOB"
+
+  linux-exports:
+    needs: [select, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-ports:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-ports')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-host:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-host')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-orca:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-orca')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-windows:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-windows')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-windows-port:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-windows-port')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
 
   pack:
     needs: [check]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - run: pnpm install --frozen-lockfile
       - name: Build, verify density and CSS prefix contracts, and pack @j3w1/ui
         run: |
@@ -72,14 +162,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/playwright
         with:
@@ -96,14 +183,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/playwright
         with:
@@ -115,17 +199,16 @@ jobs:
 
   # Four Windows port jobs so each keeps its own 15-minute limit.
   windows-port:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'windows-port')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - run: pnpm install --frozen-lockfile
       - name: Generated Windows port contracts
         shell: pwsh
@@ -144,17 +227,16 @@ jobs:
           if-no-files-found: ignore
 
   windows-lockscreen:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'windows-lockscreen')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - run: pnpm install --frozen-lockfile
       - name: Generated Windows lock-screen contracts
         shell: pwsh
@@ -173,34 +255,32 @@ jobs:
           if-no-files-found: ignore
 
   windows-install:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'windows-install')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - run: pnpm install --frozen-lockfile
       - name: Native Windows lifecycle
         shell: pwsh
         run: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js
 
   windows-native:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'windows-native')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - run: pnpm install --frozen-lockfile
       - name: Prepare the pinned native compiler without applying a theme
         shell: pwsh
@@ -225,11 +305,10 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - id: classify
         name: Detect pnpm manifest and lockfile changes
         env:
@@ -258,24 +337,19 @@ jobs:
         run: printf '### Dependabot pnpm refresh failed\n\nDependency installation or classification failed at PR head `%s`; no patch was published. Required checks remain independent.\n' "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   release-gate:
-    needs: [check, pack, clean-install-proof, ui-browser, windows-port, windows-lockscreen, windows-install, windows-native]
+    needs: [select, check, pack, clean-install-proof, ui-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, linux-windows-port, windows-port, windows-lockscreen, windows-install, windows-native]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Verify every required check passed
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *node-only
+      - name: Verify every required result and every skip
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: |
-          node -e '
-            const needs = JSON.parse(process.env.NEEDS);
-            const bad = Object.entries(needs).filter(([, v]) => v.result !== "success");
-            if (bad.length) {
-              console.error("Failed or incomplete required jobs:", bad.map(([k, v]) => `${k}=${v.result}`).join(", "));
-              process.exit(1);
-            }
-            console.log("All required checks succeeded:", Object.keys(needs).join(", "));
-          '
+        run: node scripts/ci/select.mjs --gate
 
   # Release creation and tarball upload run ONLY on v* tag pushes after proof passes.
   release:
@@ -371,11 +445,10 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: pnpm
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - id: publish
         name: Publish and verify Telegram Cloud Theme

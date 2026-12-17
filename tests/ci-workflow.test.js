@@ -109,3 +109,56 @@ test("ci.yml uses pnpm throughout and has no remaining npm ci or deleted site/sm
     assert.ok(job.steps.some((s) => s.run?.startsWith("pnpm install --frozen-lockfile")), `${name} installs with frozen pnpm lockfile`);
   }
 });
+
+test("the workflow routes each optional job through select and reports one unconditional gate", () => {
+  const { jobs } = workflow;
+  const gate = jobs["release-gate"];
+  assert.equal(gate.if, "always()");
+  assert.equal(gate.strategy, undefined);
+  assert.equal(gate.steps.at(-1).run, "node scripts/ci/select.mjs --gate");
+  assert.equal(gate.steps.at(-1).env.NEEDS, "${{ toJSON(needs) }}");
+  assert.deepEqual(jobs.select.outputs, {
+    ports: "${{ steps.plan.outputs.ports }}",
+    proofs: "${{ steps.plan.outputs.proofs }}",
+  });
+  assert.equal(jobs.select.steps[0].with["fetch-depth"], 0);
+  assert.deepEqual(jobs.select.steps.at(-1).env, {
+    BASE: "${{ github.event.pull_request.base.sha || github.event.before }}",
+    HEAD_SHA: "${{ github.event.pull_request.head.sha || github.sha }}",
+  });
+  assert.deepEqual(workflow.on, { push: null, pull_request: null, workflow_dispatch: null });
+  assert.equal(workflow.concurrency["cancel-in-progress"], "${{ github.event_name == 'pull_request' }}");
+  assert.match(workflow.concurrency.group, /github.event_name == 'pull_request' && github.ref .*github.run_id, github.run_attempt/);
+  const registry = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
+  for (const name of registry.mandatory) assert.equal(jobs[name].if, undefined, name);
+  for (const name of registry.routed) {
+    assert.deepEqual(jobs[name].needs, ["select", "check"]);
+    assert.equal(jobs[name].if, `contains(fromJSON(needs.select.outputs.proofs), '${name}')`);
+  }
+  for (const name of gate.needs.filter(job => job.startsWith("linux-"))) {
+    assert.deepEqual(jobs[name].needs, ["select", "check"]);
+    assert.equal(jobs[name].steps.at(-1).env.PORTS, "${{ needs.select.outputs.ports }}");
+  }
+});
+
+test("regeneration must match the checkout before validation and digest checks", () => {
+  const commands = workflow.jobs.check.steps.map(step => step.run).join("\n");
+  assert.match(commands, /pnpm run generate\nchanges=\$\(git status --porcelain --untracked-files=all\)[\s\S]*test -z "\$changes"[\s\S]*pnpm run validate[\s\S]*pnpm run check/);
+  assert.match(readFileSync("scripts/verify-clean-install.mjs", "utf8"), /^\s*skipLibCheck: false,/m);
+});
+
+test("dependency caches have exact per-job and trust-boundary keys", () => {
+  for (const [name, job] of Object.entries(workflow.jobs)) {
+    if (!job.steps.some(step => step.uses?.startsWith("pnpm/action-setup@"))) continue;
+    assert.equal(job.steps.find(step => step.uses?.startsWith("actions/setup-node@")).with["package-manager-cache"], false);
+    const store = job.steps.find(step => step.id === "store");
+    assert.match(store.run, /pnpm store path/);
+    assert.match(store.run, /ImageOS.*node -v.*pnpm -v/);
+    const cache = job.steps.find(step => step.uses?.startsWith("actions/cache@")).with;
+    assert.equal(cache.path, "${{ steps.store.outputs.path }}");
+    assert.equal(cache["restore-keys"], undefined);
+    for (const key of ["runner.os", "runner.arch", "steps.store.outputs.runtime", "github.event_name", "github.ref_type", "github.job", "pnpm-lock.yaml", "package.json"]) {
+      assert.ok(cache.key.includes(key), name + " missing " + key);
+    }
+  }
+});

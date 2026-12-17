@@ -1,4 +1,4 @@
-# CI measurements and proposed lanes
+# CI measurements and lane target
 
 **Aim for a median of 180 seconds on docs and component PRs** from the first job
 starting through `release-gate` completing. The three v5 pushes took 645,
@@ -242,34 +242,58 @@ teardown and remain the basis for the lane target.
 | Windows `windows-native` | 223.27 | 262.58 | 288.22 |
 
 The 133 Linux `windows-port` cases alone consumed 488–642 seconds summed
-per run. The 52 Orca installer cases also exceed the proposed PR target
-in each sample. Move these files with their port lanes. Do not add their
+per run. The 52 Orca installer cases also exceed the PR target
+in each sample. These files now run in separate port jobs. Do not add their
 times together to predict elapsed savings because Node runs files in parallel.
 
-## Proposed routing for review
+## Routing and target
 
-This is a design only. [Current CI](ci.md) still runs the full pipeline.
-Keep a core lane for validation including the private-material scan, committed
-output drift, non-port unit contracts, UI typecheck and tests, pack with built
-CSS and density checks, UI browser tests and **clean-install-proof with
-`skipLibCheck: false`** on the actual artifact. Keep authorization and
-publishing separate. Never narrow a lane on branch name alone.
+[Current CI](ci.md) keeps validation including the private-material scan,
+committed output drift, non-port contracts, UI typecheck and tests, pack
+with built CSS and density checks, both active browser suites and
+**clean-install-proof with `skipLibCheck: false`** on the actual artifact.
+Publication is independent of path selection.
 
-The warm medians for pack and proof plus the gate median total 83 seconds
-on the sequential path. That leaves about 97 seconds for planning, core
-checks, handoffs and runner delays. UI browser can overlap pack and proof.
-These are planning estimates. Measure the end-to-end PR median after rollout.
-Separate long Linux lifecycle files from `pnpm test` in CI by explicit test
-ownership, preserving the full local command. Check that the union covers
-every discovered file and that each selected suite executes assertions.
-Run shared tests once per applicable change, including mixed files in full
-until finer splits have passing parity tests.
+Subtracting the root test step from the old `check` jobs leaves 35, 28
+and 33 seconds (562−527, 587−559 and 707−674). The middle estimate
+is 33 seconds. The warm medians for pack and proof plus the old gate
+median total 83 seconds on the sequential path. That leaves about
+64 seconds of the 180 second target for regeneration, gate checkout,
+cache differences, handoffs and runner delays. Selection overlaps
+`check`. The two core shards and browser checks overlap pack and proof.
+This is a planning budget. Hosted PR timing after rollout is still needed.
+
+### Local shard run
+
+On Linux x64 with Node 24.22.3, pnpm 12.29.0, a frozen install and a UI
+build, I ran `REQUIRE_UI_DIST=1 node scripts/ci/shards.mjs <job>` with the
+default all-port selection. Each row gives one Node test runner duration
+including file startup. Runs shared host resources with other checks, including
+the full root suite. Setup, dependency installation, generation, UI checks,
+runner queues and the gate are outside these timings.
+
+| Job | Files | Seconds | Passed | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| `linux-core` | 24 | 22.65 | 121 | 0 |
+| `linux-exports` | 9 | 26.54 | 42 | 0 |
+| `linux-ports` | 13 | 31.78 | 186 | 2 |
+| `linux-host` | 2 | 79.83 | 61 | 0 |
+| `linux-orca` | 2 | 0.77 | 7 | 50 |
+| `linux-windows` | 12 | 7.11 | 53 | 58 |
+| `linux-windows-port` | 1 | 358.59 | 133 | 0 |
+
+The slower of the two docs/component shards took 26.54 seconds locally.
+The Windows port file alone exceeded 180 seconds both here and in an
+earlier run (276.01 seconds before adding the empty-file guard). All
+63 files ran across the seven shards, with 603 passes, 110 skips and no
+failures. Skips reflect missing PowerShell, native Windows, dash and
+BusyBox. A hosted end-to-end median cannot be derived from this run.
 
 ### Selection inputs
 
-Compute the union over changed paths including both sides of renames and
-deletions. Use the PR merge base or the push before/after pair. A tag push
-of **any** name, a full dispatch, missing history, an incomplete diff or
+The selector computes the union over changed paths including both sides of renames and
+deletions. It uses the PR merge base or the push before/after pair. A tag push
+of **any** name, a manual dispatch, missing history, an incomplete diff or
 unclassified routing inputs select **all nine ports and all four Windows
 jobs**. Ordinary docs and UI-only changes stay on core. Treat generated
 source drift as a failure even when no port test lane is selected.
@@ -279,9 +303,9 @@ source drift as a failure even when no port test lane is selected.
 | `ports/<id>/**` including generated files and evidence | Select that ID and its shared contracts. The two agent host maps also feed the Orca specimen. A change to shared `ports/README.md` selects the catalogue and all ports. |
 | `theme.json`, `tokens/**`, `exports/tokens.resolved.json` | All nine. Every `port.json` hashes the **whole** resolved export including non-default profiles. A role-only diff misses digest invalidation. |
 | `scripts/generate.mjs`, `scripts/lib/{generators,port-artifacts,validators,tokens,color,contrast,eligibility,fs,port-capabilities,port-presentation,install-guides,exports,usage,usage-generator}.mjs` | All nine. Shared validation, format dispatch, mappings, guides, catalogue, usage and export digests cross port boundaries. Ghostty and Warp emit inline in `port-artifacts.mjs`. Orca also calls the Ghostty formatter. |
-| `schemas/{theme,tokens,roles,port,port-capabilities,usage,safe-path,eligibility}.mjs` and corresponding emitted schemas | All nine through profile validation, mapping checks, safe filenames and catalogue validation. Route `schemas/chatgpt.mjs` to ChatGPT and `schemas/lock.mjs` to host installer tests. Other proven UI-only schemas stay on core. Unknown schema edges widen to all. |
+| `schemas/{theme,tokens,roles,port,port-capabilities,usage,safe-path,eligibility}.mjs` and corresponding emitted schemas | All nine through profile validation, mapping checks, safe filenames and catalogue validation. Route `schemas/chatgpt.mjs` to ChatGPT and `schemas/lock.mjs` to Claude Code, Codex and Orca. Other proven UI-only schemas stay on core. Unknown schema edges widen to all. |
 | `setup.{cmd,mjs}`, `scripts/lib/port-setup.mjs`, shared port tests, helpers and preservation fixtures | Shared setup reads all nine manifests and pinned exports. Run all nine for shared inputs. For dedicated tests use their port, including Windows native fixtures and browser specs. |
-| `scripts/lib/host-install/**`, `ports/{claude-code,codex}/host.json` | Claude Code, Codex and Orca share the resolver and specimen. A single host map needs its owner and Orca. For `host-install/files.mjs` also include Windows (generator and bundled runtime), Obsidian Android and the six-port preservation suite. |
+| `scripts/lib/host-install/**`, `ports/{claude-code,codex}/host.json` | Shared host-install code selects all nine. The resolver and specimen span the agent ports. The file helpers also reach Windows, Obsidian Android and preservation tests. A single agent host map selects its owner and Orca. |
 | `scripts/lib/chatgpt-port.mjs`, `scripts/lib/obsidian-port.mjs`, `scripts/lib/orca-port.mjs`, `scripts/lib/telegram-port.mjs` | Corresponding port. Inputs include ChatGPT presets and samples, Obsidian role map and installers, Orca host/theme/specimen JSON, Telegram cloud configuration, contract and key/coverage registries. |
 | `scripts/lib/windows-{port,template,folder-icon,markdown}.mjs`, `scripts/windows/**`, `scripts/ci/prepare-windows-compiler.ps1`, `tests/windows-*`, `tests/helpers/windows-*` | Windows. The generator reads host and dependency JSON, scripts, logo, native templates and bundled runtime. Include Markdown and Search browser checks. |
 | `package.json`, workspace manifests, `pnpm-{lock,workspace}.yaml`, CI selector, registry, workflows and actions | Treat shared dependency, runner and routing changes as generator or port test infrastructure changes. Select all nine conservatively. Map `scripts/ci/deployed.mjs` to Telegram. |
@@ -290,33 +314,14 @@ source drift as a failure even when no port test lane is selected.
 On ordinary diffs the four Windows jobs run together for **any port change**
 (including non-Windows ports) or changes to generators and their transitive
 inputs. Include Windows test/toolchain changes as Windows port changes.
-A shared setup, dependency or control change that invalidates the port graph
-must take the full path. Keep all four on tags. The Linux port-browser step
-can move out of the UI suite only when its Windows coverage is preserved.
+All four also run on tags and on shared setup, dependency or control
+changes. The Linux browser step stays in the UI suite.
 
 ### Gate, cache and verification
 
-1. Trigger the workflow on every event. Have one always-reported required
-   result, `release-gate`. Require a successful plan and core jobs. Check
-   every selected job for success and accept a skip only for an explicitly
-   unselected job. Fail on missing results, malformed plans, cancellation or
-   unexpected skips. Do not require conditional publication jobs. Configure
-   the single required GitHub check separately at rollout.
-2. Cancel only superseded PR runs. Give tag runs unique concurrency groups
-   per run and attempt with cancellation disabled so pending tags cannot
-   displace each other.
-3. Isolate package stores by runner image, architecture, Node, pnpm,
-   lockfile, lane and trust boundary. Key any browser cache separately by
-   exact OS and locked browser revision. Never restore PR outputs into a tag
-   job. Pass the same run's tarball via artifact to an empty external
-   consumer. Never cache generated port bytes as proof.
-4. Start clean, regenerate with `pnpm run generate` and fail on tracked or
-   new generated differences before relying on `pnpm run check` or digest
-   tests. Generation resolves tokens, updates port token digests, emits
-   artifacts and the specimen, then hashes the catalogue and exports. Compare
-   against the original checkout so regeneration cannot hide drift.
-5. Prove the plan with a Warp-only edit (Warp, shared checks and all four
-   Windows jobs), an agent host map (owner plus Orca), a token overlay
-   (all nine), a docs-only PR (core), a tag with no diff (all nine), and
-   negative cases for missing history, a failed selected job and zero
-   matches. These routing tests are pending implementation.
+The [workflow contract](ci.md#selection-and-gate) describes the single
+gate result, PR-only cancellation, isolated pnpm caches and regeneration
+before digest checks. The selector and workflow tests cover narrow,
+mixed, unknown, missing-history and tag cases, the exact jobs and their
+skip and failure semantics, and ownership of every root test file.
+The full local command remains unchanged.

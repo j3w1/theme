@@ -1,30 +1,66 @@
 # CI on v5
 
-The [workflow](../.github/workflows/ci.yml) defines the current checks. See
-[measurements and proposed routing](ci-measurements.md) for the design under
-review and the [4.x inventory](ci-4x-inventory.md) for the deferred portal.
+The [workflow](../.github/workflows/ci.yml) runs on every branch push, tag
+push, pull request and manual dispatch. The [measurements](ci-measurements.md)
+explain the 180 second median target for docs and component PRs. Hosted timing
+of the new lane remains to be measured. See the [4.x inventory](ci-4x-inventory.md)
+for the D2 site cutover.
 
 ## What runs
 
-Every branch or tag push, pull request and manual dispatch requires the same
-eight jobs. Each uses Node 24.22.3 and `pnpm install --frozen-lockfile`.
-Only pull requests cancel an in-progress run for the same workflow, event and
-ref. The four Windows jobs start alongside `check`.
+`select` and `check` start together. Jobs that install dependencies use
+Node 24.22.3 and `pnpm install --frozen-lockfile`. The seven Linux shards
+run whole root test files in parallel jobs. Each selected shard needs both
+`select` and `check`. The four Windows jobs have the same prerequisites.
 
-| Job | Needs | What it checks |
+| Job | When | What it checks |
 | --- | --- | --- |
-| `check` | — | `pnpm run validate` including the private-material scan, `pnpm run check` for generated drift, `pnpm test` for root unit and Linux port tests, then UI typecheck and Vitest |
-| `pack` | `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
-| `clean-install-proof` | `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
-| `ui-browser` | `check` | Install Chromium and run `pnpm run test:browser:ui` for the Vue harness and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
-| `windows-port` | — | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
-| `windows-lockscreen` | — | Run the complementary `lock-screen` subset serially |
-| `windows-install` | — | Run Windows install, font, compatibility and setup tests serially |
-| `windows-native` | — | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
+| `select` | Always | Compute port IDs and required jobs from the Git diff using Node alone |
+| `check` | Always | Regenerate ports and all outputs, reject tracked and untracked drift, validate including the private-material scan, run `pnpm run check`, UI typecheck and Vitest |
+| `linux-core` | Always | Remaining root tests including CI, private material, components, forms, styling and new unassigned files |
+| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility, recipes and references |
+| `linux-ports` | Any port | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
+| `linux-host` | Claude Code, Codex or Orca | Shared host installation and agent colors |
+| `linux-orca` | Orca | Orca installation and theme |
+| `linux-windows` | Windows | Windows files except the long generated port suite |
+| `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
+| `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
+| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
+| `ui-browser` | After `check` | Install Chromium and run `pnpm run test:browser:ui` for the Vue harness and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
+| `windows-port` | Any port | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
+| `windows-lockscreen` | Any port | Run the complementary `lock-screen` subset serially |
+| `windows-install` | Any port | Run Windows install, font, compatibility and setup tests serially |
+| `windows-native` | Any port | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
 
-The required result is `release-gate`. Its `always()` job inspects all eight
-results. A failed, cancelled or skipped prerequisite fails the gate, including
-when an upstream failure kept a dependent job from starting.
+## Selection and gate
+
+Pull requests compare the merge base with the PR head. Pushes compare the
+before and after commits directly. Both sides of renames and deleted paths
+count. The selector takes the union over all paths. Docs and UI changes
+stay on core. Port files select their owner, with Orca also selected for
+Claude Code and Codex host maps. Dedicated generators follow their ports.
+Shared setup, host-install code, tokens, shared generators and CI controls
+select every port. See the [input table](ci-measurements.md#selection-inputs)
+for schema, tooling and test edges.
+
+Unknown inputs, incomplete history, manual runs and **all tags** select all
+nine ports. Every nonempty selection requires all four native Windows jobs.
+Shared test files run in full, including cross-port cases. The two short
+Windows CSS browser specs stay with the UI browser checks on every change.
+The regeneration step must match the clean checkout before digest checks
+or port suites start. Downstream jobs check out that same revision.
+
+`release-gate` is the single result to require in repository settings.
+Its `always()` step reconstructs the job list from the selected ports,
+checks it against the selector output and expects a result for every job.
+Only an explicitly unselected job may report skipped. Failures, cancellations,
+missing results, malformed outputs and unexpected skips fail the gate.
+
+Only superseded PR runs cancel. Every other run has a unique concurrency
+group per run and attempt. The pnpm store key includes OS, architecture,
+runner image, Node, pnpm, event, ref type, job and dependency file hashes.
+No fallback keys, generated bytes or browser caches are used. The clean
+consumer receives the tarball from the same run via artifact.
 
 ## Conditional jobs
 
@@ -47,13 +83,17 @@ None of these jobs contributes to the gate.
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
 
-The workflow never calls this selector. Its `proofs` list comes from
-`scripts/ci/proofs.json` and mirrors the eight prerequisites even for a
-docs-only PR. Control paths can add reasons. The `conditional` list shows
-candidates by event and ref. For example, every PR lists `dependabot-refresh`.
-A push without `--ref` or `GITHUB_REF` lists all push candidates. The CLI
-cannot determine authorship, repository settings, deployment state or job
-outcomes from a diff.
+The workflow uses the same selector. Its `ports` and `proofs` name the
+selected IDs and required jobs. The registry in `scripts/ci/proofs.json`
+records each command. The `conditional` list gives possible jobs by event
+and ref. Runtime checks still decide publication and Dependabot eligibility.
+
+To run a single shard after generation and a UI build, use
+`REQUIRE_UI_DIST=1 node scripts/ci/shards.mjs linux-core` with its job name.
+The local default selects all ports. Set `PORTS='["warp"]'` to reproduce a
+Warp-only selection on `linux-ports`. Empty shards and shards with zero
+passes fail. The file partition test compares full coverage to the root glob.
+`pnpm test` still runs the complete root suite.
 
 Run `pnpm run test:all` for the active Linux suites. The four native runner
 jobs require `windows-latest`. Local runs can skip platform-specific tests

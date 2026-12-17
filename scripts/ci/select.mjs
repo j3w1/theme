@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-// Local inventory of release-gate prerequisites and possible conditional jobs.
-// ci.yml does not invoke this selector. Event and ref alone cannot resolve
-// PR authorship, opt-in variables, upstream results or publication decisions.
+// The workflow and local inspection use the same path and gate decisions.
 // Node built-ins only, so it runs before any dependency install. The same
 // inputs always give the same plan.
 //
@@ -16,26 +14,23 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256Hex } from "../lib/host-install/files.mjs";
-import { git as queryGit } from "../tooling/git.mjs";
+import { HOSTS, PORTS, linuxJobs } from "./shards.mjs";
+import { git as queryGit, gitBytes } from "../tooling/git.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const registryPath = path.join(root, "scripts/ci/proofs.json");
 const SHA = /^[0-9a-f]{40}$/;
 
-// Mandatory v5 jobs that ci.yml runs on every push, pull_request, and
-// workflow_dispatch, all required by release-gate.
-export const MANDATORY_JOBS = [
-  "check",
-  "pack",
-  "clean-install-proof",
-  "ui-browser",
+const CORE = ["select", "check", "pack", "clean-install-proof", "ui-browser"];
+export const MANDATORY_JOBS = [...CORE, ...linuxJobs([])];
+export const WINDOWS_JOBS = [
   "windows-port",
   "windows-lockscreen",
   "windows-install",
   "windows-native",
 ];
 
-// Base and head control files inform plan reasons only (up to 40 reasons).
+// Base and head control files widen selection to every port.
 export const CONTROLS = [
   ".github/workflows/**",
   ".github/actions/**",
@@ -139,40 +134,108 @@ function conditionalJobsFor(registry, event, ref) {
   return jobs.sort();
 }
 
-export function plan({ registry, event, paths, full = false, reason = null, ref = null, controls = CONTROLS }) {
-  const mandatory = [...new Set(registry.mandatory ?? MANDATORY_JOBS)].sort();
-  const reasons = [
-    "Every push, pull_request and workflow_dispatch requires all eight jobs to succeed for release-gate",
-  ];
-  if (full) reasons.push(reason ?? "full run requested");
-  if (paths === null) reasons.push(reason ?? "the changed paths could not be determined");
-  for (const file of paths ?? []) {
-    if (controls.some((g) => matches(g, file))) {
-      reasons.push(`${file}: control file`);
-    }
+// Only known non-port inputs can narrow a run. A new generator, schema,
+// tool, fixture or port with no rule gets full coverage by default.
+const corePaths = [
+  /^(?:README|AGENTS|CLAUDE|CHANGELOG|LICENSE)\.md$/,
+  /^(?:docs|agents|spec)\/.+\.(?:md|html|json)$/,
+  /^packages\/ui\/(?:src\/|tests\/|README\.md$|LICENSE\.md$)/,
+  /^site\/src\/(?:components|pages|layouts|styles\/components)\//,
+  /^exports\/(?:components\/|forms\/|patterns\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|task-inputs|token-usage|contrast)\.json|contrast\.md)$)/,
+  /^schemas\/(?:component|doc|form-schema|pattern|playground|recipe|release-comparison|task-kit)\.mjs$/,
+  /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|form-definition|form-pattern|recipe-dependencies|release-(?:catalogue|comparison|migration)|task-inputs|task-kit-request)\.schema\.json$/,
+  /^scripts\/tooling\/(?:cli|static-server)\.mjs$/,
+  /^tests\/browser\/components\/[^/]+\.spec\.js$/,
+  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|form-builder|form-model|foundation-selection|hex-literals|manifest|private-material|readable-heritage|recipes|references|release-comparison|site-source|spec-prose|specimen-markup)\.test\.js$/,
+];
+
+function portsFor(file, controls, reasons) {
+  // These two CI tools have narrower owners than the scripts/ci/** default.
+  if (file === "scripts/ci/deployed.mjs" || file === "scripts/tooling/npm.mjs") return ["telegram"];
+  if (file === "scripts/ci/prepare-windows-compiler.ps1") return ["windows"];
+  if (controls.some(g => matches(g, file))) {
+    reasons.push(file + ": control file");
+    return PORTS;
   }
-  const conditional = conditionalJobsFor(registry, event, ref);
+  const port = /^ports\/([^/]+)\/(.+)$/.exec(file);
+  if (port && PORTS.includes(port[1])) {
+    if (["claude-code", "codex"].includes(port[1]) && port[2] === "host.json") return [port[1], "orca"];
+    return [port[1]];
+  }
+  const generator = /^scripts\/lib\/(chatgpt|obsidian|orca|telegram)-port\.mjs$/.exec(file);
+  if (generator) return [generator[1]];
+  if (file === "schemas/chatgpt.mjs") return ["chatgpt"];
+  if (["schemas/lock.mjs", "schemas/json/theme.lock.schema.json"].includes(file)) return HOSTS;
+  if (/^scripts\/(?:lib\/windows-(?:port|template|folder-icon|markdown)\.mjs$|windows\/)/.test(file)) return ["windows"];
+  if (file === "tests/agent-port-colors.test.js") return ["claude-code", "codex"];
+  const fixture = /^tests\/(?:(?:helpers|fixtures|browser)\/)?(windows|chatgpt|obsidian|orca|telegram)-/.exec(file);
+  if (fixture) return [fixture[1]];
+  if (corePaths.some(pattern => pattern.test(file))) return [];
+  reasons.push(file + ": shared or unclassified input");
+  return PORTS;
+}
+
+export function jobsFor(ports) {
+  return [...CORE, ...linuxJobs(ports), ...(ports.length ? WINDOWS_JOBS : [])].sort();
+}
+
+export function plan({ registry, event, paths, full = false, ref = null, controls = CONTROLS }) {
+  const reasons = [];
+  const tag = event === "push" && ref?.startsWith("refs/tags/");
+  if (tag) reasons.push("tag push");
+  if (full || event === "workflow_dispatch") reasons.push("full run requested");
+  if (!Array.isArray(paths)) reasons.push("missing or incomplete diff");
+  const selected = new Set(reasons.length ? PORTS : []);
+  for (const file of paths ?? []) {
+    const ids = portsFor(file, controls, reasons);
+    for (const id of ids) selected.add(id);
+    if (ids.length && ids.length < PORTS.length) reasons.push(file + ": " + ids.join(", "));
+  }
+  const ports = PORTS.filter(id => selected.has(id));
   const body = {
-    schemaVersion: 3,
-    event,
-    floor: true,
-    proofs: mandatory,
-    conditional,
-    paths: paths === null ? null : paths.length,
+    schemaVersion: registry.schemaVersion,
+    event, floor: true, ports,
+    proofs: jobsFor(ports),
+    conditional: conditionalJobsFor(registry, event, ref),
+    paths: paths?.length ?? null,
     reasons: [...new Set(reasons)].sort().slice(0, 40),
   };
   return { ...body, planHash: sha256Hex(JSON.stringify(body)) };
 }
 
+// Every gate dependency has a result, including jobs skipped by an if.
+// Reconstruct the job set from the port IDs before trusting the skip list.
+export function verifyGate(needs, event, ref) {
+  if (needs.select?.result !== "success") throw new Error("Selection failed or missing");
+  const { ports, proofs } = needs.select.outputs;
+  const ids = JSON.parse(ports);
+  if (!Array.isArray(ids) || JSON.stringify(PORTS.filter(id => ids.includes(id))) !== ports ||
+      ((event === "workflow_dispatch" || ref?.startsWith("refs/tags/")) && ids.length !== PORTS.length)) {
+    throw new Error("Invalid port selection");
+  }
+  const required = jobsFor(ids);
+  const all = jobsFor(PORTS);
+  if (JSON.stringify(required) !== proofs || JSON.stringify(Object.keys(needs).sort()) !== JSON.stringify(all)) {
+    throw new Error("Inconsistent selection or missing job results");
+  }
+  for (const name of all) {
+    const expected = required.includes(name) ? "success" : "skipped";
+    if (needs[name]?.result !== expected) throw new Error(name + " expected " + expected + ", got " + needs[name]?.result);
+  }
+}
+
 const git = (...args) => queryGit(args, { cwd: root });
 
-export function changedPaths(base, head) {
+export function changedPaths(base, head, event = "pull_request", cwd = root) {
   if (!SHA.test(base ?? "") || !SHA.test(head ?? "")) return null;
   try {
-    git("cat-file", "-e", `${base}^{commit}`);
-    const mergeBase = git("merge-base", base, head);
-    const out = git("diff", "--name-only", "--no-renames", mergeBase, head);
-    return out ? out.split("\n").sort() : [];
+    const options = { cwd, stdio: ["ignore", "pipe", "ignore"] };
+    const from = event === "push" ? base : queryGit(["merge-base", "--all", base, head], options);
+    if (!SHA.test(from)) return null;
+    const out = gitBytes(["diff", "--name-only", "--no-renames", "-z", from, head, "--"], options);
+    if (!out.length) return [];
+    if (out.at(-1) !== 0) return null;
+    return new TextDecoder("utf-8", { fatal: true }).decode(out).slice(0, -1).split("\0").sort();
   } catch { return null; }
 }
 
@@ -180,8 +243,9 @@ export function summary(p) {
   return [
     `### Plan \`${p.planHash.slice(0, 12)}\``,
     "",
-    `- Changed paths: ${p.paths ?? "unknown"} (mandatory v5 pipeline runs on every event)`,
-    `- Mandatory jobs (release-gate): ${p.proofs.join(", ")}`,
+    `- Changed paths: ${p.paths ?? "unknown"}`,
+    `- Ports: ${p.ports.join(", ") || "none"}`,
+    `- Required jobs (release-gate): ${p.proofs.join(", ")}`,
     `- Conditional candidates by event and ref (runtime conditions still apply): ${p.conditional.length ? p.conditional.join(", ") : "none"}`,
     ...(p.reasons.length ? ["", "Reasons:", ...p.reasons.map((r) => `- ${r}`)] : []),
     "",
@@ -189,6 +253,11 @@ export function summary(p) {
 }
 
 function main(argv) {
+  if (argv.includes("--gate")) {
+    verifyGate(JSON.parse(process.env.NEEDS), process.env.GITHUB_EVENT_NAME, process.env.GITHUB_REF);
+    console.log("All selected proofs passed.");
+    return;
+  }
   const arg = (name) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : undefined; };
   const event = arg("event") ?? "workflow_dispatch";
   const resolve = (ref) => { try { return git("rev-parse", "--verify", `${ref}^{commit}`); } catch { return ref; } };
@@ -197,25 +266,14 @@ function main(argv) {
   const ref = arg("ref") ?? process.env.GITHUB_REF ?? null;
   const full = argv.includes("--full");
   const registry = JSON.parse(readFileSync(registryPath, "utf8"));
-  const paths = event === "workflow_dispatch" && !base ? null : changedPaths(base, head);
-  const reason = event === "workflow_dispatch" && !base ? "manual dispatch without a base requires all eight prerequisites" : null;
+  const paths = changedPaths(base, head, event);
   const controls = [...new Set([...CONTROLS, ...baseControls(base)])].sort();
-  const result = { ...plan({ registry, event, paths, full, reason, ref, controls }), base: base ?? null, head };
-  const json = JSON.stringify(result);
+  const result = { ...plan({ registry, event, paths, full, ref, controls }), base: base ?? null, head };
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (process.env.GITHUB_OUTPUT) {
-    const has = (p) => result.proofs.includes(p);
     const lines = {
-      plan: json,
-      plan_hash: result.planHash,
-      check: String(has("check")),
-      pack: String(has("pack")),
-      clean_install_proof: String(has("clean-install-proof")),
-      ui_browser: String(has("ui-browser")),
-      windows_port: String(has("windows-port")),
-      windows_lockscreen: String(has("windows-lockscreen")),
-      windows_install: String(has("windows-install")),
-      windows_native: String(has("windows-native")),
+      ports: JSON.stringify(result.ports),
+      proofs: JSON.stringify(result.proofs),
     };
     appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(lines).map(([k, v]) => `${k}=${v}\n`).join(""));
   }
