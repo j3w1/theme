@@ -2194,6 +2194,11 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.icon": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.v5.hint": {
       "state": "unsupported",
       "surface": "unsupported",
@@ -2800,6 +2805,11 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "icon.stroke": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "icon.stroke-action": {
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."

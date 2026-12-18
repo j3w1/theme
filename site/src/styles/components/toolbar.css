@@ -56,7 +56,7 @@
   height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: var(--icon-stroke);
+  stroke-width: var(--icon-stroke-action);
 }
 
 /* hover */

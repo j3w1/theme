@@ -2116,6 +2116,18 @@
           }
         }
       },
+      "icon": {
+        "$value": "{color.primitive.ramp.rose-600}",
+        "$description": "D-051: Theme 5.0 UI kit icon colour, the light heading role (ramp step rose-600, as color.v5.heading). Holders set it on J3Icon (stroke=currentColor) in rows, buttons and menus; active icons take the red role and secondary icons the rose role. Ports keep the rose color.icon.default (D-041).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-051"
+            }
+          }
+        }
+      },
       "active": {
         "$value": "{color.primitive.ramp.red-200}",
         "$description": "Theme 5.0 colour role active aliasing ramp step red-200 (D-048).",

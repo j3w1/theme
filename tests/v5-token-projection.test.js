@@ -34,7 +34,11 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   const canonical = Object.fromEntries(Object.entries(resolved.profiles.default.tokens)
     .map(([path, token]) => [`--${path.replaceAll(".", "-")}`, token.css]));
   const actual = declarations(base, ":root");
-  const expectedRoot = { ...canonical, ...root };
+  // D-051 adds one v5 role the frozen bundle does not set (value census v2
+  // row 87); it aliases the same ramp step as --heading.
+  const d051 = { "--icon": "var(--rose-600)" };
+  assert.equal(root["--heading"], d051["--icon"]);
+  const expectedRoot = { ...canonical, ...root, ...d051 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

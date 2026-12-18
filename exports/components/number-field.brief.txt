@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — number-field
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-XTE3VJaDZchAV+CDQpQidOMMManRjA4TD9FJCVCL2QM=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-cKjhSeUWD2aAYQ5OjCfsSEnsdi47FXStxy/y5C42SIE=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/number-field.json
 spec: spec/components/number-field.md  site: https://j3w1.github.io/theme/reference/#c-number-field
 maturity: stable  priority: R1

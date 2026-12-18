@@ -9617,6 +9617,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.icon": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9569,
+              0.9333,
+              0.9333
+            ],
+            "alpha": 1,
+            "hex": "#f4eeee"
+          },
+          "css": "#f4eeee",
+          "aliasOf": "color.primitive.ramp.rose-600",
+          "description": "D-051: Theme 5.0 UI kit icon colour, the light heading role (ramp step rose-600, as color.v5.heading). Holders set it on J3Icon (stroke=currentColor) in rows, buttons and menus; active icons take the red role and secondary icons the rose role. Ports keep the rose color.icon.default (D-041).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.active": {
           "type": "color",
           "value": {
@@ -13379,6 +13403,21 @@
           }
         },
         "icon.stroke": {
+          "type": "number",
+          "value": 1.8,
+          "css": "1.8",
+          "aliasOf": null,
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 1.05px at the 14px icon size), stroke=currentColor, no fill.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "icon.stroke-action": {
           "type": "dimension",
           "value": {
             "value": 1.5,
@@ -13386,10 +13425,10 @@
           },
           "css": "1.5px",
           "aliasOf": null,
-          "description": "SVG line icons, currentColor, no fill.",
-          "status": "observed",
+          "description": "D-051: J3ActionIcon stroke width in CSS pixels, drawn with vector-effect: non-scaling-stroke, stroke=currentColor, no fill.",
+          "status": "approved",
           "deprecated": false,
-          "decisionId": null,
+          "decisionId": "D-051",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -24365,6 +24404,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.icon": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9569,
+              0.9333,
+              0.9333
+            ],
+            "alpha": 1,
+            "hex": "#f4eeee"
+          },
+          "css": "#f4eeee",
+          "aliasOf": "color.primitive.ramp.rose-600",
+          "description": "D-051: Theme 5.0 UI kit icon colour, the light heading role (ramp step rose-600, as color.v5.heading). Holders set it on J3Icon (stroke=currentColor) in rows, buttons and menus; active icons take the red role and secondary icons the rose role. Ports keep the rose color.icon.default (D-041).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
         "color.v5.active": {
           "type": "color",
           "value": {
@@ -28127,6 +28190,21 @@
           }
         },
         "icon.stroke": {
+          "type": "number",
+          "value": 1.8,
+          "css": "1.8",
+          "aliasOf": null,
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 1.05px at the 14px icon size), stroke=currentColor, no fill.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "icon.stroke-action": {
           "type": "dimension",
           "value": {
             "value": 1.5,
@@ -28134,10 +28212,10 @@
           },
           "css": "1.5px",
           "aliasOf": null,
-          "description": "SVG line icons, currentColor, no fill.",
-          "status": "observed",
+          "description": "D-051: J3ActionIcon stroke width in CSS pixels, drawn with vector-effect: non-scaling-stroke, stroke=currentColor, no fill.",
+          "status": "approved",
           "deprecated": false,
-          "decisionId": null,
+          "decisionId": "D-051",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -39189,6 +39267,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.icon": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9569,
+              0.9333,
+              0.9333
+            ],
+            "alpha": 1,
+            "hex": "#f4eeee"
+          },
+          "css": "#f4eeee",
+          "aliasOf": "color.primitive.ramp.rose-600",
+          "description": "D-051: Theme 5.0 UI kit icon colour, the light heading role (ramp step rose-600, as color.v5.heading). Holders set it on J3Icon (stroke=currentColor) in rows, buttons and menus; active icons take the red role and secondary icons the rose role. Ports keep the rose color.icon.default (D-041).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
         "color.v5.active": {
           "type": "color",
           "value": {
@@ -42951,6 +43053,21 @@
           }
         },
         "icon.stroke": {
+          "type": "number",
+          "value": 1.8,
+          "css": "1.8",
+          "aliasOf": null,
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 1.05px at the 14px icon size), stroke=currentColor, no fill.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "icon.stroke-action": {
           "type": "dimension",
           "value": {
             "value": 1.5,
@@ -42958,10 +43075,10 @@
           },
           "css": "1.5px",
           "aliasOf": null,
-          "description": "SVG line icons, currentColor, no fill.",
-          "status": "observed",
+          "description": "D-051: J3ActionIcon stroke width in CSS pixels, drawn with vector-effect: non-scaling-stroke, stroke=currentColor, no fill.",
+          "status": "approved",
           "deprecated": false,
-          "decisionId": null,
+          "decisionId": "D-051",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

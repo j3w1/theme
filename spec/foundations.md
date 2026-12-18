@@ -104,7 +104,7 @@ Every interactive component declares which of these apply and demonstrates every
 Rules that apply everywhere:
 
 1. **Selection is a fill; focus is a ring.** Neither borrows the other's form. The ring must reach 3:1 on whatever it sits over: `#e53935` falls below it on `action.primary.bg` and `status.danger.fill`, so the ring recolours on those fills; it meets it on `interaction.selection.bg` (D-027), so a selected row keeps the ordinary control ring.
-2. **Focus ring (D-006; component mapping clarification D-015).** Controls and rows: `outline: 1px dashed {color.interaction.focus.ring}; outline-offset: -2px`. Focusable containers (panes, windows, dialogs, cards): `outline: 2px solid {color.interaction.focus.ring-container}; outline-offset: -3px`. On filled surfaces use the component's explicit ring mapping: primary buttons and checked controls use `focus.ring-contrast` (the control ring in `interaction.focus.ring-container`, D-040) where declared; destructive buttons use their declared on-fill text role. The selection fill is the exception and takes the ordinary ring, on the measurement in rule 1. Keep the control or container geometry independently of the colour mapping. `:focus:not(:focus-visible)` draws nothing. Forced-colors mode uses `Highlight`. A host focus indicator is never removed without this replacement.
+2. **Focus ring (D-006; component mapping clarification D-015).** Controls and rows: `outline: 1px dashed {color.interaction.focus.ring}; outline-offset: -2px`. Focusable containers (panes, windows, dialogs, cards): `outline: 2px solid {color.interaction.focus.ring-container}; outline-offset: -3px`. On filled surfaces use the component's explicit ring mapping: primary buttons and checked controls use `focus.ring-contrast` (the control ring in `interaction.focus.ring-container`, D-040) where declared; destructive buttons use their declared on-fill text role. The selection fill is the exception and takes the ordinary ring, on the measurement in rule 1. Keep the control or container geometry independently of the colour mapping. `:focus:not(:focus-visible)` draws nothing. Forced-colors mode uses `Highlight`. A host focus indicator is never removed without this replacement. For 5.0, D-050 replaces this ring with a 1px solid keyboard-only ring (text fields use border-only focus with no layout shift), inside the `j3.tokens`, `j3.base` and `j3.components` cascade layers with `.j3-` prefixed classes; the shipped CSS does not implement it yet.
 3. **Never colour-only.** Every state and every status carries a second channel: a glyph (`✕ ! ✓ i ·`), a border width, an underline pattern, or an ARIA state. Charts carry pattern fills.
 4. **Hover changes fills and borders, never text colour alone**, and only on hover-capable pointers.
 5. **Disabled never uses opacity.** Opacity leaks the background and breaks contrast accounting.
@@ -326,9 +326,15 @@ component, the colour-circle preview and the token inspector all run it.
 
 ## Icons
 
-SVG line icons on a 16px grid, 1.5px stroke, `stroke: currentColor`,
-`fill: none`, sizes 12 / 16 / 20. No icon font is needed; Nerd Font glyphs
-appear only in terminal and heritage specimens. Icon-only controls carry
+SVG line icons on a 16px grid, `stroke: currentColor`,
+`fill: none`, sizes 12 / 16 / 20. For 5.0 (D-051), `J3Icon` draws on a
+24-unit viewBox with `icon.stroke` (`1.8` viewBox units) and has no colour of
+its own; `J3ActionIcon` uses `icon.stroke-action` (`1.5px`, non-scaling).
+In the UI kit, icons are light by default (`color.v5.icon`, the heading
+role), red when active and rose when secondary; the holding component sets
+the colour. `icon.default` stays rose for ports (D-041).
+No icon font is needed; Nerd Font glyphs appear only in terminal and heritage
+specimens. Icon-only controls carry
 `aria-label` and a tooltip. `icon.decorative` (`#986f72`) is for glyphs that
 mean nothing on their own.
 

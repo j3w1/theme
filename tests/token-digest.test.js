@@ -78,7 +78,7 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
   const v5ColorTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.v5."));
   assert.equal(rampTokens.length, 68);
   assert.equal(brandTokens.length, 14);
-  assert.equal(v5ColorTokens.length, 111);
+  assert.equal(v5ColorTokens.length, 112); // 111 D-048 roles + color.v5.icon (D-051)
 
   for (const [tokenPath, token] of rampTokens) {
     const shortName = `--${tokenPath.slice("color.primitive.ramp.".length)}`;

@@ -404,6 +404,7 @@
     --color-v5-rose: #e99499;
     --color-v5-bright: #ffa2a7;
     --color-v5-heading: #f4eeee;
+    --color-v5-icon: #f4eeee;
     --color-v5-active: #e53935;
     --color-v5-control: #c81a1a;
     --color-v5-accent: #f73f35;
@@ -576,7 +577,8 @@
     --icon-size-sm: 12px;
     --icon-size-md: 16px;
     --icon-size-lg: 20px;
-    --icon-stroke: 1.5px;
+    --icon-stroke: 1.8;
+    --icon-stroke-action: 1.5px;
     --z-canvas: 0;
     --z-raised: 1;
     --z-popover: 10;
@@ -731,6 +733,7 @@
     --rose: var(--rose-350);
     --bright: var(--rose-500);
     --heading: var(--rose-600);
+    --icon: var(--rose-600);
     --active: var(--red-200);
     --control: var(--red-150);
     --accent: var(--red-250);
