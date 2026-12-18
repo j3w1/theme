@@ -1,0 +1,17 @@
+---
+name: j3w1-ui
+description: Build or update Vue interfaces with @j3w1/ui using the shipped components, layouts, sidebars and theme colours. Use for j3w1 web UI work, not native theme installation.
+---
+
+# @j3w1/ui 5.0.0-alpha.0
+
+Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`.
+
+Choose the closest shipped component before writing markup. Use semantic colour tokens for the intended role. If the kit lacks a layout or sidebar, report the gap before creating a substitute.
+
+Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/llms.txt) and check the [component catalogue](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components.json) for imports, props and events.
+
+- [j3provider brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3provider.md)
+- [j3button brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3button.md)
+
+Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).

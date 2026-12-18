@@ -75,3 +75,10 @@ and theme versions. Generation validates each record against
 `schemas/ui-contract.mjs` and publishes `schemas/json/ui-contract.schema.json`.
 Edit the shared reuse rules in `scripts/lib/ui-rules.mjs` and regenerate to
 update the compact reference and the llms index.
+
+## Agent skill
+
+The package includes `skills/j3w1-ui/SKILL.md`. Its copy matches the file at
+the same path in the repository root. Run `pnpm run generate` to update both
+copies from the shared UI rules and navigation. The pack and clean-install
+checks verify the packaged skill against the repository copy.
