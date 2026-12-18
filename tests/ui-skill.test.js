@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cp, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, link, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -60,6 +60,10 @@ test("skill regeneration repairs only its own two directories", async (t) => {
   assert.deepEqual((await run(true)).changed, []);
   for (const file of strays) await assert.rejects(readFile(join(root, file)), { code: "ENOENT" });
   assert.deepEqual(await readFile(join(root, windows)), original);
+  await rm(join(root, skill));
+  await link(join(root, windows), join(root, skill));
+  await assert.rejects(run(false), /hard link/);
+  assert.deepEqual(await readFile(join(root, windows)), original);
   await rm(join(root, "skills/j3w1-ui"), { recursive: true });
   await symlink(join(root, "skills/windows-theme-update"), join(root, "skills/j3w1-ui"), "junction");
   await assert.rejects(run(false), /symlink/);
@@ -77,4 +81,14 @@ test("the real pack command rejects a package missing the UI skill", async (t) =
   await cp(join(repoRoot, bundled), join(root, bundled));
   const present = pack();
   assert.equal(present.status, 0, present.stderr);
+  const release = join(root, ".cache/packages/release.json");
+  const metadata = await readFile(release);
+  const archive = join(root, ".cache/packages", JSON.parse(metadata).file);
+  const verified = await readFile(archive);
+  await rm(join(root, bundled));
+  const rejected = pack();
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, /skills\/j3w1-ui\/SKILL\.md/);
+  assert.deepEqual(await readFile(release), metadata);
+  assert.deepEqual(await readFile(archive), verified);
 });

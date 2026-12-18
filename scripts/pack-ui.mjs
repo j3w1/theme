@@ -6,30 +6,38 @@ import { execPnpmSync, packedPackage } from "./tooling/npm.mjs";
 
 const directory = path.join(repoRoot, ".cache/packages");
 await fs.mkdir(directory, { recursive: true });
-const raw = execPnpmSync(
-  ["--filter", "@j3w1/ui", "pack", "--pack-destination", directory, "--json"],
-  { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-);
-const result = packedPackage(raw, "@j3w1/ui");
-const tarballPath = path.isAbsolute(result.filename) ? result.filename : path.join(directory, result.filename);
-const tarballName = path.basename(tarballPath);
-const skill = "skills/j3w1-ui/SKILL.md";
-const packedSkill = execFileSync("tar", ["-xOf", tarballPath, `package/${skill}`]);
-if (!packedSkill.equals(await fs.readFile(path.join(repoRoot, skill)))) {
-  throw new Error(`Packed ${skill} differs from the generated skill`);
+// A rejected repack must leave the last verified archive and digest intact.
+const staging = await fs.mkdtemp(path.join(directory, ".pack-"));
+try {
+  const raw = execPnpmSync(
+    ["--filter", "@j3w1/ui", "pack", "--pack-destination", staging, "--json"],
+    { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  );
+  const result = packedPackage(raw, "@j3w1/ui");
+  const tarballPath = path.isAbsolute(result.filename) ? result.filename : path.join(staging, result.filename);
+  const tarballName = path.basename(tarballPath);
+  const skill = "skills/j3w1-ui/SKILL.md";
+  const packedSkill = execFileSync("tar", ["-xOf", tarballPath, `package/${skill}`]);
+  if (!packedSkill.equals(await fs.readFile(path.join(repoRoot, skill)))) {
+    throw new Error(`Packed ${skill} differs from the generated skill`);
+  }
+  console.log(`Verified ${skill} in ${tarballName}`);
+  const bytes = await fs.readFile(tarballPath);
+  await fs.writeFile(
+    path.join(staging, "release.json"),
+    stableJson({
+      name: result.name,
+      version: result.version,
+      file: tarballName,
+      integrity: result.integrity ?? null,
+      sha256: sha256(bytes),
+      bytes: bytes.length,
+      publication: "Owner release action on v* tags; this artifact does not assert registry publication",
+    }),
+  );
+  await fs.rename(tarballPath, path.join(directory, tarballName));
+  await fs.rename(path.join(staging, "release.json"), path.join(directory, "release.json"));
+  console.log(`Prepared ${tarballName}: ${bytes.length} bytes`);
+} finally {
+  await fs.rm(staging, { recursive: true, force: true });
 }
-console.log(`Verified ${skill} in ${tarballName}`);
-const bytes = await fs.readFile(tarballPath);
-await fs.writeFile(
-  path.join(directory, "release.json"),
-  stableJson({
-    name: result.name,
-    version: result.version,
-    file: tarballName,
-    integrity: result.integrity ?? null,
-    sha256: sha256(bytes),
-    bytes: bytes.length,
-    publication: "Owner release action on v* tags; this artifact does not assert registry publication",
-  }),
-);
-console.log(`Prepared ${tarballName}: ${bytes.length} bytes`);

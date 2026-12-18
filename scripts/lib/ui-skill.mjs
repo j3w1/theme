@@ -35,6 +35,7 @@ export const uiSkillGenerator = {
         const stat = await lstat(path).catch((error) => {
           if (error.code !== "ENOENT") throw error;
         });
+        if (stat?.isFile() && stat.nlink > 1) throw new Error(`Refusing hard link in generated skill path: ${path}`);
         if (stat?.isSymbolicLink()) throw new Error(`Refusing symlink in generated skill path: ${path}`);
       }
     }
