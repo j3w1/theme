@@ -6,10 +6,10 @@ import { parse as parseYaml } from "yaml";
 const source = readFileSync(".github/workflows/ci.yml", "utf8");
 const workflow = parseYaml(source);
 
-test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on every branch/tag push and PR", () => {
+test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on eligible pushes and PRs", () => {
   assert.ok("push" in workflow.on, "push trigger present");
-  assert.equal(workflow.on.push?.branches, undefined, "push trigger must cover all branches, not only a subset");
-  assert.equal(workflow.on.push?.tags, undefined, "push trigger must cover all tags as well as branches");
+  assert.deepEqual(workflow.on.push?.branches, ["main", "v5"]);
+  assert.deepEqual(workflow.on.push?.tags, ["v*"]);
   assert.equal(workflow.on.push?.["branches-ignore"], undefined, "push trigger must not ignore branches");
   assert.equal(workflow.on.push?.["tags-ignore"], undefined, "push trigger must not ignore tags");
   assert.ok("pull_request" in workflow.on, "pull_request trigger present");
@@ -120,13 +120,18 @@ test("the workflow routes each optional job through select and reports one uncon
   assert.deepEqual(jobs.select.outputs, {
     ports: "${{ steps.plan.outputs.ports }}",
     proofs: "${{ steps.plan.outputs.proofs }}",
+    windows: "${{ steps.plan.outputs.windows }}",
   });
   assert.equal(jobs.select.steps[0].with["fetch-depth"], 0);
   assert.deepEqual(jobs.select.steps.at(-1).env, {
     BASE: "${{ github.event.pull_request.base.sha || github.event.before }}",
     HEAD_SHA: "${{ github.event.pull_request.head.sha || github.sha }}",
   });
-  assert.deepEqual(workflow.on, { push: null, pull_request: null, workflow_dispatch: null });
+  assert.deepEqual(workflow.on, {
+    push: { branches: ["main", "v5"], tags: ["v*"] },
+    pull_request: null,
+    workflow_dispatch: null,
+  });
   assert.equal(workflow.concurrency["cancel-in-progress"], "${{ github.event_name == 'pull_request' }}");
   assert.match(workflow.concurrency.group, /github.event_name == 'pull_request' && github.ref .*github.run_id, github.run_attempt/);
   const registry = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
