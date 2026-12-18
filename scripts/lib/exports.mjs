@@ -4,7 +4,7 @@
 
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
 import { sha256 } from "./fs.mjs";
-import { extensionOf, toCss, statusOf } from "./tokens.mjs";
+import { cssVar, extensionOf, toCss, statusOf } from "./tokens.mjs";
 import { anchorFor, siteAnchor } from "./anchors.mjs";
 import { sections, splitVariants } from "./spec.mjs";
 import { portDownloadPath } from "./port-presentation.mjs";
@@ -358,3 +358,24 @@ export const buildLlms = ({ manifest }) => {
 export const demoVariantsOf = (component) => (component.demo ? [...splitVariants(component.demo).keys()] : []);
 
 export { sections };
+
+export const buildTokenTables = ({ theme, version, defaultProfile, profiles }, digest) => {
+  const lines = [
+    "# Default token roles", "",
+    `${theme} ${version} · Profile \`${defaultProfile}\``, "",
+    `Source: [resolved tokens](tokens.resolved.json) (\`${digest}\`).`, "",
+    POLICY_TEXT, "",
+  ];
+  const roles = Object.entries(profiles[defaultProfile].tokens).filter(([, token]) =>
+    ["use", "use-and-report"].includes(token.eligibility.action));
+  const groups = Map.groupBy(roles, ([path]) => path.split(".").slice(0, path.startsWith("color.") ? 2 : 1).join("."));
+  for (const [group, entries] of groups) {
+    lines.push(`## ${group}`, "", "| Role | CSS variable | Default value | Status | Eligibility |", "| --- | --- | --- | --- | --- |");
+    for (const [path, token] of entries) {
+      const value = token.css.replaceAll("|", "\\|");
+      lines.push(`| \`${path}\` | \`${cssVar(path)}\` | \`${value}\` | ${token.status} | ${eligibilityText(token.eligibility)} |`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n");
+};

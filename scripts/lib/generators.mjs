@@ -16,7 +16,7 @@ import { digestMap, exists, listFiles, pruneOrphans, readJson, readText, replace
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
 import { buildCss, buildDensityCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
-import { buildBrief, buildCompact, buildComponentJson, buildFull, buildLlms, contrastTable, coverageTable, demoVariantsOf, downloadsTable, portsTable, portGuidesTable, sourceDigestOf } from "./exports.mjs";
+import { buildBrief, buildCompact, buildComponentJson, buildFull, buildLlms, buildTokenTables, contrastTable, coverageTable, demoVariantsOf, downloadsTable, portsTable, portGuidesTable, sourceDigestOf } from "./exports.mjs";
 import { frontmatterPattern, loadFamilies } from "./spec.mjs";
 import { themeSchema } from "../../schemas/theme.mjs";
 import { componentSchema } from "../../schemas/component.mjs";
@@ -106,6 +106,7 @@ export const tokensGenerator = {
     const resolvedText = stableJson(json);
     context.tokenDigest = sha256(resolvedText);
     await write("exports/tokens.resolved.json", resolvedText, { check, changed, files });
+    await write("exports/tokens.md", buildTokenTables(json, context.tokenDigest), { check, changed, files });
     const css = buildCss({ profiles, defaultId });
     await write("exports/tokens.css", css, { check, changed, files });
     await write("site/src/styles/tokens.generated.css", `${css}\n${buildDensityCss(profiles.get(defaultId))}`, { check, changed, files });
