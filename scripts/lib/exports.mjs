@@ -322,40 +322,6 @@ const catalogueTable = (catalogue) => [
   ...catalogue.entries.map((e) => `| ${e.title} | ${e.kind} | ${e.source ? `\`${e.source.repository}\` \`${e.source.path}\`` : `\`${e.path}\``} | ${e.notes} |`),
 ];
 
-export const buildLlms = ({ manifest }) => {
-  const tag = tagFor(manifest);
-  const raw = RAW(manifest, tag);
-  return [
-    "# j3w1 UI Theme Spec",
-    "",
-      `> Versioned design tokens and component rules for the j3w1 identity: True Black / Rose, rose foregrounds, dark-red actions, square borders and monospace typography. Version ${manifest.version}. Agents: use pinned canonical contracts and official package or complete copy distributions.`,
-    "",
-    "Pin a tag or commit and use the same revision for every file. Never read `main`.",
-    "",
-    "## Start here",
-    "",
-    `- [Reading protocol](${raw}agents/consume.md): the seven steps, what you may not do, the lock and report formats`,
-    `- [Manifest](${raw}theme.json): profiles, entry points, export paths`,
-      `- [Compact spec](${raw}exports/theme.compact.md): approved values, state rules, ten component briefs`,
-      `- [Implementation index](${raw}packages/ui/dist/index.json): bounded discovery for all 68 official implementations`,
-      `- [Implementation manifest](${raw}packages/ui/dist/manifest.json): APIs, dependency closures, copy file digests and canonical links; actual execution evidence is separate`,
-    "",
-    "## Data",
-    "",
-    `- [Resolved tokens](${raw}exports/tokens.resolved.json): every profile, every alias resolved`,
-    `- [Token CSS](${raw}exports/tokens.css): the same values as custom properties`,
-    `- [Component JSON](https://github.com/j3w1/theme/tree/${tag}/exports/components): one file per component`,
-    `- [Digests](${raw}exports/digests.json): sha256 per export for theme.lock.json`,
-    "",
-    "## Optional",
-    "",
-    `- [Full spec](${raw}exports/theme.full.md): everything concatenated`,
-    `- [Contrast report](${raw}exports/contrast.md): every declared pair, unrounded`,
-    `- [Website](${manifest.site.url}): rendered specimens for visual confirmation`,
-    "",
-  ].join("\n");
-};
-
 export const demoVariantsOf = (component) => (component.demo ? [...splitVariants(component.demo).keys()] : []);
 
 export { sections };

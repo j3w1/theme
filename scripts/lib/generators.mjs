@@ -16,7 +16,7 @@ import { digestMap, exists, listFiles, pruneOrphans, readJson, readText, replace
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
 import { buildCss, buildDensityCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
-import { buildBrief, buildCompact, buildComponentJson, buildFull, buildLlms, buildTokenTables, contrastTable, coverageTable, demoVariantsOf, downloadsTable, portsTable, portGuidesTable, sourceDigestOf } from "./exports.mjs";
+import { buildBrief, buildCompact, buildComponentJson, buildFull, buildTokenTables, contrastTable, coverageTable, demoVariantsOf, downloadsTable, portsTable, portGuidesTable, sourceDigestOf } from "./exports.mjs";
 import { frontmatterPattern, loadFamilies } from "./spec.mjs";
 import { themeSchema } from "../../schemas/theme.mjs";
 import { componentSchema } from "../../schemas/component.mjs";
@@ -222,7 +222,6 @@ export const docsGenerator = {
     if (compactLines > 300) throw new Error(`theme.compact.md is ${compactLines} lines; the limit is 300`);
     await write("exports/theme.compact.md", compact, { check, changed, files });
     await write("exports/theme.full.md", buildFull({ manifest, profileId: defaultId, sourceDigest, profiles, docs, components, families, coverage, contrastPairs, ports, catalogue, decisionsMarkdown }), { check, changed, files });
-    await write("exports/llms.txt", buildLlms({ manifest }), { check, changed, files });
     context.ports = ports;
     context.catalogue = catalogue;
     return { files, changed, note: `compact ${compactLines} lines` };

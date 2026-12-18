@@ -37,3 +37,23 @@ provider. Payload and method parameter lists follow declaration order.
 Both outputs identify the UI package and its version from `packages/ui/package.json`.
 In the catalogue, `package.version` identifies the UI release and the top-level
 `version` identifies the theme specification.
+
+## Component documentation
+
+`src/metadata/navigation.json` lists shipped components in sidebar order. Each
+entry has a lowercase component ID including `j3`, a group and a route under
+the site base. Register the typed API and keyboard and accessibility notes in
+`scripts/lib/ui-metadata.mjs`. Add a complete Vue example in
+`packages/ui/examples/<Name>.vue`. Generation rejects missing, duplicate or
+unregistered navigation entries.
+
+The catalogue lists public CSS variables referenced by the component's rules
+in `src/styles/index.css`, including fallbacks. It gives the documentation URL
+and the same route with its trailing slash replaced by `.md`. The corresponding
+Markdown file lives in `exports/ui/components/<id>.md`. The portal serves these
+routes when the component pages are built.
+
+`exports/llms.txt` links to the Markdown files at the pinned theme tag.
+`exports/llms-full.txt` joins them in navigation order. Run `pnpm run generate`
+and `pnpm run check` from the repository root. The root test suite runs
+`vue-tsc` on the published Vue examples against the package source.

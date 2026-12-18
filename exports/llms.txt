@@ -1,4 +1,4 @@
-# j3w1 UI Theme Spec
+# @j3w1/ui 5.0.0-alpha.0 — j3w1 UI Theme Spec
 
 > Versioned design tokens and component rules for the j3w1 identity: True Black / Rose, rose foregrounds, dark-red actions, square borders and monospace typography. Version 4.0.0. Agents: use pinned canonical contracts and official package or complete copy distributions.
 
@@ -9,8 +9,15 @@ Pin a tag or commit and use the same revision for every file. Never read `main`.
 - [Reading protocol](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/agents/consume.md): the seven steps, what you may not do, the lock and report formats
 - [Manifest](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/theme.json): profiles, entry points, export paths
 - [Compact spec](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/theme.compact.md): approved values, state rules, ten component briefs
-- [Implementation index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/packages/ui/dist/index.json): bounded discovery for all 68 official implementations
-- [Implementation manifest](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/packages/ui/dist/manifest.json): APIs, dependency closures, copy file digests and canonical links; actual execution evidence is separate
+- [Component catalogue](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components.json)
+- [Component API](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/api.md)
+- [Default token roles](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/token-tables/default.md)
+- [Full component reference](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/llms-full.txt)
+
+## Components
+
+- [J3Provider](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3provider.md)
+- [J3Button](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3button.md)
 
 ## Data
 

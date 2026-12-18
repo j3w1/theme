@@ -1,12 +1,57 @@
+import postcss from "postcss";
+import valueParser from "postcss-value-parser";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 import { buttonMetadata } from "../../packages/ui/src/metadata/button.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
-import { pruneOrphans, stableJson, writeOrCheck } from "./fs.mjs";
+import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
-const components = [
-  { name: "J3Button", import: ui.name, ...buttonMetadata },
-  { name: "J3Provider", import: ui.name, ...providerMetadata },
+const records = [
+  {
+    name: "J3Button", ...buttonMetadata,
+    keyboard: "Tab to the button. Press Enter or Space to activate it. Disabled buttons are skipped.",
+    accessibility: "Use a visible action label in the default slot. The native button exposes its disabled state.",
+  },
+  {
+    name: "J3Provider", ...providerMetadata,
+    keyboard: "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
+    accessibility: "Set locale to the language of the content. Use reduced motion when needed.",
+  },
 ];
+
+const twinPath = (id) => `exports/ui/components/${id}.md`;
+
+const tokensUsed = (css, name) => {
+  const selector = new RegExp(`\\.j3-${name.slice(2).replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()}(?=--|[^\\w-]|$)`);
+  const tokens = new Set();
+  css.walkRules((rule) => {
+    if (!selector.test(rule.selector)) return;
+    rule.walkDecls(({ value }) => {
+      valueParser(value).walk((node) => {
+        if (node.type !== "function" || node.value !== "var") return;
+        const token = node.nodes[0].value;
+        if (!token.startsWith("--_")) tokens.add(token);
+      });
+    });
+  });
+  return [...tokens].sort();
+};
+
+const loadComponents = async (manifest) => {
+  const navigation = await readJson("packages/ui/src/metadata/navigation.json");
+  const css = postcss.parse(await readText("packages/ui/src/styles/index.css"));
+  const remaining = new Map(records.map((record) => [record.name.toLowerCase(), record]));
+  if (remaining.size !== records.length) throw new Error("Duplicate UI metadata in navigation registry");
+  const components = navigation.map(({ id, group, route }) => {
+    const record = remaining.get(id);
+    if (!record || route !== `/components/${id}/` || !group) throw new Error(`Invalid UI navigation entry: ${id}`);
+    remaining.delete(id);
+    const docsUrl = new URL(route.slice(1), manifest.site.url).href;
+    return { ...record, id, group, import: ui.name, tokens: tokensUsed(css, record.name),
+      docsUrl, markdownUrl: docsUrl.slice(0, -1) + ".md" };
+  });
+  if (remaining.size) throw new Error(`Missing UI navigation: ${[...remaining.keys()].join(", ")}`);
+  return components;
+};
 
 const code = (text) => {
   const fence = "`".repeat(1 + Math.max(0, ...Array.from(text.matchAll(/`+/g), ([run]) => run.length)));
@@ -21,8 +66,8 @@ const propDefault = (prop) => {
   return prop.default === undefined ? "—" : code(JSON.stringify(prop.default));
 };
 
-const apiTables = (components, version) => {
-  const lines = [`# ${ui.name} ${ui.version} — Component API`, "", `Theme ${version}`, ""];
+const apiSection = (component) => {
+  const lines = [`Import from ${code(component.import)}.`, ""];
   const table = (headers, members, cells) => {
     if (!Object.keys(members).length) return;
     const row = (values) => lines.push(`| ${values.join(" | ")} |`);
@@ -31,24 +76,79 @@ const apiTables = (components, version) => {
     for (const [name, member] of Object.entries(members)) row([code(name), ...cells(member)]);
     lines.push("");
   };
-  for (const component of components) {
-    lines.push(`## ${component.name}`, "", `Import from ${code(component.import)}.`, "");
-    table(["Prop", "Type", "Required", "Default"], component.props,
-      (prop) => [code(prop.type), prop.required ? "Yes" : "No", propDefault(prop)]);
-    table(["Slot", "Props"], component.slots, (slot) => [parameters(slot.props)]);
-    table(["Event", "Payload"], component.events, (event) => [parameters(event.payload)]);
-    table(["Method", "Parameters", "Returns"], component.methods,
-      (method) => [parameters(method.parameters), code(method.returns)]);
-  }
+  table(["Prop", "Type", "Required", "Default"], component.props,
+    (prop) => [code(prop.type), prop.required ? "Yes" : "No", propDefault(prop)]);
+  table(["Slot", "Props"], component.slots, (slot) => [parameters(slot.props)]);
+  table(["Event", "Payload"], component.events, (event) => [parameters(event.payload)]);
+  table(["Method", "Parameters", "Returns"], component.methods,
+    (method) => [parameters(method.parameters), code(method.returns)]);
   return lines.join("\n");
+};
+
+const buildLlms = (manifest, components) => {
+  const tag = `v${manifest.version}`;
+  const raw = manifest.sourceRevision.rawBase.replace("{rev}", tag);
+  return [
+    `# ${ui.name} ${ui.version} — j3w1 UI Theme Spec`,
+    "",
+    `> Versioned design tokens and component rules for the j3w1 identity: True Black / Rose, rose foregrounds, dark-red actions, square borders and monospace typography. Version ${manifest.version}. Agents: use pinned canonical contracts and official package or complete copy distributions.`,
+    "",
+    "Pin a tag or commit and use the same revision for every file. Never read `main`.",
+    "",
+    "## Start here",
+    "",
+    `- [Reading protocol](${raw}agents/consume.md): the seven steps, what you may not do, the lock and report formats`,
+    `- [Manifest](${raw}theme.json): profiles, entry points, export paths`,
+    `- [Compact spec](${raw}exports/theme.compact.md): approved values, state rules, ten component briefs`,
+    `- [Component catalogue](${raw}exports/ui/components.json)`,
+    `- [Component API](${raw}exports/ui/api.md)`,
+    `- [Default token roles](${raw}exports/token-tables/default.md)`,
+    `- [Full component reference](${raw}exports/llms-full.txt)`,
+    "",
+    "## Components",
+    "",
+    ...components.map(({ name, id }) => `- [${name}](${raw}${twinPath(id)})`),
+    "",
+    "## Data",
+    "",
+    `- [Resolved tokens](${raw}exports/tokens.resolved.json): every profile, every alias resolved`,
+    `- [Token CSS](${raw}exports/tokens.css): the same values as custom properties`,
+    `- [Component JSON](https://github.com/j3w1/theme/tree/${tag}/exports/components): one file per component`,
+    `- [Digests](${raw}exports/digests.json): sha256 per export for theme.lock.json`,
+    "",
+    "## Optional",
+    "",
+    `- [Full spec](${raw}exports/theme.full.md): everything concatenated`,
+    `- [Contrast report](${raw}exports/contrast.md): every declared pair, unrounded`,
+    `- [Website](${manifest.site.url}): rendered specimens for visual confirmation`,
+    "",
+  ].join("\n");
+};
+
+const twin = async (item, version) => {
+  const example = await readText(`packages/ui/examples/${item.name}.vue`);
+  return [
+    `# ${ui.name} ${ui.version} — ${item.name}`, "", `Theme ${version} · ${item.group}`, "",
+    `[Documentation](${item.docsUrl})`, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
+    "## Keyboard", "", item.keyboard, "", "## Accessibility", "", item.accessibility, "",
+    "## API", "", apiSection(item), "## Tokens", "", ...item.tokens.map((token) => `- ${code(token)}`), "",
+  ].join("\n");
 };
 
 export const uiMetadataGenerator = {
   name: "ui metadata",
   async run({ manifest, check }) {
+    const components = await loadComponents(manifest);
+    const twins = await Promise.all(components.map((item) => twin(item, manifest.version)));
     const outputs = {
       "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: manifest.version, components }),
-      "exports/ui/api.md": apiTables(components, manifest.version),
+      "exports/ui/api.md": [
+        `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${manifest.version}`, "",
+        ...components.flatMap((item) => [`## ${item.name}`, "", apiSection(item)]),
+      ].join("\n"),
+      ...Object.fromEntries(components.map(({ id }, index) => [twinPath(id), twins[index]])),
+      "exports/llms.txt": buildLlms(manifest, components),
+      "exports/llms-full.txt": twins.join("\n"),
     };
     const files = Object.keys(outputs);
     const changed = [];
