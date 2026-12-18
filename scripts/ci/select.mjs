@@ -260,7 +260,8 @@ export function changedPaths(base, head, event = "pull_request", cwd = root) {
     const out = gitBytes(["diff", "--name-only", "--no-renames", "-z", from, head, "--"], options);
     if (!out.length) return [];
     if (out.at(-1) !== 0) return null;
-    return new TextDecoder("utf-8", { fatal: true }).decode(out).slice(0, -1).split("\0").sort();
+    // Git emits path bytes directly, so a leading U+FEFF belongs to the filename.
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(out).slice(0, -1).split("\0").sort();
   } catch { return null; }
 }
 

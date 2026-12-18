@@ -254,6 +254,16 @@ test("PR merge base and push endpoints retain deletions, both rename sides and u
   assert.deepEqual(changedPaths(base, head, "pull_request", cwd), [target, "ports/warp/source"]);
   assert.deepEqual(changedPaths(base, head, "push", cwd), ["base-only", target, "ports/warp/source"]);
   assert.equal(changedPaths("0".repeat(40), head, "push", cwd), null);
+
+  const unknownPaths = ["\uFEFFexports/ui/api.md", "\uFEFFscripts/generate.mjs"];
+  for (const file of unknownPaths) {
+    const previous = git("rev-parse", "HEAD");
+    mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+    writeFileSync(path.join(cwd, file), "unknown input");
+    const paths = changedPaths(previous, commit(), "pull_request", cwd);
+    assert.deepEqual(paths, [file]);
+    assert.deepEqual(run("pull_request", paths).proofs, ALL);
+  }
 });
 
 test("push and workflow_dispatch events report matching mandatory and conditional jobs", () => {

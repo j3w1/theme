@@ -329,7 +329,8 @@ skip and failure semantics, and ownership of every root test file.
 The full local command remains unchanged.
 
 For hosted lane samples, report run queue time as run `run_started_at` minus
-`created_at` and execution time as gate completion minus the first job start.
-Report the event, run link and gate result with both intervals. A PR changing
-CI controls selects the full matrix. Use a docs-only PR to sample the docs
-and component lane.
+`created_at`, first-runner wait as the first executing job's start minus
+`run_started_at`, and execution time as gate completion minus that job's start.
+Exclude skipped jobs when finding the first start. Report the event, run link
+and gate result with those intervals. A PR changing CI controls selects the
+full matrix. Use a docs-only PR to sample the docs and component lane.
