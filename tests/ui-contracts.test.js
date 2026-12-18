@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import sync from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { z } from "zod";
@@ -66,36 +68,42 @@ test("ambiguous, reversed, incomplete and overlapping guide markers are rejected
   assert.throws(() => applyUiRules(overlap, "policy"), /marker/);
 });
 
-test("the README writer validates both guides before changing either", async (t) => {
-  const { docsGenerator, readmeGenerator } = await import("../scripts/lib/generators.mjs");
-  const { validateAll } = await import("../scripts/lib/validators.mjs");
-  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
-  const context = await validateAll();
-  context.check = true;
-  await docsGenerator.run(context);
-  context.check = false;
-  const files = new Map();
-  const expected = new Map();
+const scratchGuides = async (t) => {
+  const { updateAgentGuides } = await import("../scripts/lib/generators.mjs");
+  const root = await fs.mkdtemp(join(tmpdir(), "theme-guides-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const consume = join(root, "agents/consume.md");
+  const agents = join(root, "AGENTS.md");
+  await fs.mkdir(join(root, "agents"));
   for (const file of ["agents/consume.md", "AGENTS.md"]) {
-    const path = join(repoRoot, file);
-    const source = "Keep `<!-- ui-rules:start -->` here.\r\nHandwritten text.\r\n" + await readText(file);
-    expected.set(path, sha256(source));
-    files.set(path, Buffer.from(source.replace(UI_RULES, "stale")));
+    await fs.copyFile(join(repoRoot, file), join(root, file));
   }
-  const read = fs.readFile;
-  t.mock.method(fs, "readFile", async (path, encoding) => {
-    if (!files.has(path)) return read(path, encoding);
-    return encoding ? files.get(path).toString(encoding) : files.get(path);
-  });
+  return { root, consume, agents, run: (check = false) => updateAgentGuides(root, check) };
+};
+
+test("the guide writer validates both guides before changing either", async (t) => {
+  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const { consume, agents, run } = await scratchGuides(t);
+  const expected = new Map();
+  for (const path of [consume, agents]) {
+    const source = "\uFEFFKeep \`<!-- ui-rules:start -->\` here.\r\nHandwritten text.\r\n" + await fs.readFile(path, "utf8");
+    expected.set(path, sha256(source));
+    await fs.writeFile(path, source.replace(UI_RULES, "stale"));
+  }
   const written = new Map();
-  t.mock.method(fs, "writeFile", async (path, data) => { written.set(path, sha256(data)); });
-  const agents = join(repoRoot, "AGENTS.md");
-  const valid = files.get(agents);
-  files.set(agents, Buffer.concat([Buffer.from("<!-- ui-rules:start -->\n"), valid]));
-  await assert.rejects(readmeGenerator.run(context), /marker/);
+  const valid = await fs.readFile(agents);
+  await fs.writeFile(agents, Buffer.concat([Buffer.from("<!-- ui-rules:start -->\n"), valid]));
+  const before = await fs.readFile(consume);
+  const invalid = await fs.readFile(agents);
+  await assert.rejects(run(), /marker/);
+  for (const [path, bytes] of [[consume, before], [agents, invalid]]) {
+    const actual = await fs.readFile(path);
+    if (!actual.equals(bytes)) written.set(path, sha256(actual));
+  }
   assert.equal(written.size, 0);
-  files.set(agents, valid);
-  await readmeGenerator.run(context);
+  await fs.writeFile(agents, valid);
+  await run();
+  for (const path of [consume, agents]) written.set(path, sha256(await fs.readFile(path)));
   assert.deepEqual(written, expected);
 });
 
@@ -112,62 +120,79 @@ test("only standalone top-level HTML comments delimit the generated rules", asyn
   }
 });
 
-test("the guide writer never replaces a concurrent handwritten append with its earlier snapshot", async (t) => {
-  const { docsGenerator, readmeGenerator } = await import("../scripts/lib/generators.mjs");
-  const { validateAll } = await import("../scripts/lib/validators.mjs");
+test("the guide writer preserves an intervening edit even when no update was needed", async (t) => {
   const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
-  const context = { ...await validateAll(), check: true };
-  await docsGenerator.run(context);
-  context.check = false;
-  const consume = join(repoRoot, "agents/consume.md");
-  const agents = join(repoRoot, "AGENTS.md");
-  const current = await fs.readFile(consume);
+  const { consume, agents, run } = await scratchGuides(t);
+  const current = await fs.readFile(consume, "utf8");
   const read = fs.readFile;
-  let source;
   let edit;
   t.mock.method(fs, "readFile", async (path, encoding) => {
     if (path === agents && edit) {
-      source = Buffer.concat([source, Buffer.from(edit)]);
+      await fs.appendFile(consume, edit);
       edit = "";
     }
-    if (path === consume) return encoding ? source.toString(encoding) : source;
     return read(path, encoding);
   });
-  const writes = [];
-  t.mock.method(fs, "writeFile", async (path) => { writes.push(path); });
-  for (const original of [current, Buffer.from(current.toString().replace(UI_RULES, "stale"))]) {
-    source = original;
+  for (const original of [current, current.replace(UI_RULES, "stale")]) {
+    await fs.writeFile(consume, original);
     edit = "\nHandwritten append.\n";
-    await assert.rejects(readmeGenerator.run(context), /agents\/consume.md.*changed/);
-    assert.deepEqual(writes, []);
+    const expected = original + edit;
+    await assert.rejects(run(), /agents\/consume.md.*changed/);
+    assert.equal(await read(consume, "utf8"), expected);
   }
-  source = current;
-  await readmeGenerator.run(context);
-  assert.deepEqual(writes, []);
+  await fs.writeFile(consume, current);
+  const original = await fs.stat(consume);
+  assert.deepEqual((await run()).changed, []);
+  assert.equal((await fs.stat(consume)).ino, original.ino);
 });
 
 test("a guide edited after pair validation is rechecked before publication", async (t) => {
-  const { docsGenerator, readmeGenerator } = await import("../scripts/lib/generators.mjs");
-  const { validateAll } = await import("../scripts/lib/validators.mjs");
   const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
-  const context = { ...await validateAll(), check: true };
-  await docsGenerator.run(context);
-  const consume = join(repoRoot, "agents/consume.md");
-  const agents = join(repoRoot, "AGENTS.md");
-  const stale = (await readText("agents/consume.md")).replace(UI_RULES, "old rules");
+  const { consume, agents, run } = await scratchGuides(t);
+  const stale = (await fs.readFile(consume, "utf8")).replace(UI_RULES, "old rules");
+  await fs.writeFile(consume, stale);
   const read = fs.readFile;
-  let source = Buffer.from(stale);
   let seen = 0;
   t.mock.method(fs, "readFile", async (path, encoding) => {
-    if (path === agents && ++seen === 2) source = Buffer.from(stale + "New note.\n");
-    if (path === consume) return encoding ? source.toString(encoding) : source;
+    if (path === agents && ++seen === 2) await fs.appendFile(consume, "New note.\n");
     return read(path, encoding);
   });
-  const writes = [];
-  t.mock.method(fs, "writeFile", async (path) => { writes.push(path); });
-  await assert.rejects(readmeGenerator.run({ ...context, check: false }), /agents\/consume.md.*changed/);
-  assert.deepEqual(writes, []);
-  source = Buffer.from(stale);
-  assert.deepEqual((await readmeGenerator.run(context)).changed, ["agents/consume.md"]);
-  assert.deepEqual(writes, []);
+  await assert.rejects(run(), /agents\/consume.md.*changed/);
+  assert.equal(await read(consume, "utf8"), stale + "New note.\n");
+  assert.deepEqual((await run(true)).changed, ["agents/consume.md"]);
+  assert.equal(await read(consume, "utf8"), stale + "New note.\n");
 });
+
+test("a UTF-8 BOM does not shift marker offsets", async () => {
+  const { applyUiRules, UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const guide = "\uFEFF" + await readText("AGENTS.md");
+  assert.equal(applyUiRules(guide.replace(UI_RULES, "outdated")), guide);
+});
+
+for (const lateFile of ["consume", "agents"]) {
+  test(`recheck after syncing the temporary file preserves a late ${lateFile} edit`, async (t) => {
+    const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+    const fixture = await scratchGuides(t);
+    const { consume, agents, run } = fixture;
+    const before = new Map();
+    for (const path of [consume, agents]) {
+      const stale = (await fs.readFile(path, "utf8")).replace(UI_RULES, "stale");
+      await fs.writeFile(path, stale);
+      before.set(path, stale);
+    }
+    const flush = sync.fsyncSync;
+    let count = 0;
+    t.mock.method(sync, "fsyncSync", (fd) => {
+      flush(fd);
+      if (++count === (lateFile === "consume" ? 1 : 2)) {
+        sync.appendFileSync(fixture[lateFile], "Late edit.\n");
+      }
+    });
+    await assert.rejects(run(), /changed/);
+    for (const [path, source] of before) {
+      assert.equal(await fs.readFile(path, "utf8"), source + (path === fixture[lateFile] ? "Late edit.\n" : ""));
+    }
+    assert.deepEqual((await fs.readdir(fixture.root)).sort(), ["AGENTS.md", "agents"]);
+    assert.deepEqual(await fs.readdir(join(fixture.root, "agents")), ["consume.md"]);
+  });
+}

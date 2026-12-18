@@ -5,7 +5,8 @@
    listed so the digests generator can hash them and orphan detection can
    prune what no generator claims. */
 
-import { promises as fs } from "node:fs";
+import { promises as fs, lstatSync, readFileSync, rmSync } from "node:fs";
+import { replaceDurableTemp, writeDurableTemp } from "./host-install/files.mjs";
 import { join } from "node:path";
 import { z } from "zod";
 import { formSchema } from "../../schemas/form-schema.mjs";
@@ -254,20 +255,56 @@ export const coverageGenerator = {
   },
 };
 
+const replaceGuide = ({ file, path }, bytes, expected) => {
+  const stat = lstatSync(path);
+  if (!stat.isFile()) throw new Error(`${file} must be a regular file`);
+  const temp = writeDurableTemp(path, bytes, { mode: stat.mode & 0o777 });
+  try {
+    replaceDurableTemp(temp, path, {
+      beforeAttempt() {
+        if (sha256(readFileSync(path)) !== expected) throw new Error(`${file} changed during generation`);
+      },
+    });
+  } finally {
+    rmSync(temp, { force: true });
+  }
+};
+
+export const updateAgentGuides = async (root, check) => {
+  const guides = [];
+  for (const [file, policy] of [["agents/consume.md", POLICY_TEXT], ["AGENTS.md", undefined]]) {
+    const path = join(root, file);
+    const source = await fs.readFile(path);
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+    guides.push({ file, path, source, hash: sha256(source), output: Buffer.from(applyUiRules(text, policy)) });
+  }
+  for (const { file, path, hash } of guides) {
+    if (sha256(await fs.readFile(path)) !== hash) throw new Error(`${file} changed during generation`);
+  }
+  const updates = guides.filter(({ source, output }) => !source.equals(output));
+  if (!check) {
+    const written = [];
+    try {
+      for (const guide of updates) {
+        replaceGuide(guide, guide.output, guide.hash);
+        written.push(guide);
+      }
+    } catch (error) {
+      // Roll back only our own bytes. Never undo a subsequent handwritten edit.
+      for (const guide of written) replaceGuide(guide, guide.source, sha256(guide.output));
+      if (written.length) throw new Error(`${error.message}. Restored ${written[0].file}.`, { cause: error });
+      throw error;
+    }
+  }
+  return { files: guides.map((guide) => guide.file), changed: updates.map((guide) => guide.file) };
+};
+
 export const readmeGenerator = {
   name: "README blocks",
   async run(context) {
     const { manifest, components, profiles, defaultId, check } = context;
-    const changed = [];
-    const files = ["README.md"];
-    const guides = [];
-    for (const [file, policy] of [["agents/consume.md", POLICY_TEXT], ["AGENTS.md", undefined]]) {
-      const path = join(repoRoot, file);
-      const source = await fs.readFile(path);
-      const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-      guides.push({ file, path, source, output: Buffer.from(applyUiRules(text, policy)) });
-      files.push(file);
-    }
+    const { files, changed } = await updateAgentGuides(repoRoot, check);
+    files.push("README.md");
     const coverage = context.coverage ?? (await coverageOf(components));
     const ports = context.ports ?? (await validatePorts());
     let readme = await readText("README.md");
@@ -312,20 +349,6 @@ export const readmeGenerator = {
       const table = replaceMarkerBlock(await readText(notes), "coverage", telegramCoverageBlock(await readJson("ports/telegram/mapping.json")));
       files.push(notes);
       if (await writeOrCheck(notes, table, { check })) changed.push(notes);
-    }
-    // Check the entire pair before publishing, then recheck the individual
-    // file immediately before each write. Never publish an unchanged snapshot.
-    const verifySource = async ({ file, path, source }) => {
-      if (!source.equals(await fs.readFile(path))) throw new Error(`${file} changed during generation`);
-    };
-    for (const guide of guides) await verifySource(guide);
-    for (const guide of guides) {
-      if (guide.source.equals(guide.output)) continue;
-      changed.push(guide.file);
-      if (!check) {
-        await verifySource(guide);
-        await fs.writeFile(guide.path, guide.output);
-      }
     }
     if (await writeOrCheck("README.md", readme, { check })) changed.push("README.md");
     return { files, changed };

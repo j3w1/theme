@@ -17,7 +17,8 @@ const guidance = [
 // Only root HTML comments can mark a block. Use offsets in the original
 // source so parsing never rewrites handwritten Markdown or its line endings.
 export const applyUiRules = (source, policy) => {
-  const comments = fromMarkdown(source).children.filter((node) =>
+  const bom = source.startsWith("\uFEFF") ? 1 : 0;
+  const comments = fromMarkdown(source.slice(bom)).children.filter((node) =>
     node.type === "html" && node.position.start.column === 1);
   const marker = (name, edge) => {
     const text = `<!-- ${name}:${edge} -->`;
@@ -28,8 +29,8 @@ export const applyUiRules = (source, policy) => {
   const blocks = [["ui-rules", guidance]];
   if (policy !== undefined) blocks.push(["eligibility", policy]);
   const ranges = blocks.map(([name, body]) => ({
-    start: marker(name, "start").end.offset,
-    end: marker(name, "end").start.offset,
+    start: bom + marker(name, "start").end.offset,
+    end: bom + marker(name, "end").start.offset,
     body,
   })).sort((a, b) => b.start - a.start);
   let limit = source.length;
