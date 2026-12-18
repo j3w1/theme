@@ -87,4 +87,6 @@ For a shorter handoff, use `exports/ui/briefs/<id>.md`. Its matching
 and theme versions. Generation validates each record against
 `schemas/ui-contract.mjs` and publishes `schemas/json/ui-contract.schema.json`.
 Edit the shared reuse rules in `scripts/lib/ui-rules.mjs` and regenerate to
-update the compact reference and the llms index.
+update both agent guides, the compact reference and the llms index.
+Avoid editing `AGENTS.md` or `agents/consume.md` during generation because an edit between the final hash check and rename can be overwritten.
+On platforms without `O_NOFOLLOW`, the generator checks the path with `lstat` before and after reading through a regular-file handle.
