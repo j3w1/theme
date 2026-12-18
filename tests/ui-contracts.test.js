@@ -126,12 +126,13 @@ test("the guide writer preserves an intervening edit even when no update was nee
   const current = await fs.readFile(consume, "utf8");
   const read = fs.readFile;
   let edit;
-  t.mock.method(fs, "readFile", async (path, encoding) => {
+  const open = fs.open;
+  t.mock.method(fs, "open", async (path, flags) => {
     if (path === agents && edit) {
       await fs.appendFile(consume, edit);
       edit = "";
     }
-    return read(path, encoding);
+    return open(path, flags);
   });
   for (const original of [current, current.replace(UI_RULES, "stale")]) {
     await fs.writeFile(consume, original);
@@ -153,9 +154,10 @@ test("a guide edited after pair validation is rechecked before publication", asy
   await fs.writeFile(consume, stale);
   const read = fs.readFile;
   let seen = 0;
-  t.mock.method(fs, "readFile", async (path, encoding) => {
+  const open = fs.open;
+  t.mock.method(fs, "open", async (path, flags) => {
     if (path === agents && ++seen === 2) await fs.appendFile(consume, "New note.\n");
-    return read(path, encoding);
+    return open(path, flags);
   });
   await assert.rejects(run(), /agents\/consume.md.*changed/);
   assert.equal(await read(consume, "utf8"), stale + "New note.\n");
@@ -288,4 +290,49 @@ test("edits to both guides during the second sync abort before either rename", a
   await assert.rejects(run(), /changed/);
   assert.equal(rename.mock.callCount(), 0);
   for (const [path, text] of expected) assert.equal(await fs.readFile(path, "utf8"), text);
+});
+
+test("a same-byte symlink swapped in after the final lstat is refused", async (t) => {
+  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const { consume, run } = await scratchGuides(t);
+  const stale = (await fs.readFile(consume, "utf8")).replace(UI_RULES, "stale");
+  await fs.writeFile(consume, stale);
+  const stat = sync.lstatSync;
+  let staged = false;
+  const flush = sync.fsyncSync;
+  t.mock.method(sync, "fsyncSync", (fd) => { flush(fd); staged = true; });
+  t.mock.method(sync, "lstatSync", (path, options) => {
+    const result = stat(path, options);
+    if (path === consume && staged) {
+      staged = false;
+      sync.renameSync(consume, consume + ".saved");
+      sync.symlinkSync(consume + ".saved", consume);
+    }
+    return result;
+  });
+  await assert.rejects(run(), /regular file|symlink|ELOOP|changed/);
+  assert.ok((await fs.lstat(consume)).isSymbolicLink());
+  assert.equal(await fs.readFile(consume, "utf8"), stale);
+});
+
+test("cleanup EACCES retains the second rename failure and partial update diagnostic", async (t) => {
+  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const { consume, agents, run } = await scratchGuides(t);
+  for (const path of [consume, agents]) {
+    await fs.writeFile(path, (await fs.readFile(path, "utf8")).replace(UI_RULES, "stale"));
+  }
+  const rename = sync.renameSync;
+  const failure = new Error("primary rename failed");
+  t.mock.method(sync, "renameSync", (from, to) => {
+    if (to === agents) throw failure;
+    rename(from, to);
+  });
+  t.mock.method(sync, "rmSync", () => { throw new Error("cleanup EACCES"); });
+  await assert.rejects(run(), (error) => {
+    assert.match(error.message, /primary rename failed/);
+    assert.match(error.message, /agents\/consume.md.*updated.*re-run/i);
+    assert.match(error.message, /cleanup EACCES/);
+    assert.equal(error.cause, failure);
+    return true;
+  });
 });

@@ -262,6 +262,27 @@ const guideStat = (path) => {
   return stat;
 };
 
+const readGuide = async (path, previous) => {
+  const initial = guideStat(path);
+  const expected = previous ?? initial;
+  const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = sync.constants;
+  const handle = await fs.open(path, O_RDONLY | (O_NOFOLLOW ?? 0) | (O_NONBLOCK ?? 0));
+  try {
+    const verify = (stat) => {
+      if (!stat.isFile() || stat.dev !== expected.dev || stat.ino !== expected.ino || stat.mode !== expected.mode) {
+        throw new Error(`${path} changed during generation`);
+      }
+    };
+    verify(initial);
+    verify(await handle.stat());
+    const source = await handle.readFile();
+    verify(guideStat(path));
+    return { source, stat: expected, hash: sha256(source) };
+  } finally {
+    await handle.close();
+  }
+};
+
 const stageGuide = (guide) => {
   const temp = `${guide.path}.${randomUUID()}.tmp`;
   const fd = sync.openSync(temp, "wx", 0o600);
@@ -279,20 +300,19 @@ export const updateAgentGuides = async (root, check) => {
   const guides = [];
   for (const [file, policy] of [["agents/consume.md", POLICY_TEXT], ["AGENTS.md", undefined]]) {
     const path = join(root, file);
-    const stat = guideStat(path);
-    const source = await fs.readFile(path);
+    const { source, stat, hash } = await readGuide(path);
     const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-    guides.push({ file, path, stat, source, hash: sha256(source), output: Buffer.from(applyUiRules(text, policy)) });
+    guides.push({ file, path, stat, source, hash, output: Buffer.from(applyUiRules(text, policy)) });
   }
   const updates = guides.filter(({ source, output }) => !source.equals(output));
   const written = [];
+  let failure;
   try {
     if (!check) for (const guide of updates) stageGuide(guide);
     // Check both snapshots after staging, before publishing either file.
     for (const { file, path, stat, hash } of guides.toReversed()) {
-      const current = guideStat(path);
-      if (current.dev !== stat.dev || current.ino !== stat.ino || current.mode !== stat.mode ||
-          sha256(await fs.readFile(path)) !== hash) {
+      const current = await readGuide(path, stat);
+      if (current.hash !== hash) {
         throw new Error(`${file} changed during generation`);
       }
     }
@@ -304,11 +324,20 @@ export const updateAgentGuides = async (root, check) => {
       }
     }
   } catch (error) {
-    if (!written.length) throw error;
-    throw new Error(`${error.message}. ${written.join(", ")} already updated. Re-run generation.`, { cause: error });
-  } finally {
-    for (const guide of updates) if (guide.temp) sync.rmSync(guide.temp, { force: true });
+    failure = written.length
+      ? new Error(`${error.message}. ${written.join(", ")} already updated. Re-run generation.`, { cause: error })
+      : error;
   }
+  for (const { temp } of updates) {
+    if (!temp) continue;
+    try {
+      sync.rmSync(temp, { force: true });
+    } catch (error) {
+      if (failure) failure.message += `\nCleanup of ${temp} failed: ${error.message}`;
+      else failure = error;
+    }
+  }
+  if (failure) throw failure;
   return { files: guides.map((guide) => guide.file), changed: updates.map((guide) => guide.file) };
 };
 
