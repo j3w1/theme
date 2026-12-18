@@ -5,8 +5,9 @@
    listed so the digests generator can hash them and orphan detection can
    prune what no generator claims. */
 
-import { promises as fs, lstatSync, readFileSync, rmSync } from "node:fs";
-import { replaceDurableTemp, writeDurableTemp } from "./host-install/files.mjs";
+import { randomUUID } from "node:crypto";
+import sync, { promises as fs } from "node:fs";
+import { replaceDurableTemp } from "./host-install/files.mjs";
 import { join } from "node:path";
 import { z } from "zod";
 import { formSchema } from "../../schemas/form-schema.mjs";
@@ -255,18 +256,22 @@ export const coverageGenerator = {
   },
 };
 
-const replaceGuide = ({ file, path }, bytes, expected) => {
-  const stat = lstatSync(path);
-  if (!stat.isFile()) throw new Error(`${file} must be a regular file`);
-  const temp = writeDurableTemp(path, bytes, { mode: stat.mode & 0o777 });
+const guideStat = (path) => {
+  const stat = sync.lstatSync(path);
+  if (!stat.isFile()) throw new Error(`${path} must be a regular file, not a symlink or directory`);
+  return stat;
+};
+
+const stageGuide = (guide) => {
+  const temp = `${guide.path}.${randomUUID()}.tmp`;
+  const fd = sync.openSync(temp, "wx", 0o600);
+  guide.temp = temp;
   try {
-    replaceDurableTemp(temp, path, {
-      beforeAttempt() {
-        if (sha256(readFileSync(path)) !== expected) throw new Error(`${file} changed during generation`);
-      },
-    });
+    sync.writeFileSync(fd, guide.output);
+    sync.fchmodSync(fd, guide.stat.mode & 0o777);
+    sync.fsyncSync(fd);
   } finally {
-    rmSync(temp, { force: true });
+    sync.closeSync(fd);
   }
 };
 
@@ -274,27 +279,35 @@ export const updateAgentGuides = async (root, check) => {
   const guides = [];
   for (const [file, policy] of [["agents/consume.md", POLICY_TEXT], ["AGENTS.md", undefined]]) {
     const path = join(root, file);
+    const stat = guideStat(path);
     const source = await fs.readFile(path);
     const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
-    guides.push({ file, path, source, hash: sha256(source), output: Buffer.from(applyUiRules(text, policy)) });
-  }
-  for (const { file, path, hash } of guides) {
-    if (sha256(await fs.readFile(path)) !== hash) throw new Error(`${file} changed during generation`);
+    guides.push({ file, path, stat, source, hash: sha256(source), output: Buffer.from(applyUiRules(text, policy)) });
   }
   const updates = guides.filter(({ source, output }) => !source.equals(output));
-  if (!check) {
-    const written = [];
-    try {
-      for (const guide of updates) {
-        replaceGuide(guide, guide.output, guide.hash);
-        written.push(guide);
+  const written = [];
+  try {
+    if (!check) for (const guide of updates) stageGuide(guide);
+    // Check both snapshots after staging, before publishing either file.
+    for (const { file, path, stat, hash } of guides.toReversed()) {
+      const current = guideStat(path);
+      if (current.dev !== stat.dev || current.ino !== stat.ino || current.mode !== stat.mode ||
+          sha256(await fs.readFile(path)) !== hash) {
+        throw new Error(`${file} changed during generation`);
       }
-    } catch (error) {
-      // Roll back only our own bytes. Never undo a subsequent handwritten edit.
-      for (const guide of written) replaceGuide(guide, guide.source, sha256(guide.output));
-      if (written.length) throw new Error(`${error.message}. Restored ${written[0].file}.`, { cause: error });
-      throw error;
     }
+    if (!check) {
+      for (const guide of updates) {
+        replaceDurableTemp(guide.temp, guide.path);
+        delete guide.temp;
+        written.push(guide.file);
+      }
+    }
+  } catch (error) {
+    if (!written.length) throw error;
+    throw new Error(`${error.message}. ${written.join(", ")} already updated. Re-run generation.`, { cause: error });
+  } finally {
+    for (const guide of updates) if (guide.temp) sync.rmSync(guide.temp, { force: true });
   }
   return { files: guides.map((guide) => guide.file), changed: updates.map((guide) => guide.file) };
 };

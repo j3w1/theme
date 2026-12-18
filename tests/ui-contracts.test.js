@@ -196,3 +196,96 @@ for (const lateFile of ["consume", "agents"]) {
     assert.deepEqual(await fs.readdir(join(fixture.root, "agents")), ["consume.md"]);
   });
 }
+
+test("guide updates preserve mode 0644 under umask 077", async (t) => {
+  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const { consume, agents, run } = await scratchGuides(t);
+  for (const path of [consume, agents]) {
+    await fs.writeFile(path, (await fs.readFile(path, "utf8")).replace(UI_RULES, "stale"));
+    await fs.chmod(path, 0o644);
+  }
+  const previous = process.umask(0o077);
+  try {
+    await run();
+  } finally {
+    process.umask(previous);
+  }
+  for (const path of [consume, agents]) assert.equal((await fs.stat(path)).mode & 0o777, 0o644);
+});
+
+test("a symlinked guide is refused even when its content is current", async (t) => {
+  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const { consume, agents, run } = await scratchGuides(t);
+  const stale = (await fs.readFile(consume, "utf8")).replace(UI_RULES, "stale");
+  await fs.writeFile(consume, stale);
+  await fs.rename(agents, agents + ".saved");
+  await fs.symlink(agents + ".saved", agents);
+  await assert.rejects(run(), /AGENTS\.md.*regular file/);
+  assert.ok((await fs.lstat(agents)).isSymbolicLink());
+  assert.equal(await fs.readFile(consume, "utf8"), stale);
+});
+
+test("a same-byte symlink substituted during staging cannot replace a guide", async (t) => {
+  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const { consume, run } = await scratchGuides(t);
+  const stale = (await fs.readFile(consume, "utf8")).replace(UI_RULES, "stale");
+  await fs.writeFile(consume, stale);
+  const flush = sync.fsyncSync;
+  t.mock.method(sync, "fsyncSync", (fd) => {
+    flush(fd);
+    sync.renameSync(consume, consume + ".saved");
+    sync.symlinkSync(consume + ".saved", consume);
+  }, { times: 1 });
+  await assert.rejects(run(), /consume\.md.*(regular file|changed)/);
+  assert.ok((await fs.lstat(consume)).isSymbolicLink());
+  assert.equal(await fs.readFile(consume, "utf8"), stale);
+});
+
+test("second rename failure reports the first update and a rerun finishes", async (t) => {
+  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const { consume, agents, run } = await scratchGuides(t);
+  const originals = new Map();
+  for (const path of [consume, agents]) {
+    const current = await fs.readFile(path, "utf8");
+    originals.set(path, current);
+    await fs.writeFile(path, current.replace(UI_RULES, "stale"));
+  }
+  const rename = sync.renameSync;
+  const failure = new Error("second rename failed");
+  const mock = t.mock.method(sync, "renameSync", (from, to) => {
+    if (to === agents) throw failure;
+    rename(from, to);
+  });
+  await assert.rejects(run(), (error) => {
+    assert.match(error.message, /second rename failed/);
+    assert.match(error.message, /agents\/consume\.md.*updated.*re-run/i);
+    assert.equal(error.cause, failure);
+    return true;
+  });
+  mock.mock.restore();
+  assert.equal(await fs.readFile(consume, "utf8"), originals.get(consume));
+  assert.deepEqual((await run()).changed, ["AGENTS.md"]);
+  assert.equal(await fs.readFile(agents, "utf8"), originals.get(agents));
+  assert.deepEqual((await run()).changed, []);
+});
+
+test("edits to both guides during the second sync abort before either rename", async (t) => {
+  const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+  const { consume, agents, run } = await scratchGuides(t);
+  const expected = new Map();
+  for (const path of [consume, agents]) {
+    const stale = (await fs.readFile(path, "utf8")).replace(UI_RULES, "stale");
+    await fs.writeFile(path, stale);
+    expected.set(path, stale + "Note.\n");
+  }
+  const flush = sync.fsyncSync;
+  let count = 0;
+  t.mock.method(sync, "fsyncSync", (fd) => {
+    flush(fd);
+    if (++count === 2) for (const path of expected.keys()) sync.appendFileSync(path, "Note.\n");
+  });
+  const rename = t.mock.method(sync, "renameSync");
+  await assert.rejects(run(), /changed/);
+  assert.equal(rename.mock.callCount(), 0);
+  for (const [path, text] of expected) assert.equal(await fs.readFile(path, "utf8"), text);
+});
