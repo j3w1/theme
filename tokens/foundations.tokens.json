@@ -562,12 +562,33 @@
       }
     },
     "stroke": {
+      "$type": "number",
+      "$value": 1.8,
+      "$description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 1.05px at the 14px icon size), stroke=currentColor, no fill.",
+      "$extensions": {
+        "io.github.j3w1.theme": {
+          "status": "approved",
+          "approval": {
+            "decision": "D-051"
+          }
+        }
+      }
+    },
+    "stroke-action": {
       "$type": "dimension",
       "$value": {
         "value": 1.5,
         "unit": "px"
       },
-      "$description": "SVG line icons, currentColor, no fill."
+      "$description": "D-051: J3ActionIcon stroke width in CSS pixels, drawn with vector-effect: non-scaling-stroke, stroke=currentColor, no fill.",
+      "$extensions": {
+        "io.github.j3w1.theme": {
+          "status": "approved",
+          "approval": {
+            "decision": "D-051"
+          }
+        }
+      }
     }
   },
   "z": {

@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — filterable-table
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-XTE3VJaDZchAV+CDQpQidOMMManRjA4TD9FJCVCL2QM=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-4AbD00dkpVDZiGoTAlj9Iy/2bS/k+ec9cOK0ebp3x2A=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/filterable-table.json
 spec: spec/components/filterable-table.md  site: https://j3w1.github.io/theme/reference/#c-filterable-table
 maturity: stable  priority: R1
@@ -17,7 +17,7 @@ Tokens (resolved):
   search.border            #c81a1a  ({color.border.control})  use
   search.text              #e99499  ({color.text.default})  use
   search.placeholder       #bd787d  ({color.text.placeholder})  use
-  search.icon              #e99499  ({color.icon.default})  use
+  search.icon              #f4eeee  ({color.icon.default})  use
   filter.text              #e99499  ({color.text.default})  use
   filter.border            #c81a1a  ({color.border.control})  use
   new.bg                   #7d1310  ({color.action.primary.bg})  use

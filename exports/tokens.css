@@ -392,7 +392,7 @@
     --color-chart-axis: #9e231f;
     --color-chart-grid: #2b0e0d;
     --color-chart-label: #d4868b;
-    --color-icon-default: #e99499;
+    --color-icon-default: #f4eeee;
     --color-icon-decorative: #986f72;
     --color-v5-canvas: #000000;
     --color-v5-surface: #000000;
@@ -576,7 +576,8 @@
     --icon-size-sm: 12px;
     --icon-size-md: 16px;
     --icon-size-lg: 20px;
-    --icon-stroke: 1.5px;
+    --icon-stroke: 1.8;
+    --icon-stroke-action: 1.5px;
     --z-canvas: 0;
     --z-raised: 1;
     --z-popover: 10;

@@ -2820,6 +2820,11 @@
       "surface": "geometry",
       "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
     },
+    "icon.stroke-action": {
+      "state": "unsupported",
+      "surface": "geometry",
+      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
+    },
     "layout.app-max": {
       "state": "unsupported",
       "surface": "geometry",

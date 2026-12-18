@@ -12347,9 +12347,9 @@
       "min": 3,
       "fg": "color.icon.default",
       "bg": "color.surface.input",
-      "fgHex": "#e99499",
+      "fgHex": "#f4eeee",
       "bgHex": "#000000",
-      "ratio": 9.16,
+      "ratio": 18.31,
       "pass": true,
       "waiver": null
     },
@@ -12725,9 +12725,9 @@
       "min": 3,
       "fg": "color.icon.default",
       "bg": "color.surface.input",
-      "fgHex": "#e99499",
+      "fgHex": "#f4eeee",
       "bgHex": "#000000",
-      "ratio": 9.16,
+      "ratio": 18.31,
       "pass": true,
       "waiver": null
     },

@@ -2804,6 +2804,11 @@
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
+    "icon.stroke-action": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
     "layout.app-max": {
       "state": "unsupported",
       "surface": "unsupported",

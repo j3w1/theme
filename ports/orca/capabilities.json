@@ -2832,6 +2832,11 @@
       "surface": "outside-terminal",
       "reason": "Not a colour; a terminal theme file carries colours only."
     },
+    "icon.stroke-action": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Not a colour; a terminal theme file carries colours only."
+    },
     "layout.app-max": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

@@ -2843,6 +2843,7 @@
     "icon.size.md": "Outside Windows visual adapter scope; preserve host semantics.",
     "icon.size.sm": "Outside Windows visual adapter scope; preserve host semantics.",
     "icon.stroke": "Outside Windows visual adapter scope; preserve host semantics.",
+    "icon.stroke-action": "Outside Windows visual adapter scope; preserve host semantics.",
     "layout.app-max": "Outside Windows visual adapter scope; preserve host semantics.",
     "motion.duration.base": "Outside Windows visual adapter scope; preserve host semantics.",
     "motion.duration.fast": "Outside Windows visual adapter scope; preserve host semantics.",

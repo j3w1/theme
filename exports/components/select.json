@@ -9,7 +9,7 @@
     "stability": "release",
     "policy": "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens."
   },
-  "sourceDigest": "sha256-XTE3VJaDZchAV+CDQpQidOMMManRjA4TD9FJCVCL2QM=",
+  "sourceDigest": "sha256-4AbD00dkpVDZiGoTAlj9Iy/2bS/k+ec9cOK0ebp3x2A=",
   "id": "select",
   "family": "forms-basic",
   "maturity": "stable",
@@ -200,10 +200,10 @@
     },
     "chevron.stroke": {
       "alias": "color.icon.default",
-      "value": "#e99499",
+      "value": "#f4eeee",
       "status": "approved",
       "deprecated": false,
-      "decisionId": "D-041",
+      "decisionId": "D-051",
       "eligibility": {
         "action": "use",
         "reason": "Use within the role's documented scope and restrictions.",
@@ -859,9 +859,9 @@
       "min": 3,
       "fg": "color.icon.default",
       "bg": "color.surface.input",
-      "fgHex": "#e99499",
+      "fgHex": "#f4eeee",
       "bgHex": "#000000",
-      "ratio": 9.16,
+      "ratio": 18.31,
       "pass": true,
       "waiver": null
     },

@@ -9334,19 +9334,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.9137,
-              0.5804,
-              0.6
+              0.9569,
+              0.9333,
+              0.9333
             ],
             "alpha": 1,
-            "hex": "#e99499"
+            "hex": "#f4eeee"
           },
-          "css": "#e99499",
-          "aliasOf": "color.text.default",
-          "description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
+          "css": "#f4eeee",
+          "aliasOf": "color.text.heading",
+          "description": "D-051: icons are light by default (the heading role), red when active, rose when secondary. The component holding the icon sets this colour; J3Icon draws stroke=currentColor and has no colour of its own. Supersedes D-041's rose icon.default for 5.0.",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-051",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -13379,6 +13379,21 @@
           }
         },
         "icon.stroke": {
+          "type": "number",
+          "value": 1.8,
+          "css": "1.8",
+          "aliasOf": null,
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 1.05px at the 14px icon size), stroke=currentColor, no fill.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "icon.stroke-action": {
           "type": "dimension",
           "value": {
             "value": 1.5,
@@ -13386,10 +13401,10 @@
           },
           "css": "1.5px",
           "aliasOf": null,
-          "description": "SVG line icons, currentColor, no fill.",
-          "status": "observed",
+          "description": "D-051: J3ActionIcon stroke width in CSS pixels, drawn with vector-effect: non-scaling-stroke, stroke=currentColor, no fill.",
+          "status": "approved",
           "deprecated": false,
-          "decisionId": null,
+          "decisionId": "D-051",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -24082,19 +24097,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.9137,
-              0.5804,
-              0.6
+              0.9569,
+              0.9333,
+              0.9333
             ],
             "alpha": 1,
-            "hex": "#e99499"
+            "hex": "#f4eeee"
           },
-          "css": "#e99499",
-          "aliasOf": "color.text.default",
-          "description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
+          "css": "#f4eeee",
+          "aliasOf": "color.text.heading",
+          "description": "D-051: icons are light by default (the heading role), red when active, rose when secondary. The component holding the icon sets this colour; J3Icon draws stroke=currentColor and has no colour of its own. Supersedes D-041's rose icon.default for 5.0.",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-051",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -28127,6 +28142,21 @@
           }
         },
         "icon.stroke": {
+          "type": "number",
+          "value": 1.8,
+          "css": "1.8",
+          "aliasOf": null,
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 1.05px at the 14px icon size), stroke=currentColor, no fill.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "icon.stroke-action": {
           "type": "dimension",
           "value": {
             "value": 1.5,
@@ -28134,10 +28164,10 @@
           },
           "css": "1.5px",
           "aliasOf": null,
-          "description": "SVG line icons, currentColor, no fill.",
-          "status": "observed",
+          "description": "D-051: J3ActionIcon stroke width in CSS pixels, drawn with vector-effect: non-scaling-stroke, stroke=currentColor, no fill.",
+          "status": "approved",
           "deprecated": false,
-          "decisionId": null,
+          "decisionId": "D-051",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -38906,19 +38936,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.9137,
-              0.5804,
-              0.6
+              0.9569,
+              0.9333,
+              0.9333
             ],
             "alpha": 1,
-            "hex": "#e99499"
+            "hex": "#f4eeee"
           },
-          "css": "#e99499",
-          "aliasOf": "color.text.default",
-          "description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
+          "css": "#f4eeee",
+          "aliasOf": "color.text.heading",
+          "description": "D-051: icons are light by default (the heading role), red when active, rose when secondary. The component holding the icon sets this colour; J3Icon draws stroke=currentColor and has no colour of its own. Supersedes D-041's rose icon.default for 5.0.",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-051",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
@@ -42951,6 +42981,21 @@
           }
         },
         "icon.stroke": {
+          "type": "number",
+          "value": 1.8,
+          "css": "1.8",
+          "aliasOf": null,
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 1.05px at the 14px icon size), stroke=currentColor, no fill.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-051",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "icon.stroke-action": {
           "type": "dimension",
           "value": {
             "value": 1.5,
@@ -42958,10 +43003,10 @@
           },
           "css": "1.5px",
           "aliasOf": null,
-          "description": "SVG line icons, currentColor, no fill.",
-          "status": "observed",
+          "description": "D-051: J3ActionIcon stroke width in CSS pixels, drawn with vector-effect: non-scaling-stroke, stroke=currentColor, no fill.",
+          "status": "approved",
           "deprecated": false,
-          "decisionId": null,
+          "decisionId": "D-051",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

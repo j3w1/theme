@@ -57,6 +57,7 @@ ordered by topic.
 | D-046 | Black scrollbar track, red thumb and `scrollbar` component | accepted | 2026-12-03 | owner (j3w1 via lead relay D17) |
 | D-047 | Darker scrollbar thumb hover and white Telegram button text | accepted | 2026-12-03 | owner (j3w1 via decisions D55 and D52, issue #121) |
 | D-048 | Theme 5.0 tone ramps and expanded semantic colour roles | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
+| D-051 | Theme 5.0 icon colour and stroke tokens | accepted | 2026-12-18 | owner (j3w1, decision 236 and the frozen 5.0 spec line on icon colour) |
 
 ### Typography and density
 
@@ -149,6 +150,7 @@ with semantic green reserved for meaningful code/status rather than shell prompt
 branding. Host-default chrome is a port coverage gap, not approved styling.
 It does not claim visual acceptance, a release,
 publication or merge.
+D-051 supersedes its rose `color.icon.default` for 5.0.
 
 ## D-000 Responsibility split
 
@@ -1060,21 +1062,6 @@ additively inside `@layer j3.tokens` in `exports/tokens.css`.
 Existing approved 4.0 roles keep their values. The v1.38 re-pin sets
 `color.v5.danger` to the `red-300` ramp step, matching
 `color.status.danger.text` (`#f07178`).
-The following proposed migrations of 4.0 roles are separate from approval
-of the v5 roles: `color.surface.default`
-(`#0d0707` → `#000000`), `color.surface.raised` (`#140b0b` → `#070303`),
-`color.surface.overlay` (`#1c1010` → `#000000`), `color.surface.accent`
-(`#3d0c0a` → `#1a0908`), `color.surface.code` (`#000000` → `#070303`),
-`color.border.divider` (`#482b2b` → `#2a1a1a`), `color.border.disabled`
-(`#482b2b` → `#2a1a1a`), `color.interaction.hover.bg` (`#1c1010` → `#0d0707`),
-`color.interaction.selection.bg` (`#531310` → `#140808`),
-`color.interaction.text-selection.bg` (`#420f0c` → `#5a1512`),
-`color.status.warning.text` (`#e5c07b` → `#f2c672`),
-`color.status.info.text` (`#82b4ff` → `#8ac4ff`), the `color.code.syntax.*`
-roles (moving from D-041 hues to v5 syntax roles: plain `#d8bbbe`, keyword
-`#ff5e73`, bracket `#f73f35`, operator `#d4868b`, property `#ffa2a7`,
-function `#82b4ff`, type `#d9a6ff`, string `#7ee3a8`, number `#f2c672`, tag
-`#f07178`, comment `#b06f73`), and `color.chart.series-1`/`series-2` swap.
 Rule: `spec/foundations.md`, `exports/contrast.json`.
 
 **Why.** The Theme 5.0 visual specification consolidates every colour onto
@@ -1122,9 +1109,6 @@ Existing 4.0 `font.family.mono` (`SauceCodePro NFM`), `font.size.*`,
 `font.line-height.*`, `motion.duration.*`, and `density.comfortable.*` remain
 unchanged until the 5.0 release (other app ports keep
 their existing `font.family.mono` binding until regenerated in the release).
-Separate migration proposals cover retiring
-`SauceCodePro NFM` across all remaining ports, updating `font.size.*` and
-`motion.duration.*` to the v5 scale, and retiring `density.comfortable.*`.
 Rule: `spec/foundations.md`, `fonts/manifest.json`.
 
 **Why.** Theme 5.0 standardizes on self-hosted Hack Nerd Font for interface,
@@ -1166,3 +1150,30 @@ confirmed the plan with "use your recommendations and set plan ready".
 On 2026-12-14 he also specified "Focus ring width -> 1px" (decision 184).
 
 **Status.** accepted · 2026-12-17 · owner (j3w1, 5.0 production plan decisions 236 and 237).
+
+## D-051 Theme 5.0 icon colour and stroke tokens
+
+**Decision.** Icons are light by default, red when active, rose when
+secondary. `J3Icon` has no colour of its own: it draws `stroke=currentColor`,
+and the component that holds the icon sets the colour. `color.icon.default`
+aliases the light heading role `color.text.heading` (`#f4eeee`); an active
+icon takes the red role and a secondary icon the rose role; brand mode uses
+the heading role. The Telegram role belongs to `J3PlatformMark` (C5), not to
+`J3Icon`. `icon.stroke` is `1.8` in viewBox units (a unitless number on the
+24-unit `J3Icon` viewBox, about 1.05px at the 14px `v5.size.icon-size`), and
+`icon.stroke-action` is `1.5px` in CSS pixels for `J3ActionIcon` (C1), drawn
+with `vector-effect: non-scaling-stroke`. No new colour value is added.
+Rule: `spec/foundations.md`.
+
+**Why.** The theme Analyst measured the frozen v1.38 build, where build pixels
+win: icons render light, not rose, and the two icon families use different
+stroke geometry. One stroke token could not hold both a viewBox width and a
+non-scaling pixel width. Rejected: keeping D-041's rose `color.icon.default`
+for 5.0, and giving `J3Icon` a colour of its own.
+
+In decision 236, j3w1 said "v.137 is the final look and the final docs site should look exactly as the mockup ... all ideas go into 5.0.0".
+He approved v1.38 as the final look in place of v1.37. The frozen 5.0 spec
+states "Icons are light by default, red when active, rose when secondary".
+This supersedes D-041's rose `color.icon.default` for 5.0.
+
+**Status.** accepted · 2026-12-18 · owner (j3w1, decision 236 and the frozen 5.0 spec line on icon colour).

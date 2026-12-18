@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — select
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-XTE3VJaDZchAV+CDQpQidOMMManRjA4TD9FJCVCL2QM=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-4AbD00dkpVDZiGoTAlj9Iy/2bS/k+ec9cOK0ebp3x2A=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/select.json
 spec: spec/components/select.md  site: https://j3w1.github.io/theme/reference/#c-select
 maturity: stable  priority: R1
@@ -19,7 +19,7 @@ Tokens (resolved):
   root.bg-disabled       #0d0707  ({color.interaction.disabled.bg})  use
   control.text           #e99499  ({color.text.default})  use
   control.text-disabled  #a3676b  ({color.text.disabled})  use
-  chevron.stroke         #e99499  ({color.icon.default})  use
+  chevron.stroke         #f4eeee  ({color.icon.default})  use
   option.bg              #140b0b  ({color.surface.raised})  use
   option.text            #e99499  ({color.text.default})  use
   option.bg-selected     #531310  ({color.interaction.selection.bg})  use

@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — link
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-XTE3VJaDZchAV+CDQpQidOMMManRjA4TD9FJCVCL2QM=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-4AbD00dkpVDZiGoTAlj9Iy/2bS/k+ec9cOK0ebp3x2A=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/link.json
 spec: spec/components/link.md  site: https://j3w1.github.io/theme/reference/#c-link
 maturity: stable  priority: R1
@@ -16,7 +16,7 @@ Tokens (resolved):
   root.text-visited  #f73f35  ({color.text.link})  use
   root.text-current  #ffa2a7  ({color.text.bright})  use
   root.indicator     #e53935  ({color.border.selected-indicator})  use
-  icon.stroke        #e99499  ({color.icon.default})  use
+  icon.stroke        #f4eeee  ({color.icon.default})  use
 
 States: default, hover, focus-visible, visited, current
   default: {color.text.link}; 1px {color.text.link-underline} underline, offset 2px [the underline]

@@ -2804,6 +2804,11 @@
       "surface": "outside-codex",
       "reason": "Not a colour; a tmTheme carries colours only."
     },
+    "icon.stroke-action": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Not a colour; a tmTheme carries colours only."
+    },
     "layout.app-max": {
       "state": "out-of-scope",
       "surface": "outside-codex",
