@@ -334,3 +334,15 @@ For hosted lane samples, report run queue time as run `run_started_at` minus
 Exclude skipped jobs when finding the first start. Report the event, run link
 and gate result with those intervals. A PR changing CI controls selects the
 full matrix. Use a docs-only PR to sample the docs and component lane.
+
+### CI tuning rollout
+
+GitHub Actions recorded these timings on attempt one, in seconds. The
+[pull request](https://github.com/j3w1/theme/pull/147) changed CI controls
+and selected the full matrix. GitHub reported one CI run on the topic
+branch's reviewed commit. The `v5` push ran on the merge commit.
+
+| Run | Workflow queue | First-runner wait | Execution through gate | Gate |
+| --- | ---: | ---: | ---: | --- |
+| [Pull request](https://github.com/j3w1/theme/actions/runs/50245765777) | 0 | 3 | 645 | `release-gate` passed |
+| [Push to `v5`](https://github.com/j3w1/theme/actions/runs/50247421907) | 0 | 3 | 757 | `release-gate (non-PR)` passed |
