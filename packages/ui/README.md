@@ -63,4 +63,4 @@ For a shorter handoff, use `exports/ui/briefs/<id>.md`. Its matching
 and theme versions. Generation validates each record against
 `schemas/ui-contract.mjs` and publishes `schemas/json/ui-contract.schema.json`.
 Edit the shared reuse rules in `scripts/lib/ui-rules.mjs` and regenerate to
-update both agent guides, the compact reference and the llms index.
+update the compact reference and the llms index.
