@@ -17,37 +17,33 @@ it("publishes the six UI entry points with Vue required and optional feature pee
 });
 
 const peerByPath = new Map([
-  ["", "vue"],
-  ["/code", "shiki"],
-  ["/documents", "pdfjs-dist"],
+  [".", "vue"],
+  ["./code", "shiki"],
+  ["./documents", "pdfjs-dist"],
 ]);
 
-// Keep one entry per line so alternate bullets or extra prose cannot disappear
-// from the comparison. Each feature names its peer and requirement explicitly.
+const rows = Object.keys(pkg.exports).map((path) => {
+  const entry = `- \`${pkg.name}${path.slice(1)}\``;
+  const peer = peerByPath.get(path);
+  if (!peer) return entry;
+  const requirement = pkg.peerDependenciesMeta[peer]?.optional ? "optional" : "required";
+  return `${entry} — Peer dependency — \`${peer}\` (${requirement}).`;
+});
+
 function checkEntryRows(section: string) {
-  for (const row of section.trim().split("\n")) {
-    const match = /^- `([^`]+)` — (.+)$/.exec(row);
-    if (!match) throw new Error(`Unexpected entry point row: ${row}`);
-    const [, name, description] = match;
-    const peer = peerByPath.get(name.slice(pkg.name.length));
-    const requirements = description.match(/\b(required|optional)\b/gi) ?? [];
-    if (!peer) {
-      expect(requirements).toEqual([]);
-      continue;
-    }
-    const requirement = pkg.peerDependenciesMeta[peer]?.optional ? "optional" : "required";
-    expect(requirements).toEqual([requirement]);
-    expect(description).toContain(`\`${peer}\` (${requirement})`);
-  }
+  expect(section).toEqual(`\n\n${rows.join("\n")}\n\n`);
 }
 
 it.each(["../README.md", "../../../agents/consume.md"])("keeps %s in sync with package exports", (file) => {
-  const section = read(file).split(/^## Entry points$/m)[1]?.split(/^## /m)[0];
-  expect(section).toBeDefined();
-  const imports = Array.from(section.matchAll(/^- `([^`]+)`/gm), (match) => match[1]);
-  const expected = Object.keys(pkg.exports).map((key) => pkg.name + key.slice(1));
-  expect(imports.sort()).toEqual(expected.sort());
+  const parts = read(file).split("\n## Entry points");
+  expect(parts).toHaveLength(2);
+  const section = parts[1].split("## Import descriptions\n")[0];
   checkEntryRows(section);
-  expect(() => checkEntryRows(section.trimEnd() + "\n* `@j3w1/ui/pdf` — viewer")).toThrow();
+  expect(() => checkEntryRows(section.trimEnd() + "\n* `@j3w1/ui/pdf` — viewer\n\n")).toThrow();
   expect(() => checkEntryRows(section.replace("`pdfjs-dist` (optional)", "`pdfjs-dist` (required)"))).toThrow();
+  expect(() => checkEntryRows("\n\n - `@j3w1/ui/pdf` — viewer\n" + section.slice(2))).toThrow();
+  expect(() => checkEntryRows(section.replace(
+    "Peer dependency — `pdfjs-dist` (optional).",
+    "This entry point requires PDF.js, even though the manifest lists `pdfjs-dist` (optional).",
+  ))).toThrow();
 });
