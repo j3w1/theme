@@ -7,6 +7,14 @@ detail on `/components/<id>/`, and `/reference/contrast/` and
 `/reference/decisions/`. If you are applying the theme somewhere else, read
 `agents/consume.md` instead of this file.
 
+<!-- ui-rules:start -->
+## @j3w1/ui 5.0.0-alpha.0 reuse rules
+
+Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
+
+Read the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`.
+<!-- ui-rules:end -->
+
 ## Required reading, in order
 
 For a workstation request such as “Windows updated, apply the theme”, start

@@ -1,4 +1,5 @@
-import type { App, Plugin } from "vue";
+import { computed, type App, type Plugin } from "vue";
+import { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, resolveConfig, type J3Config } from "./config";
 import J3Button from "./components/J3Button.vue";
 import J3Provider from "./components/J3Provider.vue";
 
@@ -18,13 +19,14 @@ export const components: {
   J3Provider,
 };
 
-export function install(app: App): void {
+export function install(app: App, options?: J3Config): void {
+  if (options) app.provide(J3_CONFIG_KEY, computed(() => resolveConfig(DEFAULT_J3_CONFIG, options)));
   for (const [name, component] of Object.entries(components)) {
     app.component(name, component);
   }
 }
 
-const J3w1UI: Plugin = { install };
+const J3w1UI: Plugin<[options?: J3Config]> = { install };
 
 export default J3w1UI;
 

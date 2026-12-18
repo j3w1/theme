@@ -43,6 +43,7 @@ test("the packaged skill matches the shared rules and pinned shipped briefs", as
 test("skill regeneration repairs only its own two directories", async (t) => {
   const root = await fixture(t, [windows, "scripts/lib/fs.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-skill.mjs",
     "packages/ui/package.json", "packages/ui/src/metadata/navigation.json"]);
+  await symlink(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
   const { uiSkillGenerator } = await import(pathToFileURL(join(root, "scripts/lib/ui-skill.mjs")));
   const manifest = await readJson("theme.json");
   const run = (check) => uiSkillGenerator.run({ manifest, check });

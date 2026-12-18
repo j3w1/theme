@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref } from "vue";
-import { J3_CONFIG_KEY, useJ3Config, type ResolvedJ3Config } from "../config";
+import { computed, onBeforeUnmount, onMounted, provide, useTemplateRef } from "vue";
+import { J3_CONFIG_KEY, useJ3Config, resolveConfig } from "../config";
 import type { J3ProviderProps } from "../metadata/provider";
 
 export type { J3ProviderProps } from "../metadata/provider";
@@ -15,41 +15,20 @@ const props = withDefaults(defineProps<J3ProviderProps>(), {
 });
 const parent = useJ3Config();
 
-const resolved = computed<ResolvedJ3Config>(() => ({
-  selectable: props.selectable ?? parent.value.selectable,
-  motion: props.motion ?? parent.value.motion,
-  locale: props.locale ?? parent.value.locale,
-  dev: props.dev ?? parent.value.dev,
-}));
-
-const isWindowInactive = (): boolean =>
-  typeof document !== "undefined" && typeof document.hasFocus === "function"
-    ? !document.hasFocus()
-    : false;
-
-const windowInactive = ref(isWindowInactive());
-
-const handleWindowBlur = () => {
-  windowInactive.value = true;
-};
-
-const handleWindowFocus = () => {
-  windowInactive.value = false;
-};
+const resolved = computed(() => resolveConfig(parent.value, props));
+const root = useTemplateRef<HTMLDivElement>("root");
+const handleWindowBlur = () => root.value?.toggleAttribute("data-window-inactive", true);
+const handleWindowFocus = () => root.value?.removeAttribute("data-window-inactive");
 
 onMounted(() => {
-  windowInactive.value = isWindowInactive();
-  if (typeof window !== "undefined") {
-    window.addEventListener("blur", handleWindowBlur);
-    window.addEventListener("focus", handleWindowFocus);
-  }
+  if (document.hasFocus?.() === false) handleWindowBlur();
+  window.addEventListener("blur", handleWindowBlur);
+  window.addEventListener("focus", handleWindowFocus);
 });
 
 onBeforeUnmount(() => {
-  if (typeof window !== "undefined") {
-    window.removeEventListener("blur", handleWindowBlur);
-    window.removeEventListener("focus", handleWindowFocus);
-  }
+  window.removeEventListener("blur", handleWindowBlur);
+  window.removeEventListener("focus", handleWindowFocus);
 });
 
 provide(J3_CONFIG_KEY, resolved);
@@ -60,7 +39,7 @@ provide(J3_CONFIG_KEY, resolved);
     class="j3-provider"
     :data-j3-motion="resolved.motion === 'reduce' ? 'reduce' : undefined"
     :data-j3-selectable="String(resolved.selectable)"
-    :data-window-inactive="windowInactive ? '' : undefined"
+    ref="root"
     :lang="resolved.locale"
   >
     <slot />
