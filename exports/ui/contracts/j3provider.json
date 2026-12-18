@@ -29,6 +29,14 @@
         "inherits": true,
         "fallback": "en"
       },
+      "timeZone": {
+        "type": "string",
+        "required": false
+      },
+      "icons": {
+        "type": "Readonly<Record<string, Component>>",
+        "required": false
+      },
       "dev": {
         "type": "boolean",
         "required": false,
@@ -53,7 +61,7 @@
       "--selection-inactive"
     ],
     "keyboard": "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
-    "accessibility": "Set locale to the language of the content. Use reduced motion when needed.",
+    "accessibility": "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3provider/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3provider.md"
   }

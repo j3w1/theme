@@ -27,6 +27,14 @@
           "inherits": true,
           "fallback": "en"
         },
+        "timeZone": {
+          "required": false,
+          "type": "string"
+        },
+        "icons": {
+          "required": false,
+          "type": "Readonly<Record<string, Component>>"
+        },
         "dev": {
           "required": false,
           "type": "boolean",
@@ -42,7 +50,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
-      "accessibility": "Set locale to the language of the content. Use reduced motion when needed.",
+      "accessibility": "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable.",
       "id": "j3provider",
       "group": "Layout > Page",
       "import": "@j3w1/ui",
@@ -57,6 +65,44 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3provider/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3provider.md"
+    },
+    {
+      "name": "J3Icon",
+      "props": {
+        "name": {
+          "required": true,
+          "type": "string"
+        },
+        "size": {
+          "required": false,
+          "type": "number"
+        },
+        "tone": {
+          "required": false,
+          "type": "\"default\" | \"secondary\" | \"active\"",
+          "default": "default"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
+      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. Selection follows the provider and defaults to off for chrome.",
+      "id": "j3icon",
+      "group": "Text and content > Icons and marks",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-icon-default",
+        "--color-text-bright",
+        "--color-text-muted",
+        "--density-icon"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3icon/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3icon.md"
     },
     {
       "name": "J3Button",

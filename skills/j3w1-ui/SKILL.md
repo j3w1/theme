@@ -12,6 +12,7 @@ Choose the closest shipped component before writing markup. Use semantic colour 
 Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/llms.txt) and check the [component catalogue](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components.json) for imports, props and events.
 
 - [j3provider brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3provider.md)
+- [j3icon brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3icon.md)
 - [j3button brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3button.md)
 
 Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).

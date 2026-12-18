@@ -8,12 +8,18 @@ Theme 4.0.0 · Layout > Page
 
 ```vue
 <script setup lang="ts">
-import { J3Provider } from "@j3w1/ui";
+import { J3Button, J3Provider, useSelectable, vJ3Selectable } from "@j3w1/ui";
+
+const content = useSelectable("content");
 </script>
 
 <template>
-  <J3Provider locale="en" motion="reduce">
-    <p>Changes saved.</p>
+  <J3Provider locale="en" time-zone="Asia/Shanghai" motion="reduce" :selectable="false">
+    <J3Button>Save</J3Button>
+    <J3Provider :selectable="content">
+      <p>Changes saved.</p>
+      <code v-j3-selectable="'all'">INV-123</code>
+    </J3Provider>
   </J3Provider>
 </template>
 ```
@@ -24,7 +30,7 @@ The wrapper adds no tab stop. Its children keep their own keyboard behavior.
 
 ## Accessibility
 
-Set locale to the language of the content. Use reduced motion when needed.
+Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable.
 
 ## API
 
@@ -35,6 +41,8 @@ Import from `@j3w1/ui`.
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
 | `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) |
 | `locale` | `string` | No | Inherited (fallback `"en"`) |
+| `timeZone` | `string` | No | — |
+| `icons` | `Readonly<Record<string, Component>>` | No | — |
 | `dev` | `boolean` | No | Inherited (fallback `false`) |
 
 | Slot | Props |

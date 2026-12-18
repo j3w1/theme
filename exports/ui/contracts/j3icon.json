@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3icon",
+    "name": "J3Icon",
+    "import": "@j3w1/ui",
+    "group": "Text and content > Icons and marks",
+    "props": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "size": {
+        "type": "number",
+        "required": false
+      },
+      "tone": {
+        "type": "\"default\" | \"secondary\" | \"active\"",
+        "required": false,
+        "default": "default"
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-icon-default",
+      "--color-text-bright",
+      "--color-text-muted",
+      "--density-icon"
+    ],
+    "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
+    "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. Selection follows the provider and defaults to off for chrome.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3icon/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3icon.md"
+  }
+}

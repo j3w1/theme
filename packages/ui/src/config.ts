@@ -1,4 +1,4 @@
-import { computed, inject, type Component, type ComputedRef, type InjectionKey } from "vue";
+import { computed, inject, type Component, type ComputedRef, type ObjectDirective, type InjectionKey } from "vue";
 import { DEFAULT_J3_CONFIG } from "./metadata/provider";
 
 export { DEFAULT_J3_CONFIG };
@@ -44,3 +44,17 @@ export function resolveConfig(parent: ResolvedJ3Config, options: J3Config): Reso
     icons: options.icons ?? parent.icons,
   };
 }
+
+// Keep an omitted preference distinct from the provider's content default.
+export const selectionKey: InjectionKey<ComputedRef<J3Selectable | undefined>> = Symbol("j3-selection");
+
+export function useSelectable(role: "content" | "chrome" = "content", override?: () => J3Selectable | undefined) {
+  const scope = inject(selectionKey, null);
+  return computed(() => override?.() ?? scope?.value ?? (role === "content"));
+}
+
+export const vJ3Selectable: ObjectDirective<HTMLElement, J3Selectable> = {
+  mounted(el, { value }) { el.dataset.j3Selectable = String(value); },
+  updated(el, { value }) { el.dataset.j3Selectable = String(value); },
+  getSSRProps({ value }) { return { "data-j3-selectable": String(value) }; },
+};

@@ -1,26 +1,35 @@
+/// <reference path="./icons/asset.d.ts" />
 import { computed, type App, type Plugin } from "vue";
-import { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, resolveConfig, type J3Config } from "./config";
+import { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, resolveConfig, selectionKey, vJ3Selectable, type J3Config } from "./config";
 import J3Button from "./components/J3Button.vue";
+import J3Icon from "./components/J3Icon.vue";
 import J3Provider from "./components/J3Provider.vue";
 
-export { J3Button, J3Provider };
+export { J3Button, J3Icon, J3Provider };
+export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3ButtonProps, J3ButtonVariant } from "./components/J3Button.vue";
 export type { J3ProviderProps } from "./components/J3Provider.vue";
-export { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, useJ3Config } from "./config";
+export { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, useJ3Config, useSelectable, vJ3Selectable } from "./config";
 export type { J3Config, J3Motion, J3Selectable, ResolvedJ3Config } from "./config";
 
 export const VERSION = "5.0.0-alpha.0";
 
 export const components: {
   readonly J3Button: typeof J3Button;
+  readonly J3Icon: typeof J3Icon;
   readonly J3Provider: typeof J3Provider;
 } = {
   J3Button,
+  J3Icon,
   J3Provider,
 };
 
 export function install(app: App, options?: J3Config): void {
-  if (options) app.provide(J3_CONFIG_KEY, computed(() => resolveConfig(DEFAULT_J3_CONFIG, options)));
+  app.directive?.("j3-selectable", vJ3Selectable);
+  if (options) {
+    app.provide(J3_CONFIG_KEY, computed(() => resolveConfig(DEFAULT_J3_CONFIG, options)));
+    app.provide(selectionKey, computed(() => options.selectable));
+  }
   for (const [name, component] of Object.entries(components)) {
     app.component(name, component);
   }
@@ -31,8 +40,12 @@ const J3w1UI: Plugin<[options?: J3Config]> = { install };
 export default J3w1UI;
 
 declare module "vue" {
+  export interface GlobalDirectives {
+    vJ3Selectable: typeof vJ3Selectable;
+  }
   export interface GlobalComponents {
     J3Button: typeof J3Button;
+    J3Icon: typeof J3Icon;
     J3Provider: typeof J3Provider;
   }
 }

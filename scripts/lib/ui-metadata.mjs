@@ -5,10 +5,16 @@ import { uiContractSchema } from "../../schemas/ui-contract.mjs";
 import { UI_RULES } from "./ui-rules.mjs";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 import { buttonMetadata } from "../../packages/ui/src/metadata/button.ts";
+import { iconMetadata } from "../../packages/ui/src/metadata/icon.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const records = [
+  {
+    name: "J3Icon", ...iconMetadata,
+    keyboard: "The decorative icon adds no tab stop. Put the accessible name on the control.",
+    accessibility: "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. Selection follows the provider and defaults to off for chrome.",
+  },
   {
     name: "J3Button", ...buttonMetadata,
     keyboard: "Tab to the button. Press Enter or Space to activate it. Disabled buttons are skipped.",
@@ -17,7 +23,7 @@ const records = [
   {
     name: "J3Provider", ...providerMetadata,
     keyboard: "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
-    accessibility: "Set locale to the language of the content. Use reduced motion when needed.",
+    accessibility: "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable.",
   },
 ];
 

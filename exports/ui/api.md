@@ -11,11 +11,24 @@ Import from `@j3w1/ui`.
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
 | `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) |
 | `locale` | `string` | No | Inherited (fallback `"en"`) |
+| `timeZone` | `string` | No | — |
+| `icons` | `Readonly<Record<string, Component>>` | No | — |
 | `dev` | `boolean` | No | Inherited (fallback `false`) |
 
 | Slot | Props |
 | --- | --- |
 | `default` | — |
+
+## J3Icon
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `name` | `string` | Yes | — |
+| `size` | `number` | No | — |
+| `tone` | `"default" \| "secondary" \| "active"` | No | `"default"` |
+| `selectable` | `boolean \| "all"` | No | — |
 
 ## J3Button
 
