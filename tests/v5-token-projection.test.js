@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import postcss from "postcss";
+import { readJson, readText } from "../scripts/lib/fs.mjs";
+
+function declarations(rule, selector) {
+  assert.equal(rule?.type, "rule");
+  assert.equal(rule.selector, selector);
+  const values = {};
+  for (const node of rule.nodes) {
+    assert.equal(node.type, "decl");
+    assert.equal(node.important, undefined);
+    assert.ok(!Object.hasOwn(values, node.prop), `duplicate ${node.prop} in ${selector}`);
+    values[node.prop] = node.value;
+  }
+  return values;
+}
+
+test("the layered v5 token projection matches the frozen v1.38 bundle", async () => {
+  // Frozen once from the bundle's tokens.json and the token rules in theme.css.
+  // Retain standalone CSS px units at the mockup's 13px root and the final
+  // spec's DPR-aware underline alias (type.sizes, mobile.text-scaling, link.text).
+  // Whitespace and the easing curve's numeric spelling follow the exporter.
+  const { root, media, fontSizesRem } = await readJson("tests/fixtures/v5-v1.38-token-projection.json");
+  const resolved = await readJson("exports/tokens.resolved.json");
+  const css = postcss.parse(await readText("exports/tokens.css"));
+  const [layer, ...extra] = css.nodes.filter(node => node.type !== "comment");
+  assert.deepEqual(extra, []);
+  assert.equal(layer?.type, "atrule");
+  assert.equal(layer.name, "layer");
+  assert.equal(layer.params, "j3.tokens");
+
+  const [base, ...rules] = layer.nodes;
+  const canonical = Object.fromEntries(Object.entries(resolved.profiles.default.tokens)
+    .map(([path, token]) => [`--${path.replaceAll(".", "-")}`, token.css]));
+  const actual = declarations(base, ":root");
+  const expectedRoot = { ...canonical, ...root };
+  assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
+  for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
+
+  const overrides = {};
+  const profiles = [];
+  for (const rule of rules) {
+    if (rule.type === "atrule") {
+      assert.equal(rule.name, "media");
+      assert.equal(rule.nodes.length, 1);
+      assert.ok(!Object.hasOwn(overrides, rule.params), `duplicate media query ${rule.params}`);
+      overrides[rule.params] = declarations(rule.nodes[0], ":root");
+    } else {
+      profiles.push(rule);
+    }
+  }
+  assert.deepEqual(overrides, media);
+
+  const overlays = Object.entries(resolved.profiles).filter(([id]) => id !== resolved.defaultProfile);
+  assert.equal(profiles.length, overlays.length);
+  for (const [index, [id, profile]] of overlays.entries()) {
+    const expected = Object.fromEntries(Object.entries(profile.tokens)
+      .map(([path, token]) => [`--${path.replaceAll(".", "-")}`, token.css])
+      .filter(([name, value]) => canonical[name] !== value));
+    assert.deepEqual(declarations(profiles[index], `[data-profile="${id}"]`), expected);
+  }
+
+  assert.equal(Object.keys(fontSizesRem).length, 10);
+  for (const [name, rem] of Object.entries(fontSizesRem)) {
+    assert.match(root[name], /^\d+(?:\.\d+)?px$/);
+    const equivalent = Number((Number.parseFloat(root[name]) / 13).toFixed(6));
+    assert.equal(rem, `${equivalent}rem`, name);
+  }
+});

@@ -2249,8 +2249,8 @@
         }
       },
       "danger": {
-        "$value": "{color.primitive.ramp.red-350}",
-        "$description": "Theme 5.0 colour role danger aliasing ramp step red-350 (D-048).",
+        "$value": "{color.primitive.ramp.red-300}",
+        "$description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "proposed",

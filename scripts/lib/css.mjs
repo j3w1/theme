@@ -20,7 +20,7 @@ const declarations = (resolved, filter = () => true, indent = "    ") => {
   return lines;
 };
 
-/* Additive Theme 5.0 v1.28 custom properties (--wine-*, --canvas, --raised,
+/* Additive Theme 5.0 custom properties (--wine-*, --canvas, --raised,
    --font-ui, --motion-fast, etc.) derived directly from the v5 DTCG tokens. */
 const v5Declarations = (resolved, indent = "    ") => {
   const emitted = new Set([...resolved.keys()].map(cssVar));
@@ -96,6 +96,17 @@ export const buildCss = ({ profiles, defaultId }) => {
     ...v5Declarations(base),
     "  }",
   ];
+  if (base.has("v5.type.measure")) {
+    // The frozen reading rule widens the CSS measure on large viewports.
+    out.push(
+      "",
+      "  @media (width > 1440px) {",
+      "    :root {",
+      "      --measure: 80ch;",
+      "    }",
+      "  }",
+    );
+  }
   if (base.has("v5.size.hair")) {
     out.push(
       "",

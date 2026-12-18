@@ -10092,16 +10092,16 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              1,
-              0.4353,
-              0.3804
+              0.9412,
+              0.4431,
+              0.4706
             ],
             "alpha": 1,
-            "hex": "#ff6f61"
+            "hex": "#f07178"
           },
-          "css": "#ff6f61",
-          "aliasOf": "color.primitive.ramp.red-350",
-          "description": "Theme 5.0 colour role danger aliasing ramp step red-350 (D-048).",
+          "css": "#f07178",
+          "aliasOf": "color.primitive.ramp.red-300",
+          "description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
           "status": "proposed",
           "deprecated": false,
           "decisionId": "D-048",
@@ -13970,10 +13970,10 @@
         "v5.size.option-touch-height": {
           "type": "dimension",
           "value": {
-            "value": 28,
+            "value": 24,
             "unit": "px"
           },
-          "css": "28px",
+          "css": "24px",
           "aliasOf": null,
           "description": "Theme 5.0 size token option-touch-height (D-049).",
           "status": "proposed",
@@ -14030,10 +14030,10 @@
         "v5.size.touch-size": {
           "type": "dimension",
           "value": {
-            "value": 44,
+            "value": 24,
             "unit": "px"
           },
-          "css": "44px",
+          "css": "24px",
           "aliasOf": null,
           "description": "Theme 5.0 size token touch-size (D-049).",
           "status": "proposed",
@@ -25364,16 +25364,16 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              1,
-              0.4353,
-              0.3804
+              0.9412,
+              0.4431,
+              0.4706
             ],
             "alpha": 1,
-            "hex": "#ff6f61"
+            "hex": "#f07178"
           },
-          "css": "#ff6f61",
-          "aliasOf": "color.primitive.ramp.red-350",
-          "description": "Theme 5.0 colour role danger aliasing ramp step red-350 (D-048).",
+          "css": "#f07178",
+          "aliasOf": "color.primitive.ramp.red-300",
+          "description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
           "status": "proposed",
           "deprecated": false,
           "decisionId": "D-048",
@@ -29242,10 +29242,10 @@
         "v5.size.option-touch-height": {
           "type": "dimension",
           "value": {
-            "value": 28,
+            "value": 24,
             "unit": "px"
           },
-          "css": "28px",
+          "css": "24px",
           "aliasOf": null,
           "description": "Theme 5.0 size token option-touch-height (D-049).",
           "status": "proposed",
@@ -29302,10 +29302,10 @@
         "v5.size.touch-size": {
           "type": "dimension",
           "value": {
-            "value": 44,
+            "value": 24,
             "unit": "px"
           },
-          "css": "44px",
+          "css": "24px",
           "aliasOf": null,
           "description": "Theme 5.0 size token touch-size (D-049).",
           "status": "proposed",
@@ -40712,16 +40712,16 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              1,
-              0.4353,
-              0.3804
+              0.9412,
+              0.4431,
+              0.4706
             ],
             "alpha": 1,
-            "hex": "#ff6f61"
+            "hex": "#f07178"
           },
-          "css": "#ff6f61",
-          "aliasOf": "color.primitive.ramp.red-350",
-          "description": "Theme 5.0 colour role danger aliasing ramp step red-350 (D-048).",
+          "css": "#f07178",
+          "aliasOf": "color.primitive.ramp.red-300",
+          "description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
           "status": "proposed",
           "deprecated": false,
           "decisionId": "D-048",
@@ -44590,10 +44590,10 @@
         "v5.size.option-touch-height": {
           "type": "dimension",
           "value": {
-            "value": 28,
+            "value": 24,
             "unit": "px"
           },
-          "css": "28px",
+          "css": "24px",
           "aliasOf": null,
           "description": "Theme 5.0 size token option-touch-height (D-049).",
           "status": "proposed",
@@ -44650,10 +44650,10 @@
         "v5.size.touch-size": {
           "type": "dimension",
           "value": {
-            "value": 44,
+            "value": 24,
             "unit": "px"
           },
-          "css": "44px",
+          "css": "24px",
           "aliasOf": null,
           "description": "Theme 5.0 size token touch-size (D-049).",
           "status": "proposed",

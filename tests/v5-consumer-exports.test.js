@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import test from "node:test";
+import { z } from "zod";
+import { readJson, readText, repoRoot, sha256, sha256File } from "../scripts/lib/fs.mjs";
+
+function keys(record, expected) {
+  assert.deepEqual(Object.keys(record).sort(), expected.split(" ").sort());
+}
+
+test("a pinned CSS consumer can read the compact role table, verify digests and write a lock", async () => {
+  const paths = ["exports/tokens.css", "exports/theme.compact.md", "exports/digests.json"];
+  const [css, compact, digestBytes] = await Promise.all(paths.map(readText));
+  const digestIndex = JSON.parse(digestBytes);
+  keys(digestIndex, "algorithm files schemaVersion theme version");
+  assert.equal(digestIndex.schemaVersion, 1);
+  assert.equal(digestIndex.algorithm, "sha256 over the file bytes with LF line endings, base64");
+
+  const textRole = compact.split("\n").find(line => line.startsWith("| `color.text.default` |"));
+  const [role, value, alias, use] = textRole.slice(1, -1).split("|").map(cell => cell.trim());
+  assert.equal(role, "`color.text.default`");
+  assert.equal(alias, "`{color.primitive.rose.700}`");
+  assert.equal(value, "`#e99499`");
+  assert.match(use, /; use$/);
+  assert.match(compact, /^\| Role \| Value \| Alias of \| Use \|$/m);
+  assert.match(css, /--color-text-default: #e99499;/);
+  assert.equal(digestIndex.files[paths[0]], sha256(css));
+  assert.equal(digestIndex.files[paths[1]], sha256(compact));
+
+  const schema = await readJson("schemas/json/theme.lock.schema.json");
+  const consumerLock = {
+    schemaVersion: 1,
+    theme: "j3w1-theme",
+    version: digestIndex.version,
+    ref: `v${digestIndex.version}`,
+    revision: "a".repeat(40),
+    profile: "default",
+    integration: { id: "css-consumer", version: "1", kind: "css-vars" },
+    resolvedAt: "2025-01-01T00:00:00Z",
+    exports: { [paths[0]]: digestIndex.files[paths[0]], [paths[2]]: sha256(digestBytes) },
+    components: ["button"],
+    deviations: [],
+  };
+  assert.deepEqual(schema.required.toSorted(), Object.keys(consumerLock).sort());
+  const lockValidator = z.fromJSONSchema(schema);
+  assert.equal(lockValidator.safeParse(consumerLock).success, true);
+  assert.equal(lockValidator.safeParse({ ...consumerLock, revision: "main" }).success, false);
+  assert.equal(lockValidator.safeParse({
+    ...consumerLock, exports: { [paths[0]]: "unverified" },
+  }).success, false);
+});
+
+test("a native port consumer can resolve aliases, units, the CJK stack and artifact digests", async () => {
+  const resolvedPath = "exports/tokens.resolved.json";
+  const cataloguePath = "exports/port-capabilities.json";
+  const [resolvedBytes, catalogueBytes, digests, winManifest, settings] = await Promise.all([
+    readText(resolvedPath),
+    readText(cataloguePath),
+    readJson("exports/digests.json"),
+    readJson("ports/windows/port.json"),
+    readJson("ports/windows/dist/windows-settings.json"),
+  ]);
+  const resolved = JSON.parse(resolvedBytes);
+  const catalogue = JSON.parse(catalogueBytes);
+  keys(resolved, "defaultProfile profiles release schemaVersion theme tokenFormat version");
+  keys(catalogue, "ports schemaVersion sourcePolicy theme version");
+  assert.equal(resolved.schemaVersion, 1);
+  assert.equal(catalogue.schemaVersion, 1);
+  assert.equal(catalogue.theme, resolved.theme);
+  assert.equal(catalogue.version, resolved.version);
+  assert.equal(resolved.defaultProfile, "default");
+  assert.equal(digests.files[resolvedPath], sha256(resolvedBytes));
+  assert.equal(digests.files[cataloguePath], sha256(catalogueBytes));
+  assert.equal(winManifest.tokenDigest, digests.files[resolvedPath]);
+
+  const profile = resolved.profiles.default;
+  keys(profile, "default overlay status tokens");
+  const { tokens } = profile;
+  const danger = tokens["color.v5.danger"];
+  keys(danger, "aliasOf css decisionId deprecated description eligibility status type value");
+  assert.equal(danger.type, "color");
+  assert.equal(danger.aliasOf, "color.primitive.ramp.red-300");
+  assert.equal(tokens[danger.aliasOf].css, "#f07178");
+  assert.equal(danger.css, tokens[danger.aliasOf].css);
+
+  const touch = tokens["v5.size.touch-size"];
+  assert.equal(touch.type, "dimension");
+  assert.deepEqual(touch.value, { value: 24, unit: "px" });
+  const quick = tokens["v5.motion.quick"];
+  assert.equal(quick.type, "duration");
+  assert.equal(quick.aliasOf, "v5.motion.motion-fast");
+  assert.deepEqual(tokens[quick.aliasOf].value, { value: 100, unit: "ms" });
+
+  const mono = tokens["v5.type.mono"];
+  const cjk = tokens["v5.type.font-cjk"].value;
+  assert.equal(cjk[0], "J3 CJK");
+  assert.deepEqual(mono.value, ["Hack Nerd Font", "Hack Nerd Font Mono", ...cjk, "monospace"]);
+  for (const [name, token] of Object.entries(tokens)) {
+    if (/^(color\.(v5|primitive\.(ramp|brand))|v5)\./.test(name)) {
+      assert.equal(token.status, "proposed", name);
+    }
+  }
+
+  const windows = catalogue.ports.find(port => port.id === "windows");
+  keys(windows, "declaredStatus displayName evidencePath files format id integrationKind mappings os profile readme rollback subjectDigest surfaces targetVersions testedVersions themeRevision themeVersion verification");
+  const binding = windows.mappings.find(entry => entry.role === "v5.type.mono");
+  keys(binding, "eligibility nativeKeys reason role source spec state surface value");
+  assert.ok(binding.nativeKeys.includes("font.family"));
+  assert.equal(binding.state, "mapped");
+  assert.equal(binding.value, mono.css);
+  assert.equal(settings.values["font.family"], mono.css);
+  const artifact = windows.files.find(file => file.path === "dist/windows-settings.json");
+  keys(artifact, "digest install path source");
+  assert.equal(artifact.source, "ports/windows/dist/windows-settings.json");
+  assert.equal(artifact.digest, await sha256File(path.join(repoRoot, artifact.source)));
+});
