@@ -106,11 +106,12 @@ export const tokensGenerator = {
     const resolvedText = stableJson(json);
     context.tokenDigest = sha256(resolvedText);
     await write("exports/tokens.resolved.json", resolvedText, { check, changed, files });
-    await write("exports/tokens.md", buildTokenTables(json, context.tokenDigest), { check, changed, files });
+    await write("exports/token-tables/default.md", buildTokenTables(json, context.tokenDigest), { check, changed, files });
     const css = buildCss({ profiles, defaultId });
     await write("exports/tokens.css", css, { check, changed, files });
     await write("site/src/styles/tokens.generated.css", `${css}\n${buildDensityCss(profiles.get(defaultId))}`, { check, changed, files });
-    return { files, changed, note: `${profiles.get(defaultId).size} tokens × ${profiles.size} profiles` };
+    const orphans = await pruneOrphans("exports/token-tables", files, { check });
+    return { files, changed, orphans, note: `${profiles.get(defaultId).size} tokens × ${profiles.size} profiles` };
   },
 };
 

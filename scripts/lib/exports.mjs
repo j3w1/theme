@@ -363,7 +363,7 @@ export const buildTokenTables = ({ theme, version, defaultProfile, profiles }, d
   const lines = [
     "# Default token roles", "",
     `${theme} ${version} · Profile \`${defaultProfile}\``, "",
-    `Source: [resolved tokens](tokens.resolved.json) (\`${digest}\`).`, "",
+    `Source: [resolved tokens](../tokens.resolved.json) (\`${digest}\`).`, "",
     POLICY_TEXT, "",
   ];
   const roles = Object.entries(profiles[defaultProfile].tokens).filter(([, token]) =>
@@ -372,8 +372,10 @@ export const buildTokenTables = ({ theme, version, defaultProfile, profiles }, d
   for (const [group, entries] of groups) {
     lines.push(`## ${group}`, "", "| Role | CSS variable | Default value | Status | Eligibility |", "| --- | --- | --- | --- | --- |");
     for (const [path, token] of entries) {
+      const fence = "`".repeat(1 + Math.max(0, ...Array.from(token.css.matchAll(/`+/g), ([run]) => run.length)));
       const value = token.css.replaceAll("|", "\\|");
-      lines.push(`| \`${path}\` | \`${cssVar(path)}\` | \`${value}\` | ${token.status} | ${eligibilityText(token.eligibility)} |`);
+      const padding = value.startsWith("`") || value.endsWith("`") ? " " : "";
+      lines.push(`| \`${path}\` | \`${cssVar(path)}\` | ${fence}${padding}${value}${padding}${fence} | ${token.status} | ${eligibilityText(token.eligibility)} |`);
     }
     lines.push("");
   }
