@@ -24,7 +24,7 @@
   width: var(--icon-size-md);
   height: var(--icon-size-md);
   stroke: currentColor;
-  stroke-width: var(--icon-stroke);
+  stroke-width: var(--icon-stroke-action);
   fill: none;
 }
 

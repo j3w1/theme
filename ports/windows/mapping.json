@@ -2734,6 +2734,7 @@
     "color.v5.hairline": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.header-separator": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.heading": "Outside Windows visual adapter scope; preserve host semantics.",
+    "color.v5.icon": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.hint": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.hover": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.inline-frame": "Outside Windows visual adapter scope; preserve host semantics.",

@@ -1970,13 +1970,13 @@
     },
     "icon": {
       "default": {
-        "$value": "{color.text.heading}",
-        "$description": "D-051: icons are light by default (the heading role), red when active, rose when secondary. The component holding the icon sets this colour; J3Icon draws stroke=currentColor and has no colour of its own. Supersedes D-041's rose icon.default for 5.0.",
+        "$value": "{color.text.default}",
+        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-051"
+              "decision": "D-041"
             }
           }
         }
@@ -2112,6 +2112,18 @@
             "status": "approved",
             "approval": {
               "decision": "D-048"
+            }
+          }
+        }
+      },
+      "icon": {
+        "$value": "{color.primitive.ramp.rose-600}",
+        "$description": "D-051: Theme 5.0 UI kit icon colour, the light heading role (ramp step rose-600, as color.v5.heading). Holders set it on J3Icon (stroke=currentColor) in rows, buttons and menus; active icons take the red role and secondary icons the rose role. Ports keep the rose color.icon.default (D-041).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-051"
             }
           }
         }

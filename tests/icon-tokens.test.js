@@ -36,14 +36,21 @@ test("icon.stroke and icon.stroke-action are distinct approved D-051 tokens", as
   assert.match(css, /--icon-stroke-action: 1\.5px;/);
 });
 
-test("icon.default aliases the light heading role without a literal colour", async () => {
+test("color.v5.icon is the light heading role and icon.default keeps the D-041 rose", async () => {
   const resolved = await defaultProfile();
-  const icon = resolved.get("color.icon.default");
-  assert.equal(icon.value, "{color.text.heading}");
-  assert.equal(icon.resolved.hex, resolved.get("color.text.heading").resolved.hex);
+  const icon = resolved.get("color.v5.icon");
+  assert.ok(icon, "color.v5.icon is defined");
+  assert.equal(icon.value, "{color.primitive.ramp.rose-600}", "an alias, not a literal colour");
+  assert.equal(icon.value, resolved.get("color.v5.heading").value, "the same ramp step as the heading role");
+  assert.equal(icon.resolved.hex, resolved.get("color.v5.heading").resolved.hex);
   assert.equal(icon.resolved.hex, "#f4eeee");
   assert.equal(statusOf(icon), "approved");
   assert.equal(approval(icon), "D-051");
+
+  // Ports consume the shared role; D-051 does not change it (D-041).
+  const shared = resolved.get("color.icon.default");
+  assert.equal(shared.value, "{color.text.default}");
+  assert.equal(approval(shared), "D-041");
 
   const decisions = await readText("spec/decisions.md");
   assert.match(decisions, /\| D-051 \| [^|]+ \| accepted \|/);

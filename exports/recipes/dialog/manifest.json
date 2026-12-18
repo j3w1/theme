@@ -23,10 +23,10 @@
       "site/src/styles/components/dialog.css": "sha256-LsgLtsmzj87glU24kBSLeKNmpLIUDCqe3ojq5+mrXEs=",
       "LICENSE.md": "sha256-Ih5+DpqcNXGWJX6BbYgpt6psmJi9lGcXGJzuiU7elE0=",
       "tokens/primitives.tokens.json": "sha256-MGN+lKCyUm+N1z7lcs+71FhOTd3yGOBXHWM6cY3fN04=",
-      "tokens/semantic.tokens.json": "sha256-YCUieH40qu7jU1bnvyboPRWjudIoO2zwHqC7eXBleIY=",
+      "tokens/semantic.tokens.json": "sha256-7gus6nmIo/Q+n38ya3WYLzCe7VZaMxoUZYRuuQ3xwCk=",
       "tokens/foundations.tokens.json": "sha256-/aBH6imqx3nLD4T7zpHLjGFB045OJIdP1p8bNfSJ1/Q="
     },
-    "digest": "sha256-uWJElNBDI/P/5UThPbFeBH8aQhbEQAervvO1tpx+s0k=",
+    "digest": "sha256-uOoGRFISfUL+TbI+UE6h1Apau8eaYOnIjk+rht1Lm80=",
     "revisionPolicy": "Resolve these paths at the same pinned commit as this manifest. The hosted source viewer identifies its supplying commit; generated source files contain content digests, never a floating revision claim."
   },
   "dependencies": {
@@ -558,6 +558,6 @@
     "example.html": "sha256-tmrm7tsbM0d23rPE1yirt8f6i1caLe58sCa+bP9/20s=",
     "two-instances.html": "sha256-6I0iinjGM5M2kdmELDJZC6Xx2wHmEmQr+uI9BpRtze8=",
     "LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "README.md": "sha256-RnEJphTNmZb5G9u1nM8my3vtQ+fE/NuwfjfXo4Q9qQ0="
+    "README.md": "sha256-9zv/z3StrVTFKP5nYHT6RwzmRXyyPcYBryRJ/vmbYJs="
   }
 }

@@ -150,7 +150,6 @@ with semantic green reserved for meaningful code/status rather than shell prompt
 branding. Host-default chrome is a port coverage gap, not approved styling.
 It does not claim visual acceptance, a release,
 publication or merge.
-D-051 supersedes its rose `color.icon.default` for 5.0.
 
 ## D-000 Responsibility split
 
@@ -1155,25 +1154,30 @@ On 2026-12-14 he also specified "Focus ring width -> 1px" (decision 184).
 
 **Decision.** Icons are light by default, red when active, rose when
 secondary. `J3Icon` has no colour of its own: it draws `stroke=currentColor`,
-and the component that holds the icon sets the colour. `color.icon.default`
-aliases the light heading role `color.text.heading` (`#f4eeee`); an active
-icon takes the red role and a secondary icon the rose role; brand mode uses
-the heading role. The Telegram role belongs to `J3PlatformMark` (C5), not to
-`J3Icon`. `icon.stroke` is `1.8` in viewBox units (a unitless number on the
-24-unit `J3Icon` viewBox, about 1.05px at the 14px `v5.size.icon-size`), and
+and the `@j3w1/ui` component that holds the icon sets the colour. Add the v5
+role `color.v5.icon`, the light heading value (`#f4eeee`, the ramp step
+`rose-600` that `color.v5.heading` also aliases), for those holders; an active icon takes the red role, a
+secondary icon the rose role, and brand mode the heading role. The Telegram
+role belongs to `J3PlatformMark` (C5), not to `J3Icon`. The shared
+`color.icon.default` keeps its rose D-041 value, which the ports consume.
+`icon.stroke` is `1.8` in viewBox units (a unitless number on the 24-unit
+`J3Icon` viewBox, about 1.05px at the 14px `v5.size.icon-size`), and
 `icon.stroke-action` is `1.5px` in CSS pixels for `J3ActionIcon` (C1), drawn
 with `vector-effect: non-scaling-stroke`. No new colour value is added.
 Rule: `spec/foundations.md`.
 
 **Why.** The theme Analyst measured the frozen v1.38 build, where build pixels
-win: icons render light, not rose, and the two icon families use different
+win: UI kit icons render light, and the two icon families use different
 stroke geometry. One stroke token could not hold both a viewBox width and a
-non-scaling pixel width. Rejected: keeping D-041's rose `color.icon.default`
-for 5.0, and giving `J3Icon` a colour of its own.
+non-scaling pixel width. The values are rows 84, 85 and 87 of the Analyst's
+value census v2 (`VALUE-CENSUS-v2.md`, sha256
+`062b6c9bbc78ed65b55307f2751a71b61bc9a6fe8c4df19e778b8e189d026d3e`).
+Rejected: changing `color.icon.default` to light, which would change the
+D-041 rose that the owner approved for ports, and giving `J3Icon` a colour of
+its own.
 
 In decision 236, j3w1 said "v.137 is the final look and the final docs site should look exactly as the mockup ... all ideas go into 5.0.0".
 He approved v1.38 as the final look in place of v1.37. The frozen 5.0 spec
 states "Icons are light by default, red when active, rose when secondary".
-This supersedes D-041's rose `color.icon.default` for 5.0.
 
 **Status.** accepted · 2026-12-18 · owner (j3w1, decision 236 and the frozen 5.0 spec line on icon colour).

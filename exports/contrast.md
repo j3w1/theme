@@ -885,7 +885,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | search-field loading border | loading | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
 | search-field no-results text | no-results | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | search-field no-results border | no-results | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
-| magnifier on the input surface | — | ui | `color.icon.default` #f4eeee | `color.surface.input` #000000 | 18.31 | 3 | pass |
+| magnifier on the input surface | — | ui | `color.icon.default` #e99499 | `color.surface.input` #000000 | 9.16 | 3 | pass |
 | loading glyph and kbd hint on the input surface | — | text | `color.text.muted` #d4868b | `color.surface.input` #000000 | 7.58 | 4.5 | pass |
 | clear glyph on the input surface | — | text | `color.action.tertiary.text` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | clear glyph on its hover fill | hover | text | `color.action.tertiary.text` #e99499 | `color.action.tertiary.hover-bg` #1c0a09 | 8.35 | 4.5 | pass |
@@ -912,7 +912,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | select invalid+focus-visible text | invalid+focus-visible | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | select invalid+focus-visible border | invalid+focus-visible | ui | `color.status.danger.border` #e53935 | `color.surface.input` #000000 | 4.97 | 3 | pass |
 | select invalid+focus-visible outline | invalid+focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.surface.input` #000000 | 10.98 | 3 | pass |
-| chevron on the input surface | — | ui | `color.icon.default` #f4eeee | `color.surface.input` #000000 | 18.31 | 3 | pass |
+| chevron on the input surface | — | ui | `color.icon.default` #e99499 | `color.surface.input` #000000 | 9.16 | 3 | pass |
 | option text in the themed list | — | text | `color.text.default` #e99499 | `color.surface.raised` #140b0b | 8.46 | 4.5 | pass |
 | group label in the themed list | — | text | `color.text.muted` #d4868b | `color.surface.raised` #140b0b | 7.01 | 4.5 | pass |
 | selected option | — | text | `color.interaction.selection.text` #f4eeee | `color.interaction.selection.bg` #531310 | 12.47 | 4.5 | pass |

@@ -330,8 +330,9 @@ SVG line icons on a 16px grid, `stroke: currentColor`,
 `fill: none`, sizes 12 / 16 / 20. For 5.0 (D-051), `J3Icon` draws on a
 24-unit viewBox with `icon.stroke` (`1.8` viewBox units) and has no colour of
 its own; `J3ActionIcon` uses `icon.stroke-action` (`1.5px`, non-scaling).
-Icons are light by default (`icon.default`, the heading role), red when
-active and rose when secondary; the holding component sets the colour.
+In the UI kit, icons are light by default (`color.v5.icon`, the heading
+role), red when active and rose when secondary; the holding component sets
+the colour. `icon.default` stays rose for ports (D-041).
 No icon font is needed; Nerd Font glyphs appear only in terminal and heritage
 specimens. Icon-only controls carry
 `aria-label` and a tooltip. `icon.decorative` (`#986f72`) is for glyphs that

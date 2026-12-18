@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-9bNRFxGqWhMJ2TRj0mftludsay4rpMQJIfqYpNWYdi4=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-hbFgenwxCdX/YLOvMi8hag5hS5Dh1RNpp4WZ8U36djg=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -263,7 +263,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 
 | Role | CSS variable | Default value | Status | Eligibility |
 | --- | --- | --- | --- | --- |
-| `color.icon.default` | `--color-icon-default` | `#f4eeee` | approved | use |
+| `color.icon.default` | `--color-icon-default` | `#e99499` | approved | use |
 | `color.icon.decorative` | `--color-icon-decorative` | `#986f72` | approved | use |
 
 ## color.v5
@@ -280,6 +280,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.rose` | `--color-v5-rose` | `#e99499` | approved | use |
 | `color.v5.bright` | `--color-v5-bright` | `#ffa2a7` | approved | use |
 | `color.v5.heading` | `--color-v5-heading` | `#f4eeee` | approved | use |
+| `color.v5.icon` | `--color-v5-icon` | `#f4eeee` | approved | use |
 | `color.v5.active` | `--color-v5-active` | `#e53935` | approved | use |
 | `color.v5.control` | `--color-v5-control` | `#c81a1a` | approved | use |
 | `color.v5.accent` | `--color-v5-accent` | `#f73f35` | approved | use |

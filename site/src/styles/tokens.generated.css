@@ -392,7 +392,7 @@
     --color-chart-axis: #9e231f;
     --color-chart-grid: #2b0e0d;
     --color-chart-label: #d4868b;
-    --color-icon-default: #f4eeee;
+    --color-icon-default: #e99499;
     --color-icon-decorative: #986f72;
     --color-v5-canvas: #000000;
     --color-v5-surface: #000000;
@@ -404,6 +404,7 @@
     --color-v5-rose: #e99499;
     --color-v5-bright: #ffa2a7;
     --color-v5-heading: #f4eeee;
+    --color-v5-icon: #f4eeee;
     --color-v5-active: #e53935;
     --color-v5-control: #c81a1a;
     --color-v5-accent: #f73f35;
@@ -732,6 +733,7 @@
     --rose: var(--rose-350);
     --bright: var(--rose-500);
     --heading: var(--rose-600);
+    --icon: var(--rose-600);
     --active: var(--red-200);
     --control: var(--red-150);
     --accent: var(--red-250);

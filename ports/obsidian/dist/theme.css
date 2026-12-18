@@ -108,9 +108,9 @@
   --checkbox-color-hover: #911410;
   --interactive-normal: rgb(0 0 0 / 0%);
   --interactive-hover: #630f0d;
-  --icon-color: #f4eeee;
-  --icon-color-hover: #f4eeee;
-  --icon-color-focused: #f4eeee;
+  --icon-color: #e99499;
+  --icon-color-hover: #e99499;
+  --icon-color-focused: #e99499;
   --icon-color-active: #f73f35;
   --text-error: #f07178;
   --callout-error: #f07178;
