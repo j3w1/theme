@@ -12,6 +12,8 @@ test("UI API tables and catalogue regenerate together and report drift without w
   for (const file of ["scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata"]) {
     await cp(join(repoRoot, file), join(root, file), { recursive: true });
   }
+  const pkg = { name: "@j3w1/ui", version: "5.1.0-test.1" };
+  await writeFile(join(root, "packages/ui/package.json"), JSON.stringify({ ...pkg, type: "module" }));
   const { uiMetadataGenerator } = await import(pathToFileURL(join(root, "scripts/lib/ui-metadata.mjs")));
   const run = (check) => uiMetadataGenerator.run({ manifest: { version: "1.0.0" }, check });
   const api = "exports/ui/api.md";
@@ -21,6 +23,8 @@ test("UI API tables and catalogue regenerate together and report drift without w
   await run(false);
   const read = (file) => readFile(join(root, file), "utf8");
   const tables = await read(api);
+  assert.ok(tables.startsWith(`# ${pkg.name} ${pkg.version} `));
+  assert.deepEqual(JSON.parse(await read(json)).package, pkg);
   assert.ok(tables.includes("Theme 1.0.0"));
   assert.ok(tables.includes('| `variant` | `"primary" \\| "secondary" \\| "tertiary" \\| "danger"` | No | `"secondary"` |'));
   assert.ok(tables.includes('| `disabled` | `boolean` | No | `false` |'));

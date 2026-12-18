@@ -2,9 +2,10 @@
    name, version, profile and a source digest — never a timestamp or commit
    hash — so two runs on the same sources are byte-identical. */
 
+import ui from "../../packages/ui/package.json" with { type: "json" };
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
 import { sha256 } from "./fs.mjs";
-import { extensionOf, toCss, statusOf } from "./tokens.mjs";
+import { cssVar, extensionOf, toCss, toResolvedExport, statusOf } from "./tokens.mjs";
 import { anchorFor, siteAnchor } from "./anchors.mjs";
 import { sections, splitVariants } from "./spec.mjs";
 import { portDownloadPath } from "./port-presentation.mjs";
@@ -358,3 +359,41 @@ export const buildLlms = ({ manifest }) => {
 export const demoVariantsOf = (component) => (component.demo ? [...splitVariants(component.demo).keys()] : []);
 
 export { sections };
+
+const tokenTableRoles = (tokens) => {
+  const roles = Object.entries(tokens).filter(([, token]) =>
+    ["use", "use-and-report"].includes(token.eligibility.action));
+  for (const [path, token] of roles) {
+    if (["fontFamily", "typography"].includes(token.type) && /[\\\r\n]/.test(token.css)) {
+      throw new Error(`Unsafe token table value for ${path}: ${JSON.stringify(token.css)}`);
+    }
+  }
+  return roles;
+};
+
+export const preflightTokenTables = ({ profiles, defaultId, manifest }) => {
+  const profile = manifest.profiles.find(({ id }) => id === defaultId);
+  tokenTableRoles(toResolvedExport(profiles.get(defaultId), profile));
+};
+
+export const buildTokenTables = ({ version, defaultProfile, profiles }, digest) => {
+  const lines = [
+    `# ${ui.name} ${ui.version} — Default token roles`, "",
+    `Theme ${version} · Profile \`${defaultProfile}\``, "",
+    `Source: [resolved tokens](../tokens.resolved.json) (\`${digest}\`).`, "",
+    POLICY_TEXT, "",
+  ];
+  const roles = tokenTableRoles(profiles[defaultProfile].tokens);
+  const groups = Map.groupBy(roles, ([path]) => path.split(".").slice(0, path.startsWith("color.") ? 2 : 1).join("."));
+  for (const [group, entries] of groups) {
+    lines.push(`## ${group}`, "", "| Role | CSS variable | Default value | Status | Eligibility |", "| --- | --- | --- | --- | --- |");
+    for (const [path, token] of entries) {
+      const fence = "`".repeat(1 + Math.max(0, ...Array.from(token.css.matchAll(/`+/g), ([run]) => run.length)));
+      const value = token.css.replaceAll("|", "\\|");
+      const padding = value.startsWith("`") || value.endsWith("`") ? " " : "";
+      lines.push(`| \`${path}\` | \`${cssVar(path)}\` | ${fence}${padding}${value}${padding}${fence} | ${token.status} | ${eligibilityText(token.eligibility)} |`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n");
+};

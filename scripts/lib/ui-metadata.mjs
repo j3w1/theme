@@ -1,10 +1,11 @@
+import ui from "../../packages/ui/package.json" with { type: "json" };
 import { buttonMetadata } from "../../packages/ui/src/metadata/button.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
 import { pruneOrphans, stableJson, writeOrCheck } from "./fs.mjs";
 
 const components = [
-  { name: "J3Button", import: "@j3w1/ui", ...buttonMetadata },
-  { name: "J3Provider", import: "@j3w1/ui", ...providerMetadata },
+  { name: "J3Button", import: ui.name, ...buttonMetadata },
+  { name: "J3Provider", import: ui.name, ...providerMetadata },
 ];
 
 const code = (text) => {
@@ -21,7 +22,7 @@ const propDefault = (prop) => {
 };
 
 const apiTables = (components, version) => {
-  const lines = ["# UI component API", "", `Theme ${version}`, ""];
+  const lines = [`# ${ui.name} ${ui.version} — Component API`, "", `Theme ${version}`, ""];
   const table = (headers, members, cells) => {
     if (!Object.keys(members).length) return;
     const row = (values) => lines.push(`| ${values.join(" | ")} |`);
@@ -46,7 +47,7 @@ export const uiMetadataGenerator = {
   name: "ui metadata",
   async run({ manifest, check }) {
     const outputs = {
-      "exports/ui/components.json": stableJson({ schemaVersion: 1, version: manifest.version, components }),
+      "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: manifest.version, components }),
       "exports/ui/api.md": apiTables(components, manifest.version),
     };
     const files = Object.keys(outputs);

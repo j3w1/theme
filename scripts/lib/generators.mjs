@@ -16,7 +16,7 @@ import { digestMap, exists, listFiles, pruneOrphans, readJson, readText, replace
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
 import { buildCss, buildDensityCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
-import { buildBrief, buildCompact, buildComponentJson, buildFull, buildLlms, contrastTable, coverageTable, demoVariantsOf, downloadsTable, portsTable, portGuidesTable, sourceDigestOf } from "./exports.mjs";
+import { buildBrief, buildCompact, buildComponentJson, buildFull, buildLlms, buildTokenTables, contrastTable, coverageTable, demoVariantsOf, downloadsTable, portsTable, portGuidesTable, sourceDigestOf } from "./exports.mjs";
 import { frontmatterPattern, loadFamilies } from "./spec.mjs";
 import { themeSchema } from "../../schemas/theme.mjs";
 import { componentSchema } from "../../schemas/component.mjs";
@@ -104,12 +104,16 @@ export const tokensGenerator = {
     }
     const json = { schemaVersion: 1, theme: manifest.name, version: manifest.version, tokenFormat: manifest.tokenFormat.spec, defaultProfile: defaultId, release: releaseOf(manifest.version), profiles: resolved };
     const resolvedText = stableJson(json);
-    context.tokenDigest = sha256(resolvedText);
+    const digest = sha256(resolvedText);
+    const tables = buildTokenTables(json, digest);
+    context.tokenDigest = digest;
     await write("exports/tokens.resolved.json", resolvedText, { check, changed, files });
+    await write("exports/token-tables/default.md", tables, { check, changed, files });
     const css = buildCss({ profiles, defaultId });
     await write("exports/tokens.css", css, { check, changed, files });
     await write("site/src/styles/tokens.generated.css", `${css}\n${buildDensityCss(profiles.get(defaultId))}`, { check, changed, files });
-    return { files, changed, note: `${profiles.get(defaultId).size} tokens × ${profiles.size} profiles` };
+    const orphans = await pruneOrphans("exports/token-tables", files, { check });
+    return { files, changed, orphans, note: `${profiles.get(defaultId).size} tokens × ${profiles.size} profiles` };
   },
 };
 

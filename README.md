@@ -117,7 +117,9 @@ assets are included, and `j3w1/j3w1.github.io` stays a separate downstream app.
 
 **Use the tokens.** `exports/tokens.css` exposes every role as a CSS custom
 property and `exports/tokens.resolved.json` holds the resolved values of every
-profile. Consume roles, never primitives.
+profile. The [default token tables](exports/token-tables/default.md) list usable roles,
+their CSS variables, values and any decision IDs to report. Consume roles,
+never primitives.
 
 **Point an agent at it.** Follow [`agents/consume.md`](agents/consume.md):
 
