@@ -34,6 +34,20 @@ function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
   return false;
 }
 
+function pressInside(path: EventTarget[], node: HTMLElement) {
+  if (path.includes(node)) return true;
+  // The document cannot distinguish presses within a closed host.
+  // Keep the popup open when its panel or trigger is hidden by that boundary.
+  // An iframe has its own ShadowRoot constructor. Follow the host without
+  // comparing prototypes across windows, stopping at a document or fragment.
+  let root = node.getRootNode() as Document | ShadowRoot;
+  while (root.nodeType === Node.DOCUMENT_FRAGMENT_NODE && "host" in root) {
+    if (root.mode === "closed" && path.includes(root.host)) return true;
+    root = root.host.getRootNode() as Document | ShadowRoot;
+  }
+  return false;
+}
+
 export function useOverlay(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void) {
   const id = useId();
   const layer = { trigger, panel };
@@ -56,10 +70,16 @@ export function useOverlay(open: Readonly<Ref<boolean>>, trigger: Target, panel:
       close();
       if (restore) returnFocus(opener);
     };
+    const outside = (event: PointerEvent) => {
+      const path = event.composedPath();
+      if (top() && !pressInside(path, element) && (!trigger.value || !pressInside(path, trigger.value))) close();
+    };
     doc.addEventListener("keydown", escape);
+    doc.addEventListener("pointerdown", outside, true);
     cleanup(() => {
       stack.splice(stack.indexOf(layer), 1);
       doc.removeEventListener("keydown", escape);
+      doc.removeEventListener("pointerdown", outside, true);
     });
   }, { immediate: true, flush: "post" }));
   return id;
