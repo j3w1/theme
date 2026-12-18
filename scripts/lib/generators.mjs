@@ -5,6 +5,8 @@
    listed so the digests generator can hash them and orphan detection can
    prune what no generator claims. */
 
+import { promises as fs } from "node:fs";
+import { join } from "node:path";
 import { z } from "zod";
 import { formSchema } from "../../schemas/form-schema.mjs";
 import { patternExportSchema } from "../../schemas/pattern.mjs";
@@ -12,7 +14,7 @@ import { patternGenerator } from "./patterns.mjs";
 import { evidenceSchema } from "../../schemas/evidence.mjs";
 import { eligibilitySchema } from "../../schemas/eligibility.mjs";
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
-import { digestMap, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
+import { repoRoot, digestMap, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
 import { buildCss, buildDensityCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
@@ -31,6 +33,7 @@ import { recipeGenerator } from "./recipe-generator.mjs";
 import { recipeDependenciesSchema } from "../../schemas/recipe.mjs";
 import { taskInputsGenerator } from "./task-inputs-generator.mjs";
 import { uiContractSchema } from "../../schemas/ui-contract.mjs";
+import { applyUiRules } from "./ui-rules.mjs";
 import { uiMetadataGenerator } from "./ui-metadata.mjs";
 import { taskInputsSchema, kitRequestSchema } from "../../schemas/task-kit.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, portCatalogueSchema } from "../../schemas/port-capabilities.mjs";
@@ -257,6 +260,14 @@ export const readmeGenerator = {
     const { manifest, components, profiles, defaultId, check } = context;
     const changed = [];
     const files = ["README.md"];
+    const guides = [];
+    for (const [file, policy] of [["agents/consume.md", POLICY_TEXT], ["AGENTS.md", undefined]]) {
+      const path = join(repoRoot, file);
+      const source = await fs.readFile(path);
+      const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(source);
+      guides.push({ file, path, source, output: Buffer.from(applyUiRules(text, policy)) });
+      files.push(file);
+    }
     const coverage = context.coverage ?? (await coverageOf(components));
     const ports = context.ports ?? (await validatePorts());
     let readme = await readText("README.md");
@@ -302,9 +313,20 @@ export const readmeGenerator = {
       files.push(notes);
       if (await writeOrCheck(notes, table, { check })) changed.push(notes);
     }
-    const consume = replaceMarkerBlock(await readText("agents/consume.md"), "eligibility", POLICY_TEXT);
-    files.push("agents/consume.md");
-    if (await writeOrCheck("agents/consume.md", consume, { check })) changed.push("agents/consume.md");
+    // Check the entire pair before publishing, then recheck the individual
+    // file immediately before each write. Never publish an unchanged snapshot.
+    const verifySource = async ({ file, path, source }) => {
+      if (!source.equals(await fs.readFile(path))) throw new Error(`${file} changed during generation`);
+    };
+    for (const guide of guides) await verifySource(guide);
+    for (const guide of guides) {
+      if (guide.source.equals(guide.output)) continue;
+      changed.push(guide.file);
+      if (!check) {
+        await verifySource(guide);
+        await fs.writeFile(guide.path, guide.output);
+      }
+    }
     if (await writeOrCheck("README.md", readme, { check })) changed.push("README.md");
     return { files, changed };
   },
