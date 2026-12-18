@@ -175,3 +175,42 @@ it("orders a teleported panel by its trigger inside the parent", async () => {
     destination.remove();
   }
 });
+
+it("keeps the closed-root child open for a retargeted press and dismisses it outside", async () => {
+  const { host, root, wrapper } = mountShadowPopup("closed");
+  try {
+    const input = root.querySelector("input")!;
+    const press = new PointerEvent("pointerdown", { bubbles: true, composed: true });
+    // Happy DOM exposes closed internals. Supply the path a document listener sees.
+    const path = press.composedPath.bind(press);
+    vi.spyOn(press, "composedPath").mockImplementation(() => {
+      const nodes = path();
+      return nodes.slice(nodes.indexOf(host));
+    });
+    input.dispatchEvent(press);
+    await nextTick();
+    expect(root.querySelector("input")).toBe(input);
+    await wrapper.get("aside").trigger("pointerdown");
+    expect(root.querySelector("aside")).toBeNull();
+    expect(wrapper.find("aside").exists()).toBe(true);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+it("keeps panel and trigger presses inside and dismisses only the top layer outside", async () => {
+  const first = mount(NestedPopup, { attachTo: document.body });
+  const second = mount(NestedPopup, { attachTo: document.body });
+  try {
+    await second.get("button").trigger("pointerdown");
+    await second.get("input").trigger("pointerdown");
+    expect(second.find("aside").exists()).toBe(true);
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await nextTick();
+    expect(second.find("aside").exists()).toBe(false);
+    expect(first.find("aside").exists()).toBe(true);
+  } finally {
+    second.unmount();
+    first.unmount();
+  }
+});
