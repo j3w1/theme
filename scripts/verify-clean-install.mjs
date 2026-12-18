@@ -249,6 +249,28 @@ createApp(App).use(J3w1UI).mount("#app");
   );
 
   put(
+    "src/public-api.ts",
+    `import type { J3Button, J3Provider, J3ProviderProps } from "@j3w1/ui";
+
+declare module "@j3w1/ui" {
+  interface J3ProviderProps {
+    readonly fixtureExtension?: string;
+  }
+}
+
+export const augmentedProps: J3ProviderProps = { fixtureExtension: "consumer" };
+
+export function renderButtonSlot(button: InstanceType<typeof J3Button>) {
+  return button.$slots.default?.({})?.map((node: unknown) => node);
+}
+
+export function renderProviderSlot(provider: InstanceType<typeof J3Provider>) {
+  return provider.$slots.default?.({})?.map((node: unknown) => node);
+}
+`,
+  );
+
+  put(
     "src/verify-code-fallback.mjs",
     `import assert from "node:assert/strict";
 import { highlightCode, isShikiAvailable } from "@j3w1/ui/code";
