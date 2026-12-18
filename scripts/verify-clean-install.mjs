@@ -83,7 +83,9 @@ function assertDensityContract(tokensCss) {
   }
 }
 
+const skill = "skills/j3w1-ui/SKILL.md";
 function verifyTarballContract(tarball) {
+  assert.deepEqual(readTarEntry(tarball, `package/${skill}`), readFileSync(path.join(repoRoot, skill)), skill);
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
   const pkg = JSON.parse(pkgRaw);
@@ -398,6 +400,9 @@ async function main(argv) {
       cwd: tmpDir,
       stdio: "inherit",
     });
+    const installedSkill = path.join(tmpDir, "node_modules/@j3w1/ui", skill);
+    assert.deepEqual(readFileSync(installedSkill), readFileSync(path.join(repoRoot, skill)), skill);
+    console.log(`Installed ${skill} matches the generated skill`);
     execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",

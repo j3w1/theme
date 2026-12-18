@@ -11,6 +11,7 @@
   },
   "files": [
     "dist",
+    "skills/j3w1-ui/SKILL.md",
     "README.md",
     "LICENSE.md"
   ],
