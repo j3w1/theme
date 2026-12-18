@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -9,17 +9,23 @@ import { repoRoot } from "../scripts/lib/fs.mjs";
 test("UI API tables and catalogue regenerate together and report drift without writing", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "theme-ui-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ["scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata"]) {
+  for (const file of ["scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
     await cp(join(repoRoot, file), join(root, file), { recursive: true });
   }
+  await symlink(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
   const pkg = { name: "@j3w1/ui", version: "5.1.0-test.1" };
   await writeFile(join(root, "packages/ui/package.json"), JSON.stringify({ ...pkg, type: "module" }));
   const { uiMetadataGenerator } = await import(pathToFileURL(join(root, "scripts/lib/ui-metadata.mjs")));
-  const run = (check) => uiMetadataGenerator.run({ manifest: { version: "1.0.0" }, check });
+  const manifest = JSON.parse(await readFile(join(repoRoot, "theme.json"), "utf8"));
+  manifest.version = "1.0.0";
+  const run = (check) => uiMetadataGenerator.run({ manifest, check });
   const api = "exports/ui/api.md";
   const json = "exports/ui/components.json";
   const orphan = "exports/ui/old.md";
-  assert.deepEqual((await run(true)).changed.sort(), [api, json]);
+  const names = ["J3Provider", "J3Button"];
+  const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
+  assert.deepEqual((await run(true)).changed.sort(),
+    [api, json, ...twinPaths, "exports/llms.txt", "exports/llms-full.txt"].sort());
   await run(false);
   const read = (file) => readFile(join(root, file), "utf8");
   const tables = await read(api);
@@ -42,5 +48,16 @@ test("UI API tables and catalogue regenerate together and report drift without w
   assert.equal(await read(orphan), "extra");
   await run(false);
   assert.equal(await read(api), tables);
+  const docs = [...twinPaths, "exports/llms.txt", "exports/llms-full.txt"];
+  for (const path of docs) await writeFile(join(root, path), "stale");
+  assert.deepEqual((await run(true)).changed.sort(), docs.sort());
+  await run(false);
+  const nav = "packages/ui/src/metadata/navigation.json";
+  const rows = JSON.parse(await read(nav));
+  for (const invalid of [rows.slice(1), [...rows, { id: "j3missing", group: "Other", route: "/components/j3missing/" }], [...rows, rows[0]]]) {
+    await writeFile(join(root, nav), JSON.stringify(invalid));
+    await assert.rejects(run(false), /navigation/i);
+  }
+  await writeFile(join(root, nav), JSON.stringify(rows));
   assert.deepEqual((await run(true)).orphans, []);
 });

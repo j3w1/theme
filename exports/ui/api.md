@@ -2,6 +2,21 @@
 
 Theme 4.0.0
 
+## J3Provider
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
+| `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) |
+| `locale` | `string` | No | Inherited (fallback `"en"`) |
+| `dev` | `boolean` | No | Inherited (fallback `false`) |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
 ## J3Button
 
 Import from `@j3w1/ui`.
@@ -20,18 +35,3 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `click` | `event: MouseEvent` |
-
-## J3Provider
-
-Import from `@j3w1/ui`.
-
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
-| `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) |
-| `locale` | `string` | No | Inherited (fallback `"en"`) |
-| `dev` | `boolean` | No | Inherited (fallback `false`) |
-
-| Slot | Props |
-| --- | --- |
-| `default` | — |

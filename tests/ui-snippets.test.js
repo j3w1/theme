@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { readText, repoRoot } from "../scripts/lib/fs.mjs";
+
+test("published Vue examples type-check against UI source and reject invalid props", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "theme-snippets-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const ui = join(repoRoot, "packages/ui");
+  const config = join(root, "tsconfig.json");
+  await writeFile(config, JSON.stringify({
+    extends: join(ui, "tsconfig.json"),
+    include: ["*.vue"],
+    compilerOptions: { paths: {
+      "@j3w1/ui": [join(ui, "src/index.ts")],
+      vue: [join(ui, "node_modules/vue")],
+    } },
+    vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-j3-selectable", "data-j3-motion", "data-window-inactive"] },
+  }));
+  const check = () => spawnSync(process.execPath, [
+    join(ui, "node_modules/vue-tsc/bin/vue-tsc.js"), "-p", config, "--noEmit", "--pretty", "false",
+  ], { encoding: "utf8" });
+  const markdown = await readText("exports/llms-full.txt");
+  const examples = [...markdown.matchAll(/^```vue\n([\s\S]*?)^```$/gm)];
+  assert.ok(examples.length > 0);
+  for (const [index, [, source]] of examples.entries()) {
+    await writeFile(join(root, `Example${index}.vue`), source);
+  }
+  const valid = check();
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+  await writeFile(join(root, "Invalid.vue"), [
+    '<script setup lang="ts">',
+    'import { J3Button } from "@j3w1/ui";',
+    '</script>',
+    '<template><J3Button variant="unknown">Save</J3Button></template>',
+  ].join("\n"));
+  const invalid = check();
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stdout, /Invalid\.vue.*TS2322.*unknown/);
+});

@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readJson, readText } from "../scripts/lib/fs.mjs";
+
+const manifest = await readJson("theme.json");
+const pkg = await readJson("packages/ui/package.json");
+const names = ["J3Provider", "J3Button"];
+const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
+const title = `${pkg.name} ${pkg.version}`;
+
+test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
+  const { components } = await readJson("exports/ui/components.json");
+  assert.deepEqual(components.map((item) => item.name), names);
+  const api = await readText("exports/ui/api.md");
+  for (const item of components) {
+    const url = `${manifest.site.url}components/${item.name.toLowerCase()}/`;
+    assert.equal(item.docsUrl, url);
+    assert.equal(item.markdownUrl, url.slice(0, -1) + ".md");
+    assert.ok(item.tokens.includes("--mono"));
+    assert.ok(item.tokens.includes(item.name === "J3Button" ? "--color-action-primary-bg" : "--selection"));
+    assert.ok(item.tokens.every((token) => !token.startsWith("--_")));
+    assert.ok(item.keyboard && item.accessibility);
+    const example = await readText(`packages/ui/examples/${item.name}.vue`);
+    const section = api.split(`## ${item.name}\n`)[1].split("\n## ")[0].trim();
+    assert.equal(await readText(pathOf(item.name)), [
+      `# ${title} — ${item.name}`, "", `Theme ${manifest.version} · ${item.group}`, "",
+      `[Documentation](${url})`, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
+      "## Keyboard", "", item.keyboard, "", "## Accessibility", "", item.accessibility, "",
+      "## API", "", section, "", "## Tokens", "", ...item.tokens.map((token) => `- \`${token}\``), "",
+    ].join("\n"));
+  }
+});
+
+test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {
+  const index = await readText("exports/llms.txt");
+  const raw = manifest.sourceRevision.rawBase.replace("{rev}", `v${manifest.version}`);
+  assert.deepEqual(index.split("\n").filter((line) => line.startsWith("- [J3")),
+    names.map((name) => `- [${name}](${raw}${pathOf(name)})`));
+  const twins = await Promise.all(names.map((name) => readText(pathOf(name))));
+  assert.equal(await readText("exports/llms-full.txt"), twins.join("\n"));
+});
