@@ -1,4 +1,4 @@
-import { computed, onMounted, toRaw, watch, type Ref } from "vue";
+import { computed, onMounted, toRaw, useId, watch, type Ref } from "vue";
 import { useJ3Config } from "../config";
 
 type Target = Readonly<Ref<HTMLElement | null | undefined>>;
@@ -16,6 +16,53 @@ export function returnFocus(target: HTMLElement | null | undefined) {
   if (target?.isConnected && !target.matches(":disabled, [inert], [inert] *")) {
     target.focus({ preventScroll: true });
   }
+}
+
+// Anchored overlays leave Tab navigation native. Only the top layer dismisses.
+interface Layer { trigger: Target; panel: Target }
+const layers = new WeakMap<Document, Layer[]>();
+
+// Walk outward from a registered panel or trigger. Its own ref gives us
+// the host even for a closed root. We cannot discover unregistered layers
+// or hidden slot assignments from outside a closed shadow tree.
+function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
+  let current: Element | null | undefined = node;
+  while (current) {
+    if (current === panel) return true;
+    current = current.assignedSlot ?? current.parentElement ?? (current.getRootNode() as ShadowRoot).host;
+  }
+  return false;
+}
+
+export function useOverlay(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void) {
+  const id = useId();
+  const layer = { trigger, panel };
+  onMounted(() => watch([open, panel], ([visible, element], _, cleanup) => {
+    if (!visible || !element) return;
+    const doc = element.ownerDocument;
+    const stack = layers.get(doc) ?? [];
+    layers.set(doc, stack);
+    // Vue mounts children first, including children teleported outside the panel.
+    const child = stack.findIndex(other =>
+      containsLayerNode(element, other.panel.value) || containsLayerNode(element, other.trigger.value),
+    );
+    stack.splice(child < 0 ? stack.length : child, 0, layer);
+    const top = () => stack.at(-1) === layer;
+    const escape = (event: KeyboardEvent) => {
+      if (!top() || event.defaultPrevented || event.isComposing || event.key !== "Escape") return;
+      event.preventDefault();
+      const opener = trigger.value;
+      const restore = hasFocusWithin(element);
+      close();
+      if (restore) returnFocus(opener);
+    };
+    doc.addEventListener("keydown", escape);
+    cleanup(() => {
+      stack.splice(stack.indexOf(layer), 1);
+      doc.removeEventListener("keydown", escape);
+    });
+  }, { immediate: true, flush: "post" }));
+  return id;
 }
 
 // Native :active supplies the paint and click owns activation. The attribute
@@ -58,4 +105,20 @@ export function usePress(target: Target) {
       element.removeEventListener("keydown", reset);
     });
   }, { immediate: true }));
+}
+
+function hasFocusWithin(panel: HTMLElement) {
+  const root = panel.getRootNode() as Document | ShadowRoot;
+  if (panel.contains(root.activeElement) || panel.matches(":focus-within")) return true;
+  // A native slot can project a focused control from the host's tree.
+  // Check only this panel's assignments, not every child of the host.
+  if (!("host" in root)) return false;
+  const outer = root.host.getRootNode() as Document | ShadowRoot;
+  const active = outer.activeElement;
+  if (!active) return false;
+  const slots = panel.getElementsByTagNameNS(panel.namespaceURI, "slot") as HTMLCollectionOf<HTMLSlotElement>;
+  for (const slot of slots) {
+    if (slot.assignedElements({ flatten: true }).some(node => node.contains(active))) return true;
+  }
+  return false;
 }
