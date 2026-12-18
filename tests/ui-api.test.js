@@ -21,6 +21,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
   await run(false);
   const read = (file) => readFile(join(root, file), "utf8");
   const tables = await read(api);
+  assert.ok(tables.includes("Theme 1.0.0"));
   assert.ok(tables.includes('| `variant` | `"primary" \\| "secondary" \\| "tertiary" \\| "danger"` | No | `"secondary"` |'));
   assert.ok(tables.includes('| `disabled` | `boolean` | No | `false` |'));
   assert.ok(tables.includes('| `click` | `event: MouseEvent` |'));

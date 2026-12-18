@@ -20,8 +20,8 @@ const propDefault = (prop) => {
   return prop.default === undefined ? "—" : code(JSON.stringify(prop.default));
 };
 
-const apiTables = (components) => {
-  const lines = ["# UI component API", ""];
+const apiTables = (components, version) => {
+  const lines = ["# UI component API", "", `Theme ${version}`, ""];
   const table = (headers, members, cells) => {
     if (!Object.keys(members).length) return;
     const row = (values) => lines.push(`| ${values.join(" | ")} |`);
@@ -47,7 +47,7 @@ export const uiMetadataGenerator = {
   async run({ manifest, check }) {
     const outputs = {
       "exports/ui/components.json": stableJson({ schemaVersion: 1, version: manifest.version, components }),
-      "exports/ui/api.md": apiTables(components),
+      "exports/ui/api.md": apiTables(components, manifest.version),
     };
     const files = Object.keys(outputs);
     const changed = [];
