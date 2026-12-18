@@ -98,13 +98,21 @@ export function useScrollMemory(id: string, target: Readonly<Ref<HTMLElement | n
   }), routerKey);
   onMounted(() => watch(target, (element, _, cleanup) => {
     if (!element) return;
+    let applied: Position;
     const stop = watch(entry.state, ({ top, left }) => {
       element.scrollTop = top;
       element.scrollLeft = left;
+      // A smaller pane can clamp either axis. Remember what the browser
+      // applied so its queued scroll event cannot overwrite the shared value.
+      applied = { top: element.scrollTop, left: element.scrollLeft };
     }, { immediate: true, flush: "post" });
     const save = () => {
       const { scrollTop: top, scrollLeft: left } = element;
-      if (top !== entry.state.value.top || left !== entry.state.value.left) entry.save({ top, left });
+      if (top === applied.top && left === applied.left) return;
+      entry.save({
+        top: top === applied.top ? entry.state.value.top : top,
+        left: left === applied.left ? entry.state.value.left : left,
+      });
     };
     element.addEventListener("scroll", save, { passive: true });
     cleanup(() => {

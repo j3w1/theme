@@ -208,3 +208,39 @@ it("shares memory across cloned opaque state when the router supplies an entry k
     remount.unmount();
   }
 });
+
+it("does not save clamped restoration events from a smaller pane", async () => {
+  const large = mount(Memory);
+  const small = mount(Memory);
+  try {
+    // Happy DOM has no layout. Model the smaller pane's scroll limits and
+    // deliver its queued scroll event after Vue applies both coordinates.
+    for (const axis of ["scrollTop", "scrollLeft"] as const) {
+      let applied = 0;
+      Object.defineProperty(small.element, axis, {
+        get: () => applied,
+        set: (value: number) => { applied = Math.min(value, 100); },
+      });
+    }
+    large.element.scrollTop = 900;
+    large.element.scrollLeft = 500;
+    await large.trigger("scroll");
+    expect(small.element.scrollTop).toBe(100);
+    expect(small.element.scrollLeft).toBe(100);
+    await small.trigger("scroll");
+    expect(large.element.scrollTop).toBe(900);
+    expect(large.element.scrollLeft).toBe(500);
+    expect(history.state["j3:scroll:content"]).toEqual({ top: 900, left: 500 });
+
+    small.element.scrollTop = 45;
+    await small.trigger("scroll");
+    expect(large.element.scrollTop).toBe(45);
+    expect(large.element.scrollLeft).toBe(500);
+    small.element.scrollLeft = 20;
+    await small.trigger("scroll");
+    expect(history.state["j3:scroll:content"]).toEqual({ top: 45, left: 20 });
+  } finally {
+    large.unmount();
+    small.unmount();
+  }
+});
