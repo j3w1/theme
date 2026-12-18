@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "about": "release-gate always verifies selection, mandatory jobs and each routed result. Commands follow frozen install except select, which uses Node alone. Linux jobs run whole files for the selected ports. Any port requires every Windows job. Publication and Dependabot conditions are independent.",
+  "about": "release-gate always verifies selection, mandatory jobs and each routed result. Commands follow frozen install except select, which uses Node alone. Linux jobs run whole files for the selected ports. Native Windows jobs run as a group according to the selector. Publication and Dependabot conditions are independent.",
   "mandatory": [
     "select",
     "check",

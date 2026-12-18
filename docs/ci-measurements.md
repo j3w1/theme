@@ -302,7 +302,9 @@ source drift as a failure even when no port test lane is selected.
 | --- | --- |
 | `ports/<id>/**` including generated files and evidence | Select that ID and its shared contracts. The two agent host maps also feed the Orca specimen. A change to shared `ports/README.md` selects the catalogue and all ports. |
 | `theme.json`, `tokens/**`, `exports/tokens.resolved.json` | All nine. Every `port.json` hashes the **whole** resolved export including non-default profiles. A role-only diff misses digest invalidation. |
-| `scripts/generate.mjs`, `scripts/lib/{generators,port-artifacts,validators,tokens,color,contrast,eligibility,fs,port-capabilities,port-presentation,install-guides,exports,usage,usage-generator}.mjs` | All nine. Shared validation, format dispatch, mappings, guides, catalogue, usage and export digests cross port boundaries. Ghostty and Warp emit inline in `port-artifacts.mjs`. Orca also calls the Ghostty formatter. |
+| `exports/token-tables/**`, `exports/ui/**` | Generated documentation stays on core, including regeneration and drift checks. |
+| `scripts/generate.mjs`, `scripts/lib/{generators,exports}.mjs` | All nine ports on Linux. Native Windows also runs when the diff includes a path under `ports/`, a Windows-specific input or an input requiring the full matrix. |
+| `scripts/lib/{port-artifacts,validators,tokens,color,contrast,eligibility,fs,port-capabilities,port-presentation,install-guides,usage,usage-generator}.mjs` | All nine with native Windows. Shared validation, format dispatch, mappings, guides, catalogue, usage and export digests cross port boundaries. Ghostty and Warp emit inline in `port-artifacts.mjs`. Orca also calls the Ghostty formatter. |
 | `schemas/{theme,tokens,roles,port,port-capabilities,usage,safe-path,eligibility}.mjs` and corresponding emitted schemas | All nine through profile validation, mapping checks, safe filenames and catalogue validation. Route `schemas/chatgpt.mjs` to ChatGPT and `schemas/lock.mjs` to Claude Code, Codex and Orca. Other proven UI-only schemas stay on core. Unknown schema edges widen to all. |
 | `setup.{cmd,mjs}`, `scripts/lib/port-setup.mjs`, shared port tests, helpers and preservation fixtures | Shared setup reads all nine manifests and pinned exports. Run all nine for shared inputs. For dedicated tests use their port, including Windows native fixtures and browser specs. |
 | `scripts/lib/host-install/**`, `ports/{claude-code,codex}/host.json` | Shared host-install code selects all nine. The resolver and specimen span the agent ports. The file helpers also reach Windows, Obsidian Android and preservation tests. A single agent host map selects its owner and Orca. |
@@ -312,8 +314,8 @@ source drift as a failure even when no port test lane is selected.
 | `scripts/tooling/{git,npm}.mjs` | Git feeds selection and Dependabot refresh. Use full coverage for selection changes. The pnpm wrapper feeds pack, clean proof, refresh and Telegram tests. Include Telegram and core, widening to all when dependency resolution changes. The deferred portal CLI and static server have no port importers. |
 
 On ordinary diffs the four Windows jobs run together for **any port change**
-(including non-Windows ports) or changes to generators and their transitive
-inputs. Include Windows test/toolchain changes as Windows port changes.
+(including non-Windows ports) and the shared inputs that require the full
+matrix. Include Windows test and toolchain changes as Windows port changes.
 All four also run on tags and on shared setup, dependency or control
 changes. The Linux browser step stays in the UI suite.
 
@@ -325,3 +327,10 @@ before digest checks. The selector and workflow tests cover narrow,
 mixed, unknown, missing-history and tag cases, the exact jobs and their
 skip and failure semantics, and ownership of every root test file.
 The full local command remains unchanged.
+
+For hosted lane samples, report run queue time as run `run_started_at` minus
+`created_at`, first-runner wait as the first executing job's start minus
+`run_started_at`, and execution time as gate completion minus that job's start.
+Exclude skipped jobs when finding the first start. Report the event, run link
+and gate result with those intervals. A PR changing CI controls selects the
+full matrix. Use a docs-only PR to sample the docs and component lane.

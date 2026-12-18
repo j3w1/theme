@@ -22,6 +22,11 @@ const registryPath = path.join(root, "scripts/ci/proofs.json");
 const SHA = /^[0-9a-f]{40}$/;
 
 const CORE = ["select", "check", "pack", "clean-install-proof", "ui-browser"];
+const DOC_GENERATORS = new Set([
+  "scripts/generate.mjs",
+  "scripts/lib/exports.mjs",
+  "scripts/lib/generators.mjs",
+]);
 export const MANDATORY_JOBS = [...CORE, ...linuxJobs([])];
 export const WINDOWS_JOBS = [
   "windows-port",
@@ -141,6 +146,7 @@ const corePaths = [
   /^(?:docs|agents|spec)\/.+\.(?:md|html|json)$/,
   /^packages\/ui\/(?:src\/|tests\/|README\.md$|LICENSE\.md$)/,
   /^site\/src\/(?:components|pages|layouts|styles\/components)\//,
+  /^exports\/(?:token-tables|ui)\//,
   /^exports\/(?:components\/|forms\/|patterns\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|task-inputs|token-usage|contrast)\.json|contrast\.md)$)/,
   /^schemas\/(?:component|doc|form-schema|pattern|playground|recipe|release-comparison|task-kit)\.mjs$/,
   /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|form-definition|form-pattern|recipe-dependencies|release-(?:catalogue|comparison|migration)|task-inputs|task-kit-request)\.schema\.json$/,
@@ -177,8 +183,8 @@ function portsFor(file, controls, reasons) {
   return PORTS;
 }
 
-export function jobsFor(ports) {
-  return [...CORE, ...linuxJobs(ports), ...(ports.length ? WINDOWS_JOBS : [])].sort();
+export function jobsFor(ports, windows = ports.length > 0) {
+  return [...CORE, ...linuxJobs(ports), ...(windows ? WINDOWS_JOBS : [])].sort();
 }
 
 export function plan({ registry, event, paths, full = false, ref = null, controls = CONTROLS }) {
@@ -187,17 +193,27 @@ export function plan({ registry, event, paths, full = false, ref = null, control
   if (tag) reasons.push("tag push");
   if (full || event === "workflow_dispatch") reasons.push("full run requested");
   if (!Array.isArray(paths)) reasons.push("missing or incomplete diff");
-  const selected = new Set(reasons.length ? PORTS : []);
+  const fullMatrix = reasons.length > 0;
+  const selected = new Set(fullMatrix ? PORTS : []);
+  let hasDocGenerator = false;
+  let needsWindows = fullMatrix;
   for (const file of paths ?? []) {
+    if (DOC_GENERATORS.has(file) && !controls.some(glob => matches(glob, file))) {
+      hasDocGenerator = true;
+      reasons.push(file + ": documentation generator (all Linux shards)");
+      continue;
+    }
     const ids = portsFor(file, controls, reasons);
     for (const id of ids) selected.add(id);
+    if (ids === PORTS || ids.includes("windows") || file.startsWith("ports/")) needsWindows = true;
     if (ids.length && ids.length < PORTS.length) reasons.push(file + ": " + ids.join(", "));
   }
-  const ports = PORTS.filter(id => selected.has(id));
+  const ports = hasDocGenerator ? PORTS : PORTS.filter(id => selected.has(id));
+  const windows = hasDocGenerator ? needsWindows : ports.length > 0;
   const body = {
     schemaVersion: registry.schemaVersion,
-    event, floor: true, ports,
-    proofs: jobsFor(ports),
+    event, floor: true, ports, windows,
+    proofs: jobsFor(ports, windows),
     conditional: conditionalJobsFor(registry, event, ref),
     paths: paths?.length ?? null,
     reasons: [...new Set(reasons)].sort().slice(0, 40),
@@ -206,16 +222,23 @@ export function plan({ registry, event, paths, full = false, ref = null, control
 }
 
 // Every gate dependency has a result, including jobs skipped by an if.
-// Reconstruct the job set from the port IDs before trusting the skip list.
+// Reconstruct the job set from the port IDs and the native Windows flag
+// before trusting the skip list.
 export function verifyGate(needs, event, ref) {
   if (needs.select?.result !== "success") throw new Error("Selection failed or missing");
-  const { ports, proofs } = needs.select.outputs;
+  const { ports, proofs, windows } = needs.select.outputs;
   const ids = JSON.parse(ports);
+  const requireFull = event === "workflow_dispatch" || ref?.startsWith("refs/tags/");
   if (!Array.isArray(ids) || JSON.stringify(PORTS.filter(id => ids.includes(id))) !== ports ||
-      ((event === "workflow_dispatch" || ref?.startsWith("refs/tags/")) && ids.length !== PORTS.length)) {
+      (requireFull && ids.length !== PORTS.length)) {
     throw new Error("Invalid port selection");
   }
-  const required = jobsFor(ids);
+  if ((windows !== "true" && windows !== "false") ||
+      (windows === "true" && ids.length === 0) ||
+      (windows === "false" && (requireFull || (ids.length > 0 && ids.length < PORTS.length)))) {
+    throw new Error("Invalid native Windows selection");
+  }
+  const required = jobsFor(ids, windows === "true");
   const all = jobsFor(PORTS);
   if (JSON.stringify(required) !== proofs || JSON.stringify(Object.keys(needs).sort()) !== JSON.stringify(all)) {
     throw new Error("Inconsistent selection or missing job results");
@@ -237,7 +260,8 @@ export function changedPaths(base, head, event = "pull_request", cwd = root) {
     const out = gitBytes(["diff", "--name-only", "--no-renames", "-z", from, head, "--"], options);
     if (!out.length) return [];
     if (out.at(-1) !== 0) return null;
-    return new TextDecoder("utf-8", { fatal: true }).decode(out).slice(0, -1).split("\0").sort();
+    // Git emits path bytes directly, so a leading U+FEFF belongs to the filename.
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(out).slice(0, -1).split("\0").sort();
   } catch { return null; }
 }
 
@@ -276,6 +300,7 @@ function main(argv) {
     const lines = {
       ports: JSON.stringify(result.ports),
       proofs: JSON.stringify(result.proofs),
+      windows: JSON.stringify(result.windows),
     };
     appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(lines).map(([k, v]) => `${k}=${v}\n`).join(""));
   }

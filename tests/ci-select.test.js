@@ -89,7 +89,11 @@ test("globs: ** crosses folders, * does not, {name} captures one segment", () =>
 
 function results(p) {
   const needs = Object.fromEntries(ALL.map(job => [job, { result: p.proofs.includes(job) ? "success" : "skipped" }]));
-  needs.select.outputs = { ports: JSON.stringify(p.ports), proofs: JSON.stringify(p.proofs) };
+  needs.select.outputs = {
+    ports: JSON.stringify(p.ports),
+    proofs: JSON.stringify(p.proofs),
+    windows: JSON.stringify(p.windows),
+  };
   return needs;
 }
 
@@ -150,6 +154,51 @@ test("missing results, invalid selection and a narrow tag cannot pass", () => {
   assert.throws(() => verifyGate(needs));
 });
 
+test("generated doc tables and UI references stay on core", () => {
+  const p = run("pull_request", ["exports/token-tables/semantic.md", "exports/ui/api/button.mdx"]);
+  assert.deepEqual(p.ports, []);
+  assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
+  verifyGate(results(p), "pull_request");
+});
+
+test("documentation generators run every Linux shard and widen to Windows for qualifying changes", () => {
+  const generators = ["scripts/generate.mjs", "scripts/lib/exports.mjs", "scripts/lib/generators.mjs"];
+  for (const file of generators) {
+    const p = run("pull_request", [file, "exports/ui/api/button.mdx"]);
+    assert.deepEqual(p.ports, ALL_PORTS, file);
+    assert.equal(p.windows, false, file);
+    assert.deepEqual(p.proofs, ALL.filter(job => !WINDOWS.includes(job)), file);
+    verifyGate(results(p), "pull_request");
+    assert.throws(() => verifyGate(results(p), "push", "refs/tags/v5.0.0"));
+    assert.throws(() => verifyGate(results(p), "workflow_dispatch"));
+    const incomplete = results(p);
+    incomplete.select.outputs.proofs = JSON.stringify([...p.proofs, WINDOWS[0]].sort());
+    assert.throws(() => verifyGate(incomplete, "pull_request"));
+    incomplete.select.outputs.proofs = JSON.stringify(p.proofs.filter(job => job !== "linux-windows-port"));
+    assert.throws(() => verifyGate(incomplete, "pull_request"));
+  }
+
+  for (const file of ["ports/warp/dist/j3w1.yaml", "scripts/windows/compiler.ps1",
+    "scripts/ci/prepare-windows-compiler.ps1", "scripts/lib/new-input.mjs"]) {
+    const p = run("pull_request", [generators[0], file]);
+    assert.equal(p.windows, true, file);
+    assert.deepEqual(p.proofs, ALL, file);
+    verifyGate(results(p), "pull_request");
+  }
+  assert.deepEqual(run("push", generators, { ref: "refs/tags/v5.0.0" }).proofs, ALL);
+});
+
+test("the gate requires a strict Windows flag and checks it against the selected proofs", () => {
+  const needs = results(run("pull_request", ["scripts/lib/generators.mjs"]));
+  for (const windows of [undefined, false, "False", "null", "", "true"]) {
+    needs.select.outputs.windows = windows;
+    assert.throws(() => verifyGate(needs, "pull_request"));
+  }
+  const full = results(run("pull_request", ["scripts/lib/new-input.mjs"]));
+  full.select.outputs.windows = "false";
+  assert.throws(() => verifyGate(full, "pull_request"));
+});
+
 test("all root files have one full-run owner and dedicated suites follow the selected ports", () => {
   const all = linuxJobs(PORTS).flatMap(job => shardFiles(job, PORTS));
   assert.deepEqual(all.sort(), readdirSync("tests").filter(f => f.endsWith(".test.js")).map(f => "tests/" + f).sort());
@@ -205,6 +254,16 @@ test("PR merge base and push endpoints retain deletions, both rename sides and u
   assert.deepEqual(changedPaths(base, head, "pull_request", cwd), [target, "ports/warp/source"]);
   assert.deepEqual(changedPaths(base, head, "push", cwd), ["base-only", target, "ports/warp/source"]);
   assert.equal(changedPaths("0".repeat(40), head, "push", cwd), null);
+
+  const unknownPaths = ["\uFEFFexports/ui/api.md", "\uFEFFscripts/generate.mjs"];
+  for (const file of unknownPaths) {
+    const previous = git("rev-parse", "HEAD");
+    mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+    writeFileSync(path.join(cwd, file), "unknown input");
+    const paths = changedPaths(previous, commit(), "pull_request", cwd);
+    assert.deepEqual(paths, [file]);
+    assert.deepEqual(run("pull_request", paths).proofs, ALL);
+  }
 });
 
 test("push and workflow_dispatch events report matching mandatory and conditional jobs", () => {

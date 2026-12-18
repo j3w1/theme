@@ -5,6 +5,8 @@ name: ci
 
 on:
   push:
+    branches: [main, v5]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -22,6 +24,7 @@ jobs:
     outputs:
       ports: ${{ steps.plan.outputs.ports }}
       proofs: ${{ steps.plan.outputs.proofs }}
+      windows: ${{ steps.plan.outputs.windows }}
     steps:
       - &checkout
         uses: actions/checkout@v7

@@ -1,7 +1,9 @@
 # CI on v5
 
-The [workflow](../.github/workflows/ci.yml) runs on every branch push, tag
-push, pull request and manual dispatch. The [measurements](ci-measurements.md)
+The [workflow](../.github/workflows/ci.yml) runs on pushes to `main` and
+`v5`, pushes of `v*` tags, pull requests and manual dispatch. A topic branch
+with a PR into `v5` gets a PR run when its head changes.
+The [measurements](ci-measurements.md)
 explain the 180 second median target for docs and component PRs. Hosted timing
 of the new lane remains to be measured. See the [4.x inventory](ci-4x-inventory.md)
 for the D2 site cutover.
@@ -27,10 +29,10 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
 | `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
 | `ui-browser` | After `check` | Use the pinned Playwright image and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
-| `windows-port` | Any port | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
-| `windows-lockscreen` | Any port | Run the complementary `lock-screen` subset serially |
-| `windows-install` | Any port | Run Windows install, font, compatibility and setup tests serially |
-| `windows-native` | Any port | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
+| `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
+| `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
+| `windows-install` | Native Windows group selected | Run Windows install, font, compatibility and setup tests serially |
+| `windows-native` | Native Windows group selected | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
 
 ## Selection and gate
 
@@ -44,8 +46,14 @@ select every port. Changes to the contrast source or report select Telegram
 because its suite checks the report for peer-name contrast. See the [input table](ci-measurements.md#selection-inputs)
 for schema, tooling and test edges.
 
-Unknown inputs, incomplete history, manual runs and **all tags** select all
-nine ports. Every nonempty selection requires all four native Windows jobs.
+Generated documentation in `exports/token-tables/` and `exports/ui/` stays
+on core. Changes to `scripts/generate.mjs`, `scripts/lib/exports.mjs` or
+`scripts/lib/generators.mjs` select every Linux shard. These generator
+changes require the native Windows group when the same diff touches
+`ports/` or Windows-specific inputs, or an input that requires the full
+matrix. Other port selections continue to require all four native Windows
+jobs. Unknown inputs, incomplete history, manual runs and tag pushes select
+all nine ports and all four native Windows jobs.
 Shared test files run in full, including cross-port cases. The two short
 Windows CSS browser specs stay with the UI browser checks on every change.
 The regeneration step must match the clean checkout before digest checks
@@ -54,13 +62,15 @@ or port suites start. Downstream jobs check out that same revision.
 `release-gate` is the single result to require in repository settings. Only
 the cumulative pull request comparison publishes that check name. Pushes,
 tags and manual runs use `release-gate (non-PR)` and run the same gate code.
-Its `always()` job reconstructs the job list from the selected ports,
+Its `always()` job reconstructs the job list from the selected ports and the
+native Windows flag,
 checks it against the selector output and expects a result for every job.
 Only an explicitly unselected job may report skipped. Failures, cancellations,
 missing results, malformed outputs and unexpected skips fail the gate.
 
-Only superseded PR runs cancel. Every other run has a unique concurrency
-group per run and attempt. The pnpm store key includes OS, architecture,
+Runs for the same PR share a concurrency group by PR ref, so a new run
+supersedes the old one. Every other run has a unique concurrency group per
+run and attempt, including every tag run. The pnpm store key includes OS, architecture,
 runner image, Node, pnpm, event, ref type, job and dependency file hashes.
 No fallback keys, generated bytes or browser caches are used. The clean
 consumer receives the tarball from the same run via artifact.
@@ -87,7 +97,8 @@ node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
 
 The workflow uses the same selector. Its `ports` and `proofs` name the
-selected IDs and required jobs. The registry in `scripts/ci/proofs.json`
+selected IDs and required jobs. The `windows` flag covers all four native
+Windows jobs. The registry in `scripts/ci/proofs.json`
 records each command. The `conditional` list gives possible jobs by event
 and ref. Runtime checks still decide publication and Dependabot eligibility.
 
