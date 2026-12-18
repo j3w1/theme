@@ -118,7 +118,7 @@
     }
   }
 
-  .j3-button:active:not(:disabled) {
+  .j3-button:active:not(:disabled, [data-j3-press-cancelled]) {
     background-color: var(--color-action-secondary-pressed-bg);
     border-color: var(--color-border-active);
   }
@@ -136,7 +136,7 @@
     }
   }
 
-  .j3-button--primary:active:not(:disabled) {
+  .j3-button--primary:active:not(:disabled, [data-j3-press-cancelled]) {
     background-color: var(--color-action-primary-pressed-bg);
     border-color: var(--color-action-primary-border);
   }
@@ -153,7 +153,7 @@
     }
   }
 
-  .j3-button--tertiary:active:not(:disabled) {
+  .j3-button--tertiary:active:not(:disabled, [data-j3-press-cancelled]) {
     background-color: var(--color-interaction-pressed-bg);
     border-color: var(--color-border-active);
   }
@@ -172,7 +172,7 @@
     }
   }
 
-  .j3-button--danger:active:not(:disabled) {
+  .j3-button--danger:active:not(:disabled, [data-j3-press-cancelled]) {
     --_j3-ring: var(--color-action-destructive-hover-text);
     background-color: var(--color-action-destructive-pressed-bg);
     border-color: var(--color-action-destructive-border);
