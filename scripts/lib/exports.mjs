@@ -2,6 +2,7 @@
    name, version, profile and a source digest — never a timestamp or commit
    hash — so two runs on the same sources are byte-identical. */
 
+import { UI_RULES } from "./ui-rules.mjs";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
 import { sha256 } from "./fs.mjs";
@@ -159,13 +160,14 @@ export const buildCompact = ({ manifest, profileId, sourceDigest, resolved, docs
   const tag = tagFor(manifest);
   const raw = RAW(manifest, tag);
   const out = [
-    `# j3w1 UI Theme Spec — compact (${manifest.version}, profile: ${profileId})`,
+    `# ${ui.name} ${ui.version} — j3w1 UI Theme Spec — compact (${manifest.version}, profile: ${profileId})`,
     header({ manifest, profileId, sourceDigest }),
     "",
     "Read this first; it is the smallest complete statement of the approved contract.",
     `Pin a tag or commit and fetch every file at that revision (see \`agents/consume.md\`). Values marked PROPOSED are not approved.`,
     "",
     POLICY_TEXT,
+    UI_RULES,
     "## Identity",
     "",
     compactRegion(identity.body),

@@ -68,3 +68,10 @@ routes when the component pages are built.
 `exports/llms-full.txt` joins them in navigation order. Run `pnpm run generate`
 and `pnpm run check` from the repository root. The root test suite runs
 `vue-tsc` on the published Vue examples against the package source.
+
+For a shorter handoff, use `exports/ui/briefs/<id>.md`. Its matching
+`exports/ui/contracts/<id>.json` contains one catalogue record and the package
+and theme versions. Generation validates each record against
+`schemas/ui-contract.mjs` and publishes `schemas/json/ui-contract.schema.json`.
+Edit the shared reuse rules in `scripts/lib/ui-rules.mjs` and regenerate to
+update the compact reference and the llms index.
