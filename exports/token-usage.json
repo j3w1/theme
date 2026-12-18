@@ -14221,6 +14221,7 @@
           },
           "aliases": [],
           "usedByAliases": [
+            "color.v5.danger",
             "color.v5.money-out",
             "color.v5.syntax-tag"
           ],
@@ -14270,9 +14271,7 @@
             }
           },
           "aliases": [],
-          "usedByAliases": [
-            "color.v5.danger"
-          ],
+          "usedByAliases": [],
           "unmappedPorts": [
             {"port":"chatgpt","reason":"Primitive; ports consume roles, never primitives.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.primitive.ramp.red-350","line":273}},
             {"port":"claude-code","reason":"Primitive; ports consume roles, never primitives.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.primitive.ramp.red-350","line":374}},
@@ -26870,9 +26869,9 @@
         "color.v5.danger": {
           "path": "color.v5.danger",
           "group": "v5",
-          "css": "#ff6f61",
+          "css": "#f07178",
           "variable": "--color-v5-danger",
-          "description": "Theme 5.0 colour role danger aliasing ramp step red-350 (D-048).",
+          "description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
           "status": "proposed",
           "deprecated": false,
           "eligibility": {
@@ -26894,7 +26893,7 @@
             }
           },
           "aliases": [
-            "color.primitive.ramp.red-350"
+            "color.primitive.ramp.red-300"
           ],
           "usedByAliases": [],
           "unmappedPorts": [
@@ -35936,7 +35935,7 @@
         "v5.size.option-touch-height": {
           "path": "v5.size.option-touch-height",
           "group": "v5",
-          "css": "28px",
+          "css": "24px",
           "variable": "--v5-size-option-touch-height",
           "description": "Theme 5.0 size token option-touch-height (D-049).",
           "status": "proposed",
@@ -36566,7 +36565,7 @@
         "v5.size.touch-size": {
           "path": "v5.size.touch-size",
           "group": "v5",
-          "css": "44px",
+          "css": "24px",
           "variable": "--v5-size-touch-size",
           "description": "Theme 5.0 size token touch-size (D-049).",
           "status": "proposed",
@@ -47908,6 +47907,7 @@
           },
           "aliases": [],
           "usedByAliases": [
+            "color.v5.danger",
             "color.v5.money-out",
             "color.v5.syntax-tag"
           ],
@@ -47947,9 +47947,7 @@
             }
           },
           "aliases": [],
-          "usedByAliases": [
-            "color.v5.danger"
-          ],
+          "usedByAliases": [],
           "unmappedPorts": [],
           "uses": [],
           "contrast": []
@@ -56975,9 +56973,9 @@
         "color.v5.danger": {
           "path": "color.v5.danger",
           "group": "v5",
-          "css": "#ff6f61",
+          "css": "#f07178",
           "variable": "--color-v5-danger",
-          "description": "Theme 5.0 colour role danger aliasing ramp step red-350 (D-048).",
+          "description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
           "status": "proposed",
           "deprecated": false,
           "eligibility": {
@@ -56999,7 +56997,7 @@
             }
           },
           "aliases": [
-            "color.primitive.ramp.red-350"
+            "color.primitive.ramp.red-300"
           ],
           "usedByAliases": [],
           "unmappedPorts": [],
@@ -63892,7 +63890,7 @@
         "v5.size.option-touch-height": {
           "path": "v5.size.option-touch-height",
           "group": "v5",
-          "css": "28px",
+          "css": "24px",
           "variable": "--v5-size-option-touch-height",
           "description": "Theme 5.0 size token option-touch-height (D-049).",
           "status": "proposed",
@@ -64372,7 +64370,7 @@
         "v5.size.touch-size": {
           "path": "v5.size.touch-size",
           "group": "v5",
-          "css": "44px",
+          "css": "24px",
           "variable": "--v5-size-touch-size",
           "description": "Theme 5.0 size token touch-size (D-049).",
           "status": "proposed",
@@ -75518,6 +75516,7 @@
           },
           "aliases": [],
           "usedByAliases": [
+            "color.v5.danger",
             "color.v5.money-out",
             "color.v5.syntax-tag"
           ],
@@ -75557,9 +75556,7 @@
             }
           },
           "aliases": [],
-          "usedByAliases": [
-            "color.v5.danger"
-          ],
+          "usedByAliases": [],
           "unmappedPorts": [],
           "uses": [],
           "contrast": []
@@ -84668,9 +84665,9 @@
         "color.v5.danger": {
           "path": "color.v5.danger",
           "group": "v5",
-          "css": "#ff6f61",
+          "css": "#f07178",
           "variable": "--color-v5-danger",
-          "description": "Theme 5.0 colour role danger aliasing ramp step red-350 (D-048).",
+          "description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
           "status": "proposed",
           "deprecated": false,
           "eligibility": {
@@ -84692,7 +84689,7 @@
             }
           },
           "aliases": [
-            "color.primitive.ramp.red-350"
+            "color.primitive.ramp.red-300"
           ],
           "usedByAliases": [],
           "unmappedPorts": [],
@@ -91585,7 +91582,7 @@
         "v5.size.option-touch-height": {
           "path": "v5.size.option-touch-height",
           "group": "v5",
-          "css": "28px",
+          "css": "24px",
           "variable": "--v5-size-option-touch-height",
           "description": "Theme 5.0 size token option-touch-height (D-049).",
           "status": "proposed",
@@ -92065,7 +92062,7 @@
         "v5.size.touch-size": {
           "path": "v5.size.touch-size",
           "group": "v5",
-          "css": "44px",
+          "css": "24px",
           "variable": "--v5-size-touch-size",
           "description": "Theme 5.0 size token touch-size (D-049).",
           "status": "proposed",

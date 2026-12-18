@@ -1058,8 +1058,10 @@ v5 custom properties (`--wine-*`, `--rose-*`, `--red-*`, `--green-*`,
 additively inside `@layer j3.tokens` in `exports/tokens.css`.
 
 Existing approved 4.0 roles keep their approved values until the owner accepts
-this decision. Pending owner acceptance, the following approved 4.0 role values
-are proposed to move to their v5 equivalents: `color.surface.default`
+this decision. The v1.38 re-pin sets the proposed `color.v5.danger` role to the
+`red-300` ramp step, matching `color.status.danger.text` (`#f07178`).
+Pending owner acceptance, the following approved 4.0 role values are proposed
+to move to their v5 equivalents: `color.surface.default`
 (`#0d0707` → `#000000`), `color.surface.raised` (`#140b0b` → `#070303`),
 `color.surface.overlay` (`#1c1010` → `#000000`), `color.surface.accent`
 (`#3d0c0a` → `#1a0908`), `color.surface.code` (`#000000` → `#070303`),
@@ -1067,7 +1069,6 @@ are proposed to move to their v5 equivalents: `color.surface.default`
 (`#482b2b` → `#2a1a1a`), `color.interaction.hover.bg` (`#1c1010` → `#0d0707`),
 `color.interaction.selection.bg` (`#531310` → `#140808`),
 `color.interaction.text-selection.bg` (`#420f0c` → `#5a1512`),
-`color.status.danger.text` (`#f07178` → `#ff6f61`),
 `color.status.warning.text` (`#e5c07b` → `#f2c672`),
 `color.status.info.text` (`#82b4ff` → `#8ac4ff`), the `color.code.syntax.*`
 roles (moving from D-041 hues to v5 syntax roles: plain `#d8bbbe`, keyword
@@ -1103,6 +1104,16 @@ slow `240ms`, expand `80ms`, collapse `200ms`, rest delay `1000ms`, busy turn
 Point the Windows port font bindings (`ports/windows`) at `v5.type.mono` so
 Windows Terminal, Start Menu styler, and PowerToys Markdown preview use
 `Hack Nerd Font`.
+
+For the v1.38 re-pin, `option-touch-height` and `touch-size` are both
+`24px` (rule `mobile.reach`). The layered web export widens `--measure` to
+`80ch` above a 1440px viewport (rule `type.reading`), and the resolved
+measure stays `72ch`. The standalone export uses the bundle's px typography
+sizes, which correspond to the compiled mockup's rem sizes at its 13px root.
+The web mono stack uses `--font-mono`, then `--font-cjk` (starting with
+`J3 CJK`), then `monospace`. Native consumers read the expanded stack
+from `v5.type.mono`. The web link underline tracks the DPR-sensitive
+`--hair` value (rule `link.text`).
 
 Existing 4.0 `font.family.mono` (`SauceCodePro NFM`), `font.size.*`,
 `font.line-height.*`, `motion.duration.*`, and `density.comfortable.*` remain

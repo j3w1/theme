@@ -90,7 +90,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 subtle on canvas | — | text | `color.v5.subtle` #bd787d | `color.v5.canvas` #000000 | 6.15 | 4.5 | pass |
 | v5 hint on canvas | — | text | `color.v5.hint` #b06f73 | `color.v5.canvas` #000000 | 5.37 | 4.5 | pass |
 | v5 link on canvas | — | text | `color.v5.link` #f73f35 | `color.v5.canvas` #000000 | 5.72 | 4.5 | pass |
-| v5 danger on canvas | — | text | `color.v5.danger` #ff6f61 | `color.v5.canvas` #000000 | 7.70 | 4.5 | pass |
+| v5 danger on canvas | — | text | `color.v5.danger` #f07178 | `color.v5.canvas` #000000 | 7.34 | 4.5 | pass |
 | v5 bright on canvas | — | text | `color.v5.bright` #ffa2a7 | `color.v5.canvas` #000000 | 10.98 | 4.5 | pass |
 | v5 green on canvas | — | text | `color.v5.green` #82d9a0 | `color.v5.canvas` #000000 | 12.38 | 4.5 | pass |
 | v5 gold on canvas | — | text | `color.v5.gold` #f2c672 | `color.v5.canvas` #000000 | 13.10 | 4.5 | pass |
@@ -108,7 +108,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 subtle on raised | — | text | `color.v5.subtle` #bd787d | `color.v5.raised` #070303 | 6.01 | 4.5 | pass |
 | v5 hint on raised | — | text | `color.v5.hint` #b06f73 | `color.v5.raised` #070303 | 5.24 | 4.5 | pass |
 | v5 link on raised | — | text | `color.v5.link` #f73f35 | `color.v5.raised` #070303 | 5.59 | 4.5 | pass |
-| v5 danger on raised | — | text | `color.v5.danger` #ff6f61 | `color.v5.raised` #070303 | 7.52 | 4.5 | pass |
+| v5 danger on raised | — | text | `color.v5.danger` #f07178 | `color.v5.raised` #070303 | 7.17 | 4.5 | pass |
 | v5 bright on raised | — | text | `color.v5.bright` #ffa2a7 | `color.v5.raised` #070303 | 10.73 | 4.5 | pass |
 | v5 green on raised | — | text | `color.v5.green` #82d9a0 | `color.v5.raised` #070303 | 12.10 | 4.5 | pass |
 | v5 gold on raised | — | text | `color.v5.gold` #f2c672 | `color.v5.raised` #070303 | 12.80 | 4.5 | pass |
@@ -126,7 +126,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 subtle on hover | — | text | `color.v5.subtle` #bd787d | `color.v5.hover` #0d0707 | 5.85 | 4.5 | pass |
 | v5 hint on hover | — | text | `color.v5.hint` #b06f73 | `color.v5.hover` #0d0707 | 5.11 | 4.5 | pass |
 | v5 link on hover | — | text | `color.v5.link` #f73f35 | `color.v5.hover` #0d0707 | 5.44 | 4.5 | pass |
-| v5 danger on hover | — | text | `color.v5.danger` #ff6f61 | `color.v5.hover` #0d0707 | 7.33 | 4.5 | pass |
+| v5 danger on hover | — | text | `color.v5.danger` #f07178 | `color.v5.hover` #0d0707 | 6.98 | 4.5 | pass |
 | v5 bright on hover | — | text | `color.v5.bright` #ffa2a7 | `color.v5.hover` #0d0707 | 10.45 | 4.5 | pass |
 | v5 green on hover | — | text | `color.v5.green` #82d9a0 | `color.v5.hover` #0d0707 | 11.79 | 4.5 | pass |
 | v5 gold on hover | — | text | `color.v5.gold` #f2c672 | `color.v5.hover` #0d0707 | 12.47 | 4.5 | pass |
@@ -144,7 +144,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 subtle on selected | — | text | `color.v5.subtle` #bd787d | `color.v5.selected` #140808 | 5.76 | 4.5 | pass |
 | v5 hint on selected | — | text | `color.v5.hint` #b06f73 | `color.v5.selected` #140808 | 5.03 | 4.5 | pass |
 | v5 link on selected | — | text | `color.v5.link` #f73f35 | `color.v5.selected` #140808 | 5.35 | 4.5 | pass |
-| v5 danger on selected | — | text | `color.v5.danger` #ff6f61 | `color.v5.selected` #140808 | 7.21 | 4.5 | pass |
+| v5 danger on selected | — | text | `color.v5.danger` #f07178 | `color.v5.selected` #140808 | 6.87 | 4.5 | pass |
 | v5 bright on selected | — | text | `color.v5.bright` #ffa2a7 | `color.v5.selected` #140808 | 10.28 | 4.5 | pass |
 | v5 green on selected | — | text | `color.v5.green` #82d9a0 | `color.v5.selected` #140808 | 11.59 | 4.5 | pass |
 | v5 gold on selected | — | text | `color.v5.gold` #f2c672 | `color.v5.selected` #140808 | 12.26 | 4.5 | pass |
@@ -162,7 +162,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 subtle on message-own | — | text | `color.v5.subtle` #bd787d | `color.v5.message-own` #1a0908 | 5.66 | 4.5 | pass |
 | v5 hint on message-own | — | text | `color.v5.hint` #b06f73 | `color.v5.message-own` #1a0908 | 4.94 | 4.5 | pass |
 | v5 link on message-own | — | text | `color.v5.link` #f73f35 | `color.v5.message-own` #1a0908 | 5.26 | 4.5 | pass |
-| v5 danger on message-own | — | text | `color.v5.danger` #ff6f61 | `color.v5.message-own` #1a0908 | 7.09 | 4.5 | pass |
+| v5 danger on message-own | — | text | `color.v5.danger` #f07178 | `color.v5.message-own` #1a0908 | 6.75 | 4.5 | pass |
 | v5 bright on message-own | — | text | `color.v5.bright` #ffa2a7 | `color.v5.message-own` #1a0908 | 10.10 | 4.5 | pass |
 | v5 green on message-own | — | text | `color.v5.green` #82d9a0 | `color.v5.message-own` #1a0908 | 11.40 | 4.5 | pass |
 | v5 gold on message-own | — | text | `color.v5.gold` #f2c672 | `color.v5.message-own` #1a0908 | 12.05 | 4.5 | pass |

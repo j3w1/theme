@@ -661,7 +661,7 @@
       },
       "option-touch-height": {
         "$value": {
-          "value": 28,
+          "value": 24,
           "unit": "px"
         },
         "$description": "Theme 5.0 size token option-touch-height (D-049).",
@@ -706,7 +706,7 @@
       },
       "touch-size": {
         "$value": {
-          "value": 44,
+          "value": 24,
           "unit": "px"
         },
         "$description": "Theme 5.0 size token touch-size (D-049).",
