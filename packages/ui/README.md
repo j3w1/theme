@@ -4,11 +4,11 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 
 ## Entry points
 
-- `@j3w1/ui` — core Vue 3.5 components, `J3Provider`, `useJ3Config`, and the `J3w1UI` plugin (zero runtime dependencies; 60 KB gzip JS budget).
+- `@j3w1/ui` — core Vue 3.5 components, `J3Provider`, `useJ3Config` and the `J3w1UI` plugin (zero runtime dependencies, 60 KB gzip JS budget). Peer dependency — `vue` (required).
 - `@j3w1/ui/styles.css` — layered token, base, and component styles.
 - `@j3w1/ui/tokens.css` — design token custom properties only.
-- `@j3w1/ui/code` — optional syntax-highlighting subpath backed by the optional `shiki` peer dependency, with plain-text fallback for `"text"`, unknown languages, or installs without Shiki.
-- `@j3w1/ui/documents` — reserved for PDF viewing with the optional PDF.js peer (`pdfjs-dist`). This alpha exports no viewer yet.
+- `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki. Peer dependency — `shiki` (optional).
+- `@j3w1/ui/documents` — reserved for PDF.js viewing. This alpha exports no viewer yet. Peer dependency — `pdfjs-dist` (optional).
 - `@j3w1/ui/docs` — reserved for the documentation theme. This alpha exports no theme yet.
 
 ## Usage
