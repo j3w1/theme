@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, provide, ref } from "vue";
 import { J3_CONFIG_KEY, useJ3Config, type ResolvedJ3Config } from "../config";
-import type { J3ProviderProps, J3ProviderSlots } from "../metadata/provider";
+import type { J3ProviderProps } from "../metadata/provider";
 
 export type { J3ProviderProps } from "../metadata/provider";
 
@@ -13,7 +13,6 @@ const props = withDefaults(defineProps<J3ProviderProps>(), {
   locale: undefined,
   dev: undefined,
 });
-defineSlots<J3ProviderSlots>();
 const parent = useJ3Config();
 
 const resolved = computed<ResolvedJ3Config>(() => ({

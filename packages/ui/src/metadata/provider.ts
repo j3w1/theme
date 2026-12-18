@@ -1,9 +1,14 @@
-import type { J3Config, ResolvedJ3Config } from "../config";
+import type { J3Motion, J3Selectable, ResolvedJ3Config } from "../config";
 import type { ComponentMetadata } from "./component";
 
-export type J3ProviderProps = J3Config;
+export interface J3ProviderProps {
+  selectable?: J3Selectable;
+  motion?: J3Motion;
+  locale?: string;
+  dev?: boolean;
+}
 
-export interface J3ProviderSlots {
+interface J3ProviderSlots {
   default?(): unknown;
 }
 

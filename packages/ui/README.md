@@ -23,8 +23,8 @@ createApp(App).use(J3w1UI).mount("#app");
 ## Public API metadata
 
 Add a typed record in `src/metadata/` when adding a public component. Share
-its prop, slot, and event types with the Vue component, and use the same
-defaults in the runtime and the record. Register the record in
+its declared Vue API types and use the same defaults in the runtime and
+the record. Register the record in
 `scripts/lib/ui-metadata.mjs` from the repository root.
 
 Run `pnpm run generate` to refresh `exports/ui/components.json`. It gives

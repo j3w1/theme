@@ -11,7 +11,7 @@ export interface J3ButtonProps {
   selectable?: J3Selectable;
 }
 
-export interface J3ButtonSlots {
+interface J3ButtonSlots {
   default?(): unknown;
 }
 
