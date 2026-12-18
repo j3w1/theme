@@ -104,9 +104,11 @@ export const tokensGenerator = {
     }
     const json = { schemaVersion: 1, theme: manifest.name, version: manifest.version, tokenFormat: manifest.tokenFormat.spec, defaultProfile: defaultId, release: releaseOf(manifest.version), profiles: resolved };
     const resolvedText = stableJson(json);
-    context.tokenDigest = sha256(resolvedText);
+    const digest = sha256(resolvedText);
+    const tables = buildTokenTables(json, digest);
+    context.tokenDigest = digest;
     await write("exports/tokens.resolved.json", resolvedText, { check, changed, files });
-    await write("exports/token-tables/default.md", buildTokenTables(json, context.tokenDigest), { check, changed, files });
+    await write("exports/token-tables/default.md", tables, { check, changed, files });
     const css = buildCss({ profiles, defaultId });
     await write("exports/tokens.css", css, { check, changed, files });
     await write("site/src/styles/tokens.generated.css", `${css}\n${buildDensityCss(profiles.get(defaultId))}`, { check, changed, files });

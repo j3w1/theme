@@ -13,6 +13,7 @@
    is not a complete regeneration: the digests are stale until a full run. */
 
 import { validateAll } from "./lib/validators.mjs";
+import { preflightTokenTables } from "./lib/exports.mjs";
 import { GENERATORS } from "./lib/generators.mjs";
 import { PORT_EMITTERS } from "./lib/port-artifacts.mjs";
 
@@ -24,6 +25,7 @@ try {
   // Generation can rebuild absent artifacts; validation and --check still
   // require them. All source manifests, paths and mappings are validated.
   context = await validateAll({ requirePortArtifacts: check, generatedPortFormats: Object.keys(PORT_EMITTERS) });
+  preflightTokenTables(context);
 } catch (error) {
   console.error(error.message);
   process.exit(1);

@@ -4,7 +4,7 @@
 
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
 import { sha256 } from "./fs.mjs";
-import { cssVar, extensionOf, toCss, statusOf } from "./tokens.mjs";
+import { cssVar, extensionOf, toCss, toResolvedExport, statusOf } from "./tokens.mjs";
 import { anchorFor, siteAnchor } from "./anchors.mjs";
 import { sections, splitVariants } from "./spec.mjs";
 import { portDownloadPath } from "./port-presentation.mjs";
@@ -359,6 +359,22 @@ export const demoVariantsOf = (component) => (component.demo ? [...splitVariants
 
 export { sections };
 
+const tokenTableRoles = (tokens) => {
+  const roles = Object.entries(tokens).filter(([, token]) =>
+    ["use", "use-and-report"].includes(token.eligibility.action));
+  for (const [path, token] of roles) {
+    if (["fontFamily", "typography"].includes(token.type) && /[\\\r\n]/.test(token.css)) {
+      throw new Error(`Unsafe token table value for ${path}: ${JSON.stringify(token.css)}`);
+    }
+  }
+  return roles;
+};
+
+export const preflightTokenTables = ({ profiles, defaultId, manifest }) => {
+  const profile = manifest.profiles.find(({ id }) => id === defaultId);
+  tokenTableRoles(toResolvedExport(profiles.get(defaultId), profile));
+};
+
 export const buildTokenTables = ({ theme, version, defaultProfile, profiles }, digest) => {
   const lines = [
     "# Default token roles", "",
@@ -366,15 +382,11 @@ export const buildTokenTables = ({ theme, version, defaultProfile, profiles }, d
     `Source: [resolved tokens](../tokens.resolved.json) (\`${digest}\`).`, "",
     POLICY_TEXT, "",
   ];
-  const roles = Object.entries(profiles[defaultProfile].tokens).filter(([, token]) =>
-    ["use", "use-and-report"].includes(token.eligibility.action));
+  const roles = tokenTableRoles(profiles[defaultProfile].tokens);
   const groups = Map.groupBy(roles, ([path]) => path.split(".").slice(0, path.startsWith("color.") ? 2 : 1).join("."));
   for (const [group, entries] of groups) {
     lines.push(`## ${group}`, "", "| Role | CSS variable | Default value | Status | Eligibility |", "| --- | --- | --- | --- | --- |");
     for (const [path, token] of entries) {
-      if (["fontFamily", "typography"].includes(token.type) && /[\\\r\n]/.test(token.css)) {
-        throw new Error(`Unsafe token table value for ${path}: ${JSON.stringify(token.css)}`);
-      }
       const fence = "`".repeat(1 + Math.max(0, ...Array.from(token.css.matchAll(/`+/g), ([run]) => run.length)));
       const value = token.css.replaceAll("|", "\\|");
       const padding = value.startsWith("`") || value.endsWith("`") ? " " : "";

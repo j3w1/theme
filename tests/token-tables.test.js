@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -104,3 +105,53 @@ for (const family of ["Studio \\| Pipe", "Studio \\ Mono", "Studio\nMono", "Stud
     });
   });
 }
+
+test("write-mode preflight leaves every output untouched when a font is rejected", () => {
+  // Run the CLI with in-memory writes. A stale schema exposes writes by the
+  // first generator, even when all the real artifacts are already current.
+  const fixture = async () => {
+    const fs = (await import("node:fs/promises")).default;
+    const { join } = await import("node:path");
+    const { gitFiles, readJson, repoRoot, sha256 } = await import("./scripts/lib/fs.mjs");
+    const fonts = "tokens/foundations.tokens.json";
+    const source = await readJson(fonts);
+    source.font.family.mono.$value = ["Studio \\| Pipe"];
+    const files = new Map([
+      [join(repoRoot, fonts), Buffer.from(JSON.stringify(source))],
+      [join(repoRoot, "schemas/json/theme.schema.json"), Buffer.from("{}")],
+    ]);
+    const read = fs.readFile;
+    fs.readFile = async (path, encoding) => {
+      if (!files.has(path)) return read(path, encoding);
+      const bytes = files.get(path);
+      return encoding ? bytes.toString(encoding) : bytes;
+    };
+    const outputs = gitFiles().filter((path) =>
+      /^(exports\/|schemas\/json\/|ports\/|site\/src\/styles\/tokens.generated.css$|README.md$|agents\/consume.md$)/.test(path));
+    const hashes = new Map();
+    for (const path of outputs) {
+      const full = join(repoRoot, path);
+      hashes.set(full, sha256(await fs.readFile(full)));
+    }
+    const snapshot = () => sha256(JSON.stringify([...hashes]));
+    const before = snapshot();
+    let writes = 0;
+    fs.writeFile = async (path, data) => {
+      writes++;
+      files.set(path, Buffer.from(data));
+      hashes.set(path, sha256(files.get(path)));
+    };
+    fs.unlink = async (path) => { writes++; hashes.delete(path); };
+    fs.mkdir = async () => {};
+    process.on("exit", () => console.error(JSON.stringify({ before, after: snapshot(), writes })));
+    await import("./scripts/generate.mjs");
+  };
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", `await (${fixture})();`], {
+    cwd: repoRoot, encoding: "utf8",
+  });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /Unsafe token table value for font\.family\.mono/);
+  const { before, after, writes } = JSON.parse(result.stderr.trim().split("\n").at(-1));
+  assert.equal(after, before);
+  assert.equal(writes, 0);
+});
