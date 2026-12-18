@@ -38,6 +38,8 @@ const assertTables = async (markdown, tokens) => {
 test("token tables cover exactly the usable default roles and their decision IDs", async () => {
   const resolved = await readJson("exports/tokens.resolved.json");
   const markdown = await readText(file);
+  const pkg = await readJson("packages/ui/package.json");
+  assert.ok(markdown.startsWith(`# ${pkg.name} ${pkg.version} `));
   assert.ok(markdown.includes(sha256(await readText("exports/tokens.resolved.json"))));
   await assertTables(markdown, resolved.profiles[resolved.defaultProfile].tokens);
 });

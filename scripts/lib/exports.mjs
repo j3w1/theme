@@ -2,6 +2,7 @@
    name, version, profile and a source digest — never a timestamp or commit
    hash — so two runs on the same sources are byte-identical. */
 
+import ui from "../../packages/ui/package.json" with { type: "json" };
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
 import { sha256 } from "./fs.mjs";
 import { cssVar, extensionOf, toCss, toResolvedExport, statusOf } from "./tokens.mjs";
@@ -375,10 +376,10 @@ export const preflightTokenTables = ({ profiles, defaultId, manifest }) => {
   tokenTableRoles(toResolvedExport(profiles.get(defaultId), profile));
 };
 
-export const buildTokenTables = ({ theme, version, defaultProfile, profiles }, digest) => {
+export const buildTokenTables = ({ version, defaultProfile, profiles }, digest) => {
   const lines = [
-    "# Default token roles", "",
-    `${theme} ${version} · Profile \`${defaultProfile}\``, "",
+    `# ${ui.name} ${ui.version} — Default token roles`, "",
+    `Theme ${version} · Profile \`${defaultProfile}\``, "",
     `Source: [resolved tokens](../tokens.resolved.json) (\`${digest}\`).`, "",
     POLICY_TEXT, "",
   ];

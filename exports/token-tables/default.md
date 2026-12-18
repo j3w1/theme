@@ -1,6 +1,6 @@
-# Default token roles
+# @j3w1/ui 5.0.0-alpha.0 — Default token roles
 
-j3w1-theme 4.0.0 · Profile `default`
+Theme 4.0.0 · Profile `default`
 
 Source: [resolved tokens](../tokens.resolved.json) (`sha256-0zWz4D0WQmNsrhd/05/vNtbPlZI46z8E1S0C9zhVWdA=`).
 

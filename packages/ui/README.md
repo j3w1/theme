@@ -33,3 +33,7 @@ documentation generators the component name, package import, props, slots,
 events, and exposed methods. Prop defaults are literal values when provided.
 An inherited prop carries a fallback for use when there is no enclosing
 provider. Payload and method parameter lists follow declaration order.
+
+Both outputs identify the UI package and its version from `packages/ui/package.json`.
+In the catalogue, `package.version` identifies the UI release and the top-level
+`version` identifies the theme specification.
