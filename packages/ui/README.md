@@ -8,6 +8,8 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 - `@j3w1/ui/styles.css` — layered token, base, and component styles.
 - `@j3w1/ui/tokens.css` — design token custom properties only.
 - `@j3w1/ui/code` — optional syntax-highlighting subpath backed by the optional `shiki` peer dependency, with plain-text fallback for `"text"`, unknown languages, or installs without Shiki.
+- `@j3w1/ui/documents` — reserved for PDF viewing with the optional PDF.js peer (`pdfjs-dist`). This alpha exports no viewer yet.
+- `@j3w1/ui/docs` — reserved for the documentation theme. This alpha exports no theme yet.
 
 ## Usage
 
