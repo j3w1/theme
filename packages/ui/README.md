@@ -31,6 +31,19 @@ import App from "./App.vue";
 createApp(App).use(J3w1UI).mount("#app");
 ```
 
+The plugin accepts a second argument for app-wide settings. A nested
+`J3Provider` inherits settings it does not override. Icon names map to Vue
+components. Pass an explicit time zone when server and client hosts differ.
+
+```ts
+app.use(J3w1UI, {
+  locale: "es-PE",
+  timeZone: "America/Lima",
+  motion: "reduce",
+  icons: { save: SaveIcon },
+});
+```
+
 ## Public API metadata
 
 Add a typed record in `src/metadata/` when adding a public component. Share
