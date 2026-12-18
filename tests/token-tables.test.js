@@ -11,6 +11,7 @@ import { eligibilityText } from "../scripts/lib/eligibility.mjs";
 import { readJson, readText, repoRoot, sha256 } from "../scripts/lib/fs.mjs";
 import { tokensGenerator } from "../scripts/lib/generators.mjs";
 import { cssVar, loadProfiles } from "../scripts/lib/tokens.mjs";
+import { validateTokens } from "../scripts/lib/validators.mjs";
 
 const file = "exports/token-tables/default.md";
 const processor = await createMarkdownProcessor();
@@ -87,3 +88,19 @@ test("the token generator reports a retired table even when its bytes are valid"
   assert.deepEqual(result.orphans, [`${dir}/${retired}`]);
   await fs.access(join(fixture, retired));
 });
+
+for (const family of ["Studio \\| Pipe", "Studio \\ Mono", "Studio\nMono", "Studio\rMono"]) {
+  test(`token tables reject an unsafe font family ${JSON.stringify(family)} with its role and value`, async (t) => {
+    const manifest = await readJson("theme.json");
+    const source = "tokens/foundations.tokens.json";
+    const foundations = await readJson(source);
+    foundations.font.family.mono.$value = [family];
+    const readFile = fs.readFile;
+    t.mock.method(fs, "readFile", async (path, options) =>
+      path === join(repoRoot, source) ? JSON.stringify(foundations) : readFile(path, options));
+    const { profiles, defaultId } = await validateTokens({ manifest });
+    await assert.rejects(tokensGenerator.run({ manifest, profiles, defaultId, check: true }), {
+      message: `Unsafe token table value for font.family.mono: ${JSON.stringify(`"${family}"`)}`,
+    });
+  });
+}

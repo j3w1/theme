@@ -372,6 +372,9 @@ export const buildTokenTables = ({ theme, version, defaultProfile, profiles }, d
   for (const [group, entries] of groups) {
     lines.push(`## ${group}`, "", "| Role | CSS variable | Default value | Status | Eligibility |", "| --- | --- | --- | --- | --- |");
     for (const [path, token] of entries) {
+      if (["fontFamily", "typography"].includes(token.type) && /[\\\r\n]/.test(token.css)) {
+        throw new Error(`Unsafe token table value for ${path}: ${JSON.stringify(token.css)}`);
+      }
       const fence = "`".repeat(1 + Math.max(0, ...Array.from(token.css.matchAll(/`+/g), ([run]) => run.length)));
       const value = token.css.replaceAll("|", "\\|");
       const padding = value.startsWith("`") || value.endsWith("`") ? " " : "";
