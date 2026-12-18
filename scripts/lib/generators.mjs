@@ -5,6 +5,8 @@
    listed so the digests generator can hash them and orphan detection can
    prune what no generator claims. */
 
+import { promises as fs } from "node:fs";
+import { join } from "node:path";
 import { z } from "zod";
 import { formSchema } from "../../schemas/form-schema.mjs";
 import { patternExportSchema } from "../../schemas/pattern.mjs";
@@ -12,7 +14,7 @@ import { patternGenerator } from "./patterns.mjs";
 import { evidenceSchema } from "../../schemas/evidence.mjs";
 import { eligibilitySchema } from "../../schemas/eligibility.mjs";
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
-import { digestMap, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
+import { repoRoot, digestMap, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
 import { buildCss, buildDensityCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
@@ -258,6 +260,9 @@ export const readmeGenerator = {
     const { manifest, components, profiles, defaultId, check } = context;
     const changed = [];
     const files = ["README.md"];
+    const guide = async (file, policy) => Buffer.from(applyUiRules(await fs.readFile(join(repoRoot, file), "utf8"), policy));
+    const consume = await guide("agents/consume.md", POLICY_TEXT);
+    const instructions = await guide("AGENTS.md");
     const coverage = context.coverage ?? (await coverageOf(components));
     const ports = context.ports ?? (await validatePorts());
     let readme = await readText("README.md");
@@ -303,9 +308,8 @@ export const readmeGenerator = {
       files.push(notes);
       if (await writeOrCheck(notes, table, { check })) changed.push(notes);
     }
-    const consume = replaceMarkerBlock(await readText("agents/consume.md"), "eligibility", POLICY_TEXT);
-    await write("agents/consume.md", applyUiRules(consume), { check, changed, files });
-    await write("AGENTS.md", applyUiRules(await readText("AGENTS.md")), { check, changed, files });
+    await write("agents/consume.md", consume, { check, changed, files });
+    await write("AGENTS.md", instructions, { check, changed, files });
     if (await writeOrCheck("README.md", readme, { check })) changed.push("README.md");
     return { files, changed };
   },
