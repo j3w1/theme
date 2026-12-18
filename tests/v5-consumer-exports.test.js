@@ -97,7 +97,10 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
   assert.deepEqual(mono.value, ["Hack Nerd Font", "Hack Nerd Font Mono", ...cjk, "monospace"]);
   for (const [name, token] of Object.entries(tokens)) {
     if (/^(color\.(v5|primitive\.(ramp|brand))|v5)\./.test(name)) {
-      assert.equal(token.status, "proposed", name);
+      assert.equal(token.status, "approved", name);
+      assert.equal(token.decisionId, name.startsWith("color.") ? "D-048" : "D-049", name);
+      assert.equal(token.eligibility.action, name.startsWith("color.primitive.") ? "blocked" : "use", name);
+      assert.deepEqual(token.eligibility.decisionIds, [], name);
     }
   }
 
@@ -113,4 +116,17 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
   keys(artifact, "digest install path source");
   assert.equal(artifact.source, "ports/windows/dist/windows-settings.json");
   assert.equal(artifact.digest, await sha256File(path.join(repoRoot, artifact.source)));
+});
+
+test("proposed roles remain ineligible for unconditional use after v5 approval", async () => {
+  const { profiles } = await readJson("exports/tokens.resolved.json");
+  const backdrop = profiles.default.tokens["color.surface.backdrop"];
+  assert.equal(backdrop.status, "proposed");
+  assert.equal(backdrop.eligibility.action, "use-and-report");
+  assert.deepEqual(backdrop.eligibility.decisionIds, ["D-008"]);
+
+  const string = profiles.extended.tokens["color.code.syntax.string"];
+  assert.equal(string.status, "proposed");
+  assert.equal(string.eligibility.action, "blocked");
+  assert.deepEqual(string.eligibility.decisionIds, ["D-001"]);
 });

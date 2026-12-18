@@ -2412,7 +2412,7 @@
           "$description": "Theme 5.0 tone ramp step wine-0 (#000000).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2438,7 +2438,7 @@
           "$description": "Theme 5.0 tone ramp step wine-50 (#070303).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2464,7 +2464,7 @@
           "$description": "Theme 5.0 tone ramp step wine-100 (#0d0707).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2490,7 +2490,7 @@
           "$description": "Theme 5.0 tone ramp step wine-150 (#140808).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2516,7 +2516,7 @@
           "$description": "Theme 5.0 tone ramp step wine-200 (#1a0908).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2542,7 +2542,7 @@
           "$description": "Theme 5.0 tone ramp step wine-250 (#1a1010).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2568,7 +2568,7 @@
           "$description": "Theme 5.0 tone ramp step wine-300 (#241414).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2594,7 +2594,7 @@
           "$description": "Theme 5.0 tone ramp step wine-350 (#2a1a1a).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2620,7 +2620,7 @@
           "$description": "Theme 5.0 tone ramp step wine-375 (#3a1110).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2646,7 +2646,7 @@
           "$description": "Theme 5.0 tone ramp step wine-400 (#420f0c).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2672,7 +2672,7 @@
           "$description": "Theme 5.0 tone ramp step wine-425 (#4a1614).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2698,7 +2698,7 @@
           "$description": "Theme 5.0 tone ramp step wine-450 (#5a1512).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2724,7 +2724,7 @@
           "$description": "Theme 5.0 tone ramp step wine-500 (#482b2b).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2750,7 +2750,7 @@
           "$description": "Theme 5.0 tone ramp step wine-550 (#6a1c1a).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2776,7 +2776,7 @@
           "$description": "Theme 5.0 tone ramp step wine-600 (#7d1310).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2802,7 +2802,7 @@
           "$description": "Theme 5.0 tone ramp step wine-625 (#7a201d).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2828,7 +2828,7 @@
           "$description": "Theme 5.0 tone ramp step wine-650 (#6b2a28).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2854,7 +2854,7 @@
           "$description": "Theme 5.0 tone ramp step wine-700 (#911410).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2880,7 +2880,7 @@
           "$description": "Theme 5.0 tone ramp step wine-750 (#9e231f).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2906,7 +2906,7 @@
           "$description": "Theme 5.0 tone ramp step rose-0 (#210f11).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2932,7 +2932,7 @@
           "$description": "Theme 5.0 tone ramp step rose-50 (#553035).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2958,7 +2958,7 @@
           "$description": "Theme 5.0 tone ramp step rose-100 (#986f72).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -2984,7 +2984,7 @@
           "$description": "Theme 5.0 tone ramp step rose-150 (#b06f73).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3010,7 +3010,7 @@
           "$description": "Theme 5.0 tone ramp step rose-200 (#bd787d).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3036,7 +3036,7 @@
           "$description": "Theme 5.0 tone ramp step rose-250 (#ff5e73).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3062,7 +3062,7 @@
           "$description": "Theme 5.0 tone ramp step rose-300 (#d4868b).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3088,7 +3088,7 @@
           "$description": "Theme 5.0 tone ramp step rose-350 (#e99499).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3114,7 +3114,7 @@
           "$description": "Theme 5.0 tone ramp step rose-400 (#ff8a96).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3140,7 +3140,7 @@
           "$description": "Theme 5.0 tone ramp step rose-450 (#d8bbbe).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3166,7 +3166,7 @@
           "$description": "Theme 5.0 tone ramp step rose-500 (#ffa2a7).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3192,7 +3192,7 @@
           "$description": "Theme 5.0 tone ramp step rose-550 (#ffc9cc).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3218,7 +3218,7 @@
           "$description": "Theme 5.0 tone ramp step rose-600 (#f4eeee).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3244,7 +3244,7 @@
           "$description": "Theme 5.0 tone ramp step red-0 (#230b0a).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3270,7 +3270,7 @@
           "$description": "Theme 5.0 tone ramp step red-50 (#3d100f).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3296,7 +3296,7 @@
           "$description": "Theme 5.0 tone ramp step red-75 (#3d1412).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3322,7 +3322,7 @@
           "$description": "Theme 5.0 tone ramp step red-100 (#701713).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3348,7 +3348,7 @@
           "$description": "Theme 5.0 tone ramp step red-150 (#c81a1a).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3374,7 +3374,7 @@
           "$description": "Theme 5.0 tone ramp step red-200 (#e53935).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3400,7 +3400,7 @@
           "$description": "Theme 5.0 tone ramp step red-250 (#f73f35).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3426,7 +3426,7 @@
           "$description": "Theme 5.0 tone ramp step red-300 (#f07178).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3452,7 +3452,7 @@
           "$description": "Theme 5.0 tone ramp step red-350 (#ff6f61).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3478,7 +3478,7 @@
           "$description": "Theme 5.0 tone ramp step red-400 (#ffacac).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3504,7 +3504,7 @@
           "$description": "Theme 5.0 tone ramp step red-600 (#c8322b).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3530,7 +3530,7 @@
           "$description": "Theme 5.0 tone ramp step green-0 (#07160d).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3556,7 +3556,7 @@
           "$description": "Theme 5.0 tone ramp step green-25 (#0f2a17).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3582,7 +3582,7 @@
           "$description": "Theme 5.0 tone ramp step green-50 (#164527).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3608,7 +3608,7 @@
           "$description": "Theme 5.0 tone ramp step green-100 (#175232).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3634,7 +3634,7 @@
           "$description": "Theme 5.0 tone ramp step green-150 (#6fd698).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3660,7 +3660,7 @@
           "$description": "Theme 5.0 tone ramp step green-200 (#82d9a0).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3686,7 +3686,7 @@
           "$description": "Theme 5.0 tone ramp step green-250 (#7ee3a8).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3712,7 +3712,7 @@
           "$description": "Theme 5.0 tone ramp step gold-0 (#191304).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3738,7 +3738,7 @@
           "$description": "Theme 5.0 tone ramp step gold-25 (#2a2210).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3764,7 +3764,7 @@
           "$description": "Theme 5.0 tone ramp step gold-50 (#503b10).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3790,7 +3790,7 @@
           "$description": "Theme 5.0 tone ramp step gold-100 (#674907).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3816,7 +3816,7 @@
           "$description": "Theme 5.0 tone ramp step gold-150 (#d8aa4d).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3842,7 +3842,7 @@
           "$description": "Theme 5.0 tone ramp step gold-175 (#e5c07b).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3868,7 +3868,7 @@
           "$description": "Theme 5.0 tone ramp step gold-200 (#f2c672).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3894,7 +3894,7 @@
           "$description": "Theme 5.0 tone ramp step violet-0 (#160e20).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3920,7 +3920,7 @@
           "$description": "Theme 5.0 tone ramp step violet-50 (#402b55).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3946,7 +3946,7 @@
           "$description": "Theme 5.0 tone ramp step violet-100 (#57327e).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3972,7 +3972,7 @@
           "$description": "Theme 5.0 tone ramp step violet-150 (#e2afff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -3998,7 +3998,7 @@
           "$description": "Theme 5.0 tone ramp step violet-200 (#d9a6ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4024,7 +4024,7 @@
           "$description": "Theme 5.0 tone ramp step sky-0 (#08121e).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4050,7 +4050,7 @@
           "$description": "Theme 5.0 tone ramp step sky-50 (#1e365a).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4076,7 +4076,7 @@
           "$description": "Theme 5.0 tone ramp step sky-100 (#214978).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4102,7 +4102,7 @@
           "$description": "Theme 5.0 tone ramp step sky-150 (#7db4f9).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4128,7 +4128,7 @@
           "$description": "Theme 5.0 tone ramp step sky-200 (#82b4ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4154,7 +4154,7 @@
           "$description": "Theme 5.0 tone ramp step sky-225 (#8ac4ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4183,7 +4183,7 @@
           "$description": "Theme 5.0 platform brand identity colour wechat (#07c160).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4209,7 +4209,7 @@
           "$description": "Theme 5.0 platform brand identity colour taobao (#fc6420).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4235,7 +4235,7 @@
           "$description": "Theme 5.0 platform brand identity colour 1688-brand (#ff4000).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4261,7 +4261,7 @@
           "$description": "Theme 5.0 platform brand identity colour whatsapp (#25d366).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4287,7 +4287,7 @@
           "$description": "Theme 5.0 platform brand identity colour tmall (#ff0036).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4313,7 +4313,7 @@
           "$description": "Theme 5.0 platform brand identity colour alipay (#1677ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4339,7 +4339,7 @@
           "$description": "Theme 5.0 platform brand identity colour facebook (#0866ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4365,7 +4365,7 @@
           "$description": "Theme 5.0 platform brand identity colour instagram (#e4405f).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4391,7 +4391,7 @@
           "$description": "Theme 5.0 platform brand identity colour tiktok (#fe2c55).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4417,7 +4417,7 @@
           "$description": "Theme 5.0 platform brand identity colour xiaohongshu (#ff2442).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4443,7 +4443,7 @@
           "$description": "Theme 5.0 platform brand identity colour pinduoduo (#e02e24).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4469,7 +4469,7 @@
           "$description": "Theme 5.0 platform brand identity colour jd (#e1251b).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4495,7 +4495,7 @@
           "$description": "Theme 5.0 platform brand identity colour telegram (#26a5e4).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
@@ -4521,7 +4521,7 @@
           "$description": "Theme 5.0 platform brand identity colour yape (#742284).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "origin": {
                 "kind": "derived",
                 "ref": "spec/decisions.md#d-048",
