@@ -20,5 +20,5 @@ it("keeps icon and selection scopes local to concurrent server renders", async (
   expect(second).toContain("<path");
   expect(second).toContain('data-j3-selectable="false"');
   expect(second).toContain('data-j3-motion="reduce"');
-  expect(second).toContain('<code data-j3-selectable="all">123</code>');
+  expect(second).toContain('<code class="j3-selectable" data-j3-selectable="all">123</code>');
 });

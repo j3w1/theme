@@ -36,7 +36,8 @@
       "--color-icon-default",
       "--color-text-bright",
       "--color-text-muted",
-      "--density-icon"
+      "--density-icon",
+      "--icon-stroke"
     ],
     "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
     "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. Selection follows the provider and defaults to off for chrome.",

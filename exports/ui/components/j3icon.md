@@ -44,3 +44,4 @@ Import from `@j3w1/ui`.
 - `--color-text-bright`
 - `--color-text-muted`
 - `--density-icon`
+- `--icon-stroke`

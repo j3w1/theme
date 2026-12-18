@@ -1,4 +1,4 @@
-import { computed, inject, type Component, type ComputedRef, type ObjectDirective, type InjectionKey } from "vue";
+import { computed, inject, type Component, type ComputedRef, type DirectiveBinding, type ObjectDirective, type InjectionKey } from "vue";
 import { DEFAULT_J3_CONFIG } from "./metadata/provider";
 
 export { DEFAULT_J3_CONFIG };
@@ -53,8 +53,13 @@ export function useSelectable(role: "content" | "chrome" = "content", override?:
   return computed(() => override?.() ?? scope?.value ?? (role === "content"));
 }
 
+function applySelection(el: HTMLElement, { value }: DirectiveBinding<J3Selectable>) {
+  el.classList.add("j3-selectable");
+  el.dataset.j3Selectable = String(value ?? true);
+}
+
 export const vJ3Selectable: ObjectDirective<HTMLElement, J3Selectable> = {
-  mounted(el, { value }) { el.dataset.j3Selectable = String(value); },
-  updated(el, { value }) { el.dataset.j3Selectable = String(value); },
-  getSSRProps({ value }) { return { "data-j3-selectable": String(value) }; },
+  mounted: applySelection,
+  updated: applySelection,
+  getSSRProps({ value }) { return { class: "j3-selectable", "data-j3-selectable": String(value ?? true) }; },
 };

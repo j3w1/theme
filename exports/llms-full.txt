@@ -105,6 +105,7 @@ Import from `@j3w1/ui`.
 - `--color-text-bright`
 - `--color-text-muted`
 - `--density-icon`
+- `--icon-stroke`
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Button
 

@@ -93,3 +93,20 @@ it("updates directive selection on a live element", async () => {
   expect(wrapper.attributes("data-j3-selectable")).toBe("all");
   wrapper.unmount();
 });
+
+it("scopes a bare selection directive without replacing the consumer class", () => {
+  const wrapper = mount(defineComponent({
+    setup: () => () => withDirectives(h("code", { class: "example" }), [[vJ3Selectable]]),
+  }));
+  expect(wrapper.classes()).toEqual(["example", "j3-selectable"]);
+  expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+  wrapper.unmount();
+});
+
+it("emits the same selection class and attribute as server rendering", () => {
+  const wrapper = mount(defineComponent({
+    setup: () => () => withDirectives(h("code", "123"), [[vJ3Selectable, "all"]]),
+  }));
+  expect(wrapper.element.outerHTML).toBe('<code class="j3-selectable" data-j3-selectable="all">123</code>');
+  wrapper.unmount();
+});
