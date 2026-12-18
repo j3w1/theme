@@ -84,12 +84,14 @@ export default defineConfig({
       entry: {
         index: path.resolve(pkgRoot, "src/index.ts"),
         code: path.resolve(pkgRoot, "src/code.ts"),
+        documents: path.resolve(pkgRoot, "src/documents.ts"),
+        docs: path.resolve(pkgRoot, "src/docs.ts"),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
-      external: ["vue", "shiki", /^shiki\//],
+      external: ["vue", /^pdfjs-dist(?:\/|$)/, "shiki", /^shiki\//],
     },
   },
 });
