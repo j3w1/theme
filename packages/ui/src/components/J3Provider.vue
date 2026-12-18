@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, provide, ref } from "vue";
-import { J3_CONFIG_KEY, useJ3Config, type J3Motion, type J3Selectable, type ResolvedJ3Config } from "../config";
+import { J3_CONFIG_KEY, useJ3Config, type ResolvedJ3Config } from "../config";
+import type { J3ProviderProps, J3ProviderSlots } from "../metadata/provider";
 
-export interface J3ProviderProps {
-  selectable?: J3Selectable;
-  motion?: J3Motion;
-  locale?: string;
-  dev?: boolean;
-}
+export type { J3ProviderProps } from "../metadata/provider";
 
 // Preserve `undefined` for omitted Boolean-like props so Vue's runtime Boolean
 // coercion does not turn omitted `selectable` or `dev` into `false`.
@@ -17,6 +13,7 @@ const props = withDefaults(defineProps<J3ProviderProps>(), {
   locale: undefined,
   dev: undefined,
 });
+defineSlots<J3ProviderSlots>();
 const parent = useJ3Config();
 
 const resolved = computed<ResolvedJ3Config>(() => ({

@@ -1,26 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useJ3Config, type J3Selectable } from "../config";
+import { buttonDefaults, type J3ButtonEvents, type J3ButtonProps, type J3ButtonSlots } from "../metadata/button";
 
-export type J3ButtonVariant = "primary" | "secondary" | "tertiary" | "danger";
+export type { J3ButtonProps, J3ButtonVariant } from "../metadata/button";
 
-export interface J3ButtonProps {
-  variant?: J3ButtonVariant;
-  type?: "button" | "submit" | "reset";
-  disabled?: boolean;
-  selectable?: J3Selectable;
-}
-
-const props = withDefaults(defineProps<J3ButtonProps>(), {
-  variant: "secondary",
-  type: "button",
-  disabled: false,
-  selectable: undefined,
-});
-
-const emit = defineEmits<{
-  click: [event: MouseEvent];
-}>();
+const props = withDefaults(defineProps<J3ButtonProps>(), buttonDefaults);
+const emit = defineEmits<J3ButtonEvents>();
+defineSlots<J3ButtonSlots>();
 
 const config = useJ3Config();
 const effectiveSelectable = computed<J3Selectable>(() => props.selectable ?? config.value.selectable);

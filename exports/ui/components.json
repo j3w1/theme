@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "version": "4.0.0",
+  "components": [
+    {
+      "name": "J3Button",
+      "import": "@j3w1/ui",
+      "props": {
+        "variant": {
+          "required": false,
+          "type": "\"primary\" | \"secondary\" | \"tertiary\" | \"danger\"",
+          "default": "secondary"
+        },
+        "type": {
+          "required": false,
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "default": "button"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "inherits": true,
+          "fallback": true
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        }
+      },
+      "events": {
+        "click": {
+          "payload": [
+            "event: MouseEvent"
+          ]
+        }
+      },
+      "methods": {}
+    },
+    {
+      "name": "J3Provider",
+      "import": "@j3w1/ui",
+      "props": {
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "inherits": true,
+          "fallback": true
+        },
+        "motion": {
+          "required": false,
+          "type": "\"auto\" | \"reduce\"",
+          "inherits": true,
+          "fallback": "auto"
+        },
+        "locale": {
+          "required": false,
+          "type": "string",
+          "inherits": true,
+          "fallback": "en"
+        },
+        "dev": {
+          "required": false,
+          "type": "boolean",
+          "inherits": true,
+          "fallback": false
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {}
+    }
+  ]
+}
