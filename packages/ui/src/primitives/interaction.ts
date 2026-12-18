@@ -12,6 +12,12 @@ export function useIcon(name: () => string) {
   });
 }
 
+export function returnFocus(target: HTMLElement | null | undefined) {
+  if (target?.isConnected && !target.matches(":disabled, [inert], [inert] *")) {
+    target.focus({ preventScroll: true });
+  }
+}
+
 // Native :active supplies the paint and click owns activation. The attribute
 // only suppresses a touch press after a scroll or cancellation.
 export function usePress(target: Target) {
