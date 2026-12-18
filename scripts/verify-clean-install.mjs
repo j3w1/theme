@@ -94,6 +94,15 @@ function verifyTarballContract(tarball) {
   assert.equal(pkg.exports?.["./styles.css"], "./dist/styles.css", "./styles.css subpath export must exist");
   assert.equal(pkg.exports?.["./tokens.css"], "./dist/tokens.css", "./tokens.css subpath export must exist");
 
+  for (const name of ["documents", "docs"]) {
+    const entry = pkg.exports[`./${name}`];
+    for (const [condition, extension] of [["types", "d.ts"], ["import", "js"]]) {
+      const file = `dist/${name}.${extension}`;
+      assert.equal(entry[condition], `./${file}`);
+      readTarEntry(tarball, `package/${file}`);
+    }
+  }
+
   const coreJs = readTarEntry(tarball, "package/dist/index.js");
   const gzipped = gzipSync(coreJs, { level: 9 });
   assert.ok(
@@ -274,6 +283,8 @@ export function renderProviderSlot(provider: InstanceType<typeof J3Provider>) {
     "src/verify-code-fallback.mjs",
     `import assert from "node:assert/strict";
 import { highlightCode, isShikiAvailable } from "@j3w1/ui/code";
+import "@j3w1/ui/documents";
+import "@j3w1/ui/docs";
 
 assert.equal(await isShikiAvailable(), false, "shiki is not installed in the clean consumer app");
 const code = await highlightCode("const ok = true;", "ts");

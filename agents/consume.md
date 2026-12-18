@@ -26,6 +26,24 @@ not declare your app verified. Until npm publication (an
 owner release action), use the release tarball and its published integrity
 metadata. Canonical mappings keep the lock and deviation workflow below.
 
+## Entry points
+
+- `@j3w1/ui` — Peer dependency — `vue` (required).
+- `@j3w1/ui/code` — Peer dependency — `shiki` (optional).
+- `@j3w1/ui/documents` — Peer dependency — `pdfjs-dist` (optional).
+- `@j3w1/ui/docs`
+- `@j3w1/ui/styles.css`
+- `@j3w1/ui/tokens.css`
+
+## Import descriptions
+
+- `@j3w1/ui` — core components and plugin for Vue 3.5.
+- `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki.
+- `@j3w1/ui/documents` — reserved for PDF.js viewing. This alpha exports no viewer yet.
+- `@j3w1/ui/docs` — reserved for the documentation theme. This alpha exports no theme yet.
+- `@j3w1/ui/styles.css` — layered tokens, base styles and component styles.
+- `@j3w1/ui/tokens.css` — token custom properties only.
+
 ## 0. Pin a revision first
 
 `<rev>` is a release tag (`v0.1.0`) or a full 40-character commit SHA, never
