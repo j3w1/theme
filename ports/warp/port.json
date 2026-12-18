@@ -4,7 +4,7 @@
   "displayName": "Warp theme YAML (also Orca's Import from YAML)",
   "status": "experimental",
   "themeVersion": "4.0.0",
-  "tokenDigest": "sha256-0zWz4D0WQmNsrhd/05/vNtbPlZI46z8E1S0C9zhVWdA=",
+  "tokenDigest": "sha256-bP7f1cvLZynryRcMQYuD/fGnXtdrnRKzTkRQBGBYupU=",
   "profile": "default",
   "format": "warp-yaml",
   "targetVersions": [

@@ -2001,7 +2001,7 @@
         "$description": "Theme 5.0 colour role canvas aliasing ramp step wine-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2013,7 +2013,7 @@
         "$description": "Theme 5.0 colour role surface aliasing ramp step wine-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2025,7 +2025,7 @@
         "$description": "Theme 5.0 colour role raised aliasing ramp step wine-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2037,7 +2037,7 @@
         "$description": "Theme 5.0 colour role line aliasing ramp step wine-500 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2049,7 +2049,7 @@
         "$description": "Theme 5.0 colour role muted aliasing ramp step rose-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2061,7 +2061,7 @@
         "$description": "Theme 5.0 colour role subtle aliasing ramp step rose-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2073,7 +2073,7 @@
         "$description": "Theme 5.0 colour role text aliasing ramp step rose-350 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2085,7 +2085,7 @@
         "$description": "Theme 5.0 colour role rose aliasing ramp step rose-350 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2097,7 +2097,7 @@
         "$description": "Theme 5.0 colour role bright aliasing ramp step rose-500 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2109,7 +2109,7 @@
         "$description": "Theme 5.0 colour role heading aliasing ramp step rose-600 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2121,7 +2121,7 @@
         "$description": "Theme 5.0 colour role active aliasing ramp step red-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2133,7 +2133,7 @@
         "$description": "Theme 5.0 colour role control aliasing ramp step red-150 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2145,7 +2145,7 @@
         "$description": "Theme 5.0 colour role accent aliasing ramp step red-250 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2157,7 +2157,7 @@
         "$description": "Theme 5.0 colour role select aliasing ramp step wine-400 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2169,7 +2169,7 @@
         "$description": "Theme 5.0 colour role money-in aliasing ramp step green-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2181,7 +2181,7 @@
         "$description": "Theme 5.0 colour role money-out aliasing ramp step red-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2193,7 +2193,7 @@
         "$description": "Theme 5.0 colour role money-out-fill aliasing ramp step red-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2205,7 +2205,7 @@
         "$description": "Theme 5.0 colour role money-neutral aliasing ramp step rose-600 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2217,7 +2217,7 @@
         "$description": "Theme 5.0 colour role money-note aliasing ramp step rose-150 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2229,7 +2229,7 @@
         "$description": "Theme 5.0 colour role money-label aliasing ramp step rose-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2241,7 +2241,7 @@
         "$description": "Theme 5.0 colour role green aliasing ramp step green-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2253,7 +2253,7 @@
         "$description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2265,7 +2265,7 @@
         "$description": "Theme 5.0 colour role edge aliasing ramp step rose-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2277,7 +2277,7 @@
         "$description": "Theme 5.0 colour role hover aliasing ramp step wine-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2289,7 +2289,7 @@
         "$description": "Theme 5.0 colour role primary aliasing ramp step wine-600 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2301,7 +2301,7 @@
         "$description": "Theme 5.0 colour role primary-hover aliasing ramp step wine-700 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2313,7 +2313,7 @@
         "$description": "Theme 5.0 colour role ghost-hover aliasing ramp step wine-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2325,7 +2325,7 @@
         "$description": "Theme 5.0 colour role disabled-border aliasing ramp step wine-350 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2337,7 +2337,7 @@
         "$description": "Theme 5.0 colour role thumb-expanded aliasing ramp step wine-750 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2349,7 +2349,7 @@
         "$description": "Theme 5.0 colour role thumb-indicator aliasing ramp step red-150 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2361,7 +2361,7 @@
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2373,7 +2373,7 @@
         "$description": "Theme 5.0 colour role gold aliasing ramp step gold-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2385,7 +2385,7 @@
         "$description": "Theme 5.0 colour role violet aliasing ramp step violet-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2397,7 +2397,7 @@
         "$description": "Theme 5.0 colour role ember aliasing ramp step rose-250 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2409,7 +2409,7 @@
         "$description": "Theme 5.0 colour role keyword aliasing ramp step rose-400 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2421,7 +2421,7 @@
         "$description": "Theme 5.0 colour role string aliasing ramp step green-250 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2433,7 +2433,7 @@
         "$description": "Theme 5.0 colour role cap aliasing ramp step wine-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2445,7 +2445,7 @@
         "$description": "Theme 5.0 colour role track aliasing ramp step wine-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2457,7 +2457,7 @@
         "$description": "Theme 5.0 colour role message-own aliasing ramp step wine-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2469,7 +2469,7 @@
         "$description": "Theme 5.0 brand identity colour role wechat (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2481,7 +2481,7 @@
         "$description": "Theme 5.0 brand identity colour role taobao (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2493,7 +2493,7 @@
         "$description": "Theme 5.0 brand identity colour role 1688-brand (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2505,7 +2505,7 @@
         "$description": "Theme 5.0 brand identity colour role whatsapp (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2517,7 +2517,7 @@
         "$description": "Theme 5.0 brand identity colour role tmall (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2529,7 +2529,7 @@
         "$description": "Theme 5.0 brand identity colour role alipay (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2541,7 +2541,7 @@
         "$description": "Theme 5.0 brand identity colour role facebook (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2553,7 +2553,7 @@
         "$description": "Theme 5.0 brand identity colour role instagram (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2565,7 +2565,7 @@
         "$description": "Theme 5.0 brand identity colour role tiktok (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2577,7 +2577,7 @@
         "$description": "Theme 5.0 brand identity colour role xiaohongshu (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2589,7 +2589,7 @@
         "$description": "Theme 5.0 brand identity colour role pinduoduo (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2601,7 +2601,7 @@
         "$description": "Theme 5.0 brand identity colour role jd (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2613,7 +2613,7 @@
         "$description": "Theme 5.0 brand identity colour role telegram (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2625,7 +2625,7 @@
         "$description": "Theme 5.0 brand identity colour role yape (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2637,7 +2637,7 @@
         "$description": "Theme 5.0 colour role code-surface aliasing ramp step wine-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2649,7 +2649,7 @@
         "$description": "Theme 5.0 colour role code-line aliasing ramp step wine-500 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2661,7 +2661,7 @@
         "$description": "Theme 5.0 colour role callout-warning aliasing ramp step gold-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2673,7 +2673,7 @@
         "$description": "Theme 5.0 colour role hint aliasing ramp step rose-150 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2685,7 +2685,7 @@
         "$description": "Theme 5.0 colour role link aliasing ramp step red-250 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2697,7 +2697,7 @@
         "$description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2709,7 +2709,7 @@
         "$description": "Theme 5.0 colour role panel aliasing ramp step wine-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2721,7 +2721,7 @@
         "$description": "Theme 5.0 colour role divider aliasing ramp step wine-350 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2733,7 +2733,7 @@
         "$description": "Theme 5.0 colour role hairline aliasing ramp step wine-250 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2745,7 +2745,7 @@
         "$description": "Theme 5.0 colour role structure aliasing ramp step wine-550 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2757,7 +2757,7 @@
         "$description": "Theme 5.0 colour role focus aliasing ramp step red-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2769,7 +2769,7 @@
         "$description": "Theme 5.0 colour role selection aliasing ramp step wine-450 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2781,7 +2781,7 @@
         "$description": "Theme 5.0 colour role zebra aliasing ramp step wine-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2793,7 +2793,7 @@
         "$description": "Theme 5.0 colour role frame-hover aliasing ramp step wine-650 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2805,7 +2805,7 @@
         "$description": "Theme 5.0 colour role selection-inactive aliasing ramp step wine-400 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2817,7 +2817,7 @@
         "$description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2829,7 +2829,7 @@
         "$description": "Theme 5.0 colour role status-info aliasing ramp step sky-225 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2841,7 +2841,7 @@
         "$description": "Theme 5.0 colour role status-warn aliasing ramp step gold-175 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2853,7 +2853,7 @@
         "$description": "Theme 5.0 colour role status-ok aliasing ramp step green-150 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2865,7 +2865,7 @@
         "$description": "Theme 5.0 colour role status-danger aliasing ramp step red-400 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2877,7 +2877,7 @@
         "$description": "Theme 5.0 colour role status-quiet aliasing ramp step rose-450 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2889,7 +2889,7 @@
         "$description": "Theme 5.0 colour role status-violet aliasing ramp step violet-150 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2901,7 +2901,7 @@
         "$description": "Theme 5.0 colour role diff-add aliasing ramp step green-25 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2913,7 +2913,7 @@
         "$description": "Theme 5.0 colour role diff-remove aliasing ramp step wine-375 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2925,7 +2925,7 @@
         "$description": "Theme 5.0 colour role search-hit aliasing ramp step gold-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2937,7 +2937,7 @@
         "$description": "Theme 5.0 colour role syntax-plain aliasing ramp step rose-450 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2949,7 +2949,7 @@
         "$description": "Theme 5.0 colour role syntax-keyword aliasing ramp step rose-250 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2961,7 +2961,7 @@
         "$description": "Theme 5.0 colour role syntax-property aliasing ramp step rose-500 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2973,7 +2973,7 @@
         "$description": "Theme 5.0 colour role syntax-string aliasing ramp step green-250 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2985,7 +2985,7 @@
         "$description": "Theme 5.0 colour role syntax-function aliasing ramp step sky-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -2997,7 +2997,7 @@
         "$description": "Theme 5.0 colour role syntax-number aliasing ramp step gold-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3009,7 +3009,7 @@
         "$description": "Theme 5.0 colour role syntax-type aliasing ramp step violet-200 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3021,7 +3021,7 @@
         "$description": "Theme 5.0 colour role syntax-comment aliasing ramp step rose-150 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3033,7 +3033,7 @@
         "$description": "Theme 5.0 colour role syntax-punctuation aliasing ramp step rose-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3045,7 +3045,7 @@
         "$description": "Theme 5.0 colour role green-tint aliasing ramp step green-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3057,7 +3057,7 @@
         "$description": "Theme 5.0 colour role green-line aliasing ramp step green-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3069,7 +3069,7 @@
         "$description": "Theme 5.0 colour role green-solid aliasing ramp step green-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3081,7 +3081,7 @@
         "$description": "Theme 5.0 colour role sky-tint aliasing ramp step sky-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3093,7 +3093,7 @@
         "$description": "Theme 5.0 colour role sky-line aliasing ramp step sky-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3105,7 +3105,7 @@
         "$description": "Theme 5.0 colour role sky-solid aliasing ramp step sky-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3117,7 +3117,7 @@
         "$description": "Theme 5.0 colour role gold-tint aliasing ramp step gold-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3129,7 +3129,7 @@
         "$description": "Theme 5.0 colour role gold-line aliasing ramp step gold-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3141,7 +3141,7 @@
         "$description": "Theme 5.0 colour role gold-solid aliasing ramp step gold-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3153,7 +3153,7 @@
         "$description": "Theme 5.0 colour role violet-tint aliasing ramp step violet-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3165,7 +3165,7 @@
         "$description": "Theme 5.0 colour role violet-line aliasing ramp step violet-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3177,7 +3177,7 @@
         "$description": "Theme 5.0 colour role violet-solid aliasing ramp step violet-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3189,7 +3189,7 @@
         "$description": "Theme 5.0 colour role red-tint aliasing ramp step red-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3201,7 +3201,7 @@
         "$description": "Theme 5.0 colour role red-line aliasing ramp step red-50 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3213,7 +3213,7 @@
         "$description": "Theme 5.0 colour role red-solid aliasing ramp step red-100 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3225,7 +3225,7 @@
         "$description": "Theme 5.0 colour role inline-frame aliasing ramp step red-75 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3237,7 +3237,7 @@
         "$description": "Theme 5.0 colour role divider-start aliasing ramp step wine-425 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3249,7 +3249,7 @@
         "$description": "Theme 5.0 colour role divider-accent aliasing ramp step wine-625 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3261,7 +3261,7 @@
         "$description": "Theme 5.0 colour role chip-remove aliasing ramp step red-600 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3273,7 +3273,7 @@
         "$description": "Theme 5.0 colour role syntax-bracket aliasing ramp step red-250 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3285,7 +3285,7 @@
         "$description": "Theme 5.0 colour role syntax-operator aliasing ramp step rose-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3297,7 +3297,7 @@
         "$description": "Theme 5.0 colour role syntax-tag aliasing ramp step red-300 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3309,7 +3309,7 @@
         "$description": "Theme 5.0 colour role diff-change aliasing ramp step gold-25 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }
@@ -3321,7 +3321,7 @@
         "$description": "Theme 5.0 colour role header-separator aliasing ramp step wine-375 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-048"
             }

@@ -607,7 +607,7 @@
         "$description": "Theme 5.0 size token control-height (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -622,7 +622,7 @@
         "$description": "Theme 5.0 size token control-padding (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -637,7 +637,7 @@
         "$description": "Theme 5.0 size token chip-height (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -652,7 +652,7 @@
         "$description": "Theme 5.0 size token option-height (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -667,7 +667,7 @@
         "$description": "Theme 5.0 size token option-touch-height (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -682,7 +682,7 @@
         "$description": "Theme 5.0 size token option-inset (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -697,7 +697,7 @@
         "$description": "Theme 5.0 size token check-slot (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -712,7 +712,7 @@
         "$description": "Theme 5.0 size token touch-size (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -727,7 +727,7 @@
         "$description": "Theme 5.0 size token gap (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -742,7 +742,7 @@
         "$description": "Theme 5.0 size token panel-padding (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -757,7 +757,7 @@
         "$description": "Theme 5.0 size token gutter (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -772,7 +772,7 @@
         "$description": "Theme 5.0 size token indicator (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -787,7 +787,7 @@
         "$description": "Theme 5.0 size token expanded (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -802,7 +802,7 @@
         "$description": "Theme 5.0 size token bubble (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -817,7 +817,7 @@
         "$description": "Theme 5.0 size token joined (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -832,7 +832,7 @@
         "$description": "Theme 5.0 size token composer-radius (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -847,7 +847,7 @@
         "$description": "Theme 5.0 size token key-radius (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -862,7 +862,7 @@
         "$description": "Theme 5.0 size token arc-size (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -877,7 +877,7 @@
         "$description": "Theme 5.0 size token progress-height (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -892,7 +892,7 @@
         "$description": "Theme 5.0 size token icon-size (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -907,7 +907,7 @@
         "$description": "Theme 5.0 size token space-xs (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -922,7 +922,7 @@
         "$description": "Theme 5.0 size token space-lg (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -937,7 +937,7 @@
         "$description": "Theme 5.0 size token space-xl (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -952,7 +952,7 @@
         "$description": "Theme 5.0 size token space-2 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -967,7 +967,7 @@
         "$description": "Theme 5.0 size token space-4 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -982,7 +982,7 @@
         "$description": "Theme 5.0 size token space-6 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -997,7 +997,7 @@
         "$description": "Theme 5.0 size token space-8 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1012,7 +1012,7 @@
         "$description": "Theme 5.0 size token space-10 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1027,7 +1027,7 @@
         "$description": "Theme 5.0 size token space-12 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1042,7 +1042,7 @@
         "$description": "Theme 5.0 size token space-16 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1057,7 +1057,7 @@
         "$description": "Theme 5.0 size token space-20 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1072,7 +1072,7 @@
         "$description": "Theme 5.0 size token space-24 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1087,7 +1087,7 @@
         "$description": "Theme 5.0 size token hair (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1102,7 +1102,7 @@
         "$description": "Theme 5.0 size token link-underline-width (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1117,7 +1117,7 @@
         "$description": "Theme 5.0 size token link-icon-gap (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1132,7 +1132,7 @@
         "$description": "Theme 5.0 size token control-icon-gap (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1151,7 +1151,7 @@
         "$description": "Theme 5.0 typography dimension font-ui (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1167,7 +1167,7 @@
         "$description": "Theme 5.0 typography dimension font-caption (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1183,7 +1183,7 @@
         "$description": "Theme 5.0 typography dimension font-panel (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1199,7 +1199,7 @@
         "$description": "Theme 5.0 typography dimension font-reading (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1215,7 +1215,7 @@
         "$description": "Theme 5.0 typography dimension font-h1 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1231,7 +1231,7 @@
         "$description": "Theme 5.0 typography dimension font-h2 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1244,7 +1244,7 @@
         "$description": "Theme 5.0 typography number leading-ui (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1257,7 +1257,7 @@
         "$description": "Theme 5.0 typography number leading-reading (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1270,7 +1270,7 @@
         "$description": "Theme 5.0 typography number leading-heading (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1286,7 +1286,7 @@
         "$description": "Theme 5.0 typography dimension font-h3 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1302,7 +1302,7 @@
         "$description": "Theme 5.0 typography dimension font-h4 (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1318,7 +1318,7 @@
         "$description": "Theme 5.0 typography dimension measure (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1334,7 +1334,7 @@
         "$description": "Theme 5.0 primary monospace font families (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1355,7 +1355,7 @@
         "$description": "Theme 5.0 CJK fallback stack (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1381,7 +1381,7 @@
         "$description": "Theme 5.0 proportional message font stack with Inter (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1397,7 +1397,7 @@
         "$description": "Theme 5.0 typography dimension font-lead (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1413,7 +1413,7 @@
         "$description": "Theme 5.0 typography dimension font-inline (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1437,7 +1437,7 @@
         "$description": "Theme 5.0 full monospace stack (Hack Nerd Font, Hack Nerd Font Mono, CJK fallback, monospace; D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1453,7 +1453,7 @@
         "$description": "Theme 5.0 motion alias quick -> motion-fast (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1466,7 +1466,7 @@
         "$description": "Theme 5.0 motion alias regular -> motion-regular (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1479,7 +1479,7 @@
         "$description": "Theme 5.0 motion alias slow -> motion-slow (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1495,7 +1495,7 @@
         "$description": "Theme 5.0 motion duration expand-time (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1511,7 +1511,7 @@
         "$description": "Theme 5.0 motion duration collapse-time (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1527,7 +1527,7 @@
         "$description": "Theme 5.0 motion duration rest-delay (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1543,7 +1543,7 @@
         "$description": "Theme 5.0 motion duration busy-turn (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1559,7 +1559,7 @@
         "$description": "Theme 5.0 motion duration progress-slide (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1575,7 +1575,7 @@
         "$description": "Theme 5.0 motion duration motion-fast (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1591,7 +1591,7 @@
         "$description": "Theme 5.0 motion duration motion-regular (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1607,7 +1607,7 @@
         "$description": "Theme 5.0 motion duration motion-slow (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1620,7 +1620,7 @@
         "$description": "Theme 5.0 motion alias motion -> motion-regular (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1638,7 +1638,7 @@
         "$description": "Theme 5.0 standard easing curve (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1654,7 +1654,7 @@
         "$description": "Theme 5.0 motion duration copy-hold (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }
@@ -1670,7 +1670,7 @@
         "$description": "Theme 5.0 state token disabled-opacity (D-049).",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-049"
             }

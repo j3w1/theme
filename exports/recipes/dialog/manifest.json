@@ -22,11 +22,11 @@
       "site/src/styles/partials/field.css": "sha256-WTZb/N3/3OT12dHJbvImC02NJBaOkGX8rQ+alodB3S0=",
       "site/src/styles/components/dialog.css": "sha256-LsgLtsmzj87glU24kBSLeKNmpLIUDCqe3ojq5+mrXEs=",
       "LICENSE.md": "sha256-Ih5+DpqcNXGWJX6BbYgpt6psmJi9lGcXGJzuiU7elE0=",
-      "tokens/primitives.tokens.json": "sha256-Q2Bqw+HVB67UBHByiX+riUKtPoCYUaGUQ9MiA3M/o2A=",
-      "tokens/semantic.tokens.json": "sha256-cBuZYW2N1Io6c2fFGRG/kN74/SxItLRS8ZgzdkS6hps=",
-      "tokens/foundations.tokens.json": "sha256-zPf6jdw3j01n9qsZVSwWwdoIC+7FJmlAyS0wn6oIcpk="
+      "tokens/primitives.tokens.json": "sha256-MGN+lKCyUm+N1z7lcs+71FhOTd3yGOBXHWM6cY3fN04=",
+      "tokens/semantic.tokens.json": "sha256-D7Q7OnaIC7s7ZCexWMT/SCXG0/qMTMJQhpSJkevdFJw=",
+      "tokens/foundations.tokens.json": "sha256-XlKHE92WAjzjmCmamXUEz9dH+1F7fdsGdcUbNFfF2p4="
     },
-    "digest": "sha256-dPy2ep+Otws1PY45y0C8bo0Tp9Ep83ss1zJwtkvqMOo=",
+    "digest": "sha256-IZIkOx14k69byZ1cN+mVRy/pHW4ehSuyvEzS8x5hga0=",
     "revisionPolicy": "Resolve these paths at the same pinned commit as this manifest. The hosted source viewer identifies its supplying commit; generated source files contain content digests, never a floating revision claim."
   },
   "dependencies": {
@@ -558,6 +558,6 @@
     "example.html": "sha256-tmrm7tsbM0d23rPE1yirt8f6i1caLe58sCa+bP9/20s=",
     "two-instances.html": "sha256-6I0iinjGM5M2kdmELDJZC6Xx2wHmEmQr+uI9BpRtze8=",
     "LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "README.md": "sha256-8atKkZ+TfR0Y+nVeF6QKXq/V+jiHpIW5GkOOH6kSydk="
+    "README.md": "sha256-C3f7ZJbLHRW3MefxyIh7gizUah/Aq4/cmaW5qsLaEU8="
   }
 }
