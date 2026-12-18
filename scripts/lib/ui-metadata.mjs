@@ -1,5 +1,8 @@
 import postcss from "postcss";
 import valueParser from "postcss-value-parser";
+import { z } from "zod";
+import { uiContractSchema } from "../../schemas/ui-contract.mjs";
+import { UI_RULES } from "./ui-rules.mjs";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 import { buttonMetadata } from "../../packages/ui/src/metadata/button.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
@@ -95,6 +98,8 @@ const buildLlms = (manifest, components) => {
     "",
     "Pin a tag or commit and use the same revision for every file. Never read `main`.",
     "",
+    UI_RULES,
+    "",
     "## Start here",
     "",
     `- [Reading protocol](${raw}agents/consume.md): the seven steps, what you may not do, the lock and report formats`,
@@ -150,6 +155,20 @@ export const uiMetadataGenerator = {
       "exports/llms.txt": buildLlms(manifest, components),
       "exports/llms-full.txt": twins.join("\n"),
     };
+    const schema = uiContractSchema(z);
+    for (const component of components) {
+      const { id, name, keyboard, accessibility, docsUrl } = component;
+      const contract = schema.parse({
+        schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: manifest.version, component,
+      });
+      outputs[`exports/ui/contracts/${id}.json`] = stableJson(contract);
+      outputs[`exports/ui/briefs/${id}.md`] = [
+        `# ${ui.name} ${ui.version} — ${name} brief`, "", `Theme ${manifest.version} · ${component.group}`, "",
+        `Import ${code(name)} from ${code(component.import)}.`, "",
+        keyboard, "", accessibility, "",
+        `[Example and API](../components/${id}.md) · [JSON contract](../contracts/${id}.json) · [Documentation](${docsUrl})`, "",
+      ].join("\n");
+    }
     const files = Object.keys(outputs);
     const changed = [];
     for (const file of files) {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cp, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -9,7 +9,7 @@ import { repoRoot } from "../scripts/lib/fs.mjs";
 test("UI API tables and catalogue regenerate together and report drift without writing", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "theme-ui-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ["scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
+  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
     await cp(join(repoRoot, file), join(root, file), { recursive: true });
   }
   await symlink(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
@@ -24,9 +24,19 @@ test("UI API tables and catalogue regenerate together and report drift without w
   const orphan = "exports/ui/old.md";
   const names = ["J3Provider", "J3Button"];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
+  const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);
+  const contractPaths = names.map((name) => `exports/ui/contracts/${name.toLowerCase()}.json`);
+  const strays = ["exports/ui/briefs/old.md", "exports/ui/contracts/old.json"];
+  for (const path of strays) {
+    await mkdir(join(root, path, ".."), { recursive: true });
+    await writeFile(join(root, path), "retired");
+  }
+  assert.deepEqual((await run(true)).orphans, strays);
   assert.deepEqual((await run(true)).changed.sort(),
-    [api, json, ...twinPaths, "exports/llms.txt", "exports/llms-full.txt"].sort());
+    [api, json, ...twinPaths, "exports/llms.txt", "exports/llms-full.txt", ...briefPaths, ...contractPaths].sort());
   await run(false);
+  for (const path of strays) await assert.rejects(readFile(join(root, path)), { code: "ENOENT" });
+  for (const path of [...briefPaths, ...contractPaths]) assert.ok((await readFile(join(root, path))).length);
   const read = (file) => readFile(join(root, file), "utf8");
   const tables = await read(api);
   assert.ok(tables.startsWith(`# ${pkg.name} ${pkg.version} `));

@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Provider brief
+
+Theme 4.0.0 · Layout > Page
+
+Import `J3Provider` from `@j3w1/ui`.
+
+The wrapper adds no tab stop. Its children keep their own keyboard behavior.
+
+Set locale to the language of the content. Use reduced motion when needed.
+
+[Example and API](../components/j3provider.md) · [JSON contract](../contracts/j3provider.json) · [Documentation](https://j3w1.github.io/theme/components/j3provider/)

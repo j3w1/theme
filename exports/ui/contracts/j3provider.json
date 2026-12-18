@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3provider",
+    "name": "J3Provider",
+    "import": "@j3w1/ui",
+    "group": "Layout > Page",
+    "props": {
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "inherits": true,
+        "fallback": true
+      },
+      "motion": {
+        "type": "\"auto\" | \"reduce\"",
+        "required": false,
+        "inherits": true,
+        "fallback": "auto"
+      },
+      "locale": {
+        "type": "string",
+        "required": false,
+        "inherits": true,
+        "fallback": "en"
+      },
+      "dev": {
+        "type": "boolean",
+        "required": false,
+        "inherits": true,
+        "fallback": false
+      }
+    },
+    "slots": {
+      "default": {
+        "props": []
+      }
+    },
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-surface-canvas",
+      "--color-text-default",
+      "--font-size-ui-md",
+      "--heading",
+      "--mono",
+      "--selection",
+      "--selection-inactive"
+    ],
+    "keyboard": "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
+    "accessibility": "Set locale to the language of the content. Use reduced motion when needed.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3provider/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3provider.md"
+  }
+}

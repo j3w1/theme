@@ -4,6 +4,8 @@
 
 Pin a tag or commit and use the same revision for every file. Never read `main`.
 
+Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
+
 ## Start here
 
 - [Reading protocol](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/agents/consume.md): the seven steps, what you may not do, the lock and report formats

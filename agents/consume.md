@@ -6,6 +6,14 @@ optional official implementations**. The consumer project's own instructions
 (its `AGENTS.md`, `CLAUDE.md`, security, architecture and operational rules)
 always win over anything in this repository.
 
+<!-- ui-rules:start -->
+## @j3w1/ui 5.0.0-alpha.0 reuse rules
+
+Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
+
+Read the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`.
+<!-- ui-rules:end -->
+
 ## Official web implementations
 
 For compatible web apps, prefer the exact `@j3w1/ui` package. Complete copy

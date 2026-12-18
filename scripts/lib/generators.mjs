@@ -30,6 +30,8 @@ import { usageGenerator } from "./usage-generator.mjs";
 import { recipeGenerator } from "./recipe-generator.mjs";
 import { recipeDependenciesSchema } from "../../schemas/recipe.mjs";
 import { taskInputsGenerator } from "./task-inputs-generator.mjs";
+import { uiContractSchema } from "../../schemas/ui-contract.mjs";
+import { applyUiRules } from "./ui-rules.mjs";
 import { uiMetadataGenerator } from "./ui-metadata.mjs";
 import { taskInputsSchema, kitRequestSchema } from "../../schemas/task-kit.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, portCatalogueSchema } from "../../schemas/port-capabilities.mjs";
@@ -63,6 +65,7 @@ export const schemasGenerator = {
     const files = [];
     const emit = async (name, schema) => write(`schemas/json/${name}.schema.json`, stableJson(z.toJSONSchema(schema, { unrepresentable: "any" })), { check, changed, files });
     await emit("theme", themeSchema(z));
+    await emit("ui-contract", uiContractSchema(z));
     await emit("form-definition", formSchema(z));
     await emit("form-pattern", patternExportSchema(z));
     await emit("eligibility", eligibilitySchema(z));
@@ -301,8 +304,8 @@ export const readmeGenerator = {
       if (await writeOrCheck(notes, table, { check })) changed.push(notes);
     }
     const consume = replaceMarkerBlock(await readText("agents/consume.md"), "eligibility", POLICY_TEXT);
-    files.push("agents/consume.md");
-    if (await writeOrCheck("agents/consume.md", consume, { check })) changed.push("agents/consume.md");
+    await write("agents/consume.md", applyUiRules(consume), { check, changed, files });
+    await write("AGENTS.md", applyUiRules(await readText("AGENTS.md")), { check, changed, files });
     if (await writeOrCheck("README.md", readme, { check })) changed.push("README.md");
     return { files, changed };
   },
