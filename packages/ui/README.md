@@ -27,7 +27,8 @@ its declared Vue API types and use the same defaults in the runtime and
 the record. Register the record in
 `scripts/lib/ui-metadata.mjs` from the repository root.
 
-Run `pnpm run generate` to refresh `exports/ui/components.json`. It gives
+Run `pnpm run generate` to refresh the Markdown API tables in
+`exports/ui/api.md` and the catalogue in `exports/ui/components.json`. The catalogue gives
 documentation generators the component name, package import, props, slots,
 events, and exposed methods. Prop defaults are literal values when provided.
 An inherited prop carries a fallback for use when there is no enclosing
