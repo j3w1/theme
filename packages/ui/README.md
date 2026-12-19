@@ -71,6 +71,16 @@ the site base. Register the typed API and keyboard and accessibility notes in
 `packages/ui/examples/<Name>.vue`. Generation rejects missing, duplicate or
 unregistered navigation entries.
 
+Shared lists have one block per batch so batches built in parallel never edit
+the same lines. In `src/index.ts`, `src/styles/index.css`,
+`src/metadata/focus.ts`, `scripts/lib/ui-metadata.mjs`,
+`scripts/verify-clean-install.mjs`, the focus fixture and the component lists in
+`tests/ui-docs.test.js` and `tests/ui-api.test.js`, C1 components go after the
+`C1 components` comment and C2 components after the `C2 components` comment.
+`src/metadata/navigation.json` holds no comments: C1 entries go after
+`j3button` and C2 entries at the end, and the ordered component lists in the
+tests follow the same order.
+
 The catalogue lists public CSS variables referenced by the component's rules
 in `src/styles/index.css`, including fallbacks. It gives the documentation URL
 and the same route with its trailing slash replaced by `.md`. The corresponding
