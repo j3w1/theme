@@ -495,7 +495,7 @@
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 0;
     background: var(--color-v5-canvas);
-    color: inherit;
+    color: var(--color-v5-text);
     vertical-align: middle;
     appearance: none;
     transition: border-color var(--v5-motion-quick);

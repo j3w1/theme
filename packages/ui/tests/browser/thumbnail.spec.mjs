@@ -43,7 +43,7 @@ const pixels = async (locator, points) => {
 test("J3Thumbnail at rest is 160 px wide at 4:3 on the canvas with a 1 px line border and the image covering the box", verification({
   component: "j3thumbnail", category: "appearance",
   states: ["default"], variants: ["cover", "fallback-empty", "fallback-loading"],
-  note: "Chromium computed style and layout against the v5 roles; inventory row 13 (default) at the v1.38 final cascade (A15, census v5 row 91): 160 x 120, canvas fill, 1 px line border. Fallback boxes keep 100 px and the edge border. The loading box stands in for J3Skeleton until that component is promoted. No manual screen reader claim.",
+  note: "Chromium computed style and layout against the v5 roles; inventory row 13 (default) at the v1.38 final cascade (A15, census v5 row 91): 160 x 120, canvas fill, 1 px line border, mono 13 / 18 px type in the v5 text colour. Fallback boxes keep 100 px, the edge border and no fill. The loading box stands in for J3Skeleton until that component is promoted. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const thumb = root.locator("#thumb-cover");
@@ -57,6 +57,19 @@ test("J3Thumbnail at rest is 160 px wide at 4:3 on the canvas with a 1 px line b
     await expect(thumb).toHaveCSS(`border-${side}-color`, await colour(root, "--color-v5-line"));
   }
   await expect(thumb).toHaveCSS("background-color", await colour(root, "--color-v5-canvas"));
+  // v1.38's type on the image button (mono, 13 / 18 px) and its text colour, not the browser's button font.
+  const mono = await root.evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.fontFamily = "var(--v5-type-mono)";
+    element.append(probe);
+    const family = getComputedStyle(probe).fontFamily;
+    probe.remove();
+    return family;
+  });
+  await expect(thumb).toHaveCSS("font-family", mono);
+  await expect(thumb).toHaveCSS("font-size", "13px");
+  await expect(thumb).toHaveCSS("line-height", "18px");
+  await expect(thumb).toHaveCSS("color", await colour(root, "--color-v5-text"));
   await expect(thumb).toHaveCSS("outline-style", "none");
   await expect(thumb).toHaveCSS("cursor", "pointer");
   await expect(thumb).toHaveCSS("user-select", "none");
@@ -74,6 +87,7 @@ test("J3Thumbnail at rest is 160 px wide at 4:3 on the canvas with a 1 px line b
     await expect(fallback).toHaveCSS("line-height", "16px");
     await expect(fallback).toHaveCSS("text-align", "center");
     await expect(fallback).toHaveCSS("border-top-color", await colour(root, "--color-v5-edge"));
+    await expect(fallback).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   }
   await expect(root.locator("#thumb-loading")).toHaveAttribute("aria-busy", "true");
   await expect(root.locator("#thumb-empty")).not.toHaveAttribute("aria-busy");
@@ -82,7 +96,7 @@ test("J3Thumbnail at rest is 160 px wide at 4:3 on the canvas with a 1 px line b
 test("J3Thumbnail border turns v5 active under a real mouse hover, and a disabled one does not", verification({
   component: "j3thumbnail", category: "appearance",
   states: ["hover", "disabled"], variants: ["cover"],
-  note: "Chromium with a real mouse move (hover: hover in both projects); inventory row 13 (hover, border #e53935 = v5 active), back to the v5 line border when the pointer leaves. Disabled keeps the v5 disabled border at v5 disabled opacity.",
+  note: "Chromium with a real mouse move (hover: hover in both projects); inventory row 13 (hover, border #e53935 = v5 active), back to the v5 line border when the pointer leaves. Disabled keeps the v5 disabled border and no fill at v5 disabled opacity.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const thumb = root.locator("#thumb-cover");
@@ -98,6 +112,7 @@ test("J3Thumbnail border turns v5 active under a real mouse hover, and a disable
   await expect(disabled).toHaveCSS("border-top-color", await colour(root, "--color-v5-disabled-border"));
   await expect(disabled).toHaveCSS("opacity", "0.38");
   await expect(disabled).toHaveCSS("cursor", "not-allowed");
+  await expect(disabled).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
 
 test("J3Thumbnail with an image shrinks to a narrower container: 120 px wide at 4:3 inside a 120 px box", verification({
@@ -199,7 +214,7 @@ test("server-rendered thumbnails hydrate as they rendered, and one that failed b
 test("contain shows a 2:1 image whole with bands above and below, cover fills the 4:3 box", verification({
   component: "j3thumbnail", category: "rendering",
   states: ["default"], variants: ["cover", "contain"],
-  note: "Chromium screenshot pixels of a flat grey 160 x 80 image: with cover the inner top row is image grey, with contain it is the band behind the letterboxed image. The centre is image grey in both.",
+  note: "Chromium screenshot pixels of a flat grey 160 x 80 image: with cover the inner top row is image grey, with contain it is the band behind the letterboxed image. A point inside the image area, (36, 27), is image grey in both.",
 }), async ({ page }) => {
   const root = await fixture(page);
   await expect(root.locator("#thumb-contain img")).toHaveCSS("object-fit", "contain");
