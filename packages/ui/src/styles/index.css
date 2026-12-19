@@ -707,8 +707,8 @@
   /* Compact (cards): v1.38's held compact state, 12 / 18 px body text and 6 px padding. */
   .j3-prose--compact {
     padding: var(--v5-size-space-6);
-    font-size: 12px;
-    line-height: 18px;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
   }
   /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. */
   .j3-prose > * + * { margin-block-start: var(--_j3-prose-flow); }
@@ -865,7 +865,7 @@
     border: var(--v5-size-hair) solid var(--color-v5-code-line);
     background: var(--color-v5-code-surface);
     color: var(--color-v5-syntax-plain);
-    font: 400 12px / 20px var(--v5-type-mono);
+    font: 400 0.75rem / 1.25rem var(--v5-type-mono);
   }
   .j3-prose .j3-prose-code-bar {
     position: relative;
@@ -876,8 +876,8 @@
     padding: var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-12);
     background: var(--color-v5-hover);
     color: var(--color-v5-subtle);
-    font-size: 12px;
-    line-height: 18px;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
   }
   .j3-prose .j3-prose-code-label { min-width: 0; overflow-wrap: anywhere; }
   .j3-prose .j3-prose-code pre {
