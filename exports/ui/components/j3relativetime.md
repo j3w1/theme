@@ -11,9 +11,9 @@ Theme 4.0.0 · Text and content > Text
 import { J3Cluster, J3RelativeTime } from "@j3w1/ui";
 
 // Fixed instants from your data, the same on the server and the client, so hydration matches.
-const published = "2026-12-19T20:42:00Z";
-const archived = "2026-12-19T16:45:00Z";
-const tagged = "2026-11-09T20:45:00Z";
+const published = Date.UTC(2026, 11, 19, 20, 42);
+const archived = Date.UTC(2026, 11, 19, 16, 45);
+const tagged = Date.UTC(2026, 10, 9, 20, 45);
 </script>
 
 <template>
