@@ -64,7 +64,7 @@ const box = locator => locator.evaluate(el => {
 test("J3Text draws each kind at its v1.38 size, weight and margin on the approved type roles", verification({
   component: "j3text", category: "appearance",
   states: ["default"], variants: ["span", "h1", "h2", "h3", "h4", "p", "strong", "small", "code", "pre", "em"],
-  note: "Chromium computed style for every kind against the v1.38 final cascade measured by hand (A15, pin block included; docs containers excluded) and the v5 type roles; inventory C2 row 6 (default, layout only). Text-scale parity waits for D-056 (#198) and the pixel diff for the parity tool (#193). No manual screen reader claim.",
+  note: "Chromium computed style for every kind against the v1.38 final cascade measured by hand (A15, pin block included; docs containers excluded) and the v5 type roles; inventory C2 row 6 (default, layout only). Text-scale and pixel parity with v1.38 run in the parity tool (packages/ui/tests/parity/j3text.mjs, j3relativetime.mjs). No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const properties = ["font-size", "line-height", "font-weight", "font-style", "margin-top", "margin-bottom", "margin-left", "color", "white-space"];

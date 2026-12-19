@@ -261,3 +261,18 @@ it("J3Text's docs give a normal heading the same heading ink as bright, with no 
   expect(docs).not.toContain("heading light");
   expect(docs).toContain("a normal heading (h1 to h4) takes v5 heading, the same ink as bright");
 });
+
+it("J3Text and J3RelativeTime write every text size and text line height in rem (D-056), so they follow the reader's text size", () => {
+  const css = repoFile("packages/ui/src/styles/index.css");
+  const blocks = ["/* J3Text:", "/* J3RelativeTime:"].map(start => {
+    const from = css.indexOf(start);
+    expect(from).toBeGreaterThan(-1);
+    return css.slice(from, css.indexOf("\n}\n", from));
+  });
+  const text = blocks.join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+  const sizes = [...text.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(match => `${match[1]}: ${match[2]}`);
+  expect(sizes.filter(size => /\dpx/.test(size))).toEqual([]);
+  expect(text).toContain("small.j3-text { font-size: var(--v5-type-font-caption); line-height: 1rem; }"); // 16 px / 16
+  expect(text).toContain("font-size: 0.75rem;"); // 12 px / 16
+  expect(text).toContain("line-height: 1.125rem;"); // 18 px / 16
+});
