@@ -18,7 +18,7 @@ test("published Vue examples type-check against UI source and reject invalid pro
       "@j3w1/ui": [join(ui, "src/index.ts")],
       vue: [join(ui, "node_modules/vue")],
     } },
-    vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-j3-selectable", "data-j3-motion", "data-window-inactive"] },
+    vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-j3-selectable", "data-j3-motion", "data-window-inactive", "data-j3-cmp"] },
   }));
   const check = () => spawnSync(process.execPath, [
     join(ui, "node_modules/vue-tsc/bin/vue-tsc.js"), "-p", config, "--noEmit", "--pretty", "false",
@@ -37,7 +37,14 @@ test("published Vue examples type-check against UI source and reject invalid pro
     '</script>',
     '<template><J3Button variant="unknown">Save</J3Button></template>',
   ].join("\n"));
+  await writeFile(join(root, "UnknownMarker.vue"), [
+    '<script setup lang="ts">',
+    'import { J3Provider } from "@j3w1/ui";',
+    '</script>',
+    '<template><J3Provider data-j3-unknown="example" /></template>',
+  ].join("\n"));
   const invalid = check();
   assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stdout, /UnknownMarker\.vue.*TS2353.*dataJ3Unknown/);
   assert.match(invalid.stdout, /Invalid\.vue.*TS2322.*unknown/);
 });

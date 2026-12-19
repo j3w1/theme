@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, useTemplateRef } from "vue";
-import { J3_CONFIG_KEY, useJ3Config, resolveConfig } from "../config";
+import { computed, inject, onBeforeUnmount, onMounted, provide, useTemplateRef } from "vue";
+import { J3_CONFIG_KEY, useJ3Config, resolveConfig, selectionKey } from "../config";
 import type { J3ProviderProps } from "../metadata/provider";
 
 export type { J3ProviderProps } from "../metadata/provider";
@@ -14,6 +14,8 @@ const props = withDefaults(defineProps<J3ProviderProps>(), {
   dev: undefined,
 });
 const parent = useJ3Config();
+const inheritedSelection = inject(selectionKey, null);
+provide(selectionKey, computed(() => props.selectable ?? inheritedSelection?.value));
 
 const resolved = computed(() => resolveConfig(parent.value, props));
 const root = useTemplateRef<HTMLDivElement>("root");
@@ -37,6 +39,7 @@ provide(J3_CONFIG_KEY, resolved);
 <template>
   <div
     class="j3-provider"
+    data-j3-cmp="J3Provider"
     :data-j3-motion="resolved.motion === 'reduce' ? 'reduce' : undefined"
     :data-j3-selectable="String(resolved.selectable)"
     ref="root"

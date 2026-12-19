@@ -4,7 +4,30 @@ import { readJson, readText } from "../scripts/lib/fs.mjs";
 
 const manifest = await readJson("theme.json");
 const pkg = await readJson("packages/ui/package.json");
-const names = ["J3Provider", "J3Button"];
+const names = ["J3Provider", "J3Icon", "J3Button"];
+const requiredTokens = {
+  J3Provider: ["--mono", "--selection"], // C0 row 1
+  J3Icon: ["--density-icon", "--icon-stroke"], // C0 row 8
+  J3Button: ["--mono", "--color-action-primary-bg"], // C1 row 1
+};
+
+function assertTokens(name, tokens) {
+  for (const token of requiredTokens[name]) assert.ok(tokens.includes(token), `${name} needs ${token}`);
+}
+
+test("every inventory entry rejects missing required tokens", async () => {
+  assert.deepEqual(Object.keys(requiredTokens), names);
+  const { components } = await readJson("exports/ui/components.json");
+  for (const name of names) {
+    const { tokens } = components.find(item => item.name === name);
+    assertTokens(name, tokens);
+    for (const missing of requiredTokens[name]) {
+      assert.throws(() => assertTokens(name, tokens.filter(token => token !== missing)),
+        { message: `${name} needs ${missing}` });
+    }
+  }
+});
+
 const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
 const title = `${pkg.name} ${pkg.version}`;
 
@@ -16,8 +39,7 @@ test("catalogue and Markdown twins share the public API, examples and usage note
     const url = `${manifest.site.url}components/${item.name.toLowerCase()}/`;
     assert.equal(item.docsUrl, url);
     assert.equal(item.markdownUrl, url.slice(0, -1) + ".md");
-    assert.ok(item.tokens.includes("--mono"));
-    assert.ok(item.tokens.includes(item.name === "J3Button" ? "--color-action-primary-bg" : "--selection"));
+    assertTokens(item.name, item.tokens);
     assert.ok(item.tokens.every((token) => !token.startsWith("--_")));
     assert.ok(item.keyboard && item.accessibility);
     const example = await readText(`packages/ui/examples/${item.name}.vue`);

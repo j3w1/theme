@@ -6,6 +6,6 @@ Import `J3Provider` from `@j3w1/ui`.
 
 The wrapper adds no tab stop. Its children keep their own keyboard behavior.
 
-Set locale to the language of the content. Use reduced motion when needed.
+Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable.
 
 [Example and API](../components/j3provider.md) · [JSON contract](../contracts/j3provider.json) · [Documentation](https://j3w1.github.io/theme/components/j3provider/)

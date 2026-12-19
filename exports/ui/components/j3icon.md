@@ -1,0 +1,46 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Icon
+
+Theme 4.0.0 · Text and content > Icons and marks
+
+[Documentation](https://j3w1.github.io/theme/components/j3icon/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Icon } from "@j3w1/ui";
+</script>
+
+<template>
+  <!-- J3Icon draws in currentColor; the element that holds it supplies the role. -->
+  <p style="color: var(--color-v5-icon)"><J3Icon name="incoming" /> Incoming</p>
+  <p style="color: var(--color-v5-muted)"><J3Icon name="outgoing" /> Outgoing</p>
+  <p style="color: var(--color-v5-active)"><J3Icon name="transfer" :size="18" /> Transfer</p>
+  <p style="color: var(--color-v5-heading)"><J3Icon name="exchange" brand /> Exchange</p>
+  <p><J3Icon name="j3w1" :size="24" /> j3w1</p>
+</template>
+```
+
+## Keyboard
+
+The decorative icon adds no tab stop. Put the accessible name on the control.
+
+## Accessibility
+
+Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `name` | `string` | Yes | — |
+| `size` | `number` | No | — |
+| `brand` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--density-icon`
+- `--icon-stroke`
