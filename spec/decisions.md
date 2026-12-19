@@ -1264,6 +1264,10 @@ nothing follows the pointer. What D-042 asked for survives in this form:
 - The tooltip holds short text only, never buttons or links. It is anchored
   8px from its trigger, flips or shifts only to stay on screen, and does not
   follow the pointer.
+- A 5.0 tooltip cannot be hovered (WCAG 1.4.13): it takes no pointer events
+  (`pointer-events: none`) and hides when the pointer leaves its trigger.
+  `J3HoverCard`, which can be hovered and pins, is the path to content that
+  has to be reached.
 - `@j3w1/ui/enhance/hover-helper` is retired: 5.0 has no such export.
 
 No token, role, value, component or contrast pair changes. The 4.x tooltip and
