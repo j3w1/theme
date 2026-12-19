@@ -166,13 +166,16 @@ test("a real broken image emits error and shows Preview unavailable", verificati
 test("a server-rendered image that failed before hydration shows Preview unavailable once hydrated", verification({
   component: "j3thumbnail", category: "rendering",
   states: ["failed"], variants: ["ssr-load-error", "ssr-loaded"],
-  note: "Chromium: server-rendered markup (renderToString in the page) whose images settle natively before createSSRApp hydrates it. The 404 image switches to the fallback and emits error; a PNG and an SVG with no intrinsic size stay images.",
+  note: "Chromium: server-rendered markup (renderToString in the page) whose images settle natively before createSSRApp hydrates it. The 404 image switches to the fallback and emits error; a PNG and a 0-wide SVG stay images; a 404 the parent replaces with a good src on mount shows the good image and emits nothing.",
 }), async ({ page }) => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/thumbnail-ssr.ts").then(() => undefined));
   await page.waitForFunction(() => window.ssrHydrated === true);
   // Every image had settled, the 404 included, before the app hydrated.
-  expect(await page.evaluate(() => window.ssrSettled)).toEqual({ "ssr-broken": true, "ssr-good": true, "ssr-svg": true });
+  expect(await page.evaluate(() => window.ssrSettled)).toEqual({ "ssr-broken": true, "ssr-good": true, "ssr-svg": true, "ssr-swap": true });
+  // The swapped thumbnail failed on the server, but its parent set a good src on mount: it shows the image.
+  await expect(page.locator("#ssr-swap")).toHaveJSProperty("tagName", "BUTTON");
+  await expect.poll(() => page.locator("#ssr-swap img").evaluate(img => img.complete && img.naturalWidth)).toBe(160);
   const broken = page.locator("#ssr-broken");
   await expect(broken).toHaveText("Preview unavailable");
   await expect(broken).toHaveJSProperty("tagName", "SPAN");
