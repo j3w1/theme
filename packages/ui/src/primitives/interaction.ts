@@ -48,7 +48,9 @@ function pressInside(path: EventTarget[], node: HTMLElement) {
   return false;
 }
 
-export function useOverlay(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void) {
+// trigger is everything that opens the overlay: a press on it is not outside. Escape returns focus to
+// opener when one is given (a popup's anchor control inside a wider trigger), else to the trigger.
+export function useOverlay(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, opener?: Target) {
   const id = useId();
   const layer = { trigger, panel };
   onMounted(() => watch([open, panel], ([visible, element], _, cleanup) => {
@@ -65,10 +67,10 @@ export function useOverlay(open: Readonly<Ref<boolean>>, trigger: Target, panel:
     const escape = (event: KeyboardEvent) => {
       if (!top() || event.defaultPrevented || event.isComposing || event.key !== "Escape") return;
       event.preventDefault();
-      const opener = trigger.value;
+      const target = (opener ?? trigger).value;
       const restore = hasFocusWithin(element);
       close();
-      if (restore) returnFocus(opener);
+      if (restore) returnFocus(target);
     };
     const outside = (event: PointerEvent) => {
       const path = event.composedPath();

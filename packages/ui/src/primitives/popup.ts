@@ -19,8 +19,9 @@ import { useOverlay } from "./interaction";
  * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join.
  *
  * It follows scroll, resize, the visual viewport and size changes of the panel and the anchor, and
- * calls close when the anchor leaves the screen. Dismissal (Escape on the top layer, a press outside)
- * comes from useOverlay; Escape returns focus to the anchor. With focus on (the default) opening moves
+ * calls close when the anchor leaves the screen or scrolls out of a clipping ancestor. Dismissal (Escape
+ * on the top layer, a press outside the panel and the whole trigger) comes from useOverlay; Escape
+ * returns focus to the anchor. With focus on (the default) opening moves
  * focus into the panel (popupFocus). id names the panel, for aria-controls.
  */
 
@@ -63,9 +64,44 @@ export function popupPlace(anchor: PopupRect, size: { width: number; height: num
   return { side: up ? "above" : "below", joined: framed, left, top: up ? anchor.top - gap - height : anchor.bottom + gap, maxHeight };
 }
 
-/** The element the panel anchors to: the trigger's first control, else the trigger. */
+/**
+ * The element the panel anchors to: the trigger's first control, else its first element (the trigger
+ * wrapper itself has no box), else the trigger.
+ */
 export function headOf(trigger: HTMLElement | null | undefined): HTMLElement | null {
-  return trigger?.querySelector<HTMLElement>("button, input, a, [tabindex]") ?? trigger ?? null;
+  return trigger?.querySelector<HTMLElement>("button, input, a, [tabindex]")
+    ?? (trigger?.firstElementChild as HTMLElement | null | undefined) ?? trigger ?? null;
+}
+
+export interface PopupClip { top: number; bottom: number; left: number; right: number }
+
+/** True when the anchor lies wholly outside the area its clipping ancestors leave visible. */
+export function popupClipped(anchor: PopupRect, clip: PopupClip): boolean {
+  return anchor.bottom <= clip.top || anchor.top >= clip.bottom || anchor.right <= clip.left || anchor.left >= clip.right;
+}
+
+// The visible area its scrolling or clipping ancestors leave the anchor: the intersection of their padding
+// boxes, walking out through slots and shadow hosts. The page itself is the viewport check's job, and a
+// fixed ancestor is the last one that can clip.
+function clipOf(head: HTMLElement): PopupClip {
+  const clip = { top: -Infinity, bottom: Infinity, left: -Infinity, right: Infinity };
+  const doc = head.ownerDocument;
+  let current: Element | null = head.assignedSlot ?? head.parentElement ?? ((head.getRootNode() as ShadowRoot).host ?? null);
+  while (current && current !== doc.body && current !== doc.documentElement) {
+    const style = getComputedStyle(current);
+    if (style.display !== "contents" && /auto|scroll|hidden|clip/.test(style.overflowX + style.overflowY)) {
+      const box = current.getBoundingClientRect();
+      const left = box.left + current.clientLeft;
+      const top = box.top + current.clientTop;
+      clip.left = Math.max(clip.left, left);
+      clip.top = Math.max(clip.top, top);
+      clip.right = Math.min(clip.right, left + current.clientWidth);
+      clip.bottom = Math.min(clip.bottom, top + current.clientHeight);
+    }
+    if (style.position === "fixed") break;
+    current = current.assignedSlot ?? current.parentElement ?? ((current.getRootNode() as ShadowRoot).host ?? null);
+  }
+  return clip;
 }
 
 /** A trigger with a visible top border is framed, so its panel joins it. */
@@ -79,13 +115,14 @@ export function isFramedTrigger(anchor: HTMLElement | null | undefined): boolean
 const coarse = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
 /**
- * Focus the first input, menu item or option, else the first button, else the panel itself. On a
+ * Focus the first input, menu item or option, else the first button or link, else the panel itself. Any
+ * [tabindex="0"] is not taken, since the panel's own scroll viewport is one. On a
  * coarse pointer an input is not focused, so the on-screen keyboard does not cover the sheet; the panel
  * takes focus instead.
  */
 export function popupFocus(panel: HTMLElement) {
   const target = panel.querySelector<HTMLElement>('input:not([type="hidden"], :disabled), [role="menuitem"][tabindex="0"], [role="option"][tabindex="0"]')
-    ?? panel.querySelector<HTMLElement>("button:not(:disabled)") ?? panel;
+    ?? panel.querySelector<HTMLElement>("button:not(:disabled), a[href]") ?? panel;
   (coarse() && target.matches("input") ? panel : target).focus({ preventScroll: true });
 }
 
@@ -109,7 +146,7 @@ function natural(panel: HTMLElement, height: number) {
 
 export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true) {
   const anchor = shallowRef<HTMLElement | null>(null);
-  const id = useOverlay(open, anchor, panel, close);
+  const id = useOverlay(open, trigger, panel, close, anchor);
   let framed = false;
   let joined: HTMLElement | null = null;
   const unjoin = () => {
@@ -140,7 +177,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     el.style.minWidth = width.min + "px";
     el.style.maxWidth = width.max + "px";
     const box = el.getBoundingClientRect();
-    const place = popupPlace(r, { width: box.width, height: natural(el, box.height) }, view, framed);
+    const place = popupClipped(r, clipOf(head)) ? null : popupPlace(r, { width: box.width, height: natural(el, box.height) }, view, framed);
     if (!place) {
       unjoin();
       close();

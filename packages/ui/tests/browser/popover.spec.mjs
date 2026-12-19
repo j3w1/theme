@@ -39,6 +39,14 @@ const leave = (panel) => panel.evaluate(async el => {
 });
 // Settles the 100 ms rise before measuring.
 const settle = page => page.waitForTimeout(150);
+// A closing panel stays connected and :popover-open while it fades out, so "still open" is read from the
+// trigger's state and the absence of the leave class, after the leave would have finished.
+const stillOpen = async (page, trigger, panel) => {
+  await page.waitForTimeout(400);
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toHaveCount(1);
+  expect(await panel.evaluate(el => el.classList.contains("j3-popover-leave-active"))).toBe(false);
+};
 
 test("J3Popover opens as the black, control-framed panel of the overlay look", verification({
   component: "j3popover", category: "appearance",
@@ -199,6 +207,112 @@ test("J3Popover closes on a press outside without moving focus to the trigger", 
   await expect(trigger).not.toBeFocused();
 });
 
+test("A trigger slot's own toggle closes the popover even when another control comes first in the trigger", verification({
+  component: "j3popover", category: "keyboard",
+  states: ["open-trigger", "closed-trigger"], variants: ["trigger-slot"],
+  note: "Chromium pointer: the trigger slot holds a field and then the toggle button. A press anywhere in the trigger is not outside: clicking the field leaves the panel open, and clicking the toggle again closes it, rather than closing on the press and reopening on the click.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const toggle = root.locator("#multi-toggle");
+  const panel = panelOf(root, "multi");
+  await toggle.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await root.locator("#multi-query").click();
+  await stillOpen(page, toggle, panel);
+  await toggle.click();
+  await expect(panel).toHaveCount(0);
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
+test("A trigger slot with no control anchors the panel to its own text", verification({
+  component: "j3popover", category: "structure",
+  states: ["open-trigger"], variants: ["trigger-slot"],
+  note: "Chromium layout: the trigger slot is a span of words with no button, link or tabindex; the panel opens 2 px under the words and stays open, instead of anchoring to the trigger wrapper's empty box and closing at once.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const words = root.locator("#words-trigger");
+  const panel = panelOf(root, "words");
+  await words.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await page.waitForTimeout(400);
+  await expect(panel).toHaveCount(1);
+  expect(await panel.evaluate(el => el.classList.contains("j3-popover-leave-active"))).toBe(false);
+  const text = await rect(words);
+  const box = await rect(panel);
+  expect(box.top).toBe(text.bottom + 2);
+  expect(box.left).toBe(text.left);
+});
+
+test("J3Popover closes when its trigger scrolls out of a scrolling box, and follows it while visible", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium scroll inside an overflow: auto box: a 10 px scroll moves the panel with its trigger; scrolling the trigger above the box's visible area closes the panel, rather than leaving it floating over other content.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const box = root.locator("#box");
+  await box.scrollIntoViewIfNeeded();
+  const trigger = triggerOf(root, "boxed");
+  const panel = panelOf(root, "boxed");
+  await trigger.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await settle(page);
+  await box.evaluate(el => { el.scrollTop = 10; });
+  await page.waitForTimeout(100);
+  expect((await rect(panel)).top).toBe((await rect(trigger)).bottom - 1);
+  await stillOpen(page, trigger, panel);
+  await box.evaluate(el => { el.scrollTop = 80; });
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+});
+
+test("Escape closes a tooltip inside the panel first, then the popover", verification({
+  component: "j3popover", category: "keyboard",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium keyboard: opening focuses the panel's first button, which shows its J3Tooltip; the first Escape hides only the tooltip and the popover stays open; the second closes the popover with focus back on the trigger.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const trigger = triggerOf(root, "tipped");
+  const panel = panelOf(root, "tipped");
+  const tip = root.locator("#tipped .j3-tooltip-tip");
+  await trigger.click();
+  await expect(root.locator("#tipped-copy")).toBeFocused();
+  await expect.poll(() => tip.evaluate(el => el.matches(":popover-open"))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => tip.evaluate(el => el.matches(":popover-open"))).toBe(false);
+  await stillOpen(page, trigger, panel);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("J3Popover focuses a link that comes first in the panel", verification({
+  component: "j3popover", category: "keyboard",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium focus on opening: with a link before a button and no field, the link takes focus, as in v1.38.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await triggerOf(root, "linked").click();
+  await expect(root.locator("#linked-first")).toBeFocused();
+});
+
+test("The chevron is rose at rest and when disabled, bright on hover and active while open", verification({
+  component: "j3popover", category: "appearance",
+  states: ["closed-trigger", "open-trigger"], variants: ["default", "disabled"],
+  note: "Chromium computed colour of the default trigger's chevron, matching the v1.38 final cascade: rose at rest, bright under the pointer, active while open whether hovered or not, and rose on a disabled trigger.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const trigger = triggerOf(root, "look");
+  const chevron = trigger.locator("svg.j3-popover-chevron");
+  await expect(chevron).toHaveCSS("color", await colour(root, "--color-v5-rose"));
+  await trigger.hover();
+  await expect(chevron).toHaveCSS("color", await colour(root, "--color-v5-bright"));
+  await trigger.click();
+  await expect.poll(() => isOpen(panelOf(root, "look"))).toBe(true);
+  await trigger.hover();
+  await expect(chevron).toHaveCSS("color", await colour(root, "--color-v5-active"));
+  await expect(triggerOf(root, "muted").locator("svg.j3-popover-chevron")).toHaveCSS("color", await colour(root, "--color-v5-rose"));
+});
+
 test("Nested J3Popover layers close one at a time, the top one first", verification({
   component: "j3popover", category: "keyboard",
   states: ["open-trigger"], variants: ["nested"],
@@ -338,7 +452,7 @@ test.describe("touch", () => {
   test("J3Popover is a bottom sheet over a dim backdrop on a coarse pointer", verification({
     component: "j3popover", category: "reflow",
     states: ["open-trigger"], variants: ["sheet"],
-    note: "Chromium mobile emulation (hasTouch, isMobile) so pointer: coarse matches: a tap opens the panel as a bottom sheet on the viewport's bottom edge with no join and a backdrop of the v5 canvas at 60 %, the v1.38 sheet backdrop; a tap on the backdrop closes it. Not a real device.",
+    note: "Chromium mobile emulation (hasTouch, isMobile) so pointer: coarse matches: a tap opens the panel as a bottom sheet on the viewport's bottom edge with no join and the backdrop role (addendum A12; black at 65 %, as v1.38 dims dialogs and drawers); the sheet fades without moving, as in v1.38; a tap on the backdrop closes it. Not a real device.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const size = await view(page);
@@ -346,6 +460,12 @@ test.describe("touch", () => {
     const panel = panelOf(root, "look");
     await trigger.tap();
     await expect.poll(() => isOpen(panel)).toBe(true);
+    // At the start of its entrance the sheet is already in place: it only fades.
+    expect(await panel.evaluate(el => {
+      for (const animation of el.getAnimations()) { animation.pause(); animation.currentTime = 0; }
+      return getComputedStyle(el).translate;
+    })).toBe("none");
+    await panel.evaluate(el => { for (const animation of el.getAnimations()) animation.finish(); });
     await settle(page);
     await expect(panel).toHaveAttribute("data-sheet", "");
     await expect(trigger).not.toHaveAttribute("data-j3-join", /.*/);

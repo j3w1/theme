@@ -1,5 +1,5 @@
 import { createApp, h } from "vue";
-import UI, { J3Button, J3Popover, J3Provider } from "../../src/index";
+import UI, { J3Button, J3Popover, J3Provider, J3Tooltip } from "../../src/index";
 
 // The popovers sit near the top of a tall page; the edge cases are fixed to the bottom and the right edges.
 const done = ({ close }: { close: () => void }) => [
@@ -33,6 +33,34 @@ createApp(() => [
     }),
     h(J3Provider, { motion: "reduce" }, () => h(J3Popover, { id: "calm", label: "Calm" }, { default: () => h("p", "No rise here") })),
     h("input", { id: "elsewhere", "aria-label": "Elsewhere" }),
+  ]),
+  h("div", { style: "display: flex; flex-wrap: wrap; gap: 40px; margin: 0 0 40px" }, [
+    // A trigger with a field first and its toggle second: the toggle must close what it opened.
+    h(J3Popover, { id: "multi", label: "Search" }, {
+      trigger: ({ toggle, open }: { toggle: () => void; open: boolean }) => h("span", { style: "display: inline-flex; gap: 4px" }, [
+        h("input", { id: "multi-query", "aria-label": "Query" }),
+        h(J3Button, { id: "multi-toggle", "aria-expanded": String(open), onClick: toggle }, () => "Options"),
+      ]),
+      default: () => h("button", { type: "button", id: "multi-option" }, "Exact match"),
+    }),
+    // A trigger with no control at all anchors to its own text.
+    h(J3Popover, { id: "words", label: "About" }, {
+      trigger: ({ toggle }: { toggle: () => void }) => h("span", { id: "words-trigger", onClick: toggle }, "About this carton"),
+      default: () => h("p", { id: "words-text", style: "margin: 0" }, "Packed in Lyon"),
+    }),
+    h(J3Popover, { id: "tipped", label: "Tipped" }, {
+      default: () => h(J3Tooltip, { text: "Copy the digest" }, () => h("button", { type: "button", id: "tipped-copy" }, "Copy")),
+    }),
+    h(J3Popover, { id: "linked", label: "Linked" }, {
+      default: () => [h("a", { href: "#carton", id: "linked-first" }, "Carton"), h("button", { type: "button", id: "linked-button" }, "Ship")],
+    }),
+    h(J3Popover, { id: "muted", label: "Muted", disabled: true }, { default: () => h("p", "Never opens") }),
+  ]),
+  // A popover inside a scrolling box closes once its trigger scrolls out of the box.
+  h("div", { id: "box", style: "height: 120px; width: 260px; overflow: auto; margin: 0 0 40px; border: 1px solid" }, [
+    h("div", { style: "height: 30px" }),
+    h(J3Popover, { id: "boxed", label: "Boxed" }, { default: () => h("p", { style: "margin: 0" }, "Inside a box") }),
+    h("div", { style: "height: 600px" }),
   ]),
   h("div", { style: "position: fixed; bottom: 4px; left: 20px" }, [
     h(J3Popover, { id: "bottom", label: "Bottom" }, { default: () => h("p", { style: "margin: 0; height: 120px" }, "Opens above") }),

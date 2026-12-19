@@ -3,10 +3,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { J3Popover, J3Provider } from "../src/index";
-import { POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
+import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupClipped, popupPlace, popupWidth } from "../src/primitives/popup";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const view = { x: 0, y: 0, width: 800, height: 600 };
@@ -90,6 +90,27 @@ it("gives no place when the anchor has left the screen or has no box", () => {
   expect(popupPlace(rect(200, 800), { width: 160, height: 90 }, view, false)).toBeNull();
   expect(popupPlace(rect(200, 300, 0), { width: 160, height: 90 }, view, false)).toBeNull();
   expect(popupPlace(rect(-23, 300), { width: 160, height: 90 }, view, false)).not.toBeNull();
+});
+
+it("counts an anchor wholly outside its clipping ancestors' visible area as clipped, and a partly visible one as not", () => {
+  const clip = { top: 100, bottom: 300, left: 50, right: 450 };
+  expect(popupClipped(rect(60, 100, 40), clip)).toBe(true);
+  expect(popupClipped(rect(300, 100), clip)).toBe(true);
+  expect(popupClipped(rect(200, -40, 24, 90), clip)).toBe(true);
+  expect(popupClipped(rect(200, 450), clip)).toBe(true);
+  expect(popupClipped(rect(61, 100, 40), clip)).toBe(false);
+  expect(popupClipped(rect(150, 100), clip)).toBe(false);
+  expect(popupClipped(rect(150, 100), { top: -Infinity, bottom: Infinity, left: -Infinity, right: Infinity })).toBe(false);
+});
+
+it("anchors to the trigger's first control, else its first element, else the trigger", () => {
+  const trigger = document.createElement("div");
+  expect(headOf(trigger)).toBe(trigger);
+  const text = trigger.appendChild(document.createElement("span"));
+  expect(headOf(trigger)).toBe(text);
+  const button = text.appendChild(document.createElement("button"));
+  expect(headOf(trigger)).toBe(button);
+  expect(headOf(null)).toBeNull();
 });
 
 it("renders a J3Button trigger with the label, a chevron, aria-expanded and aria-controls, and no panel while closed", () => {
@@ -212,6 +233,54 @@ it("a disabled popover cannot open, and disabling an open one closes it", async 
   expect(panelOf()).not.toBeNull();
   await wrapper.setProps({ disabled: true });
   expect(button.attributes("aria-expanded")).toBe("false");
+  expect(wrapper.emitted("update:open")).toEqual([[false]]);
+});
+
+it("an uncontrolled popover disabled while open stays closed when re-enabled, without taking focus", async () => {
+  const wrapper = mountPopover();
+  const button = wrapper.get("button.j3-button");
+  await button.trigger("click");
+  await nextTick();
+  expect(open.has(panelOf()!)).toBe(true);
+  const elsewhere = document.body.appendChild(document.createElement("input"));
+  elsewhere.focus();
+  await wrapper.setProps({ disabled: true });
+  await nextTick();
+  expect(panelOf()).toBeNull();
+  await wrapper.setProps({ disabled: false });
+  await nextTick();
+  expect(panelOf()).toBeNull();
+  expect(button.attributes("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(elsewhere);
+  expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
+});
+
+it("closes when a KeepAlive hides it, so it does not come back half open", async () => {
+  const shown = ref(true);
+  const Page = defineComponent({ name: "Page", setup: () => () => h(J3Popover, { label: "Shipment" }, { default: content }) });
+  const Other = defineComponent({ name: "Other", setup: () => () => h("p", "Other page") });
+  const wrapper = mount(() => h(KeepAlive, null, [shown.value ? h(Page) : h(Other)]), { attachTo: document.body });
+  await wrapper.get("button.j3-button").trigger("click");
+  await nextTick();
+  expect(open.has(panelOf()!)).toBe(true);
+  shown.value = false;
+  await nextTick();
+  shown.value = true;
+  await nextTick();
+  expect(wrapper.get("button.j3-button").attributes("aria-expanded")).toBe("false");
+  expect(panelOf()).toBeNull();
+});
+
+it("warns in development when the default trigger has no label, and names the scroll area Details", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const wrapper = mountPopover({}, { default: content });
+  expect(warn.mock.calls.some(([text]) => String(text).includes("J3Popover: the default trigger needs a label"))).toBe(true);
+  await wrapper.get("button.j3-button").trigger("click");
+  await nextTick();
+  expect(panelOf()!.querySelector(".j3-scroll-area-viewport")!.getAttribute("aria-label")).toBe("Details");
+  warn.mockClear();
+  mountPopover({}, { trigger: ({ toggle }: { toggle: () => void }) => h("button", { type: "button", onClick: toggle }, "Mine"), default: content });
+  expect(warn).not.toHaveBeenCalled();
 });
 
 it("a trigger slot receives toggle and open and anchors the panel to its control", async () => {
@@ -289,5 +358,9 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain(`max-width: min(${POPUP_MAX_WIDTH}px, calc(100vw - ${2 * POPUP_MARGIN}px));`);
   expect(css).toContain(".j3-popover > .j3-popover-trigger [data-j3-join] { border-color: var(--color-v5-control) !important; }");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-surface-backdrop); }");
+  expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-bright); }");
+  expect(css).toContain('.j3-popover [aria-expanded="true"]:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-active); }');
+  expect(css).not.toContain(":disabled > .j3-popover-chevron");
+  expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet] { translate: none !important; }");
   expect(css.slice(css.indexOf("/* J3Popover:"))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
 });

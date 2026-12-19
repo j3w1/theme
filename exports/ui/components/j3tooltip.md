@@ -32,7 +32,7 @@ function copy() {
 
 ## Keyboard
 
-The tooltip adds no tab stop. Focusing the trigger shows it at once, and leaving or blurring the trigger hides it unless open holds it. While it is shown, Escape hides it wherever focus is, so a tip shown by hover can be dismissed too.
+The tooltip adds no tab stop. Focusing the trigger shows it at once, and leaving or blurring the trigger hides it unless open holds it. While it is shown, Escape hides it wherever focus is, so a tip shown by hover can be dismissed too; that Escape is spent on the tip, so a popover or dialog under it stays open until the next one.
 
 ## Accessibility
 

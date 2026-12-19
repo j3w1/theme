@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, onDeactivated, onMounted, ref, useSlots, useTemplateRef, warn, watch } from "vue";
 import { useSelectable } from "../config";
 import { returnFocus } from "../primitives/interaction";
 import { usePopup } from "../primitives/popup";
@@ -25,6 +25,20 @@ function set(value: boolean) {
   emit("update:open", value);
 }
 const { id, anchor } = usePopup(isOpen, trigger, panel, () => set(false));
+// Disabling closes it for good: an uncontrolled popover stays closed when re-enabled, and a bound open hears
+// that it closed.
+watch(() => props.disabled, (disabled, was) => {
+  if (!disabled || was || !(props.open ?? own.value)) return;
+  own.value = false;
+  emit("update:open", false);
+});
+// A kept-alive popover leaves the top layer when its page is hidden, so it closes rather than come back
+// half open.
+onDeactivated(() => set(false));
+const slots = useSlots();
+onMounted(() => {
+  if (!slots.trigger && !props.label) warn("J3Popover: the default trigger needs a label to have an accessible name. Set label, or pass a trigger slot.");
+});
 const toggle = () => set(!isOpen.value);
 // The panel's own close returns focus to the trigger, as Escape does; an outside press leaves focus where it went.
 function close() {

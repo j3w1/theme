@@ -35,8 +35,11 @@ function view(): TooltipView {
 
 // While shown, Escape anywhere dismisses it (a hover-shown tip while focus is elsewhere too), and a press
 // outside the trigger hides a tip that a tap showed, unless open holds it.
+// That Escape is spent on the tip, so a popover or dialog under it stays open.
 function escape(event: KeyboardEvent) {
-  if (event.key === "Escape") hide();
+  if (event.key !== "Escape" || event.isComposing) return;
+  event.preventDefault();
+  hide();
 }
 function outside(event: PointerEvent) {
   if (!props.open && root.value && !event.composedPath().includes(root.value)) hide();

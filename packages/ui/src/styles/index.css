@@ -576,11 +576,12 @@
     color: var(--color-v5-rose);
     transition: transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
-  .j3-popover [aria-expanded="true"] > .j3-popover-chevron { transform: rotate(180deg); color: var(--color-v5-active); }
+  /* Rose at rest and when disabled, bright on hover, active while open (hovered or not). */
   @media (hover: hover) {
-    .j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-keyword); }
+    .j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-bright); }
   }
-  .j3-popover :disabled > .j3-popover-chevron { color: currentColor; }
+  .j3-popover [aria-expanded="true"] > .j3-popover-chevron { transform: rotate(180deg); }
+  .j3-popover [aria-expanded="true"]:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-active); }
   .j3-popover > .j3-popover-panel {
     position: fixed;
     inset: auto;
@@ -626,11 +627,15 @@
   }
   .j3-popover > .j3-popover-panel.j3-popover-leave-to { opacity: 0; translate: 0 -4px; }
   .j3-popover > .j3-popover-panel.j3-popover-leave-to[data-side="above"] { translate: 0 4px; }
+  /* A sheet only fades: it never moves off its bottom edge. */
+  .j3-popover > .j3-popover-panel[data-sheet] { translate: none !important; }
   @keyframes j3-popover-in { from { opacity: 0; translate: 0 2px; } to { opacity: 1; translate: 0 0; } }
   @media (prefers-reduced-motion: reduce) {
     .j3-popover > .j3-popover-panel:popover-open { animation: none; }
     .j3-popover > .j3-popover-panel.j3-popover-leave-active { transition: none; }
+    .j3-popover .j3-popover-chevron { transition: none; }
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-popover > .j3-popover-panel:popover-open { animation: none; }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-popover > .j3-popover-panel.j3-popover-leave-active { transition: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-popover .j3-popover-chevron { transition: none; }
 }
