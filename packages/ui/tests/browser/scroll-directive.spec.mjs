@@ -242,10 +242,44 @@ test("an absolute element escaping a clipping card that is not positioned keeps 
 test("a fixed element inside a clipping wrapper keeps its whole bar", verification({
   component: "j3scrollarea", category: "reflow",
   states: ["escaping"], variants: ["v-j3-scroll", "fixed"],
-  note: "Chromium, compiled template: a fixed element inside a 20 px overflow hidden wrapper; the overlay is not clipped by the wrapper (clipping of fixed elements is documented as unsupported, so none is applied).",
+  note: "Chromium, compiled template: a fixed element inside a 20 px overflow hidden wrapper with no position; its overlay is fixed too, so the wrapper clips neither and no clip is applied.",
 }), async ({ page }) => {
   const { root, set } = await cases(page);
   await set("fixed", true);
   await expect(root.locator("#fixed + .j3-scroll-overlay .j3-scroll-area-thumb")).toHaveCount(1);
   await whole(page, root, "fixed");
 });
+
+test("a fixed element inside a positioned clipping wrapper keeps a bar that takes presses", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["escaping"], variants: ["v-j3-scroll", "fixed"],
+  note: "Chromium, compiled template: a fixed element inside a 20 px overflow hidden wrapper with position relative; its overlay is fixed too, so the wrapper clips neither, and a press on the gutter's lower half reaches the gutter and scrolls the element.",
+}), async ({ page }) => {
+  const { root, set } = await cases(page);
+  await set("held", true);
+  await expect(root.locator("#held + .j3-scroll-overlay .j3-scroll-area-thumb")).toHaveCount(1);
+  const gutter = await whole(page, root, "held");
+  const point = [gutter.x + gutter.width / 2, gutter.y + gutter.height - 20];
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("#held + .j3-scroll-overlay"), point)).toBe(true);
+  await page.mouse.click(point[0], point[1]);
+  await expect.poll(() => root.locator("#held").evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+});
+
+test("a clipping card that is not positioned clips the bar through display contents and inline wrappers", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["nested-scroll"], variants: ["v-j3-scroll"],
+  note: "Chromium, compiled template: 200 px elements in 40 px overflow hidden cards with no position, one inside a display contents node with position relative, one inside an inline span with transform, filter and paint containment; neither wrapper is a containing block, so each bar is clipped to its card and takes no press below it.",
+}), async ({ page }) => {
+  const { root } = await cases(page);
+  for (const [id, card] of [["in-contents", "contents-card"], ["in-inline", "inline-card"]]) {
+    // scrollIntoView on the element would scroll the hidden card too, so show the card and hover inside it.
+    await root.locator("#" + card).evaluate(el => el.scrollIntoView({ block: "center" }));
+    const box = await rect(root.locator("#" + card));
+    await page.mouse.move(box.x + 30, box.y + 20);
+    await expect(overlayOf(root, id).locator("> .j3-scroll-area-gutter").first()).toHaveClass(/j3-scroll-area-gutter--shown/);
+    await expect.poll(() => overlayOf(root, id).evaluate(el => el.style.clipPath)).toBe("inset(0px 0px 160px)");
+    const gutter = await rect(overlayOf(root, id).locator("> .j3-scroll-area-gutter"));
+    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".j3-scroll-overlay"), [gutter.x + gutter.width / 2, gutter.y + 80])).toBe(false);
+  }
+});
+

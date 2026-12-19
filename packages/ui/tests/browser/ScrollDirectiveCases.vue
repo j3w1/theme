@@ -6,9 +6,10 @@ import { ref } from "vue";
 const shown = ref(true);
 const shifted = ref(false);
 const fixed = ref(false);
+const held = ref(false);
 const items = ref(["a", "b", "c"]);
 const lines = Array.from({ length: 30 }, (_, i) => "Line " + (i + 1));
-defineExpose({ shown, shifted, items, fixed });
+defineExpose({ shown, shifted, items, fixed, held });
 </script>
 
 <template>
@@ -48,6 +49,22 @@ defineExpose({ shown, shifted, items, fixed });
     <div id="fixed-wrap" style="overflow: hidden; height: 20px">
       <div v-if="fixed" id="fixed" v-j3-scroll class="box" style="position: fixed; top: 20px; right: 20px; height: 160px; width: 150px"><div v-for="line in lines" :key="line">{{ line }}</div></div>
     </div>
+    <!-- A fixed element inside a positioned clipping wrapper, shown only by its own test. -->
+    <div id="held-wrap" style="position: relative; overflow: hidden; height: 20px">
+      <div v-if="held" id="held" v-j3-scroll class="box" style="position: fixed; top: 20px; left: 20px; height: 160px; width: 150px"><div v-for="line in lines" :key="line">{{ line }}</div></div>
+    </div>
+    <!-- Clipping cards that are not positioned, around nodes that make no containing block. -->
+    <div id="contents-card" style="overflow: hidden; height: 40px; width: 260px">
+      <div style="display: contents; position: relative">
+        <div id="in-contents" v-j3-scroll class="box"><div v-for="line in lines" :key="line">{{ line }}</div></div>
+      </div>
+    </div>
+    <div id="inline-card" style="overflow: hidden; height: 40px; width: 260px">
+      <span style="transform: translateX(0); filter: none; contain: paint">
+        <div id="in-inline" v-j3-scroll class="box"><div v-for="line in lines" :key="line">{{ line }}</div></div>
+      </span>
+    </div>
+    <div style="height: 200px">Room below the cards</div>
     <div id="still" v-j3-scroll class="box" style="overflow: hidden"><div v-for="line in lines" :key="line">{{ line }}</div></div>
     <div id="both" v-j3-scroll class="box" style="overflow: auto"><div style="width: 600px; height: 600px">Wide and tall</div></div>
   </div>

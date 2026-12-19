@@ -1,9 +1,14 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3VirtualList } from "../src/index";
 import { VIRTUAL, indexOffset, itemKeyOf, itemText, overscanRows, rowHeight, virtualWindow } from "../src/metadata/virtual-list";
+
+const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -221,4 +226,10 @@ it("renders on the server without browser access and hydrates without mismatches
 it("renders the server window from the default viewport when no height is given", async () => {
   const html = await renderToString(createSSRApp(() => h(J3VirtualList, { items: many(1000) })).use(UI));
   expect((html.match(/role="listitem"/g) ?? []).length).toBe(Math.ceil(VIRTUAL.viewport / VIRTUAL.itemHeight) + VIRTUAL.overscan);
+});
+
+it("gives the list its default height in CSS from the same constant the window assumes", () => {
+  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+  const rule = css.match(/\.j3-virtual-list \{([^}]*)\}/)?.[1] ?? "";
+  expect(rule.match(/(?:^|;)\s*height:\s*([\d.]+)px/)?.[1]).toBe(String(VIRTUAL.viewport));
 });
