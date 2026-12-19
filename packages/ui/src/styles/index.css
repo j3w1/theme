@@ -682,7 +682,7 @@
   .j3-field .j3-field-counter {
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 16px;
+    line-height: 1rem;
     font-variant-numeric: tabular-nums;
   }
   .j3-field .j3-field-counter--over { color: var(--color-v5-danger); }
@@ -691,7 +691,7 @@
     margin: 0;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 16px;
+    line-height: 1rem;
   }
   .j3-field > .j3-field-error { display: block; margin: 0; color: var(--color-v5-danger); }
 }
@@ -716,7 +716,7 @@
   .j3-fieldset > .j3-fieldset-legend {
     padding: 0 var(--v5-size-space-4);
     color: var(--color-v5-heading);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
   }
   .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
