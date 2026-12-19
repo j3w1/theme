@@ -18,7 +18,7 @@ const error = computed(() => (/^[a-z0-9-]+$/.test(repository.value) ? "" : "Lowe
 
 <template>
   <!-- Alone, the text field draws its own label and error line. -->
-  <J3TextField v-model="repository" label="Repository" placeholder="name" :error="error" clearable autocomplete="off" />
+  <J3TextField v-model="repository" label="Repository" placeholder="name" :error="error" clearable />
   <!-- Inside a J3Field the field's label and help name and describe the input. -->
   <J3Field label="Release tag" hint="Pushed with the release." required>
     <J3TextField v-model="tag" :loading="tag.length > 0 && !tag.startsWith('v')" />

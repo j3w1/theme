@@ -279,7 +279,7 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
-      <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" autocomplete="off" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
+      <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
       <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
       <!-- C2 components (C2 coordinator). -->
     </J3Stack>
