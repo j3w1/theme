@@ -808,6 +808,90 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3popover/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3popover.md"
+    },
+    {
+      "name": "J3Prose",
+      "props": {
+        "markdown": {
+          "required": false,
+          "type": "string"
+        },
+        "compact": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "as": {
+          "required": false,
+          "type": "\"article\" | \"section\" | \"div\" | \"aside\" | \"main\"",
+          "default": "article"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "The prose adds no tab stop of its own. Tab reaches each link in reading order, and a table or code block whose content is wider than the column is one tab stop whose arrow keys scroll it. Inline code and task items are not tab stops.",
+      "accessibility": "Renders reading text in one document style: its default slot, or the markdown prop through the kit's own reader. That reader knows a fixed subset (headings, paragraphs, bold, italic, inline code, links, lists, task lists, fenced code with a language label, quotes, callouts written \"> [!warning] Title\", tables and rules) and has no third-party parser. Raw HTML in Markdown stays text, and every piece of the input becomes a text node, never markup. A link is kept only when its destination passes the kit's link rule: http and https with a host, mailto, #anchors, ?queries and relative paths, in any letter case; anything else (javascript, data, vbscript, file and every other scheme, //host, or a control character inside the destination) renders the label as plain text. Spaces and control characters at a destination's edge are trimmed first. A destination may hold balanced parentheses up to 3 deep; unbalanced ones leave the text as written. External links open in a new tab with rel noopener noreferrer, carry a thin ↗ drawn at 70 % in a 1em box, and add \"(opens in new tab)\" to their accessible name. Quotes and callouts nest at most 8 deep, the reader takes time in proportion to the input, and it never throws: on any failure it shows the text as plain paragraphs. Body text is v5 text at 13 px with a 1.6 line height, at most --measure wide (72 ch, 80 ch above 1440 px viewports); bold keeps the body colour at 700, italic is v5 bright, headings are v5 heading and bold at 22, 18, 15 and 13 px (H5 and H6 as H4, so no heading is smaller than body text) with a 1.3 line height; an H2 keeps 8 px under its text for its title line and a rule keeps its 1 px box, but neither line is drawn yet: v1.38 draws them, and the code block bar's line, in the title-line colour, which has no v5 role yet. Paragraphs and blocks are 12 px apart, list items 6 px, and list markers are v5 subtle inside the text column. Links are v5 link red with a one-screen-pixel underline at 60 % that turns full red on hover and focus; keyboard focus draws the 1 px solid v5 focus ring 2 px outside the link, never after a mouse press. Inline code is a v5 bright chip at 12.6 px on the inline tint with a 1 px inset inline frame. A quote has a 4 px v5 primary bar. Tables scroll sideways in a J3ScrollArea named \"Markdown table\", in 11.5 px ui text with v5 subtle 11 px headers, one v5 structure header line, v5 hairlines between rows of short tables and v5 zebra rows from 6 rows, the first column kept in view. Callouts note, tip, success, warning and error tint and frame the canvas with their ink at 8 % and 30 % and set the title in it. Fenced code shows a plain framed block (v5 code surface, 1 px v5 code line frame, a 28 px bar with the language label, 12 / 20 px text) that scrolls sideways in a J3ScrollArea named by the language; syntax colours and a Copy button wait for J3Code. As in v1.38, a task item keeps a disabled native checkbox for its state, drawn at no size. compact sets 12 / 18 px body text with 6 px padding for notes in cards. as picks the outer element from article (default), section, div, aside and main. Not yet ported from v1.38: the copyable prop and the inline-code copy chip. Selection follows the provider and defaults to on for content.",
+      "id": "j3prose",
+      "group": "Text and content > Text",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-code-line",
+        "--color-v5-code-surface",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-hairline",
+        "--color-v5-header-separator",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-inline-frame",
+        "--color-v5-inline-tint",
+        "--color-v5-link",
+        "--color-v5-primary",
+        "--color-v5-sky",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-syntax-plain",
+        "--color-v5-text",
+        "--color-v5-zebra",
+        "--hair",
+        "--link-underline-width",
+        "--measure",
+        "--v5-size-hair",
+        "--v5-size-link-icon-gap",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-h1",
+        "--v5-type-font-h2",
+        "--v5-type-font-h3",
+        "--v5-type-font-h4",
+        "--v5-type-font-inline",
+        "--v5-type-font-reading",
+        "--v5-type-font-ui",
+        "--v5-type-leading-heading",
+        "--v5-type-leading-reading",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3prose/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3prose.md"
     }
   ]
 }

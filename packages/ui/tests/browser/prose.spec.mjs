@@ -1,0 +1,352 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+// Values are v1.38's final cascade for J3Prose in its own context (A15), measured by hand in Chromium from the pinned
+// docs-site-v1.38.html (84219155…) at 1440 × 900, DPR 1, with scripts/ci/visual.mjs settings: the usage sample cloned
+// out of .usage-spec into the page body, and the Standard and Compact state renders.
+
+const fixture = async page => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/prose.ts").then(() => undefined));
+  const root = page.locator("#prose");
+  await expect(root.locator("#sample h2")).toBeVisible();
+  return root;
+};
+
+/** A colour token resolved the way the browser computes a colour, optionally mixed into another role or transparent. */
+const colour = (root, name, alpha, base = "transparent") => root.evaluate((el, [name, alpha, base]) => {
+  const probe = el.appendChild(document.createElement("i"));
+  probe.style.color = alpha == null ? `var(${name})` : `color-mix(in srgb, var(${name}) ${alpha}%, ${base})`;
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}, [name, alpha, base]);
+
+/** n ch in the element's own font, in px. */
+const ch = (locator, n) => locator.evaluate((el, n) => {
+  const probe = el.appendChild(document.createElement("span"));
+  probe.style.cssText = `display: inline-block; width: ${n}ch; padding: 0; border: 0`;
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+}, n);
+
+const css = (locator, property, pseudo) => locator.evaluate((el, [property, pseudo]) => getComputedStyle(el, pseudo).getPropertyValue(property), [property, pseudo ?? null]);
+const box = locator => locator.evaluate(el => {
+  const { x, y, width, height } = el.getBoundingClientRect();
+  return { x, y, width, height };
+});
+
+test("J3Prose Standard and Compact: v1.38 reading text at 13 / 20.8 px, compact 12 / 18 px with 6 px padding, both at most 72 ch", verification({
+  component: "j3prose", category: "appearance",
+  states: ["standard", "compact"], variants: ["slot"],
+  note: "Chromium computed style against the v5 roles and the v1.38 values (Standard: 13 px, 20.8 px line, #e99499, max-width 576 px = 72 ch at 1440; Compact: .held-compact 12 / 18 px, 6 px padding, max-width 72 ch at 12 px = 504 px). Inventory C2 row 7. The label says 68 ch; the v1.38 cascade and census row 43 give 72 ch.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const standard = root.locator("#standard");
+  await expect(standard).toHaveCSS("color", await colour(root, "--color-v5-text"));
+  await expect(standard).toHaveCSS("font-size", "13px");
+  await expect(standard).toHaveCSS("line-height", "20.8px");
+  await expect(standard).toHaveCSS("font-weight", "400");
+  await expect(standard).toHaveCSS("padding-top", "0px");
+  await expect(standard).toHaveCSS("user-select", "text");
+  expect(parseFloat(await css(standard, "max-width"))).toBeCloseTo(await ch(standard, 72), 1);
+  expect((await box(standard)).width).toBeLessThanOrEqual(await ch(standard, 72) + 0.5);
+  const compact = root.locator("#compact");
+  await expect(compact).toHaveCSS("font-size", "12px");
+  await expect(compact).toHaveCSS("line-height", "18px");
+  for (const side of ["top", "right", "bottom", "left"]) await expect(compact).toHaveCSS(`padding-${side}`, "6px");
+  await expect(compact).toHaveCSS("color", await colour(root, "--color-v5-text"));
+  expect(parseFloat(await css(compact, "max-width"))).toBeCloseTo(await ch(compact, 72), 1);
+});
+
+test("J3Prose wide prose: the measure is 80 ch above 1440 px viewports", verification({
+  component: "j3prose", category: "reflow",
+  states: ["standard"], variants: ["wide"],
+  note: "Chromium at 1600 × 900 and 1440 × 900: --measure is 80 ch above 1440 px and 72 ch at 1440 px (census row 43, type.reading).",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  const root = await fixture(page);
+  const standard = root.locator("#standard");
+  expect(parseFloat(await css(standard, "max-width"))).toBeCloseTo(await ch(standard, 80), 1);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(async () => parseFloat(await css(standard, "max-width"))).toBeCloseTo(await ch(standard, 72), 1);
+});
+
+test("J3Prose Markdown text: headings, paragraphs, emphasis, lists, inline code and quotes take the v1.38 cascade", verification({
+  component: "j3prose", category: "appearance",
+  states: ["standard"], variants: ["markdown"],
+  note: "Chromium computed style of the v1.38 usage sample and the parts it lacks, against v1.38's measured values: H1 22 / 28.6, H2 18 / 23.4 with 8 px under and 12 px after, H3 15 / 19.5, H4 13 / 16.9, all 700 #f4eeee; paragraphs 12 px apart; strong #e99499 700; em #ffa2a7 italic; lists 2 ch inset, items 6 px apart, #bd787d markers; inline code 12.6 / 20.16 px #ffa2a7 on #070303, inset 1 px #3d1412, 2 px corners, 1.26 / 3.78 px padding; quote 4 px #7d1310 bar, 2 / 0 / 2 / 14 px padding. H5 and H6 take the H4 size (type.sizes), where v1.38 left the browser's 10.79 and 8.71 px. The H2 and rule title lines wait for the title-line colour role, so none is drawn.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const sample = root.locator("#sample");
+  const heading = await colour(root, "--color-v5-heading");
+  const h2 = sample.locator("h2");
+  for (const [property, value] of [["font-size", "18px"], ["line-height", "23.4px"], ["font-weight", "700"], ["color", heading],
+    ["padding-bottom", "8px"], ["margin-top", "0px"], ["margin-bottom", "12px"]]) await expect(h2, property).toHaveCSS(property, value);
+  expect(await css(h2, "content", "::after")).toBe("none");
+  const paragraph = sample.locator("p").first();
+  await expect(paragraph).toHaveCSS("margin-top", "12px");
+  await expect(paragraph).toHaveCSS("font-size", "13px");
+  await expect(paragraph).toHaveCSS("line-height", "20.8px");
+  expect((await box(paragraph)).y - (await box(h2)).y - (await box(h2)).height).toBeCloseTo(12, 1);
+  await expect(sample.locator("p strong")).toHaveCSS("color", await colour(root, "--color-v5-text"));
+  await expect(sample.locator("p strong")).toHaveCSS("font-weight", "700");
+  await expect(sample.locator("p em")).toHaveCSS("color", await colour(root, "--color-v5-bright"));
+  await expect(sample.locator("p em")).toHaveCSS("font-style", "italic");
+  const list = sample.locator("ul");
+  await expect(list).toHaveCSS("margin-top", "12px");
+  expect(parseFloat(await css(list, "padding-left"))).toBeCloseTo(await ch(list, 2), 1);
+  const items = list.locator("li");
+  await expect(items.nth(1)).toHaveCSS("margin-top", "6px");
+  expect(await css(items.first(), "color", "::marker")).toBe(await colour(root, "--color-v5-subtle"));
+  const code = sample.locator("li code");
+  for (const [property, value] of [["font-size", "12.6px"], ["line-height", "20.16px"], ["color", await colour(root, "--color-v5-bright")],
+    ["background-color", await colour(root, "--color-v5-inline-tint")], ["border-top-left-radius", "2px"], ["padding-top", "1.26px"],
+    ["padding-left", "3.78px"], ["box-shadow", `${await colour(root, "--color-v5-inline-frame")} 0px 0px 0px 1px inset`]]) {
+    await expect(code, property).toHaveCSS(property, value);
+  }
+  await expect(code).not.toHaveAttribute("tabindex");
+  const quote = sample.locator("blockquote");
+  for (const [property, value] of [["border-left-width", "4px"], ["border-left-style", "solid"], ["border-left-color", await colour(root, "--color-v5-primary")],
+    ["padding-top", "2px"], ["padding-bottom", "2px"], ["padding-left", "14px"], ["margin-left", "0px"], ["margin-top", "12px"]]) {
+    await expect(quote, property).toHaveCSS(property, value);
+  }
+  await expect(quote.locator("p")).toHaveCSS("margin-top", "0px");
+  const parts = root.locator("#parts");
+  for (const [tag, size, line] of [["h1", "22px", "28.6px"], ["h3", "15px", "19.5px"], ["h4", "13px", "16.9px"], ["h5", "13px", "16.9px"]]) {
+    await expect(parts.locator(tag), tag).toHaveCSS("font-size", size);
+    await expect(parts.locator(tag), tag).toHaveCSS("line-height", line);
+    await expect(parts.locator(tag), tag).toHaveCSS("color", heading);
+    await expect(parts.locator(tag), tag).toHaveCSS("font-weight", "700");
+  }
+  await expect(parts.locator("h1")).toHaveCSS("margin-top", "0px");
+  await expect(parts.locator("h3")).toHaveCSS("margin-bottom", "12px");
+  await expect(parts.locator("ol")).toHaveCSS("list-style-type", "decimal");
+  expect(await css(parts.locator("ol li").first(), "color", "::marker")).toBe(await colour(root, "--color-v5-subtle"));
+  const rule = parts.locator("hr");
+  await expect(rule).toHaveCSS("height", "1px");
+  await expect(rule).toHaveCSS("margin-top", "12px");
+  await expect(rule).toHaveCSS("margin-bottom", "16px");
+  await expect(rule).toHaveCSS("border-top-width", "0px");
+  // Task items: list marker hidden, the disabled checkbox kept for its state at no size, as v1.38 draws it.
+  const task = parts.locator("li.j3-prose-task").first();
+  await expect(task).toHaveCSS("list-style-type", "none");
+  const check = task.locator("input");
+  await expect(check).toBeDisabled();
+  await expect(check).toBeChecked();
+  expect(await box(check)).toMatchObject({ width: 0, height: 0 });
+  await expect(check).toHaveCSS("margin-left", "-18px");
+  await expect(check).toHaveCSS("margin-right", "6px");
+});
+
+test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hover and focus, ↗ on external links", verification({
+  component: "j3prose", category: "appearance",
+  states: ["rest", "hover", "focus-visible", "pressed"], variants: ["internal", "external", "slot"],
+  note: "Chromium computed style against v1.38's measured link (#f73f35, no text decoration, 0.2em block padding, an underline gradient on the ink at 60 % then 100 %, size calc(100% - 3.25px) × 8 px at 1.625 px / calc(50% + 11.8px)); the ↗ is a 1em box 0.25em after the text; external links open in a new tab with rel noopener noreferrer; the active link is at 0.8 opacity. Plain links in the default slot take the same look.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const sample = root.locator("#sample");
+  const link = await colour(root, "--color-v5-link");
+  const faint = await colour(root, "--color-v5-link", 60);
+  const internal = sample.locator("a.j3-prose-link").first();
+  const ink = internal.locator(".j3-prose-ink");
+  await expect(internal).toHaveCSS("color", link);
+  await expect(internal).toHaveCSS("text-decoration-line", "none");
+  await expect(internal).toHaveCSS("padding-top", "2.6px");
+  await expect(ink).toHaveCSS("padding-bottom", "2.6px");
+  await expect(ink).toHaveCSS("background-image", `linear-gradient(${faint} 0px, ${faint} 1px, rgba(0, 0, 0, 0) 1px)`);
+  await expect(ink).toHaveCSS("background-size", "calc(100% - 3.25px) 8px");
+  await expect(ink).toHaveCSS("background-position", "1.625px calc(50% + 11.8px)");
+  await internal.hover();
+  await expect(ink).toHaveCSS("background-image", `linear-gradient(${link} 0px, ${link} 1px, rgba(0, 0, 0, 0) 1px)`);
+  await expect(internal).toHaveCSS("color", link);
+  await page.mouse.move(0, 0);
+  await expect(ink).toHaveCSS("background-image", `linear-gradient(${faint} 0px, ${faint} 1px, rgba(0, 0, 0, 0) 1px)`);
+  const external = sample.locator("a.j3-prose-link--external");
+  await expect(external).toHaveAttribute("target", "_blank");
+  await expect(external).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(external).toHaveAttribute("aria-label", "1688 seller page (opens in new tab)");
+  const out = external.locator("svg.j3-prose-out");
+  expect(await box(out)).toMatchObject({ width: 13, height: 13 });
+  await expect(out).toHaveCSS("margin-left", "3.25px");
+  await expect(out).toHaveCSS("color", link);
+  const inkEnd = await external.locator(".j3-prose-ink").evaluate(el => [...el.getClientRects()].at(-1).right);
+  expect((await box(out)).x - inkEnd).toBeCloseTo(3.25, 1);
+  // Pressed: 0.8 opacity while the pointer is down.
+  const at = await box(internal);
+  await page.mouse.move(at.x + 4, at.y + at.height / 2);
+  await page.mouse.down();
+  await expect(internal).toHaveCSS("opacity", "0.8");
+  await page.mouse.up();
+  // A plain link in the default slot looks the same, its gradient on the link itself.
+  const plain = root.locator("#slot a");
+  await expect(plain).toHaveCSS("color", link);
+  await expect(plain).toHaveCSS("background-image", `linear-gradient(${faint} 0px, ${faint} 1px, rgba(0, 0, 0, 0) 1px)`);
+  await expect(root.locator("#slot h2")).toHaveCSS("font-size", "18px");
+  await expect(root.locator("#slot p").nth(1)).toHaveCSS("margin-top", "12px");
+});
+
+test("J3Prose link focus: 1 px solid focus red 2 px outside on keyboard focus only", verification({
+  component: "j3prose", category: "keyboard",
+  states: ["focus-visible"], variants: ["internal", "external"],
+  note: "Chromium: Tab reaches each Markdown link in order and draws the v1.38 ring (1 px solid #e53935, offset 2 px, measured on v1.38's prose links); a mouse press leaves no ring. Inline code and task checkboxes are not tab stops (copyable is not ported).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const links = root.locator("#sample a");
+  await links.first().evaluate(el => {
+    const start = el.closest(".j3-prose").parentElement.insertBefore(document.createElement("span"), el.closest(".j3-prose"));
+    start.tabIndex = -1;
+    start.focus();
+    start.remove();
+  });
+  for (const index of [0, 1]) {
+    await page.keyboard.press("Tab");
+    await expect(links.nth(index)).toBeFocused();
+    for (const [property, value] of [["outline-style", "solid"], ["outline-width", "1px"], ["outline-offset", "2px"],
+      ["outline-color", await colour(root, "--color-v5-focus")]]) await expect(links.nth(index), property).toHaveCSS(property, value);
+  }
+  // The next stop leaves the links: inline code is not focusable.
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("CODE");
+  await page.evaluate(() => document.activeElement?.blur());
+  await links.first().click();
+  await expect(links.first()).toBeFocused();
+  await expect(links.first()).toHaveCSS("outline-style", "none");
+});
+
+test("J3Prose code blocks, tables and callouts: the v1.38 frames, lines and tints on v5 roles", verification({
+  component: "j3prose", category: "appearance",
+  states: ["standard"], variants: ["code", "table", "zebra", "callout"],
+  note: "Chromium computed style against v1.38's measured values. Code: #070303 fill, 1 px #482b2b frame, 14 px after, 12 / 20 px text in #d8bbbe, a 28 px #0d0707 bar with a #bd787d 12 / 18 px label and 4 / 4 / 4 / 12 px padding, 8 / 12 px around the text (66 px tall for one line); no syntax colours and no Copy until J3Code (C6); the bar's title line waits for the title-line role. Table: 11.5 / 17.25 px; #bd787d 11 / 16.5 px headers at 400 with 6 / 12 px cells (28.5 px header, 29.25 px rows); a 1 px #6a1c1a header line, #1a1010 hairlines between rows under 6, #0d0707 zebra from 6, a #3a1110 header separator; first column sticky on the canvas. Callouts: 8 % fill and 30 % frame of the ink (note #82b4ff, tip and success #82d9a0, warning #f2c672, error #f07178) on the canvas, 8 / 12 px padding, 4 px gap, the title in the ink at 700 with an 8 px gap and the glyph 6 px apart; tip draws the 14 px idea icon.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const sample = root.locator("#sample");
+  const code = sample.locator(".j3-prose-code");
+  for (const [property, value] of [["background-color", await colour(root, "--color-v5-code-surface")], ["border-top-width", "1px"],
+    ["border-top-color", await colour(root, "--color-v5-code-line")], ["border-left-width", "1px"], ["margin-top", "12px"], ["margin-bottom", "14px"],
+    ["font-size", "12px"], ["line-height", "20px"], ["color", await colour(root, "--color-v5-syntax-plain")]]) await expect(code, property).toHaveCSS(property, value);
+  expect((await box(code)).height).toBe(66);
+  const bar = code.locator(".j3-prose-code-bar");
+  for (const [property, value] of [["background-color", await colour(root, "--color-v5-hover")], ["color", await colour(root, "--color-v5-subtle")],
+    ["font-size", "12px"], ["line-height", "18px"], ["padding-top", "4px"], ["padding-right", "4px"], ["padding-left", "12px"]]) await expect(bar, property).toHaveCSS(property, value);
+  expect((await box(bar)).height).toBe(28);
+  expect((await box(bar.locator(".j3-prose-code-label"))).y - (await box(bar)).y).toBe(5);
+  expect(await css(bar, "content", "::after")).toBe("none");
+  const pre = code.locator("pre");
+  await expect(pre).toHaveCSS("padding-top", "8px");
+  await expect(pre).toHaveCSS("padding-left", "12px");
+  await expect(pre).toHaveCSS("white-space", "pre");
+  expect((await box(pre)).height).toBe(36);
+  await expect(code.locator("pre span, button")).toHaveCount(0);
+
+  const table = sample.locator(".j3-prose-table table");
+  await expect(table).toHaveCSS("font-size", "11.5px");
+  await expect(table).toHaveCSS("line-height", "17.25px");
+  await expect(table).toHaveCSS("border-collapse", "separate");
+  const th = table.locator("th");
+  for (const [property, value] of [["color", await colour(root, "--color-v5-subtle")], ["font-size", "11px"], ["line-height", "16.5px"],
+    ["font-weight", "400"], ["padding-top", "6px"], ["padding-left", "12px"]]) await expect(th.first(), property).toHaveCSS(property, value);
+  expect((await box(table.locator("thead tr"))).height).toBe(28.5);
+  expect((await box(table.locator("tbody tr").first())).height).toBe(29.25);
+  await expect(table.locator("td").first()).toHaveCSS("padding-right", "12px");
+  await expect(table.locator("td").first()).toHaveCSS("position", "sticky");
+  await expect(table.locator("td").first()).toHaveCSS("background-color", await colour(root, "--color-v5-canvas"));
+  await expect(table.locator("td").first()).toHaveCSS("white-space", "nowrap");
+  const header = table.locator("thead tr");
+  expect(await css(header, "background-color", "::after")).toBe(await colour(root, "--color-v5-structure"));
+  expect(await css(header, "height", "::after")).toBe("1px");
+  expect(await css(table.locator("tbody tr").first(), "background-color", "::after")).toBe(await colour(root, "--color-v5-hairline"));
+  expect(await css(table.locator("tbody tr").last(), "content", "::after")).toBe("none");
+  const separator = th.nth(1);
+  expect(await css(separator, "width", "::before")).toBe("3px");
+  expect(await css(separator, "background-image", "::before")).toBe(`linear-gradient(to right, rgba(0, 0, 0, 0) 1px, ${await colour(root, "--color-v5-header-separator")} 1px, ${await colour(root, "--color-v5-header-separator")} 2px, rgba(0, 0, 0, 0) 2px)`);
+  expect(parseFloat(await css(separator, "height", "::before"))).toBeCloseTo(20.375, 2);
+  // Zebra from 6 body rows, without hairlines.
+  const zebra = root.locator("#parts .j3-prose-table table").first();
+  await expect(zebra.locator("tbody tr").nth(1)).toHaveCSS("background-color", await colour(root, "--color-v5-zebra"));
+  await expect(zebra.locator("tbody tr").nth(0)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(await css(zebra.locator("tbody tr").first(), "content", "::after")).toBe("none");
+
+  const callouts = { warning: "--color-v5-gold", note: "--color-v5-sky", tip: "--color-v5-green", success: "--color-v5-green", error: "--color-v5-danger" };
+  for (const [kind, ink] of Object.entries(callouts)) {
+    const callout = root.locator(`.j3-prose-callout[data-callout="${kind}"]`).first();
+    await expect(callout, kind).toHaveCSS("background-color", await colour(root, ink, 8, "var(--color-v5-canvas)"));
+    await expect(callout, kind).toHaveCSS("border-top-color", await colour(root, ink, 30, "var(--color-v5-canvas)"));
+    await expect(callout, kind).toHaveCSS("border-top-width", "1px");
+    await expect(callout, kind).toHaveCSS("padding-top", "8px");
+    await expect(callout, kind).toHaveCSS("padding-left", "12px");
+    await expect(callout, kind).toHaveCSS("row-gap", "4px");
+    await expect(callout, kind).toHaveCSS("color", await colour(root, "--color-v5-text"));
+    const title = callout.locator(".j3-prose-callout-title");
+    await expect(title, kind).toHaveCSS("color", await colour(root, ink));
+    await expect(title, kind).toHaveCSS("font-weight", "700");
+    await expect(title, kind).toHaveCSS("column-gap", "8px");
+    await expect(title.locator(".j3-prose-glyph"), kind).toHaveCSS("margin-right", "6px");
+  }
+  expect(await box(root.locator('.j3-prose-callout[data-callout="tip"] .j3-prose-glyph'))).toMatchObject({ width: 14, height: 14 });
+  const warning = sample.locator(".j3-prose-callout");
+  expect((await box(warning)).height).toBeCloseTo(63.59, 1);
+  expect((await box(warning.locator("p"))).y - (await box(warning.locator(".j3-prose-callout-title"))).y).toBeCloseTo(24.8, 1);
+});
+
+test("J3Prose wide tables scroll sideways in a named scroll area whose viewport is one tab stop", verification({
+  component: "j3prose", category: "keyboard",
+  states: ["standard"], variants: ["table"],
+  note: "Chromium at the fixture's 360 px box: a table wider than the column scrolls in J3ScrollArea named Markdown table; its viewport takes Tab and draws the J3ScrollArea ring; the first column stays in view.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const area = root.locator("#parts .j3-prose-table").last();
+  const viewport = area.locator(".j3-scroll-area-viewport");
+  await expect(viewport).toHaveAttribute("aria-label", "Markdown table");
+  await expect(viewport).toHaveAttribute("tabindex", "0");
+  expect(await viewport.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  await viewport.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  const first = area.locator("td").first();
+  expect(Math.round((await box(first)).x)).toBe(Math.round((await box(viewport)).x));
+});
+
+test("J3Prose hostile Markdown: nothing executable reaches the DOM and refused links stay text", verification({
+  component: "j3prose", category: "structure",
+  states: ["standard"], variants: ["hostile"],
+  note: "Chromium DOM after rendering script, iframe, img onerror and svg markup, event-handler attributes, javascript:, data: and vbscript: links in mixed case, control characters inside and at the edges of destinations, entity- and percent-encoded schemes, unbalanced and over-deep parentheses, a hostile code-fence label and 300 nested quotes: no script, iframe, img, object, embed, style or foreign svg element; no on* attribute on any element; every href resolves to http(s) or this page's origin; no handler ran.",
+}), async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("dialog", dialog => { errors.push(`dialog ${dialog.message()}`); return dialog.dismiss(); });
+  const root = await fixture(page);
+  const hostile = root.locator("#hostile");
+  await expect(hostile.locator("p").first()).toBeVisible();
+  const report = await hostile.evaluate(el => {
+    const all = [el, ...el.querySelectorAll("*")];
+    return {
+      dangerous: el.querySelectorAll("script, iframe, img, object, embed, style, link, form, math, use, frame, frameset, base, meta").length,
+      foreignSvg: el.querySelectorAll("svg:not(.j3-prose-out)").length,
+      handlers: all.flatMap(node => [...node.attributes].filter(({ name }) => /^on/i.test(name) || ["src", "srcdoc", "formaction", "xlink:href", "autofocus"].includes(name)).map(({ name }) => `${node.tagName} ${name}`)),
+      protocols: [...el.querySelectorAll("a[href]")].map(a => a.protocol),
+      origins: [...el.querySelectorAll("a[href]")].map(a => a.protocol.startsWith("http") && a.target !== "_blank" ? a.origin === location.origin : true),
+      inputs: [...el.querySelectorAll("input")].map(input => `${input.type} ${input.disabled}`),
+      text: el.textContent,
+      depth: (() => { let depth = 0; for (let node = el.querySelector("blockquote"); node; node = node.querySelector(":scope > blockquote")) depth += 1; return depth; })(),
+    };
+  });
+  expect(report.dangerous).toBe(0);
+  expect(report.foreignSvg).toBe(0);
+  expect(report.handlers).toEqual([]);
+  expect(report.protocols.every(protocol => protocol === "http:" || protocol === "https:")).toBe(true);
+  expect(report.origins.every(Boolean)).toBe(true);
+  expect(new Set(report.inputs)).toEqual(new Set(["checkbox true"]));
+  expect(report.text).toContain("<script>window.__pwned = 1</script>");
+  expect(report.text).toContain("<img src=x onerror=\"window.__pwned = 1\">");
+  expect(report.text).toContain("js JS data vb");
+  expect(report.text).toContain("[unbalanced](https://a.b/(c)");
+  expect(report.text).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f]/);
+  expect(report.depth).toBe(8);
+  // Hovering and pressing the rendered text runs nothing either.
+  for (const text of ["hover", "js", "raw"]) await hostile.getByText(text, { exact: false }).first().hover();
+  await hostile.getByText("js JS data vb").click();
+  expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
+  expect(errors).toEqual([]);
+});

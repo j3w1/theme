@@ -48,6 +48,10 @@ export const focusRings = {
   ],
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  J3Prose: [
+    { part: "A Markdown link", selector: "a.j3-prose-link", ring: { offset: 2 } },
+    { part: "A table's or code block's scroll area viewport, when its content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

@@ -50,6 +50,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3VirtualList: 10 * 1024, // measured 9074 B
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  J3Prose: 16 * 1024, // measured 14685 B
 };
 
 const COMPACT_DENSITY = {
@@ -271,6 +272,8 @@ export default defineConfig({
       <J3Popover label="Details" :open="false" @update:open="(open: boolean) => open"><template #trigger="{ toggle, open }"><button type="button" :aria-expanded="open" @click="toggle">Details</button></template><template #default="{ close }"><button type="button" @click="close">Done</button></template></J3Popover>
       <!-- C1 components (C1 coordinator). -->
       <!-- C2 components (C2 coordinator). -->
+      <J3Prose :markdown="'## Notes\\n\\nRead [the guide](#guide) before you **print**.'" as="section" />
+      <J3Prose compact selectable="all"><p>Review the latest draft.</p></J3Prose>
     </J3Stack>
   </J3Provider>
 </template>
@@ -317,6 +320,7 @@ createApp(App).use(J3w1UI).mount("#app");
     `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3TooltipProps, J3PopoverProps, J3VirtualListProps } from "@j3w1/ui";
 // C1 components: one import type statement each (C1 coordinator).
 // C2 components: one import type statement each (C2 coordinator).
+import type { J3ProseElement, J3ProseProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -348,6 +352,12 @@ export const popoverProps: J3PopoverProps = { label: "Details", open: undefined,
 export const openText: J3PopoverProps = { open: "yes" };
 // C1 components: props checks (C1 coordinator).
 // C2 components: props checks (C2 coordinator).
+export const proseElement: J3ProseElement = "aside";
+export const proseProps: J3ProseProps = { markdown: "# Notes", compact: true, as: proseElement, selectable: "all" };
+// @ts-expect-error J3Prose renders only article, section, div, aside or main.
+export const proseScript: J3ProseProps = { as: "script" };
+// @ts-expect-error J3Prose markdown is a string.
+export const proseNode: J3ProseProps = { markdown: { innerHTML: "<b>x</b>" } };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
