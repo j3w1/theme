@@ -1,4 +1,4 @@
-import { createSSRApp, defineComponent, h, onMounted, ref } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, onMounted, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, { J3Thumbnail } from "../../src/index";
 
@@ -12,14 +12,23 @@ const state = window as unknown as { ssrEvents: string[]; ssrSettled: Record<str
 state.ssrEvents = [];
 state.ssrSettled = {};
 // Fails on the server, then the parent swaps in a good image as soon as it mounts.
+// The same, one tick after mounting; and a failed thumbnail the parent removes one tick after mounting.
 const swapped = ref(missing);
+const swappedLater = ref(missing + "?later");
+const removedLater = ref(true);
 const Row = defineComponent({ setup() {
-  onMounted(() => { if (state.ssrHydrating) swapped.value = good; });
+  onMounted(() => {
+    if (!state.ssrHydrating) return;
+    swapped.value = good;
+    nextTick(() => { swappedLater.value = good; removedLater.value = false; });
+  });
   return () => h("p", { id: "ssr-row" }, [
   h(J3Thumbnail, { id: "ssr-broken", src: missing, alt: "Lost scan", onError: () => state.ssrEvents.push("error:broken") }),
   h(J3Thumbnail, { id: "ssr-good", src: good, alt: "Receipt", onError: () => state.ssrEvents.push("error:good") }),
   h(J3Thumbnail, { id: "ssr-svg", src: svg, alt: "Plan", onError: () => state.ssrEvents.push("error:svg") }),
   h(J3Thumbnail, { id: "ssr-swap", src: swapped.value, alt: "Replaced scan", onError: () => state.ssrEvents.push("error:swap") }),
+  h(J3Thumbnail, { id: "ssr-swap-later", src: swappedLater.value, alt: "Replaced later", onError: () => state.ssrEvents.push("error:swap-later") }),
+  removedLater.value ? h(J3Thumbnail, { id: "ssr-removed", src: missing + "?removed", alt: "Removed scan", onError: () => state.ssrEvents.push("error:removed") }) : h("span", { id: "ssr-removed-gone" }),
   ]);
 } });
 const tree = () => h(Row);

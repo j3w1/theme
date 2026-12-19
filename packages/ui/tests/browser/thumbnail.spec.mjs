@@ -172,14 +172,21 @@ test("a server-rendered image that failed before hydration shows Preview unavail
   await page.evaluate(() => import("/tests/browser/thumbnail-ssr.ts").then(() => undefined));
   await page.waitForFunction(() => window.ssrHydrated === true);
   // Every image had settled, the 404 included, before the app hydrated.
-  expect(await page.evaluate(() => window.ssrSettled)).toEqual({ "ssr-broken": true, "ssr-good": true, "ssr-svg": true, "ssr-swap": true });
+  expect(await page.evaluate(() => window.ssrSettled)).toEqual({ "ssr-broken": true, "ssr-good": true, "ssr-svg": true, "ssr-swap": true, "ssr-swap-later": true, "ssr-removed": true });
   // The swapped thumbnail failed on the server, but its parent set a good src on mount: it shows the image.
   await expect(page.locator("#ssr-swap")).toHaveJSProperty("tagName", "BUTTON");
   await expect.poll(() => page.locator("#ssr-swap img").evaluate(img => img.complete && img.naturalWidth)).toBe(160);
+  // The same one tick after mount; a failed thumbnail removed one tick after mount reports nothing.
+  await expect(page.locator("#ssr-swap-later")).toHaveJSProperty("tagName", "BUTTON");
+  await expect.poll(() => page.locator("#ssr-swap-later img").evaluate(img => img.complete && img.naturalWidth)).toBe(160);
+  await expect(page.locator("#ssr-removed-gone")).toBeAttached();
   const broken = page.locator("#ssr-broken");
   await expect(broken).toHaveText("Preview unavailable");
   await expect(broken).toHaveJSProperty("tagName", "SPAN");
   await expect.poll(() => page.evaluate(() => window.ssrEvents)).toEqual(["error:broken"]);
+  // Give any late decode verdict time to arrive: still only the broken image reported.
+  await page.evaluate(() => new Promise(done => setTimeout(done, 300)));
+  expect(await page.evaluate(() => window.ssrEvents)).toEqual(["error:broken"]);
   for (const id of ["#ssr-good", "#ssr-svg"]) {
     await expect(page.locator(id)).toHaveJSProperty("tagName", "BUTTON");
     await expect(page.locator(id + " img")).toHaveCount(1);
