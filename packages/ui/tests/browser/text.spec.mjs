@@ -90,9 +90,16 @@ test("J3Text draws each kind at its v1.38 size, weight and margin on the approve
       "white-space": kind === "pre" ? "pre" : "normal",
     });
   }
-  // The values are the approved roles, not literals.
+  // The values are the approved roles, not literals: each size equals its role resolved to pixels (the roles are rem
+  // since D-056, so their text is not the computed value).
   for (const [kind, token] of [["h1", "--v5-type-font-h1"], ["h2", "--v5-type-font-h2"], ["h3", "--v5-type-font-h3"], ["h4", "--v5-type-font-h4"], ["small", "--v5-type-font-caption"]]) {
-    expect(await root.locator(`#kind-${kind}`).evaluate((el, token) => getComputedStyle(el).fontSize === getComputedStyle(el).getPropertyValue(token).trim(), token)).toBe(true);
+    expect(await root.locator(`#kind-${kind}`).evaluate((el, token) => {
+      const probe = el.parentElement.appendChild(document.createElement("span"));
+      probe.style.fontSize = `var(${token})`;
+      const role = getComputedStyle(probe).fontSize;
+      probe.remove();
+      return getComputedStyle(el).fontSize === role && role.endsWith("px");
+    }, token), kind).toBe(true);
   }
   expect(await colour(root, "--color-v5-text")).toBe(V138.rose);
   expect(await colour(root, "--color-v5-heading")).toBe(V138.heading);
