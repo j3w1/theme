@@ -177,16 +177,20 @@ test("J3Splitter stacks on a phone-width screen only when asked, and never overf
   await expect(handleOf(root, "split-stack")).toBeVisible();
 });
 
-test("J3Splitter on a touch screen lets a vertical swipe scroll the page", verification({
+test("J3Splitter on a touch screen takes every drag that starts on the divider", verification({
   component: "j3splitter", category: "reflow",
   states: ["rest"], variants: ["touch"],
-  note: "Chromium with hasTouch and isMobile at 412 px (pointer: coarse): the divider's touch-action is pan-y pinch-zoom as in v1.38, so a sideways drag moves it and a vertical swipe scrolls.",
+  note: "Chromium with hasTouch and isMobile at 412 px and 1024 px (pointer: coarse): the divider's touch-action stays none as v1.38's final cascade computes it (its coarse-pointer pan-y pinch-zoom rule loses to a more specific none rule), so a touch drag moves the divider instead of scrolling.",
 }), async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true, baseURL: test.info().project.use.baseURL });
-  const page = await context.newPage();
-  await page.goto("/tests/browser/harness.html");
-  await page.evaluate(() => import("/tests/browser/splitter.ts").then(() => undefined));
-  const handle = page.locator('#split-example > [role="separator"]');
-  await expect(handle).toHaveCSS("touch-action", "pan-y pinch-zoom");
-  await context.close();
+  for (const width of [412, 1024]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, isMobile: width === 412, baseURL: test.info().project.use.baseURL });
+    const page = await context.newPage();
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/splitter.ts").then(() => undefined));
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    for (const id of ["split-example", "split-plain"]) {
+      await expect(page.locator(`#${id} > [role="separator"]`)).toHaveCSS("touch-action", "none");
+    }
+    await context.close();
+  }
 });

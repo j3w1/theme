@@ -25,8 +25,9 @@ function key(event: KeyboardEvent) {
   set(next);
 }
 
-// One drag per pointer, as v1.38 useDrag: the divider captures the pointer, so moves outside it still count; Escape
-// or a cancelled pointer puts the divider back where the drag began; a lost capture keeps the last position.
+// One drag at a time, as v1.38 useDrag runs one per pointer: the divider captures the pointer, so moves outside it still
+// count; Escape or a cancelled pointer puts the divider back where the drag began; a lost capture keeps the last
+// position. A second pointer pressed during a drag is ignored (v1.38 would start a second drag on the same divider).
 let end: ((reason: "commit" | "cancel" | "lost") => void) | undefined;
 
 function press(event: PointerEvent) {

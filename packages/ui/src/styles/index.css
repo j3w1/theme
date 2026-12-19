@@ -678,6 +678,8 @@
     min-height: 60px;
     background: linear-gradient(var(--color-v5-active), var(--color-v5-active)) center / 1px 100% no-repeat;
     cursor: col-resize;
+    /* Every touch drag on the divider moves it, on touch screens too: v1.38's final cascade keeps none there (its
+       pan-y pinch-zoom rule for coarse pointers loses to a more specific one). */
     touch-action: none;
     user-select: none;
     transition: background-size var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
@@ -700,10 +702,6 @@
   /* The one keyboard ring: 1 px solid, 2 px outside the divider, never after a pointer press. */
   .j3-splitter > .j3-splitter-handle:focus:not(:focus-visible) { outline: 0; }
   .j3-splitter > .j3-splitter-handle:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
-  /* On a touch screen a vertical swipe on the divider still scrolls the page; a sideways drag moves the divider. */
-  @media (pointer: coarse) {
-    .j3-splitter > .j3-splitter-handle { touch-action: pan-y pinch-zoom; }
-  }
   /* stack: one column on a phone-width screen, with no divider. */
   @media (max-width: 600px) {
     .j3-splitter.j3-splitter--stack { display: flex; flex-direction: column; gap: 12px; }
