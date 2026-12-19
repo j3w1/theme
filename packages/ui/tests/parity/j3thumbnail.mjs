@@ -4,7 +4,7 @@
 // .state-render.hold-*) are page layout and state simulation and never define the component. So every state uses
 // the v1.38 Default specimen and real input on both sides: at rest, under a real pointer and under a real Tab. The
 // held copy (.state-render.hold-hover, border var(--active)) is not compared; v1.38 has no :hover rule for a
-// thumbnail, so its real hover keeps the rest border. The Default specimen's own card rules
+// thumbnail, so its real hover keeps the rest border, and the kit's red hover is allowed under A18 B4 (below). The Default specimen's own card rules
 // (.state-render>.j3-thumb justify-self:start and max-width:100%, .state-render .j3-thumb height:auto, html:5826-5827)
 // equal the unscoped cascade (max-width 100% and height auto at html:972) or are the start alignment the kit
 // fixture's holder applies too, so the card adds no value on either side.
@@ -31,5 +31,36 @@ export default {
   },
   // Each expected difference names its ruling and pins exactly what it rules on (docs/ci.md#v138-parity-tool); an
   // entry that matches nothing fails the run.
-  allow: [],
+  // A18 B4 (Dec 19): the inventory's hover border (#e53935, v5 active) stays, an allowed difference against the live
+  // cascade only. v1.38 has no :hover rule for a thumbnail, so under a real pointer it keeps the line border. Touch
+  // has no hover, so the entries are scoped to touch false. The pixel pins are this run's crops at every desktop profile.
+  allow: [
+    { ruling: "A18 B4: J3Thumbnail keeps the inventory's red hover border (v5 active); v1.38's real pointer keeps the line border", state: "hover", touch: false, part: "root", property: "border-top-color", v138: "rgb(72, 43, 43)", kit: "rgb(229, 57, 53)" },
+    { ruling: "A18 B4: J3Thumbnail keeps the inventory's red hover border (v5 active); v1.38's real pointer keeps the line border", state: "hover", touch: false, part: "root", property: "border-right-color", v138: "rgb(72, 43, 43)", kit: "rgb(229, 57, 53)" },
+    { ruling: "A18 B4: J3Thumbnail keeps the inventory's red hover border (v5 active); v1.38's real pointer keeps the line border", state: "hover", touch: false, part: "root", property: "border-bottom-color", v138: "rgb(72, 43, 43)", kit: "rgb(229, 57, 53)" },
+    { ruling: "A18 B4: J3Thumbnail keeps the inventory's red hover border (v5 active); v1.38's real pointer keeps the line border", state: "hover", touch: false, part: "root", property: "border-left-color", v138: "rgb(72, 43, 43)", kit: "rgb(229, 57, 53)" },
+    {
+      ruling: "A18 B4: J3Thumbnail keeps the inventory's red hover border (v5 active); v1.38's real pointer keeps the line border",
+      state: "hover",
+      touch: false,
+      pixels: {
+        "w1024-dpr1-s1": { v138Size: "168x128", kitSize: "168x128", kitSha256: "7f908f93bc4c600c3cd9068302ee17d11941e7b870cfc23a002ffaf7c7452234" },
+        "w1024-dpr1.25-s1": { v138Size: "210x160", kitSize: "210x160", kitSha256: "48f4a00517def1d05e310405eca17b353d3997d3b89d3c10258d85f37b81d1cc" },
+        "w1024-dpr1.5-s1": { v138Size: "252x192", kitSize: "252x192", kitSha256: "ee5bf289820657bb3ebddce9513f7f7f598f1a32f2bc6f323eabd179a7956a96" },
+        "w1024-dpr2-s1": { v138Size: "336x256", kitSize: "336x256", kitSha256: "ac227b137f35a0498a9978c9e64eecb542ef03c64d351aaff069cb8d3cdc8968" },
+        "w1280-dpr1-s1": { v138Size: "168x128", kitSize: "168x128", kitSha256: "7f908f93bc4c600c3cd9068302ee17d11941e7b870cfc23a002ffaf7c7452234" },
+        "w1280-dpr1.25-s1": { v138Size: "210x160", kitSize: "210x160", kitSha256: "0b04453b4e01d00b63095a61bc8aa4cc1bbd438a3f251807af3791c9d49f6319" },
+        "w1280-dpr1.5-s1": { v138Size: "252x192", kitSize: "252x192", kitSha256: "f89468a2da8a061bdb4c44ee71dd8f8c4b3eccbf0feb461a7b561bc338ba1ab5" },
+        "w1280-dpr2-s1": { v138Size: "336x256", kitSize: "336x256", kitSha256: "8832bc5e6c73c9af1c4753ae8b275f4f2bf84063ce247459403510ddf94b271e" },
+        "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "168x128", kitSha256: "7f908f93bc4c600c3cd9068302ee17d11941e7b870cfc23a002ffaf7c7452234" },
+        "w1440-dpr1.25-s1": { v138Size: "210x160", kitSize: "210x160", kitSha256: "4a2a8d829478fadb5d82e543071778f0e2aa62e3198ad378d5197840a7a0d239" },
+        "w1440-dpr1.5-s1": { v138Size: "252x192", kitSize: "252x192", kitSha256: "fdc93cbc4d5d7dc348b521b1a7a5d2e9fc002f3f2fab515349ea8b1d873ac444" },
+        "w1440-dpr2-s1": { v138Size: "336x256", kitSize: "336x256", kitSha256: "e4303d08198bfa52997a809d2cee6b92a5e5f7b2ccbfc4755a481f95f2d347df" },
+        "w412-dpr1-s1": { v138Size: "168x128", kitSize: "168x128", kitSha256: "7f908f93bc4c600c3cd9068302ee17d11941e7b870cfc23a002ffaf7c7452234" },
+        "w412-dpr1.25-s1": { v138Size: "210x160", kitSize: "210x160", kitSha256: "8ee5567c386c655fe6370bc5c4c0d21ba2d499ae3a0496b3ef33d5d1cbf46f75" },
+        "w412-dpr1.5-s1": { v138Size: "252x192", kitSize: "252x192", kitSha256: "ee5bf289820657bb3ebddce9513f7f7f598f1a32f2bc6f323eabd179a7956a96" },
+        "w412-dpr2-s1": { v138Size: "336x256", kitSize: "336x256", kitSha256: "88232b5ce851cd730948de5643b4f9ac0c0d455c9163f6599d7af9621240ea84" },
+      },
+    },
+  ],
 };
