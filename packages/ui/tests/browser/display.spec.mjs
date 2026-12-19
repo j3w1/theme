@@ -145,13 +145,21 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   const solid = root.locator("#status-solid");
   await expect(solid).toHaveCSS("background-color", await colour(root, "--color-v5-gold-solid"));
   await expect(solid).toHaveCSS("color", await colour(root, "--color-v5-status-warn"));
-  await expect(solid.locator("b")).toHaveText("3");
-  await expect(solid.locator("b")).toHaveAttribute("aria-label", "3 items");
+  await expect(solid.locator("b")).toHaveText("3 items");
+  // The count shows only its number; assistive technology reads it with its noun.
+  expect(await solid.ariaSnapshot()).toContain("3 items");
+  await expect(solid.locator("b")).not.toHaveAttribute("aria-label");
+  expect(await box(solid.locator(".j3-status-count-unit"))).toEqual({ width: 1, height: 1 });
+  await expect(solid.locator(".j3-status-count-unit")).toHaveCSS("clip-path", "inset(50%)");
   const small = root.locator("#status-sm");
   expect((await box(small)).height).toBe(14);
   await expect(small).toHaveCSS("font-size", "11px");
   expect(await box(small.locator("svg"))).toEqual({ width: 8, height: 8 });
   expect(await box(tinted.locator("svg"))).toEqual({ width: 9, height: 9 });
+  // The glyph follows the chip's text size.
+  await tinted.evaluate(el => { el.style.fontSize = "23px"; });
+  expect(await box(tinted.locator("svg"))).toEqual({ width: 18, height: 18 });
+  await tinted.evaluate(el => { el.style.fontSize = ""; });
   // Never truncated or wrapped, even in a narrow container.
   const narrow = root.locator("#status-narrow");
   await expect(narrow).toHaveText("Waiting on j3w1");

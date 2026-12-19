@@ -48,7 +48,7 @@ const records = [
   {
     name: "J3Match", ...matchMetadata,
     keyboard: "The text adds no tab stop.",
-    accessibility: "Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. An empty query, or one that matches nothing, shows the plain text. The text is read as one run. Selection follows the provider and defaults to on for content.",
+    accessibility: "Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. Whole characters are marked, so an accent or an emoji sequence is never split, and final sigma matches sigma. An empty query, or one that matches nothing, shows the plain text. Assistive technology reads the text in order, announcing each marked part as a mark. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Button", ...buttonMetadata,
@@ -63,7 +63,7 @@ const records = [
   {
     name: "J3Status", ...statusMetadata,
     keyboard: "The status adds no tab stop.",
-    accessibility: "Shows one glyph and a word, never colour alone: the word is the label, else the default slot, else the state's word. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and named as items. Selection follows the provider and defaults to on for content.",
+    accessibility: "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Down for state down, or for a failed or absent state labelled offline when no label is shown). Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip as a number and read with its noun, such as \"3 items\". Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Provider", ...providerMetadata,

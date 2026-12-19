@@ -29,6 +29,6 @@ const plural = computed(() => counted.value && new Intl.PluralRules("en").select
       </svg>
     </slot>
     <slot>{{ label ?? status.word }}</slot>
-    <b v-if="counted" class="j3-status-count" :aria-label="number + ' ' + plural">{{ " " + number }}</b>
+    <b v-if="counted" class="j3-status-count">{{ " " + number }}<span class="j3-status-count-unit">{{ " " + plural }}</span></b>
   </span>
 </template>

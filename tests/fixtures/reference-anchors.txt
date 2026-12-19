@@ -801,15 +801,6 @@ c-chart--keyboard
 c-chart--accessibility
 c-chart--portability
 c-chart--non-examples
-c-kbd
-kbd-states
-c-kbd--purpose
-c-kbd--anatomy
-c-kbd--states
-c-kbd--keyboard
-c-kbd--accessibility
-c-kbd--portability
-c-kbd--non-examples
 f-feedback
 c-alert
 alert-states

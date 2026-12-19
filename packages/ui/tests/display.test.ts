@@ -53,6 +53,17 @@ it("splits text into marked runs that keep whole characters, accents included", 
   expect(matchRuns("Café delivery · Lima", "")).toEqual([{ text: "Café delivery · Lima", marked: false }]);
   expect(matchRuns("Café delivery · Lima", "   ")).toEqual([{ text: "Café delivery · Lima", marked: false }]);
   expect(matchRuns("", "x")).toEqual([]);
+  // Emoji sequences are one character each: a skin tone and a joined family are marked whole.
+  expect(matchRuns("Liked 👍🏽 by Ana", "👍")).toEqual([
+    { text: "Liked ", marked: false },
+    { text: "👍🏽", marked: true },
+    { text: " by Ana", marked: false },
+  ]);
+  expect(matchRuns("Team 👨‍👩‍👧 trip", "👩").filter(run => run.marked).map(run => run.text)).toEqual(["👨‍👩‍👧"]);
+  // Final sigma matches sigma, in the text and in the query.
+  expect(matchRuns("ΟΔΟΣ", "οδος")).toEqual([{ text: "ΟΔΟΣ", marked: true }]);
+  expect(matchRuns("ΟΔΟΣ", "ΟΔΟΣ")).toEqual([{ text: "ΟΔΟΣ", marked: true }]);
+  expect(matches("Οδός", "ΟΔΟΣ")).toBe(true);
 });
 
 it("renders J3Match with mark elements for matches and plain text otherwise", async () => {
@@ -115,10 +126,12 @@ it("renders J3Status as glyph and word in one chip, with presence dots, variants
   expect(wrapper.findAll("i, svg")).toHaveLength(1);
   expect(wrapper.text()).toBe("Busy now");
   await wrapper.setProps({ state: "queued", label: undefined, live: false, size: undefined, variant: "solid", count: 1200 });
-  expect(wrapper.get("b.j3-status-count").text()).toBe("1,200");
-  expect(wrapper.get("b.j3-status-count").attributes("aria-label")).toBe("1,200 items");
+  // The number shows; its noun is in the text for assistive technology, visually hidden.
+  expect(wrapper.get("b.j3-status-count").text()).toBe("1,200 items");
+  expect(wrapper.get("b.j3-status-count .j3-status-count-unit").text()).toBe("items");
+  expect(wrapper.get("b.j3-status-count").attributes("aria-label")).toBeUndefined();
   await wrapper.setProps({ count: 1 });
-  expect(wrapper.get("b.j3-status-count").attributes("aria-label")).toBe("1 item");
+  expect(wrapper.get("b.j3-status-count").text()).toBe("1 item");
   await wrapper.setProps({ count: Number.NaN });
   expect(wrapper.find("b").exists()).toBe(false);
   const slotted = mount(J3Status, { props: { state: "info" }, slots: { default: () => "Read the note", glyph: () => h("span", { class: "custom" }, "◆") } });
@@ -129,7 +142,7 @@ it("renders J3Status as glyph and word in one chip, with presence dots, variants
 
 it("formats the status count in the provider's locale", () => {
   const wrapper = mount(J3Provider, { props: { locale: "de-DE" }, slots: { default: () => h(J3Status, { state: "info", count: 1200 }) } });
-  expect(wrapper.get("b.j3-status-count").text()).toBe("1.200");
+  expect(wrapper.get("b.j3-status-count").text()).toBe("1.200 items");
 });
 
 it("renders the display parts on the server and hydrates without mismatch warnings", async () => {
@@ -140,7 +153,7 @@ it("renders the display parts on the server and hydrates without mismatch warnin
   ]);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(html).toMatch(/<kbd class="j3-kbd" data-j3-cmp="J3Kbd" data-j3-selectable="false">(<!--\[-->)?Ctrl(<!--\]-->)?<\/kbd>/);
-  expect(html).toContain('<b class="j3-status-count" aria-label="3 items"> 3</b>');
+  expect(html).toContain('<b class="j3-status-count"> 3<span class="j3-status-count-unit"> items</span></b>');
   expect(html).toContain('<mark class="j3-match">Café</mark>');
   expect(html).toContain("j3-status-presence--online");
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
