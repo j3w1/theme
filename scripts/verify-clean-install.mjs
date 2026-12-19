@@ -212,7 +212,7 @@ export default defineConfig({
   put(
     "src/GlobalUsage.vue",
     `<script setup lang="ts">
-// Uses globally registered components (provider, layouts, scroll area, virtual list, icon and button) without local imports to
+// Uses globally registered components (provider, layouts, scroll area, virtual list, icon and button) and directives without local imports to
 // prove GlobalComponents augmentation under vue-tsc with skipLibCheck: false.
 </script>
 
@@ -229,6 +229,7 @@ export default defineConfig({
       <J3ScrollArea label="Log" style="height: 120px">
         <p>Line</p>
       </J3ScrollArea>
+      <pre v-j3-scroll data-test="scroll-directive" style="height: 40px; overflow: auto">{{ "line\\n".repeat(20) }}</pre>
       <J3VirtualList :items="['Alpha', 'Beta']" label="Rows" :height="80">
         <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
       </J3VirtualList>
@@ -399,6 +400,13 @@ async function verifyRealBrowserMount(distDir) {
     // Verify nested provider in GlobalUsage inherited selectable=true.
     const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button');
     assert.equal(await globalButton.getAttribute("data-j3-selectable"), "true");
+
+    // The globally registered v-j3-scroll draws its overlay beside the element and hides the native bar.
+    const directive = page.locator('[data-test="scroll-directive"]');
+    assert.deepEqual(
+      await directive.evaluate((el) => [el.classList.contains("j3-scroll"), el.nextElementSibling?.className, getComputedStyle(el).scrollbarWidth]),
+      [true, "j3-scroll-overlay", "none"],
+    );
 
     // Verify real client interaction updates mounted reactive state.
     await primary.click();
