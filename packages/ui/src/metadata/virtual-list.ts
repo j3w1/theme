@@ -39,8 +39,10 @@ export const VIRTUAL = Object.freeze({
   itemHeight: 26,
   /** Rows drawn beyond each edge of the visible window. */
   overscan: 4,
-  /** Viewport the window assumes before it can measure (on the server), when no height is given; v1.38's default height. */
+  /** Default height and the viewport the window assumes before it can measure (on the server); v1.38's default height. */
   viewport: 240,
+  /** Default accessible name of the scroll region, as in v1.38. */
+  label: "Rows",
   /** Lists with at least this many rows use zebra rows; shorter lists separate rows with a hairline (table.lines). */
   zebraFrom: 6,
   /** Text shown in an empty list when the empty slot is not given. */
@@ -51,7 +53,7 @@ export const virtualListDefaults = {
   itemHeight: VIRTUAL.itemHeight,
   overscan: VIRTUAL.overscan,
   height: undefined,
-  label: undefined,
+  label: VIRTUAL.label,
   itemKey: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3VirtualListProps>;
@@ -62,7 +64,7 @@ export const virtualListMetadata = {
     itemHeight: { required: false, type: "number", default: virtualListDefaults.itemHeight },
     overscan: { required: false, type: "number", default: virtualListDefaults.overscan },
     height: { required: false, type: "number" },
-    label: { required: false, type: "string" },
+    label: { required: false, type: "string", default: virtualListDefaults.label },
     itemKey: { required: false, type: "(item: unknown, index: number) => string | number" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
@@ -96,7 +98,8 @@ export interface VirtualWindowInput {
 /** The rows to draw: the visible window plus the overscan on each side, clamped to the list. */
 export function virtualWindow({ count, itemHeight, overscan, offset, viewport }: VirtualWindowInput): J3VirtualListRange {
   if (!(count > 0)) return { start: 0, end: 0 };
-  const top = Math.max(0, offset);
+  // A list that just shrank can report a stale offset beyond its new end; clamp it.
+  const top = Math.min(Math.max(0, offset), Math.max(0, count * itemHeight - Math.max(0, viewport)));
   const start = Math.min(count, Math.max(0, Math.floor(top / itemHeight) - overscan));
   const end = Math.min(count, Math.ceil((top + Math.max(0, viewport)) / itemHeight) + overscan);
   return { start, end: Math.max(start, end) };

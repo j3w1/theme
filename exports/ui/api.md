@@ -129,7 +129,7 @@ Import from `@j3w1/ui`.
 | `itemHeight` | `number` | No | `26` |
 | `overscan` | `number` | No | `4` |
 | `height` | `number` | No | — |
-| `label` | `string` | No | — |
+| `label` | `string` | No | `"Rows"` |
 | `itemKey` | `(item: unknown, index: number) => string \| number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 

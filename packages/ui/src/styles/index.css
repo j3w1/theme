@@ -316,7 +316,10 @@
 
 /* J3VirtualList: rows inside J3ScrollArea; row lines and zebra follow the table lines rule on the approved v5 hairline and zebra roles. */
 @layer j3.components {
-  .j3-virtual-list { position: relative; min-width: 0; min-height: 0; }
+  /* 240 px tall (v1.38) unless the height prop or the app's own CSS sizes it,
+     for example height: 100% in a sized parent or flex: 1 in a column; without
+     a bound the list would grow to every row and stop windowing. */
+  .j3-virtual-list { position: relative; min-width: 0; min-height: 0; height: 240px; }
   .j3-virtual-list > .j3-scroll-area { height: 100%; }
   .j3-virtual-list .j3-virtual-list-rows { position: relative; width: 100%; }
   .j3-virtual-list .j3-virtual-list-row {

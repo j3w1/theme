@@ -23,5 +23,14 @@ createApp(() => [
   list("long", 10000, 260),
   list("short", 3, 120),
   list("empty", 0, 80),
+  // No height prop: the default 240 px, a sized parent with height 100%, and a flex column child.
+  h(J3VirtualList, { id: "unsized", items: items(10000), label: "Unsized", style: "width: 320px" }),
+  h("div", { style: "height: 300px; width: 320px" }, [
+    h(J3VirtualList, { id: "parented", items: items(10000), label: "Parented", style: "height: 100%" }),
+  ]),
+  h("div", { style: "display: flex; flex-direction: column; height: 400px; width: 320px" }, [
+    h("div", { style: "height: 40px" }, "Toolbar"),
+    h(J3VirtualList, { id: "flexed", items: items(10000), label: "Flexed", style: "flex: 1; min-height: 0" }),
+  ]),
   h("div", { style: "height: 2000px" }, "Page continues"),
 ]).use(UI).mount(target);

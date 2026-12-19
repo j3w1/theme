@@ -41,7 +41,8 @@ it("computes the window with the overscan clamped at both ends", () => {
   expect(virtualWindow({ ...base, offset: 26 * 100 })).toEqual({ start: 96, end: 114 });
   expect(virtualWindow({ ...base, offset: 26 * 100 + 13 })).toEqual({ start: 96, end: 115 });
   expect(virtualWindow({ ...base, offset: 26 * 990 })).toEqual({ start: 986, end: 1000 });
-  expect(virtualWindow({ ...base, offset: 26 * 5000 })).toEqual({ start: 1000, end: 1000 });
+  // A stale offset past the end (the list just shrank) clamps to the last window, never an empty range.
+  expect(virtualWindow({ ...base, offset: 26 * 5000 })).toEqual({ start: 986, end: 1000 });
   expect(virtualWindow({ ...base, offset: -50 })).toEqual({ start: 0, end: 14 });
   expect(virtualWindow({ ...base, count: 3, offset: 0 })).toEqual({ start: 0, end: 3 });
   expect(virtualWindow({ ...base, count: 0, offset: 0 })).toEqual({ start: 0, end: 0 });

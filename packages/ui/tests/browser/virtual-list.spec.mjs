@@ -188,3 +188,20 @@ test("rows draw zebra from six rows and hairlines below that, on the resolved v5
   const boxes = await short.rows.evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height));
   expect(boxes).toEqual([26, 26, 26]);
 });
+
+test("without a height prop the list stays bounded: 240 px by default, or the size its parent or flex column gives it", verification({
+  component: "j3virtuallist", category: "reflow",
+  states: ["windowed-rows", "unsized"], variants: ["default", "parent-sized", "flex"],
+  note: "Chromium: 10,000 rows with no height prop in block flow, inside a 300 px parent with height 100%, and as flex 1 in a 400 px column under a 40 px toolbar.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const [id, height] of [["unsized", 240], ["parented", 300], ["flexed", 360]]) {
+    const { node, view, rows } = list(root, id);
+    expect(await node.evaluate(el => el.getBoundingClientRect().height)).toBe(height);
+    expect(await view.evaluate(el => el.clientHeight)).toBe(height);
+    expect(await rows.count()).toBeLessThanOrEqual(Math.ceil(height / ROW) + 1 + OVERSCAN);
+    await view.evaluate(el => (el.scrollTop = 26 * 5000));
+    await expect.poll(() => rows.first().getAttribute("aria-posinset")).toBe(String(5000 + 1 - OVERSCAN));
+    expect(await rows.count()).toBeLessThanOrEqual(Math.ceil(height / ROW) + 1 + 2 * OVERSCAN);
+  }
+});
