@@ -137,6 +137,22 @@ The test writes that fingerprint under `test-results/ui/` and the comparator
 rejects mismatches before reading pixels. Update the image digest and Chromium
 version together when upgrading Playwright.
 
+## v1.38 parity tool
+
+`pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
+with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
+`84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. CI does not run it, because the repository does
+not hold that page. [parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
+[description](../packages/ui/tests/parity/j3thumbnail.mjs) on that page and on the kit fixture
+`packages/ui/tests/browser/parity.ts`, driven by a real pointer, Tab or held button. Both run in the `visual.mjs`
+environment, with the real `fonts/fonts.css` faces checked against `fonts/manifest.json` on both sides. It compares the
+computed values of the listed parts and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
+plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1 or 2. A difference passes only when
+the description's allow-list names its ruling. A stale allowance, a missing specimen or zero captures fail.
+`--break-kit-border` widens the kit border by 1 px to show a failure. The v1.38, kit and diff PNGs, `values.json`
+for every state and profile, and `summary.md` go to the given directory, which must be empty and outside the
+repository: use the job's evidence folder.
+
 ## Deferred 4.0 Astro site suites
 
 The v5 build packs the UI library. It does not build or deploy the old portal.
