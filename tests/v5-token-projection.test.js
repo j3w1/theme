@@ -58,7 +58,14 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // the ramp step with the same value.
   const d058 = { "--title-line": "#7d1310" };
   for (const name of Object.keys(d058)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d057, ...d058 };
+  // D-056 writes the ten frozen px font sizes in rem at px / 16 (the 16 px
+  // browser default), so each is the same size as the frozen bundle's px value
+  // at the default and follows the reader's text size; the frozen values stay.
+  const d056 = Object.fromEntries(Object.keys(fontSizesRem).map(name => {
+    assert.match(root[name], /^\d+(?:\.\d+)?px$/);
+    return [name, `${Number.parseFloat(root[name]) / 16}rem`];
+  }));
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d056, ...d057, ...d058 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 
@@ -90,5 +97,8 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     const equivalent = Number((Number.parseFloat(root[name]) / 13).toFixed(6));
     assert.equal(rem, `${equivalent}rem`, name);
+    // The mockup's rem at its 13px root and D-056's rem at the 16px default
+    // give the same pixel size, so both scale with the reader's text size.
+    assert.equal(Number.parseFloat(actual[name]) * 16, Number.parseFloat(root[name]), name);
   }
 });

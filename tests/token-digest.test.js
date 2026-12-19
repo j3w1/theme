@@ -95,7 +95,7 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
   }
   for (const shortVar of [
     "--control-height: 24px;",
-    "--font-ui: 11.5px;",
+    "--font-ui: 0.71875rem;", // D-056: 11.5 px / 16
     "--motion-fast: 100ms;",
     "--motion-regular: 140ms;",
     "--motion-slow: 240ms;",
