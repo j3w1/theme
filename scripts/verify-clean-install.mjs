@@ -363,8 +363,8 @@ export const pageProps: J3PageProps = { title: "Batch review", description: "5 o
 export const pageHeight: J3PageProps = { height: true };
 export const pageHeaderLevel: J3PageHeaderLevel = 3;
 export const pageHeaderProps: J3PageHeaderProps = { title: "Shipments", description: "8 in transit", level: 2 };
-// @ts-expect-error J3PageHeader draws heading levels 1 to 4.
-export const pageHeaderDeep: J3PageHeaderProps = { level: 5 };
+// @ts-expect-error J3PageHeader draws heading levels 1 to 6.
+export const pageHeaderDeep: J3PageHeaderProps = { level: 7 };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
