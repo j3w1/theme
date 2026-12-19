@@ -33,7 +33,23 @@ function view(): TooltipView {
   };
 }
 
+// While shown, Escape anywhere dismisses it (a hover-shown tip while focus is elsewhere too), and a press
+// outside the trigger hides a tip that a tap showed, unless open holds it.
+function escape(event: KeyboardEvent) {
+  if (event.key === "Escape") hide();
+}
+function outside(event: PointerEvent) {
+  if (!props.open && root.value && !event.composedPath().includes(root.value)) hide();
+}
+
 function listen(add: boolean) {
+  if (add) {
+    document.addEventListener("keydown", escape, true);
+    document.addEventListener("pointerdown", outside, true);
+  } else {
+    document.removeEventListener("keydown", escape, true);
+    document.removeEventListener("pointerdown", outside, true);
+  }
   for (const source of [window, window.visualViewport]) {
     if (!source) continue;
     if (add) {
@@ -102,11 +118,9 @@ function soft() {
 function tap() {
   if (coarse()) show();
 }
-function key(event: KeyboardEvent) {
-  if (event.key === "Escape") hide();
-}
 
-watch(() => props.text, value => value ? position() : hide(), { flush: "post" });
+// Text arriving while open holds the tip shows it; otherwise new text only moves a shown tip.
+watch(() => props.text, value => value ? (props.open ? show() : position()) : hide(), { flush: "post" });
 watch(() => props.open, value => value ? show() : hide(), { flush: "post" });
 onMounted(() => { if (props.open) show(); });
 onBeforeUnmount(hide);
@@ -122,7 +136,6 @@ onBeforeUnmount(hide);
     @click="tap"
     @focusin="show"
     @focusout="soft"
-    @keydown="key"
   >
     <slot />
     <span :id="id" ref="tip" role="tooltip" v-bind="manual" class="j3-tooltip-tip" :data-j3-selectable="String(selectable)">

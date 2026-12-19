@@ -113,6 +113,53 @@ test("J3Tooltip waits 500 ms on hover, hides when the pointer leaves and on Esca
   await expect.poll(() => isOpen(copy)).toBe(false);
 });
 
+test("Escape dismisses a hover-shown J3Tooltip while focus is elsewhere, and text arriving while open shows it", verification({
+  component: "j3tooltip", category: "keyboard",
+  states: ["visible"], variants: ["default"],
+  note: "Chromium: the pointer rests on a trigger while focus stays on the page body, then Escape (WCAG 1.4.13 dismissible); and a tip held open whose text starts empty shows once its text arrives. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const tip = tipOf(root, "tip-reload");
+  await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  await root.locator("#reload").hover();
+  await expect.poll(() => isOpen(tip), { timeout: 2000 }).toBe(true);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect.poll(() => isOpen(tip)).toBe(false);
+  await expect(root.locator("#reload")).not.toHaveAttribute("aria-describedby", /.+/);
+
+  const late = tipOf(root, "tip-late");
+  expect(await isOpen(late)).toBe(false);
+  await page.evaluate(() => { window.tooltipLate.value = "Saved"; });
+  await expect.poll(() => isOpen(late)).toBe(true);
+  await expect(late).toHaveText("Saved");
+});
+
+test("J3Tooltip keeps its place when the viewport resizes, and a provider's reduced motion drops the rise", verification({
+  component: "j3tooltip", category: "motion",
+  states: ["visible"], variants: ["default"],
+  note: "Chromium: the viewport narrows by 40 px while a tip is shown, and J3Provider motion reduce turns the j3-tooltip-in animation off without the media query.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const tip = tipOf(root, "tip-reload");
+  await root.locator("#reload").focus();
+  await expect.poll(() => isOpen(tip)).toBe(true);
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: size.width - 40, height: size.height });
+  await page.waitForTimeout(200);
+  const trigger = await rect(root.locator("#reload"));
+  const box = await rect(tip);
+  expect(trigger.top - box.bottom).toBeGreaterThanOrEqual(8);
+  expect(trigger.top - box.bottom).toBeLessThan(9);
+  expect(box.left).toBeGreaterThanOrEqual(8);
+  expect(box.right).toBeLessThanOrEqual(size.width - 40 - 8);
+
+  const calm = tipOf(root, "tip-calm");
+  await root.locator("#calm").focus();
+  await expect.poll(() => isOpen(calm)).toBe(true);
+  await expect(calm).toHaveCSS("animation-name", "none");
+});
+
 test("J3Tooltip flips below at the top edge, stays 8 px inside the viewport, wraps at 320 px and escapes a clipping card", verification({
   component: "j3tooltip", category: "reflow",
   states: ["visible"], variants: ["default"],
@@ -230,5 +277,19 @@ test.describe("touch", () => {
     const extra = Math.max(0, (44 - trigger.height) / 2);
     expect(trigger.top - box.bottom).toBeGreaterThanOrEqual(8 + extra - 1);
     expect(trigger.top - box.bottom).toBeLessThan(8 + extra + 1);
+  });
+  test("J3Tooltip on plain words shows on a tap and hides on a tap outside", verification({
+    component: "j3tooltip", category: "enhancements",
+    states: ["visible"], variants: ["default"],
+    note: "Chromium mobile emulation (hasTouch, isMobile): the trigger is plain text, so nothing takes focus and only the tap handler can show it; a tap elsewhere hides it. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const tip = tipOf(root, "tip-plain");
+    await root.locator("#plain").tap();
+    await expect.poll(() => isOpen(tip)).toBe(true);
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    const words = await rect(root.locator("#plain"));
+    await page.touchscreen.tap(Math.max(4, words.left - 60), words.top + 200);
+    await expect.poll(() => isOpen(tip)).toBe(false);
   });
 });

@@ -124,6 +124,39 @@ it("hides on Escape, and open holds it shown through blur and leave until it tur
   expect(open.size).toBe(0);
 });
 
+it("a hover timer still pending when the tooltip unmounts never shows it", async () => {
+  vi.useFakeTimers();
+  const wrapper = mountTip();
+  await wrapper.trigger("pointerenter", { pointerType: "mouse" });
+  wrapper.unmount();
+  vi.advanceTimersByTime(TOOLTIP_DELAY);
+  expect(open.size).toBe(0);
+});
+
+it("hides on Escape pressed anywhere while shown, and on a press outside unless open holds it", async () => {
+  const wrapper = mountTip();
+  await wrapper.get("button").trigger("focusin");
+  expect(open.size).toBe(1);
+  document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  expect(open.size).toBe(0);
+  await wrapper.get("button").trigger("focusin");
+  wrapper.element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+  expect(open.size).toBe(1);
+  document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+  expect(open.size).toBe(0);
+  await wrapper.setProps({ open: true });
+  document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+  expect(open.size).toBe(1);
+});
+
+it("shows a tip held open once its text arrives", async () => {
+  const wrapper = mountTip({ text: "", open: true });
+  await nextTick();
+  expect(open.size).toBe(0);
+  await wrapper.setProps({ text: "Saved" });
+  expect(open.size).toBe(1);
+});
+
 it("never shows without text, hides when the text empties, and hides on unmount", async () => {
   const wrapper = mountTip({ text: "" });
   await wrapper.get("button").trigger("focusin");
@@ -163,6 +196,7 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain("padding: 4px 8px;");
   expect(block).toContain("font-size: 12px;");
   expect(block).toContain("line-height: 16px;");
+  for (const reset of ["font-weight: 400;", "font-style: normal;", "letter-spacing: normal;", "text-transform: none;"]) expect(block).toContain(reset);
   expect(block).toContain(`max-width: min(${TOOLTIP_MAX_WIDTH}px, calc(100vw - ${2 * TOOLTIP_GAP}px));`);
   expect(block).toContain("box-shadow: none;");
   expect(block).toContain("pointer-events: none;");

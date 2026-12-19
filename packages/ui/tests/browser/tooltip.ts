@@ -1,9 +1,10 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3Tooltip } from "../../src/index";
+import UI, { J3Provider, J3Tooltip } from "../../src/index";
 
 // The trigger sits mid-page by default; the edge cases sit at the top, the left and inside a clipping card.
 const copied = ref(false);
-(window as unknown as { tooltipCopied: typeof copied }).tooltipCopied = copied;
+const late = ref("");
+Object.assign(window, { tooltipCopied: copied, tooltipLate: late });
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "tooltips";
@@ -17,6 +18,13 @@ createApp(() => [
     h(J3Tooltip, { id: "tip-copy", text: copied.value ? "Copied" : "Copy token", open: copied.value }, () => h("button", { id: "copy", type: "button", onClick: () => (copied.value = true) }, "Copy")),
     " ",
     h(J3Tooltip, { id: "tip-long", text: "A long hint that wraps once it reaches the widest a tooltip may be, which is three hundred and twenty pixels less the margins of the viewport." }, () => h("button", { id: "long", type: "button" }, "Long")),
+  ]),
+  h("p", [
+    h(J3Tooltip, { id: "tip-plain", text: "A hint on plain words" }, () => h("span", { id: "plain" }, "Plain words")),
+    " ",
+    h(J3Tooltip, { id: "tip-late", text: late.value, open: true }, () => h("button", { id: "late", type: "button" }, "Late")),
+    " ",
+    h(J3Provider, { motion: "reduce" }, () => h(J3Tooltip, { id: "tip-calm", text: "No rise here" }, () => h("button", { id: "calm", type: "button" }, "Calm"))),
   ]),
   h("div", { id: "card", style: "overflow: hidden; width: 120px; height: 40px; border: 1px solid; padding: 8px" }, [
     h(J3Tooltip, { id: "tip-clipped", text: "Shown past the card" }, () => h("button", { id: "clipped", type: "button" }, "Inside")),

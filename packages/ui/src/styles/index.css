@@ -539,7 +539,11 @@
     box-shadow: none;
     font: inherit;
     font-size: 12px;
+    font-weight: 400;
+    font-style: normal;
     line-height: 16px;
+    letter-spacing: normal;
+    text-transform: none;
     white-space: normal;
     overflow-wrap: anywhere;
     text-align: start;

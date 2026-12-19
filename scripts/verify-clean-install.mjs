@@ -305,7 +305,7 @@ export const thumbnailProps: J3ThumbnailProps = { src: "/scan.png", alt: "Scan",
 // @ts-expect-error J3Thumbnail fits by cover or contain only.
 export const stretched: J3ThumbnailProps = { src: "/scan.png", fit: "fill" };
 export const tooltipProps: J3TooltipProps = { text: "Copied", shortcut: "C", open: true };
-// @ts-expect-error J3Tooltip text is plain text, not markup.
+// @ts-expect-error J3Tooltip text is a string.
 export const richTip: J3TooltipProps = { text: 42 };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
