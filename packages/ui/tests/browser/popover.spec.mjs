@@ -1,0 +1,361 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const fixture = async page => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/popover.ts").then(() => undefined));
+  const root = page.locator("#popovers");
+  await expect(root.locator("#look button.j3-button")).toBeVisible();
+  return root;
+};
+
+/** A colour token resolved the way the browser computes a colour. */
+const colour = (root, name) => root.evaluate((el, name) => {
+  const probe = el.appendChild(document.createElement("i"));
+  probe.style.color = `var(${name})`;
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}, name);
+
+const rect = locator => locator.evaluate(el => {
+  const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+  return { left, top, right, bottom, width, height };
+});
+const panelOf = (root, id) => root.locator(`#${id} > .j3-popover-panel`);
+const triggerOf = (root, id) => root.locator(`#${id} > .j3-popover-trigger button`).first();
+const isOpen = locator => locator.evaluate(el => el.matches(":popover-open")).catch(() => false);
+const focused = page => page.evaluate(() => document.activeElement?.id || document.activeElement?.className || null);
+const view = page => page.evaluate(() => ({ width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }));
+// Presses Escape on the focused element, then reports how the panel leaves: its transition while leaving, and
+// whether it is still in the page three frames later.
+const leave = (panel) => panel.evaluate(async el => {
+  document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await Promise.resolve();
+  const style = getComputedStyle(el);
+  const leaving = { classes: [...el.classList], property: style.transitionProperty, duration: style.transitionDuration, pointer: style.pointerEvents };
+  for (let frame = 0; frame < 3; frame += 1) await new Promise(resolve => requestAnimationFrame(resolve));
+  return { ...leaving, connected: el.isConnected };
+});
+// Settles the 100 ms rise before measuring.
+const settle = page => page.waitForTimeout(150);
+
+test("J3Popover opens as the black, control-framed panel of the overlay look", verification({
+  component: "j3popover", category: "appearance",
+  states: ["closed-trigger", "open-trigger"], variants: ["default"],
+  note: "Chromium computed style against the v5 roles and the overlay look rule; inventory row 12 (Closed trigger, Open trigger) and value census row 15 (padding 8). The width is at most 320 px as ruled for 5.0, where v1.38 allowed 360 px. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const trigger = triggerOf(root, "look");
+  const panel = panelOf(root, "look");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toHaveText("Shipment");
+  await expect(trigger.locator("svg.j3-popover-chevron")).toHaveCSS("color", await colour(root, "--color-v5-rose"));
+  await expect(panel).toHaveCount(0);
+  await trigger.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await settle(page);
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(trigger).toHaveAttribute("aria-controls", await panel.getAttribute("id"));
+  await page.mouse.move(0, 0);
+  await expect(trigger.locator("svg.j3-popover-chevron")).toHaveCSS("color", await colour(root, "--color-v5-active"));
+  await expect(page.getByRole("group", { name: "Shipment" })).toBeVisible();
+  await expect(panel).toHaveCSS("background-color", await colour(root, "--color-v5-canvas"));
+  await expect(panel).toHaveCSS("color", await colour(root, "--color-v5-text"));
+  for (const side of ["top", "right", "bottom", "left"]) {
+    await expect(panel).toHaveCSS(`border-${side}-width`, "1px");
+    await expect(panel).toHaveCSS(`border-${side}-style`, "solid");
+    await expect(panel).toHaveCSS(`border-${side}-color`, await colour(root, "--color-v5-control"));
+  }
+  await expect(panel).toHaveCSS("padding", "8px");
+  await expect(panel).toHaveCSS("border-radius", "0px");
+  await expect(panel).toHaveCSS("box-shadow", "none");
+  await expect(panel).toHaveCSS("animation-name", "j3-popover-in");
+});
+
+test("J3Popover joins a framed trigger with the control border and opens 2 px clear of a frameless one", verification({
+  component: "j3popover", category: "appearance",
+  states: ["open-trigger"], variants: ["default", "trigger-slot"],
+  note: "Chromium layout: the J3Button trigger has a visible top border, so the panel overlaps it by 1 px and the trigger takes the v5 control border while open; a tertiary J3Button has a transparent border, so its panel opens 2 px below. Both are left-aligned and at least the trigger's width.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const control = await colour(root, "--color-v5-control");
+  const framed = triggerOf(root, "look");
+  const before = await framed.evaluate(el => getComputedStyle(el).borderBottomColor);
+  expect(before).not.toBe(control);
+  await framed.click();
+  const panel = panelOf(root, "look");
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await settle(page);
+  await expect(framed).toHaveAttribute("data-j3-join", "below");
+  for (const side of ["top", "right", "bottom", "left"]) await expect(framed).toHaveCSS(`border-${side}-color`, control);
+  const button = await rect(framed);
+  const box = await rect(panel);
+  expect(box.top).toBe(button.bottom - 1);
+  expect(box.left).toBe(button.left);
+  expect(box.width).toBeGreaterThanOrEqual(button.width);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(framed).not.toHaveAttribute("data-j3-join", /.*/);
+  await expect(framed).toHaveCSS("border-bottom-color", before);
+
+  const frameless = root.locator("#frameless-trigger");
+  await frameless.click();
+  const detached = panelOf(root, "frameless");
+  await expect.poll(() => isOpen(detached)).toBe(true);
+  await settle(page);
+  await expect(frameless).toHaveAttribute("aria-expanded", "true");
+  await expect(frameless).not.toHaveAttribute("data-j3-join", /.*/);
+  const ghost = await rect(frameless);
+  const clear = await rect(detached);
+  expect(clear.top).toBe(ghost.bottom + 2);
+  expect(clear.left).toBe(ghost.left);
+  expect(clear.width).toBeGreaterThanOrEqual(ghost.width);
+});
+
+test("J3Popover flips above at the bottom edge and shifts inside the right edge", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium layout at the desktop and narrow viewports: a trigger fixed 4 px above the bottom opens above with the 1 px join, and a trigger fixed 4 px from the right edge keeps its 200 px panel 6 px inside the viewport.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const size = await view(page);
+  const bottom = triggerOf(root, "bottom");
+  await bottom.click();
+  const up = panelOf(root, "bottom");
+  await expect.poll(() => isOpen(up)).toBe(true);
+  await settle(page);
+  await expect(up).toHaveAttribute("data-side", "above");
+  await expect(bottom).toHaveAttribute("data-j3-join", "above");
+  const low = await rect(bottom);
+  const above = await rect(up);
+  expect(above.bottom).toBe(low.top + 1);
+  expect(above.top).toBeGreaterThanOrEqual(6);
+  await page.keyboard.press("Escape");
+  await expect(up).toHaveCount(0);
+
+  const right = triggerOf(root, "right");
+  await right.click();
+  const shifted = panelOf(root, "right");
+  await expect.poll(() => isOpen(shifted)).toBe(true);
+  await settle(page);
+  const edge = await rect(right);
+  const box = await rect(shifted);
+  expect(edge.right).toBe(size.width - 4);
+  expect(box.right).toBe(size.width - 6);
+  expect(box.left).toBeLessThan(edge.left);
+  expect(box.width).toBe(200 + 2 * 8 + 2);
+});
+
+test("J3Popover moves focus into the panel on opening and back to the trigger on Escape and close", verification({
+  component: "j3popover", category: "keyboard",
+  states: ["open-trigger"], variants: ["default", "trigger-slot"],
+  note: "Chromium keyboard: Enter on the trigger opens it and focuses the first button inside; Escape closes it with focus back on the trigger; the default slot's close does the same. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const trigger = triggerOf(root, "look");
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const panel = panelOf(root, "look");
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await expect(root.locator("#done")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await expect(root.locator("#done")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  const frameless = root.locator("#frameless-trigger");
+  await frameless.focus();
+  await page.keyboard.press("Space");
+  await expect(root.locator("#unpaid")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(frameless).toBeFocused();
+  await expect(frameless).toHaveAttribute("aria-expanded", "false");
+});
+
+test("J3Popover closes on a press outside without moving focus to the trigger", verification({
+  component: "j3popover", category: "keyboard",
+  states: ["open-trigger", "closed-trigger"], variants: ["default"],
+  note: "Chromium pointer: a press on an outside input closes the panel and focus stays on that input; a press on plain page text closes it and focus does not return to the trigger.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const trigger = triggerOf(root, "look");
+  const panel = panelOf(root, "look");
+  await trigger.click();
+  await expect(root.locator("#done")).toBeFocused();
+  await root.locator("#elsewhere").click();
+  await expect(panel).toHaveCount(0);
+  await expect(root.locator("#elsewhere")).toBeFocused();
+  await trigger.click();
+  await expect(root.locator("#done")).toBeFocused();
+  const size = await view(page);
+  await page.mouse.click(size.width - 10, size.height - 200);
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).not.toBeFocused();
+});
+
+test("Nested J3Popover layers close one at a time, the top one first", verification({
+  component: "j3popover", category: "keyboard",
+  states: ["open-trigger"], variants: ["nested"],
+  note: "Chromium: a popover inside another's panel. Escape closes only the inner one and returns focus to its trigger; a press in the outer panel closes only the inner one; a press outside then closes the outer one.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const outer = panelOf(root, "outer");
+  await triggerOf(root, "outer").click();
+  await expect.poll(() => isOpen(outer)).toBe(true);
+  const innerTrigger = root.locator("#inner > .j3-popover-trigger button");
+  await innerTrigger.click();
+  const inner = root.locator("#inner > .j3-popover-panel");
+  await expect.poll(() => isOpen(inner)).toBe(true);
+  await expect(root.locator("#inner-action")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(inner).toHaveCount(0);
+  await expect.poll(() => isOpen(outer)).toBe(true);
+  await expect(innerTrigger).toBeFocused();
+  await innerTrigger.click();
+  await expect.poll(() => isOpen(inner)).toBe(true);
+  await root.locator("#outer-text").click();
+  await expect(inner).toHaveCount(0);
+  await expect.poll(() => isOpen(outer)).toBe(true);
+  await root.locator("#elsewhere").click();
+  await expect(outer).toHaveCount(0);
+});
+
+test("J3Popover follows its trigger on scroll and closes when the trigger leaves the screen", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium page scroll with the panel open: it keeps the 1 px join while the trigger moves, and closes once the trigger is off screen.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const trigger = triggerOf(root, "look");
+  const panel = panelOf(root, "look");
+  await trigger.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await settle(page);
+  const start = await rect(panel);
+  await page.evaluate(() => window.scrollBy(0, 50));
+  await page.waitForTimeout(100);
+  const button = await rect(trigger);
+  const box = await rect(panel);
+  expect(box.top).toBe(start.top - 50);
+  expect(box.top).toBe(button.bottom - 1);
+  await page.evaluate(() => window.scrollBy(0, 400));
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+});
+
+test("J3Popover scrolls long content inside its scroll area, never past the viewport", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium layout at the desktop and narrow viewports: 80 lines of content cap the panel at the room below its trigger, 6 px above the bottom edge, and scroll inside J3ScrollArea, keeping their position while the panel stays open.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const size = await view(page);
+  const trigger = triggerOf(root, "long");
+  const panel = panelOf(root, "long");
+  await trigger.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await settle(page);
+  const box = await rect(panel);
+  const button = await rect(trigger);
+  expect(box.top).toBe(button.bottom - 1);
+  expect(box.bottom).toBe(size.height - 6);
+  const viewport = panel.locator(":scope > .j3-scroll-area > .j3-scroll-area-viewport");
+  const metrics = await viewport.evaluate(el => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+  expect(metrics.scroll).toBeGreaterThan(metrics.client);
+  await viewport.evaluate(el => el.scrollBy(0, 300));
+  await page.waitForTimeout(100);
+  expect(await viewport.evaluate(el => el.scrollTop)).toBe(300);
+  expect(await isOpen(panel)).toBe(true);
+  expect((await rect(panel)).bottom).toBe(size.height - 6);
+});
+
+test("A provider's reduced motion drops the rise and the leave fade", verification({
+  component: "j3popover", category: "motion",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium: inside J3Provider motion reduce the j3-popover-in animation is off and the panel leaves at once, without the media query.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const panel = panelOf(root, "calm");
+  await triggerOf(root, "calm").click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await expect(panel).toHaveCSS("animation-name", "none");
+  const leaving = await leave(panel);
+  expect(leaving.classes).toContain("j3-popover-leave-active");
+  expect(leaving.property).toBe("none");
+  expect(leaving.connected).toBe(false);
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("J3Popover appears and goes at once under reduced motion", verification({
+    component: "j3popover", category: "motion",
+    states: ["open-trigger", "closed-trigger"], variants: ["default"],
+    note: "Chromium with prefers-reduced-motion: reduce emulated; the j3-popover-in animation is off and the panel is removed as soon as it closes.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const panel = panelOf(root, "look");
+    await triggerOf(root, "look").click();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await expect(panel).toHaveCSS("animation-name", "none");
+    const leaving = await leave(panel);
+    expect(leaving.classes).toContain("j3-popover-leave-active");
+    expect(leaving.property).toBe("none");
+    expect(leaving.duration).toBe("0s");
+    expect(leaving.connected).toBe(false);
+  });
+
+  test("J3Popover rises in and fades out without reduced motion", verification({
+    component: "j3popover", category: "motion",
+    states: ["open-trigger", "closed-trigger"], variants: ["default"],
+    note: "Chromium without reduced motion: the j3-popover-in animation runs over v5.motion-fast, and on closing the panel stays for the j3-popover-leave fade and move over v5.motion-regular before it is removed.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const root = await fixture(page);
+    const panel = panelOf(root, "look");
+    await triggerOf(root, "look").click();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await expect(panel).toHaveCSS("animation-name", "j3-popover-in");
+    await expect(panel).toHaveCSS("animation-duration", "0.1s");
+    await settle(page);
+    const leaving = await leave(panel);
+    expect(leaving.classes).toContain("j3-popover-leave-active");
+    expect(leaving.property).toBe("opacity, translate");
+    expect(leaving.duration).toBe("0.14s, 0.14s");
+    expect(leaving.pointer).toBe("none");
+    expect(leaving.connected).toBe(true);
+    await expect(panel).toHaveCount(0);
+  });
+});
+
+test.describe("touch", () => {
+  test.use({ hasTouch: true, isMobile: true });
+  test("J3Popover is a bottom sheet over a dim backdrop on a coarse pointer", verification({
+    component: "j3popover", category: "reflow",
+    states: ["open-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile) so pointer: coarse matches: a tap opens the panel as a bottom sheet on the viewport's bottom edge with no join and a backdrop of the v5 canvas at 60 %, the v1.38 sheet backdrop; a tap on the backdrop closes it. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const size = await view(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    await trigger.tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    await expect(panel).toHaveAttribute("data-sheet", "");
+    await expect(trigger).not.toHaveAttribute("data-j3-join", /.*/);
+    const box = await rect(panel);
+    expect(box.bottom).toBe(size.height);
+    expect(box.width).toBe(Math.min(size.width, 38 * 16));
+    expect(box.left).toBe((size.width - box.width) / 2);
+    const canvas = (await colour(root, "--color-v5-canvas")).match(/\d+/g).slice(0, 3).map(value => Number(value) / 255).join(" ");
+    expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(`color(srgb ${canvas} / 0.6)`);
+    await page.touchscreen.tap(10, 10);
+    await expect(panel).toHaveCount(0);
+  });
+});
