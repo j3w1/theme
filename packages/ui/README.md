@@ -76,7 +76,12 @@ the same lines. In `src/index.ts`, `src/styles/index.css`,
 `src/metadata/focus.ts`, `scripts/lib/ui-metadata.mjs`,
 `scripts/verify-clean-install.mjs`, the focus fixture and the component lists in
 `tests/ui-docs.test.js` and `tests/ui-api.test.js`, C1 components go after the
-`C1 components` comment and C2 components after the `C2 components` comment.
+`C1 components` comment and C2 components after the `C2 components` comment
+(`C1 selectable roots` and `C2 selectable roots` for the selectable rules in
+`index.css`). The focus fixture (`tests/browser/focus.ts`) has a block for its
+imports and one for its boxes; the clean-install consumer in
+`scripts/verify-clean-install.mjs` has a block in the global usage template,
+one for its `import type` statements and one for its props checks.
 `src/metadata/navigation.json` holds no comments: C1 entries go after
 `j3button` and C2 entries at the end, and the ordered component lists in the
 tests follow the same order.

@@ -74,7 +74,7 @@ test("catalogue and Markdown twins share the public API, examples and usage note
   }
 });
 
-// Every C0 component's twin states its focus rings, one line per part of the table; others state none.
+// Every focus-table component's twin states its focus rings, one line per part of the table; others state none.
 const focusSection = (name) => {
   const parts = focusRings[name];
   if (!parts) return [];

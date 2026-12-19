@@ -269,6 +269,8 @@ export default defineConfig({
       <J3Thumbnail src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAADklEQVR42mNYAAUMpDAAKmMeAdTuzdEAAAAASUVORK5CYII=" alt="Receipt" fit="contain" @zoom="(src: string) => src.length" />
       <J3Tooltip text="Copy the digest" shortcut="C" :open="false"><button type="button">Copy</button></J3Tooltip>
       <J3Popover label="Details" :open="false" @update:open="(open: boolean) => open"><template #trigger="{ toggle, open }"><button type="button" :aria-expanded="open" @click="toggle">Details</button></template><template #default="{ close }"><button type="button" @click="close">Done</button></template></J3Popover>
+      <!-- C1 components (C1 coordinator). -->
+      <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
 </template>
@@ -313,6 +315,8 @@ createApp(App).use(J3w1UI).mount("#app");
   put(
     "src/public-api.ts",
     `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3TooltipProps, J3PopoverProps, J3VirtualListProps } from "@j3w1/ui";
+// C1 components: one import type statement each (C1 coordinator).
+// C2 components: one import type statement each (C2 coordinator).
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -342,6 +346,8 @@ export const richTip: J3TooltipProps = { text: 42 };
 export const popoverProps: J3PopoverProps = { label: "Details", open: undefined, disabled: false };
 // @ts-expect-error J3Popover open is a boolean.
 export const openText: J3PopoverProps = { open: "yes" };
+// C1 components: props checks (C1 coordinator).
+// C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

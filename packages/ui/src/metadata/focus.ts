@@ -50,4 +50,4 @@ export const focusRings = {
   // C2 components (C2 coordinator).
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
-export type J3C0Component = keyof typeof focusRings;
+export type J3FocusTableComponent = keyof typeof focusRings;
