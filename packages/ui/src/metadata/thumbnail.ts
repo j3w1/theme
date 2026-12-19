@@ -36,8 +36,8 @@ export const THUMBNAIL = Object.freeze({
   emptyWidth: 100,
   /** Line height of the fallback text, in pixels; its size is v5.type.font-caption. */
   emptyLine: 16,
-  /** Keyboard focus ring offset, in pixels: v1.38 draws the button ring 1 px inside its edge. */
-  focusOffset: -1,
+  /** Keyboard focus ring offset, in pixels: the default 2 px outside the edge (focus ring rule; v1.38 .j3-thumb). */
+  focusOffset: 2,
   /** The button's name is this word, a space and the alt text, else the image word. */
   zoom: "Zoom",
   image: "image",

@@ -375,9 +375,9 @@
   @media (hover: hover) {
     button.j3-thumbnail:hover:not(:disabled) { border-color: var(--color-v5-active); }
   }
-  /* The one keyboard ring: 1 px solid, 1 px inside the edge as v1.38 draws it, never after a mouse press. */
+  /* The one keyboard ring: 1 px solid, 2 px outside the edge as v1.38 draws it, never after a mouse press. */
   button.j3-thumbnail:focus:not(:focus-visible) { outline: 0; }
-  button.j3-thumbnail:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -1px; }
+  button.j3-thumbnail:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
   /* Disabled: faded, no fill or hover, the dark red border and the not-allowed cursor. */
   button.j3-thumbnail:disabled {
     border-color: var(--color-v5-disabled-border);

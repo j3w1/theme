@@ -102,7 +102,7 @@ test("J3Thumbnail border turns v5 active under a real mouse hover, and a disable
 test("Tab reaches each enabled thumbnail and shows the one solid ring; a mouse press shows none", verification({
   component: "j3thumbnail", category: "keyboard",
   states: ["focus", "focus-visible", "mouse-focus", "disabled"], variants: ["cover", "contain"],
-  note: "Chromium keyboard Tab order from a preceding button; ring computed as a 1 px solid v5 focus outline 1 px inside the edge, the offset the v1.38 build gives a thumbnail button. No manual screen reader claim.",
+  note: "Chromium keyboard Tab order from a preceding button; ring computed as a 1 px solid v5 focus outline 2 px outside the edge, the default offset the v1.38 build gives a thumbnail button. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   await root.locator("#before").focus();
@@ -111,7 +111,7 @@ test("Tab reaches each enabled thumbnail and shows the one solid ring; a mouse p
   await expect(cover).toBeFocused();
   await expect(cover).toHaveCSS("outline-style", "solid");
   await expect(cover).toHaveCSS("outline-width", "1px");
-  await expect(cover).toHaveCSS("outline-offset", "-1px");
+  await expect(cover).toHaveCSS("outline-offset", "2px");
   await expect(cover).toHaveCSS("outline-color", await colour(root, "--color-v5-focus"));
   // The disabled thumbnail is skipped.
   await page.keyboard.press("Tab");
