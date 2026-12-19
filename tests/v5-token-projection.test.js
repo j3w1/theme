@@ -52,7 +52,13 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // lines 786-787); no ramp step holds the value, so the role holds its hex.
   const d057 = { "--skeleton": "#160b0b" };
   for (const name of Object.keys(d057)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d057 };
+  // D-058 adds the v1.38 title line as a v5 role the frozen bundle's tokens do
+  // not set (value census v6 row 82; foundations.css lines 26-68). It holds its
+  // hex as a literal so title lines never follow color.v5.primary, which aliases
+  // the ramp step with the same value.
+  const d058 = { "--title-line": "#7d1310" };
+  for (const name of Object.keys(d058)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d057, ...d058 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 
