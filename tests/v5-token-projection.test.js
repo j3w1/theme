@@ -43,7 +43,11 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // either value, so each role holds its hex.
   const d053 = { "--key-legend-pressed": "#ff4a3d", "--key-lit-edge": "#801f1a" };
   for (const name of Object.keys(d053)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053 };
+  // D-055 adds the v1.38 dialog and drawer scrim as a v5 role the frozen
+  // bundle's tokens do not set (value census v4 row 90; theme.css line 104).
+  const d055 = { "--backdrop": "rgb(0 0 0 / 65%)" };
+  for (const name of Object.keys(d055)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

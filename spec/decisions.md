@@ -60,6 +60,7 @@ ordered by topic.
 | D-051 | Theme 5.0 icon colour and stroke tokens | accepted | 2026-12-18 | owner (j3w1, decision 236 and the frozen 5.0 spec line on icon colour) |
 | D-052 | Theme 5.0 scrollbar thumb roles | accepted | 2026-12-19 | owner (j3w1, D55 and decision 236 v1.38 final look) |
 | D-053 | Theme 5.0 keycap colours | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-055 | Theme 5.0 backdrop role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -1292,3 +1293,27 @@ porting the hover-helper module as a 5.0 export (nothing in 5.0 uses it).
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 110 on Dec 12 and
 decision 236 v1.38 final look). Supersedes D-042 for `@j3w1/ui`.
+
+## D-055 Theme 5.0 backdrop role
+
+**Decision.** Add one v5 colour role, `color.v5.backdrop` =
+`rgb(0 0 0 / 65%)`, the scrim behind modal dialogs, drawers and phone bottom
+sheets (J3Popover/anchored overlay sheets and J3HoverCard sheets). Every
+`@j3w1/ui` scrim uses it; no other value changes. It is a scrim, not text or a
+boundary, so no contrast pair applies. D-008 is not changed:
+`color.surface.backdrop` stays proposed for 4.x and the ports, and no v5
+component references it.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). The frozen
+v1.38 build dims every dialog and drawer, the phone drawer sheet included, at
+`rgb(0 0 0 / 65%)` (`design/build/v138/theme.css` line 104,
+`dialog::backdrop`). The only exception was a local `#0009` (60%) on the
+popover sheet (`design/build/v138/mobile.css` line 89), which made two phone
+sheets dim differently; one value removes that, and a 5-point alpha gap on
+black is not visible. No approved v5 role had the value. It is row 90 of the
+Analyst's value census v4 (`VALUE-CENSUS-v4.md`, sha256
+`daab46aff57bf6151d16ccece2ba0128f77904fe9932c7132f3184438f779047`).
+Rejected: using `color.surface.backdrop`, which is only proposed (D-008), and
+keeping the 60% literal, which would keep the two dims.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
