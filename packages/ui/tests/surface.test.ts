@@ -14,6 +14,9 @@ const parts = {
 };
 
 it("exports and registers J3Panel and J3Card", () => {
+  expect(Object.keys(components).slice(-2)).toEqual(["J3Panel", "J3Card"]);
+  expect(J3Panel.name ?? J3Panel.__name).toBe("J3Panel");
+  expect(J3Card.name ?? J3Card.__name).toBe("J3Card");
   expect(components.J3Panel).toBe(J3Panel);
   expect(components.J3Card).toBe(J3Card);
   const app = createApp({ render: () => null }).use(UI);
