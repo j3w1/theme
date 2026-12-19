@@ -7,13 +7,14 @@
 // runs this, because it needs the pinned page, which the repository does not hold.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  checkOutput, compareValues, driveOf, judge, loadComponent, MARGIN, parseArgs, profileName, profiles, readReference,
+  checkOutput, compareValues, driveOf, judge, loadComponent, MARGIN, matrixName, parseArgs, profileName, profiles, readReference,
   Refusal, REFERENCE_SHA256, repoRoot, summaryMarkdown,
 } from "./parity-lib.mjs";
 
@@ -43,13 +44,16 @@ function realFonts() {
   const urls = [...css.toString().matchAll(/url\("\.\/([^"]+)"\)/g)].map(match => match[1]);
   assert.ok(urls.length && urls.every(url => files.has(url)), "fonts/fonts.css names a file outside the manifest");
   const listing = urls.map(url => `${url} ${sha(files.get(url).bytes)}`).join("\n");
-  return { css, files, digest: sha(`${sha(css)}\n${listing}`) };
+  // The families fonts.css declares: a part whose first family is not one of them draws in a host face.
+  const families = [...new Set([...css.toString().matchAll(/font-family:\s*"([^"]+)"/g)].map(match => match[1]))];
+  assert.ok(families.length, "fonts/fonts.css declares no font family");
+  return { css, files, families, digest: sha(`${sha(css)}\n${listing}`) };
 }
 
-function serveFont(fonts, route, relative, served) {
+function serveFont(fonts, route, relative, served, blocked) {
   if (relative === "fonts.css") return route.fulfill({ contentType: "text/css", body: fonts.css });
   const file = fonts.files.get(relative);
-  if (!file) return route.abort();
+  if (!file) { blocked.push(route.request().url()); return route.abort(); }
   served.add(relative);
   return route.fulfill({ contentType: file.type, body: file.bytes });
 }
@@ -80,7 +84,7 @@ async function prepare(page, scale) {
   return faces;
 }
 
-/** Load the faces each listed part draws with now, so no late swap moves or repaints it. */
+/** Load the faces each listed part draws its own text with now, so no late swap moves or repaints it. */
 async function loadPartFonts(page, selector, parts) {
   await page.evaluate(async ({ selector, parts }) => {
     const root = document.querySelector(selector);
@@ -88,17 +92,24 @@ async function loadPartFonts(page, selector, parts) {
       const node = partSelector === ":scope" ? root : root?.querySelector(partSelector);
       if (!node) continue;
       const style = getComputedStyle(node);
-      await document.fonts.load(`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`);
+      const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      // Faces limited by unicode-range load only for the characters the part draws.
+      const text = node.textContent;
+      await (text ? document.fonts.load(font, text) : document.fonts.load(font));
     }
     await document.fonts.ready;
   }, { selector, parts });
   await settle(page);
 }
 
-/** The computed values, geometry and input state of the root and its listed parts. */
-async function measure(page, selector, parts) {
+/**
+ * The computed values, geometry and input state of the root and its listed parts. font-face is the part's first
+ * family when fonts/fonts.css declares it, otherwise "system font (<family>)", which is always a difference:
+ * document.fonts.check is true for a host face, so it proves nothing on its own.
+ */
+async function measure(page, selector, parts, families) {
   await loadPartFonts(page, selector, parts);
-  return page.evaluate(({ selector, parts, properties }) => {
+  return page.evaluate(({ selector, parts, properties, families }) => {
     const matches = document.querySelectorAll(selector);
     if (matches.length !== 1) throw new Error(`${selector} matched ${matches.length}, expected 1`);
     const root = matches[0];
@@ -110,8 +121,11 @@ async function measure(page, selector, parts) {
       const style = getComputedStyle(found[0]);
       const { width, height } = found[0].getBoundingClientRect();
       values[name] = { width, height, ...Object.fromEntries(properties.map(property => [property, style.getPropertyValue(property)])) };
+      const first = style.fontFamily.split(",")[0].trim().replace(/^(["'])(.*)\1$/, "$2");
+      values[name]["font-face"] = families.includes(first) ? first : `system font (${first})`;
       const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      if (!document.fonts.check(font)) throw new Error(`Part ${name} font ${font} is not loaded`);
+      const text = found[0].textContent;
+      if (!(text ? document.fonts.check(font, text) : document.fonts.check(font))) throw new Error(`Part ${name} font ${font} is not loaded`);
     }
     const active = document.activeElement;
     const focused = active === root || root.contains(active);
@@ -121,7 +135,21 @@ async function measure(page, selector, parts) {
     };
     const { x, y, width, height } = root.getBoundingClientRect();
     return { values, rect: { x, y, width, height }, viewport: { width: innerWidth, height: innerHeight } };
-  }, { selector, parts, properties: PROPERTIES });
+  }, { selector, parts, properties: PROPERTIES, families });
+}
+
+// The input fact a driven state must show on each side.
+const REACHED = { hover: "hover", pressed: "active", focus: "focus-visible" };
+
+/** Records every request the route blocked and every request that failed or answered 400 or more. */
+function watchRequests(ctx, blocked) {
+  const failed = [];
+  ctx.on("requestfailed", request => failed.push(`${request.url()} (${request.failure()?.errorText ?? "failed"})`));
+  ctx.on("response", response => { if (response.status() >= 400) failed.push(`${response.url()} (HTTP ${response.status()})`); });
+  return side => {
+    const problems = [...new Set([...blocked.map(url => `${url} (blocked)`), ...failed])];
+    if (problems.length) throw new Error(`${side} requests blocked or failed: ${problems.join(", ")}`);
+  };
 }
 
 /** Real input: a pointer move for hover, Shift+Tab then Tab for keyboard focus, a held button for pressed. */
@@ -189,10 +217,11 @@ async function captureV138(browser, { origin, reference, fonts, component, state
   const ctx = await context(browser, profile, origin);
   const blocked = [];
   const served = new Set();
+  const requestsClean = watchRequests(ctx, blocked);
   await ctx.route("**/*", route => {
     const url = new URL(route.request().url());
     if (url.origin === origin && url.pathname === V138_PAGE) return route.fulfill({ contentType: "text/html", body: reference });
-    if (url.origin === origin && url.pathname.startsWith(V138_FONTS)) return serveFont(fonts, route, url.pathname.slice(V138_FONTS.length), served);
+    if (url.origin === origin && url.pathname.startsWith(V138_FONTS)) return serveFont(fonts, route, url.pathname.slice(V138_FONTS.length), served, blocked);
     if (!url.href.startsWith("data:")) blocked.push(url.href);
     return route.abort();
   });
@@ -232,8 +261,8 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     await drive(page, state.v138, how);
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus.
     if (how === "focus") { await centre(); await settle(page); }
-    const result = await measure(page, state.v138, component.parts);
-    const reached = { hover: "hover", pressed: "active", focus: "focus-visible" }[how];
+    const result = await measure(page, state.v138, component.parts, fonts.families);
+    const reached = REACHED[how];
     if (reached && result.values.input[reached] !== "true") throw new Error(`v1.38 specimen did not reach ${how} by real input`);
     // The specimen's nearest scroller that scrolls, which the kit fixture reproduces at the same place and offset.
     const scroller = await page.evaluate(selector => {
@@ -247,6 +276,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       return null;
     }, state.v138);
     const png = await shot(page, crop(result.rect, result.viewport));
+    requestsClean("v1.38");
     return { ...result, png, copy, scroller, root, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
@@ -257,9 +287,11 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
   const ctx = await context(browser, profile, origin);
   const blocked = [];
   const served = new Set();
+  // The kit side's own 404s and failures count too (#193 a2.3).
+  const requestsClean = watchRequests(ctx, blocked);
   await ctx.route("**/*", route => {
     const url = new URL(route.request().url());
-    if (url.origin === origin && url.pathname.startsWith(KIT_FONTS)) return serveFont(fonts, route, url.pathname.slice(KIT_FONTS.length), served);
+    if (url.origin === origin && url.pathname.startsWith(KIT_FONTS)) return serveFont(fonts, route, url.pathname.slice(KIT_FONTS.length), served, blocked);
     if (url.origin === origin && !url.pathname.startsWith("/__parity/")) return route.continue();
     if (!url.href.startsWith("data:")) blocked.push(url.href);
     return route.abort();
@@ -311,12 +343,17 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
       }, state.kit);
     }
     await settle(page);
-    await drive(page, state.kit, driveOf(state, "kit"));
-    const result = await measure(page, state.kit, component.parts);
+    const how = driveOf(state, "kit");
+    await drive(page, state.kit, how);
+    const result = await measure(page, state.kit, component.parts, fonts.families);
+    // The kit must reach its driven state by real input too, also when the v1.38 side is a held copy (#193 a2.4).
+    const reached = REACHED[how];
+    if (reached && result.values.input[reached] !== "true") throw new Error(`Kit root did not reach ${how} by real input`);
     if (result.rect.x !== placed.x || result.rect.y !== placed.y) {
       throw new Error(`Kit root moved from ${placed.x}, ${placed.y} to ${result.rect.x}, ${result.rect.y} after placement`);
     }
     const png = await shot(page, crop(result.rect, result.viewport));
+    requestsClean("Kit");
     return { ...result, png, root, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
@@ -334,16 +371,21 @@ async function run(argv) {
 
   const { chromium } = await import("@playwright/test");
   const { createServer } = await import("vite");
-  const server = await createServer({
-    configFile: path.join(repoRoot, "packages/ui/vite.browser.config.ts"),
-    server: { host: "127.0.0.1", port: options.port, strictPort: true, hmr: false },
-    logLevel: "warn", clearScreen: false,
-  });
-  await server.listen();
+  // Vite's dependency cache goes to a directory of this run under the OS temp folder, never into the repository.
+  const cacheDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-parity-vite-"));
   const origin = `http://127.0.0.1:${options.port}`;
-  const browser = await chromium.launch({ headless: true });
   const captures = [];
+  let server;
+  let browser;
   try {
+    server = await createServer({
+      configFile: path.join(repoRoot, "packages/ui/vite.browser.config.ts"),
+      cacheDir,
+      server: { host: "127.0.0.1", port: options.port, strictPort: true, hmr: false },
+      logLevel: "warn", clearScreen: false,
+    });
+    await server.listen();
+    browser = await chromium.launch({ headless: true });
     assertVisualBrowser(browser);
     const environment = {
       browser: browser.version(), ...visualSystem(), clock: visualClock, locale: visualOptions.locale,
@@ -370,7 +412,9 @@ async function run(argv) {
           // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
           const held = driveOf(state, "v138") !== driveOf(state, "kit");
           capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
-          capture.pixels = { changed: diff.changed, v138Size: diff.v138Size, kitSize: diff.kitSize };
+          capture.pixels = {
+            changed: diff.changed, v138Size: diff.v138Size, kitSize: diff.kitSize, v138Sha256: sha(v138.png), kitSha256: sha(kit.png),
+          };
           const side = ({ png, copy, ...rest }) => { void png; void copy; return rest; };
           capture.record = { environment, v138: side(v138), kit: side(kit) };
         } catch (error) {
@@ -379,8 +423,9 @@ async function run(argv) {
       }
     }
   } finally {
-    await browser.close();
-    await server.close();
+    await browser?.close();
+    await server?.close();
+    rmSync(cacheDir, { recursive: true, force: true });
   }
   const verdict = judge(captures, component.allow, stateNames);
   for (const capture of captures) {
@@ -390,10 +435,10 @@ async function run(argv) {
   }
   const fontsUsed = "Hack Nerd Font and the rest of fonts/fonts.css from the repository's fonts/ (every file checked against " +
     "fonts/manifest.json), served to v1.38 at its own ./dist/theme-5.0.0-v1.38/fonts/fonts.css link and to the kit as the same stylesheet.";
-  const summary = summaryMarkdown({ component, options, captures, verdict, fonts: fontsUsed });
+  const summary = summaryMarkdown({ component, options, states: stateNames, captures, verdict, fonts: fontsUsed });
   writeFileSync(path.join(out, "summary.md"), summary);
   writeFileSync(path.join(out, "summary.json"), JSON.stringify({
-    component: component.id, pass: verdict.pass, problems: verdict.problems,
+    component: component.id, matrix: matrixName(options, stateNames, Object.keys(component.states)), pass: verdict.pass, problems: verdict.problems,
     captures: captures.map(({ record, ...rest }) => { void record; return rest; }),
   }, null, 2) + "\n");
   process.stdout.write(summary);

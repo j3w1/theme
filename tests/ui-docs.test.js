@@ -5,7 +5,13 @@ import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const manifest = await readJson("theme.json");
 const pkg = await readJson("packages/ui/package.json");
-const names = ["J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button", "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover"];
+// In navigation order: C1 components follow J3Button, C2 components come last.
+const names = [
+  "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
+  // C1 components (C1 coordinator).
+  "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
+  // C2 components (C2 coordinator).
+];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
   J3ScrollArea: ["--v5-size-gutter", "--v5-size-indicator", "--v5-size-expanded", "--color-v5-thumb-indicator", "--color-v5-thumb-expanded"], // C0 row 2
@@ -16,11 +22,13 @@ const requiredTokens = {
   J3Kbd: ["--v5-size-key-radius", "--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--v5-type-font-caption", "--color-v5-key-legend-pressed", "--color-v5-key-lit-edge"], // C0 row 6
   J3Match: ["--color-v5-heading"], // C0 row 7
   J3Button: ["--mono", "--color-action-primary-bg"], // C1 row 1
+  // C1 components (C1 coordinator).
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
   J3Status: ["--color-v5-status-quiet", "--color-v5-status-ok", "--v5-type-font-ui", "--v5-motion-progress-slide"], // C0 row 9
   J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-line", "--color-v5-canvas", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
   J3Tooltip: ["--color-v5-canvas", "--color-v5-control", "--color-v5-heading", "--v5-size-hair", "--v5-motion-motion-fast"], // C0 row 11
   J3Popover: ["--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--v5-size-hair", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C0 row 12
+  // C2 components (C2 coordinator).
 };
 
 function assertTokens(name, tokens) {
@@ -66,7 +74,7 @@ test("catalogue and Markdown twins share the public API, examples and usage note
   }
 });
 
-// Every C0 component's twin states its focus rings, one line per part of the table; others state none.
+// Every focus-table component's twin states its focus rings, one line per part of the table; others state none.
 const focusSection = (name) => {
   const parts = focusRings[name];
   if (!parts) return [];
@@ -76,11 +84,18 @@ const focusSection = (name) => {
     : `1 px solid v5 focus red, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`}.`).join("\n"), ""];
 };
 
-test("the focus table covers every C0 component and only them", async () => {
+test("the focus table covers every shipped component in it and only them", async () => {
   const c0 = ["J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Popover", "J3Provider", "J3ScrollArea", "J3Stack", "J3Status", "J3Thumbnail", "J3Tooltip", "J3VirtualList"];
-  assert.deepEqual(Object.keys(focusRings).sort(), c0);
+  const c1 = [
+    // C1 components (C1 coordinator).
+  ];
+  const c2 = [
+    // C2 components (C2 coordinator).
+  ];
+  const listed = [...c0, ...c1, ...c2].sort();
+  assert.deepEqual(Object.keys(focusRings).sort(), listed);
   const table = await readText("exports/ui/focus.md");
-  for (const name of c0) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));
+  for (const name of listed) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));
   assert.match(table, /\| J3ScrollArea \| .* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
   assert.match(table, /\| J3Thumbnail \| .* \| 1 px solid v5 focus red, 2 px outside its edge \|/);
 });

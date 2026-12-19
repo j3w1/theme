@@ -74,9 +74,10 @@ function realish(target) {
   return path.join(realpathSync(current), ...rest);
 }
 
+// Only "..", "../…" or another root leave the parent: a child named "..x" is inside it (#193 a2.1).
 const inside = (child, parent) => {
   const relative = path.relative(parent, child);
-  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+  return !(relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative));
 };
 
 /** The output directory: outside the repository and beside-the-reference folders, empty or absent. */
@@ -135,10 +136,50 @@ export function validateComponent(spec, id) {
   if (!Array.isArray(spec.allow)) fail("allow must be a list");
   for (const entry of spec.allow) {
     if (typeof entry.ruling !== "string" || !entry.ruling.trim()) fail("every allow-list entry names its ruling");
+    const unknown = Object.keys(entry).filter(key => !ALLOW_KEYS.includes(key));
+    if (unknown.length) fail(`allow entry "${entry.ruling}" has unknown keys ${unknown.join(", ")}`);
     if (!entry.pixels && !(entry.part && entry.property)) fail(`allow entry "${entry.ruling}" needs part and property, or pixels`);
     if (entry.state && entry.state !== "*" && !spec.states[entry.state]) fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
     if (entry.part && !spec.parts[entry.part]) fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
+    // An allowance pins exactly what it rules on, so a later kit change it did not rule on still fails (#193 a2.2).
+    if (entry.pixels) {
+      if (entry.part || entry.property || "v138" in entry || "kit" in entry) fail(`allow entry "${entry.ruling}" mixes pixels with a value`);
+      const pins = entry.pixels;
+      if (typeof pins !== "object" || Array.isArray(pins) || !Object.keys(pins).length) {
+        fail(`allow entry "${entry.ruling}" pixels must map each profile name to its exact crop sizes and kit SHA-256 or changed count`);
+      }
+      for (const [name, pin] of Object.entries(pins)) {
+        const why = pixelPinProblem(name, pin);
+        if (why) fail(`allow entry "${entry.ruling}" pixels ${name}: ${why}`);
+      }
+    } else {
+      for (const side of ["v138", "kit"]) {
+        if (!["string", "number"].includes(typeof entry[side])) fail(`allow entry "${entry.ruling}" must pin the exact ${side} value`);
+      }
+    }
   }
+}
+
+const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels"];
+const PIN_KEYS = ["v138Size", "kitSize", "kitSha256", "changed"];
+
+/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256 or count. */
+function pixelPinProblem(name, pin) {
+  const match = /^w(\d+)(-touch)?-dpr([\d.]+)-s([\d.]+)$/.exec(name);
+  if (!match) return "is not a profile name such as w1440-dpr1-s1";
+  const [width, touch, dpr, scale] = [Number(match[1]), Boolean(match[2]), Number(match[3]), Number(match[4])];
+  if (!WIDTHS.includes(width) || !DPRS.includes(dpr) || !SCALES.includes(scale) || (touch && width !== TOUCH_WIDTH)) {
+    return "is not a profile of the Job C matrix";
+  }
+  if (profileName({ width, touch, dpr, scale }) !== name) return "is not a profile name such as w1440-dpr1-s1";
+  if (typeof pin !== "object" || pin === null) return "must be an object";
+  const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key));
+  if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
+  if (![pin.v138Size, pin.kitSize].every(size => typeof size === "string" && /^\d+x\d+$/.test(size))) return "needs v138Size and kitSize such as 168x128";
+  if (pin.kitSha256 === undefined && pin.changed === undefined) return "needs kitSha256 or changed";
+  if (pin.kitSha256 !== undefined && !/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
+  if (pin.changed !== undefined && !(Number.isInteger(pin.changed) && pin.changed > 0)) return "changed must be a positive whole number";
+  return null;
 }
 
 /** A state's driver on one side: one driver for both, or { v138, kit } when the v1.38 page draws it held. */
@@ -169,7 +210,9 @@ export function compareValues(v138, kit, { skip = [] } = {}) {
     const quiet = a["outline-style"] === "none" && b["outline-style"] === "none";
     for (const property of Object.keys(a)) {
       if (quiet && silentOutline.includes(property)) continue;
-      if (a[property] !== b[property]) differences.push({ part, property, v138: a[property], kit: b[property] });
+      // A part drawn in a host face proves nothing about fonts/fonts.css, so it differs even when both sides use one.
+      const system = property === "font-face" && [a[property], b[property]].some(value => String(value).startsWith("system font"));
+      if (system || a[property] !== b[property]) differences.push({ part, property, v138: a[property], kit: b[property] });
     }
   }
   for (const part of Object.keys(kit)) if (!v138[part] && !skip.includes(part)) differences.push({ part, property: "present", v138: "no", kit: "yes" });
@@ -180,46 +223,89 @@ const applies = (entry, capture) =>
   (!entry.state || entry.state === "*" || entry.state === capture.state) &&
   ["width", "dpr", "scale", "touch"].every(key => entry[key] === undefined || entry[key] === capture.profile[key]);
 
+// A value entry matches its part and property; with pinned values (every description, validateComponent) only those.
+const valueMatches = (entry, difference) => entry.part === difference.part && entry.property === difference.property &&
+  ["v138", "kit"].every(side => !(side in entry) || entry[side] === difference[side]);
+
+// A pixel entry with profile pins matches only the exact crop sizes and kit SHA-256 or changed count of that profile.
+function pixelMatches(entry, capture) {
+  if (typeof entry.pixels !== "object") return true;
+  const pin = entry.pixels[profileName(capture.profile)];
+  if (!pin) return false;
+  const { v138Size, kitSize, kitSha256, changed } = capture.pixels;
+  return pin.v138Size === v138Size && pin.kitSize === kitSize &&
+    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed);
+}
+
 /**
  * Applies the allow-list to the captures. A capture passes when every value difference and any pixel difference
  * is allowed by an entry naming its ruling. An entry that matches nothing fails, as do zero captures.
  */
 export function judge(captures, allow, statesRun) {
   const used = new Set();
+  const usedPins = new Set();
   for (const capture of captures) {
     capture.unexpected = [];
     capture.allowed = [];
     if (capture.error) continue;
     for (const difference of capture.differences) {
-      const index = allow.findIndex(entry => !entry.pixels && applies(entry, capture) &&
-        entry.part === difference.part && entry.property === difference.property);
+      const index = allow.findIndex(entry => !entry.pixels && applies(entry, capture) && valueMatches(entry, difference));
       if (index < 0) capture.unexpected.push(difference);
       else { used.add(index); capture.allowed.push({ ...difference, ruling: allow[index].ruling }); }
     }
     if (capture.pixels.changed) {
-      const index = allow.findIndex(entry => entry.pixels && applies(entry, capture));
-      const difference = { part: "crop", property: "pixels", v138: capture.pixels.v138Size, kit: capture.pixels.kitSize, changed: capture.pixels.changed };
+      const index = allow.findIndex(entry => entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
+      const difference = {
+        part: "crop", property: "pixels", v138: capture.pixels.v138Size, kit: capture.pixels.kitSize, changed: capture.pixels.changed,
+        ...(capture.pixels.kitSha256 ? { kitSha256: capture.pixels.kitSha256 } : {}),
+      };
       if (index < 0) capture.unexpected.push(difference);
-      else { used.add(index); capture.allowed.push({ ...difference, ruling: allow[index].ruling }); }
+      else {
+        used.add(index);
+        usedPins.add(`${index} ${profileName(capture.profile)}`);
+        capture.allowed.push({ ...difference, ruling: allow[index].ruling });
+      }
     }
   }
   for (const capture of captures) capture.pass = !capture.error && capture.unexpected.length === 0;
-  // Entries for states this run did not capture are not exercised; every other entry must match something.
-  const stale = allow.filter((entry, index) => !used.has(index) &&
-    (!entry.state || entry.state === "*" || statesRun.includes(entry.state)));
+  // Entries for states this run did not capture are not exercised; every other entry must match something. A pixel
+  // pin for a profile this run captured in a state it applies to must match too; one for a profile not run is not
+  // exercised.
+  const exercised = entry => !entry.state || entry.state === "*" || statesRun.includes(entry.state);
+  const pinned = entry => typeof entry.pixels === "object";
+  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry));
   const problems = [];
   if (!captures.length) problems.push("Zero specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
+  allow.forEach((entry, index) => {
+    if (!pinned(entry) || !exercised(entry)) return;
+    for (const name of Object.keys(entry.pixels)) {
+      const ran = captures.some(capture => !capture.error && profileName(capture.profile) === name && applies(entry, capture));
+      if (ran && !usedPins.has(`${index} ${name}`)) {
+        stale.push(entry);
+        problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${name}`);
+      }
+    }
+  });
   const pass = problems.length === 0 && captures.every(capture => capture.pass);
   return { pass, problems, stale };
 }
 
 const cell = value => String(value ?? "").replaceAll("|", "\\|").replaceAll("\n", " ");
 
-/** One Markdown table for the run. */
-export function summaryMarkdown({ component, options, captures, verdict, fonts }) {
+/** The matrix a run covered, named so a narrow run is never read as the full Job C matrix (#193 a2.8). */
+export function matrixName(options, states, allStates = states) {
+  const same = (a, b) => a.length === b.length && b.every(item => a.includes(item));
+  const full = same(options.widths, WIDTHS) && same(options.dprs, DPRS) && same(options.scales, SCALES) && options.touch &&
+    allStates.length > 0 && same(states, allStates);
+  return `widths ${options.widths.join(", ")}; DPR ${options.dprs.join(", ")}; touch ${options.touch ? `yes at ${TOUCH_WIDTH}` : "no"}; ` +
+    `scales ${options.scales.join(", ")}; states ${states.join(", ")}; ${full ? "full Job C matrix" : "narrow run, not the full Job C matrix"}`;
+}
+
+/** One Markdown table for the run; its first line names the matrix run. */
+export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts }) {
   const lines = [
-    `# v1.38 parity: ${component.kit.component}`,
+    `# v1.38 parity: ${component.kit.component}: ${matrixName(options, states, allStates)}`,
     "",
     `Route ${component.route} (v1.38 #${component.v138.hash}); kit ${component.kit.fixture}.` +
       (options.breakKitBorder ? " The kit border was deliberately widened by 1 px (--break-kit-border)." : ""),
@@ -231,7 +317,9 @@ export function summaryMarkdown({ component, options, captures, verdict, fonts }
   ];
   for (const c of captures) {
     const unexpected = c.error ? `error: ${c.error}` :
-      c.unexpected.map(d => d.property === "pixels" ? `pixels: ${d.changed} changed (${d.v138} vs ${d.kit})` : `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
+      c.unexpected.map(d => d.property === "pixels" ?
+        `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""})` :
+        `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
     const allowed = (c.allowed ?? []).map(d => `${d.part} ${d.property} (${d.ruling})`).join("; ");
     const values = c.error ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
     const pixels = c.error ? "–" : c.pixels.changed ? `${c.pixels.changed} changed` : "0 changed";

@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   checkOutput, compareValues, judge, loadComponent, parseArgs, profileName, profiles, readReference, Refusal,
-  REFERENCE_SHA256, validateComponent,
+  REFERENCE_SHA256, summaryMarkdown, validateComponent,
 } from "../scripts/tooling/parity-lib.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
@@ -116,4 +116,119 @@ test("every committed parity description is valid, and an allowance must name it
   broken.allow = [{ ruling: "x", part: "nope", property: "width" }];
   assert.throws(() => validateComponent(broken, "j3thumbnail"), /unknown part/);
   await assert.rejects(loadComponent("no-such-component"), /No parity description/);
+});
+
+test("a child named ..something is inside: output in <repo>/..x or <reference folder>/..x is refused (#193 a2.1)", t => {
+  const { dir, reference } = scratch(t);
+  assert.throws(() => checkOutput(path.join(repo, "..parity-out")), /is inside the repository/);
+  assert.throws(() => checkOutput(path.join(dir, "design", "..x"), { reference }), /reference's folder/);
+  assert.throws(() => checkOutput(path.join(dir, "design", "..x", "deeper"), { reference }), /reference's folder/);
+  // A real sibling with a dotted name stays allowed.
+  assert.equal(checkOutput(path.join(dir, "..x"), { reference }), path.join(dir, "..x"));
+  const out = path.join(repo, `..parity-out-${process.pid}`);
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  const result = runTool("--v138", reference, "--out", out, "--component", "j3thumbnail");
+  assert.equal(result.status, 2, result.stderr);
+  assert.match(result.stderr, /is inside the repository/);
+  assert.doesNotMatch(result.stderr, /SHA-256/);
+  assert.equal(existsSync(out), false);
+});
+
+const profile = (extra = {}) => ({ width: 1440, touch: false, dpr: 1, scale: 1, ...extra });
+const shot = (state, changed, { sha = "a".repeat(64), v138Size = "168x128", kitSize = "80x62", ...extra } = {}) => ({
+  state, profile: profile(extra), differences: [], pixels: { changed, v138Size, kitSize, kitSha256: sha },
+});
+const width = (v138, kit) => ({ part: "root", property: "width", v138, kit });
+
+test("a value allowance pins the exact v1.38 and kit values; any other value fails (#193 a2.2)", () => {
+  const allow = [{ ruling: "A15 width", state: "*", part: "root", property: "width", v138: 160, kit: 72 }];
+  assert.equal(judge([{ ...capture("rest", [width(160, 72)]) }], allow, ["rest"]).pass, true);
+  // The kit regresses from 72 to 96 px: the ruling named 72, so the run fails.
+  const regressed = capture("rest", [width(160, 96)]);
+  let verdict = judge([regressed], allow, ["rest"]);
+  assert.equal(verdict.pass, false);
+  assert.deepEqual(regressed.unexpected, [width(160, 96)]);
+  // So does a different v1.38 value, or the same values on another property.
+  assert.equal(judge([capture("rest", [width(158, 72)])], allow, ["rest"]).pass, false);
+  assert.equal(judge([capture("rest", [{ ...width(160, 72), property: "height" }])], allow, ["rest"]).pass, false);
+  // An exact string pin: object-fit cover to contain is not the ruled colour change.
+  const colour = [{ ruling: "A15 line", part: "root", property: "border-top-color", v138: "rgb(72, 43, 43)", kit: "rgb(152, 111, 114)" }];
+  assert.equal(judge([capture("rest", [{ part: "root", property: "border-top-color", v138: "rgb(72, 43, 43)", kit: "rgb(152, 111, 114)" }])], colour, ["rest"]).pass, true);
+  assert.equal(judge([capture("rest", [{ part: "root", property: "border-top-color", v138: "rgb(72, 43, 43)", kit: "rgb(229, 57, 53)" }])], colour, ["rest"]).pass, false);
+  // An unused pinned allowance still fails.
+  verdict = judge([capture("rest", [])], allow, ["rest"]);
+  assert.deepEqual(verdict.problems, ['Stale allow-list entry: "A15 width" matched no difference']);
+  assert.equal(verdict.pass, false);
+});
+
+test("a pixel allowance pins the crop sizes and the kit crop's SHA-256 or changed count per profile (#193 a2.2)", () => {
+  const sha = "b".repeat(64);
+  const bySha = [{ ruling: "A15 size", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "80x62", kitSha256: sha } } }];
+  assert.equal(judge([shot("rest", 17897, { sha })], bySha, ["rest"]).pass, true);
+  // Another kit image, another crop size, or a profile the entry does not pin: unexpected pixels.
+  assert.equal(judge([shot("rest", 17897, { sha: "c".repeat(64) })], bySha, ["rest"]).pass, false);
+  assert.equal(judge([shot("rest", 17897, { sha, kitSize: "104x80" })], bySha, ["rest"]).pass, false);
+  assert.equal(judge([shot("rest", 17897, { sha, v138Size: "170x128" })], bySha, ["rest"]).pass, false);
+  const other = shot("rest", 17897, { sha, dpr: 1.5 });
+  const verdict = judge([shot("rest", 17897, { sha }), other], bySha, ["rest"]);
+  assert.equal(verdict.pass, false);
+  assert.equal(other.unexpected[0].property, "pixels");
+  assert.equal(judge([shot("rest", 17897, { sha, touch: true, width: 1440 })], bySha, ["rest"]).pass, false);
+  assert.equal(judge([shot("rest", 17897, { sha, scale: 2 })], bySha, ["rest"]).pass, false);
+  // The changed-count form: the exact count and sizes pass, one more pixel fails.
+  const byCount = [{ ruling: "A15 size", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "80x62", changed: 17897 } } }];
+  assert.equal(judge([shot("rest", 17897)], byCount, ["rest"]).pass, true);
+  assert.equal(judge([shot("rest", 17898)], byCount, ["rest"]).pass, false);
+  // A pinned profile that ran without a pixel difference is stale; one this run did not capture is not exercised.
+  assert.deepEqual(judge([shot("rest", 0)], byCount, ["rest"]).problems,
+    ['Stale allow-list entry: "A15 size" matched no difference at w1440-dpr1-s1']);
+  assert.equal(judge([shot("rest", 0, { width: 1280 })], byCount, ["rest"]).pass, true);
+});
+
+test("a description whose allowance does not pin exact values is refused (#193 a2.2)", async () => {
+  const thumbnail = await loadComponent("j3thumbnail");
+  const refused = allow => {
+    const spec = { ...structuredClone(thumbnail), allow };
+    assert.throws(() => validateComponent(spec, "j3thumbnail"), Refusal, JSON.stringify(allow));
+  };
+  refused([{ ruling: "x", part: "root", property: "width" }]);
+  refused([{ ruling: "x", part: "root", property: "width", v138: 160 }]);
+  refused([{ ruling: "x", part: "root", property: "width", kit: 72 }]);
+  refused([{ ruling: "x", part: "root", property: "width", v138: { any: true }, kit: 72 }]);
+  refused([{ ruling: "x", state: "rest", pixels: true }]);
+  refused([{ ruling: "x", state: "rest", pixels: {} }]);
+  refused([{ ruling: "x", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "80x62" } } }]);
+  refused([{ ruling: "x", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "80x62", kitSha256: "abc" } } }]);
+  refused([{ ruling: "x", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "80x62", changed: 0 } } }]);
+  refused([{ ruling: "x", state: "rest", pixels: { "w800-dpr1-s1": { v138Size: "168x128", kitSize: "80x62", changed: 3 } } }]);
+  refused([{ ruling: "x", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "80x62", changed: 3, near: true } } }]);
+  refused([{ ruling: "x", state: "rest", part: "root", property: "width", v138: 160, kit: 72, dprs: [1] }]);
+  const pinned = { ...structuredClone(thumbnail), allow: [
+    { ruling: "x", part: "root", property: "width", v138: 160, kit: 72 },
+    { ruling: "x", state: "rest", pixels: { "w412-touch-dpr1.5-s2": { v138Size: "168x128", kitSize: "80x62", kitSha256: "d".repeat(64) } } },
+  ] };
+  validateComponent(pinned, "j3thumbnail");
+});
+
+test("the summary's first line names the matrix run; system fonts are a value difference (#193 a2.7, a2.8)", () => {
+  const component = { kit: { component: "J3Thumbnail" }, route: "/components/j3thumbnail/", v138: { hash: "j3thumbnail" } };
+  const verdict = { pass: true, problems: [] };
+  const narrow = summaryMarkdown({ component, options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3thumbnail", "--dpr", "1,1.5"]),
+    states: ["rest", "hover"], captures: [], verdict }).split("\n")[0];
+  assert.match(narrow, /widths 1440, 1280, 1024, 412/);
+  assert.match(narrow, /DPR 1, 1\.5/);
+  assert.match(narrow, /touch no/);
+  assert.match(narrow, /scales 1\b/);
+  assert.match(narrow, /states rest, hover/);
+  assert.match(narrow, /narrow run/);
+  const full = summaryMarkdown({ component, options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3thumbnail",
+    "--widths", "1440,1280,1024,412,1600", "--dpr", "1,1.25,1.5,2", "--scale", "0.8,1,2", "--touch"]),
+  states: ["rest", "hover", "focus"], allStates: ["rest", "hover", "focus"], captures: [], verdict }).split("\n")[0];
+  assert.match(full, /full Job C matrix/);
+  // A part that draws in a host face is a difference, also when both sides do.
+  assert.deepEqual(compareValues({ root: { "font-face": "Hack Nerd Font" } }, { root: { "font-face": "system font (Arial)" } }),
+    [{ part: "root", property: "font-face", v138: "Hack Nerd Font", kit: "system font (Arial)" }]);
+  assert.deepEqual(compareValues({ root: { "font-face": "system font (Arial)" } }, { root: { "font-face": "system font (Arial)" } }),
+    [{ part: "root", property: "font-face", v138: "system font (Arial)", kit: "system font (Arial)" }]);
+  assert.deepEqual(compareValues({ root: { "font-face": "Hack Nerd Font" } }, { root: { "font-face": "Hack Nerd Font" } }), []);
 });
