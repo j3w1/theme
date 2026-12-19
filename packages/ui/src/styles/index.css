@@ -500,12 +500,12 @@
     appearance: none;
     transition: border-color var(--v5-motion-quick);
   }
-  /* The image button sets v1.38's type (mono, 13 / 18 px) rather than the browser's button font; fallbacks set their own. */
+  /* The image button sets v1.38's type (mono, 13 / 18 px, in rem by A16) rather than the browser's button font; fallbacks set their own. */
   button.j3-thumbnail {
     max-width: 100%;
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-panel);
-    line-height: var(--font-line-height-ui-md);
+    line-height: 1.125rem;
     cursor: pointer;
     outline: 0;
   }

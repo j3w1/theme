@@ -69,7 +69,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-text`
-- `--font-line-height-ui-md`
 - `--v5-motion-quick`
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
