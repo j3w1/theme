@@ -483,6 +483,19 @@
       "waiver": "color.v5.title-line is a one-device-pixel decorative structural line under section, dialog, drawer, card, panel and level-2 page titles; the title text and its heading level carry the meaning, so the line is never the only boundary or channel (D-058)"
     },
     {
+      "label": "v5 time underline on canvas (decorative; D-059)",
+      "fg": "color.v5.time-rule",
+      "bg": "color.v5.canvas",
+      "min": 3,
+      "kind": "ui",
+      "waiver": "color.v5.time-rule is the 1 px decorative underline under every J3RelativeTime, a cue that the time has a tooltip; the text in color.v5.text, the tooltip and the datetime attribute carry the time, so the underline is never the only channel (D-059)"
+    },
+    {
+      "label": "v5 header strip label: subtle on strip (D-060)",
+      "fg": "color.v5.subtle",
+      "bg": "color.v5.strip"
+    },
+    {
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"

@@ -103,6 +103,8 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
         : name === "color.v5.backdrop" ? "D-055"
         : name === "color.v5.skeleton" ? "D-057"
         : name === "color.v5.title-line" ? "D-058"
+        : name === "color.v5.time-rule" ? "D-059"
+        : name === "color.v5.strip" ? "D-060"
         : name.startsWith("color.") ? "D-048" : "D-049";
       assert.equal(token.decisionId, decision, name);
       assert.equal(token.eligibility.action, name.startsWith("color.primitive.") ? "blocked" : "use", name);

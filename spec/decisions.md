@@ -63,6 +63,8 @@ ordered by topic.
 | D-055 | Theme 5.0 backdrop role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-057 | Theme 5.0 skeleton colour role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-058 | Theme 5.0 title line role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-059 | Theme 5.0 time underline role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-060 | Theme 5.0 header strip role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -1395,5 +1397,50 @@ Sharing it would tie title lines to button colour changes, and the other
 Analyst's value census v6 (`VALUE-CENSUS-v6.md`, sha256
 `ca915a329e9a913fd0f0c5fea4ea1ecf8c5aa90e5824cdb355a68bda9defb2ae`).
 Rejected: reusing `color.v5.primary`, for the reason above.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-059 Theme 5.0 time underline role
+
+**Decision.** `color.v5.time-rule` = ramp step wine-750 (`#9e231f`): the 1 px
+solid bottom border under every J3RelativeTime, at rest and in every state.
+Source: `design/docs-site-v1.38.html:800` (`.j3-time-ago`, unscoped
+computed-style pin; final cascade per A15) and
+`design/dist/theme-5.0.0-v1.38/theme.css:791`; the only other rule,
+`.state-render .j3-time-ago` (html:5828), is page-scoped. A decorative cue that
+the time has a tooltip, not the only channel: the text is `color.v5.text`
+`#e99499` on `#000000` and passes; the full time is in the tooltip and the
+`datetime` attribute. It measures `2.71:1` on `#000000`, waived as decorative
+with its own row in `spec/contrast.json`.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). v1.38 draws the
+underline in `#9e231f` on every relative time. The kit's first draft used
+`color.v5.thumb-expanded`, which holds the same hex, but D-052 limits that role
+to the scrollbar thumb under the pointer, so the two must be able to change
+separately. The value is row 93 of the Analyst's value census v7
+(`VALUE-CENSUS-v7.md`, sha256
+`be3138678834b7b18dd2e692baeb49d75848be0405c7978361c0ba0973117d09`).
+Rejected: reusing `color.v5.thumb-expanded`, for the reason above.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-060 Theme 5.0 header strip role
+
+**Decision.** `color.v5.strip` = ramp step wine-100 (`#0d0707`): the fill of a
+header strip on a block, first the J3Prose fenced-code title bar
+(`design/build/v138/foundations.css:159`; `docs-site-v1.38.html:3271`; dist
+`theme.css:3262`, where v1.38 borrows `var(--hover)`). Later strips (sticky
+table and ledger heads, viewer search bars) cite D-060 when they land. Not
+`color.v5.hover`: same hex, but hover is the pointer lift (A17), so the two must
+be able to change separately. Label text `color.v5.subtle` `#bd787d` on it is
+`5.85:1` and passes; no waiver. Census v7 row 24 (code.block header strip).
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). The frozen v1.38
+build fills the code bar and other header strips with `#0d0707`, borrowing the
+hover variable. The kit gives the strip its own role so a later change to the
+hover lift cannot move every strip. The value is row 24 of the Analyst's value
+census v7 (`VALUE-CENSUS-v7.md`, sha256
+`be3138678834b7b18dd2e692baeb49d75848be0405c7978361c0ba0973117d09`).
+Rejected: reusing `color.v5.hover`, for the reason above.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).

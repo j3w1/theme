@@ -10241,6 +10241,54 @@
             "decisionIds": []
           }
         },
+        "color.v5.time-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1373,
+              0.1216
+            ],
+            "alpha": 1,
+            "hex": "#9e231f"
+          },
+          "css": "#9e231f",
+          "aliasOf": "color.primitive.ramp.wine-750",
+          "description": "Theme 5.0 colour role time-rule aliasing ramp step wine-750: the 1 px solid bottom border under every J3RelativeTime, at rest and in every state; a decorative cue that the time has a tooltip, exempt from the 3:1 non-text floor because the text, the tooltip and the datetime attribute carry the time (2.71:1 on #000000; D-059).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-059",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.strip": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role strip aliasing ramp step wine-100: the fill of a header strip on a block, first the J3Prose fenced-code title bar; its own role, separate from color.v5.hover (the pointer lift) at the same hex, so the two can change separately; label text color.v5.subtle on it is 5.85:1 and passes (D-060).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-060",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -25142,6 +25190,54 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-058",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.time-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1373,
+              0.1216
+            ],
+            "alpha": 1,
+            "hex": "#9e231f"
+          },
+          "css": "#9e231f",
+          "aliasOf": "color.primitive.ramp.wine-750",
+          "description": "Theme 5.0 colour role time-rule aliasing ramp step wine-750: the 1 px solid bottom border under every J3RelativeTime, at rest and in every state; a decorative cue that the time has a tooltip, exempt from the 3:1 non-text floor because the text, the tooltip and the datetime attribute carry the time (2.71:1 on #000000; D-059).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-059",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.strip": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role strip aliasing ramp step wine-100: the fill of a header strip on a block, first the J3Prose fenced-code title bar; its own role, separate from color.v5.hover (the pointer lift) at the same hex, so the two can change separately; label text color.v5.subtle on it is 5.85:1 and passes (D-060).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-060",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -40125,6 +40221,54 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-058",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.time-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1373,
+              0.1216
+            ],
+            "alpha": 1,
+            "hex": "#9e231f"
+          },
+          "css": "#9e231f",
+          "aliasOf": "color.primitive.ramp.wine-750",
+          "description": "Theme 5.0 colour role time-rule aliasing ramp step wine-750: the 1 px solid bottom border under every J3RelativeTime, at rest and in every state; a decorative cue that the time has a tooltip, exempt from the 3:1 non-text floor because the text, the tooltip and the datetime attribute carry the time (2.71:1 on #000000; D-059).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-059",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.strip": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role strip aliasing ramp step wine-100: the fill of a header strip on a block, first the J3Prose fenced-code title bar; its own role, separate from color.v5.hover (the pointer lift) at the same hex, so the two can change separately; label text color.v5.subtle on it is 5.85:1 and passes (D-060).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-060",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
