@@ -618,10 +618,6 @@
   }
   /* The sheet dims the page like every dialog and drawer, with the v5 backdrop role (D-055). */
   .j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }
-  /* The browser lets presses pass through a popover's backdrop, so a transparent scrim under the sheet's content
-     takes them, even while the sheet fades out. */
-  .j3-popover > .j3-popover-panel > .j3-popover-scrim { display: none; }
-  .j3-popover > .j3-popover-panel[data-sheet] > .j3-popover-scrim { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: auto; }
   /* It rises 2 px into place as it fades in, and leaves with a fade and a 4 px move away from its side; under reduced
      motion it appears and goes at once. */
   .j3-popover > .j3-popover-panel:popover-open { animation: j3-popover-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }

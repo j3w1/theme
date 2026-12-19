@@ -48,8 +48,6 @@ function close() {
 
 // Vue's DOM types predate the popover attribute.
 const manual: Record<string, string> = { popover: "manual" };
-// The sheet's scrim, which the popup primitive finds by this attribute.
-const scrim: Record<string, string> = { "data-j3-scrim": "" };
 </script>
 
 <template>
@@ -73,7 +71,6 @@ const scrim: Record<string, string> = { "data-j3-scrim": "" };
         tabindex="-1"
         :data-j3-selectable="String(selectable)"
       >
-        <div class="j3-popover-scrim" v-bind="scrim" aria-hidden="true" />
         <J3ScrollArea :label="label || 'Details'"><slot :close="close" /></J3ScrollArea>
       </div>
     </Transition>

@@ -18,12 +18,11 @@ import { useOverlay } from "./interaction";
  *   when below is too short and above has more room, and is never taller than the room on its side;
  * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join.
  *
- * It follows scroll (inside shadow roots too), resize, the visual viewport and size changes of the panel and the
+ * It follows scroll (inside open shadow roots too), resize, the visual viewport and size changes of the panel and the
  * anchor. While anchored, not as a sheet, it calls close when the anchor leaves the screen or when the browser's
  * IntersectionObserver reports it wholly hidden by its scrolling or clipping ancestors (so containing blocks,
- * transforms, inline boxes, per-axis clipping and scrollers inside shadow roots all follow the browser); a sheet that
- * turns anchored asks for a fresh report. A press on a sheet's scrim (a [data-j3-scrim] child of the panel under its
- * content) closes it and goes no further. Dismissal (Escape
+ * transforms, inline boxes, per-axis clipping and scrollers inside open shadow roots all follow the browser); a sheet
+ * that turns anchored asks for a fresh report. Dismissal (Escape
  * on the top layer, a press outside the panel and the whole trigger) comes from useOverlay; Escape
  * returns focus to the anchor. With focus on (the default) opening moves
  * focus into the panel (popupFocus). id names the panel, for aria-controls.
@@ -207,14 +206,6 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     const scrollers = [...sources, ...shadowRootsOf(head)];
     for (const source of sources) source.addEventListener("resize", position);
     for (const source of scrollers) source.addEventListener("scroll", position, true);
-    // The sheet's scrim lies over the page under the panel's content: a press on it closes the sheet and goes no
-    // further, so no focus, value or click reaches the page beneath the dim.
-    const scrim = (event: PointerEvent) => {
-      if (!(event.target instanceof Element) || !event.target.matches("[data-j3-scrim]")) return;
-      event.preventDefault();
-      end();
-    };
-    el.addEventListener("pointerdown", scrim);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(position) : null;
     observer?.observe(el);
     if (head) observer?.observe(head);
@@ -238,7 +229,6 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
       visibility?.disconnect();
       for (const source of sources) source.removeEventListener("resize", position);
       for (const source of scrollers) source.removeEventListener("scroll", position, true);
-      el.removeEventListener("pointerdown", scrim);
       reobserve = null;
     });
   }, { immediate: true, flush: "post" }));
