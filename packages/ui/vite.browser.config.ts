@@ -8,4 +8,6 @@ const pkgRoot = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   root: pkgRoot,
   plugins: [vue()],
+  // Fixtures load by dynamic import, so pre-bundle what they use; a late discovery reloads every open page.
+  optimizeDeps: { include: ["vue", "@vue/server-renderer"] },
 });

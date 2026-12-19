@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useSelectable } from "../config";
 import { thumbnailDefaults, thumbnailLabel, thumbnailView, type J3ThumbnailEvents, type J3ThumbnailProps } from "../metadata/thumbnail";
 
@@ -22,6 +22,17 @@ function fail() {
   failed.value = true;
   emit("error");
 }
+
+// A server-rendered image can fail before the app hydrates, so its error event is gone. A finished
+// image with no width either failed or has no intrinsic size (an SVG); only a failed one will not decode.
+const image = ref<HTMLImageElement>();
+onMounted(() => {
+  const img = image.value;
+  if (!img?.complete || img.naturalWidth > 0) return;
+  img.decode().catch(() => {
+    if (image.value === img && !failed.value) fail();
+  });
+});
 </script>
 
 <template>
@@ -34,7 +45,7 @@ function fail() {
     :disabled="disabled"
     :aria-label="thumbnailLabel(alt)"
     @click="zoom(view.src)"
-  ><img class="j3-thumbnail-image" :src="view.src" :alt="alt || ''" @error="fail" /></button>
+  ><img ref="image" class="j3-thumbnail-image" :src="view.src" :alt="alt || ''" @error="fail" /></button>
   <span
     v-else
     :class="['j3-thumbnail', 'j3-thumbnail--fallback', 'j3-thumbnail--' + view.reason]"

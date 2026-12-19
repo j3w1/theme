@@ -145,7 +145,7 @@
     "exports/coverage.json": "sha256-+2Xg/kJF8HIXhtVuBlxTn7dQEvxkl3MAvACco1LlRDE=",
     "exports/forms/identity.json": "sha256-5Lesf5RSMDCDjTcgXvA6/khK5/mC6lAZMQHxcsLU8lU=",
     "exports/forms/templates.json": "sha256-k2e6tcvD0k6hUCU+l+1itDIeEGjAzxvq8bCmewl8XRg=",
-    "exports/llms-full.txt": "sha256-tZsuLJmGKzW5L43kqKqGUp0piWMSF+uNXl2WgUiBYQ4=",
+    "exports/llms-full.txt": "sha256-FFsfHRRxmNbIXBVywMKs6o+4PihVp/45sI662/jXRJE=",
     "exports/llms.txt": "sha256-6cAMzP5WJCfotVcUaNOBS9xM3sVmdYewHCUiagbQi60=",
     "exports/patterns/validation-recovery.json": "sha256-XYfxt7O/xxXLJd8kRlwoI1+c9zmxO0Ze5EGH8bri7JM=",
     "exports/port-capabilities.json": "sha256-+cALxuMZRFCBgEnh4+JpRbs1KV6aWZpMdTZqv/8iMmE=",
@@ -195,9 +195,9 @@
     "exports/ui/briefs/j3provider.md": "sha256-v1cXN6X86RSdq9ES45lmcc03xC9PukDiDoDrXqeUSJI=",
     "exports/ui/briefs/j3scrollarea.md": "sha256-bQucsyJ+RH2CWec5yhQZpPdbGgkf3bgxSVSjeGW47do=",
     "exports/ui/briefs/j3stack.md": "sha256-Qoqy1tI2g1ielCNnXRSmS54730ST9GbFM7kHY3mlEwk=",
-    "exports/ui/briefs/j3thumbnail.md": "sha256-ZB3iEKhTqSaDuy0kKLYn2vGBMqkNBSneR6XI4NIz9a0=",
+    "exports/ui/briefs/j3thumbnail.md": "sha256-2sqXUOwtxlnAPh67/PpqvGtNsB4/g9fjCLhGU9ZWbqs=",
     "exports/ui/briefs/j3virtuallist.md": "sha256-aVgMnRRS8qqVWIEd9jcJ8FMRxnzhbnd5bKb6YTT2p0k=",
-    "exports/ui/components.json": "sha256-Sukfd75Kn5BFONSrhj6tmNf8BgcllrGHxbjVbTA73W8=",
+    "exports/ui/components.json": "sha256-oC7wEnTrWU4uYqArcmkLA4RoZCWry61Btv4jaPMyKDw=",
     "exports/ui/components/j3button.md": "sha256-kqVcyY94RIDysMFr+cDu/QmpVKfavK5MGVFez0KQ2l4=",
     "exports/ui/components/j3cluster.md": "sha256-flt86TRS+6AwO8NSDYNGU04M5KS0M6pA+vJmbWHwOY8=",
     "exports/ui/components/j3grid.md": "sha256-FLeLJqT2EXfd/sdBMEXo3pRXyiD+77geRhZmTfcsJA4=",
@@ -205,7 +205,7 @@
     "exports/ui/components/j3provider.md": "sha256-17WHkIjhJaCCNKeMdSHcB8qISDX2ryFORpjlGTvvSrc=",
     "exports/ui/components/j3scrollarea.md": "sha256-mdzWV5iPyPNfmCZWaGhRqH49emFdp42rpzNwcz8saU8=",
     "exports/ui/components/j3stack.md": "sha256-aH5D7o3hqHKzxSE3hGL60NbwpwxBwzrLJDcvmDmj2X0=",
-    "exports/ui/components/j3thumbnail.md": "sha256-aW2M1nLX2U0B1pFT2GOHSQPyy0xBSWdN8yxj8NArrEE=",
+    "exports/ui/components/j3thumbnail.md": "sha256-zclt+AJsXgxqFYDQuL5l3RiNeqh4+B8CadOGLt9XA3M=",
     "exports/ui/components/j3virtuallist.md": "sha256-YwvmcCk1mjdLjUiX3GTpwkQOFYnY3AfoxntN3lxbKWY=",
     "exports/ui/contracts/j3button.json": "sha256-hc1Foq+4mqgt7EAGHmIQueq0wq5kBzHK3hrR3ZE8knI=",
     "exports/ui/contracts/j3cluster.json": "sha256-tjWZo7o/g6HbDr15bIFE4xbi8Fg98MZSfnn9yMEZckI=",
@@ -214,7 +214,7 @@
     "exports/ui/contracts/j3provider.json": "sha256-w6f3au20cPs4UumLPQspWsH0WEey8RoT7bARUbRor9w=",
     "exports/ui/contracts/j3scrollarea.json": "sha256-mwGp22FZsOUnnSbOvRv8azZzNXVN62WCSw2IqIU54H0=",
     "exports/ui/contracts/j3stack.json": "sha256-LSVEUY+HlIzA8LpkAMgtyFN/8EQyLDwLOTe4QpyCFEg=",
-    "exports/ui/contracts/j3thumbnail.json": "sha256-BR7sZhP+RhyXsYUsIvb6eroi5Cra2aPKUi+o1hIRav0=",
+    "exports/ui/contracts/j3thumbnail.json": "sha256-N77CbR7F4ET00f8T2Cyk2srHQoNtfF+p9gmQwei0xq8=",
     "exports/ui/contracts/j3virtuallist.json": "sha256-1cQev0Dvog6mtZB+m4YOZ2Y6TbC+aQdkk+eZQo1Fo5M="
   }
 }

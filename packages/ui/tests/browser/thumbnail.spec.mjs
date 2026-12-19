@@ -163,6 +163,26 @@ test("a real broken image emits error and shows Preview unavailable", verificati
   expect(await events(page)).toContain("error:broken");
 });
 
+test("a server-rendered image that failed before hydration shows Preview unavailable once hydrated", verification({
+  component: "j3thumbnail", category: "rendering",
+  states: ["failed"], variants: ["ssr-load-error", "ssr-loaded"],
+  note: "Chromium: server-rendered markup (renderToString in the page) whose images settle natively before createSSRApp hydrates it. The 404 image switches to the fallback and emits error; a PNG and an SVG with no intrinsic size stay images.",
+}), async ({ page }) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/thumbnail-ssr.ts").then(() => undefined));
+  await page.waitForFunction(() => window.ssrHydrated === true);
+  // Every image had settled, the 404 included, before the app hydrated.
+  expect(await page.evaluate(() => window.ssrSettled)).toEqual({ "ssr-broken": true, "ssr-good": true, "ssr-svg": true });
+  const broken = page.locator("#ssr-broken");
+  await expect(broken).toHaveText("Preview unavailable");
+  await expect(broken).toHaveJSProperty("tagName", "SPAN");
+  await expect.poll(() => page.evaluate(() => window.ssrEvents)).toEqual(["error:broken"]);
+  for (const id of ["#ssr-good", "#ssr-svg"]) {
+    await expect(page.locator(id)).toHaveJSProperty("tagName", "BUTTON");
+    await expect(page.locator(id + " img")).toHaveCount(1);
+  }
+});
+
 test("contain shows a 2:1 image whole with bands above and below, cover fills the 4:3 box", verification({
   component: "j3thumbnail", category: "rendering",
   states: ["default"], variants: ["cover", "contain"],
