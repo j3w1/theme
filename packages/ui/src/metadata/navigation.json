@@ -1,5 +1,6 @@
 [
   { "id": "j3provider", "group": "Layout > Page", "route": "/components/j3provider/" },
+  { "id": "j3scrollarea", "group": "Layout > Page", "route": "/components/j3scrollarea/" },
   { "id": "j3stack", "group": "Layout > Arrange", "route": "/components/j3stack/" },
   { "id": "j3cluster", "group": "Layout > Arrange", "route": "/components/j3cluster/" },
   { "id": "j3grid", "group": "Layout > Arrange", "route": "/components/j3grid/" },

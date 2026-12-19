@@ -91,7 +91,14 @@ export function useSidebarMemory(id: string, routerKey?: () => string) {
   }, routerKey);
 }
 
-export function useScrollMemory(id: string, target: Readonly<Ref<HTMLElement | null | undefined>>, routerKey?: () => string) {
+// onApply runs only when a remembered position actually moved the element,
+// so a caller can tell that scroll event apart from one the reader caused.
+export function useScrollMemory(
+  id: string,
+  target: Readonly<Ref<HTMLElement | null | undefined>>,
+  routerKey?: () => string,
+  onApply?: () => void,
+) {
   const entry = useEntry<Position>(`j3:scroll:${id}`, (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
@@ -100,11 +107,13 @@ export function useScrollMemory(id: string, target: Readonly<Ref<HTMLElement | n
     if (!element) return;
     let applied: Position;
     const stop = watch(entry.state, ({ top, left }) => {
+      const before = { top: element.scrollTop, left: element.scrollLeft };
       element.scrollTop = top;
       element.scrollLeft = left;
       // A smaller pane can clamp either axis. Remember what the browser
       // applied so its queued scroll event cannot overwrite the shared value.
       applied = { top: element.scrollTop, left: element.scrollLeft };
+      if (applied.top !== before.top || applied.left !== before.left) onApply?.();
     }, { immediate: true, flush: "post" });
     const save = () => {
       const { scrollTop: top, scrollLeft: left } = element;

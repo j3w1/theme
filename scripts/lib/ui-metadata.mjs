@@ -8,10 +8,16 @@ import { buttonMetadata } from "../../packages/ui/src/metadata/button.ts";
 import { iconMetadata } from "../../packages/ui/src/metadata/icon.ts";
 import { clusterMetadata, gridMetadata, stackMetadata } from "../../packages/ui/src/metadata/layout.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
+import { scrollAreaMetadata } from "../../packages/ui/src/metadata/scroll-area.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
 const records = [
+  {
+    name: "J3ScrollArea", ...scrollAreaMetadata,
+    keyboard: "When the content overflows, the viewport is one tab stop; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The custom bar is pointer-only and hidden from assistive technology.",
+    accessibility: "Give a label to expose the viewport as a named region. Without one it has no role. The 12 px gutter shows a 4 px indicator while the pointer or keyboard focus is inside and while scrolling, then fades after 1 s idle; using the gutter widens it to 8 px with arrows (none under 160 px). On touch the indicator shows only while scrolling and the thumb target is at least 44 px. Forced colours use the system scrollbar. Page areas never contain overscroll, so the page keeps scrolling at their edges. Positions are remembered per history entry (restore, default on; scrollKey names the area when its label is not unique).",
+  },
   {
     name: "J3Stack", ...stackMetadata,
     keyboard: layoutKeyboard,
@@ -25,7 +31,7 @@ const records = [
   {
     name: "J3Grid", ...gridMetadata,
     keyboard: layoutKeyboard,
-    accessibility: "Arranges children in equal columns without adding a role or landmark. Reading and focus order follow the source. Columns take a count or a template; min makes as many columns of at least that many pixels as fit. Cells may shrink below their content width. The gap defaults to v5.size.gap. Selection follows the provider and defaults to on for content.",
+    accessibility: "Arranges children in equal columns without adding a role or landmark. Reading and focus order follow the source. Columns take a count (a number or a string of digits) or a grid template; a min above 0 makes as many columns of at least that many pixels as fit. Cells may shrink below their content width. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Icon", ...iconMetadata,
@@ -40,7 +46,7 @@ const records = [
   {
     name: "J3Provider", ...providerMetadata,
     keyboard: "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
-    accessibility: "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable.",
+    accessibility: "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.",
   },
 ];
 

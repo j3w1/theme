@@ -50,7 +50,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
-      "accessibility": "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable.",
+      "accessibility": "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.",
       "id": "j3provider",
       "group": "Layout > Page",
       "import": "@j3w1/ui",
@@ -65,6 +65,75 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3provider/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3provider.md"
+    },
+    {
+      "name": "J3ScrollArea",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "horizontal": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "both": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "restore": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "scrollKey": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {
+        "measure": {
+          "parameters": [],
+          "returns": "void"
+        },
+        "toTop": {
+          "parameters": [
+            "behavior?: \"instant\" | \"smooth\""
+          ],
+          "returns": "void"
+        }
+      },
+      "keyboard": "When the content overflows, the viewport is one tab stop; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The custom bar is pointer-only and hidden from assistive technology.",
+      "accessibility": "Give a label to expose the viewport as a named region. Without one it has no role. The 12 px gutter shows a 4 px indicator while the pointer or keyboard focus is inside and while scrolling, then fades after 1 s idle; using the gutter widens it to 8 px with arrows (none under 160 px). On touch the indicator shows only while scrolling and the thumb target is at least 44 px. Forced colours use the system scrollbar. Page areas never contain overscroll, so the page keeps scrolling at their edges. Positions are remembered per history entry (restore, default on; scrollKey names the area when its label is not unique).",
+      "id": "j3scrollarea",
+      "group": "Layout > Page",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-control",
+        "--color-v5-thumb-expanded",
+        "--color-v5-thumb-indicator",
+        "--v5-motion-collapse-time",
+        "--v5-motion-expand-time",
+        "--v5-motion-quick",
+        "--v5-motion-slow",
+        "--v5-size-expanded",
+        "--v5-size-gutter",
+        "--v5-size-indicator"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3scrollarea/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3scrollarea.md"
     },
     {
       "name": "J3Stack",
@@ -191,7 +260,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
-      "accessibility": "Arranges children in equal columns without adding a role or landmark. Reading and focus order follow the source. Columns take a count or a template; min makes as many columns of at least that many pixels as fit. Cells may shrink below their content width. The gap defaults to v5.size.gap. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Arranges children in equal columns without adding a role or landmark. Reading and focus order follow the source. Columns take a count (a number or a string of digits) or a grid template; a min above 0 makes as many columns of at least that many pixels as fit. Cells may shrink below their content width. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
       "id": "j3grid",
       "group": "Layout > Arrange",
       "import": "@j3w1/ui",

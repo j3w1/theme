@@ -212,7 +212,7 @@ export default defineConfig({
   put(
     "src/GlobalUsage.vue",
     `<script setup lang="ts">
-// Uses globally registered components (provider, layouts, icon and button) without local imports to
+// Uses globally registered components (provider, layouts, scroll area, icon and button) without local imports to
 // prove GlobalComponents augmentation under vue-tsc with skipLibCheck: false.
 </script>
 
@@ -226,6 +226,9 @@ export default defineConfig({
       <J3Grid :min="160" :selectable="false">
         <J3Button variant="secondary">Global</J3Button>
       </J3Grid>
+      <J3ScrollArea label="Log" scroll-key="log" style="height: 120px">
+        <p>Line</p>
+      </J3ScrollArea>
     </J3Stack>
   </J3Provider>
 </template>
