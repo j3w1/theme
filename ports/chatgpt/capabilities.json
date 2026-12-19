@@ -2049,6 +2049,11 @@
       "surface": "interface-colours",
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
+    "color.v5.backdrop": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
+    },
     "color.v5.bright": {
       "state": "unsupported",
       "surface": "interface-colours",

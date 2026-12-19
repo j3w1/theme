@@ -100,6 +100,7 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
       assert.equal(token.status, "approved", name);
       const decision = name === "color.v5.icon" ? "D-051"
         : ["color.v5.key-legend-pressed", "color.v5.key-lit-edge"].includes(name) ? "D-053"
+        : name === "color.v5.backdrop" ? "D-055"
         : name.startsWith("color.") ? "D-048" : "D-049";
       assert.equal(token.decisionId, decision, name);
       assert.equal(token.eligibility.action, name.startsWith("color.primitive.") ? "blocked" : "use", name);

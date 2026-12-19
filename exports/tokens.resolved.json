@@ -10169,6 +10169,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.backdrop": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.65,
+            "hex": "#000000"
+          },
+          "css": "rgb(0 0 0 / 65%)",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role backdrop: the scrim behind modal dialogs, drawers and phone bottom sheets; a scrim, not text or a boundary, so no contrast pair applies (D-055).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-055",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -24998,6 +25022,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-053",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.backdrop": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.65,
+            "hex": "#000000"
+          },
+          "css": "rgb(0 0 0 / 65%)",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role backdrop: the scrim behind modal dialogs, drawers and phone bottom sheets; a scrim, not text or a boundary, so no contrast pair applies (D-055).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-055",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -39909,6 +39957,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-053",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.backdrop": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.65,
+            "hex": "#000000"
+          },
+          "css": "rgb(0 0 0 / 65%)",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role backdrop: the scrim behind modal dialogs, drawers and phone bottom sheets; a scrim, not text or a boundary, so no contrast pair applies (D-055).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-055",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

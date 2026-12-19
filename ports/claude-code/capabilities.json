@@ -2025,6 +2025,11 @@
       "surface": "outside-claude",
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.backdrop": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
     "color.v5.bright": {
       "state": "out-of-scope",
       "surface": "outside-claude",
