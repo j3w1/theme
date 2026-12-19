@@ -2368,6 +2368,48 @@
           }
         }
       },
+      "key-legend-pressed": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.2902,
+            0.2392
+          ],
+          "alpha": 1,
+          "hex": "#ff4a3d"
+        },
+        "$description": "Theme 5.0 colour role key-legend-pressed: the pressed keycap legend, 6.30:1 on the #000000 pressed key face (D-053).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-053"
+            }
+          }
+        }
+      },
+      "key-lit-edge": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.502,
+            0.1216,
+            0.102
+          ],
+          "alpha": 1,
+          "hex": "#801f1a"
+        },
+        "$description": "Theme 5.0 colour role key-lit-edge: the 2px bottom edge of the opt-in lit keycap variant, a decorative structural line exempt from the 3:1 non-text floor (2.13:1 on #000000; D-053).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-053"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",

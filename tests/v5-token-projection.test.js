@@ -38,7 +38,12 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // row 87); it aliases the same ramp step as --heading.
   const d051 = { "--icon": "var(--rose-600)" };
   assert.equal(root["--heading"], d051["--icon"]);
-  const expectedRoot = { ...canonical, ...root, ...d051 };
+  // D-053 adds the two v1.38 keycap colours as v5 roles the frozen bundle's
+  // tokens do not set (value census v3 rows 88 and 89); no ramp step holds
+  // either value, so each role holds its hex.
+  const d053 = { "--key-legend-pressed": "#ff4a3d", "--key-lit-edge": "#801f1a" };
+  for (const name of Object.keys(d053)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

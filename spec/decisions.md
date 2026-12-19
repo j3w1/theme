@@ -59,6 +59,7 @@ ordered by topic.
 | D-048 | Theme 5.0 tone ramps and expanded semantic colour roles | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-051 | Theme 5.0 icon colour and stroke tokens | accepted | 2026-12-18 | owner (j3w1, decision 236 and the frozen 5.0 spec line on icon colour) |
 | D-052 | Theme 5.0 scrollbar thumb roles | accepted | 2026-12-19 | owner (j3w1, D55 and decision 236 v1.38 final look) |
+| D-053 | Theme 5.0 keycap colours | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -1212,3 +1213,35 @@ Rejected: a lighter expanded thumb that meets `3:1` (it would change a colour
 j3w1 chose), and leaving the v5 pair unchecked behind the 4.x roles.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, D55 and decision 236 v1.38 final look).
+
+## D-053 Theme 5.0 keycap colours
+
+**Decision.** Add two v5 colour roles for `J3Kbd`, each holding the v1.38
+value directly because no ramp step has it. No other value changes:
+
+- `color.v5.key-legend-pressed`: `#ff4a3d`, the legend of a pressed keycap.
+  Contrast on the `#000000` pressed key face (`color.v5.canvas`) is `6.30:1`,
+  which meets the `4.5:1` text floor.
+- `color.v5.key-lit-edge`: `#801f1a`, the 2px bottom edge of the opt-in lit
+  keycap variant. It is a decorative structural line, exempt from the `3:1`
+  non-text floor (frozen spec v2: decorative and structural lines are exempt);
+  for reference it measures `2.13:1` on `#000000`. The keycap's border and
+  legend carry its shape and meaning, so the edge is never the only boundary
+  or channel.
+
+Both pairs are in `spec/contrast.json`, the second with a waiver naming
+`color.v5.key-lit-edge`.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236), and the frozen
+v1.38 build draws the keycap with these colours: `design/build/v138/i5.css`
+line 171 (the pressed and held `kbd` rule, `color:#ff4a3d`) and
+`design/build/v138/theme.css` line 92 (`border-bottom:2px solid #801f1a`).
+No v5 role had either value, so the C0 `J3Kbd` slice could only use
+substitutes. The values are rows 88 and 89 of the Analyst's value census v3
+(`VALUE-CENSUS-v3.md`, sha256
+`bd3bf763683ffab0d04abede2c6ff475bcc1b0dd51377e5263850c8ae9a5af70`).
+Rejected: substituting the nearest existing ramp steps, which would not be
+the v1.38 look, and a lighter lit edge that meets `3:1`, which would change a
+v1.38 colour.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).

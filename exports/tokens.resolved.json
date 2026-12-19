@@ -10121,6 +10121,54 @@
             "decisionIds": []
           }
         },
+        "color.v5.key-legend-pressed": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.2902,
+              0.2392
+            ],
+            "alpha": 1,
+            "hex": "#ff4a3d"
+          },
+          "css": "#ff4a3d",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role key-legend-pressed: the pressed keycap legend, 6.30:1 on the #000000 pressed key face (D-053).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-053",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.key-lit-edge": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.502,
+              0.1216,
+              0.102
+            ],
+            "alpha": 1,
+            "hex": "#801f1a"
+          },
+          "css": "#801f1a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role key-lit-edge: the 2px bottom edge of the opt-in lit keycap variant, a decorative structural line exempt from the 3:1 non-text floor (2.13:1 on #000000; D-053).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-053",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -24902,6 +24950,54 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-048",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.key-legend-pressed": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.2902,
+              0.2392
+            ],
+            "alpha": 1,
+            "hex": "#ff4a3d"
+          },
+          "css": "#ff4a3d",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role key-legend-pressed: the pressed keycap legend, 6.30:1 on the #000000 pressed key face (D-053).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-053",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.key-lit-edge": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.502,
+              0.1216,
+              0.102
+            ],
+            "alpha": 1,
+            "hex": "#801f1a"
+          },
+          "css": "#801f1a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role key-lit-edge: the 2px bottom edge of the opt-in lit keycap variant, a decorative structural line exempt from the 3:1 non-text floor (2.13:1 on #000000; D-053).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-053",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -39765,6 +39861,54 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-048",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.key-legend-pressed": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.2902,
+              0.2392
+            ],
+            "alpha": 1,
+            "hex": "#ff4a3d"
+          },
+          "css": "#ff4a3d",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role key-legend-pressed: the pressed keycap legend, 6.30:1 on the #000000 pressed key face (D-053).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-053",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.key-lit-edge": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.502,
+              0.1216,
+              0.102
+            ],
+            "alpha": 1,
+            "hex": "#801f1a"
+          },
+          "css": "#801f1a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role key-lit-edge: the 2px bottom edge of the opt-in lit keycap variant, a decorative structural line exempt from the 3:1 non-text floor (2.13:1 on #000000; D-053).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-053",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
