@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
+import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const manifest = await readJson("theme.json");
 const pkg = await readJson("packages/ui/package.json");
@@ -59,9 +60,29 @@ test("catalogue and Markdown twins share the public API, examples and usage note
       `# ${title} — ${item.name}`, "", `Theme ${manifest.version} · ${item.group}`, "",
       `[Documentation](${url})`, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
       "## Keyboard", "", item.keyboard, "", "## Accessibility", "", item.accessibility, "",
+      ...focusSection(item.name),
       "## API", "", section, "", "## Tokens", "", ...item.tokens.map((token) => `- \`${token}\``), "",
     ].join("\n"));
   }
+});
+
+// Every C0 component's twin states its focus rings, one line per part of the table; others state none.
+const focusSection = (name) => {
+  const parts = focusRings[name];
+  if (!parts) return [];
+  if (!parts.length) return ["## Focus ring", "", "It adds no focusable element of its own, so it draws no focus ring.", ""];
+  return ["## Focus ring", "", parts.map(({ part, ring }) => `- ${part}: ${ring === null ? "no ring, as a programmatic focus target"
+    : typeof ring === "string" ? `${ring}'s ring`
+    : `1 px solid v5 focus red, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`}.`).join("\n"), ""];
+};
+
+test("the focus table covers every C0 component and only them", async () => {
+  const c0 = ["J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Popover", "J3Provider", "J3ScrollArea", "J3Stack", "J3Status", "J3Thumbnail", "J3Tooltip", "J3VirtualList"];
+  assert.deepEqual(Object.keys(focusRings).sort(), c0);
+  const table = await readText("exports/ui/focus.md");
+  for (const name of c0) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));
+  assert.match(table, /\| J3ScrollArea \| .* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
+  assert.match(table, /\| J3Thumbnail \| .* \| 1 px solid v5 focus red, 2 px outside its edge \|/);
 });
 
 test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {

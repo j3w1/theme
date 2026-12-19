@@ -1,0 +1,32 @@
+import { createApp, h } from "vue";
+import UI, {
+  J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
+  J3Thumbnail, J3Tooltip, J3VirtualList,
+} from "../../src/index";
+
+// One instance of every C0 component, each in a box named after it, so the check can find each part the focus
+// table lists. A standalone J3Button is the reference for the popover's default trigger.
+const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQCAAAAAC7NiHoAAAATklEQVR42u3OMQEAAAwCIPsnM5YlduyABKTPRVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUPDSAEmsEkp0Z+95AAAAAElFTkSuQmCC";
+const lines = Array.from({ length: 40 }, (_, index) => h("p", { style: "margin: 0" }, `Line ${index + 1}`));
+const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
+
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "focus-rings";
+target.style.cssText = "padding: 24px";
+document.getElementById("app")?.setAttribute("hidden", "");
+createApp(() => [
+  box("J3Cluster", h(J3Cluster, null, () => [h("span", "One"), h("span", "Two")])),
+  box("J3Grid", h(J3Grid, { columns: 2 }, () => [h("span", "One"), h("span", "Two")])),
+  box("J3Icon", h(J3Icon, { name: "incoming" })),
+  box("J3Kbd", h(J3Kbd, null, () => "K")),
+  box("J3Match", h(J3Match, { text: "Carton four", query: "four" })),
+  box("J3Provider", h(J3Provider, null, () => h("span", "Provided"))),
+  box("J3Stack", h(J3Stack, null, () => [h("span", "One"), h("span", "Two")])),
+  box("J3Status", h(J3Status, { state: "ok" })),
+  box("J3Tooltip", h(J3Tooltip, { text: "Packed in Lyon" }, () => h("span", "Origin"))),
+  box("J3ScrollArea", h(J3ScrollArea, { label: "Log", style: "height: 120px" }, () => lines)),
+  box("J3VirtualList", h(J3VirtualList, { label: "Rows", height: 120, items: Array.from({ length: 200 }, (_, id) => ({ id, label: `Row ${id + 1}` })) })),
+  box("J3Thumbnail", h(J3Thumbnail, { src: image, alt: "Receipt" })),
+  box("J3Popover", h(J3Popover, { label: "Shipment" }, { default: () => h("p", { style: "margin: 0" }, "Carton 4 of 6 shipped.") })),
+  box("J3Button", h(J3Button, null, () => "Reference")),
+]).use(UI).mount(target);

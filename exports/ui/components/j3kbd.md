@@ -25,6 +25,10 @@ The key cap is not focusable and adds no tab stop. It only names a key; the shor
 
 Use one J3Kbd per key, never "Ctrl+K" as plain text; assistive technology reads the key's text. The quiet key is 20 px tall with 3 px corners, a black face, a 1 px line frame and its legend at 11 px in the mono face. pressed (or holding it down) lights the legend red with a glow on the text and a faint red glare of about 2 px around the key, and sinks it 1 px, changing with v5.motion-fast; under reduced motion only the colour changes. variant "lit" is the opt-in showcase key. The key is chrome, so selection is off unless selectable turns it on.
 
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
 ## API
 
 Import from `@j3w1/ui`.

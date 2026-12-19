@@ -29,6 +29,10 @@ The decorative icon adds no tab stop. Put the accessible name on the control.
 
 Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.
 
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
 ## API
 
 Import from `@j3w1/ui`.

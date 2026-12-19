@@ -22,9 +22,31 @@ import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
 import { execPnpmSync } from "./tooling/npm.mjs";
+import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
+// styles.css, gzip level 9. A placeholder until Job E sets the final budget from the whole package (lead, #181).
+const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
+// What a single named import of each C0 component costs a consumer: the component re-exported alone from
+// @j3w1/ui, built by Vite as a library with Vue external, minified, then gzip level 9. Each budget is the size
+// measured from the first production pack plus 10 %, rounded up to the next KiB (#181). A budget catches
+// accidental growth; any later raise needs its reason in the pull request.
+const C0_COMPONENT_GZIP_BUDGET_BYTES = {
+  J3Cluster: 3 * 1024, // measured 2280 B
+  J3Grid: 3 * 1024, // measured 2508 B
+  J3Icon: 7 * 1024, // measured 6200 B
+  J3Kbd: 3 * 1024, // measured 2224 B
+  J3Match: 4 * 1024, // measured 2854 B
+  J3Popover: 14 * 1024, // measured 12150 B
+  J3Provider: 3 * 1024, // measured 2501 B
+  J3ScrollArea: 10 * 1024, // measured 8894 B
+  J3Stack: 3 * 1024, // measured 2286 B
+  J3Status: 4 * 1024, // measured 3021 B
+  J3Thumbnail: 3 * 1024, // measured 2703 B
+  J3Tooltip: 5 * 1024, // measured 3861 B
+  J3VirtualList: 11 * 1024, // measured 10235 B
+};
 
 const COMPACT_DENSITY = {
   "--density-control-height": "24px",
@@ -120,11 +142,16 @@ function verifyTarballContract(tarball) {
 
   const stylesCss = readTarEntry(tarball, "package/dist/styles.css").toString("utf8");
   assert.match(stylesCss, /\.j3-button/, "packed dist/styles.css must include J3Button styles");
+  const stylesGzip = gzipSync(Buffer.from(stylesCss), { level: 9 }).length;
+  assert.ok(
+    stylesGzip <= STYLES_GZIP_BUDGET_BYTES,
+    `dist/styles.css gzipped size ${stylesGzip} exceeds ${STYLES_GZIP_BUDGET_BYTES} bytes`,
+  );
 
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, budget ${CORE_GZIP_BUDGET_BYTES} B)`);
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, budget ${CORE_GZIP_BUDGET_BYTES} B; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B)`);
 }
 
 function writeApp(dir, tarball) {
@@ -441,6 +468,45 @@ async function verifyRealBrowserMount(distDir) {
   }
 }
 
+// Builds each C0 component alone from the installed tarball and checks its gzipped size against its budget.
+function verifyComponentBudgets(dir) {
+  assert.deepEqual(Object.keys(C0_COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
+    "every C0 component in the focus table needs a size budget, and only those");
+  const exported = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.d.ts"), "utf8");
+  writeFileSync(path.join(dir, "budget.config.mjs"), [
+    'import { defineConfig } from "vite";',
+    "const name = process.env.J3_BUDGET_COMPONENT;",
+    "export default defineConfig({",
+    '  logLevel: "warn",',
+    "  build: {",
+    "    outDir: `budget-dist/${name}`, emptyOutDir: true, minify: true, copyPublicDir: false,",
+    '    lib: { entry: `budget/${name}.js`, formats: ["es"], fileName: "entry" },',
+    '    rollupOptions: { external: ["vue"] },',
+    "  },",
+    "});",
+    "",
+  ].join("\n"));
+  mkdirSync(path.join(dir, "budget"), { recursive: true });
+  const sizes = {};
+  for (const [name, budget] of Object.entries(C0_COMPONENT_GZIP_BUDGET_BYTES)) {
+    assert.match(exported, new RegExp(`\\b${name}\\b`), `${name} must be exported by @j3w1/ui`);
+    writeFileSync(path.join(dir, `budget/${name}.js`), `export { ${name} } from "@j3w1/ui";\n`);
+    execPnpmSync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
+      cwd: dir,
+      stdio: "inherit",
+      env: { ...process.env, J3_BUDGET_COMPONENT: name },
+    });
+    const out = path.join(dir, "budget-dist", name);
+    const files = readdirSync(out).filter((file) => /\.m?js$/.test(file));
+    assert.equal(files.length, 1, `${name} must build to one chunk, got ${files.join(", ")}`);
+    const code = readFileSync(path.join(out, files[0]));
+    assert.doesNotMatch(code.toString("utf8"), /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
+    sizes[name] = gzipSync(code, { level: 9 }).length;
+    assert.ok(sizes[name] <= budget, `${name} single-import size ${sizes[name]} B gzip exceeds its ${budget} B budget`);
+  }
+  console.log(`C0 component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
+}
+
 async function main(argv) {
   const tarball = resolveTarball(argv);
   verifyTarballContract(tarball);
@@ -475,6 +541,7 @@ async function main(argv) {
     assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
+    verifyComponentBudgets(tmpDir);
 
     execFileSync(process.execPath, ["src/verify-code-fallback.mjs"], {
       cwd: tmpDir,

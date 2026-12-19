@@ -29,6 +29,10 @@ The layout adds no tab stop. Its children keep their own keyboard behavior and s
 
 Arranges children in equal columns without adding a role or landmark. Reading and focus order follow the source. Columns take a count (a number or a string of digits) or a grid template; a min above 0 makes as many columns of at least that many pixels as fit. Cells may shrink below their content width. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.
 
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
 ## API
 
 Import from `@j3w1/ui`.

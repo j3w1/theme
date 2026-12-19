@@ -59,6 +59,7 @@
     },
     "tokens": [
       "--color-v5-control",
+      "--color-v5-focus",
       "--color-v5-thumb-expanded",
       "--color-v5-thumb-indicator",
       "--v5-motion-collapse-time",
@@ -67,6 +68,7 @@
       "--v5-motion-slow",
       "--v5-size-expanded",
       "--v5-size-gutter",
+      "--v5-size-hair",
       "--v5-size-indicator"
     ],
     "keyboard": "When the content overflows, the viewport is one tab stop; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The custom bar is pointer-only and hidden from assistive technology.",
