@@ -256,6 +256,51 @@ test.describe("touch", () => {
     await expect.poll(() => scrollTop(view)).toBeLessThan(end - 100);
     expect(await page.evaluate(() => window.scrollY)).toBe(before);
   });
+
+  const atEnd = async (root, id) => {
+    const { node, view } = area(root, id);
+    await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+    await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+    return { node, view, box: await node.boundingBox() };
+  };
+
+  test("trusted swipes the browser would not pan are never handed on: touch-action none, an app cancel at document level, a sideways nested scroller", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "at-end", "no-hand-on"], variants: ["default"],
+    note: "Chromium mobile emulation with trusted CDP touch swipes on an area resting at its end: a touch-action none child, a document-level non-passive preventDefault on touchmove and on touchstart, and a sideways swipe with 40 px drift on a nested horizontal scroller. The page must stay where the browser alone leaves it. Not a real device.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    const still = async (run) => {
+      const before = await page.evaluate(() => window.scrollY);
+      await run();
+      await page.waitForTimeout(100);
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    };
+    let { box } = await atEnd(root, "grip");
+    const grip = await root.locator("#grip .grip").boundingBox();
+    await still(() => swipe(page, grip.x + 100, grip.y + 150, grip.y + 50));
+    for (const type of ["touchmove", "touchstart"]) {
+      ({ box } = await atEnd(root, "tall"));
+      await page.evaluate(type => { window.cancelTouch = e => e.preventDefault(); document.addEventListener(type, window.cancelTouch, { passive: false }); }, type);
+      await still(() => swipe(page, box.x + 100, box.y + 250, box.y + 150));
+      await page.evaluate(type => document.removeEventListener(type, window.cancelTouch), type);
+    }
+    ({ box } = await atEnd(root, "nest"));
+    const inner = root.locator("#nest .inner");
+    const rect = await inner.boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    await still(async () => {
+      const y0 = rect.y + 120, x0 = rect.x + 280;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y0 }] });
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 - 20 * i, y: y0 - 4 * i }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    });
+    await cdp.detach();
+    expect(await inner.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  });
 });
 
 test("the both-axes mode draws both gutters and leaves no blank strips in forced colours", verification({

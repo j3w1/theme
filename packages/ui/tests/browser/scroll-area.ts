@@ -16,5 +16,10 @@ createApp(() => [
   box("height: 200px; width: 300px", { id: "grid", label: "Grid", both: true },
     () => h("div", { style: "width: 900px; height: 900px" }, "Grid content")),
   box("height: 200px; width: 320px", { id: "latched", label: "Latched" }, () => rows(40)),
+  // The last child is a touch-action none drag handle, or a sideways scroller, seen when the area rests at its end.
+  box("height: 200px; width: 320px", { id: "grip", label: "Grip" },
+    () => [...rows(20), h("div", { class: "grip", style: "height: 180px; touch-action: none" }, "Drag handle")]),
+  box("height: 200px; width: 320px", { id: "nest", label: "Nest" },
+    () => [...rows(20), h("div", { class: "inner", style: "height: 180px; overflow-x: auto" }, [h("div", { style: "width: 1200px; height: 160px" }, "Wide code")])]),
   h("div", { style: "height: 2000px" }, "Page continues"),
 ]).use(UI).mount(target);
