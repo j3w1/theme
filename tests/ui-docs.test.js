@@ -12,7 +12,7 @@ const requiredTokens = {
   J3Cluster: ["--v5-size-gap"], // C0 row 4
   J3Grid: ["--v5-size-gap"], // C0 row 5
   J3Icon: ["--density-icon", "--icon-stroke"], // C0 row 8
-  J3Kbd: ["--v5-size-key-radius", "--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--v5-type-font-caption"], // C0 row 6
+  J3Kbd: ["--v5-size-key-radius", "--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--v5-type-font-caption", "--color-v5-key-legend-pressed", "--color-v5-key-lit-edge"], // C0 row 6
   J3Match: ["--color-v5-heading"], // C0 row 7
   J3Button: ["--mono", "--color-action-primary-bg"], // C1 row 1
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10

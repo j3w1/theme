@@ -350,8 +350,8 @@
   /* J3Kbd, the keycaps rule: one minimal black key; pressed lights the legend red with a faint glare. */
   .j3-kbd {
     /* The two keycap colours (D-053). */
-    --_j3-key-pressed: var(--color-v5-accent);
-    --_j3-key-lit-edge: var(--color-v5-structure);
+    --_j3-key-pressed: var(--color-v5-key-legend-pressed);
+    --_j3-key-lit-edge: var(--color-v5-key-lit-edge);
     display: inline-flex;
     align-items: center;
     justify-content: center;
