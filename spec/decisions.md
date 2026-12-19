@@ -61,6 +61,7 @@ ordered by topic.
 | D-052 | Theme 5.0 scrollbar thumb roles | accepted | 2026-12-19 | owner (j3w1, D55 and decision 236 v1.38 final look) |
 | D-053 | Theme 5.0 keycap colours | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-055 | Theme 5.0 backdrop role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-057 | Theme 5.0 skeleton colour role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -1318,6 +1319,28 @@ Rejected: using `color.surface.backdrop`, which is only proposed (D-008), and
 keeping the 60% literal, which would keep the two dims.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-057 Theme 5.0 skeleton colour role
+
+**Decision.** Add one v5 colour role, `color.v5.skeleton` = `#160b0b`: the
+base colour of every skeleton line and shape (J3Skeleton, the J3Card loading
+state, table skeleton rows). The sweep band's peak uses the existing
+`color.v5.track` (`#241414`, D-048). No other value changes. A skeleton is a
+decorative loading placeholder; the loading state is conveyed by `aria-busy`
+and the accessible name, so the role is exempt from the 3:1 non-text floor.
+For reference it measures `1.09:1` on `#000000`, and it carries a waiver in
+`spec/contrast.json` naming `color.v5.skeleton`.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). The frozen
+v1.38 build draws every skeleton line on `#160b0b` with a `#241414` sweep
+(`design/build/v138/foundations.css` lines 786-787; measured rgb(22,11,11) on
+the v1.38 card page). No approved v5 role had `#160b0b`. J3Card (C2) and
+J3Skeleton (C3) both need it, so one role serves both. It is row 92 of the
+Analyst's value census v6 (`VALUE-CENSUS-v6.md`, sha256
+`ca915a329e9a913fd0f0c5fea4ea1ecf8c5aa90e5824cdb355a68bda9defb2ae`).
+Rejected: substituting `color.v5.track` for the base, which would remove the
+visible sweep, and deferring J3Card's skeleton to C3, which would leave a C2
+inventory state undrawn.
 
 ## D-056 Theme 5.0 text sizes in rem
 

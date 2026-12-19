@@ -2431,6 +2431,27 @@
           }
         }
       },
+      "skeleton": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0863,
+            0.0431,
+            0.0431
+          ],
+          "alpha": 1,
+          "hex": "#160b0b"
+        },
+        "$description": "Theme 5.0 colour role skeleton: the base of every skeleton line and shape (J3Skeleton, the J3Card loading state, table skeleton rows), a decorative loading placeholder exempt from the 3:1 non-text floor because aria-busy and the accessible name carry the state (1.09:1 on #000000; D-057).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-057"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",
