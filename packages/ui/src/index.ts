@@ -12,9 +12,10 @@ import J3ScrollArea from "./components/J3ScrollArea.vue";
 import J3Stack from "./components/J3Stack.vue";
 import J3Status from "./components/J3Status.vue";
 import J3VirtualList from "./components/J3VirtualList.vue";
+import J3Thumbnail from "./components/J3Thumbnail.vue";
 import { vJ3Scroll } from "./scroll";
 
-export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3VirtualList };
+export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3VirtualList };
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -24,6 +25,7 @@ export type { J3ProviderProps } from "./components/J3Provider.vue";
 export type { J3ScrollAreaProps } from "./components/J3ScrollArea.vue";
 export type { J3StackProps } from "./components/J3Stack.vue";
 export type { J3VirtualListAlign, J3VirtualListKey, J3VirtualListProps, J3VirtualListRange } from "./components/J3VirtualList.vue";
+export type { J3ThumbnailFit, J3ThumbnailProps, J3ThumbnailState } from "./components/J3Thumbnail.vue";
 export type { J3ClusterProps } from "./components/J3Cluster.vue";
 export type { J3GridProps } from "./components/J3Grid.vue";
 export type { J3LayoutAlign, J3LayoutJustify } from "./metadata/layout";
@@ -45,6 +47,7 @@ export const components: {
   readonly J3Stack: typeof J3Stack;
   readonly J3Status: typeof J3Status;
   readonly J3VirtualList: typeof J3VirtualList;
+  readonly J3Thumbnail: typeof J3Thumbnail;
 } = {
   J3Button,
   J3Cluster,
@@ -57,6 +60,7 @@ export const components: {
   J3Stack,
   J3Status,
   J3VirtualList,
+  J3Thumbnail,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -92,5 +96,6 @@ declare module "vue" {
     J3Stack: typeof J3Stack;
     J3Status: typeof J3Status;
     J3VirtualList: typeof J3VirtualList;
+    J3Thumbnail: typeof J3Thumbnail;
   }
 }

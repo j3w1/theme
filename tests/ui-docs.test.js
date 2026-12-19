@@ -4,7 +4,7 @@ import { readJson, readText } from "../scripts/lib/fs.mjs";
 
 const manifest = await readJson("theme.json");
 const pkg = await readJson("packages/ui/package.json");
-const names = ["J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button", "J3VirtualList", "J3Status"];
+const names = ["J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button", "J3VirtualList", "J3Status", "J3Thumbnail"];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
   J3ScrollArea: ["--v5-size-gutter", "--v5-size-indicator", "--v5-size-expanded", "--color-v5-thumb-indicator", "--color-v5-thumb-expanded"], // C0 row 2
@@ -17,6 +17,7 @@ const requiredTokens = {
   J3Button: ["--mono", "--color-action-primary-bg"], // C1 row 1
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
   J3Status: ["--color-v5-status-quiet", "--color-v5-status-ok", "--v5-type-font-ui", "--v5-motion-progress-slide"], // C0 row 9
+  J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
 };
 
 function assertTokens(name, tokens) {

@@ -193,3 +193,22 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `default` | — |
 | `glyph` | — |
+
+## J3Thumbnail
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `src` | `string` | No | — |
+| `alt` | `string` | No | — |
+| `fit` | `"cover" \| "contain"` | No | `"cover"` |
+| `state` | `"loading" \| "failed"` | No | — |
+| `empty` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `zoom` | `src: string` |
+| `error` | — |

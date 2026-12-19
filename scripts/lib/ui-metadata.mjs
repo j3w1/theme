@@ -10,6 +10,7 @@ import { kbdMetadata, matchMetadata, statusMetadata } from "../../packages/ui/sr
 import { clusterMetadata, gridMetadata, stackMetadata } from "../../packages/ui/src/metadata/layout.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
 import { scrollAreaMetadata } from "../../packages/ui/src/metadata/scroll-area.ts";
+import { thumbnailMetadata } from "../../packages/ui/src/metadata/thumbnail.ts";
 import { virtualListMetadata } from "../../packages/ui/src/metadata/virtual-list.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
@@ -69,6 +70,11 @@ const records = [
     name: "J3Provider", ...providerMetadata,
     keyboard: "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
     accessibility: "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. The plugin also registers v-j3-scroll, the J3ScrollArea bar on an element that scrolls itself. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.",
+  },
+  {
+    name: "J3Thumbnail", ...thumbnailMetadata,
+    keyboard: "With an image the thumbnail is one button: Tab to it and press Enter or Space to open the image (the zoom event). A disabled thumbnail is skipped. The fallback box adds no tab stop.",
+    accessibility: "The button is named \"Zoom \" and the alt text, else \"Zoom image\"; the image inside it has the alt text. It is 72 px wide at 4:3 with a 1 px v5 edge border, the image filling the box: fit cover (default) crops it, contain shows it whole. Hover turns the border v5 active red; keyboard focus shows the one 1 px solid v5 focus ring 2 px outside the edge, never after a mouse press; leave at least 3 px between thumbnails and from a clipping edge so the ring is never cut off. Disabled fades to v5.state.disabled-opacity with the v5 disabled border and the not-allowed cursor, and never emits zoom. When the image fails to load the thumbnail emits error and shows \"Preview unavailable\" until the src changes; state failed shows the same. Known limit, as in v1.38: a server-rendered image that fails before the page hydrates has already fired its error event, so it stays a button showing the broken image and emits no error. The fallback replaces the button, so if it had focus, focus returns to the page. Without a src it shows the empty text, else \"Name needed\". state loading shows the busy box with aria-busy and the text \"Loading preview\" until J3Skeleton is promoted. Fallback boxes are 100 px wide at 4:3 with 11 px muted centred text. Selection follows the provider and defaults to off for chrome.",
   },
 ];
 
