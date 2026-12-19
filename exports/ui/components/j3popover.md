@@ -1,0 +1,76 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Popover
+
+Theme 4.0.0 · Overlays > Floating
+
+[Documentation](https://j3w1.github.io/theme/components/j3popover/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Popover } from "@j3w1/ui";
+
+const open = ref(false);
+</script>
+
+<template>
+  <div>
+    <J3Popover label="Shipment">
+      <template #default="{ close }">
+        <p>Carton 4 of 6 shipped on 12 March.</p>
+        <J3Button @click="close">Done</J3Button>
+      </template>
+    </J3Popover>
+    <J3Popover v-model:open="open" label="Filters">
+      <template #trigger="{ toggle, open: shown }">
+        <J3Button variant="tertiary" :aria-expanded="shown" @click="toggle">Filters</J3Button>
+      </template>
+      <p>Show only unpaid invoices.</p>
+    </J3Popover>
+  </div>
+</template>
+```
+
+## Keyboard
+
+The default trigger is a button: Tab to it and press Enter or Space to open or close the panel. Opening moves focus to the first input, menu item or option in the panel, else its first button or link, else the panel itself. Tab moves through the panel natively. Escape closes the top open popover and returns focus to its trigger, as the close function the default slot receives does; a press outside the panel and the whole trigger closes it and leaves focus where the press put it, so a toggle that is not the trigger's first control still closes what it opened.
+
+## Accessibility
+
+The default trigger is a J3Button showing the label and a chevron, with aria-expanded and aria-controls naming the panel; a trigger slot receives toggle and open and must set aria-expanded on its own control. The default trigger needs a label to have an accessible name; development builds warn when it has none. A trigger slot with no button, link, input or tabindex element anchors the panel to its first element. The panel has role group and is named by the label; its content scrolls inside a J3ScrollArea named by the label, else "Details". It opens in the top layer, so no clipping ancestor cuts it off. It is a black v5 canvas surface in one 1 px v5 control-red frame on all four sides, with v5 text, 8 px padding, square corners and no shadow, at least the trigger's width and at most 320 px less 6 px viewport margins. A trigger with a visible top border joins the panel: the panel overlaps its border by 1 px and the trigger takes the v5 control border while open; a frameless trigger opens 2 px clear. The panel aligns to the trigger's left edge, shifts to stay inside the visible viewport, opens below or flips above when below is too short and above has more room, and is never taller than the room on its side. It follows the trigger on scroll, resize, zoom and size changes and closes when the trigger leaves the screen or, while anchored, when the browser reports it wholly hidden by a scrolling or clipping ancestor; as a sheet it stays open when the page scrolls or an on-screen keyboard shrinks the viewport. Popovers nest: Escape and a press outside close only the top one. On a coarse pointer it is a bottom sheet over the v5 backdrop dim, and an input in it is not focused on opening, so the on-screen keyboard does not cover it. Anchored, it rises 2 px as it fades in over v5.motion-fast and fades out with a 4 px move over v5.motion-regular; as a sheet it fades without moving; under reduced motion, or in a provider with motion reduce, it appears and goes at once. open (v-model:open) controls it; left unset, the popover keeps its own state. disabled disables the default trigger and closes the popover, emitting update:open false; an uncontrolled popover stays closed when re-enabled, while a bound open that its parent leaves true opens it again. A popover kept alive by KeepAlive closes when its page is hidden. The chevron is v5 rose at rest and when disabled, v5 bright on hover and v5 active while open, and under reduced motion it turns without a transition. Not yet ported from v1.38: the icon and count props, which wait for a J3Button icon and for J3Badge. Selection follows the provider.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `open` | `boolean` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `trigger` | `scope: { toggle: () => void; open: boolean }` |
+| `default` | `scope: { close: () => void }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-backdrop`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-size-hair`
+- `--v5-type-font-ui`

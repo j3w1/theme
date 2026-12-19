@@ -90,6 +90,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 lit key edge on canvas (decorative; D-053) | — | ui | `color.v5.key-lit-edge` #801f1a | `color.v5.canvas` #000000 | 2.13 | 3 | waived: 2px decorative structural bottom edge of the opt-in lit keycap; the keycap's own border and legend carry its shape and meaning, so the edge is never the only boundary or channel (D-053) |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
+| v5 popover text: text on the canvas surface (J3Popover, overlay look) | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 4.5 | pass |
+| v5 popover frame: control on the canvas surface (J3Popover, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 heading on canvas | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 text on canvas | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 7 | pass |
 | v5 muted on canvas | — | text | `color.v5.muted` #d4868b | `color.v5.canvas` #000000 | 7.58 | 4.5 | pass |

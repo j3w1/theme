@@ -479,6 +479,18 @@
       "kind": "ui"
     },
     {
+      "label": "v5 popover text: text on the canvas surface (J3Popover, overlay look)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.canvas"
+    },
+    {
+      "label": "v5 popover frame: control on the canvas surface (J3Popover, overlay look)",
+      "fg": "color.v5.control",
+      "bg": "color.v5.canvas",
+      "min": 3,
+      "kind": "ui"
+    },
+    {
       "label": "v5 heading on canvas",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"

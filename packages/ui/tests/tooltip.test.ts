@@ -137,8 +137,14 @@ it("hides on Escape pressed anywhere while shown, and on a press outside unless 
   const wrapper = mountTip();
   await wrapper.get("button").trigger("focusin");
   expect(open.size).toBe(1);
-  document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  // The Escape that hides it is spent, so a popover or dialog under it stays open; once hidden it lets Escape pass.
+  const first = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  document.body.dispatchEvent(first);
   expect(open.size).toBe(0);
+  expect(first.defaultPrevented).toBe(true);
+  const second = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  document.body.dispatchEvent(second);
+  expect(second.defaultPrevented).toBe(false);
   await wrapper.get("button").trigger("focusin");
   wrapper.element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
   expect(open.size).toBe(1);
