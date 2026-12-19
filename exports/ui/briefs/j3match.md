@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Match brief
+
+Theme 4.0.0 · Text and content > Text
+
+Import `J3Match` from `@j3w1/ui`.
+
+The text adds no tab stop.
+
+Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. An empty query, or one that matches nothing, shows the plain text. The text is read as one run. Selection follows the provider and defaults to on for content.
+
+[Example and API](../components/j3match.md) · [JSON contract](../contracts/j3match.json) · [Documentation](https://j3w1.github.io/theme/components/j3match/)

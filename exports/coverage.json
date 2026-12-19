@@ -24,11 +24,11 @@
       "total": 11
     },
     "display": {
-      "specified": 12,
-      "demonstrated": 12,
+      "specified": 11,
+      "demonstrated": 11,
       "tested": 1,
       "testImplemented": 1,
-      "total": 12
+      "total": 11
     },
     "navigation": {
       "specified": 10,
@@ -406,16 +406,6 @@
       "tested": false,
       "testImplemented": false,
       "states": 7
-    },
-    "kbd": {
-      "family": "display",
-      "priority": "R2",
-      "maturity": "stable",
-      "specified": true,
-      "demonstrated": true,
-      "tested": false,
-      "testImplemented": false,
-      "states": 1
     },
     "link": {
       "family": "actions",

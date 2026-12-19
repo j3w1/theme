@@ -37,7 +37,7 @@ test("D-041 code selection syntax meets the text floor without decorative waiver
 });
 
 test("focus-offset dependency entries follow the stylesheet and its imported dependencies", async () => {
-  const ids = ["avatar", "button-group", "chart", "command-palette", "compact-dashboard", "description-list", "disclosure", "editor-search", "error-state", "file-browser", "kbd", "multiselect", "popover", "range", "repeater", "segmented-control", "skeleton", "timeline", "tree"];
+  const ids = ["avatar", "button-group", "chart", "command-palette", "compact-dashboard", "description-list", "disclosure", "editor-search", "error-state", "file-browser", "multiselect", "popover", "range", "repeater", "segmented-control", "skeleton", "timeline", "tree"];
   for (const id of ids) {
     const styles = [...await cssSourceClosure(".", [`site/src/styles/components/${id}.css`])].map(([, text]) => text).join("\n");
     const declared = Object.values(byId.get(id).tokens);

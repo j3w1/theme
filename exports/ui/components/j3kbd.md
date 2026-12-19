@@ -1,0 +1,59 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Kbd
+
+Theme 4.0.0 · Text and content > Text
+
+[Documentation](https://j3w1.github.io/theme/components/j3kbd/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Kbd } from "@j3w1/ui";
+</script>
+
+<template>
+  <p>Open the command menu with <J3Kbd>Ctrl</J3Kbd> <J3Kbd>K</J3Kbd>.</p>
+  <p>Held: <J3Kbd pressed>Shift</J3Kbd> · Showcase: <J3Kbd variant="lit">Esc</J3Kbd></p>
+</template>
+```
+
+## Keyboard
+
+The key cap is not focusable and adds no tab stop. It only names a key; the shortcut itself belongs to the control or page.
+
+## Accessibility
+
+Use one J3Kbd per key, never "Ctrl+K" as plain text; assistive technology reads the key's text. The quiet key is 20 px tall with 3 px corners, a black face, a 1 px line frame and its legend at 11 px in the mono face. pressed (or holding it down) lights the legend red with a glow on the text and a faint red glare of about 2 px around the key, and sinks it 1 px, changing with v5.motion-fast; under reduced motion only the colour changes. variant "lit" is the opt-in showcase key. The key is chrome, so selection is off unless selectable turns it on.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `variant` | `"quiet" \| "lit"` | No | `"quiet"` |
+| `pressed` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-cap`
+- `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-ember`
+- `--color-v5-keyword`
+- `--color-v5-line`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--v5-motion-motion-fast`
+- `--v5-size-hair`
+- `--v5-size-key-radius`
+- `--v5-type-font-caption`
+- `--v5-type-mono`

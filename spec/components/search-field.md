@@ -100,7 +100,7 @@ portability:
     - Qt QLineEdit with a clearButtonEnabled and a leading QAction icon.
     - "Terminal UI: a / prompt line; the status in dim text under it."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [text-field, combobox, command-palette, toolbar, empty-state, kbd]
+related: [text-field, combobox, command-palette, toolbar, empty-state]
 specimens: [filterable-table, settings-panel]
 keywords: [search, filter, query, find, clear, shortcut, status]
 sources: [j3w1-web]

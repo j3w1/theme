@@ -1,0 +1,41 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Match
+
+Theme 4.0.0 · Text and content > Text
+
+[Documentation](https://j3w1.github.io/theme/components/j3match/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Match } from "@j3w1/ui";
+</script>
+
+<template>
+  <p><J3Match text="Café delivery · Lima" query="cafe lim" /></p>
+  <p><J3Match text="Café delivery · Lima" query="Cusco" /></p>
+  <p><J3Match text="Café delivery · Lima" query="" /></p>
+</template>
+```
+
+## Keyboard
+
+The text adds no tab stop.
+
+## Accessibility
+
+Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. An empty query, or one that matches nothing, shows the plain text. The text is read as one run. Selection follows the provider and defaults to on for content.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string \| number` | Yes | — |
+| `query` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-heading`
