@@ -88,6 +88,7 @@ test("the focus table covers every shipped component in it and only them", async
   const c0 = ["J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Popover", "J3Provider", "J3ScrollArea", "J3Stack", "J3Status", "J3Thumbnail", "J3Tooltip", "J3VirtualList"];
   const c1 = [
     // C1 components (C1 coordinator).
+    "J3Button",
   ];
   const c2 = [
     // C2 components (C2 coordinator).
@@ -98,6 +99,9 @@ test("the focus table covers every shipped component in it and only them", async
   for (const name of listed) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));
   assert.match(table, /\| J3ScrollArea \| .* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
   assert.match(table, /\| J3Thumbnail \| .* \| 1 px solid v5 focus red, 2 px outside its edge \|/);
+  // C1 components (C1 coordinator).
+  assert.match(table, /\| J3Button \| The button \(secondary, tertiary and danger\) \| 1 px solid v5 focus red, 2 px outside its edge \|/);
+  assert.match(table, /\| J3Button \| A primary button, whose frame clears while the ring shows \| 1 px solid v5 focus red, 1 px outside its edge \|/);
 });
 
 test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {

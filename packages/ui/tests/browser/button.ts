@@ -1,0 +1,25 @@
+import { createApp, h, reactive } from "vue";
+import UI, { J3Button } from "../../src/index";
+
+// One row per level: at rest, with an icon, icon-only, disabled, and one that the spec turns busy. Each button sits on
+// its own line with room around it, so a ring or a hover never touches a neighbour.
+const levels = ["primary", "secondary", "tertiary", "danger"] as const;
+const state = reactive({ loading: false, clicks: {} as Record<string, number> });
+(window as unknown as { buttonState: typeof state }).buttonState = state;
+const count = (id: string) => () => { state.clicks[id] = (state.clicks[id] ?? 0) + 1; };
+
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "buttons";
+target.style.cssText = "display: grid; gap: 16px; justify-items: start; padding: 24px";
+document.getElementById("app")?.setAttribute("hidden", "");
+createApp(() => [
+  h("button", { id: "before", type: "button" }, "Before"),
+  ...levels.map(level => h("div", { "data-level": level, style: "display: grid; gap: 16px; justify-items: start" }, [
+    h(J3Button, { id: `${level}-rest`, variant: level, onClick: count(`${level}-rest`) }, () => "Save changes"),
+    h(J3Button, { id: `${level}-icon`, variant: level, icon: "save", onClick: count(`${level}-icon`) }, () => "Save changes"),
+    h(J3Button, { id: `${level}-only`, variant: level, icon: "save", "aria-label": "Save", onClick: count(`${level}-only`) }),
+    h(J3Button, { id: `${level}-disabled`, variant: level, icon: "save", disabled: true, onClick: count(`${level}-disabled`) }, () => "Save changes"),
+    h(J3Button, { id: `${level}-loading`, variant: level, loading: state.loading, onClick: count(`${level}-loading`) }, () => "Save changes"),
+  ])),
+  h("button", { id: "after", type: "button" }, "After"),
+]).use(UI).mount(target);

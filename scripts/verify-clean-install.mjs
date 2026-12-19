@@ -40,7 +40,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Icon: 7 * 1024, // measured 5848 B
   J3Kbd: 3 * 1024, // measured 1925 B
   J3Match: 3 * 1024, // measured 2492 B
-  J3Popover: 12 * 1024, // measured 10843 B
+  J3Popover: 17 * 1024, // measured 15152 B +10 % (#200): its default trigger is a J3Button, whose icon prop brings J3Icon's path data (shared with J3Icon in a real app); 10843 B before
   J3Provider: 3 * 1024, // measured 2194 B
   J3ScrollArea: 9 * 1024, // measured 7886 B
   J3Stack: 3 * 1024, // measured 1986 B
@@ -49,6 +49,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Tooltip: 4 * 1024, // measured 3416 B
   J3VirtualList: 10 * 1024, // measured 9074 B
   // C1 components (C1 coordinator).
+  J3Button: 8 * 1024, // measured 6636 B
   // C2 components (C2 coordinator).
 };
 
@@ -270,6 +271,9 @@ export default defineConfig({
       <J3Tooltip text="Copy the digest" shortcut="C" :open="false"><button type="button">Copy</button></J3Tooltip>
       <J3Popover label="Details" :open="false" @update:open="(open: boolean) => open"><template #trigger="{ toggle, open }"><button type="button" :aria-expanded="open" @click="toggle">Details</button></template><template #default="{ close }"><button type="button" @click="close">Done</button></template></J3Popover>
       <!-- C1 components (C1 coordinator). -->
+      <J3Button variant="danger" icon="trash" :loading="false" type="submit">Delete</J3Button>
+      <J3Button variant="secondary" icon="save" aria-label="Save" loading />
+      <J3Button variant="tertiary"><template #icon><J3Icon name="download" :size="16" /></template>Download</J3Button>
       <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
@@ -316,6 +320,7 @@ createApp(App).use(J3w1UI).mount("#app");
     "src/public-api.ts",
     `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3TooltipProps, J3PopoverProps, J3VirtualListProps } from "@j3w1/ui";
 // C1 components: one import type statement each (C1 coordinator).
+import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 
 declare module "@j3w1/ui" {
@@ -347,6 +352,15 @@ export const popoverProps: J3PopoverProps = { label: "Details", open: undefined,
 // @ts-expect-error J3Popover open is a boolean.
 export const openText: J3PopoverProps = { open: "yes" };
 // C1 components: props checks (C1 coordinator).
+export const buttonProps: J3ButtonProps = { variant: "danger", type: "submit", loading: true, icon: "trash", disabled: false, selectable: false };
+export const buttonLevels: J3ButtonVariant[] = ["primary", "secondary", "tertiary", "danger"];
+// @ts-expect-error J3Button levels are a closed list; v1.38's internal ghost is tertiary.
+export const ghostButton: J3ButtonProps = { variant: "ghost" };
+// @ts-expect-error J3Button loading is a boolean.
+export const loadingText: J3ButtonProps = { loading: "yes" };
+export function focusButton(button: InstanceType<typeof J3Button>) {
+  button.focus();
+}
 // C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
@@ -451,12 +465,12 @@ async function verifyRealBrowserMount(distDir) {
     assert.equal(styles.densityHeight, "24px", "compact density must be the default");
 
     const comfortableHeight = await page
-      .locator('[data-test="comfortable-zone"] button.j3-button')
+      .locator('[data-test="comfortable-zone"] button.j3-button').first()
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--density-control-height").trim());
     assert.equal(comfortableHeight, "32px", "data-density=comfortable must opt in to 32px controls");
 
     // Verify nested provider in GlobalUsage inherited selectable=true.
-    const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button');
+    const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button').first();
     assert.equal(await globalButton.getAttribute("data-j3-selectable"), "true");
 
     // The globally registered v-j3-scroll draws its overlay beside the element and hides the native bar.

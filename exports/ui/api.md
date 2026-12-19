@@ -135,15 +135,22 @@ Import from `@j3w1/ui`.
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
 | `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
 
 | Slot | Props |
 | --- | --- |
 | `default` | — |
+| `icon` | — |
 
 | Event | Payload |
 | --- | --- |
 | `click` | `event: MouseEvent` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
 
 ## J3VirtualList
 

@@ -31,7 +31,7 @@ createApp(() => [
   box("J3Thumbnail", h(J3Thumbnail, { src: image, alt: "Receipt" })),
   // Enough content that the open panel's own scroll area scrolls, so its viewport is a tab stop.
   box("J3Popover", h(J3Popover, { label: "Shipment" }, { default: () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Carton ${index + 1} shipped.`)) })),
-  box("J3Button", h(J3Button, null, () => "Reference")),
+  box("J3Button", [h(J3Button, null, () => "Reference"), h(J3Button, { variant: "primary", style: "margin-left: 16px" }, () => "Primary")]),
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
 ]).use(UI).mount(target);
