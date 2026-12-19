@@ -115,3 +115,35 @@ it("reports only scroll memory writes that move the element", async () => {
   expect(applied).toHaveBeenCalledTimes(1);
   first.unmount();
 });
+
+it("restores only with a stable key: scrollKey, or the label plus its order among same-label areas", async () => {
+  history.replaceState({ "j3:scroll:Code#1": { top: 70, left: 0 }, "j3:scroll:shared": { top: 30, left: 0 } }, "");
+  const host = document.body.appendChild(document.createElement("div"));
+  const app = createSSRApp(() => [
+    h(J3ScrollArea, { label: "Code", class: "first" }),
+    h(J3ScrollArea, { label: "Code", class: "second" }),
+    h(J3ScrollArea, { scrollKey: "shared", class: "keyed" }),
+    h(J3ScrollArea, { class: "bare" }),
+  ]);
+  app.mount(host);
+  await nextTick();
+  const top = (name: string) => (host.querySelector(`.${name} > .j3-scroll-area-viewport`) as HTMLElement).scrollTop;
+  expect([top("first"), top("second"), top("keyed"), top("bare")]).toEqual([0, 70, 30, 0]);
+  const bare = host.querySelector(".bare > .j3-scroll-area-viewport") as HTMLElement;
+  bare.scrollTop = 12;
+  bare.dispatchEvent(new Event("scroll"));
+  expect(Object.keys(history.state).filter(key => !["j3:scroll:Code#1", "j3:scroll:shared"].includes(key))).toEqual([]);
+  app.unmount();
+  host.remove();
+});
+
+it("toTop scrolls instantly under the provider's reduced motion", () => {
+  const wrapper = mount(J3Provider, { props: { motion: "reduce" }, slots: { default: () => h(J3ScrollArea, { ref: "area" }) } });
+  const area = wrapper.findComponent(J3ScrollArea);
+  const view = area.get(".j3-scroll-area-viewport").element as HTMLElement;
+  const scrollTo = vi.fn();
+  view.scrollTo = scrollTo as typeof view.scrollTo;
+  (area.vm as unknown as { toTop(behavior: "smooth"): void }).toTop("smooth");
+  expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+  wrapper.unmount();
+});

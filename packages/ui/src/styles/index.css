@@ -232,11 +232,14 @@
   .j3-scroll-area--horizontal > .j3-scroll-area-viewport { overflow: auto hidden; }
   .j3-scroll-area--both > .j3-scroll-area-viewport { overflow: auto; }
   .j3-scroll-area--horizontal > .j3-scroll-area-viewport > .j3-scroll-area-content { width: max-content; min-width: 100%; }
-  .j3-scroll-area--horizontal:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-bottom: var(--v5-size-gutter); }
-  .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport { height: calc(100% - var(--v5-size-gutter)); }
-  .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport { width: calc(100% - var(--v5-size-gutter)); }
-  .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-gutter--across { right: var(--v5-size-gutter); }
-  .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) { bottom: var(--v5-size-gutter); }
+  /* Room for the gutters, only while they are drawn (forced colours hide them). */
+  @media (forced-colors: none) {
+    .j3-scroll-area--horizontal:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-bottom: var(--v5-size-gutter); }
+    .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport { height: calc(100% - var(--v5-size-gutter)); }
+    .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport { width: calc(100% - var(--v5-size-gutter)); }
+    .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-gutter--across { right: var(--v5-size-gutter); }
+    .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) { bottom: var(--v5-size-gutter); }
+  }
   .j3-scroll-area > .j3-scroll-area-gutter {
     position: absolute;
     z-index: 3;

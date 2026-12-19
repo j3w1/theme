@@ -218,3 +218,91 @@ test.describe("touch", () => {
     expect(padding).toBe("12px");
   });
 });
+
+const reload = async page => {
+  await page.reload();
+  await page.evaluate(() => import("/tests/browser/scroll-area.ts").then(() => undefined));
+  return page.locator("#scroll-areas");
+};
+
+test("areas that share a label keep separate positions and restore separately after reload", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore", "same-label"], variants: ["default"],
+  note: "Chromium: two areas labelled Example code are scrolled to different positions, then the page reloads; history.state survives the reload.",
+}), async ({ page }) => {
+  let root = await fixture(page);
+  await area(root, "code-a").view.evaluate(el => (el.scrollTop = 300));
+  await expect.poll(() => scrollTop(area(root, "code-b").view)).toBe(0);
+  await area(root, "code-b").view.evaluate(el => (el.scrollTop = 120));
+  await expect.poll(() => scrollTop(area(root, "code-a").view)).toBe(300);
+  await expect.poll(() => page.evaluate(() => JSON.stringify(history.state))).toContain('"top":120');
+  root = await reload(page);
+  await expect.poll(() => scrollTop(area(root, "code-a").view)).toBe(300);
+  await expect.poll(() => scrollTop(area(root, "code-b").view)).toBe(120);
+});
+
+test("a remembered position is restored after reload when the content arrives late", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore", "late-content"], variants: ["default"],
+  note: "Chromium reload; the area's rows arrive 300 ms after mount, inside the 1.5 s retry window.",
+}), async ({ page }) => {
+  let root = await fixture(page);
+  const late = () => area(root, "late").view;
+  await expect.poll(() => late().evaluate(el => el.scrollHeight)).toBeGreaterThan(4000);
+  await late().evaluate(el => (el.scrollTop = 1500));
+  await expect.poll(() => page.evaluate(() => JSON.stringify(history.state))).toContain('"top":1500');
+  root = await reload(page);
+  await expect.poll(() => scrollTop(late())).toBe(1500);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => JSON.stringify(history.state))).toContain('"top":1500');
+});
+
+test("the both-axes mode draws both gutters and leaves no blank strips in forced colours", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["both", "forced-colors"], variants: ["both"],
+  note: "Chromium: a 300 x 200 area with both set, then emulated forced-colors: active.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const grid = area(root, "grid");
+  await expect(grid.node.locator("> .j3-scroll-area-gutter")).toHaveCount(2);
+  const size = () => grid.view.evaluate(el => [el.offsetWidth, el.offsetHeight]);
+  expect(await size()).toEqual([288, 188]);
+  await grid.view.evaluate(el => (el.scrollLeft = 200));
+  await expect.poll(() => grid.view.evaluate(el => el.scrollLeft)).toBe(200);
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(grid.gutter).toHaveCSS("display", "none");
+  expect(await size()).toEqual([300, 200]);
+});
+
+test("the wheel over the gutter scrolls the area, not the page", verification({
+  component: "j3scrollarea", category: "keyboard-pointer",
+  states: ["gutter-wheel"], variants: ["default"],
+  note: "Chromium mouse wheel over the 12 px gutter of a 300 px area.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { node, view } = area(root, "tall");
+  const box = await node.boundingBox();
+  await page.mouse.move(box.x + box.width - 4, box.y + 150);
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => scrollTop(view)).toBeGreaterThan(100);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a thumb drag that loses pointer capture keeps the position it reached", verification({
+  component: "j3scrollarea", category: "keyboard-pointer",
+  states: ["dragging", "capture-lost"], variants: ["default"],
+  note: "Chromium mouse drag on the thumb; lostpointercapture dispatched mid-drag, as when the page takes the pointer.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { node, view, thumb } = area(root, "tall");
+  await node.hover();
+  const box = await thumb.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 60, { steps: 4 });
+  const reached = await scrollTop(view);
+  expect(reached).toBeGreaterThan(0);
+  await thumb.evaluate(el => el.dispatchEvent(new PointerEvent("lostpointercapture", { pointerId: 1 })));
+  await page.mouse.up();
+  expect(await scrollTop(view)).toBe(reached);
+});

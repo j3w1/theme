@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, useId, useTemplateRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } from "vue";
 import { useSelectable } from "../config";
 import { useScrollMemory } from "../primitives/memory";
 import { SCROLL, scrollAreaDefaults, scrollTrack, type J3ScrollAreaProps, type ScrollTrack } from "../metadata/scroll-area";
@@ -92,8 +92,21 @@ function focusOut() {
   focused.value = false;
 }
 
-const memoryId = props.scrollKey ?? props.label ?? useId();
-useScrollMemory(memoryId, computed(() => (props.restore ? view.value : null)), undefined, () => (quiet = true));
+// Restore needs a stable key: scrollKey, or the label plus this area's order
+// among areas with the same label on the page. Unlabelled areas without a
+// scrollKey do not restore, because no key survives a reload for them.
+function memoryKey() {
+  if (props.scrollKey) return props.scrollKey;
+  const same = [...document.querySelectorAll(".j3-scroll-area > .j3-scroll-area-viewport[aria-label]")]
+    .filter((other) => other.getAttribute("aria-label") === props.label);
+  return `${props.label}#${Math.max(0, same.indexOf(view.value as Element))}`;
+}
+useScrollMemory(
+  memoryKey,
+  computed(() => (props.restore && (props.scrollKey || props.label) ? view.value : null)),
+  undefined,
+  () => (quiet = true),
+);
 
 function moveBy(track: ScrollTrack, by: number) {
   if (view.value) view.value[track.key] += by;
@@ -125,7 +138,8 @@ function startDrag(event: PointerEvent, track: ScrollTrack) {
     if (e.pointerId !== id || !track.travel) return;
     v[track.key] = base + ((track.across ? e.clientX : e.clientY) - origin) * track.max / track.travel;
   };
-  const up = (e: PointerEvent) => { if (e.pointerId === id) endDrag?.(e.type === "pointerup"); };
+  // A lost capture keeps the position; only Escape or a cancelled pointer restores it.
+  const up = (e: PointerEvent) => { if (e.pointerId === id) endDrag?.(e.type !== "pointercancel"); };
   const key = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
     e.preventDefault();
@@ -174,7 +188,7 @@ function edgeWheel(event: WheelEvent) {
   if (!target) return;
   const y = window.scrollY;
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (v.isConnected && window.scrollY === y && Math.abs(v.scrollTop - start) < 2
+    if (v.isConnected && !event.defaultPrevented && window.scrollY === y && Math.abs(v.scrollTop - start) < 2
       && chain.every(([el, top]) => el.scrollTop === top)) target!.scrollTop += dy;
   }));
 }
@@ -197,7 +211,8 @@ function toTop(behavior: "instant" | "smooth" = "instant") {
   const v = view.value;
   if (!v) return;
   if (v.scrollTop) quiet = true;
-  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    || !!v.closest('.j3-provider[data-j3-motion="reduce"]');
   v.scrollTo({ top: 0, behavior: behavior === "smooth" && !reduce ? "smooth" : "instant" });
 }
 
