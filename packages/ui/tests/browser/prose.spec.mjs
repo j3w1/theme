@@ -251,6 +251,23 @@ test("J3Prose styles only its own content: a component placed inside it keeps it
   expect(await css(own, "content", "::after")).toBe('""');
 });
 
+test("J3Prose never styles a real J3Button placed inside it: its strong and code keep the button's own look (A23)", verification({
+  component: "j3prose", category: "structure",
+  states: ["standard"], variants: ["slot", "nested-component", "j3button"],
+  note: "Chromium computed style, ruling A23: a primary J3Button with a strong and a code inside J3Prose has the same strong colour and weight, the same code background, frame, size, padding and font, and the same button root padding, height and font as the same J3Button outside any prose. A J3Button root carries data-j3-selectable but no data-j3-cmp.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const inside = root.locator("#nested-button");
+  const outside = root.locator("#plain-button");
+  const props = ["color", "font-weight", "font-size", "line-height", "font-family", "background-color", "box-shadow", "border-top-width",
+    "padding-top", "padding-left", "margin-top", "margin-bottom", "max-width"];
+  const read = (locator) => locator.evaluate((el, names) => Object.fromEntries(names.map(name => [name, getComputedStyle(el).getPropertyValue(name)])), props);
+  for (const part of ["strong", "code"]) expect(await read(inside.locator(part)), part).toEqual(await read(outside.locator(part)));
+  const rootProps = ["padding-top", "padding-left", "height", "font-size", "line-height", "color", "background-color"];
+  const readRoot = (locator) => locator.evaluate((el, names) => Object.fromEntries(names.map(name => [name, getComputedStyle(el).getPropertyValue(name)])), rootProps);
+  expect(await readRoot(inside)).toEqual(await readRoot(outside));
+});
+
 test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hover and focus, ↗ on external links", verification({
   component: "j3prose", category: "appearance",
   states: ["rest", "hover", "focus-visible", "pressed"], variants: ["internal", "external", "slot"],

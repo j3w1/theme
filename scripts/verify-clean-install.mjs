@@ -50,7 +50,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3VirtualList: 10 * 1024, // measured 9074 B
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
-  J3Prose: 16 * 1024, // measured 14685 B
+  J3Prose: 16 * 1024, // measured 14718 B
 };
 
 const COMPACT_DENSITY = {

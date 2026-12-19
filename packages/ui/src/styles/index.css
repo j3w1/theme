@@ -713,12 +713,13 @@
     line-height: 1.125rem;
   }
   /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. Ruling A23: a component placed
-     in the prose is never styled by it, so its root takes the gap only where it sets no margin of its own. */
-  .j3-prose > * + :not([data-j3-cmp]) { margin-block-start: var(--_j3-prose-flow); }
-  .j3-prose > :first-child:not([data-j3-cmp]) { margin-block-start: 0; }
-  :where(.j3-prose > * + [data-j3-cmp]) { margin-block-start: var(--_j3-prose-flow); }
+     in the prose is never styled by it, so its root takes the gap only where it sets no margin of its own. A kit
+     component root carries data-j3-cmp or data-j3-selectable (J3Button carries only the second). */
+  .j3-prose > * + :not([data-j3-cmp], [data-j3-selectable]) { margin-block-start: var(--_j3-prose-flow); }
+  .j3-prose > :first-child:not([data-j3-cmp], [data-j3-selectable]) { margin-block-start: 0; }
+  :where(.j3-prose > * + :is([data-j3-cmp], [data-j3-selectable])) { margin-block-start: var(--_j3-prose-flow); }
 
-  @scope (.j3-prose) to ([data-j3-cmp]:not(.j3-prose-table, .j3-prose-code-scroll)) {
+  @scope (.j3-prose) to (:is([data-j3-cmp], [data-j3-selectable]):not(.j3-prose-table, .j3-prose-code-scroll)) {
     /* The scope ends at every component root but the prose's own scroll areas (ruling A23), so a slotted component's
        headings, paragraphs and parts keep their own look. */
     :scope.j3-prose :is(p, li, blockquote) {
@@ -752,7 +753,7 @@
        level 2 line. The H2 keeps 8 px under its text for it. */
     :scope.j3-prose h2 { position: relative; padding-block-end: var(--_j3-prose-rule-gap); }
     :scope.j3-prose hr { position: relative; height: 1px; border: 0; background: none; }
-    :where(:scope.j3-prose) hr { margin: 16px 0; }
+    :where(:scope.j3-prose) hr { margin: var(--v5-size-space-16) 0; }
     :scope.j3-prose :is(h2, hr)::after {
       content: "";
       position: absolute;

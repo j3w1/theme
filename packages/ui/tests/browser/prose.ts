@@ -1,5 +1,5 @@
 import { createApp, h } from "vue";
-import UI, { J3Prose, J3Stack } from "../../src/index";
+import UI, { J3Button, J3Prose, J3Stack } from "../../src/index";
 import { HOSTILE, SAMPLE } from "../prose-samples";
 
 // One J3Prose per inventory state (C2 row 7: Standard (68 ch), Compact (cards)), the v1.38 Markdown sample, the parts
@@ -35,7 +35,10 @@ createApp(() => [
     h("p", "Before the header."),
     h("section", { class: "j3-test-header", "data-j3-cmp": "J3PageHeader" }, [h("h2", "Header title"), h("p", "Header lead.")]),
     h(J3Stack, null, () => [h("h2", "Stack title"), h("p", "Stack text.")]),
+    h(J3Button, { id: "nested-button", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
     h("h2", "Prose title"),
   ])),
+  // The same button outside any prose, for comparison: a J3Button root marks itself only with data-j3-selectable.
+  box("button-box", h(J3Button, { id: "plain-button", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")])),
   box("hostile-box", h(J3Prose, { id: "hostile", markdown: HOSTILE })),
 ]).use(UI).mount(target);
