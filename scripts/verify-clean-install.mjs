@@ -50,8 +50,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3VirtualList: 10 * 1024, // measured 9074 B
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
-  J3Page: 10 * 1024, // measured 8502 B (includes J3ScrollArea, for height)
-  J3PageHeader: 3 * 1024, // measured 2160 B
+  J3Page: 10 * 1024, // measured 8519 B (includes J3ScrollArea, for height)
+  J3PageHeader: 3 * 1024, // measured 2178 B
 };
 
 const COMPACT_DENSITY = {

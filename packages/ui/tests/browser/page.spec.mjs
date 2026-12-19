@@ -243,14 +243,14 @@ const titleLine = (locator) => locator.evaluate(el => {
   };
 });
 
-for (const dpr of [1, 2]) {
+for (const dpr of [1, 2, 3]) {
   test.describe(`at device pixel ratio ${dpr}`, () => {
     test.use({ deviceScaleFactor: dpr });
 
     test(`J3PageHeader level 2 draws v1.38's one-device-pixel title line across its width (${dpr} dppx)`, verification({
       component: "j3pageheader", category: "appearance",
       states: ["default"], variants: ["level-2"],
-      note: `Chromium computed style of the header's ::after at 1440 × 1000 and device scale factor ${dpr}: the title line is a 1 px absolute bar at bottom 0 across the header's full width in the v5 title-line colour, scaled by 0.5 from the bottom at 2 dppx so it stays one device pixel; levels 1, 3 and 4 draw none. No manual display claim.`,
+      note: `Chromium computed style of the header's ::after at 1440 × 1000 and device scale factor ${dpr}: the title line is a 1 px absolute bar at bottom 0 across the header's full width in the v5 title-line colour, scaled from the bottom by 0.5 at 2 dppx and 0.3334 at 3 dppx so it stays one device pixel; levels 1, 3 and 4 draw none. No manual display claim.`,
     }), async ({ page }) => {
       const root = await fixture(page, 1440);
       expect(await page.evaluate(() => devicePixelRatio)).toBe(dpr);
@@ -258,9 +258,9 @@ for (const dpr of [1, 2]) {
       const line = await titleLine(header);
       expect(line).toEqual({
         content: '""', position: "absolute", bottom: "0px", left: "0px", right: "0px", height: "1px", width: line.header,
-        background: TITLE_LINE, transform: dpr === 2 ? "matrix(1, 0, 0, 0.5, 0, 0)" : "none",
+        background: TITLE_LINE, transform: { 1: "none", 2: "matrix(1, 0, 0, 0.5, 0, 0)", 3: "matrix(1, 0, 0, 0.3334, 0, 0)" }[dpr],
         // The origin is set with the scale (bottom edge); without a scale it stays the default centre.
-        origin: `${parseFloat(line.header) / 2}px ${dpr === 2 ? 1 : 0.5}px`, pointer: "none", own: "relative", header: line.header,
+        origin: `${parseFloat(line.header) / 2}px ${dpr === 1 ? 0.5 : 1}px`, pointer: "none", own: "relative", header: line.header,
       });
       for (const other of ["#page > .j3-page-header", "#level-3 > .j3-page-header", "#level-4 > .j3-page-header", "#loose"]) {
         expect((await titleLine(root.locator(other))).content, other).toBe("none");
