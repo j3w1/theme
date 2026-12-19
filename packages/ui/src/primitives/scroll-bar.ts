@@ -65,7 +65,7 @@ export function useScrollBar(options: ScrollBarOptions) {
     clearTimeout(idle);
     idle = setTimeout(() => (recent.value = false), SCROLL.idle);
   }
-  // An instant programmatic jump (toTop, an edge settle) does not show the indicator;
+  // An instant programmatic jump (toTop, an edge settle, a restored position) does not show the indicator;
   // a smooth toTop shows it while it moves, like any other scroll.
   function onScroll() {
     measure();
@@ -342,14 +342,16 @@ export function useScrollBar(options: ScrollBarOptions) {
   }
 
   let observer: ResizeObserver | undefined;
+  // Border boxes: the touch reserve changes the content's padding inside a
+  // measure, which must not notify again and loop the observer.
   /** Re-measure when this element changes size. */
   function observe(el: Element) {
-    observer?.observe(el);
+    observer?.observe(el, { box: "border-box" });
   }
   onMounted(() => {
     if (typeof ResizeObserver === "function") {
       observer = new ResizeObserver(measure);
-      for (const el of [view.value, ...(options.observe?.() ?? [])]) if (el) observer.observe(el);
+      for (const el of [view.value, ...(options.observe?.() ?? [])]) if (el) observer.observe(el, { box: "border-box" });
     }
     measure();
   });
@@ -364,5 +366,9 @@ export function useScrollBar(options: ScrollBarOptions) {
     main, inside, hot, dragging, tracks, small, shown,
     measure, observe, onScroll, leave, notePointer, focusIn, focusOut,
     moveBy, page, gutterWheel, startDrag, edgeWheel, touchStart, settle, toTop,
+    /** The next scroll event is a programmatic jump and does not show the indicator. */
+    hush: (): void => {
+      quiet = true;
+    },
   };
 }

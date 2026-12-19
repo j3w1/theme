@@ -5,6 +5,8 @@ export interface J3ScrollAreaProps {
   label?: string;
   horizontal?: boolean;
   both?: boolean;
+  restore?: boolean;
+  scrollKey?: string;
   selectable?: J3Selectable;
 }
 
@@ -20,6 +22,7 @@ export interface J3ScrollAreaMethods {
 export const scrollAreaDefaults = {
   horizontal: false,
   both: false,
+  restore: true,
   selectable: undefined,
 } as const satisfies Partial<J3ScrollAreaProps>;
 
@@ -28,6 +31,8 @@ export const scrollAreaMetadata = {
     label: { required: false, type: "string" },
     horizontal: { required: false, type: "boolean", default: scrollAreaDefaults.horizontal },
     both: { required: false, type: "boolean", default: scrollAreaDefaults.both },
+    restore: { required: false, type: "boolean", default: scrollAreaDefaults.restore },
+    scrollKey: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: { default: { props: [] } },

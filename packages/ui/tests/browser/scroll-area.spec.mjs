@@ -162,6 +162,24 @@ test("page areas never trap the wheel: an area that cannot scroll further hands 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+test("a remembered position is restored on history traversal without flashing the indicator", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore"], variants: ["default"],
+  note: "Chromium history.pushState then history.back within one document; the stored position lives in history.state.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { view, gutter } = area(root, "tall");
+  await view.evaluate(el => (el.scrollTop = 300));
+  await expect.poll(() => page.evaluate(() => JSON.stringify(history.state))).toContain('"top":300');
+  await expect(gutter).toHaveCSS("opacity", "0", { timeout: 4000 });
+  await page.evaluate(() => history.pushState({}, "", "#next"));
+  await view.evaluate(el => (el.scrollTop = 0));
+  await expect(gutter).toHaveCSS("opacity", "0", { timeout: 4000 });
+  await page.evaluate(() => history.back());
+  await expect.poll(() => scrollTop(view)).toBe(300);
+  await expect(gutter).not.toHaveClass(/j3-scroll-area-gutter--shown/);
+});
+
 test("forced colours hide the custom bar and keep the system scrollbar", verification({
   component: "j3scrollarea", category: "appearance",
   states: ["forced-colors"], variants: ["default"],
@@ -176,6 +194,21 @@ test("forced colours hide the custom bar and keep the system scrollbar", verific
 
 test.describe("touch", () => {
   test.use({ hasTouch: true, isMobile: true });
+  test("content that arrives late on a coarse pointer keeps its touch reserve without a resize observer loop", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "late-content"], variants: ["default"],
+    note: "Chromium with touch: the Fetched area's rows arrive 300 ms after mount, so the measure adds the touch reserve padding to content that is itself observed; the page records every window error.",
+  }), async ({ page }) => {
+    await page.addInitScript(() => {
+      window.pageErrors = [];
+      window.addEventListener("error", event => window.pageErrors.push(event.message));
+    });
+    const root = await fixture(page);
+    const content = root.locator("#late > .j3-scroll-area-viewport > .j3-scroll-area-content");
+    await expect(content).toHaveCSS("padding-inline-end", "12px");
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.pageErrors)).toEqual([]);
+  });
   test("on a coarse pointer the bar is display-only at rest, has no arrows and a 44 px thumb target", verification({
     component: "j3scrollarea", category: "appearance",
     states: ["touch"], variants: ["default"],
@@ -347,6 +380,67 @@ test.describe("touch", () => {
     await cdp.detach();
     expect(await inner.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   });
+});
+
+const reload = async page => {
+  await page.reload();
+  await page.evaluate(() => import("/tests/browser/scroll-area.ts").then(() => undefined));
+  return page.locator("#scroll-areas");
+};
+
+test("areas that share a label keep separate positions and restore separately after reload", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore", "same-label"], variants: ["default"],
+  note: "Chromium: two areas labelled Example code are scrolled to different positions, then the page reloads; history.state survives the reload.",
+}), async ({ page }) => {
+  let root = await fixture(page);
+  await area(root, "code-a").view.evaluate(el => (el.scrollTop = 300));
+  await expect.poll(() => scrollTop(area(root, "code-b").view)).toBe(0);
+  await area(root, "code-b").view.evaluate(el => (el.scrollTop = 120));
+  await expect.poll(() => scrollTop(area(root, "code-a").view)).toBe(300);
+  await expect.poll(() => page.evaluate(() => JSON.stringify(history.state))).toContain('"top":120');
+  root = await reload(page);
+  await expect.poll(() => scrollTop(area(root, "code-a").view)).toBe(300);
+  await expect.poll(() => scrollTop(area(root, "code-b").view)).toBe(120);
+});
+
+test("a same-label area mounted after load takes its own key: it neither jumps nor scrolls with another", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore", "same-label", "late-mount"], variants: ["default"],
+  note: "Chromium, real component: an Example code area mounts with v-if before the two present at load, after one of them has scrolled; it takes the lowest order free (#2), starts at 0, and each area then scrolls and stores alone.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const a = area(root, "code-a").view;
+  const b = area(root, "code-b").view;
+  await a.evaluate(el => (el.scrollTop = 200));
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:Example code#0"]?.top)).toBe(200);
+  await page.evaluate(() => (window.scrollFixture.early.value = true));
+  const early = area(root, "code-early").view;
+  await expect(early).toHaveCount(1);
+  await page.waitForTimeout(200);
+  expect(await scrollTop(early)).toBe(0);
+  await a.evaluate(el => (el.scrollTop = 350));
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:Example code#0"]?.top)).toBe(350);
+  expect(await scrollTop(early)).toBe(0);
+  await early.evaluate(el => (el.scrollTop = 50));
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:Example code#2"]?.top)).toBe(50);
+  expect([await scrollTop(a), await scrollTop(b)]).toEqual([350, 0]);
+});
+
+test("a remembered position is restored after reload when the content arrives late", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore", "late-content"], variants: ["default"],
+  note: "Chromium reload; the area's rows arrive 300 ms after mount, inside the 1.5 s retry window.",
+}), async ({ page }) => {
+  let root = await fixture(page);
+  const late = () => area(root, "late").view;
+  await expect.poll(() => late().evaluate(el => el.scrollHeight)).toBeGreaterThan(4000);
+  await late().evaluate(el => (el.scrollTop = 1500));
+  await expect.poll(() => page.evaluate(() => JSON.stringify(history.state))).toContain('"top":1500');
+  root = await reload(page);
+  await expect.poll(() => scrollTop(late())).toBe(1500);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => JSON.stringify(history.state))).toContain('"top":1500');
 });
 
 test("the both-axes mode draws both gutters and leaves no blank strips in forced colours", verification({
