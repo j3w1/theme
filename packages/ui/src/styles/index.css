@@ -771,7 +771,7 @@
   .j3-panel :is(.j3-panel, .j3-card) { border-color: transparent; border-width: 0; background: transparent; padding: 0; }
   /* As v1.38's scroll area content: a plain block, so its children take no gap. */
   .j3-panel > .j3-panel-body { display: block; min-width: 0; min-height: 0; overflow: auto; }
-  /* A scrolling body that overflows is a tab stop, as J3ScrollArea's viewport, and draws its ring, 3 px inside its edge. */
+  /* A scrolling body the browser makes a tab stop draws the scroll area's ring, 3 px inside its edge. */
   .j3-panel > .j3-panel-body:focus:not(:focus-visible) { outline: 0; }
   .j3-panel > .j3-panel-body:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -3px; }
   .j3-panel > .j3-panel-footer {

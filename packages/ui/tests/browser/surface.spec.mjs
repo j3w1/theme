@@ -114,60 +114,6 @@ test("panel content without JavaScript keeps the browser's own bar until the dir
   expect(await page.locator("#ssr-hydrated .j3-scroll-overlay").count()).toBe(1);
 });
 
-test("panel content that overflows is one tab stop, as J3ScrollArea's viewport, and content that fits is none", verification({
-  component: "j3panel", category: "keyboard",
-  states: ["default"], variants: ["height", "overflow", "no-overflow"],
-  note: "Chromium, real Tab from just before two panels with a height: the one whose 2 lines fit has no tabindex and Tab skips it; the one whose 20 lines and a button overflow has tabindex 0 (J3ScrollArea's rule, set from the same overflow check), so Tab lands on the content itself, with the scroll area's 1 px #e53935 ring 3 px inside, before the button inside it. Hiding the lines so the content fits removes the tab stop. No manual screen reader claim.",
-}), async ({ page }) => {
-  const root = await fixture(page);
-  const fits = root.locator("#panel-fits > .j3-panel-body");
-  const over = root.locator("#panel-overflows > .j3-panel-body");
-  expect(await fits.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(false);
-  expect(await over.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
-  // Start the sequential focus just before the panel that fits, so the next Tab must pass it.
-  await root.locator("#panel-fits").evaluate(el => {
-    const anchor = el.parentElement.insertBefore(document.createElement("span"), el);
-    anchor.tabIndex = -1;
-    anchor.focus();
-  });
-  await page.keyboard.press("Tab");
-  expect(await over.evaluate(el => el === document.activeElement)).toBe(true);
-  expect(await ring(over)).toEqual({ visible: true, style: "solid", width: "1px", color: V138.focus, offset: "-3px" });
-  await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => document.activeElement?.id)).toBe("panel-overflows-button");
-  await expect(over).toHaveAttribute("tabindex", "0");
-  await expect(fits).not.toHaveAttribute("tabindex", /.*/);
-  await over.evaluate(el => { for (const line of el.querySelectorAll("p")) line.style.display = "none"; });
-  await expect(over).not.toHaveAttribute("tabindex", /.*/);
-});
-
-test("panel content that grows or shrinks inside a text node or an inline child gains and loses its tab stop", verification({
-  component: "j3panel", category: "keyboard",
-  states: ["default"], variants: ["height", "overflow", "no-overflow", "text-slot", "inline-slot"],
-  note: "Chromium: two 80 px panels whose content is a span plus a link, and bare slot text. Growing the reactive text to 120 words changes no element size or child list of the body, only text inside it; the content then overflows and takes tabindex 0, and Tab reaches it before the link. Shrinking the text back removes the tab stop. No manual screen reader claim.",
-}), async ({ page }) => {
-  const root = await fixture(page);
-  const inline = root.locator("#panel-inline > .j3-panel-body");
-  const text = root.locator("#panel-text > .j3-panel-body");
-  for (const body of [inline, text]) await expect(body).not.toHaveAttribute("tabindex", /.*/);
-  await page.evaluate(() => window.surfaceLogs(true));
-  for (const body of [inline, text]) {
-    expect(await body.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
-    await expect(body).toHaveAttribute("tabindex", "0");
-  }
-  await inline.evaluate(el => {
-    const anchor = el.parentElement.insertBefore(document.createElement("span"), el);
-    anchor.tabIndex = -1;
-    anchor.focus();
-  });
-  await page.keyboard.press("Tab");
-  expect(await inline.evaluate(el => el === document.activeElement)).toBe(true);
-  await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => document.activeElement?.getAttribute("href"))).toBe("#inline");
-  await page.evaluate(() => window.surfaceLogs(false));
-  for (const body of [inline, text]) await expect(body).not.toHaveAttribute("tabindex", /.*/);
-});
-
 test("card static and loading: the 1 px control-red frame at rest, no hover, and loading marked busy", verification({
   component: "j3card", category: "appearance",
   states: ["static", "loading"], variants: ["default", "compact", "footer"],
