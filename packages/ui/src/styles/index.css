@@ -726,7 +726,7 @@
   .j3-fieldset:disabled > .j3-fieldset-legend { opacity: var(--v5-state-disabled-opacity); }
 }
 
-/* field.look: the control box every C1 field draws. A black canvas fill in a quiet 1 px edge frame with square
+/* The field look: the control box every C1 field draws. A black canvas fill in a quiet 1 px edge frame with square
    corners; red (active) while its control has focus, however focus arrives, and while invalid, with no fill, stripe or
    outline; disabled fades it to 38 % with the not-allowed cursor. Each field adds its own height, hover and disabled
    frame below. Later fields (J3NumberField, J3SearchField, J3TagInput, J3InlineEdit, the pickers) join these selector
@@ -780,7 +780,7 @@
     min-width: 0;
     margin: 0;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-ui) / 18px var(--v5-type-mono);
+    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
   }
   .j3-text-field > .j3-text-field-label { display: block; margin: 0; color: var(--color-v5-muted); }
   .j3-text-field > .j3-text-field-box {
@@ -790,8 +790,8 @@
     height: var(--v5-size-control-height);
     padding: 0 var(--v5-size-space-6) 0 var(--v5-size-space-8);
     color: var(--color-v5-heading);
-    font-size: 12px;
-    line-height: 22px;
+    font-size: 0.75rem;
+    line-height: 1.375rem;
   }
   @media (hover: hover) {
     .j3-text-field > .j3-text-field-box:hover:not(.j3-text-field-box--invalid, .j3-text-field-box--readonly, .j3-text-field-box--disabled, :has(> .j3-text-field-input:focus)) { border-color: var(--color-v5-control); }
@@ -821,7 +821,7 @@
     gap: var(--v5-size-space-4);
     height: 22px;
     padding-inline: var(--v5-size-space-8);
-    line-height: 16px;
+    line-height: 1rem;
   }
   .j3-text-field .j3-text-field-busy {
     flex: none;
@@ -888,8 +888,8 @@
     width: 100%;
     padding: var(--v5-size-space-4) var(--v5-size-space-16) var(--v5-size-space-4) var(--v5-size-space-8);
     background: var(--color-v5-canvas);
-    font-size: 12px;
-    line-height: 18px;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     overflow: hidden auto;

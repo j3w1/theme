@@ -51,6 +51,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C1 components (C1 coordinator).
   J3Field: 3 * 1024, // measured 2503 B
   J3Fieldset: 3 * 1024, // measured 2043 B
+  J3TextField: 8 * 1024, // measured 7271 B
+  J3Textarea: 9 * 1024, // measured 8119 B
   // C2 components (C2 coordinator).
 };
 
@@ -277,6 +279,8 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
+      <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" autocomplete="off" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
+      <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
       <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
@@ -325,6 +329,8 @@ createApp(App).use(J3w1UI).mount("#app");
 // C1 components: one import type statement each (C1 coordinator).
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
+import type { J3TextFieldProps, J3TextFieldType } from "@j3w1/ui";
+import type { J3TextareaProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 
 declare module "@j3w1/ui" {
@@ -363,6 +369,13 @@ export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
 export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
+export const textFieldType: J3TextFieldType = "email";
+export const textFieldProps: J3TextFieldProps = { modelValue: "theme", label: "Repository", type: "url", placeholder: "name", readonly: false, disabled: false, required: true, clearable: true, loading: false, error: "" };
+// @ts-expect-error J3TextField takes text types only; numbers have J3NumberField.
+export const numberType: J3TextFieldProps = { type: "number" };
+export const textareaProps: J3TextareaProps = { modelValue: "", label: "Notes", rows: 4, maxLength: 500, lang: "en", readonly: false, disabled: false, required: false, error: "" };
+// @ts-expect-error J3Textarea rows is a number.
+export const rowsText: J3TextareaProps = { rows: "4" };
 // C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
