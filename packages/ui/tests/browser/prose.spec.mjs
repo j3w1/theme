@@ -345,10 +345,23 @@ test("J3Prose code blocks, tables and callouts: the v1.38 frames, lines and tint
   expect((await box(bar.locator(".j3-prose-code-label"))).y - (await box(bar)).y).toBe(5);
   const pre = code.locator("pre");
   await expect(pre).toHaveCSS("padding-top", "8px");
-  await expect(pre).toHaveCSS("padding-left", "12px");
+  await expect(pre).toHaveCSS("padding-left", "0px");
   await expect(pre).toHaveCSS("white-space", "pre");
   expect((await box(pre)).height).toBe(36);
-  await expect(code.locator("pre span, button")).toHaveCount(0);
+  // Each line is v1.38's code line (html:3280): at least 20 px tall, 12 px in from each side, 1.25 rem lines.
+  const line = pre.locator(".j3-prose-code-line");
+  await expect(line).toHaveCount(1);
+  for (const [property, value] of [["min-height", "20px"], ["padding-left", "12px"], ["padding-right", "12px"], ["line-height", "20px"]]) {
+    await expect(line, property).toHaveCSS(property, value);
+  }
+  // No syntax colours and no Copy until J3Code: the lines hold plain text only.
+  await expect(code.locator("pre span:not(.j3-prose-code-line), pre .j3-prose-code-line *, button")).toHaveCount(0);
+  // At 80 % text the line keeps its 20 px minimum, as v1.38's does (16 px line height in a 20 px line).
+  await page.evaluate(() => { document.documentElement.style.fontSize = "80%"; });
+  await expect(line).toHaveCSS("line-height", "16px");
+  expect((await box(line)).height).toBe(20);
+  expect((await box(pre)).height).toBe(36);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 
   const table = sample.locator(".j3-prose-table table");
   await expect(table).toHaveCSS("font-size", "11.5px");

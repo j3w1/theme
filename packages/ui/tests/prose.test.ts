@@ -80,7 +80,8 @@ it("renders markdown in place of the slot, as Vue nodes in the v1.38 structure",
   expect(code.querySelector(".j3-scroll-area-viewport")!.getAttribute("aria-label")).toBe("shell");
   expect(code.querySelector("pre > code")!.textContent).toBe("pnpm add @j3w1/ui");
   // No syntax colours and no Copy button until J3Code.
-  expect(code.querySelectorAll("pre span, button")).toHaveLength(0);
+  expect([...code.querySelectorAll("pre > code > *")].map((line) => line.className)).toEqual(["j3-prose-code-line"]);
+  expect(code.querySelectorAll("pre span:not(.j3-prose-code-line), .j3-prose-code-line *, button")).toHaveLength(0);
   const table = el.querySelector(".j3-prose-table")!;
   expect(table.querySelector(".j3-scroll-area-viewport")!.getAttribute("aria-label")).toBe("Markdown table");
   expect([...table.querySelectorAll("th")].map((cell) => cell.textContent)).toEqual(["Size", "Use"]);
@@ -103,6 +104,17 @@ it("draws the tip glyph with the idea icon, path code with break points, and tas
   expect(path.querySelectorAll("wbr")).toHaveLength(4);
   const boxes = [...(el as HTMLElement).querySelectorAll<HTMLInputElement>("li.j3-prose-task > input")];
   expect(boxes.map((box) => [box.type, box.disabled, box.checked])).toEqual([["checkbox", true, true], ["checkbox", true, false]]);
+});
+
+it("draws each fenced code line as its own line and keeps the code's text exactly, newlines included", () => {
+  const source = "const a = 1;\n  indented <b>\n\nlast";
+  const wrapper = mount(J3Prose, { props: { markdown: "```ts\n" + source + "\n```" } });
+  const code = wrapper.element.querySelector("pre > code")!;
+  const lines = [...code.children];
+  expect(lines.map((line) => [line.tagName, line.className])).toEqual(Array.from({ length: 4 }, () => ["SPAN", "j3-prose-code-line"]));
+  expect(lines.map((line) => line.textContent)).toEqual(["const a = 1;\n", "  indented <b>\n", "\n", "last"]);
+  expect(code.textContent).toBe(source);
+  expect(code.querySelectorAll("b, .j3-prose-code-line *")).toHaveLength(0);
 });
 
 it("renders an empty tree for empty markdown and switches between slot and markdown", async () => {

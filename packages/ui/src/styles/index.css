@@ -924,7 +924,7 @@
   .j3-prose .j3-prose-code-label { min-width: 0; overflow-wrap: anywhere; }
   .j3-prose .j3-prose-code pre {
     margin: 0;
-    padding: var(--v5-size-space-8) var(--v5-size-space-12);
+    padding: var(--v5-size-space-8) 0;
     border: 0;
     background: none;
     color: inherit;
@@ -932,6 +932,9 @@
     white-space: pre;
   }
   .j3-prose .j3-prose-code pre > code { padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
+  /* Each code line is at least 20 px tall and 12 px in from each side, as v1.38's are, so a smaller text size keeps the
+     line's height. */
+  .j3-prose .j3-prose-code-line { display: block; min-height: 20px; padding-inline: var(--v5-size-space-12); }
   /* Callouts: a tint and frame of the kind's ink on the canvas, the title in that ink. */
   .j3-prose .j3-prose-callout {
     --_j3-prose-note: var(--color-v5-sky);
