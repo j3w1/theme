@@ -62,6 +62,7 @@ ordered by topic.
 | D-053 | Theme 5.0 keycap colours | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-055 | Theme 5.0 backdrop role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-057 | Theme 5.0 skeleton colour role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-058 | Theme 5.0 title line role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -1368,5 +1369,31 @@ root. Job C's done-when requires text-scale parity at 0.8 to 2. Rejected:
 keeping px (fails parity and ignores the reader's text size); copying the
 81.25% root into the kit (a UI kit must not restyle the host's root, and a
 host using its own root would get double scaling).
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-058 Theme 5.0 title line role
+
+**Decision.** Add one v5 colour role, `color.v5.title-line` = `#7d1310`: the
+colour of every title line (spec rule `line.title`), meaning sections, dialog
+and drawer titles, card and panel headers and the level-2 `J3PageHeader`. The
+line is one device pixel thick, across the full content width. No other value
+changes. It is a decorative structural line, exempt from the 3:1 non-text
+floor (frozen spec v2: decorative and structural lines are exempt); for
+reference it measures `1.97:1` on `#000000`, and its waiver in
+`spec/contrast.json` names `color.v5.title-line`. Titles carry their meaning
+through text and heading level, never through the line.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). The frozen
+v1.38 build draws the title line in `#7d1310`
+(`design/build/v138/foundations.css` lines 26-68,
+`.j3-page-head:has(>div>h2)::after`, one device pixel through scaleY .5 at
+2 dppx and .3334 at 3 dppx), and the frozen spec's `line.title` names the same
+value. `color.v5.primary` has the same hex but means the primary button fill.
+Sharing it would tie title lines to button colour changes, and the other
+`#7d1310` roles are code and terminal colours. The value is row 82 of the
+Analyst's value census v6 (`VALUE-CENSUS-v6.md`, sha256
+`ca915a329e9a913fd0f0c5fea4ea1ecf8c5aa90e5824cdb355a68bda9defb2ae`).
+Rejected: reusing `color.v5.primary`, for the reason above.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).

@@ -9,14 +9,16 @@ const c = (hex, alpha) => hexToColor(hex, alpha);
 
 // The only v5 pairs that may fail with a waiver, each named exactly: the
 // expanded scrollbar thumb (D-052), the lit keycap's 2px bottom edge, a
-// decorative structural line (D-053), and the skeleton base, a decorative
-// loading placeholder whose state aria-busy carries (D-057). Each is a ui pair
-// on the canvas whose waiver names its decision, at no worse than its recorded
-// ratio.
+// decorative structural line (D-053), the skeleton base, a decorative loading
+// placeholder whose state aria-busy carries (D-057), and the title line, a
+// decorative structural line whose title text carries the meaning (D-058). Each
+// is a ui pair on the canvas whose waiver names its decision, at no worse than
+// its recorded ratio.
 const V5_WAIVED_PAIRS = [
   { fg: "color.v5.thumb-expanded", bg: "color.v5.canvas", kind: "ui", decision: "D-052", minRatio: 2.7 },
   { fg: "color.v5.key-lit-edge", bg: "color.v5.canvas", kind: "ui", decision: "D-053", minRatio: 2.1 },
   { fg: "color.v5.skeleton", bg: "color.v5.canvas", kind: "ui", decision: "D-057", minRatio: 1.05 },
+  { fg: "color.v5.title-line", bg: "color.v5.canvas", kind: "ui", decision: "D-058", minRatio: 1.9 },
 ];
 
 function isV5WaivedPair(pair) {
@@ -102,7 +104,7 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
   assert.deepEqual(
     v5Pairs.filter(isV5WaivedPair).map((pair) => pair.fg),
     V5_WAIVED_PAIRS.map((entry) => entry.fg),
-    "exactly three waived v5 pairs: color.v5.thumb-expanded (D-052), color.v5.key-lit-edge (D-053) and color.v5.skeleton (D-057) on color.v5.canvas",
+    "exactly four waived v5 pairs: color.v5.thumb-expanded (D-052), color.v5.key-lit-edge (D-053), color.v5.skeleton (D-057) and color.v5.title-line (D-058) on color.v5.canvas",
   );
 
   // Theme 5.0 status tones keep equal perceptual lightness (L* range <= 2.3).
@@ -198,6 +200,37 @@ test("the D-057 v5 waiver covers only the skeleton base on the canvas", () => {
     { ...skeleton, waiver: "decorative loading placeholder (D-052)", ratio: 2.71, label: "skeleton with the D-052 waiver at 2.71:1" },
     { ...skeleton, waiver: null, label: "no waiver" },
     { ...skeleton, ratio: 1.04, label: "worse than 1.05:1" },
+  ];
+  for (const pair of rejected) {
+    assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);
+  }
+});
+
+test("the D-058 v5 waiver covers only the title line on the canvas", () => {
+  const line = {
+    label: "v5 title line on canvas (decorative; D-058)",
+    fg: "color.v5.title-line",
+    bg: "color.v5.canvas",
+    kind: "ui",
+    ratio: 1.97,
+    min: 3,
+    pass: false,
+    waiver: "color.v5.title-line is a decorative structural line; the title text carries the meaning (D-058)",
+  };
+  assert.doesNotThrow(() => assertV5Pairs([line]));
+  const rejected = [
+    { ...line, fg: "color.v5.primary", label: "the primary fill, same hex, with the D-058 waiver" },
+    { ...line, fg: "color.v5.hint", label: "another v5 role with the D-058 waiver" },
+    { ...line, fg: "color.v5.thumb-expanded", ratio: 2.71, label: "thumb-expanded with the D-058 waiver at 2.71:1" },
+    { ...line, fg: "color.v5.key-lit-edge", ratio: 2.13, label: "key-lit-edge with the D-058 waiver at 2.13:1" },
+    { ...line, fg: "color.v5.skeleton", ratio: 1.97, label: "skeleton with the D-058 waiver at 1.97:1" },
+    { ...line, bg: "color.v5.raised", label: "title line on another surface" },
+    { ...line, kind: "text", label: "title line as text" },
+    { ...line, waiver: "decorative structural line (D-052)", ratio: 2.71, label: "title line with the D-052 waiver at 2.71:1" },
+    { ...line, waiver: "decorative structural line (D-053)", ratio: 2.13, label: "title line with the D-053 waiver at 2.13:1" },
+    { ...line, waiver: "decorative structural line (D-057)", label: "title line with the D-057 waiver at 1.97:1" },
+    { ...line, waiver: null, label: "no waiver" },
+    { ...line, ratio: 1.89, label: "worse than 1.9:1" },
   ];
   for (const pair of rejected) {
     assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);

@@ -1197,6 +1197,20 @@
     },
     {
       "source": "spec/contrast.json",
+      "label": "v5 title line on canvas (decorative; D-058)",
+      "state": null,
+      "kind": "ui",
+      "min": 3,
+      "fg": "color.v5.title-line",
+      "bg": "color.v5.canvas",
+      "fgHex": "#7d1310",
+      "bgHex": "#000000",
+      "ratio": 1.97,
+      "pass": false,
+      "waiver": "color.v5.title-line is a one-device-pixel decorative structural line under section, dialog, drawer, card, panel and level-2 page titles; the title text and its heading level carry the meaning, so the line is never the only boundary or channel (D-058)"
+    },
+    {
+      "source": "spec/contrast.json",
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "state": null,
       "kind": "text",
