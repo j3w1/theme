@@ -13,15 +13,24 @@ export const WIDTHS = [1440, 1280, 1024, 412, 1600];
 export const DEFAULT_WIDTHS = [1440, 1280, 1024, 412];
 export const DPRS = [1, 1.25, 1.5, 2];
 export const SCALES = [0.8, 1, 2];
+// The text scales --scale accepts: the Job C matrix plus ruling A16's 1.15 and 1.3.
+export const TEXT_SCALES = [0.8, 1, 1.15, 1.3, 2];
 export const TOUCH_WIDTH = 412;
 export const DRIVES = ["rest", "hover", "focus", "pressed"];
 export const MARGIN = 4;
+// What a description's kit.width gives the kit holder: the v1.38 specimen's parent content box, or the specimen's own
+// margin box (A15: the container width is page layout, so the kit takes the same width).
+export const WIDTH_MODES = ["container", "specimen"];
+// The kit holder honours the tool's reduced motion (visualOptions.reducedMotion): every transition under the fixture is
+// near zero, so a capture never catches a mid-transition frame, and transitionend still fires.
+export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after { " +
+  "transition-duration: 0.01ms !important; transition-delay: 0s !important; } }";
 
 /** A refusal: the tool exits 2 and writes nothing. */
 export class Refusal extends Error {}
 
 const USAGE = `Usage: node scripts/tooling/parity.mjs --v138 <docs-site-v1.38.html> --out <directory> --component <id>
-  [--states rest,hover,...] [--widths ${DEFAULT_WIDTHS.join(",")}] [--dpr 1] [--scale 1] [--touch]
+  [--states rest,hover,...] [--widths ${DEFAULT_WIDTHS.join(",")}] [--dpr 1] [--scale ${TEXT_SCALES.join(",")}] [--touch]
   [--port 4183] [--break-kit-border]`;
 
 function list(value, allowed, name, parse = Number) {
@@ -47,7 +56,7 @@ export function parseArgs(argv) {
     else if (flag === "--states") options.states = list(value(), null, "states", String);
     else if (flag === "--widths") options.widths = list(value(), WIDTHS, "widths");
     else if (flag === "--dpr") options.dprs = list(value(), DPRS, "dpr");
-    else if (flag === "--scale") options.scales = list(value(), SCALES, "scale");
+    else if (flag === "--scale") options.scales = list(value(), TEXT_SCALES, "scale");
     else if (flag === "--touch") options.touch = true;
     else if (flag === "--port") options.port = list(value(), null, "port")[0];
     else if (flag === "--break-kit-border") options.breakKitBorder = true;
@@ -110,6 +119,8 @@ export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/t
   return spec;
 }
 
+const plain = value => value !== null && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+
 export function validateComponent(spec, id) {
   const fail = message => { throw new Refusal(`Parity description ${id}: ${message}`); };
   if (spec?.id !== id) fail("id differs from the file name");
@@ -118,6 +129,7 @@ export function validateComponent(spec, id) {
   if (typeof spec.kit?.fixture !== "string" || !spec.kit.fixture.startsWith("/tests/browser/")) fail("kit.fixture must be in /tests/browser/");
   if (!/^J3[A-Za-z0-9]+$/.test(spec.kit.component ?? "")) fail("kit.component must be a J3 component");
   if (!spec.parts?.root) fail("parts.root is required");
+  if (spec.kit.width !== undefined && !WIDTH_MODES.includes(spec.kit.width)) fail(`kit.width must be one of ${WIDTH_MODES.join(", ")}`);
   for (const [name, copy] of Object.entries(spec.kit.copy ?? {})) {
     if (!spec.parts[copy.part] || (typeof copy.attribute !== "string" && copy.text !== true)) {
       fail(`kit.copy.${name} names no part attribute or text`);
@@ -132,25 +144,46 @@ export function validateComponent(spec, id) {
     if (typeof state.inventory !== "string" || typeof state.v138 !== "string" || typeof state.kit !== "string") {
       fail(`state ${name} needs inventory, v138 and kit selectors`);
     }
+    // Per-state kit props, merged over kit.props for this state only; a copied v1.38 value keeps its own name.
+    if ("props" in state) {
+      if (!plain(state.props)) fail(`state ${name} props must be a plain object`);
+      const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
+      if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
+    }
+    // A drive target is a listed part, the same on both sides or { v138, kit }.
+    if ("target" in state) {
+      const target = state.target;
+      const named = typeof target === "string" ? [target] : plain(target) && Object.keys(target).length &&
+        Object.keys(target).every(side => ["v138", "kit"].includes(side)) ? Object.values(target) : null;
+      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(spec.parts, part))) {
+        fail(`state ${name} target must name a listed part, or { v138, kit } parts`);
+      }
+    }
   }
   if (!Array.isArray(spec.allow)) fail("allow must be a list");
   for (const entry of spec.allow) {
     if (typeof entry.ruling !== "string" || !entry.ruling.trim()) fail("every allow-list entry names its ruling");
     const unknown = Object.keys(entry).filter(key => !ALLOW_KEYS.includes(key));
     if (unknown.length) fail(`allow entry "${entry.ruling}" has unknown keys ${unknown.join(", ")}`);
-    if (!entry.pixels && !(entry.part && entry.property)) fail(`allow entry "${entry.ruling}" needs part and property, or pixels`);
+    if (!("pixels" in entry) && !(entry.part && entry.property)) fail(`allow entry "${entry.ruling}" needs part and property, or pixels`);
     if (entry.state && entry.state !== "*" && !spec.states[entry.state]) fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
     if (entry.part && !spec.parts[entry.part]) fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
     // An allowance pins exactly what it rules on, so a later kit change it did not rule on still fails (#193 a2.2).
-    if (entry.pixels) {
+    // A present pixels key, null included, is a pixel entry and must be a non-empty plain object (#193 a4.1).
+    if ("pixels" in entry) {
       if (entry.part || entry.property || "v138" in entry || "kit" in entry) fail(`allow entry "${entry.ruling}" mixes pixels with a value`);
       const pins = entry.pixels;
-      if (typeof pins !== "object" || Array.isArray(pins) || !Object.keys(pins).length) {
-        fail(`allow entry "${entry.ruling}" pixels must map each profile name to its exact crop sizes and kit SHA-256 or changed count`);
+      if (!plain(pins) || !Object.keys(pins).length) {
+        fail(`allow entry "${entry.ruling}" pixels must map each profile name to its exact crop sizes and kit SHA-256`);
       }
       for (const [name, pin] of Object.entries(pins)) {
         const why = pixelPinProblem(name, pin);
         if (why) fail(`allow entry "${entry.ruling}" pixels ${name}: ${why}`);
+        // A pin its own scope excludes would never apply and never go stale (#193 a4.4).
+        const pinned = parseProfileName(name);
+        for (const key of ["width", "dpr", "scale", "touch"]) {
+          if (entry[key] !== undefined && entry[key] !== pinned[key]) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts its ${key} ${entry[key]}`);
+        }
       }
     } else {
       for (const side of ["v138", "kit"]) {
@@ -161,14 +194,20 @@ export function validateComponent(spec, id) {
 }
 
 const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels"];
-const PIN_KEYS = ["v138Size", "kitSize", "kitSha256", "changed"];
+const PIN_KEYS = ["v138Size", "kitSize", "kitSha256", "changed", "maxChannelDelta"];
 
-/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256 or count. */
-function pixelPinProblem(name, pin) {
+/** A profile name's width, touch, DPR and scale, or null when it is not one. */
+function parseProfileName(name) {
   const match = /^w(\d+)(-touch)?-dpr([\d.]+)-s([\d.]+)$/.exec(name);
-  if (!match) return "is not a profile name such as w1440-dpr1-s1";
-  const [width, touch, dpr, scale] = [Number(match[1]), Boolean(match[2]), Number(match[3]), Number(match[4])];
-  if (!WIDTHS.includes(width) || !DPRS.includes(dpr) || !SCALES.includes(scale) || (touch && width !== TOUCH_WIDTH)) {
+  return match && { width: Number(match[1]), touch: Boolean(match[2]), dpr: Number(match[3]), scale: Number(match[4]) };
+}
+
+/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the kit SHA-256. */
+function pixelPinProblem(name, pin) {
+  const parsed = parseProfileName(name);
+  if (!parsed) return "is not a profile name such as w1440-dpr1-s1";
+  const { width, touch, dpr, scale } = parsed;
+  if (!WIDTHS.includes(width) || !DPRS.includes(dpr) || !TEXT_SCALES.includes(scale) || (touch && width !== TOUCH_WIDTH)) {
     return "is not a profile of the Job C matrix";
   }
   if (profileName({ width, touch, dpr, scale }) !== name) return "is not a profile name such as w1440-dpr1-s1";
@@ -176,14 +215,59 @@ function pixelPinProblem(name, pin) {
   const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key));
   if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
   if (![pin.v138Size, pin.kitSize].every(size => typeof size === "string" && /^\d+x\d+$/.test(size))) return "needs v138Size and kitSize such as 168x128";
-  if (pin.kitSha256 === undefined && pin.changed === undefined) return "needs kitSha256 or changed";
-  if (pin.kitSha256 !== undefined && !/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
+  // The count alone does not pin the kit image (#193 a4.3): kitSha256 is required, changed is an extra pin.
+  if (pin.kitSha256 === undefined) return "needs kitSha256";
+  if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
   if (pin.changed !== undefined && !(Number.isInteger(pin.changed) && pin.changed > 0)) return "changed must be a positive whole number";
+  if (pin.maxChannelDelta !== undefined && !(Number.isInteger(pin.maxChannelDelta) && pin.maxChannelDelta > 0 && pin.maxChannelDelta <= 255)) {
+    return "maxChannelDelta must be a whole number from 1 to 255";
+  }
   return null;
 }
 
 /** A state's driver on one side: one driver for both, or { v138, kit } when the v1.38 page draws it held. */
 export const driveOf = (state, side) => typeof state.drive === "string" ? state.drive : state.drive?.[side];
+
+/** The part a state drives on one side: its target, the same for both or { v138, kit }, else the root. */
+export const targetOf = (state, side) => (typeof state.target === "string" ? state.target : state.target?.[side]) ?? "root";
+
+/** The kit props for one state: kit.props, then the state's own props, then the values copied from v1.38. */
+export const kitProps = (component, state, copied = {}) => ({ ...component.kit.props, ...state.props, ...copied });
+
+/** The kit holder's width for a capture, from the v1.38 widths measured in it, or null without kit.width. */
+export const holderWidth = (component, widths) => component.kit.width ? widths[component.kit.width] : null;
+
+/**
+ * The smallest CSS step that is a whole number of device pixels and that layout holds exactly (1/64 px units): 1 at
+ * DPR 1, 4 at 1.25, 2 at 1.5, 0.5 at 2.
+ */
+export function wholePixelStep(dpr) {
+  for (let units = 1; units <= 64 * 64; units++) if (Number.isInteger(Math.round(units * dpr * 1e6) / 64e6)) return units / 64;
+  throw new Error(`No whole-pixel step at DPR ${dpr}`);
+}
+
+/** The shift that puts a point at the nearest whole device pixel, in steps layout holds exactly. */
+export function wholePixelShift({ x, y }, dpr) {
+  const step = wholePixelStep(dpr);
+  const align = value => Math.round(value / step) * step;
+  return { dx: align(x) - x, dy: align(y) - y, step };
+}
+
+/**
+ * Ruling B6's facts for one capture, asserted and recorded by the tool on every run: whether the computed values are
+ * equal, whether every listed part's rect is equal, and the largest per-channel colour delta over the changed pixels.
+ */
+export const captureFacts = (differences, v138Rects, kitRects, pixels) => {
+  const rects = rectDifferences(v138Rects, kitRects);
+  return { valuesEqual: differences.length === 0, rectsEqual: rects.length === 0, rectDifferences: rects, maxChannelDelta: pixels.maxChannelDelta };
+};
+
+/** The listed parts whose rects (x, y, width, height) differ between the two sides, by name. */
+export function rectDifferences(v138, kit) {
+  const keys = ["x", "y", "width", "height"];
+  return [...new Set([...Object.keys(v138), ...Object.keys(kit)])].filter(part => !v138[part] || !kit[part] ||
+    keys.some(key => v138[part][key] !== kit[part][key]));
+}
 
 /** Every (width, touch, dpr, scale) profile the options ask for. */
 export function profiles({ widths, dprs, scales, touch }) {
@@ -232,9 +316,10 @@ function pixelMatches(entry, capture) {
   if (typeof entry.pixels !== "object") return true;
   const pin = entry.pixels[profileName(capture.profile)];
   if (!pin) return false;
-  const { v138Size, kitSize, kitSha256, changed } = capture.pixels;
+  const { v138Size, kitSize, kitSha256, changed, maxChannelDelta } = capture.pixels;
   return pin.v138Size === v138Size && pin.kitSize === kitSize &&
-    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed);
+    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) &&
+    (pin.maxChannelDelta === undefined || pin.maxChannelDelta === maxChannelDelta);
 }
 
 /**
@@ -258,6 +343,7 @@ export function judge(captures, allow, statesRun) {
       const difference = {
         part: "crop", property: "pixels", v138: capture.pixels.v138Size, kit: capture.pixels.kitSize, changed: capture.pixels.changed,
         ...(capture.pixels.kitSha256 ? { kitSha256: capture.pixels.kitSha256 } : {}),
+        ...(capture.pixels.maxChannelDelta !== undefined ? { maxChannelDelta: capture.pixels.maxChannelDelta } : {}),
       };
       if (index < 0) capture.unexpected.push(difference);
       else {
@@ -272,7 +358,7 @@ export function judge(captures, allow, statesRun) {
   // pin for a profile this run captured in a state it applies to must match too; one for a profile not run is not
   // exercised.
   const exercised = entry => !entry.state || entry.state === "*" || statesRun.includes(entry.state);
-  const pinned = entry => typeof entry.pixels === "object";
+  const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
   const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry));
   const problems = [];
   if (!captures.length) problems.push("Zero specimens were captured");
@@ -296,7 +382,8 @@ const cell = value => String(value ?? "").replaceAll("|", "\\|").replaceAll("\n"
 /** The matrix a run covered, named so a narrow run is never read as the full Job C matrix (#193 a2.8). */
 export function matrixName(options, states, allStates = states) {
   const same = (a, b) => a.length === b.length && b.every(item => a.includes(item));
-  const full = same(options.widths, WIDTHS) && same(options.dprs, DPRS) && same(options.scales, SCALES) && options.touch &&
+  // A16's 1.15 and 1.3 add to the Job C scales; they do not narrow the run.
+  const full = same(options.widths, WIDTHS) && same(options.dprs, DPRS) && SCALES.every(scale => options.scales.includes(scale)) && options.touch &&
     allStates.length > 0 && same(states, allStates);
   return `widths ${options.widths.join(", ")}; DPR ${options.dprs.join(", ")}; touch ${options.touch ? `yes at ${TOUCH_WIDTH}` : "no"}; ` +
     `scales ${options.scales.join(", ")}; states ${states.join(", ")}; ${full ? "full Job C matrix" : "narrow run, not the full Job C matrix"}`;
@@ -318,7 +405,8 @@ export function summaryMarkdown({ component, options, states, allStates = Object
   for (const c of captures) {
     const unexpected = c.error ? `error: ${c.error}` :
       c.unexpected.map(d => d.property === "pixels" ?
-        `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""})` :
+        `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""}` +
+          `${d.maxChannelDelta !== undefined ? `, max channel delta ${d.maxChannelDelta}` : ""})` :
         `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
     const allowed = (c.allowed ?? []).map(d => `${d.part} ${d.property} (${d.ruling})`).join("; ");
     const values = c.error ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";

@@ -150,8 +150,33 @@ driven state. Both run in the `visual.mjs` environment, with the real `fonts/fon
 whose first family is not a `fonts/fonts.css` face reads `system font (<family>)`, which is always a difference. A
 blocked or failed request, or an HTTP error, on either side fails that capture. It compares the
 computed values of the listed parts and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
-plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1 or 2. The summary's first line names
-the widths, DPRs, touch, scales and states run, and says whether that is the full Job C matrix or a narrow run.
+plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1, 1.15, 1.3 or 2 (the reader's text
+size; ruling A16 adds 1.15 and 1.3 to the Job C scales). The summary's first line names the widths, DPRs, touch,
+scales and states run, and says whether that is the full Job C matrix (every Job C scale, with or without 1.15 and
+1.3) or a narrow run.
+
+A description may also use these options; without them a run is the same as before:
+
+- a state's `props`, a plain object merged over `kit.props` for that state only (for example J3Field's Invalid
+  `{ error: "…" }` or a Disabled `{ disabled: true }`). Values in `kit.copy` still come from v1.38 and win; a state
+  prop that is also a copy name is refused.
+- `kit.width`, `container` or `specimen`: the kit holder takes, per capture, the measured width of the v1.38
+  specimen's parent content box or of the specimen's own margin box (where it stretches), and lays the component out
+  as the States card does (one `minmax(0, 1fr)` grid column, items at the start). By A15 the container width is
+  page layout, so the kit takes the same width. `values.json` records both v1.38 widths (`v138.widths`) and the
+  holder's given and measured width (`kit.holder`).
+- a state's `target`, a listed part name or `{ v138, kit }`: the pointer, Tab or held button drives that part
+  instead of the root, and the part must reach the driven state.
+
+Every run also does three things on its own. The kit fixture reads reduced motion (`prefers-reduced-motion: reduce`,
+the `visual.mjs` environment) with near-zero transitions (0.01 ms, no delay), so a capture never catches a
+mid-transition frame; `kit.holder` records both. The v1.38 specimen is moved to the nearest whole device pixel by a
+relative offset on its nearest ancestor that is already `position: relative` (the States card is), which moves only
+paint, and the kit root is placed at the same point, so the same content cannot rasterise differently by sub-pixel
+position; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
+capture records `facts` in `values.json` and `summary.json`: whether the computed values are equal, whether every
+listed part's rect is equal (`rectDifferences` names the others), and `maxChannelDelta`, the largest per-channel
+colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255.
 
 By ruling A15, rules scoped to docs-page containers (`.usage-spec`, `.state-render`, `.demo-view`, `.thumb-set`,
 `.state-render.hold-*`) are page layout and state simulation and never define a component. A description renders the
@@ -163,10 +188,12 @@ description is refused otherwise:
 
 - a value entry has `part`, `property` and the exact `v138` and `kit` values, optionally scoped by `state`, `width`,
   `dpr`, `scale` or `touch`;
-- a pixel entry has `pixels`, a map from each profile name it rules on (such as `w1440-dpr1-s1`) to that profile's
-  exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, or the exact `changed` count.
+- a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
+  `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
+  needs; the exact `changed` count and `maxChannelDelta` are optional extra pins. Its `width`, `dpr`, `scale` or
+  `touch` scope may not contradict its own pin names.
 
-Any other value, crop size, kit image or count, or a profile the entry does not pin, fails. A stale allowance
+Any other value, crop size, kit image, count or channel delta, or a profile the entry does not pin, fails. A stale allowance
 (including a pinned profile that ran without a difference), a missing specimen or zero captures fail; a pin for a
 profile the run did not capture is not exercised. The summary prints each unexpected crop's kit SHA-256 to pin.
 `--break-kit-border` widens the kit border by 1 px to show a failure. The v1.38, kit and diff PNGs, `values.json`

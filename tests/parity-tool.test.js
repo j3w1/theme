@@ -6,8 +6,9 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
-  checkOutput, compareValues, judge, loadComponent, parseArgs, profileName, profiles, readReference, Refusal,
-  REFERENCE_SHA256, summaryMarkdown, validateComponent,
+  captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
+  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, wholePixelShift,
+  wholePixelStep,
 } from "../scripts/tooling/parity-lib.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
@@ -231,4 +232,162 @@ test("the summary's first line names the matrix run; system fonts are a value di
   assert.deepEqual(compareValues({ root: { "font-face": "system font (Arial)" } }, { root: { "font-face": "system font (Arial)" } }),
     [{ part: "root", property: "font-face", v138: "system font (Arial)", kit: "system font (Arial)" }]);
   assert.deepEqual(compareValues({ root: { "font-face": "Hack Nerd Font" } }, { root: { "font-face": "Hack Nerd Font" } }), []);
+});
+
+// Issue #214: additions to the parity tool. Each test below covers one addition and fails without it.
+const field = () => ({
+  id: "j3field", route: "/components/j3field/", v138: { hash: "j3field" },
+  kit: {
+    fixture: "/tests/browser/parity.ts", component: "J3Field", props: { id: "parity-field" },
+    copy: { label: { part: "label", text: true }, hint: { part: "message", text: true } },
+  },
+  parts: { root: ":scope", label: ":scope > .j3-field-head > label", message: ":scope > :last-child" },
+  states: {
+    help: { inventory: "With help", drive: "rest", v138: "#a", kit: "#parity-field" },
+    invalid: { inventory: "Invalid", drive: "rest", v138: "#b", kit: "#parity-field", props: { error: "Name is required" } },
+    disabled: { inventory: "Disabled (38%)", drive: "rest", v138: "#c", kit: "#parity-field", props: { disabled: true } },
+  },
+  allow: [],
+});
+const pin = (extra = {}) => ({ v138Size: "168x128", kitSize: "168x128", kitSha256: "e".repeat(64), ...extra });
+
+test("a state's own kit props merge over kit.props for that state only; copied values keep their names (#214)", () => {
+  const spec = field();
+  validateComponent(spec, "j3field");
+  const copied = { label: "Name", hint: "Shown on invoices" };
+  assert.deepEqual(kitProps(spec, spec.states.invalid, copied), { id: "parity-field", error: "Name is required", label: "Name", hint: "Shown on invoices" });
+  assert.deepEqual(kitProps(spec, spec.states.disabled, copied), { id: "parity-field", disabled: true, label: "Name", hint: "Shown on invoices" });
+  assert.deepEqual(kitProps(spec, spec.states.help, copied), { id: "parity-field", label: "Name", hint: "Shown on invoices" });
+  // A state prop overrides kit.props for that state.
+  assert.deepEqual(kitProps(spec, { props: { id: "other" } }), { id: "other" });
+  for (const props of [null, [], "error", 3, new Map(), new (class Props {})()]) {
+    const broken = field();
+    broken.states.invalid.props = props;
+    assert.throws(() => validateComponent(broken, "j3field"), /state invalid props must be a plain object/, String(props));
+  }
+  // A prop the description also copies from v1.38 is refused rather than silently overridden.
+  const clash = field();
+  clash.states.help.props = { hint: "set by hand" };
+  assert.throws(() => validateComponent(clash, "j3field"), /state help props hint are copied from v1.38 too/);
+});
+
+test("kit.width gives the kit holder the v1.38 container or specimen width measured in that capture (#214)", () => {
+  const widths = { container: 234, specimen: 227.328125 };
+  assert.equal(holderWidth(field(), widths), null);
+  for (const mode of ["container", "specimen"]) {
+    const spec = field();
+    spec.kit.width = mode;
+    validateComponent(spec, "j3field");
+    assert.equal(holderWidth(spec, widths), widths[mode]);
+  }
+  for (const width of ["auto", "fit-content", 234, null, true]) {
+    const spec = field();
+    spec.kit.width = width;
+    assert.throws(() => validateComponent(spec, "j3field"), /kit.width must be one of container, specimen/, String(width));
+  }
+});
+
+test("pixel pins are strict: no null or empty pixels, no scope that contradicts a pin, kitSha256 in every pin (#214, #193 a4)", async () => {
+  const thumbnail = await loadComponent("j3thumbnail");
+  const refused = (allow, message) => {
+    const spec = { ...structuredClone(thumbnail), allow };
+    assert.throws(() => validateComponent(spec, "j3thumbnail"), message, JSON.stringify(allow));
+  };
+  const accepted = allow => validateComponent({ ...structuredClone(thumbnail), allow }, "j3thumbnail");
+  const value = { ruling: "x", part: "root", property: "width", v138: 160, kit: 72 };
+  for (const pixels of [null, undefined, [], [pin()], "w1440-dpr1-s1", 1]) {
+    refused([{ ...value, pixels }], /mixes pixels with a value/);
+    refused([{ ruling: "x", state: "rest", pixels }], /pixels must map each profile name/);
+  }
+  refused([{ ruling: "x", state: "rest", pixels: new Map([["w1440-dpr1-s1", pin()]]) }], /pixels must map each profile name/);
+  // A scope its own pins contradict.
+  refused([{ ruling: "x", touch: true, pixels: { "w1440-dpr1-s1": pin() } }], /pixels w1440-dpr1-s1 contradicts its touch true/);
+  refused([{ ruling: "x", touch: false, pixels: { "w412-touch-dpr1-s1": pin() } }], /contradicts its touch false/);
+  refused([{ ruling: "x", width: 1280, pixels: { "w1440-dpr1-s1": pin() } }], /contradicts its width 1280/);
+  refused([{ ruling: "x", width: "1440", pixels: { "w1440-dpr1-s1": pin() } }], /contradicts its width 1440/);
+  refused([{ ruling: "x", dpr: 2, pixels: { "w1440-dpr1-s1": pin(), "w1440-dpr2-s1": pin() } }], /pixels w1440-dpr1-s1 contradicts its dpr 2/);
+  refused([{ ruling: "x", scale: 2, pixels: { "w1440-dpr1-s1": pin() } }], /contradicts its scale 2/);
+  accepted([{ ruling: "x", state: "hover", touch: false, width: 1440, dpr: 1, scale: 1, pixels: { "w1440-dpr1-s1": pin() } }]);
+  // The changed count alone no longer pins a crop; it stays as an extra pin beside the SHA-256.
+  refused([{ ruling: "x", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "80x62", changed: 3 } } }], /needs kitSha256/);
+  accepted([{ ruling: "x", state: "rest", pixels: { "w1440-dpr1-s1": pin({ changed: 3 }) } }]);
+  // judge no longer throws on a null pixels key that reached it without validation: the entry is stale (#193 a4.1).
+  assert.deepEqual(judge([capture("rest", [])], [{ ruling: "x", state: "rest", pixels: null }], ["rest"]).problems,
+    ['Stale allow-list entry: "x" matched no difference']);
+});
+
+test("the kit holder reads reduced motion with near-zero transitions, and a state may drive a listed part (#214, C2-04)", () => {
+  assert.match(KIT_MOTION_CSS, /^@media \(prefers-reduced-motion: reduce\) \{/);
+  assert.match(KIT_MOTION_CSS, /#parity \*, #parity \*::before, #parity \*::after \{/);
+  const duration = /transition-duration: ([\d.]+)(ms|s) !important/.exec(KIT_MOTION_CSS);
+  assert.ok(duration, KIT_MOTION_CSS);
+  const ms = Number(duration[1]) * (duration[2] === "s" ? 1000 : 1);
+  assert.ok(ms > 0 && ms <= 0.01, `transition-duration ${ms} ms is not near zero`);
+  assert.match(KIT_MOTION_CSS, /transition-delay: 0s !important/);
+  // A drive target names a listed part, for both sides or per side; without one the root is driven.
+  const spec = field();
+  assert.equal(targetOf(spec.states.help, "kit"), "root");
+  spec.states.help.drive = "hover";
+  spec.states.help.target = "label";
+  validateComponent(spec, "j3field");
+  assert.deepEqual(["v138", "kit"].map(side => targetOf(spec.states.help, side)), ["label", "label"]);
+  spec.states.help.target = { kit: "message" };
+  validateComponent(spec, "j3field");
+  assert.deepEqual(["v138", "kit"].map(side => targetOf(spec.states.help, side)), ["root", "message"]);
+  for (const target of ["handle", { kit: "handle" }, { both: "label" }, {}, [], null, 1]) {
+    const broken = field();
+    broken.states.help.target = target;
+    assert.throws(() => validateComponent(broken, "j3field"), /state help target must name a listed part/, JSON.stringify(target));
+  }
+});
+
+test("whole-pixel placement moves a point to a whole device pixel by a step layout holds exactly (#214)", () => {
+  assert.deepEqual(DPRS.map(wholePixelStep), [1, 4, 2, 0.5]);
+  // J3Thumbnail at text scale 2, DPR 1: the specimen sat at y 405.28.
+  assert.deepEqual(wholePixelShift({ x: 640, y: 405.28125 }, 1), { dx: 0, dy: -0.28125, step: 1 });
+  for (const dpr of DPRS) {
+    for (const point of [{ x: 0, y: 0 }, { x: 12.5, y: 405.28125 }, { x: 701.796875, y: 333.015625 }, { x: 99.984375, y: 1.5 }]) {
+      const { dx, dy, step } = wholePixelShift(point, dpr);
+      for (const [from, by] of [[point.x, dx], [point.y, dy]]) {
+        assert.ok(Math.abs(by) <= step / 2, `${by} at DPR ${dpr}`);
+        assert.ok(Number.isInteger((from + by) * dpr), `${from} + ${by} at DPR ${dpr}`);
+        assert.ok(Number.isInteger(by * 64), `${by} is not in 1/64 px layout units`);
+      }
+    }
+  }
+});
+
+test("--scale also takes A16's 1.15 and 1.3, which add to the Job C matrix and may be pinned (#214)", async () => {
+  const base = ["--v138", "a", "--out", "o", "--component", "j3thumbnail"];
+  assert.deepEqual(parseArgs([...base, "--scale", "0.8,1,1.15,1.3,2"]).scales, [0.8, 1, 1.15, 1.3, 2]);
+  assert.throws(() => parseArgs([...base, "--scale", "1.2"]), /--scale 1.2 is not one of 0.8, 1, 1.15, 1.3, 2/);
+  const full = parseArgs([...base, "--widths", "1440,1280,1024,412,1600", "--dpr", "1,1.25,1.5,2", "--scale", "0.8,1,1.15,1.3,2", "--touch"]);
+  assert.match(matrixName(full, ["rest"]), /full Job C matrix/);
+  assert.match(matrixName({ ...full, scales: [1.15, 1.3] }, ["rest"]), /narrow run/);
+  assert.deepEqual(profiles({ widths: [1440], dprs: [1], scales: [1.15, 1.3], touch: false }).map(profileName), ["w1440-dpr1-s1.15", "w1440-dpr1-s1.3"]);
+  const thumbnail = await loadComponent("j3thumbnail");
+  validateComponent({ ...structuredClone(thumbnail), allow: [{ ruling: "x", scale: 1.15, pixels: { "w412-touch-dpr1.5-s1.15": pin() } }] }, "j3thumbnail");
+});
+
+test("every capture records B6's facts, and a pixel pin may pin the largest channel delta exactly (#214)", async () => {
+  const rect = (x, y) => ({ x, y, width: 160, height: 120 });
+  assert.deepEqual(captureFacts([], { root: rect(10, 20) }, { root: rect(10, 20) }, { changed: 0, maxChannelDelta: 0 }),
+    { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 });
+  assert.deepEqual(captureFacts([width(160, 72)], { root: rect(10, 20), image: rect(11, 21) }, { root: rect(10, 20.5) }, { changed: 9, maxChannelDelta: 3 }),
+    { valuesEqual: false, rectsEqual: false, rectDifferences: ["root", "image"], maxChannelDelta: 3 });
+  const noise = sha => ({ ...shot("rest", 148, { sha, v138Size: "168x128", kitSize: "168x128", scale: 2 }) });
+  const at = delta => { const c = noise("f".repeat(64)); c.pixels.maxChannelDelta = delta; return c; };
+  const allow = [{ ruling: "B6", state: "rest", pixels: { "w1440-dpr1-s2": pin({ kitSha256: "f".repeat(64), maxChannelDelta: 3 }) } }];
+  validateComponent({ ...structuredClone(await loadComponent("j3thumbnail")), allow }, "j3thumbnail");
+  assert.equal(judge([at(3)], allow, ["rest"]).pass, true);
+  const louder = at(4);
+  assert.equal(judge([louder], allow, ["rest"]).pass, false);
+  assert.equal(louder.unexpected[0].maxChannelDelta, 4);
+  assert.match(summaryMarkdown({ component: { kit: { component: "J3Thumbnail" }, route: "/r/", v138: { hash: "h" }, states: {} },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3thumbnail"]), states: ["rest"], captures: [louder],
+    verdict: { pass: false, problems: [] } }), /max channel delta 4\)/);
+  for (const maxChannelDelta of [0, 256, 1.5, "3"]) {
+    const spec = { ...structuredClone(await loadComponent("j3thumbnail")), allow: [{ ruling: "B6", pixels: { "w1440-dpr1-s2": pin({ maxChannelDelta }) } }] };
+    assert.throws(() => validateComponent(spec, "j3thumbnail"), /maxChannelDelta must be a whole number from 1 to 255/, String(maxChannelDelta));
+  }
 });
