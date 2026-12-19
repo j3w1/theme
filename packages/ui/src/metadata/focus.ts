@@ -48,6 +48,10 @@ export const focusRings = {
   ],
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  J3Page: [
+    { part: "Its scroll area's viewport, when height is set and the content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3PageHeader: [],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

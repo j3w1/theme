@@ -50,6 +50,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3VirtualList: 10 * 1024, // measured 9074 B
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  J3Page: 10 * 1024, // measured 8502 B (includes J3ScrollArea, for height)
+  J3PageHeader: 3 * 1024, // measured 2160 B
 };
 
 const COMPACT_DENSITY = {
@@ -271,6 +273,12 @@ export default defineConfig({
       <J3Popover label="Details" :open="false" @update:open="(open: boolean) => open"><template #trigger="{ toggle, open }"><button type="button" :aria-expanded="open" @click="toggle">Details</button></template><template #default="{ close }"><button type="button" @click="close">Done</button></template></J3Popover>
       <!-- C1 components (C1 coordinator). -->
       <!-- C2 components (C2 coordinator). -->
+      <J3Page title="Batch review" description="5 orders awaiting sign-off" :height="200" role="region" aria-label="Batch review">
+        <template #actions><button type="button">Export</button></template>
+        <p>Order 4471</p>
+        <template #footer><button type="button">Sign off</button></template>
+      </J3Page>
+      <J3PageHeader title="Shipments" :level="2"><template #leading><J3Icon name="incoming" /></template></J3PageHeader>
     </J3Stack>
   </J3Provider>
 </template>
@@ -317,6 +325,8 @@ createApp(App).use(J3w1UI).mount("#app");
     `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3TooltipProps, J3PopoverProps, J3VirtualListProps } from "@j3w1/ui";
 // C1 components: one import type statement each (C1 coordinator).
 // C2 components: one import type statement each (C2 coordinator).
+import type { J3PageProps } from "@j3w1/ui";
+import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -348,6 +358,13 @@ export const popoverProps: J3PopoverProps = { label: "Details", open: undefined,
 export const openText: J3PopoverProps = { open: "yes" };
 // C1 components: props checks (C1 coordinator).
 // C2 components: props checks (C2 coordinator).
+export const pageProps: J3PageProps = { title: "Batch review", description: "5 orders", compact: false, height: "50vh" };
+// @ts-expect-error J3Page height is pixels or a CSS length, never a boolean.
+export const pageHeight: J3PageProps = { height: true };
+export const pageHeaderLevel: J3PageHeaderLevel = 3;
+export const pageHeaderProps: J3PageHeaderProps = { title: "Shipments", description: "8 in transit", level: 2 };
+// @ts-expect-error J3PageHeader draws heading levels 1 to 4.
+export const pageHeaderDeep: J3PageHeaderProps = { level: 5 };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

@@ -5,6 +5,7 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 // C2 components: one import statement each (C2 coordinator).
+import { J3Page, J3PageHeader } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -34,4 +35,7 @@ createApp(() => [
   box("J3Button", h(J3Button, null, () => "Reference")),
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
+  box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
+  box("J3PageHeader", h(J3PageHeader, { title: "Shipments", level: 2 })),
 ]).use(UI).mount(target);

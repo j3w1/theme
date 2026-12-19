@@ -17,6 +17,7 @@ import { virtualListMetadata } from "../../packages/ui/src/metadata/virtual-list
 import { focusRings } from "../../packages/ui/src/metadata/focus.ts";
 // C1 components: metadata imports (C1 coordinator).
 // C2 components: metadata imports (C2 coordinator).
+import { pageHeaderMetadata, pageMetadata } from "../../packages/ui/src/metadata/page.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -93,6 +94,16 @@ const records = [
   },
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  {
+    name: "J3Page", ...pageMetadata,
+    keyboard: "The page adds no tab stop. Its header, content and footer keep their own keyboard behavior and source order. With height set, the scroll area's viewport becomes one tab stop once its content scrolls.",
+    accessibility: "Renders a main landmark, so use one page per document; to show a page inside another page, pass role=\"region\" with a name, or use a panel. A title, or an actions slot, draws a J3PageHeader with the page's one level 1 heading and the description under it; the header slot replaces that header. v1.38 values: a one-column grid with 16 px padding and a 16 px gap between header, content and footer (v5.size.space-lg); text 13 px on 18 px in v5 text; long words wrap anywhere instead of widening the page. The footer slot is a row ending at the right edge, 8 px between items, with a 1 px v5 line above and 8 px padding over it. height (pixels, or a CSS length as a string) fixes the content's height and scrolls it in a J3ScrollArea named by the title; it has no scrollKey, so it keeps no scroll position. compact is accepted as in v1.38 and changes nothing on a page. On touch the column may shrink to the page width. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3PageHeader", ...pageHeaderMetadata,
+    keyboard: "The header adds no tab stop. The leading slot, the title and the actions keep their own keyboard behavior in source order.",
+    accessibility: "A header element with the title as a heading, level 1 by default; choose 2 to 4 from the surrounding document (any other value falls back to 1). Inside a page, section or article it is not a landmark; placed directly in the document body the browser exposes it as a banner. The default slot replaces the title text inside the heading; the description is a small line under it. v1.38 values: a wrapping row at least 28 px tall (the compact row height) with 8 px gaps; the title in v5 heading, bold, line height 1.3, 22, 18, 15 or 13 px for levels 1 to 4; the description 11 px on 16 px; the actions at the row's end, 11.5 px at 1.5, wrapping below the title on a narrow row. A level 2 title takes the row's free width and the header adds 8 px below it. Selection follows the provider and defaults to on for content.",
+  },
 ];
 
 const twinPath = (id) => `exports/ui/components/${id}.md`;
