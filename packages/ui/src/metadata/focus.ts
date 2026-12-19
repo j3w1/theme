@@ -1,5 +1,5 @@
 /**
- * Where each C0 component draws its keyboard focus ring (spec focus.ring). A C0 component's own ring is 1 px solid
+ * Where each component draws its keyboard focus ring (spec focus.ring). A component's own ring is 1 px solid
  * v5 focus red (--color-v5-focus), shown on keyboard focus only, never after a mouse click; a part built from
  * another component draws that component's ring. The offset is in pixels: positive outside the part's border box,
  * negative inside it.
@@ -46,6 +46,8 @@ export const focusRings = {
   J3VirtualList: [
     { part: "Its scroll area's viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
+  // C1 components (C1 coordinator).
+  // C2 components (C2 coordinator).
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
-export type J3C0Component = keyof typeof focusRings;
+export type J3FocusTableComponent = keyof typeof focusRings;

@@ -13,7 +13,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [Compact spec](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/theme.compact.md): approved values, state rules, ten component briefs
 - [Component catalogue](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components.json)
 - [Component API](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/api.md)
-- [C0 focus rings](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/focus.md): where each C0 component draws its keyboard focus ring
+- [Focus rings](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/focus.md): where each component draws its keyboard focus ring
 - [Default token roles](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/token-tables/default.md)
 - [Full component reference](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/llms-full.txt)
 
