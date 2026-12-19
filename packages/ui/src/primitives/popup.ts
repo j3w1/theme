@@ -111,15 +111,21 @@ export function popupFocus(panel: HTMLElement) {
  * Keeps a press that began on the scrim from reaching anything once the scrim has left the page: the panel goes at the
  * end of its leave fade, and a finger still down then would give its pointerup and click to whatever is under it. One
  * capture listener on the document, which every composed event passes before any shadow root, stops that pointer's
- * pointerup, click and the dblclick a double tap ends with while the scrim is gone. It goes in the task after the click
- * (the dblclick comes in the same task), with the pointercancel, a later press (of this pointer, or of any once this
- * one is up), or a second after the pointerup, so it never eats an unrelated click. Events a script makes are not
+ * pointerup, click and, once that click has come, the dblclick a double tap ends with, while the scrim is gone. Other
+ * pointers' events carry their own pointerId and pass, so a second finger or a mouse used meanwhile is not touched,
+ * and its press does not end the guard: a second finger landing as this one lifts comes before this one's click. The
+ * guard goes in the task after the click (the dblclick comes in the same task), with this pointer's pointercancel or
+ * next press, or a second after its pointerup, so it never eats an unrelated click. Events a script makes are not
  * the finger's and pass.
  */
 function hold(scrim: HTMLElement, id: number) {
   const doc = scrim.ownerDocument;
   const types = ["pointerdown", "pointerup", "pointercancel", "click", "dblclick"];
   let up = false;
+  let clicked = false;
+  // Once another pointer has gone down after this one lifted, an event with no pointerId (an older browser's click)
+  // may be that pointer's, so it passes.
+  let other = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const release = () => {
     clearTimeout(timer);
@@ -127,19 +133,21 @@ function hold(scrim: HTMLElement, id: number) {
   };
   function guard(event: Event) {
     if (!event.isTrusted) return;
-    // A click with no pointerId (an older browser, or a dblclick) is taken as this press's.
     const pointer = (event as PointerEvent).pointerId;
     if (event.type === "pointerdown") {
-      if (up || pointer === id) release();
+      if (pointer === id) release();
+      else if (up) other = true;
       return;
     }
-    if (pointer !== undefined && pointer !== id) return;
+    // A dblclick has no pointerId: it is this press's only right after this press's click.
+    if (event.type === "dblclick" ? !clicked : pointer === undefined ? other : pointer !== id) return;
     if (!scrim.isConnected) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
     if (event.type === "pointercancel") release();
     else if (event.type === "click") {
+      clicked = true;
       clearTimeout(timer);
       timer = setTimeout(release);
     } else if (event.type === "pointerup" && !up) {

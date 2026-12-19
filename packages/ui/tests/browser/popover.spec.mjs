@@ -965,7 +965,7 @@ test.describe("touch", () => {
   test("A separate tap right after a press that outlasted the fading dim works, and no listener is left behind", verification({
     component: "j3popover", category: "keyboard",
     states: ["open-trigger", "closed-trigger"], variants: ["sheet"],
-    note: "Chromium mobile emulation (hasTouch, isMobile) with real CDP touches: 100 ms after Escape a 120 ms touch on the fading dim over another J3Popover's trigger, kept down until the panel has gone, outlasts the leave fade (lengthened to 400 ms on this popover) and reaches nothing; a 30 ms tap on that trigger straight after gets its pointerdown, pointerup and click and opens its popover. The document's and the window's event listeners, read through CDP DOMDebugger.getEventListeners, are the same before the sheet opened and after both popovers have closed. Not a real device.",
+    note: "Chromium mobile emulation (hasTouch, isMobile) with real CDP touches: 100 ms after Escape a 120 ms touch on the fading dim over another J3Popover's trigger, kept down until the panel has gone, outlasts the leave fade (lengthened to 400 ms on this popover) and reaches nothing; a 30 ms tap on that trigger straight after gets its pointerdown, pointerup and click and opens its popover (Chrome also pairs it with the stopped press as a double tap and gives it a dblclick, which belongs to the page, as that tap began there). The document's and the window's event listeners, read through CDP DOMDebugger.getEventListeners, are the same before the sheet opened and after both popovers have closed. Not a real device.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const trigger = triggerOf(root, "look");
@@ -998,6 +998,87 @@ test.describe("touch", () => {
     await page.waitForTimeout(400);
     expect(await listenersOf(cdp)).toEqual(before);
     await cdp.detach();
+  });
+
+  test("A second finger that lands as a press on the gone dim lifts does not let that press's click through", verification({
+    component: "j3popover", category: "keyboard",
+    states: ["open-trigger", "closed-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile) with real CDP touches: 100 ms after Escape a touch goes down on the fading dim over another J3Popover's trigger and stays down until the panel has gone (the leave fade lengthened to 400 ms on this popover). It lifts in the same CDP batch as a second finger's touch on the input beside it, so the second finger's pointerdown comes before the first finger's click (with the guard that ended on any later press, 19 of 20 runs let the click through). The trigger under the first finger gets no pointerdown, pointerup, mousedown, mouseup, click or dblclick and its popover stays closed; the second finger's own touch reaches the input. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    const other = root.locator("#frameless-trigger");
+    await listen(other, "otherEvents");
+    await listen(root.locator("#elsewhere"), "elsewhereEvents");
+    // Only for window.pressTargets, the target of every pointerdown in the page.
+    await hear(root.locator("#look"), "lookEvents");
+    await slowFade(root.locator("#look"));
+    await trigger.tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    const under = await pointOn(page, "#frameless-trigger");
+    const beside = await pointOn(page, "#elsewhere");
+    const cdp = await page.context().newCDPSession(page);
+    await page.evaluate(() => { window.otherEvents = []; window.elsewhereEvents = []; window.pressTargets = []; });
+    const up = await escapeKey(cdp);
+    await wait(100);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...under, id: 0 }] });
+    await expect(panel).toHaveCount(0);
+    await Promise.all([
+      cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }),
+      cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...beside, id: 1 }] }),
+    ]);
+    await wait(30);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await up();
+    await cdp.detach();
+    await page.waitForTimeout(400);
+    // The first press began on the fading scrim, the second on the input.
+    expect(await page.evaluate(() => window.pressTargets)).toEqual(["j3-popover-scrim", await root.locator("#elsewhere").evaluate(el => el.className)]);
+    expect(await page.evaluate(() => window.otherEvents)).toEqual([]);
+    await expect(other).toHaveAttribute("aria-expanded", "false");
+    await expect(panelOf(root, "frameless")).toHaveCount(0);
+    expect(await page.evaluate(() => window.elsewhereEvents)).toContain("pointerdown");
+  });
+
+  test("A mouse double-click elsewhere while a finger rests on the gone dim keeps its dblclick", verification({
+    component: "j3popover", category: "keyboard",
+    states: ["closed-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile): 100 ms after Escape a CDP touch goes down on the fading dim and stays down after the panel has gone (the leave fade lengthened to 400 ms on this popover); meanwhile the mouse double-clicks the input elsewhere on the page, which gets its pointerdown, click and dblclick as without the sheet. Then the finger lifts and its own pointerup and click reach nothing. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    const other = root.locator("#frameless-trigger");
+    await listen(other, "otherEvents");
+    await listen(root.locator("#elsewhere"), "elsewhereEvents");
+    // Only for window.pressTargets, the target of every pointerdown in the page.
+    await hear(root.locator("#look"), "lookEvents");
+    await slowFade(root.locator("#look"));
+    await trigger.tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    const under = await pointOn(page, "#frameless-trigger");
+    const beside = await pointOn(page, "#elsewhere");
+    const cdp = await page.context().newCDPSession(page);
+    await page.evaluate(() => { window.otherEvents = []; window.elsewhereEvents = []; window.pressTargets = []; });
+    const up = await escapeKey(cdp);
+    await wait(100);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...under, id: 0 }] });
+    await expect(panel).toHaveCount(0);
+    await page.mouse.dblclick(beside.x, beside.y);
+    await page.waitForTimeout(100);
+    const heard = await page.evaluate(() => window.elsewhereEvents);
+    expect(heard.filter(type => type === "click")).toEqual(["click", "click"]);
+    expect(heard.filter(type => type === "dblclick")).toEqual(["dblclick"]);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await up();
+    await cdp.detach();
+    await page.waitForTimeout(400);
+    expect((await page.evaluate(() => window.pressTargets))[0]).toEqual("j3-popover-scrim");
+    expect(await page.evaluate(() => window.otherEvents)).toEqual([]);
+    await expect(other).toHaveAttribute("aria-expanded", "false");
   });
 
   test("On a coarse pointer the sheet's own close and a tap on its dim return focus to a checkbox anchor", verification({
