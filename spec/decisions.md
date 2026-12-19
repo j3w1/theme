@@ -61,6 +61,8 @@ ordered by topic.
 | D-052 | Theme 5.0 scrollbar thumb roles | accepted | 2026-12-19 | owner (j3w1, D55 and decision 236 v1.38 final look) |
 | D-053 | Theme 5.0 keycap colours | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-055 | Theme 5.0 backdrop role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-057 | Theme 5.0 skeleton colour role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-058 | Theme 5.0 title line role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -71,6 +73,7 @@ ordered by topic.
 | D-037 | Display and title type sizes | accepted | 2026-10-14 | owner (G2 authority review) |
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
+| D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Interaction and components
 
@@ -1315,5 +1318,82 @@ Analyst's value census v4 (`VALUE-CENSUS-v4.md`, sha256
 `daab46aff57bf6151d16ccece2ba0128f77904fe9932c7132f3184438f779047`).
 Rejected: using `color.surface.backdrop`, which is only proposed (D-008), and
 keeping the 60% literal, which would keep the two dims.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-057 Theme 5.0 skeleton colour role
+
+**Decision.** Add one v5 colour role, `color.v5.skeleton` = `#160b0b`: the
+base colour of every skeleton line and shape (J3Skeleton, the J3Card loading
+state, table skeleton rows). The sweep band's peak uses the existing
+`color.v5.track` (`#241414`, D-048). No other value changes. A skeleton is a
+decorative loading placeholder; the loading state is conveyed by `aria-busy`
+and the accessible name, so the role is exempt from the 3:1 non-text floor.
+For reference it measures `1.09:1` on `#000000`, and it carries a waiver in
+`spec/contrast.json` naming `color.v5.skeleton`.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). The frozen
+v1.38 build draws every skeleton line on `#160b0b` with a `#241414` sweep
+(`design/build/v138/foundations.css` lines 786-787; measured rgb(22,11,11) on
+the v1.38 card page). No approved v5 role had `#160b0b`. J3Card (C2) and
+J3Skeleton (C3) both need it, so one role serves both. It is row 92 of the
+Analyst's value census v6 (`VALUE-CENSUS-v6.md`, sha256
+`ca915a329e9a913fd0f0c5fea4ea1ecf8c5aa90e5824cdb355a68bda9defb2ae`).
+Rejected: substituting `color.v5.track` for the base, which would remove the
+visible sweep, and deferring J3Card's skeleton to C3, which would leave a C2
+inventory state undrawn.
+
+## D-056 Theme 5.0 text sizes in rem
+
+**Decision.** The ten v5 font-size tokens change unit from px to rem, value =
+approved px / 16, with no change in pixels at the browser default:
+`v5.type.font-ui` 11.5px -> 0.71875rem; `font-caption` 11px -> 0.6875rem;
+`font-panel`, `font-reading` and `font-h4` 13px -> 0.8125rem; `font-lead`
+14px -> 0.875rem; `font-h3` 15px -> 0.9375rem; `font-h2` 18px -> 1.125rem;
+`font-h1` 22px -> 1.375rem; `font-inline` 12.6px -> 0.7875rem. Leading tokens
+stay unitless. Every other font-size or text line-height in `@j3w1/ui` CSS is
+also written in rem, as px / 16. `@j3w1/ui` never sets `html` or `:root`
+font-size. Borders, hairlines, focus rings, icons, sprites, spacing and
+control heights stay px (spec `mobile.text-scaling`, decision 223), except
+where the text-scale check measures drift. Ports are unchanged: their outputs
+stay in px and the port dist files are byte-identical (the same proof as
+D-051).
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). v1.38 sets the
+root to 81.25% (`design/docs-site-v1.38.html` lines 5139 and 5140, "Relative
+type preserves default sizes while respecting the reader's chosen root size")
+and sizes text in rem. Its text follows the reader's text size: J3Kbd's legend
+is 8.8 px at 0.8 and 22 px at 2, where px tokens stay at 11 px. rem against
+the 16 px default reproduces that exactly without changing the host page's
+root. Job C's done-when requires text-scale parity at 0.8 to 2. Rejected:
+keeping px (fails parity and ignores the reader's text size); copying the
+81.25% root into the kit (a UI kit must not restyle the host's root, and a
+host using its own root would get double scaling).
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-058 Theme 5.0 title line role
+
+**Decision.** Add one v5 colour role, `color.v5.title-line` = `#7d1310`: the
+colour of every title line (spec rule `line.title`), meaning sections, dialog
+and drawer titles, card and panel headers and the level-2 `J3PageHeader`. The
+line is one device pixel thick, across the full content width. No other value
+changes. It is a decorative structural line, exempt from the 3:1 non-text
+floor (frozen spec v2: decorative and structural lines are exempt); for
+reference it measures `1.97:1` on `#000000`, and its waiver in
+`spec/contrast.json` names `color.v5.title-line`. Titles carry their meaning
+through text and heading level, never through the line.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). The frozen
+v1.38 build draws the title line in `#7d1310`
+(`design/build/v138/foundations.css` lines 26-68,
+`.j3-page-head:has(>div>h2)::after`, one device pixel through scaleY .5 at
+2 dppx and .3334 at 3 dppx), and the frozen spec's `line.title` names the same
+value. `color.v5.primary` has the same hex but means the primary button fill.
+Sharing it would tie title lines to button colour changes, and the other
+`#7d1310` roles are code and terminal colours. The value is row 82 of the
+Analyst's value census v6 (`VALUE-CENSUS-v6.md`, sha256
+`ca915a329e9a913fd0f0c5fea4ea1ecf8c5aa90e5824cdb355a68bda9defb2ae`).
+Rejected: reusing `color.v5.primary`, for the reason above.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).

@@ -2431,6 +2431,48 @@
           }
         }
       },
+      "skeleton": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0863,
+            0.0431,
+            0.0431
+          ],
+          "alpha": 1,
+          "hex": "#160b0b"
+        },
+        "$description": "Theme 5.0 colour role skeleton: the base of every skeleton line and shape (J3Skeleton, the J3Card loading state, table skeleton rows), a decorative loading placeholder exempt from the 3:1 non-text floor because aria-busy and the accessible name carry the state (1.09:1 on #000000; D-057).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-057"
+            }
+          }
+        }
+      },
+      "title-line": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4902,
+            0.0745,
+            0.0627
+          ],
+          "alpha": 1,
+          "hex": "#7d1310"
+        },
+        "$description": "Theme 5.0 colour role title-line: every title line (spec rule line.title), meaning sections, dialog and drawer titles, card and panel headers and the level-2 J3PageHeader, one device pixel across the full content width; a decorative structural line exempt from the 3:1 non-text floor because text and heading level carry the title (1.97:1 on #000000; D-058).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-058"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",
