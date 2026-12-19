@@ -222,7 +222,7 @@ test.describe("touch", () => {
   }, [x, from, to, steps]);
 
   test("a swipe latched to an area at its end is handed on to the page", verification({
-    component: "j3scrollarea", category: "keyboard-pointer",
+    component: "j3scrollarea", category: "reflow",
     states: ["touch", "at-end", "hand-on"], variants: ["default"],
     note: "Chromium mobile emulation; untrusted TouchEvents on the real component model the latched swipe that moves nothing (the touch trap ruling), since a real latch under load is not reproducible headless. Reduced motion, so no release glide. Not a real device.",
   }), async ({ page }) => {
@@ -240,7 +240,7 @@ test.describe("touch", () => {
   });
 
   test("a swipe that pulls back from the end scrolls the area itself and is not handed on", verification({
-    component: "j3scrollarea", category: "keyboard-pointer",
+    component: "j3scrollarea", category: "reflow",
     states: ["touch", "at-end"], variants: ["default"],
     note: "Chromium mobile emulation with CDP touch events: from the end, a swipe toward the start moves the area natively; the page stays put. Not a real device.",
   }), async ({ page }) => {
@@ -276,7 +276,7 @@ test("the both-axes mode draws both gutters and leaves no blank strips in forced
 });
 
 test("the wheel over the gutter scrolls the area, not the page", verification({
-  component: "j3scrollarea", category: "keyboard-pointer",
+  component: "j3scrollarea", category: "reflow",
   states: ["gutter-wheel"], variants: ["default"],
   note: "Chromium mouse wheel over the 12 px gutter of a 300 px area.",
 }), async ({ page }) => {
@@ -290,7 +290,7 @@ test("the wheel over the gutter scrolls the area, not the page", verification({
 });
 
 test("a thumb drag that loses pointer capture keeps the position it reached", verification({
-  component: "j3scrollarea", category: "keyboard-pointer",
+  component: "j3scrollarea", category: "appearance",
   states: ["dragging", "capture-lost"], variants: ["default"],
   note: "Chromium mouse drag on the thumb; lostpointercapture dispatched mid-drag, as when the page takes the pointer.",
 }), async ({ page }) => {
