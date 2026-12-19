@@ -2485,6 +2485,18 @@
           }
         }
       },
+      "strip": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role strip aliasing ramp step wine-100: the fill of a header strip on a block, first the J3Prose fenced-code title bar; its own role, separate from color.v5.hover (the pointer lift) at the same hex, so the two can change separately; label text color.v5.subtle on it is 5.85:1 and passes (D-060).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-060"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",
