@@ -98,7 +98,7 @@ portability:
     - Qt QSpinBox or QDoubleSpinBox stylesheet with the up and down subcontrols.
     - "Terminal UI: digits in a box; + and − keys step; the unit in dim text."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [text-field, field, range, search-field]
+related: [text-field, range, search-field]
 specimens: [settings-panel, admin-form]
 keywords: [number, numeric, stepper, spinbutton, unit, increment, input]
 sources: [j3w1-web]

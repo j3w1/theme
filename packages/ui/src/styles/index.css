@@ -53,6 +53,9 @@
   :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area, .j3-kbd, .j3-match-text, .j3-status, .j3-thumbnail, .j3-tooltip-tip, .j3-popover-panel)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area, .j3-kbd, .j3-match-text, .j3-status, .j3-thumbnail, .j3-tooltip-tip, .j3-popover-panel)[data-j3-selectable="all"]) { user-select: all; }
   /* C1 selectable roots (C1 coordinator): the same three rules for C1 root classes. */
+  :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
@@ -647,5 +650,77 @@
 }
 
 /* C1 components, actions and forms (C1 coordinator): each in its own @layer j3.components block. */
+
+/* J3Field: the form structure every C1 field sits in (the field look rule). A label row (the muted label, a red * when
+   required, a tabular count / max at the right), the control, then one line under it: the muted help, or the danger
+   error that replaces it. At most 240 px wide. The control draws its own frame, invalid border and 38 % disabled fade;
+   the field's own text keeps its colour when disabled, as v1.38 draws it. Values are v1.38's final computed cascade. */
+@layer j3.components {
+  .j3-field {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 240px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+  }
+  .j3-field > .j3-field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+  .j3-field .j3-field-label { color: var(--color-v5-muted); }
+  .j3-field .j3-field-required { color: var(--color-v5-active); }
+  .j3-field .j3-field-counter {
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-field .j3-field-counter--over { color: var(--color-v5-danger); }
+  .j3-field > .j3-field-hint {
+    display: block;
+    margin: 0;
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1rem;
+  }
+  .j3-field > .j3-field-error { display: block; margin: 0; color: var(--color-v5-danger); }
+}
+
+/* J3Fieldset: a group of fields under one legend. A 1 px line frame on the canvas with 12 / 14 px padding and 12 px
+   between fields; the legend, 12 px bold in the heading colour with 4 px either side, sits in the top border. Disabled
+   disables every control inside natively, turns the frame to the disabled border and fades the legend to 38 %. */
+@layer j3.components {
+  .j3-fieldset {
+    display: grid;
+    gap: var(--v5-size-space-12);
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: var(--v5-size-space-12) 14px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+  }
+  .j3-fieldset > .j3-fieldset-legend {
+    padding: 0 var(--v5-size-space-4);
+    color: var(--color-v5-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
+  .j3-fieldset:disabled > .j3-fieldset-legend { opacity: var(--v5-state-disabled-opacity); }
+}
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */

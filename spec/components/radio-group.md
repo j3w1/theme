@@ -96,7 +96,7 @@ portability:
     - Qt QRadioButton in a QButtonGroup; indicator subcontrol styled square.
     - "Terminal UI: (o) and ( ) glyphs; arrow keys move the mark."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [checkbox, switch, segmented-control, fieldset, field, select]
+related: [checkbox, switch, segmented-control, select]
 specimens: [settings-panel, admin-form]
 keywords: [radio, group, exclusive, choice, fieldset, legend, option]
 sources: [j3w1-web]
