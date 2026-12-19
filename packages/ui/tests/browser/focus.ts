@@ -5,6 +5,7 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 // C2 components: one import statement each (C2 coordinator).
+import { J3Splitter } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -34,4 +35,5 @@ createApp(() => [
   box("J3Button", h(J3Button, null, () => "Reference")),
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  box("J3Splitter", h(J3Splitter, { modelValue: 40 }, { first: () => "Orders", second: () => "Order 14" })),
 ]).use(UI).mount(target);

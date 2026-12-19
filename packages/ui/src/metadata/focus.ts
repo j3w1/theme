@@ -48,6 +48,9 @@ export const focusRings = {
   ],
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  J3Splitter: [
+    { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;
