@@ -669,7 +669,7 @@
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-panel);
-    line-height: 18px;
+    line-height: 1.125rem;
   }
   .j3-splitter > .j3-splitter-pane { min-width: 0; padding: 8px 12px; }
   .j3-splitter > .j3-splitter-handle {
