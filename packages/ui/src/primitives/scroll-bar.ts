@@ -8,6 +8,8 @@ export interface ScrollBarOptions {
   horizontal: () => boolean;
   /** A vertical main axis also draws the horizontal track. */
   both: () => boolean;
+  /** Some axis scrolls at all (default true); when false the bar draws nothing and hands nothing on. */
+  scrolls?: () => boolean;
   /** The provider or plugin asks for reduced motion. */
   reduce: () => boolean;
   /** Elements whose size changes re-measure the bar (the view is always one). */
@@ -21,6 +23,7 @@ export type ScrollBar = ReturnType<typeof useScrollBar>;
 /** The j3w1 bar's behaviour on one scrolling element: J3ScrollArea and v-j3-scroll draw it with ScrollGutters. */
 export function useScrollBar(options: ScrollBarOptions) {
   const { view, horizontal, both } = options;
+  const active = () => options.scrolls?.() ?? true;
   const reduced = () => options.reduce() || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const main = reactive({ size: 0, total: 0, offset: 0 });
   const cross = reactive({ size: 0, total: 0, offset: 0 });
@@ -31,6 +34,7 @@ export function useScrollBar(options: ScrollBarOptions) {
   const dragging = ref<string | false>(false);
 
   const tracks = computed(() => {
+    if (!active()) return [];
     const list: ScrollTrack[] = [];
     const first = scrollTrack(main, horizontal());
     if (first) list.push(first);
@@ -143,7 +147,7 @@ export function useScrollBar(options: ScrollBarOptions) {
   // to the nearest ancestor that can still scroll (R06: never trap the page).
   function edgeWheel(event: WheelEvent) {
     const v = view.value;
-    if (!v || horizontal() || !event.deltaY || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
+    if (!v || !active() || horizontal() || !event.deltaY || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
     if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (getComputedStyle(v).overscrollBehaviorY !== "auto") return;
     const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? v.clientHeight : 1);
@@ -245,7 +249,7 @@ export function useScrollBar(options: ScrollBarOptions) {
   function touchStart(event: TouchEvent) {
     const v = view.value;
     touchCancel();
-    if (!v || event.touches.length !== 1) return;
+    if (!v || !active() || event.touches.length !== 1) return;
     const key: Axis = horizontal() ? "scrollLeft" : "scrollTop";
     const end = extent(v, key);
     const at = v[key];
@@ -336,7 +340,6 @@ export function useScrollBar(options: ScrollBarOptions) {
     const reduce = reduced();
     v.scrollTo({ top: 0, behavior: behavior === "smooth" && !reduce ? "smooth" : "instant" });
   }
-
 
   let observer: ResizeObserver | undefined;
   /** Re-measure when this element changes size. */

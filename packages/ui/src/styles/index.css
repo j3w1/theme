@@ -243,8 +243,8 @@
     .j3-scroll-area--horizontal:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-bottom: var(--v5-size-gutter); }
     .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport { height: calc(100% - var(--v5-size-gutter)); }
     .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport { width: calc(100% - var(--v5-size-gutter)); }
-    .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-gutter--across { right: var(--v5-size-gutter); }
-    .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) { bottom: var(--v5-size-gutter); }
+    :is(.j3-scroll-area--both, .j3-scroll-overlay):has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-gutter--across { right: var(--v5-size-gutter); }
+    :is(.j3-scroll-area--both, .j3-scroll-overlay):has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) { bottom: var(--v5-size-gutter); }
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter {
     position: absolute;
@@ -258,7 +258,8 @@
     user-select: none;
     touch-action: none;
   }
-  .j3-scroll-overlay > .j3-scroll-area-gutter { pointer-events: auto; }
+  /* A hidden overlay gutter is inert, so one left behind by a layout shift never takes a press. */
+  .j3-scroll-overlay > .j3-scroll-area-gutter--shown { pointer-events: auto; }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--shown { opacity: 1; transition-duration: var(--v5-motion-expand-time); }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--across { top: auto; left: 0; width: auto; height: var(--v5-size-gutter); }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb,

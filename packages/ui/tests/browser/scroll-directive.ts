@@ -1,8 +1,12 @@
 import { createApp, h, ref, withDirectives } from "vue";
 import UI, { vJ3Scroll } from "../../src/index";
+import ScrollDirectiveCases from "./ScrollDirectiveCases.vue";
 
 declare global {
-  interface Window { directiveShown: { value: boolean } }
+  interface Window {
+    directiveShown: { value: boolean };
+    directiveCases: { shown: boolean; shifted: boolean; items: string[] };
+  }
 }
 
 const target = document.body.appendChild(document.createElement("section"));
@@ -26,3 +30,8 @@ createApp(() => [
   withDirectives(h("div", { id: "odd", style: "height: 150.4px; width: 210.3px; overflow: auto; border: 1.5px solid transparent; margin-left: 3.3px" }, rows(20)), [[vJ3Scroll]]),
   h("div", { style: "height: 2000px" }, "Page continues"),
 ]).use(UI).mount(target);
+
+// The compiled-template cases, mounted as their own app with the plugin's global v-j3-scroll.
+const cases = document.body.appendChild(document.createElement("section"));
+cases.id = "scroll-directive-cases";
+window.directiveCases = createApp(ScrollDirectiveCases).use(UI).mount(cases) as unknown as Window["directiveCases"];

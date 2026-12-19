@@ -95,3 +95,110 @@ test("forced colours keep the system bar on the directive's element and draw no 
   expect(await root.locator("#log").evaluate(el => getComputedStyle(el).scrollbarWidth)).toBe("auto");
   await expect(root.locator("#log + .j3-scroll-overlay > .j3-scroll-area-gutter")).toBeHidden();
 });
+
+const cases = async page => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error" || message.type() === "warning") errors.push(message.text()); });
+  const root = await fixture(page);
+  const set = (key, value) => page.evaluate(([key, value]) => { window.directiveCases[key] = value; }, [key, value]);
+  return { root: page.locator("#scroll-directive-cases"), set, errors, outer: root };
+};
+const overlayOf = (root, id) => root.locator(`#${id} + .j3-scroll-overlay`);
+/** The vertical gutter's box against the element's padding box. */
+const aligned = async (root, id) => {
+  const gutter = await rect(overlayOf(root, id).locator("> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)"));
+  const inner = await root.locator("#" + id).evaluate(el => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return { top: r.top + parseFloat(s.borderTopWidth), right: r.right - parseFloat(s.borderRightWidth) };
+  });
+  return { top: gutter.y - inner.top, right: gutter.x + gutter.width - inner.right };
+};
+const show = async (page, root, id) => {
+  await root.locator("#" + id).evaluate(el => el.scrollIntoView({ block: "center" }));
+  const box = await rect(root.locator("#" + id));
+  await page.mouse.move(box.x + 30, box.y + 30);
+  await expect(overlayOf(root, id).locator("> .j3-scroll-area-gutter").first()).toHaveClass(/j3-scroll-area-gutter--shown/);
+};
+
+test("compiled v-if, v-else and Transition around a v-j3-scroll element patch cleanly and leave no overlay behind", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["unmounted", "remounted"], variants: ["v-j3-scroll", "v-if", "v-else", "transition"],
+  note: "Chromium with an SFC template compiled by Vite: toggling a v-if/v-else pair and a v-if inside Transition twice, with no page error or Vue warning.",
+}), async ({ page }) => {
+  const { root, set, errors } = await cases(page);
+  await set("shown", false);
+  await expect(root.locator("#branch-else")).toBeVisible();
+  await expect(root.locator("#fade")).toHaveCount(0);
+  expect(await root.locator("#branch-row").evaluate(el => [...el.children].map(c => c.id))).toEqual(["branch-else", "branch-tail"]);
+  expect(await root.locator("#fade-row .j3-scroll-overlay").count()).toBe(0);
+  await set("shown", true);
+  await expect(overlayOf(root, "branch").locator(".j3-scroll-area-thumb")).toHaveCount(1);
+  expect(await root.locator("#branch-row").evaluate(el => [...el.children].map(c => c.id || c.className))).toEqual(["branch", "j3-scroll-overlay", "branch-tail"]);
+  await expect(overlayOf(root, "fade")).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test("the overlay follows its element through a layout shift and a keyed reorder, and a stale one never takes a press", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["layout-shift", "reorder"], variants: ["v-j3-scroll"],
+  note: "Chromium, compiled template: an 80 px block inserted above the element, then a keyed v-for reversed. The hidden overlay is inert; shown, it is beside and over its own element.",
+}), async ({ page }) => {
+  const { root, set, errors } = await cases(page);
+  // Without scroll anchoring the insert really moves the element under a still viewport.
+  await page.addStyleTag({ content: "html { overflow-anchor: none; }" });
+  await root.locator("#shift-row").evaluate(el => el.scrollIntoView({ block: "start" }));
+  const before = await rect(overlayOf(root, "shift").locator("> .j3-scroll-area-gutter"));
+  await set("shifted", true);
+  await expect(root.locator("#spacer")).toBeVisible();
+  const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, [before.x + 6, before.y + 40]);
+  expect(hit).toBe("spacer");
+  await show(page, root, "shift");
+  expect(await aligned(root, "shift")).toEqual({ top: 0, right: 0 });
+  await set("items", ["c", "a", "b"]);
+  await expect(root.locator("#list > [id^=item-]").first()).toHaveId("item-c");
+  for (const id of ["item-c", "item-a", "item-b"]) {
+    await show(page, root, id);
+    expect(await aligned(root, id)).toEqual({ top: 0, right: 0 });
+  }
+  expect(await root.locator("#list").evaluate(el => [...el.children].map(c => c.id || "overlay"))).toEqual(["item-c", "overlay", "item-a", "overlay", "item-b", "overlay"]);
+  expect(errors).toEqual([]);
+});
+
+test("inside a scrolling pane that is not positioned, the overlay follows the pane's scroll and is clipped to it", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["nested-scroll"], variants: ["v-j3-scroll"],
+  note: "Chromium, compiled template: a v-j3-scroll pre inside an overflow auto pane with no position; the pane scrolls 80 px while the pointer is over the pre, so the pre starts 20 px above the pane.",
+}), async ({ page }) => {
+  const { root } = await cases(page);
+  await show(page, root, "code");
+  await root.locator("#pane").evaluate(el => (el.scrollTop = 80));
+  await expect.poll(() => aligned(root, "code")).toEqual({ top: 0, right: 0 });
+  const pane = await rect(root.locator("#pane"));
+  const code = await rect(root.locator("#code"));
+  expect(code.y).toBeLessThan(pane.y);
+  const inset = await overlayOf(root, "code").evaluate(el => el.style.clipPath);
+  expect(inset).toBe(`inset(${pane.y - code.y}px 0px 0px)`);
+});
+
+test("an element where neither axis scrolls gets no bar, and both axes keep the corner clear", verification({
+  component: "j3scrollarea", category: "appearance",
+  states: ["no-overflow-axis", "both-axes"], variants: ["v-j3-scroll"],
+  note: "Chromium, compiled template: overflow hidden draws no gutter and keeps the class off; overflow auto on both axes shortens each gutter by the other's width, as J3ScrollArea does, so the down arrow scrolls down.",
+}), async ({ page }) => {
+  const { root } = await cases(page);
+  expect(await overlayOf(root, "still").locator(".j3-scroll-area-gutter").count()).toBe(0);
+  expect(await root.locator("#still").evaluate(el => el.classList.contains("j3-scroll"))).toBe(false);
+  await show(page, root, "both");
+  const overlay = overlayOf(root, "both");
+  const vertical = await rect(overlay.locator("> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)"));
+  const across = await rect(overlay.locator("> .j3-scroll-area-gutter--across"));
+  expect(vertical.y + vertical.height).toBe(across.y);
+  expect(across.x + across.width).toBe(vertical.x);
+  await page.mouse.move(vertical.x + 6, vertical.y + 20);
+  const down = overlay.locator("> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) .j3-scroll-area-arrow--end");
+  await down.click();
+  const both = root.locator("#both");
+  expect(await both.evaluate(el => [el.scrollTop > 0, el.scrollLeft])).toEqual([true, 0]);
+});

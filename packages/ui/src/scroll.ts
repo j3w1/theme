@@ -19,15 +19,15 @@ export const vJ3Scroll: ObjectDirective<HTMLElement, void> = {
     const vnode = h(ScrollOverlay, { target: el, host });
     vnode.appContext = binding.instance?.$.appContext ?? null;
     render(vnode, host);
-    el.classList.add("j3-scroll");
     hosts.set(el, host);
   },
-  beforeUnmount(el) {
+  // After the patch: during it Vue may use the host, the element's next sibling, as an insert anchor.
+  unmounted(el) {
     const host = hosts.get(el);
     if (!host) return;
+    hosts.delete(el);
     render(null, host);
     host.remove();
     el.classList.remove("j3-scroll");
-    hosts.delete(el);
   },
 };
