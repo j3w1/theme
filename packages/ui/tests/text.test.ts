@@ -355,3 +355,12 @@ it("J3Text and J3RelativeTime write every text size and text line height in rem 
   expect(text).toContain("font-size: 0.75rem;"); // 12 px / 16
   expect(text).toContain("line-height: 1.125rem;"); // 18 px / 16
 });
+
+it("J3RelativeTime draws its underline with the D-059 time-rule role, never the scrollbar thumb role (D-052)", () => {
+  const css = repoFile("packages/ui/src/styles/index.css");
+  const from = css.indexOf("/* J3RelativeTime:");
+  expect(from).toBeGreaterThan(-1);
+  const block = css.slice(from, css.indexOf("\n}\n", from)).replace(/\/\*[\s\S]*?\*\//g, "");
+  expect(block).toContain("border-bottom: var(--v5-size-hair) solid var(--color-v5-time-rule);");
+  expect(block).not.toContain("--color-v5-thumb-expanded");
+});

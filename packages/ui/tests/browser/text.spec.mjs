@@ -171,7 +171,7 @@ test("J3RelativeTime Relative (recent): v1.38's labels in a time element with th
     "padding-top": "0px", "padding-left": "0px", "border-top-width": "0px", "border-bottom-width": "1px", "border-bottom-style": "solid",
     "border-bottom-color": V138.rule, "outline-style": "none", "user-select": "text",
   });
-  expect(await colour(root, "--color-v5-thumb-expanded")).toBe(V138.rule);
+  expect(await colour(root, "--color-v5-time-rule")).toBe(V138.rule);
   expect((await box(time)).height).toBe(19);
   // The wrapper is the tooltip's root, vertically centred, as v1.38's .j3-tip-wrap.
   await expect(root.locator("#time-min")).toHaveCSS("vertical-align", "middle");
