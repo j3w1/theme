@@ -269,6 +269,76 @@ test("J3Popover closes when its trigger scrolls out of a scrolling box, and foll
   expect(await emitsOf(page, "boxed")).toEqual([true, false]);
 });
 
+test("J3Popover follows a trigger that scrolls inside a shadow root's scroll box", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium: the trigger is slotted into an overflow: auto box inside an open shadow root, whose scroll events stay inside the shadow tree. A 10 px scroll moves the panel with its trigger; scrolling the trigger out of the box closes it, emitting update:open once each way.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const host = root.locator("#shadow-box");
+  await host.scrollIntoViewIfNeeded();
+  const inner = host.locator("#inner");
+  const trigger = triggerOf(root, "shadowed");
+  const panel = panelOf(root, "shadowed");
+  await trigger.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await settle(page);
+  await inner.evaluate(el => { el.scrollTop = 10; });
+  await page.waitForTimeout(100);
+  expect((await rect(panel)).top).toBe((await rect(trigger)).bottom - 1);
+  await stillOpen(page, trigger, panel);
+  await inner.evaluate(el => { el.scrollTop = 80; });
+  await expect(panel).toHaveCount(0);
+  await page.waitForTimeout(200);
+  expect(await emitsOf(page, "shadowed")).toEqual([true, false]);
+});
+
+test("J3Popover closes when it turns from a sheet into an anchored panel while its trigger is hidden", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["sheet"],
+  note: "Chromium with (pointer: coarse) forced by a matchMedia switch in the fixture: the boxed popover opens as a sheet, its trigger is scrolled out of its box (a sheet ignores that), then the pointer turns fine and a resize asks it to place itself again. The anchored panel closes rather than float beside a hidden trigger, emitting update:open false once. Not a real pointer change.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const box = root.locator("#box");
+  await box.scrollIntoViewIfNeeded();
+  await page.evaluate(() => { window.forceCoarse = true; });
+  const trigger = triggerOf(root, "boxed");
+  const panel = panelOf(root, "boxed");
+  await trigger.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await expect(panel).toHaveAttribute("data-sheet", "");
+  await box.evaluate(el => { el.scrollTop = 80; });
+  await stillOpen(page, trigger, panel);
+  await page.evaluate(() => { window.forceCoarse = false; window.dispatchEvent(new Event("resize")); });
+  await expect(panel).toHaveCount(0);
+  await page.waitForTimeout(200);
+  expect(await emitsOf(page, "boxed")).toEqual([true, false]);
+});
+
+test("A sheet that turns anchored as its trigger scrolls back into view stays open", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["sheet"],
+  note: "Chromium with (pointer: coarse) forced by the fixture's matchMedia switch: the boxed popover opens as a sheet and its trigger is scrolled out of its box; the pointer turns fine with no event, and the first event after it is the scroll that brings the trigger back. The panel turns anchored on a fresh visibility report and stays open beside its trigger. Not a real pointer change.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const box = root.locator("#box");
+  await box.scrollIntoViewIfNeeded();
+  await page.evaluate(() => { window.forceCoarse = true; });
+  const trigger = triggerOf(root, "boxed");
+  const panel = panelOf(root, "boxed");
+  await trigger.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await expect(panel).toHaveAttribute("data-sheet", "");
+  await box.evaluate(el => { el.scrollTop = 80; });
+  await stillOpen(page, trigger, panel);
+  await page.evaluate(() => { window.forceCoarse = false; });
+  await box.evaluate(el => { el.scrollTop = 0; });
+  await stillOpen(page, trigger, panel);
+  await expect(panel).not.toHaveAttribute("data-sheet", /.*/);
+  expect((await rect(panel)).top).toBe((await rect(trigger)).bottom - 1);
+  expect(await emitsOf(page, "boxed")).toEqual([true]);
+});
+
 test("J3Popover stays open where an overflow box does not clip its trigger", verification({
   component: "j3popover", category: "reflow",
   states: ["open-trigger"], variants: ["default"],

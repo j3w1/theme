@@ -65,8 +65,20 @@ function listen(add: boolean) {
   }
 }
 
+// Escape during the hover delay cancels the pending show; the key is not spent, since no tip is shown.
+function cancel(event: KeyboardEvent) {
+  if (event.key !== "Escape" || event.isComposing) return;
+  clearTimeout(timer);
+  waiting(false);
+}
+function waiting(add: boolean) {
+  if (add) document.addEventListener("keydown", cancel, true);
+  else document.removeEventListener("keydown", cancel, true);
+}
+
 function hide() {
   clearTimeout(timer);
+  waiting(false);
   if (!anchor) return;
   listen(false);
   observer?.disconnect();
@@ -92,6 +104,7 @@ function position() {
 
 function show() {
   clearTimeout(timer);
+  waiting(false);
   if (!tip.value || !props.text || !root.value?.isConnected) return;
   if (!anchor) {
     anchor = root.value.querySelector<HTMLElement>("button, a, input, [tabindex]") ?? root.value;
@@ -112,6 +125,7 @@ function show() {
 function enter(event: PointerEvent) {
   if (event.pointerType === "touch") return;
   clearTimeout(timer);
+  waiting(true);
   timer = setTimeout(show, TOOLTIP_DELAY);
 }
 // Leaving or blurring hides, unless open holds it.
