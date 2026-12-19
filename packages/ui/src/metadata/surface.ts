@@ -31,7 +31,7 @@ export interface J3CardProps {
   compact?: boolean;
   /** Makes the whole card one link to this address: it lifts on hover and takes the keyboard focus ring. */
   href?: string;
-  /** Marks the card busy (aria-busy) and draws v1.38's three skeleton lines in place of the content while it loads. */
+  /** Marks the card busy (aria-busy) and draws v1.38's three skeleton lines in place of the content, a status named Loading, while it loads. */
   loading?: boolean;
   selectable?: J3Selectable;
 }

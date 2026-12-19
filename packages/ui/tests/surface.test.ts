@@ -73,6 +73,25 @@ it("scrolls the content of a panel with a height through v-j3-scroll, named by l
   expect(document.querySelector(".j3-scroll-overlay")).toBeNull();
 });
 
+it("makes a panel's scrolling content one tab stop only while it overflows, as J3ScrollArea's viewport", async () => {
+  const size = { client: 120, scroll: 400 };
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(() => size.client);
+  vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(() => size.scroll);
+  const wrapper = mount(J3Panel, { attachTo: document.body, props: { height: 120, label: "Log" }, slots: parts, global: { plugins: [UI] } });
+  await nextTick();
+  const body = wrapper.get(".j3-panel-body");
+  expect(body.attributes("tabindex")).toBe("0");
+  // A content change measures it again: content that fits gives the tab stop back.
+  size.scroll = 120;
+  body.element.appendChild(document.createElement("p"));
+  await vi.waitFor(() => expect(body.attributes("tabindex")).toBeUndefined());
+  wrapper.unmount();
+  const fits = mount(J3Panel, { attachTo: document.body, props: { height: 120 }, slots: parts, global: { plugins: [UI] } });
+  await nextTick();
+  expect(fits.get(".j3-panel-body").attributes("tabindex")).toBeUndefined();
+  fits.unmount();
+});
+
 it("remembers the scroll position only for a panel with a height and a scrollKey", async () => {
   const wrapper = mount(J3Panel, { attachTo: document.body, props: { scrollKey: "panel-log" }, slots: parts, global: { plugins: [UI] } });
   await nextTick();
@@ -190,8 +209,12 @@ it("draws v1.38's three skeleton lines in place of the content while a card load
   const wrapper = mount(J3Card, { props: { title: "Delivery", loading: true }, slots: { default: () => "Delivered", footer: () => "Done" } });
   expect(wrapper.attributes("aria-busy")).toBe("true");
   const skeleton = wrapper.get(".j3-card-skeleton");
-  expect(skeleton.attributes("aria-hidden")).toBe("true");
+  // As v1.38's J3Skeleton: a status named Loading, so the state is announced; the pills stay hidden.
+  expect(skeleton.attributes("role")).toBe("status");
+  expect(skeleton.attributes("aria-label")).toBe("Loading");
+  expect(skeleton.attributes("aria-hidden")).toBeUndefined();
   expect(skeleton.findAll(":scope > span")).toHaveLength(3);
+  expect(skeleton.findAll(":scope > span").map(line => line.attributes("aria-hidden"))).toEqual(["true", "true", "true"]);
   expect(skeleton.text()).toBe("");
   expect([...wrapper.element.children].map(child => child.className)).toEqual(["j3-page-header", "j3-card-skeleton", "j3-card-footer"]);
   expect(wrapper.text()).not.toContain("Delivered");

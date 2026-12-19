@@ -24,8 +24,9 @@ const selectable = useSelectable("content", () => props.selectable);
         <template v-if="slots.actions" #actions><slot name="actions" /></template>
       </J3PageHeader>
     </slot>
-    <!-- v1.38's loading skeleton: three lines in place of the content, decorative; aria-busy carries the state. -->
-    <div v-if="loading" class="j3-card-skeleton" aria-hidden="true"><span /><span /><span /></div>
+    <!-- v1.38's loading skeleton (J3Skeleton): three lines in place of the content, a status named Loading so the state is
+         announced; the lines themselves are decorative, and aria-busy stays on the card. -->
+    <div v-if="loading" class="j3-card-skeleton" role="status" aria-label="Loading"><span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" /></div>
     <slot v-else />
     <footer v-if="slots.footer" class="j3-card-footer"><slot name="footer" /></footer>
   </component>

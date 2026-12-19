@@ -36,6 +36,11 @@ createApp(() => [
   }),
   h(J3Card, { id: "card-empty", title: "Empty" }),
   h(J3Provider, { motion: "reduce" }, () => h(J3Card, { id: "card-skeleton-reduce", title: "Delivery", loading: true })),
+  // Tab order, as J3ScrollArea's viewport: only content that overflows is a tab stop, even with a control inside it.
+  h(J3Panel, { id: "panel-fits", height: 120, label: "Short log" }, () => lines(2)),
+  h(J3Panel, { id: "panel-overflows", height: 80, label: "Long log" }, () => [
+    ...lines(20), h("button", { type: "button", id: "panel-overflows-button" }, "Retry"),
+  ]),
 ]).use(UI).mount(target);
 
 // The same scrolling panel as the server sends it: one copy left as it arrives (a page without JavaScript)

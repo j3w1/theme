@@ -22,7 +22,7 @@ import { J3Button, J3Panel } from "@j3w1/ui";
 
 ## Keyboard
 
-The panel adds no tab stop of its own; its content keeps its own keyboard behavior and source order. With a height, content that overflows scrolls: the browser makes the scrolling content one tab stop, and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The j3w1 bar is pointer-only and hidden from assistive technology.
+The panel adds no tab stop of its own; its content keeps its own keyboard behavior and source order. With a height, content that overflows scrolls and is one tab stop, as J3ScrollArea's viewport: tabindex 0 while it overflows, before any control inside it, and none while it fits; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The j3w1 bar is pointer-only and hidden from assistive technology.
 
 ## Accessibility
 

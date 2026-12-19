@@ -52,8 +52,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Page: 10 * 1024, // measured 8502 B (includes J3ScrollArea, for height)
   J3PageHeader: 3 * 1024, // measured 2160 B
-  J3Panel: 11 * 1024, // measured 9569 B (includes J3PageHeader, for title)
-  J3Card: 3 * 1024, // measured 2599 B (includes J3PageHeader, for title)
+  J3Panel: 11 * 1024, // measured 9721 B (includes J3PageHeader, for title)
+  J3Card: 3 * 1024, // measured 2620 B (includes J3PageHeader, for title)
 };
 
 const COMPACT_DENSITY = {

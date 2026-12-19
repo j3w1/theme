@@ -114,6 +114,33 @@ test("panel content without JavaScript keeps the browser's own bar until the dir
   expect(await page.locator("#ssr-hydrated .j3-scroll-overlay").count()).toBe(1);
 });
 
+test("panel content that overflows is one tab stop, as J3ScrollArea's viewport, and content that fits is none", verification({
+  component: "j3panel", category: "keyboard",
+  states: ["default"], variants: ["height", "overflow", "no-overflow"],
+  note: "Chromium, real Tab from just before two panels with a height: the one whose 2 lines fit has no tabindex and Tab skips it; the one whose 20 lines and a button overflow has tabindex 0 (J3ScrollArea's rule, set from the same overflow check), so Tab lands on the content itself, with the scroll area's 1 px #e53935 ring 3 px inside, before the button inside it. Hiding the lines so the content fits removes the tab stop. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const fits = root.locator("#panel-fits > .j3-panel-body");
+  const over = root.locator("#panel-overflows > .j3-panel-body");
+  expect(await fits.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(false);
+  expect(await over.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+  // Start the sequential focus just before the panel that fits, so the next Tab must pass it.
+  await root.locator("#panel-fits").evaluate(el => {
+    const anchor = el.parentElement.insertBefore(document.createElement("span"), el);
+    anchor.tabIndex = -1;
+    anchor.focus();
+  });
+  await page.keyboard.press("Tab");
+  expect(await over.evaluate(el => el === document.activeElement)).toBe(true);
+  expect(await ring(over)).toEqual({ visible: true, style: "solid", width: "1px", color: V138.focus, offset: "-3px" });
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe("panel-overflows-button");
+  await expect(over).toHaveAttribute("tabindex", "0");
+  await expect(fits).not.toHaveAttribute("tabindex", /.*/);
+  await over.evaluate(el => { for (const line of el.querySelectorAll("p")) line.style.display = "none"; });
+  await expect(over).not.toHaveAttribute("tabindex", /.*/);
+});
+
 test("card static and loading: the 1 px control-red frame at rest, no hover, and loading marked busy", verification({
   component: "j3card", category: "appearance",
   states: ["static", "loading"], variants: ["default", "compact", "footer"],
@@ -227,14 +254,20 @@ const pills = locator => locator.evaluate(el => [...el.children].map(line => {
 test("card loading: v1.38's three synchronized skeleton lines on the v5 skeleton and track roles, busy, never for empty content", verification({
   component: "j3card", category: "appearance",
   states: ["loading"], variants: ["title", "actions", "empty"],
-  note: "Chromium computed style and two samples 400 ms apart at 1280 px: three pills 86/100/67 % wide, 10 px tall, 999px radius, 7 px apart, base #160b0b with one 40 % band to #241414, the same band position on every line, moving; animation 2 s linear infinite. aria-busy on the card, the pills aria-hidden, the content replaced; an empty card without loading draws none. No manual screen reader claim.",
+  note: "Chromium computed style and two samples 400 ms apart at 1280 px: three pills 86/100/67 % wide, 10 px tall, 999px radius, 7 px apart, base #160b0b with one 40 % band to #241414, the same band position on every line, moving; animation 2 s linear infinite. aria-busy on the card, the skeleton a status named Loading (role and accessible name, as v1.38's J3Skeleton) with its pills aria-hidden, the content replaced; an empty card without loading draws none. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const card = root.locator("#card-skeleton");
   await expect(card).toHaveAttribute("aria-busy", "true");
   await expect(card).not.toContainText("Delivered");
   const skeleton = card.locator(":scope > .j3-card-skeleton");
-  await expect(skeleton).toHaveAttribute("aria-hidden", "true");
+  // As v1.38's J3Skeleton: the loading state is announced as a status named Loading; the pills stay hidden.
+  await expect(skeleton).toHaveAttribute("role", "status");
+  await expect(skeleton).toHaveAccessibleName("Loading");
+  await expect(skeleton).not.toHaveAttribute("aria-hidden", /.*/);
+  await expect(card.getByRole("status", { name: "Loading" })).toHaveCount(1);
+  expect(await skeleton.evaluate(el => [...el.children].map(line => line.getAttribute("aria-hidden")))).toEqual(["true", "true", "true"]);
+  expect((await skeleton.ariaSnapshot()).trim()).toBe('- status "Loading"');
   await expect(skeleton).toHaveCSS("display", "grid");
   await expect(skeleton).toHaveCSS("row-gap", "7px");
   await expect(skeleton).toHaveCSS("min-width", "96px");
@@ -296,3 +329,39 @@ test("card text is v1.38's 13 px on 18 px in rem and follows the reader's text s
     for (const line of await pills(skeleton)) expect(line.height).toBe("10px");
   }
 });
+
+// The link card's lift sits in @media (hover: hover): a desktop pointer draws it; under touch emulation (hover: none)
+// neither a tap nor a pointer move over the card does, so a tapped card never keeps a stuck hover fill.
+for (const touch of [false, true]) {
+  test.describe(touch ? "link card under touch emulation" : "link card with a desktop pointer", () => {
+    if (touch) test.use({ hasTouch: true, isMobile: true });
+
+    test(`card clickable: the hover lift ${touch ? "is absent without hover (hover: none)" : "draws with hover (hover: hover)"}`, verification({
+      component: "j3card", category: "appearance",
+      states: ["clickable", "clickable-hover"], variants: ["link", touch ? "touch" : "desktop"],
+      note: touch
+        ? "Chromium mobile emulation (hasTouch, isMobile) so hover: none matches: a real tap and a real pointer move over the link card leave it at rest, #000 fill and #c81a1a frame. Not a real device."
+        : "Chromium desktop (hover: hover): a real pointer over the link card lifts it to #0d0707 with the #986f72 edge border, and moving away returns it to rest.",
+    }), async ({ page }) => {
+      const root = await fixture(page);
+      expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(!touch);
+      const card = root.locator("#card-titled-link");
+      await card.scrollIntoViewIfNeeded();
+      await expect(card).toHaveCSS("background-color", V138.canvas);
+      await expect(card).toHaveCSS("border-top-color", V138.control);
+      await card.hover();
+      await expect(card).toHaveCSS("background-color", touch ? V138.canvas : V138.hover);
+      await expect(card).toHaveCSS("border-top-color", touch ? V138.control : V138.edge);
+      if (touch) {
+        await card.tap();
+        await expect.poll(() => page.evaluate(() => location.hash)).toBe("#components");
+        await expect(card).toHaveCSS("background-color", V138.canvas);
+        await expect(card).toHaveCSS("border-top-color", V138.control);
+      } else {
+        await page.mouse.move(0, 0);
+        await expect(card).toHaveCSS("background-color", V138.canvas);
+        await expect(card).toHaveCSS("border-top-color", V138.control);
+      }
+    });
+  });
+}
