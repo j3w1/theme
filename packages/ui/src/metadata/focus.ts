@@ -12,7 +12,7 @@
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
  */
-export type J3FocusRing = { offset: number } | null | "J3Button";
+export type J3FocusRing = { offset: number } | null | "J3Button" | "J3ScrollArea";
 
 export interface J3FocusPart {
   /** What the part is, for the docs. */
@@ -31,6 +31,7 @@ export const focusRings = {
   J3Popover: [
     { part: "The default trigger", selector: ".j3-popover-trigger > .j3-button", ring: "J3Button" },
     { part: "The panel, focused when it has no control of its own (tabindex -1)", selector: ".j3-popover-panel", ring: null },
+    { part: "The panel's scroll area viewport, when its content scrolls (tabindex 0)", selector: ".j3-popover-panel .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   J3Provider: [],
   J3ScrollArea: [
@@ -43,7 +44,7 @@ export const focusRings = {
   ],
   J3Tooltip: [],
   J3VirtualList: [
-    { part: "Its scroll area's viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: { offset: -3 } },
+    { part: "Its scroll area's viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

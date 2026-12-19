@@ -29,23 +29,24 @@ const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
 // styles.css, gzip level 9. A placeholder until Job E sets the final budget from the whole package (lead, #181).
 const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
 // What a single named import of each C0 component costs a consumer: the component re-exported alone from
-// @j3w1/ui, built by Vite as a library with Vue external, minified, then gzip level 9. Each budget is the size
+// @j3w1/ui, built by Vite as a library with Vue external, fully minified (whitespace removed) with no comments, so
+// the size does not depend on where the tarball sits, then gzip level 9. Each budget is the size
 // measured from the first production pack plus 10 %, rounded up to the next KiB (#181). A budget catches
 // accidental growth; any later raise needs its reason in the pull request.
 const C0_COMPONENT_GZIP_BUDGET_BYTES = {
-  J3Cluster: 3 * 1024, // measured 2280 B
-  J3Grid: 3 * 1024, // measured 2508 B
-  J3Icon: 7 * 1024, // measured 6200 B
-  J3Kbd: 3 * 1024, // measured 2224 B
-  J3Match: 4 * 1024, // measured 2854 B
-  J3Popover: 14 * 1024, // measured 12150 B
-  J3Provider: 3 * 1024, // measured 2501 B
-  J3ScrollArea: 10 * 1024, // measured 8894 B
-  J3Stack: 3 * 1024, // measured 2286 B
-  J3Status: 4 * 1024, // measured 3021 B
-  J3Thumbnail: 3 * 1024, // measured 2703 B
-  J3Tooltip: 5 * 1024, // measured 3861 B
-  J3VirtualList: 11 * 1024, // measured 10235 B
+  J3Cluster: 3 * 1024, // measured 1979 B
+  J3Grid: 3 * 1024, // measured 2175 B
+  J3Icon: 7 * 1024, // measured 5848 B
+  J3Kbd: 3 * 1024, // measured 1925 B
+  J3Match: 3 * 1024, // measured 2492 B
+  J3Popover: 12 * 1024, // measured 10843 B
+  J3Provider: 3 * 1024, // measured 2194 B
+  J3ScrollArea: 9 * 1024, // measured 7886 B
+  J3Stack: 3 * 1024, // measured 1986 B
+  J3Status: 3 * 1024, // measured 2655 B
+  J3Thumbnail: 3 * 1024, // measured 2338 B
+  J3Tooltip: 4 * 1024, // measured 3416 B
+  J3VirtualList: 10 * 1024, // measured 9074 B
 };
 
 const COMPACT_DENSITY = {
@@ -481,7 +482,7 @@ function verifyComponentBudgets(dir) {
     "  build: {",
     "    outDir: `budget-dist/${name}`, emptyOutDir: true, minify: true, copyPublicDir: false,",
     '    lib: { entry: `budget/${name}.js`, formats: ["es"], fileName: "entry" },',
-    '    rollupOptions: { external: ["vue"] },',
+    '    rollupOptions: { external: ["vue"], output: { minify: true, comments: false } },',
     "  },",
     "});",
     "",
@@ -501,6 +502,7 @@ function verifyComponentBudgets(dir) {
     assert.equal(files.length, 1, `${name} must build to one chunk, got ${files.join(", ")}`);
     const code = readFileSync(path.join(out, files[0]));
     assert.doesNotMatch(code.toString("utf8"), /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
+    assert.doesNotMatch(code.toString("utf8"), /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
     sizes[name] = gzipSync(code, { level: 9 }).length;
     assert.ok(sizes[name] <= budget, `${name} single-import size ${sizes[name]} B gzip exceeds its ${budget} B budget`);
   }

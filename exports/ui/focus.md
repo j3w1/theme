@@ -13,10 +13,11 @@ A C0 component's own ring is 1 px solid v5 focus red, shown on keyboard focus on
 | J3Match | none | no focusable element of its own |
 | J3Popover | The default trigger | J3Button's ring |
 | J3Popover | The panel, focused when it has no control of its own (tabindex -1) | no ring, as a programmatic focus target |
+| J3Popover | The panel's scroll area viewport, when its content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Provider | none | no focusable element of its own |
 | J3ScrollArea | The viewport, when its content scrolls (tabindex 0) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Stack | none | no focusable element of its own |
 | J3Status | none | no focusable element of its own |
 | J3Thumbnail | The zoom button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Tooltip | none | no focusable element of its own |
-| J3VirtualList | Its scroll area's viewport, when the list scrolls (tabindex 0) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3VirtualList | Its scroll area's viewport, when the list scrolls (tabindex 0) | J3ScrollArea's ring |

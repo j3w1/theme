@@ -27,6 +27,7 @@ createApp(() => [
   box("J3ScrollArea", h(J3ScrollArea, { label: "Log", style: "height: 120px" }, () => lines)),
   box("J3VirtualList", h(J3VirtualList, { label: "Rows", height: 120, items: Array.from({ length: 200 }, (_, id) => ({ id, label: `Row ${id + 1}` })) })),
   box("J3Thumbnail", h(J3Thumbnail, { src: image, alt: "Receipt" })),
-  box("J3Popover", h(J3Popover, { label: "Shipment" }, { default: () => h("p", { style: "margin: 0" }, "Carton 4 of 6 shipped.") })),
+  // Enough content that the open panel's own scroll area scrolls, so its viewport is a tab stop.
+  box("J3Popover", h(J3Popover, { label: "Shipment" }, { default: () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Carton ${index + 1} shipped.`)) })),
   box("J3Button", h(J3Button, null, () => "Reference")),
 ]).use(UI).mount(target);

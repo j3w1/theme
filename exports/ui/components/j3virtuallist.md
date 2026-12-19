@@ -34,7 +34,7 @@ Draws only the visible rows plus the overscan on each side, each placed at its i
 
 ## Focus ring
 
-- Its scroll area's viewport, when the list scrolls (tabindex 0): 1 px solid v5 focus red, 3 px inside its edge.
+- Its scroll area's viewport, when the list scrolls (tabindex 0): J3ScrollArea's ring.
 
 ## API
 

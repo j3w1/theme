@@ -44,6 +44,7 @@ The default trigger is a J3Button showing the label and a chevron, with aria-exp
 
 - The default trigger: J3Button's ring.
 - The panel, focused when it has no control of its own (tabindex -1): no ring, as a programmatic focus target.
+- The panel's scroll area viewport, when its content scrolls (tabindex 0): J3ScrollArea's ring.
 
 ## API
 
