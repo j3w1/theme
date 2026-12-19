@@ -6,7 +6,6 @@ import UI, { J3Provider, J3ScrollArea } from "../src/index";
 import { SCROLL, scrollTrack } from "../src/metadata/scroll-area";
 
 afterEach(() => {
-  history.replaceState(null, "");
   vi.restoreAllMocks();
 });
 
@@ -91,7 +90,7 @@ it("renders on the server without browser access and hydrates without mismatches
   host.remove();
 });
 
-it("toTop scrolls instantly under reduced motion from the provider or the plugin option", () => {
+it("toTop scrolls instantly under the provider's reduced motion", () => {
   const wrapper = mount(J3Provider, { props: { motion: "reduce" }, slots: { default: () => h(J3ScrollArea, { ref: "area" }) } });
   const area = wrapper.findComponent(J3ScrollArea);
   const view = area.get(".j3-scroll-area-viewport").element as HTMLElement;
@@ -109,5 +108,16 @@ it("toTop honours the plugin's motion option without a provider element", () => 
   view.scrollTo = scrollTo as typeof view.scrollTo;
   (wrapper.vm as unknown as { toTop(behavior: "smooth"): void }).toTop("smooth");
   expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+  wrapper.unmount();
+});
+
+it("toTop keeps a smooth scroll when motion is not reduced", () => {
+  vi.spyOn(window, "matchMedia").mockImplementation(query => ({ matches: false, media: query } as MediaQueryList));
+  const wrapper = mount(J3ScrollArea, { global: { plugins: [UI] } });
+  const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement;
+  const scrollTo = vi.fn();
+  view.scrollTo = scrollTo as typeof view.scrollTo;
+  (wrapper.vm as unknown as { toTop(behavior: "smooth"): void }).toTop("smooth");
+  expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
   wrapper.unmount();
 });

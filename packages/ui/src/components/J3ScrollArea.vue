@@ -69,7 +69,8 @@ function flash() {
   clearTimeout(idle);
   idle = setTimeout(() => (recent.value = false), SCROLL.idle);
 }
-// Programmatic jumps (toTop, an edge settle) do not show the indicator.
+// An instant programmatic jump (toTop, an edge settle) does not show the indicator;
+// a smooth toTop shows it while it moves, like any other scroll.
 function onScroll() {
   measure();
   if (quiet) quiet = false;
