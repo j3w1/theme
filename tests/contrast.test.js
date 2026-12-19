@@ -7,22 +7,30 @@ import { loadDeclaredPairs, validateContrast, validateTokens } from "../scripts/
 
 const c = (hex, alpha) => hexToColor(hex, alpha);
 
-// D-052: the only v5 pair that may fail with a waiver is the expanded scrollbar
-// thumb on the canvas, a ui pair whose waiver names D-052, at no worse than 2.7:1.
-function isV5ThumbExpandedException(pair) {
-  return (
-    pair.fg === "color.v5.thumb-expanded" &&
-    pair.bg === "color.v5.canvas" &&
-    pair.kind === "ui" &&
-    typeof pair.waiver === "string" &&
-    pair.waiver.includes("D-052") &&
-    pair.ratio >= 2.7
+// The only v5 pairs that may fail with a waiver, each named exactly: the
+// expanded scrollbar thumb (D-052) and the lit keycap's 2px bottom edge, a
+// decorative structural line (D-053). Each is a ui pair on the canvas whose
+// waiver names its decision, at no worse than its recorded ratio.
+const V5_WAIVED_PAIRS = [
+  { fg: "color.v5.thumb-expanded", bg: "color.v5.canvas", kind: "ui", decision: "D-052", minRatio: 2.7 },
+  { fg: "color.v5.key-lit-edge", bg: "color.v5.canvas", kind: "ui", decision: "D-053", minRatio: 2.1 },
+];
+
+function isV5WaivedPair(pair) {
+  return V5_WAIVED_PAIRS.some(
+    (entry) =>
+      pair.fg === entry.fg &&
+      pair.bg === entry.bg &&
+      pair.kind === entry.kind &&
+      typeof pair.waiver === "string" &&
+      pair.waiver.includes(entry.decision) &&
+      pair.ratio >= entry.minRatio,
   );
 }
 
 function assertV5Pairs(pairs) {
   for (const pair of pairs) {
-    if (isV5ThumbExpandedException(pair)) continue;
+    if (isV5WaivedPair(pair)) continue;
     assert.equal(pair.pass, true, `v5 contrast pair must pass: ${pair.label} (${pair.ratio} < ${pair.min})`);
     assert.equal(pair.waiver, null, `v5 contrast pair must not rely on a waiver: ${pair.label}`);
   }
@@ -88,10 +96,10 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
   const v5Pairs = report.pairs.filter((p) => p.fg.startsWith("color.v5."));
   assert.ok(v5Pairs.length >= 140, `expected >= 140 Theme 5.0 pairs in exports/contrast.json, got ${v5Pairs.length}`);
   assertV5Pairs(v5Pairs);
-  assert.equal(
-    v5Pairs.filter(isV5ThumbExpandedException).length,
-    1,
-    "exactly one waived v5 pair: color.v5.thumb-expanded on color.v5.canvas (D-052)",
+  assert.deepEqual(
+    v5Pairs.filter(isV5WaivedPair).map((pair) => pair.fg),
+    V5_WAIVED_PAIRS.map((entry) => entry.fg),
+    "exactly two waived v5 pairs: color.v5.thumb-expanded (D-052) and color.v5.key-lit-edge (D-053) on color.v5.canvas",
   );
 
   // Theme 5.0 status tones keep equal perceptual lightness (L* range <= 2.3).
@@ -130,6 +138,32 @@ test("the D-052 v5 waiver covers only the expanded thumb on the canvas", () => {
     { ...thumb, waiver: "supplementary pointer cue (D-047)", label: "waiver without D-052" },
     { ...thumb, waiver: null, label: "no waiver" },
     { ...thumb, ratio: 2.69, label: "worse than 2.7:1" },
+  ];
+  for (const pair of rejected) {
+    assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);
+  }
+});
+
+test("the D-053 v5 waiver covers only the lit keycap edge on the canvas", () => {
+  const edge = {
+    label: "v5 lit key edge on canvas (decorative; D-053)",
+    fg: "color.v5.key-lit-edge",
+    bg: "color.v5.canvas",
+    kind: "ui",
+    ratio: 2.13,
+    min: 3,
+    pass: false,
+    waiver: "2px decorative structural bottom edge of the lit keycap (D-053)",
+  };
+  assert.doesNotThrow(() => assertV5Pairs([edge]));
+  const rejected = [
+    { ...edge, fg: "color.v5.key-legend-pressed", label: "other foreground with a waiver" },
+    { ...edge, fg: "color.v5.hint", label: "another v5 role with a waiver" },
+    { ...edge, bg: "color.v5.raised", label: "key-lit-edge on another surface" },
+    { ...edge, kind: "text", label: "key-lit-edge as text" },
+    { ...edge, waiver: "2px decorative structural bottom edge (D-052)", label: "waiver naming another decision" },
+    { ...edge, waiver: null, label: "no waiver" },
+    { ...edge, ratio: 2.09, label: "worse than 2.1:1" },
   ];
   for (const pair of rejected) {
     assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);
