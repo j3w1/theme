@@ -121,3 +121,195 @@ it("toTop keeps a smooth scroll when motion is not reduced", () => {
   expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
   wrapper.unmount();
 });
+
+// Touch hand-on (the touch trap ruling). Happy DOM has no layout or native
+// scrolling, so each case models the latched state: the area rests on an
+// edge and neither it nor its ancestor moves unless the hand-on moves them.
+function handOnFixture({ at = 600, outerAt = 0, contain = false } = {}) {
+  const outer = document.body.appendChild(document.createElement("div"));
+  outer.style.overflowY = "auto";
+  const size = (el: Element, height: number, total: number) => {
+    Object.defineProperty(el, "clientHeight", { value: height, configurable: true });
+    Object.defineProperty(el, "scrollHeight", { value: total, configurable: true });
+  };
+  size(outer, 800, 3000);
+  outer.scrollTop = outerAt;
+  const host = outer.appendChild(document.createElement("div"));
+  const wrapper = mount(J3ScrollArea, { attachTo: host });
+  const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement;
+  size(view, 200, 800);
+  view.scrollTop = at;
+  if (contain) view.style.overscrollBehaviorY = "contain";
+  const content = wrapper.get(".j3-scroll-area-content").element as HTMLElement;
+  // Touch events bubble to window, where the hand-on reads the moves.
+  const touch = (type: string, y?: number, x = 50, target: Element = view) =>
+    target.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: y == null ? [] : [{ clientX: x, clientY: y }] }));
+  const swipe = (...ys: number[]) => {
+    touch("touchstart", ys[0]);
+    for (const y of ys.slice(1)) touch("touchmove", y);
+  };
+  const done = () => {
+    wrapper.unmount();
+    outer.remove();
+  };
+  return { outer, view, content, touch, swipe, done };
+}
+
+it("hands a swipe that pushes past the area's end on to the scrolling ancestor after 24 px and three moves", () => {
+  const f = handOnFixture();
+  f.swipe(400, 392, 385);
+  expect(f.outer.scrollTop).toBe(0);
+  f.swipe(400, 392, 385, 370);
+  expect(f.outer.scrollTop).toBe(30);
+  f.touch("touchmove", 350);
+  expect(f.outer.scrollTop).toBe(50);
+  expect(f.view.scrollTop).toBe(600);
+  f.done();
+});
+
+it("hands a swipe on at the start edge only when it pulls back past the start", () => {
+  const f = handOnFixture({ at: 0, outerAt: 500 });
+  f.swipe(400, 410, 420, 430);
+  expect(f.outer.scrollTop).toBe(470);
+  f.done();
+  const g = handOnFixture({ at: 0, outerAt: 500 });
+  g.swipe(400, 390, 380, 370);
+  expect(g.outer.scrollTop).toBe(500);
+  g.done();
+});
+
+it("never hands on away from an edge, when the area moved, when the ancestor moved natively or when overscroll is contained", () => {
+  const middle = handOnFixture({ at: 300 });
+  middle.swipe(400, 390, 380, 370);
+  expect(middle.outer.scrollTop).toBe(0);
+  middle.done();
+  const moved = handOnFixture();
+  moved.touch("touchstart", 400);
+  moved.view.scrollTop = 590;
+  for (const y of [390, 380, 370]) moved.touch("touchmove", y);
+  expect(moved.outer.scrollTop).toBe(0);
+  moved.done();
+  const native = handOnFixture();
+  native.touch("touchstart", 400);
+  native.outer.scrollTop = 20;
+  for (const y of [390, 380, 370]) native.touch("touchmove", y);
+  expect(native.outer.scrollTop).toBe(20);
+  native.done();
+  const cancelled = handOnFixture();
+  cancelled.view.addEventListener("touchmove", event => event.preventDefault(), { capture: true });
+  cancelled.swipe(400, 390, 380, 370);
+  expect(cancelled.outer.scrollTop).toBe(0);
+  cancelled.done();
+  const contained = handOnFixture({ contain: true });
+  contained.swipe(400, 390, 380, 370);
+  expect(contained.outer.scrollTop).toBe(0);
+  contained.done();
+});
+
+it("stops handing on as soon as the ancestor moves on its own", () => {
+  const f = handOnFixture();
+  f.swipe(400, 392, 385, 370);
+  expect(f.outer.scrollTop).toBe(30);
+  f.outer.scrollTop = 80;
+  f.touch("touchmove", 300);
+  expect(f.outer.scrollTop).toBe(80);
+  f.touch("touchmove", 250);
+  expect(f.outer.scrollTop).toBe(80);
+  f.done();
+});
+
+it("glides on release after a fast hand-on, but not under reduced motion", () => {
+  const now = vi.spyOn(performance, "now");
+  let t = 0;
+  now.mockImplementation(() => (t += 16));
+  const f = handOnFixture();
+  const scrollBy = vi.fn();
+  f.outer.scrollBy = scrollBy as typeof f.outer.scrollBy;
+  f.swipe(400, 392, 385, 370, 330, 290);
+  f.touch("touchend");
+  expect(scrollBy).toHaveBeenCalledTimes(1);
+  expect(scrollBy.mock.calls[0][0]).toMatchObject({ behavior: "smooth" });
+  expect(scrollBy.mock.calls[0][0].top).toBeGreaterThan(0);
+  f.done();
+  vi.spyOn(window, "matchMedia").mockImplementation(query => ({ matches: query.includes("reduce"), media: query } as MediaQueryList));
+  const g = handOnFixture();
+  const still = vi.fn();
+  g.outer.scrollBy = still as typeof g.outer.scrollBy;
+  g.swipe(400, 392, 385, 370, 330, 290);
+  g.touch("touchend");
+  expect(still).not.toHaveBeenCalled();
+  g.done();
+});
+
+it("never scrolls a page that is locked with overflow hidden", () => {
+  const wrapper = mount(J3ScrollArea, { attachTo: document.body });
+  const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement;
+  Object.defineProperty(view, "clientHeight", { value: 200, configurable: true });
+  Object.defineProperty(view, "scrollHeight", { value: 800, configurable: true });
+  view.scrollTop = 600;
+  document.body.style.overflow = "hidden";
+  const page = document.scrollingElement ?? document.documentElement;
+  const before = page.scrollTop;
+  const touch = (type: string, y: number) => view.dispatchEvent(Object.assign(new Event(type), { touches: [{ clientX: 50, clientY: y }] }));
+  touch("touchstart", 400);
+  for (const y of [390, 380, 370]) touch("touchmove", y);
+  expect(page.scrollTop).toBe(before);
+  document.body.style.overflow = "";
+  wrapper.unmount();
+});
+
+it("never hands on what the browser would not pan: cancelled at document level, touch-action none, a nested scroller or a sideways swipe", () => {
+  for (const type of ["touchstart", "touchmove"]) {
+    const f = handOnFixture();
+    const cancel = (event: Event) => event.preventDefault();
+    document.addEventListener(type, cancel);
+    f.swipe(400, 390, 380, 370, 350);
+    document.removeEventListener(type, cancel);
+    expect(f.outer.scrollTop).toBe(0);
+    f.done();
+  }
+  const handle = handOnFixture();
+  const grip = handle.content.appendChild(document.createElement("div"));
+  grip.style.touchAction = "none";
+  handle.touch("touchstart", 400, 50, grip);
+  for (const y of [390, 380, 370, 350]) handle.touch("touchmove", y, 50, grip);
+  expect(handle.outer.scrollTop).toBe(0);
+  handle.done();
+  const nested = handOnFixture();
+  const code = nested.content.appendChild(document.createElement("pre"));
+  code.style.overflowX = "auto";
+  Object.defineProperty(code, "clientWidth", { value: 300, configurable: true });
+  Object.defineProperty(code, "scrollWidth", { value: 900, configurable: true });
+  nested.touch("touchstart", 400, 50, code);
+  for (const y of [390, 380, 370, 350]) nested.touch("touchmove", y, 50, code);
+  expect(nested.outer.scrollTop).toBe(0);
+  nested.done();
+  const sideways = handOnFixture();
+  sideways.touch("touchstart", 400, 250);
+  for (const [y, x] of [[395, 200], [390, 150], [370, 50], [360, 0]]) sideways.touch("touchmove", y, x);
+  expect(sideways.outer.scrollTop).toBe(0);
+  sideways.done();
+  const panY = handOnFixture();
+  const strip = panY.content.appendChild(document.createElement("div"));
+  strip.style.touchAction = "pan-y";
+  panY.touch("touchstart", 400, 50, strip);
+  for (const y of [392, 385, 370]) panY.touch("touchmove", y, 50, strip);
+  expect(panY.outer.scrollTop).toBe(30);
+  panY.done();
+});
+
+it("a swipe whose node is replaced mid-gesture never carries into the next touch elsewhere", () => {
+  const f = handOnFixture();
+  const row = f.content.appendChild(document.createElement("div"));
+  f.touch("touchstart", 400, 50, row);
+  f.touch("touchmove", 395, 50, row);
+  // A re-render replaces the row: its end never reaches window.
+  row.remove();
+  f.touch("touchend", undefined, 50, row);
+  const pad = document.body.appendChild(document.createElement("div"));
+  for (const y of [390, 380, 370, 350, 300]) f.touch("touchmove", y, 50, pad);
+  f.touch("touchend", undefined, 50, pad);
+  expect(f.outer.scrollTop).toBe(0);
+  pad.remove();
+  f.done();
+});

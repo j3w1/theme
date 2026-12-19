@@ -178,6 +178,151 @@ function edgeWheel(event: WheelEvent) {
   }));
 }
 
+// Under load a swipe that starts just after a fling can latch to an area that
+// rests on its edge and move nothing, trapping the page (R06). When a finger
+// starts with the area on an edge and pushes past it, and after 24 px and three
+// moves neither the area nor its scrolling ancestor has moved, the rest of the
+// swipe scrolls the ancestor, with a short glide on release (none with reduced
+// motion). A chain that works natively moves the ancestor first, so the hand-on
+// never starts there, and it stops the moment the ancestor moves on its own.
+// It never runs for areas that contain their overscroll, targets whose
+// touch-action forbids panning on the area's axis, swipes that start on a
+// nested scroller (deliberately, even where the browser would chain), mostly
+// sideways swipes, swipes the app cancels (checked after the whole dispatch, so
+// listeners on document count too) or pages locked with overflow hidden. A move
+// from another touch target or a second finger ends the swipe, so a node
+// replaced mid-swipe never carries it into the next one.
+type Axis = "scrollTop" | "scrollLeft";
+interface Swipe {
+  key: Axis; outer: Element; begin: TouchEvent; start: number; last: number; across: number; moves: number;
+  area: number; outerAt: number; atStart: boolean; atEnd: boolean;
+  handing: boolean; decided: boolean; expect: number; trail: [number, number][];
+}
+let swipe: Swipe | null = null;
+const extent = (el: Element, key: Axis) =>
+  key === "scrollTop" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+const coords = (event: TouchEvent, key: Axis) => {
+  const touch = event.touches[0];
+  if (!touch) return null;
+  return key === "scrollTop" ? [touch.clientY, touch.clientX] : [touch.clientX, touch.clientY];
+};
+const overflowOf = (el: Element, key: Axis) => {
+  const style = getComputedStyle(el);
+  return key === "scrollTop" ? style.overflowY : style.overflowX;
+};
+const scrolls = (el: Element, key: Axis) => /(auto|scroll)/.test(overflowOf(el, key)) && extent(el, key) > 1;
+// The browser pans this axis from here only if every element up to the area allows it.
+function pans(el: Element, key: Axis) {
+  const action = getComputedStyle(el).touchAction;
+  return !action || /auto|manipulation/.test(action) || (key === "scrollTop" ? /pan-(y|up|down)/ : /pan-(x|left|right)/).test(action);
+}
+function claimed(target: EventTarget | null, v: HTMLElement, key: Axis) {
+  for (let el = target instanceof Element ? target : null; el; el = el.parentElement) {
+    if (!pans(el, key)) return true;
+    if (el === v) return false;
+    if (scrolls(el, "scrollTop") || scrolls(el, "scrollLeft")) return true;
+  }
+  return true;
+}
+function ancestor(v: HTMLElement, key: Axis): Element | null {
+  for (let el = v.parentElement; el && el !== document.body; el = el.parentElement) {
+    if (scrolls(el, key)) return el;
+  }
+  if ([document.documentElement, document.body].some((el) => /hidden|clip/.test(overflowOf(el, key)))) return null;
+  return document.scrollingElement ?? document.documentElement;
+}
+const write = (el: Element, key: Axis, value: number) =>
+  el.scrollTo(key === "scrollTop" ? { top: value, behavior: "instant" } : { left: value, behavior: "instant" });
+
+// Moves are read at window level, after every other listener on the path.
+function listen(on: boolean) {
+  if (on) {
+    window.addEventListener("touchmove", touchMove, { passive: true });
+    window.addEventListener("touchend", touchEnd, { passive: true });
+    window.addEventListener("touchcancel", touchCancel, { passive: true });
+  } else {
+    window.removeEventListener("touchmove", touchMove);
+    window.removeEventListener("touchend", touchEnd);
+    window.removeEventListener("touchcancel", touchCancel);
+  }
+}
+function touchCancel() {
+  if (swipe) listen(false);
+  swipe = null;
+}
+function touchStart(event: TouchEvent) {
+  const v = view.value;
+  touchCancel();
+  if (!v || event.touches.length !== 1) return;
+  const key: Axis = props.horizontal ? "scrollLeft" : "scrollTop";
+  const end = extent(v, key);
+  const at = v[key];
+  if (end <= 1 || (end - at > SCROLL.edge && at > SCROLL.edge)) return;
+  const style = getComputedStyle(v);
+  if (/contain|none/.test(key === "scrollTop" ? style.overscrollBehaviorY : style.overscrollBehaviorX)) return;
+  if (claimed(event.target, v, key)) return;
+  const outer = ancestor(v, key);
+  if (!outer) return;
+  const [along, across] = coords(event, key)!;
+  swipe = {
+    key, outer, begin: event, start: along, last: along, across, moves: 0, area: at, outerAt: outer[key],
+    atStart: at <= SCROLL.edge, atEnd: end - at <= SCROLL.edge,
+    handing: false, decided: false, expect: 0, trail: [],
+  };
+  listen(true);
+}
+function touchMove(event: TouchEvent) {
+  const s = swipe;
+  const v = view.value;
+  const point = s && coords(event, s.key);
+  if (!s || !point || !v) return;
+  if (s.begin.defaultPrevented || event.defaultPrevented || event.target !== s.begin.target || event.touches.length !== 1) {
+    touchCancel();
+    return;
+  }
+  const [y, x] = point;
+  const { key, outer } = s;
+  const now = performance.now();
+  if (s.handing) {
+    // The ancestor moved on its own: the native chain took over.
+    if (Math.abs(outer[key] - s.expect) >= 2) {
+      touchCancel();
+      return;
+    }
+    write(outer, key, outer[key] + s.last - y);
+    s.expect = outer[key];
+    s.last = y;
+    s.trail.push([now, y]);
+    if (s.trail.length > 6) s.trail.shift();
+    return;
+  }
+  s.last = y;
+  s.moves++;
+  if (s.decided || s.moves < SCROLL.handOnMoves || Math.abs(s.start - y) < SCROLL.handOn) return;
+  s.decided = true;
+  // A mostly sideways swipe belongs to the other axis.
+  if (Math.abs(x - s.across) > Math.abs(s.start - y)) return;
+  const forward = s.start > y;
+  if (!(forward ? s.atEnd : s.atStart) || Math.abs(v[key] - s.area) > SCROLL.edge || Math.abs(outer[key] - s.outerAt) >= 0.5) return;
+  const room = forward ? extent(outer, key) - outer[key] : outer[key];
+  if (room < 1) return;
+  s.handing = true;
+  write(outer, key, outer[key] + s.start - y);
+  s.expect = outer[key];
+  s.trail = [[now, y]];
+}
+function touchEnd(event: TouchEvent) {
+  const s = swipe;
+  touchCancel();
+  if (!s?.handing || s.trail.length < 2 || event.target !== s.begin.target) return;
+  if (config.value.motion === "reduce" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const [[t0, y0], [t1, y1]] = [s.trail[0], s.trail[s.trail.length - 1]];
+  const speed = (y0 - y1) / Math.max(16, t1 - t0);
+  if (Math.abs(speed) > SCROLL.glideSpeed) {
+    s.outer.scrollBy({ [s.key === "scrollTop" ? "top" : "left"]: speed * SCROLL.glide, behavior: "smooth" });
+  }
+}
+
 // A fling can stop a pixel short of an edge; settle there so the next swipe reaches the page.
 function settle() {
   const v = view.value;
@@ -214,6 +359,7 @@ onBeforeUnmount(() => {
   observer?.disconnect();
   clearTimeout(idle);
   endDrag?.(true);
+  touchCancel();
 });
 
 defineExpose({ view, measure, toTop });
@@ -243,6 +389,7 @@ defineExpose({ view, measure, toTop });
       @scroll.passive="onScroll"
       @scrollend="settle"
       @wheel.passive="edgeWheel"
+      @touchstart.passive="touchStart"
     >
       <div ref="content" class="j3-scroll-area-content"><slot /></div>
     </div>

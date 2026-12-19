@@ -199,6 +199,154 @@ test.describe("touch", () => {
     const padding = await view.locator("> .j3-scroll-area-content").evaluate(el => getComputedStyle(el).paddingInlineEnd);
     expect(padding).toBe("12px");
   });
+
+  const swipe = async (page, x, from, to, steps = 10) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: from }] });
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: from + (to - from) * i / steps }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+  };
+  // Untrusted touch events reach the component's handlers but never scroll
+  // natively, which is exactly a swipe that latched to the area and moves nothing.
+  const latchedSwipe = (view, x, from, to, steps = 10) => view.evaluate((el, [x, from, to, steps]) => {
+    const fire = (type, y) => {
+      const touches = y == null ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: y })];
+      el.dispatchEvent(new TouchEvent(type, { touches, changedTouches: touches, bubbles: true, cancelable: true }));
+    };
+    fire("touchstart", from);
+    for (let i = 1; i <= steps; i++) fire("touchmove", from + (to - from) * i / steps);
+    fire("touchend");
+  }, [x, from, to, steps]);
+
+  test("a swipe latched to an area at its end is handed on to the page", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "at-end", "hand-on"], variants: ["default"],
+    note: "Chromium mobile emulation; untrusted TouchEvents on the real component model the latched swipe that moves nothing (the touch trap ruling), since a real latch under load is not reproducible headless. Reduced motion, so no release glide. Not a real device.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    const { node, view } = area(root, "latched");
+    await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+    await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const box = await node.boundingBox();
+    const before = await page.evaluate(() => window.scrollY);
+    const top = await scrollTop(view);
+    await latchedSwipe(view, box.x + 100, box.y + 180, box.y + 20);
+    expect(await page.evaluate(() => window.scrollY) - before).toBe(160);
+    expect(await scrollTop(view)).toBe(top);
+  });
+
+  test("a swipe that pulls back from the end scrolls the area itself and is not handed on", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "at-end"], variants: ["default"],
+    note: "Chromium mobile emulation with CDP touch events: from the end, a swipe toward the start moves the area natively; the page stays put. Not a real device.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    const { node, view } = area(root, "tall");
+    await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+    const end = await scrollTop(view);
+    await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const box = await node.boundingBox();
+    const before = await page.evaluate(() => window.scrollY);
+    await swipe(page, box.x + 100, box.y + 40, box.y + 200);
+    await expect.poll(() => scrollTop(view)).toBeLessThan(end - 100);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  const atEnd = async (root, id) => {
+    const { node, view } = area(root, id);
+    await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+    await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+    return { node, view, box: await node.boundingBox() };
+  };
+
+  test("a latched swipe is still handed on when html and body fill the viewport and body hides sideways overflow", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "at-end", "hand-on"], variants: ["full-height-body"],
+    note: "Chromium mobile emulation with the common page CSS html, body { height: 100% } and body { overflow-x: hidden }, whose body overflow propagates to the viewport; untrusted TouchEvents model the latch as in the default case. Not a real device.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    await page.addStyleTag({ content: "html, body { height: 100%; } body { overflow-x: hidden; }" });
+    const { node, view } = area(root, "latched");
+    await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+    await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const box = await node.boundingBox();
+    const before = await page.evaluate(() => window.scrollY);
+    await latchedSwipe(view, box.x + 100, box.y + 180, box.y + 20);
+    expect(await page.evaluate(() => window.scrollY) - before).toBe(160);
+  });
+
+  test("a swipe whose touched node is replaced mid-gesture does not carry into the next swipe", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "at-end", "no-hand-on"], variants: ["default"],
+    note: "Chromium mobile emulation; untrusted TouchEvents start on a row of an area at its end, the row is replaced by an equal-height clone mid-swipe (as a re-render does) so its end never reaches window, then a second swipe runs on a page element outside the area. The page must not move. Not a real device.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    const { node, view } = area(root, "latched");
+    await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+    await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const before = await page.evaluate(() => window.scrollY);
+    await view.evaluate(el => {
+      const row = el.querySelector(".j3-scroll-area-content").lastElementChild;
+      const pad = document.body.appendChild(document.createElement("div"));
+      const fire = (target, type, y) => {
+        const touches = y == null ? [] : [new Touch({ identifier: 1, target, clientX: 100, clientY: y })];
+        target.dispatchEvent(new TouchEvent(type, { touches, changedTouches: touches, bubbles: true, cancelable: true }));
+      };
+      fire(row, "touchstart", 300);
+      fire(row, "touchmove", 296);
+      row.replaceWith(row.cloneNode(true));
+      fire(row, "touchend");
+      for (let i = 1; i <= 10; i++) fire(pad, "touchmove", 300 - 16 * i);
+      fire(pad, "touchend");
+      pad.remove();
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test("trusted swipes the browser would not pan are never handed on: touch-action none, an app cancel at document level, a sideways nested scroller", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "at-end", "no-hand-on"], variants: ["default"],
+    note: "Chromium mobile emulation with trusted CDP touch swipes on an area resting at its end: a touch-action none child, a document-level non-passive preventDefault on touchmove and on touchstart, and a sideways swipe with 40 px drift on a nested horizontal scroller. The page must stay where the browser alone leaves it. Not a real device.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    const still = async (run) => {
+      const before = await page.evaluate(() => window.scrollY);
+      await run();
+      await page.waitForTimeout(100);
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    };
+    let { box } = await atEnd(root, "grip");
+    const grip = await root.locator("#grip .grip").boundingBox();
+    await still(() => swipe(page, grip.x + 100, grip.y + 150, grip.y + 50));
+    for (const type of ["touchmove", "touchstart"]) {
+      ({ box } = await atEnd(root, "tall"));
+      await page.evaluate(type => { window.cancelTouch = e => e.preventDefault(); document.addEventListener(type, window.cancelTouch, { passive: false }); }, type);
+      await still(() => swipe(page, box.x + 100, box.y + 250, box.y + 150));
+      await page.evaluate(type => document.removeEventListener(type, window.cancelTouch), type);
+    }
+    ({ box } = await atEnd(root, "nest"));
+    const inner = root.locator("#nest .inner");
+    const rect = await inner.boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    await still(async () => {
+      const y0 = rect.y + 120, x0 = rect.x + 280;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y0 }] });
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 - 20 * i, y: y0 - 4 * i }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    });
+    await cdp.detach();
+    expect(await inner.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  });
 });
 
 test("the both-axes mode draws both gutters and leaves no blank strips in forced colours", verification({
@@ -219,7 +367,7 @@ test("the both-axes mode draws both gutters and leaves no blank strips in forced
 });
 
 test("the wheel over the gutter scrolls the area, not the page", verification({
-  component: "j3scrollarea", category: "keyboard-pointer",
+  component: "j3scrollarea", category: "reflow",
   states: ["gutter-wheel"], variants: ["default"],
   note: "Chromium mouse wheel over the 12 px gutter of a 300 px area.",
 }), async ({ page }) => {
@@ -233,7 +381,7 @@ test("the wheel over the gutter scrolls the area, not the page", verification({
 });
 
 test("a thumb drag that loses pointer capture keeps the position it reached", verification({
-  component: "j3scrollarea", category: "keyboard-pointer",
+  component: "j3scrollarea", category: "appearance",
   states: ["dragging", "capture-lost"], variants: ["default"],
   note: "Chromium mouse drag on the thumb; lostpointercapture dispatched mid-drag, as when the page takes the pointer.",
 }), async ({ page }) => {
