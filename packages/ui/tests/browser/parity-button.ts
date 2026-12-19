@@ -7,7 +7,8 @@ import UI, { J3Button, J3Cluster, J3Provider } from "../../src/index";
 // button, and the standalone primary of the States card. Labels and icons are the v1.38 specimens' own; the
 // icon-only buttons' refresh glyph (16-unit box, stroke 1.35) is not in the kit's set, so it is registered as a
 // custom icon. The tool places the compared button at the v1.38 specimen's viewport point; the groups sit far
-// enough apart that no other button enters its crop, and never wrap, so moving the holder never moves a button within it. Geometry follows tests/browser/parity.ts.
+// enough apart that no other button enters its crop, and they never wrap, so moving the holder moves every button
+// with it. Geometry follows tests/browser/parity.ts.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
