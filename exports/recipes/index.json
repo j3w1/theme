@@ -7,7 +7,7 @@
       "id": "button",
       "variant": "default",
       "manifest": "exports/recipes/button/manifest.json",
-      "sourceDigest": "sha256-dY0YIeUlRsw8cYF5fwOYIoBGo882emBPa9ZMI/AY8W0=",
+      "sourceDigest": "sha256-JX5yZHMLGSv55uHdIUNppaEl0kxQr2jTfsHufMO259Y=",
       "limitations": [
         "Native button activation only; application actions are supplied by the host.",
         "aria-busy supplies the loading appearance; the host must suppress repeated activation while busy."
@@ -17,7 +17,7 @@
       "id": "text-field",
       "variant": "default",
       "manifest": "exports/recipes/text-field/manifest.json",
-      "sourceDigest": "sha256-K8KDhTVZttxc428OgOGbTuYa1+t4YpCtkjkAJpoIAsg=",
+      "sourceDigest": "sha256-BMOSOpZKTtUUdGYkofxt6ytmnCMrfs2H76MQVw3fw7I=",
       "limitations": [
         "Native text editing only; validation messages and aria-invalid are managed by the host.",
         "The default text variant is packaged. Password reveal, search clearing and number steppers are not implemented."
@@ -27,7 +27,7 @@
       "id": "dialog",
       "variant": "default",
       "manifest": "exports/recipes/dialog/manifest.json",
-      "sourceDigest": "sha256-MqjDbqnX2nTSVVLyCoUgw8+1c0hM36/gzWXktSYwSa4=",
+      "sourceDigest": "sha256-zWcQ2Xj+thvRtdBa2n5SUmergsLs5m5W5+Zo/FjdkLs=",
       "limitations": [
         "Visual-only: the native dialog is open in normal flow with a simulated backdrop.",
         "No showModal, focus trap, Escape handling, close actions or focus return is supplied. The host owns the complete modal lifecycle and positioning.",

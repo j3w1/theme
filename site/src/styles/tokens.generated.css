@@ -428,6 +428,7 @@
     --color-v5-key-legend-pressed: #ff4a3d;
     --color-v5-key-lit-edge: #801f1a;
     --color-v5-backdrop: rgb(0 0 0 / 65%);
+    --color-v5-skeleton: #160b0b;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
     --color-v5-violet: #d9a6ff;
@@ -760,6 +761,7 @@
     --key-legend-pressed: #ff4a3d;
     --key-lit-edge: #801f1a;
     --backdrop: rgb(0 0 0 / 65%);
+    --skeleton: #160b0b;
     --sky: var(--sky-200);
     --gold: var(--gold-200);
     --violet: var(--violet-200);
