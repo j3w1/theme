@@ -144,7 +144,7 @@
     "exports/forms/identity.json": "sha256-8M9jkDMDkLBejKMzNBz8BAYpTxrSCtW26YnJuOdv9vM=",
     "exports/forms/templates.json": "sha256-k2e6tcvD0k6hUCU+l+1itDIeEGjAzxvq8bCmewl8XRg=",
     "exports/llms-full.txt": "sha256-psBpppCAxjJnJ7+CxZJyGrfgY4zww46q/H4ahgyKVIg=",
-    "exports/llms.txt": "sha256-/3tFSWMDMkmoMzm186I/E3jgdoRK/L+Xcx1QawfXunc=",
+    "exports/llms.txt": "sha256-hTZ2jFxJurt+GSdR4shLxfo1xsRpi4rGGtQjazjxRbM=",
     "exports/patterns/validation-recovery.json": "sha256-jdP/ESwAUwszHBehglhshRPrDXgele9aHocu8tGID/Y=",
     "exports/port-capabilities.json": "sha256-6UItyv/J0Dc7Viwns0ZUgHJFwT9EfUKLq6HNJsO8RnU=",
     "exports/recipes/button/LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
@@ -229,6 +229,6 @@
     "exports/ui/contracts/j3thumbnail.json": "sha256-eXjkph1lXOW6K7HMqAyAAdO1XbhW+wPGtvAmgSl/bY0=",
     "exports/ui/contracts/j3tooltip.json": "sha256-2RYi5EQOUudybdqyfg8PFUiIgGgFSyOCJ5kNWxJuQu8=",
     "exports/ui/contracts/j3virtuallist.json": "sha256-1cQev0Dvog6mtZB+m4YOZ2Y6TbC+aQdkk+eZQo1Fo5M=",
-    "exports/ui/focus.md": "sha256-oWWWESN0fY3NvfOb4KOuPNtJk8eGStji2cs0t2ITj+c="
+    "exports/ui/focus.md": "sha256-D6mXfBDiRVHfrFEjE5OCD/6RLmnR5i/VQMTJgZlEJfk="
   }
 }

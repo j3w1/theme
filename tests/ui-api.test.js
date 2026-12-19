@@ -22,7 +22,12 @@ test("UI API tables and catalogue regenerate together and report drift without w
   const api = "exports/ui/api.md";
   const json = "exports/ui/components.json";
   const orphan = "exports/ui/old.md";
-  const names = ["J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button", "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover"];
+  const names = [
+    "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
+    // C1 components (C1 coordinator).
+    "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
+    // C2 components (C2 coordinator).
+  ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);
   const contractPaths = names.map((name) => `exports/ui/contracts/${name.toLowerCase()}.json`);

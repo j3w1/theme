@@ -1,8 +1,8 @@
-# @j3w1/ui 5.0.0-alpha.0 — C0 focus rings
+# @j3w1/ui 5.0.0-alpha.0 — focus rings
 
 Theme 4.0.0
 
-A C0 component's own ring is 1 px solid v5 focus red, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
+A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
 
 | Component | Part | Ring |
 | --- | --- | --- |

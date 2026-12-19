@@ -28,12 +28,13 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
 // styles.css, gzip level 9. A placeholder until Job E sets the final budget from the whole package (lead, #181).
 const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
-// What a single named import of each C0 component costs a consumer: the component re-exported alone from
+// What a single named import of each component in the focus table costs a consumer: the component re-exported alone from
 // @j3w1/ui, built by Vite as a library with Vue external, fully minified (whitespace removed) with no comments, so
 // the size does not depend on where the tarball sits, then gzip level 9. Each budget is the size
 // measured from the first production pack plus 10 %, rounded up to the next KiB (#181). A budget catches
 // accidental growth; any later raise needs its reason in the pull request.
-const C0_COMPONENT_GZIP_BUDGET_BYTES = {
+const COMPONENT_GZIP_BUDGET_BYTES = {
+  // C0 components.
   J3Cluster: 3 * 1024, // measured 1979 B
   J3Grid: 3 * 1024, // measured 2175 B
   J3Icon: 7 * 1024, // measured 5848 B
@@ -47,6 +48,8 @@ const C0_COMPONENT_GZIP_BUDGET_BYTES = {
   J3Thumbnail: 3 * 1024, // measured 2338 B
   J3Tooltip: 4 * 1024, // measured 3416 B
   J3VirtualList: 10 * 1024, // measured 9074 B
+  // C1 components (C1 coordinator).
+  // C2 components (C2 coordinator).
 };
 
 const COMPACT_DENSITY = {
@@ -266,6 +269,8 @@ export default defineConfig({
       <J3Thumbnail src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAADklEQVR42mNYAAUMpDAAKmMeAdTuzdEAAAAASUVORK5CYII=" alt="Receipt" fit="contain" @zoom="(src: string) => src.length" />
       <J3Tooltip text="Copy the digest" shortcut="C" :open="false"><button type="button">Copy</button></J3Tooltip>
       <J3Popover label="Details" :open="false" @update:open="(open: boolean) => open"><template #trigger="{ toggle, open }"><button type="button" :aria-expanded="open" @click="toggle">Details</button></template><template #default="{ close }"><button type="button" @click="close">Done</button></template></J3Popover>
+      <!-- C1 components (C1 coordinator). -->
+      <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
 </template>
@@ -310,6 +315,8 @@ createApp(App).use(J3w1UI).mount("#app");
   put(
     "src/public-api.ts",
     `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3TooltipProps, J3PopoverProps, J3VirtualListProps } from "@j3w1/ui";
+// C1 components: one import type statement each (C1 coordinator).
+// C2 components: one import type statement each (C2 coordinator).
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -339,6 +346,8 @@ export const richTip: J3TooltipProps = { text: 42 };
 export const popoverProps: J3PopoverProps = { label: "Details", open: undefined, disabled: false };
 // @ts-expect-error J3Popover open is a boolean.
 export const openText: J3PopoverProps = { open: "yes" };
+// C1 components: props checks (C1 coordinator).
+// C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
@@ -469,10 +478,10 @@ async function verifyRealBrowserMount(distDir) {
   }
 }
 
-// Builds each C0 component alone from the installed tarball and checks its gzipped size against its budget.
+// Builds each component in the focus table alone from the installed tarball and checks its gzipped size against its budget.
 function verifyComponentBudgets(dir) {
-  assert.deepEqual(Object.keys(C0_COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
-    "every C0 component in the focus table needs a size budget, and only those");
+  assert.deepEqual(Object.keys(COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
+    "every component in the focus table needs a size budget, and only those");
   const exported = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.d.ts"), "utf8");
   writeFileSync(path.join(dir, "budget.config.mjs"), [
     'import { defineConfig } from "vite";',
@@ -489,7 +498,7 @@ function verifyComponentBudgets(dir) {
   ].join("\n"));
   mkdirSync(path.join(dir, "budget"), { recursive: true });
   const sizes = {};
-  for (const [name, budget] of Object.entries(C0_COMPONENT_GZIP_BUDGET_BYTES)) {
+  for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
     assert.match(exported, new RegExp(`\\b${name}\\b`), `${name} must be exported by @j3w1/ui`);
     writeFileSync(path.join(dir, `budget/${name}.js`), `export { ${name} } from "@j3w1/ui";\n`);
     execPnpmSync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
@@ -506,7 +515,7 @@ function verifyComponentBudgets(dir) {
     sizes[name] = gzipSync(code, { level: 9 }).length;
     assert.ok(sizes[name] <= budget, `${name} single-import size ${sizes[name]} B gzip exceeds its ${budget} B budget`);
   }
-  console.log(`C0 component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
+  console.log(`Component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
 }
 
 async function main(argv) {
