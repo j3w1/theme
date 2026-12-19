@@ -467,6 +467,22 @@
       "waiver": "2px decorative structural bottom edge of the opt-in lit keycap; the keycap's own border and legend carry its shape and meaning, so the edge is never the only boundary or channel (D-053)"
     },
     {
+      "label": "v5 skeleton on canvas (decorative; D-057)",
+      "fg": "color.v5.skeleton",
+      "bg": "color.v5.canvas",
+      "min": 3,
+      "kind": "ui",
+      "waiver": "color.v5.skeleton is the base of a decorative loading placeholder (skeleton lines and shapes); aria-busy and the accessible name carry the loading state, so the skeleton is never the only boundary or channel (D-057)"
+    },
+    {
+      "label": "v5 title line on canvas (decorative; D-058)",
+      "fg": "color.v5.title-line",
+      "bg": "color.v5.canvas",
+      "min": 3,
+      "kind": "ui",
+      "waiver": "color.v5.title-line is a one-device-pixel decorative structural line under section, dialog, drawer, card, panel and level-2 page titles; the title text and its heading level carry the meaning, so the line is never the only boundary or channel (D-058)"
+    },
+    {
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"

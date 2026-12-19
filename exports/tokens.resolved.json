@@ -10193,6 +10193,54 @@
             "decisionIds": []
           }
         },
+        "color.v5.skeleton": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0863,
+              0.0431,
+              0.0431
+            ],
+            "alpha": 1,
+            "hex": "#160b0b"
+          },
+          "css": "#160b0b",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role skeleton: the base of every skeleton line and shape (J3Skeleton, the J3Card loading state, table skeleton rows), a decorative loading placeholder exempt from the 3:1 non-text floor because aria-busy and the accessible name carry the state (1.09:1 on #000000; D-057).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-057",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.title-line": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4902,
+              0.0745,
+              0.0627
+            ],
+            "alpha": 1,
+            "hex": "#7d1310"
+          },
+          "css": "#7d1310",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role title-line: every title line (spec rule line.title), meaning sections, dialog and drawer titles, card and panel headers and the level-2 J3PageHeader, one device pixel across the full content width; a decorative structural line exempt from the 3:1 non-text floor because text and heading level carry the title (1.97:1 on #000000; D-058).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-058",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -25046,6 +25094,54 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-055",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.skeleton": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0863,
+              0.0431,
+              0.0431
+            ],
+            "alpha": 1,
+            "hex": "#160b0b"
+          },
+          "css": "#160b0b",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role skeleton: the base of every skeleton line and shape (J3Skeleton, the J3Card loading state, table skeleton rows), a decorative loading placeholder exempt from the 3:1 non-text floor because aria-busy and the accessible name carry the state (1.09:1 on #000000; D-057).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-057",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.title-line": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4902,
+              0.0745,
+              0.0627
+            ],
+            "alpha": 1,
+            "hex": "#7d1310"
+          },
+          "css": "#7d1310",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role title-line: every title line (spec rule line.title), meaning sections, dialog and drawer titles, card and panel headers and the level-2 J3PageHeader, one device pixel across the full content width; a decorative structural line exempt from the 3:1 non-text floor because text and heading level carry the title (1.97:1 on #000000; D-058).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-058",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -39981,6 +40077,54 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-055",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.skeleton": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0863,
+              0.0431,
+              0.0431
+            ],
+            "alpha": 1,
+            "hex": "#160b0b"
+          },
+          "css": "#160b0b",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role skeleton: the base of every skeleton line and shape (J3Skeleton, the J3Card loading state, table skeleton rows), a decorative loading placeholder exempt from the 3:1 non-text floor because aria-busy and the accessible name carry the state (1.09:1 on #000000; D-057).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-057",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.title-line": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4902,
+              0.0745,
+              0.0627
+            ],
+            "alpha": 1,
+            "hex": "#7d1310"
+          },
+          "css": "#7d1310",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role title-line: every title line (spec rule line.title), meaning sections, dialog and drawer titles, card and panel headers and the level-2 J3PageHeader, one device pixel across the full content width; a decorative structural line exempt from the 3:1 non-text floor because text and heading level carry the title (1.97:1 on #000000; D-058).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-058",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
