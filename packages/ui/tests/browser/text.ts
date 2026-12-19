@@ -8,7 +8,7 @@ const now = Date.now();
 const kinds = ["span", "h1", "h2", "h3", "h4", "p", "strong", "small", "code", "pre", "em"] as const;
 const tones = ["normal", "bright", "violet", "ok", "warn", "danger", "info", "quiet", "failed", "waiting"] as const;
 const shown = ref(true);
-const state = window as unknown as { hideTimes: () => void };
+const state = window as unknown as { hideTimes: () => void; textZones?: boolean };
 state.hideTimes = () => { shown.value = false; };
 
 const target = document.body.appendChild(document.createElement("section"));
@@ -31,4 +31,16 @@ createApp(() => h(J3Provider, null, () => h("div", { id: "body", style: "font-si
     h(J3RelativeTime, { id: "time-refresh", time: now - 59 * 60000 - 50000 }),
     h(J3RelativeTime, { id: "time-unknown", time: "soon" }),
   ] : []),
+  // Ruling A22, only when the spec asks for them: a time two days old in the reader's zone and in a provider's zone,
+  // and times in a de-DE provider.
+  state.textZones ? h("div", { id: "zones", style: "display: flex; flex-wrap: wrap; gap: 8px; padding-top: 48px" }, [
+    h(J3RelativeTime, { id: "time-week", time: now - (2 * 1440 - 2) * 60000 }),
+    h(J3Provider, { timeZone: "Asia/Shanghai" }, () => h(J3RelativeTime, { id: "time-zoned", time: now - (2 * 1440 - 2) * 60000 })),
+    h(J3Provider, { locale: "de-DE", timeZone: "Asia/Shanghai" }, () => [
+      h(J3RelativeTime, { id: "time-de-min", time: now - 180000 }),
+      h(J3RelativeTime, { id: "time-de-hr", time: now - 14400000 }),
+      h(J3RelativeTime, { id: "time-de-week", time: now - (2 * 1440 - 2) * 60000 }),
+      h(J3RelativeTime, { id: "time-de-old", time: Date.UTC(2025, 10, 22, 23, 58) }),
+    ]),
+  ]) : null,
 ]))).use(UI).mount(target);

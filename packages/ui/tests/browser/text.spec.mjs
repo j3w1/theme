@@ -23,10 +23,11 @@ const V138 = {
   black: "rgb(0, 0, 0)",
 };
 
-const fixture = async (page, { install = false } = {}) => {
+const fixture = async (page, { install = false, zones = false } = {}) => {
   if (install) await page.clock.install({ time: CLOCK });
   else await page.clock.setFixedTime(CLOCK);
   await page.goto("/tests/browser/harness.html");
+  if (zones) await page.evaluate(() => { window.textZones = true; });
   // Counts the intervals the page keeps running, so the spec can see a timer stop.
   await page.evaluate(() => {
     const live = new Set();
@@ -253,13 +254,52 @@ test("server-rendered J3RelativeTime shows the absolute time, hydrates later wit
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/text-ssr.ts").then(() => undefined));
   const time = page.locator("#ssr-time time");
-  await expect(time).toHaveText("Jan 1, 07:57");
+  // With no provider zone the first render is zone-free, in UTC marked so; with one it is in that zone (A22).
+  await expect(time).toHaveText("Dec 31, 23:57 UTC");
+  await expect(page.locator("#ssr-time-zoned time")).toHaveText("Jan 1, 07:57");
   await expect(time).toHaveAttribute("datetime", "2025-12-31T23:57:00.000Z");
   expect(await page.evaluate(() => window.ssrHtml)).not.toContain("min ago");
   await page.clock.runFor(5 * 60_000);
   await page.evaluate(() => window.hydrate());
   await page.waitForFunction(() => window.ssrHydrated === true);
   await expect(time).toHaveText("8 min ago");
+  await expect(page.locator("#ssr-time-zoned time")).toHaveText("8 min ago");
   await expect(page.locator("#ssr-text")).toHaveText("1,280");
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
+});
+
+test.describe("in the reader's own zone", () => {
+  // The reader is in Lima; the clock 2026-01-01 00:00 UTC is 19:00 on Wednesday Dec 31 there.
+  test.use({ timezoneId: "America/Lima" });
+
+  test("J3RelativeTime shows times in the reader's zone with no provider zone, and in the provider's when it sets one (A22)", verification({
+    component: "j3relativetime", category: "rendering",
+    states: ["relative", "tooltip"], variants: ["reader zone", "provider zone", "date"],
+    note: "Chromium with the page in America/Lima at a fixed page clock: a time two days old with no provider zone reads in Lima, the same time under a provider timeZone Asia/Shanghai reads in Shanghai; a time 40 days old shows the month and day and its tooltip the short date and time. Ruling A22.",
+  }), async ({ page }) => {
+    const root = await fixture(page, { zones: true });
+    await expect(root.locator("#time-week time")).toHaveText("Mon 19:02");
+    await expect(root.locator("#time-week [role=tooltip]")).toHaveText("Mon 19:02");
+    await expect(root.locator("#time-zoned time")).toHaveText("Tue 08:02");
+    await expect(root.locator("#time-zoned [role=tooltip]")).toHaveText("Tue 08:02");
+    await expect(root.locator("#time-day time")).toHaveText("Nov 21");
+    await expect(root.locator("#time-day [role=tooltip]")).toHaveText("Nov 21, 19:00");
+  });
+});
+
+test("J3RelativeTime in a de-DE provider shows its label and tooltip in German (A22)", verification({
+  component: "j3relativetime", category: "rendering",
+  states: ["relative", "tooltip"], variants: ["de-DE", "minutes", "hours", "weekday", "date"],
+  note: "Chromium at a fixed page clock in Asia/Shanghai with a provider locale de-DE: Now, minutes and hours from Intl.RelativeTimeFormat (numeric auto, short), weekday, time and date from Intl.DateTimeFormat; focusing a time shows its German tooltip. Ruling A22.",
+}), async ({ page }) => {
+  const root = await fixture(page, { zones: true });
+  await expect(root.locator("#zones .j3-relative-time time")).toHaveText(["Tue 08:02", "Tue 08:02", "vor 3 Min.", "vor 4 Std.", "Di., 08:02", "23. Nov."]);
+  await expect(root.locator("#time-de-min [role=tooltip]")).toHaveText("Do., 07:57");
+  await expect(root.locator("#time-de-old [role=tooltip]")).toHaveText("23. Nov., 07:58");
+  const time = root.locator("#time-de-old time");
+  await time.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(time).toBeFocused();
+  await expect.poll(() => root.locator("#time-de-old [role=tooltip]").evaluate(el => el.matches(":popover-open"))).toBe(true);
 });

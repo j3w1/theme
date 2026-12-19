@@ -1,10 +1,15 @@
+<script lang="ts">
+// One development warning per unknown zone, however many times show it.
+const warned = new Set<string>();
+</script>
+
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, warn, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import J3Tooltip from "./J3Tooltip.vue";
 import {
-  RELATIVE_TIME_REFRESH, relativeAbsolute, relativeInstant, relativeLabel, relativeTimeDefaults, relativeTip, relativeZone,
-  type J3RelativeTimeProps,
+  RELATIVE_TIME_REFRESH, knownZone, relativeAbsolute, relativeInstant, relativeLabel, relativeTimeDefaults, relativeTip, relativeZone,
+  relativeZoneFree, type J3RelativeTimeProps,
 } from "../metadata/text";
 
 export type { J3RelativeTimeProps } from "../metadata/text";
@@ -12,11 +17,19 @@ export type { J3RelativeTimeProps } from "../metadata/text";
 const props = withDefaults(defineProps<J3RelativeTimeProps>(), relativeTimeDefaults);
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
+// The provider's zone when Intl knows it; otherwise undefined, the reader's own zone (ruling A22).
 const zone = computed(() => relativeZone(config.value.timeZone));
+const locale = computed(() => config.value.locale);
+watch(() => config.value.timeZone, given => {
+  if (!given || knownZone(given) || warned.has(given)) return;
+  warned.add(given);
+  warn(`J3RelativeTime: the provider timeZone "${given}" is not a time zone Intl knows, so times are shown in the reader's own zone.`);
+}, { immediate: true });
 const date = computed(() => relativeInstant(props.time));
-// The clock is read only once mounted. The server and the hydrating client both render the absolute time, which
-// depends on nothing but the time prop and the zone, so they always agree; the relative label follows on mount.
-// While mounted with a valid time it reads the clock again every 30 s; the timer stops on unmount.
+// The clock and the reader's zone are read only once mounted. The server and the hydrating client both render the
+// absolute time, in the provider's zone or, with none, in UTC marked UTC, which depend on nothing but the time prop,
+// the zone and the locale, so they always agree; the relative label follows on mount. While mounted with a valid time
+// it reads the clock again every 30 s; the timer stops on unmount.
 const now = ref<number | null>(null);
 const mounted = ref(false);
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -36,12 +49,13 @@ onBeforeUnmount(() => {
   stop();
 });
 
-const label = computed(() => {
+const first = computed(() => {
   const value = date.value;
   if (!value) return "";
-  return now.value === null ? relativeAbsolute(value, zone.value) : relativeLabel(value, now.value, zone.value);
+  return zone.value ? relativeAbsolute(value, zone.value, locale.value) : relativeZoneFree(value, locale.value);
 });
-const tip = computed(() => date.value ? relativeTip(date.value, zone.value) : "");
+const label = computed(() => date.value && now.value !== null ? relativeLabel(date.value, now.value, zone.value, locale.value) : first.value);
+const tip = computed(() => date.value && now.value !== null ? relativeTip(date.value, now.value, zone.value, locale.value) : first.value);
 </script>
 
 <template>

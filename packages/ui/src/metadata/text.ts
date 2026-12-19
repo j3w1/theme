@@ -92,47 +92,81 @@ export const relativeTimeMetadata = {
   methods: {},
 } satisfies ComponentMetadata<J3RelativeTimeProps, Record<never, never>, Record<never, never>>;
 
-/** The zone the times are shown in when neither the provider nor the app sets one: v1.38's j3w1 local time. */
-export const RELATIVE_TIME_ZONE = "Asia/Shanghai";
 /** How often a mounted J3RelativeTime reads the clock again (v1.38: every 30 s, so the label is never a minute late). */
 export const RELATIVE_TIME_REFRESH = 30_000;
 const MINUTE = 60_000;
 const HOUR_MINUTES = 60;
 const DAY_MINUTES = 1440;
 
-const zones = new Map<string, string>();
-/** The zone to show times in: the one given when Intl knows it, else Asia/Shanghai, so a bad zone never throws in render. */
-export function relativeZone(timeZone: string | undefined): string {
-  if (!timeZone) return RELATIVE_TIME_ZONE;
-  let zone = zones.get(timeZone);
-  if (zone === undefined) {
+const zones = new Map<string, boolean>();
+/** Whether Intl knows the zone; "UTC+8" or "Mars/Phobos" would make Intl.DateTimeFormat throw in render. */
+export function knownZone(timeZone: string): boolean {
+  let known = zones.get(timeZone);
+  if (known === undefined) {
     try {
       new Intl.DateTimeFormat("en-GB", { timeZone });
-      zone = timeZone;
+      known = true;
     } catch {
-      zone = RELATIVE_TIME_ZONE;
+      known = false;
     }
-    zones.set(timeZone, zone);
+    zones.set(timeZone, known);
   }
-  return zone;
+  return known;
+}
+
+/**
+ * The zone to show times in (ruling A22): the given zone when Intl knows it, else undefined, the reader's own zone
+ * (Intl's default). v1.38's fixed Asia/Shanghai was the docs page's own setting, not the component's.
+ */
+export function relativeZone(timeZone: string | undefined): string | undefined {
+  return timeZone && knownZone(timeZone) ? timeZone : undefined;
+}
+
+/**
+ * The language of the texts (ruling A22): undefined, v1.38's own English ladder, for an English or unset locale (the
+ * kit resolves an unset provider locale to "en"); any other locale, whose texts come from Intl in that locale.
+ */
+export function relativeLanguage(locale: string | undefined): string | undefined {
+  return !locale || /^en(?:-|$)/i.test(locale) ? undefined : locale;
 }
 
 const formats = new Map<string, Intl.DateTimeFormat>();
-function parts(date: Date, given: string, locale: "en-GB" | "en-US", options: Intl.DateTimeFormatOptions) {
+function format(locale: string, given: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
   const timeZone = relativeZone(given);
-  const key = [timeZone, locale, JSON.stringify(options)].join("|");
-  let format = formats.get(key);
-  if (!format) formats.set(key, format = new Intl.DateTimeFormat(locale, { timeZone, ...options }));
-  return Object.fromEntries(format.formatToParts(date).map(({ type, value }) => [type, value])) as Record<string, string>;
+  const key = [timeZone ?? "", locale, JSON.stringify(options)].join("|");
+  let found = formats.get(key);
+  if (!found) formats.set(key, found = new Intl.DateTimeFormat(locale, { ...(timeZone ? { timeZone } : {}), ...options }));
+  return found;
+}
+const parts = (date: Date, timeZone: string | undefined, locale: "en-GB" | "en-US", options: Intl.DateTimeFormatOptions) =>
+  Object.fromEntries(format(locale, timeZone, options).formatToParts(date).map(({ type, value }) => [type, value])) as Record<string, string>;
+
+const relatives = new Map<string, Intl.RelativeTimeFormat>();
+function relative(locale: string, value: number, unit: Intl.RelativeTimeFormatUnit): string {
+  let found = relatives.get(locale);
+  if (!found) relatives.set(locale, found = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" }));
+  return found.format(value, unit);
 }
 
-// Built from parts, so the server's and the browser's ICU give the same text.
-const clock = (date: Date, timeZone: string) => {
-  const p = parts(date, timeZone, "en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+// English is built from parts, so the server's and the browser's ICU give the same text; another language is
+// Intl's own form in that locale.
+const WEEK_TIME: Intl.DateTimeFormatOptions = { weekday: "short", hour: "2-digit", minute: "2-digit" };
+const DAY: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
+const DAY_TIME: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" };
+const clock = (date: Date, timeZone: string | undefined) => {
+  const p = parts(date, timeZone, "en-GB", { ...WEEK_TIME, hourCycle: "h23" });
   return { weekday: p.weekday, time: `${p.hour}:${p.minute}` };
 };
-const day = (date: Date, timeZone: string) => {
-  const p = parts(date, timeZone, "en-US", { month: "short", day: "numeric" });
+const weekTime = (date: Date, timeZone?: string, locale?: string) => {
+  const language = relativeLanguage(locale);
+  if (language) return format(language, timeZone, WEEK_TIME).format(date);
+  const { weekday, time } = clock(date, timeZone);
+  return `${weekday} ${time}`;
+};
+const day = (date: Date, timeZone?: string, locale?: string) => {
+  const language = relativeLanguage(locale);
+  if (language) return format(language, timeZone, DAY).format(date);
+  const p = parts(date, timeZone, "en-US", DAY);
   return `${p.month} ${p.day}`;
 };
 
@@ -143,26 +177,38 @@ export function relativeInstant(time: string | number | Date | null | undefined)
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
-/** The tooltip text, v1.38's short local time: weekday and 24-hour time, "Thu 07:57". */
-export function relativeTip(date: Date, timeZone = RELATIVE_TIME_ZONE): string {
-  const { weekday, time } = clock(date, timeZone);
-  return `${weekday} ${time}`;
-}
-
-/** Before the component has mounted (and on the server) it shows the absolute short date and time, "Dec 31, 07:57". */
-export function relativeAbsolute(date: Date, timeZone = RELATIVE_TIME_ZONE): string {
+/** The short date and time, "Dec 31, 07:57": the first render with a provider zone, and the tooltip from six days. */
+export function relativeAbsolute(date: Date, timeZone?: string, locale?: string): string {
+  const language = relativeLanguage(locale);
+  if (language) return format(language, timeZone, DAY_TIME).format(date);
   return `${day(date, timeZone)}, ${clock(date, timeZone).time}`;
 }
 
 /**
- * v1.38's wording and thresholds, in whole minutes elapsed: "Now" up to the first minute (and for a future time),
- * "3 min ago" under an hour, "4 hr ago" under a day, "Wed 19:02" under six days, then "Nov 3".
+ * The first render with no provider zone, on the server and while hydrating, which cannot know the reader's zone:
+ * the short date and time in UTC, marked so, "Dec 31, 23:57 UTC". The one place this form is written.
  */
-export function relativeLabel(date: Date, now: number, timeZone = RELATIVE_TIME_ZONE): string {
+export function relativeZoneFree(date: Date, locale?: string): string {
+  return `${relativeAbsolute(date, "UTC", locale)} UTC`;
+}
+
+/** The tooltip (ruling A22): the weekday and time under six days, "Thu 07:57", then the short date and time, "Nov 3, 19:02". */
+export function relativeTip(date: Date, now: number, timeZone?: string, locale?: string): string {
+  return Math.floor((now - date.getTime()) / MINUTE) < DAY_MINUTES * 6 ? weekTime(date, timeZone, locale) : relativeAbsolute(date, timeZone, locale);
+}
+
+/**
+ * v1.38's wording and thresholds, in whole minutes elapsed: "Now" up to the first minute (and for a future time),
+ * "3 min ago" under an hour, "4 hr ago" under a day, "Wed 19:02" under six days, then "Nov 3". In another language
+ * Now, minutes and hours come from Intl.RelativeTimeFormat (numeric auto, short) and the dates from Intl.DateTimeFormat.
+ */
+export function relativeLabel(date: Date, now: number, timeZone?: string, locale?: string): string {
   const minutes = Math.floor((now - date.getTime()) / MINUTE);
-  if (minutes <= 0) return "Now";
-  if (minutes < HOUR_MINUTES) return `${minutes} min ago`;
-  if (minutes < DAY_MINUTES) return `${Math.floor(minutes / HOUR_MINUTES)} hr ago`;
-  if (minutes < DAY_MINUTES * 6) return relativeTip(date, timeZone);
-  return day(date, timeZone);
+  const language = relativeLanguage(locale);
+  if (minutes <= 0) return language ? relative(language, 0, "second") : "Now";
+  if (minutes < HOUR_MINUTES) return language ? relative(language, -minutes, "minute") : `${minutes} min ago`;
+  const hours = Math.floor(minutes / HOUR_MINUTES);
+  if (minutes < DAY_MINUTES) return language ? relative(language, -hours, "hour") : `${hours} hr ago`;
+  if (minutes < DAY_MINUTES * 6) return weekTime(date, timeZone, locale);
+  return day(date, timeZone, locale);
 }

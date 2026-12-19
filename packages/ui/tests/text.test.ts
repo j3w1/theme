@@ -6,11 +6,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3RelativeTime, J3Text } from "../src/index";
-import { relativeAbsolute, relativeLabel, relativeTip, textOf, textTone } from "../src/metadata/text";
+import { relativeAbsolute, relativeLabel, relativeTip, relativeZoneFree, textOf, textTone } from "../src/metadata/text";
 
 // The visual settings' clock: 2026-01-01 00:00 UTC, 08:00 on a Thursday in Asia/Shanghai.
 const NOW = Date.UTC(2026, 0, 1);
 const MIN = 60_000;
+const SHANGHAI = "Asia/Shanghai";
+// The reader's own zone: Intl's default where the tests run (ruling A22).
+const READER = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // Happy DOM has no popover API; the tooltip only asks for these.
 beforeEach(() => {
@@ -79,7 +82,7 @@ it("J3Text truncate, lang and selectable reach the element", () => {
 });
 
 it("J3RelativeTime uses v1.38's wording and thresholds in whole minutes", () => {
-  const at = (minutes: number, seconds = 0) => relativeLabel(new Date(NOW - minutes * MIN - seconds * 1000), NOW);
+  const at = (minutes: number, seconds = 0) => relativeLabel(new Date(NOW - minutes * MIN - seconds * 1000), NOW, SHANGHAI);
   expect(at(0)).toBe("Now");
   expect(at(0, 59)).toBe("Now");
   expect(at(-5)).toBe("Now");
@@ -96,16 +99,55 @@ it("J3RelativeTime uses v1.38's wording and thresholds in whole minutes", () => 
   // Six days and older: month and day.
   expect(at(6 * 1440)).toBe("Dec 26");
   expect(at(39 * 1440 + 2)).toBe("Nov 23");
-  expect(relativeLabel(new Date(Date.UTC(2025, 10, 2, 16)), NOW)).toBe("Nov 3");
+  expect(relativeLabel(new Date(Date.UTC(2025, 10, 2, 16)), NOW, SHANGHAI)).toBe("Nov 3");
 });
 
 it("J3RelativeTime's tooltip and absolute texts are short local times, never ISO or UTC", () => {
   const date = new Date(NOW - 3 * MIN);
-  expect(relativeTip(date)).toBe("Thu 07:57");
-  expect(relativeAbsolute(date)).toBe("Jan 1, 07:57");
-  expect(relativeTip(new Date(Date.UTC(2025, 11, 31, 16)))).toBe("Thu 00:00");
-  expect(relativeTip(date, "America/Lima")).toBe("Wed 18:57");
+  expect(relativeTip(date, NOW, SHANGHAI)).toBe("Thu 07:57");
+  expect(relativeAbsolute(date, SHANGHAI)).toBe("Jan 1, 07:57");
+  expect(relativeTip(new Date(Date.UTC(2025, 11, 31, 16)), NOW, SHANGHAI)).toBe("Thu 00:00");
+  expect(relativeTip(date, NOW, "America/Lima")).toBe("Wed 18:57");
   expect(relativeAbsolute(date, "America/Lima")).toBe("Dec 31, 18:57");
+});
+
+it("J3RelativeTime's tooltip is the weekday and time under six days, then the full short date and time (A22)", () => {
+  expect(relativeTip(new Date(NOW - (6 * 1440 - 1) * MIN), NOW, SHANGHAI)).toBe("Fri 08:01");
+  expect(relativeTip(new Date(NOW - 6 * 1440 * MIN), NOW, SHANGHAI)).toBe("Dec 26, 08:00");
+  expect(relativeTip(new Date(Date.UTC(2025, 10, 2, 11, 2)), NOW, SHANGHAI)).toBe("Nov 2, 19:02");
+});
+
+it("J3RelativeTime shows times in the reader's own zone when the provider sets none (A22)", () => {
+  const date = new Date(NOW - 2 * 1440 * MIN + 2 * MIN);
+  expect(relativeLabel(date, NOW)).toBe(relativeLabel(date, NOW, READER));
+  expect(relativeTip(date, NOW)).toBe(relativeTip(date, NOW, READER));
+  expect(relativeAbsolute(date)).toBe(relativeAbsolute(date, READER));
+  expect(relativeLabel(date, NOW, "America/Lima")).toBe("Mon 19:02");
+});
+
+it("J3RelativeTime's zone-free label, before mount with no provider zone, is the absolute time in UTC marked UTC (A22)", () => {
+  expect(relativeZoneFree(new Date(NOW - 3 * MIN))).toBe("Dec 31, 23:57 UTC");
+});
+
+it("J3RelativeTime speaks the provider's language when it is not English, through Intl (A22)", () => {
+  const de = (minutes: number) => relativeLabel(new Date(NOW - minutes * MIN), NOW, SHANGHAI, "de-DE");
+  expect(de(0)).toBe("jetzt");
+  expect(de(-5)).toBe("jetzt");
+  expect(de(3)).toBe("vor 3 Min.");
+  expect(de(4 * 60)).toBe("vor 4 Std.");
+  expect(de(2 * 1440 - 2)).toBe("Di., 08:02");
+  const old = new Date(Date.UTC(2025, 10, 22, 23, 58));
+  expect(relativeLabel(old, NOW, SHANGHAI, "de-DE")).toBe("23. Nov.");
+  expect(relativeTip(old, NOW, SHANGHAI, "de-DE")).toBe("23. Nov., 07:58");
+  expect(relativeTip(new Date(NOW - 3 * MIN), NOW, SHANGHAI, "de-DE")).toBe("Do., 07:57");
+  expect(relativeAbsolute(new Date(NOW - 3 * MIN), SHANGHAI, "de-DE")).toBe("1. Jan., 07:57");
+  expect(relativeZoneFree(new Date(NOW - 3 * MIN), "de-DE")).toBe("31. Dez., 23:57 UTC");
+  // English, set or not, keeps v1.38's own ladder.
+  for (const locale of [undefined, "en", "en-US", "en-GB"]) {
+    expect(relativeLabel(new Date(NOW - 3 * MIN), NOW, SHANGHAI, locale)).toBe("3 min ago");
+    expect(relativeLabel(new Date(NOW - 4 * 60 * MIN), NOW, SHANGHAI, locale)).toBe("4 hr ago");
+    expect(relativeLabel(new Date(NOW - (2 * 1440 - 2) * MIN), NOW, SHANGHAI, locale)).toBe("Tue 08:02");
+  }
 });
 
 it("J3RelativeTime renders a focusable time with the exact datetime, and the relative label once mounted", async () => {
@@ -120,7 +162,7 @@ it("J3RelativeTime renders a focusable time with the exact datetime, and the rel
   expect(wrapper.classes()).toEqual(["j3-tooltip", "j3-relative-time"]);
   expect(wrapper.attributes("data-j3-cmp")).toBe("J3RelativeTime");
   expect(wrapper.attributes("data-j3-selectable")).toBe("true");
-  expect(wrapper.get("[role=tooltip]").text()).toBe("Thu 07:57");
+  expect(wrapper.get("[role=tooltip]").text()).toBe(relativeTip(new Date(NOW - 3 * MIN), NOW, READER));
   // Dates and strings name the same instant.
   for (const time of [new Date(NOW - 3 * MIN), "2025-12-31T23:57:00Z"]) {
     expect(mount(J3RelativeTime, { props: { time } }).find("time").attributes("datetime")).toBe("2025-12-31T23:57:00.000Z");
@@ -198,7 +240,7 @@ it("J3RelativeTime renders the same server HTML at any clock, and hydrates witho
   const later = await renderToString(createSSRApp(tree).use(UI));
   expect(later).toBe(first);
   expect(first).toContain('datetime="2025-12-31T23:57:00.000Z"');
-  expect(first).toContain(">Jan 1, 07:57</time>");
+  expect(first).toContain(">Dec 31, 23:57 UTC</time>");
   expect(first).not.toContain("min ago");
 
   // Hydrate that HTML at yet another time: no mismatch warning, then the relative label.
@@ -217,29 +259,63 @@ it("J3RelativeTime renders the same server HTML at any clock, and hydrates witho
   expect(clear).toHaveBeenCalledWith(set.mock.results[0]!.value);
 });
 
-it("J3RelativeTime falls back to Asia/Shanghai for a time zone Intl does not know, and never throws", async () => {
-  const date = new Date(NOW - 3 * MIN);
+it("J3RelativeTime falls back to the reader's zone for a time zone Intl does not know, never throws, and warns once (A22)", async () => {
+  const date = new Date(NOW - 2 * 1440 * MIN + 2 * MIN);
   for (const zone of ["UTC+8", "Mars/Phobos", ""]) {
-    expect(relativeTip(date, zone)).toBe("Thu 07:57");
-    expect(relativeAbsolute(date, zone)).toBe("Jan 1, 07:57");
-    expect(relativeLabel(new Date(NOW - 2 * 1440 * MIN), NOW, zone)).toBe("Tue 08:00");
+    expect(relativeTip(date, NOW, zone)).toBe(relativeTip(date, NOW, READER));
+    expect(relativeAbsolute(date, zone)).toBe(relativeAbsolute(date, READER));
+    expect(relativeLabel(date, NOW, zone)).toBe(relativeLabel(date, NOW, READER));
   }
   vi.useFakeTimers({ now: NOW });
-  const wrapper = mount(J3Provider, {
-    props: { timeZone: "Mars/Phobos" },
-    slots: { default: () => h(J3RelativeTime, { time: NOW - 2 * 1440 * MIN }) },
-    attachTo: document.body,
-  });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const tree = () => h(J3Provider, { timeZone: "Venus/Maxwell" }, () => [h(J3RelativeTime, { time: date }), h(J3RelativeTime, { time: date })]);
+  const wrapper = mount({ render: tree }, { attachTo: document.body });
   await nextTick();
-  expect(wrapper.find("time").text()).toBe("Tue 08:00");
-  expect(wrapper.get("[role=tooltip]").text()).toBe("Tue 08:00");
+  expect(wrapper.findAll("time").map(time => time.text())).toEqual([relativeLabel(date, NOW, READER), relativeLabel(date, NOW, READER)]);
+  expect(wrapper.get("[role=tooltip]").text()).toBe(relativeTip(date, NOW, READER));
+  mount({ render: tree }, { attachTo: document.body });
+  await nextTick();
+  const warnings = warn.mock.calls.map(String).filter(text => text.includes("Venus/Maxwell"));
+  expect(warnings).toHaveLength(1);
+  expect(warnings[0]).toContain("J3RelativeTime");
 });
 
-it("J3RelativeTime renders on the server with an unknown provider time zone, in Asia/Shanghai", async () => {
-  const tree = () => h(J3Provider, { timeZone: "UTC+8" }, () => h(J3RelativeTime, { time: NOW - 3 * MIN }));
+it("J3RelativeTime renders the same server and hydrating HTML with and without a provider zone, an unknown zone counting as none (A22)", async () => {
+  const time = NOW - 3 * MIN;
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  for (const [zone, label] of [[SHANGHAI, "Jan 1, 07:57"], ["America/Lima", "Dec 31, 18:57"], [undefined, "Dec 31, 23:57 UTC"], ["UTC+8", "Dec 31, 23:57 UTC"]] as const) {
+    const tree = () => h(J3Provider, { timeZone: zone }, () => h(J3RelativeTime, { time }));
+    vi.useFakeTimers({ now: NOW });
+    const html = await renderToString(createSSRApp(tree).use(UI));
+    expect(html, String(zone)).toContain(`>${label}</time>`);
+    // The hydrating render before mount is the server's: no mismatch, then the relative label.
+    vi.setSystemTime(NOW + 5 * MIN);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const host = document.body.appendChild(document.createElement("div"));
+    host.innerHTML = html;
+    const app = createSSRApp(tree).use(UI);
+    const warn = vi.mocked(console.warn);
+    warn.mockClear();
+    app.mount(host);
+    await nextTick();
+    expect([...warn.mock.calls, ...error.mock.calls].map(String).filter(text => /hydrat|mismatch/i.test(text)), String(zone)).toEqual([]);
+    expect(host.querySelector("time")!.textContent).toBe("8 min ago");
+    app.unmount();
+    vi.useRealTimers();
+  }
+});
+
+it("J3RelativeTime with a de-DE provider shows its label, tooltip and first render in German (A22)", async () => {
+  vi.useFakeTimers({ now: NOW });
+  const tree = () => h(J3Provider, { locale: "de-DE", timeZone: SHANGHAI }, () => [
+    h(J3RelativeTime, { time: NOW - 3 * MIN }), h(J3RelativeTime, { time: Date.UTC(2025, 10, 22, 23, 58) }),
+  ]);
   const html = await renderToString(createSSRApp(tree).use(UI));
-  expect(html).toContain(">Jan 1, 07:57</time>");
-  expect(html).toContain(">Thu 07:57<!--v-if--></span>");
+  expect(html).toContain(">1. Jan., 07:57</time>");
+  const wrapper = mount({ render: tree }, { attachTo: document.body });
+  await nextTick();
+  expect(wrapper.findAll("time").map(time => time.text())).toEqual(["vor 3 Min.", "23. Nov."]);
+  expect(wrapper.findAll("[role=tooltip]").map(tip => tip.text())).toEqual(["Do., 07:57", "23. Nov., 07:58"]);
 });
 
 // The repository file, read the way exports.test.ts reads its files.
@@ -247,9 +323,12 @@ const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix
 
 it("J3RelativeTime's docs name the zone fallback, the English wording and the hydration rule, and its example reads no clock", () => {
   const docs = repoFile("exports/ui/components/j3relativetime.md");
-  expect(docs).toContain("Times are shown in the provider's timeZone, else Asia/Shanghai, also when the provider names a zone Intl does not know");
-  expect(docs).toContain("The wording is always English whatever the provider locale: the weekday and 24-hour time as en-GB writes them");
-  expect(docs).toContain("the month and day as en-US does");
+  expect(docs).toContain("Times are shown in the provider's timeZone, else in the reader's own zone");
+  expect(docs).toContain("a zone Intl does not know counts as none, and development builds warn once");
+  expect(docs).toContain("Server-rendered apps should set the provider timeZone so the first label is in their zone.");
+  expect(docs).toContain("Dec 31, 23:57 UTC");
+  expect(docs).toContain("When the provider locale is not English, the label and tooltip use that language through Intl");
+  expect(docs).toContain("the month, day and time (Nov 3, 19:02) from six days");
   expect(docs).toContain("as long as the time prop is the same on the server and the client");
   const example = repoFile("packages/ui/examples/J3RelativeTime.vue");
   expect(example).not.toMatch(/Date\.now|new Date\(\)/);
