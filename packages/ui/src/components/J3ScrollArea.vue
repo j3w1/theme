@@ -27,8 +27,9 @@ const bar = useScrollBar({
 const { tracks, small, inside } = bar;
 
 // Only a scrollKey makes an area remember its position, so the key never
-// depends on which other areas are mounted; a later area with a key another
-// mounted area holds remembers nothing.
+// depends on which other areas are mounted. A later area with a key another
+// mounted area holds waits, remembering nothing, and takes the key when that
+// area releases it (unmounts or changes its scrollKey).
 const key = useAreaKey(() => (props.restore ? props.scrollKey ?? "" : ""), () => memory.reread());
 const memory = useScrollMemory(key, computed(() => (props.restore ? view.value : null)), undefined, bar.hush);
 

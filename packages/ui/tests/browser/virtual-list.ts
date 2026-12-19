@@ -23,10 +23,14 @@ createApp(() => [
   list("long", 10000, 260),
   list("short", 3, 120),
   list("empty", 0, 80),
-  // No height prop: the default 240 px, a sized parent with height 100%, and a flex column child.
+  // No height prop: the default 240 px, also in a sized parent; a sized parent with height 100%; a flex column child.
   h(J3VirtualList, { id: "unsized", items: items(10000), label: "Unsized", style: "width: 320px" }),
   h("div", { style: "height: 300px; width: 320px" }, [
     h(J3VirtualList, { id: "parented", items: items(10000), label: "Parented", style: "height: 100%" }),
+  ]),
+  // A sized parent alone does not size the list: it keeps its default.
+  h("div", { style: "height: 300px; width: 320px" }, [
+    h(J3VirtualList, { id: "plain", items: items(10000), label: "Plain" }),
   ]),
   h("div", { style: "display: flex; flex-direction: column; height: 400px; width: 320px" }, [
     h("div", { style: "height: 40px" }, "Toolbar"),
