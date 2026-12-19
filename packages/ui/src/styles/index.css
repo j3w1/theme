@@ -215,6 +215,29 @@
 
   @keyframes j3-button-turn { to { transform: rotate(1turn); } }
 
+  /* Row look (A18 B1): a secondary or tertiary button sharing a line with other controls has a rose label, heading on
+     hover, focus and press; icons in a row take the label colour on every level. */
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--busy) {
+    color: var(--color-v5-text);
+  }
+
+  @media (hover: hover) {
+    .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--busy):hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--busy):is(:focus-visible, :active:not([data-j3-press-cancelled]), [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-button[data-j3-in-row] > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+  .j3-button--tertiary[data-j3-in-row] > .j3-button-arc { color: var(--color-v5-text); }
+
+  @media (hover: hover) {
+    .j3-button--tertiary[data-j3-in-row]:hover > .j3-button-arc { color: var(--color-v5-heading); }
+  }
+
   /* Reduced motion stops the arc rather than shortening its turn, which would make it jitter. */
   @media (prefers-reduced-motion: reduce) {
     .j3-button > .j3-button-arc { animation: none !important; }

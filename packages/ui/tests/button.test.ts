@@ -1,8 +1,8 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { describe, expect, it, vi } from "vitest";
-import { createSSRApp, h } from "vue";
-import { J3Button, J3Icon, J3Provider } from "../src/index";
+import { createSSRApp, h, nextTick, ref } from "vue";
+import { J3Button, J3Cluster, J3Icon, J3Provider } from "../src/index";
 
 describe("J3Button", () => {
   it("renders with j3-button classes and emits click when enabled", async () => {
@@ -180,5 +180,47 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("J3Button row look (A18 B1)", () => {
+  class Recorder {
+    static live = new Set<Recorder>();
+    static made = 0;
+    constructor(public callback: unknown) { Recorder.made += 1; Recorder.live.add(this); }
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void { Recorder.live.delete(this); }
+  }
+
+  it("shares one ResizeObserver and one MutationObserver per row container and disconnects them with its last button", async () => {
+    Recorder.live.clear();
+    Recorder.made = 0;
+    vi.stubGlobal("ResizeObserver", class extends Recorder {});
+    vi.stubGlobal("MutationObserver", class extends Recorder {});
+    try {
+      const shown = ref(true);
+      const wrapper = mount(() => h(J3Cluster, null, () => [
+        h(J3Button, null, () => "One"),
+        h(J3Button, null, () => "Two"),
+        h(J3Button, null, () => "Three"),
+        shown.value ? h(J3Button, null, () => "Four") : null,
+      ]), { attachTo: document.body });
+      expect(Recorder.made).toBe(2);
+      expect(Recorder.live.size).toBe(2);
+      shown.value = false;
+      await nextTick();
+      expect(Recorder.live.size).toBe(2);
+      wrapper.unmount();
+      expect(Recorder.live.size).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("never marks a row on the server", async () => {
+    const html = await renderToString(createSSRApp({ render: () => h(J3Cluster, null, () => [h(J3Button, null, () => "One"), h(J3Button, null, () => "Two")]) }));
+    expect(html).not.toContain("data-j3-in-row");
+    expect(html.match(/<button /g)).toHaveLength(2);
   });
 });

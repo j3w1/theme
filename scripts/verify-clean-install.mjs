@@ -40,7 +40,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Icon: 7 * 1024, // measured 5848 B
   J3Kbd: 3 * 1024, // measured 1925 B
   J3Match: 3 * 1024, // measured 2492 B
-  J3Popover: 17 * 1024, // measured 15152 B +10 % (#200): its default trigger is a J3Button, whose icon prop brings J3Icon's path data (shared with J3Icon in a real app); 10843 B before
+  J3Popover: 18 * 1024, // measured 15865 B +10 % (#200): its default trigger is a J3Button, whose icon prop brings J3Icon's path data (shared with J3Icon in a real app) and whose row look adds the row observers; 10843 B before
   J3Provider: 3 * 1024, // measured 2194 B
   J3ScrollArea: 9 * 1024, // measured 7886 B
   J3Stack: 3 * 1024, // measured 1986 B
@@ -49,7 +49,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Tooltip: 4 * 1024, // measured 3416 B
   J3VirtualList: 10 * 1024, // measured 9074 B
   // C1 components (C1 coordinator).
-  J3Button: 8 * 1024, // measured 6636 B
+  J3Button: 9 * 1024, // measured 7471 B, the row look included
   // C2 components (C2 coordinator).
 };
 

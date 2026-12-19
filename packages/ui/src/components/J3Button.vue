@@ -2,6 +2,7 @@
 import { computed, defineComponent, h, ref, type PropType, type VNodeChild } from "vue";
 import J3Icon from "./J3Icon.vue";
 import { usePress } from "../primitives/interaction";
+import { useButtonRow } from "../primitives/button-row";
 import { useJ3Config, type J3Selectable } from "../config";
 import { buttonDefaults, type J3ButtonProps, type J3ButtonVariant } from "../metadata/button";
 
@@ -32,6 +33,7 @@ export default /* @__PURE__ */ defineComponent({
   setup(props, { slots, emit }) {
     const button = ref<HTMLButtonElement | null>(null);
     usePress(button);
+    const inRow = useButtonRow(button);
     const config = useJ3Config();
     const selectable = computed<J3Selectable>(() => props.selectable ?? config.value.selectable);
     const busy = computed(() => props.loading && !props.disabled);
@@ -61,6 +63,7 @@ export default /* @__PURE__ */ defineComponent({
         disabled: props.disabled,
         class: ["j3-button", `j3-button--${props.variant}`, { "j3-button--icon-only": iconOnly, "j3-button--busy": busy.value }],
         "data-j3-selectable": String(selectable.value),
+        "data-j3-in-row": inRow.value ? "" : undefined,
         "aria-disabled": props.disabled || props.loading ? "true" : undefined,
         "aria-busy": busy.value ? "true" : undefined,
         onClick,

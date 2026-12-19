@@ -299,3 +299,91 @@ test("J3Button keyboard journey: Tab reaches every enabled button in order, skip
     expect(await clicks(page, `${level}-loading`)).toBe(0);
   }
 });
+
+// The row look (A18 B1): v1.38's in-action-row values, measured on the same page with a peer beside the button.
+const rows = async page => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/button-row.ts").then(() => undefined));
+  const root = page.locator("#rows");
+  await expect(root.locator("#row-secondary")).toHaveAttribute("data-j3-in-row", "");
+  await page.mouse.move(0, 0);
+  return root;
+};
+
+test("J3Button sharing a line with other controls takes v1.38's row look: rose labels, heading on hover, focus and press, icons in the label colour", verification({
+  component: "j3button", category: "appearance",
+  states: ["default", "hover", "focus-visible", "pressed"], variants: ["primary", "secondary", "tertiary", "danger", "row"],
+  note: "Chromium: inside a J3Cluster, secondary and tertiary labels are rose rgb(233, 148, 153), heading rgb(244, 238, 238) under the pointer, on keyboard focus and while Space is held; primary and danger labels keep their standalone colours; every icon in the row takes its label colour (v1.38 theme.css 3077-3083). A button alone keeps the bright label and the heading icon. Not Firefox or WebKit.",
+}), async ({ page }) => {
+  const root = await rows(page);
+  const expected = {
+    "row-secondary": { rest: C.rose, active: C.heading },
+    "row-tertiary": { rest: C.rose, active: C.heading },
+    "row-primary": { rest: C.bright, active: C.bright },
+    "row-danger": { rest: C.danger, active: C.heading },
+  };
+  for (const [id, { rest, active }] of Object.entries(expected)) {
+    const button = root.locator(`#${id}`);
+    await expect(button).toHaveAttribute("data-j3-in-row", "");
+    await expect(button, `${id} at rest`).toHaveCSS("color", rest);
+    await expect(button.locator(".j3-icon"), `${id} icon`).toHaveCSS("color", rest);
+    await button.hover();
+    await expect(button, `${id} under the pointer`).toHaveCSS("color", active);
+    await expect(button.locator(".j3-icon"), `${id} icon under the pointer`).toHaveCSS("color", active);
+    await page.mouse.move(0, 0);
+    await expect(button, `${id} at rest again`).toHaveCSS("color", rest);
+    await focusBefore(page, button);
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+    await expect(button, `${id} on keyboard focus`).toHaveCSS("color", id === "row-danger" ? C.danger : active);
+    await page.keyboard.down("Space");
+    await expect(button, `${id} while Space is held`).toHaveCSS("color", id === "row-danger" ? C.danger : active);
+    await page.keyboard.up("Space");
+    await page.evaluate(() => document.activeElement?.blur());
+  }
+  const alone = root.locator("#alone-button");
+  await expect(alone).not.toHaveAttribute("data-j3-in-row");
+  await expect(alone).toHaveCSS("color", C.bright);
+  await expect(alone.locator(".j3-icon")).toHaveCSS("color", C.heading);
+});
+
+test("J3Button row detection: a row container even when it wraps, buttons side by side; not a button alone on its line or stacked; it follows peers leaving", verification({
+  component: "j3button", category: "rendering",
+  states: ["default"], variants: ["row", "standalone"],
+  note: "Chromium: every button in a J3Cluster is in a row, also when the cluster wraps onto three lines in a 70 px box, one button on each; a tertiary J3Button beside an inline link in a plain block is in a row; a button alone in its box and two buttons stacked in a grid are standalone; when the only peer in a cluster is removed, the remaining button turns standalone again (the row's MutationObserver). Not Firefox or WebKit.",
+}), async ({ page }) => {
+  const root = await rows(page);
+  const tops = await root.locator("#row-wrap button").evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
+  expect(new Set(tops).size, "the cluster wraps onto three lines").toBe(3);
+  for (const id of ["wrap-first", "wrap-second", "wrap-third", "inline-first", "shrinks-stays", "shrinks-goes"]) {
+    await expect(root.locator(`#${id}`), `${id} is in a row`).toHaveAttribute("data-j3-in-row", "");
+  }
+  for (const id of ["alone-button", "stacked-first", "stacked-second"]) {
+    await expect(root.locator(`#${id}`), `${id} is standalone`).not.toHaveAttribute("data-j3-in-row");
+  }
+  await expect(root.locator("#stacked-first")).toHaveCSS("color", C.bright);
+  await page.evaluate(() => { window.rowState.peer = false; });
+  await expect(root.locator("#shrinks-goes")).toHaveCount(0);
+  await expect(root.locator("#shrinks-stays")).not.toHaveAttribute("data-j3-in-row");
+  await expect(root.locator("#shrinks-stays")).toHaveCSS("color", C.bright);
+});
+
+test("A server-rendered row hydrates without a mismatch and takes the row look in place, with no layout shift", verification({
+  component: "j3button", category: "rendering",
+  states: ["default"], variants: ["row", "ssr"],
+  note: "Chromium: renderToString output for a J3Cluster of two J3Buttons carries no row attribute; createSSRApp hydrates it with no hydration warning; after mounting the buttons take the row look (rose labels) and their boxes are exactly where the server markup put them. Not Firefox or WebKit.",
+}), async ({ page }) => {
+  const warnings = [];
+  page.on("console", message => { if (message.type() === "warning" || message.type() === "error") warnings.push(message.text()); });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/button-ssr.ts").then(() => undefined));
+  await page.waitForFunction(() => window.rowHydrated === true);
+  expect(await page.evaluate(() => window.rowServerHtml)).not.toContain("data-j3-in-row");
+  for (const id of ["#ssr-first", "#ssr-second"]) {
+    await expect(page.locator(id)).toHaveAttribute("data-j3-in-row", "");
+    await expect(page.locator(id)).toHaveCSS("color", C.rose);
+  }
+  const after = await page.locator("#rows-ssr button").evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().toJSON()));
+  expect(after).toEqual(await page.evaluate(() => window.rowBefore));
+  expect(warnings.filter(text => /hydrat|mismatch/i.test(text))).toEqual([]);
+});
