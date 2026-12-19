@@ -641,21 +641,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | Control boundary | — | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | Button label | — | text | `color.action.secondary.text` #ffa2a7 | `color.surface.default` #0d0707 | 10.45 | 4.5 | pass |
 | Button label on hover | — | text | `color.action.secondary.text` #ffa2a7 | `color.action.secondary.hover-bg` #630f0d | 6.84 | 4.5 | pass |
-| field default text | default | text | `color.text.bright` #ffa2a7 | `color.surface.default` #0d0707 | 10.45 | 4.5 | pass |
-| field required text | required | text | `color.status.danger.text` #f07178 | `color.surface.default` #0d0707 | 6.98 | 4.5 | pass |
-| field invalid text | invalid | text | `color.status.danger.text` #f07178 | `color.surface.default` #0d0707 | 6.98 | 4.5 | pass |
-| help text on the panel surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| help text on the canvas | — | text | `color.text.muted` #d4868b | `color.surface.canvas` #000000 | 7.58 | 4.5 | pass |
-| disabled label (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
-| disabled control text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
-| disabled border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
-| fieldset default text | default | text | `color.text.bright` #ffa2a7 | `color.surface.default` #0d0707 | 10.45 | 4.5 | pass |
-| group border (decorative; the legend and spacing carry the grouping) | — | ui | `color.border.divider` #482b2b | `color.surface.default` #0d0707 | 1.58 | 1 | pass |
-| field labels inside the group | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| help text inside the group | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| disabled legend and labels (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
-| disabled field text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
-| disabled field border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
 | file-browser default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
 | file-browser default border | default | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | Primary content | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |

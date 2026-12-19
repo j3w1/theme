@@ -156,8 +156,6 @@ fixtures:
 related:
   - text-field
   - time-picker
-  - field
-  - fieldset
 specimens:
   - admin-form
   - filterable-table
