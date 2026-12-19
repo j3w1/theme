@@ -14263,12 +14263,12 @@
         "v5.type.font-ui": {
           "type": "dimension",
           "value": {
-            "value": 11.5,
-            "unit": "px"
+            "value": 0.71875,
+            "unit": "rem"
           },
-          "css": "11.5px",
+          "css": "0.71875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-ui (D-049).",
+          "description": "Theme 5.0 typography dimension font-ui (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14281,12 +14281,12 @@
         "v5.type.font-caption": {
           "type": "dimension",
           "value": {
-            "value": 11,
-            "unit": "px"
+            "value": 0.6875,
+            "unit": "rem"
           },
-          "css": "11px",
+          "css": "0.6875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-caption (D-049).",
+          "description": "Theme 5.0 typography dimension font-caption (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14299,12 +14299,12 @@
         "v5.type.font-panel": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-panel (D-049).",
+          "description": "Theme 5.0 typography dimension font-panel (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14317,12 +14317,12 @@
         "v5.type.font-reading": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-reading (D-049).",
+          "description": "Theme 5.0 typography dimension font-reading (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14335,12 +14335,12 @@
         "v5.type.font-h1": {
           "type": "dimension",
           "value": {
-            "value": 22,
-            "unit": "px"
+            "value": 1.375,
+            "unit": "rem"
           },
-          "css": "22px",
+          "css": "1.375rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h1 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h1 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14353,12 +14353,12 @@
         "v5.type.font-h2": {
           "type": "dimension",
           "value": {
-            "value": 18,
-            "unit": "px"
+            "value": 1.125,
+            "unit": "rem"
           },
-          "css": "18px",
+          "css": "1.125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h2 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h2 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14416,12 +14416,12 @@
         "v5.type.font-h3": {
           "type": "dimension",
           "value": {
-            "value": 15,
-            "unit": "px"
+            "value": 0.9375,
+            "unit": "rem"
           },
-          "css": "15px",
+          "css": "0.9375rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h3 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h3 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14434,12 +14434,12 @@
         "v5.type.font-h4": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h4 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h4 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14539,12 +14539,12 @@
         "v5.type.font-lead": {
           "type": "dimension",
           "value": {
-            "value": 14,
-            "unit": "px"
+            "value": 0.875,
+            "unit": "rem"
           },
-          "css": "14px",
+          "css": "0.875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-lead (D-049).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -14557,12 +14557,12 @@
         "v5.type.font-inline": {
           "type": "dimension",
           "value": {
-            "value": 12.6,
-            "unit": "px"
+            "value": 0.7875,
+            "unit": "rem"
           },
-          "css": "12.6px",
+          "css": "0.7875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-inline (D-049).",
+          "description": "Theme 5.0 typography dimension font-inline (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29122,12 +29122,12 @@
         "v5.type.font-ui": {
           "type": "dimension",
           "value": {
-            "value": 11.5,
-            "unit": "px"
+            "value": 0.71875,
+            "unit": "rem"
           },
-          "css": "11.5px",
+          "css": "0.71875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-ui (D-049).",
+          "description": "Theme 5.0 typography dimension font-ui (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29140,12 +29140,12 @@
         "v5.type.font-caption": {
           "type": "dimension",
           "value": {
-            "value": 11,
-            "unit": "px"
+            "value": 0.6875,
+            "unit": "rem"
           },
-          "css": "11px",
+          "css": "0.6875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-caption (D-049).",
+          "description": "Theme 5.0 typography dimension font-caption (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29158,12 +29158,12 @@
         "v5.type.font-panel": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-panel (D-049).",
+          "description": "Theme 5.0 typography dimension font-panel (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29176,12 +29176,12 @@
         "v5.type.font-reading": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-reading (D-049).",
+          "description": "Theme 5.0 typography dimension font-reading (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29194,12 +29194,12 @@
         "v5.type.font-h1": {
           "type": "dimension",
           "value": {
-            "value": 22,
-            "unit": "px"
+            "value": 1.375,
+            "unit": "rem"
           },
-          "css": "22px",
+          "css": "1.375rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h1 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h1 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29212,12 +29212,12 @@
         "v5.type.font-h2": {
           "type": "dimension",
           "value": {
-            "value": 18,
-            "unit": "px"
+            "value": 1.125,
+            "unit": "rem"
           },
-          "css": "18px",
+          "css": "1.125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h2 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h2 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29275,12 +29275,12 @@
         "v5.type.font-h3": {
           "type": "dimension",
           "value": {
-            "value": 15,
-            "unit": "px"
+            "value": 0.9375,
+            "unit": "rem"
           },
-          "css": "15px",
+          "css": "0.9375rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h3 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h3 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29293,12 +29293,12 @@
         "v5.type.font-h4": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h4 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h4 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29398,12 +29398,12 @@
         "v5.type.font-lead": {
           "type": "dimension",
           "value": {
-            "value": 14,
-            "unit": "px"
+            "value": 0.875,
+            "unit": "rem"
           },
-          "css": "14px",
+          "css": "0.875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-lead (D-049).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -29416,12 +29416,12 @@
         "v5.type.font-inline": {
           "type": "dimension",
           "value": {
-            "value": 12.6,
-            "unit": "px"
+            "value": 0.7875,
+            "unit": "rem"
           },
-          "css": "12.6px",
+          "css": "0.7875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-inline (D-049).",
+          "description": "Theme 5.0 typography dimension font-inline (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44057,12 +44057,12 @@
         "v5.type.font-ui": {
           "type": "dimension",
           "value": {
-            "value": 11.5,
-            "unit": "px"
+            "value": 0.71875,
+            "unit": "rem"
           },
-          "css": "11.5px",
+          "css": "0.71875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-ui (D-049).",
+          "description": "Theme 5.0 typography dimension font-ui (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44075,12 +44075,12 @@
         "v5.type.font-caption": {
           "type": "dimension",
           "value": {
-            "value": 11,
-            "unit": "px"
+            "value": 0.6875,
+            "unit": "rem"
           },
-          "css": "11px",
+          "css": "0.6875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-caption (D-049).",
+          "description": "Theme 5.0 typography dimension font-caption (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44093,12 +44093,12 @@
         "v5.type.font-panel": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-panel (D-049).",
+          "description": "Theme 5.0 typography dimension font-panel (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44111,12 +44111,12 @@
         "v5.type.font-reading": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-reading (D-049).",
+          "description": "Theme 5.0 typography dimension font-reading (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44129,12 +44129,12 @@
         "v5.type.font-h1": {
           "type": "dimension",
           "value": {
-            "value": 22,
-            "unit": "px"
+            "value": 1.375,
+            "unit": "rem"
           },
-          "css": "22px",
+          "css": "1.375rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h1 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h1 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44147,12 +44147,12 @@
         "v5.type.font-h2": {
           "type": "dimension",
           "value": {
-            "value": 18,
-            "unit": "px"
+            "value": 1.125,
+            "unit": "rem"
           },
-          "css": "18px",
+          "css": "1.125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h2 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h2 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44210,12 +44210,12 @@
         "v5.type.font-h3": {
           "type": "dimension",
           "value": {
-            "value": 15,
-            "unit": "px"
+            "value": 0.9375,
+            "unit": "rem"
           },
-          "css": "15px",
+          "css": "0.9375rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h3 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h3 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44228,12 +44228,12 @@
         "v5.type.font-h4": {
           "type": "dimension",
           "value": {
-            "value": 13,
-            "unit": "px"
+            "value": 0.8125,
+            "unit": "rem"
           },
-          "css": "13px",
+          "css": "0.8125rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-h4 (D-049).",
+          "description": "Theme 5.0 typography dimension font-h4 (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44333,12 +44333,12 @@
         "v5.type.font-lead": {
           "type": "dimension",
           "value": {
-            "value": 14,
-            "unit": "px"
+            "value": 0.875,
+            "unit": "rem"
           },
-          "css": "14px",
+          "css": "0.875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-lead (D-049).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -44351,12 +44351,12 @@
         "v5.type.font-inline": {
           "type": "dimension",
           "value": {
-            "value": 12.6,
-            "unit": "px"
+            "value": 0.7875,
+            "unit": "rem"
           },
-          "css": "12.6px",
+          "css": "0.7875rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-inline (D-049).",
+          "description": "Theme 5.0 typography dimension font-inline (D-049, rem per D-056).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",

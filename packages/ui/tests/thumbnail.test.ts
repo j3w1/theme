@@ -155,7 +155,8 @@ it("sizes the boxes in CSS from the same constants the metadata documents", () =
   expect(root.match(/aspect-ratio:\s*([^;]+);/)?.[1]).toBe(THUMBNAIL.ratio);
   const fallback = rule(".j3-thumbnail--fallback");
   expect(fallback.match(/(?:^|;)\s*width:\s*([\d.]+)px/)?.[1]).toBe(String(THUMBNAIL.emptyWidth));
-  expect(fallback.match(/line-height:\s*([\d.]+)px/)?.[1]).toBe(String(THUMBNAIL.emptyLine));
+  // D-056: text line-heights are written in rem at px / 16.
+  expect(Number(fallback.match(/line-height:\s*([\d.]+)rem/)?.[1]) * 16).toBe(THUMBNAIL.emptyLine);
   const focus = rule("button.j3-thumbnail:focus-visible");
   expect(focus).toContain("solid var(--color-v5-focus)");
   expect(focus.match(/outline-offset:\s*(-?[\d.]+)px/)?.[1]).toBe(String(THUMBNAIL.focusOffset));
