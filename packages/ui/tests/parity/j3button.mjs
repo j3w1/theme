@@ -66,7 +66,7 @@ export default {
   // Each expected difference names its ruling and pins exactly what it rules on (docs/ci.md#v138-parity-tool); an
   // entry that matches nothing fails the run.
   // A18 B2: v1.38's .btn:disabled:hover turns a disabled secondary or danger label rose under the pointer (a mockup
-  // leak); the kit keeps the disabled look, as j3w1's rule ★66 and spec button.states say.
+  // leak); the kit keeps the disabled look, as spec button.states says (no fill or hover when disabled).
   allow: [
     ...["disabled-secondary-hover", "disabled-icon-only-hover"].map(state => (
       { ruling: B2, state, part: "root", property: "color", v138: "rgb(233, 148, 153)", kit: "rgb(255, 162, 167)" })),

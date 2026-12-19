@@ -94,8 +94,9 @@
     font-family: var(--mono);
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);
-    /* The label line fills the box inside its frame (24 px less two 1 px borders). */
-    line-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
+    /* The label line, 22 px at a 16 px root, fills the box inside its frame (24 px less two 1 px borders) and scales
+       with the text, as v1.38's 1.692308rem at its 13 px root does (A16). */
+    line-height: 1.375rem;
     vertical-align: middle;
     text-decoration: none;
     cursor: pointer;
