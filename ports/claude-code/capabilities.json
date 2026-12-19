@@ -2225,6 +2225,16 @@
       "surface": "outside-claude",
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.key-legend-pressed": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.key-lit-edge": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
     "color.v5.keyword": {
       "state": "out-of-scope",
       "surface": "outside-claude",
