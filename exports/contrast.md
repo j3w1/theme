@@ -84,6 +84,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | quote bar on accent surface (decorative; D-043) | — | ui | `color.border.quote-bar` #6e4448 | `color.surface.accent` #3d0c0a | 2.06 | 3 | waived: decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043) |
 | scrollbar thumb on track (D-046) | — | ui | `color.interaction.scrollbar.thumb` #c81a1a | `color.interaction.scrollbar.track` #000000 | 3.62 | 3 | pass |
 | scrollbar thumb hover on track (D-047) | — | ui | `color.interaction.scrollbar.thumb-hover` #9e231f | `color.interaction.scrollbar.track` #000000 | 2.71 | 3 | waived: hover and drag only darken the thumb, which stays visible at rest and meets the floor there; the state change is a supplementary pointer cue and is never the only channel (D-047) |
+| v5 thumb indicator on canvas (D-052) | — | ui | `color.v5.thumb-indicator` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
+| v5 thumb expanded on canvas (D-052) | — | ui | `color.v5.thumb-expanded` #9e231f | `color.v5.canvas` #000000 | 2.71 | 3 | waived: color.v5.thumb-expanded only shows while the pointer is on or dragging the thumb, which stays visible at rest as color.v5.thumb-indicator and meets the floor there; the expanded colour is a supplementary pointer cue and is never the only channel (D-047 waiver extended by D-052) |
 | v5 heading on canvas | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 text on canvas | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 7 | pass |
 | v5 muted on canvas | — | text | `color.v5.muted` #d4868b | `color.v5.canvas` #000000 | 7.58 | 4.5 | pass |

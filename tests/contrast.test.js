@@ -7,6 +7,27 @@ import { loadDeclaredPairs, validateContrast, validateTokens } from "../scripts/
 
 const c = (hex, alpha) => hexToColor(hex, alpha);
 
+// D-052: the only v5 pair that may fail with a waiver is the expanded scrollbar
+// thumb on the canvas, a ui pair whose waiver names D-052, at no worse than 2.7:1.
+function isV5ThumbExpandedException(pair) {
+  return (
+    pair.fg === "color.v5.thumb-expanded" &&
+    pair.bg === "color.v5.canvas" &&
+    pair.kind === "ui" &&
+    typeof pair.waiver === "string" &&
+    pair.waiver.includes("D-052") &&
+    pair.ratio >= 2.7
+  );
+}
+
+function assertV5Pairs(pairs) {
+  for (const pair of pairs) {
+    if (isV5ThumbExpandedException(pair)) continue;
+    assert.equal(pair.pass, true, `v5 contrast pair must pass: ${pair.label} (${pair.ratio} < ${pair.min})`);
+    assert.equal(pair.waiver, null, `v5 contrast pair must not rely on a waiver: ${pair.label}`);
+  }
+}
+
 test("the engine reproduces known ratios and decides on the unrounded value", () => {
   assert.equal(round2(ratio(c("#000000"), c("#ffffff"))), 21);
   assert.equal(evaluatePair({ fg: c("#777777"), bg: c("#ffffff") }).pass, false, "#777777 on white is 4.48:1 and fails");
@@ -66,10 +87,12 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
   // Theme 5.0 body text >= 7:1 on all five surfaces and status tints, all other v5 pairs pass.
   const v5Pairs = report.pairs.filter((p) => p.fg.startsWith("color.v5."));
   assert.ok(v5Pairs.length >= 140, `expected >= 140 Theme 5.0 pairs in exports/contrast.json, got ${v5Pairs.length}`);
-  for (const pair of v5Pairs) {
-    assert.equal(pair.pass, true, `v5 contrast pair must pass: ${pair.label} (${pair.ratio} < ${pair.min})`);
-    assert.equal(pair.waiver, null, `v5 contrast pair must not rely on a waiver: ${pair.label}`);
-  }
+  assertV5Pairs(v5Pairs);
+  assert.equal(
+    v5Pairs.filter(isV5ThumbExpandedException).length,
+    1,
+    "exactly one waived v5 pair: color.v5.thumb-expanded on color.v5.canvas (D-052)",
+  );
 
   // Theme 5.0 status tones keep equal perceptual lightness (L* range <= 2.3).
   const statusKeys = ["status-info", "status-warn", "status-ok", "status-danger", "status-quiet", "status-violet"];
@@ -85,4 +108,30 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
   // Known-bad pair must be detected below 4.5:1.
   const badRatio = contrastHex(resolved["color.v5.hint"].css, resolved["color.v5.selection"].css);
   assert.ok(badRatio < 4.5, `known-bad v5 hint on selection must measure < 4.5:1 (got ${badRatio.toFixed(2)})`);
+});
+
+test("the D-052 v5 waiver covers only the expanded thumb on the canvas", () => {
+  const thumb = {
+    label: "v5 thumb expanded on canvas (D-052)",
+    fg: "color.v5.thumb-expanded",
+    bg: "color.v5.canvas",
+    kind: "ui",
+    ratio: 2.71,
+    min: 3,
+    pass: false,
+    waiver: "supplementary pointer cue (D-047 waiver extended by D-052)",
+  };
+  assert.doesNotThrow(() => assertV5Pairs([thumb]));
+  const rejected = [
+    { ...thumb, fg: "color.v5.thumb-indicator", label: "other foreground with a waiver" },
+    { ...thumb, fg: "color.v5.hint", label: "another v5 role with a waiver" },
+    { ...thumb, bg: "color.v5.raised", label: "thumb-expanded on another surface" },
+    { ...thumb, kind: "text", label: "thumb-expanded as text" },
+    { ...thumb, waiver: "supplementary pointer cue (D-047)", label: "waiver without D-052" },
+    { ...thumb, waiver: null, label: "no waiver" },
+    { ...thumb, ratio: 2.69, label: "worse than 2.7:1" },
+  ];
+  for (const pair of rejected) {
+    assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);
+  }
 });

@@ -58,6 +58,7 @@ ordered by topic.
 | D-047 | Darker scrollbar thumb hover and white Telegram button text | accepted | 2026-12-03 | owner (j3w1 via decisions D55 and D52, issue #121) |
 | D-048 | Theme 5.0 tone ramps and expanded semantic colour roles | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-051 | Theme 5.0 icon colour and stroke tokens | accepted | 2026-12-18 | owner (j3w1, decision 236 and the frozen 5.0 spec line on icon colour) |
+| D-052 | Theme 5.0 scrollbar thumb roles | accepted | 2026-12-19 | owner (j3w1, D55 and decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -1181,3 +1182,33 @@ He approved v1.38 as the final look in place of v1.37. The frozen 5.0 spec
 states "Icons are light by default, red when active, rose when secondary".
 
 **Status.** accepted · 2026-12-18 · owner (j3w1, decision 236 and the frozen 5.0 spec line on icon colour).
+
+## D-052 Theme 5.0 scrollbar thumb roles
+
+**Decision.** The two v5 scrollbar thumb roles that `J3ScrollArea` uses are
+decided and checked, with no new colour and no value change:
+
+- `color.v5.thumb-indicator`: ramp step `red-150` (`#c81a1a`), the thumb at
+  rest. Contrast on the `#000000` canvas (`color.v5.canvas`) is `3.62:1`, which
+  meets the `3:1` non-text floor.
+- `color.v5.thumb-expanded`: ramp step `wine-750` (`#9e231f`), shown only while
+  the pointer is on the thumb or dragging it. Contrast on `#000000` is
+  `2.71:1`, below the `3:1` floor; it is a waived supplementary cue, because
+  the rest thumb carries the floor. This extends the D-047 waiver to the v5
+  role.
+
+These are the same colours as D-046's `thumb` and D-047's `thumb-hover`. Both
+pairs are in `spec/contrast.json`, the second with a waiver naming
+`color.v5.thumb-expanded`.
+
+**Why.** j3w1 chose the darker thumb (D55: "the scrollbar thumb turns darker
+on hover, to #9e231f") and approved v1.38 as the final look (decision 236).
+The frozen v1.38 build draws the thumb with these roles: `dist/theme.css`
+line 377 (`.thumb::before`, `--thumb-indicator`) and line 382
+(`.expanded .thumb::before`, `--thumb-expanded`), and the frozen spec v2 line
+162 lists `#9e231f` as an approved exception. The 4.x scrollbar files cannot
+be removed at D2 until the v5 roles have their own contrast pairs and waiver.
+Rejected: a lighter expanded thumb that meets `3:1` (it would change a colour
+j3w1 chose), and leaving the v5 pair unchecked behind the 4.x roles.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, D55 and decision 236 v1.38 final look).
