@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3virtuallist",
+    "name": "J3VirtualList",
+    "import": "@j3w1/ui",
+    "group": "Data display > Lists",
+    "props": {
+      "items": {
+        "type": "readonly unknown[]",
+        "required": true
+      },
+      "itemHeight": {
+        "type": "number",
+        "required": false,
+        "default": 26
+      },
+      "overscan": {
+        "type": "number",
+        "required": false,
+        "default": 4
+      },
+      "height": {
+        "type": "number",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "itemKey": {
+        "type": "(item: unknown, index: number) => string | number",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "item": {
+        "props": [
+          "scope: { item: unknown; index: number }"
+        ]
+      },
+      "empty": {
+        "props": []
+      }
+    },
+    "events": {
+      "range": {
+        "payload": [
+          "range: { start: number; end: number }"
+        ]
+      }
+    },
+    "methods": {
+      "measure": {
+        "parameters": [],
+        "returns": "void"
+      },
+      "scrollToIndex": {
+        "parameters": [
+          "index: number",
+          "align?: \"start\" | \"center\" | \"end\" | \"nearest\""
+        ],
+        "returns": "void"
+      }
+    },
+    "tokens": [
+      "--color-v5-hairline",
+      "--color-v5-muted",
+      "--color-v5-zebra",
+      "--v5-size-hair",
+      "--v5-size-space-8"
+    ],
+    "keyboard": "The list scrolls inside J3ScrollArea: when the rows overflow, its viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Rows add no tab stops of their own.",
+    "accessibility": "Draws only the visible rows plus the overscan on each side, each placed at its index times itemHeight (26 px by default). The rows form a list; each row is a listitem with aria-setsize and aria-posinset for its place in the whole list, so assistive technology reports the full count. Give a label to name the scroll region. Give a height in pixels or size the parent; before it can measure (on the server) the window assumes that height or 240 px. Rows are keyed by itemKey, else the item's id, else the index. Lists of 6 or more rows use zebra rows (v5 zebra on even rows); shorter lists separate rows with a v5 hairline, none after the last. An empty list shows the empty slot (default \"No items\") and no list role. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3virtuallist/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3virtuallist.md"
+  }
+}

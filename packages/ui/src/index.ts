@@ -8,13 +8,15 @@ import J3Icon from "./components/J3Icon.vue";
 import J3Provider from "./components/J3Provider.vue";
 import J3ScrollArea from "./components/J3ScrollArea.vue";
 import J3Stack from "./components/J3Stack.vue";
+import J3VirtualList from "./components/J3VirtualList.vue";
 
-export { J3Button, J3Cluster, J3Grid, J3Icon, J3Provider, J3ScrollArea, J3Stack };
+export { J3Button, J3Cluster, J3Grid, J3Icon, J3Provider, J3ScrollArea, J3Stack, J3VirtualList };
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3ButtonProps, J3ButtonVariant } from "./components/J3Button.vue";
 export type { J3ProviderProps } from "./components/J3Provider.vue";
 export type { J3ScrollAreaProps } from "./components/J3ScrollArea.vue";
 export type { J3StackProps } from "./components/J3Stack.vue";
+export type { J3VirtualListAlign, J3VirtualListKey, J3VirtualListProps, J3VirtualListRange } from "./components/J3VirtualList.vue";
 export type { J3ClusterProps } from "./components/J3Cluster.vue";
 export type { J3GridProps } from "./components/J3Grid.vue";
 export type { J3LayoutAlign, J3LayoutJustify } from "./metadata/layout";
@@ -31,6 +33,7 @@ export const components: {
   readonly J3Provider: typeof J3Provider;
   readonly J3ScrollArea: typeof J3ScrollArea;
   readonly J3Stack: typeof J3Stack;
+  readonly J3VirtualList: typeof J3VirtualList;
 } = {
   J3Button,
   J3Cluster,
@@ -39,6 +42,7 @@ export const components: {
   J3Provider,
   J3ScrollArea,
   J3Stack,
+  J3VirtualList,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -68,5 +72,6 @@ declare module "vue" {
     J3Provider: typeof J3Provider;
     J3ScrollArea: typeof J3ScrollArea;
     J3Stack: typeof J3Stack;
+    J3VirtualList: typeof J3VirtualList;
   }
 }

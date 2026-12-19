@@ -118,3 +118,31 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `click` | `event: MouseEvent` |
+
+## J3VirtualList
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | Yes | — |
+| `itemHeight` | `number` | No | `26` |
+| `overscan` | `number` | No | `4` |
+| `height` | `number` | No | — |
+| `label` | `string` | No | — |
+| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: unknown; index: number }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `range` | `range: { start: number; end: number }` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `measure` | — | `void` |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |

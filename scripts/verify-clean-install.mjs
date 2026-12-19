@@ -212,7 +212,7 @@ export default defineConfig({
   put(
     "src/GlobalUsage.vue",
     `<script setup lang="ts">
-// Uses globally registered components (provider, layouts, scroll area, icon and button) without local imports to
+// Uses globally registered components (provider, layouts, scroll area, virtual list, icon and button) without local imports to
 // prove GlobalComponents augmentation under vue-tsc with skipLibCheck: false.
 </script>
 
@@ -229,6 +229,9 @@ export default defineConfig({
       <J3ScrollArea label="Log" style="height: 120px">
         <p>Line</p>
       </J3ScrollArea>
+      <J3VirtualList :items="['Alpha', 'Beta']" label="Rows" :height="80">
+        <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
+      </J3VirtualList>
     </J3Stack>
   </J3Provider>
 </template>
@@ -272,7 +275,7 @@ createApp(App).use(J3w1UI).mount("#app");
 
   put(
     "src/public-api.ts",
-    `import type { J3Button, J3GridProps, J3IconProps, J3LayoutJustify, J3Provider, J3ProviderProps } from "@j3w1/ui";
+    `import type { J3Button, J3GridProps, J3IconProps, J3LayoutJustify, J3Provider, J3ProviderProps, J3VirtualListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -283,6 +286,9 @@ declare module "@j3w1/ui" {
 export const augmentedProps: J3ProviderProps = { fixtureExtension: "consumer" };
 export const iconProps: J3IconProps = { name: "save", brand: true };
 export const gridProps: J3GridProps = { columns: "200px 1fr", min: 160, justify: "space-between" };
+export const listProps: J3VirtualListProps = { items: [{ id: 1, label: "One" }], itemHeight: 26, itemKey: (_item, index) => index };
+// @ts-expect-error J3VirtualList needs its items.
+export const missingItems: J3VirtualListProps = { itemHeight: 26 };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
