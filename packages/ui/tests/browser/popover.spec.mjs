@@ -315,6 +315,30 @@ test("J3Popover closes when it turns from a sheet into an anchored panel while i
   expect(await emitsOf(page, "boxed")).toEqual([true, false]);
 });
 
+test("A sheet that turns anchored as its trigger scrolls back into view stays open", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["sheet"],
+  note: "Chromium with (pointer: coarse) forced by the fixture's matchMedia switch: the boxed popover opens as a sheet and its trigger is scrolled out of its box; the pointer turns fine with no event, and the first event after it is the scroll that brings the trigger back. The panel turns anchored on a fresh visibility report and stays open beside its trigger. Not a real pointer change.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const box = root.locator("#box");
+  await box.scrollIntoViewIfNeeded();
+  await page.evaluate(() => { window.forceCoarse = true; });
+  const trigger = triggerOf(root, "boxed");
+  const panel = panelOf(root, "boxed");
+  await trigger.click();
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await expect(panel).toHaveAttribute("data-sheet", "");
+  await box.evaluate(el => { el.scrollTop = 80; });
+  await stillOpen(page, trigger, panel);
+  await page.evaluate(() => { window.forceCoarse = false; });
+  await box.evaluate(el => { el.scrollTop = 0; });
+  await stillOpen(page, trigger, panel);
+  await expect(panel).not.toHaveAttribute("data-sheet", /.*/);
+  expect((await rect(panel)).top).toBe((await rect(trigger)).bottom - 1);
+  expect(await emitsOf(page, "boxed")).toEqual([true]);
+});
+
 test("J3Popover stays open where an overflow box does not clip its trigger", verification({
   component: "j3popover", category: "reflow",
   states: ["open-trigger"], variants: ["default"],
@@ -571,14 +595,22 @@ test.describe("touch", () => {
   test("A tap on the sheet's backdrop closes it without reaching the control underneath", verification({
     component: "j3popover", category: "reflow",
     states: ["open-trigger"], variants: ["sheet"],
-    note: "Chromium mobile emulation: with the sheet open, a tap on the backdrop over another popover's trigger closes the sheet and does not activate that trigger, as the dim backdrop promises; the next tap on the trigger works normally. Not a real device.",
+    note: "Chromium mobile emulation: with the sheet open, a tap on the dim over another popover's trigger closes the sheet, and that trigger gets no pointerdown, no focus and no click, as the dim promises; a tap inside the sheet leaves it open; the next tap on the trigger works normally. Not a real device.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const trigger = triggerOf(root, "look");
     const panel = panelOf(root, "look");
     const under = triggerOf(root, "axis");
+    await under.evaluate(el => {
+      window.underEvents = [];
+      for (const type of ["pointerdown", "mousedown", "focus", "click"]) el.addEventListener(type, () => window.underEvents.push(type));
+    });
     await trigger.tap();
     await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    const text = await rect(panel.locator("p").first());
+    await page.touchscreen.tap(text.left + 4, text.top + 4);
+    await stillOpen(page, trigger, panel);
     await under.evaluate(el => el.scrollIntoView({ block: "start" }));
     await settle(page);
     const spot = await rect(under);
@@ -589,8 +621,36 @@ test.describe("touch", () => {
     await page.waitForTimeout(300);
     expect(await emitsOf(page, "look")).toEqual([true, false]);
     expect(await emitsOf(page, "axis")).toEqual([]);
+    expect(await page.evaluate(() => window.underEvents)).toEqual([]);
+    expect(await under.evaluate(el => document.activeElement === el)).toBe(false);
     await under.tap();
     await expect.poll(() => isOpen(panelOf(root, "axis"))).toBe(true);
     expect(await emitsOf(page, "axis")).toEqual([true]);
+  });
+
+  test("A modal dialog opened over the sheet gets its own taps", verification({
+    component: "j3popover", category: "reflow",
+    states: ["open-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation: a modal dialog shown while the sheet is open sits above it in the top layer, and a tap on the dialog's button reaches that button; the sheet's scrim only takes presses that land on it. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    await trigger.tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    await page.evaluate(() => {
+      const dialog = document.body.appendChild(document.createElement("dialog"));
+      dialog.id = "over";
+      const button = dialog.appendChild(document.createElement("button"));
+      button.id = "over-button";
+      button.textContent = "Confirm";
+      window.overClicks = 0;
+      button.addEventListener("click", () => { window.overClicks += 1; });
+      dialog.showModal();
+    });
+    await page.locator("#over-button").tap();
+    expect(await page.evaluate(() => window.overClicks)).toBe(1);
+    await page.evaluate(() => document.getElementById("over").remove());
   });
 });

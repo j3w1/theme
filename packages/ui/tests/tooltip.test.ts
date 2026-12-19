@@ -142,6 +142,35 @@ it("Escape pressed during the hover delay cancels the pending show without spend
   wrapper.unmount();
 });
 
+it("an Escape while composing text leaves the hover delay running, and every exit removes the delay's key listener", async () => {
+  vi.useFakeTimers();
+  const added = vi.spyOn(document, "addEventListener");
+  const removed = vi.spyOn(document, "removeEventListener");
+  // The keydown listeners still attached, replayed in call order: removing one never added is a no-op.
+  const listeners = () => {
+    const calls = [
+      ...added.mock.calls.map((call, index) => ({ order: added.mock.invocationCallOrder[index], call, add: true })),
+      ...removed.mock.calls.map((call, index) => ({ order: removed.mock.invocationCallOrder[index], call, add: false })),
+    ].filter(({ call }) => call[0] === "keydown").sort((x, y) => x.order - y.order);
+    const live = new Set<unknown>();
+    for (const { call, add } of calls) add ? live.add(call[1]) : live.delete(call[1]);
+    return live.size;
+  };
+  const wrapper = mountTip();
+  await wrapper.trigger("pointerenter", { pointerType: "mouse" });
+  document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, isComposing: true }));
+  vi.advanceTimersByTime(TOOLTIP_DELAY);
+  expect(open.size).toBe(1);
+  await wrapper.trigger("pointerleave");
+  expect(listeners()).toBe(0);
+  await wrapper.trigger("pointerenter", { pointerType: "mouse" });
+  await wrapper.trigger("pointerleave");
+  expect(listeners()).toBe(0);
+  await wrapper.trigger("pointerenter", { pointerType: "mouse" });
+  wrapper.unmount();
+  expect(listeners()).toBe(0);
+});
+
 it("a hover timer still pending when the tooltip unmounts never shows it", async () => {
   vi.useFakeTimers();
   const wrapper = mountTip();

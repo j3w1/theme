@@ -34,7 +34,7 @@ function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
   return false;
 }
 
-export function pressInside(path: EventTarget[], node: HTMLElement) {
+function pressInside(path: EventTarget[], node: HTMLElement) {
   if (path.includes(node)) return true;
   // The document cannot distinguish presses within a closed host.
   // Keep the popup open when its panel or trigger is hidden by that boundary.
