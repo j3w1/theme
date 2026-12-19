@@ -1,9 +1,11 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, useTemplateRef } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3ScrollArea } from "../src/index";
 import { SCROLL, scrollTrack } from "../src/metadata/scroll-area";
+import { useScrollMemory } from "../src/primitives/memory";
+import { heldKeys, waitedKeys } from "../src/primitives/scroll-keys";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -76,7 +78,7 @@ it("follows the provider selection scope", () => {
 });
 
 it("renders on the server without browser access and hydrates without mismatches", async () => {
-  const tree = () => h(J3ScrollArea, { label: "Log" }, () => [h("p", "Line")]);
+  const tree = () => h(J3ScrollArea, { label: "Log", scrollKey: "log" }, () => [h("p", "Line")]);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(html).toContain('role="region"');
   expect(html).not.toContain("j3-scroll-area-gutter");
@@ -87,6 +89,102 @@ it("renders on the server without browser access and hydrates without mismatches
   client.mount(host);
   expect(warn.mock.calls.map(args => String(args[0])).filter(text => /hydration/i.test(text))).toEqual([]);
   client.unmount();
+  host.remove();
+});
+
+it("reports only scroll memory writes that move the element", async () => {
+  const applied = vi.fn();
+  const Area = defineComponent({
+    setup() {
+      useScrollMemory("notify", useTemplateRef("area"), undefined, applied);
+      return () => h("div", { ref: "area" });
+    },
+  });
+  const first = mount(Area);
+  await nextTick();
+  expect(applied).not.toHaveBeenCalled();
+  const element = first.element as HTMLElement;
+  element.scrollTop = 40;
+  await first.trigger("scroll");
+  expect(applied).not.toHaveBeenCalled();
+  element.scrollTop = 0;
+  // A traversal back to this entry re-reads the stored position.
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  await nextTick();
+  expect(element.scrollTop).toBe(40);
+  expect(applied).toHaveBeenCalledTimes(1);
+  first.unmount();
+});
+
+// A keyed area applies its position in the flush after it mounts.
+const settled = async () => {
+  await nextTick();
+  await nextTick();
+};
+
+it("remembers only under a scrollKey: labelled areas without one neither restore nor write", async () => {
+  history.replaceState({ "j3:scroll:shared": { top: 30, left: 0 }, "j3:scroll:Code": { top: 70, left: 0 }, "j3:scroll:Code#0": { top: 70, left: 0 } }, "");
+  const host = document.body.appendChild(document.createElement("div"));
+  const app = createSSRApp(() => [
+    h(J3ScrollArea, { label: "Code", class: "labelled" }),
+    h(J3ScrollArea, { scrollKey: "shared", class: "keyed" }),
+    h(J3ScrollArea, { class: "bare" }),
+  ]);
+  app.mount(host);
+  await settled();
+  const view = (name: string) => host.querySelector(`.${name} > .j3-scroll-area-viewport`) as HTMLElement;
+  expect([view("labelled").scrollTop, view("keyed").scrollTop, view("bare").scrollTop]).toEqual([0, 30, 0]);
+  for (const name of ["labelled", "bare"]) {
+    view(name).scrollTop = 12;
+    view(name).dispatchEvent(new Event("scroll"));
+  }
+  expect(Object.keys(history.state).sort()).toEqual(["j3:scroll:Code", "j3:scroll:Code#0", "j3:scroll:shared"]);
+  app.unmount();
+  host.remove();
+});
+
+it("warns in development when a mounted area already holds the scrollKey, and gives the later area no memory", async () => {
+  history.replaceState({ "j3:scroll:dup": { top: 40, left: 0 } }, "");
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const first = mount(J3ScrollArea, { props: { scrollKey: "dup" }, attachTo: document.body });
+  const second = mount(J3ScrollArea, { props: { scrollKey: "dup" }, attachTo: document.body });
+  await settled();
+  expect(warn.mock.calls.map(args => String(args[0])).filter(text => text.includes('scrollKey "dup" is already used'))).toHaveLength(1);
+  const top = (wrapper: typeof first) => (wrapper.get(".j3-scroll-area-viewport").element as HTMLElement).scrollTop;
+  expect([top(first), top(second)]).toEqual([40, 0]);
+  const later = second.get(".j3-scroll-area-viewport").element as HTMLElement;
+  later.scrollTop = 90;
+  later.dispatchEvent(new Event("scroll"));
+  expect(history.state["j3:scroll:dup"]).toEqual({ top: 40, left: 0 });
+  first.unmount();
+  second.unmount();
+});
+
+it("holds and waits for no key once its areas unmount", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  for (let i = 0; i < 50; i++) {
+    const first = mount(J3ScrollArea, { props: { scrollKey: "item-" + i }, attachTo: document.body });
+    const later = mount(J3ScrollArea, { props: { scrollKey: "item-" + i }, attachTo: document.body });
+    await settled();
+    (i % 2 ? first : later).unmount();
+    (i % 2 ? later : first).unmount();
+  }
+  expect(heldKeys()).toEqual([]);
+  expect(waitedKeys()).toEqual([]);
+  warn.mockRestore();
+});
+
+it("renders a label-only area on the server and hydrates without mismatches", async () => {
+  const tree = () => h(J3ScrollArea, { label: "Log" }, () => [h("p", "Line")]);
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await settled();
+  expect(warn).not.toHaveBeenCalled();
+  app.unmount();
   host.remove();
 });
 

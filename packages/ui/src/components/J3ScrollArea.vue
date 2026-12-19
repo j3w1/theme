@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef } from "vue";
+import { computed, onMounted, useTemplateRef } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { SCROLL, scrollAreaDefaults, type J3ScrollAreaProps } from "../metadata/scroll-area";
+import { useScrollMemory } from "../primitives/memory";
 import { useScrollBar } from "../primitives/scroll-bar";
+import { useAreaKey } from "../primitives/scroll-keys";
 import ScrollGutters from "./ScrollGutters.vue";
 
 export type { J3ScrollAreaProps } from "../metadata/scroll-area";
@@ -23,6 +25,12 @@ const bar = useScrollBar({
   measured: () => reserve(),
 });
 const { tracks, small, inside } = bar;
+
+// Only a scrollKey makes an area remember its position, so the key never
+// depends on which other areas are mounted; a later area with a key another
+// mounted area holds remembers nothing.
+const key = useAreaKey(() => (props.restore ? props.scrollKey ?? "" : ""), () => memory.reread());
+const memory = useScrollMemory(key, computed(() => (props.restore ? view.value : null)), undefined, bar.hush);
 
 // On touch the indicator overlays the content, so vertical content that
 // scrolls keeps room for it when its own end padding is narrower.
