@@ -15,7 +15,10 @@ const order = saved("order", ["x", "y"]);
 const tab = ref<"one" | "two">("one");
 const early = ref(false);
 const view = ref<"one" | "two">("one");
-(window as unknown as { memoryCases: unknown }).memoryCases = { doc, kept, order, tab, early, view };
+// scrollKeys rendered by index, so a list change moves keys between areas in one update.
+const slots = saved("slots", ["a", "b", "c"]);
+const twin = ref(true);
+(window as unknown as { memoryCases: unknown }).memoryCases = { doc, kept, order, tab, early, view, slots, twin };
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "memory-cases";
@@ -41,5 +44,10 @@ createApp(() => [
   ]),
   // Two views of one document; the app renders the next view before it pushes.
   view.value === "one" ? box("view-one", { label: "Doc", scrollKey: "doc-view" }) : box("view-two", { label: "Doc", scrollKey: "doc-view" }),
+  h("div", { id: "slots" }, slots.value.map((key, index) =>
+    h(J3ScrollArea, { key: index, id: "slot" + index, scrollKey: key, style: "height: 200px; width: 320px" }, () => rows(60)))),
+  // Two areas with one scrollKey; the first can be removed.
+  twin.value ? box("twin-first", { scrollKey: "twin" }) : null,
+  box("twin-later", { scrollKey: "twin" }),
   h("div", { style: "height: 1600px" }, "Page continues"),
 ]).use(UI).mount(target);

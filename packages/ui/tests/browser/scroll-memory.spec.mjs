@@ -169,3 +169,74 @@ test("with an app that renders the next view before it pushes, Back shows the fi
   await expect(view(root, "view-one")).toHaveCount(1);
   await expect.poll(() => top(root, "view-one")).toBe(300);
 });
+
+const slotTops = (root, count) => Promise.all(Array.from({ length: count }, (_, i) => top(root, "slot" + i)));
+// The fixture's twin areas warn on load by design; list tests look only at their own keys.
+const scrollKeyWarnings = (page, keys) => page.evaluate(keys => window.warnings.filter(text =>
+  text.includes("scrollKey") && (!keys || keys.some(key => text.includes(`scrollKey "${key}"`)))), keys);
+const watchWarnings = page => page.addInitScript(() => {
+  window.warnings = [];
+  const original = console.warn;
+  console.warn = (...args) => {
+    window.warnings.push(String(args[0]));
+    original(...args);
+  };
+});
+
+test("when a list rendered by index drops its first item, each area shows and keeps its new key's position", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore", "key-change", "list"], variants: ["default"],
+  note: "Chromium, real component: index-keyed areas with scrollKeys a, b and c at 100, 200 and 300; removing a moves b and c to the first two areas in one update; they show 200 and 300 with no warning, store later scrolls under b and c, and restore them after reload.",
+}), async ({ page }) => {
+  await watchWarnings(page);
+  let root = await fixture(page);
+  for (const [i, to] of [[0, 100], [1, 200], [2, 300]]) await scroll(root, "slot" + i, to);
+  await expect.poll(() => Promise.all(["a", "b", "c"].map(key => stored(page, key)))).toEqual([100, 200, 300]);
+  await set(page, "slots", ["b", "c"]);
+  await expect(view(root, "slot2")).toHaveCount(0);
+  await expect.poll(() => slotTops(root, 2)).toEqual([200, 300]);
+  await scroll(root, "slot0", 222);
+  await scroll(root, "slot1", 333);
+  await expect.poll(() => Promise.all(["b", "c"].map(key => stored(page, key)))).toEqual([222, 333]);
+  expect(await scrollKeyWarnings(page, ["a", "b", "c"])).toEqual([]);
+  root = await reload(page);
+  await expect.poll(() => slotTops(root, 2)).toEqual([222, 333]);
+});
+
+test("when a list rendered by index swaps two keys, each area shows and keeps its new key's position", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore", "key-change", "list"], variants: ["default"],
+  note: "Chromium, real component: index-keyed areas with scrollKeys a and b at 100 and 200 swap keys in one update; they show 200 and 100 with no warning and store later scrolls under their new keys.",
+}), async ({ page }) => {
+  await watchWarnings(page);
+  const root = await fixture(page);
+  await set(page, "slots", ["a", "b"]);
+  await scroll(root, "slot0", 100);
+  await scroll(root, "slot1", 200);
+  await expect.poll(() => Promise.all(["a", "b"].map(key => stored(page, key)))).toEqual([100, 200]);
+  await set(page, "slots", ["b", "a"]);
+  await expect.poll(() => slotTops(root, 2)).toEqual([200, 100]);
+  await scroll(root, "slot0", 250);
+  await expect.poll(() => stored(page, "b")).toBe(250);
+  expect(await stored(page, "a")).toBe(100);
+  expect(await scrollKeyWarnings(page, ["a", "b"])).toEqual([]);
+});
+
+test("a duplicate scrollKey warns, and the later area takes the key once the first unmounts", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["restore", "duplicate"], variants: ["default"],
+  note: "Chromium, real component in a development build: two areas with scrollKey twin; one warning; the later area stores nothing until the first is removed, then shows the stored position and stores its own scrolls.",
+}), async ({ page }) => {
+  await watchWarnings(page);
+  const root = await fixture(page);
+  await expect.poll(() => scrollKeyWarnings(page, ["twin"])).toHaveLength(1);
+  await scroll(root, "twin-first", 120);
+  await expect.poll(() => stored(page, "twin")).toBe(120);
+  await scroll(root, "twin-later", 60);
+  await page.waitForTimeout(300);
+  expect(await stored(page, "twin")).toBe(120);
+  await set(page, "twin", false);
+  await expect.poll(() => top(root, "twin-later")).toBe(120);
+  await scroll(root, "twin-later", 80);
+  await expect.poll(() => stored(page, "twin")).toBe(80);
+});

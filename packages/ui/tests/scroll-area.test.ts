@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3ScrollArea } from "../src/index";
 import { SCROLL, scrollTrack } from "../src/metadata/scroll-area";
 import { useScrollMemory } from "../src/primitives/memory";
-import { heldKeys } from "../src/primitives/scroll-keys";
+import { heldKeys, waitedKeys } from "../src/primitives/scroll-keys";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -160,13 +160,18 @@ it("warns in development when a mounted area already holds the scrollKey, and gi
   second.unmount();
 });
 
-it("holds no key once its areas unmount", async () => {
+it("holds and waits for no key once its areas unmount", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   for (let i = 0; i < 50; i++) {
-    const wrapper = mount(J3ScrollArea, { props: { scrollKey: "item-" + i }, attachTo: document.body });
+    const first = mount(J3ScrollArea, { props: { scrollKey: "item-" + i }, attachTo: document.body });
+    const later = mount(J3ScrollArea, { props: { scrollKey: "item-" + i }, attachTo: document.body });
     await settled();
-    wrapper.unmount();
+    (i % 2 ? first : later).unmount();
+    (i % 2 ? later : first).unmount();
   }
   expect(heldKeys()).toEqual([]);
+  expect(waitedKeys()).toEqual([]);
+  warn.mockRestore();
 });
 
 it("renders a label-only area on the server and hydrates without mismatches", async () => {

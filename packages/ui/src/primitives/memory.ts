@@ -46,7 +46,7 @@ let pendingUrgent = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let listening = false;
 
-export const entryId = () =>
+const entryId = () =>
   (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation?.currentEntry?.key ?? window.history.state;
 
 function remember(owner: object, field: string, value: unknown) {
