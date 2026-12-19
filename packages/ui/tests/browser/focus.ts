@@ -5,6 +5,8 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 // C2 components: one import statement each (C2 coordinator).
+import { J3Panel } from "../../src/index";
+import { J3Card } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -34,4 +36,7 @@ createApp(() => [
   box("J3Button", h(J3Button, null, () => "Reference")),
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
+  box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
+  box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),
 ]).use(UI).mount(target);

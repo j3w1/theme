@@ -18,10 +18,16 @@ import J3Popover from "./components/J3Popover.vue";
 import { vJ3Scroll } from "./scroll";
 // C1 components: imports (C1 coordinator).
 // C2 components: imports (C2 coordinator).
+import J3Panel from "./components/J3Panel.vue";
+import J3Card from "./components/J3Card.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
 // C2 components: one export statement each, with its types (C2 coordinator).
+export { J3Panel };
+export type { J3PanelProps } from "./components/J3Panel.vue";
+export { J3Card };
+export type { J3CardProps } from "./components/J3Card.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -60,6 +66,8 @@ export const components: {
   readonly J3Popover: typeof J3Popover;
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  readonly J3Panel: typeof J3Panel;
+  readonly J3Card: typeof J3Card;
 } = {
   J3Button,
   J3Cluster,
@@ -77,6 +85,8 @@ export const components: {
   J3Popover,
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  J3Panel,
+  J3Card,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -117,5 +127,7 @@ declare module "vue" {
     J3Popover: typeof J3Popover;
     // C1 components (C1 coordinator).
     // C2 components (C2 coordinator).
+    J3Panel: typeof J3Panel;
+    J3Card: typeof J3Card;
   }
 }

@@ -48,6 +48,12 @@ export const focusRings = {
   ],
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  J3Panel: [
+    { part: "The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop)", selector: ".j3-panel-body", ring: { offset: -3 } },
+  ],
+  J3Card: [
+    { part: "The link card (href)", selector: "a.j3-card", ring: { offset: 2 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

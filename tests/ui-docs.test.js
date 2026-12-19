@@ -11,6 +11,7 @@ const names = [
   // C1 components (C1 coordinator).
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
+  "J3Panel", "J3Card",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -29,6 +30,8 @@ const requiredTokens = {
   J3Tooltip: ["--color-v5-canvas", "--color-v5-control", "--color-v5-heading", "--v5-size-hair", "--v5-motion-motion-fast"], // C0 row 11
   J3Popover: ["--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--v5-size-hair", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C0 row 12
   // C2 components (C2 coordinator).
+  J3Panel: ["--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-focus"], // C2 row 3
+  J3Card: ["--v5-size-gap", "--v5-size-panel-padding", "--v5-size-hair", "--color-v5-control", "--color-v5-surface", "--color-v5-hover", "--color-v5-edge", "--color-v5-focus", "--color-v5-line"], // C2 row 5
 };
 
 function assertTokens(name, tokens) {
@@ -91,6 +94,7 @@ test("the focus table covers every shipped component in it and only them", async
   ];
   const c2 = [
     // C2 components (C2 coordinator).
+    "J3Panel", "J3Card",
   ];
   const listed = [...c0, ...c1, ...c2].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);

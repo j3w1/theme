@@ -17,6 +17,7 @@ import { virtualListMetadata } from "../../packages/ui/src/metadata/virtual-list
 import { focusRings } from "../../packages/ui/src/metadata/focus.ts";
 // C1 components: metadata imports (C1 coordinator).
 // C2 components: metadata imports (C2 coordinator).
+import { cardMetadata, panelMetadata } from "../../packages/ui/src/metadata/surface.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -93,6 +94,16 @@ const records = [
   },
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  {
+    name: "J3Panel", ...panelMetadata,
+    keyboard: "The panel adds no tab stop of its own; its content keeps its own keyboard behavior and source order. With a height, content that overflows scrolls: the browser makes the scrolling content one tab stop, and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The j3w1 bar is pointer-only and hidden from assistive technology.",
+    accessibility: "A section that frames related content: the header slot, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). It is drawn with a 1 px v5 line border on the v5 canvas, v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 panel. The footer is a row of its content aligned to the end, with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A panel or card inside a panel draws no frame, fill or padding. height (pixels, or a CSS length) fixes the content's height; taller content scrolls through v-j3-scroll with the j3w1 bar, and without JavaScript the browser's own bar shows. label names that scrolling content as a region. Only a panel with a height and a scrollKey remembers its scroll position, under exactly that key and with the same rules as J3ScrollArea's scrollKey: kept per history entry, restored on Back, Forward and reload, and unique among mounted areas. Its keyboard focus ring is the scroll area's: 1 px v5 focus red, 3 px inside the edge, never after a mouse press. Use the header slot for the heading; the title, description and actions props of v1.38 come with J3PageHeader and the count with J3Badge. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Card", ...cardMetadata,
+    keyboard: "A static card adds no tab stop. A link card (href) is one link: Tab to it and press Enter to follow it. Do not put buttons, links or fields inside a link card.",
+    accessibility: "A section that frames one item: the header slot, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). Its resting frame is 1 px v5 control red on the v5 surface, with v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 card. A static card has no hover. href makes the whole card one link: on hover it lifts to the v5 hover fill with a v5 edge border, and on keyboard focus it shows the one 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press; leave at least 3 px around it so the ring is never cut off. loading marks the card busy with aria-busy; the loading skeleton waits for J3Skeleton. The footer is a row aligned to the end with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A card inside a card or a panel draws no frame, fill or padding. Use the header slot for the heading; the title, description and actions props of v1.38 come with J3PageHeader and the count with J3Badge. Build kit surfaces such as a balance hero from J3Card rather than a private card style. Selection follows the provider and defaults to on for content.",
+  },
 ];
 
 const twinPath = (id) => `exports/ui/components/${id}.md`;
