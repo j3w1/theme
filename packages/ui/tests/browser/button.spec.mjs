@@ -1,3 +1,5 @@
+import { rgbCssToHex } from "../../../../scripts/lib/color.mjs";
+import { contrastHex } from "../../../../scripts/lib/contrast.mjs";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
@@ -153,7 +155,7 @@ test("J3Button hover and press match v1.38: a mouse press keeps the hover look, 
 test("J3Button keyboard focus draws v1.38's ring: 1 px solid #e53935 at 2 px, a primary at 1 px with its frame cleared; never after a mouse press", verification({
   component: "j3button", category: "keyboard",
   states: ["focus-visible"], variants: ["primary", "secondary", "tertiary", "danger"],
-  note: "Chromium: Tab to each level computes a 1 px solid rgb(229, 57, 53) outline at 2 px (primary 1 px, its frame transparent while the ring shows, as v1.38 theme.css:1512), the frame otherwise unchanged; a mouse press focuses with no ring; under forced colours the ring is Highlight. Not Firefox or WebKit; no screen reader claim.",
+  note: "Chromium: Tab to each level computes a 1 px solid rgb(229, 57, 53) outline at 2 px (primary 1 px, its frame transparent while the ring shows, as v1.38 theme.css:1512), the frame otherwise unchanged; while Space is held with no pointer the ring stays, outside and clear of the pressed fill (danger and tertiary take the v5 select fill), with at least 3:1 contrast against the surface it is drawn on; Enter activates once without moving the button; a mouse press focuses with no ring; under forced colours the ring of every level is Highlight, not CanvasText. Not Firefox or WebKit; no screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const ring = locator => locator.evaluate(el => {
@@ -171,6 +173,30 @@ test("J3Button keyboard focus draws v1.38's ring: 1 px solid #e53935 at 2 px, a 
     await expect(button, `${level} frame while focused`).toHaveCSS("border-top-color", focus.border);
     await expect(button).toHaveCSS("background-color", rest.bg);
 
+    // The ring while pressed: Space held with no pointer keeps it. A14 draws it outside the button, clear of the pressed
+    // fill, so its contrast is against the surface it is drawn on: the first opaque background behind the button.
+    const box = await rect(button);
+    await page.keyboard.down("Space");
+    await settled(button);
+    const pressed = await ring(button);
+    expect(pressed, `${level} ring while Space is held`).toEqual({ visible: true, style: "solid", width: "1px", color: C.active, offset: focus.offset });
+    const fill = await button.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(fill, `${level} pressed fill`).toBe(V138[level].keyPressed);
+    expect(parseFloat(pressed.offset), `${level}: the ring clears the pressed fill`).toBeGreaterThanOrEqual(1);
+    const surface = await button.evaluate(el => {
+      for (let node = el.parentElement; node; node = node.parentElement) {
+        const bg = getComputedStyle(node).backgroundColor;
+        if (bg !== "rgba(0, 0, 0, 0)" && !bg.endsWith(", 0)")) return bg;
+      }
+      return getComputedStyle(document.documentElement).backgroundColor;
+    });
+    expect(contrastHex(rgbCssToHex(pressed.color), rgbCssToHex(surface)), `${level} ring contrast on ${surface} while pressed`).toBeGreaterThanOrEqual(3);
+    await page.keyboard.up("Space");
+    const before = await clicks(page, `${level}-rest`);
+    await page.keyboard.press("Enter");
+    expect(await clicks(page, `${level}-rest`), `${level}: Enter activates once`).toBe(before + 1);
+    expect(await rect(button), `${level}: activation does not move the button`).toEqual(box);
+
     await page.evaluate(() => document.activeElement?.blur());
     await button.click();
     await expect(button).toBeFocused();
@@ -181,13 +207,14 @@ test("J3Button keyboard focus draws v1.38's ring: 1 px solid #e53935 at 2 px, a 
   }
 
   await page.emulateMedia({ forcedColors: "active" });
-  const highlight = await page.evaluate(() => {
+  const [highlight, canvasText] = await page.evaluate(() => ["Highlight", "CanvasText"].map(keyword => {
     const probe = document.body.appendChild(document.createElement("i"));
-    probe.style.color = "Highlight";
+    probe.style.color = keyword;
     const value = getComputedStyle(probe).color;
     probe.remove();
     return value;
-  });
+  }));
+  expect(highlight, "Highlight differs from CanvasText").not.toBe(canvasText);
   for (const level of LEVELS) {
     const button = root.locator(`#${level}-rest`);
     await focusBefore(page, button);
