@@ -137,6 +137,43 @@ The test writes that fingerprint under `test-results/ui/` and the comparator
 rejects mismatches before reading pixels. Update the image digest and Chromium
 version together when upgrading Playwright.
 
+## v1.38 parity tool
+
+`pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
+with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
+`84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. CI does not run it, because the repository does
+not hold that page. [parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
+[description](../packages/ui/tests/parity/j3thumbnail.mjs) on that page and on the kit fixture
+`packages/ui/tests/browser/parity.ts`, driven by a real pointer, Tab or held button, and both sides must reach the
+driven state. Both run in the `visual.mjs` environment, with the real `fonts/fonts.css` faces checked against
+`fonts/manifest.json` on both sides. Each part's fonts load and are checked with the part's own text, and a part
+whose first family is not a `fonts/fonts.css` face reads `system font (<family>)`, which is always a difference. A
+blocked or failed request, or an HTTP error, on either side fails that capture. It compares the
+computed values of the listed parts and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
+plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1 or 2. The summary's first line names
+the widths, DPRs, touch, scales and states run, and says whether that is the full Job C matrix or a narrow run.
+
+By ruling A15, rules scoped to docs-page containers (`.usage-spec`, `.state-render`, `.demo-view`, `.thumb-set`,
+`.state-render.hold-*`) are page layout and state simulation and never define a component. A description renders the
+v1.38 component outside them, or where the specimen sits in one, applies the same layout to both sides; it never
+compares a held copy's simulated state.
+
+A difference passes only when an allow-list entry names its ruling and pins exactly what it rules on, and the
+description is refused otherwise:
+
+- a value entry has `part`, `property` and the exact `v138` and `kit` values, optionally scoped by `state`, `width`,
+  `dpr`, `scale` or `touch`;
+- a pixel entry has `pixels`, a map from each profile name it rules on (such as `w1440-dpr1-s1`) to that profile's
+  exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, or the exact `changed` count.
+
+Any other value, crop size, kit image or count, or a profile the entry does not pin, fails. A stale allowance
+(including a pinned profile that ran without a difference), a missing specimen or zero captures fail; a pin for a
+profile the run did not capture is not exercised. The summary prints each unexpected crop's kit SHA-256 to pin.
+`--break-kit-border` widens the kit border by 1 px to show a failure. The v1.38, kit and diff PNGs, `values.json`
+for every state and profile, and `summary.md` go to the given directory, which must be empty and outside both the
+repository and the reference's folder: use the job's evidence folder. Vite's dependency cache goes to a directory
+of the run under the OS temp folder and is removed after it.
+
 ## Deferred 4.0 Astro site suites
 
 The v5 build packs the UI library. It does not build or deploy the old portal.
