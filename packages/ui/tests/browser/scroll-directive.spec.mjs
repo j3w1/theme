@@ -154,10 +154,15 @@ test("the overlay follows its element through a layout shift and a keyed reorder
   await expect(root.locator("#spacer")).toBeVisible();
   const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, [before.x + 6, before.y + 40]);
   expect(hit).toBe("spacer");
+  // Placed again right after the patch, before it is shown.
+  expect(await aligned(root, "shift")).toEqual({ top: 0, right: 0 });
   await show(page, root, "shift");
   expect(await aligned(root, "shift")).toEqual({ top: 0, right: 0 });
   await set("items", ["c", "a", "b"]);
   await expect(root.locator("#list > [id^=item-]").first()).toHaveId("item-c");
+  // Beside and over its own element right after the patch, before any is shown.
+  expect(await root.locator("#list").evaluate(el => [...el.children].map(c => c.id || "overlay"))).toEqual(["item-c", "overlay", "item-a", "overlay", "item-b", "overlay"]);
+  for (const id of ["item-c", "item-a", "item-b"]) expect(await aligned(root, id)).toEqual({ top: 0, right: 0 });
   for (const id of ["item-c", "item-a", "item-b"]) {
     await show(page, root, id);
     expect(await aligned(root, id)).toEqual({ top: 0, right: 0 });
@@ -201,4 +206,46 @@ test("an element where neither axis scrolls gets no bar, and both axes keep the 
   await down.click();
   const both = root.locator("#both");
   expect(await both.evaluate(el => [el.scrollTop > 0, el.scrollLeft])).toEqual([true, 0]);
+});
+
+/** Show the element's bar and check that it is drawn whole: no clip, the gutter as tall as the element's padding box. */
+const whole = async (page, root, id) => {
+  await show(page, root, id);
+  await expect.poll(() => overlayOf(root, id).evaluate(el => el.style.clipPath)).toBe("");
+  const gutter = await rect(overlayOf(root, id).locator("> .j3-scroll-area-gutter"));
+  expect(gutter.height).toBe(await root.locator("#" + id).evaluate(el => el.clientHeight));
+  return gutter;
+};
+
+test("with html and body at full height and body hiding sideways overflow, an element below the first screen keeps its whole bar", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["nested-scroll"], variants: ["v-j3-scroll", "full-height-body"],
+  note: "Chromium, compiled template: html, body { height: 100% } and body { overflow-x: hidden }, whose body overflow propagates to the viewport; the element is scrolled into view below the first screen, its bar is not clipped and a gutter press scrolls it.",
+}), async ({ page }) => {
+  const { root } = await cases(page);
+  await page.addStyleTag({ content: "html, body { height: 100%; } body { overflow-x: hidden; }" });
+  const gutter = await whole(page, root, "shift");
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(await page.evaluate(() => innerHeight));
+  await page.mouse.click(gutter.x + gutter.width / 2, gutter.y + gutter.height - 20);
+  await expect.poll(() => root.locator("#shift").evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+});
+
+test("an absolute element escaping a clipping card that is not positioned keeps its whole bar", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["escaping"], variants: ["v-j3-scroll", "absolute"],
+  note: "Chromium, compiled template: a 160 px absolute element inside a 40 px overflow hidden card with no position; its containing block is above the card, so neither it nor its overlay is clipped.",
+}), async ({ page }) => {
+  const { root } = await cases(page);
+  await whole(page, root, "escape");
+});
+
+test("a fixed element inside a clipping wrapper keeps its whole bar", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["escaping"], variants: ["v-j3-scroll", "fixed"],
+  note: "Chromium, compiled template: a fixed element inside a 20 px overflow hidden wrapper; the overlay is not clipped by the wrapper (clipping of fixed elements is documented as unsupported, so none is applied).",
+}), async ({ page }) => {
+  const { root, set } = await cases(page);
+  await set("fixed", true);
+  await expect(root.locator("#fixed + .j3-scroll-overlay .j3-scroll-area-thumb")).toHaveCount(1);
+  await whole(page, root, "fixed");
 });

@@ -21,6 +21,10 @@ export const vJ3Scroll: ObjectDirective<HTMLElement, void> = {
     render(vnode, host);
     hosts.set(el, host);
   },
+  // After a patch that moved or shifted the element, put its overlay back beside it and over it.
+  updated(el) {
+    hosts.get(el)?.dispatchEvent(new Event("j3-scroll-place"));
+  },
   // After the patch: during it Vue may use the host, the element's next sibling, as an insert anchor.
   unmounted(el) {
     const host = hosts.get(el);

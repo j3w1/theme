@@ -5,7 +5,7 @@ import ScrollDirectiveCases from "./ScrollDirectiveCases.vue";
 declare global {
   interface Window {
     directiveShown: { value: boolean };
-    directiveCases: { shown: boolean; shifted: boolean; items: string[] };
+    directiveCases: { shown: boolean; shifted: boolean; items: string[]; fixed: boolean };
   }
 }
 

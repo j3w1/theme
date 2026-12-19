@@ -5,9 +5,10 @@ import { ref } from "vue";
 
 const shown = ref(true);
 const shifted = ref(false);
+const fixed = ref(false);
 const items = ref(["a", "b", "c"]);
 const lines = Array.from({ length: 30 }, (_, i) => "Line " + (i + 1));
-defineExpose({ shown, shifted, items });
+defineExpose({ shown, shifted, items, fixed });
 </script>
 
 <template>
@@ -35,6 +36,17 @@ defineExpose({ shown, shifted, items });
       <div style="height: 60px">Above</div>
       <pre id="code" v-j3-scroll style="height: 100px; width: 200px; margin: 0; overflow: auto">{{ lines.join("\n") }}</pre>
       <div style="height: 300px">Below</div>
+    </div>
+    <!-- An absolute element escaping a clipping card that is not positioned: neither clips it. -->
+    <div id="card-holder" style="position: relative; height: 60px">
+      <div id="card" style="overflow: hidden; height: 40px; width: 260px">
+        <div id="escape" v-j3-scroll class="box" style="position: absolute; top: 0; left: 0; height: 160px; width: 180px"><div v-for="line in lines" :key="line">{{ line }}</div></div>
+      </div>
+    </div>
+    <div style="height: 120px">Room for the escaping box</div>
+    <!-- A fixed element inside a clipping wrapper, shown only by its own test. -->
+    <div id="fixed-wrap" style="overflow: hidden; height: 20px">
+      <div v-if="fixed" id="fixed" v-j3-scroll class="box" style="position: fixed; top: 20px; right: 20px; height: 160px; width: 150px"><div v-for="line in lines" :key="line">{{ line }}</div></div>
     </div>
     <div id="still" v-j3-scroll class="box" style="overflow: hidden"><div v-for="line in lines" :key="line">{{ line }}</div></div>
     <div id="both" v-j3-scroll class="box" style="overflow: auto"><div style="width: 600px; height: 600px">Wide and tall</div></div>

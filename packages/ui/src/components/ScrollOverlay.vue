@@ -6,16 +6,19 @@ import ScrollGutters from "./ScrollGutters.vue";
 
 // Internal: the j3w1 bar v-j3-scroll draws over an element that scrolls itself.
 // The host is the element's next sibling, absolutely placed over its padding box,
-// so nothing is wrapped and nothing in the layout moves. While the bar is hidden
-// its gutters take no pointer events, so a host that a layout shift, a keyed move
-// or a scrolling ancestor left behind is inert; it is placed again before it
-// shows and on every frame while it is shown.
+// so nothing is wrapped and nothing in the layout moves. It is placed again after
+// every Vue update of its element (a keyed move or a sibling inserted above), before
+// it shows and on every frame while it is shown. While hidden its gutters take no
+// pointer events, so a host that an outside layout change left behind is inert.
 const props = defineProps<{ target: HTMLElement; host: HTMLElement }>();
 const config = useJ3Config();
 const view = shallowRef<HTMLElement | null>(props.target);
 const axes = ref({ x: false, y: false });
 const scrolling = /(auto|scroll)/;
 const clipping = /(auto|scroll|hidden|clip)/;
+// An ancestor that is the containing block of an absolutely placed host.
+const holds = (s: CSSStyleDeclaration) =>
+  s.position !== "static" || s.transform !== "none" || s.filter !== "none" || /paint|layout|strict|content/.test(s.contain);
 
 // Layout snaps to 1/64 px and a style value keeps three decimals, so each
 // offset is kept here and written half a unit up, which floors to the exact unit.
@@ -43,16 +46,28 @@ function place() {
   const box = { top: at.top + top, right: at.right - right, bottom: at.bottom - bottom, left: at.left + left };
   host.style.width = px(unit(box.right - box.left));
   host.style.height = px(unit(box.bottom - box.top));
-  // The host may sit outside a scrolling ancestor of the element: clip it to every ancestor that clips the element.
+  // Ancestors between the element and the host's containing block clip the element but not
+  // the host, so clip the host to them; anything further up clips both already. An absolute
+  // element shares the host's containing block; a fixed one is not clipped here.
   const clip = { ...box };
-  for (let node = el.parentElement; node && node !== document.documentElement; node = node.parentElement) {
-    const s = getComputedStyle(node);
-    if (!clipping.test(s.overflowX + s.overflowY)) continue;
-    const r = node.getBoundingClientRect();
-    clip.top = Math.max(clip.top, r.top + node.clientTop);
-    clip.left = Math.max(clip.left, r.left + node.clientLeft);
-    clip.bottom = Math.min(clip.bottom, r.top + node.clientTop + node.clientHeight);
-    clip.right = Math.min(clip.right, r.left + node.clientLeft + node.clientWidth);
+  const html = document.documentElement;
+  const propagated = getComputedStyle(html).overflow === "visible";
+  if (!/absolute|fixed/.test(style.position)) {
+    for (let node = el.parentElement; node && node !== html; node = node.parentElement) {
+      const s = getComputedStyle(node);
+      if (holds(s)) break;
+      // The body's overflow belongs to the viewport while html's is visible.
+      if (node === document.body && propagated) continue;
+      const r = node.getBoundingClientRect();
+      if (clipping.test(s.overflowY)) {
+        clip.top = Math.max(clip.top, r.top + node.clientTop);
+        clip.bottom = Math.min(clip.bottom, r.top + node.clientTop + node.clientHeight);
+      }
+      if (clipping.test(s.overflowX)) {
+        clip.left = Math.max(clip.left, r.left + node.clientLeft);
+        clip.right = Math.min(clip.right, r.left + node.clientLeft + node.clientWidth);
+      }
+    }
   }
   const inset = [clip.top - box.top, box.right - clip.right, box.bottom - clip.bottom, clip.left - box.left].map((n) => Math.max(0, n));
   host.style.clipPath = inset.some((n) => n > 0) ? `inset(${inset.map((n) => n + "px").join(" ")})` : "";
@@ -109,6 +124,7 @@ onMounted(() => {
   for (const [type, handler, options] of listeners) props.target.addEventListener(type, handler as EventListener, options);
   props.host.addEventListener("pointerenter", enter);
   props.host.addEventListener("pointerleave", leave);
+  props.host.addEventListener("j3-scroll-place", place);
   children?.observe(props.target, { childList: true });
 });
 onBeforeUnmount(() => {
@@ -118,6 +134,7 @@ onBeforeUnmount(() => {
   }
   props.host.removeEventListener("pointerenter", enter);
   props.host.removeEventListener("pointerleave", leave);
+  props.host.removeEventListener("j3-scroll-place", place);
   children?.disconnect();
 });
 </script>
