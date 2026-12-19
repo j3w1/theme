@@ -27,6 +27,7 @@
     "ui:build": "pnpm --filter @j3w1/ui build",
     "ui:pack": "node scripts/pack-ui.mjs",
     "ui:proof": "node scripts/verify-clean-install.mjs",
+    "ui:parity": "node scripts/tooling/parity.mjs",
     "telegram:publish": "node ports/telegram/publish.mjs"
   },
   "devDependencies": {
