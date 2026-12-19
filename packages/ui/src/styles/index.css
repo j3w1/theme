@@ -185,11 +185,14 @@
   .j3-button--tertiary:disabled { color: var(--color-v5-text); }
   .j3-button:disabled > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
 
-  /* Busy: the content is hidden at the same width and one 12 px arc turns in the middle. */
+  /* Busy: the content is hidden at the same width and one 12 px arc turns in the middle. The button keeps its label
+     colour, as v1.38 does (only primary's turns transparent), so the label text is hidden by its fill. */
   .j3-button--busy {
-    color: transparent;
     cursor: progress;
+    -webkit-text-fill-color: transparent;
   }
+
+  .j3-button--primary.j3-button--busy { color: transparent; }
 
   .j3-button--busy > :not(.j3-button-arc) { visibility: hidden; }
 
@@ -210,8 +213,9 @@
   @keyframes j3-button-turn { to { transform: rotate(1turn); } }
 
   /* Row look (A18 B1): a secondary or tertiary button sharing a line with other controls has a rose label, heading on
-     hover, focus and press; icons in a row take the label colour on every level. */
-  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--busy) {
+     hover and keyboard focus, so a mouse or Space press shows heading through them while a touch press keeps the rose
+     label, as v1.38 (no :active rule); icons in a row take the label colour on every level. */
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled) {
     color: var(--color-v5-text);
   }
 
@@ -221,7 +225,7 @@
     }
   }
 
-  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--busy):is(:focus-visible, :active:not([data-j3-press-cancelled]), [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--busy):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
     color: var(--color-v5-heading);
   }
 

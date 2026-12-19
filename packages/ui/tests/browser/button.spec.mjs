@@ -18,25 +18,25 @@ const V138 = {
     rest: { color: C.bright, bg: C.primary, border: C.active, weight: "700", icon: C.heading },
     hover: { color: C.bright, bg: C.primaryHover, border: C.active },
     keyPressed: C.primary, focus: { offset: "1px", border: C.none },
-    disabled: C.hint, arc: C.heading, busyHover: C.primary, only: { box: 36, icon: 20, color: C.bright },
+    disabled: C.hint, arc: C.heading, busy: C.none, busyHover: C.primary, only: { box: 36, icon: 20, color: C.bright },
   },
   secondary: {
     rest: { color: C.bright, bg: C.canvas, border: C.line, weight: "400", icon: C.heading },
     hover: { color: C.bright, bg: C.hover, border: C.line },
     keyPressed: C.canvas, focus: { offset: "2px", border: C.line },
-    disabled: C.bright, arc: C.active, busyHover: C.hover, only: { box: 32, icon: 18, color: C.bright },
+    disabled: C.bright, arc: C.active, busy: C.bright, busyHover: C.hover, only: { box: 32, icon: 18, color: C.bright },
   },
   tertiary: {
     rest: { color: C.bright, bg: C.none, border: C.none, weight: "400", icon: C.heading },
     hover: { color: C.bright, bg: C.hover, border: C.none },
     keyPressed: C.select, focus: { offset: "2px", border: C.none },
-    disabled: C.rose, arc: C.bright, busyHover: C.hover, only: { box: 32, icon: 18, color: C.rose },
+    disabled: C.rose, arc: C.bright, busy: C.bright, busyHover: C.hover, only: { box: 32, icon: 18, color: C.rose },
   },
   danger: {
     rest: { color: C.danger, bg: C.none, border: C.active, weight: "700", icon: C.danger },
     hover: { color: C.heading, bg: C.hover, border: C.active },
     keyPressed: C.select, focus: { offset: "2px", border: C.active },
-    disabled: C.danger, arc: C.danger, busyHover: C.hover, only: { box: 32, icon: 18, color: C.danger },
+    disabled: C.danger, arc: C.danger, busy: C.danger, busyHover: C.hover, only: { box: 32, icon: 18, color: C.danger },
   },
 };
 const LEVELS = Object.keys(V138);
@@ -245,7 +245,7 @@ test("J3Button disabled matches v1.38: 38 % opacity, #2a1a1a frame, no fill, not
 test("J3Button loading keeps its width, hides its label and turns one 12 px arc in the middle; it keeps focus and never activates", verification({
   component: "j3button", category: "appearance",
   states: ["loading"], variants: ["primary", "secondary", "tertiary", "danger"],
-  note: "Chromium: turning loading on leaves the button's box unchanged; aria-busy and aria-disabled are true and the native button stays enabled and focusable; the label is hidden; one 12 x 12 svg arc sits centred (6 px from the top of the 24 px box), coloured per level as v1.38 (primary heading, secondary #e53935, tertiary bright, danger), turning once per 650 ms, linear, forever, and still under reduced motion; progress cursor; under the pointer non-primary levels take the v5 hover fill and primary keeps its fill, as v1.38; mouse, Enter and Space emit nothing. Not Firefox or WebKit; no screen reader announcement claim.",
+  note: "Chromium: turning loading on leaves the button's box unchanged; aria-busy and aria-disabled are true and the native button stays enabled and focusable; the label text is hidden by a transparent fill while the button keeps v1.38's label colour (primary's transparent); one 12 x 12 svg arc sits centred (6 px from the top of the 24 px box), coloured per level as v1.38 (primary heading, secondary #e53935, tertiary bright, danger), turning once per 650 ms, linear, forever, and still under reduced motion; progress cursor; under the pointer non-primary levels take the v5 hover fill and primary keeps its fill, as v1.38; mouse, Enter and Space emit nothing. Not Firefox or WebKit; no screen reader announcement claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const before = {};
@@ -257,7 +257,8 @@ test("J3Button loading keeps its width, hides its label and turns one 12 px arc 
     await expect(button).toHaveAttribute("aria-disabled", "true");
     await expect(button).toHaveJSProperty("disabled", false);
     expect(await rect(button), `${level}: the same box while loading`).toEqual(before[level]);
-    await expect(button).toHaveCSS("color", C.none);
+    await expect(button).toHaveCSS("color", V138[level].busy);
+    await expect(button).toHaveCSS("-webkit-text-fill-color", C.none);
     await expect(button).toHaveCSS("cursor", "progress");
     const arc = button.locator("svg.j3-button-arc");
     await expect(arc).toHaveCount(1);
