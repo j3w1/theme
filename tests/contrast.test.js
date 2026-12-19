@@ -164,6 +164,7 @@ test("the D-053 v5 waiver covers only the lit keycap edge on the canvas", () => 
     { ...edge, waiver: "2px decorative structural bottom edge (D-052)", label: "waiver naming another decision" },
     { ...edge, waiver: null, label: "no waiver" },
     { ...edge, ratio: 2.09, label: "worse than 2.1:1" },
+    { ...edge, fg: "color.v5.thumb-expanded", label: "thumb-expanded with the D-053 waiver at 2.13:1" },
   ];
   for (const pair of rejected) {
     assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);
