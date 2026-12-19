@@ -141,6 +141,33 @@ test("panel content that overflows is one tab stop, as J3ScrollArea's viewport, 
   await expect(over).not.toHaveAttribute("tabindex", /.*/);
 });
 
+test("panel content that grows or shrinks inside a text node or an inline child gains and loses its tab stop", verification({
+  component: "j3panel", category: "keyboard",
+  states: ["default"], variants: ["height", "overflow", "no-overflow", "text-slot", "inline-slot"],
+  note: "Chromium: two 80 px panels whose content is a span plus a link, and bare slot text. Growing the reactive text to 120 words changes no element size or child list of the body, only text inside it; the content then overflows and takes tabindex 0, and Tab reaches it before the link. Shrinking the text back removes the tab stop. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const inline = root.locator("#panel-inline > .j3-panel-body");
+  const text = root.locator("#panel-text > .j3-panel-body");
+  for (const body of [inline, text]) await expect(body).not.toHaveAttribute("tabindex", /.*/);
+  await page.evaluate(() => window.surfaceLogs(true));
+  for (const body of [inline, text]) {
+    expect(await body.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+    await expect(body).toHaveAttribute("tabindex", "0");
+  }
+  await inline.evaluate(el => {
+    const anchor = el.parentElement.insertBefore(document.createElement("span"), el);
+    anchor.tabIndex = -1;
+    anchor.focus();
+  });
+  await page.keyboard.press("Tab");
+  expect(await inline.evaluate(el => el === document.activeElement)).toBe(true);
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.getAttribute("href"))).toBe("#inline");
+  await page.evaluate(() => window.surfaceLogs(false));
+  for (const body of [inline, text]) await expect(body).not.toHaveAttribute("tabindex", /.*/);
+});
+
 test("card static and loading: the 1 px control-red frame at rest, no hover, and loading marked busy", verification({
   component: "j3card", category: "appearance",
   states: ["static", "loading"], variants: ["default", "compact", "footer"],

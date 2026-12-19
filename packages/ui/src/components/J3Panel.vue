@@ -24,7 +24,8 @@ const key = useAreaKey(() => (height.value ? props.scrollKey ?? "" : ""), () => 
 const memory = useScrollMemory(key, body);
 
 // As J3ScrollArea's viewport (v1.38's area()): the content is one tab stop only while it overflows, by the same
-// track check its bar uses, measured again when the content or any child changes size or children come and go.
+// track check its bar uses. It is measured again when the content or a direct child changes size, and on any change
+// anywhere inside it (elements, inline children or bare text), so text that grows or shrinks in place counts too.
 const overflows = ref(false);
 function measure() {
   const el = body.value;
@@ -35,13 +36,21 @@ watch(body, (el, _, clean) => {
   measure();
   if (!el) return;
   const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
-  const watchAll = () => { for (const child of [el, ...el.children]) sizes?.observe(child, { box: "border-box" }); };
-  const children = typeof MutationObserver === "function"
-    ? new MutationObserver(() => { watchAll(); measure(); })
+  sizes?.observe(el, { box: "border-box" });
+  for (const child of el.children) sizes?.observe(child, { box: "border-box" });
+  const changes = typeof MutationObserver === "function"
+    ? new MutationObserver(records => {
+      // Only direct children that arrive need a size observer; removed ones stop being observed.
+      for (const record of records) {
+        if (record.target !== el) continue;
+        for (const node of record.addedNodes) if (node instanceof Element) sizes?.observe(node, { box: "border-box" });
+        for (const node of record.removedNodes) if (node instanceof Element) sizes?.unobserve(node);
+      }
+      measure();
+    })
     : null;
-  watchAll();
-  children?.observe(el, { childList: true });
-  clean(() => { sizes?.disconnect(); children?.disconnect(); });
+  changes?.observe(el, { childList: true, subtree: true, characterData: true });
+  clean(() => { sizes?.disconnect(); changes?.disconnect(); });
 }, { flush: "post" });
 </script>
 

@@ -1,8 +1,15 @@
-import { createApp, createSSRApp, h } from "vue";
+import { createApp, createSSRApp, h, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, { J3Button, J3Card, J3Panel, J3Provider } from "../../src/index";
 
 // Every inventory state of J3Panel (C2 row 3) and J3Card (C2 row 5), outside any docs-page container (A15).
+const inlineLog = ref("Carton 1 packed");
+const textLog = ref("Carton 1 packed");
+const words = Array.from({ length: 120 }, (_, index) => `carton${index + 1}`).join(" ");
+// The browser spec grows and shrinks these logs in place.
+Object.assign(window, {
+  surfaceLogs: (grow: boolean) => { inlineLog.value = grow ? words : "Carton 1 packed"; textLog.value = grow ? words : "Carton 1 packed"; },
+});
 const lines = (count: number) => Array.from({ length: count }, (_, index) => h("p", { style: "margin: 0" }, `Carton ${index + 1} packed`));
 const parts = (label: string) => ({
   header: () => h("h2", { style: "margin: 0" }, label),
@@ -37,6 +44,9 @@ createApp(() => [
   h(J3Card, { id: "card-empty", title: "Empty" }),
   h(J3Provider, { motion: "reduce" }, () => h(J3Card, { id: "card-skeleton-reduce", title: "Delivery", loading: true })),
   // Tab order, as J3ScrollArea's viewport: only content that overflows is a tab stop, even with a control inside it.
+  // Content that grows inside a text node or an inline child, with no element or child list change.
+  h(J3Panel, { id: "panel-inline", height: 80, label: "Inline log" }, () => [h("span", inlineLog.value), " ", h("a", { href: "#inline" }, "link")]),
+  h(J3Panel, { id: "panel-text", height: 80, label: "Text log" }, () => textLog.value),
   h(J3Panel, { id: "panel-fits", height: 120, label: "Short log" }, () => lines(2)),
   h(J3Panel, { id: "panel-overflows", height: 80, label: "Long log" }, () => [
     ...lines(20), h("button", { type: "button", id: "panel-overflows-button" }, "Retry"),
