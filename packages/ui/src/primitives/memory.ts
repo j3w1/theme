@@ -126,8 +126,6 @@ function schedule(urgent: boolean) {
 interface EntryOptions<T> {
   /** Writes that may use the reserve: rare, user-driven changes. */
   urgent?: boolean;
-  /** The caller reads the first value itself, once its key is known. */
-  manual?: boolean;
   /** What the caller shows now, kept for an entry it leaves without writing there. */
   current?: () => T | undefined;
 }
@@ -191,7 +189,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   };
   onMounted(() => {
     mounted = true;
-    if (!options.manual) read();
+    read();
     window.addEventListener(changed, sync);
     window.addEventListener("popstate", traverse);
     window.addEventListener("pageshow", read);
@@ -220,33 +218,24 @@ export function useSidebarMemory(id: string, routerKey?: () => string) {
   }, routerKey, { urgent: true });
 }
 
-interface ScrollMemoryOptions {
-  /** Runs only when a remembered position actually moved the element. */
-  onApply?: () => void;
-  /** The caller reads the first position itself (keep or reread), once its key is known. */
-  manual?: boolean;
-}
-
 // onApply lets a caller tell that scroll event apart from one the reader caused.
 // Content can arrive after mount, so a position the element cannot reach yet
 // is retried each frame for up to 1.5 s, until the reader scrolls or presses.
-// id may be a function, resolved on every read and write; an empty id keeps nothing.
-// The returned restore also carries keep (write the shown position under the
-// current key) and reread (read and apply the current key).
+// id may be a function, resolved on every read and write; an empty id keeps
+// nothing. The returned restore also carries reread, for a changed key.
 const RETRY = 1500;
 export function useScrollMemory(
   id: string | (() => string),
   target: Readonly<Ref<HTMLElement | null | undefined>>,
   routerKey?: () => string,
-  options: ScrollMemoryOptions | (() => void) = {},
+  onApply?: () => void,
 ) {
-  const { onApply, manual } = typeof options === "function" ? { onApply: options, manual: false } : options;
   let element: HTMLElement | null = null;
   const shown = () => (element?.isConnected ? { top: element.scrollTop, left: element.scrollLeft } : undefined);
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
-  }), routerKey, { manual, current: shown });
+  }), routerKey, { current: shown });
   // A kept-alive element is detached while inactive; show its position again on return.
   onActivated(() => entry.read());
   onMounted(() => watch(target, (next, _, cleanup) => {
@@ -296,9 +285,5 @@ export function useScrollMemory(
       for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
-  const keep = () => {
-    const now = shown();
-    if (now) entry.save(now);
-  };
-  return Object.assign(entry.restore, { keep, reread: entry.read });
+  return Object.assign(entry.restore, { reread: entry.read });
 }

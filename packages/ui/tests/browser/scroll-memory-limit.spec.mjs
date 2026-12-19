@@ -46,7 +46,7 @@ test("a long wheel scroll never freezes the area or drops the app's own navigati
   }
   await expect.poll(() => scrollTop(view)).toBeGreaterThanOrEqual(5900);
   const final = await scrollTop(view);
-  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:Log#0"]?.top)).toBe(final);
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:log"]?.top)).toBe(final);
   await page.evaluate(() => history.pushState({}, "", "#after-scroll"));
   expect(await page.evaluate(() => location.hash)).toBe("#after-scroll");
   expect(await scrollTop(view)).toBe(final);
@@ -79,7 +79,7 @@ test("holding an arrow key never exceeds the write budget or drops the app's own
   expect(await page.evaluate(() => location.hash)).toBe("#after-keys");
   await page.evaluate(() => history.back());
   await expect.poll(() => page.evaluate(() => location.hash)).toBe("");
-  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:Log#0"]?.top), { timeout: 15000 }).toBe(final);
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:log"]?.top), { timeout: 15000 }).toBe(final);
 });
 
 test("a position still waiting for the budget when the reader reloads is written as the page leaves", verification({
@@ -102,7 +102,7 @@ test("a position still waiting for the budget when the reader reloads is written
     return final === was;
   }, { intervals: [100] }).toBe(true);
   // The last position is still waiting for the budget.
-  expect(await page.evaluate(() => history.state?.["j3:scroll:Log#0"]?.top)).not.toBe(final);
+  expect(await page.evaluate(() => history.state?.["j3:scroll:log"]?.top)).not.toBe(final);
   await page.reload();
   const again = await fixture(page);
   await expect.poll(() => scrollTop(again.locator("#long > .j3-scroll-area-viewport"))).toBe(final);

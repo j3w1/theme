@@ -26,22 +26,11 @@ const bar = useScrollBar({
 });
 const { tracks, small, inside } = bar;
 
-// Restore needs a stable key: scrollKey, else the label, plus the area's order
-// among the mounted areas with that name, in document order. The registry keeps
-// stored positions following the areas when orders change; unnamed areas do not
-// restore.
-const area = useAreaKey(() => (props.restore ? props.scrollKey || props.label || "" : ""), () => view.value, () => view.value?.parentElement, {
-  keep: () => memory.keep(),
-  reread: () => memory.reread(),
-});
-const memory = useScrollMemory(area.key, computed(() => (props.restore ? view.value : null)), undefined, {
-  onApply: bar.hush,
-  manual: true,
-});
-function onScroll() {
-  bar.onScroll();
-  area.recheck();
-}
+// Only a scrollKey makes an area remember its position, so the key never
+// depends on which other areas are mounted; a later area with a key another
+// mounted area holds remembers nothing.
+const key = useAreaKey(() => (props.restore ? props.scrollKey ?? "" : ""), () => memory.reread());
+const memory = useScrollMemory(key, computed(() => (props.restore ? view.value : null)), undefined, bar.hush);
 
 // On touch the indicator overlays the content, so vertical content that
 // scrolls keeps room for it when its own end padding is narrower.
@@ -90,7 +79,7 @@ defineExpose({ view, measure: bar.measure, toTop: bar.toTop });
       :tabindex="tracks.length ? 0 : undefined"
       :role="label ? 'region' : undefined"
       :aria-label="label"
-      @scroll.passive="onScroll"
+      @scroll.passive="bar.onScroll"
       @scrollend="bar.settle"
       @wheel.passive="bar.edgeWheel"
       @touchstart.passive="bar.touchStart"
