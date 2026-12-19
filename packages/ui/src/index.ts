@@ -9,6 +9,7 @@ import J3Provider from "./components/J3Provider.vue";
 import J3ScrollArea from "./components/J3ScrollArea.vue";
 import J3Stack from "./components/J3Stack.vue";
 import J3VirtualList from "./components/J3VirtualList.vue";
+import { vJ3Scroll } from "./scroll";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Provider, J3ScrollArea, J3Stack, J3VirtualList };
 export type { J3IconProps } from "./components/J3Icon.vue";
@@ -21,6 +22,7 @@ export type { J3ClusterProps } from "./components/J3Cluster.vue";
 export type { J3GridProps } from "./components/J3Grid.vue";
 export type { J3LayoutAlign, J3LayoutJustify } from "./metadata/layout";
 export { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, useJ3Config, useSelectable, vJ3Selectable } from "./config";
+export { vJ3Scroll } from "./scroll";
 export type { J3Config, J3Motion, J3Selectable, ResolvedJ3Config } from "./config";
 
 export const VERSION = "5.0.0-alpha.0";
@@ -47,6 +49,7 @@ export const components: {
 
 export function install(app: App, options?: J3Config): void {
   app.directive?.("j3-selectable", vJ3Selectable);
+  app.directive?.("j3-scroll", vJ3Scroll);
   if (options) {
     app.provide(J3_CONFIG_KEY, computed(() => resolveConfig(DEFAULT_J3_CONFIG, options)));
     app.provide(selectionKey, computed(() => options.selectable));
@@ -63,6 +66,7 @@ export default J3w1UI;
 declare module "vue" {
   export interface GlobalDirectives {
     vJ3Selectable: typeof vJ3Selectable;
+    vJ3Scroll: typeof vJ3Scroll;
   }
   export interface GlobalComponents {
     J3Button: typeof J3Button;
