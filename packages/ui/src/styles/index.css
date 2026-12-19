@@ -827,7 +827,7 @@
       width: 1em;
       height: 1em;
       margin-inline-start: var(--_j3-prose-icon-gap);
-      vertical-align: 0.03em;
+      vertical-align: -0.11em;
     }
     @media (forced-colors: active) {
       :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])) { --_j3-prose-ink: LinkText; }

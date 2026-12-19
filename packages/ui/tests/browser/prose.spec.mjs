@@ -281,6 +281,8 @@ test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hov
   const out = external.locator("svg.j3-prose-out");
   expect(await box(out)).toMatchObject({ width: 13, height: 13 });
   await expect(out).toHaveCSS("margin-left", "3.25px");
+  // v1.38's later external-arrow rule (html:3260) sets it 0.11 em below the baseline.
+  await expect(out).toHaveCSS("vertical-align", "-1.43px");
   await expect(out).toHaveCSS("color", link);
   const inkEnd = await external.locator(".j3-prose-ink").evaluate(el => [...el.getClientRects()].at(-1).right);
   expect((await box(out)).x - inkEnd).toBeCloseTo(3.25, 1);
