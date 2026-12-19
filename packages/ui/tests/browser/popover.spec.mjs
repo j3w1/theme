@@ -265,6 +265,23 @@ test("J3Popover closes when its trigger scrolls out of a scrolling box, and foll
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
 });
 
+test("J3Popover stays open where an overflow box does not clip its trigger", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium layout, four cases where the trigger lies outside an overflow box's area but is not clipped by it: an absolute element whose containing block is outside a static overflow: hidden box, a scroll box scaled 1.5 times, an inline overflow: hidden span, and overflow-x: clip with overflow-y visible. The browser's IntersectionObserver decides, so each stays open; a hand-written ancestor walk closed all four at once.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const id of ["escaped", "scaled", "inline", "axis"]) {
+    const trigger = triggerOf(root, id);
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+    await expect.poll(() => isOpen(panelOf(root, id))).toBe(true);
+    await stillOpen(page, trigger, panelOf(root, id));
+    await page.keyboard.press("Escape");
+    await expect(panelOf(root, id)).toHaveCount(0);
+  }
+});
+
 test("Escape closes a tooltip inside the panel first, then the popover", verification({
   component: "j3popover", category: "keyboard",
   states: ["open-trigger"], variants: ["default"],
@@ -392,13 +409,14 @@ test("J3Popover scrolls long content inside its scroll area, never past the view
 test("A provider's reduced motion drops the rise and the leave fade", verification({
   component: "j3popover", category: "motion",
   states: ["open-trigger"], variants: ["default"],
-  note: "Chromium: inside J3Provider motion reduce the j3-popover-in animation is off and the panel leaves at once, without the media query.",
+  note: "Chromium: inside J3Provider motion reduce the j3-popover-in animation is off, the chevron turns without a transition, and the panel leaves at once, without the media query.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const panel = panelOf(root, "calm");
   await triggerOf(root, "calm").click();
   await expect.poll(() => isOpen(panel)).toBe(true);
   await expect(panel).toHaveCSS("animation-name", "none");
+  await expect(triggerOf(root, "calm").locator("svg.j3-popover-chevron")).toHaveCSS("transition-property", "none");
   const leaving = await leave(panel);
   expect(leaving.classes).toContain("j3-popover-leave-active");
   expect(leaving.property).toBe("none");
@@ -410,13 +428,14 @@ test.describe("reduced motion", () => {
   test("J3Popover appears and goes at once under reduced motion", verification({
     component: "j3popover", category: "motion",
     states: ["open-trigger", "closed-trigger"], variants: ["default"],
-    note: "Chromium with prefers-reduced-motion: reduce emulated; the j3-popover-in animation is off and the panel is removed as soon as it closes.",
+    note: "Chromium with prefers-reduced-motion: reduce emulated; the j3-popover-in animation is off, the chevron turns without a transition, and the panel is removed as soon as it closes.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const panel = panelOf(root, "look");
     await triggerOf(root, "look").click();
     await expect.poll(() => isOpen(panel)).toBe(true);
     await expect(panel).toHaveCSS("animation-name", "none");
+    await expect(triggerOf(root, "look").locator("svg.j3-popover-chevron")).toHaveCSS("transition-property", "none");
     const leaving = await leave(panel);
     expect(leaving.classes).toContain("j3-popover-leave-active");
     expect(leaving.property).toBe("none");
@@ -436,6 +455,8 @@ test.describe("reduced motion", () => {
     await expect.poll(() => isOpen(panel)).toBe(true);
     await expect(panel).toHaveCSS("animation-name", "j3-popover-in");
     await expect(panel).toHaveCSS("animation-duration", "0.1s");
+    await expect(triggerOf(root, "look").locator("svg.j3-popover-chevron")).toHaveCSS("transition-property", "transform, color");
+    await expect(triggerOf(root, "look").locator("svg.j3-popover-chevron")).toHaveCSS("transition-duration", "0.1s, 0.1s");
     await settle(page);
     const leaving = await leave(panel);
     expect(leaving.classes).toContain("j3-popover-leave-active");
@@ -452,7 +473,7 @@ test.describe("touch", () => {
   test("J3Popover is a bottom sheet over a dim backdrop on a coarse pointer", verification({
     component: "j3popover", category: "reflow",
     states: ["open-trigger"], variants: ["sheet"],
-    note: "Chromium mobile emulation (hasTouch, isMobile) so pointer: coarse matches: a tap opens the panel as a bottom sheet on the viewport's bottom edge with no join and the backdrop role (addendum A12; black at 65 %, as v1.38 dims dialogs and drawers); the sheet fades without moving, as in v1.38; a tap on the backdrop closes it. Not a real device.",
+    note: "Chromium mobile emulation (hasTouch, isMobile) so pointer: coarse matches: a tap opens the panel as a bottom sheet on the viewport's bottom edge with no join and the v5 backdrop role (D-055; black at 65 %, as v1.38 dims dialogs and drawers); the sheet fades without moving, as in v1.38; a tap on the backdrop closes it. Not a real device.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const size = await view(page);
@@ -475,7 +496,7 @@ test.describe("touch", () => {
     expect(box.left).toBe((size.width - box.width) / 2);
     const backdrop = await root.evaluate(el => {
       const probe = el.appendChild(document.createElement("i"));
-      probe.style.backgroundColor = "var(--color-surface-backdrop)";
+      probe.style.backgroundColor = "var(--color-v5-backdrop)";
       const value = getComputedStyle(probe).backgroundColor;
       probe.remove();
       return value;

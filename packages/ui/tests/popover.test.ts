@@ -6,7 +6,7 @@ import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { J3Popover, J3Provider } from "../src/index";
-import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupClipped, popupPlace, popupWidth } from "../src/primitives/popup";
+import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const view = { x: 0, y: 0, width: 800, height: 600 };
@@ -90,17 +90,6 @@ it("gives no place when the anchor has left the screen or has no box", () => {
   expect(popupPlace(rect(200, 800), { width: 160, height: 90 }, view, false)).toBeNull();
   expect(popupPlace(rect(200, 300, 0), { width: 160, height: 90 }, view, false)).toBeNull();
   expect(popupPlace(rect(-23, 300), { width: 160, height: 90 }, view, false)).not.toBeNull();
-});
-
-it("counts an anchor wholly outside its clipping ancestors' visible area as clipped, and a partly visible one as not", () => {
-  const clip = { top: 100, bottom: 300, left: 50, right: 450 };
-  expect(popupClipped(rect(60, 100, 40), clip)).toBe(true);
-  expect(popupClipped(rect(300, 100), clip)).toBe(true);
-  expect(popupClipped(rect(200, -40, 24, 90), clip)).toBe(true);
-  expect(popupClipped(rect(200, 450), clip)).toBe(true);
-  expect(popupClipped(rect(61, 100, 40), clip)).toBe(false);
-  expect(popupClipped(rect(150, 100), clip)).toBe(false);
-  expect(popupClipped(rect(150, 100), { top: -Infinity, bottom: Infinity, left: -Infinity, right: Infinity })).toBe(false);
 });
 
 it("anchors to the trigger's first control, else its first element, else the trigger", () => {
@@ -312,6 +301,38 @@ it("closes when its trigger leaves the screen", async () => {
   expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
 });
 
+it("closes only when the browser reports its anchor wholly hidden, and stops observing once closed", async () => {
+  // Happy DOM has no layout, so the IntersectionObserver is a stub the test drives.
+  const observers: { callback: IntersectionObserverCallback; targets: Element[]; live: boolean }[] = [];
+  vi.stubGlobal("IntersectionObserver", class {
+    record: { callback: IntersectionObserverCallback; targets: Element[]; live: boolean };
+    constructor(callback: IntersectionObserverCallback) {
+      this.record = { callback, targets: [], live: true };
+      observers.push(this.record);
+    }
+    observe(target: Element) { this.record.targets.push(target); }
+    disconnect() { this.record.live = false; }
+  });
+  const report = (isIntersecting: boolean) => {
+    const live = observers.filter(observer => observer.live);
+    for (const observer of live) observer.callback([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+  };
+  const wrapper = mountPopover();
+  const button = wrapper.get("button.j3-button");
+  await button.trigger("click");
+  await nextTick();
+  expect(observers.filter(observer => observer.live).map(observer => observer.targets)).toEqual([[button.element]]);
+  report(true);
+  await nextTick();
+  expect(open.has(panelOf()!)).toBe(true);
+  report(false);
+  await nextTick();
+  expect(panelOf()).toBeNull();
+  expect(button.attributes("aria-expanded")).toBe("false");
+  expect(observers.every(observer => !observer.live)).toBe(true);
+  expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
+});
+
 it("on a coarse pointer is a bottom sheet with no join, and leaves an input unfocused", async () => {
   coarse = true;
   vi.spyOn(window, "getComputedStyle").mockReturnValue({ borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "rgb(200, 26, 26)" } as CSSStyleDeclaration);
@@ -357,7 +378,7 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain("box-shadow: none;");
   expect(block).toContain(`max-width: min(${POPUP_MAX_WIDTH}px, calc(100vw - ${2 * POPUP_MARGIN}px));`);
   expect(css).toContain(".j3-popover > .j3-popover-trigger [data-j3-join] { border-color: var(--color-v5-control) !important; }");
-  expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-surface-backdrop); }");
+  expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }");
   expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-bright); }");
   expect(css).toContain('.j3-popover [aria-expanded="true"]:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-active); }');
   expect(css).not.toContain(":disabled > .j3-popover-chevron");
