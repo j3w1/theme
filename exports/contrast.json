@@ -1211,6 +1211,20 @@
     },
     {
       "source": "spec/contrast.json",
+      "label": "v5 time underline on canvas (decorative; D-059)",
+      "state": null,
+      "kind": "ui",
+      "min": 3,
+      "fg": "color.v5.time-rule",
+      "bg": "color.v5.canvas",
+      "fgHex": "#9e231f",
+      "bgHex": "#000000",
+      "ratio": 2.71,
+      "pass": false,
+      "waiver": "color.v5.time-rule is the 1 px decorative underline under every J3RelativeTime, a cue that the time has a tooltip; the text in color.v5.text, the tooltip and the datetime attribute carry the time, so the underline is never the only channel (D-059)"
+    },
+    {
+      "source": "spec/contrast.json",
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "state": null,
       "kind": "text",
