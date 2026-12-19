@@ -5,14 +5,20 @@ import J3Button from "./components/J3Button.vue";
 import J3Cluster from "./components/J3Cluster.vue";
 import J3Grid from "./components/J3Grid.vue";
 import J3Icon from "./components/J3Icon.vue";
+import J3Kbd from "./components/J3Kbd.vue";
+import J3Match from "./components/J3Match.vue";
 import J3Provider from "./components/J3Provider.vue";
 import J3ScrollArea from "./components/J3ScrollArea.vue";
 import J3Stack from "./components/J3Stack.vue";
+import J3Status from "./components/J3Status.vue";
 import J3VirtualList from "./components/J3VirtualList.vue";
 import { vJ3Scroll } from "./scroll";
 
-export { J3Button, J3Cluster, J3Grid, J3Icon, J3Provider, J3ScrollArea, J3Stack, J3VirtualList };
+export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3VirtualList };
 export type { J3IconProps } from "./components/J3Icon.vue";
+export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
+export type { J3MatchProps } from "./components/J3Match.vue";
+export type { J3StatusGlyph, J3StatusProps, J3StatusState, J3StatusTone, J3StatusVariant } from "./components/J3Status.vue";
 export type { J3ButtonProps, J3ButtonVariant } from "./components/J3Button.vue";
 export type { J3ProviderProps } from "./components/J3Provider.vue";
 export type { J3ScrollAreaProps } from "./components/J3ScrollArea.vue";
@@ -32,18 +38,24 @@ export const components: {
   readonly J3Cluster: typeof J3Cluster;
   readonly J3Grid: typeof J3Grid;
   readonly J3Icon: typeof J3Icon;
+  readonly J3Kbd: typeof J3Kbd;
+  readonly J3Match: typeof J3Match;
   readonly J3Provider: typeof J3Provider;
   readonly J3ScrollArea: typeof J3ScrollArea;
   readonly J3Stack: typeof J3Stack;
+  readonly J3Status: typeof J3Status;
   readonly J3VirtualList: typeof J3VirtualList;
 } = {
   J3Button,
   J3Cluster,
   J3Grid,
   J3Icon,
+  J3Kbd,
+  J3Match,
   J3Provider,
   J3ScrollArea,
   J3Stack,
+  J3Status,
   J3VirtualList,
 };
 
@@ -73,9 +85,12 @@ declare module "vue" {
     J3Cluster: typeof J3Cluster;
     J3Grid: typeof J3Grid;
     J3Icon: typeof J3Icon;
+    J3Kbd: typeof J3Kbd;
+    J3Match: typeof J3Match;
     J3Provider: typeof J3Provider;
     J3ScrollArea: typeof J3ScrollArea;
     J3Stack: typeof J3Stack;
+    J3Status: typeof J3Status;
     J3VirtualList: typeof J3VirtualList;
   }
 }

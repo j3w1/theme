@@ -307,6 +307,88 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3icon.md"
     },
     {
+      "name": "J3Kbd",
+      "props": {
+        "variant": {
+          "required": false,
+          "type": "\"quiet\" | \"lit\"",
+          "default": "quiet"
+        },
+        "pressed": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "The key cap is not focusable and adds no tab stop. It only names a key; the shortcut itself belongs to the control or page.",
+      "accessibility": "Use one J3Kbd per key, never \"Ctrl+K\" as plain text; assistive technology reads the key's text. The quiet key is 20 px tall with 3 px corners, a black face, a 1 px line frame and its legend at 11 px in the mono face. pressed (or holding it down) lights the legend red with a glow on the text and a faint red glare of about 2 px around the key, and sinks it 1 px, changing with v5.motion-fast; under reduced motion only the colour changes. variant \"lit\" is the opt-in showcase key. The key is chrome, so selection is off unless selectable turns it on.",
+      "id": "j3kbd",
+      "group": "Text and content > Text",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-cap",
+        "--color-v5-control",
+        "--color-v5-danger",
+        "--color-v5-ember",
+        "--color-v5-key-legend-pressed",
+        "--color-v5-key-lit-edge",
+        "--color-v5-keyword",
+        "--color-v5-line",
+        "--color-v5-text",
+        "--v5-motion-motion-fast",
+        "--v5-size-hair",
+        "--v5-size-key-radius",
+        "--v5-type-font-caption",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3kbd/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3kbd.md"
+    },
+    {
+      "name": "J3Match",
+      "props": {
+        "text": {
+          "required": true,
+          "type": "string | number"
+        },
+        "query": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "The text adds no tab stop.",
+      "accessibility": "Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. Whole characters are marked, so an accent is never split from its letter and, where the browser provides Intl.Segmenter, an emoji sequence is never split; final sigma matches sigma. An empty query, or one that matches nothing, shows the plain text. The text stays in reading order, with each marked part exposed as a mark. Selection follows the provider and defaults to on for content.",
+      "id": "j3match",
+      "group": "Text and content > Text",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-heading"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3match/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3match.md"
+    },
+    {
       "name": "J3Button",
       "props": {
         "variant": {
@@ -470,6 +552,87 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3virtuallist/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3virtuallist.md"
+    },
+    {
+      "name": "J3Status",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\""
+        },
+        "tone": {
+          "required": false,
+          "type": "\"ok\" | \"warn\" | \"danger\" | \"info\" | \"violet\" | \"quiet\" | \"bright\""
+        },
+        "live": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "boxed": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "variant": {
+          "required": false,
+          "type": "\"plain\" | \"tinted\" | \"boxed\" | \"solid\"",
+          "default": "tinted"
+        },
+        "size": {
+          "required": false,
+          "type": "\"sm\""
+        },
+        "count": {
+          "required": false,
+          "type": "number"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        },
+        "glyph": {
+          "props": []
+        }
+      },
+      "events": {},
+      "methods": {},
+      "keyboard": "The status adds no tab stop.",
+      "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Down for state down); a failed or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, formatted in the provider locale. Selection follows the provider and defaults to on for content.",
+      "id": "j3status",
+      "group": "Data display > Labels and status",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-gold-solid",
+        "--color-v5-green-solid",
+        "--color-v5-heading",
+        "--color-v5-primary",
+        "--color-v5-red-solid",
+        "--color-v5-sky-solid",
+        "--color-v5-status-danger",
+        "--color-v5-status-info",
+        "--color-v5-status-ok",
+        "--color-v5-status-quiet",
+        "--color-v5-status-violet",
+        "--color-v5-status-warn",
+        "--color-v5-violet-solid",
+        "--v5-motion-progress-slide",
+        "--v5-size-hair",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3status/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3status.md"
     }
   ]
 }

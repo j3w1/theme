@@ -272,7 +272,6 @@ the sources.
 | `form-builder` | forms-advanced | L | yes | yes | — |
 | `i3-window-frame` | composed | R1 | yes | yes | — |
 | `icon-button` | actions | R1 | yes | yes | — |
-| `kbd` | display | R2 | yes | yes | — |
 | `link` | actions | R1 | yes | yes | yes |
 | `list` | display | R1 | yes | yes | — |
 | `loading-indicator` | feedback | R1 | yes | yes | — |

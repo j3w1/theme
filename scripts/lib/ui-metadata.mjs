@@ -6,6 +6,7 @@ import { UI_RULES } from "./ui-rules.mjs";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 import { buttonMetadata } from "../../packages/ui/src/metadata/button.ts";
 import { iconMetadata } from "../../packages/ui/src/metadata/icon.ts";
+import { kbdMetadata, matchMetadata, statusMetadata } from "../../packages/ui/src/metadata/display.ts";
 import { clusterMetadata, gridMetadata, stackMetadata } from "../../packages/ui/src/metadata/layout.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
 import { scrollAreaMetadata } from "../../packages/ui/src/metadata/scroll-area.ts";
@@ -40,6 +41,16 @@ const records = [
     accessibility: "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
   },
   {
+    name: "J3Kbd", ...kbdMetadata,
+    keyboard: "The key cap is not focusable and adds no tab stop. It only names a key; the shortcut itself belongs to the control or page.",
+    accessibility: "Use one J3Kbd per key, never \"Ctrl+K\" as plain text; assistive technology reads the key's text. The quiet key is 20 px tall with 3 px corners, a black face, a 1 px line frame and its legend at 11 px in the mono face. pressed (or holding it down) lights the legend red with a glow on the text and a faint red glare of about 2 px around the key, and sinks it 1 px, changing with v5.motion-fast; under reduced motion only the colour changes. variant \"lit\" is the opt-in showcase key. The key is chrome, so selection is off unless selectable turns it on.",
+  },
+  {
+    name: "J3Match", ...matchMetadata,
+    keyboard: "The text adds no tab stop.",
+    accessibility: "Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. Whole characters are marked, so an accent is never split from its letter and, where the browser provides Intl.Segmenter, an emoji sequence is never split; final sigma matches sigma. An empty query, or one that matches nothing, shows the plain text. The text stays in reading order, with each marked part exposed as a mark. Selection follows the provider and defaults to on for content.",
+  },
+  {
     name: "J3Button", ...buttonMetadata,
     keyboard: "Tab to the button. Press Enter or Space to activate it. Disabled buttons are skipped.",
     accessibility: "Use a visible action label in the default slot. The native button exposes its disabled state.",
@@ -48,6 +59,11 @@ const records = [
     name: "J3VirtualList", ...virtualListMetadata,
     keyboard: "The list scrolls inside J3ScrollArea: when the rows overflow, its viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Rows add no tab stops of their own.",
     accessibility: "Draws only the visible rows plus the overscan on each side, each placed at its index times itemHeight (26 px by default). The rows form a list; each row is a listitem with aria-setsize and aria-posinset for its place in the whole list, so assistive technology reports the full count. The scroll region is named by label (default \"Rows\"); give each list its own. It is 240 px tall unless the height prop or your CSS sizes it (height: 100% inside a sized parent, a grid cell or a flex row, or flex: 1 in a column); before it can measure (on the server) the window assumes that height or 240 px. Rows are keyed by itemKey, else the item's id, else the index. Lists of 6 or more rows use zebra rows (v5 zebra on even rows); shorter lists separate rows with a v5 hairline, none after the last. An empty list shows the empty slot (default \"No items\") and no list role. Selection follows the provider and defaults to on for content. The component is not generic: items and the item slot's item are typed unknown, so cast the item to your row type inside the slot.",
+  },
+  {
+    name: "J3Status", ...statusMetadata,
+    keyboard: "The status adds no tab stop.",
+    accessibility: "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Down for state down); a failed or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, formatted in the provider locale. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Provider", ...providerMetadata,

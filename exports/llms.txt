@@ -24,8 +24,11 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Cluster](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3cluster.md)
 - [J3Grid](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3grid.md)
 - [J3Icon](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3icon.md)
+- [J3Kbd](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3kbd.md)
+- [J3Match](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3match.md)
 - [J3Button](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3button.md)
 - [J3VirtualList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3virtuallist.md)
+- [J3Status](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3status.md)
 
 ## Data
 
