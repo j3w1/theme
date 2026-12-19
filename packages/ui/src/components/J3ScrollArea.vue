@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef } from "vue";
-import { useSelectable } from "../config";
-import { useScrollMemory } from "../primitives/memory";
+import { useJ3Config, useSelectable } from "../config";
 import { SCROLL, scrollAreaDefaults, scrollTrack, type J3ScrollAreaProps, type ScrollTrack } from "../metadata/scroll-area";
 
 export type { J3ScrollAreaProps } from "../metadata/scroll-area";
@@ -9,6 +8,7 @@ export type { J3ScrollAreaProps } from "../metadata/scroll-area";
 const props = withDefaults(defineProps<J3ScrollAreaProps>(), scrollAreaDefaults);
 defineSlots<{ default?(): unknown }>();
 const selectable = useSelectable("content", () => props.selectable);
+const config = useJ3Config();
 const view = useTemplateRef<HTMLDivElement>("view");
 const content = useTemplateRef<HTMLDivElement>("content");
 
@@ -69,7 +69,7 @@ function flash() {
   clearTimeout(idle);
   idle = setTimeout(() => (recent.value = false), SCROLL.idle);
 }
-// Programmatic jumps (toTop, a restored position) do not show the indicator.
+// Programmatic jumps (toTop, an edge settle) do not show the indicator.
 function onScroll() {
   measure();
   if (quiet) quiet = false;
@@ -91,22 +91,6 @@ function focusOut() {
   if (focused.value) flash();
   focused.value = false;
 }
-
-// Restore needs a stable key: scrollKey, or the label plus this area's order
-// among areas with the same label on the page. Unlabelled areas without a
-// scrollKey do not restore, because no key survives a reload for them.
-function memoryKey() {
-  if (props.scrollKey) return props.scrollKey;
-  const same = [...document.querySelectorAll(".j3-scroll-area > .j3-scroll-area-viewport[aria-label]")]
-    .filter((other) => other.getAttribute("aria-label") === props.label);
-  return `${props.label}#${Math.max(0, same.indexOf(view.value as Element))}`;
-}
-useScrollMemory(
-  memoryKey,
-  computed(() => (props.restore && (props.scrollKey || props.label) ? view.value : null)),
-  undefined,
-  () => (quiet = true),
-);
 
 function moveBy(track: ScrollTrack, by: number) {
   if (view.value) view.value[track.key] += by;
@@ -211,8 +195,7 @@ function toTop(behavior: "instant" | "smooth" = "instant") {
   const v = view.value;
   if (!v) return;
   if (v.scrollTop) quiet = true;
-  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    || !!v.closest('.j3-provider[data-j3-motion="reduce"]');
+  const reduce = config.value.motion === "reduce" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   v.scrollTo({ top: 0, behavior: behavior === "smooth" && !reduce ? "smooth" : "instant" });
 }
 

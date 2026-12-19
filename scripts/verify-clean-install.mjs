@@ -226,7 +226,7 @@ export default defineConfig({
       <J3Grid :min="160" :selectable="false">
         <J3Button variant="secondary">Global</J3Button>
       </J3Grid>
-      <J3ScrollArea label="Log" scroll-key="log" style="height: 120px">
+      <J3ScrollArea label="Log" style="height: 120px">
         <p>Line</p>
       </J3ScrollArea>
     </J3Stack>

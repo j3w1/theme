@@ -28,8 +28,6 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — |
 | `horizontal` | `boolean` | No | `false` |
 | `both` | `boolean` | No | `false` |
-| `restore` | `boolean` | No | `true` |
-| `scrollKey` | `string` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |

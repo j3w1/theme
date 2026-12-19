@@ -1,10 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, useTemplateRef } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3ScrollArea } from "../src/index";
 import { SCROLL, scrollTrack } from "../src/metadata/scroll-area";
-import { useScrollMemory } from "../src/primitives/memory";
 
 afterEach(() => {
   history.replaceState(null, "");
@@ -78,7 +77,7 @@ it("follows the provider selection scope", () => {
 });
 
 it("renders on the server without browser access and hydrates without mismatches", async () => {
-  const tree = () => h(J3ScrollArea, { label: "Log", scrollKey: "log" }, () => [h("p", "Line")]);
+  const tree = () => h(J3ScrollArea, { label: "Log" }, () => [h("p", "Line")]);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(html).toContain('role="region"');
   expect(html).not.toContain("j3-scroll-area-gutter");
@@ -92,58 +91,23 @@ it("renders on the server without browser access and hydrates without mismatches
   host.remove();
 });
 
-it("reports only scroll memory writes that move the element", async () => {
-  const applied = vi.fn();
-  const Area = defineComponent({
-    setup() {
-      useScrollMemory("notify", useTemplateRef("area"), undefined, applied);
-      return () => h("div", { ref: "area" });
-    },
-  });
-  const first = mount(Area);
-  await nextTick();
-  expect(applied).not.toHaveBeenCalled();
-  const element = first.element as HTMLElement;
-  element.scrollTop = 40;
-  await first.trigger("scroll");
-  expect(applied).not.toHaveBeenCalled();
-  element.scrollTop = 0;
-  // A traversal back to this entry re-reads the stored position.
-  window.dispatchEvent(new PopStateEvent("popstate"));
-  await nextTick();
-  expect(element.scrollTop).toBe(40);
-  expect(applied).toHaveBeenCalledTimes(1);
-  first.unmount();
-});
-
-it("restores only with a stable key: scrollKey, or the label plus its order among same-label areas", async () => {
-  history.replaceState({ "j3:scroll:Code#1": { top: 70, left: 0 }, "j3:scroll:shared": { top: 30, left: 0 } }, "");
-  const host = document.body.appendChild(document.createElement("div"));
-  const app = createSSRApp(() => [
-    h(J3ScrollArea, { label: "Code", class: "first" }),
-    h(J3ScrollArea, { label: "Code", class: "second" }),
-    h(J3ScrollArea, { scrollKey: "shared", class: "keyed" }),
-    h(J3ScrollArea, { class: "bare" }),
-  ]);
-  app.mount(host);
-  await nextTick();
-  const top = (name: string) => (host.querySelector(`.${name} > .j3-scroll-area-viewport`) as HTMLElement).scrollTop;
-  expect([top("first"), top("second"), top("keyed"), top("bare")]).toEqual([0, 70, 30, 0]);
-  const bare = host.querySelector(".bare > .j3-scroll-area-viewport") as HTMLElement;
-  bare.scrollTop = 12;
-  bare.dispatchEvent(new Event("scroll"));
-  expect(Object.keys(history.state).filter(key => !["j3:scroll:Code#1", "j3:scroll:shared"].includes(key))).toEqual([]);
-  app.unmount();
-  host.remove();
-});
-
-it("toTop scrolls instantly under the provider's reduced motion", () => {
+it("toTop scrolls instantly under reduced motion from the provider or the plugin option", () => {
   const wrapper = mount(J3Provider, { props: { motion: "reduce" }, slots: { default: () => h(J3ScrollArea, { ref: "area" }) } });
   const area = wrapper.findComponent(J3ScrollArea);
   const view = area.get(".j3-scroll-area-viewport").element as HTMLElement;
   const scrollTo = vi.fn();
   view.scrollTo = scrollTo as typeof view.scrollTo;
   (area.vm as unknown as { toTop(behavior: "smooth"): void }).toTop("smooth");
+  expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+  wrapper.unmount();
+});
+
+it("toTop honours the plugin's motion option without a provider element", () => {
+  const wrapper = mount(J3ScrollArea, { global: { plugins: [[UI, { motion: "reduce" }]] } });
+  const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement;
+  const scrollTo = vi.fn();
+  view.scrollTo = scrollTo as typeof view.scrollTo;
+  (wrapper.vm as unknown as { toTop(behavior: "smooth"): void }).toTop("smooth");
   expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
   wrapper.unmount();
 });

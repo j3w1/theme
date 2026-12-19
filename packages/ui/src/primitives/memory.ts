@@ -26,92 +26,11 @@ function cacheAddress(key: string, state: unknown, routerKey?: () => string) {
   return { owner: window, field: JSON.stringify([key, window.location.href, typeof state, String(state)]) };
 }
 
-// Writes are rate-limited: browsers limit history calls (Chrome drops them
-// after 200 in 10 s), and a dropped write must never stall the reader or the
-// app's own navigation. A bucket of 50 writes refills one every 200 ms, so at
-// most 100 go out in any 10 s. Later writes are coalesced into the next one,
-// and a press, key or pagehide flushes them before anything can navigate.
-const CAPACITY = 50;
-const REFILL = 200;
-let tokens = CAPACITY;
-let refilled = -Infinity;
-interface Pending { value: unknown; owner: object; field: string }
-const pending = new Map<string, Pending>();
-let pendingEntry: unknown;
-let timer: ReturnType<typeof setTimeout> | undefined;
-let listening = false;
-
-const entryId = () =>
-  (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation?.currentEntry?.key ?? window.history.state;
-
-function remember(owner: object, field: string, value: unknown) {
-  const entries = fallback.get(owner) ?? new Map<string, unknown>();
-  entries.set(field, value);
-  fallback.set(owner, entries);
-}
-
-function flush() {
-  clearTimeout(timer);
-  timer = undefined;
-  if (!pending.size) return;
-  const writes = [...pending];
-  pending.clear();
-  const state = window.history.state;
-  // The entry changed before the write went out: keep the values for that entry
-  // in the document cache instead of writing them onto the new one.
-  if (entryId() !== pendingEntry || !(state == null || record(state))) {
-    for (const [, { owner, field, value }] of writes) remember(owner, field, value);
-    return;
-  }
-  const next: Record<string, unknown> = { ...state };
-  for (const [key, { value }] of writes) next[key] = value;
-  try {
-    window.history.replaceState(next, "");
-  } catch {
-    // Handled below like a dropped write.
-  }
-  const stored = window.history.state;
-  for (const [key, { owner, field, value }] of writes) {
-    if (record(stored) && JSON.stringify(stored[key]) === JSON.stringify(value)) fallback.get(owner)?.delete(field);
-    else remember(owner, field, value);
-  }
-}
-
-function schedule() {
-  if (!listening) {
-    listening = true;
-    for (const type of ["pointerdown", "keydown"]) window.addEventListener(type, () => pending.size && flush(), true);
-    window.addEventListener("pagehide", flush);
-  }
-  const now = performance.now();
-  const earned = Math.floor((now - refilled) / REFILL);
-  if (earned > 0) {
-    tokens = Math.min(CAPACITY, tokens + earned);
-    refilled = tokens === CAPACITY ? now : refilled + earned * REFILL;
-  }
-  if (timer) return;
-  if (tokens >= 1) {
-    tokens -= 1;
-    flush();
-  } else {
-    timer = setTimeout(() => {
-      timer = undefined;
-      schedule();
-    }, refilled + REFILL - now);
-  }
-}
-
-function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T, routerKey?: () => string) {
+function useEntry<T>(key: string, parse: (value: unknown) => T, routerKey?: () => string) {
   const value = shallowRef<T>(parse(null));
   let mounted = false;
-  let key = typeof name === "string" ? name : "";
   function read() {
     if (!mounted) return;
-    const waiting = pending.get(key);
-    if (waiting && entryId() === pendingEntry) {
-      value.value = parse(waiting.value);
-      return;
-    }
     const state = window.history.state;
     const { owner, field } = cacheAddress(key, state, routerKey);
     const cached = fallback.get(owner)?.get(field);
@@ -119,20 +38,31 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   }
   function save(next: T) {
     if (!mounted) return;
+    const state = window.history.state;
     const clean = parse(next);
-    if (pending.size && entryId() !== pendingEntry) flush();
-    if (!pending.size) pendingEntry = entryId();
-    const { owner, field } = cacheAddress(key, window.history.state, routerKey);
-    pending.set(key, { value: clean, owner, field });
-    value.value = clean;
-    schedule();
+    const { owner, field } = cacheAddress(key, state, routerKey);
+    let persisted = false;
+    if (state == null || record(state)) {
+      try {
+        window.history.replaceState({ ...state, [key]: clean }, "");
+        persisted = true;
+      } catch {
+        // Rate-limited writes use the same fallback as opaque entries.
+      }
+    }
+    if (persisted) {
+      fallback.get(owner)?.delete(field);
+    } else {
+      const entries = fallback.get(owner) ?? new Map<string, unknown>();
+      entries.set(field, clean);
+      fallback.set(owner, entries);
+    }
     window.dispatchEvent(new CustomEvent(changed, { detail: key }));
   }
   const sync = (event: Event) => {
     if ((event as CustomEvent).detail === key) read();
   };
   onMounted(() => {
-    if (typeof name === "function") key = name();
     mounted = true;
     read();
     window.addEventListener(changed, sync);
@@ -161,64 +91,33 @@ export function useSidebarMemory(id: string, routerKey?: () => string) {
   }, routerKey);
 }
 
-// onApply runs only when a remembered position actually moved the element,
-// so a caller can tell that scroll event apart from one the reader caused.
-// Content can arrive after mount, so a position the element cannot reach yet
-// is retried each frame for up to 1.5 s, until the reader scrolls or presses.
-// id may be a function, read once at mount, for keys that need the document.
-const RETRY = 1500;
-export function useScrollMemory(
-  id: string | (() => string),
-  target: Readonly<Ref<HTMLElement | null | undefined>>,
-  routerKey?: () => string,
-  onApply?: () => void,
-) {
-  const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => `j3:scroll:${id()}`, (data) => ({
+export function useScrollMemory(id: string, target: Readonly<Ref<HTMLElement | null | undefined>>, routerKey?: () => string) {
+  const entry = useEntry<Position>(`j3:scroll:${id}`, (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
   }), routerKey);
   onMounted(() => watch(target, (element, _, cleanup) => {
     if (!element) return;
     let applied: Position;
-    let frame = 0;
-    const cancel = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    };
     const stop = watch(entry.state, ({ top, left }) => {
-      cancel();
-      const started = performance.now();
-      const apply = () => {
-        frame = 0;
-        const before = { top: element.scrollTop, left: element.scrollLeft };
-        element.scrollTop = top;
-        element.scrollLeft = left;
-        // A smaller pane can clamp either axis. Remember what the browser
-        // applied so its queued scroll event cannot overwrite the shared value.
-        applied = { top: element.scrollTop, left: element.scrollLeft };
-        if (applied.top !== before.top || applied.left !== before.left) onApply?.();
-        const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
-        if (!reached && performance.now() - started < RETRY) frame = requestAnimationFrame(() => element.isConnected && apply());
-      };
-      apply();
+      element.scrollTop = top;
+      element.scrollLeft = left;
+      // A smaller pane can clamp either axis. Remember what the browser
+      // applied so its queued scroll event cannot overwrite the shared value.
+      applied = { top: element.scrollTop, left: element.scrollLeft };
     }, { immediate: true, flush: "post" });
     const save = () => {
       const { scrollTop: top, scrollLeft: left } = element;
       if (top === applied.top && left === applied.left) return;
-      cancel();
       entry.save({
         top: top === applied.top ? entry.state.value.top : top,
         left: left === applied.left ? entry.state.value.left : left,
       });
     };
-    const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
     element.addEventListener("scroll", save, { passive: true });
-    for (const type of inputs) element.addEventListener(type, cancel, { passive: true });
     cleanup(() => {
       stop();
-      cancel();
       element.removeEventListener("scroll", save);
-      for (const type of inputs) element.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
   return entry.restore;
