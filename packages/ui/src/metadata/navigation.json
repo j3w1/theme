@@ -5,5 +5,6 @@
   { "id": "j3cluster", "group": "Layout > Arrange", "route": "/components/j3cluster/" },
   { "id": "j3grid", "group": "Layout > Arrange", "route": "/components/j3grid/" },
   { "id": "j3icon", "group": "Text and content > Icons and marks", "route": "/components/j3icon/" },
-  { "id": "j3button", "group": "Actions > Buttons", "route": "/components/j3button/" }
+  { "id": "j3button", "group": "Actions > Buttons", "route": "/components/j3button/" },
+  { "id": "j3virtuallist", "group": "Data display > Lists", "route": "/components/j3virtuallist/" }
 ]

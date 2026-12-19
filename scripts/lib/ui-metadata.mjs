@@ -9,6 +9,7 @@ import { iconMetadata } from "../../packages/ui/src/metadata/icon.ts";
 import { clusterMetadata, gridMetadata, stackMetadata } from "../../packages/ui/src/metadata/layout.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
 import { scrollAreaMetadata } from "../../packages/ui/src/metadata/scroll-area.ts";
+import { virtualListMetadata } from "../../packages/ui/src/metadata/virtual-list.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -42,6 +43,11 @@ const records = [
     name: "J3Button", ...buttonMetadata,
     keyboard: "Tab to the button. Press Enter or Space to activate it. Disabled buttons are skipped.",
     accessibility: "Use a visible action label in the default slot. The native button exposes its disabled state.",
+  },
+  {
+    name: "J3VirtualList", ...virtualListMetadata,
+    keyboard: "The list scrolls inside J3ScrollArea: when the rows overflow, its viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Rows add no tab stops of their own.",
+    accessibility: "Draws only the visible rows plus the overscan on each side, each placed at its index times itemHeight (26 px by default). The rows form a list; each row is a listitem with aria-setsize and aria-posinset for its place in the whole list, so assistive technology reports the full count. The scroll region is named by label (default \"Rows\"); give each list its own. It is 240 px tall unless the height prop or your CSS sizes it (height: 100% inside a sized parent, or flex: 1 in a column); before it can measure (on the server) the window assumes that height or 240 px. Rows are keyed by itemKey, else the item's id, else the index. Lists of 6 or more rows use zebra rows (v5 zebra on even rows); shorter lists separate rows with a v5 hairline, none after the last. An empty list shows the empty slot (default \"No items\") and no list role. Selection follows the provider and defaults to on for content. The component is not generic: items and the item slot's item are typed unknown, so cast the item to your row type inside the slot.",
   },
   {
     name: "J3Provider", ...providerMetadata,
