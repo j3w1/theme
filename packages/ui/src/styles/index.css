@@ -235,6 +235,10 @@
     .j3-scroll::-webkit-scrollbar { display: none; }
   }
   .j3-scroll-overlay { position: absolute; top: 0; left: 0; pointer-events: none; }
+  /* A viewport that scrolls takes keyboard focus; its ring sits 3 px inside, as in v1.38, so the viewport's own
+     clipping never cuts it off. */
+  .j3-scroll-area > .j3-scroll-area-viewport:focus:not(:focus-visible) { outline: 0; }
+  .j3-scroll-area > .j3-scroll-area-viewport:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -3px; }
   .j3-scroll-area--horizontal > .j3-scroll-area-viewport { overflow: auto hidden; }
   .j3-scroll-area--both > .j3-scroll-area-viewport { overflow: auto; }
   .j3-scroll-area--horizontal > .j3-scroll-area-viewport > .j3-scroll-area-content { width: max-content; min-width: 100%; }

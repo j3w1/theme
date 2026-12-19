@@ -26,6 +26,10 @@ The text adds no tab stop.
 
 Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. Whole characters are marked, so an accent is never split from its letter and, where the browser provides Intl.Segmenter, an emoji sequence is never split; final sigma matches sigma. An empty query, or one that matches nothing, shows the plain text. The text stays in reading order, with each marked part exposed as a mark. Selection follows the provider and defaults to on for content.
 
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
 ## API
 
 Import from `@j3w1/ui`.

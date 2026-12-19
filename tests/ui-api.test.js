@@ -33,7 +33,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
   }
   assert.deepEqual((await run(true)).orphans, strays);
   assert.deepEqual((await run(true)).changed.sort(),
-    [api, json, ...twinPaths, "exports/llms.txt", "exports/llms-full.txt", ...briefPaths, ...contractPaths].sort());
+    [api, json, ...twinPaths, "exports/llms.txt", "exports/llms-full.txt", "exports/ui/focus.md", ...briefPaths, ...contractPaths].sort());
   await run(false);
   for (const path of strays) await assert.rejects(readFile(join(root, path)), { code: "ENOENT" });
   for (const path of [...briefPaths, ...contractPaths]) assert.ok((await readFile(join(root, path))).length);
