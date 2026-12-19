@@ -9,7 +9,8 @@ export const visualOptions = {
   browserName: "chromium", headless: true, deviceScaleFactor: 1,
   locale: "en-US", timezoneId: "Asia/Shanghai", reducedMotion: "reduce", colorScheme: "dark",
 };
-const clock = Date.UTC(2026, 0, 1);
+export const visualClock = Date.UTC(2026, 0, 1);
+const clock = visualClock;
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const read = path => readFileSync(new URL("../../" + path, import.meta.url));
 const face = JSON.parse(read("fonts/manifest.json")).families
@@ -23,9 +24,7 @@ const tokens = read("exports/tokens.css").toString();
 export async function captureVisual(page, { html, data, selectors }) {
   assert.ok(Array.isArray(selectors) && selectors.length, "No visual checks requested");
   const browser = page.context().browser();
-  assert.equal(browser.browserType().name(), "chromium");
-  assert.equal(browser.version(), "159.0.8154.6", "Expected Playwright 1.65.2 Chromium");
-  assert.ok(!process.env.PW_CHANNEL, "Use the bundled Chromium for visual checks");
+  assertVisualBrowser(browser);
   const json = JSON.stringify(data).replaceAll("<", "\\u003c");
   await page.clock.setFixedTime(clock);
   const body = `<!doctype html>
@@ -44,12 +43,8 @@ export async function captureVisual(page, { html, data, selectors }) {
   await page.route("/fonts/" + face.path, route => route.fulfill({ contentType: "font/woff2", body: font }), { times: 1 });
   await page.goto(url);
   await page.locator('[data-visual-ready="true"]').waitFor({ state: "visible", timeout: 3000 });
-  const boxes = await page.evaluate(async ({ selectors, clock, options }) => {
-    if (Date.now() !== clock || devicePixelRatio !== options.deviceScaleFactor ||
-        navigator.language !== options.locale || Intl.DateTimeFormat().resolvedOptions().timeZone !== options.timezoneId ||
-        !matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(prefers-color-scheme: dark)").matches) {
-      throw new Error("Visual environment differs from the fixture settings");
-    }
+  await assertVisualEnvironment(page, visualOptions);
+  const boxes = await page.evaluate(async ({ selectors }) => {
     const loaded = await document.fonts.load("16px VisualFixture");
     await document.fonts.ready;
     if (loaded.length !== 1 || loaded[0].status !== "loaded") throw new Error("Missing visual font");
@@ -64,13 +59,10 @@ export async function captureVisual(page, { html, data, selectors }) {
       }
       return { selector, x, y, width, height };
     });
-  }, { selectors, clock, options: visualOptions });
+  }, { selectors });
   const fingerprint = {
     ...visualOptions, version: browser.version(), viewport: page.viewportSize(),
-    os: [os.type(), os.version(), os.release(), os.arch(),
-      process.platform === "linux" ? digest(readFileSync("/etc/os-release")) : null],
-    image: process.env.VISUAL_RUNNER_IMAGE ?? null,
-    font: face.sha256, clock, data: digest(json),
+    ...visualSystem(), font: face.sha256, clock, data: digest(json),
   };
   const png = await page.screenshot({ animations: "disabled", caret: "hide" });
   return { fingerprint, boxes, png };
@@ -81,13 +73,48 @@ export function assertVisual(expected, actual) {
   assert.deepEqual(actual.fingerprint, expected.fingerprint, "Visual fingerprint mismatch");
   assert.ok(expected.boxes.length && actual.boxes.length, "No visual checks matched");
   assert.deepEqual(actual.boxes, expected.boxes, "Visual geometry mismatch");
-  const before = PNG.sync.read(expected.png);
-  const after = PNG.sync.read(actual.png);
+  const { changed } = pixelDifference(expected.png, actual.png);
+  assert.equal(changed.length, 0, `Visual pixel mismatch (${changed.length} changed)`);
+}
+
+// Shared with the v1.38 parity tool (scripts/tooling/parity.mjs), which renders with the real fonts instead.
+
+/** The bundled Playwright 1.65.2 Chromium, never a channel build. */
+export function assertVisualBrowser(browser) {
+  assert.equal(browser.browserType().name(), "chromium");
+  assert.equal(browser.version(), "159.0.8154.6", "Expected Playwright 1.65.2 Chromium");
+  assert.ok(!process.env.PW_CHANNEL, "Use the bundled Chromium for visual checks");
+}
+
+/** The page runs with the fixed clock and the given scale, locale, time zone, reduced motion and dark scheme. */
+export async function assertVisualEnvironment(page, options) {
+  await page.evaluate(({ clock, options }) => {
+    if (Date.now() !== clock || devicePixelRatio !== options.deviceScaleFactor ||
+        navigator.language !== options.locale || Intl.DateTimeFormat().resolvedOptions().timeZone !== options.timezoneId ||
+        !matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(prefers-color-scheme: dark)").matches) {
+      throw new Error("Visual environment differs from the fixture settings");
+    }
+  }, { clock, options });
+}
+
+/** The host part of a capture fingerprint. */
+export function visualSystem() {
+  return {
+    os: [os.type(), os.version(), os.release(), os.arch(),
+      process.platform === "linux" ? digest(readFileSync("/etc/os-release")) : null],
+    image: process.env.VISUAL_RUNNER_IMAGE ?? null,
+  };
+}
+
+/** Exact RGBA comparison of two equal-sized PNGs: the indexes of the pixels that differ. */
+export function pixelDifference(expectedPng, actualPng) {
+  const before = PNG.sync.read(expectedPng);
+  const after = PNG.sync.read(actualPng);
   assert.equal(after.width, before.width, "Screenshot width mismatch");
   assert.equal(after.height, before.height, "Screenshot height mismatch");
-  let changed = 0;
+  const changed = [];
   for (let i = 0; i < before.data.length; i += 4) {
-    if (before.data.readUInt32BE(i) !== after.data.readUInt32BE(i)) changed++;
+    if (before.data.readUInt32BE(i) !== after.data.readUInt32BE(i)) changed.push(i / 4);
   }
-  assert.equal(changed, 0, `Visual pixel mismatch (${changed} changed)`);
+  return { width: before.width, height: before.height, changed, before, after };
 }
