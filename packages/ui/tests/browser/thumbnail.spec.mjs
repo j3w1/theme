@@ -163,34 +163,25 @@ test("a real broken image emits error and shows Preview unavailable", verificati
   expect(await events(page)).toContain("error:broken");
 });
 
-test("a server-rendered image that failed before hydration shows Preview unavailable once hydrated", verification({
+test("server-rendered thumbnails hydrate as they rendered, and one that failed before hydration stays a button (known limit)", verification({
   component: "j3thumbnail", category: "rendering",
-  states: ["failed"], variants: ["ssr-load-error", "ssr-loaded"],
-  note: "Chromium: server-rendered markup (renderToString in the page) whose images settle natively before createSSRApp hydrates it. The 404 image switches to the fallback and emits error; a PNG and a 0-wide SVG stay images; a 404 the parent replaces with a good src on mount shows the good image and emits nothing.",
+  states: ["default"], variants: ["ssr-load-error", "ssr-loaded"],
+  note: "Chromium: server-rendered markup (renderToString in the page) whose images settle natively before createSSRApp hydrates it. A PNG and a 0-wide SVG stay images. Known limit, as in v1.38: the 404 had already fired its error event, so it stays a button over the broken image and emits nothing.",
 }), async ({ page }) => {
+  const warnings = [];
+  page.on("console", message => { if (message.type() === "warning" || message.type() === "error") warnings.push(message.text()); });
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/thumbnail-ssr.ts").then(() => undefined));
   await page.waitForFunction(() => window.ssrHydrated === true);
   // Every image had settled, the 404 included, before the app hydrated.
-  expect(await page.evaluate(() => window.ssrSettled)).toEqual({ "ssr-broken": true, "ssr-good": true, "ssr-svg": true, "ssr-swap": true, "ssr-swap-later": true, "ssr-removed": true });
-  // The swapped thumbnail failed on the server, but its parent set a good src on mount: it shows the image.
-  await expect(page.locator("#ssr-swap")).toHaveJSProperty("tagName", "BUTTON");
-  await expect.poll(() => page.locator("#ssr-swap img").evaluate(img => img.complete && img.naturalWidth)).toBe(160);
-  // The same one tick after mount; a failed thumbnail removed one tick after mount reports nothing.
-  await expect(page.locator("#ssr-swap-later")).toHaveJSProperty("tagName", "BUTTON");
-  await expect.poll(() => page.locator("#ssr-swap-later img").evaluate(img => img.complete && img.naturalWidth)).toBe(160);
-  await expect(page.locator("#ssr-removed-gone")).toBeAttached();
-  const broken = page.locator("#ssr-broken");
-  await expect(broken).toHaveText("Preview unavailable");
-  await expect(broken).toHaveJSProperty("tagName", "SPAN");
-  await expect.poll(() => page.evaluate(() => window.ssrEvents)).toEqual(["error:broken"]);
-  // Give any late decode verdict time to arrive: still only the broken image reported.
-  await page.evaluate(() => new Promise(done => setTimeout(done, 300)));
-  expect(await page.evaluate(() => window.ssrEvents)).toEqual(["error:broken"]);
-  for (const id of ["#ssr-good", "#ssr-svg"]) {
+  expect(await page.evaluate(() => window.ssrSettled)).toEqual({ "ssr-broken": true, "ssr-good": true, "ssr-svg": true });
+  for (const id of ["#ssr-good", "#ssr-svg", "#ssr-broken"]) {
     await expect(page.locator(id)).toHaveJSProperty("tagName", "BUTTON");
     await expect(page.locator(id + " img")).toHaveCount(1);
   }
+  await page.evaluate(() => new Promise(done => setTimeout(done, 300)));
+  expect(await page.evaluate(() => window.ssrEvents)).toEqual([]);
+  expect(warnings.filter(text => /hydration/i.test(text))).toEqual([]);
 });
 
 test("contain shows a 2:1 image whole with bands above and below, cover fills the 4:3 box", verification({

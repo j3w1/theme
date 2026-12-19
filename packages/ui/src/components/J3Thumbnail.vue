@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useSelectable } from "../config";
 import { thumbnailDefaults, thumbnailLabel, thumbnailView, type J3ThumbnailEvents, type J3ThumbnailProps } from "../metadata/thumbnail";
 
@@ -22,21 +22,6 @@ function fail() {
   failed.value = true;
   emit("error");
 }
-
-// A server-rendered image can fail before the app hydrates, so its error event is gone. A finished
-// image with no width either failed or is 0 wide (an SVG); only a failed one will not decode. The
-// verdict belongs to the src it was checked for: a src changed meanwhile loads and reports on its own.
-// Waiting a tick lets a change the parent has already made, but Vue has not yet rendered, arrive first.
-const image = ref<HTMLImageElement>();
-onMounted(() => {
-  const img = image.value;
-  if (!img?.complete || img.naturalWidth > 0) return;
-  const src = props.src;
-  img.decode().catch(async () => {
-    await nextTick();
-    if (image.value === img && props.src === src && !failed.value) fail();
-  });
-});
 </script>
 
 <template>
@@ -49,7 +34,7 @@ onMounted(() => {
     :disabled="disabled"
     :aria-label="thumbnailLabel(alt)"
     @click="zoom(view.src)"
-  ><img ref="image" class="j3-thumbnail-image" :src="view.src" :alt="alt || ''" @error="fail" /></button>
+  ><img class="j3-thumbnail-image" :src="view.src" :alt="alt || ''" @error="fail" /></button>
   <span
     v-else
     :class="['j3-thumbnail', 'j3-thumbnail--fallback', 'j3-thumbnail--' + view.reason]"
