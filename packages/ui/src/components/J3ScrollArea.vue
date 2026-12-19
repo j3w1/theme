@@ -178,6 +178,110 @@ function edgeWheel(event: WheelEvent) {
   }));
 }
 
+// Under load a swipe that starts just after a fling can latch to an area that
+// rests on its edge and move nothing, trapping the page (R06). When a finger
+// starts with the area on an edge and pushes past it, and after 24 px and three
+// moves neither the area nor its scrolling ancestor has moved, the rest of the
+// swipe scrolls the ancestor, with a short glide on release (none with reduced
+// motion). A chain that works natively moves the ancestor first, so the hand-on
+// never starts there, and it stops the moment the ancestor moves on its own.
+// Areas that contain their overscroll, swipes the app cancels and pages locked
+// with overflow hidden never hand a swipe on.
+type Axis = "scrollTop" | "scrollLeft";
+interface Swipe {
+  key: Axis; outer: Element; start: number; last: number; moves: number;
+  area: number; outerAt: number; atStart: boolean; atEnd: boolean;
+  handing: boolean; decided: boolean; expect: number; trail: [number, number][];
+}
+let swipe: Swipe | null = null;
+const extent = (el: Element, key: Axis) =>
+  key === "scrollTop" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+const point = (event: TouchEvent, key: Axis) => {
+  const touch = event.touches[0];
+  return touch ? (key === "scrollTop" ? touch.clientY : touch.clientX) : null;
+};
+function ancestor(v: HTMLElement, key: Axis): Element | null {
+  const overflow = (el: Element) => {
+    const style = getComputedStyle(el);
+    return key === "scrollTop" ? style.overflowY : style.overflowX;
+  };
+  for (let el = v.parentElement; el && el !== document.body; el = el.parentElement) {
+    if (/(auto|scroll)/.test(overflow(el)) && extent(el, key) > 1) return el;
+  }
+  if ([document.documentElement, document.body].some((el) => /hidden|clip/.test(overflow(el)))) return null;
+  return document.scrollingElement ?? document.documentElement;
+}
+function touchStart(event: TouchEvent) {
+  const v = view.value;
+  swipe = null;
+  if (!v || event.touches.length !== 1) return;
+  const key: Axis = props.horizontal ? "scrollLeft" : "scrollTop";
+  const end = extent(v, key);
+  const at = v[key];
+  if (end <= 1 || (end - at > SCROLL.edge && at > SCROLL.edge)) return;
+  const style = getComputedStyle(v);
+  if (/contain|none/.test(key === "scrollTop" ? style.overscrollBehaviorY : style.overscrollBehaviorX)) return;
+  const outer = ancestor(v, key);
+  if (!outer) return;
+  const y = point(event, key)!;
+  swipe = {
+    key, outer, start: y, last: y, moves: 0, area: at, outerAt: outer[key],
+    atStart: at <= SCROLL.edge, atEnd: end - at <= SCROLL.edge,
+    handing: false, decided: false, expect: 0, trail: [],
+  };
+}
+function touchMove(event: TouchEvent) {
+  const s = swipe;
+  const v = view.value;
+  const y = s && point(event, s.key);
+  if (!s || y == null || !v) return;
+  if (event.defaultPrevented) {
+    swipe = null;
+    return;
+  }
+  const { key, outer } = s;
+  const now = performance.now();
+  if (s.handing) {
+    // The ancestor moved on its own: the native chain took over.
+    if (Math.abs(outer[key] - s.expect) >= 2) {
+      swipe = null;
+      return;
+    }
+    outer[key] += s.last - y;
+    s.expect = outer[key];
+    s.last = y;
+    s.trail.push([now, y]);
+    if (s.trail.length > 6) s.trail.shift();
+    return;
+  }
+  s.last = y;
+  s.moves++;
+  if (s.decided || s.moves < SCROLL.handOnMoves || Math.abs(s.start - y) < SCROLL.handOn) return;
+  s.decided = true;
+  const forward = s.start > y;
+  if (!(forward ? s.atEnd : s.atStart) || Math.abs(v[key] - s.area) > SCROLL.edge || Math.abs(outer[key] - s.outerAt) >= 0.5) return;
+  const room = forward ? extent(outer, key) - outer[key] : outer[key];
+  if (room < 1) return;
+  s.handing = true;
+  outer[key] += s.start - y;
+  s.expect = outer[key];
+  s.trail = [[now, y]];
+}
+function touchEnd() {
+  const s = swipe;
+  swipe = null;
+  if (!s?.handing || s.trail.length < 2) return;
+  if (config.value.motion === "reduce" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const [[t0, y0], [t1, y1]] = [s.trail[0], s.trail[s.trail.length - 1]];
+  const speed = (y0 - y1) / Math.max(16, t1 - t0);
+  if (Math.abs(speed) > SCROLL.glideSpeed) {
+    s.outer.scrollBy({ [s.key === "scrollTop" ? "top" : "left"]: speed * SCROLL.glide, behavior: "smooth" });
+  }
+}
+function touchCancel() {
+  swipe = null;
+}
+
 // A fling can stop a pixel short of an edge; settle there so the next swipe reaches the page.
 function settle() {
   const v = view.value;
@@ -243,6 +347,10 @@ defineExpose({ view, measure, toTop });
       @scroll.passive="onScroll"
       @scrollend="settle"
       @wheel.passive="edgeWheel"
+      @touchstart.passive="touchStart"
+      @touchmove.passive="touchMove"
+      @touchend.passive="touchEnd"
+      @touchcancel.passive="touchCancel"
     >
       <div ref="content" class="j3-scroll-area-content"><slot /></div>
     </div>

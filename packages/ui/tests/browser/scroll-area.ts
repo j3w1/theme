@@ -15,5 +15,6 @@ createApp(() => [
   box("height: 300px; width: 320px", { id: "long", label: "Log" }, () => rows(2000)),
   box("height: 200px; width: 300px", { id: "grid", label: "Grid", both: true },
     () => h("div", { style: "width: 900px; height: 900px" }, "Grid content")),
+  box("height: 200px; width: 320px", { id: "latched", label: "Latched" }, () => rows(40)),
   h("div", { style: "height: 2000px" }, "Page continues"),
 ]).use(UI).mount(target);

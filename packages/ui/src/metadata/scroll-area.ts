@@ -57,6 +57,12 @@ export const SCROLL = Object.freeze({
   edge: 1.5,
   /** On touch, vertical content keeps this much end padding for the overlaid indicator. */
   touchReserve: 12,
+  /** A swipe hands on to the scrolling ancestor after this distance and this many moves with nothing moving. */
+  handOn: 24,
+  handOnMoves: 3,
+  /** Release glide after a hand-on: speed in px/ms times this many ms, above a minimum speed. */
+  glide: 325,
+  glideSpeed: 0.2,
 });
 
 export interface ScrollMetrics { size: number; total: number; offset: number }
