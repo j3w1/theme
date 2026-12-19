@@ -8,6 +8,11 @@ const done = ({ close }: { close: () => void }) => [
 ];
 const lines = () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Line ${index + 1}`));
 
+// Every update:open the tracked popovers emit, in order, so tests can count them.
+const emits: [string, boolean][] = [];
+(window as unknown as { popoverEmits: typeof emits }).popoverEmits = emits;
+const tracked = (id: string) => ({ id, "onUpdate:open": (value: boolean) => emits.push([id, value]) });
+
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "popovers";
 target.style.cssText = "margin: 0; padding: 120px 20px 3000px";
@@ -16,7 +21,7 @@ document.body.style.margin = "0";
 document.getElementById("app")?.setAttribute("hidden", "");
 createApp(() => [
   h("div", { style: "display: flex; flex-wrap: wrap; gap: 40px; margin: 0 0 40px" }, [
-    h(J3Popover, { id: "look", label: "Shipment" }, { default: done }),
+    h(J3Popover, { ...tracked("look"), label: "Shipment" }, { default: done }),
     h(J3Popover, { id: "frameless", label: "Filters" }, {
       trigger: ({ toggle, open }: { toggle: () => void; open: boolean }) =>
         h(J3Button, { id: "frameless-trigger", variant: "tertiary", "aria-expanded": String(open), onClick: toggle }, () => "Filters"),
@@ -59,7 +64,7 @@ createApp(() => [
   // A popover inside a scrolling box closes once its trigger scrolls out of the box.
   h("div", { id: "box", style: "height: 120px; width: 260px; overflow: auto; margin: 0 0 40px; border: 1px solid" }, [
     h("div", { style: "height: 30px" }),
-    h(J3Popover, { id: "boxed", label: "Boxed" }, { default: () => h("p", { style: "margin: 0" }, "Inside a box") }),
+    h(J3Popover, { ...tracked("boxed"), label: "Boxed" }, { default: () => h("p", { style: "margin: 0" }, "Inside a box") }),
     h("div", { style: "height: 600px" }),
   ]),
   // Four layouts where the trigger sits outside an overflow box's area yet is not clipped by it: each must stay open.
@@ -67,23 +72,23 @@ createApp(() => [
     // An absolute element whose containing block lies outside a static overflow: hidden box.
     h("div", { style: "position: relative; width: 160px; height: 80px" }, [
       h("div", { style: "overflow: hidden; height: 20px" }, [
-        h("div", { style: "position: absolute; top: 40px; left: 0" }, [h(J3Popover, { id: "escaped", label: "Escaped" }, { default: () => h("p", { style: "margin: 0" }, "Escaped") })]),
+        h("div", { style: "position: absolute; top: 40px; left: 0" }, [h(J3Popover, { ...tracked("escaped"), label: "Escaped" }, { default: () => h("p", { style: "margin: 0" }, "Escaped") })]),
       ]),
     ]),
     // A scaled scroll box, whose transformed box is larger than its untransformed client size.
     h("div", { style: "width: 300px; height: 120px" }, [
       h("div", { style: "transform: scale(1.5); transform-origin: 0 0; width: 200px; height: 80px; overflow: auto" }, [
         h("div", { style: "height: 60px" }),
-        h(J3Popover, { id: "scaled", label: "Scaled" }, { default: () => h("p", { style: "margin: 0" }, "Scaled") }),
+        h(J3Popover, { ...tracked("scaled"), label: "Scaled" }, { default: () => h("p", { style: "margin: 0" }, "Scaled") }),
         h("div", { style: "height: 200px" }),
       ]),
     ]),
-    // Overflow does not apply to an inline box.
-    h("span", { style: "overflow: hidden" }, [h(J3Popover, { id: "inline", label: "Inline" }, { default: () => h("p", { style: "margin: 0" }, "Inline") })]),
+    // Overflow does not apply to an inline box: the span sits in running text, so it stays inline.
+    h("div", { style: "width: 220px; line-height: 16px" }, ["Carton notes ", h("span", { id: "inline-span", style: "overflow: hidden" }, [h(J3Popover, { ...tracked("inline"), label: "Inline" }, { default: () => h("p", { style: "margin: 0" }, "Inline") })]), " follow."]),
     // Clipping on one axis only: the trigger hangs below a 20 px box whose y overflow stays visible.
     h("div", { style: "overflow-x: clip; overflow-y: visible; height: 20px; width: 160px" }, [
       h("div", { style: "height: 30px" }),
-      h(J3Popover, { id: "axis", label: "Axis" }, { default: () => h("p", { style: "margin: 0" }, "Axis") }),
+      h(J3Popover, { ...tracked("axis"), label: "Axis" }, { default: () => h("p", { style: "margin: 0" }, "Axis") }),
     ]),
   ]),
   h("div", { style: "position: fixed; bottom: 4px; left: 20px" }, [

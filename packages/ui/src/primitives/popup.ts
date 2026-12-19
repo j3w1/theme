@@ -19,7 +19,7 @@ import { useOverlay } from "./interaction";
  * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join.
  *
  * It follows scroll, resize, the visual viewport and size changes of the panel and the anchor, and
- * calls close when the anchor leaves the screen, or when the browser's IntersectionObserver reports it wholly
+ * calls close when the anchor leaves the screen, or (anchored, not as a sheet) when the browser's IntersectionObserver reports it wholly
  * hidden by its scrolling or clipping ancestors (so containing blocks, transforms, inline boxes, per-axis clipping
  * and scrollers inside shadow roots all follow the browser). Dismissal (Escape
  * on the top layer, a press outside the panel and the whole trigger) comes from useOverlay; Escape
@@ -120,6 +120,15 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
   const id = useOverlay(open, trigger, panel, close, anchor);
   let framed = false;
   let joined: HTMLElement | null = null;
+  // Closes once per opening: a bound open its parent never clears would otherwise hear close again from each
+  // later report.
+  let ended = false;
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    unjoin();
+    close();
+  };
   const unjoin = () => {
     joined?.removeAttribute("data-j3-join");
     joined = null;
@@ -150,8 +159,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     const box = el.getBoundingClientRect();
     const place = popupPlace(r, { width: box.width, height: natural(el, box.height) }, view, framed);
     if (!place) {
-      unjoin();
-      close();
+      end();
       return;
     }
     el.dataset.side = place.side;
@@ -168,6 +176,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
 
   onMounted(() => watch([open, panel], ([shown, el], _, cleanup) => {
     if (!shown || !el) return;
+    ended = false;
     const head = headOf(trigger.value);
     anchor.value = head;
     framed = isFramedTrigger(head);
@@ -182,12 +191,10 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     observer?.observe(el);
     if (head) observer?.observe(head);
     // Closing waits for the browser's own observation of the anchor: its first report comes after layout, so a
-    // popover is never closed on a guess before then.
+    // popover is never closed on a guess before then. Only an anchored panel follows its anchor; a sheet stays open
+    // when the page scrolls or an on-screen keyboard shrinks the viewport.
     const visibility = head && typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
-      if (open.value && entries.length && !entries[entries.length - 1].isIntersecting) {
-        unjoin();
-        close();
-      }
+      if (open.value && !("sheet" in el.dataset) && entries.length && !entries[entries.length - 1].isIntersecting) end();
     }) : null;
     if (head) visibility?.observe(head);
     if (focus && open.value) popupFocus(el);

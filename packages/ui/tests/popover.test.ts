@@ -303,11 +303,11 @@ it("closes when its trigger leaves the screen", async () => {
 
 it("closes only when the browser reports its anchor wholly hidden, and stops observing once closed", async () => {
   // Happy DOM has no layout, so the IntersectionObserver is a stub the test drives.
-  const observers: { callback: IntersectionObserverCallback; targets: Element[]; live: boolean }[] = [];
+  const observers: { callback: IntersectionObserverCallback; options: unknown; targets: Element[]; live: boolean }[] = [];
   vi.stubGlobal("IntersectionObserver", class {
-    record: { callback: IntersectionObserverCallback; targets: Element[]; live: boolean };
-    constructor(callback: IntersectionObserverCallback) {
-      this.record = { callback, targets: [], live: true };
+    record: { callback: IntersectionObserverCallback; options: unknown; targets: Element[]; live: boolean };
+    constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+      this.record = { callback, options, targets: [], live: true };
       observers.push(this.record);
     }
     observe(target: Element) { this.record.targets.push(target); }
@@ -322,6 +322,8 @@ it("closes only when the browser reports its anchor wholly hidden, and stops obs
   await button.trigger("click");
   await nextTick();
   expect(observers.filter(observer => observer.live).map(observer => observer.targets)).toEqual([[button.element]]);
+  // The browser's defaults: the viewport as root, no margin, any visible pixel counts.
+  expect(observers.map(observer => observer.options)).toEqual([undefined]);
   report(true);
   await nextTick();
   expect(open.has(panelOf()!)).toBe(true);
@@ -331,6 +333,35 @@ it("closes only when the browser reports its anchor wholly hidden, and stops obs
   expect(button.attributes("aria-expanded")).toBe("false");
   expect(observers.every(observer => !observer.live)).toBe(true);
   expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
+
+  // A one-way open its parent never clears hears close once per opening, however many reports follow.
+  const held = mountPopover({ label: "Held", open: true });
+  await nextTick();
+  await nextTick();
+  const live = observers.filter(observer => observer.live);
+  expect(live).toHaveLength(1);
+  live[0].callback([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver);
+  live[0].callback([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver);
+  await nextTick();
+  expect(held.emitted("update:open")).toEqual([[false]]);
+});
+
+it("as a sheet ignores the anchor's visibility, so a page scroll or an on-screen keyboard leaves it open", async () => {
+  const callbacks: IntersectionObserverCallback[] = [];
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(callback: IntersectionObserverCallback) { callbacks.push(callback); }
+    observe() {}
+    disconnect() {}
+  });
+  coarse = true;
+  const wrapper = mountPopover();
+  await wrapper.get("button.j3-button").trigger("click");
+  await nextTick();
+  expect(panelOf()!.dataset.sheet).toBe("");
+  for (const callback of callbacks) callback([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver);
+  await nextTick();
+  expect(open.has(panelOf()!)).toBe(true);
+  expect(wrapper.emitted("update:open")).toEqual([[true]]);
 });
 
 it("on a coarse pointer is a bottom sheet with no join, and leaves an input unfocused", async () => {

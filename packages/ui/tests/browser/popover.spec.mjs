@@ -37,6 +37,8 @@ const leave = (panel) => panel.evaluate(async el => {
   for (let frame = 0; frame < 3; frame += 1) await new Promise(resolve => requestAnimationFrame(resolve));
   return { ...leaving, connected: el.isConnected };
 });
+/** The update:open values a tracked fixture popover has emitted, in order. */
+const emitsOf = (page, id) => page.evaluate(id => window.popoverEmits.filter(([source]) => source === id).map(([, value]) => value), id);
 // Settles the 100 ms rise before measuring.
 const settle = page => page.waitForTimeout(150);
 // A closing panel stays connected and :popover-open while it fades out, so "still open" is read from the
@@ -263,14 +265,17 @@ test("J3Popover closes when its trigger scrolls out of a scrolling box, and foll
   await box.evaluate(el => { el.scrollTop = 80; });
   await expect(panel).toHaveCount(0);
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.waitForTimeout(200);
+  expect(await emitsOf(page, "boxed")).toEqual([true, false]);
 });
 
 test("J3Popover stays open where an overflow box does not clip its trigger", verification({
   component: "j3popover", category: "reflow",
   states: ["open-trigger"], variants: ["default"],
-  note: "Chromium layout, four cases where the trigger lies outside an overflow box's area but is not clipped by it: an absolute element whose containing block is outside a static overflow: hidden box, a scroll box scaled 1.5 times, an inline overflow: hidden span, and overflow-x: clip with overflow-y visible. The browser's IntersectionObserver decides, so each stays open; a hand-written ancestor walk closed all four at once.",
+  note: "Chromium layout, four cases where the trigger lies outside an overflow box's area but is not clipped by it: an absolute element whose containing block is outside a static overflow: hidden box, a scroll box scaled 1.5 times, an overflow: hidden span left inline in running text, and overflow-x: clip with overflow-y visible. The browser's IntersectionObserver decides, so each stays open and emits update:open once each way; a hand-written ancestor walk closed the absolute, scaled and one-axis cases at once.",
 }), async ({ page }) => {
   const root = await fixture(page);
+  await expect(root.locator("#inline-span")).toHaveCSS("display", "inline");
   for (const id of ["escaped", "scaled", "inline", "axis"]) {
     const trigger = triggerOf(root, id);
     await trigger.scrollIntoViewIfNeeded();
@@ -279,6 +284,7 @@ test("J3Popover stays open where an overflow box does not clip its trigger", ver
     await stillOpen(page, trigger, panelOf(root, id));
     await page.keyboard.press("Escape");
     await expect(panelOf(root, id)).toHaveCount(0);
+    expect(await emitsOf(page, id)).toEqual([true, false]);
   }
 });
 
@@ -473,7 +479,7 @@ test.describe("touch", () => {
   test("J3Popover is a bottom sheet over a dim backdrop on a coarse pointer", verification({
     component: "j3popover", category: "reflow",
     states: ["open-trigger"], variants: ["sheet"],
-    note: "Chromium mobile emulation (hasTouch, isMobile) so pointer: coarse matches: a tap opens the panel as a bottom sheet on the viewport's bottom edge with no join and the v5 backdrop role (D-055; black at 65 %, as v1.38 dims dialogs and drawers); the sheet fades without moving, as in v1.38; a tap on the backdrop closes it. Not a real device.",
+    note: "Chromium mobile emulation (hasTouch, isMobile) so pointer: coarse matches: a tap opens the panel as a bottom sheet on the viewport's bottom edge with no join and the v5 backdrop role (D-055; black at 65 %, as v1.38 dims dialogs and drawers); the sheet fades without moving, as in v1.38; a 900 px page scroll and a viewport shrunk to 420 px (as an on-screen keyboard that resizes the content does) leave it open, sitting on the new bottom edge; a tap on the backdrop closes it, emitting update:open once each way. Not a real device or keyboard.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const size = await view(page);
@@ -503,7 +509,16 @@ test.describe("touch", () => {
     });
     expect(backdrop).not.toBe("rgba(0, 0, 0, 0)");
     expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(backdrop);
+    // The sheet is not anchored: scrolling the page 900 px and an on-screen keyboard shrinking the viewport leave
+    // it open.
+    await page.evaluate(() => window.scrollBy(0, 900));
+    await stillOpen(page, trigger, panel);
+    await page.setViewportSize({ width: size.width, height: 420 });
+    await stillOpen(page, trigger, panel);
+    expect((await rect(panel)).bottom).toBe(420);
+    expect(await emitsOf(page, "look")).toEqual([true]);
     await page.touchscreen.tap(10, 10);
     await expect(panel).toHaveCount(0);
+    expect(await emitsOf(page, "look")).toEqual([true, false]);
   });
 });
