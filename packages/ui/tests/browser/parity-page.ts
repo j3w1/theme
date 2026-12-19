@@ -1,5 +1,5 @@
 import { createApp, h, nextTick, type VNode } from "vue";
-import UI, { J3Button, J3Page, J3PageHeader, J3Provider, J3Status } from "../../src/index";
+import UI, { J3Button, J3Page, J3PageHeader, J3Provider, J3Status, type J3StatusState } from "../../src/index";
 
 // The kit side of the v1.38 parity tool (scripts/tooling/parity.mjs) for J3Page and J3PageHeader (packages/ui/tests/
 // parity/j3page.mjs and j3pageheader.mjs); no spec imports it. parity.ts mounts a component with one default-slot
@@ -30,7 +30,7 @@ if (typeof width !== "number") throw new Error(`parity-page.ts has no v1.38 cont
 let content: () => VNode;
 if (input.component === "J3Page") {
   if (typeof status !== "string" || typeof statusState !== "string") throw new Error("parity-page.ts needs J3Page's status line");
-  content = () => h(J3Page, props, () => h(J3Status, { state: statusState, label: status }));
+  content = () => h(J3Page, props, () => h(J3Status, { state: statusState as J3StatusState, label: status }));
 } else {
   if (typeof action !== "string") throw new Error("parity-page.ts needs J3PageHeader's action label");
   content = () => h(J3PageHeader, props, { actions: () => h(J3Button, null, () => action) });
