@@ -21,3 +21,5 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Thumbnail | The zoom button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Tooltip | none | no focusable element of its own |
 | J3VirtualList | Its scroll area's viewport, when the list scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Field | none | no focusable element of its own |
+| J3Fieldset | none | no focusable element of its own |
