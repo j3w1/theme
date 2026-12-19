@@ -25,7 +25,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-MAKIIjA3ukeNx/LIpLFY0uSZgKiLZzY1+oK/4bz3N6Y=",
+      "subjectDigest": "sha256-uH2+Ye3hN9fvLQJ0P5n8b4+IgXKBfMdw6z0wjpDnQTM=",
       "evidencePath": null,
       "surfaces": {
         "appearance-settings": {
@@ -757,7 +757,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-fvogkQgnyGKyEt8ifzqT9JwGQ2vt44F6AxDZd7XlUO4=",
+      "subjectDigest": "sha256-Bq2pJfxyqJprp26+aMMDfBxatHcMwbPgdx25i0jXDlY=",
       "evidencePath": null,
       "surfaces": {
         "theme-roles": {
@@ -1464,7 +1464,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-DuLwNJEIptboZNDnPeUZpU/+6BxJ7YLwyigPEetJaKE=",
+      "subjectDigest": "sha256-/qmbhvP4W+AwtL7M7HyMKigcCUC1fjoDEh7dP7cg1NE=",
       "evidencePath": null,
       "surfaces": {
         "theme-scopes": {
@@ -2172,7 +2172,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-Ng/gPQfCyl45cH6fn1PgNVqFiFc1CRyyjamlOFcSQ/M=",
+      "subjectDigest": "sha256-pYlSYB5EqXwEe290mlyECQbswhtCFt6t5LpTxGrCecI=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2880,7 +2880,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-dMXtygQzVH9DaV/P3vBCNxQCIxCNSu3wmbbJ11wdvAE=",
+      "subjectDigest": "sha256-q8ajG9wmXapY+Ble2rmziNLtU/l1cZaZ13rYuVo3i+w=",
       "evidencePath": null,
       "surfaces": {
         "interface": {
@@ -3598,7 +3598,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-xhuN+i7aYaAHFWXfJT3oDzfiLzSbuTB3TbkYwxbCyYg=",
+      "subjectDigest": "sha256-S8brgc2/4BUaFaU2cGup87SZsOhT1vNWSsKrAC7MM6s=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -4344,7 +4344,7 @@
         "status": "stale",
         "reason": "Target, mapping, capabilities, tokens or artifact bytes changed since the recorded import."
       },
-      "subjectDigest": "sha256-KxLP4/OJLFXlzzQPRCfrwwGTnpy6yYgmchoB+dkBdcA=",
+      "subjectDigest": "sha256-6uYM3EC4PwkQRMf5Mu7IlpARvt/RGWw7z6cxtKicOwE=",
       "evidencePath": "ports/telegram/evidence/2026-10-06-import.json",
       "surfaces": {
         "interface": {
@@ -5070,7 +5070,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-ZDFTmA7/g5w3T60xEH6KK/yUiPWE0PTCArCNW4dZQzM=",
+      "subjectDigest": "sha256-Cou7hsaBV+Yh/3wWh3KQzWAoPDWnlJoevENw++XV7UY=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -5780,7 +5780,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-5wyk3goxPIMWxwQcyGtC/gnHOpcn1+aywqsYsws0GjA=",
+      "subjectDigest": "sha256-EFmit5XclPvkxsCP2KlquwxPBwAzK5l/HEvgj8LpOTU=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {

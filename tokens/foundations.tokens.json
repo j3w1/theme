@@ -564,7 +564,7 @@
     "stroke": {
       "$type": "number",
       "$value": 1.8,
-      "$description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 1.05px at the 14px icon size), stroke=currentColor, no fill.",
+      "$description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact and 1.2px at the 16px comfortable density icon size), stroke=currentColor, no fill.",
       "$extensions": {
         "io.github.j3w1.theme": {
           "status": "approved",
