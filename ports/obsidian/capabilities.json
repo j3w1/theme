@@ -2377,6 +2377,21 @@
       "surface": "extended-content",
       "reason": "color.v5.selection-inactive: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
+    "color.v5.skeleton": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.skeleton: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.title-line": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.title-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.time-rule": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.time-rule: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "extended-content",

@@ -61,6 +61,9 @@ ordered by topic.
 | D-052 | Theme 5.0 scrollbar thumb roles | accepted | 2026-12-19 | owner (j3w1, D55 and decision 236 v1.38 final look) |
 | D-053 | Theme 5.0 keycap colours | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-055 | Theme 5.0 backdrop role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-057 | Theme 5.0 skeleton colour role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-058 | Theme 5.0 title line role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-059 | Theme 5.0 time underline role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -1319,6 +1322,28 @@ keeping the 60% literal, which would keep the two dims.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
 
+## D-057 Theme 5.0 skeleton colour role
+
+**Decision.** Add one v5 colour role, `color.v5.skeleton` = `#160b0b`: the
+base colour of every skeleton line and shape (J3Skeleton, the J3Card loading
+state, table skeleton rows). The sweep band's peak uses the existing
+`color.v5.track` (`#241414`, D-048). No other value changes. A skeleton is a
+decorative loading placeholder; the loading state is conveyed by `aria-busy`
+and the accessible name, so the role is exempt from the 3:1 non-text floor.
+For reference it measures `1.09:1` on `#000000`, and it carries a waiver in
+`spec/contrast.json` naming `color.v5.skeleton`.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). The frozen
+v1.38 build draws every skeleton line on `#160b0b` with a `#241414` sweep
+(`design/build/v138/foundations.css` lines 786-787; measured rgb(22,11,11) on
+the v1.38 card page). No approved v5 role had `#160b0b`. J3Card (C2) and
+J3Skeleton (C3) both need it, so one role serves both. It is row 92 of the
+Analyst's value census v6 (`VALUE-CENSUS-v6.md`, sha256
+`ca915a329e9a913fd0f0c5fea4ea1ecf8c5aa90e5824cdb355a68bda9defb2ae`).
+Rejected: substituting `color.v5.track` for the base, which would remove the
+visible sweep, and deferring J3Card's skeleton to C3, which would leave a C2
+inventory state undrawn.
+
 ## D-056 Theme 5.0 text sizes in rem
 
 **Decision.** The ten v5 font-size tokens change unit from px to rem, value =
@@ -1345,5 +1370,55 @@ root. Job C's done-when requires text-scale parity at 0.8 to 2. Rejected:
 keeping px (fails parity and ignores the reader's text size); copying the
 81.25% root into the kit (a UI kit must not restyle the host's root, and a
 host using its own root would get double scaling).
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-058 Theme 5.0 title line role
+
+**Decision.** Add one v5 colour role, `color.v5.title-line` = `#7d1310`: the
+colour of every title line (spec rule `line.title`), meaning sections, dialog
+and drawer titles, card and panel headers and the level-2 `J3PageHeader`. The
+line is one device pixel thick, across the full content width. No other value
+changes. It is a decorative structural line, exempt from the 3:1 non-text
+floor (frozen spec v2: decorative and structural lines are exempt); for
+reference it measures `1.97:1` on `#000000`, and its waiver in
+`spec/contrast.json` names `color.v5.title-line`. Titles carry their meaning
+through text and heading level, never through the line.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). The frozen
+v1.38 build draws the title line in `#7d1310`
+(`design/build/v138/foundations.css` lines 26-68,
+`.j3-page-head:has(>div>h2)::after`, one device pixel through scaleY .5 at
+2 dppx and .3334 at 3 dppx), and the frozen spec's `line.title` names the same
+value. `color.v5.primary` has the same hex but means the primary button fill.
+Sharing it would tie title lines to button colour changes, and the other
+`#7d1310` roles are code and terminal colours. The value is row 82 of the
+Analyst's value census v6 (`VALUE-CENSUS-v6.md`, sha256
+`ca915a329e9a913fd0f0c5fea4ea1ecf8c5aa90e5824cdb355a68bda9defb2ae`).
+Rejected: reusing `color.v5.primary`, for the reason above.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-059 Theme 5.0 time underline role
+
+**Decision.** `color.v5.time-rule` = ramp step wine-750 (`#9e231f`): the 1 px
+solid bottom border under every J3RelativeTime, at rest and in every state.
+Source: `design/docs-site-v1.38.html:800` (`.j3-time-ago`, unscoped
+computed-style pin; final cascade per A15) and
+`design/dist/theme-5.0.0-v1.38/theme.css:791`; the only other rule,
+`.state-render .j3-time-ago` (html:5828), is page-scoped. A decorative cue that
+the time has a tooltip, not the only channel: the text is `color.v5.text`
+`#e99499` on `#000000` and passes; the full time is in the tooltip and the
+`datetime` attribute. It measures `2.71:1` on `#000000`, waived as decorative
+with its own row in `spec/contrast.json`.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). v1.38 draws the
+underline in `#9e231f` on every relative time. The kit's first draft used
+`color.v5.thumb-expanded`, which holds the same hex, but D-052 limits that role
+to the scrollbar thumb under the pointer, so the two must be able to change
+separately. The value is row 93 of the Analyst's value census v7
+(`VALUE-CENSUS-v7.md`, sha256
+`be3138678834b7b18dd2e692baeb49d75848be0405c7978361c0ba0973117d09`).
+Rejected: reusing `color.v5.thumb-expanded`, for the reason above.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
