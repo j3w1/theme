@@ -2473,6 +2473,18 @@
           }
         }
       },
+      "time-rule": {
+        "$value": "{color.primitive.ramp.wine-750}",
+        "$description": "Theme 5.0 colour role time-rule aliasing ramp step wine-750: the 1 px solid bottom border under every J3RelativeTime, at rest and in every state; a decorative cue that the time has a tooltip, exempt from the 3:1 non-text floor because the text, the tooltip and the datetime attribute carry the time (2.71:1 on #000000; D-059).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-059"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",

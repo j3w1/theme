@@ -10241,6 +10241,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.time-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1373,
+              0.1216
+            ],
+            "alpha": 1,
+            "hex": "#9e231f"
+          },
+          "css": "#9e231f",
+          "aliasOf": "color.primitive.ramp.wine-750",
+          "description": "Theme 5.0 colour role time-rule aliasing ramp step wine-750: the 1 px solid bottom border under every J3RelativeTime, at rest and in every state; a decorative cue that the time has a tooltip, exempt from the 3:1 non-text floor because the text, the tooltip and the datetime attribute carry the time (2.71:1 on #000000; D-059).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-059",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -25142,6 +25166,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-058",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.time-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1373,
+              0.1216
+            ],
+            "alpha": 1,
+            "hex": "#9e231f"
+          },
+          "css": "#9e231f",
+          "aliasOf": "color.primitive.ramp.wine-750",
+          "description": "Theme 5.0 colour role time-rule aliasing ramp step wine-750: the 1 px solid bottom border under every J3RelativeTime, at rest and in every state; a decorative cue that the time has a tooltip, exempt from the 3:1 non-text floor because the text, the tooltip and the datetime attribute carry the time (2.71:1 on #000000; D-059).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-059",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -40125,6 +40173,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-058",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.time-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1373,
+              0.1216
+            ],
+            "alpha": 1,
+            "hex": "#9e231f"
+          },
+          "css": "#9e231f",
+          "aliasOf": "color.primitive.ramp.wine-750",
+          "description": "Theme 5.0 colour role time-rule aliasing ramp step wine-750: the 1 px solid bottom border under every J3RelativeTime, at rest and in every state; a decorative cue that the time has a tooltip, exempt from the 3:1 non-text floor because the text, the tooltip and the datetime attribute carry the time (2.71:1 on #000000; D-059).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-059",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
