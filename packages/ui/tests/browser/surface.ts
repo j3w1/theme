@@ -1,6 +1,6 @@
 import { createApp, createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import UI, { J3Card, J3Panel } from "../../src/index";
+import UI, { J3Button, J3Card, J3Panel, J3Provider } from "../../src/index";
 
 // Every inventory state of J3Panel (C2 row 3) and J3Card (C2 row 5), outside any docs-page container (A15).
 const lines = (count: number) => Array.from({ length: count }, (_, index) => h("p", { style: "margin: 0" }, `Carton ${index + 1} packed`));
@@ -24,6 +24,18 @@ createApp(() => [
   h(J3Card, { id: "card-link", href: "#shipments" }, { header: () => h("h2", { style: "margin: 0" }, "Clickable card"), default: () => "Open the shipments" }),
   h(J3Card, { id: "card-loading", loading: true }, parts("Delivery")),
   h(J3Card, { id: "card-compact", compact: true }, () => "Compact"),
+  // v1.38's header props: a level 2 J3PageHeader with its title line, the description and the actions slot.
+  h(J3Panel, { id: "panel-titled", title: "Packing list", description: "2 rows" }, {
+    default: () => h("p", { style: "margin: 0" }, "Labels"), actions: () => h(J3Button, null, () => "Refresh"),
+  }),
+  h(J3Card, { id: "card-titled", title: "Build" }, () => "Review completed."),
+  h(J3Card, { id: "card-titled-link", title: "Clickable card", href: "#components" }, () => "Open the Components index"),
+  // The loading skeleton replaces the content; empty content without loading draws nothing.
+  h(J3Card, { id: "card-skeleton", title: "Delivery", loading: true }, {
+    default: () => "Delivered", actions: () => h(J3Button, null, () => "Show result"),
+  }),
+  h(J3Card, { id: "card-empty", title: "Empty" }),
+  h(J3Provider, { motion: "reduce" }, () => h(J3Card, { id: "card-skeleton-reduce", title: "Delivery", loading: true })),
 ]).use(UI).mount(target);
 
 // The same scrolling panel as the server sends it: one copy left as it arrives (a page without JavaScript)

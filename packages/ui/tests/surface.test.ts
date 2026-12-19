@@ -69,8 +69,6 @@ it("scrolls the content of a panel with a height through v-j3-scroll, named by l
     await wrapper.setProps({ height });
     expect(wrapper.find(".j3-panel-body").exists()).toBe(false);
   }
-  await wrapper.setProps({ height: 0 });
-  expect((wrapper.get(".j3-panel-body").element as HTMLElement).style.height).toBe("0px");
   wrapper.unmount();
   expect(document.querySelector(".j3-scroll-overlay")).toBeNull();
 });
@@ -142,4 +140,67 @@ it("server-renders the panel's scrolling content without the directive's class a
   expect(host.querySelector(".j3-panel-body + .j3-scroll-overlay")).not.toBeNull();
   client.unmount();
   host.remove();
+});
+
+// v1.38's panel() (layout.js): the header slot, else a J3PageHeader at level 2 when there is a title or an actions
+// slot; a panel's height scrolls an area named by the title.
+it("draws the panel and card header through J3PageHeader at level 2 from title, description and actions", async () => {
+  for (const component of [J3Panel, J3Card]) {
+    const wrapper = mount(component, {
+      props: { title: "Packing list", description: "2 rows" },
+      slots: { default: () => "Body", actions: () => h("button", { type: "button" }, "Refresh") },
+    });
+    const header = wrapper.get(":scope > header");
+    expect(header.classes()).toEqual(["j3-page-header"]);
+    expect(header.attributes("data-j3-cmp")).toBe("J3PageHeader");
+    expect(header.get(".j3-page-header-text > h2.j3-page-header-title").text()).toBe("Packing list");
+    expect(header.get(".j3-page-header-text > small.j3-page-header-description").text()).toBe("2 rows");
+    expect(header.get(".j3-page-header-actions > button").text()).toBe("Refresh");
+    expect(wrapper.element.firstElementChild).toBe(header.element);
+    expect([...wrapper.element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE && node.textContent).map(node => node.textContent)).toEqual(["Body"]);
+    // The header slot replaces the drawn header.
+    const own = mount(component, { props: { title: "Packing list" }, slots: { header: () => h("h3", "Own") } });
+    expect(own.find(".j3-page-header").exists()).toBe(false);
+    expect(own.element.firstElementChild?.tagName).toBe("H3");
+    // An actions slot alone draws the header with an empty title; no title and no actions draw none.
+    const actions = mount(component, { slots: { actions: () => h("button", { type: "button" }, "Refresh") } });
+    expect(actions.get("h2.j3-page-header-title").text()).toBe("");
+    const none = mount(component, { props: { description: "2 rows" }, slots: { default: () => "Body" } });
+    expect(none.find("header").exists()).toBe(false);
+    for (const item of [wrapper, own, actions, none]) item.unmount();
+  }
+});
+
+it("names a scrolling panel by its title unless label is given, and draws no scroll area for height 0", async () => {
+  const wrapper = mount(J3Panel, { props: { title: "Packing list", height: 120 }, slots: parts, global: { plugins: [UI] } });
+  const body = wrapper.get(".j3-panel-body");
+  expect(body.attributes("role")).toBe("region");
+  expect(body.attributes("aria-label")).toBe("Packing list");
+  await wrapper.setProps({ label: "Rows" });
+  expect(body.attributes("aria-label")).toBe("Rows");
+  // v1.38 (p.height ? area : content): 0 and an empty string leave the content unscrolled.
+  for (const height of [0, ""]) {
+    await wrapper.setProps({ height });
+    expect(wrapper.find(".j3-panel-body").exists()).toBe(false);
+  }
+  wrapper.unmount();
+});
+
+it("draws v1.38's three skeleton lines in place of the content while a card loads, and never for empty content", async () => {
+  const wrapper = mount(J3Card, { props: { title: "Delivery", loading: true }, slots: { default: () => "Delivered", footer: () => "Done" } });
+  expect(wrapper.attributes("aria-busy")).toBe("true");
+  const skeleton = wrapper.get(".j3-card-skeleton");
+  expect(skeleton.attributes("aria-hidden")).toBe("true");
+  expect(skeleton.findAll(":scope > span")).toHaveLength(3);
+  expect(skeleton.text()).toBe("");
+  expect([...wrapper.element.children].map(child => child.className)).toEqual(["j3-page-header", "j3-card-skeleton", "j3-card-footer"]);
+  expect(wrapper.text()).not.toContain("Delivered");
+  await wrapper.setProps({ loading: false });
+  expect(wrapper.find(".j3-card-skeleton").exists()).toBe(false);
+  expect(wrapper.text()).toContain("Delivered");
+  wrapper.unmount();
+  const empty = mount(J3Card, { props: { title: "Delivery" } });
+  expect(empty.find(".j3-card-skeleton").exists()).toBe(false);
+  expect(empty.attributes("aria-busy")).toBeUndefined();
+  empty.unmount();
 });

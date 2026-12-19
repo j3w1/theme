@@ -794,7 +794,8 @@
    resting frame is 1 px v5 control red (ruling 2) on the v5 surface, with v5 panel padding (the v5 gap when compact),
    square corners and no shadow. A static card has no hover. A link card (href) lifts on hover to the v5 hover fill with
    the v5 edge border (the v1.38 docs stylesheet line 500, a hovered card link) and draws the one 1 px focus ring 2 px outside its edge
-   on keyboard focus. A card inside a card draws no frame, fill or padding. */
+   on keyboard focus. A card inside a card draws no frame, fill or padding. Its own text is v1.38's (the pinned card rule):
+   v5 text at 13 px on 18 px, regular, in rem (D-056). */
 @layer j3.components {
   .j3-card {
     display: grid;
@@ -808,10 +809,14 @@
     border-radius: 0;
     background: var(--color-v5-surface);
     box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-regular);
+    line-height: 1.125rem;
   }
   .j3-card.j3-card--compact { padding: var(--v5-size-gap); }
   .j3-card .j3-card { border-color: transparent; border-width: 0; background: transparent; padding: 0; }
-  a.j3-card { color: inherit; text-decoration: none; cursor: pointer; outline: 0; }
+  a.j3-card { text-decoration: none; cursor: pointer; outline: 0; }
   @media (hover: hover) {
     a.j3-card:hover { background: var(--color-v5-hover); border-color: var(--color-v5-edge); }
   }
@@ -827,6 +832,41 @@
     padding: var(--v5-size-gap) 0 0;
     border-top: var(--v5-size-hair) solid var(--color-v5-line);
   }
+  /* Loading (D-057, the v1.38 foundations stylesheet lines 766-803, measured on the v1.38 card): three 10 px pills at 86, 100 and
+     67 % with a 7 px gap on the v5 skeleton base. One soft band, 40 % of the skeleton's width and peaking at v5 track,
+     sweeps across every line at the same x (container query units): 1.6 s of sweep then 0.4 s of rest, linear, for ever.
+     Under reduced motion the lines are the static base. */
+  @property --_j3-card-skeleton-sweep { syntax: "<number>"; inherits: true; initial-value: -0.4; }
+  @keyframes j3-card-skeleton-sweep {
+    0% { --_j3-card-skeleton-sweep: -0.4; }
+    80%, 100% { --_j3-card-skeleton-sweep: 1; }
+  }
+  .j3-card > .j3-card-skeleton {
+    display: grid;
+    gap: 7px;
+    min-width: 96px;
+    container-type: inline-size;
+    --_j3-card-skeleton-sweep: -0.4;
+    animation: j3-card-skeleton-sweep 2s linear infinite;
+  }
+  .j3-card > .j3-card-skeleton > span {
+    display: block;
+    height: var(--v5-size-space-10);
+    border-radius: 999px;
+    background-color: var(--color-v5-skeleton);
+    background-image: linear-gradient(90deg, var(--color-v5-skeleton) 0%, var(--color-v5-track) 50%, var(--color-v5-skeleton) 100%);
+    background-size: 40cqi 100%;
+    background-repeat: no-repeat;
+    background-position: calc(var(--_j3-card-skeleton-sweep) * 100cqi) 0;
+  }
+  .j3-card > .j3-card-skeleton > span:nth-child(1) { width: 86%; }
+  .j3-card > .j3-card-skeleton > span:nth-child(3) { width: 67%; }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-card > .j3-card-skeleton { animation: none; }
+    .j3-card > .j3-card-skeleton > span { background-image: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-card > .j3-card-skeleton { animation: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-card > .j3-card-skeleton > span { background-image: none; }
   /* Phones: placement only, as for J3Panel (the v1.38 mobile stylesheet lines 69 and 74). */
   @media (pointer: coarse) {
     .j3-card { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }

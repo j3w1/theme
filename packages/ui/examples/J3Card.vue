@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import { J3Card, J3Grid } from "@j3w1/ui";
+import { J3Button, J3Card, J3Grid } from "@j3w1/ui";
 </script>
 
 <template>
   <J3Grid :min="220">
-    <J3Card>
-      <template #header><h3>Shipment 4471</h3></template>
-      <p>Cleared customs on Friday.</p>
-    </J3Card>
-    <J3Card href="#shipments">
-      <template #header><h3>All shipments</h3></template>
-      <p>Open the shipment list.</p>
-    </J3Card>
-    <J3Card loading>
-      <template #header><h3>Delivery</h3></template>
-      <p>Loading the delivery window.</p>
+    <J3Card title="Shipment 4471">Cleared customs on Friday.</J3Card>
+    <J3Card title="All shipments" href="#shipments">Open the shipment list.</J3Card>
+    <J3Card title="Delivery" loading>
+      <template #actions><J3Button>Show result</J3Button></template>
+      Delivery window confirmed.
     </J3Card>
   </J3Grid>
 </template>

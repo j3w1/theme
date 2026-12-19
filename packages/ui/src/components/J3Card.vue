@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useSelectable } from "../config";
 import { cardDefaults, type J3CardProps, type J3SurfaceSlots } from "../metadata/surface";
+import J3PageHeader from "./J3PageHeader.vue";
 
 export type { J3CardProps } from "../metadata/surface";
 
 const props = withDefaults(defineProps<J3CardProps>(), cardDefaults);
-defineSlots<J3SurfaceSlots>();
+const slots = defineSlots<J3SurfaceSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 </script>
 
@@ -18,8 +19,14 @@ const selectable = useSelectable("content", () => props.selectable);
     :href="href || undefined"
     :aria-busy="loading ? 'true' : undefined"
   >
-    <slot name="header" />
-    <slot />
-    <footer v-if="$slots.footer" class="j3-card-footer"><slot name="footer" /></footer>
+    <slot name="header">
+      <J3PageHeader v-if="title || slots.actions" :title="title" :description="description" :level="2">
+        <template v-if="slots.actions" #actions><slot name="actions" /></template>
+      </J3PageHeader>
+    </slot>
+    <!-- v1.38's loading skeleton: three lines in place of the content, decorative; aria-busy carries the state. -->
+    <div v-if="loading" class="j3-card-skeleton" aria-hidden="true"><span /><span /><span /></div>
+    <slot v-else />
+    <footer v-if="slots.footer" class="j3-card-footer"><slot name="footer" /></footer>
   </component>
 </template>

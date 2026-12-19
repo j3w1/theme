@@ -290,6 +290,8 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
 | `compact` | `boolean` | No | `false` |
 | `height` | `number \| string` | No | — |
 | `label` | `string` | No | — |
@@ -299,6 +301,7 @@ Import from `@j3w1/ui`.
 | Slot | Props |
 | --- | --- |
 | `header` | — |
+| `actions` | — |
 | `default` | — |
 | `footer` | — |
 
@@ -308,6 +311,8 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
 | `compact` | `boolean` | No | `false` |
 | `href` | `string` | No | — |
 | `loading` | `boolean` | No | `false` |
@@ -316,5 +321,6 @@ Import from `@j3w1/ui`.
 | Slot | Props |
 | --- | --- |
 | `header` | — |
+| `actions` | — |
 | `default` | — |
 | `footer` | — |

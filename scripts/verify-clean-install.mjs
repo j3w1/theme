@@ -283,6 +283,8 @@ export default defineConfig({
       <J3PageHeader title="Shipments" :level="2"><template #leading><J3Icon name="incoming" /></template></J3PageHeader>
       <J3Panel compact :height="80" label="Log" scroll-key="panel-log"><template #header><h2>Log</h2></template><p>Line</p><template #footer><button type="button">Review</button></template></J3Panel>
       <J3Card href="#shipments" :loading="false"><template #header><h3>Shipments</h3></template><p>Open the list</p></J3Card>
+      <J3Panel title="Packing list" description="2 rows"><template #actions><button type="button">Refresh</button></template><p>Labels</p></J3Panel>
+      <J3Card title="Delivery" loading><p>Delivered</p></J3Card>
     </J3Stack>
   </J3Provider>
 </template>
@@ -375,6 +377,10 @@ export const panelProps: J3PanelProps = { compact: true, height: "40vh", label: 
 // @ts-expect-error J3Panel height is a number of pixels or a CSS length.
 export const panelHeight: J3PanelProps = { height: true };
 export const cardProps: J3CardProps = { href: "/shipments", loading: true, compact: false };
+export const titledPanel: J3PanelProps = { title: "Packing list", description: "2 rows" };
+export const titledCard: J3CardProps = { title: "Delivery", description: "Window 14:00" };
+// @ts-expect-error J3Card's title is text.
+export const cardTitle: J3CardProps = { title: 2 };
 // @ts-expect-error J3Card loading is a boolean.
 export const cardLoading: J3CardProps = { loading: "yes" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
