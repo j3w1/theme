@@ -6,6 +6,10 @@
 // in the top layer above it, outside the crop. Both sides run on the visual.mjs clock, and the kit's time prop is
 // the v1.38 time's own datetime, so both show the same elapsed time. Ruling A15: .state-render (.j3-time-ago
 // width: fit-content) and .usage-spec are page layout; the tool places the kit time at the v1.38 time's own point.
+// Ruling A22 dates the tooltip from six days (Nov 10, 04:45 where v1.38 shows Tue 04:45); only the days state's
+// tooltip changes, and the tool compares neither tooltip text nor the top layer outside the crop, so the change shows
+// no difference here and needs no allow entry (an entry that matches nothing fails the run). Both sides read in the
+// visual settings' zone, Asia/Shanghai, so the reader's-zone rule of A22 gives v1.38's labels too.
 const states = n => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-tip-wrap > time.j3-time-ago`;
 const example = n => `#example .usage-spec[data-example=J3RelativeTime] > .j3-cluster > .j3-tip-wrap:nth-child(${n}) > time.j3-time-ago`;
 const kit = "#parity-time > time";
