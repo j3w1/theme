@@ -671,7 +671,7 @@
     border: 0;
     background: none;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 18px var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
   }
   .j3-field > .j3-field-head {
     display: flex;
@@ -714,7 +714,7 @@
     border-radius: 0;
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 18px var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
   }
   .j3-fieldset > .j3-fieldset-legend {
     padding: 0 var(--v5-size-space-4);

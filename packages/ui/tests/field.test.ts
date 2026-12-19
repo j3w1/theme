@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref, type PropType } from "vue";
@@ -182,4 +185,16 @@ it("renders the same ids on the server and hydrates without mismatch warnings", 
   expect(inputs.map(input => input.disabled)).toEqual([false, false, true]);
   app.unmount();
   host.remove();
+});
+
+it("writes every J3Field and J3Fieldset text size and line height in rem (D-056, A16)", () => {
+  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+  const rules = [...css.matchAll(/\n  (\.j3-field[\w-]*[^{]*|[^{\n]*\.j3-fieldset[\w-]*[^{]*)\{([^}]*)\}/g)].map(match => match[2]);
+  expect(rules.length).toBeGreaterThan(0);
+  const text = rules.flatMap(body => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
+  expect(text.length).toBeGreaterThan(0);
+  for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
+  // The 13 px panel text sits on v1.38's 18 px line, here 1.125rem.
+  expect(css.match(/\n  \.j3-field \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.125");
+  expect(css.match(/\n  \.j3-fieldset \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.125");
 });
