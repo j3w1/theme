@@ -32,7 +32,7 @@ const size = computed(() => props.size && props.size > 0 && Number.isFinite(prop
   >
     <img v-if="name === 'j3w1'" :src="markUrl" alt="" />
     <component v-else-if="custom" :is="custom" />
-    <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" class="j3-icon-glyph"
+    <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="j3-icon-glyph"
       stroke-linecap="round" stroke-linejoin="round" focusable="false">
       <path :d="path" />
     </svg>

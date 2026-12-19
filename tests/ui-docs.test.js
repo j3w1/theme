@@ -4,9 +4,12 @@ import { readJson, readText } from "../scripts/lib/fs.mjs";
 
 const manifest = await readJson("theme.json");
 const pkg = await readJson("packages/ui/package.json");
-const names = ["J3Provider", "J3Icon", "J3Button"];
+const names = ["J3Provider", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Button"];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
+  J3Stack: ["--v5-size-gap"], // C0 row 3
+  J3Cluster: ["--v5-size-gap"], // C0 row 4
+  J3Grid: ["--v5-size-gap"], // C0 row 5
   J3Icon: ["--density-icon", "--icon-stroke"], // C0 row 8
   J3Button: ["--mono", "--color-action-primary-bg"], // C1 row 1
 };

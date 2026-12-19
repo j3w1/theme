@@ -2,13 +2,20 @@
 import { computed, type App, type Plugin } from "vue";
 import { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, resolveConfig, selectionKey, vJ3Selectable, type J3Config } from "./config";
 import J3Button from "./components/J3Button.vue";
+import J3Cluster from "./components/J3Cluster.vue";
+import J3Grid from "./components/J3Grid.vue";
 import J3Icon from "./components/J3Icon.vue";
 import J3Provider from "./components/J3Provider.vue";
+import J3Stack from "./components/J3Stack.vue";
 
-export { J3Button, J3Icon, J3Provider };
+export { J3Button, J3Cluster, J3Grid, J3Icon, J3Provider, J3Stack };
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3ButtonProps, J3ButtonVariant } from "./components/J3Button.vue";
 export type { J3ProviderProps } from "./components/J3Provider.vue";
+export type { J3StackProps } from "./components/J3Stack.vue";
+export type { J3ClusterProps } from "./components/J3Cluster.vue";
+export type { J3GridProps } from "./components/J3Grid.vue";
+export type { J3LayoutAlign, J3LayoutJustify } from "./metadata/layout";
 export { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, useJ3Config, useSelectable, vJ3Selectable } from "./config";
 export type { J3Config, J3Motion, J3Selectable, ResolvedJ3Config } from "./config";
 
@@ -16,12 +23,18 @@ export const VERSION = "5.0.0-alpha.0";
 
 export const components: {
   readonly J3Button: typeof J3Button;
+  readonly J3Cluster: typeof J3Cluster;
+  readonly J3Grid: typeof J3Grid;
   readonly J3Icon: typeof J3Icon;
   readonly J3Provider: typeof J3Provider;
+  readonly J3Stack: typeof J3Stack;
 } = {
   J3Button,
+  J3Cluster,
+  J3Grid,
   J3Icon,
   J3Provider,
+  J3Stack,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -45,7 +58,10 @@ declare module "vue" {
   }
   export interface GlobalComponents {
     J3Button: typeof J3Button;
+    J3Cluster: typeof J3Cluster;
+    J3Grid: typeof J3Grid;
     J3Icon: typeof J3Icon;
     J3Provider: typeof J3Provider;
+    J3Stack: typeof J3Stack;
   }
 }

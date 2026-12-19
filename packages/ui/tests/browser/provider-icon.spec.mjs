@@ -57,4 +57,8 @@ test("decorative icons inherit their container colour, density, stroke and expli
   const image = icons.last().locator("img");
   await image.evaluate(el => el.decode());
   await expect(image).toHaveCSS("height", "24px");
+  // The mark keeps its 290 x 318 viewBox ratio with no added side margin.
+  for (const box of [await icons.last().boundingBox(), await image.boundingBox()]) {
+    expect(box.width).toBeCloseTo(24 * 290 / 318, 1);
+  }
 });
