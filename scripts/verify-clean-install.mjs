@@ -212,7 +212,7 @@ export default defineConfig({
   put(
     "src/GlobalUsage.vue",
     `<script setup lang="ts">
-// Uses globally registered components (provider, layouts, scroll area, virtual list, icon, button, key, match, status and thumbnail) and directives without local imports to
+// Uses globally registered components (provider, layouts, scroll area, virtual list, icon, button, key, match, status, thumbnail and tooltip) and directives without local imports to
 // prove GlobalComponents augmentation under vue-tsc with skipLibCheck: false.
 </script>
 
@@ -236,6 +236,7 @@ export default defineConfig({
         <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
       </J3VirtualList>
       <J3Thumbnail src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAADklEQVR42mNYAAUMpDAAKmMeAdTuzdEAAAAASUVORK5CYII=" alt="Receipt" fit="contain" @zoom="(src: string) => src.length" />
+      <J3Tooltip text="Copy the digest" shortcut="C" :open="false"><button type="button">Copy</button></J3Tooltip>
     </J3Stack>
   </J3Provider>
 </template>
@@ -279,7 +280,7 @@ createApp(App).use(J3w1UI).mount("#app");
 
   put(
     "src/public-api.ts",
-    `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3VirtualListProps } from "@j3w1/ui";
+    `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3TooltipProps, J3VirtualListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -303,6 +304,9 @@ export const missingItems: J3VirtualListProps = { itemHeight: 26 };
 export const thumbnailProps: J3ThumbnailProps = { src: "/scan.png", alt: "Scan", fit: "contain", state: "failed" };
 // @ts-expect-error J3Thumbnail fits by cover or contain only.
 export const stretched: J3ThumbnailProps = { src: "/scan.png", fit: "fill" };
+export const tooltipProps: J3TooltipProps = { text: "Copied", shortcut: "C", open: true };
+// @ts-expect-error J3Tooltip text is a string.
+export const richTip: J3TooltipProps = { text: 42 };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

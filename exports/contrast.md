@@ -88,6 +88,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 thumb expanded on canvas (D-052) | — | ui | `color.v5.thumb-expanded` #9e231f | `color.v5.canvas` #000000 | 2.71 | 3 | waived: color.v5.thumb-expanded only shows while the pointer is on or dragging the thumb, which stays visible at rest as color.v5.thumb-indicator and meets the floor there; the expanded colour is a supplementary pointer cue and is never the only channel (D-047 waiver extended by D-052) |
 | v5 pressed key legend on pressed key face (D-053) | — | text | `color.v5.key-legend-pressed` #ff4a3d | `color.v5.canvas` #000000 | 6.30 | 4.5 | pass |
 | v5 lit key edge on canvas (decorative; D-053) | — | ui | `color.v5.key-lit-edge` #801f1a | `color.v5.canvas` #000000 | 2.13 | 3 | waived: 2px decorative structural bottom edge of the opt-in lit keycap; the keycap's own border and legend carry its shape and meaning, so the edge is never the only boundary or channel (D-053) |
+| v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
+| v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 heading on canvas | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 text on canvas | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 7 | pass |
 | v5 muted on canvas | — | text | `color.v5.muted` #d4868b | `color.v5.canvas` #000000 | 7.58 | 4.5 | pass |

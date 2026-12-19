@@ -212,3 +212,18 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `zoom` | `src: string` |
 | `error` | — |
+
+## J3Tooltip
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `shortcut` | `string` | No | — |
+| `open` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |

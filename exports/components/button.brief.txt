@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — button
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-2Www+qaGf80SZ7jPV/TBG7MO6Gstn/M+N3ziULqGEjs=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-7XlZ3C+HAG7Pq4S05Ma8wk6l6AbrZKljk4lcl9PvzHI=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/button.json
 spec: spec/components/button.md  site: https://j3w1.github.io/theme/reference/#c-button
 maturity: stable  priority: R1
