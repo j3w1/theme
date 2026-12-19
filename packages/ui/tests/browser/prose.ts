@@ -1,13 +1,24 @@
 import { createApp, h } from "vue";
-import UI, { J3Prose } from "../../src/index";
+import UI, { J3Prose, J3Stack } from "../../src/index";
 import { HOSTILE, SAMPLE } from "../prose-samples";
 
 // One J3Prose per inventory state (C2 row 7: Standard (68 ch), Compact (cards)), the v1.38 Markdown sample, the parts
 // the sample does not show, and the hostile input. Each sits in its own box so the spec reads it outside any docs layout.
 const zebra = "| Carton | Weight |\n| --- | --- |\n" + Array.from({ length: 6 }, (_, index) => `| C-${index + 1} | ${index + 4} kg |`).join("\n");
 const wide = "| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps in its cell ".repeat(6).trim() + " |";
-const parts = "# Heading one\n\n### Heading three\n\nAfter three.\n\n#### Heading four\n\n##### Heading five\n\n1. First\n2. Second\n\n- [x] Done task\n- [ ] Open task\n\n---\n\nAfter the rule.\n\n" +
+const parts = "# Heading one\n\n### Heading three\n\nAfter three.\n\n#### Heading four\n\n##### Heading five\n\n###### Heading six\n\nAfter six.\n\n1. First\n2. Second\n\n- [x] Done task\n- [ ] Open task\n\n---\n\nAfter the rule.\n\n" +
   ["note", "tip", "success", "error"].map(kind => `> [!${kind}]\n> Body.`).join("\n\n") + "\n\n" + zebra + "\n\n" + wide;
+
+// Compact Markdown: v1.38's held compact rule sets only the root's own text, so paragraphs, list items and quotes keep
+// the reading size while list boxes, callouts and H5 and H6 inherit the root.
+const compactParts = "Paragraph text.\n\n- List item\n\n> Quoted text.\n\n##### Heading five\n\n###### Heading six\n\n> [!note] Callout title\n> Callout body.";
+
+// Ruling A23: J3Prose styles its own Markdown and slotted HTML, never a component placed inside it. A stand-in
+// component root (a page header shape: a j3- root with data-j3-cmp and its own h2 rules) has its stylesheet loaded
+// before the kit's, so an equal-specificity prose rule would win a tie; a real J3Stack holds an h2 and a paragraph.
+const own = document.createElement("style");
+own.textContent = "@layer j3.tokens, j3.base, j3.components; @layer j3.components { .j3-test-header { margin-block: 20px 4px; } .j3-test-header h2 { margin: 0; padding: 0 0 2px; } }";
+document.head.prepend(own);
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "prose";
@@ -19,5 +30,12 @@ createApp(() => [
   box("sample-box", h(J3Prose, { id: "sample", markdown: SAMPLE })),
   box("parts-box", h(J3Prose, { id: "parts", markdown: parts }), "width: 360px"),
   box("slot-box", h(J3Prose, { id: "slot" }, () => [h("h2", "Slot title"), h("p", ["Plain ", h("a", { href: "#slot" }, "slot link"), "."]), h("p", "Second.")])),
+  box("compact-parts-box", h(J3Prose, { id: "compact-parts", compact: true, markdown: compactParts })),
+  box("nested-box", h(J3Prose, { id: "nested" }, () => [
+    h("p", "Before the header."),
+    h("section", { class: "j3-test-header", "data-j3-cmp": "J3PageHeader" }, [h("h2", "Header title"), h("p", "Header lead.")]),
+    h(J3Stack, null, () => [h("h2", "Stack title"), h("p", "Stack text.")]),
+    h("h2", "Prose title"),
+  ])),
   box("hostile-box", h(J3Prose, { id: "hostile", markdown: HOSTILE })),
 ]).use(UI).mount(target);
