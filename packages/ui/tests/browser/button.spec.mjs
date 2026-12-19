@@ -16,25 +16,25 @@ const V138 = {
     rest: { color: C.bright, bg: C.primary, border: C.active, weight: "700", icon: C.heading },
     hover: { color: C.bright, bg: C.primaryHover, border: C.active },
     keyPressed: C.primary, focus: { offset: "1px", border: C.none },
-    disabled: C.hint, disabledHover: C.hint, arc: C.heading, busyHover: C.primary, only: { box: 36, icon: 20, color: C.bright },
+    disabled: C.hint, arc: C.heading, busyHover: C.primary, only: { box: 36, icon: 20, color: C.bright },
   },
   secondary: {
     rest: { color: C.bright, bg: C.canvas, border: C.line, weight: "400", icon: C.heading },
     hover: { color: C.bright, bg: C.hover, border: C.line },
     keyPressed: C.canvas, focus: { offset: "2px", border: C.line },
-    disabled: C.bright, disabledHover: C.rose, arc: C.active, busyHover: C.hover, only: { box: 32, icon: 18, color: C.bright },
+    disabled: C.bright, arc: C.active, busyHover: C.hover, only: { box: 32, icon: 18, color: C.bright },
   },
   tertiary: {
     rest: { color: C.bright, bg: C.none, border: C.none, weight: "400", icon: C.heading },
     hover: { color: C.bright, bg: C.hover, border: C.none },
     keyPressed: C.select, focus: { offset: "2px", border: C.none },
-    disabled: C.rose, disabledHover: C.rose, arc: C.bright, busyHover: C.hover, only: { box: 32, icon: 18, color: C.rose },
+    disabled: C.rose, arc: C.bright, busyHover: C.hover, only: { box: 32, icon: 18, color: C.rose },
   },
   danger: {
     rest: { color: C.danger, bg: C.none, border: C.active, weight: "700", icon: C.danger },
     hover: { color: C.heading, bg: C.hover, border: C.active },
     keyPressed: C.select, focus: { offset: "2px", border: C.active },
-    disabled: C.danger, disabledHover: C.rose, arc: C.danger, busyHover: C.hover, only: { box: 32, icon: 18, color: C.danger },
+    disabled: C.danger, arc: C.danger, busyHover: C.hover, only: { box: 32, icon: 18, color: C.danger },
   },
 };
 const LEVELS = Object.keys(V138);
@@ -54,6 +54,8 @@ const fixture = async (page, { loading = false } = {}) => {
 
 const clicks = (page, id) => page.evaluate(id => window.buttonState.clicks[id] ?? 0, id);
 const rect = locator => locator.evaluate(el => el.getBoundingClientRect().toJSON());
+/** Waits for the element's colour transitions, so a value that must stay unchanged is not read before a change shows. */
+const settled = locator => locator.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
 
 const expectLook = async (button, { color, bg, border }, label) => {
   await expect(button, `${label}: label colour`).toHaveCSS("color", color);
@@ -110,11 +112,11 @@ test("J3Button at rest matches v1.38 for every level: 24 px box, 8 px sides, 11.
 test("J3Button hover and press match v1.38: a mouse press keeps the hover look, a Space press without a pointer fills tertiary and danger", verification({
   component: "j3button", category: "appearance",
   states: ["hover", "pressed"], variants: ["primary", "secondary", "tertiary", "danger"],
-  note: "Chromium (hover: hover) with a real mouse: hover fills (primary #911410, the others the v5 hover fill; danger's label turns heading), the same look while the mouse button is held, and with the pointer away a held Space fills tertiary and danger with the v5 select fill and leaves primary and secondary as at rest; the press activates once on release. Under the pointer a disabled button keeps its fill and frame and, as v1.38's cascade does, its label turns rose (primary keeps the hint colour). Touch presses are not exercised. Not Firefox or WebKit.",
+  note: "Chromium (hover: hover) with a real mouse: hover fills (primary #911410, the others the v5 hover fill; danger's label turns heading), the same look while the mouse button is held, and with the pointer away a held Space fills tertiary and danger with the v5 select fill and leaves primary and secondary as at rest; the press activates once on release. A disabled button keeps its whole disabled look under the pointer (spec button.states, A18 B2): an allowed parity difference from v1.38's cascade, which turns disabled secondary and danger labels rose. Touch presses are not exercised. Not Firefox or WebKit.",
 }), async ({ page }) => {
   const root = await fixture(page);
   for (const level of LEVELS) {
-    const { hover, keyPressed, rest, disabledHover } = V138[level];
+    const { hover, keyPressed, rest, disabled } = V138[level];
     const button = root.locator(`#${level}-rest`);
     await button.hover();
     await expectLook(button, hover, `${level} hover`);
@@ -132,6 +134,7 @@ test("J3Button hover and press match v1.38: a mouse press keeps the hover look, 
     await expect(button).toBeFocused();
     await page.keyboard.down("Space");
     expect(await button.evaluate(el => el.matches(":active:not(:hover)"))).toBe(true);
+    await settled(button);
     await expect(button, `${level} pressed by Space`).toHaveCSS("background-color", keyPressed);
     await expect(button, `${level} pressed by Space`).toHaveCSS("color", rest.color);
     await page.keyboard.up("Space");
@@ -140,7 +143,8 @@ test("J3Button hover and press match v1.38: a mouse press keeps the hover look, 
 
     const off = root.locator(`#${level}-disabled`);
     await off.hover({ force: true });
-    await expect(off, `${level} disabled under the pointer`).toHaveCSS("color", disabledHover);
+    await settled(off);
+    await expect(off, `${level} disabled under the pointer`).toHaveCSS("color", disabled);
     await expect(off, `${level} disabled under the pointer`).toHaveCSS("background-color", C.none);
     await page.mouse.move(0, 0);
   }
@@ -162,6 +166,7 @@ test("J3Button keyboard focus draws v1.38's ring: 1 px solid #e53935 at 2 px, a 
     await focusBefore(page, button);
     await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
+    await settled(button);
     expect(await ring(button), `${level} ring`).toEqual({ visible: true, style: "solid", width: "1px", color: C.active, offset: focus.offset });
     await expect(button, `${level} frame while focused`).toHaveCSS("border-top-color", focus.border);
     await expect(button).toHaveCSS("background-color", rest.bg);
@@ -234,6 +239,7 @@ test("J3Button loading keeps its width, hides its label and turns one 12 px arc 
       .toEqual(["j3-button-turn", "0.65s", "linear", "infinite"]);
     await expect(button).toHaveCSS("background-color", V138[level].rest.bg);
     await button.hover();
+    await settled(button);
     await expect(button, `${level} loading under the pointer`).toHaveCSS("background-color", V138[level].busyHover);
     // A real mouse press at its centre: Playwright's click() would wait for an aria-disabled button to be enabled.
     const box = await rect(button);
@@ -328,6 +334,7 @@ test("J3Button sharing a line with other controls takes v1.38's row look: rose l
     await expect(button, `${id} at rest`).toHaveCSS("color", rest);
     await expect(button.locator(".j3-icon"), `${id} icon`).toHaveCSS("color", rest);
     await button.hover();
+    await settled(button);
     await expect(button, `${id} under the pointer`).toHaveCSS("color", active);
     await expect(button.locator(".j3-icon"), `${id} icon under the pointer`).toHaveCSS("color", active);
     await page.mouse.move(0, 0);
@@ -335,8 +342,10 @@ test("J3Button sharing a line with other controls takes v1.38's row look: rose l
     await focusBefore(page, button);
     await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
+    await settled(button);
     await expect(button, `${id} on keyboard focus`).toHaveCSS("color", id === "row-danger" ? C.danger : active);
     await page.keyboard.down("Space");
+    await settled(button);
     await expect(button, `${id} while Space is held`).toHaveCSS("color", id === "row-danger" ? C.danger : active);
     await page.keyboard.up("Space");
     await page.evaluate(() => document.activeElement?.blur());
@@ -365,6 +374,7 @@ test("J3Button row detection: a row container even when it wraps, buttons side b
   await page.evaluate(() => { window.rowState.peer = false; });
   await expect(root.locator("#shrinks-goes")).toHaveCount(0);
   await expect(root.locator("#shrinks-stays")).not.toHaveAttribute("data-j3-in-row");
+  await settled(root.locator("#shrinks-stays"));
   await expect(root.locator("#shrinks-stays")).toHaveCSS("color", C.bright);
 });
 

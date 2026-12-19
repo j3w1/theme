@@ -160,12 +160,6 @@
     .j3-button--danger:hover:not(:disabled, .j3-button--busy) {
       color: var(--color-v5-heading);
     }
-
-    /* v1.38's cascade turns a disabled label rose under the pointer (v1.38 theme css line 341); primary keeps
-       its hint colour. */
-    .j3-button:not(.j3-button--primary):disabled:hover {
-      color: var(--color-v5-text);
-    }
   }
 
   /* Focus ring (A14): 1 px solid v5 focus red, 2 px outside, on keyboard focus only. A primary's ring sits 1 px out and
