@@ -13,7 +13,6 @@ const status = computed(() => resolveStatus(props));
 const glyph = computed(() => STATUS_GLYPHS[status.value.glyph]);
 const counted = computed(() => props.count != null && Number.isFinite(props.count));
 const number = computed(() => counted.value ? new Intl.NumberFormat(config.value.locale).format(props.count!) : "");
-const plural = computed(() => counted.value && new Intl.PluralRules("en").select(props.count!) === "one" ? "item" : "items");
 </script>
 
 <template>
@@ -29,6 +28,6 @@ const plural = computed(() => counted.value && new Intl.PluralRules("en").select
       </svg>
     </slot>
     <slot>{{ label ?? status.word }}</slot>
-    <b v-if="counted" class="j3-status-count">{{ " " + number }}<span class="j3-status-count-unit">{{ " " + plural }}</span></b>
+    <b v-if="counted" class="j3-status-count">{{ " " + number }}</b>
   </span>
 </template>

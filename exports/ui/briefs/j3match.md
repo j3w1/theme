@@ -6,6 +6,6 @@ Import `J3Match` from `@j3w1/ui`.
 
 The text adds no tab stop.
 
-Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. Whole characters are marked, so an accent or an emoji sequence is never split, and final sigma matches sigma. An empty query, or one that matches nothing, shows the plain text. Assistive technology reads the text in order, announcing each marked part as a mark. Selection follows the provider and defaults to on for content.
+Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. Whole characters are marked, so an accent is never split from its letter and, where the browser provides Intl.Segmenter, an emoji sequence is never split; final sigma matches sigma. An empty query, or one that matches nothing, shows the plain text. The text stays in reading order, with each marked part exposed as a mark. Selection follows the provider and defaults to on for content.
 
 [Example and API](../components/j3match.md) · [JSON contract](../contracts/j3match.json) · [Documentation](https://j3w1.github.io/theme/components/j3match/)

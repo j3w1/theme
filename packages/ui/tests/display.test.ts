@@ -126,12 +126,12 @@ it("renders J3Status as glyph and word in one chip, with presence dots, variants
   expect(wrapper.findAll("i, svg")).toHaveLength(1);
   expect(wrapper.text()).toBe("Busy now");
   await wrapper.setProps({ state: "queued", label: undefined, live: false, size: undefined, variant: "solid", count: 1200 });
-  // The number shows; its noun is in the text for assistive technology, visually hidden.
-  expect(wrapper.get("b.j3-status-count").text()).toBe("1,200 items");
-  expect(wrapper.get("b.j3-status-count .j3-status-count-unit").text()).toBe("items");
+  // The count shows and reads as its number only, with no prohibited name on the <b>.
+  expect(wrapper.get("b.j3-status-count").text()).toBe("1,200");
+  expect(wrapper.get("b.j3-status-count").element.children).toHaveLength(0);
   expect(wrapper.get("b.j3-status-count").attributes("aria-label")).toBeUndefined();
   await wrapper.setProps({ count: 1 });
-  expect(wrapper.get("b.j3-status-count").text()).toBe("1 item");
+  expect(wrapper.get("b.j3-status-count").text()).toBe("1");
   await wrapper.setProps({ count: Number.NaN });
   expect(wrapper.find("b").exists()).toBe(false);
   const slotted = mount(J3Status, { props: { state: "info" }, slots: { default: () => "Read the note", glyph: () => h("span", { class: "custom" }, "◆") } });
@@ -142,7 +142,7 @@ it("renders J3Status as glyph and word in one chip, with presence dots, variants
 
 it("formats the status count in the provider's locale", () => {
   const wrapper = mount(J3Provider, { props: { locale: "de-DE" }, slots: { default: () => h(J3Status, { state: "info", count: 1200 }) } });
-  expect(wrapper.get("b.j3-status-count").text()).toBe("1.200 items");
+  expect(wrapper.get("b.j3-status-count").text()).toBe("1.200");
 });
 
 it("renders the display parts on the server and hydrates without mismatch warnings", async () => {
@@ -153,7 +153,7 @@ it("renders the display parts on the server and hydrates without mismatch warnin
   ]);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(html).toMatch(/<kbd class="j3-kbd" data-j3-cmp="J3Kbd" data-j3-selectable="false">(<!--\[-->)?Ctrl(<!--\]-->)?<\/kbd>/);
-  expect(html).toContain('<b class="j3-status-count"> 3<span class="j3-status-count-unit"> items</span></b>');
+  expect(html).toContain('<b class="j3-status-count"> 3</b>');
   expect(html).toContain('<mark class="j3-match">Café</mark>');
   expect(html).toContain("j3-status-presence--online");
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
