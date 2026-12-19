@@ -475,28 +475,38 @@
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-status--live > :is(.j3-status-presence, .j3-status-glyph) { animation: none; }
 }
 
-/* J3Thumbnail: a 72 px wide 4:3 image preview that opens the image when pressed (the documents viewers rule).
-   Fallback boxes (empty, failed, loading) are 100 px wide with 11 px muted centred text. */
+/* J3Thumbnail: an image preview that opens the image when pressed (the documents viewers rule), as v1.38's final
+   cascade draws it (A15, census v5 row 91): 160 px wide but never wider than its container, 4:3, on the canvas in a
+   1 px line border with square corners. Fallback boxes (empty, failed, loading) stay 100 px wide at 4:3 in the 1 px
+   edge border with no fill, and 11 px muted centred text. */
 @layer j3.components {
   .j3-thumbnail {
     display: inline-grid;
     place-items: center;
     box-sizing: border-box;
-    width: 72px;
+    width: 160px;
     height: auto;
     aspect-ratio: 4 / 3;
     margin: 0;
     padding: 0;
     overflow: hidden;
-    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 0;
-    background: none;
+    background: var(--color-v5-canvas);
     color: inherit;
     vertical-align: middle;
     appearance: none;
     transition: border-color var(--v5-motion-quick);
   }
-  button.j3-thumbnail { max-width: 100%; cursor: pointer; outline: 0; }
+  /* The image button sets v1.38's type (mono, 13 / 18 px) rather than the browser's button font; fallbacks set their own. */
+  button.j3-thumbnail {
+    max-width: 100%;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    line-height: var(--font-line-height-ui-md);
+    cursor: pointer;
+    outline: 0;
+  }
   .j3-thumbnail .j3-thumbnail-image { display: block; width: 100%; height: 100%; object-fit: cover; }
   .j3-thumbnail--contain .j3-thumbnail-image { object-fit: contain; }
   @media (hover: hover) {
@@ -515,6 +525,8 @@
   }
   .j3-thumbnail--fallback {
     width: 100px;
+    border-color: var(--color-v5-edge);
+    background: none;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
     line-height: 16px;
