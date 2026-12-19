@@ -96,6 +96,27 @@ it.each([["J3TextField", J3TextField], ["J3Textarea", J3Textarea]] as const)("%s
   expect(control.attributes("disabled")).toBeUndefined();
 });
 
+it("Only the first field control under a J3Field takes its wiring; a second keeps its own id, label and error", async () => {
+  const wrapper = mount(J3Field, {
+    props: { label: "Release tag", hint: "Pushed with the release.", error: "Tag taken.", required: true },
+    slots: { default: () => [h(J3TextField, { modelValue: "v5.0.0" }), h(J3Textarea, { modelValue: "", label: "Notes", error: "Write one line." })] },
+  });
+  const fieldLabel = wrapper.get(".j3-field-head label");
+  const [first, second] = [wrapper.get("input"), wrapper.get("textarea")];
+  expect(first.attributes("id")).toBe(fieldLabel.attributes("for"));
+  expect(first.attributes("aria-describedby")).toBeTruthy();
+  expect(first.attributes("aria-invalid")).toBe("true");
+  expect(first.attributes("required")).toBeDefined();
+  expect(wrapper.find(".j3-text-field-label").exists()).toBe(false);
+  const own = second.attributes("id")!;
+  expect(own).not.toBe(first.attributes("id"));
+  expect(wrapper.get(".j3-textarea-label").attributes("for")).toBe(own);
+  expect(second.attributes("aria-describedby")).toBe(`${own}-error`);
+  expect(second.attributes("aria-invalid")).toBe("true");
+  expect(second.attributes("required")).toBeUndefined();
+  expect(wrapper.findAll(`[id="${first.attributes("id")}"]`)).toHaveLength(1);
+});
+
 it.each([["J3TextField", J3TextField], ["J3Textarea", J3Textarea]] as const)("%s inside an invalid J3Field and a disabled J3Fieldset is invalid and disabled", async (_name, component) => {
   const error = ref("Write one line.");
   const wrapper = mount(defineComponent(() => () => h(J3Fieldset, { legend: "Release", disabled: true }, () =>
