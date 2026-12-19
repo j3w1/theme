@@ -1204,7 +1204,7 @@ pairs are in `spec/contrast.json`, the second with a waiver naming
 **Why.** j3w1 chose the darker thumb (D55: "the scrollbar thumb turns darker
 on hover, to #9e231f") and approved v1.38 as the final look (decision 236).
 The frozen v1.38 build draws the thumb with these roles: `dist/theme.css`
-line 377 (`.thumb::before`, `--thumb-indicator`) and line 382
+line 378 (`.thumb::before`, `--thumb-indicator`) and line 383
 (`.expanded .thumb::before`, `--thumb-expanded`), and the frozen spec v2 line
 162 lists `#9e231f` as an approved exception. The 4.x scrollbar files cannot
 be removed at D2 until the v5 roles have their own contrast pairs and waiver.
