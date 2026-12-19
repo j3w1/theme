@@ -6,10 +6,27 @@ import { UI_RULES } from "./ui-rules.mjs";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 import { buttonMetadata } from "../../packages/ui/src/metadata/button.ts";
 import { iconMetadata } from "../../packages/ui/src/metadata/icon.ts";
+import { clusterMetadata, gridMetadata, stackMetadata } from "../../packages/ui/src/metadata/layout.ts";
 import { providerMetadata } from "../../packages/ui/src/metadata/provider.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
+const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
 const records = [
+  {
+    name: "J3Stack", ...stackMetadata,
+    keyboard: layoutKeyboard,
+    accessibility: "Arranges children in one column without adding a role or landmark. Reading and focus order follow the source. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Cluster", ...clusterMetadata,
+    keyboard: layoutKeyboard,
+    accessibility: "Arranges children in a wrapping row without adding a role or landmark. Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Grid", ...gridMetadata,
+    keyboard: layoutKeyboard,
+    accessibility: "Arranges children in equal columns without adding a role or landmark. Reading and focus order follow the source. Columns take a count or a template; min makes as many columns of at least that many pixels as fit. Cells may shrink below their content width. The gap defaults to v5.size.gap. Selection follows the provider and defaults to on for content.",
+  },
   {
     name: "J3Icon", ...iconMetadata,
     keyboard: "The decorative icon adds no tab stop. Put the accessible name on the control.",

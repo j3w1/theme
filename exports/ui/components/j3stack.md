@@ -1,0 +1,49 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Stack
+
+Theme 4.0.0 · Layout > Arrange
+
+[Documentation](https://j3w1.github.io/theme/components/j3stack/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3Stack } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Stack>
+    <p>Shipment 4471 cleared customs.</p>
+    <p>Pickup is booked for Friday.</p>
+    <J3Button>Open shipment</J3Button>
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The layout adds no tab stop. Its children keep their own keyboard behavior and source order.
+
+## Accessibility
+
+Arranges children in one column without adding a role or landmark. Reading and focus order follow the source. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `gap` | `number` | No | — |
+| `align` | `"start" \| "center" \| "end" \| "stretch" \| "baseline"` | No | — |
+| `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | No | — |
+| `padding` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## Tokens
+
+- `--v5-size-gap`

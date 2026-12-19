@@ -59,6 +59,9 @@ function applySelection(el: HTMLElement, { value }: DirectiveBinding<J3Selectabl
 }
 
 export const vJ3Selectable: ObjectDirective<HTMLElement, J3Selectable> = {
+  // Vue skips its hydration prop check on elements whose directives have a created
+  // hook, so the class added by getSSRProps does not warn when the element has its own.
+  created() {},
   mounted: applySelection,
   updated: applySelection,
   getSSRProps({ value }) { return { class: "j3-selectable", "data-j3-selectable": String(value ?? true) }; },

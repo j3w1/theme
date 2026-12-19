@@ -43,8 +43,15 @@ test("published Vue examples type-check against UI source and reject invalid pro
     '</script>',
     '<template><J3Provider data-j3-unknown="example" /></template>',
   ].join("\n"));
+  await writeFile(join(root, "InvalidLayout.vue"), [
+    '<script setup lang="ts">',
+    'import { J3Cluster } from "@j3w1/ui";',
+    '</script>',
+    '<template><J3Cluster justify="between" /></template>',
+  ].join("\n"));
   const invalid = check();
   assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stdout, /InvalidLayout\.vue.*TS2322.*between/);
   assert.match(invalid.stdout, /UnknownMarker\.vue.*TS2353.*dataJ3Unknown/);
   assert.match(invalid.stdout, /Invalid\.vue.*TS2322.*unknown/);
 });

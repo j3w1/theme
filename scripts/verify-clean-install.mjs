@@ -212,15 +212,21 @@ export default defineConfig({
   put(
     "src/GlobalUsage.vue",
     `<script setup lang="ts">
-// Uses globally registered J3Provider and J3Button without local imports to
+// Uses globally registered components (provider, layouts, icon and button) without local imports to
 // prove GlobalComponents augmentation under vue-tsc with skipLibCheck: false.
 </script>
 
 <template>
   <J3Provider time-zone="America/Lima">
-    <J3Icon name="incoming" brand :size="18" />
-    <code v-j3-selectable="'all'">123</code>
-    <J3Button variant="secondary">Global</J3Button>
+    <J3Stack :gap="4">
+      <J3Cluster justify="end">
+        <J3Icon name="incoming" brand :size="18" />
+        <code v-j3-selectable="'all'">123</code>
+      </J3Cluster>
+      <J3Grid :min="160" :selectable="false">
+        <J3Button variant="secondary">Global</J3Button>
+      </J3Grid>
+    </J3Stack>
   </J3Provider>
 </template>
 `,
@@ -263,7 +269,7 @@ createApp(App).use(J3w1UI).mount("#app");
 
   put(
     "src/public-api.ts",
-    `import type { J3Button, J3IconProps, J3Provider, J3ProviderProps } from "@j3w1/ui";
+    `import type { J3Button, J3GridProps, J3IconProps, J3LayoutJustify, J3Provider, J3ProviderProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -273,6 +279,9 @@ declare module "@j3w1/ui" {
 
 export const augmentedProps: J3ProviderProps = { fixtureExtension: "consumer" };
 export const iconProps: J3IconProps = { name: "save", brand: true };
+export const gridProps: J3GridProps = { columns: "200px 1fr", min: 160, justify: "space-between" };
+// @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
+export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
 export const removedTone: J3IconProps = { name: "save", tone: "active" };
 

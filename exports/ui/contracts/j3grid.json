@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3grid",
+    "name": "J3Grid",
+    "import": "@j3w1/ui",
+    "group": "Layout > Arrange",
+    "props": {
+      "gap": {
+        "type": "number",
+        "required": false
+      },
+      "align": {
+        "type": "\"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\"",
+        "required": false
+      },
+      "justify": {
+        "type": "\"start\" | \"center\" | \"end\" | \"space-between\" | \"space-around\" | \"space-evenly\"",
+        "required": false
+      },
+      "padding": {
+        "type": "number",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      },
+      "columns": {
+        "type": "number | string",
+        "required": false,
+        "default": 2
+      },
+      "min": {
+        "type": "number",
+        "required": false
+      }
+    },
+    "slots": {
+      "default": {
+        "props": []
+      }
+    },
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--v5-size-gap"
+    ],
+    "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
+    "accessibility": "Arranges children in equal columns without adding a role or landmark. Reading and focus order follow the source. Columns take a count or a template; min makes as many columns of at least that many pixels as fit. Cells may shrink below their content width. The gap defaults to v5.size.gap. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3grid/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3grid.md"
+  }
+}
