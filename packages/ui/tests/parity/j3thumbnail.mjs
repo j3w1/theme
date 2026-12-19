@@ -94,5 +94,39 @@ export default {
         "w412-dpr2-s2": { v138Size: "336x256", kitSize: "336x256", kitSha256: "88232b5ce851cd730948de5643b4f9ac0c0d455c9163f6599d7af9621240ea84" },
       },
     },
+    { ruling: "A20 B5: on a coarse pointer v1.38's hit-area rule (mobile.css:243) makes the root 120.5 px tall; the kit keeps the exact 4:3 box (j3w1 rule 223), so the bottom edge's row differs", touch: true, part: "root", property: "height", v138: 120.5, kit: 120 },
+    {
+      ruling: "A20 B5: on a coarse pointer v1.38's hit-area rule (mobile.css:243) makes the root 120.5 px tall; the kit keeps the exact 4:3 box (j3w1 rule 223), so the bottom edge's row differs",
+      state: "rest",
+      touch: true,
+      pixels: {
+        "w412-touch-dpr1.25-s1": { v138Size: "210x160", kitSize: "210x160", kitSha256: "532af88d64647a631f27e0bb8f354eaea411f0af85e96874976ec742cedc3054", changed: 197 },
+        "w412-touch-dpr1.25-s2": { v138Size: "210x160", kitSize: "210x160", kitSha256: "2e447e93032c684c05849ec869219ed61aa47580ca1ca926346b6c78fe0494e9", changed: 394 },
+        "w412-touch-dpr1.5-s0.8": { v138Size: "252x192", kitSize: "252x192", kitSha256: "5bd00a2e29f4edf9c884a5f5d42dfce1fb8f9fe516756448b501b579497e4def", changed: 237 },
+        "w412-touch-dpr1.5-s2": { v138Size: "252x192", kitSize: "252x192", kitSha256: "f2081eb6496da75ccf8776df9febcc9860cfd4ce1189c13460e0adc76b88f220", changed: 237 },
+      },
+    },
+    {
+      ruling: "A20 B5: on a coarse pointer v1.38's hit-area rule (mobile.css:243) makes the root 120.5 px tall; the kit keeps the exact 4:3 box (j3w1 rule 223), so the bottom edge's row differs",
+      state: "hover",
+      touch: true,
+      pixels: {
+        "w412-touch-dpr1.25-s1": { v138Size: "210x160", kitSize: "210x160", kitSha256: "532af88d64647a631f27e0bb8f354eaea411f0af85e96874976ec742cedc3054", changed: 197 },
+        "w412-touch-dpr1.25-s2": { v138Size: "210x160", kitSize: "210x160", kitSha256: "2e447e93032c684c05849ec869219ed61aa47580ca1ca926346b6c78fe0494e9", changed: 394 },
+        "w412-touch-dpr1.5-s0.8": { v138Size: "252x192", kitSize: "252x192", kitSha256: "5bd00a2e29f4edf9c884a5f5d42dfce1fb8f9fe516756448b501b579497e4def", changed: 237 },
+        "w412-touch-dpr1.5-s2": { v138Size: "252x192", kitSize: "252x192", kitSha256: "f2081eb6496da75ccf8776df9febcc9860cfd4ce1189c13460e0adc76b88f220", changed: 237 },
+      },
+    },
+    {
+      ruling: "A20 B5: on a coarse pointer v1.38's hit-area rule (mobile.css:243) makes the root 120.5 px tall; the kit keeps the exact 4:3 box (j3w1 rule 223), so the bottom edge's row differs",
+      state: "focus",
+      touch: true,
+      pixels: {
+        "w412-touch-dpr1.25-s1": { v138Size: "210x160", kitSize: "210x160", kitSha256: "4d8c574c55a2f95791e901d8d1474f7059e3a2f437125b44bec798a15d2f14a7", changed: 197 },
+        "w412-touch-dpr1.25-s2": { v138Size: "210x160", kitSize: "210x160", kitSha256: "7579ebdf6dd3d72d1f3bb276cd4f23ff35aa347f39be7a13999a02d9c82529b6", changed: 394 },
+        "w412-touch-dpr1.5-s0.8": { v138Size: "252x192", kitSize: "252x192", kitSha256: "b419e57df2396462ff512e6d05d984348a3d8408495a5690af954c22d04c1978", changed: 237 },
+        "w412-touch-dpr1.5-s2": { v138Size: "252x192", kitSize: "252x192", kitSha256: "828d3012464379a22d2329a54b981302adf88d66dbe1cd261c500113c76dd8e3", changed: 237 },
+      },
+    },
   ],
 };
