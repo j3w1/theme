@@ -901,7 +901,7 @@
     align-items: center;
     min-height: 28px;
     padding: var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-12);
-    background: var(--color-v5-hover);
+    background: var(--color-v5-strip);
     color: var(--color-v5-subtle);
     font-size: 0.75rem;
     line-height: 1.125rem;

@@ -1,6 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Prose, J3Provider } from "../src/index";
 import { safeUrl } from "../src/primitives/url";
@@ -184,4 +187,13 @@ it("renders on the server without window and hydrates without mismatch warnings"
   for (const prose of host.querySelectorAll(".j3-prose")) assertInert(prose);
   app.unmount();
   host.remove();
+});
+
+it("J3Prose draws the fenced-code title bar on the D-060 strip role, never the pointer hover role (A17)", () => {
+  const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const from = css.indexOf(".j3-prose .j3-prose-code-bar {");
+  expect(from).toBeGreaterThan(-1);
+  const rule = css.slice(from, css.indexOf("}", from));
+  expect(rule).toContain("background: var(--color-v5-strip);");
+  expect(rule).not.toContain("--color-v5-hover");
 });
