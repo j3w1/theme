@@ -1,5 +1,5 @@
 import { onMounted, shallowRef, watch, type Ref } from "vue";
-import { useOverlay } from "./interaction";
+import { returnFocus, useOverlay } from "./interaction";
 
 /*
  * The anchored popup: the placement shared by J3Popover and, later, the pickers and J3HoverCard.
@@ -16,7 +16,10 @@ import { useOverlay } from "./interaction";
  * - either way the panel aligns to the anchor's left edge, shifts to stay 6 px inside the visible
  *   viewport, is at least as wide as the anchor and at most 320 px (less those margins), flips above
  *   when below is too short and above has more room, and is never taller than the room on its side;
- * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join.
+ * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join. Its dim is a scrim: a transparent
+ *   popover child of the panel marked data-j3-scrim, shown just before it, so in the top layer it lies under the
+ *   panel and over the whole page. A press on the dim lands on the scrim, not the page: its pointerdown is
+ *   prevented, and its own click closes the sheet (so a slow tap ends on it too) and returns focus to the anchor.
  *
  * It follows scroll (inside open shadow roots too), resize, the visual viewport and size changes of the panel and the
  * anchor. While anchored, not as a sheet, it calls close when the anchor leaves the screen or when the browser's
@@ -200,6 +203,9 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     const head = headOf(trigger.value);
     anchor.value = head;
     framed = isFramedTrigger(head);
+    // Shown first, so the panel lies above it. Its events pass through the panel, so useOverlay counts them inside.
+    const scrim = el.querySelector<HTMLElement>(":scope > [data-j3-scrim]");
+    scrim?.showPopover?.();
     el.showPopover?.();
     position();
     const sources = [window, window.visualViewport].filter(Boolean) as EventTarget[];
@@ -222,8 +228,21 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
       visibility.unobserve(head);
       visibility.observe(head);
     };
+    const press = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const dismiss = (event: Event) => {
+      event.stopPropagation();
+      end();
+      returnFocus(head);
+    };
+    scrim?.addEventListener("pointerdown", press);
+    scrim?.addEventListener("click", dismiss);
     if (focus && open.value) popupFocus(el);
     cleanup(() => {
+      scrim?.removeEventListener("pointerdown", press);
+      scrim?.removeEventListener("click", dismiss);
       unjoin();
       observer?.disconnect();
       visibility?.disconnect();

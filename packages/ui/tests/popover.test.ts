@@ -379,6 +379,39 @@ it("on a coarse pointer is a bottom sheet with no join, and leaves an input unfo
   expect(document.activeElement).toBe(panel);
 });
 
+it("as a sheet shows a hidden scrim just under the panel, which takes the dim's press and closes it on its own click", async () => {
+  coarse = true;
+  const shown: Element[] = [];
+  Object.assign(HTMLElement.prototype, { showPopover(this: HTMLElement) { open.add(this); shown.push(this); } });
+  const wrapper = mountPopover();
+  const button = wrapper.get("button.j3-button");
+  await button.trigger("click");
+  await nextTick();
+  const panel = panelOf()!;
+  const scrim = panel.querySelector<HTMLElement>(":scope > .j3-popover-scrim")!;
+  expect(scrim.getAttribute("popover")).toBe("manual");
+  expect(scrim.getAttribute("aria-hidden")).toBe("true");
+  expect(scrim.hasAttribute("data-j3-scrim")).toBe(true);
+  expect(scrim.childNodes.length).toBe(0);
+  // Shown first, so the panel lies above it in the top layer.
+  expect(shown).toEqual([scrim, panel]);
+  expect(document.activeElement).toBe(panel.querySelector("button.done"));
+  // Its press neither moves focus nor bubbles; only its click closes, and focus goes back to the trigger.
+  const heard: string[] = [];
+  panel.addEventListener("pointerdown", () => heard.push("pointerdown"));
+  panel.addEventListener("click", () => heard.push("click"));
+  const down = new Event("pointerdown", { bubbles: true, cancelable: true });
+  scrim.dispatchEvent(down);
+  expect(down.defaultPrevented).toBe(true);
+  await nextTick();
+  expect(wrapper.emitted("update:open")).toEqual([[true]]);
+  scrim.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  await nextTick();
+  expect(heard).toEqual([]);
+  expect(wrapper.emitted("update:open")).toEqual([[true], [false]]);
+  expect(document.activeElement).toBe(button.element);
+});
+
 it("follows the provider's selection on the panel", async () => {
   const off = mount(J3Provider, { props: { selectable: false }, slots: { default: () => h(J3Popover, { label: "Hint", open: true }, () => "Text") } });
   await nextTick();

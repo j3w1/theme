@@ -48,6 +48,8 @@ function close() {
 
 // Vue's DOM types predate the popover attribute.
 const manual: Record<string, string> = { popover: "manual" };
+// The sheet's scrim, which usePopup finds by its marker and shows just under the panel.
+const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
 </script>
 
 <template>
@@ -72,6 +74,7 @@ const manual: Record<string, string> = { popover: "manual" };
         :data-j3-selectable="String(selectable)"
       >
         <J3ScrollArea :label="label || 'Details'"><slot :close="close" /></J3ScrollArea>
+        <div v-bind="scrim" class="j3-popover-scrim" aria-hidden="true" />
       </div>
     </Transition>
   </div>

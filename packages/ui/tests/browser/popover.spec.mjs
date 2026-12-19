@@ -37,6 +37,41 @@ const leave = (panel) => panel.evaluate(async el => {
   for (let frame = 0; frame < 3; frame += 1) await new Promise(resolve => requestAnimationFrame(resolve));
   return { ...leaving, connected: el.isConnected };
 });
+// Controls on the page under the sheet's dim, at the top left, each recording every press, focus, click and value
+// change that reaches it.
+const underlay = page => page.evaluate(() => {
+  const row = document.body.appendChild(document.createElement("div"));
+  row.style.cssText = "position: fixed; top: 10px; left: 10px; display: flex; gap: 12px";
+  row.innerHTML = '<button type="button" id="under-button">Under</button><input id="under-text" aria-label="Under text" style="width: 80px"><input type="range" id="under-range" aria-label="Under range" min="0" max="100" value="50" style="width: 120px">';
+  window.underEvents = [];
+  for (const el of row.children) {
+    for (const type of ["pointerdown", "touchstart", "mousedown", "focus", "click", "input", "change"]) el.addEventListener(type, () => window.underEvents.push(`${el.id} ${type}`));
+  }
+  // Where focus goes during a press: the trigger, or anything else by its id or class.
+  window.focusMoves = [];
+  document.addEventListener("focusin", event => window.focusMoves.push(event.target.closest(".j3-popover-trigger") ? "trigger" : event.target.id || event.target.className), true);
+});
+// A point a quarter of the way across an element: on a range input that is a value other than its 50.
+const pointOn = (page, selector) => page.evaluate(selector => {
+  const { left, top, width, height } = document.querySelector(selector).getBoundingClientRect();
+  return { x: left + width / 4, y: top + height / 2 };
+}, selector);
+// A real touch through CDP: down, held for hold ms, then up, as a finger that rests on the glass.
+const touch = async (page, { x, y }, hold) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  await page.waitForTimeout(hold);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+};
+// After a press on the dim the sheet has closed and nothing under it heard anything, even once a late click would
+// have arrived.
+const nothingUnder = async (page, trigger) => {
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.underEvents)).toEqual([]);
+  expect(await page.locator("#under-range").inputValue()).toBe("50");
+  await expect(trigger).toBeFocused();
+};
 /** The update:open values a tracked fixture popover has emitted, in order. */
 const emitsOf = (page, id) => page.evaluate(id => window.popoverEmits.filter(([source]) => source === id).map(([, value]) => value), id);
 // Settles the 100 ms rise before measuring.
@@ -590,5 +625,149 @@ test.describe("touch", () => {
     await page.touchscreen.tap(10, 10);
     await expect(panel).toHaveCount(0);
     expect(await emitsOf(page, "look")).toEqual([true, false]);
+  });
+
+  test("A press on the sheet's dim closes it and reaches nothing underneath, quick or held past the leave fade", verification({
+    component: "j3popover", category: "keyboard",
+    states: ["open-trigger", "closed-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile) with real CDP touches on the dim over a button, a text input and a range input: a quick tap, a touch held 300 ms (past the 140 ms v5.motion-regular leave fade) and a tap 30 ms into the entrance each close the sheet, emitting update:open false once, and none of the controls gets a pointerdown, touchstart, mousedown, focus, click, input or change; the range keeps its value; focus stays in the sheet through the press and then returns to the trigger. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await underlay(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    const expected = [];
+    for (const selector of ["#under-button", "#under-text", "#under-range"]) {
+      for (const hold of [0, 300]) {
+        await trigger.tap();
+        await expect.poll(() => isOpen(panel)).toBe(true);
+        await settle(page);
+        expected.push(true);
+        await page.evaluate(() => { window.focusMoves = []; });
+        await touch(page, await pointOn(page, selector), hold);
+        await expect(panel).toHaveCount(0);
+        expected.push(false);
+        expect(await emitsOf(page, "look")).toEqual(expected);
+        await nothingUnder(page, trigger);
+        // Focus stays in the sheet through the press, then goes straight back to the trigger.
+        expect(await page.evaluate(() => window.focusMoves)).toEqual(["trigger"]);
+      }
+    }
+    // During the entrance the dim already takes the press.
+    await trigger.tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await page.waitForTimeout(30);
+    await touch(page, await pointOn(page, "#under-button"), 0);
+    await expect(panel).toHaveCount(0);
+    expect(await emitsOf(page, "look")).toEqual([...expected, true, false]);
+    await nothingUnder(page, trigger);
+  });
+
+  test("A press on the sheet's own frame or padding leaves it open", verification({
+    component: "j3popover", category: "keyboard",
+    states: ["open-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile) with 60 ms CDP touches on the sheet's top frame, its top padding, its bottom padding and its left padding: each lands on the panel, so the sheet stays open and emits nothing more. Not a real device or notched screen.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    await trigger.tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    const box = await rect(panel);
+    const middle = box.left + box.width / 2;
+    for (const point of [
+      { x: middle, y: box.top + 0.5 },
+      { x: middle, y: box.top + 4 },
+      { x: middle, y: box.bottom - 4 },
+      { x: box.left + 4, y: box.top + 4 },
+    ]) {
+      expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.className, point)).toContain("j3-popover-panel");
+      await touch(page, point, 60);
+    }
+    await stillOpen(page, trigger, panel);
+    expect(await emitsOf(page, "look")).toEqual([true]);
+  });
+
+  test("A nested sheet's dim closes only that sheet, and the parent's content under it hears nothing", verification({
+    component: "j3popover", category: "keyboard",
+    states: ["open-trigger"], variants: ["sheet", "nested"],
+    note: "Chromium mobile emulation (hasTouch, isMobile): a sheet opened from inside another sheet's panel (DOM-nested). A 60 ms CDP touch on the inner sheet's dim, over the outer sheet's text, closes the inner sheet and returns focus to its trigger; the outer sheet stays open, and neither its text nor its panel (which holds the inner sheet) gets a pointerdown or click. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const outer = panelOf(root, "outer");
+    await triggerOf(root, "outer").tap();
+    await expect.poll(() => isOpen(outer)).toBe(true);
+    await settle(page);
+    const innerTrigger = root.locator("#inner > .j3-popover-trigger button");
+    await innerTrigger.tap();
+    const inner = root.locator("#inner > .j3-popover-panel");
+    await expect.poll(() => isOpen(inner)).toBe(true);
+    await settle(page);
+    const text = root.locator("#outer-text");
+    await text.evaluate(el => {
+      window.outerTextEvents = [];
+      for (const type of ["pointerdown", "click"]) el.addEventListener(type, () => window.outerTextEvents.push(type));
+    });
+    // The outer panel holds the inner sheet in the DOM, so it would hear the inner dim's press bubble up.
+    await outer.evaluate(el => {
+      window.outerPanelEvents = [];
+      for (const type of ["pointerdown", "click"]) el.addEventListener(type, () => window.outerPanelEvents.push(type));
+    });
+    await touch(page, await pointOn(page, "#outer-text"), 60);
+    await expect(inner).toHaveCount(0);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.outerTextEvents)).toEqual([]);
+    expect(await page.evaluate(() => window.outerPanelEvents)).toEqual([]);
+    await expect(innerTrigger).toBeFocused();
+    await expect(triggerOf(root, "outer")).toHaveAttribute("aria-expanded", "true");
+    expect(await isOpen(outer)).toBe(true);
+    expect(await outer.evaluate(el => el.classList.contains("j3-popover-leave-active"))).toBe(false);
+  });
+
+  test("A modal dialog opened above the sheet takes its own presses", verification({
+    component: "j3popover", category: "keyboard",
+    states: ["open-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile): with the sheet open, a modal dialog is shown above it (as a confirm service renders one outside the sheet). A 60 ms CDP touch on the dialog's button gives that button its pointerdown and its click. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const panel = panelOf(root, "look");
+    await triggerOf(root, "look").tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    await page.evaluate(() => {
+      const dialog = document.body.appendChild(document.createElement("dialog"));
+      dialog.innerHTML = '<button type="button" id="dialog-ok">OK</button>';
+      window.dialogEvents = [];
+      for (const type of ["pointerdown", "click"]) dialog.firstChild.addEventListener(type, () => window.dialogEvents.push(type));
+      dialog.showModal();
+    });
+    await touch(page, await pointOn(page, "#dialog-ok"), 60);
+    await expect.poll(() => page.evaluate(() => window.dialogEvents)).toEqual(["pointerdown", "click"]);
+  });
+});
+
+test.describe("touch under reduced motion", () => {
+  test.use({ hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  test("Under reduced motion a 60 ms tap on the sheet's dim closes it and reaches nothing underneath", verification({
+    component: "j3popover", category: "motion",
+    states: ["open-trigger", "closed-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile) with prefers-reduced-motion: reduce, where the sheet goes at once: a 60 ms CDP touch on the dim over a button, a text input and a range input closes the sheet, emitting update:open false once, and none of the controls gets a pointerdown, touchstart, mousedown, focus, click, input or change; the range keeps its value; focus returns to the trigger. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await underlay(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    const expected = [];
+    for (const selector of ["#under-button", "#under-text", "#under-range"]) {
+      await trigger.tap();
+      await expect.poll(() => isOpen(panel)).toBe(true);
+      expected.push(true);
+      await touch(page, await pointOn(page, selector), 60);
+      await expect(panel).toHaveCount(0);
+      expected.push(false);
+      expect(await emitsOf(page, "look")).toEqual(expected);
+      await nothingUnder(page, trigger);
+    }
   });
 });
