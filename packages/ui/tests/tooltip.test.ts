@@ -124,6 +124,24 @@ it("hides on Escape, and open holds it shown through blur and leave until it tur
   expect(open.size).toBe(0);
 });
 
+it("Escape pressed during the hover delay cancels the pending show without spending the key", async () => {
+  vi.useFakeTimers();
+  const wrapper = mountTip();
+  await wrapper.trigger("pointerenter", { pointerType: "mouse" });
+  vi.advanceTimersByTime(TOOLTIP_DELAY - 100);
+  const key = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  document.body.dispatchEvent(key);
+  expect(key.defaultPrevented).toBe(false);
+  vi.advanceTimersByTime(TOOLTIP_DELAY);
+  expect(open.size).toBe(0);
+  // Hovering again starts a fresh delay that shows it.
+  await wrapper.trigger("pointerleave");
+  await wrapper.trigger("pointerenter", { pointerType: "mouse" });
+  vi.advanceTimersByTime(TOOLTIP_DELAY);
+  expect(open.size).toBe(1);
+  wrapper.unmount();
+});
+
 it("a hover timer still pending when the tooltip unmounts never shows it", async () => {
   vi.useFakeTimers();
   const wrapper = mountTip();

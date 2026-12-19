@@ -13,6 +13,24 @@ const emits: [string, boolean][] = [];
 (window as unknown as { popoverEmits: typeof emits }).popoverEmits = emits;
 const tracked = (id: string) => ({ id, "onUpdate:open": (value: boolean) => emits.push([id, value]) });
 
+// A switchable pointer: null follows the browser; true or false forces (pointer: coarse), as when a tablet's
+// keyboard cover is attached or removed while a popover is open.
+const switchable = window as unknown as { forceCoarse: boolean | null };
+switchable.forceCoarse = null;
+const nativeMatch = window.matchMedia.bind(window);
+window.matchMedia = ((query: string) => query === "(pointer: coarse)" && switchable.forceCoarse !== null
+  ? { matches: switchable.forceCoarse, media: query, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList
+  : nativeMatch(query)) as typeof window.matchMedia;
+
+// A scroll box inside a shadow root, with the popover slotted into it from the light DOM. Its scroll events stay
+// inside the shadow tree.
+customElements.define("j3-shadow-box", class extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" }).innerHTML = '<div id="inner" style="height: 120px; width: 260px; overflow: auto; border: 1px solid"><div style="height: 30px"></div><slot></slot><div style="height: 600px"></div></div>';
+  }
+});
+
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "popovers";
 target.style.cssText = "margin: 0; padding: 120px 20px 3000px";
@@ -66,6 +84,9 @@ createApp(() => [
     h("div", { style: "height: 30px" }),
     h(J3Popover, { ...tracked("boxed"), label: "Boxed" }, { default: () => h("p", { style: "margin: 0" }, "Inside a box") }),
     h("div", { style: "height: 600px" }),
+  ]),
+  h("j3-shadow-box", { id: "shadow-box", style: "display: block; margin: 0 0 40px" }, [
+    h(J3Popover, { ...tracked("shadowed"), label: "Shadowed" }, { default: () => h("p", { style: "margin: 0" }, "Inside a shadow box") }),
   ]),
   // Four layouts where the trigger sits outside an overflow box's area yet is not clipped by it: each must stay open.
   h("div", { style: "display: flex; flex-wrap: wrap; gap: 40px; margin: 0 0 40px; align-items: flex-start" }, [

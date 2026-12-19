@@ -1,5 +1,5 @@
 import { onMounted, shallowRef, watch, type Ref } from "vue";
-import { useOverlay } from "./interaction";
+import { pressInside, useOverlay } from "./interaction";
 
 /*
  * The anchored popup: the placement shared by J3Popover and, later, the pickers and J3HoverCard.
@@ -18,10 +18,12 @@ import { useOverlay } from "./interaction";
  *   when below is too short and above has more room, and is never taller than the room on its side;
  * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join.
  *
- * It follows scroll, resize, the visual viewport and size changes of the panel and the anchor, and
- * calls close when the anchor leaves the screen, or (anchored, not as a sheet) when the browser's IntersectionObserver reports it wholly
- * hidden by its scrolling or clipping ancestors (so containing blocks, transforms, inline boxes, per-axis clipping
- * and scrollers inside shadow roots all follow the browser). Dismissal (Escape
+ * It follows scroll (inside shadow roots too), resize, the visual viewport and size changes of the panel and the
+ * anchor. While anchored, not as a sheet, it calls close when the anchor leaves the screen or when the browser's
+ * IntersectionObserver reports it wholly hidden by its scrolling or clipping ancestors (so containing blocks,
+ * transforms, inline boxes, per-axis clipping and scrollers inside shadow roots all follow the browser); a sheet that
+ * turns anchored while that report stands closes. A press on a sheet's backdrop closes it without its click reaching
+ * the page. Dismissal (Escape
  * on the top layer, a press outside the panel and the whole trigger) comes from useOverlay; Escape
  * returns focus to the anchor. With focus on (the default) opening moves
  * focus into the panel (popupFocus). id names the panel, for aria-controls.
@@ -115,6 +117,40 @@ function natural(panel: HTMLElement, height: number) {
   return viewport ? height - viewport.clientHeight + viewport.scrollHeight : height - panel.clientHeight + panel.scrollHeight;
 }
 
+// Scroll events do not leave a shadow tree, so a scroller in one is heard on its shadow root. Walks the flat tree,
+// so a trigger slotted into a shadow scroller counts too.
+function shadowRootsOf(node: Element | null): ShadowRoot[] {
+  const roots = new Set<ShadowRoot>();
+  let current = node;
+  while (current) {
+    const root = current.getRootNode() as Document | ShadowRoot;
+    const shadow = root.nodeType === Node.DOCUMENT_FRAGMENT_NODE && "host" in root ? root : null;
+    if (shadow) roots.add(shadow);
+    current = current.assignedSlot ?? current.parentElement ?? shadow?.host ?? null;
+  }
+  return [...roots];
+}
+
+// The sheet's dim backdrop covers the page, so the click that follows a press on it is spent on closing the
+// sheet. The next press or key clears the guard, so a gesture that never clicks cannot eat a later click.
+function spendNextClick(doc: Document, press: Event) {
+  const spend = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    clear(event);
+  };
+  // The press that armed the guard still has the document ahead of it.
+  const clear = (event: Event) => {
+    if (event === press) return;
+    doc.removeEventListener("click", spend, true);
+    doc.removeEventListener("pointerdown", clear, true);
+    doc.removeEventListener("keydown", clear, true);
+  };
+  doc.addEventListener("click", spend, true);
+  doc.addEventListener("pointerdown", clear, true);
+  doc.addEventListener("keydown", clear, true);
+}
+
 export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true) {
   const anchor = shallowRef<HTMLElement | null>(null);
   const id = useOverlay(open, trigger, panel, close, anchor);
@@ -123,6 +159,8 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
   // Closes once per opening: a bound open its parent never clears would otherwise hear close again from each
   // later report.
   let ended = false;
+  // The browser's last report that the anchor is wholly hidden, kept so a sheet that turns anchored closes.
+  let hidden = false;
   const end = () => {
     if (ended) return;
     ended = true;
@@ -148,6 +186,11 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
       // Sit on the on-screen keyboard rather than under it.
       el.style.bottom = Math.max(0, innerHeight - view.y - view.height) + "px";
       el.style.maxHeight = Math.max(0, view.height - 2 * POPUP_MARGIN) + "px";
+      return;
+    }
+    // A sheet turning anchored (the pointer changed) while the browser reports its anchor hidden closes.
+    if (hidden) {
+      end();
       return;
     }
     delete el.dataset.sheet;
@@ -177,16 +220,24 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
   onMounted(() => watch([open, panel], ([shown, el], _, cleanup) => {
     if (!shown || !el) return;
     ended = false;
+    hidden = false;
     const head = headOf(trigger.value);
     anchor.value = head;
     framed = isFramedTrigger(head);
     el.showPopover?.();
     position();
     const sources = [window, window.visualViewport].filter(Boolean) as EventTarget[];
-    for (const source of sources) {
-      source.addEventListener("resize", position);
-      source.addEventListener("scroll", position, true);
-    }
+    const scrollers = [...sources, ...shadowRootsOf(head)];
+    for (const source of sources) source.addEventListener("resize", position);
+    for (const source of scrollers) source.addEventListener("scroll", position, true);
+    // On the window, ahead of the overlay's own outside press, which closes the popup and drops this listener.
+    const doc = el.ownerDocument;
+    const win = doc.defaultView ?? window;
+    const backdrop = (event: PointerEvent) => {
+      const path = event.composedPath();
+      if ("sheet" in el.dataset && !pressInside(path, el) && !(trigger.value && pressInside(path, trigger.value))) spendNextClick(doc, event);
+    };
+    win.addEventListener("pointerdown", backdrop, true);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(position) : null;
     observer?.observe(el);
     if (head) observer?.observe(head);
@@ -194,7 +245,9 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     // popover is never closed on a guess before then. Only an anchored panel follows its anchor; a sheet stays open
     // when the page scrolls or an on-screen keyboard shrinks the viewport.
     const visibility = head && typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
-      if (open.value && !("sheet" in el.dataset) && entries.length && !entries[entries.length - 1].isIntersecting) end();
+      if (!entries.length) return;
+      hidden = !entries[entries.length - 1].isIntersecting;
+      if (open.value && hidden && !("sheet" in el.dataset)) end();
     }) : null;
     if (head) visibility?.observe(head);
     if (focus && open.value) popupFocus(el);
@@ -202,10 +255,9 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
       unjoin();
       observer?.disconnect();
       visibility?.disconnect();
-      for (const source of sources) {
-        source.removeEventListener("resize", position);
-        source.removeEventListener("scroll", position, true);
-      }
+      for (const source of sources) source.removeEventListener("resize", position);
+      for (const source of scrollers) source.removeEventListener("scroll", position, true);
+      win.removeEventListener("pointerdown", backdrop, true);
     });
   }, { immediate: true, flush: "post" }));
 
