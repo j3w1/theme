@@ -5,20 +5,29 @@ import { useScrollBar } from "../primitives/scroll-bar";
 import ScrollGutters from "./ScrollGutters.vue";
 
 // Internal: the j3w1 bar v-j3-scroll draws over an element that scrolls itself.
-// The host is the element's next sibling, absolutely placed over its padding box,
-// so nothing is wrapped and nothing in the layout moves. It is placed again after
-// every Vue update of its element (a keyed move or a sibling inserted above), before
-// it shows and on every frame while it is shown. While hidden its gutters take no
-// pointer events, so a host that an outside layout change left behind is inert.
+// The host is the element's next sibling, placed over its padding box with the
+// element's own kind of positioning (fixed for a fixed element, else absolute), so
+// both share a containing block, nothing is wrapped and nothing in the layout moves.
+// It is placed again after every patch of the element itself (an element v-for move
+// or a sibling inserted above), before it shows and on every frame while it is shown.
+// A component whose root carries the directive, or a TransitionGroup leave, calls no
+// update hook on a move, so its host is placed when it next shows. While hidden its
+// gutters take no pointer events, so a host that a layout change left behind is inert.
 const props = defineProps<{ target: HTMLElement; host: HTMLElement }>();
 const config = useJ3Config();
 const view = shallowRef<HTMLElement | null>(props.target);
 const axes = ref({ x: false, y: false });
 const scrolling = /(auto|scroll)/;
 const clipping = /(auto|scroll|hidden|clip)/;
-// An ancestor that is the containing block of an absolutely placed host.
-const holds = (s: CSSStyleDeclaration) =>
-  s.position !== "static" || s.transform !== "none" || s.filter !== "none" || /paint|layout|strict|content/.test(s.contain);
+// An ancestor that is the containing block of an absolutely placed host. A display
+// contents node makes no box, and transform and containment do not apply to an
+// inline box, so neither holds the host on those grounds.
+const holds = (s: CSSStyleDeclaration) => {
+  if (s.display === "contents") return false;
+  if (s.position !== "static") return true;
+  if (s.display === "inline") return false;
+  return s.transform !== "none" || s.filter !== "none" || /paint|layout|strict|content/.test(s.contain);
+};
 
 // Layout snaps to 1/64 px and a style value keeps three decimals, so each
 // offset is kept here and written half a unit up, which floors to the exact unit.
@@ -26,29 +35,41 @@ const offset = { top: 0, left: 0 };
 const unit = (value: number) => Math.round(value * 64) / 64;
 const px = (value: number) => value + 1 / 128 + "px";
 
-function place() {
+// Placing runs in three steps so a batch of hosts after one patch moves every host
+// first, then reads every layout, then writes every style, with no layout forced
+// in between: restore (DOM only), measure (reads only) and the write it returns.
+function restore() {
   const { target: el, host } = props;
   if (!el.isConnected) return;
   // A keyed move takes only the element; bring the host back beside it.
   if (el.nextElementSibling !== host) el.after(host);
+  const fixed = getComputedStyle(el).position === "fixed";
+  if ((host.style.position === "fixed") !== fixed) {
+    host.style.position = fixed ? "fixed" : "";
+    offset.top = offset.left = 0;
+    host.style.top = host.style.left = "0px";
+  }
+}
+
+// What the last placement saw, so a patch that changed nothing here skips the walk.
+let seen = "";
+
+function measure(skipSame = false): (() => void) | undefined {
+  const { target: el, host } = props;
+  if (!el.isConnected) return;
   const style = getComputedStyle(el);
-  const x = scrolling.test(style.overflowX);
-  const y = scrolling.test(style.overflowY);
-  if (x !== axes.value.x || y !== axes.value.y) axes.value = { x, y };
-  el.classList.toggle("j3-scroll", x || y);
-  const [top, right, bottom, left] = ["top", "right", "bottom", "left"].map((side) => parseFloat(style.getPropertyValue(`border-${side}-width`)) || 0);
   const at = el.getBoundingClientRect();
   const from = host.getBoundingClientRect();
-  offset.top += unit(at.top + top - from.top);
-  offset.left += unit(at.left + left - from.left);
-  host.style.top = px(offset.top);
-  host.style.left = px(offset.left);
+  const now = [at.top, at.left, at.width, at.height, from.top, from.left, style.overflowX, style.overflowY, style.position].join(" ");
+  if (skipSame && now === seen) return;
+  const x = scrolling.test(style.overflowX);
+  const y = scrolling.test(style.overflowY);
+  const [top, right, bottom, left] = ["top", "right", "bottom", "left"].map((side) => parseFloat(style.getPropertyValue(`border-${side}-width`)) || 0);
+  const shift = { top: unit(at.top + top - from.top), left: unit(at.left + left - from.left) };
   const box = { top: at.top + top, right: at.right - right, bottom: at.bottom - bottom, left: at.left + left };
-  host.style.width = px(unit(box.right - box.left));
-  host.style.height = px(unit(box.bottom - box.top));
   // Ancestors between the element and the host's containing block clip the element but not
   // the host, so clip the host to them; anything further up clips both already. An absolute
-  // element shares the host's containing block; a fixed one is not clipped here.
+  // or fixed element shares the host's containing block, so it needs no clip here.
   const clip = { ...box };
   const html = document.documentElement;
   const propagated = getComputedStyle(html).overflow === "visible";
@@ -70,8 +91,30 @@ function place() {
     }
   }
   const inset = [clip.top - box.top, box.right - clip.right, box.bottom - clip.bottom, clip.left - box.left].map((n) => Math.max(0, n));
-  host.style.clipPath = inset.some((n) => n > 0) ? `inset(${inset.map((n) => n + "px").join(" ")})` : "";
+  return () => {
+    seen = now;
+    if (x !== axes.value.x || y !== axes.value.y) axes.value = { x, y };
+    el.classList.toggle("j3-scroll", x || y);
+    offset.top += shift.top;
+    offset.left += shift.left;
+    host.style.top = px(offset.top);
+    host.style.left = px(offset.left);
+    host.style.width = px(unit(box.right - box.left));
+    host.style.height = px(unit(box.bottom - box.top));
+    host.style.clipPath = inset.some((n) => n > 0) ? `inset(${inset.map((n) => n + "px").join(" ")})` : "";
+  };
 }
+
+function place() {
+  restore();
+  measure()?.();
+}
+
+// A batch from the directive: restore now, and hand measure to the batch.
+const batched = (event: Event) => {
+  restore();
+  (event as CustomEvent<Array<() => (() => void) | undefined>>).detail.push(() => measure(true));
+};
 
 const bar = useScrollBar({
   view,
@@ -124,7 +167,7 @@ onMounted(() => {
   for (const [type, handler, options] of listeners) props.target.addEventListener(type, handler as EventListener, options);
   props.host.addEventListener("pointerenter", enter);
   props.host.addEventListener("pointerleave", leave);
-  props.host.addEventListener("j3-scroll-place", place);
+  props.host.addEventListener("j3-scroll-place", batched);
   children?.observe(props.target, { childList: true });
 });
 onBeforeUnmount(() => {
@@ -134,7 +177,7 @@ onBeforeUnmount(() => {
   }
   props.host.removeEventListener("pointerenter", enter);
   props.host.removeEventListener("pointerleave", leave);
-  props.host.removeEventListener("j3-scroll-place", place);
+  props.host.removeEventListener("j3-scroll-place", batched);
   children?.disconnect();
 });
 </script>
