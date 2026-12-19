@@ -264,6 +264,52 @@ test.describe("touch", () => {
     return { node, view, box: await node.boundingBox() };
   };
 
+  test("a latched swipe is still handed on when html and body fill the viewport and body hides sideways overflow", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "at-end", "hand-on"], variants: ["full-height-body"],
+    note: "Chromium mobile emulation with the common page CSS html, body { height: 100% } and body { overflow-x: hidden }, whose body overflow propagates to the viewport; untrusted TouchEvents model the latch as in the default case. Not a real device.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    await page.addStyleTag({ content: "html, body { height: 100%; } body { overflow-x: hidden; }" });
+    const { node, view } = area(root, "latched");
+    await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+    await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const box = await node.boundingBox();
+    const before = await page.evaluate(() => window.scrollY);
+    await latchedSwipe(view, box.x + 100, box.y + 180, box.y + 20);
+    expect(await page.evaluate(() => window.scrollY) - before).toBe(160);
+  });
+
+  test("a swipe whose touched node is replaced mid-gesture does not carry into the next swipe", verification({
+    component: "j3scrollarea", category: "reflow",
+    states: ["touch", "at-end", "no-hand-on"], variants: ["default"],
+    note: "Chromium mobile emulation; untrusted TouchEvents start on a row of an area at its end, the row is replaced by an equal-height clone mid-swipe (as a re-render does) so its end never reaches window, then a second swipe runs on a page element outside the area. The page must not move. Not a real device.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    const { node, view } = area(root, "latched");
+    await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+    await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+    const before = await page.evaluate(() => window.scrollY);
+    await view.evaluate(el => {
+      const row = el.querySelector(".j3-scroll-area-content").lastElementChild;
+      const pad = document.body.appendChild(document.createElement("div"));
+      const fire = (target, type, y) => {
+        const touches = y == null ? [] : [new Touch({ identifier: 1, target, clientX: 100, clientY: y })];
+        target.dispatchEvent(new TouchEvent(type, { touches, changedTouches: touches, bubbles: true, cancelable: true }));
+      };
+      fire(row, "touchstart", 300);
+      fire(row, "touchmove", 296);
+      row.replaceWith(row.cloneNode(true));
+      fire(row, "touchend");
+      for (let i = 1; i <= 10; i++) fire(pad, "touchmove", 300 - 16 * i);
+      fire(pad, "touchend");
+      pad.remove();
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
   test("trusted swipes the browser would not pan are never handed on: touch-action none, an app cancel at document level, a sideways nested scroller", verification({
     component: "j3scrollarea", category: "reflow",
     states: ["touch", "at-end", "no-hand-on"], variants: ["default"],

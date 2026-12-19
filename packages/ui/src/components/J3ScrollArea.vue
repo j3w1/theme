@@ -185,11 +185,13 @@ function edgeWheel(event: WheelEvent) {
 // swipe scrolls the ancestor, with a short glide on release (none with reduced
 // motion). A chain that works natively moves the ancestor first, so the hand-on
 // never starts there, and it stops the moment the ancestor moves on its own.
-// It only takes over what the browser would have done: never for areas that
-// contain their overscroll, targets whose touch-action forbids panning on the
-// area's axis, swipes that start on a nested scroller, mostly sideways swipes,
-// swipes the app cancels (checked after the whole dispatch, so listeners on
-// document count too) or pages locked with overflow hidden.
+// It never runs for areas that contain their overscroll, targets whose
+// touch-action forbids panning on the area's axis, swipes that start on a
+// nested scroller (deliberately, even where the browser would chain), mostly
+// sideways swipes, swipes the app cancels (checked after the whole dispatch, so
+// listeners on document count too) or pages locked with overflow hidden. A move
+// from another touch target or a second finger ends the swipe, so a node
+// replaced mid-swipe never carries it into the next one.
 type Axis = "scrollTop" | "scrollLeft";
 interface Swipe {
   key: Axis; outer: Element; begin: TouchEvent; start: number; last: number; across: number; moves: number;
@@ -223,14 +225,11 @@ function claimed(target: EventTarget | null, v: HTMLElement, key: Axis) {
   return true;
 }
 function ancestor(v: HTMLElement, key: Axis): Element | null {
-  const html = document.documentElement;
-  for (let el = v.parentElement; el && el !== html; el = el.parentElement) {
+  for (let el = v.parentElement; el && el !== document.body; el = el.parentElement) {
     if (scrolls(el, key)) return el;
   }
-  // The viewport's overflow comes from html, or from body when html leaves it visible.
-  const source = overflowOf(html, key) === "visible" && document.body ? document.body : html;
-  if (/hidden|clip/.test(overflowOf(source, key))) return null;
-  return document.scrollingElement ?? html;
+  if ([document.documentElement, document.body].some((el) => /hidden|clip/.test(overflowOf(el, key)))) return null;
+  return document.scrollingElement ?? document.documentElement;
 }
 const write = (el: Element, key: Axis, value: number) =>
   el.scrollTo(key === "scrollTop" ? { top: value, behavior: "instant" } : { left: value, behavior: "instant" });
@@ -277,7 +276,7 @@ function touchMove(event: TouchEvent) {
   const v = view.value;
   const point = s && coords(event, s.key);
   if (!s || !point || !v) return;
-  if (s.begin.defaultPrevented || event.defaultPrevented) {
+  if (s.begin.defaultPrevented || event.defaultPrevented || event.target !== s.begin.target || event.touches.length !== 1) {
     touchCancel();
     return;
   }
@@ -312,10 +311,10 @@ function touchMove(event: TouchEvent) {
   s.expect = outer[key];
   s.trail = [[now, y]];
 }
-function touchEnd() {
+function touchEnd(event: TouchEvent) {
   const s = swipe;
   touchCancel();
-  if (!s?.handing || s.trail.length < 2) return;
+  if (!s?.handing || s.trail.length < 2 || event.target !== s.begin.target) return;
   if (config.value.motion === "reduce" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   const [[t0, y0], [t1, y1]] = [s.trail[0], s.trail[s.trail.length - 1]];
   const speed = (y0 - y1) / Math.max(16, t1 - t0);
