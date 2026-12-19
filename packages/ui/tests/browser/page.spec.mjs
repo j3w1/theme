@@ -230,3 +230,41 @@ test("J3Page and J3PageHeader text follows the reader's text size at 0.8 and 2 (
     expect(await css(parts.frame, ["padding-top"])).toEqual({ "padding-top": "16px" });
   }
 });
+
+// v1.38's title line under a level 2 header (.j3-page-head:has(>div>h2)::after): full width, 1 px at bottom 0 in the
+// title-line colour, scaled to one device pixel from 2 dppx. D-058 names the colour role.
+const TITLE_LINE = "rgb(125, 19, 16)"; // v5 title line
+const titleLine = (locator) => locator.evaluate(el => {
+  const after = getComputedStyle(el, "::after");
+  return {
+    content: after.content, position: after.position, bottom: after.bottom, left: after.left, right: after.right, height: after.height,
+    width: after.width, background: after.backgroundColor, transform: after.transform, origin: after.transformOrigin,
+    pointer: after.pointerEvents, own: getComputedStyle(el).position, header: `${el.getBoundingClientRect().width}px`,
+  };
+});
+
+for (const dpr of [1, 2]) {
+  test.describe(`at device pixel ratio ${dpr}`, () => {
+    test.use({ deviceScaleFactor: dpr });
+
+    test(`J3PageHeader level 2 draws v1.38's one-device-pixel title line across its width (${dpr} dppx)`, verification({
+      component: "j3pageheader", category: "appearance",
+      states: ["default"], variants: ["level-2"],
+      note: `Chromium computed style of the header's ::after at 1440 × 1000 and device scale factor ${dpr}: the title line is a 1 px absolute bar at bottom 0 across the header's full width in the v5 title-line colour, scaled by 0.5 from the bottom at 2 dppx so it stays one device pixel; levels 1, 3 and 4 draw none. No manual display claim.`,
+    }), async ({ page }) => {
+      const root = await fixture(page, 1440);
+      expect(await page.evaluate(() => devicePixelRatio)).toBe(dpr);
+      const header = root.locator("#header > .j3-page-header");
+      const line = await titleLine(header);
+      expect(line).toEqual({
+        content: '""', position: "absolute", bottom: "0px", left: "0px", right: "0px", height: "1px", width: line.header,
+        background: TITLE_LINE, transform: dpr === 2 ? "matrix(1, 0, 0, 0.5, 0, 0)" : "none",
+        // The origin is set with the scale (bottom edge); without a scale it stays the default centre.
+        origin: `${parseFloat(line.header) / 2}px ${dpr === 2 ? 1 : 0.5}px`, pointer: "none", own: "relative", header: line.header,
+      });
+      for (const other of ["#page > .j3-page-header", "#level-3 > .j3-page-header", "#level-4 > .j3-page-header", "#loose"]) {
+        expect((await titleLine(root.locator(other))).content, other).toBe("none");
+      }
+    });
+  });
+}
