@@ -77,6 +77,8 @@ function measure(skipSame = false): (() => void) | undefined {
     for (let node = el.parentElement; node && node !== html; node = node.parentElement) {
       const s = getComputedStyle(node);
       if (holds(s)) break;
+      // A display contents node draws no box, so its own overflow clips nothing.
+      if (s.display === "contents") continue;
       // The body's overflow belongs to the viewport while html's is visible.
       if (node === document.body && propagated) continue;
       const r = node.getBoundingClientRect();

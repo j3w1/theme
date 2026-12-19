@@ -467,6 +467,18 @@
       "waiver": "2px decorative structural bottom edge of the opt-in lit keycap; the keycap's own border and legend carry its shape and meaning, so the edge is never the only boundary or channel (D-053)"
     },
     {
+      "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.canvas"
+    },
+    {
+      "label": "v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look)",
+      "fg": "color.v5.control",
+      "bg": "color.v5.canvas",
+      "min": 3,
+      "kind": "ui"
+    },
+    {
       "label": "v5 heading on canvas",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"
