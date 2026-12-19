@@ -7,12 +7,17 @@
  * Offsets are v1.38's exact values, measured in Chromium from the final cascade of the v1.38 distribution's
  * theme.css (checked against its SHA256SUMS) with v1.38's markup for each part:
  * - the scroll area's .viewport: -3 px (inside, so a ring on a clipped viewport is never cut off);
- * - the thumbnail's button.j3-thumb: 2 px (outside, the default).
+ * - the thumbnail's button.j3-thumb: 2 px (outside, the default);
+ * - the text field's clear button (.input-box > .btn.icon-only): -1 px (inside).
+ *
+ * A field's own control draws no ring (spec focus.ring, field.look): the frame its part names, the field's box, turns
+ * its 1 px border v5 active red on any focus, keyboard or pointer, inside the same box (v1.38 .input-box:focus-within
+ * and .j3-scroll-input:focus-within, outline none).
  *
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
  */
-export type J3FocusRing = { offset: number } | null | "J3Button" | "J3ScrollArea";
+export type J3FocusRing = { offset: number } | { frame: string } | null | "J3Button" | "J3ScrollArea";
 
 export interface J3FocusPart {
   /** What the part is, for the docs. */
@@ -49,6 +54,13 @@ export const focusRings = {
   // C1 components (C1 coordinator).
   J3Field: [],
   J3Fieldset: [],
+  J3TextField: [
+    { part: "The input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while there is a value to clear", selector: ".j3-text-field-clear", ring: { offset: -1 } },
+  ],
+  J3Textarea: [
+    { part: "The textarea", selector: ".j3-textarea-input", ring: { frame: ".j3-textarea-box" } },
+  ],
   // C2 components (C2 coordinator).
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

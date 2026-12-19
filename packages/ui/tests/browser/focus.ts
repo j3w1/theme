@@ -5,6 +5,7 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
+import { J3Textarea, J3TextField } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
@@ -37,5 +38,8 @@ createApp(() => [
   // Neither adds a tab stop of its own: the field holds a control that takes no focus, the fieldset only text.
   box("J3Field", h(J3Field, { label: "Branch", hint: "Protected default." }, { default: ({ id }: { id: string }) => h("output", { id }, "main") })),
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
+  // A field draws no ring: its frame turns red on any focus. The bound value stays, so the clear × stays after a press.
+  box("J3TextField", h(J3TextField, { label: "Tag", modelValue: "v5.0.0", "onUpdate:modelValue": () => undefined, clearable: true })),
+  box("J3Textarea", h(J3Textarea, { label: "Notes", modelValue: "Plain notes." })),
   // C2 components (C2 coordinator).
 ]).use(UI).mount(target);

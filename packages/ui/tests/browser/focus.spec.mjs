@@ -82,7 +82,18 @@ const tabTo = async (page, part) => {
   throw new Error("Tab never reached the part");
 };
 
+/** A field's frame: the box its part names turns v5 active red on focus, and neither the box nor the part draws an outline. */
+const frameOf = (part, selector) => part.evaluate((el, selector) => {
+  const frame = el.closest(selector);
+  return { border: getComputedStyle(frame).borderTopColor, frame: getComputedStyle(frame).outlineStyle, part: getComputedStyle(el).outlineStyle };
+}, selector);
+
 const expectRing = async (part, ring, references, label) => {
+  if (ring && typeof ring === "object" && "frame" in ring) {
+    // The frame's colour eases in over v5.motion-fast, so it is read once it settles.
+    await expect.poll(() => frameOf(part, ring.frame), { message: label }).toEqual({ border: FOCUS_RED, frame: "none", part: "none" });
+    return;
+  }
   const expected = typeof ring === "string" ? references[ring]
     : { visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: `${ring.offset}px` };
   expect(await ringOf(part), label).toEqual(expected);
@@ -129,7 +140,12 @@ test("Every component in the focus table draws the ring its table entry gives, o
     const part = partOf(root, name, selector);
     await tabTo(page, part);
     await expectRing(part, ring, references, `${name}: ${selector}`);
-    await expectNoMouseRing(page, part, name);
+    // A field shows its frame however focus arrives (spec focus.ring); every other part shows no ring after a mouse press.
+    if (typeof ring === "object" && "frame" in ring) {
+      await page.evaluate(() => document.activeElement?.blur());
+      await part.click();
+      await expectRing(part, ring, references, `${name}: ${selector} after a mouse press`);
+    } else await expectNoMouseRing(page, part, name);
     await page.keyboard.press("Escape");
   }
   expect(closed.filter(({ ring }) => ring === null), "every programmatic target is checked while open").toEqual([]);

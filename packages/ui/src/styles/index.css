@@ -56,6 +56,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-text-field, .j3-textarea)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-text-field, .j3-textarea)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-text-field, .j3-textarea)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
@@ -721,6 +724,179 @@
   }
   .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
   .j3-fieldset:disabled > .j3-fieldset-legend { opacity: var(--v5-state-disabled-opacity); }
+}
+
+/* field.look: the control box every C1 field draws. A black canvas fill in a quiet 1 px edge frame with square
+   corners; red (active) while its control has focus, however focus arrives, and while invalid, with no fill, stripe or
+   outline; disabled fades it to 38 % with the not-allowed cursor. Each field adds its own height, hover and disabled
+   frame below. Later fields (J3NumberField, J3SearchField, J3TagInput, J3InlineEdit, the pickers) join these selector
+   lists with their box and control classes. Values are v1.38's final computed cascade. */
+@layer j3.components {
+  :is(.j3-text-field > .j3-text-field-box, .j3-textarea > .j3-textarea-box) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    box-shadow: none;
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  :is(.j3-text-field > .j3-text-field-box--invalid, .j3-textarea > .j3-textarea-box--invalid) { border-color: var(--color-v5-active); }
+  :is(.j3-text-field > .j3-text-field-box, .j3-textarea > .j3-textarea-box):has(> :is(.j3-text-field-input, .j3-textarea-input):focus) { border-color: var(--color-v5-active); }
+  :is(.j3-text-field > .j3-text-field-box--disabled, .j3-textarea > .j3-textarea-box--disabled) { opacity: var(--v5-state-disabled-opacity); }
+  :is(.j3-text-field .j3-text-field-input, .j3-textarea .j3-textarea-input) {
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    color: var(--color-v5-heading);
+    font: inherit;
+    outline: none;
+  }
+  :is(.j3-text-field .j3-text-field-input, .j3-textarea .j3-textarea-input)::placeholder { color: var(--color-v5-muted); opacity: 1; }
+  :is(.j3-text-field .j3-text-field-input, .j3-textarea .j3-textarea-input):read-only:not(:disabled) { color: var(--color-v5-muted); }
+  :is(.j3-text-field .j3-text-field-input, .j3-textarea .j3-textarea-input):disabled { cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.j3-text-field > .j3-text-field-box, .j3-textarea > .j3-textarea-box) { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) :is(.j3-text-field > .j3-text-field-box, .j3-textarea > .j3-textarea-box) { transition: none; }
+}
+
+/* J3TextField: a single-line field. The muted label over a 24 px box (34 px with a clear ×), the value vertically
+   centred at 11.5 px in tabular figures, 8 px before it and 6 px after; hover brightens the frame to control red, never
+   a fill, except while read-only, invalid or disabled; read-only shows the value muted; disabled turns the frame to
+   the disabled border on no fill. A busy field shows the 12 px arc after the value. The clear × fills the whole
+   trailing cell, 32 px square, with the hover fill and an inside ring. The error line sits under the box. */
+@layer j3.components {
+  .j3-text-field {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / 18px var(--v5-type-mono);
+  }
+  .j3-text-field > .j3-text-field-label { display: block; margin: 0; color: var(--color-v5-muted); }
+  .j3-text-field > .j3-text-field-box {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    height: var(--v5-size-control-height);
+    padding: 0 var(--v5-size-space-6) 0 var(--v5-size-space-8);
+    color: var(--color-v5-heading);
+    font-size: 12px;
+    line-height: 22px;
+  }
+  @media (hover: hover) {
+    .j3-text-field > .j3-text-field-box:hover:not(.j3-text-field-box--invalid, .j3-text-field-box--readonly, .j3-text-field-box--disabled, :has(> .j3-text-field-input:focus)) { border-color: var(--color-v5-control); }
+  }
+  .j3-text-field > .j3-text-field-box.j3-text-field-box--disabled {
+    border-color: var(--color-v5-disabled-border);
+    background: none;
+    cursor: not-allowed;
+  }
+  .j3-text-field > .j3-text-field-box--action { height: auto; min-height: 34px; }
+  .j3-text-field > .j3-text-field-box:has(> .j3-text-field-clear, > .j3-text-field-addon) { gap: 0; padding-inline: 0; }
+  .j3-text-field .j3-text-field-input {
+    flex: 1 1 0;
+    width: 100%;
+    height: 22px;
+    padding: 0;
+    background: none;
+    font-size: var(--v5-type-font-ui);
+    line-height: normal;
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-text-field > .j3-text-field-box:has(> .j3-text-field-clear, > .j3-text-field-addon) > .j3-text-field-input { padding-inline: var(--v5-size-space-8); }
+  .j3-text-field .j3-text-field-addon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    height: 22px;
+    padding-inline: var(--v5-size-space-8);
+    line-height: 16px;
+  }
+  .j3-text-field .j3-text-field-busy {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--v5-size-arc-size);
+    height: var(--v5-size-arc-size);
+    margin-inline-end: var(--v5-size-space-4);
+    border: 1.5px solid;
+    border-color: transparent currentColor currentColor;
+    border-radius: 50%;
+    animation: j3-text-field-turn var(--v5-motion-busy-turn) linear infinite;
+  }
+  @keyframes j3-text-field-turn { to { transform: rotate(360deg); } }
+  .j3-text-field .j3-text-field-clear {
+    display: flex;
+    flex: none;
+    align-items: center;
+    align-self: stretch;
+    justify-content: center;
+    width: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-v5-icon);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  @media (hover: hover) {
+    .j3-text-field .j3-text-field-clear:hover { background: var(--color-v5-hover); }
+  }
+  .j3-text-field .j3-text-field-clear:focus { outline: none; }
+  .j3-text-field .j3-text-field-clear:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -1px; }
+  .j3-text-field > .j3-text-field-error { display: block; margin: 0; color: var(--color-v5-danger); }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-text-field .j3-text-field-busy { animation: none; }
+    .j3-text-field .j3-text-field-clear { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-text-field .j3-text-field-busy { animation: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-text-field .j3-text-field-clear { transition: none; }
+}
+
+/* J3Textarea: multi-line text. The bright label over a box that shows exactly rows lines of 12 / 18 px text with 4 px
+   above and below, 8 px before and 16 px after (room for the kit's own scroll bar); longer text wraps and scrolls
+   inside, never a native bar or a resize grip. No hover change; read-only shows the text muted on no fill; disabled
+   fades the box and keeps its frame. The error line sits under the box. */
+@layer j3.components {
+  .j3-textarea {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / var(--v5-type-leading-ui) var(--v5-type-mono);
+  }
+  .j3-textarea > .j3-textarea-label { display: block; margin: 0; color: var(--color-v5-bright); }
+  .j3-textarea > .j3-textarea-box { display: block; position: relative; padding: 0; }
+  .j3-textarea .j3-textarea-input {
+    display: block;
+    width: 100%;
+    padding: var(--v5-size-space-4) var(--v5-size-space-16) var(--v5-size-space-4) var(--v5-size-space-8);
+    background: var(--color-v5-canvas);
+    font-size: 12px;
+    line-height: 18px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: hidden auto;
+    resize: none;
+  }
+  .j3-textarea .j3-textarea-input:read-only:not(:disabled) { background: none; }
+  .j3-textarea > .j3-textarea-error { display: block; margin: 0; color: var(--color-v5-danger); }
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */

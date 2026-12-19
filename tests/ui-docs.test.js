@@ -10,6 +10,7 @@ const names = [
   "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
   // C1 components (C1 coordinator).
   "J3Field", "J3Fieldset",
+  "J3TextField", "J3Textarea",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
 ];
@@ -26,6 +27,8 @@ const requiredTokens = {
   // C1 components (C1 coordinator).
   J3Field: ["--v5-size-space-4", "--v5-size-space-8", "--color-v5-text", "--color-v5-muted", "--color-v5-active", "--color-v5-danger", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C1 row 26
   J3Fieldset: ["--v5-size-space-12", "--v5-size-space-4", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel"], // C1 row 27
+  J3TextField: ["--v5-size-hair", "--v5-size-control-height", "--color-v5-edge", "--color-v5-canvas", "--color-v5-heading", "--color-v5-muted", "--color-v5-control", "--color-v5-active", "--color-v5-danger", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-size-arc-size"], // C1 row 8
+  J3Textarea: ["--v5-size-hair", "--color-v5-edge", "--color-v5-canvas", "--color-v5-heading", "--color-v5-bright", "--color-v5-muted", "--color-v5-active", "--color-v5-danger", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-leading-ui"], // C1 row 9
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
   J3Status: ["--color-v5-status-quiet", "--color-v5-status-ok", "--v5-type-font-ui", "--v5-motion-progress-slide"], // C0 row 9
   J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
@@ -84,6 +87,7 @@ const focusSection = (name) => {
   if (!parts.length) return ["## Focus ring", "", "It adds no focusable element of its own, so it draws no focus ring.", ""];
   return ["## Focus ring", "", parts.map(({ part, ring }) => `- ${part}: ${ring === null ? "no ring, as a programmatic focus target"
     : typeof ring === "string" ? `${ring}'s ring`
+    : "frame" in ring ? "no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer"
     : `1 px solid v5 focus red, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`}.`).join("\n"), ""];
 };
 
@@ -92,6 +96,7 @@ test("the focus table covers every shipped component in it and only them", async
   const c1 = [
     // C1 components (C1 coordinator).
     "J3Field", "J3Fieldset",
+    "J3TextField", "J3Textarea",
   ];
   const c2 = [
     // C2 components (C2 coordinator).
