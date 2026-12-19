@@ -27,12 +27,16 @@ const OLD = { "manifest.json": Buffer.from('{"name":"j3w1","version":"0.0.1","mi
 const which = (name) => {
   if (process.platform === "win32") return null; // POSIX installer fixtures never launch Windows shell aliases.
   for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
+    // Claude Code's rm-guard wrapper re-resolves rm on PATH, so as REAL.rm it would find the stub rm and loop forever (#163).
+    if (dir.includes("/rm-guard/")) continue;
     const candidate = path.join(dir, name);
     try { accessSync(candidate, constants.X_OK); return candidate; } catch { /* next */ }
   }
   return null;
 };
 const REAL = Object.fromEntries(["jq", ...TOOLS].map((name) => [name, which(name)]));
+// A hung installer run fails its case instead of blocking the suite (#163); spawnSync blocks the event loop, so the child needs its own limit.
+const RUN_TIMEOUT_MS = 30_000;
 const SHELLS = [
   { label: "sh", command: which("sh"), args: [] },
   { label: "dash", command: which("dash"), args: [] },
@@ -133,7 +137,7 @@ const setup = async (t, shell, { served = DIST, themes = true, installed = OLD, 
     STUB_LOG: path.join(root, "curl.log"), STUB_SERVED: web, STUB_FAIL: fail, STUB_MV_FAIL: mvFail, REAL_CP: REAL.cp, REAL_MV: REAL.mv, REAL_RM: REAL.rm, REAL_LN: which("ln"),
   };
   const run = (args = ["--vault", vault], cwd = root) => {
-    const result = spawnSync(shell.command, [...shell.args, SCRIPT, ...args], { cwd, env, encoding: "utf8" });
+    const result = spawnSync(shell.command, [...shell.args, SCRIPT, ...args], { cwd, env, encoding: "utf8", timeout: RUN_TIMEOUT_MS });
     return { ...result, log: () => fs.readFile(env.STUB_LOG, "utf8").catch(() => "") };
   };
   return { root, vault, tmp, run, theme: path.join(vault, ".obsidian/themes/j3w1"), themes: path.join(vault, ".obsidian/themes") };
@@ -159,7 +163,7 @@ test("the installer requires sh, and sh and dash run PATH stubs so no failure ca
 });
 
 for (const shell of SHELLS) {
-  test(`${shell.label}: installs, updates and refuses without touching anything else`, async (t) => {
+  test(`${shell.label}: installs, updates and refuses without touching anything else`, { timeout: 300_000 }, async (t) => {
     if (!shell.command) return t.skip(`${shell.label} is not installed`);
     for (const tool of ["jq", ...TOOLS]) assert.ok(REAL[tool], `${tool} is on PATH`);
 
