@@ -50,6 +50,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3VirtualList: 10 * 1024, // measured 9074 B
   // C1 components (C1 coordinator).
   J3Button: 9 * 1024, // measured 7471 B, the row look included
+  J3Field: 3 * 1024, // measured 2503 B
+  J3Fieldset: 3 * 1024, // measured 2043 B
   // C2 components (C2 coordinator).
 };
 
@@ -274,6 +276,11 @@ export default defineConfig({
       <J3Button variant="danger" icon="trash" :loading="false" type="submit">Delete</J3Button>
       <J3Button variant="secondary" icon="save" aria-label="Save" loading />
       <J3Button variant="tertiary"><template #icon><J3Icon name="download" :size="16" /></template>Download</J3Button>
+      <J3Fieldset legend="Release target" :disabled="false">
+        <J3Field label="Tag" hint="Pushed with the release." required :count="6" :max="40">
+          <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
+        </J3Field>
+      </J3Fieldset>
       <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
@@ -321,6 +328,8 @@ createApp(App).use(J3w1UI).mount("#app");
     `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3TooltipProps, J3PopoverProps, J3VirtualListProps } from "@j3w1/ui";
 // C1 components: one import type statement each (C1 coordinator).
 import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
+import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
+import type { J3FieldsetProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 
 declare module "@j3w1/ui" {
@@ -361,6 +370,13 @@ export const loadingText: J3ButtonProps = { loading: "yes" };
 export function focusButton(button: InstanceType<typeof J3Button>) {
   button.focus();
 }
+export const fieldProps: J3FieldProps = { label: "Tag", hint: "Pushed with the release.", error: "", required: true, disabled: false, count: 6, max: 40 };
+export const fieldControl: J3FieldControl = { id: "v-0", labelId: "v-0-label", describedBy: undefined, invalid: false, required: true, disabled: false };
+// @ts-expect-error J3Field needs its label.
+export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
+export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
+// @ts-expect-error J3Fieldset disabled is a boolean.
+export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
 // C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";

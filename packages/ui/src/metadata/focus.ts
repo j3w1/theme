@@ -53,6 +53,8 @@ export const focusRings = {
     { part: "The button (secondary, tertiary and danger)", selector: "button.j3-button:not(.j3-button--primary)", ring: { offset: 2 } },
     { part: "A primary button, whose frame clears while the ring shows", selector: "button.j3-button--primary", ring: { offset: 1 } },
   ],
+  J3Field: [],
+  J3Fieldset: [],
   // C2 components (C2 coordinator).
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
