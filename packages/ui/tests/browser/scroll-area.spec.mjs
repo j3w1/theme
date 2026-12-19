@@ -1,0 +1,252 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const fixture = async page => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/scroll-area.ts").then(() => undefined));
+  return page.locator("#scroll-areas");
+};
+
+const area = (root, id) => {
+  const node = root.locator("#" + id);
+  const gutter = node.locator("> .j3-scroll-area-gutter").first();
+  return { node, view: node.locator("> .j3-scroll-area-viewport"), gutter, thumb: gutter.locator(".j3-scroll-area-thumb"), arrows: gutter.locator(".j3-scroll-area-arrow") };
+};
+
+const resolved = (locator, name, property = "color") => locator.evaluate((el, [name, property]) => {
+  const probe = el.ownerDocument.body.appendChild(document.createElement("i"));
+  probe.style.setProperty(property, `var(${name})`);
+  const value = getComputedStyle(probe).getPropertyValue(property);
+  probe.remove();
+  return value;
+}, [name, property]);
+
+const indicator = thumb => thumb.evaluate(el => {
+  const s = getComputedStyle(el, "::before");
+  return { width: s.width, height: s.height, color: s.backgroundColor };
+});
+
+const scrollTop = view => view.evaluate(el => el.scrollTop);
+
+test("the rest indicator shows while the pointer is inside, then fades after idle", verification({
+  component: "j3scrollarea", category: "motion",
+  states: ["rest-indicator", "idle-fade"], variants: ["default"],
+  note: "Chromium computed gutter opacity and indicator geometry and colour with a mouse pointer; the fade is observed by polling, not by frame timing.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { node, view, gutter, thumb } = area(root, "tall");
+  await expect(gutter).toHaveCSS("opacity", "0");
+  await expect(gutter).toHaveCSS("width", await resolved(root, "--v5-size-gutter", "width"));
+  await node.hover({ position: { x: 40, y: 40 } });
+  await expect(gutter).toHaveCSS("opacity", "1");
+  const rest = await indicator(thumb);
+  expect(rest.width).toBe(await resolved(root, "--v5-size-indicator", "width"));
+  expect(rest.color).toBe(await resolved(root, "--color-v5-thumb-indicator", "background-color"));
+  await view.evaluate(el => el.scrollBy(0, 200));
+  await page.mouse.move(600, 600);
+  await expect(gutter).toHaveCSS("opacity", "1");
+  const left = Date.now();
+  await expect(gutter).toHaveCSS("opacity", "0", { timeout: 4000 });
+  expect(Date.now() - left).toBeGreaterThanOrEqual(900);
+});
+
+test("using the gutter expands the bar with arrows, pages and steps", verification({
+  component: "j3scrollarea", category: "appearance",
+  states: ["gutter-hover", "arrows", "paging"], variants: ["default"],
+  note: "Chromium mouse hover on the gutter, arrow clicks and a gutter press below the thumb.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { view, gutter, thumb, arrows } = area(root, "tall");
+  await gutter.hover({ position: { x: 6, y: 150 } });
+  await expect(gutter).toHaveClass(/j3-scroll-area-gutter--expanded/);
+  await expect.poll(async () => (await indicator(thumb)).width).toBe(await resolved(root, "--v5-size-expanded", "width"));
+  expect((await indicator(thumb)).color).toBe(await resolved(root, "--color-v5-thumb-expanded", "background-color"));
+  await expect(arrows).toHaveCount(2);
+  await expect(arrows.last()).toHaveCSS("opacity", "1");
+  await arrows.last().click();
+  expect(await scrollTop(view)).toBe(26);
+  await arrows.first().click();
+  expect(await scrollTop(view)).toBe(0);
+  const height = await view.evaluate(el => el.clientHeight);
+  await gutter.click({ position: { x: 6, y: 280 } });
+  expect(await scrollTop(view)).toBeCloseTo(height * 0.9, 0);
+});
+
+test("dragging the thumb scrolls in proportion and Escape restores the start", verification({
+  component: "j3scrollarea", category: "appearance",
+  states: ["dragging", "drag-cancel"], variants: ["default"],
+  note: "Chromium mouse drag on the thumb with pointer capture, including a release outside the area.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { view, gutter, thumb } = area(root, "tall");
+  await gutter.hover({ position: { x: 6, y: 150 } });
+  const box = await thumb.boundingBox();
+  const { max, travel } = await view.evaluate(el => {
+    const run = el.clientHeight - 32;
+    const length = Math.min(run, Math.max(24, run * el.clientHeight / el.scrollHeight));
+    return { max: el.scrollHeight - el.clientHeight, travel: run - length };
+  });
+  await page.mouse.move(box.x + 6, box.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 6, box.y + 44, { steps: 4 });
+  await expect(gutter).toHaveClass(/j3-scroll-area-gutter--expanded/);
+  expect(await scrollTop(view)).toBeCloseTo(40 * max / travel, -1);
+  await page.keyboard.press("Escape");
+  expect(await scrollTop(view)).toBe(0);
+  await page.mouse.up();
+  await page.mouse.move(box.x + 6, box.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 400, box.y + 64, { steps: 4 });
+  await page.mouse.up();
+  expect(await scrollTop(view)).toBeCloseTo(60 * max / travel, -1);
+});
+
+test("areas under 160 px use the short inset and no arrows; horizontal areas use a bottom gutter", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["small", "horizontal"], variants: ["default", "horizontal"],
+  note: "Chromium DOM and geometry for a 120 px area and a horizontal area.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const small = area(root, "short");
+  await expect(small.node).toHaveClass(/j3-scroll-area--small/);
+  await expect(small.arrows).toHaveCount(0);
+  const gutterBox = await small.gutter.boundingBox();
+  expect((await small.thumb.boundingBox()).y - gutterBox.y).toBeCloseTo(4, 0);
+  const wide = area(root, "wide");
+  await expect(wide.gutter).toHaveClass(/j3-scroll-area-gutter--across/);
+  const nodeBox = await wide.node.boundingBox();
+  const across = await wide.gutter.boundingBox();
+  expect(across.y + across.height).toBeCloseTo(nodeBox.y + nodeBox.height, 0);
+  expect(across.height).toBe(12);
+  const fits = area(root, "fits");
+  await expect(fits.node.locator("> .j3-scroll-area-gutter")).toHaveCount(0);
+  await expect(fits.view).not.toHaveAttribute("tabindex");
+});
+
+test("a scrolling viewport is one named tab stop, scrolls by keyboard and shows the indicator on focus", verification({
+  component: "j3scrollarea", category: "keyboard",
+  states: ["focus-visible", "keyboard-scroll"], variants: ["default"],
+  note: "Chromium Tab into the viewport, PageDown and End, computed indicator visibility. No screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { view, gutter } = area(root, "tall");
+  await expect(view).toHaveAttribute("role", "region");
+  await expect(view).toHaveAttribute("aria-label", "Orders");
+  // The harness has its own controls first; Tab until the viewport takes focus.
+  for (let i = 0; i < 20 && !(await view.evaluate(el => el === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await expect(view).toBeFocused();
+  await expect(gutter).toHaveCSS("opacity", "1");
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => scrollTop(view)).toBeGreaterThan(100);
+  await page.keyboard.press("End");
+  await expect.poll(() => view.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThanOrEqual(1);
+  await expect(gutter).toHaveAttribute("aria-hidden", "true");
+});
+
+test("page areas never trap the wheel: an area that cannot scroll further hands the page on", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["no-overflow", "at-end"], variants: ["default"],
+  note: "Chromium mouse wheel over an area with no overflow and over an area at its end (R06 scroll trap ruling).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const fits = area(root, "fits");
+  await expect(fits.view).toHaveCSS("overscroll-behavior-y", "auto");
+  await fits.node.hover();
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const tall = area(root, "tall");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await tall.view.evaluate(el => (el.scrollTop = el.scrollHeight));
+  await tall.node.hover({ position: { x: 40, y: 40 } });
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test("forced colours hide the custom bar and keep the system scrollbar", verification({
+  component: "j3scrollarea", category: "appearance",
+  states: ["forced-colors"], variants: ["default"],
+  note: "Chromium emulated forced-colors: active: the custom gutter is gone and the viewport no longer hides its native bar (computed scrollbar-width auto). Headless Chromium hides native scrollbars, so the system bar itself is not measured. Not a Windows High Contrast run.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const root = await fixture(page);
+  const { view, gutter } = area(root, "tall");
+  await expect(gutter).toHaveCSS("display", "none");
+  await expect(view).toHaveCSS("scrollbar-width", "auto");
+});
+
+test.describe("touch", () => {
+  test.use({ hasTouch: true, isMobile: true });
+  test("on a coarse pointer the bar is display-only at rest, has no arrows and a 44 px thumb target", verification({
+    component: "j3scrollarea", category: "appearance",
+    states: ["touch"], variants: ["default"],
+    note: "Chromium mobile emulation (hasTouch, isMobile) so pointer: coarse matches. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    const { view, gutter, thumb, arrows } = area(root, "long");
+    await expect(gutter).toHaveCSS("visibility", "hidden", { timeout: 4000 });
+    await expect(gutter).toHaveCSS("pointer-events", "none");
+    await expect(arrows).toHaveCount(2);
+    await expect(arrows.first()).toHaveCSS("display", "none");
+    await view.evaluate(el => el.scrollBy(0, 400));
+    await expect(gutter).toHaveCSS("visibility", "visible");
+    await expect(thumb).toHaveCSS("pointer-events", "auto");
+    const target = await thumb.evaluate(el => {
+      const after = getComputedStyle(el, "::after");
+      return el.getBoundingClientRect().height - parseFloat(after.top) - parseFloat(after.bottom);
+    });
+    expect(target).toBeGreaterThanOrEqual(44);
+    const padding = await view.locator("> .j3-scroll-area-content").evaluate(el => getComputedStyle(el).paddingInlineEnd);
+    expect(padding).toBe("12px");
+  });
+});
+
+test("the both-axes mode draws both gutters and leaves no blank strips in forced colours", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["both", "forced-colors"], variants: ["both"],
+  note: "Chromium: a 300 x 200 area with both set, then emulated forced-colors: active.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const grid = area(root, "grid");
+  await expect(grid.node.locator("> .j3-scroll-area-gutter")).toHaveCount(2);
+  const size = () => grid.view.evaluate(el => [el.offsetWidth, el.offsetHeight]);
+  expect(await size()).toEqual([288, 188]);
+  await grid.view.evaluate(el => (el.scrollLeft = 200));
+  await expect.poll(() => grid.view.evaluate(el => el.scrollLeft)).toBe(200);
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(grid.gutter).toHaveCSS("display", "none");
+  expect(await size()).toEqual([300, 200]);
+});
+
+test("the wheel over the gutter scrolls the area, not the page", verification({
+  component: "j3scrollarea", category: "keyboard-pointer",
+  states: ["gutter-wheel"], variants: ["default"],
+  note: "Chromium mouse wheel over the 12 px gutter of a 300 px area.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { node, view } = area(root, "tall");
+  const box = await node.boundingBox();
+  await page.mouse.move(box.x + box.width - 4, box.y + 150);
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => scrollTop(view)).toBeGreaterThan(100);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a thumb drag that loses pointer capture keeps the position it reached", verification({
+  component: "j3scrollarea", category: "keyboard-pointer",
+  states: ["dragging", "capture-lost"], variants: ["default"],
+  note: "Chromium mouse drag on the thumb; lostpointercapture dispatched mid-drag, as when the page takes the pointer.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { node, view, thumb } = area(root, "tall");
+  await node.hover();
+  const box = await thumb.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 60, { steps: 4 });
+  const reached = await scrollTop(view);
+  expect(reached).toBeGreaterThan(0);
+  await thumb.evaluate(el => el.dispatchEvent(new PointerEvent("lostpointercapture", { pointerId: 1 })));
+  await page.mouse.up();
+  expect(await scrollTop(view)).toBe(reached);
+});

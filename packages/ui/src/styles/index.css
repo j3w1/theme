@@ -49,10 +49,10 @@
     color: var(--heading);
   }
 
-  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid)[data-j3-selectable="all"]) { user-select: all; }
-  :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
+  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area)[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
   }
@@ -214,5 +214,102 @@
     gap: var(--v5-size-gap);
     min-width: 0;
     max-width: 100%;
+  }
+}
+
+/* The scroll-bar spec rule: the j3w1 bar replaces the native one; forced colours keep the system bar. */
+@layer j3.components {
+  .j3-scroll-area { position: relative; min-width: 0; min-height: 0; }
+  .j3-scroll-area > .j3-scroll-area-viewport {
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: auto;
+  }
+  @media (forced-colors: none) {
+    .j3-scroll-area > .j3-scroll-area-viewport { scrollbar-width: none; }
+    .j3-scroll-area > .j3-scroll-area-viewport::-webkit-scrollbar { display: none; }
+  }
+  .j3-scroll-area--horizontal > .j3-scroll-area-viewport { overflow: auto hidden; }
+  .j3-scroll-area--both > .j3-scroll-area-viewport { overflow: auto; }
+  .j3-scroll-area--horizontal > .j3-scroll-area-viewport > .j3-scroll-area-content { width: max-content; min-width: 100%; }
+  /* Room for the gutters, only while they are drawn (forced colours hide them). */
+  @media (forced-colors: none) {
+    .j3-scroll-area--horizontal:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-bottom: var(--v5-size-gutter); }
+    .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport { height: calc(100% - var(--v5-size-gutter)); }
+    .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport { width: calc(100% - var(--v5-size-gutter)); }
+    .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-gutter--across { right: var(--v5-size-gutter); }
+    .j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) { bottom: var(--v5-size-gutter); }
+  }
+  .j3-scroll-area > .j3-scroll-area-gutter {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--v5-size-gutter);
+    opacity: 0;
+    transition: opacity var(--v5-motion-slow) ease;
+    user-select: none;
+    touch-action: none;
+  }
+  .j3-scroll-area > .j3-scroll-area-gutter--shown { opacity: 1; transition-duration: var(--v5-motion-expand-time); }
+  .j3-scroll-area > .j3-scroll-area-gutter--across { top: auto; left: 0; width: auto; height: var(--v5-size-gutter); }
+  .j3-scroll-area .j3-scroll-area-thumb,
+  .j3-scroll-area .j3-scroll-area-arrow {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--v5-size-gutter);
+    color: var(--color-v5-control);
+  }
+  .j3-scroll-area .j3-scroll-area-thumb::before {
+    content: "";
+    display: block;
+    width: var(--v5-size-indicator);
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-v5-thumb-indicator);
+  }
+  .j3-scroll-area .j3-scroll-area-thumb::before,
+  .j3-scroll-area .j3-scroll-area-arrow {
+    transition-property: width, height, background-color, opacity;
+    transition-duration: var(--v5-motion-collapse-time);
+    transition-timing-function: ease-out;
+  }
+  .j3-scroll-area .j3-scroll-area-arrow { height: 9px; opacity: 0; pointer-events: none; }
+  .j3-scroll-area .j3-scroll-area-arrow--end { bottom: 0; transform: rotate(180deg); }
+  .j3-scroll-area .j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before,
+  .j3-scroll-area .j3-scroll-area-gutter--expanded .j3-scroll-area-arrow { transition-duration: var(--v5-motion-expand-time); }
+  .j3-scroll-area .j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before {
+    width: var(--v5-size-expanded);
+    background: var(--color-v5-thumb-expanded);
+  }
+  .j3-scroll-area .j3-scroll-area-gutter--expanded .j3-scroll-area-arrow { opacity: 1; pointer-events: auto; cursor: pointer; }
+  .j3-scroll-area .j3-scroll-area-gutter--across .j3-scroll-area-thumb { height: var(--v5-size-gutter); }
+  .j3-scroll-area .j3-scroll-area-gutter--across .j3-scroll-area-thumb::before { width: 100%; height: var(--v5-size-indicator); }
+  .j3-scroll-area .j3-scroll-area-gutter--across.j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before { height: var(--v5-size-expanded); }
+  .j3-scroll-area .j3-scroll-area-gutter--across .j3-scroll-area-arrow { top: 1.5px; left: -1.5px; transform: rotate(-90deg); }
+  .j3-scroll-area .j3-scroll-area-gutter--across .j3-scroll-area-arrow--end { right: -1.5px; left: auto; transform: rotate(90deg); }
+
+  /* Touch: on a coarse pointer the indicator only shows while scrolling, never takes a tap outside the
+     gutter, and a vertical thumb is at least 44 px along; horizontal strips swipe. */
+  @media (pointer: coarse) and (not (forced-colors: active)) {
+    .j3-scroll-area > .j3-scroll-area-gutter { pointer-events: none; }
+    .j3-scroll-area > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--shown) {
+      visibility: hidden;
+      transition: opacity var(--v5-motion-slow) ease, visibility var(--v5-motion-quick) linear var(--v5-motion-slow);
+    }
+    .j3-scroll-area > .j3-scroll-area-gutter--shown:not(.j3-scroll-area-gutter--across),
+    .j3-scroll-area > .j3-scroll-area-gutter--shown:not(.j3-scroll-area-gutter--across) .j3-scroll-area-thumb { pointer-events: auto; }
+    .j3-scroll-area .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) .j3-scroll-area-thumb::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - 44px) / 2)) 0;
+    }
+    .j3-scroll-area .j3-scroll-area-arrow { display: none; }
+  }
+
+  @media (forced-colors: active) {
+    .j3-scroll-area > .j3-scroll-area-gutter { display: none; }
   }
 }

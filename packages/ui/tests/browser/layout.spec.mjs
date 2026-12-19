@@ -84,18 +84,22 @@ test("grid makes equal columns from the default count or a minimum width", verif
   for (const cell of fitted) expect(cell.width).toBeGreaterThanOrEqual(Math.min(160, available) - 0.5);
 });
 
-test("layouts follow content selection and keep editable fields selectable", verification({
-  component: "j3stack", category: "appearance",
-  states: ["content", "chrome"], variants: ["default"],
-  note: "Chromium computed user-select on the stack, cluster and grid roots and on an input in a chrome stack. No manual keyboard or screen reader claim.",
-}), async ({ page }) => {
-  const root = await fixture(page);
-  for (const id of ["stack", "cluster", "grid"]) await expect(root.locator("#" + id)).toHaveCSS("user-select", "text");
-  await expect(root.locator("#chrome")).toHaveCSS("user-select", "none");
-  await expect(root.getByText("Chrome label")).toHaveCSS("user-select", "none");
-  await expect(root.locator("#chrome input")).toHaveCSS("user-select", "text");
-  for (const layout of await root.locator('[data-j3-cmp^="J3"]').all()) {
-    await expect(layout).not.toHaveAttribute("role");
-    await expect(layout).not.toHaveAttribute("tabindex");
-  }
-});
+// One test per component, so each one's evidence names its own selection and structure coverage.
+for (const [component, id, chrome] of [["j3stack", "stack", "chrome"], ["j3cluster", "cluster", "chrome-cluster"], ["j3grid", "grid", "chrome-grid"]]) {
+  test(`${component} follows content selection, keeps editable fields selectable and adds no role or tab stop`, verification({
+    component, category: "appearance",
+    states: ["content", "chrome"], variants: ["default"],
+    note: "Chromium computed user-select on the layout root, on chrome text and on an input in a chrome layout, and the absence of role and tabindex. No manual keyboard or screen reader claim.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await expect(root.locator("#" + id)).toHaveCSS("user-select", "text");
+    const locked = root.locator("#" + chrome);
+    await expect(locked).toHaveCSS("user-select", "none");
+    await expect(locked.getByText("Chrome label")).toHaveCSS("user-select", "none");
+    await expect(locked.locator("input")).toHaveCSS("user-select", "text");
+    for (const layout of [root.locator("#" + id), locked]) {
+      await expect(layout).not.toHaveAttribute("role");
+      await expect(layout).not.toHaveAttribute("tabindex");
+    }
+  });
+}

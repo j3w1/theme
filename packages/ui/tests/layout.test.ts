@@ -61,6 +61,14 @@ it("builds grid columns from a count, a template or a minimum width", async () =
   expect(columns()).toBe("repeat(auto-fit, minmax(min(100%, 160px), 1fr))");
   await wrapper.setProps({ min: -1 });
   expect(columns()).toBe("repeat(4, minmax(0, 1fr))");
+  await wrapper.setProps({ min: 0 });
+  expect(columns()).toBe("repeat(4, minmax(0, 1fr))");
+  await wrapper.setProps({ min: undefined, columns: "3" });
+  expect(columns()).toBe("repeat(3, minmax(0, 1fr))");
+  await wrapper.setProps({ columns: " 5 " });
+  expect(columns()).toBe("repeat(5, minmax(0, 1fr))");
+  await wrapper.setProps({ columns: "0" });
+  expect(columns()).toBe("repeat(2, minmax(0, 1fr))");
   wrapper.unmount();
 });
 

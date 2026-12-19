@@ -11,4 +11,6 @@ createApp(() => [
   h(J3Grid, { id: "grid" }, () => [h("p", "One"), h("p", "Two"), h("p", "Three")]),
   h(J3Grid, { id: "grid-min", min: 160 }, () => words.map(word => h("p", word + " status and notes"))),
   h(J3Stack, { id: "chrome", selectable: false }, () => [h("span", "Chrome label"), h("input", { "aria-label": "Editable" })]),
+  h(J3Cluster, { id: "chrome-cluster", selectable: false }, () => [h("span", "Chrome label"), h("input", { "aria-label": "Editable" })]),
+  h(J3Grid, { id: "chrome-grid", selectable: false }, () => [h("span", "Chrome label"), h("input", { "aria-label": "Editable" })]),
 ]).use(UI).mount(target);

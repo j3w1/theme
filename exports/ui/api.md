@@ -19,6 +19,26 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `default` | — |
 
+## J3ScrollArea
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `horizontal` | `boolean` | No | `false` |
+| `both` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `measure` | — | `void` |
+| `toTop` | `behavior?: "instant" \| "smooth"` | `void` |
+
 ## J3Stack
 
 Import from `@j3w1/ui`.
