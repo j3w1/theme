@@ -275,7 +275,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `title` | `string` | No | — |
 | `description` | `string` | No | — |
-| `level` | `1 \| 2 \| 3 \| 4` | No | `1` |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |

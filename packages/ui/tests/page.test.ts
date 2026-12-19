@@ -1,8 +1,13 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Button, J3Page, J3PageHeader, J3Provider, J3ScrollArea } from "../src/index";
+
+const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -65,11 +70,10 @@ it("scrolls the content in a scroll area named by the title when a valid height 
   expect((area().element as HTMLElement).style.height).toBe("240px");
   expect(area().get("p").text()).toBe("Line");
   expect(wrapper.get("header").element.nextElementSibling).toBe(area().element);
-  await wrapper.setProps({ height: 0 });
-  expect((area().element as HTMLElement).style.height).toBe("0px");
   await wrapper.setProps({ height: " 50vh " });
   expect((area().element as HTMLElement).style.height).toBe("50vh");
-  for (const height of [-1, Number.NaN, Number.POSITIVE_INFINITY, "", "  ", undefined]) {
+  // v1.38 scrolls only for a truthy height (p.height ?), so 0 is unset, never a 0 px scroll area.
+  for (const height of [0, -0, -1, Number.NaN, Number.POSITIVE_INFINITY, "", "  ", undefined]) {
     await wrapper.setProps({ height });
     expect(area().exists()).toBe(false);
     expect(wrapper.get("p").text()).toBe("Line");
@@ -111,16 +115,17 @@ it("renders the page header as a header row with a heading, its description, lea
   plain.unmount();
 });
 
-it("draws heading levels 1 to 4, falls back to 1 for any other level, and lets the default slot replace the title", async () => {
+it("draws heading levels 1 to 6 from a number or its numeric string, falls back to 1 otherwise, and lets the default slot replace the title", async () => {
   const wrapper = mount(J3PageHeader, { props: { title: "Shipments" } });
   const tag = () => wrapper.get(".j3-page-header-title").element.tagName;
   expect(tag()).toBe("H1");
-  for (const level of [1, 2, 3, 4] as const) {
+  // v1.38 renders "h" + level, so a numeric string draws the same heading as its number.
+  for (const level of [1, 2, 3, 4, 5, 6, "1", "2", "3", "4", "5", "6"] as const) {
     await wrapper.setProps({ level });
     expect(tag()).toBe(`H${level}`);
     expect(wrapper.findAll("h1, h2, h3, h4, h5, h6")).toHaveLength(1);
   }
-  for (const level of [0, 5, 6, 2.5, -1, Number.NaN, "2"]) {
+  for (const level of [0, 7, 2.5, -1, Number.NaN, "0", "7", "2.5", " 2", "02", "", "h2"]) {
     await wrapper.setProps({ level: level as never });
     expect(tag()).toBe("H1");
   }
@@ -165,4 +170,24 @@ it("hydrates a page with its header, scroll area and footer without mismatches",
   expect(host.innerHTML).toBe(html);
   client.unmount();
   host.remove();
+});
+
+it("writes every font size and text line height of the page blocks in rem or unitless, as D-056 requires", () => {
+  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+  const start = css.indexOf("/* J3Page, from v1.38");
+  const header = css.indexOf("/* J3PageHeader, from v1.38", start);
+  const end = css.indexOf("\n}\n", header);
+  expect([start, header, end].every(index => index > 0)).toBe(true);
+  const block = css.slice(start, end);
+  const tokens = readFileSync(path.join(pkgRoot, "../../exports/tokens.css"), "utf8");
+  const resolve = (value: string): string => {
+    const name = value.match(/^var\((--[\w-]+)\)$/)?.[1];
+    if (!name) return value;
+    const own = block.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1] ?? tokens.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1];
+    return own ? resolve(own.trim()) : `unresolved ${name}`;
+  };
+  const declarations = [...block.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(([, property, value]) => [property, value.trim(), resolve(value.trim())]);
+  expect(declarations.length).toBeGreaterThanOrEqual(10);
+  const wrong = declarations.filter(([property, , value]) => !(/^\d*\.?\d+rem$/.test(value) || (property === "line-height" && /^\d*\.?\d+$/.test(value))));
+  expect(wrong).toEqual([]);
 });

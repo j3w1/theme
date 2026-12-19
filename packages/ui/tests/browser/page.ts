@@ -7,7 +7,7 @@ import UI, { J3Button, J3Page, J3PageHeader, J3Provider, J3Status } from "../../
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("div"));
 target.id = "pages";
-const levels = ([2, 3, 4] as const).map(level =>
+const levels = ([2, 3, 4, 5, 6] as const).map(level =>
   h("section", { id: `level-${level}` }, [h(J3PageHeader, { title: "Shipments", description: "desc", level })]));
 createApp(() => h(J3Provider, null, () => [
   // J3Page's docs example: title, description and one status line.

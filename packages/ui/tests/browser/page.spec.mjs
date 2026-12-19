@@ -191,3 +191,42 @@ test("without touch a page keeps v1.38's content-sized column and its header has
   })).toBe("1600px");
   await expect(frame.locator("> .j3-page-header")).toHaveCSS("max-width", "none");
 });
+
+test("J3PageHeader levels 5 and 6 render their heading unstyled beyond inheritance, as v1.38 does", verification({
+  component: "j3pageheader", category: "appearance",
+  states: ["default"], variants: ["level-5", "level-6"],
+  note: "Chromium computed style at 1440 × 1000: v1.38 renders h5 and h6 for levels 5 and 6 but styles only levels 1 to 4, so the heading keeps the browser's own size and weight and inherits the row's colour and line height. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page, 1440);
+  for (const [level, size] of [[5, "10.79px"], [6, "8.71px"]]) {
+    await expect(page.getByRole("heading", { level, name: "Shipments" })).toHaveCount(1);
+    const head = root.locator(`#level-${level} > .j3-page-header`);
+    const heading = head.locator(`> .j3-page-header-text > h${level}.j3-page-header-title`);
+    expect(await css(heading, ["font-size", "font-weight", "color", "line-height"]), `level ${level}`).toEqual({
+      "font-size": size, "font-weight": "700", color: TEXT, "line-height": "18px",
+    });
+  }
+});
+
+test("J3Page and J3PageHeader text follows the reader's text size at 0.8 and 2 (D-056)", verification({
+  component: "j3page", category: "appearance",
+  states: ["default"], variants: ["text-scale-0.8", "text-scale-2"],
+  note: "Chromium computed style at 1440 × 1000 with the root font size set to 12.8 px and 32 px, as the parity tool scales text: every font size and text line height of the page, its header, title, description and actions scales with the root; the 16 px padding does not. No manual zoom or device claim.",
+}), async ({ page }) => {
+  const root = await fixture(page, 1440);
+  const parts = {
+    frame: root.locator("#page"), header: root.locator("#page > .j3-page-header"), title: root.locator("#page h1"),
+    description: root.locator("#page small"), actions: root.locator("#page .j3-page-header-actions"), level2: root.locator("#header h2"),
+  };
+  // At 16 px: 13 on 18, 22 on 28.6, 11 on 16, 11.5 on 17.25, 18 on 23.4; each scales with the root.
+  const at16 = { frame: [13, 18], header: [13, 18], title: [22, 28.6], description: [11, 16], actions: [11.5, 17.25], level2: [18, 23.4] };
+  for (const scale of [0.8, 2]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    for (const [name, locator] of Object.entries(parts)) {
+      const values = await css(locator, ["font-size", "line-height"]);
+      const [size, leading] = at16[name].map(value => `${round(value * scale)}px`);
+      expect([values["font-size"], `${round(parseFloat(values["line-height"]))}px`], `${name} at ${scale}`).toEqual([size, leading]);
+    }
+    expect(await css(parts.frame, ["padding-top"])).toEqual({ "padding-top": "16px" });
+  }
+});

@@ -952,7 +952,7 @@ The page adds no tab stop. Its header, content and footer keep their own keyboar
 
 ## Accessibility
 
-Renders a main landmark, so use one page per document; to show a page inside another page, pass role="region" with a name, or use a panel. A title, or an actions slot, draws a J3PageHeader with the page's one level 1 heading and the description under it; the header slot replaces that header. v1.38 values: a one-column grid with 16 px padding and a 16 px gap between header, content and footer (v5.size.space-lg); text 13 px on 18 px in v5 text; long words wrap anywhere instead of widening the page. The footer slot is a row ending at the right edge, 8 px between items, with a 1 px v5 line above and 8 px padding over it. height (pixels, or a CSS length as a string) fixes the content's height and scrolls it in a J3ScrollArea named by the title; it has no scrollKey, so it keeps no scroll position. compact is accepted as in v1.38 and changes nothing on a page. On touch the column may shrink to the page width. Selection follows the provider and defaults to on for content.
+Renders a main landmark, so use one page per document; to show a page inside another page, pass role="region" with a name, or use a panel. A title, or an actions slot, draws a J3PageHeader with the page's one level 1 heading and the description under it; the header slot replaces that header. v1.38 values: a one-column grid with 16 px padding and a 16 px gap between header, content and footer (v5.size.space-lg); text 13 px on 18 px at the 16 px default, in rem so it follows the reader's text size, in v5 text; long words wrap anywhere instead of widening the page. The footer slot is a row ending at the right edge, 8 px between items, with a 1 px v5 line above and 8 px padding over it. height (a positive number of pixels, or a CSS length as a string) fixes the content's height and scrolls it in a J3ScrollArea named by the title; 0 or an empty string leaves it unset, as in v1.38. The scroll viewport is a tab stop, so a page with a height and no title needs an aria-label (or aria-labelledby) to give it a name. It has no scrollKey, so it keeps no scroll position. compact is accepted as in v1.38 and changes nothing on a page. On touch the column may shrink to the page width. Not yet ported from v1.38: the count prop, which waits for J3Badge (C3). Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -981,8 +981,6 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-line`
 - `--color-v5-text`
-- `--font-line-height-ui-md`
-- `--font-size-ui-md`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-lg`
@@ -1018,7 +1016,7 @@ The header adds no tab stop. The leading slot, the title and the actions keep th
 
 ## Accessibility
 
-A header element with the title as a heading, level 1 by default; choose 2 to 4 from the surrounding document (any other value falls back to 1). Inside a page, section or article it is not a landmark; placed directly in the document body the browser exposes it as a banner. The default slot replaces the title text inside the heading; the description is a small line under it. v1.38 values: a wrapping row at least 28 px tall (the compact row height) with 8 px gaps; the title in v5 heading, bold, line height 1.3, 22, 18, 15 or 13 px for levels 1 to 4; the description 11 px on 16 px; the actions at the row's end, 11.5 px at 1.5, wrapping below the title on a narrow row. A level 2 title takes the row's free width and the header adds 8 px below it. Selection follows the provider and defaults to on for content.
+A header element with the title as a heading, level 1 by default; choose the level from the surrounding document, 1 to 6 as a number or its numeric string, "1" to "6" (any other value falls back to 1). v1.38 styles levels 1 to 4; levels 5 and 6 keep the browser's heading look and inherit the row's colour and line height. Inside a page, section or article it is not a landmark; placed directly in the document body the browser exposes it as a banner. The default slot replaces the title text inside the heading; the description is a small line under it. v1.38 values: a wrapping row at least 28 px tall (the compact row height) with 8 px gaps; the title in v5 heading, bold, line height 1.3, 22, 18, 15 or 13 px for levels 1 to 4; the description 11 px on 16 px; the actions at the row's end, 11.5 px at 1.5, wrapping below the title on a narrow row. Text sizes are in rem, so they follow the reader's text size (13 px on 18 px at the 16 px default). A level 2 title takes the row's free width and the header adds 8 px below it. Not yet ported from v1.38: the count prop, which waits for J3Badge (C3). Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -1032,7 +1030,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `title` | `string` | No | — |
 | `description` | `string` | No | — |
-| `level` | `1 \| 2 \| 3 \| 4` | No | `1` |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -1046,9 +1044,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-text`
 - `--density-row-height`
-- `--font-line-height-caption`
-- `--font-line-height-ui-md`
-- `--font-size-ui-md`
 - `--font-weight-bold`
 - `--v5-size-gap`
 - `--v5-size-space-8`

@@ -10,6 +10,8 @@ export type { J3PageProps } from "../metadata/page";
 const props = withDefaults(defineProps<J3PageProps>(), pageDefaults);
 const slots = defineSlots<J3PageSlots>();
 const selectable = useSelectable("content", () => props.selectable);
+// A height scrolls the content in a J3ScrollArea named by the title. Its viewport is a tab stop, so a page with a
+// height and no title needs an aria-label (or aria-labelledby) on the page for the region to have a name.
 const height = computed(() => pageHeight(props.height));
 </script>
 
