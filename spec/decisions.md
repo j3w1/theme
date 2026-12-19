@@ -83,6 +83,7 @@ ordered by topic.
 | D-040 | One contrast focus ring for fills and invalid fields | accepted | 2026-10-15 | owner (explicit choice: one role, focus.ring-contrast) |
 | D-042 | Hover helpers follow the pointer; long ones scroll and pin | accepted | 2026-11-06 | j3w1 (answered Accept D-042 on CE card oq-95b0074a4e1c13c6bd1652ce) |
 | D-050 | Theme 5.0 CSS cascade layers, `.j3-` class prefix, and 1px solid focus ring | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
+| D-054 | Theme 5.0 anchored popups supersede D-042 | accepted | 2026-12-19 | owner (j3w1, decision 110 on Dec 12 and decision 236 v1.38 final look) |
 
 ### Site, tools and distribution
 
@@ -918,6 +919,9 @@ scrollable) and answered Accept D-042 on CE card
 `oq-95b0074a4e1c13c6bd1652ce`, once it was delivered and verified. The 12px
 offset, 40vh cap and pinning design implement that request; they add no
 colour, role or token value.
+Superseded in part by D-054 (for `@j3w1/ui`, popups are anchored to their
+trigger and nothing follows the pointer; `@j3w1/ui/enhance/hover-helper` is
+retired); the 4.x tooltip, popover and site helpers keep this rule until D2.
 
 ## D-016 Pinned release comparison report and historical rendering
 
@@ -1245,3 +1249,46 @@ the v1.38 look, and a lighter lit edge that meets `3:1`, which would change a
 v1.38 colour.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-054 Theme 5.0 anchored popups supersede D-042
+
+**Decision.** In `@j3w1/ui`, every popup is anchored to its trigger and
+nothing follows the pointer. What D-042 asked for survives in this form:
+
+- D-042's pinned popover becomes `J3HoverCard`. It opens after 300 ms hover,
+  on focus or on tap, and stays open while the pointer moves into it, while
+  focus is inside it, and after a tap until it is dismissed by an outside tap,
+  Close, Escape or another card. On phones it is a bottom sheet.
+- Popover and hover-card content longer than the popup's maximum height
+  scrolls inside `J3ScrollArea`, never past the viewport.
+- The tooltip holds short text only, never buttons or links. It is anchored
+  8px from its trigger, flips or shifts only to stay on screen, and does not
+  follow the pointer.
+- A 5.0 tooltip cannot be hovered (WCAG 1.4.13): it takes no pointer events
+  (`pointer-events: none`) and hides when the pointer leaves its trigger.
+  `J3HoverCard`, which can be hovered and pins, is the path to content that
+  has to be reached.
+- `@j3w1/ui/enhance/hover-helper` is retired: 5.0 has no such export.
+
+No token, role, value, component or contrast pair changes. The 4.x tooltip and
+popover files stay, under D-042, until D2 removes them.
+Rule: frozen 5.0 spec v2 (`SPEC-5.0-final-v2.md`, sha256
+`ca24383147779253e0b1267915b261328eee699d0e6e10b9ef8a941ab3feb8b5`),
+`overlay.look` (heading line 816, rule from line 817) and `overlay.hovercard`
+(heading line 831, rule from line 832); scrolling in `scroll.bar` (heading
+line 406, rule from line 407).
+
+**Why.** j3w1 dropped the pointer-following behaviour himself in decision 110
+on Dec 12: "drop the follow the pointer behavior . and what is the point of
+keeping the old decisions, arent they supposed that they get replaced byt the
+new 5.0.0 decvisions?" He approved v1.38 as the final look (decision 236), and the frozen
+spec places anchored popups "next to their trigger" so that they "flip or shift
+only to stay on screen". The 5.0 tooltip and popover are anchored, so they
+must not contradict an accepted decision. D-042's reason for pinning, a long
+helper that vanished before it could be read, is kept by `J3HoverCard`, which
+can be hovered and stays open after a tap ("a card that vanishes after a tap
+is unusable"). Rejected: keeping D-042 for 5.0 (j3w1 dropped it), and
+porting the hover-helper module as a 5.0 export (nothing in 5.0 uses it).
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 110 on Dec 12 and
+decision 236 v1.38 final look). Supersedes D-042 for `@j3w1/ui`.
