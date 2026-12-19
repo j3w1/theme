@@ -212,7 +212,7 @@ export default defineConfig({
   put(
     "src/GlobalUsage.vue",
     `<script setup lang="ts">
-// Uses globally registered components (provider, layouts, scroll area, virtual list, icon and button) and directives without local imports to
+// Uses globally registered components (provider, layouts, scroll area, virtual list, icon, button and thumbnail) and directives without local imports to
 // prove GlobalComponents augmentation under vue-tsc with skipLibCheck: false.
 </script>
 
@@ -233,6 +233,7 @@ export default defineConfig({
       <J3VirtualList :items="['Alpha', 'Beta']" label="Rows" :height="80">
         <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
       </J3VirtualList>
+      <J3Thumbnail src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAADklEQVR42mNYAAUMpDAAKmMeAdTuzdEAAAAASUVORK5CYII=" alt="Receipt" fit="contain" @zoom="(src: string) => src.length" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -276,7 +277,7 @@ createApp(App).use(J3w1UI).mount("#app");
 
   put(
     "src/public-api.ts",
-    `import type { J3Button, J3GridProps, J3IconProps, J3LayoutJustify, J3Provider, J3ProviderProps, J3VirtualListProps } from "@j3w1/ui";
+    `import type { J3Button, J3GridProps, J3IconProps, J3LayoutJustify, J3Provider, J3ProviderProps, J3ThumbnailProps, J3VirtualListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -290,6 +291,9 @@ export const gridProps: J3GridProps = { columns: "200px 1fr", min: 160, justify:
 export const listProps: J3VirtualListProps = { items: [{ id: 1, label: "One" }], itemHeight: 26, itemKey: (_item, index) => index };
 // @ts-expect-error J3VirtualList needs its items.
 export const missingItems: J3VirtualListProps = { itemHeight: 26 };
+export const thumbnailProps: J3ThumbnailProps = { src: "/scan.png", alt: "Scan", fit: "contain", state: "failed" };
+// @ts-expect-error J3Thumbnail fits by cover or contain only.
+export const stretched: J3ThumbnailProps = { src: "/scan.png", fit: "fill" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

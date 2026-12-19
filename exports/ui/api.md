@@ -148,3 +148,22 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `measure` | — | `void` |
 | `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
+
+## J3Thumbnail
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `src` | `string` | No | — |
+| `alt` | `string` | No | — |
+| `fit` | `"cover" \| "contain"` | No | `"cover"` |
+| `state` | `"loading" \| "failed"` | No | — |
+| `empty` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `zoom` | `src: string` |
+| `error` | — |
