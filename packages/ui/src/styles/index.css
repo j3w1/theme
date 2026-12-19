@@ -615,7 +615,8 @@
     padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     overscroll-behavior: contain;
   }
-  .j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: color-mix(in srgb, var(--color-v5-canvas) 60%, transparent); }
+  /* The sheet dims the page like every dialog and drawer, with the backdrop role (addendum A12). */
+  .j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-surface-backdrop); }
   /* It rises 2 px into place as it fades in, and leaves with a fade and a 4 px move away from its side; under reduced
      motion it appears and goes at once. */
   .j3-popover > .j3-popover-panel:popover-open { animation: j3-popover-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }

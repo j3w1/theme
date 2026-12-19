@@ -353,8 +353,15 @@ test.describe("touch", () => {
     expect(box.bottom).toBe(size.height);
     expect(box.width).toBe(Math.min(size.width, 38 * 16));
     expect(box.left).toBe((size.width - box.width) / 2);
-    const canvas = (await colour(root, "--color-v5-canvas")).match(/\d+/g).slice(0, 3).map(value => Number(value) / 255).join(" ");
-    expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(`color(srgb ${canvas} / 0.6)`);
+    const backdrop = await root.evaluate(el => {
+      const probe = el.appendChild(document.createElement("i"));
+      probe.style.backgroundColor = "var(--color-surface-backdrop)";
+      const value = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return value;
+    });
+    expect(backdrop).not.toBe("rgba(0, 0, 0, 0)");
+    expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(backdrop);
     await page.touchscreen.tap(10, 10);
     await expect(panel).toHaveCount(0);
   });

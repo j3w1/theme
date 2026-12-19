@@ -288,6 +288,6 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain("box-shadow: none;");
   expect(block).toContain(`max-width: min(${POPUP_MAX_WIDTH}px, calc(100vw - ${2 * POPUP_MARGIN}px));`);
   expect(css).toContain(".j3-popover > .j3-popover-trigger [data-j3-join] { border-color: var(--color-v5-control) !important; }");
-  expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: color-mix(in srgb, var(--color-v5-canvas) 60%, transparent); }");
+  expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-surface-backdrop); }");
   expect(css.slice(css.indexOf("/* J3Popover:"))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
 });
