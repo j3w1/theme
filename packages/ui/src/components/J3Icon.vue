@@ -24,7 +24,7 @@ const size = computed(() => props.size && props.size > 0 && Number.isFinite(prop
 <template>
   <span
     v-if="name === 'j3w1' || custom || path"
-    :class="['j3-icon', 'j3-icon--' + tone, { 'j3-icon--mark': name === 'j3w1' }]"
+    :class="['j3-icon', { 'j3-icon-brand': brand, 'j3-icon--mark': name === 'j3w1' }]"
     data-j3-cmp="J3Icon"
     :data-j3-selectable="String(selectable)"
     :style="{ width: name === 'j3w1' ? undefined : size, height: size }"

@@ -27,7 +27,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `name` | `string` | Yes | — |
 | `size` | `number` | No | — |
-| `tone` | `"default" \| "secondary" \| "active"` | No | `"default"` |
+| `brand` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 ## J3Button

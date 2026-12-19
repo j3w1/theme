@@ -9,9 +9,11 @@ createApp(() => h(J3Provider, { selectable: false, motion: "reduce" }, () => [
   h(J3Provider, { selectable: true }, () => [
     h("p", "Content"),
     withDirectives(h("code", "123"), [[vJ3Selectable, "all"]]),
-    h(J3Icon, { name: "incoming" }),
-    h(J3Icon, { name: "refund", tone: "secondary" }),
-    h(J3Icon, { name: "transfer", tone: "active", size: 18 }),
+    h("span", { style: "color: var(--color-v5-icon)" }, [h(J3Icon, { name: "incoming" })]),
+    h("span", { style: "color: var(--color-v5-muted)" }, [h(J3Icon, { name: "refund" })]),
+    h("span", { style: "color: var(--color-v5-active)" }, [h(J3Icon, { name: "transfer", size: 18 })]),
+    h("span", { style: "color: var(--color-v5-heading)" }, [h(J3Icon, { name: "exchange" })]),
+    h("span", { style: "color: var(--color-v5-heading)" }, [h(J3Icon, { name: "exchange", brand: true })]),
     h(J3Icon, { name: "j3w1", size: 24 }),
   ]),
 ])).use(UI).mount(target);

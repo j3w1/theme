@@ -77,10 +77,10 @@
           "required": false,
           "type": "number"
         },
-        "tone": {
+        "brand": {
           "required": false,
-          "type": "\"default\" | \"secondary\" | \"active\"",
-          "default": "default"
+          "type": "boolean",
+          "default": false
         },
         "selectable": {
           "required": false,
@@ -91,14 +91,11 @@
       "events": {},
       "methods": {},
       "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
-      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
       "id": "j3icon",
       "group": "Text and content > Icons and marks",
       "import": "@j3w1/ui",
       "tokens": [
-        "--color-icon-default",
-        "--color-text-bright",
-        "--color-text-muted",
         "--density-icon",
         "--icon-stroke"
       ],

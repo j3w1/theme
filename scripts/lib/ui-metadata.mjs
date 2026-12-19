@@ -13,7 +13,7 @@ const records = [
   {
     name: "J3Icon", ...iconMetadata,
     keyboard: "The decorative icon adds no tab stop. Put the accessible name on the control.",
-    accessibility: "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. Selection follows the provider and defaults to off for chrome.",
+    accessibility: "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
   },
   {
     name: "J3Button", ...buttonMetadata,

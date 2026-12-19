@@ -22,27 +22,34 @@ test("provider scopes keep editing available and reduce motion", verification({
   expect(parseFloat(duration)).toBeLessThanOrEqual(0.00001);
 });
 
-test("decorative icons follow their tone, density and explicit size", verification({
+test("decorative icons inherit their container colour, density, stroke and explicit size", verification({
   component: "j3icon", category: "appearance",
-  states: ["default", "secondary", "active"], variants: ["default", "j3w1"],
-  note: "Chromium computed styles and mark loading. No platform brand toggle or manual accessibility coverage.",
+  states: ["default", "secondary", "active", "brand-off", "brand-on"], variants: ["default", "j3w1"],
+  note: "Chromium computed styles and mark loading. J3Icon has no colour of its own: each container supplies the light icon, muted or active role, and brand mode adds only its class, so brand on and off in a heading container both resolve to heading. Stroke width is 1.8 user units of the 24-unit viewBox (D-051), not CSS pixels. No platform brand colours (C5) or manual accessibility coverage.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const icons = root.locator('[data-j3-cmp="J3Icon"]');
-  await expect(icons).toHaveCount(4);
-  const roles = ["--color-icon-default", "--color-text-muted", "--color-text-bright"];
+  await expect(icons).toHaveCount(6);
+  const roles = ["--color-v5-icon", "--color-v5-muted", "--color-v5-active", "--color-v5-heading", "--color-v5-heading"];
   for (const [i, role] of roles.entries()) {
     const icon = icons.nth(i);
     await expect(icon).toHaveAttribute("aria-hidden", "true");
     const expected = await icon.evaluate((el, token) => {
-      const probe = el.appendChild(document.createElement("span"));
+      const probe = el.parentElement.appendChild(document.createElement("span"));
       probe.style.color = `var(${token})`;
       const value = getComputedStyle(probe).color;
       probe.remove();
       return value;
     }, role);
     await expect(icon).toHaveCSS("color", expected);
+    const glyph = icon.locator("svg");
+    await expect(glyph).toHaveAttribute("viewBox", "0 0 24 24");
+    await expect(glyph).toHaveCSS("stroke", expected);
+    // Chromium reports SVG user units with a px suffix; inside the 24-unit viewBox this is 1.8 units.
+    await expect(glyph).toHaveCSS("stroke-width", "1.8px");
   }
+  await expect(icons.nth(3)).not.toHaveClass(/j3-icon-brand/);
+  await expect(icons.nth(4)).toHaveClass(/j3-icon-brand/);
   await expect(icons.first()).toHaveCSS("width", "12px");
   await root.evaluate(el => el.dataset.density = "comfortable");
   await expect(icons.first()).toHaveCSS("width", "16px");

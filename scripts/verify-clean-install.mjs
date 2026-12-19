@@ -218,7 +218,7 @@ export default defineConfig({
 
 <template>
   <J3Provider time-zone="America/Lima">
-    <J3Icon name="incoming" tone="secondary" :size="18" />
+    <J3Icon name="incoming" brand :size="18" />
     <code v-j3-selectable="'all'">123</code>
     <J3Button variant="secondary">Global</J3Button>
   </J3Provider>
@@ -272,7 +272,9 @@ declare module "@j3w1/ui" {
 }
 
 export const augmentedProps: J3ProviderProps = { fixtureExtension: "consumer" };
-export const iconProps: J3IconProps = { name: "save", tone: "active" };
+export const iconProps: J3IconProps = { name: "save", brand: true };
+// @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
+export const removedTone: J3IconProps = { name: "save", tone: "active" };
 
 export function renderButtonSlot(button: InstanceType<typeof J3Button>) {
   return button.$slots.default?.({})?.map((node: unknown) => node);

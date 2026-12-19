@@ -4,17 +4,21 @@ import { computed, defineComponent, h, ref, withDirectives } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Icon, J3Provider, useJ3Config, useSelectable, vJ3Selectable } from "../src/index";
 
-it("renders decorative icons with density sizing, tone and explicit pixel overrides", async () => {
+it("renders decorative icons in currentColor with density sizing, brand class and explicit pixel overrides", async () => {
   const wrapper = mount(J3Icon, { props: { name: "incoming" } });
   expect(wrapper.attributes("data-j3-cmp")).toBe("J3Icon");
   expect(wrapper.attributes("aria-hidden")).toBe("true");
   expect(wrapper.attributes("data-j3-selectable")).toBe("false");
-  expect(wrapper.classes()).toContain("j3-icon--default");
+  expect(wrapper.classes()).toEqual(["j3-icon"]);
+  expect(wrapper.attributes("style")).toBeUndefined();
   expect(wrapper.get("svg").attributes("focusable")).toBe("false");
+  expect(wrapper.get("svg").attributes("stroke")).toBe("currentColor");
+  expect(wrapper.get("svg").attributes("viewBox")).toBe("0 0 24 24");
   expect(wrapper.get("path").attributes("d")).toBeTruthy();
-  for (const tone of ["secondary", "active"] as const) {
-    await wrapper.setProps({ tone, size: 18 });
-    expect(wrapper.classes()).toContain("j3-icon--" + tone);
+  for (const brand of [true, false]) {
+    await wrapper.setProps({ brand, size: 18 });
+    expect(wrapper.classes()).toEqual(brand ? ["j3-icon", "j3-icon-brand"] : ["j3-icon"]);
+    expect(wrapper.element.style.color).toBe("");
     expect(wrapper.element.style.width).toBe("18px");
     expect(wrapper.element.style.height).toBe("18px");
   }

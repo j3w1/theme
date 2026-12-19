@@ -7,7 +7,7 @@ const pkg = await readJson("packages/ui/package.json");
 const names = ["J3Provider", "J3Icon", "J3Button"];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
-  J3Icon: ["--density-icon", "--color-icon-default"], // C0 row 8
+  J3Icon: ["--density-icon", "--icon-stroke"], // C0 row 8
   J3Button: ["--mono", "--color-action-primary-bg"], // C1 row 1
 };
 
