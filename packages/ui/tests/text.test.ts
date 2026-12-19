@@ -1,6 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3RelativeTime, J3Text } from "../src/index";
 import { relativeAbsolute, relativeLabel, relativeTip, textOf, textTone } from "../src/metadata/text";
@@ -212,4 +215,49 @@ it("J3RelativeTime renders the same server HTML at any clock, and hydrates witho
   expect(set).toHaveBeenCalledTimes(1);
   app.unmount();
   expect(clear).toHaveBeenCalledWith(set.mock.results[0]!.value);
+});
+
+it("J3RelativeTime falls back to Asia/Shanghai for a time zone Intl does not know, and never throws", async () => {
+  const date = new Date(NOW - 3 * MIN);
+  for (const zone of ["UTC+8", "Mars/Phobos", ""]) {
+    expect(relativeTip(date, zone)).toBe("Thu 07:57");
+    expect(relativeAbsolute(date, zone)).toBe("Jan 1, 07:57");
+    expect(relativeLabel(new Date(NOW - 2 * 1440 * MIN), NOW, zone)).toBe("Tue 08:00");
+  }
+  vi.useFakeTimers({ now: NOW });
+  const wrapper = mount(J3Provider, {
+    props: { timeZone: "Mars/Phobos" },
+    slots: { default: () => h(J3RelativeTime, { time: NOW - 2 * 1440 * MIN }) },
+    attachTo: document.body,
+  });
+  await nextTick();
+  expect(wrapper.find("time").text()).toBe("Tue 08:00");
+  expect(wrapper.get("[role=tooltip]").text()).toBe("Tue 08:00");
+});
+
+it("J3RelativeTime renders on the server with an unknown provider time zone, in Asia/Shanghai", async () => {
+  const tree = () => h(J3Provider, { timeZone: "UTC+8" }, () => h(J3RelativeTime, { time: NOW - 3 * MIN }));
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  expect(html).toContain(">Jan 1, 07:57</time>");
+  expect(html).toContain(">Thu 07:57<!--v-if--></span>");
+});
+
+// The repository file, read the way exports.test.ts reads its files.
+const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
+
+it("J3RelativeTime's docs name the zone fallback, the English wording and the hydration rule, and its example reads no clock", () => {
+  const docs = repoFile("exports/ui/components/j3relativetime.md");
+  expect(docs).toContain("Times are shown in the provider's timeZone, else Asia/Shanghai, also when the provider names a zone Intl does not know");
+  expect(docs).toContain("The wording is always English whatever the provider locale: the weekday and 24-hour time as en-GB writes them");
+  expect(docs).toContain("the month and day as en-US does");
+  expect(docs).toContain("as long as the time prop is the same on the server and the client");
+  const example = repoFile("packages/ui/examples/J3RelativeTime.vue");
+  expect(example).not.toMatch(/Date\.now|new Date\(\)/);
+  expect(example).toContain("<J3RelativeTime :time=");
+});
+
+it("J3Text's docs give a normal heading the same heading ink as bright, with no second role", () => {
+  const docs = repoFile("exports/ui/components/j3text.md");
+  expect(docs).not.toContain("heading light");
+  expect(docs).toContain("a normal heading (h1 to h4) takes v5 heading, the same ink as bright");
 });

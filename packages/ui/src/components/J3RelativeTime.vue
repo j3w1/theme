@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import J3Tooltip from "./J3Tooltip.vue";
 import {
-  RELATIVE_TIME_REFRESH, RELATIVE_TIME_ZONE, relativeAbsolute, relativeInstant, relativeLabel, relativeTimeDefaults, relativeTip,
+  RELATIVE_TIME_REFRESH, relativeAbsolute, relativeInstant, relativeLabel, relativeTimeDefaults, relativeTip, relativeZone,
   type J3RelativeTimeProps,
 } from "../metadata/text";
 
@@ -12,7 +12,7 @@ export type { J3RelativeTimeProps } from "../metadata/text";
 const props = withDefaults(defineProps<J3RelativeTimeProps>(), relativeTimeDefaults);
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
-const zone = computed(() => config.value.timeZone ?? RELATIVE_TIME_ZONE);
+const zone = computed(() => relativeZone(config.value.timeZone));
 const date = computed(() => relativeInstant(props.time));
 // The clock is read only once mounted. The server and the hydrating client both render the absolute time, which
 // depends on nothing but the time prop and the zone, so they always agree; the relative label follows on mount.

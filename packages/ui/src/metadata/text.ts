@@ -100,8 +100,26 @@ const MINUTE = 60_000;
 const HOUR_MINUTES = 60;
 const DAY_MINUTES = 1440;
 
+const zones = new Map<string, string>();
+/** The zone to show times in: the one given when Intl knows it, else Asia/Shanghai, so a bad zone never throws in render. */
+export function relativeZone(timeZone: string | undefined): string {
+  if (!timeZone) return RELATIVE_TIME_ZONE;
+  let zone = zones.get(timeZone);
+  if (zone === undefined) {
+    try {
+      new Intl.DateTimeFormat("en-GB", { timeZone });
+      zone = timeZone;
+    } catch {
+      zone = RELATIVE_TIME_ZONE;
+    }
+    zones.set(timeZone, zone);
+  }
+  return zone;
+}
+
 const formats = new Map<string, Intl.DateTimeFormat>();
-function parts(date: Date, timeZone: string, locale: "en-GB" | "en-US", options: Intl.DateTimeFormatOptions) {
+function parts(date: Date, given: string, locale: "en-GB" | "en-US", options: Intl.DateTimeFormatOptions) {
+  const timeZone = relativeZone(given);
   const key = [timeZone, locale, JSON.stringify(options)].join("|");
   let format = formats.get(key);
   if (!format) formats.set(key, format = new Intl.DateTimeFormat(locale, { timeZone, ...options }));
