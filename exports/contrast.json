@@ -1183,6 +1183,20 @@
     },
     {
       "source": "spec/contrast.json",
+      "label": "v5 skeleton on canvas (decorative; D-057)",
+      "state": null,
+      "kind": "ui",
+      "min": 3,
+      "fg": "color.v5.skeleton",
+      "bg": "color.v5.canvas",
+      "fgHex": "#160b0b",
+      "bgHex": "#000000",
+      "ratio": 1.09,
+      "pass": false,
+      "waiver": "color.v5.skeleton is the base of a decorative loading placeholder (skeleton lines and shapes); aria-busy and the accessible name carry the loading state, so the skeleton is never the only boundary or channel (D-057)"
+    },
+    {
+      "source": "spec/contrast.json",
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "state": null,
       "kind": "text",

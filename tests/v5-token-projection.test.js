@@ -47,7 +47,19 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // bundle's tokens do not set (value census v4 row 90; theme.css line 104).
   const d055 = { "--backdrop": "rgb(0 0 0 / 65%)" };
   for (const name of Object.keys(d055)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055 };
+  // D-057 adds the v1.38 skeleton line and shape base as a v5 role the frozen
+  // bundle's tokens do not set (value census v6 row 92; foundations.css
+  // lines 786-787); no ramp step holds the value, so the role holds its hex.
+  const d057 = { "--skeleton": "#160b0b" };
+  for (const name of Object.keys(d057)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  // D-056 writes the ten frozen px font sizes in rem at px / 16 (the 16 px
+  // browser default), so each is the same size as the frozen bundle's px value
+  // at the default and follows the reader's text size; the frozen values stay.
+  const d056 = Object.fromEntries(Object.keys(fontSizesRem).map(name => {
+    assert.match(root[name], /^\d+(?:\.\d+)?px$/);
+    return [name, `${Number.parseFloat(root[name]) / 16}rem`];
+  }));
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d056, ...d057 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 
@@ -79,5 +91,8 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     const equivalent = Number((Number.parseFloat(root[name]) / 13).toFixed(6));
     assert.equal(rem, `${equivalent}rem`, name);
+    // The mockup's rem at its 13px root and D-056's rem at the 16px default
+    // give the same pixel size, so both scale with the reader's text size.
+    assert.equal(Number.parseFloat(actual[name]) * 16, Number.parseFloat(root[name]), name);
   }
 });
