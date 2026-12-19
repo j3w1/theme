@@ -13,6 +13,8 @@
   { "id": "j3thumbnail", "group": "Documents and media > Files", "route": "/components/j3thumbnail/" },
   { "id": "j3tooltip", "group": "Overlays > Floating", "route": "/components/j3tooltip/" },
   { "id": "j3popover", "group": "Overlays > Floating", "route": "/components/j3popover/" },
+  { "id": "j3page", "group": "Layout > Page", "route": "/components/j3page/" },
+  { "id": "j3pageheader", "group": "Layout > Page", "route": "/components/j3pageheader/" },
   { "id": "j3panel", "group": "Layout > Page", "route": "/components/j3panel/" },
   { "id": "j3card", "group": "Layout > Surface", "route": "/components/j3card/" }
 ]

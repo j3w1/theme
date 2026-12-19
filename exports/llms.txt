@@ -33,6 +33,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Thumbnail](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3thumbnail.md)
 - [J3Tooltip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3tooltip.md)
 - [J3Popover](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3popover.md)
+- [J3Page](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3page.md)
+- [J3PageHeader](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3pageheader.md)
 - [J3Panel](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3panel.md)
 - [J3Card](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3card.md)
 

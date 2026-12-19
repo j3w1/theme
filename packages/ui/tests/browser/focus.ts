@@ -5,6 +5,7 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 // C2 components: one import statement each (C2 coordinator).
+import { J3Page, J3PageHeader } from "../../src/index";
 import { J3Panel } from "../../src/index";
 import { J3Card } from "../../src/index";
 
@@ -36,6 +37,9 @@ createApp(() => [
   box("J3Button", h(J3Button, null, () => "Reference")),
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
+  box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
+  box("J3PageHeader", h(J3PageHeader, { title: "Shipments", level: 2 })),
   // Content taller than its height, so the browser makes the panel's scrolling content a tab stop.
   box("J3Panel", h(J3Panel, { height: 120, label: "Log" }, () => lines)),
   box("J3Card", h(J3Card, { href: "#shipments" }, () => "All shipments")),

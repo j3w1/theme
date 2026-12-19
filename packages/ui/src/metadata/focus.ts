@@ -48,6 +48,10 @@ export const focusRings = {
   ],
   // C1 components (C1 coordinator).
   // C2 components (C2 coordinator).
+  J3Page: [
+    { part: "Its scroll area's viewport, when height is set and the content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3PageHeader: [],
   J3Panel: [
     { part: "The content, when the panel has a height and its content scrolls (the browser makes the scroller a tab stop)", selector: ".j3-panel-body", ring: { offset: -3 } },
   ],
