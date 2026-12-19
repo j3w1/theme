@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onDeactivated, onMounted, ref, useSlots, useTemplateRef, warn, watch } from "vue";
 import { useSelectable } from "../config";
+import { returnFocus } from "../primitives/interaction";
 import { usePopup } from "../primitives/popup";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -23,7 +24,7 @@ function set(value: boolean) {
   own.value = value;
   emit("update:open", value);
 }
-const { id, refocus } = usePopup(isOpen, trigger, panel, () => set(false));
+const { id, anchor } = usePopup(isOpen, trigger, panel, () => set(false));
 // Disabling closes it for good: an uncontrolled popover stays closed when re-enabled, and a bound open hears
 // that it closed.
 watch(() => props.disabled, (disabled, was) => {
@@ -39,11 +40,10 @@ onMounted(() => {
   if (!slots.trigger && !props.label) warn("J3Popover: the default trigger needs a label to have an accessible name. Set label, or pass a trigger slot.");
 });
 const toggle = () => set(!isOpen.value);
-// The panel's own close returns focus to the trigger, as Escape does (on a coarse pointer, not to an input, which
-// would raise the on-screen keyboard); an outside press leaves focus where it went.
+// The panel's own close returns focus to the trigger, as Escape does; an outside press leaves focus where it went.
 function close() {
   set(false);
-  refocus();
+  returnFocus(anchor.value);
 }
 
 // Vue's DOM types predate the popover attribute.

@@ -4,7 +4,7 @@ import { returnFocus, useOverlay } from "./interaction";
 /*
  * The anchored popup: the placement shared by J3Popover and, later, the pickers and J3HoverCard.
  *
- *   const { id, anchor, refocus } = usePopup(open, trigger, panel, close, focus?)
+ *   const { id, anchor } = usePopup(open, trigger, panel, close, focus?)
  *
  * open is the popup's state; trigger wraps whatever opens it and panel is a popover="manual" element
  * rendered while open. Once both exist the panel is shown in the top layer and placed against the
@@ -20,11 +20,11 @@ import { returnFocus, useOverlay } from "./interaction";
  *   popover child of the panel marked data-j3-scrim, shown just before it, so in the top layer it lies under the
  *   panel and over the whole page. A press on the dim lands on the scrim, not the page: for the scrim's whole life,
  *   the leave fade included, its pointerdown is prevented (so focus stays put) and its pointerdown, touchstart and
- *   click go no further. Only a tap closes the sheet: the scrim's own click, while open, closes it (so a slow tap ends
- *   on it too) and returns focus to the anchor. A drag, a cancelled touch or a long press that ends without a click
- *   leaves it open, and a drag may scroll the page. On a coarse pointer an input or textarea anchor is not focused
- *   then, so the on-screen keyboard does not rise as the sheet goes; focus leaves the panel for the page instead
- *   (popupRefocus; refocus does the same for the popup's own close).
+ *   click go no further. A press that began on the scrim stays its own after the scrim has left the page with the
+ *   panel: its pointerup and click, which would land on whatever is then under the finger, are stopped too (hold).
+ *   Only a tap closes the sheet: the scrim's own click, while open, closes it (so a slow tap ends on it too) and
+ *   returns focus to the anchor. A drag, a cancelled touch or a long press that ends without a click leaves it open,
+ *   and a drag may scroll the page.
  *
  * It follows scroll (inside open shadow roots too), resize, the visual viewport and size changes of the panel and the
  * anchor. While anchored, not as a sheet, it calls close when the anchor leaves the screen or when the browser's
@@ -107,13 +107,40 @@ export function popupFocus(panel: HTMLElement) {
 }
 
 /**
- * Focus back to the anchor when the popup closes from inside it. On a coarse pointer an input or textarea anchor would
- * raise the on-screen keyboard, so it is not focused: focus leaves the panel for the page instead.
+ * Keeps a press that began on the scrim from reaching anything once the scrim has left the page: the panel goes at the
+ * end of its leave fade, and a finger still down then would give its pointerup and click to whatever is under it. One
+ * capture listener on the document, which every composed event passes before any shadow root, stops that pointer's
+ * pointerup and click while the scrim is gone. It goes with the click, the pointercancel, a later press (of this
+ * pointer, or of any once this one is up), or a second after the pointerup, so it never eats an unrelated click.
  */
-export function popupRefocus(head: HTMLElement | null | undefined, panel: HTMLElement | null | undefined) {
-  if (!coarse() || !head?.matches("input, textarea")) return returnFocus(head);
-  const active = (panel?.getRootNode() as DocumentOrShadowRoot | undefined)?.activeElement as HTMLElement | null | undefined;
-  if (active && panel?.contains(active)) active.blur();
+function hold(scrim: HTMLElement, id: number) {
+  const doc = scrim.ownerDocument;
+  const types = ["pointerdown", "pointerup", "pointercancel", "click"];
+  let up = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const release = () => {
+    clearTimeout(timer);
+    for (const type of types) doc.removeEventListener(type, guard, true);
+  };
+  function guard(event: Event) {
+    // A click with no pointerId (an older browser) is taken as this press's.
+    const pointer = (event as PointerEvent).pointerId;
+    if (event.type === "pointerdown") {
+      if (up || pointer === id) release();
+      return;
+    }
+    if (pointer !== undefined && pointer !== id) return;
+    if (!scrim.isConnected) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    if (event.type !== "pointerup") release();
+    else if (!up) {
+      up = true;
+      timer = setTimeout(release, 1000);
+    }
+  }
+  for (const type of types) doc.addEventListener(type, guard, true);
 }
 
 // The scrim takes every press for its whole life, so a tap during the leave fade, or the second of a double tap,
@@ -121,6 +148,7 @@ export function popupRefocus(head: HTMLElement | null | undefined, panel: HTMLEl
 const swallow = (event: Event) => {
   event.preventDefault();
   event.stopPropagation();
+  hold(event.currentTarget as HTMLElement, (event as PointerEvent).pointerId);
 };
 const stop = (event: Event) => event.stopPropagation();
 
@@ -257,7 +285,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     scrim?.addEventListener("click", stop);
     const dismiss = () => {
       end();
-      popupRefocus(head, el);
+      returnFocus(head);
     };
     scrim?.addEventListener("click", dismiss);
     if (focus && open.value) popupFocus(el);
@@ -272,5 +300,5 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     });
   }, { immediate: true, flush: "post" }));
 
-  return { id, anchor, position, refocus: () => popupRefocus(anchor.value, panel.value) };
+  return { id, anchor, position };
 }

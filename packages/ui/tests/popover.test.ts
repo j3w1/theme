@@ -436,32 +436,6 @@ it("as a sheet keeps swallowing the dim's press and click while it fades out, wi
   expect(wrapper.emitted("update:open")).toEqual([[true]]);
 });
 
-it("on a coarse pointer leaves an input anchor unfocused when the dim or the slot's close shuts the sheet", async () => {
-  coarse = true;
-  const trigger = ({ toggle }: { toggle: () => void }) => [h("input", { class: "query" }), h("button", { type: "button", class: "toggle", onClick: toggle }, "Options")];
-  const wrapper = mountPopover({ label: "Search" }, { trigger, default: content });
-  const query = wrapper.get("input.query").element as HTMLInputElement;
-  for (const how of ["dim", "close"]) {
-    await wrapper.get("button.toggle").trigger("click");
-    await nextTick();
-    const panel = panelOf()!;
-    expect(document.activeElement).toBe(panel.querySelector("button.done"));
-    if (how === "dim") panel.querySelector(":scope > .j3-popover-scrim")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    else panel.querySelector<HTMLElement>("button.done")!.click();
-    await nextTick();
-    expect(document.activeElement).not.toBe(query);
-    expect(document.activeElement).toBe(document.body);
-  }
-  expect(wrapper.emitted("update:open")).toEqual([[true], [false], [true], [false]]);
-  // A fine pointer still returns focus to the input, as the anchor.
-  coarse = false;
-  await wrapper.get("button.toggle").trigger("click");
-  await nextTick();
-  panelOf()!.querySelector<HTMLElement>("button.done")!.click();
-  await nextTick();
-  expect(document.activeElement).toBe(query);
-});
-
 it("follows the provider's selection on the panel", async () => {
   const off = mount(J3Provider, { props: { selectable: false }, slots: { default: () => h(J3Popover, { label: "Hint", open: true }, () => "Text") } });
   await nextTick();
