@@ -404,27 +404,29 @@ test("areas that share a label keep separate positions and restore separately af
   await expect.poll(() => scrollTop(area(root, "code-b").view)).toBe(120);
 });
 
-test("a same-label area mounted after load takes its own key: it neither jumps nor scrolls with another", verification({
+test("a same-label area mounted after load before others starts fresh, and every area finds its own position after reload", verification({
   component: "j3scrollarea", category: "structure",
   states: ["restore", "same-label", "late-mount"], variants: ["default"],
-  note: "Chromium, real component: an Example code area mounts with v-if before the two present at load, after one of them has scrolled; it takes the lowest order free (#2), starts at 0, and each area then scrolls and stores alone.",
+  note: "Chromium, real component: an Example code area mounts with v-if before the two present at load, after both scrolled; it takes order #0 and starts at 0, the others move to #1 and #2 with the positions they show, each then scrolls and stores alone, and after a reload with all three present each restores its own.",
 }), async ({ page }) => {
-  const root = await fixture(page);
-  const a = area(root, "code-a").view;
-  const b = area(root, "code-b").view;
-  await a.evaluate(el => (el.scrollTop = 200));
-  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:Example code#0"]?.top)).toBe(200);
+  let root = await fixture(page);
+  const view = id => area(root, id).view;
+  const stored = order => page.evaluate(o => history.state?.["j3:scroll:Example code#" + o]?.top, order);
+  await view("code-a").evaluate(el => (el.scrollTop = 200));
+  await view("code-b").evaluate(el => (el.scrollTop = 120));
+  await expect.poll(() => Promise.all([stored(0), stored(1)])).toEqual([200, 120]);
   await page.evaluate(() => (window.scrollFixture.early.value = true));
-  const early = area(root, "code-early").view;
-  await expect(early).toHaveCount(1);
-  await page.waitForTimeout(200);
-  expect(await scrollTop(early)).toBe(0);
-  await a.evaluate(el => (el.scrollTop = 350));
-  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:Example code#0"]?.top)).toBe(350);
-  expect(await scrollTop(early)).toBe(0);
-  await early.evaluate(el => (el.scrollTop = 50));
-  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:Example code#2"]?.top)).toBe(50);
-  expect([await scrollTop(a), await scrollTop(b)]).toEqual([350, 0]);
+  await expect(view("code-early")).toHaveCount(1);
+  await expect.poll(() => Promise.all([stored(0), stored(1), stored(2)])).toEqual([0, 200, 120]);
+  expect(await scrollTop(view("code-early"))).toBe(0);
+  await view("code-a").evaluate(el => (el.scrollTop = 350));
+  await expect.poll(() => stored(1)).toBe(350);
+  expect(await scrollTop(view("code-early"))).toBe(0);
+  await view("code-early").evaluate(el => (el.scrollTop = 50));
+  await expect.poll(() => stored(0)).toBe(50);
+  expect([await scrollTop(view("code-a")), await scrollTop(view("code-b"))]).toEqual([350, 120]);
+  root = await reload(page);
+  await expect.poll(() => Promise.all(["code-early", "code-a", "code-b"].map(id => scrollTop(view(id))))).toEqual([50, 350, 120]);
 });
 
 test("a remembered position is restored after reload when the content arrives late", verification({

@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3ScrollArea } from "../src/index";
 import { SCROLL, scrollTrack } from "../src/metadata/scroll-area";
 import { useScrollMemory } from "../src/primitives/memory";
+import { keyedNames } from "../src/primitives/scroll-keys";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -115,7 +116,13 @@ it("reports only scroll memory writes that move the element", async () => {
   first.unmount();
 });
 
-it("restores only with a stable key: scrollKey or the label, plus the lowest order no mounted area holds", async () => {
+// Keyed areas settle their orders after the patch, then apply the position after the next flush.
+const settled = async () => {
+  await nextTick();
+  await nextTick();
+};
+
+it("restores only with a stable key: scrollKey or the label, plus its order among mounted areas with that name", async () => {
   history.replaceState({ "j3:scroll:Code#1": { top: 70, left: 0 }, "j3:scroll:shared#0": { top: 30, left: 0 } }, "");
   const host = document.body.appendChild(document.createElement("div"));
   const app = createSSRApp(() => [
@@ -125,7 +132,7 @@ it("restores only with a stable key: scrollKey or the label, plus the lowest ord
     h(J3ScrollArea, { class: "bare" }),
   ]);
   app.mount(host);
-  await nextTick();
+  await settled();
   const top = (name: string) => (host.querySelector(`.${name} > .j3-scroll-area-viewport`) as HTMLElement).scrollTop;
   expect([top("first"), top("second"), top("keyed"), top("bare")]).toEqual([0, 70, 30, 0]);
   const bare = host.querySelector(".bare > .j3-scroll-area-viewport") as HTMLElement;
@@ -136,20 +143,41 @@ it("restores only with a stable key: scrollKey or the label, plus the lowest ord
   host.remove();
 });
 
-it("frees an area's order when it unmounts, so the next area with that name takes it", async () => {
+it("an area mounting into an order another area held in this entry starts fresh and writes it", async () => {
   history.replaceState({ "j3:scroll:Pane#0": { top: 25, left: 0 } }, "");
   const first = mount(J3ScrollArea, { props: { label: "Pane" }, attachTo: document.body });
-  await nextTick();
+  await settled();
   expect((first.get(".j3-scroll-area-viewport").element as HTMLElement).scrollTop).toBe(25);
-  const second = mount(J3ScrollArea, { props: { label: "Pane" }, attachTo: document.body });
-  await nextTick();
-  expect((second.get(".j3-scroll-area-viewport").element as HTMLElement).scrollTop).toBe(0);
   first.unmount();
-  second.unmount();
-  const third = mount(J3ScrollArea, { props: { label: "Pane" }, attachTo: document.body });
-  await nextTick();
-  expect((third.get(".j3-scroll-area-viewport").element as HTMLElement).scrollTop).toBe(25);
-  third.unmount();
+  const next = mount(J3ScrollArea, { props: { label: "Pane" }, attachTo: document.body });
+  await settled();
+  expect((next.get(".j3-scroll-area-viewport").element as HTMLElement).scrollTop).toBe(0);
+  expect(history.state["j3:scroll:Pane#0"]).toEqual({ top: 0, left: 0 });
+  next.unmount();
+});
+
+it("leaves no registry entry behind once every area with a name unmounts", async () => {
+  for (let i = 0; i < 50; i++) {
+    const wrapper = mount(J3ScrollArea, { props: { scrollKey: "item-" + i }, attachTo: document.body });
+    await settled();
+    wrapper.unmount();
+  }
+  await settled();
+  expect(keyedNames()).toEqual([]);
+});
+
+it("renders a label-only area on the server and hydrates without mismatches", async () => {
+  const tree = () => h(J3ScrollArea, { label: "Log" }, () => [h("p", "Line")]);
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await settled();
+  expect(warn).not.toHaveBeenCalled();
+  app.unmount();
+  host.remove();
 });
 
 it("toTop scrolls instantly under the provider's reduced motion", () => {

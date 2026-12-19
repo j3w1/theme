@@ -1,4 +1,4 @@
-import { createApp, h, ref } from "vue";
+import { createApp, h, ref, watch } from "vue";
 import UI, { J3ScrollArea } from "../../src/index";
 
 const target = document.body.appendChild(document.createElement("section"));
@@ -9,8 +9,10 @@ const box = (style: string, props: Record<string, unknown>, children: () => unkn
 // Rows that arrive 300 ms after mount, like fetched content.
 const late = ref(0);
 setTimeout(() => (late.value = 200), 300);
-// A same-label area that a test mounts after load, before the two present at load.
-const early = ref(false);
+// A same-label area that a test mounts after load, before the two present at load;
+// it stays mounted across a reload once shown.
+const early = ref(sessionStorage.getItem("early") === "1");
+watch(early, (shown) => sessionStorage.setItem("early", shown ? "1" : ""));
 (window as unknown as { scrollFixture: { early: typeof early } }).scrollFixture = { early };
 createApp(() => [
   box("height: 300px; width: 320px", { id: "tall", label: "Orders" }, () => rows(60)),
