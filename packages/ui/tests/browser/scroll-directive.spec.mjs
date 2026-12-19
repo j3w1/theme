@@ -265,13 +265,13 @@ test("a fixed element inside a positioned clipping wrapper keeps a bar that take
   await expect.poll(() => root.locator("#held").evaluate(el => el.scrollTop)).toBeGreaterThan(0);
 });
 
-test("a clipping card that is not positioned clips the bar through display contents and inline wrappers", verification({
+test("a clipping card that is not positioned clips the bar through display contents and inline wrappers, and a display contents node's own overflow clips nothing", verification({
   component: "j3scrollarea", category: "reflow",
   states: ["nested-scroll"], variants: ["v-j3-scroll"],
-  note: "Chromium, compiled template: 200 px elements in 40 px overflow hidden cards with no position, one inside a display contents node with position relative, one inside an inline span with transform, filter and paint containment; neither wrapper is a containing block, so each bar is clipped to its card and takes no press below it.",
+  note: "Chromium, compiled template: 200 px elements in 40 px overflow hidden cards with no position, one inside a display contents node with position relative, one inside a display contents node with overflow hidden, one inside an inline span with transform, filter and paint containment; no wrapper is a containing block and a display contents node draws no box to clip, so each bar is clipped to its card only and takes no press below it.",
 }), async ({ page }) => {
   const { root } = await cases(page);
-  for (const [id, card] of [["in-contents", "contents-card"], ["in-inline", "inline-card"]]) {
+  for (const [id, card] of [["in-contents", "contents-card"], ["in-hidden-contents", "hidden-contents-card"], ["in-inline", "inline-card"]]) {
     // scrollIntoView on the element would scroll the hidden card too, so show the card and hover inside it.
     await root.locator("#" + card).evaluate(el => el.scrollIntoView({ block: "center" }));
     const box = await rect(root.locator("#" + card));

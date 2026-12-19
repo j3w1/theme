@@ -59,6 +59,12 @@ defineExpose({ shown, shifted, items, fixed, held });
         <div id="in-contents" v-j3-scroll class="box"><div v-for="line in lines" :key="line">{{ line }}</div></div>
       </div>
     </div>
+    <!-- A display contents node draws no box, so its own overflow clips nothing. -->
+    <div id="hidden-contents-card" style="overflow: hidden; height: 40px; width: 260px">
+      <div style="display: contents; overflow: hidden">
+        <div id="in-hidden-contents" v-j3-scroll class="box"><div v-for="line in lines" :key="line">{{ line }}</div></div>
+      </div>
+    </div>
     <div id="inline-card" style="overflow: hidden; height: 40px; width: 260px">
       <span style="transform: translateX(0); filter: none; contain: paint">
         <div id="in-inline" v-j3-scroll class="box"><div v-for="line in lines" :key="line">{{ line }}</div></div>

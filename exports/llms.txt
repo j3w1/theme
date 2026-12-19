@@ -30,6 +30,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3VirtualList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3virtuallist.md)
 - [J3Status](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3status.md)
 - [J3Thumbnail](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3thumbnail.md)
+- [J3Tooltip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3tooltip.md)
 
 ## Data
 

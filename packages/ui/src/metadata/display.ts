@@ -60,7 +60,8 @@ export interface MatchRun {
 // Accents and case fold away, and final sigma folds to sigma, so a word matches in any of its forms.
 const fold = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/g, "σ");
 
-// User-perceived characters, so a mark never splits an emoji sequence or a letter from its accents.
+// User-perceived characters, so a mark never splits a letter from its accents and, where Intl.Segmenter
+// exists (every current browser and Node), never splits an emoji sequence; the fallback keeps accents only.
 const graphemes = (value: string): string[] => typeof Intl.Segmenter === "function"
   ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(value)].map(part => part.segment)
   : value.match(/\P{M}\p{M}*|\p{M}+/gu) ?? [];
@@ -96,8 +97,8 @@ export function matches(text: string | number, query: string | undefined, fuzzy 
 
 /**
  * The text split into runs, marked where a query word matched. Marks whole
- * characters (graphemes), so "Café" marks "é" for the query "cafe" and an emoji
- * with a skin tone or a joined family is marked whole.
+ * characters (graphemes), so "Café" marks "é" for the query "cafe"; where
+ * Intl.Segmenter exists, an emoji with a skin tone or a joined family is marked whole.
  */
 export function matchRuns(value: string | number | null | undefined, query: string | undefined): MatchRun[] {
   const original = String(value ?? "");
