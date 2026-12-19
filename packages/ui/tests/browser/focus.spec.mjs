@@ -96,10 +96,10 @@ const expectNoMouseRing = async (page, part, label) => {
   expect(mouse.style, `${label}: no ring after a mouse press`).toBe("none");
 };
 
-test("Every C0 component draws the focus ring its table entry gives, on keyboard focus only", verification({
+test("Every component in the focus table draws the ring its table entry gives, on keyboard focus only", verification({
   component: "c0", category: "keyboard",
   states: ["focus-visible"], variants: ["default", "open"],
-  note: "Chromium: one instance of each of the 13 C0 components. Tabbing the whole page stops at exactly the table's listed parts and nothing else in any C0 component; opening the popover by keyboard focuses its panel, and Tab inside it stops at exactly the listed open parts. Each part with an offset computes a 1 px solid #e53935 outline at exactly that offset (v1.38's values: the scroll area viewport -3 px, the thumbnail 2 px); a part named after another component computes that component's ring; a mouse press leaves no ring; a programmatic target (tabindex -1) computes no outline. Not Firefox or WebKit.",
+  note: "Chromium: one instance of each component in the focus table. Tabbing the whole page stops at exactly the table's listed parts and nothing else in any of them; opening the popover by keyboard focuses its panel, and Tab inside it stops at exactly the listed open parts. Each part with an offset computes a 1 px solid #e53935 outline at exactly that offset (v1.38's values: the scroll area viewport -3 px, the thumbnail 2 px); a part named after another component computes that component's ring; a mouse press leaves no ring; a programmatic target (tabindex -1) computes no outline. Not Firefox or WebKit.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const names = await root.locator("[data-c0]").evaluateAll(boxes => boxes.map(box => box.dataset.c0));
