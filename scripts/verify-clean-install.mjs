@@ -212,7 +212,7 @@ export default defineConfig({
   put(
     "src/GlobalUsage.vue",
     `<script setup lang="ts">
-// Uses globally registered components (provider, layouts, scroll area, virtual list, icon, button and thumbnail) and directives without local imports to
+// Uses globally registered components (provider, layouts, scroll area, virtual list, icon, button, key, match, status and thumbnail) and directives without local imports to
 // prove GlobalComponents augmentation under vue-tsc with skipLibCheck: false.
 </script>
 
@@ -230,6 +230,8 @@ export default defineConfig({
         <p>Line</p>
       </J3ScrollArea>
       <pre v-j3-scroll data-test="scroll-directive" style="height: 40px; overflow: auto">{{ "line\\n".repeat(20) }}</pre>
+      <p>Press <J3Kbd>Ctrl</J3Kbd> <J3Kbd variant="lit" pressed>K</J3Kbd> to find <J3Match text="Café delivery" query="cafe" />.</p>
+      <J3Status label="online" live :count="3" size="sm" variant="boxed" />
       <J3VirtualList :items="['Alpha', 'Beta']" label="Rows" :height="80">
         <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
       </J3VirtualList>
@@ -277,7 +279,7 @@ createApp(App).use(J3w1UI).mount("#app");
 
   put(
     "src/public-api.ts",
-    `import type { J3Button, J3GridProps, J3IconProps, J3LayoutJustify, J3Provider, J3ProviderProps, J3ThumbnailProps, J3VirtualListProps } from "@j3w1/ui";
+    `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3VirtualListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -289,6 +291,13 @@ export const augmentedProps: J3ProviderProps = { fixtureExtension: "consumer" };
 export const iconProps: J3IconProps = { name: "save", brand: true };
 export const gridProps: J3GridProps = { columns: "200px 1fr", min: 160, justify: "space-between" };
 export const listProps: J3VirtualListProps = { items: [{ id: 1, label: "One" }], itemHeight: 26, itemKey: (_item, index) => index };
+export const kbdProps: J3KbdProps = { variant: "lit", pressed: true };
+export const matchProps: J3MatchProps = { text: 4471, query: "447" };
+export const statusProps: J3StatusProps = { state: "warn", tone: "violet", variant: "solid", count: 2 };
+// @ts-expect-error J3Match needs its text.
+export const missingText: J3MatchProps = { query: "cafe" };
+// @ts-expect-error J3Status states are a closed list.
+export const unknownState: J3StatusProps = { state: "sleeping" };
 // @ts-expect-error J3VirtualList needs its items.
 export const missingItems: J3VirtualListProps = { itemHeight: 26 };
 export const thumbnailProps: J3ThumbnailProps = { src: "/scan.png", alt: "Scan", fit: "contain", state: "failed" };

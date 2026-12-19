@@ -102,6 +102,30 @@ Import from `@j3w1/ui`.
 | `brand` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
+## J3Kbd
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `variant` | `"quiet" \| "lit"` | No | `"quiet"` |
+| `pressed` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## J3Match
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string \| number` | Yes | — |
+| `query` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
 ## J3Button
 
 Import from `@j3w1/ui`.
@@ -148,6 +172,27 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `measure` | — | `void` |
 | `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
+
+## J3Status
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — |
+| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright"` | No | — |
+| `live` | `boolean` | No | `false` |
+| `boxed` | `boolean` | No | `false` |
+| `variant` | `"plain" \| "tinted" \| "boxed" \| "solid"` | No | `"tinted"` |
+| `size` | `"sm"` | No | — |
+| `count` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `glyph` | — |
 
 ## J3Thumbnail
 

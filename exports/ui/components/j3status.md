@@ -1,0 +1,68 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Status
+
+Theme 4.0.0 · Data display > Labels and status
+
+[Documentation](https://j3w1.github.io/theme/components/j3status/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Status } from "@j3w1/ui";
+</script>
+
+<template>
+  <p>Shipment 4471 is <J3Status state="ok" variant="plain" /> and the courier is <J3Status label="online" live />.</p>
+  <p><J3Status state="working" /> <J3Status state="failed" boxed /> <J3Status state="waiting" variant="solid" :count="3" /></p>
+</template>
+```
+
+## Keyboard
+
+The status adds no tab stop.
+
+## Accessibility
+
+Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Down for state down); a failed or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, formatted in the provider locale. Selection follows the provider and defaults to on for content.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — |
+| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright"` | No | — |
+| `live` | `boolean` | No | `false` |
+| `boxed` | `boolean` | No | `false` |
+| `variant` | `"plain" \| "tinted" \| "boxed" \| "solid"` | No | `"tinted"` |
+| `size` | `"sm"` | No | — |
+| `count` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `glyph` | — |
+
+## Tokens
+
+- `--color-v5-gold-solid`
+- `--color-v5-green-solid`
+- `--color-v5-heading`
+- `--color-v5-primary`
+- `--color-v5-red-solid`
+- `--color-v5-sky-solid`
+- `--color-v5-status-danger`
+- `--color-v5-status-info`
+- `--color-v5-status-ok`
+- `--color-v5-status-quiet`
+- `--color-v5-status-violet`
+- `--color-v5-status-warn`
+- `--color-v5-violet-solid`
+- `--v5-motion-progress-slide`
+- `--v5-size-hair`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
