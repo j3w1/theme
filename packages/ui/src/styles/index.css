@@ -28,7 +28,7 @@
     color: var(--color-text-default);
     background-color: var(--color-surface-canvas);
     font-family: var(--mono);
-    font-size: var(--font-size-ui-md);
+    font-size: var(--v5-type-font-panel);
     font-synthesis: none;
   }
 
@@ -369,7 +369,7 @@
     border-radius: var(--v5-size-key-radius);
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-caption) / 16px var(--v5-type-mono);
+    font: 400 var(--v5-type-font-caption) / 1rem var(--v5-type-mono);
     transition: color var(--v5-motion-motion-fast) ease-out, text-shadow var(--v5-motion-motion-fast) ease-out,
       box-shadow var(--v5-motion-motion-fast) ease-out, border-color var(--v5-motion-motion-fast) ease-out;
   }
@@ -531,7 +531,7 @@
     background: none;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 16px;
+    line-height: 1rem;
     text-align: center;
   }
 }
@@ -556,10 +556,10 @@
     color: var(--color-v5-heading);
     box-shadow: none;
     font: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 400;
     font-style: normal;
-    line-height: 16px;
+    line-height: 1rem;
     letter-spacing: normal;
     text-transform: none;
     white-space: normal;
@@ -618,7 +618,7 @@
     box-shadow: none;
     font: inherit;
     font-size: var(--v5-type-font-ui);
-    line-height: 16px;
+    line-height: 1rem;
     outline: none;
   }
   .j3-popover > .j3-popover-panel:not(:popover-open) { display: none; }

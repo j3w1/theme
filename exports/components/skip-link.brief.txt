@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — skip-link
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-2+uIoJJHKlaSUrc+bVUzmGNjLe+uICtLBWLzhq/Oql8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-eiu83F9d0jcp5IJbyI6Hx7wlcYp/YRvujBizhvHP15s=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/skip-link.json
 spec: spec/components/skip-link.md  site: https://j3w1.github.io/theme/reference/#c-skip-link
 maturity: stable  priority: R1
