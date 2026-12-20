@@ -30,6 +30,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Button](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3button.md)
 - [J3Field](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3field.md)
 - [J3Fieldset](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3fieldset.md)
+- [J3Checkbox](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3checkbox.md)
+- [J3Switch](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3switch.md)
 - [J3ToggleButton](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3togglebutton.md)
 - [J3ButtonGroup](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3buttongroup.md)
 - [J3VirtualList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3virtuallist.md)

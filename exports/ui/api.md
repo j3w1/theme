@@ -185,6 +185,45 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `default` | — |
 
+## J3Checkbox
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `indeterminate` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+
+## J3Switch
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+
 ## J3ToggleButton
 
 Import from `@j3w1/ui`.

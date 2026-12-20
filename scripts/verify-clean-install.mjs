@@ -52,6 +52,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Button: 9 * 1024, // measured 7647 B, the row look included
   J3Field: 3 * 1024, // measured 2531 B
   J3Fieldset: 3 * 1024, // measured 2069 B
+  J3Checkbox: 4 * 1024, // measured 2942 to 2983 B across hosts (+10 % = 3282 B, next KiB)
+  J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
   // C2 components (C2 coordinator).
@@ -285,6 +287,10 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
+      <J3Checkbox :model-value="true" label="Wrap long lines" @update:model-value="(value: boolean) => value" />
+      <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
+      <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
+      <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
       <J3ButtonGroup label="Review">
         <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
         <J3Button loading>Save</J3Button>
@@ -341,6 +347,8 @@ createApp(App).use(J3w1UI).mount("#app");
 import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
+import type { J3CheckboxProps } from "@j3w1/ui";
+import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
@@ -392,6 +400,12 @@ export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
 export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
+export const checkboxProps: J3CheckboxProps = { modelValue: true, indeterminate: false, label: "Wrap long lines", disabled: false, readonly: false, required: true, error: "" };
+// @ts-expect-error J3Checkbox's v-model is a boolean.
+export const checkedText: J3CheckboxProps = { modelValue: "yes" };
+export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, loading: true };
+// @ts-expect-error J3Switch has no busy prop; loading is its name, as on v1.38, J3Button and J3TextField.
+export const busySwitch: J3SwitchProps = { busy: true };
 export const toggleProps: J3ToggleButtonProps = { modelValue: true, icon: "save", variant: "secondary", label: "Check", selectable: false, disabled: false, loading: true };
 export const groupProps: J3ButtonGroupProps = { label: "History", selectable: "all" };
 // @ts-expect-error The pressed state is boolean.

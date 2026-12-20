@@ -25,6 +25,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Button | A primary button, whose frame clears while the ring shows | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Field | none | no focusable element of its own |
 | J3Fieldset | none | no focusable element of its own |
+| J3Checkbox | The row's button: the box and its label | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ToggleButton | The standalone toggle | 1 px solid v5 focus red, 1 px outside its edge |
 | J3ButtonGroup | Each enabled button, including a busy button or toggle | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Text | none | no focusable element of its own |

@@ -45,11 +45,11 @@
       "total": 5
     },
     "forms-basic": {
-      "specified": 9,
-      "demonstrated": 9,
+      "specified": 8,
+      "demonstrated": 8,
       "tested": 4,
       "testImplemented": 4,
-      "total": 9
+      "total": 8
     },
     "developer": {
       "specified": 5,
@@ -586,16 +586,6 @@
       "tested": false,
       "testImplemented": false,
       "states": 2
-    },
-    "switch": {
-      "family": "forms-basic",
-      "priority": "R1",
-      "maturity": "stable",
-      "specified": true,
-      "demonstrated": true,
-      "tested": false,
-      "testImplemented": false,
-      "states": 7
     },
     "table": {
       "family": "display",
