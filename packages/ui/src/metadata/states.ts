@@ -12,7 +12,7 @@ export interface J3StateBaseProps {
   title?: string;
   /** Supporting sentence shown under the title (or as inline J3ErrorState's title fallback when title is omitted); replaced by the default slot when provided. */
   message?: string;
-  /** Status state determining the tone and (for status-chip layouts: inline J3EmptyState, J3WaitState, and block J3ErrorState) the status glyph. */
+  /** Status state determining the tone and (for status-chip layouts: inline J3EmptyState and J3WaitState) the status glyph; J3ErrorState always renders the danger warning icon in both block and inline layouts. */
   state?: J3StatusState;
   /** Renders the compact single-row inline form instead of the block card. */
   inline?: boolean;
@@ -28,7 +28,7 @@ export interface J3StateBaseProps {
 export type J3EmptyStateProps = J3StateBaseProps;
 
 export interface J3ErrorStateProps extends J3StateBaseProps {
-  /** Acts as a transparent Vue error boundary (onErrorCaptured): renders the default slot without error chrome until a descendant throws. */
+  /** Acts as a client-side transparent Vue error boundary (onErrorCaptured): renders the default slot without error chrome until a descendant throws; during SSR, child errors propagate to the server error handler. */
   boundary?: boolean;
 }
 

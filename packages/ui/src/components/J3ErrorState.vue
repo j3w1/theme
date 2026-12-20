@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onErrorCaptured, ref, useId } from "vue";
+import { computed, inject, onErrorCaptured, ref, ssrContextKey, useId } from "vue";
 import { useSelectable } from "../config";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
@@ -19,6 +19,7 @@ const props = withDefaults(defineProps<J3ErrorStateProps>(), errorStateDefaults)
 const emit = defineEmits<J3ErrorStateEvents>();
 defineSlots<J3StateSlots>();
 const selectable = useSelectable("content", () => props.selectable);
+const isServer = typeof window === "undefined" || inject(ssrContextKey, undefined) !== undefined;
 const tone = computed(() => stateTone(props.state, errorStateDefaults.state));
 const detailsOpen = ref(false);
 const detailsId = useId();
@@ -42,7 +43,7 @@ const capturedDetails = computed(() => {
 const heading = computed(() => props.title || ERROR_FALLBACK_TITLE);
 const inlineFallbackHeading = computed(() => props.title || capturedMessage.value || props.message || ERROR_FALLBACK_TITLE);
 const resolvedMessage = computed(() => (hasCapturedError.value ? (capturedMessage.value || props.message) : props.message));
-const resolvedDetails = computed(() => props.details || capturedDetails.value);
+const resolvedDetails = computed(() => (props.details !== undefined ? props.details : capturedDetails.value));
 const showRetry = computed(() => props.retry || (props.boundary && hasCapturedError.value));
 
 const reset = () => {
@@ -55,6 +56,7 @@ const reset = () => {
 defineExpose<J3ErrorStateMethods>({ reset });
 
 onErrorCaptured((err) => {
+  if (isServer) return true;
   capturedError.value = err;
   hasCapturedError.value = true;
   emit("error", err);
@@ -72,7 +74,7 @@ const onRetry = () => {
     <slot />
   </template>
   <div
-    v-else-if="inline"
+    v-else-if="inline && !hasCapturedError"
     class="j3-error-state j3-error-state--inline"
     role="alert"
     data-j3-cmp="J3ErrorState"

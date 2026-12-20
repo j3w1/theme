@@ -1762,7 +1762,7 @@
     flex-wrap: wrap;
     gap: var(--v5-size-space-4);
     min-width: 0;
-    max-width: 100%;
+    max-width: min(32ch, 100%);
     color: inherit;
     overflow-wrap: anywhere;
   }
@@ -1772,7 +1772,7 @@
     align-items: center;
     gap: var(--v5-size-space-8);
     min-width: 0;
-    max-width: 100%;
+    max-width: min(32ch, 100%);
     color: var(--color-v5-heading);
     font-weight: var(--font-weight-bold);
   }
@@ -2109,7 +2109,7 @@
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    max-width: 100%;
+    max-width: min(32ch, 100%);
   }
 
   .j3-wait-state .j3-wait-state-title {
@@ -2118,7 +2118,7 @@
     justify-content: center;
     gap: var(--v5-size-space-8);
     min-width: 0;
-    max-width: 100%;
+    max-width: min(32ch, 100%);
     color: var(--color-v5-heading);
     font-weight: var(--font-weight-bold);
   }

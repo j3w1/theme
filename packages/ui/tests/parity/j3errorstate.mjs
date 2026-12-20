@@ -8,7 +8,7 @@
 // delta 11) all have equal values and rects and are pinned under Analyst A44 (A32.5 / A36.3 icon-glyph edge kind). All 200/200 captures pass.
 const A35 = "Analyst A35 / decision 287: non-inline J3ErrorState is centred both ways (32 ch measure); v1.38 html:4491 missed .j3-notice.error";
 const A26 = "Analyst A26.2: equal computed values and rects, 1 antialiased edge pixel with max channel delta 1 (<= 3); removal trigger: P5 or raster alignment";
-const A44 = "Analyst A44 (A32.5 / A36.3): equal computed values and rects on fractional-DPR icon-glyph edge anti-aliasing (Retry glyph delta 7 at dpr1.5-s1.15; 14 px warning SVG stroke delta 11 at w1024-dpr1.25-s2)";
+const A44 = "Analyst A44 (A32.5 / A36.3): equal computed values and rects on fractional-DPR icon-glyph edge anti-aliasing (Retry glyph delta 7 at dpr1.5-s1.15; 14 px warning SVG stroke delta 11 at w1024-dpr1.25-s2); removal trigger: P5 or raster alignment";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-notice.error`;
 const kit = "#parity-errorstate";
 

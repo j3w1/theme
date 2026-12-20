@@ -65,7 +65,7 @@ watch(iconHolder, (el) => {
   >
     <div class="j3-empty-state-copy">
       <strong class="j3-empty-state-title">
-        <J3Status :state="resolvedState" :label="title || undefined" />
+        <J3Status :state="resolvedState" :label="title || undefined" :selectable="selectable" />
       </strong>
       <template v-if="slots.default"><slot /></template>
       <span v-else-if="message" class="j3-empty-state-message">{{ message }}</span>

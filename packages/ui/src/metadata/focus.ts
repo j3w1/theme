@@ -91,6 +91,7 @@ export const focusRings = {
   ],
   J3ErrorState: [
     { part: "The Retry button (primary J3Button)", selector: "button.j3-error-state-retry", ring: { offset: 1 } },
+    { part: "The inline Retry button (tertiary J3Button)", selector: "button.j3-error-state-quiet-retry", ring: "J3Button" },
     { part: "The Show details toggle button", selector: "button.j3-error-state-toggle", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-error-state-close", ring: "J3Button" },
   ],

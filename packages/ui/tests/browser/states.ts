@@ -76,4 +76,10 @@ createApp(() => h(J3Provider, null, () => h("div", { id: "states-canvas", style:
     message: "Lin is reviewing the shipment.",
     state: "waiting",
   }),
+  h(J3WaitState, {
+    id: "wait-inline-long",
+    title: LONG_TITLE,
+    inline: true,
+    state: "waiting",
+  }),
 ]))).use(UI).mount(target);

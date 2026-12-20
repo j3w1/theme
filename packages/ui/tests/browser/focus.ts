@@ -57,6 +57,9 @@ createApp(() => [
   box("J3Progress", h(J3Progress, { label: "uploaded", items: [{ id: "failed-1", label: "tokens.css", state: "failed" }] })),
   box("J3RouteProgress", h("div", { style: "position: relative; height: 8px" }, [h(J3RouteProgress, { inline: true, progress: 54 })])),
   box("J3EmptyState", h(J3EmptyState, { title: "No documents", inline: true, details: "filter=active", retry: true, closable: true })),
-  box("J3ErrorState", h(J3ErrorState, { title: "Request failed", message: "Check the connection.", details: "504 Gateway Timeout", retry: true, closable: true })),
+  box("J3ErrorState", [
+    h(J3ErrorState, { title: "Request failed", message: "Check the connection.", details: "504 Gateway Timeout", retry: true, closable: true }),
+    h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
+  ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
 ]).use(UI).mount(target);

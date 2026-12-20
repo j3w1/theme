@@ -407,3 +407,68 @@ it("inline J3EmptyState renders details disclosure and inline J3ErrorState falls
   });
   expect(inlineSlot.find(".j3-error-state-title").text()).toBe("Slotted inline error");
 });
+
+it("J3ErrorState boundary + inline exposes captured message and stack, honours explicit empty details, and propagates SSR errors (a4.1, a4.2, a4.3)", async () => {
+  const ThrowingChild = defineComponent({
+    setup() {
+      throw new Error("Boundary child failed");
+    },
+    render() {
+      return h("p", "unreachable");
+    },
+  });
+
+  // a4.1: boundary + inline + title still exposes captured message and stack details.
+  const inlineErrors: unknown[] = [];
+  const inlineBoundary = mount(J3ErrorState, {
+    props: {
+      boundary: true,
+      inline: true,
+      title: "Widget unavailable",
+      onError: (err: unknown) => inlineErrors.push(err),
+    },
+    slots: { default: () => h(ThrowingChild) },
+  });
+  await nextTick();
+  expect(inlineErrors).toHaveLength(1);
+  expect(inlineBoundary.find("[role='alert']").exists()).toBe(true);
+  expect(inlineBoundary.find(".j3-error-state-title").text()).toBe("Widget unavailable");
+  expect(inlineBoundary.find(".j3-error-state-message").text()).toBe("Boundary child failed");
+  expect(inlineBoundary.find("button.j3-error-state-toggle").exists()).toBe(true);
+  expect(inlineBoundary.find("pre.j3-error-state-details").text()).toContain("Boundary child failed");
+  expect(inlineBoundary.find("button.j3-error-state-retry").exists()).toBe(true);
+
+  // a4.3: explicit empty details="" suppresses captured stack fallback.
+  const emptyDetailsBoundary = mount(J3ErrorState, {
+    props: { boundary: true, details: "" },
+    slots: { default: () => h(ThrowingChild) },
+  });
+  await nextTick();
+  expect(emptyDetailsBoundary.find(".j3-error-state-message").text()).toBe("Boundary child failed");
+  expect(emptyDetailsBoundary.find("button.j3-error-state-toggle").exists()).toBe(false);
+  expect(emptyDetailsBoundary.find("pre.j3-error-state-details").exists()).toBe(false);
+
+  // a4.2: SSR preserves server error propagation to app.config.errorHandler rather than suppressing without a fallback.
+  const ssrCapturedByApp: unknown[] = [];
+  const ssrEmitted: unknown[] = [];
+  const ssrApp = createSSRApp(() => h(
+    J3ErrorState,
+    { boundary: true, onError: (err: unknown) => ssrEmitted.push(err) },
+    () => h(ThrowingChild),
+  )).use(UI);
+  ssrApp.config.errorHandler = (err) => { ssrCapturedByApp.push(err); };
+  await renderToString(ssrApp);
+  expect(ssrEmitted).toHaveLength(0);
+  expect(ssrCapturedByApp).toHaveLength(1);
+  expect((ssrCapturedByApp[0] as Error).message).toBe("Boundary child failed");
+});
+
+it("inline J3EmptyState and J3WaitState forward per-instance selectable override to internal J3Status", () => {
+  const empty = mount(J3EmptyState, { props: { title: "No documents", inline: true, selectable: false } });
+  expect(empty.attributes("data-j3-selectable")).toBe("false");
+  expect(empty.get(".j3-status").attributes("data-j3-selectable")).toBe("false");
+
+  const wait = mount(J3WaitState, { props: { title: "Awaiting confirmation", selectable: false } });
+  expect(wait.attributes("data-j3-selectable")).toBe("false");
+  expect(wait.get(".j3-status").attributes("data-j3-selectable")).toBe("false");
+});

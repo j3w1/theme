@@ -305,32 +305,38 @@ test("state components hydrate from SSR HTML without mismatch warnings", verific
   await expect(page.locator("#ssr-wait .j3-wait-state-details-body")).toBeVisible();
 });
 
-test("state components have zero horizontal overflow at 1440 px, 412 px and 200% text scale including 80-char titles (a2.5)", verification({
+test("state components have zero horizontal overflow at 1440 px, 412 px and 200% text scale including 80-char titles (a2.5, a4.4)", verification({
   component: "j3emptystate", category: "reflow",
   states: ["standard", "inline", "block", "waiting"], variants: ["1440px", "412px", "200%-text"],
-  note: "Chromium viewport reflow at 1440 px, 412 px and 200% text scale for J3EmptyState, J3ErrorState and J3WaitState, including 80-character titles in inline J3EmptyState and J3WaitState (staying within 32ch).",
+  note: "Chromium viewport reflow at 1440 px, 412 px and 200% text scale for J3EmptyState, J3ErrorState and J3WaitState, asserting 32ch title measure on block Wait, inline Empty and inline Wait.",
 }), async ({ page }) => {
+  const targets = [
+    ["#empty-inline-long", ".j3-empty-state-title"],
+    ["#wait-long", ".j3-wait-state-title"],
+    ["#wait-inline-long", ".j3-wait-state-title"],
+  ];
   for (const width of [1440, 412]) {
     await page.setViewportSize({ width, height: 900 });
     const root = await fixture(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
-    const waitTitleWithin32ch = await root.locator("#wait-long").evaluate(el => {
-      const title = el.querySelector(".j3-wait-state-title");
-      const probe = document.createElement("span");
-      probe.style.cssText = "position:absolute;visibility:hidden;width:32ch;";
-      el.appendChild(probe);
-      const max32ch = probe.getBoundingClientRect().width;
-      probe.remove();
-      const titleWidth = title.getBoundingClientRect().width;
-      return {
-        titleWidth,
-        max32ch,
-        rootOverflow: el.scrollWidth - el.clientWidth,
-      };
-    });
-    expect(waitTitleWithin32ch.rootOverflow, `wait-long overflow at ${width}px`).toBeLessThanOrEqual(0);
-    expect(waitTitleWithin32ch.titleWidth, `wait-long title <= 32ch at ${width}px`).toBeLessThanOrEqual(waitTitleWithin32ch.max32ch + 1);
+    for (const [id, titleSel] of targets) {
+      const m = await root.locator(id).evaluate((el, sel) => {
+        const title = el.querySelector(sel);
+        const probe = document.createElement("span");
+        probe.style.cssText = "position:absolute;visibility:hidden;width:32ch;";
+        title.parentElement.appendChild(probe);
+        const max32ch = probe.getBoundingClientRect().width;
+        probe.remove();
+        return {
+          titleWidth: title.getBoundingClientRect().width,
+          max32ch,
+          rootOverflow: el.scrollWidth - el.clientWidth,
+        };
+      }, titleSel);
+      expect(m.rootOverflow, `${id} overflow at ${width}px`).toBeLessThanOrEqual(0);
+      expect(m.titleWidth, `${id} title <= 32ch at ${width}px`).toBeLessThanOrEqual(m.max32ch + 1);
+    }
   }
 
   // 200% text scale at 412 px.
@@ -340,13 +346,16 @@ test("state components have zero horizontal overflow at 1440 px, 412 px and 200%
   const scaled = await root.evaluate(() => {
     const emptyLong = document.getElementById("empty-inline-long");
     const waitLong = document.getElementById("wait-long");
+    const waitInlineLong = document.getElementById("wait-inline-long");
     return {
       docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       emptyOverflow: emptyLong.scrollWidth - emptyLong.clientWidth,
       waitOverflow: waitLong.scrollWidth - waitLong.clientWidth,
+      waitInlineOverflow: waitInlineLong.scrollWidth - waitInlineLong.clientWidth,
     };
   });
   expect(scaled.docOverflow, "doc overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
   expect(scaled.emptyOverflow, "empty-inline-long overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
   expect(scaled.waitOverflow, "wait-long overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
+  expect(scaled.waitInlineOverflow, "wait-inline-long overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
 });

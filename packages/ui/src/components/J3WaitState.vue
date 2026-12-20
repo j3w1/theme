@@ -29,7 +29,7 @@ const detailsId = useId();
   >
     <div class="j3-wait-state-copy">
       <strong class="j3-wait-state-title">
-        <J3Status :state="resolvedState" :label="title || undefined" />
+        <J3Status :state="resolvedState" :label="title || undefined" :selectable="selectable" />
       </strong>
       <template v-if="slots.default"><slot /></template>
       <span v-else-if="message" class="j3-wait-state-message">{{ message }}</span>
