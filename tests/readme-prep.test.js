@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { CAPTURES } from "../scripts/readme/capture.mjs";
+
+test("README follows readme.style, A13, and A37 requirements", () => {
+  const readme = readFileSync("README.md", "utf8");
+  assert.match(readme, /packages\/ui\/src\/icons\/j3w1-mark\.svg/, "README opens with j3w1 mark");
+  assert.match(readme, /img\.shields\.io\/badge\/.*-c81a1a\?style=flat-square&labelColor=000000/, "README uses #c81a1a on black shield badges");
+  assert.match(readme, /pnpm add @j3w1\/ui/, "README quick start installs from npm");
+  assert.match(readme, /import "@j3w1\/ui\/styles\.css";/, "README quick start imports styles.css once");
+  assert.match(readme, /AGENTS\.md/, "README links AGENTS.md");
+  assert.match(readme, /exports\/llms\.txt/, "README links llms.txt");
+  assert.match(readme, /exports\/ui\/components\.json/, "README links components.json");
+  assert.doesNotMatch(readme, /^##\s+Ports\b/m, "README must not have a Ports section");
+  assert.match(readme, /^##\s+License\b/m, "README includes a License section");
+
+  const imgs = [...readme.matchAll(/<img\b[^>]*>/g)];
+  assert.ok(imgs.length >= 3, "README includes mark, badges, and showcase images");
+  for (const [tag] of imgs) {
+    assert.match(tag, /\balt="[^"]+"/, `Every image needs non-empty alt text: ${tag}`);
+  }
+  for (const capture of CAPTURES) {
+    assert.ok(readme.includes(`docs/assets/readme/${capture.file}`), `README embeds ${capture.file}`);
+  }
+  assert.ok(CAPTURES.some((c) => c.viewport.width <= 430), "Capture list includes a phone-width viewport");
+});
