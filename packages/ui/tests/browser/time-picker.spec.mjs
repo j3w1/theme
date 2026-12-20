@@ -77,11 +77,11 @@ test(
       height: "5px",
     });
 
-    // Hover brightens trigger border to active and chevron to bright.
+    // Hover brightens trigger border to active and lifts background to hover (v1.38 chevron stays text/rose).
     await trigger.hover();
     await expect(trigger).toHaveCSS("border-top-color", V138.active);
     await expect(trigger).toHaveCSS("background-color", V138.hover);
-    await expect(chev).toHaveCSS("color", V138.bright);
+    await expect(chev).toHaveCSS("color", V138.text);
 
     // Open: joined control-red border and 180 deg active-red chevron.
     await trigger.click();

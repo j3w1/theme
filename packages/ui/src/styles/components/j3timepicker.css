@@ -75,9 +75,6 @@
       border-color: var(--color-v5-active);
       background-color: var(--color-v5-hover);
     }
-    .j3-time-picker .j3-time-picker-trigger:hover:not(:disabled, [aria-readonly="true"]) .j3-time-picker-chevron {
-      color: var(--color-v5-bright);
-    }
   }
   .j3-time-picker .j3-time-picker-trigger[aria-expanded="true"]:not(:disabled) {
     border-color: var(--color-v5-control);
@@ -93,9 +90,11 @@
     font-variant-numeric: tabular-nums;
   }
   .j3-time-picker .j3-time-picker-end {
-    display: inline-flex;
-    align-items: center;
+    display: grid;
+    place-items: center;
     flex: none;
+    width: 8px;
+    height: 5px;
     margin-inline-start: auto;
   }
   .j3-time-picker .j3-time-picker-chevron {
@@ -262,6 +261,11 @@
     gap: clamp(4px, 1.5vw, 8px);
     flex-wrap: wrap;
     max-width: 100%;
+  }
+  @media (pointer: coarse) {
+    .j3-time-picker .j3-day-chips {
+      gap: var(--v5-size-space-8);
+    }
   }
   .j3-time-picker .j3-day-chip {
     display: grid;
