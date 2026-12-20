@@ -264,6 +264,7 @@ function getRegisteredMarks(): Map<string, RegisteredMarkEntry> {
  * Re-registering `aliwangwang` preserves its canonical outline and brand colour (v1.38 marks.js:9-11).
  */
 export function registerMarks(entries: Readonly<Record<string, J3MarkInput>>): void {
+  ensureBrandRenderer();
   const store = getRegisteredMarks();
   for (const [name, entry] of Object.entries(entries)) {
     const svg = entry?.svg;
@@ -480,9 +481,7 @@ export function renderBrandSvg(
   );
 }
 
-/** Registers the shared brand renderer for J3Icon (Analyst A40). */
+/** Registers the shared brand renderer for J3Icon (Analyst A40). Called lazily from J3PlatformMark and registerMarks so non-mark single-component imports tree-shake brand artwork completely. */
 export function ensureBrandRenderer(): void {
   registerBrandRenderer(renderBrandSvg);
 }
-
-registerBrandRenderer(renderBrandSvg);

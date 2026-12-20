@@ -263,8 +263,8 @@ it("J3Icon reads the shared brand registry (A40) and falls back to grid with a d
     mount(J3Icon, { props: { name: "wechat", brand: true }, global: { config: { warnHandler } } });
     expect(warnings.length).toBe(1);
 
-    // Once brands.ts / J3PlatformMark registers the shared renderer, J3Icon renders the real brand SVG.
-    ensureBrandRenderer();
+    // Mounting J3PlatformMark registers the shared renderer so J3Icon renders real brand artwork.
+    mount(J3PlatformMark, { props: { platform: "wechat" } });
     const registered = mount(J3Icon, { props: { name: "wechat", brand: true, size: 18 }, global: { config: { warnHandler } } });
     const svg = registered.find("svg");
     expect(svg.exists()).toBe(true);
