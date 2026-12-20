@@ -7,6 +7,13 @@
 // triggering line 1713 (.scroll:has(>.gutter) .j3-list .j3-data-row { padding-inline-end: 12px }). Outside a
 // J3ScrollArea, J3List rows keep their 8 px end padding (4 px wider title box, 0 changed pixels across all 20 captures).
 // Inside a J3ScrollArea with a gutter, index.css applies the same 12 px end padding.
+//
+// Full-matrix parity observations (pending Analyst ruling / A48 #267):
+// - Equal-value/equal-rect raster-only captures at s1 fractional DPRs (maxDelta <= 1) fit Analyst A48 (#267) and are
+//   left unpinned.
+// - Inherited shipped C1 J3Button fixed 24 px height on .j3-sort-grip (vertical glyph shift at s0.8 and 24 px vs
+//   v1.38 34.5 px height at s2) and A15 +4 px title width extensions for 1600/touch/s0.8/s2 are documented pending
+//   Analyst ruling.
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-list`;
 const exList = "#example .usage-spec[data-example=J3List] > .j3-list";
 const scrollGutterRuling = "A15 docs-page .scroll:has(>.gutter) adds 4 px padding-inline-end (12 px vs 8 px standalone; 0 changed pixels)";

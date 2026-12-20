@@ -40,19 +40,24 @@ const moreIcon = () =>
     "svg",
     {
       viewBox: "0 0 16 16",
-      width: "16",
-      height: "16",
+      width: "18",
+      height: "18",
       fill: "none",
       stroke: "currentColor",
-      "stroke-width": "2",
+      "stroke-width": "1.35",
       "stroke-linecap": "round",
+      "stroke-linejoin": "round",
       "aria-hidden": "true",
       focusable: "false",
     },
-    [h("path", { d: "M3 8h.1M8 8h.1M13 8h.1" })],
+    [
+      h("circle", { cx: "3.5", cy: "8", r: "1.1" }),
+      h("circle", { cx: "8", cy: "8", r: "1.1" }),
+      h("circle", { cx: "12.5", cy: "8", r: "1.1" }),
+    ],
   );
 
-export default defineComponent({
+export default /* @__PURE__ */ defineComponent({
   name: "RowCore",
   props: {
     kind: { type: String as PropType<"list" | "activity">, required: true },

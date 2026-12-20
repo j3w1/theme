@@ -92,8 +92,8 @@ test(
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(root.locator("#lists-event")).toHaveText("none");
 
-    // Empty list
-    await expect(root.locator("#list-empty .j3-list-empty")).toHaveText("No profiles yet");
+    // Empty list delegates directly to J3EmptyState (a2.9)
+    await expect(root.locator('#list-empty [data-j3-cmp="J3EmptyState"] .j3-empty-state-title')).toHaveText("No profiles yet");
   },
 );
 

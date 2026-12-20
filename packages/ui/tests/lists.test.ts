@@ -419,9 +419,14 @@ describe("J3List", () => {
     await rows[2].get("button.j3-row-action").trigger("click");
     expect(wrapper.emitted("select")).toHaveLength(1);
 
-    // Empty state
-    const empty = mount(J3List, { props: { items: [], empty: "Nothing queued" } });
-    expect(empty.get(".j3-list-empty").text()).toBe("Nothing queued");
+    // Empty state delegates directly to J3EmptyState (a2.9)
+    const empty = mount(J3List, { props: { items: [], empty: "Nothing queued", selectable: false } });
+    const emptyState = empty.get('[data-j3-cmp="J3EmptyState"]');
+    expect(emptyState.get(".j3-empty-state-title").text()).toBe("Nothing queued");
+    expect(emptyState.attributes("data-j3-selectable")).toBe("false");
+
+    const defaultEmpty = mount(J3List, { props: { items: [] } });
+    expect(defaultEmpty.get('[data-j3-cmp="J3EmptyState"] .j3-empty-state-title').text()).toBe("No items");
 
     const customEmpty = mount(J3List, {
       props: { items: [] },

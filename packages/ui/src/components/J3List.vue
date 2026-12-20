@@ -11,6 +11,7 @@ import {
 } from "../metadata/lists";
 import { listItemKey, listItemLabel, useDrag } from "../primitives/row";
 import J3Button from "./J3Button.vue";
+import J3EmptyState from "./J3EmptyState.vue";
 import J3ListRow from "./J3ListRow.vue";
 
 export type { J3ListEvents, J3ListProps, J3ListReorderPayload, J3ListSlots } from "../metadata/lists";
@@ -156,9 +157,8 @@ function rowPropsOf(item: unknown): J3ListRowProps {
         </template>
       </template>
     </template>
-    <!-- Empty-state delegation hook: wire <J3EmptyState :title="empty || 'No items'" /> once C3-03 (#243) lands on v5. -->
     <slot v-else name="empty">
-      <div class="j3-list-empty" role="status">{{ empty || "No items" }}</div>
+      <J3EmptyState :title="empty || 'No items'" :selectable="props.selectable" />
     </slot>
   </div>
 </template>

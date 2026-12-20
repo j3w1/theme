@@ -4,6 +4,11 @@
 // Ruling (Analyst A47): standalone J3ListRow `selected` (`active`) has no `#j3listrow` specimen in docs-site-v1.38.html
 // (only inside `#j3list`, covered by j3list.mjs). Standalone `selected` (`active`) is verified against the v1.38 CSS
 // cascade in unit tests (packages/ui/tests/lists.test.ts) and Chromium Playwright specs (packages/ui/tests/browser/lists.spec.mjs).
+//
+// Full-matrix parity observation (A48 / #267): 207/216 captures pass at 0 changed px and all 216/216 have equal
+// computed values and rects. The remaining 9 captures (w1440/1280/1600-dpr1.5-s2 across rest/hover/focus) are a
+// half-physical-pixel border/meta raster flip caused by v138.placement shifting div.usage-spec by dy: 0.421875 at DPR 1.5;
+// left unpinned per Analyst A48 (#267).
 const v138Row = "#example .usage-spec[data-example=J3ListRow] > .j3-data-row";
 const kitRow = "#parity-listrow";
 

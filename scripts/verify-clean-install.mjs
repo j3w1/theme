@@ -73,9 +73,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
-  J3List: 14 * 1024, // measured 12420 B, +10 % to the next KiB: reuses J3ListRow, J3Button (grip) and J3Badge/J3Status
-  J3ListRow: 12 * 1024, // measured 11161 B, +10 % to the next KiB: reuses J3Status, J3Badge and J3Button (mobile actions toggle)
-  J3ActivityRow: 12 * 1024, // measured 11165 B, +10 % to the next KiB: reuses J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3List: 15 * 1024, // measured 13354 B, +10 % to the next KiB: reuses J3ListRow, J3EmptyState, J3Button (grip) and J3Badge/J3Status
+  J3ListRow: 12 * 1024, // measured 10976 B, +10 % to the next KiB: reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3ActivityRow: 12 * 1024, // measured 10976 B, +10 % to the next KiB: reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
 };
 
 const COMPACT_DENSITY = {

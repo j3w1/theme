@@ -215,7 +215,7 @@ test("Coarse-pointer focus table parts draw their listed ring on keyboard focus 
   try {
     const root = await fixture(page);
     const reference = page.locator(REFERENCES.J3Button).first();
-    await tabTo(page, reference);
+    await tabTo(page, reference, 120);
     const references = { J3Button: await ringOf(reference) };
 
     const coarseParts = Object.entries(focusRings).flatMap(([name, parts]) =>
@@ -226,7 +226,7 @@ test("Coarse-pointer focus table parts draw their listed ring on keyboard focus 
     for (const { name, selector, ring } of coarseParts) {
       const part = partOf(root, name, selector);
       await expect(part, `${name}: ${selector} visible on coarse pointer`).toBeVisible();
-      await tabTo(page, part);
+      await tabTo(page, part, 120);
       await expectRing(part, ring, references, `${name}: ${selector}`);
       await expectNoMouseRing(page, part, name);
     }
