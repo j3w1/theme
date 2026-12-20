@@ -1,0 +1,189 @@
+/* J3Pagination: move through numbered pages or append the next set of rows (inventory row 15, v1.38 navigation.js).
+   Numbered mode draws a 1 px v5 edge frame on v5 canvas around Previous, the page numbers (22 px tall, 24 px min-width,
+   0 8 px padding, 1 px v5 structure vertical seams between adjacent page buttons) and Next. Current page fills with
+   v5 select, v5 on-hover under pointer and v5 on-press while held (D-062) with bold v5 heading ink. Disabled Previous
+   and Next keep opacity 1 on the button and fade their label to 38 % so the joined frame stays intact. Append mode
+   (more or coarse pointers) draws a single borderless 24 px Show more / Load more J3Button. Keyboard focus draws a
+   1 px solid v5 focus ring 1 px inside every enabled button (v1.38 html:3596). Values match v1.38's final cascade. */
+@layer j3.components {
+  .j3-pagination {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+    justify-self: start;
+    overflow: visible;
+  }
+
+  .j3-pagination:has(.j3-pagination-pages) {
+    display: inline-flex;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    vertical-align: middle;
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-pagination .j3-button {
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-none);
+    box-shadow: none;
+  }
+
+  .j3-pagination .j3-button > .j3-button-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-control-icon-gap);
+    line-height: inherit;
+    vertical-align: middle;
+  }
+
+  .j3-pagination .j3-button:not(:disabled) {
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-pagination .j3-button:disabled {
+    color: var(--color-v5-text);
+    background-color: transparent;
+  }
+
+  .j3-pagination:has(.j3-pagination-pages) .j3-button:not(:disabled) {
+    color: var(--color-v5-text);
+  }
+
+  .j3-pagination:has(.j3-pagination-pages) > .j3-button {
+    position: relative;
+    height: 22px;
+    min-height: 22px;
+    padding: 0 var(--v5-size-space-8);
+  }
+
+  .j3-pagination:has(.j3-pagination-pages) > .j3-button:disabled {
+    opacity: 1;
+  }
+
+  .j3-pagination:has(.j3-pagination-pages) > .j3-button:disabled > .j3-button-label {
+    opacity: var(--v5-state-disabled-opacity);
+  }
+
+  .j3-pagination-pages {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-inline: 0;
+    font-size: calc(0.923077rem * 0.8125);
+  }
+
+  .j3-pagination-pages > .j3-pagination-page {
+    position: relative;
+    isolation: isolate;
+    height: 22px;
+    min-height: 22px;
+    min-width: 24px;
+    padding: 0 var(--v5-size-space-8);
+  }
+
+  .j3-pagination-pages > .j3-pagination-page + .j3-pagination-page::before {
+    content: "";
+    position: absolute;
+    inset: 20% auto 20% 0;
+    width: var(--v5-size-hair);
+    background-color: var(--color-v5-structure);
+    pointer-events: none;
+  }
+
+  .j3-pagination-pages > .j3-pagination-page[aria-current="page"]::before {
+    content: none;
+  }
+
+  .j3-pagination-pages > .j3-pagination-page[aria-current="page"] + .j3-pagination-page::before {
+    opacity: 0;
+  }
+
+  .j3-pagination .j3-button[aria-current="page"]:not(:disabled) {
+    position: relative;
+    z-index: 1;
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+    box-shadow: none;
+  }
+
+  @media (hover: hover) {
+    .j3-pagination .j3-button:hover:not(:disabled) {
+      position: relative;
+      z-index: 1;
+      background-color: var(--color-v5-hover);
+    }
+
+    .j3-pagination:has(.j3-pagination-pages) .j3-button:hover:not(:disabled) {
+      color: var(--color-v5-heading);
+    }
+
+    .j3-pagination .j3-button[aria-current="page"]:hover:not(:disabled) {
+      background-color: var(--color-v5-on-hover);
+      color: var(--color-v5-heading);
+    }
+
+    .j3-pagination-pages > .j3-pagination-page:hover::before,
+    .j3-pagination-pages > .j3-pagination-page:hover + .j3-pagination-page::before {
+      opacity: 0;
+    }
+  }
+
+  .j3-pagination .j3-button:active:not(:disabled, [data-j3-press-cancelled]) {
+    position: relative;
+    z-index: 1;
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-pagination .j3-button[aria-current="page"]:active:not(:disabled, [data-j3-press-cancelled]) {
+    background-color: var(--color-v5-on-press);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-pagination-pages > .j3-pagination-page:active::before,
+  .j3-pagination-pages > .j3-pagination-page:active + .j3-pagination-page::before {
+    opacity: 0;
+  }
+
+  .j3-pagination .j3-button:focus-visible {
+    position: relative;
+    z-index: 4;
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-pagination:has(.j3-pagination-pages) .j3-button:focus-visible:not(:disabled) {
+    color: var(--color-v5-heading);
+  }
+
+  @media (forced-colors: active) {
+    .j3-pagination .j3-button:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .j3-pagination .j3-button[aria-current="page"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}
