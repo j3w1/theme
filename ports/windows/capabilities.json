@@ -2399,6 +2399,36 @@
       "surface": "unsupported",
       "reason": "color.v5.on-press: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.print-surface": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.print-surface: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.aliwangwang": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.aliwangwang: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.diff-remove-text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.diff-remove-text: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.diff-word-add": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.diff-word-add: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.diff-word-remove": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.diff-word-remove: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.terminal-text": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.terminal-text: Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.v5.sky": {
       "state": "unsupported",
       "surface": "unsupported",

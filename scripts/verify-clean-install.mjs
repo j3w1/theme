@@ -67,6 +67,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3LoadingIndicator: 3 * 1024, // measured 2305 B
   J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
   J3RouteProgress: 4 * 1024, // measured 3255 B
+  J3Money: 6 * 1024, // measured 5330 B
+  J3CurrencyCoin: 3 * 1024, // measured 2273 B
 };
 
 const COMPACT_DENSITY = {
@@ -320,6 +322,9 @@ export default defineConfig({
       <J3LoadingIndicator size="sm" label="Checking status" />
       <J3Progress caption="Packing tarball" label="Packing release" :value="68" @retry="(item) => item.label" />
       <J3RouteProgress inline :loading="false" state="idle" label="Opening route" />
+      <J3Money :amount="1240" signed code />
+      <J3Money :amount="1234567.89" currency="CNY" size="hero" kind="balance" code :change="{ pct: 2.4, amount: 1240 }" :sparkline="[118200, 121300, 126480.5]" />
+      <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -383,6 +388,9 @@ import type { J3SkeletonProps } from "@j3w1/ui";
 import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
 import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
 import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
+import { J3_PRIVACY_KEY } from "@j3w1/ui";
+import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
+import type { J3CurrencyCoinProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -483,6 +491,16 @@ export const routeProgressState: J3RouteProgressState = "finish";
 export const routeProgressProps: J3RouteProgressProps = { loading: true, state: "loading", label: "Opening", inline: true, progress: 54 };
 // @ts-expect-error J3RouteProgress state is a closed list.
 export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
+export const privacyKey = J3_PRIVACY_KEY;
+export const moneySize: J3MoneySize = "hero";
+export const moneyKind: J3MoneyKind = "balance";
+export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };
+export const moneyProps: J3MoneyProps = { amount: 1240, currency: "PEN", size: moneySize, kind: moneyKind, code: true, change: moneyChange, sparkline: [10, 20] };
+// @ts-expect-error J3Money sizes are a closed list.
+export const giantMoney: J3MoneyProps = { amount: 100, size: "xl" };
+export const coinProps: J3CurrencyCoinProps = { code: "USD", quote: "CNY", size: 24, showCode: false };
+// @ts-expect-error J3CurrencyCoin size is a number.
+export const textCoinSize: J3CurrencyCoinProps = { code: "USD", size: "24px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
