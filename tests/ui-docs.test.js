@@ -17,6 +17,8 @@ const names = [
   // C3 components (C3 coordinator).
   "J3Badge", "J3Chip", "J3Avatar",
   "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
+  // C4 components (C4 coordinator).
+  "J3MessageList", "J3MessageBubble",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -49,6 +51,9 @@ const requiredTokens = {
   J3LoadingIndicator: ["--v5-size-gap", "--color-v5-text", "--v5-type-font-ui", "--v5-type-leading-ui", "--color-v5-track", "--color-v5-accent", "--v5-motion-busy-turn"], // C3 row 32
   J3Progress: ["--color-v5-text", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-size-gap", "--v5-size-space-16", "--v5-type-font-caption", "--v5-size-progress-height", "--color-v5-track", "--color-v5-accent", "--v5-motion-progress-slide", "--v5-motion-motion-fast", "--v5-size-hair", "--color-v5-line", "--color-v5-heading", "--color-v5-muted"], // C3 row 30
   J3RouteProgress: ["--v5-motion-collapse-time", "--v5-motion-motion-ease", "--color-v5-accent", "--v5-motion-motion-regular", "--v5-motion-motion-fast", "--color-v5-danger"], // C3 row 31
+  // C4 components (C4 coordinator).
+  J3MessageList: ["--color-v5-text", "--v5-type-mono", "--v5-type-font-reading", "--v5-size-gutter", "--color-v5-track", "--color-v5-line", "--color-v5-hairline", "--color-v5-rose", "--color-v5-typing-pill", "--color-v5-bright", "--v5-motion-progress-slide", "--color-v5-canvas", "--color-v5-latest-count", "--color-v5-heading", "--color-v5-focus"], // C4 row 2
+  J3MessageBubble: ["--color-v5-raised", "--color-v5-line", "--color-v5-message-own", "--color-v5-frame-hover", "--color-v5-danger", "--color-v5-track", "--color-v5-canvas", "--color-v5-media-scrim", "--color-v5-backdrop", "--color-v5-green", "--color-v5-focus", "--v5-type-font-sans", "--v5-type-mono", "--v5-size-bubble", "--v5-size-joined"], // C4 row 3
 };
 
 function assertTokens(name, tokens) {
@@ -121,7 +126,11 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
   ];
-  const listed = [...c0, ...c1, ...c2, ...c3].sort();
+  const c4 = [
+    // C4 components (C4 coordinator).
+    "J3MessageList", "J3MessageBubble",
+  ];
+  const listed = [...c0, ...c1, ...c2, ...c3, ...c4].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);
   const table = await readText("exports/ui/focus.md");
   for (const name of listed) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));

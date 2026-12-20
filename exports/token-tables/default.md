@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-j77m/5qR8Sh0gjG8unH625SgTgPPAAjPp2Q48qB+wLw=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-qtsbzp1r0A+4NILVH/KTx0bSuIH2JMDjgiKAQPfeXh8=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -310,6 +310,9 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.strip` | `--color-v5-strip` | `#0d0707` | approved | use |
 | `color.v5.on-hover` | `--color-v5-on-hover` | `#4a1614` | approved | use |
 | `color.v5.on-press` | `--color-v5-on-press` | `#3a1110` | approved | use |
+| `color.v5.typing-pill` | `--color-v5-typing-pill` | `#0d0707` | approved | use |
+| `color.v5.latest-count` | `--color-v5-latest-count` | `#9e1d1a` | approved | use |
+| `color.v5.media-scrim` | `--color-v5-media-scrim` | `rgb(0 0 0 / 55%)` | approved | use |
 | `color.v5.sky` | `--color-v5-sky` | `#82b4ff` | approved | use |
 | `color.v5.gold` | `--color-v5-gold` | `#f2c672` | approved | use |
 | `color.v5.violet` | `--color-v5-violet` | `#d9a6ff` | approved | use |

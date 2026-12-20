@@ -98,6 +98,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 chosen item label: heading on on-press (D-062) | — | text | `color.v5.heading` #f4eeee | `color.v5.on-press` #3a1110 | 14.44 | 4.5 | pass |
 | v5 chosen item label: bright on on-press (D-062) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.on-press` #3a1110 | 8.66 | 4.5 | pass |
 | v5 chosen item label: text on on-press (D-062) | — | text | `color.v5.text` #e99499 | `color.v5.on-press` #3a1110 | 7.23 | 4.5 | pass |
+| v5 typing indicator dots: bright on typing-pill (D-070) | — | ui | `color.v5.bright` #ffa2a7 | `color.v5.typing-pill` #0d0707 | 10.45 | 3 | pass |
+| v5 jump-to-latest unread count: heading on latest-count (D-071) | — | text | `color.v5.heading` #f4eeee | `color.v5.latest-count` #9e1d1a | 6.92 | 4.5 | pass |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 popover text: text on the canvas surface (J3Popover, overlay look) | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 4.5 | pass |

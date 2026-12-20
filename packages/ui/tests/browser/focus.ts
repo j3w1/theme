@@ -11,6 +11,8 @@ import { J3RelativeTime, J3Text } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
+// C4 components: one import statement each (C4 coordinator).
+import { J3MessageBubble, J3MessageList } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -55,4 +57,31 @@ createApp(() => [
   box("J3LoadingIndicator", h(J3LoadingIndicator, { label: "Checking status" })),
   box("J3Progress", h(J3Progress, { label: "uploaded", items: [{ id: "failed-1", label: "tokens.css", state: "failed" }] })),
   box("J3RouteProgress", h("div", { style: "position: relative; height: 8px" }, [h(J3RouteProgress, { inline: true, progress: 54 })])),
+  // C4 components (C4 coordinator).
+  box("J3MessageBubble", h(J3MessageBubble, {
+    sender: "Ana",
+    text: "Uploading build",
+    time: "09:18",
+    state: "failed",
+    error: "Network timeout",
+    quote: { sender: "Lin", text: "Ships today." },
+    image,
+    alt: "Receipt",
+    link: { url: "https://j3w1.github.io/theme/", title: "Theme guide", description: "Tokens and components" },
+    forward: true,
+    reactions: ["✓ 2"],
+    onZoom: () => {},
+  })),
+  box("J3MessageList", h(J3MessageList, {
+    height: 120,
+    hasMore: true,
+    selection: true,
+    unreadCount: 2,
+    messages: Array.from({ length: 8 }, (_, index) => ({
+      id: index + 1,
+      sender: index % 2 === 0 ? "Ana" : "Lin",
+      text: `Message ${index + 1} in the thread.`,
+      time: `09:0${index + 1}`,
+    })),
+  })),
 ]).use(UI).mount(target);

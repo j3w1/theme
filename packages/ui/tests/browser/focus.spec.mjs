@@ -12,8 +12,8 @@ const fixture = async page => {
   await page.evaluate(() => import("/tests/browser/focus.ts").then(() => undefined));
   const root = page.locator("#focus-rings");
   await expect(root.locator('[data-c0="J3Button"] button').first()).toBeVisible();
-  // The scroll area and the virtual list become tab stops once they have measured content that scrolls.
-  for (const name of ["J3ScrollArea", "J3VirtualList"]) {
+  // The scroll area, virtual list and message list become tab stops once they have measured content that scrolls.
+  for (const name of ["J3ScrollArea", "J3VirtualList", "J3MessageList"]) {
     await expect(root.locator(`[data-c0="${name}"] .j3-scroll-area-viewport`)).toHaveAttribute("tabindex", "0");
   }
   return root;

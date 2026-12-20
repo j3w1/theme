@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3MessageBubble brief
+
+Theme 4.0.0 · Messaging > Conversations
+
+Import `J3MessageBubble` from `@j3w1/ui`.
+
+Plain bubbles add no tab stop. Reply quotes (-3 px ring), media grid photos (-2 px ring), validated link cards (2 px ring), forward buttons (2 px ring), reaction chips (2 px ring) and failed-message Retry J3Buttons (2 px ring) are native interactive controls in source order; pressing Escape closes the built-in image preview and returns focus to the triggering photo.
+
+Renders a role listitem whose aria-label combines sender, senderNote, time and state (or "deleted") so truncated notes are still read in full without native title attributes. Message body, quoted text and translations use Inter sans (--v5-type-font-sans) while code inside messages, sender names, times, ticks and badges stay Hack Nerd Font (--v5-type-mono). Incoming bubbles fill color.v5.raised with a 1 px color.v5.line frame; own bubbles fill color.v5.message-own with a 1 px color.v5.frame-hover frame; failed bubbles draw a 2 px color.v5.danger frame inside the bubble's box without layout shift; deleted bubbles drop the frame and render italic muted text; system messages render a centred color.v5.track pill. Link cards validate url through safeUrl/linkAttrs (refusing javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //host and control characters): refused URLs render as a plain role group with no anchor, while valid URLs wrap an anchor in J3Tooltip showing the full destination. Media grids show up to 4 photos with a +N color.v5.media-scrim (D-072) overlay and color.v5.heading text and emit zoom, opening the built-in preview dialog only when no parent zoom listener is attached. Delivery states show J3LoadingIndicator for sending, accessible tick labels (Sent, Delivered, Read in color.v5.green) for own ticks, and J3Status for held, failed, unclear, marked, draft and stopped, positioned by CSS anchor layout with a static fallback. Selection follows the provider and defaults to on for content.
+
+[Example and API](../components/j3messagebubble.md) · [JSON contract](../contracts/j3messagebubble.json) · [Documentation](https://j3w1.github.io/theme/components/j3messagebubble/)

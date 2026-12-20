@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3messagebubble",
+    "name": "J3MessageBubble",
+    "import": "@j3w1/ui",
+    "group": "Messaging > Conversations",
+    "props": {
+      "text": {
+        "type": "string",
+        "required": false
+      },
+      "own": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "sender": {
+        "type": "string",
+        "required": false
+      },
+      "senderNote": {
+        "type": "string",
+        "required": false
+      },
+      "senderColor": {
+        "type": "string",
+        "required": false
+      },
+      "time": {
+        "type": "string",
+        "required": false
+      },
+      "state": {
+        "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\" | \"edited\" | \"deleted\" | \"held\" | \"failed\" | \"unclear\" | \"marked\" | \"draft\" | \"stopped\"",
+        "required": false
+      },
+      "image": {
+        "type": "string",
+        "required": false
+      },
+      "images": {
+        "type": "readonly string[]",
+        "required": false
+      },
+      "media": {
+        "type": "readonly string[]",
+        "required": false
+      },
+      "alt": {
+        "type": "string",
+        "required": false
+      },
+      "translation": {
+        "type": "string",
+        "required": false
+      },
+      "lang": {
+        "type": "string",
+        "required": false
+      },
+      "position": {
+        "type": "\"single\" | \"first\" | \"middle\" | \"last\"",
+        "required": false
+      },
+      "group": {
+        "type": "string",
+        "required": false
+      },
+      "reply": {
+        "type": "string",
+        "required": false
+      },
+      "quote": {
+        "type": "J3MessageQuote",
+        "required": false
+      },
+      "reactions": {
+        "type": "readonly J3MessageReaction[]",
+        "required": false
+      },
+      "file": {
+        "type": "string",
+        "required": false
+      },
+      "size": {
+        "type": "string",
+        "required": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "link": {
+        "type": "J3MessageLink",
+        "required": false
+      },
+      "forward": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "system": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "default": {
+        "props": []
+      },
+      "actions": {
+        "props": []
+      },
+      "meta": {
+        "props": []
+      }
+    },
+    "events": {
+      "retry": {
+        "payload": []
+      },
+      "zoom": {
+        "payload": [
+          "src: string"
+        ]
+      },
+      "react": {
+        "payload": [
+          "reaction: J3MessageReaction"
+        ]
+      },
+      "forward": {
+        "payload": []
+      },
+      "quote": {
+        "payload": [
+          "quote: J3MessageQuote"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-backdrop",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-control",
+      "--color-v5-danger",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-frame-hover",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-link",
+      "--color-v5-media-scrim",
+      "--color-v5-message-own",
+      "--color-v5-money-out",
+      "--color-v5-muted",
+      "--color-v5-raised",
+      "--color-v5-rose",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--v5-size-bubble",
+      "--v5-size-chip-height",
+      "--v5-size-control-height",
+      "--v5-size-hair",
+      "--v5-size-joined",
+      "--v5-size-link-icon-gap",
+      "--v5-size-space-10",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-2",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-reading",
+      "--v5-type-font-sans",
+      "--v5-type-font-ui",
+      "--v5-type-leading-reading",
+      "--v5-type-leading-ui",
+      "--v5-type-mono"
+    ],
+    "keyboard": "Plain bubbles add no tab stop. Reply quotes (-3 px ring), media grid photos (-2 px ring), validated link cards (2 px ring), forward buttons (2 px ring), reaction chips (2 px ring) and failed-message Retry J3Buttons (2 px ring) are native interactive controls in source order; pressing Escape closes the built-in image preview and returns focus to the triggering photo.",
+    "accessibility": "Renders a role listitem whose aria-label combines sender, senderNote, time and state (or \"deleted\") so truncated notes are still read in full without native title attributes. Message body, quoted text and translations use Inter sans (--v5-type-font-sans) while code inside messages, sender names, times, ticks and badges stay Hack Nerd Font (--v5-type-mono). Incoming bubbles fill color.v5.raised with a 1 px color.v5.line frame; own bubbles fill color.v5.message-own with a 1 px color.v5.frame-hover frame; failed bubbles draw a 2 px color.v5.danger frame inside the bubble's box without layout shift; deleted bubbles drop the frame and render italic muted text; system messages render a centred color.v5.track pill. Link cards validate url through safeUrl/linkAttrs (refusing javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //host and control characters): refused URLs render as a plain role group with no anchor, while valid URLs wrap an anchor in J3Tooltip showing the full destination. Media grids show up to 4 photos with a +N color.v5.media-scrim (D-072) overlay and color.v5.heading text and emit zoom, opening the built-in preview dialog only when no parent zoom listener is attached. Delivery states show J3LoadingIndicator for sending, accessible tick labels (Sent, Delivered, Read in color.v5.green) for own ticks, and J3Status for held, failed, unclear, marked, draft and stopped, positioned by CSS anchor layout with a static fallback. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3messagebubble/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3messagebubble.md"
+  }
+}

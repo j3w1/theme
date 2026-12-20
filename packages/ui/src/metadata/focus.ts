@@ -84,6 +84,21 @@ export const focusRings = {
     { part: "The retry button on a failed item", selector: ".j3-progress-item-actions > .j3-button", ring: "J3Button" },
   ],
   J3RouteProgress: [],
+  // C4 components (C4 coordinator).
+  J3MessageBubble: [
+    { part: "A reply quote button", selector: "button.j3-message-bubble-quote", ring: { offset: -3 } },
+    { part: "A media grid photo button", selector: "button.j3-message-bubble-media-cell", ring: { offset: -2 } },
+    { part: "A validated link card anchor", selector: "a.j3-message-bubble-link-card", ring: { offset: 2 } },
+    { part: "The forward button", selector: "button.j3-message-bubble-forward", ring: { offset: 2 } },
+    { part: "A reaction chip button", selector: "button.j3-message-bubble-reaction", ring: { offset: 2 } },
+    { part: "The Retry button on a failed message", selector: ".j3-message-bubble-failed-row > .j3-button", ring: "J3Button" },
+  ],
+  J3MessageList: [
+    { part: "Its scroll area's viewport, when the thread scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The Load earlier button (when hasMore is set)", selector: "button.j3-message-list-older", ring: "J3Button" },
+    { part: "A message selection checkbox (when selection is enabled)", selector: ".j3-message-list-slot > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
+    { part: "The jump-to-latest button", selector: "button.j3-message-list-latest", ring: { offset: 2 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

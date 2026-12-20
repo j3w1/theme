@@ -10337,6 +10337,78 @@
             "decisionIds": []
           }
         },
+        "color.v5.typing-pill": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role typing-pill aliasing ramp step wine-100: the fill of the three-dot typing indicator pill in J3MessageList; its own role, separate from color.v5.hover, color.v5.strip and color.v5.zebra at the same hex; bright dots color.v5.bright on it pass at 10.45:1 (D-070).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-070",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.latest-count": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1137,
+              0.102
+            ],
+            "alpha": 1,
+            "hex": "#9e1d1a"
+          },
+          "css": "#9e1d1a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role latest-count: the fill of the jump-to-latest unread count badge in J3MessageList; exact v1.38 value #9e1d1a with color.v5.heading text passing at 6.92:1 (D-071).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-071",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.media-scrim": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.55,
+            "hex": "#000000"
+          },
+          "css": "rgb(0 0 0 / 55%)",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role media-scrim: the 55 % black scrim behind the +N count on a J3MessageBubble 2 x 2 media grid; separate from color.v5.backdrop (D-055), and a scrim over imagery so no contrast pair applies (D-072).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-072",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -25334,6 +25406,78 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-062",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.typing-pill": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role typing-pill aliasing ramp step wine-100: the fill of the three-dot typing indicator pill in J3MessageList; its own role, separate from color.v5.hover, color.v5.strip and color.v5.zebra at the same hex; bright dots color.v5.bright on it pass at 10.45:1 (D-070).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-070",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.latest-count": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1137,
+              0.102
+            ],
+            "alpha": 1,
+            "hex": "#9e1d1a"
+          },
+          "css": "#9e1d1a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role latest-count: the fill of the jump-to-latest unread count badge in J3MessageList; exact v1.38 value #9e1d1a with color.v5.heading text passing at 6.92:1 (D-071).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-071",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.media-scrim": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.55,
+            "hex": "#000000"
+          },
+          "css": "rgb(0 0 0 / 55%)",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role media-scrim: the 55 % black scrim behind the +N count on a J3MessageBubble 2 x 2 media grid; separate from color.v5.backdrop (D-055), and a scrim over imagery so no contrast pair applies (D-072).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-072",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -40413,6 +40557,78 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-062",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.typing-pill": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role typing-pill aliasing ramp step wine-100: the fill of the three-dot typing indicator pill in J3MessageList; its own role, separate from color.v5.hover, color.v5.strip and color.v5.zebra at the same hex; bright dots color.v5.bright on it pass at 10.45:1 (D-070).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-070",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.latest-count": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6196,
+              0.1137,
+              0.102
+            ],
+            "alpha": 1,
+            "hex": "#9e1d1a"
+          },
+          "css": "#9e1d1a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role latest-count: the fill of the jump-to-latest unread count badge in J3MessageList; exact v1.38 value #9e1d1a with color.v5.heading text passing at 6.92:1 (D-071).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-071",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.media-scrim": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.55,
+            "hex": "#000000"
+          },
+          "css": "rgb(0 0 0 / 55%)",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role media-scrim: the 55 % black scrim behind the +N count on a J3MessageBubble 2 x 2 media grid; separate from color.v5.backdrop (D-055), and a scrim over imagery so no contrast pair applies (D-072).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-072",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

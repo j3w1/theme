@@ -526,6 +526,18 @@
       "bg": "color.v5.on-press"
     },
     {
+      "label": "v5 typing indicator dots: bright on typing-pill (D-070)",
+      "fg": "color.v5.bright",
+      "bg": "color.v5.typing-pill",
+      "min": 3,
+      "kind": "ui"
+    },
+    {
+      "label": "v5 jump-to-latest unread count: heading on latest-count (D-071)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.latest-count"
+    },
+    {
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"

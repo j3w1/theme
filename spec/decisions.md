@@ -66,6 +66,9 @@ ordered by topic.
 | D-059 | Theme 5.0 time underline role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-060 | Theme 5.0 header strip role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-062 | color.v5.on-hover and color.v5.on-press | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-070 | color.v5.typing-pill | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A43) |
+| D-071 | color.v5.latest-count | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A43) |
+| D-072 | color.v5.media-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A43) |
 
 ### Typography and density
 
@@ -1486,3 +1489,38 @@ rows 95–96 (`VALUE-CENSUS-v9.md`, sha256
 `3b17a4dcac2e900f45cab9731c4d9e50e8b20f4ec5bab82bb3bd7178c3f5fe76`).
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-070 color.v5.typing-pill
+
+**Decision.** `color.v5.typing-pill` = ramp step wine-100 (`#0d0707`): the fill
+of the three-dot typing indicator pill in `J3MessageList` (and compact typing
+pills in chat rows), framed by 1 px `color.v5.line`. Source:
+`design/docs-site-v1.38.html:1789` and `:1622`. Not `color.v5.hover`,
+`color.v5.strip` or `color.v5.zebra`: same hex, different meaning, so the
+typing pill can change independently. Bright dots (`color.v5.bright` `#ffa2a7`)
+on it pass at `10.45:1`. Census v15 row 104 (Analyst A43).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look; Analyst A43).
+
+## D-071 color.v5.latest-count
+
+**Decision.** `color.v5.latest-count` = `#9e1d1a`: the fill of the jump-to-latest
+unread count badge in `J3MessageList`, paired with `color.v5.heading` (`#f4eeee`)
+text. Source: `design/docs-site-v1.38.html:1787`. No existing ramp step holds
+`#9e1d1a`, so the role carries its exact v1.38 value. `color.v5.heading` on it
+passes at `6.92:1`. Census v15 row 105 (Analyst A43).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look; Analyst A43).
+
+## D-072 color.v5.media-scrim
+
+**Decision.** `color.v5.media-scrim` = `rgb(0 0 0 / 55%)`: the dark translucent
+overlay over the fourth tile of a `J3MessageBubble` 2 x 2 media grid when more
+than four photos are attached (`+N`). Source: `design/docs-site-v1.38.html:2743`.
+Separate from `color.v5.backdrop` (`rgb(0 0 0 / 65%)`, D-055) because photo
+scrims and modal dimming serve distinct roles and can change independently. The
+`+N` count uses `color.v5.heading` (`#f4eeee`, not `#fff`, per A43.4). A scrim
+over arbitrary imagery has no single background colour, so no contrast pair
+applies. Census v15 row 106 (Analyst A43).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look; Analyst A43).

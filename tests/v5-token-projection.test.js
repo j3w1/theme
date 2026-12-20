@@ -94,6 +94,16 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   assert.equal(root["--divider-start"], d062["--on-hover"]);
   assert.equal(root["--diff-remove"], d062["--on-press"]);
   for (const name of Object.keys(d062)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  // D-070, D-071 and D-072 add v1.38's typing pill (#0d0707, wine-100), jump-to-latest
+  // unread count badge (#9e1d1a), and 2x2 media grid +N scrim (rgb(0 0 0 / 55%)) as
+  // approved v5 roles (Analyst A43, census v15 rows 104-106).
+  const d070 = { "--typing-pill": "var(--wine-100)" };
+  assert.equal(root["--hover"], d070["--typing-pill"]);
+  const d071 = { "--latest-count": "#9e1d1a" };
+  const d072 = { "--media-scrim": "rgb(0 0 0 / 55%)" };
+  for (const name of [...Object.keys(d070), ...Object.keys(d071), ...Object.keys(d072)]) {
+    assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  }
   // D-056 writes the ten frozen px font sizes in rem so they follow the
   // reader's text size; D-061 keeps each as v1.38's own rem (the frozen
   // fontSizesRem, at its 81.25 % root) times 0.8125, the exact decimal product,
@@ -102,7 +112,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     return [name, `${v138Product(rem)}rem`];
   }));
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062 };
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d070, ...d071, ...d072 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

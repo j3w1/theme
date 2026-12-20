@@ -65,6 +65,9 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3LoadingIndicator: 3 * 1024, // measured 2305 B
   J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
   J3RouteProgress: 4 * 1024, // measured 3255 B
+  // C4 components (C4 coordinator).
+  J3MessageBubble: 24 * 1024, // temporary ceiling before first production pack measurement
+  J3MessageList: 32 * 1024, // temporary ceiling before first production pack measurement
 };
 
 const COMPACT_DENSITY = {
@@ -312,6 +315,9 @@ export default defineConfig({
       <J3LoadingIndicator size="sm" label="Checking status" />
       <J3Progress caption="Packing tarball" label="Packing release" :value="68" @retry="(item) => item.label" />
       <J3RouteProgress inline :loading="false" state="idle" label="Opening route" />
+      <!-- C4 components (C4 coordinator). -->
+      <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
+      <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -373,6 +379,9 @@ import type { J3SkeletonProps } from "@j3w1/ui";
 import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
 import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
 import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
+// C4 components: one import type statement each (C4 coordinator).
+import type { J3MessageBubbleProps, J3MessagePosition, J3MessageState } from "@j3w1/ui";
+import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -467,6 +476,18 @@ export const routeProgressState: J3RouteProgressState = "finish";
 export const routeProgressProps: J3RouteProgressProps = { loading: true, state: "loading", label: "Opening", inline: true, progress: 54 };
 // @ts-expect-error J3RouteProgress state is a closed list.
 export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
+// C4 components: props checks (C4 coordinator).
+export const messagePosition: J3MessagePosition = "first";
+export const messageState: J3MessageState = "read";
+export const messageBubbleProps: J3MessageBubbleProps = { text: "Confirmed", own: true, state: "read", time: "15:20", position: "last", file: "invoice.pdf", size: "42 KB", media: ["/a.png"] };
+// @ts-expect-error J3MessageBubble position is a closed list.
+export const messageBadPosition: J3MessageBubbleProps = { position: "top" };
+// @ts-expect-error J3MessageBubble state is a closed list.
+export const messageBadState: J3MessageBubbleProps = { state: "archived" };
+export const messageItem: J3MessageItem = { id: 1, day: "Today", sender: "Ana", text: "Ships today.", time: "09:11" };
+export const messageListProps: J3MessageListProps = { messages: [messageItem], typing: "Ana", unread: 1, unreadCount: 1, height: 240, selection: true, selected: [1] };
+// @ts-expect-error J3MessageList height is a number.
+export const messageListBadHeight: J3MessageListProps = { height: "240px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

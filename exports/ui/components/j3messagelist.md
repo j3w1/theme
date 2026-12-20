@@ -1,0 +1,115 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3MessageList
+
+Theme 4.0.0 · Messaging > Conversations
+
+[Documentation](https://j3w1.github.io/theme/components/j3messagelist/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3MessageList, type J3MessageId, type J3MessageItem } from "@j3w1/ui";
+
+const selected = ref<J3MessageId[]>([]);
+const unreadCount = ref(2);
+const transcript: J3MessageItem[] = [
+  { id: 1, day: "Dec 11", sender: "Ana", text: "Grouped messages sit 2 px apart.", time: "09:12" },
+  { id: 2, day: "Dec 11", sender: "Ana", text: "First bubble carries the tail.", time: "09:12" },
+  { id: 3, day: "Dec 12", sender: "Lin", text: "Ships today.", time: "09:11" },
+  { id: 4, day: "Dec 12", text: "Confirmed.", own: true, state: "read", time: "09:14" },
+];
+</script>
+
+<template>
+  <J3MessageList
+    :messages="transcript"
+    selection
+    v-model:selected="selected"
+    :unread="3"
+    :unread-count="unreadCount"
+    typing="Ana"
+    @latest="unreadCount = 0"
+  />
+</template>
+```
+
+## Keyboard
+
+The thread scrolls inside J3ScrollArea: when messages overflow, its viewport is one tab stop with arrow, Page Up, Page Down, Home, End and Space scrolling. When hasMore is set, Load earlier is a J3Button tab stop; when selection is enabled, each message adds a J3Checkbox tab stop; when scrolled up or unreadCount is positive, the jump-to-latest button is one tab stop (1 px solid v5 focus ring 2 px outside its edge). Interactive parts inside each J3MessageBubble keep their own tab stops in source order.
+
+## Accessibility
+
+Renders a chronological conversation inside a named J3ScrollArea (label, default "Messages") wrapping a polite live region (role log, aria-live polite, default "Conversation") and a role list of grouped bubbles. Consecutive messages from the same sender and side on the same day sit 2 px apart with joined corners, while separate groups sit 8 px apart with a tail on the first bubble. Sticky day pills use color.v5.track on a 1 px color.v5.line border; the unread divider marks the first unread message id with hairlines and an Intl.PluralRules count label. Typing renders three pulsing 5 px dots on color.v5.typing-pill (D-070) with a 1 px color.v5.line border that stop at 0.8 opacity under reduced motion or a provider with motion reduce. Jump to latest exposes a full accessible name including the unread count and uses a color.v5.latest-count (D-071) count pill with color.v5.heading text. When a scrollKey already holds a stored position, mount leaves restoration to J3ScrollArea rather than jumping to the bottom; otherwise a fresh thread opens at the latest message and stays pinned while late media loads unless the reader scrolls up. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Its scroll area's viewport, when the thread scrolls (tabindex 0): J3ScrollArea's ring.
+- The Load earlier button (when hasMore is set): J3Button's ring.
+- A message selection checkbox (when selection is enabled): 1 px solid v5 focus red, 1 px outside its edge.
+- The jump-to-latest button: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `messages` | `readonly J3MessageItem[]` | No | — |
+| `typing` | `string` | No | — |
+| `unread` | `string \| number` | No | — |
+| `unreadCount` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `hasMore` | `boolean` | No | `false` |
+| `height` | `number` | No | `360` |
+| `label` | `string` | No | — |
+| `selection` | `boolean` | No | `false` |
+| `selected` | `readonly (string \| number)[]` | No | — |
+| `scrollKey` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | `message: J3MessageItem` |
+| `react` | `message: J3MessageItem, reaction: J3MessageReaction` |
+| `zoom` | `message: J3MessageItem, src: string` |
+| `older` | — |
+| `update:selected` | `selected: (string \| number)[]` |
+| `latest` | — |
+| `forward` | `message: J3MessageItem` |
+| `quote` | `message: J3MessageItem, quote: J3MessageQuote` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-latest-count`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--color-v5-typing-pill`
+- `--v5-motion-progress-slide`
+- `--v5-motion-regular`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-reading`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
