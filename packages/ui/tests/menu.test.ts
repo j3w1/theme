@@ -1,8 +1,9 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import UI, { J3Menu, J3Provider, type J3MenuEntry, type J3MenuItem } from "../src/index";
+import postcss from "postcss";
+import UI, { J3Menu, J3Popover, J3Provider, type J3MenuEntry, type J3MenuItem } from "../src/index";
 import { isMenuDivider, normalizeMenuItem } from "../src/metadata/menu";
 import { isExternalUrl, linkAttrs, safeUrl } from "../src/primitives/url";
 import { readFileSync } from "node:fs";
@@ -320,5 +321,325 @@ describe("J3Menu", () => {
     expect(block).toContain("var(--v5-size-hair)");
     expect(block).not.toMatch(/font-size:\s*\d+px/);
     expect(block).not.toMatch(/line-height:\s*\d+px/);
+  });
+
+  it("finding 1: reorders duplicate values, literal hash values, and divider-1 without duplicate keys or stale rows", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const firstShared: J3MenuItem = { label: "First shared", value: "shared" };
+    const secondShared: J3MenuItem = { label: "Second shared", value: "shared" };
+    const literalHash: J3MenuItem = { label: "Literal hash", value: "shared#1" };
+    const last: J3MenuItem = { label: "Last", value: "last" };
+    const wrapper = mount(J3Menu, {
+      props: { label: "Actions", open: true, items: [firstShared, secondShared, literalHash, last] },
+      attachTo: document.body,
+    });
+    expect(wrapper.findAll('[role="menuitem"]').map(row => row.text())).toEqual([
+      "First shared", "Second shared", "Literal hash", "Last",
+    ]);
+
+    await wrapper.setProps({ items: [last, secondShared, literalHash, firstShared] });
+    await nextTick();
+    expect(wrapper.findAll('[role="menuitem"]').map(row => row.text())).toEqual([
+      "Last", "Second shared", "Literal hash", "First shared",
+    ]);
+    const duplicateWarnings = warnSpy.mock.calls.filter(args => args.some(arg => String(arg).includes("Duplicate keys")));
+    expect(duplicateWarnings).toEqual([]);
+
+    const dividerLike: J3MenuItem = { label: "Action", value: "divider-1" };
+    await wrapper.setProps({ items: [dividerLike, { divider: true }] });
+    await nextTick();
+    await wrapper.setProps({ items: [{ divider: true }, dividerLike] });
+    await nextTick();
+    expect(wrapper.findAll('[role="menuitem"]').map(row => row.text())).toEqual(["Action"]);
+    expect(wrapper.findAll('[role="separator"]')).toHaveLength(1);
+    const dividerWarnings = warnSpy.mock.calls.filter(args => args.some(arg => String(arg).includes("Duplicate keys")));
+    expect(dividerWarnings).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it("finding 2: preserves roving focus when entries change, tracks direct focus, and restores trigger focus on Escape after disabled-row blur", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Actions", items: ["One", "Two", "Three"] },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.find("button.j3-button");
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    let items = wrapper.findAll('[role="menuitem"]');
+    await items[0].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(document.activeElement).toBe(items[1].element);
+    expect(items[1].attributes("tabindex")).toBe("0");
+
+    // Removing focused row Two transfers actual focus to Three so arrows keep working.
+    await wrapper.setProps({ items: ["One", "Three", "Four"] });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+    expect(items[1].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(items[1].element);
+
+    await items[1].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(document.activeElement).toBe(items[2].element);
+    expect(items[2].attributes("tabindex")).toBe("0");
+
+    // Directly focusing One syncs tabindex=0 to One and -1 to Four; disabling One transfers focus to Three.
+    (items[0].element as HTMLElement).focus();
+    await nextTick();
+    expect(items[0].attributes("tabindex")).toBe("0");
+    expect(items[2].attributes("tabindex")).toBe("-1");
+
+    await wrapper.setProps({ items: [{ label: "One", disabled: true }, "Three", "Four"] });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(items[1].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(items[1].element);
+
+    // After null-relatedTarget blur (disabled-row click), menu stays open and Escape restores focus to trigger.
+    (items[1].element as HTMLElement).blur();
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(trigger.element);
+    wrapper.unmount();
+  });
+
+  it("finding 3: ArrowUp reveals clipped opening target in scroll viewport and keeps a single sequential tab stop", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("j3-scroll-area-viewport") ? 240 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("j3-scroll-area-viewport") ? 480 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("j3-menu-item") ? 24 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+      if (!this.classList.contains("j3-menu-item") || !this.parentElement) return 0;
+      return Array.from(this.parentElement.children).indexOf(this) * 24;
+    });
+
+    const longItems: J3MenuEntry[] = Array.from({ length: 20 }, (_, i) => ({
+      label: `Command ${i + 1}`,
+      value: `cmd-${i + 1}`,
+    }));
+    const wrapper = mount(J3Menu, {
+      props: { label: "Long", items: longItems },
+      attachTo: document.body,
+    });
+    await wrapper.find("button.j3-button").trigger("keydown", { key: "ArrowUp" });
+    await nextTick();
+
+    const items = wrapper.findAll('[role="menuitem"]');
+    const viewport = wrapper.find(".j3-scroll-area-viewport").element as HTMLElement;
+    expect(document.activeElement).toBe(items[19].element);
+    expect(viewport.scrollTop).toBeGreaterThanOrEqual(240);
+    // Viewport must not add a second tab stop alongside the active menuitem.
+    expect(viewport.getAttribute("tabindex")).not.toBe("0");
+    expect(wrapper.findAll('.j3-popover-panel [tabindex="0"]')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("finding 4: supports v1.38 ArrowRight and ArrowLeft keyboard bindings with wrapping", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Actions", items: ["One", "Two", "Three"] },
+      attachTo: document.body,
+    });
+    await wrapper.find("button.j3-button").trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    let items = wrapper.findAll('[role="menuitem"]');
+    expect(document.activeElement).toBe(items[0].element);
+
+    const rightEv = new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true });
+    items[0].element.dispatchEvent(rightEv);
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(rightEv.defaultPrevented).toBe(true);
+    expect(items[1].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(items[1].element);
+
+    await items[1].trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(items[2].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(items[2].element);
+
+    await items[2].trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(items[0].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(items[0].element);
+
+    const leftEv = new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true });
+    items[0].element.dispatchEvent(leftEv);
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(leftEv.defaultPrevented).toBe(true);
+    expect(items[2].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(items[2].element);
+    wrapper.unmount();
+  });
+
+  it("finding 5: Tab closes empty and all-disabled menus when the Popover panel holds focus", async () => {
+    for (const items of [[] as J3MenuEntry[], [{ label: "Locked", disabled: true }] as J3MenuEntry[]]) {
+      const wrapper = mount({
+        components: { J3Menu },
+        setup: () => ({ items }),
+        template: '<div><J3Menu label="Actions" :items="items" /><button type="button" class="after-btn">After</button></div>',
+      }, { attachTo: document.body });
+
+      const trigger = wrapper.find("button.j3-button");
+      const after = wrapper.find("button.after-btn");
+      await trigger.trigger("keydown", { key: "ArrowDown" });
+      await nextTick();
+      const panel = wrapper.find(".j3-popover-panel");
+      expect(panel.exists()).toBe(true);
+      expect(document.activeElement).toBe(panel.element);
+
+      await panel.trigger("keydown", { key: "Tab" });
+      (after.element as HTMLElement).focus();
+      await panel.trigger("focusout", { relatedTarget: after.element });
+      await nextTick();
+      expect(wrapper.find(".j3-popover-panel").exists()).toBe(false);
+      expect(document.activeElement).toBe(after.element);
+      wrapper.unmount();
+    }
+  });
+
+  it("finding 6: forwards effective selectable to the default trigger J3Button and menu-owned J3ScrollArea", async () => {
+    const cases = [
+      { providerSelectable: undefined, menuSelectable: undefined, expected: "false" },
+      { providerSelectable: true, menuSelectable: false, expected: "false" },
+      { providerSelectable: undefined, menuSelectable: false, expected: "false" },
+      { providerSelectable: undefined, menuSelectable: true, expected: "true" },
+      { providerSelectable: undefined, menuSelectable: "all" as const, expected: "all" },
+      { providerSelectable: true, menuSelectable: undefined, expected: "true" },
+    ];
+    for (const c of cases) {
+      const wrapper = mount(J3Provider, {
+        props: c.providerSelectable !== undefined ? { selectable: c.providerSelectable } : {},
+        slots: {
+          default: () => h(J3Menu, {
+            label: "Actions",
+            items: ["One"],
+            open: true,
+            ...(c.menuSelectable !== undefined ? { selectable: c.menuSelectable } : {}),
+          }),
+        },
+        attachTo: document.body,
+      });
+      await nextTick();
+      expect(wrapper.find(".j3-menu").attributes("data-j3-selectable")).toBe(c.expected);
+      expect(wrapper.find("button.j3-button").attributes("data-j3-selectable")).toBe(c.expected);
+      expect(wrapper.find(".j3-popover-panel").attributes("data-j3-selectable")).toBe(c.expected);
+      expect(wrapper.find(".j3-scroll-area").attributes("data-j3-selectable")).toBe(c.expected);
+      wrapper.unmount();
+    }
+  });
+
+  it("finding 7: menu panel and viewport CSS rules never match an independent J3Popover in the custom trigger slot", async () => {
+    const wrapper = mount({
+      components: { J3Menu, J3Popover },
+      template: `
+        <J3Menu label="Actions" :items="['One']" :open="true">
+          <template #default="{ toggle, open, controls }">
+            <button type="button" class="slot-actions" aria-haspopup="menu" :aria-expanded="String(open)" :aria-controls="controls" @click="toggle">Actions</button>
+            <J3Popover label="Details" :open="true">
+              <p>Independent details</p>
+            </J3Popover>
+          </template>
+        </J3Menu>
+      `,
+    }, { attachTo: document.body, global: { stubs: { transition: false } } });
+    await nextTick();
+
+    const detailsPanel = wrapper.find('.j3-popover-panel[aria-label="Details"]').element as HTMLElement;
+    const detailsViewport = detailsPanel.querySelector(".j3-scroll-area-viewport") as HTMLElement;
+    const menuPanel = wrapper.find('.j3-popover-panel[aria-label="Actions"]').element as HTMLElement;
+    const menuViewport = menuPanel.querySelector(".j3-scroll-area-viewport") as HTMLElement;
+
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3menu.css"), "utf8");
+    const root = postcss.parse(css);
+    const panelSelectors: string[] = [];
+    const viewportSelectors: string[] = [];
+    root.walkRules((rule) => {
+      for (const sel of rule.selectors) {
+        if (sel.includes(".j3-popover-panel") && !sel.includes(".j3-scroll-area") && !sel.includes(":has(")) {
+          panelSelectors.push(sel);
+        }
+        if (sel.includes(".j3-scroll-area-viewport") && !sel.includes(":has(")) {
+          viewportSelectors.push(sel);
+        }
+      }
+    });
+
+    expect(panelSelectors.length).toBeGreaterThan(0);
+    expect(viewportSelectors.length).toBeGreaterThan(0);
+    for (const sel of panelSelectors) {
+      expect(menuPanel.matches(sel), `menu panel should match ${sel}`).toBe(true);
+      expect(detailsPanel.matches(sel), `Details panel must not match ${sel}`).toBe(false);
+    }
+    for (const sel of viewportSelectors) {
+      expect(menuViewport.matches(sel), `menu viewport should match ${sel}`).toBe(true);
+      expect(detailsViewport.matches(sel), `Details viewport must not match ${sel}`).toBe(false);
+    }
+    wrapper.unmount();
+  });
+
+  it("finding 8: count label preserves v1.38 caption font-size and D-061 line-height over host small rules", async () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3menu.css"), "utf8");
+    const root = postcss.parse(css);
+    let countFontSize: string | undefined;
+    let countLineHeight: string | undefined;
+    root.walkRules((rule) => {
+      if (rule.selector.includes(".j3-menu-count")) {
+        rule.walkDecls("font-size", (d) => { countFontSize = d.value; });
+        rule.walkDecls("line-height", (d) => { countLineHeight = d.value; });
+      }
+    });
+    expect(countFontSize).toBe("var(--v5-type-font-caption)");
+    expect(countLineHeight).toBe("calc(1.230769rem * 0.8125)");
+
+    const style = document.createElement("style");
+    style.textContent = `:root { --v5-type-font-caption: calc(0.846154rem * 0.8125); }\nsmall { font-size: 20px; line-height: 24px; }\n.j3-menu .j3-menu-count { font-size: ${countFontSize ?? ""}; line-height: ${countLineHeight ?? ""}; }`;
+    document.head.appendChild(style);
+    try {
+      const wrapper = mount(J3Menu, {
+        props: { label: "Actions", open: true, items: [{ label: "Compact", count: 1200 }] },
+        attachTo: document.body,
+      });
+      const countEl = wrapper.find("small.j3-menu-count").element as HTMLElement;
+      const computed = getComputedStyle(countEl);
+      expect(computed.fontSize).not.toBe("20px");
+      expect(computed.lineHeight).not.toBe("24px");
+      expect(computed.fontSize).toContain("0.8125");
+      expect(computed.lineHeight).toContain("0.8125");
+      wrapper.unmount();
+    } finally {
+      style.remove();
+    }
+  });
+
+  it("advisory 9: initially controlled open=true focuses the checked item consistently with post-mount open", async () => {
+    const wrapper = mount(J3Menu, {
+      props: {
+        label: "View",
+        open: true,
+        items: ["One", { label: "Two", checked: true }],
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const items = wrapper.findAll('[role="menuitem"]');
+    expect(items[0].attributes("tabindex")).toBe("-1");
+    expect(items[1].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(items[1].element);
+    wrapper.unmount();
   });
 });

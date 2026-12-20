@@ -22,15 +22,15 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .j3-menu .j3-popover-panel:not([data-sheet]) {
+  .j3-menu > .j3-menu-popup > .j3-popover-panel:not([data-sheet]) {
     padding: var(--v5-size-option-inset);
     font-size: var(--v5-type-font-ui);
     line-height: calc(1.230769rem * 0.8125);
   }
-  .j3-menu .j3-popover-panel:not([data-sheet]) .j3-scroll-area-viewport {
+  .j3-menu > .j3-menu-popup > .j3-popover-panel:not([data-sheet]) > .j3-scroll-area > .j3-scroll-area-viewport {
     max-height: min(240px, 48dvh);
   }
-  .j3-menu .j3-popover-panel:has(.j3-scroll-area-gutter) .j3-scroll-area-content {
+  .j3-menu > .j3-menu-popup > .j3-popover-panel:has(> .j3-scroll-area > .j3-scroll-area-gutter) > .j3-scroll-area > .j3-scroll-area-viewport > .j3-scroll-area-content {
     padding-inline-end: var(--v5-size-gutter);
   }
   .j3-menu .j3-menu-list {
@@ -116,6 +116,8 @@
   .j3-menu .j3-menu-count {
     margin-inline-start: auto;
     color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-menu .j3-menu-keys {
     display: inline-flex;

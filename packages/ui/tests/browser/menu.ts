@@ -58,7 +58,7 @@ createApp(() => h(J3Provider, null, () => [
   h(J3Menu, {
     id: "menu-custom",
     label: "Overflow",
-    items: [{ label: "Theme", value: "theme", checked: true }, { label: "Components", value: "components" }],
+    items: [{ label: "Theme", value: "theme", checked: true, count: 1200 }, { label: "Components", value: "components" }],
     onSelect: (item: J3MenuItem) => { selected.value = `custom:${item.value}`; },
   }, {
     default: ({ toggle, open, controls }: { toggle: () => void; open: boolean; controls: string | undefined }) =>

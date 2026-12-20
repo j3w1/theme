@@ -6,8 +6,7 @@
 // parity-menu.ts passes that width through the anchorWidth fixture input (parityInputs) so J3Popover's real
 // min-width = anchor.width matches the specimen floor while J3Menu's component CSS keeps no docs-page min-width.
 // The Hover card is a held copy (.state-render.hold-hover), so the kit reaches hover by real pointer input on the
-// item (target: "item"); on touch profiles hover is not reachable (A25 F) and the kit opens as the P1 bottom sheet
-// (data-sheet) instead of a desktop anchored panel.
+// item (target: "item"). Every specimen renders inside a scroll-container layer (scrollLayer: true, A55.1).
 const stateFly = n => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample .j3-fly`;
 const exampleFly = "#example .usage-spec[data-example=J3Menu] > .open-sample .j3-fly";
 const kit = "#parity-menu .j3-popover-panel";
@@ -32,6 +31,7 @@ export default {
       inventory: "Hover (#0d0707 lift)",
       drive: { v138: "rest", kit: "hover" },
       target: "item",
+      scrollLayer: true,
       v138: stateFly(1),
       kit,
       props: {
@@ -43,6 +43,7 @@ export default {
     disabled: {
       inventory: "Disabled (38%)",
       drive: "rest",
+      scrollLayer: true,
       v138: stateFly(2),
       kit,
       props: {
@@ -54,6 +55,7 @@ export default {
     example: {
       inventory: "Rest (Example menu with icons, keys, submenu, divider, disabled, danger)",
       drive: "rest",
+      scrollLayer: true,
       v138: exampleFly,
       kit,
       props: {
@@ -69,6 +71,30 @@ export default {
       },
     },
   },
-  // No allow entries added without a named ruling (docs/ci.md#v138-parity-tool).
-  allow: [],
+  allow: [
+    {
+      id: "a47-2-example-w412-no-reference",
+      kind: "named",
+      ruling: "Analyst A55.3 / A47.2: v1.38 hides the open J3Menu example sample at 600 px and below, so w412 and w412-touch examples are excluded as having no v1.38 reference; phone menu behaviour is covered by browser specs",
+      cause: "v1.38 hides the open example sample at 600 px and below, leaving no reference at w412 or w412-touch",
+      removalTrigger: "permanent",
+      scope: { states: ["example"], widths: [412], touch: [false, true] },
+    },
+    {
+      id: "a25-f-hover-touch-unreachable",
+      kind: "named",
+      ruling: "Analyst A55.4 / A25 F: touch profiles have no pointer hover, so w412-touch hover is unreachable and skipped",
+      cause: "Pointer hover is unreachable on coarse-pointer touch profiles (w412-touch)",
+      removalTrigger: "permanent",
+      scope: { states: ["hover"], widths: [412], touch: [true] },
+    },
+    {
+      id: "a55-4-disabled-touch-bottom-sheet",
+      kind: "named",
+      ruling: "Analyst A55.4 (owner approval 326): on coarse-pointer touch profiles J3Menu opens as the P1 bottom sheet (placed at 0,869 against v1.38's anchored popup at 25,466); values inside the sheet match and the backdrop is D-055",
+      cause: "Touch menus open as a P1 bottom sheet at 0,869 instead of v1.38's anchored popup at 25,466 (approval 326); values inside the sheet match",
+      removalTrigger: "permanent",
+      scope: { states: ["disabled"], widths: [412], touch: [true] },
+    },
+  ],
 };

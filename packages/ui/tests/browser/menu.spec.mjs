@@ -190,8 +190,12 @@ test("J3Menu keyboard journey: ArrowDown/Up, Home/End, Enter/Space, Escape resto
   await page.keyboard.press("d");
   await expect(items.nth(0)).toBeFocused();
 
-  // ArrowDown -> Duplicate, End -> Delete, Home -> New file, ArrowUp wraps -> Delete, ArrowUp skips disabled -> Export as
+  // ArrowDown -> Duplicate, ArrowRight -> Export as, ArrowLeft -> Duplicate, End -> Delete, Home -> New file, ArrowUp wraps -> Delete, ArrowUp skips disabled -> Export as
   await page.keyboard.press("ArrowDown");
+  await expect(items.nth(1)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(items.nth(2)).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
   await expect(items.nth(1)).toBeFocused();
   await page.keyboard.press("End");
   await expect(items.nth(4)).toBeFocused();
@@ -235,7 +239,7 @@ test("J3Menu keyboard journey: ArrowDown/Up, Home/End, Enter/Space, Escape resto
   await expect(root.locator("#menu-links .j3-popover-panel")).toBeHidden();
   await expect(root.locator("#menu-status")).toHaveText("link:internal");
 
-  // Custom trigger slot (frameless tertiary button) opens 2 px clear of trigger and checked item is bold
+  // Custom trigger slot (frameless tertiary button) opens 2 px clear of trigger, checked item is bold, and count keeps 11/16 px caption typography
   const customTrigger = root.locator("#custom-trigger");
   await customTrigger.click();
   const customPanel = root.locator("#menu-custom .j3-popover-panel");
@@ -246,8 +250,25 @@ test("J3Menu keyboard journey: ArrowDown/Up, Home/End, Enter/Space, Escape resto
     "background-color": V138.hover,
     color: V138.heading,
   });
+  expect(await styleOf(customPanel.locator(".j3-menu-count").first(), ["font-size", "line-height"])).toEqual({
+    "font-size": "11px",
+    "line-height": "16px",
+  });
   await page.keyboard.press("Escape");
   await expect(customTrigger).toBeFocused();
+
+  // Long menu: ArrowUp reveals Command 20 inside the 240 px viewport and keeps the menuitem as the single tab stop
+  const longTrigger = root.locator("#menu-long button.j3-button");
+  await longTrigger.focus();
+  await page.keyboard.press("ArrowUp");
+  const longPanel = root.locator("#menu-long .j3-popover-panel");
+  const longLast = longPanel.locator('[role="menuitem"]').nth(19);
+  const longViewport = longPanel.locator(".j3-scroll-area-viewport");
+  await expect(longLast).toBeFocused();
+  await expect(longViewport).toHaveAttribute("tabindex", "-1");
+  await expect.poll(() => longViewport.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press("Escape");
+  await expect(longTrigger).toBeFocused();
 });
 
 test.describe("touch", () => {
