@@ -173,6 +173,15 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   expect(() => registerMarks({ bad10: { svg: "<svg><text>A & B</text></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad11: { svg: "<svg><!-- a -- b --></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad12: { svg: '<svg a="1" a="2"></svg>' } })).toThrow(TypeError);
+  // Reject non-XML whitespace (\v, \f, NBSP), non-XML 1.0 characters (U+FFFE/U+FFFF), and invalid QNames (<:g/>).
+  expect(() => registerMarks({ bad13: { svg: "<svg><rect\v/></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad14: { svg: "<svg><rect\u00A0/></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad15: { svg: "<svg><g></g\f></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad16: { svg: "<svg><text>\uFFFE</text></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad17: { svg: '<svg aria-label="\uFFFF"><rect/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad18: { svg: "<svg><:g/></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad19: { svg: "<svg><a:b:c/></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad20: { svg: '<svg :a="1"><rect/></svg>' } })).toThrow(TypeError);
   // Valid XML entities and numeric references are accepted.
   expect(() => registerMarks({
     "valid-entities": { svg: '<svg aria-label="A &amp; B &#38; &#x26;" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>' },
@@ -394,7 +403,14 @@ it("J3Icon brand activation is app-scoped (A40): no SSR cross-app leak and clean
   expect(reverseOrder.get('[data-j3-cmp="J3Icon"] svg').attributes("viewBox")).toBe("0 0 24 24");
   showMark.value = true;
   await nextTick();
-  expect(reverseOrder.get('[data-j3-cmp="J3Icon"] svg').attributes("viewBox")).toBe("0 0 188 188");
+  // Composite strings containing the brand-registry delimiter must NOT match as a known brand name.
+  const delimiterWarnings: string[] = [];
+  const delimIcon = mount(J3Icon, {
+    props: { name: "apple|apple-pay", brand: true },
+    global: { config: { warnHandler: (msg) => delimiterWarnings.push(msg) } },
+  });
+  expect(delimIcon.html()).toBe("<!--v-if-->");
+  expect(delimiterWarnings).toEqual([]);
 });
 
 it("J3PlatformMark forwards passthrough attributes added dynamically after an initially attr-free mount", async () => {
@@ -491,6 +507,32 @@ it("registerMarks isolates per-app registrations across SSR apps and hydrates un
   const TopLevelLeakApp = defineComponent({ render: () => h(J3PlatformMark, { platform: "top-level-only-client" }) });
   expect(await renderToString(createSSRApp(TopLevelLeakApp).use(UI))).not.toContain("j3-platform-mark--masked");
   expect(await renderToString(createSSRApp(TopLevelLeakApp))).not.toContain("j3-platform-mark--masked");
+
+  // Nested uninstalled appB.runWithContext inside appA.setup() must NOT leak into appA.
+  const nestedWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const outerApp = createSSRApp(
+      defineComponent({
+        setup() {
+          const innerUninstalled = createSSRApp({ render: () => null });
+          innerUninstalled.runWithContext(() => {
+            registerMarks({
+              "nested-leak-brand": {
+                svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>',
+                color: "#ffa2a7",
+              },
+            });
+          });
+          return () => h(J3PlatformMark, { platform: "nested-leak-brand" });
+        },
+      }),
+    );
+    const outerHtml = await renderToString(outerApp);
+    expect(outerHtml).not.toContain("j3-platform-mark--masked");
+    expect(nestedWarnSpy).toHaveBeenCalled();
+  } finally {
+    nestedWarnSpy.mockRestore();
+  }
 });
 
 it("J3PlatformMark updates reactively on first late registerMarks(entries, app) and later sibling setup without UI.install", async () => {

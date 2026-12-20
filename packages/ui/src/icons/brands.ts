@@ -252,7 +252,13 @@ interface ParsedSvg {
   readonly rootHasXmlns: boolean;
 }
 
-const XML_CONTROL_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F]/;
+const XML_ILLEGAL_CHAR_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+const XML_WS_CHAR_RE = /^[ \t\r\n]$/;
+const XML_QNAME_RE = /^[A-Za-z_][A-Za-z0-9._-]*(?::[A-Za-z_][A-Za-z0-9._-]*)?$/;
+const XML_OPEN_TAG_RE = /^([A-Za-z_][A-Za-z0-9._-]*(?::[A-Za-z_][A-Za-z0-9._-]*)?)(?:([ \t\r\n][\s\S]*))?$/;
+const XML_CLOSE_TAG_RE = /^\/([A-Za-z_][A-Za-z0-9._-]*(?::[A-Za-z_][A-Za-z0-9._-]*)?)[ \t\r\n]*$/;
+const XML_TRIM_RE = /^[ \t\r\n]+|[ \t\r\n]+$/g;
+const XML_SVG_START_RE = /^<svg(?=[ \t\r\n/>])/;
 
 function isLegalXmlChar(codePoint: number): boolean {
   return (
@@ -266,8 +272,8 @@ function isLegalXmlChar(codePoint: number): boolean {
 }
 
 function validateXmlText(text: string): void {
-  if (XML_CONTROL_RE.test(text)) {
-    throw new TypeError("Illegal XML control character in SVG");
+  if (XML_ILLEGAL_CHAR_RE.test(text)) {
+    throw new TypeError("Illegal XML character in SVG");
   }
   let idx = text.indexOf("&");
   while (idx >= 0) {
@@ -295,21 +301,20 @@ function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
   const seen = new Set<string>();
   const len = attrSource.length;
   while (i < len) {
-    while (i < len && /\s/.test(attrSource[i])) i += 1;
+    while (i < len && XML_WS_CHAR_RE.test(attrSource[i])) i += 1;
     if (i >= len) break;
     const nameStart = i;
-    if (!/[A-Za-z_:]/.test(attrSource[i])) {
+    while (i < len && /[A-Za-z0-9._:-]/.test(attrSource[i])) i += 1;
+    const attrName = attrSource.slice(nameStart, i);
+    if (!XML_QNAME_RE.test(attrName)) {
       throw new TypeError("Invalid SVG attribute name");
     }
-    i += 1;
-    while (i < len && /[\w:.-]/.test(attrSource[i])) i += 1;
-    const attrName = attrSource.slice(nameStart, i);
     if (seen.has(attrName)) throw new TypeError(`Duplicate SVG attribute ${attrName}`);
     seen.add(attrName);
-    while (i < len && /\s/.test(attrSource[i])) i += 1;
+    while (i < len && XML_WS_CHAR_RE.test(attrSource[i])) i += 1;
     if (i >= len || attrSource[i] !== "=") throw new TypeError(`Expected '=' after SVG attribute ${attrName}`);
     i += 1;
-    while (i < len && /\s/.test(attrSource[i])) i += 1;
+    while (i < len && XML_WS_CHAR_RE.test(attrSource[i])) i += 1;
     if (i >= len || (attrSource[i] !== '"' && attrSource[i] !== "'")) {
       throw new TypeError(`SVG attribute ${attrName} must be quoted`);
     }
@@ -323,7 +328,7 @@ function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
     if (i >= len) throw new TypeError(`Unclosed quote in SVG attribute ${attrName}`);
     validateXmlText(attrSource.slice(valStart, i));
     i += 1;
-    if (i < len && !/\s/.test(attrSource[i])) {
+    if (i < len && !XML_WS_CHAR_RE.test(attrSource[i])) {
       throw new TypeError(`Missing whitespace after SVG attribute ${attrName}`);
     }
     if (attrName === "xmlns") hasXmlns = true;
@@ -332,8 +337,8 @@ function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
 }
 
 function validateSvgMarkup(svg: string): ParsedSvg {
-  const trimmed = svg.trim();
-  if (!/^<svg(?=[\s/>])/.test(trimmed) || !/<\/svg>$/.test(trimmed)) {
+  const trimmed = svg.replace(XML_TRIM_RE, "");
+  if (!XML_SVG_START_RE.test(trimmed) || !/<\/svg>$/.test(trimmed)) {
     throw new TypeError("Expected a complete SVG document");
   }
   const stack: string[] = [];
@@ -345,12 +350,12 @@ function validateSvgMarkup(svg: string): ParsedSvg {
     const lt = trimmed.indexOf("<", i);
     if (lt < 0) {
       const tail = trimmed.slice(i);
-      if (rootClosed && tail.trim()) throw new TypeError("Unexpected trailing content after </svg>");
+      if (rootClosed && tail.replace(XML_TRIM_RE, "")) throw new TypeError("Unexpected trailing content after </svg>");
       validateXmlText(tail);
       break;
     }
     const textBetween = trimmed.slice(i, lt);
-    if (rootClosed && textBetween.trim()) {
+    if (rootClosed && textBetween.replace(XML_TRIM_RE, "")) {
       throw new TypeError("Unexpected trailing content after </svg>");
     }
     if (textBetween.includes("]]>")) throw new TypeError("Unexpected ']]>' in SVG text");
@@ -359,7 +364,7 @@ function validateSvgMarkup(svg: string): ParsedSvg {
       const end = trimmed.indexOf("-->", lt + 4);
       if (end < 0) throw new TypeError("Unclosed SVG comment");
       const commentBody = trimmed.slice(lt + 4, end);
-      if (commentBody.includes("--") || commentBody.endsWith("-") || XML_CONTROL_RE.test(commentBody)) {
+      if (commentBody.includes("--") || commentBody.endsWith("-") || XML_ILLEGAL_CHAR_RE.test(commentBody)) {
         throw new TypeError("Invalid SVG comment");
       }
       i = end + 3;
@@ -368,8 +373,8 @@ function validateSvgMarkup(svg: string): ParsedSvg {
     if (trimmed.startsWith("<![CDATA[", lt)) {
       const end = trimmed.indexOf("]]>", lt + 9);
       if (end < 0) throw new TypeError("Unclosed SVG CDATA section");
-      if (XML_CONTROL_RE.test(trimmed.slice(lt + 9, end))) {
-        throw new TypeError("Illegal XML control character in CDATA");
+      if (XML_ILLEGAL_CHAR_RE.test(trimmed.slice(lt + 9, end))) {
+        throw new TypeError("Illegal XML character in CDATA");
       }
       i = end + 3;
       continue;
@@ -377,8 +382,8 @@ function validateSvgMarkup(svg: string): ParsedSvg {
     if (trimmed.startsWith("<?", lt)) {
       const end = trimmed.indexOf("?>", lt + 2);
       if (end < 0) throw new TypeError("Unclosed SVG processing instruction");
-      if (XML_CONTROL_RE.test(trimmed.slice(lt + 2, end))) {
-        throw new TypeError("Illegal XML control character in processing instruction");
+      if (XML_ILLEGAL_CHAR_RE.test(trimmed.slice(lt + 2, end))) {
+        throw new TypeError("Illegal XML character in processing instruction");
       }
       i = end + 2;
       continue;
@@ -398,14 +403,14 @@ function validateSvgMarkup(svg: string): ParsedSvg {
     }
     if (gt < 0 || quote) throw new TypeError("Malformed SVG tag");
     const raw = trimmed.slice(lt + 1, gt);
-    if (!raw || /^\s/.test(raw)) throw new TypeError("Invalid whitespace at start of SVG tag");
+    if (!raw || XML_WS_CHAR_RE.test(raw[0])) throw new TypeError("Invalid whitespace at start of SVG tag");
     if (raw.startsWith("!")) {
       i = gt + 1;
       continue;
     }
     if (raw.startsWith("/")) {
-      // XML 1.0 ETag: '</' Name S? '>' — no whitespace allowed between '/' and Name.
-      const closeMatch = /^\/([A-Za-z_:][\w:.-]*)\s*$/.exec(raw);
+      // XML 1.0 ETag: '</' QName S? '>' — strict XML whitespace only, none between '/' and Name.
+      const closeMatch = XML_CLOSE_TAG_RE.exec(raw);
       if (!closeMatch) throw new TypeError("Invalid SVG closing tag");
       const closeName = closeMatch[1];
       const openName = stack.pop();
@@ -418,7 +423,7 @@ function validateSvgMarkup(svg: string): ParsedSvg {
       // XML 1.0 EmptyElemTag ends strictly with '/>' (no whitespace between '/' and '>').
       const selfClosing = raw.endsWith("/");
       const body = selfClosing ? raw.slice(0, -1) : raw;
-      const nameMatch = /^([A-Za-z_:][\w:.-]*)(?:(\s[\s\S]*))?$/.exec(body);
+      const nameMatch = XML_OPEN_TAG_RE.exec(body);
       if (!nameMatch) throw new TypeError("Invalid SVG opening tag");
       const tagName = nameMatch[1];
       const attrInfo = parseTagAttributes(nameMatch[2] ?? "");
@@ -441,7 +446,7 @@ function validateSvgMarkup(svg: string): ParsedSvg {
 function normalizeSvgMarkup(svg: string): string {
   const { trimmed, rootHasXmlns } = validateSvgMarkup(svg);
   if (rootHasXmlns) return trimmed;
-  return trimmed.replace(/^<svg(?=[\s/>])/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  return trimmed.replace(XML_SVG_START_RE, '<svg xmlns="http://www.w3.org/2000/svg"');
 }
 
 function toSvgDataUrl(svg: string): string {
@@ -494,6 +499,18 @@ export function installAppMarksStore(app: App): void {
   }
 }
 
+function isSameInjectionApp(appContext: object): boolean {
+  const provides = (appContext as { provides?: Record<PropertyKey, unknown> }).provides;
+  if (!provides) return false;
+  const probe = Symbol("j3-marks-probe");
+  provides[probe] = probe;
+  try {
+    return inject(probe as InjectionKey<symbol>, null) === probe;
+  } finally {
+    delete provides[probe];
+  }
+}
+
 function resolveWriteStore(app?: App): Map<string, RegisteredMarkEntry> {
   if (app) {
     const ctx = (app as App & { _context?: object })._context;
@@ -503,8 +520,9 @@ function resolveWriteStore(app?: App): Map<string, RegisteredMarkEntry> {
     const injected = inject(J3_MARKS_KEY, null);
     if (injected) return injected;
     const ctx = getCurrentInstance()?.appContext;
-    if (ctx) return getAppContextStore(ctx, true)!;
-    // Inside app.runWithContext without UI.install: never leak into the shared default store.
+    if (ctx && isSameInjectionApp(ctx)) return getAppContextStore(ctx, true)!;
+    // Inside app.runWithContext without UI.install (including when nested inside another app's setup):
+    // never leak into the outer component's app or the shared default store.
     warn("registerMarks: call app.use(UI) before app.runWithContext or pass the app as registerMarks(entries, app).");
     return createMarksStore();
   }

@@ -38,7 +38,7 @@ export function getAppBrandRenderer(appContext: object | null | undefined): Bran
 }
 
 export function isKnownBrandName(name: string): boolean {
-  return Boolean(name) && KNOWN_BRANDS.includes(`|${name.toLowerCase()}|`);
+  return Boolean(name) && !name.includes("|") && KNOWN_BRANDS.includes(`|${name.toLowerCase()}|`);
 }
 
 export function warnUnregisteredBrand(name: string, appContext?: object | null): void {
