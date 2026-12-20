@@ -139,7 +139,7 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     const labelled = mount(J3Button, { props: { icon: "save" }, slots: { default: "Save" } });
     const icon = labelled.getComponent(J3Icon);
     expect(icon.props()).toMatchObject({ name: "save", size: 16 });
-    expect(labelled.get("button").element.firstElementChild).toBe(icon.element);
+    expect(labelled.get("button > span.j3-button-label").element.firstElementChild).toBe(icon.element);
     expect(labelled.get("button").classes()).not.toContain("j3-button--icon-only");
 
     const only = mount(J3Button, { props: { icon: "save" }, attrs: { "aria-label": "Save" } });
@@ -156,7 +156,7 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
   it("puts the icon slot before the label in place of the icon prop", () => {
     const wrapper = mount(J3Button, { props: { icon: "save" }, slots: { default: "Export", icon: () => h("svg", { class: "own-icon" }) } });
     expect(wrapper.findComponent(J3Icon).exists()).toBe(false);
-    expect(wrapper.get("button").element.firstElementChild?.classList.contains("own-icon")).toBe(true);
+    expect(wrapper.get("button > span.j3-button-label").element.firstElementChild?.classList.contains("own-icon")).toBe(true);
   });
 
   it("exposes focus()", () => {
@@ -172,12 +172,12 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     vi.stubGlobal("window", undefined);
     vi.stubGlobal("document", undefined);
     try {
-      expect(await render({}, "Save")).toBe('<button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true"><!--[-->Save<!--]--></button>');
+      expect(await render({}, "Save")).toBe('<button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true"><span class="j3-button-label"><!--[-->Save<!--]--></span></button>');
       expect(await render({ variant: "primary", loading: true }, "Save")).toBe(
-        '<button type="button" class="j3-button j3-button--primary j3-button--busy" data-j3-selectable="true" aria-disabled="true" aria-busy="true"><!--[-->Save<!--]-->'
+        '<button type="button" class="j3-button j3-button--primary j3-button--busy" data-j3-selectable="true" aria-disabled="true" aria-busy="true"><span class="j3-button-label"><!--[-->Save<!--]--></span>'
         + '<svg class="j3-button-arc" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1.5A4.5 4.5 0 1 1 1.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button>');
       const icon = await render({ icon: "save", disabled: true }, "Save");
-      expect(icon).toMatch(/^<button type="button" disabled class="j3-button j3-button--secondary" data-j3-selectable="true" aria-disabled="true"><span class="j3-icon" [^>]*style="width:16px;height:16px;"[^>]*><svg [^>]*><path d="[^"]+"><\/path><\/svg><\/span><!--\[-->Save<!--\]--><\/button>$/);
+      expect(icon).toMatch(/^<button type="button" disabled class="j3-button j3-button--secondary" data-j3-selectable="true" aria-disabled="true"><span class="j3-button-label"><span class="j3-icon" [^>]*style="width:16px;height:16px;"[^>]*><svg [^>]*><path d="[^"]+"><\/path><\/svg><\/span><!--\[-->Save<!--\]--><\/span><\/button>$/);
     } finally {
       vi.unstubAllGlobals();
     }

@@ -114,7 +114,7 @@ it("renders a J3Button trigger with the label, a chevron, aria-expanded and aria
 
 it("renders a J3Badge inside the default trigger when count is set, including 0, and formats numbers", () => {
   const counted = mountPopover({ label: "Filters", count: 3 });
-  const badge = counted.get(".j3-popover-trigger > button.j3-button > .j3-badge");
+  const badge = counted.get(".j3-popover-trigger > button.j3-button > .j3-button-label > .j3-badge");
   expect(badge.text()).toBe("3");
   expect(badge.attributes("data-j3-cmp")).toBe("J3Badge");
 
@@ -461,7 +461,7 @@ it("follows the provider's selection on the panel", async () => {
 
 it("renders on the server: a closed trigger with no panel, and an open one with a manual popover panel", async () => {
   const closed = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment" }, () => "Text") }));
-  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true" aria-expanded="false" aria-controls="[^"]+"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
+  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true" aria-expanded="false" aria-controls="[^"]+"><span class="j3-button-label"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/span><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
   const shown = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment", open: true }, () => "Text") }));
   expect(shown).toMatch(/<div id="([^"]+)" popover="manual" class="j3-popover-panel" role="group" aria-label="Shipment" tabindex="-1" data-j3-selectable="true">/);
   expect(shown).toContain("Text");
@@ -481,9 +481,10 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain(`max-width: min(${POPUP_MAX_WIDTH}px, calc(100vw - ${2 * POPUP_MARGIN}px));`);
   expect(css).toContain(".j3-popover > .j3-popover-trigger [data-j3-join] { border-color: var(--color-v5-control) !important; }");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }");
-  expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-bright); }");
-  expect(css).toContain('.j3-popover [aria-expanded="true"]:not(:disabled) > .j3-popover-chevron { color: var(--color-v5-active); }');
+  expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-bright); }");
+  expect(css).toContain('.j3-popover [aria-expanded="true"]:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-active); }');
   expect(css).not.toContain(":disabled > .j3-popover-chevron");
+  expect(css).not.toContain(":disabled > .j3-button-label > .j3-popover-chevron");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet] { translate: none !important; }");
   expect(css.slice(css.indexOf("/* J3Popover:"))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
 });
