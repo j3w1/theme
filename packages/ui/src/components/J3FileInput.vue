@@ -27,9 +27,10 @@ const model = useModel(props, "modelValue");
 const files = computed(() => model.value ?? []);
 const status = computed(() => files.value.length ? "Selected " + files.value.map(file => file.name).join(", ") : "");
 // Replace the message inside the mounted live region even when the filenames repeat, but only once the
-// committed File identities change: a controlled parent that declines a replacement announces nothing.
+// committed File identities change: a controlled parent that declines a replacement announces nothing. The
+// snapshot also sees a parent that accepts by updating its own array in place.
 const selectionId = ref(0);
-watch(files, (now, before) => {
+watch(() => [...files.value], (now, before) => {
   if (now.length !== before.length || now.some((file, i) => file !== before[i])) selectionId.value++;
 });
 const over = ref(false);

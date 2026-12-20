@@ -181,6 +181,33 @@ test("a declined same-name replacement leaves the polite status unchanged", veri
   }
 });
 
+test("a same-name replacement the parent accepts in place updates the polite status", verification({
+  component: "j3fileinput", category: "structure", states: ["chosen", "replaced"],
+  variants: ["single", "controlled"], note: "Chromium FileList and live region mutations; the parent splices its own model array (#239 review a7). No screen reader pass.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const picker = root.locator(".j3-file-input").first();
+  const status = picker.getByRole("status");
+  await picker.locator(".j3-file-input-drop").dispatchEvent("drop", { dataTransfer: await transfer(page, "same.png") });
+  await expect(status).toHaveText("Selected same.png");
+  const result = await status.evaluate(async region => {
+    const picker = region.closest(".j3-file-input");
+    document.body.setAttribute("data-in-place", "");
+    let changed = false;
+    const observer = new MutationObserver(() => { changed = true; });
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(["in place"], "same.png"));
+    picker.querySelector(".j3-file-input-drop").dispatchEvent(new DragEvent("drop", { dataTransfer }));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    observer.disconnect();
+    document.body.removeAttribute("data-in-place");
+    return { text: await picker.querySelector("input").files[0].text(), changed };
+  });
+  expect(result).toEqual({ text: "in place", changed: true });
+  await expect(status).toHaveText("Selected same.png");
+});
+
 async function formFixture(page, external = false) {
   await fixture(page);
   await page.evaluate(async outside => (await import("/tests/browser/file-input.ts")).mountForm(outside), external);
