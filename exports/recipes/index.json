@@ -17,7 +17,7 @@
       "id": "text-field",
       "variant": "default",
       "manifest": "exports/recipes/text-field/manifest.json",
-      "sourceDigest": "sha256-E9V5KjB4LIBN4wsldOw6sQGOYxZhbkTXLeKC/m9WK8I=",
+      "sourceDigest": "sha256-gGK0oTKXpzJLz9PF5N9ZjSP5L+hjW9dE1A+lD/oewdA=",
       "limitations": [
         "Native text editing only; validation messages and aria-invalid are managed by the host.",
         "The default text variant is packaged. Password reveal, search clearing and number steppers are not implemented."

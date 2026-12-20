@@ -23,12 +23,15 @@ import J3Checkbox, { type J3CheckboxProps } from "./components/J3Checkbox.vue";
 import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
 import J3TextField, { type J3TextFieldProps, type J3TextFieldType, type J3TextInputMode, type J3TextModelModifiers } from "./components/J3TextField.vue";
 import J3Textarea, { type J3TextareaProps } from "./components/J3Textarea.vue";
+import J3NumberField, { type J3NumberFieldProps } from "./components/J3NumberField.vue";
+import J3SearchField, { type J3SearchFieldProps } from "./components/J3SearchField.vue";
 import J3RadioGroup, { type J3RadioGroupOrientation, type J3RadioGroupProps } from "./components/J3RadioGroup.vue";
 import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps } from "./components/J3Segmented.vue";
 import J3FileInput, { type J3FileInputFile, type J3FileInputProps } from "./components/J3FileInput.vue";
 import J3CopyButton, { type J3CopyButtonProps, type J3CopyButtonState } from "./components/J3CopyButton.vue";
 import J3ToggleButton, { type J3ToggleButtonProps } from "./components/J3ToggleButton.vue";
 import J3ButtonGroup, { type J3ButtonGroupProps } from "./components/J3ButtonGroup.vue";
+import Select from "./components/J3Select.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -67,6 +70,8 @@ export { J3Checkbox, type J3CheckboxProps };
 export { J3Switch, type J3SwitchProps };
 export { J3TextField, type J3TextFieldProps, type J3TextFieldType, type J3TextInputMode, type J3TextModelModifiers };
 export { J3Textarea, type J3TextareaProps };
+export { J3NumberField, type J3NumberFieldProps };
+export { J3SearchField, type J3SearchFieldProps };
 export { J3RadioGroup, type J3RadioGroupOrientation, type J3RadioGroupProps };
 export type { J3ChoiceItem, J3ChoiceOption, J3ChoiceValue } from "./primitives/options";
 export { J3Segmented, type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps };
@@ -74,6 +79,9 @@ export { J3FileInput, type J3FileInputFile, type J3FileInputProps };
 export { J3CopyButton, type J3CopyButtonProps, type J3CopyButtonState };
 export { J3ToggleButton, type J3ToggleButtonProps };
 export { J3ButtonGroup, type J3ButtonGroupProps };
+// Vue types generic SFCs as call signatures. Keep the runtime options visible to catalogue readers.
+export const J3Select = Select as typeof Select & Pick<import("vue").ComponentOptions, "props" | "emits">;
+export type { J3SelectItem, J3SelectOption, J3SelectProps, J3SelectValue } from "./metadata/select";
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -201,12 +209,15 @@ export const components: {
   readonly J3Switch: typeof J3Switch;
   readonly J3TextField: typeof J3TextField;
   readonly J3Textarea: typeof J3Textarea;
+  readonly J3NumberField: typeof J3NumberField;
+  readonly J3SearchField: typeof J3SearchField;
   readonly J3RadioGroup: typeof J3RadioGroup;
   readonly J3Segmented: typeof J3Segmented;
   readonly J3FileInput: typeof J3FileInput;
   readonly J3CopyButton: typeof J3CopyButton;
   readonly J3ToggleButton: typeof J3ToggleButton;
   readonly J3ButtonGroup: typeof J3ButtonGroup;
+  readonly J3Select: typeof J3Select;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -256,12 +267,15 @@ export const components: {
   J3Switch,
   J3TextField,
   J3Textarea,
+  J3NumberField,
+  J3SearchField,
   J3RadioGroup,
   J3Segmented,
   J3FileInput,
   J3CopyButton,
   J3ToggleButton,
   J3ButtonGroup,
+  J3Select,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -336,12 +350,15 @@ declare module "vue" {
     J3Switch: typeof J3Switch;
     J3TextField: typeof J3TextField;
     J3Textarea: typeof J3Textarea;
+    J3NumberField: typeof J3NumberField;
+    J3SearchField: typeof J3SearchField;
     J3RadioGroup: typeof J3RadioGroup;
     J3Segmented: typeof J3Segmented;
     J3FileInput: typeof J3FileInput;
     J3CopyButton: typeof J3CopyButton;
     J3ToggleButton: typeof J3ToggleButton;
     J3ButtonGroup: typeof J3ButtonGroup;
+    J3Select: typeof J3Select;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;

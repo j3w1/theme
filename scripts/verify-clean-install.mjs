@@ -13,7 +13,7 @@
    4. Verifies optional @j3w1/ui/code fallback when Shiki is not installed. */
 
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
-import { execPnpmAsync, execPnpmSync } from "./tooling/npm.mjs";
+import { execPnpmAsync, pnpmLaunch } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,12 +63,15 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3TextField: 8 * 1024, // measured 7365 B
   J3Textarea: 9 * 1024, // measured 8186 B
+  J3NumberField: 10 * 1024, // measured 8749 B
+  J3SearchField: 9 * 1024, // measured 7648 B
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   J3FileInput: 14 * 1024, // measured 12275 B
   J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
+  J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -502,6 +505,8 @@ export default defineConfig({
       <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
       <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
       <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
+      <J3NumberField :model-value="5" label="Workers" :min="0" :max="10" :step="1" @update:model-value="(value: number) => value + 1" @validity="(valid: boolean) => !valid" />
+      <J3Field label="Filter"><J3SearchField model-value="red" placeholder="Find a token" :count="12" :loading="false" @update:model-value="(value: string) => value.length" @search="(value: string) => value.length" /></J3Field>
       <J3RadioGroup model-value="now" legend="Publish" :items="['now', { label: 'Schedule for later', value: 'later', disabled: true }]" hint="Arrow keys move and choose." orientation="horizontal" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
         <template #item="{ item, active }">{{ active ? "▸ " : "" }}{{ typeof item === "object" ? item.label : item }}</template>
       </J3RadioGroup>
@@ -515,6 +520,9 @@ export default defineConfig({
         <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
         <J3Button loading>Save</J3Button>
       </J3ButtonGroup>
+      <J3Select label="Supplier" :options="['Lin', { label: 'Chen', disabled: true }]" model-value="Lin" searchable :open="false" @update:open="(open: boolean) => open" @select="(item: unknown) => item">
+        <template #option="{ option, selected }">{{ selected ? '✓ ' : '' }}{{ typeof option === 'object' ? option.label : option }}</template>
+      </J3Select>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -608,12 +616,15 @@ import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3TextFieldProps, J3TextFieldType } from "@j3w1/ui";
 import type { J3TextareaProps } from "@j3w1/ui";
+import type { J3NumberFieldProps } from "@j3w1/ui";
+import type { J3SearchFieldProps } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
 import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
 import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
+import type { J3SelectProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -701,6 +712,14 @@ export const numberType: J3TextFieldProps = { type: "number" };
 export const textareaProps: J3TextareaProps = { modelValue: "", label: "Notes", rows: 4, maxLength: 500, lang: "en", readonly: false, disabled: false, required: false, error: "" };
 // @ts-expect-error J3Textarea rows is a number.
 export const rowsText: J3TextareaProps = { rows: "4" };
+export const numberFieldProps: J3NumberFieldProps = { modelValue: 5, label: "Workers", min: 0, max: 10, step: 1, readonly: false, disabled: false, required: false, error: "" };
+// @ts-expect-error J3NumberField needs min and max.
+export const numberFieldUnbounded: J3NumberFieldProps = { modelValue: 5, label: "Workers" };
+// @ts-expect-error J3NumberField's v-model is a number.
+export const numberFieldText: J3NumberFieldProps = { modelValue: "5", min: 0, max: 10 };
+export const searchFieldProps: J3SearchFieldProps = { modelValue: "red", label: "Search tokens", placeholder: "Find a token", readonly: false, disabled: false, required: false, loading: true, count: 12, error: "" };
+// @ts-expect-error J3SearchField count is a number.
+export const searchCountText: J3SearchFieldProps = { count: "12" };
 export const radioGroupProps: J3RadioGroupProps = { modelValue: "now", items: ["now", { label: "Later", value: 2, disabled: true }], legend: "Publish", hint: "Choose one.", error: "", orientation: "vertical", disabled: false, required: true };
 // @ts-expect-error J3RadioGroup orientation is vertical or horizontal.
 export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
@@ -721,6 +740,9 @@ export const groupProps: J3ButtonGroupProps = { label: "History", selectable: "a
 export const toggleText: J3ToggleButtonProps = { modelValue: "true" };
 // @ts-expect-error Groups take a text label.
 export const groupNumber: J3ButtonGroupProps = { label: 1 };
+export const selectProps: J3SelectProps<number> = { label: "Supplier", options: [{ label: "Lin", value: 1 }], modelValue: 1, searchable: true, open: false };
+// @ts-expect-error A numeric selection cannot be a string.
+export const selectText: J3SelectProps<number> = { modelValue: "Lin" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -1011,6 +1033,29 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
   }
 }
 
+// Run pnpm asynchronously while capturing stdout so the in-process local registry server stays responsive.
+function execPnpmOutputAsync(args, options = {}) {
+  return new Promise((resolve, reject) => {
+    const launch = pnpmLaunch(args);
+    const child = spawn(launch.command, launch.args, {
+      ...launch.options,
+      ...options,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("error", reject);
+    child.on("close", (code, signal) => {
+      if (code === 0) resolve(stdout);
+      else reject(new Error(`Command failed: pnpm ${args.join(" ")} (exit ${code ?? signal})${stderr ? `\n${stderr}` : ""}`));
+    });
+  });
+}
+
 async function main(argv) {
   const explicitRegistry = resolveRegistry(argv);
   let localRegistry = null;
@@ -1048,17 +1093,55 @@ async function main(argv) {
     }
     console.log(`Installed notices (${notices.join(", ")}) match packages/ui/`);
     const installedPkg = JSON.parse(readFileSync(path.join(tmpDir, "node_modules/@j3w1/ui/package.json"), "utf8"));
-    const cliVersion = execPnpmSync(["exec", "j3w1-ui", "--version"], { cwd: tmpDir, encoding: "utf8" }).trim();
+    const cliVersion = (await execPnpmOutputAsync(["exec", "j3w1-ui", "--version"], { cwd: tmpDir })).trim();
     assert.equal(cliVersion, `@j3w1/ui ${installedPkg.version}`, `installed j3w1-ui --version output: ${cliVersion}`);
     writeFileSync(
       path.join(tmpDir, "src/CliCleanCheck.vue"),
       '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-text-default); transition: opacity var(--motion-fast); }</style>\n',
     );
-    const cliCheckRaw = execPnpmSync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir, encoding: "utf8" });
+    const cliCheckRaw = await execPnpmOutputAsync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir });
     const cliCheck = JSON.parse(cliCheckRaw);
     assert.equal(cliCheck.ok, true, `installed j3w1-ui check failed on src/CliCleanCheck.vue: ${cliCheckRaw}`);
     assert.equal(cliCheck.summary.files, 1, `installed j3w1-ui check must inspect 1 file: ${cliCheckRaw}`);
-    console.log(`Installed j3w1-ui bin verified (${cliVersion})`);
+
+    // Prove j3w1-ui init (dry-run, --apply, idempotency, check, and real Vite 8 build) on a completely empty directory.
+    const initDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-cli-init-proof-"));
+    try {
+      const initDry = JSON.parse(await execPnpmOutputAsync(["exec", "j3w1-ui", "init", "--dir", initDir, "--framework", "vite", "--json"], { cwd: tmpDir }));
+      assert.equal(initDry.dryRun, true, "j3w1-ui init must default to dry-run");
+      assert.equal(initDry.applied, false, "j3w1-ui init dry-run must not apply");
+      assert.ok(initDry.pendingChanges >= 4, `expected >= 4 planned changes on empty Vite dir, got ${initDry.pendingChanges}`);
+      assert.equal(readdirSync(initDir).length, 0, "dry-run must leave empty target directory untouched");
+
+      const initApply = JSON.parse(await execPnpmOutputAsync(["exec", "j3w1-ui", "init", "--dir", initDir, "--framework", "vite", "--apply", "--json"], { cwd: tmpDir }));
+      assert.equal(initApply.dryRun, false, "j3w1-ui init --apply must not be dry-run");
+      assert.equal(initApply.applied, true, "j3w1-ui init --apply must apply changes");
+      const initPkg = JSON.parse(readFileSync(path.join(initDir, "package.json"), "utf8"));
+      assert.equal(initPkg.dependencies["@j3w1/ui"], installedPkg.version, "j3w1-ui init must pin exact @j3w1/ui npm version (A37)");
+      assert.equal(existsSync(path.join(initDir, "index.html")), true, "j3w1-ui init must scaffold index.html");
+      assert.match(readFileSync(path.join(initDir, "src/main.ts"), "utf8"), /@j3w1\/ui\/styles\.css/);
+      assert.match(readFileSync(path.join(initDir, "AGENTS.md"), "utf8"), /<!-- ui-rules:start -->/);
+
+      const initAgain = JSON.parse(await execPnpmOutputAsync(["exec", "j3w1-ui", "init", "--dir", initDir, "--framework", "vite", "--apply", "--json"], { cwd: tmpDir }));
+      assert.equal(initAgain.pendingChanges, 0, "second j3w1-ui init --apply must be idempotent");
+      assert.equal(initAgain.applied, false, "idempotent second j3w1-ui init --apply must not rewrite files");
+
+      const initCheck = JSON.parse(await execPnpmOutputAsync(["exec", "j3w1-ui", "check", "--dir", initDir, "--json"], { cwd: tmpDir }));
+      assert.equal(initCheck.ok, true, "j3w1-ui check must pass on initialized empty Vite app");
+
+      writeFileSync(path.join(initDir, ".npmrc"), `@j3w1:registry=${registryUrl}/\nverify-deps-before-run=false\n`);
+      await execPnpmAsync(["install", "--ignore-workspace", "--no-lockfile"], { cwd: initDir, stdio: "inherit" });
+      await execPnpmAsync(["exec", "vite", "build"], { cwd: initDir, stdio: "inherit" });
+      const initAssetsDir = path.join(initDir, "dist/assets");
+      const initCssFile = readdirSync(initAssetsDir).find((f) => f.endsWith(".css"));
+      assert.ok(initCssFile, "initialized empty Vite app build must emit a CSS bundle");
+      const initCss = readFileSync(path.join(initAssetsDir, initCssFile), "utf8");
+      assert.match(initCss, /\.j3-button/, "initialized empty Vite app CSS must include J3Button styles");
+      assert.match(initCss, /--color-action-primary-bg/, "initialized empty Vite app CSS must include theme tokens");
+    } finally {
+      rmSync(initDir, { recursive: true, force: true });
+    }
+    console.log(`Installed j3w1-ui bin (check + empty-dir init + Vite 8 build) verified (${cliVersion})`);
     await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
