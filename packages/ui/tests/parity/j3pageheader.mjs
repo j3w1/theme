@@ -11,9 +11,9 @@
 // sides share: the title, the count badge, the actions box (the last child) and its button.
 const live = '#example .example-frame > .usage-spec > .j3-page-head';
 const kit = "#parity-page-header";
-const A23_1 = "A23.1 (A66): the docs page wraps the specimen in .j3-prose, whose h2 rule adds 8 px padding-bottom to its title (Chromium: h2 padding-bottom 8px, h2::after content none), so the title box is 8 px taller and the header taller with it (root 34.71875 vs 32 at scale 0.8, 39.390625 vs 32 at scale 1, 62.796875 vs 54.796875 at scale 2)";
+const A23_1 = "A23.1 (A66): the docs page wraps the specimen in .j3-prose, whose h2 rule adds 8 px padding-bottom to its title (Chromium: h2 padding-bottom 8px, h2::after content none), so the title box is 8 px taller and the header taller with it (root 34.71875 vs 32 at scale 0.8, 39.390625 vs 32 at scale 1, 42.90625 vs 34.90625 at scale 1.15, 46.421875 vs 38.421875 at scale 1.3, 62.796875 vs 54.796875 at scale 2)";
 const A23_1_CAUSE = "v1.38's docs prose padding leaks into the page-head specimen (A15/A23).";
-const A29_TITLE = "A29: at 1.25 and 1.5 dppx v1.38 draws the title line unscaled, 1 CSS px thick (1.25 or 1.5 device px of coverage), so it covers two device rows in all 36 of these captures; the kit scales it to one device pixel of coverage (A29), which fills one device row in 25 captures and spreads over two lighter rows in 11 of the 12 at scale 2, where the line falls between device rows";
+const A29_TITLE = "A29: at 1.25 and 1.5 dppx v1.38 draws the title line unscaled, 1 CSS px thick (1.25 or 1.5 device px of coverage), whereas the kit scales it to 1 device pixel of coverage (A29)";
 const A23_1_A29_CAUSE = "v1.38's docs prose padding leaks into the page-head specimen (A15/A23) and draws an unscaled 1 CSS px title line at 1.25/1.5 DPR where the kit draws a 1-device-pixel hairline (A29).";
 const A23_1_TRIGGER = "permanent";
 
@@ -54,9 +54,13 @@ export default {
     { id: "a23-1-title-padding-bottom", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", part: "title", property: "padding-bottom", v138: "8px", kit: "0px" },
     { id: "a23-1-title-height-s0-8", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 0.8, part: "title", property: "height", v138: 26.71875, kit: 18.71875 },
     { id: "a23-1-title-height-s1", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 1, part: "title", property: "height", v138: 31.390625, kit: 23.390625 },
+    { id: "a23-1-title-height-s1-15", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 1.15, part: "title", property: "height", v138: 34.90625, kit: 26.90625 },
+    { id: "a23-1-title-height-s1-3", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 1.3, part: "title", property: "height", v138: 38.421875, kit: 30.421875 },
     { id: "a23-1-title-height-s2", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 2, part: "title", property: "height", v138: 54.796875, kit: 46.796875 },
     { id: "a23-1-root-height-s0-8", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 0.8, part: "root", property: "height", v138: 34.71875, kit: 32 },
     { id: "a23-1-root-height-s1", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 1, part: "root", property: "height", v138: 39.390625, kit: 32 },
+    { id: "a23-1-root-height-s1-15", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 1.15, part: "root", property: "height", v138: 42.90625, kit: 34.90625 },
+    { id: "a23-1-root-height-s1-3", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 1.3, part: "root", property: "height", v138: 46.421875, kit: 38.421875 },
     { id: "a23-1-root-height-s2", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 2, part: "root", property: "height", v138: 62.796875, kit: 54.796875 },
     // Pixels of the same A23.1 difference (taller v1.38 crop from .j3-prose h2 8 px padding-bottom).
     { id: "a23-1-integer-dpr-pixels", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", pixels: {

@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **36** across **8** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **40** across **8** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
@@ -22,9 +22,13 @@ Permanent entries: **36** across **8** components. Temporary issue-triggered all
 | `j3pageheader/a23-1-integer-dpr-pixels` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; DPR 1/2; s 0.8/1/2; pointer+touch | 36 | `rest/w1440-dpr1-s1` · v1.38 `f972232e3a3cf316f8a7b7d32aa641ac05a565b00117014e06c4da21d37005bb` · kit `e552fdee7b277ea57aaf3ca04a2eb1215b73a30bcdb5e41a54a3a2398ace9b7a` |
 | `j3pageheader/a23-1-root-height-s0-8` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 0.8; pointer+touch | 24 | value pin (`root.height`: `34.71875` -> `32`) |
 | `j3pageheader/a23-1-root-height-s1` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 1; pointer+touch | 24 | value pin (`root.height`: `39.390625` -> `32`) |
+| `j3pageheader/a23-1-root-height-s1-15` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 1.15; pointer+touch | 24 | value pin (`root.height`: `42.90625` -> `34.90625`) |
+| `j3pageheader/a23-1-root-height-s1-3` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 1.3; pointer+touch | 24 | value pin (`root.height`: `46.421875` -> `38.421875`) |
 | `j3pageheader/a23-1-root-height-s2` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 2; pointer+touch | 24 | value pin (`root.height`: `62.796875` -> `54.796875`) |
 | `j3pageheader/a23-1-title-height-s0-8` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 0.8; pointer+touch | 24 | value pin (`title.height`: `26.71875` -> `18.71875`) |
 | `j3pageheader/a23-1-title-height-s1` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 1; pointer+touch | 24 | value pin (`title.height`: `31.390625` -> `23.390625`) |
+| `j3pageheader/a23-1-title-height-s1-15` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 1.15; pointer+touch | 24 | value pin (`title.height`: `34.90625` -> `26.90625`) |
+| `j3pageheader/a23-1-title-height-s1-3` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 1.3; pointer+touch | 24 | value pin (`title.height`: `38.421875` -> `30.421875`) |
 | `j3pageheader/a23-1-title-height-s2` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 2; pointer+touch | 24 | value pin (`title.height`: `54.796875` -> `46.796875`) |
 | `j3pageheader/a23-1-title-padding-bottom` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`title.padding-bottom`: `8px` -> `0px`) |
 | `j3radiogroup/a69-wrapped-label-row-growth` | J3RadioGroup | A69 | WCAG 1.4.4 wrapped label grows; v1.38 overlaps neighbours | states: rest, hover, pressed, focus, error; w 412; all DPRs; s 2; pointer+touch | 40 | named allowance (no pinned crops) |
