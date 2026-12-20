@@ -1,0 +1,44 @@
+/* J3Field: the form structure every C1 field sits in (the field look rule). A label row (the muted label, a red * when
+   required, a tabular count / max at the right), the control, then one line under it: the muted help, or the danger
+   error that replaces it. At most 240 px wide. The control draws its own frame, invalid border and 38 % disabled fade;
+   the field's own text keeps its colour when disabled, as v1.38 draws it. Values are v1.38's final computed cascade. */
+@layer j3.components {
+  .j3-field {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 240px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / 1.1249996875rem var(--v5-type-mono);
+  }
+  .j3-field > .j3-field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+  .j3-field .j3-field-label { color: var(--color-v5-muted); }
+  .j3-field .j3-field-required { color: var(--color-v5-active); }
+  .j3-field .j3-field-counter {
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: 0.9999998125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-field .j3-field-counter--over { color: var(--color-v5-danger); }
+  .j3-field > .j3-field-hint {
+    display: block;
+    margin: 0;
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: 0.9999998125rem;
+  }
+  .j3-field > .j3-field-error { display: block; margin: 0; color: var(--color-v5-danger); }
+}

@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, ref, vShow, withDirectives } from "vue";
@@ -111,7 +109,7 @@ it("renders the same ids on the server and hydrates without mismatch warnings", 
 });
 
 it("writes every J3Switch text size and line height in rem (D-056, A16)", () => {
-  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const rules = [...css.matchAll(/\n  ([^{}\n@]*\.j3-switch(?![\w-])[^{]*)\{([^}]*)\}/g)].map(match => match[2]);
   expect(rules.length).toBeGreaterThan(0);
   const text = rules.flatMap(body => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);

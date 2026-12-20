@@ -45,5 +45,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3emptystate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3emptystate.md)
 - [j3errorstate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3errorstate.md)
 - [j3waitstate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3waitstate.md)
+- [j3diffview brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diffview.md)
+- [j3terminal brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3terminal.md)
 
 Run `j3w1-ui check` before finishing consumer work.

@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick } from "vue";
@@ -8,7 +6,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { J3Provider, J3Tooltip } from "../src/index";
 import { TOOLTIP_DELAY, TOOLTIP_GAP, TOOLTIP_MAX_WIDTH, tooltipMaxWidth, tooltipPlace } from "../src/metadata/tooltip";
 
-const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const view = { x: 0, y: 0, width: 800, height: 600 };
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, bottom: top + height, right: left + width });
 
@@ -239,7 +236,7 @@ it("renders on the server with the tip as a hidden manual popover after the trig
 });
 
 it("draws the overlay look from v5 roles only", () => {
-  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const start = css.indexOf(".j3-tooltip > .j3-tooltip-tip {");
   expect(start).toBeGreaterThan(-1);
   const block = css.slice(start, css.indexOf("}", start));

@@ -2,7 +2,7 @@ import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 import postcss from "postcss";
 import ui from "../../packages/ui/package.json" with { type: "json" };
-import { readJson, readText, repoRoot, stableJson, writeOrCheck } from "./fs.mjs";
+import { listFiles, readJson, readText, repoRoot, stableJson, writeOrCheck } from "./fs.mjs";
 import { UI_GUIDANCE } from "./ui-rules.mjs";
 
 const NATIVE_CONTROL_SPECS = [
@@ -80,7 +80,8 @@ const buildCliMetadata = async () => {
   const componentsDoc = await readJson("exports/ui/components.json");
   const resolved = await readJson("exports/tokens.resolved.json");
   const tokensCss = await readText("exports/tokens.css");
-  const stylesCss = await readText("packages/ui/src/styles/index.css");
+  const styleFiles = await listFiles("packages/ui/src/styles", { filter: (f) => f.endsWith(".css") });
+  const stylesCss = (await Promise.all(styleFiles.map((file) => readText(file)))).join("\n");
 
   const defaultProfile = resolved.profiles?.[resolved.defaultProfile];
   const paletteHex = new Set();

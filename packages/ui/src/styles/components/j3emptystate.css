@@ -1,0 +1,257 @@
+/* J3EmptyState: Standard action card (v1.38 final cascade html:3731: three-track grid 32 px / 1fr / auto, 12 px padding,
+   12 px gap, v5 canvas fill, 1 px v5 line border, 32 px rose file icon with 1.5 px non-scaling stroke, 13 / 16 px bold
+   heading title, 11 / 16 px rose caption, hover border v5 structure and active icon lift, 2-column reflow at <= 479 px)
+   and Compact inline notice (v1.38 html:814/945/951/1227: flex row, 4 / 8 px padding, 56 px min-height, v5 canvas fill,
+   no border, J3Status title). Text sizes and line heights follow D-061 (v1.38 rem * 0.8125). */
+@layer j3.components {
+  .j3-empty-state {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border-radius: var(--radius-none);
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-empty-state--card {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    justify-items: start;
+    gap: var(--v5-size-space-12);
+    min-height: 0;
+    height: auto;
+    padding: var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
+    text-align: left;
+    transition: border-color var(--v5-motion-motion-fast) ease-out;
+  }
+
+  .j3-empty-state .j3-empty-state-icon {
+    display: grid;
+    align-self: start;
+    width: 32px;
+    height: 32px;
+    color: var(--color-v5-rose);
+    transition: transform var(--v5-motion-motion-fast) ease-out, color var(--v5-motion-motion-fast) ease-out;
+  }
+
+  .j3-empty-state .j3-empty-state-icon [data-j3-cmp="J3Icon"] {
+    width: 32px;
+    height: 32px;
+    color: inherit;
+  }
+
+  .j3-empty-state .j3-empty-state-icon svg {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+
+  .j3-empty-state .j3-empty-state-icon svg :is(path, rect, line, circle) {
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .j3-empty-state--card .j3-empty-state-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-empty-state--card .j3-empty-state-title {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-empty-state--card .j3-empty-state-message {
+    margin: 0;
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-caption);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-empty-state--card .j3-empty-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    justify-self: end;
+  }
+
+  .j3-empty-state--card .j3-empty-state-actions > .j3-button { margin: 0; }
+
+  @media (hover: hover) {
+    .j3-empty-state--card:hover { border-color: var(--color-v5-structure); }
+    .j3-empty-state--card:hover .j3-empty-state-icon { color: var(--color-v5-active); transform: translateY(-2px); }
+  }
+
+  @media (max-width: 479px) {
+    .j3-empty-state--card { grid-template-columns: 32px minmax(0, 1fr); }
+    .j3-empty-state--card > .j3-empty-state-actions { grid-column: 2; justify-self: start; }
+  }
+
+  @container (max-width: 479px) {
+    .j3-empty-state--card { grid-template-columns: 32px minmax(0, 1fr); }
+    .j3-empty-state--card > .j3-empty-state-actions { grid-column: 2; justify-self: start; }
+  }
+
+  .j3-empty-state--inline {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--v5-size-space-4);
+    min-height: 56px;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border: 0 none var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-empty-state--inline .j3-empty-state-copy {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-title {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-empty-state--inline .j3-empty-state-title > .j3-status {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-message { color: var(--color-v5-rose); }
+
+  .j3-empty-state--inline .j3-empty-state-details {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    text-align: start;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-12);
+    width: 100%;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-motion-fast);
+  }
+
+  @media (hover: hover) {
+    .j3-empty-state--inline .j3-empty-state-details-toggle:hover {
+      background-color: var(--color-v5-selected);
+    }
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-toggle:focus:not(:focus-visible) { outline: 0; }
+  .j3-empty-state--inline .j3-empty-state-details-toggle:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .j3-empty-state--inline .j3-empty-state-details-toggle:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-label { overflow-wrap: anywhere; }
+
+  .j3-empty-state--inline .j3-empty-state-details-chev {
+    display: inline-block;
+    flex: none;
+    color: var(--color-v5-rose);
+    font-size: calc(1.230769rem * 0.8125);
+    line-height: 1;
+    transition: transform var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details--open > .j3-empty-state-details-toggle > .j3-empty-state-details-chev {
+    transform: rotate(90deg);
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-body {
+    min-width: 0;
+    padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-body[hidden] { display: none; }
+
+  .j3-empty-state--inline .j3-empty-state-details-code {
+    display: inline;
+    padding: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-empty-state--card:hover .j3-empty-state-icon,
+    .j3-empty-state .j3-empty-state-icon { transition: none; transform: none; }
+    .j3-empty-state--inline .j3-empty-state-details-chev { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-empty-state--card:hover .j3-empty-state-icon,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-empty-state .j3-empty-state-icon { transition: none; transform: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-empty-state--inline .j3-empty-state-details-chev { transition: none; }
+}
