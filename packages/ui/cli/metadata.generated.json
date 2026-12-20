@@ -46,6 +46,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3CopyButton",
+      "id": "j3copybutton",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3CurrencyCoin",
       "id": "j3currencycoin",
       "import": "@j3w1/ui"
@@ -1186,6 +1191,14 @@
     "j3-chip--warn",
     "j3-chip-remove",
     "j3-cluster",
+    "j3-copy-button",
+    "j3-copy-button--copied",
+    "j3-copy-button--error",
+    "j3-copy-button--field",
+    "j3-copy-button--icon",
+    "j3-copy-button--result",
+    "j3-copy-button-label",
+    "j3-copy-button-live",
     "j3-currency-coin",
     "j3-currency-coin--pair",
     "j3-currency-coin-mark",

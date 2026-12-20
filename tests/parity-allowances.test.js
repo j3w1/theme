@@ -646,4 +646,37 @@ export default {
   } finally {
     rmSync(partialDir, { recursive: true, force: true });
   }
+
+  // a3.1: ordinary allowance wording (not only named/temporary/permanent prefixes or trigger: / =) must be caught
+  // on both empty allow[] and unrelated populated allow[].
+  const { scanCommentOnlyAllowances } = await import(libPath);
+  const ordinaryComments = [
+    "// A50.2 allowance until #296: syntax pixels differ.\n",
+    "// Allowed difference on Back button until #357.\n",
+    "// Removal trigger #296 for syntax glyphs.\n",
+    "// Interim pin for fractional-DPR edge until #267.\n",
+  ];
+  const unrelatedSpec = {
+    id: "j3money",
+    allow: [{
+      id: "a42-outflow",
+      ruling: "Analyst A42: contrast floor",
+      cause: "Outflow decimals use 77% mix.",
+      removalTrigger: "permanent",
+    }],
+  };
+  for (const comment of ordinaryComments) {
+    assert.ok(
+      scanCommentOnlyAllowances(comment, { id: "demo", allow: [] }, "demo.mjs").length > 0,
+      `expected comment-only hit on empty allow[] for: ${comment.trim()}`,
+    );
+    assert.ok(
+      scanCommentOnlyAllowances(comment, unrelatedSpec, "j3money.mjs").length > 0,
+      `expected comment-only hit on unrelated populated allow[] for: ${comment.trim()}`,
+    );
+  }
+  assert.deepEqual(
+    scanCommentOnlyAllowances("// pixels decide, so no allowance is needed for it.\n", { id: "j3splitter", allow: [] }, "j3splitter.mjs"),
+    [],
+  );
 });

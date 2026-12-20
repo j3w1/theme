@@ -64,6 +64,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   J3FileInput: 14 * 1024, // measured 12275 B
+  J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -500,6 +501,8 @@ export default defineConfig({
       <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
       <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
       <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
+      <J3CopyButton label="Copy token" text="var(--color-action-bg)" />
+      <J3CopyButton label="Copy number" :value="0" show-label state="copied" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -592,6 +595,7 @@ import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
 import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
+import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -680,6 +684,10 @@ export const upload: J3FileInputFile = Object.assign(new File([], "notes.md"), {
 export const fileInputProps: J3FileInputProps = { label: "Notes", modelValue: [upload], accept: ".md", multiple: true, maxFiles: 3, maxBytes: 1024, compact: false, required: true };
 // @ts-expect-error File names alone are not files.
 export const badUpload: J3FileInputProps = { modelValue: ["notes.md"] };
+export const copyState: J3CopyButtonState = "error";
+export const copyProps: J3CopyButtonProps = { value: 0, text: "build", label: "Copy", showLabel: true, disabled: false, state: copyState, selectable: "all" };
+// @ts-expect-error The copy result is a closed list.
+export const invalidCopyState: J3CopyButtonProps = { state: "pending" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";

@@ -133,8 +133,9 @@ function extractComments(source) {
 }
 
 const COMMENT_ALLOWANCE_RE =
-  /(?:removal\s+trigger\s*[:=]|named\s+allow(?:ance|ed\s+diff(?:erence)?)|temporary\s+allow(?:ance|ed\s+diff(?:erence)?)|permanent\s+allow(?:ance|ed\s+diff(?:erence)?))/i;
-const NOT_ALLOW_LISTED_RE = /(?:not\s+allow-?listed|without\s+allow-?listing|no\s+difference\s+is\s+allow-?listed)/i;
+  /\b(?:allow(?:ance|ed\s+(?:parity\s+)?diff(?:erence)?|ed\s+exception)|removal\s+trigger|interim\s+pin|temporary\s+pin|waiv(?:ed|er))\b/i;
+const NOT_ALLOW_LISTED_RE =
+  /\b(?:not\s+allow-?listed|without\s+allow-?listing|no\s+difference\s+is\s+allow-?listed|no\s+allowance\s+(?:is\s+)?needed|needs?\s+no\s+allow(?:\s+entry|ance))\b/i;
 const COMMENT_ISSUE_RE = /#(\d+)\b/g;
 
 /**
