@@ -463,3 +463,24 @@ test("j3w1-ui check regression tests for D3-01 a4.1-a4.4 (nested </TEMPLATE>, ha
   // a4.4: var(\2d\2d red) is skipped as a custom-property identifier
   assert.equal(find("src/A4.vue", 9, "palette-color"), undefined);
 });
+
+test("j3w1-ui check regression test for D3-01 a5.1 (PascalCase <Template> component nested inside <template v-if>)", (t) => {
+  const dir = makeTmpDir(t, "j3w1-d301-a5-");
+  writeFiles(dir, {
+    "src/A5.vue": [
+      "<template>",
+      '  <template v-if="active">',
+      "    <Template><J3Button /></Template>",
+      "  </template>",
+      "  <button>Native control</button>",
+      "</template>",
+      "",
+    ].join("\n"),
+  });
+
+  const res = runCli(["check", "--dir", dir, "--json"]);
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  const btn = report.findings.find((f) => f.file === "src/A5.vue" && f.line === 5 && f.rule === "native-control");
+  assert.ok(btn, "line 5 native <button> after nested <Template> must be reported");
+});
