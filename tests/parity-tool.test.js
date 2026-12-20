@@ -110,6 +110,66 @@ test("values compare part by property, and silent outlines are not compared", ()
   assert.deepEqual(compareValues({ input: { hover: "false" } }, { input: { hover: "true" } }, { skip: ["input"] }), []);
 });
 
+test("A68(2): border-*-color is skipped only on sides with computed width 0 or style none; visible borders and text color still compare", () => {
+  const legend = (borderColor, extra = {}) => ({
+    color: "rgb(240, 113, 120)",
+    "border-top-width": "0px", "border-top-style": "none", "border-top-color": borderColor,
+    "border-right-width": "0px", "border-right-style": "none", "border-right-color": borderColor,
+    "border-bottom-width": "0px", "border-bottom-style": "none", "border-bottom-color": borderColor,
+    "border-left-width": "0px", "border-left-style": "none", "border-left-color": borderColor,
+    ...extra,
+  });
+  // J3RadioGroup error legend: 0px none on all four sides, differing border-*-color, matching danger text color -> passes.
+  assert.deepEqual(
+    compareValues({ legend: legend("rgb(212, 134, 139)") }, { legend: legend("rgb(240, 113, 120)") }),
+    [],
+  );
+  // Zero width even with solid style, and style none even with non-zero width -> skipped on that side.
+  assert.deepEqual(
+    compareValues(
+      { box: { "border-top-width": "0px", "border-top-style": "solid", "border-top-color": "rgb(1, 1, 1)", "border-right-width": "2px", "border-right-style": "none", "border-right-color": "rgb(1, 1, 1)" } },
+      { box: { "border-top-width": "0px", "border-top-style": "solid", "border-top-color": "rgb(9, 9, 9)", "border-right-width": "2px", "border-right-style": "none", "border-right-color": "rgb(9, 9, 9)" } },
+    ),
+    [],
+  );
+  // Visible border on one side still fails on color even when another side on the same part is 0px none.
+  assert.deepEqual(
+    compareValues(
+      { legend: legend("rgb(212, 134, 139)", { "border-bottom-width": "1px", "border-bottom-style": "solid" }) },
+      { legend: legend("rgb(240, 113, 120)", { "border-bottom-width": "1px", "border-bottom-style": "solid" }) },
+    ),
+    [{ part: "legend", property: "border-bottom-color", v138: "rgb(212, 134, 139)", kit: "rgb(240, 113, 120)" }],
+  );
+  // One-sided visible border still reports width, style and color differences.
+  assert.deepEqual(
+    compareValues(
+      { box: { "border-top-width": "0px", "border-top-style": "none", "border-top-color": "rgb(1, 1, 1)" } },
+      { box: { "border-top-width": "1px", "border-top-style": "solid", "border-top-color": "rgb(2, 2, 2)" } },
+    ),
+    [
+      { part: "box", property: "border-top-width", v138: "0px", kit: "1px" },
+      { part: "box", property: "border-top-style", v138: "none", kit: "solid" },
+      { part: "box", property: "border-top-color", v138: "rgb(1, 1, 1)", kit: "rgb(2, 2, 2)" },
+    ],
+  );
+  // Missing width/style keys never silently suppress a color diff.
+  assert.deepEqual(
+    compareValues(
+      { box: { "border-left-color": "rgb(1, 1, 1)" } },
+      { box: { "border-left-color": "rgb(2, 2, 2)" } },
+    ),
+    [{ part: "box", property: "border-left-color", v138: "rgb(1, 1, 1)", kit: "rgb(2, 2, 2)" }],
+  );
+  // Legend text color is always compared and must still match --danger on both sides.
+  assert.deepEqual(
+    compareValues(
+      { legend: legend("rgb(212, 134, 139)", { color: "rgb(240, 113, 120)" }) },
+      { legend: legend("rgb(240, 113, 120)", { color: "rgb(212, 134, 139)" }) },
+    ),
+    [{ part: "legend", property: "color", v138: "rgb(240, 113, 120)", kit: "rgb(212, 134, 139)" }],
+  );
+});
+
 test("every committed parity description is valid, and an allowance must name its ruling", async () => {
   const thumbnail = await loadComponent("j3thumbnail");
   assert.deepEqual(Object.keys(thumbnail.states), ["rest", "hover", "focus"]);

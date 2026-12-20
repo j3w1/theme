@@ -20,6 +20,8 @@
 @import "./components/j3checkbox.css";
 @import "./components/j3switch.css";
 @import "./components/j3copybutton.css";
+@import "./components/j3textfield.css";
+@import "./components/j3textarea.css";
 @import "./components/j3radiogroup.css";
 @import "./components/j3segmented.css";
 @import "./components/j3fileinput.css";
