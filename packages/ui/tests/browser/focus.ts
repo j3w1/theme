@@ -8,6 +8,8 @@ import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
+// C3 components: one import statement each (C3 coordinator).
+import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -44,4 +46,8 @@ createApp(() => [
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
+  // C3 components (C3 coordinator).
+  box("J3EmptyState", h(J3EmptyState, { title: "No documents", inline: true, retry: true, closable: true })),
+  box("J3ErrorState", h(J3ErrorState, { title: "Request failed", message: "Check the connection.", details: "504 Gateway Timeout", retry: true, closable: true })),
+  box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
 ]).use(UI).mount(target);

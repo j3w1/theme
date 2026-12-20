@@ -29,3 +29,11 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3EmptyState | The inline Retry button | J3Button's ring |
+| J3EmptyState | The inline Dismiss button | J3Button's ring |
+| J3ErrorState | The Retry button (primary J3Button) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3ErrorState | The Show details toggle button | J3Button's ring |
+| J3ErrorState | The Dismiss button | J3Button's ring |
+| J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3WaitState | The Retry button | J3Button's ring |
+| J3WaitState | The Dismiss button | J3Button's ring |

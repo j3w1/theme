@@ -68,6 +68,22 @@ export const focusRings = {
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  // C3 components (C3 coordinator).
+  J3EmptyState: [
+    { part: "The inline Retry button", selector: "button.j3-empty-state-retry", ring: "J3Button" },
+    { part: "The inline Dismiss button", selector: "button.j3-empty-state-close", ring: "J3Button" },
+  ],
+  J3ErrorState: [
+    { part: "The Retry button (primary J3Button)", selector: "button.j3-error-state-retry", ring: { offset: 1 } },
+    { part: "The Show details toggle button", selector: "button.j3-error-state-toggle", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-error-state-close", ring: "J3Button" },
+  ],
+  // Private inline details toggle matches v1.38 html:4677 (outline-offset -1 px); swapped for J3Disclosure when C2-10 lands.
+  J3WaitState: [
+    { part: "The details toggle button", selector: "button.j3-wait-state-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

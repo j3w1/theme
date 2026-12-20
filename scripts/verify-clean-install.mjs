@@ -57,6 +57,10 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  // C3 components (C3 coordinator).
+  J3EmptyState: 11 * 1024, // measured 9331 B (composes J3Button, J3Icon and J3Status)
+  J3ErrorState: 10 * 1024, // measured 8729 B (composes J3Button and J3Icon)
+  J3WaitState: 10 * 1024, // measured 9272 B (composes J3Button, J3Icon and J3Status)
 };
 
 const COMPACT_DENSITY = {
@@ -293,6 +297,12 @@ export default defineConfig({
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <!-- C3 components (C3 coordinator). -->
+      <J3EmptyState title="No documents" message="Add a document to get started." />
+      <J3EmptyState title="No documents" inline retry closable />
+      <J3ErrorState title="Request failed" message="Check the connection." details="504 Gateway Timeout" closable />
+      <J3ErrorState title="Could not load metrics" inline retry />
+      <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
     </J3Stack>
   </J3Provider>
 </template>
@@ -346,6 +356,10 @@ import type { J3SwitchProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+// C3 components: one import type statement each (C3 coordinator).
+import type { J3EmptyStateProps } from "@j3w1/ui";
+import type { J3ErrorStateProps } from "@j3w1/ui";
+import type { J3WaitStateProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -409,6 +423,16 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+// C3 components: props checks (C3 coordinator).
+export const emptyStateProps: J3EmptyStateProps = { title: "No documents", message: "Add one.", state: "idle", inline: false, retry: false, closable: false };
+// @ts-expect-error J3EmptyState state is a closed list.
+export const badEmptyState: J3EmptyStateProps = { state: "missing" };
+export const errorStateProps: J3ErrorStateProps = { title: "Request failed", message: "Timed out.", state: "error", details: "504", retry: true, closable: true, inline: false };
+// @ts-expect-error J3ErrorState retry is a boolean.
+export const badErrorRetry: J3ErrorStateProps = { retry: "yes" };
+export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
+// @ts-expect-error J3WaitState state is a closed list.
+export const badWaitState: J3WaitStateProps = { state: "sleeping" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
