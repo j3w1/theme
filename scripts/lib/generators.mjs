@@ -10,9 +10,6 @@ import sync, { promises as fs } from "node:fs";
 import { replaceDurableTemp } from "./host-install/files.mjs";
 import { join } from "node:path";
 import { z } from "zod";
-import { formSchema } from "../../schemas/form-schema.mjs";
-import { patternExportSchema } from "../../schemas/pattern.mjs";
-import { patternGenerator } from "./patterns.mjs";
 import { evidenceSchema } from "../../schemas/evidence.mjs";
 import { eligibilitySchema } from "../../schemas/eligibility.mjs";
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
@@ -33,12 +30,10 @@ import { usageSchema, portMappingSchema } from "../../schemas/usage.mjs";
 import { usageGenerator } from "./usage-generator.mjs";
 import { recipeGenerator } from "./recipe-generator.mjs";
 import { recipeDependenciesSchema } from "../../schemas/recipe.mjs";
-import { taskInputsGenerator } from "./task-inputs-generator.mjs";
 import { uiContractSchema } from "../../schemas/ui-contract.mjs";
 import { uiSkillGenerator } from "./ui-skill.mjs";
 import { applyUiRules } from "./ui-rules.mjs";
 import { uiMetadataGenerator } from "./ui-metadata.mjs";
-import { taskInputsSchema, kitRequestSchema } from "../../schemas/task-kit.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, portCatalogueSchema } from "../../schemas/port-capabilities.mjs";
 import { portCatalogueGenerator, readPortDescription } from "./port-capabilities.mjs";
 import { installerSpecimenGenerator, portArtifactsGenerator } from "./port-artifacts.mjs";
@@ -71,8 +66,6 @@ export const schemasGenerator = {
     const emit = async (name, schema) => write(`schemas/json/${name}.schema.json`, stableJson(z.toJSONSchema(schema, { unrepresentable: "any" })), { check, changed, files });
     await emit("theme", themeSchema(z));
     await emit("ui-contract", uiContractSchema(z));
-    await emit("form-definition", formSchema(z));
-    await emit("form-pattern", patternExportSchema(z));
     await emit("eligibility", eligibilitySchema(z));
     await emit("token-usage", usageSchema(z));
     await emit("port-mapping", portMappingSchema(z));
@@ -80,8 +73,6 @@ export const schemasGenerator = {
     await emit("port-catalogue", portCatalogueSchema(z));
     await emit("port-import-evidence", portImportEvidenceSchema(z));
     await emit("recipe-dependencies", recipeDependenciesSchema(z));
-    await emit("task-inputs", taskInputsSchema(z));
-    await emit("task-kit-request", kitRequestSchema(z));
     await emit("release-comparison", releaseComparisonSchema(z));
     await emit("release-catalogue", releaseCatalogueSchema(z));
     await emit("release-migration", releaseMigrationSchema(z));
@@ -413,4 +404,4 @@ export const digestsGenerator = {
   },
 };
 
-export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, taskInputsGenerator, uiMetadataGenerator, uiSkillGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, uiMetadataGenerator, uiSkillGenerator, digestsGenerator];
