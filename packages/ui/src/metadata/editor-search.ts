@@ -16,8 +16,6 @@ export const EDITOR_SEARCH_MODES: readonly J3EditorSearchModeOption[] = [
   { id: ".*", label: "Regular expression" },
 ];
 
-const VALID_MODES: ReadonlySet<string> = new Set(EDITOR_SEARCH_MODES.map((m) => m.id));
-
 export interface J3EditorSearchProps {
   /** Current search query bound with v-model. */
   modelValue?: string;
@@ -94,15 +92,19 @@ export const editorSearchMetadata = {
   },
 } satisfies ComponentMetadata<J3EditorSearchProps, J3EditorSearchSlots, J3EditorSearchEvents, J3EditorSearchMethods>;
 
+function isSearchMode(value: string): value is J3EditorSearchMode {
+  return value === "Aa" || value === "ab" || value === ".*";
+}
+
 /** Normalises a list of search modes to unique valid identifiers in canonical order. */
 export function normalizeSearchModes(modes: readonly string[] | undefined): J3EditorSearchMode[] {
   if (!modes?.length) return [];
   const seen = new Set<J3EditorSearchMode>();
   const out: J3EditorSearchMode[] = [];
   for (const mode of modes) {
-    if (VALID_MODES.has(mode) && !seen.has(mode as J3EditorSearchMode)) {
-      seen.add(mode as J3EditorSearchMode);
-      out.push(mode as J3EditorSearchMode);
+    if (isSearchMode(mode) && !seen.has(mode)) {
+      seen.add(mode);
+      out.push(mode);
     }
   }
   return out;

@@ -14,7 +14,6 @@ export interface J3CodeEditorToken {
 export type J3CodeEditorMarker = "error" | "warning" | "info";
 export type J3CodeEditorMarkers = Readonly<Record<number, J3CodeEditorMarker>>;
 
-const VALID_MARKERS: ReadonlySet<string> = new Set(["error", "warning", "info"]);
 const MAX_REGEX_LENGTH = 512;
 const MAX_QUANTIFIER_REPEAT = 200;
 
@@ -102,7 +101,7 @@ export function resolveEditorHeight(rows: number | undefined): number {
 
 /** Validates a gutter marker value against the closed set of editor severities. */
 export function resolveEditorMarker(value: string | undefined): J3CodeEditorMarker | undefined {
-  return value && VALID_MARKERS.has(value) ? (value as J3CodeEditorMarker) : undefined;
+  return value === "error" || value === "warning" || value === "info" ? value : undefined;
 }
 
 /** Returns the gutter glyph for a line: marker symbol (×, !, i) or block-open fold mark (▾). */
