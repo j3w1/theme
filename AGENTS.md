@@ -70,7 +70,8 @@ card `oq-43c4a5d4`, Telegram update 250261403):
    `test:browser:ports`, `ui:pack` + `ui:proof`, and Windows jobs) runs hosted
    on the pull request (CI selection) or by `workflow_dispatch` on the branch
    when the change needs the whole matrix. A job is done only when the hosted
-   run (`release-gate`) is green on the exact head.
+   gate (`release-gate` on pull requests, `release-gate (non-PR)` on
+   `workflow_dispatch` / push runs) is green on the exact head.
 3. **Local browser debugging:** run a local browser test only to debug one
    failing spec, niced and with one worker (`nice -n 10 ... --workers=1`).
 4. **Unrelated hosted failures:** on a hosted failure in code the change does
@@ -78,12 +79,14 @@ card `oq-43c4a5d4`, Telegram update 250261403):
    gate, tolerance or test is weakened, and the evidence rules in "Execution
    evidence" are unchanged.
 
-`pnpm run test:all` (`npm run test:all`) stays the whole-suite command, run by
-hosted CI or `workflow_dispatch` (covering source validation, drift check,
-`@j3w1/ui` build/typecheck/unit tests, root unit and port tests including the
-density contract, package pack + clean-install proof, and the `@j3w1/ui` and
-site-independent Windows port Playwright suites; the 4 `windows-*` jobs run on
-`windows-latest` in CI). The old 4.0 Astro site build, `tests/dist/*.test.js`,
+`pnpm run test:all` (`npm run test:all`) remains the defined whole-suite
+command in `package.json` for the retained Linux suites (source validation,
+drift check, `@j3w1/ui` build/typecheck/unit tests, root unit and port tests
+including the density contract, package pack + clean-install proof, and the
+`@j3w1/ui` and site-independent Windows port Playwright suites), while hosted
+CI (PR selection and `workflow_dispatch`) executes those suites as separate
+jobs rather than locally on the dev box; the 4 `windows-*` jobs run on
+`windows-latest` in CI. The old 4.0 Astro site build, `tests/dist/*.test.js`,
 and site-dependent `tests/browser/` specs are explicitly deferred until Job 4
 replaces the site (`docs/ci.md`).
 
@@ -165,11 +168,12 @@ This summarises the rules above and in `README.md`; it adds none.
   targets `v5`.
 - The CI pipeline and deferred 4.0 site suites are documented in `docs/ci.md`
   (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). Run quick checks locally
-  before you push; heavy browser suites and `pnpm run test:all` run hosted on
-  GitHub (PR selection or `workflow_dispatch`). `release-gate` on the exact
-  head is the required check. Active v5 Playwright runs do not write
-  `test-results/evidence.json` while the 4.0 site-wide suite is deferred until
-  Job 4.
+  before you push; heavy browser suites and the whole-suite matrix run as
+  hosted CI jobs on GitHub (PR selection or `workflow_dispatch`; do not run
+  `pnpm run test:all` locally). `release-gate` on the exact PR head (or
+  `release-gate (non-PR)` on `workflow_dispatch` / push) is the required gate.
+  Active v5 Playwright runs do not write `test-results/evidence.json` while the
+  4.0 site-wide suite is deferred until Job 4.
 - A merge takes the exact reviewed candidate, a green `release-gate` on that
   head, and any live acceptance the objective's criteria name.
 - Releases are tags. `theme.json` records the release and its commit, and
