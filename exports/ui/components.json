@@ -2211,7 +2211,6 @@
         "--color-v5-text",
         "--font-weight-bold",
         "--font-weight-regular",
-        "--v5-size-control-icon-gap",
         "--v5-size-hair"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3togglebutton/",
@@ -2277,7 +2276,6 @@
         "--mono",
         "--v5-motion-motion-regular",
         "--v5-size-control-height",
-        "--v5-size-control-icon-gap",
         "--v5-size-hair",
         "--v5-state-disabled-opacity",
         "--v5-type-font-panel"

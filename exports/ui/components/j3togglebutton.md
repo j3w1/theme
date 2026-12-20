@@ -90,7 +90,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
-- `--v5-size-control-icon-gap`
 - `--v5-size-hair`
 
 ## Related

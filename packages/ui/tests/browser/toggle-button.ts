@@ -70,4 +70,13 @@ createApp(() => [
     h(J3Button, null, () => "Previous"),
     h(J3Button, { icon: "save" }, () => "SavePublishingTeamApprovalReferenceWithoutWordBreaks"),
   ]),
+  // #430 reviews a3 and a4: a built-in and a custom 16 px icon beside grouped text.
+  h(J3ButtonGroup, { label: "Icon members" }, () => [
+    h(J3Button, { icon: "save" }, () => "Store"),
+    h(J3Button, null, {
+      icon: () => h("svg", { class: "own-glyph", width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" },
+        h("rect", { width: 16, height: 16, fill: "currentColor" })),
+      default: () => "Custom",
+    }),
+  ]),
 ]).use(UI).mount(bare);

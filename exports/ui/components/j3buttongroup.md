@@ -84,7 +84,6 @@ Import from `@j3w1/ui`.
 - `--mono`
 - `--v5-motion-motion-regular`
 - `--v5-size-control-height`
-- `--v5-size-control-icon-gap`
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-panel`

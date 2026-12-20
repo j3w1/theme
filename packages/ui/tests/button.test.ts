@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
-import { J3Button, J3Cluster, J3Icon, J3Provider } from "../src/index";
+import { J3Button, J3ButtonGroup, J3Cluster, J3Icon, J3Provider } from "../src/index";
 
 describe("J3Button", () => {
   it("renders with j3-button classes and emits click when enabled", async () => {
@@ -200,17 +200,18 @@ describe("J3Button label (A78)", () => {
     expect(label.element.nextElementSibling).toBe(button.get("button > svg.j3-button-arc").element);
   });
 
-  it("lets a grouped plain button's label paint its own ellipsis (#430 review a3)", () => {
-    // text-overflow paints only on a block container's own inline content; an inline-flex label
-    // wraps bare text in an anonymous flex item, which hard-clips instead.
-    const styles = readUiStyles();
-    const label = styles.match(/\n  \.j3-button-group > \.j3-button:not\(\.j3-toggle-button, \.j3-button--icon-only\) > \.j3-button-label \{([^}]+)\}/)?.[1];
-    expect(label).toBeDefined();
-    expect(label).toContain("display: block;");
-    expect(label).toContain("text-align: center;");
-    const icon = styles.match(/\n  \.j3-button-group > \.j3-button:not\(\.j3-toggle-button, \.j3-button--icon-only\) > \.j3-button-label > \[data-j3-cmp="J3Icon"\] \{([^}]+)\}/)?.[1];
-    expect(icon).toContain("margin-inline-end: var(--v5-size-control-icon-gap);");
-    expect(icon).toContain("vertical-align: middle;");
+  it("gives grouped text its own box inside the label, and only in a group (#430 reviews a3, a4)", async () => {
+    const lone = mount(J3Button, { props: { icon: "save" }, slots: { default: () => "Save" } });
+    expect(lone.find(".j3-button-text").exists()).toBe(false);
+    expect(lone.get("button > span.j3-button-label").text()).toBe("Save");
+    const row = mount(J3ButtonGroup, { props: { label: "Row" }, slots: { default: () => h(J3Button, { icon: "save" }, () => "Save") } });
+    const label = row.get("button > span.j3-button-label");
+    expect([...label.element.children].map(child => child.getAttribute("class") ?? "")).toEqual([expect.stringContaining("j3-icon"), "j3-button-text"]);
+    expect(label.get(":scope > span.j3-button-text").text()).toBe("Save");
+    const rule = readUiStyles().match(/\n  \.j3-button-group > \.j3-button > \.j3-button-label > \.j3-button-text \{([^}]+)\}/)?.[1];
+    expect(rule).toContain("min-width: 0;");
+    expect(rule).toContain("overflow: hidden;");
+    expect(rule).toContain("text-overflow: ellipsis;");
   });
 
   it("inherits the button line, centres the content and clips it like v1.38", () => {

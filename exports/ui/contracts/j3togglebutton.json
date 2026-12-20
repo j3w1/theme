@@ -78,7 +78,6 @@
       "--color-v5-text",
       "--font-weight-bold",
       "--font-weight-regular",
-      "--v5-size-control-icon-gap",
       "--v5-size-hair"
     ],
     "purpose": "Latch a two-state action such as checking an order.",

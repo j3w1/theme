@@ -270,7 +270,7 @@ test("oversized group members show their full label and inset ring on keyboard f
   const button = await fixture(page);
   for (const [group, name, selector] of [
     ["Approvals", "Review pending approvals assigned to the publishing team", ".j3-toggle-label"],
-    ["References", "SavePublishingTeamApprovalReferenceWithoutWordBreaks", ".j3-button-label"],
+    ["References", "SavePublishingTeamApprovalReferenceWithoutWordBreaks", ".j3-button-text"],
   ]) {
     const row = page.getByRole("group", { name: group });
     const member = button(name);
@@ -305,6 +305,29 @@ test("oversized group members show their full label and inset ring on keyboard f
     expect(await label.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("grouped icons stay centred beside their text with the icon gap (#430 reviews a3, a4)", verification({
+  component: "j3buttongroup", category: "appearance", variants: ["button", "icon", "custom-icon", "no-provider"],
+  states: ["default"],
+  note: "Chromium at 1440 CSS px: a J3Icon and a custom SVG in J3Button's icon slot. Geometry only; no manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  for (const name of ["Store", "Custom"]) {
+    const member = button(name);
+    const geometry = await member.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const glyph = el.querySelector(".j3-button-label > svg, .j3-button-label > [data-j3-cmp=\"J3Icon\"]").getBoundingClientRect();
+      const range = document.createRange();
+      const label = el.querySelector(".j3-button-label");
+      range.selectNodeContents(label.querySelector(":scope > .j3-button-text") ?? [...label.childNodes].find(node => node.nodeType === Node.TEXT_NODE));
+      const text = range.getBoundingClientRect();
+      return { height: box.height, offset: glyph.top + glyph.height / 2 - (box.top + box.height / 2), gap: text.left - glyph.right };
+    });
+    expect.soft(geometry.height, name).toBe(22);
+    expect.soft(Math.abs(geometry.offset), name).toBeLessThanOrEqual(0.5);
+    expect.soft(geometry.gap, name).toBeCloseTo(8, 0);
+  }
 });
 
 test.describe("narrow touch viewport", () => {

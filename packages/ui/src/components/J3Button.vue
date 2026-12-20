@@ -1,8 +1,8 @@
 <script lang="ts">
-import { computed, defineComponent, h, onMounted, ref, warn, type PropType, type VNodeChild } from "vue";
+import { computed, defineComponent, h, inject, onMounted, ref, warn, type PropType, type VNodeChild } from "vue";
 import J3Icon from "./J3Icon.vue";
 import { usePress } from "../primitives/interaction";
-import { useButtonRow } from "../primitives/button-row";
+import { buttonGroupKey, useButtonRow } from "../primitives/button-row";
 import { useJ3Config, type J3Selectable } from "../config";
 import { buttonDefaults, type J3ButtonProps, type J3ButtonVariant } from "../metadata/button";
 
@@ -33,6 +33,7 @@ export default /* @__PURE__ */ defineComponent({
     const button = ref<HTMLButtonElement | null>(null);
     usePress(button);
     const inRow = useButtonRow(button);
+    const grouped = inject(buttonGroupKey, false);
     const config = useJ3Config();
     const selectable = computed<J3Selectable>(() => props.selectable ?? config.value.selectable);
     const busy = computed(() => props.loading && !props.disabled);
@@ -57,7 +58,12 @@ export default /* @__PURE__ */ defineComponent({
         ?? (props.icon ? h(J3Icon, { name: props.icon, size: iconOnly ? (props.variant === "primary" ? 20 : 18) : 16 }) : null);
       const children = [
         // v1.38 centres the icon and slot as one label, separate from the busy arc and any joined-row divider.
-        h("span", { class: "j3-button-label" }, [icon, slots.default?.()].filter(child => child != null)),
+        // In a joined row the text gets its own box, so it paints the ellipsis and wraps on focus while
+        // the icon, of any renderer, stays a centred flex item with its gap (#430 reviews a3, a4).
+        h("span", { class: "j3-button-label" }, [
+          icon,
+          grouped && slots.default ? h("span", { class: "j3-button-text" }, slots.default()) : slots.default?.(),
+        ].filter(child => child != null)),
         busy.value ? h("svg", { class: "j3-button-arc", viewBox: "0 0 12 12", "aria-hidden": "true", focusable: "false" },
           h("path", { d: ARC, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round" })) : null,
       ].filter(child => child != null);
