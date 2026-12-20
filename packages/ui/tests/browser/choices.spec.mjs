@@ -85,6 +85,19 @@ for (const component of ["j3radiogroup", "j3segmented"]) {
     expect(await page.evaluate(() => window.choices.events)).toEqual([]);
   });
 
+  test(`${component} reordering respects a deliberate move to another choice after nextTick`, scope("keyboard", ["focused", "chosen"], ["in-field"],
+    "The parent moves the focused choice to the end, then focuses a different choice after Vue patches (#225 review a6)."), async ({ page }) => {
+    const field = await fixture(page);
+    await field.getByRole("radio", { name: "One" }).focus();
+    await page.evaluate(() => window.reorderAndFocus("field", "Three"));
+    await expect(field.getByRole("radio", { name: "Three" })).toBeFocused();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(field.getByRole("radio", { name: "Three" })).toBeFocused();
+    await expect(field.locator('[tabindex="0"]')).toHaveAccessibleName("Three");
+    await expect(field.locator('[aria-checked="true"]')).toHaveAccessibleName("Two");
+    expect(await page.evaluate(() => window.choices.events)).toEqual([]);
+  });
+
   test(`${component} an external model update keeps one stop until Tab leaves`, scope("keyboard", ["focused", "chosen"], ["in-field"],
     "Real Tab and Shift+Tab across a model update in Chromium."), async ({ page }) => {
     const field = await fixture(page);

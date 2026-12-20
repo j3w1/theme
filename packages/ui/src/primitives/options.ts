@@ -82,8 +82,9 @@ export function useChoiceFocus<T extends J3ChoiceItem>(
       const root = group.value;
       if (!root) return;
       const { activeElement, body } = root.ownerDocument;
-      // Respect focus the parent assigned after the patch.
-      if (activeElement !== body && !root.contains(activeElement)) return;
+      // Recover only when the patch left focus on the document fallback; any live
+      // focus, inside the group or outside it, was assigned after the patch.
+      if (activeElement && activeElement !== body) return;
       const target = enabled.value.find(item => optionValue(item) === key) ?? stop.value;
       if (target !== undefined) focusItem(target);
     });

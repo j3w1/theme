@@ -11,6 +11,11 @@ export function mountChoices(segmented: boolean) {
     state.items.pop();
     await nextTick();
     document.getElementById("before")!.focus();
+  }, async reorderAndFocus(id: string, name: string) {
+    state.items.push(...state.items.splice(1, 1));
+    await nextTick();
+    [...document.querySelectorAll<HTMLElement>(`[data-id="${id}"] [role="radio"]`)]
+      .find(button => button.textContent?.trim() === name)!.focus();
   } });
   const group = (attrs: Record<string, unknown>) => h(Group, {
     items: state.items, modelValue: state.modelValue, disabled: state.disabled, ...attrs,
