@@ -55,6 +55,12 @@ export const focusRings = {
   ],
   J3Field: [],
   J3Fieldset: [],
+  J3ToggleButton: [
+    { part: "The standalone toggle", selector: "button.j3-toggle-button", ring: { offset: 1 } },
+  ],
+  J3ButtonGroup: [
+    { part: "Each enabled button, including a busy button or toggle", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [

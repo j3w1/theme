@@ -70,6 +70,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-active`
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-control`
 - `--color-v5-danger`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
@@ -78,8 +79,12 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-icon`
 - `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-primary`
 - `--color-v5-primary-hover`
 - `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
 - `--color-v5-text`
 - `--density-control-height`
 - `--density-control-padding-x`
@@ -90,6 +95,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-busy-turn`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
 - `--v5-size-arc-size`
 - `--v5-size-control-height`
 - `--v5-size-control-icon-gap`
@@ -97,3 +103,5 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
+- `--wine-375`
+- `--wine-425`

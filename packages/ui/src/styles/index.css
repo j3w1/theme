@@ -59,6 +59,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-button-group[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-button-group[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-button-group[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
@@ -808,6 +811,121 @@
   }
   .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
   .j3-fieldset:disabled > .j3-fieldset-legend { opacity: var(--v5-state-disabled-opacity); }
+}
+
+/* J3ToggleButton (A15). Keep J3Button's sizes, icon, busy arc, row colours and keyboard outline. */
+@layer j3.components {
+  .j3-toggle-button:focus-visible { outline-offset: var(--v5-size-hair); }
+
+  .j3-button.j3-toggle-button[aria-pressed="false"]:not(:disabled) {
+    background-color: var(--color-v5-canvas);
+    border-color: var(--color-v5-line);
+    color: var(--color-v5-text);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .j3-button.j3-toggle-button.j3-button--danger[aria-pressed="false"]:not(:disabled) { color: var(--color-v5-danger); }
+  .j3-button.j3-toggle-button[aria-pressed="false"]:disabled { color: var(--color-v5-muted); }
+  .j3-button.j3-toggle-button[aria-pressed="true"]:disabled { color: var(--color-v5-heading); }
+
+  /* A27 R1: use the approved ramp steps for the on face until the matching D-062 roles ship. */
+  .j3-button.j3-toggle-button[aria-pressed="true"]:not(:disabled, .j3-button--primary) {
+    --_j3-on: var(--color-v5-select);
+    --_j3-on-hover: var(--wine-425);
+    --_j3-on-press: var(--wine-375);
+    background-color: var(--_j3-on);
+    border-color: var(--_j3-on);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-button.j3-toggle-button.j3-button--danger[aria-pressed="true"]:not(:disabled) {
+    --_j3-on: var(--color-v5-control);
+    --_j3-on-hover: var(--color-v5-primary-hover);
+    --_j3-on-press: var(--color-v5-primary);
+  }
+
+  .j3-toggle-button.j3-button--primary[aria-pressed="true"]:not(:disabled) {
+    color: var(--color-v5-heading);
+  }
+  .j3-toggle-button.j3-button--primary[aria-pressed="true"]:not(:disabled, :active, :hover) {
+    background-color: var(--color-v5-hover);
+  }
+
+  @media (hover: hover) {
+    .j3-button.j3-toggle-button[aria-pressed="false"]:hover:not(:disabled) { background-color: var(--color-v5-selected); }
+    .j3-button.j3-toggle-button[aria-pressed="true"]:hover:not(:disabled, .j3-button--primary) {
+      --_j3-on: var(--_j3-on-hover);
+    }
+  }
+
+  .j3-button.j3-toggle-button[aria-pressed="true"]:active:not(:disabled, .j3-button--primary, [data-j3-press-cancelled]) {
+    --_j3-on: var(--_j3-on-press);
+  }
+}
+
+/* J3ButtonGroup (button.groups). The frame belongs to the row. A18 B1 is handled by J3Button. */
+@layer j3.components {
+  .j3-button-group {
+    display: inline-flex;
+    align-items: stretch;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    vertical-align: middle;
+    gap: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-structure);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--mono);
+  }
+
+  .j3-button-group > .j3-button { border: 0; min-width: 0; }
+  .j3-button-group > .j3-button.j3-toggle-button[aria-pressed="false"] { border-color: currentColor; }
+  .j3-button-group > .j3-button:not(.j3-button--icon-only) {
+    height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
+  }
+
+  /* A15, D-061: group labels use v1.38's 16 px line at the default root.
+     A18 B2: fade the content only, keeping the join intact even under the pointer. */
+  .j3-button-group > .j3-button > .j3-button-label { line-height: calc(1.230769rem * 0.8125); }
+  .j3-button-group > .j3-button:disabled { opacity: 1; }
+  .j3-button-group > .j3-button:disabled > * { opacity: var(--v5-state-disabled-opacity); }
+
+  /* A14: the more specific v1.38 group rule wins at -3 px, including on a toggle. */
+  .j3-button-group > .j3-button:focus-visible { z-index: 4; outline-offset: -3px; }
+
+  .j3-button-group > .j3-button + .j3-button::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 20%;
+    inset-inline-start: 0;
+    width: var(--v5-size-hair);
+    height: 60%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--color-v5-structure) 12% 88%, transparent);
+    transition: opacity var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-button-group > :is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not(:disabled, [data-j3-press-cancelled]))::before,
+  .j3-button-group > :is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not(:disabled, [data-j3-press-cancelled])) + .j3-button::before {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .j3-button-group > .j3-button:hover:not(:disabled)::before,
+    .j3-button-group > .j3-button:hover:not(:disabled) + .j3-button::before { opacity: 0; }
+
+    .j3-button-group > .j3-button[data-j3-in-row]:hover:not(:disabled, .j3-button--primary, [aria-pressed="true"]) {
+      background-color: var(--color-v5-selected);
+      color: var(--color-v5-bright);
+    }
+  }
+
+  .j3-button-group > .j3-button[data-j3-in-row]:active:not(:disabled, .j3-button--primary, [aria-pressed="true"], [data-j3-press-cancelled]) {
+    background-color: var(--color-v5-select);
+  }
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */

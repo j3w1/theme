@@ -5,6 +5,8 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
+import { J3ToggleButton } from "../../src/index";
+import { J3ButtonGroup } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 
@@ -38,6 +40,10 @@ createApp(() => [
   // Neither adds a tab stop of its own: the field holds a control that takes no focus, the fieldset only text.
   box("J3Field", h(J3Field, { label: "Branch", hint: "Protected default." }, { default: ({ id }: { id: string }) => h("output", { id }, "main") })),
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
+  box("J3ToggleButton", h(J3ToggleButton, { label: "Check" })),
+  box("J3ButtonGroup", h(J3ButtonGroup, { label: "History" }, () => [
+    h(J3Button, null, () => "Back"), h(J3Button, { disabled: true }, () => "Next"),
+  ])),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),

@@ -17,6 +17,7 @@ import { virtualListMetadata } from "../../packages/ui/src/metadata/virtual-list
 import { focusRings } from "../../packages/ui/src/metadata/focus.ts";
 // C1 components: metadata imports (C1 coordinator).
 import { fieldMetadata, fieldsetMetadata } from "../../packages/ui/src/metadata/field.ts";
+import { buttonGroupMetadata, toggleButtonMetadata } from "../../packages/ui/src/metadata/toggle-button.ts";
 // C2 components: metadata imports (C2 coordinator).
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
@@ -103,6 +104,16 @@ const records = [
     name: "J3Fieldset", ...fieldsetMetadata,
     keyboard: "The fieldset adds no tab stop; Tab moves through its controls in source order. While disabled every control inside is disabled natively and skipped.",
     accessibility: "A native fieldset named by its legend, so assistive technology announces the group with each control. disabled disables every form control inside natively and tells each J3Field inside, so its slot's disabled is true. The look is v1.38's final computed cascade, measured in Chromium: a grid with 12 px between children, 12 px top and bottom and 14 px side padding, a 1 px v5 line frame on the v5 canvas, square corners; the legend in the top border at 12 px bold in v5 heading with 4 px either side; disabled turns the frame to the v5 disabled border and fades the legend to v5.state.disabled-opacity, while each control draws its own disabled look. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3ToggleButton", ...toggleButtonMetadata(),
+    keyboard: "Tab focuses the toggle. Enter toggles on press and Space on release. Disabled toggles are skipped. Loading keeps focus and blocks activation. Keyboard focus draws a 1 px solid ring 1 px outside the toggle or 3 px inside a group. A mouse press leaves no ring.",
+    accessibility: "Bind v-model to a boolean. The native button exposes aria-pressed and emits update:modelValue before click. Keep the name stable. The default slot replaces label. Give an icon-only toggle an aria-label. J3Button supplies the icon, size, loading arc and levels. The default secondary toggle is 24 px tall with 8 px sides and an 11.5 px label. Off uses a rose label on black with a line frame and the selected fill on hover and mouse press. On uses a bold heading label and a select fill and frame that darken on press. Disabled content stays at 38% under the pointer. Loading sets aria-busy and aria-disabled. Selection follows the provider and defaults to off.",
+  },
+  {
+    name: "J3ButtonGroup", ...buttonGroupMetadata,
+    keyboard: "Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press.",
+    accessibility: "Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.",
   },
   // C2 components (C2 coordinator).
   {

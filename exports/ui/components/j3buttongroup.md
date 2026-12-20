@@ -1,0 +1,66 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3ButtonGroup
+
+Theme 4.0.0 · Actions > Buttons
+
+[Documentation](https://j3w1.github.io/theme/components/j3buttongroup/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3ButtonGroup } from "@j3w1/ui";
+
+const page = ref(1);
+</script>
+
+<template>
+  <J3ButtonGroup label="Pages">
+    <J3Button :disabled="page === 1" @click="page--">Back</J3Button>
+    <J3Button @click="page++">Next</J3Button>
+  </J3ButtonGroup>
+  <output>Page {{ page }}</output>
+</template>
+```
+
+## Keyboard
+
+Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press.
+
+## Accessibility
+
+Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.
+
+## Focus ring
+
+- Each enabled button, including a busy button or toggle: 1 px solid v5 focus red, 3 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `false`) |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--density-control-height`
+- `--font-weight-regular`
+- `--mono`
+- `--v5-motion-motion-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`

@@ -533,6 +533,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-active`
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-control`
 - `--color-v5-danger`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
@@ -541,8 +542,12 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-icon`
 - `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-primary`
 - `--color-v5-primary-hover`
 - `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
 - `--color-v5-text`
 - `--density-control-height`
 - `--density-control-padding-x`
@@ -553,6 +558,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-busy-turn`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
 - `--v5-size-arc-size`
 - `--v5-size-control-height`
 - `--v5-size-control-icon-gap`
@@ -560,6 +566,8 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
+- `--wine-375`
+- `--wine-425`
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Field
 
@@ -700,6 +708,149 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-panel`
 - `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ToggleButton
+
+Theme 4.0.0 · Actions > Buttons
+
+[Documentation](https://j3w1.github.io/theme/components/j3togglebutton/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3ToggleButton } from "@j3w1/ui";
+
+const checked = ref(false);
+</script>
+
+<template>
+  <J3ToggleButton v-model="checked" label="Check" />
+</template>
+```
+
+## Keyboard
+
+Tab focuses the toggle. Enter toggles on press and Space on release. Disabled toggles are skipped. Loading keeps focus and blocks activation. Keyboard focus draws a 1 px solid ring 1 px outside the toggle or 3 px inside a group. A mouse press leaves no ring.
+
+## Accessibility
+
+Bind v-model to a boolean. The native button exposes aria-pressed and emits update:modelValue before click. Keep the name stable. The default slot replaces label. Give an icon-only toggle an aria-label. J3Button supplies the icon, size, loading arc and levels. The default secondary toggle is 24 px tall with 8 px sides and an 11.5 px label. Off uses a rose label on black with a line frame and the selected fill on hover and mouse press. On uses a bold heading label and a select fill and frame that darken on press. Disabled content stays at 38% under the pointer. Loading sets aria-busy and aria-disabled. Selection follows the provider and defaults to off.
+
+## Focus ring
+
+- The standalone toggle: 1 px solid v5 focus red, 1 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `false`) |
+| `icon` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | — |
+| `loading` | `boolean` | No | `false` |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+| `click` | `event: MouseEvent` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-primary`
+- `--color-v5-primary-hover`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-text`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--v5-size-hair`
+- `--wine-375`
+- `--wine-425`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ButtonGroup
+
+Theme 4.0.0 · Actions > Buttons
+
+[Documentation](https://j3w1.github.io/theme/components/j3buttongroup/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3ButtonGroup } from "@j3w1/ui";
+
+const page = ref(1);
+</script>
+
+<template>
+  <J3ButtonGroup label="Pages">
+    <J3Button :disabled="page === 1" @click="page--">Back</J3Button>
+    <J3Button @click="page++">Next</J3Button>
+  </J3ButtonGroup>
+  <output>Page {{ page }}</output>
+</template>
+```
+
+## Keyboard
+
+Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press.
+
+## Accessibility
+
+Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.
+
+## Focus ring
+
+- Each enabled button, including a busy button or toggle: 1 px solid v5 focus red, 3 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `false`) |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--density-control-height`
+- `--font-weight-regular`
+- `--mono`
+- `--v5-motion-motion-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
 
 # @j3w1/ui 5.0.0-alpha.0 — J3VirtualList
 

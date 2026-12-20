@@ -52,6 +52,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Button: 9 * 1024, // measured 7647 B, the row look included
   J3Field: 3 * 1024, // measured 2531 B
   J3Fieldset: 3 * 1024, // measured 2069 B
+  J3ToggleButton: 9 * 1024, // measured 8067 B
+  J3ButtonGroup: 3 * 1024, // measured 2054 B
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -283,6 +285,10 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
+      <J3ButtonGroup label="Review">
+        <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
+        <J3Button loading>Save</J3Button>
+      </J3ButtonGroup>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -335,6 +341,8 @@ createApp(App).use(J3w1UI).mount("#app");
 import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
+import type { J3ToggleButtonProps } from "@j3w1/ui";
+import type { J3ButtonGroupProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -384,6 +392,12 @@ export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
 export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
+export const toggleProps: J3ToggleButtonProps = { modelValue: true, icon: "save", variant: "secondary", label: "Check", selectable: false, disabled: false, loading: true };
+export const groupProps: J3ButtonGroupProps = { label: "History", selectable: "all" };
+// @ts-expect-error The pressed state is boolean.
+export const toggleText: J3ToggleButtonProps = { modelValue: "true" };
+// @ts-expect-error Groups take a text label.
+export const groupNumber: J3ButtonGroupProps = { label: 1 };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";

@@ -19,6 +19,8 @@ import { vJ3Scroll } from "./scroll";
 // C1 components: imports (C1 coordinator).
 import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3Field.vue";
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
+import J3ToggleButton, { type J3ToggleButtonProps } from "./components/J3ToggleButton.vue";
+import J3ButtonGroup, { type J3ButtonGroupProps } from "./components/J3ButtonGroup.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -27,6 +29,8 @@ export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3Scro
 // C1 components: one export statement each, with its types (C1 coordinator).
 export { J3Field, type J3FieldControl, type J3FieldProps };
 export { J3Fieldset, type J3FieldsetProps };
+export { J3ToggleButton, type J3ToggleButtonProps };
+export { J3ButtonGroup, type J3ButtonGroupProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -71,6 +75,8 @@ export const components: {
   // C1 components (C1 coordinator).
   readonly J3Field: typeof J3Field;
   readonly J3Fieldset: typeof J3Fieldset;
+  readonly J3ToggleButton: typeof J3ToggleButton;
+  readonly J3ButtonGroup: typeof J3ButtonGroup;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -92,6 +98,8 @@ export const components: {
   // C1 components (C1 coordinator).
   J3Field,
   J3Fieldset,
+  J3ToggleButton,
+  J3ButtonGroup,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -136,6 +144,8 @@ declare module "vue" {
     // C1 components (C1 coordinator).
     J3Field: typeof J3Field;
     J3Fieldset: typeof J3Fieldset;
+    J3ToggleButton: typeof J3ToggleButton;
+    J3ButtonGroup: typeof J3ButtonGroup;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
