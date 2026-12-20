@@ -1,0 +1,554 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import path from "node:path";
+import test from "node:test";
+import { promisify } from "node:util";
+import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
+import { buildDetailedRoutes } from "../site/lib/routes.mjs";
+import {
+  buildPageMap,
+  findPageMapEntry,
+  NO_V138_REFERENCE,
+  resolveRouteForV138Hash,
+  V138_COMPONENT_PAGE_IDS,
+  V138_DOC_PAGE_IDS,
+  V138_PAGE_IDS,
+  verifyPageMap,
+} from "../site/lib/page-map.mjs";
+import {
+  checkOpenAllowances,
+  evaluateLeakCheck,
+  formatPageCheckJson,
+  formatPageCheckMarkdown,
+  judgePageCaptures,
+  parsePageCheckArgs,
+  validatePageAllowList,
+} from "../site/lib/page-check.mjs";
+import { REFERENCE_SHA256, Refusal } from "../scripts/tooling/parity-lib.mjs";
+
+const execFileAsync = promisify(execFile);
+const PAGE_CHECK_BIN = path.join(repoRoot, "scripts/tooling/page-check.mjs");
+
+function sampleComputedValues(overrides = {}) {
+  return {
+    root: {
+      width: 92,
+      height: 24,
+      "padding-top": "0px",
+      "padding-right": "8px",
+      "padding-bottom": "0px",
+      "padding-left": "8px",
+      "border-top-width": "1px",
+      "border-top-style": "solid",
+      "border-top-color": "rgb(229, 57, 53)",
+      "outline-style": "none",
+      "outline-width": "0px",
+      "outline-color": "rgb(255, 255, 255)",
+      "outline-offset": "0px",
+      "font-family": '"Hack Nerd Font", monospace',
+      "font-face": "Hack Nerd Font",
+      "font-size": "11.5px",
+      "font-weight": "700",
+      "font-style": "normal",
+      "line-height": "22px",
+      color: "rgb(255, 240, 241)",
+      "background-color": "rgb(125, 19, 16)",
+      "background-image": "none",
+      "box-shadow": "none",
+      opacity: "1",
+      ...overrides,
+    },
+  };
+}
+
+test("page map covers every orderedRoute with verified v1.38 hashes and zero unmapped routes", async () => {
+  const { orderedRoutes } = await buildDetailedRoutes();
+  const pageMap = await buildPageMap();
+  const check = verifyPageMap(pageMap, { orderedRoutes });
+
+  assert.equal(check.ok, true, `Expected clean page map, got: ${JSON.stringify(check.errors)}`);
+  assert.equal(pageMap.referenceSha256, REFERENCE_SHA256);
+  assert.equal(pageMap.counts.total, orderedRoutes.length);
+  assert.equal(pageMap.counts.mapped, orderedRoutes.length);
+  assert.equal(pageMap.counts.noV138Reference, 0);
+  assert.deepEqual(pageMap.noV138Reference, []);
+  assert.deepEqual(NO_V138_REFERENCE, {});
+
+  // Confirmed in docs-site-v1.38.html (pages.js + topics.js + App.vue):
+  // 41 doc/index/app-theme pages + 153 components = 194 canonical v1.38 pages.
+  assert.equal(V138_DOC_PAGE_IDS.length, 41);
+  assert.equal(V138_COMPONENT_PAGE_IDS.length, 153);
+  assert.equal(V138_PAGE_IDS.size, 194);
+
+  for (const confirmedId of [
+    "home",
+    "introduction",
+    "playground",
+    "build-docs",
+    "changelog",
+    "app-themes",
+    "app-windows",
+    "app-telegram",
+    "app-orca",
+    "app-obsidian",
+    "app-ghostty",
+    "app-warp",
+    "app-claude-code",
+    "app-codex",
+    "app-chatgpt",
+  ]) {
+    const entry = findPageMapEntry(confirmedId, pageMap);
+    assert.ok(entry, `Expected ${confirmedId} in page map`);
+    assert.equal(entry.status, "mapped");
+    assert.equal(entry.v138Hash, confirmedId);
+    assert.equal(entry.v138Url, `docs-site-v1.38.html#${confirmedId}`);
+    assert.equal(entry.noV138Reason, null);
+  }
+
+  // Every route in orderedRoutes has a unique mapped entry.
+  const seenHashes = new Set();
+  for (const route of orderedRoutes) {
+    const entry = pageMap.byPath[route.path];
+    assert.ok(entry, `Missing page-map entry for ${route.path}`);
+    assert.equal(entry.id, route.id);
+    assert.equal(entry.status, "mapped");
+    assert.ok(V138_PAGE_IDS.has(entry.v138Hash), `${entry.v138Hash} not in V138_PAGE_IDS`);
+    assert.equal(seenHashes.has(entry.v138Hash), false, `Duplicate v138Hash ${entry.v138Hash}`);
+    seenHashes.add(entry.v138Hash);
+  }
+});
+
+test("page map handles explicit no-v1.38-reference routes (A47.2) and fails closed on undeclared unknown routes", async () => {
+  const { orderedRoutes } = await buildDetailedRoutes();
+  const extraRoute = {
+    ...orderedRoutes[0],
+    id: "future-guide",
+    kind: "doc",
+    path: "/future-guide/",
+    fullPath: "/theme/future-guide/",
+    url: "https://j3w1.github.io/theme/future-guide/",
+    title: "Future guide",
+  };
+
+  // Undeclared route with no v1.38 page must fail closed.
+  await assert.rejects(
+    () => buildPageMap({ orderedRoutes: [...orderedRoutes, extraRoute] }),
+    /no v1\.38 page/i,
+  );
+
+  // Explicitly listed in noV138Reference -> clean A47.2 entry.
+  const mapWithNoRef = await buildPageMap({
+    orderedRoutes: [...orderedRoutes, extraRoute],
+    noV138Reference: {
+      "future-guide": "New 5.0 guide with no v1.38 counterpart (A47.2)",
+    },
+  });
+  const check = verifyPageMap(mapWithNoRef, { orderedRoutes: [...orderedRoutes, extraRoute] });
+  assert.equal(check.ok, true, JSON.stringify(check.errors));
+  assert.equal(mapWithNoRef.counts.noV138Reference, 1);
+  assert.equal(mapWithNoRef.noV138Reference.length, 1);
+  const entry = mapWithNoRef.byId["future-guide"];
+  assert.equal(entry.status, "no-v138-reference");
+  assert.equal(entry.v138Hash, null);
+  assert.equal(entry.v138Url, null);
+  assert.match(entry.noV138Reason, /A47\.2/);
+
+  // Page compare skips no-v1.38-reference cleanly without faking a v1.38 pass.
+  const verdict = judgePageCaptures({
+    routeEntry: entry,
+    captures: [],
+    allow: [],
+    statesRun: ["page"],
+  });
+  assert.equal(verdict.pass, true);
+  assert.equal(verdict.skipped, true);
+  assert.equal(verdict.status, "no-v138-reference");
+});
+
+test("page map reuses D2-02 legacy-hash tables for section aliases and reverse hash lookup", async () => {
+  const pageMap = await buildPageMap();
+  const componentsExport = await readJson("exports/ui/components.json");
+  const routeIndex = {
+    base: "/theme/",
+    components: componentsExport.components.map((c) => c.id),
+  };
+
+  // Direct v1.38 page hash
+  assert.deepEqual(resolveRouteForV138Hash("#j3button", pageMap, { routeIndex }), {
+    route: pageMap.byId.j3button,
+    path: "/components/j3button/",
+    hash: "",
+    source: "v138-page",
+  });
+
+  // v1.38 page + renamed section alias via legacy-hash.mjs COMPONENT_SECTION_ALIASES
+  assert.deepEqual(resolveRouteForV138Hash("#j3button-do-and-dont", pageMap, { routeIndex }), {
+    route: pageMap.byId.j3button,
+    path: "/components/j3button/",
+    hash: "#usage",
+    source: "v138-section",
+  });
+
+  // v1.38 doc page + renamed section alias via PAGE_SECTION_ALIASES
+  assert.deepEqual(resolveRouteForV138Hash("#install-without-vue", pageMap, { routeIndex }), {
+    route: pageMap.byId.install,
+    path: "/install/",
+    hash: "#install-the-package",
+    source: "v138-section",
+  });
+
+  // 4.x legacy hub anchor delegated to resolveLegacyHash
+  assert.deepEqual(resolveRouteForV138Hash("#c-button--public-api", pageMap, { routeIndex }), {
+    route: pageMap.byId.j3button,
+    path: "/components/j3button/",
+    hash: "#api",
+    source: "legacy-hash",
+  });
+
+  // 4.x historical TOC anchor delegated to resolveLegacyHash
+  assert.deepEqual(resolveRouteForV138Hash("#for-agents", pageMap, { routeIndex }), {
+    route: pageMap.byId["use-with-agents"],
+    path: "/use-with-agents/",
+    hash: "#agent-prompt",
+    source: "legacy-hash",
+  });
+
+  // Reverse legacyHashes populated from legacy-hash.mjs tables
+  assert.ok(pageMap.byId["use-with-agents"].legacyHashes.includes("#for-agents"));
+  assert.ok(pageMap.byId.introduction.legacyHashes.includes("#d-identity"));
+  assert.equal(pageMap.byId.j3button.sectionAliases["do-and-dont"], "usage");
+});
+
+test("A61.1 structured allow validation enforces id, scope, ruling, removalTrigger and Job F open-issue check", () => {
+  const valid = validatePageAllowList([
+    {
+      id: "allow-intro-lead-height",
+      scope: "introduction page main line-height",
+      ruling: "A61 test ruling",
+      removalTrigger: "#375",
+      state: "page",
+      part: "main",
+      property: "line-height",
+      v138: "20px",
+      kit: "18px",
+    },
+    {
+      id: "allow-perm-rect",
+      scope: "fractional dpr height rounding",
+      ruling: "A59(a) permanent rounding",
+      removalTrigger: "permanent",
+      state: "page",
+      dpr: 1.25,
+      part: "main",
+      property: "height",
+      rectDelta: 0.5,
+    },
+  ]);
+
+  assert.equal(valid.entries.length, 2);
+  assert.equal(valid.p5Allow.length, 2);
+  assert.equal(valid.p5Allow[0].ruling, "A61 test ruling");
+
+  // Job F check: open trigger #375 blocks release; permanent passes.
+  const open = checkOpenAllowances(valid.entries, new Set([375]));
+  assert.equal(open.length, 1);
+  assert.equal(open[0].id, "allow-intro-lead-height");
+  assert.equal(checkOpenAllowances(valid.entries, new Set([999])).length, 0);
+
+  // Missing A61.1 required fields must be refused.
+  assert.throws(
+    () =>
+      validatePageAllowList([
+        {
+          scope: "missing id",
+          ruling: "A61",
+          removalTrigger: "permanent",
+          part: "main",
+          property: "color",
+          v138: "rgb(1, 1, 1)",
+          kit: "rgb(2, 2, 2)",
+        },
+      ]),
+    Refusal,
+  );
+  assert.throws(
+    () =>
+      validatePageAllowList([
+        {
+          id: "bad-trigger",
+          scope: "bad trigger",
+          ruling: "A61",
+          removalTrigger: "soon",
+          part: "main",
+          property: "color",
+          v138: "rgb(1, 1, 1)",
+          kit: "rgb(2, 2, 2)",
+        },
+      ]),
+    Refusal,
+  );
+  // Duplicate id must be refused.
+  assert.throws(
+    () =>
+      validatePageAllowList([
+        {
+          id: "dup",
+          scope: "one",
+          ruling: "A61",
+          removalTrigger: "permanent",
+          part: "main",
+          property: "color",
+          v138: "rgb(1, 1, 1)",
+          kit: "rgb(2, 2, 2)",
+        },
+        {
+          id: "dup",
+          scope: "two",
+          ruling: "A61",
+          removalTrigger: "permanent",
+          part: "h1",
+          property: "color",
+          v138: "rgb(1, 1, 1)",
+          kit: "rgb(2, 2, 2)",
+        },
+      ]),
+    Refusal,
+  );
+});
+
+test("judgePageCaptures enforces P5 rules (exact match, A48 raster-only, A55.1 scrollLayer, A59a rectDelta, stale allow)", async () => {
+  const pageMap = await buildPageMap();
+  const routeEntry = pageMap.byId.introduction;
+
+  // 1. Exact pass at DPR 1
+  const exact = judgePageCaptures({
+    routeEntry,
+    captures: [
+      {
+        state: "page",
+        profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+        differences: [],
+        rectDeltas: [],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+        pixels: { changed: 0, maxChannelDelta: 0, v138Size: "1440x900", kitSize: "1440x900" },
+      },
+    ],
+    allow: [],
+  });
+  assert.equal(exact.pass, true);
+  assert.equal(exact.captures[0].status, "pass");
+
+  // 2. Integer DPR pixel diff with empty allow MUST fail (no A48 on DPR 1)
+  const intFail = judgePageCaptures({
+    routeEntry,
+    captures: [
+      {
+        state: "page",
+        profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+        differences: [],
+        rectDeltas: [],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 2 },
+        pixels: { changed: 12, maxChannelDelta: 2, v138Size: "1440x900", kitSize: "1440x900" },
+      },
+    ],
+    allow: [],
+  });
+  assert.equal(intFail.pass, false);
+  assert.equal(intFail.captures[0].status, "FAIL");
+  assert.ok(intFail.diagnostics.length > 0);
+
+  // 3. Fractional DPR 1.25 with equal values/rects and <= 1% / <= 2000 px passes as A48 raster-only
+  const a48Pass = judgePageCaptures({
+    routeEntry,
+    captures: [
+      {
+        state: "page",
+        profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+        differences: [],
+        rectDeltas: [],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 4 },
+        pixels: { changed: 120, maxChannelDelta: 4, v138Size: "1800x1125", kitSize: "1800x1125" },
+      },
+    ],
+    allow: [],
+  });
+  assert.equal(a48Pass.pass, true);
+  assert.equal(a48Pass.captures[0].status, "raster-only");
+  assert.equal(a48Pass.rasterOnly.count, 1);
+
+  // 4. A55.1 scrollLayer lifts 2000 px cap while preserving 1% cap
+  const a55Pass = judgePageCaptures({
+    routeEntry,
+    captures: [
+      {
+        state: "page",
+        scrollLayer: true,
+        profile: { width: 1440, touch: false, dpr: 1.5, scale: 1 },
+        differences: [],
+        rectDeltas: [],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 6 },
+        pixels: { changed: 2500, maxChannelDelta: 6, v138Size: "2160x1350", kitSize: "2160x1350" },
+      },
+    ],
+    allow: [],
+  });
+  assert.equal(a55Pass.pass, true);
+  assert.equal(a55Pass.captures[0].status, "raster-only");
+
+  // 5. A59(a) declared exact rectDelta promotes fractional-DPR raster-only
+  const a59Pass = judgePageCaptures({
+    routeEntry,
+    captures: [
+      {
+        state: "page",
+        profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+        differences: [{ part: "main", property: "height", v138: 800, kit: 800.5 }],
+        rectDeltas: [{ part: "main", property: "height", v138: 800, kit: 800.5, delta: 0.5 }],
+        facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["main"], maxChannelDelta: 3 },
+        pixels: { changed: 40, maxChannelDelta: 3, v138Size: "1800x1125", kitSize: "1800x1125" },
+      },
+    ],
+    allow: [
+      {
+        id: "a59-main-height",
+        scope: "main height rounding at DPR 1.25",
+        ruling: "A59(a) fractional rounding",
+        removalTrigger: "permanent",
+        state: "page",
+        dpr: 1.25,
+        part: "main",
+        property: "height",
+        rectDelta: 0.5,
+      },
+    ],
+  });
+  assert.equal(a59Pass.pass, true);
+  assert.equal(a59Pass.captures[0].rectsAllowed, true);
+  assert.equal(a59Pass.captures[0].status, "raster-only");
+});
+
+test("A61 docs-CSS leak check reuses P5 compareValues, detects leaks, and tags placeholder chromeMode", () => {
+  const standalone = sampleComputedValues();
+  const cleanInPage = sampleComputedValues();
+
+  const cleanDocsChrome = evaluateLeakCheck({
+    componentId: "j3button",
+    route: "/components/j3button/",
+    state: "row-primary-rest",
+    standaloneValues: standalone,
+    sitePageValues: cleanInPage,
+    chromeMode: "docs-chrome",
+  });
+  assert.equal(cleanDocsChrome.ok, true);
+  assert.equal(cleanDocsChrome.gateEligible, true);
+  assert.equal(cleanDocsChrome.differences.length, 0);
+  assert.deepEqual(cleanDocsChrome.diagnostics, []);
+
+  // Placeholder chromeMode must NEVER be gateEligible even when values match.
+  const cleanPlaceholder = evaluateLeakCheck({
+    componentId: "j3button",
+    route: "/components/j3button/",
+    state: "row-primary-rest",
+    standaloneValues: standalone,
+    sitePageValues: cleanInPage,
+    chromeMode: "placeholder",
+  });
+  assert.equal(cleanPlaceholder.ok, true);
+  assert.equal(cleanPlaceholder.gateEligible, false);
+
+  // Docs CSS leaking padding and line-height into the component MUST fail with file-scoped diagnostics.
+  const leakedInPage = sampleComputedValues({
+    "padding-top": "4px",
+    "line-height": "26px",
+    "font-face": "system font (Arial)",
+  });
+  const leaked = evaluateLeakCheck({
+    componentId: "j3button",
+    route: "/components/j3button/",
+    state: "row-primary-rest",
+    standaloneValues: standalone,
+    sitePageValues: leakedInPage,
+    chromeMode: "docs-chrome",
+    file: "dist/components/j3button/index.html",
+  });
+  assert.equal(leaked.ok, false);
+  assert.equal(leaked.differences.length, 3);
+  assert.deepEqual(
+    leaked.differences.map((d) => [d.part, d.property, d.standalone, d.inPage]),
+    [
+      ["root", "padding-top", "0px", "4px"],
+      ["root", "font-face", "Hack Nerd Font", "system font (Arial)"],
+      ["root", "line-height", "22px", "26px"],
+    ],
+  );
+  assert.equal(leaked.diagnostics.length, 3);
+  assert.equal(leaked.diagnostics[0].file, "dist/components/j3button/index.html");
+  assert.equal(leaked.diagnostics[0].rule, "a61-docs-css-leak");
+});
+
+test("CLI argument parser and JSON/Markdown formatters enforce A52 contract", async () => {
+  assert.throws(() => parsePageCheckArgs(["--unknown"]), Refusal);
+  assert.throws(() => parsePageCheckArgs(["--mode", "bogus"]), Refusal);
+  assert.throws(() => parsePageCheckArgs(["--route", "/introduction/", "--route", "/home/"]), Refusal);
+  assert.throws(() => parsePageCheckArgs(["--mode", "page"]), Refusal); // missing --route
+
+  const parsed = parsePageCheckArgs([
+    "--mode", "both",
+    "--route", "/components/j3button/",
+    "--v138", "/tmp/v138.html",
+    "--out", "/tmp/out",
+    "--widths", "1440",
+    "--dpr", "1",
+    "--scale", "1",
+    "--json",
+  ]);
+  assert.equal(parsed.mode, "both");
+  assert.equal(parsed.route, "/components/j3button/");
+  assert.deepEqual(parsed.widths, [1440]);
+  assert.equal(parsed.asJson, true);
+
+  // CLI --list-map --json produces valid JSON covering all routes.
+  const { stdout } = await execFileAsync(process.execPath, [PAGE_CHECK_BIN, "--list-map", "--json"], {
+    cwd: repoRoot,
+  });
+  const mapOut = JSON.parse(stdout);
+  assert.equal(mapOut.ok, true);
+  assert.equal(mapOut.pageMap.counts.noV138Reference, 0);
+  assert.ok(mapOut.pageMap.counts.total >= 78);
+
+  // CLI refusal with --json ALWAYS emits valid JSON on stdout with exit code 2 (A52).
+  let failed;
+  try {
+    await execFileAsync(process.execPath, [PAGE_CHECK_BIN, "--mode", "page", "--json"], {
+      cwd: repoRoot,
+    });
+  } catch (err) {
+    failed = err;
+  }
+  assert.ok(failed, "Expected CLI refusal to fail");
+  assert.equal(failed.code, 2);
+  const errJson = JSON.parse(failed.stdout);
+  assert.equal(errJson.ok, false);
+  assert.ok(Array.isArray(errJson.diagnostics) && errJson.diagnostics.length === 1);
+  assert.equal(errJson.diagnostics[0].rule, "refusal");
+
+  // Formatters produce valid JSON and non-empty Markdown.
+  const report = {
+    ok: true,
+    mode: "page",
+    route: "/introduction/",
+    v138Hash: "introduction",
+    chromeMode: "placeholder",
+    diagnostics: [],
+    pageCompare: {
+      pass: true,
+      skipped: false,
+      status: "pass",
+      problems: [],
+      captures: [],
+    },
+    leakCheck: null,
+  };
+  assert.deepEqual(JSON.parse(formatPageCheckJson(report)), report);
+  assert.match(formatPageCheckMarkdown(report), /Page check: \/introduction\//);
+});
