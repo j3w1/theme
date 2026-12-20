@@ -1,0 +1,42 @@
+import { createApp, h, ref } from "vue";
+import J3w1UI, { J3CopyButton, J3Provider } from "../../src/index";
+
+document.getElementById("app")?.setAttribute("hidden", "");
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "copies";
+const standalone = () => h(J3Provider, { style: "padding:16px" }, () =>
+  [false, true].flatMap(showLabel => [undefined, "copied", "error", "disabled"].map(state =>
+    h("div", { style: "padding:8px" }, h(J3CopyButton, {
+      id: (showLabel ? "label-" : "icon-") + (state ?? "rest"),
+      text: showLabel ? "# Page" : "var(--color-action-bg)",
+      label: showLabel ? "Copy page as Markdown" : "Copy token", showLabel,
+      disabled: state === "disabled", state: state === "copied" || state === "error" ? state : undefined,
+    })),
+  )),
+);
+
+const scenario = new URLSearchParams(location.search).get("copy");
+if (scenario === "reduce") {
+  createApp(() => [h(J3CopyButton, { state: "copied" }), h(J3CopyButton, { state: "error" })])
+    .use(J3w1UI, { motion: "reduce" }).mount(target);
+} else if (scenario === "field") {
+  createApp(() => h(J3Provider, null, () => h(J3CopyButton, { value: "pnpm test" }))).mount(target);
+} else if (scenario === "dialog" || scenario === "popover") {
+  const mounted = ref(true);
+  const overlay = (id: string, dialog: boolean, children: ReturnType<typeof h>[]) =>
+    h(dialog ? "dialog" : "div", { id, popover: dialog ? undefined : "manual" }, children);
+  createApp(() => overlay("outer", scenario === "popover", [
+    h(J3CopyButton, { text: "outside" }),
+    ...(mounted.value ? [overlay("inner", scenario === "dialog", [
+      h(J3CopyButton, { text: "inside" }),
+      h("button", { id: "remove", onClick: () => { mounted.value = false; } }, "Remove overlay"),
+    ])] : []),
+  ])).mount(target);
+  for (const id of ["outer", "inner"]) {
+    const el = document.getElementById(id)!;
+    if (el instanceof HTMLDialogElement) el.showModal();
+    else el.showPopover();
+  }
+} else {
+  createApp(standalone).mount(target);
+}

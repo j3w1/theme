@@ -31,6 +31,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ButtonGroup",
+      "id": "j3buttongroup",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Checkbox",
       "id": "j3checkbox",
       "import": "@j3w1/ui"
@@ -43,6 +48,11 @@
     {
       "name": "J3Cluster",
       "id": "j3cluster",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3CopyButton",
+      "id": "j3copybutton",
       "import": "@j3w1/ui"
     },
     {
@@ -171,6 +181,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Splitter",
+      "id": "j3splitter",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Stack",
       "id": "j3stack",
       "import": "@j3w1/ui"
@@ -198,6 +213,11 @@
     {
       "name": "J3Thumbnail",
       "id": "j3thumbnail",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3ToggleButton",
+      "id": "j3togglebutton",
       "import": "@j3w1/ui"
     },
     {
@@ -1157,6 +1177,8 @@
     "j3-button--secondary",
     "j3-button--tertiary",
     "j3-button-arc",
+    "j3-button-group",
+    "j3-button-label",
     "j3-change-arrow",
     "j3-change-arrow--flat",
     "j3-change-pill",
@@ -1181,6 +1203,14 @@
     "j3-chip--warn",
     "j3-chip-remove",
     "j3-cluster",
+    "j3-copy-button",
+    "j3-copy-button--copied",
+    "j3-copy-button--error",
+    "j3-copy-button--field",
+    "j3-copy-button--icon",
+    "j3-copy-button--result",
+    "j3-copy-button-label",
+    "j3-copy-button-live",
     "j3-currency-coin",
     "j3-currency-coin--pair",
     "j3-currency-coin-mark",
@@ -1399,6 +1429,11 @@
     "j3-skeleton-avatar",
     "j3-skeleton-line",
     "j3-skeleton-lines",
+    "j3-splitter",
+    "j3-splitter--stack",
+    "j3-splitter-handle",
+    "j3-splitter-handle--dragging",
+    "j3-splitter-pane",
     "j3-stack",
     "j3-status",
     "j3-status--boxed",
@@ -1473,6 +1508,8 @@
     "j3-thumbnail--contain",
     "j3-thumbnail--fallback",
     "j3-thumbnail-image",
+    "j3-toggle-button",
+    "j3-toggle-label",
     "j3-tooltip",
     "j3-tooltip-tip",
     "j3-virtual-list",

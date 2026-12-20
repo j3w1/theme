@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 41,
+    "shippedComponents": 45,
     "pages": 41,
     "total": 194
   },
@@ -469,9 +469,9 @@
         "j3splitbutton"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3buttongroup/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3buttongroup.md"
     },
     {
       "id": "j3callout",
@@ -906,9 +906,9 @@
         "j3splitbutton"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3copybutton/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3copybutton.md"
     },
     {
       "id": "j3currencycoin",
@@ -3405,9 +3405,9 @@
         "j3pageheader"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3splitter/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3splitter.md"
     },
     {
       "id": "j3stack",
@@ -3969,9 +3969,9 @@
         "j3splitbutton"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3togglebutton/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3togglebutton.md"
     },
     {
       "id": "j3toolbar",
