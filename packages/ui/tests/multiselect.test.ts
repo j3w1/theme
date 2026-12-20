@@ -122,10 +122,10 @@ it("uses the compact chip height as a minimum so scaled lines can grow", () => {
   wrapper.unmount();
 });
 
-it("keeps the chip's line box at v1.38's 16 px floor and grows it with the font (A81)", () => {
+it("keeps v1.38's chip line box, capped at the 16 px content box, and grows it with the font (A81)", () => {
   // jsdom cannot compute max(), so read the chip rule itself.
   const chip = readUiStyles().match(/\.j3-multiselect \.j3-multiselect-chips > \.j3-chip \{[^}]*\}/)?.[0] ?? "";
-  expect(chip).toMatch(/line-height:\s*max\(1em,\s*16px\);/);
+  expect(chip).toMatch(/line-height:\s*max\(1em,\s*min\(0\.9999998125rem,\s*16px\)\);/);
   expect(chip).toMatch(/min-height:\s*18px;/);
 });
 
@@ -207,6 +207,11 @@ it("uses scalable text for the multi trigger, chips and list", () => {
   const blocks = readUiStyles().match(/[^{}]*\.j3-multiselect[^{}]*\{[^{}]*\}/g) ?? [];
   const text = blocks.flatMap(rule => rule.match(/\b(?:font(?:-size)?|line-height)\s*:[^;}]+/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
-  // A81: px only as a floor inside max() with an em or rem.
-  for (const declaration of text) expect(declaration.replace(/max\(\s*[\d.]+r?em\s*,\s*\d+px\s*\)/g, "")).not.toMatch(/\dpx/);
+  // A81: a px value in line-height is allowed only as the fixed content-box cap inside min(),
+  // and that min() must sit inside max() with an em; every other line-height is unitless, em or rem.
+  const capped = /^line-height:\s*max\(\s*[\d.]+em\s*,\s*min\(\s*[\d.]+r?em\s*,\s*\d+px\s*\)\s*\)$/;
+  for (const declaration of text) {
+    if (capped.test(declaration.trim())) continue;
+    expect(declaration).not.toMatch(/\dpx/);
+  }
 });
