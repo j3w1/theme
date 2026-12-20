@@ -914,16 +914,34 @@
     line-height: calc(1.384615rem * 0.8125);
   }
   .j3-page-header:has(> .j3-page-header-text > h2) { position: relative; padding-bottom: var(--v5-size-space-8); }
-  /* The level 2 title line (D-058, A29): full width at the bottom, one device pixel via --hair. */
+  /* The level 2 title line (D-058): full width at the bottom, one device pixel. As v1.38 draws it (foundations.css:47-62),
+     a 1 px box scaled from the bottom, at every A29 step (v1.38 scales only at 2 and 3 dppx). A box of height --hair
+     instead paints two device rows when it falls between them. */
   .j3-page-header:has(> .j3-page-header-text > h2)::after {
     content: "";
     position: absolute;
     right: 0;
     bottom: 0;
     left: 0;
-    height: var(--hair);
+    height: 1px;
     background: var(--color-v5-title-line);
     pointer-events: none;
+    transform-origin: center bottom;
+  }
+  @media (min-resolution: 1.25dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(calc(1 / 1.25)); }
+  }
+  @media (min-resolution: 1.5dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(calc(1 / 1.5)); }
+  }
+  @media (min-resolution: 1.75dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(calc(1 / 1.75)); }
+  }
+  @media (min-resolution: 2dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(0.5); }
+  }
+  @media (min-resolution: 3dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(0.3334); }
   }
   .j3-page-header > .j3-page-header-text:has(> h2) { flex: 1 1 auto; min-width: 0; }
   .j3-page-header :is(h1, h2, h3, h4).j3-page-header-title {

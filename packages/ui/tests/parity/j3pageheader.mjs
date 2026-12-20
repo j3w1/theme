@@ -12,9 +12,9 @@
 // actions box (the last child) and its button.
 const live = '#example .example-frame > .usage-spec > .j3-page-head';
 const kit = "#parity-page-header";
-const A23_1 = "A23.1: docs page .j3-prose h2 8 px padding-bottom leak and prose h2::after line";
+const A23_1 = "A23.1: the docs page wraps the specimen in .j3-prose, whose h2 rule adds 8 px padding-bottom to its title (Chromium: h2 padding-bottom 8px, h2::after content none), so the title box and the header are 8 px taller (removal trigger: the parity tool renders the specimen outside the docs prose wrapper)";
 const A23_2 = "A23.2: v1.38 count badge \"8\" narrows title by 23-31 px (removal trigger: J3Badge C3-01 #241)";
-const A23_PIXELS = "A23.1 + A23.2: docs page prose h2 padding leak and prose h2::after line (A23.1) and count badge \"8\" (A23.2, removal trigger: J3Badge C3-01 #241)";
+const A23_PIXELS = "A23.1 + A23.2: the docs page prose h2 8 px padding-bottom (A23.1, removal trigger: the parity tool renders the specimen outside the docs prose wrapper) and the count badge \"8\" (A23.2, removal trigger: J3Badge C3-01 #241)";
 
 export default {
   id: "j3pageheader",
@@ -47,7 +47,7 @@ export default {
   // entry that matches nothing fails the run.
   allow: [
     // A23.1: v1.38's docs article wraps every specimen in .j3-prose, whose :is(.j3-prose h2, ...) rule leaks 8 px
-    // padding-bottom (and prose h2::after) onto the specimen's h2; the kit's 0 px padding-bottom is right.
+    // padding-bottom onto the specimen's h2 (its ::after is content none there); the kit's 0 px padding-bottom is right.
     { ruling: A23_1, state: "rest", part: "title", property: "padding-bottom", v138: "8px", kit: "0px" },
     { ruling: A23_1, state: "rest", scale: 0.8, part: "title", property: "height", v138: 26.71875, kit: 18.71875 },
     { ruling: A23_1, state: "rest", scale: 1, part: "title", property: "height", v138: 31.390625, kit: 23.390625 },

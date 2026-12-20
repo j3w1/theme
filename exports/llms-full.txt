@@ -1324,7 +1324,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-title-line`
 - `--density-row-height`
 - `--font-weight-bold`
-- `--hair`
 - `--v5-size-gap`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
