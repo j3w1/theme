@@ -109,9 +109,11 @@ Warp-only selection on `linux-ports`. Empty shards and shards with zero
 passes fail. The file partition test compares full coverage to the root glob.
 `pnpm test` still runs the complete root suite.
 
-Run `pnpm run test:all` for the active Linux suites. The four native runner
-jobs require `windows-latest`. Local runs can skip platform-specific tests
-or tests requiring PowerShell. Check the reported skip counts.
+`pnpm run test:all` stays the whole-suite command for the active Linux suites,
+run by hosted CI or `workflow_dispatch` (do not run `test:all` or parallel
+Playwright suites locally; see `AGENTS.md`). The four native runner jobs
+require `windows-latest`. Local unit runs can skip platform-specific tests or
+tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 

@@ -57,20 +57,35 @@ ports. `release-gate` is the required check. Inspect the CI plan before you push
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
 
-Run the v5 checks locally: `pnpm run generate` (after any source change;
-`pnpm run check` only reports drift), `pnpm run validate`, `pnpm run check`,
-`pnpm test`, `pnpm --filter @j3w1/ui build`, `pnpm --filter @j3w1/ui typecheck`,
-`pnpm --filter @j3w1/ui test`, `pnpm run ui:pack`, `pnpm run ui:proof`,
-`pnpm run test:browser:ui` (port `PW_UI_PORT`, default 4179), and
-`pnpm run test:browser:ports`.
+Heavy tests run on GitHub; run only the quick checks locally (owner decision,
+card `oq-43c4a5d4`, Telegram update 250261403):
 
-`pnpm run test:all` runs every retained suite that can execute on Linux on v5
-(source validation, drift check, `@j3w1/ui` build/typecheck/unit tests, root
-unit and port tests including the density contract, package pack + clean-install
-proof, and the `@j3w1/ui` and site-independent Windows port Playwright suites);
-the 4 `windows-*` jobs run on `windows-latest` in CI. The old 4.0 Astro site
-build, `tests/dist/*.test.js`, and site-dependent `tests/browser/` specs are
-explicitly deferred until Job 4 replaces the site (`docs/ci.md`).
+1. **Locally (quick checks only):** `pnpm run generate` (after any source
+   change; `pnpm run check` only reports drift), `pnpm run validate`,
+   `pnpm run check`, `pnpm test` (unit), `pnpm --filter @j3w1/ui build`,
+   `pnpm --filter @j3w1/ui typecheck`, `pnpm --filter @j3w1/ui test` (and
+   `npm run build && npm run test:dist` plus one `test:smoke` where applicable).
+   **No local `test:all`, no parallel Playwright or parity runs.**
+2. **Hosted (full suite):** the full browser suite (`test:browser:ui`,
+   `test:browser:ports`, `ui:pack` + `ui:proof`, and Windows jobs) runs hosted
+   on the pull request (CI selection) or by `workflow_dispatch` on the branch
+   when the change needs the whole matrix. A job is done only when the hosted
+   run (`release-gate`) is green on the exact head.
+3. **Local browser debugging:** run a local browser test only to debug one
+   failing spec, niced and with one worker (`nice -n 10 ... --workers=1`).
+4. **Unrelated hosted failures:** on a hosted failure in code the change does
+   not touch, re-run the failed jobs once; a second failure means diagnose. No
+   gate, tolerance or test is weakened, and the evidence rules in "Execution
+   evidence" are unchanged.
+
+`pnpm run test:all` (`npm run test:all`) stays the whole-suite command, run by
+hosted CI or `workflow_dispatch` (covering source validation, drift check,
+`@j3w1/ui` build/typecheck/unit tests, root unit and port tests including the
+density contract, package pack + clean-install proof, and the `@j3w1/ui` and
+site-independent Windows port Playwright suites; the 4 `windows-*` jobs run on
+`windows-latest` in CI). The old 4.0 Astro site build, `tests/dist/*.test.js`,
+and site-dependent `tests/browser/` specs are explicitly deferred until Job 4
+replaces the site (`docs/ci.md`).
 
 On v5, the active Playwright suites (`test:browser:ui` and `test:browser:ports`)
 use the `list` reporter and do not write `test-results/evidence.json` while the
@@ -149,11 +164,12 @@ This summarises the rules above and in `README.md`; it adds none.
   request, delivered as a Pod objective with `pod deliver`. Theme 5.0 work
   targets `v5`.
 - The CI pipeline and deferred 4.0 site suites are documented in `docs/ci.md`
-  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). Run
-  `pnpm run test:all` before you push. `release-gate`
-  on the exact head is the required check. Active v5 Playwright runs do not
-  write `test-results/evidence.json` while the 4.0 site-wide suite is deferred
-  until Job 4.
+  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). Run quick checks locally
+  before you push; heavy browser suites and `pnpm run test:all` run hosted on
+  GitHub (PR selection or `workflow_dispatch`). `release-gate` on the exact
+  head is the required check. Active v5 Playwright runs do not write
+  `test-results/evidence.json` while the 4.0 site-wide suite is deferred until
+  Job 4.
 - A merge takes the exact reviewed candidate, a green `release-gate` on that
   head, and any live acceptance the objective's criteria name.
 - Releases are tags. `theme.json` records the release and its commit, and
