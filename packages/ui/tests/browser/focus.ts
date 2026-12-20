@@ -9,6 +9,8 @@ import { J3Checkbox, J3Switch } from "../../src/index";
 import { J3RadioGroup, J3Segmented } from "../../src/index";
 import { J3FileInput } from "../../src/index";
 import { J3CopyButton } from "../../src/index";
+import { J3ToggleButton } from "../../src/index";
+import { J3ButtonGroup } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Splitter } from "../../src/index";
@@ -61,6 +63,10 @@ createApp(() => [
   box("J3Segmented", h(J3Segmented, { label: "View", modelValue: "New", items: ["All", "New", { label: "Changed", disabled: true }] })),
   box("J3FileInput", h(J3FileInput, { label: "Attachment", modelValue: [new File([], "release-notes-for-the-current-version.txt")], "onUpdate:modelValue": () => {} })),
   box("J3CopyButton", h(J3CopyButton, { value: "Copy a long command ".repeat(8), label: "Copy command" })),
+  box("J3ToggleButton", h(J3ToggleButton, { label: "Check" })),
+  box("J3ButtonGroup", h(J3ButtonGroup, { label: "History" }, () => [
+    h(J3Button, null, () => "Back"), h(J3Button, { disabled: true }, () => "Next"),
+  ])),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
