@@ -527,7 +527,10 @@ async function run(argv) {
     for (const profile of profiles(options)) {
       for (const name of stateNames) {
         const state = component.states[name];
-        const capture = { state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 } };
+        const capture = {
+          state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
+          ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
+        };
         captures.push(capture);
         try {
           const v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile });

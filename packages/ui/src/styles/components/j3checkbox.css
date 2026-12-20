@@ -1,0 +1,87 @@
+/* J3Checkbox: one independent choice on a 24 px row (the field look and choices rules). A 16 px square box in a 1 px
+   control-red frame on the canvas, 8 px before the 12 px label; checked and mixed fill it primary with a 2 px bright
+   tick or bar that grows in; invalid turns the label danger and the box active-framed on the track fill with a 2 px
+   soft active halo that pulses once to 4 px accent as it appears (the submit pulse; never under reduced motion); the
+   × error line sits 4 px under the row. Disabled fades the row to 38 % with a disabled-border frame and no fill, and
+   keeps that look under the pointer. Keyboard focus draws the 1 px focus ring 1 px around the row, never after a mouse
+   press. Values are v1.38's final computed cascade (the v1.38 fields source, J3Checkbox), measured in Chromium. */
+@layer j3.components {
+  .j3-checkbox {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    width: fit-content;
+    min-width: 0;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / 1.1249996875rem var(--v5-type-mono);
+  }
+  .j3-checkbox > .j3-checkbox-control {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-4) 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.7500000625rem;
+    line-height: 1.1249996875rem;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-checkbox > .j3-checkbox-control:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 1px;
+  }
+  .j3-checkbox .j3-checkbox-box {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-bright);
+  }
+  .j3-checkbox .j3-checkbox-box > svg {
+    display: block;
+    vertical-align: middle;
+    animation: j3-checkbox-mark var(--v5-motion-quick) var(--v5-motion-motion-ease);
+  }
+  .j3-checkbox [aria-checked="true"] > .j3-checkbox-box,
+  .j3-checkbox [aria-checked="mixed"] > .j3-checkbox-box { background: var(--color-v5-primary); }
+  .j3-checkbox > .j3-checkbox-control[aria-invalid="true"] { color: var(--color-v5-danger); }
+  .j3-checkbox [aria-invalid="true"] > .j3-checkbox-box {
+    border-color: var(--color-v5-active);
+    background: var(--color-v5-track);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-v5-active) 25%, transparent);
+    animation: j3-checkbox-halo var(--v5-motion-slow) ease-out;
+  }
+  .j3-checkbox > .j3-checkbox-control:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-checkbox > .j3-checkbox-control:disabled > .j3-checkbox-box {
+    border-color: var(--color-v5-disabled-border);
+    background: transparent;
+  }
+  .j3-checkbox > .j3-checkbox-error { display: block; margin: 0; color: var(--color-v5-danger); }
+  @keyframes j3-checkbox-mark { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+  @keyframes j3-checkbox-halo { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-v5-accent) 40%, transparent); } }
+  /* The same selectors as the rules they cancel, so they win on specificity as well as order. */
+  @media (prefers-reduced-motion: reduce) {
+    .j3-checkbox [aria-invalid="true"] > .j3-checkbox-box,
+    .j3-checkbox .j3-checkbox-box > svg { animation: none; }
+  }
+  [data-j3-motion="reduce"] .j3-checkbox .j3-checkbox-box,
+  [data-j3-motion="reduce"] .j3-checkbox .j3-checkbox-box > svg { animation: none; }
+}

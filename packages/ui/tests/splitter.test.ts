@@ -226,7 +226,7 @@ it("server-renders and hydrates without mismatches", async () => {
 const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
 
 it("J3Splitter keeps D-061's exact rem product line height, fixed 1 px lines (A29) and P5 parity inputs", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = repoFile("packages/ui/src/styles/components/j3splitter.css");
   const from = css.indexOf("/* J3Splitter:");
   expect(from).toBeGreaterThan(-1);
   const to = css.indexOf("\n}\n", from);
