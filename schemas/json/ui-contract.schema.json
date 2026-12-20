@@ -207,6 +207,68 @@
             "pattern": "^--[a-z0-9-]+$"
           }
         },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "usage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "onPhones": {
+          "type": "string",
+          "minLength": 1
+        },
+        "doAndDont": {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "dont": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "do",
+            "dont"
+          ],
+          "additionalProperties": false
+        },
+        "states": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        },
+        "change": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "keyboard": {
           "type": "string",
           "minLength": 1
@@ -234,6 +296,13 @@
         "events",
         "methods",
         "tokens",
+        "purpose",
+        "usage",
+        "onPhones",
+        "doAndDont",
+        "states",
+        "related",
+        "change",
         "keyboard",
         "accessibility",
         "docsUrl",

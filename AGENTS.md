@@ -10,7 +10,7 @@ detail on `/components/<id>/`, and `/reference/contrast/` and
 <!-- ui-rules:start -->
 ## @j3w1/ui 5.0.0-alpha.0 reuse rules
 
-Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
+Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
 Read the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`.
 <!-- ui-rules:end -->
@@ -66,12 +66,17 @@ card `oq-43c4a5d4`, Telegram update 250261403):
    `pnpm --filter @j3w1/ui typecheck`, `pnpm --filter @j3w1/ui test` (and
    `npm run build && npm run test:dist` plus one `test:smoke` where applicable).
    **No local `test:all`, no parallel Playwright or parity runs.**
-2. **Hosted (full suite):** the full browser suite (`test:browser:ui`,
+2. **Hosted (full suite & parity):** the full browser suite (`test:browser:ui`,
    `test:browser:ports`, `ui:pack` + `ui:proof`, and Windows jobs) runs hosted
    on the pull request (CI selection) or by `workflow_dispatch` on the branch
    when the change needs the whole matrix. A job is done only when the hosted
    gate (`release-gate` on pull requests, `release-gate (non-PR)` on
-   `workflow_dispatch` / push runs) is green on the exact head.
+   `workflow_dispatch` / push runs) is green on the exact head. Run the P5
+   v1.38 parity matrix hosted via `.github/workflows/parity.yml`
+   (`workflow_dispatch`, inputs `components`, `ref`, `scales`; never
+   a required gate) and download its artifacts (`parity-report.json`,
+   `summary.json`, per-capture `diff.png`, `allowances.json`) with
+   `gh run download` instead of running parity locally.
 3. **Local browser debugging:** run a local browser test only to debug one
    failing spec, niced and with one worker (`nice -n 10 ... --workers=1`).
 4. **Unrelated hosted failures:** on a hosted failure in code the change does

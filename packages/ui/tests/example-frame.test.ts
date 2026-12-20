@@ -200,6 +200,44 @@ describe("J3ExampleFrame", () => {
     expect(expandedHtml).not.toMatch(/class="j3-example-frame-code"[^>]*display:\s*none/);
   });
 
+  it("accepts real href/path playground URLs, rejects unsafe schemes, and forwards J3Code tabs/fold/copy props", async () => {
+    const withPath = mount(J3ExampleFrame, {
+      props: {
+        playground: "/theme/playground/?pick=j3button",
+        expanded: true,
+        tabs: [
+          { label: "Script", lang: "ts", text: "const ok = true;" },
+          { label: "Template", lang: "vue", text: "<J3Button>Save</J3Button>" },
+        ],
+        lineNumbers: true,
+        copyable: true,
+      },
+    });
+    expect(withPath.find("a.j3-example-frame-link").attributes("href")).toBe("/theme/playground/?pick=j3button");
+    expect(withPath.findAll('[role="tab"]').map((t) => t.text())).toEqual(["Script", "Template"]);
+    expect(withPath.find(".j3-copy-button").exists()).toBe(true);
+    const noCopy = mount(J3ExampleFrame, { props: { code: SAMPLE_CODE, copyable: false, expanded: true } });
+    expect(noCopy.find(".j3-copy-button").exists()).toBe(false);
+
+    const withRelative = mount(J3ExampleFrame, {
+      props: { playground: "./playground/?pick=j3code", code: SAMPLE_CODE },
+    });
+    expect(withRelative.find("a.j3-example-frame-link").attributes("href")).toBe("./playground/?pick=j3code");
+
+    const withUnsafe = mount(J3ExampleFrame, {
+      props: { playground: "javascript:alert(1)", code: SAMPLE_CODE },
+    });
+    expect(withUnsafe.find("a.j3-example-frame-link").exists()).toBe(false);
+
+    const longSource = Array.from({ length: 24 }, (_, i) => `const line${i + 1} = ${i + 1};`).join("\n");
+    const folded = mount(J3ExampleFrame, {
+      props: { code: longSource, lang: "ts", expanded: true },
+    });
+    expect(folded.find(".j3-code--folded").exists()).toBe(true);
+    await folded.find("button.j3-code-expand").trigger("click");
+    expect(folded.find('button[aria-label="Full screen"]').exists()).toBe(true);
+  });
+
   it("exports J3ExampleFrame from @j3w1/ui/docs only and keeps it out of @j3w1/ui main entry", () => {
     expect("J3ExampleFrame" in mainEntry).toBe(false);
 

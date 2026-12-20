@@ -1,5 +1,6 @@
 /* J3Code: framed code blocks and inline copyable code chips (RULEBOOK §6, §7) with lazy Shiki
-   CSS-variable syntax bindings mapped onto approved v5 syntax roles and D-061 rem products. */
+   CSS-variable syntax bindings mapped onto approved v5 syntax roles (plus approved general-purpose
+   sky/green/danger/gold roles for Shiki link and diff scopes) and D-061 rem products. */
 @layer j3.components {
   .j3-code {
     --j3-code-background: transparent;
@@ -180,7 +181,7 @@
     color: var(--color-v5-heading);
   }
 
-  .j3-code .j3-code-bar .j3-button:focus-visible {
+  .j3-code .j3-code-actions .j3-button:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -3px;
   }
@@ -229,6 +230,12 @@
     font: inherit;
     color: inherit;
     white-space: pre;
+    outline: 0;
+  }
+
+  .j3-code pre[tabindex="0"]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
   }
 
   .j3-code pre > code {
@@ -327,6 +334,7 @@
     overflow: visible;
   }
 
+  dialog.j3-code.j3-code--wide:not([open]),
   dialog.j3-code:not([open]) {
     display: none;
   }
@@ -533,7 +541,8 @@
 
   @media (forced-colors: active) {
     .j3-code .j3-code-tab:focus-visible,
-    .j3-code .j3-code-bar .j3-button:focus-visible,
+    .j3-code .j3-code-actions .j3-button:focus-visible,
+    .j3-code pre[tabindex="0"]:focus-visible,
     code.j3-code.j3-code--inline[data-copy-chip]:focus-visible {
       outline-color: Highlight;
     }

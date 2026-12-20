@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3copybutton/)
 
+Copy a value with one action.
+
 ## Example
 
 ```vue
@@ -19,6 +21,34 @@ defineProps<{ markdown: string }>();
   <J3CopyButton value="pnpm run build" label="Copy build command" />
 </template>
 ```
+
+## Usage
+
+Pass value to show the code and its button in one field. Use text for a standalone action. Only the icon changes when the clipboard responds.
+
+### Do and don't
+
+- Do: Always provide a specific accessible label (“Copy SHA-256”) and confirm with ✓ + live region.
+- Don't: Don’t leave the button unlabelled or silently swallow clipboard failures without selecting fallback text.
+
+### On phones
+
+Tap once to copy. The glyph confirms the result without changing the label.
+
+## States
+
+- Icon-only · rest
+- Icon-only · hover
+- Icon-only · keyboard focus
+- Icon-only · copied
+- Icon-only · failed
+- Icon-only · disabled (38%)
+- Labelled · rest
+- Labelled · hover
+- Labelled · keyboard focus
+- Labelled · copied (no tooltip)
+- Labelled · failed
+- Labelled · disabled (38%)
 
 ## Keyboard
 
@@ -66,7 +96,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--font-weight-regular`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-hair`
 - `--v5-size-space-6`
 - `--v5-type-font-panel`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- J3IconButton
+- J3SplitButton

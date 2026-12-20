@@ -70,7 +70,7 @@ test("J3Code matches v5 token styles for block rest, tabs, folding, wrap, fullsc
   await expect(wrapBtn).toHaveAttribute("aria-pressed", "true");
   await expect(shortBlock).toHaveClass(/j3-code--wrapped/);
 
-  // Fullscreen native dialog opens via showModal and restores focus on Escape.
+  // Fullscreen native dialog opens via showModal, preserves real overflow scroll across native close, and restores focus.
   const screenBtn = shortBlock.locator(".j3-code-screen");
   await screenBtn.click();
   const dialog = page.locator("dialog#code-short[open]");
@@ -79,6 +79,38 @@ test("J3Code matches v5 token styles for block rest, tabs, folding, wrap, fullsc
   await page.keyboard.press("Escape");
   await expect(page.locator("div#code-short")).toBeVisible();
   await expect(page.locator("div#code-short .j3-code-screen")).toBeFocused();
+
+  // Real overflow scroll position survives native dialog.close() (even though display:none zeroes DOM scroll before close fires).
+  const overflowBlock = root.locator("#code-folded");
+  await overflowBlock.locator(".j3-code-screen").click();
+  const wideDialog = page.locator("dialog#code-folded[open]");
+  await expect(wideDialog).toBeVisible();
+  await page.setViewportSize({ width: 412, height: 320 });
+  const scrollAfterClose = await wideDialog.evaluate(async (dlg) => {
+    const vp = dlg.querySelector(".j3-code-scroll > .j3-scroll-area-viewport");
+    if (!vp) return null;
+    vp.scrollLeft = 12;
+    vp.dispatchEvent(new Event("scroll"));
+    // Advance scrollLeft and close natively WITHOUT pre-dispatching a scroll event (a5.3 race guard).
+    vp.scrollLeft = 40;
+    const recordedLeft = vp.scrollLeft;
+    dlg.close();
+    await new Promise((r) => setTimeout(r, 40));
+    return { recordedLeft, restoredLeft: vp.scrollLeft };
+  });
+  expect(scrollAfterClose).not.toBeNull();
+  expect(scrollAfterClose.recordedLeft).toBeGreaterThan(0);
+  expect(scrollAfterClose.restoredLeft).toBe(scrollAfterClose.recordedLeft);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // Short tabbed panel takes tabindex="0" and receives keyboard Tab focus; overflowing code hands the stop to the viewport.
+  const shortTabPanel = block.locator('pre[role="tabpanel"]');
+  await expect(shortTabPanel).toHaveAttribute("tabindex", "0");
+  await block.locator(".j3-copy-button button").focus();
+  await page.keyboard.press("Tab");
+  await expect(shortTabPanel).toBeFocused();
+  await expect(overflowBlock.locator(".j3-code-scroll > .j3-scroll-area-viewport")).toHaveAttribute("tabindex", "0");
+  await expect(overflowBlock.locator("pre")).not.toHaveAttribute("tabindex", "0");
 
   // Inline chip styling.
   const chip = root.locator("#code-inline");
@@ -90,7 +122,7 @@ test("J3Code matches v5 token styles for block rest, tabs, folding, wrap, fullsc
 
 test("J3Code block and inline copy, top-layer popup, drag selection, reduced motion and lazy Shiki highlighting", verification({
   component: "j3code",
-  category: "interaction",
+  category: "keyboard",
   states: ["copy-ok", "copy-failed", "inline-popup", "shiki-highlighted"],
   variants: ["block", "inline"],
   note: "Chromium with clipboard permission: verifies block J3CopyButton, inline chip click/keyboard copy popup, scroll dismissal, reduced-motion fade flag, suppressed copy inside links/paired controls, and lazy @j3w1/ui/code Shiki highlighting.",
@@ -102,19 +134,88 @@ test("J3Code block and inline copy, top-layer popup, drag selection, reduced mot
   await root.locator("#code-short .j3-copy-button button").click();
   await expect(root.locator("#copy-log")).toHaveText('{ "order": "R22", "boxes": [4, 8] }');
 
-  // Inline chip click copies without showing a focus ring and displays top-layer popup.
+  // Scroll off-screen chips into view and let the browser's async scroll event settle before clicking
+  // so beginCopy()'s scroll-dismissal listener does not catch Playwright's pre-click scrollIntoView.
+  const clickSettled = async (locator) => {
+    await locator.scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await locator.click();
+  };
+
+  // Inline chip click copies without showing a focus ring and displays top-layer :popover-open popup.
   const chip = root.locator("#code-inline");
-  await chip.click();
+  await clickSettled(chip);
   const popup = page.locator(".j3-code--copy-result");
   await expect(popup).toBeVisible();
   await expect(popup).toContainText("Copied");
   await expect(popup).toHaveCSS("background-color", V5.canvas);
   await expect(chip).toHaveCSS("outline-style", "none");
+  const isTopLayerOpen = await popup.evaluate((el) =>
+    typeof el.showPopover === "function" ? el.matches(":popover-open") : true,
+  );
+  expect(isTopLayerOpen).toBe(true);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("packages/ui/src/code_chip-1.ts");
 
+  // Scrolling dismisses the active inline popup immediately.
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+
+  // Keyboard Enter and Space activate inline copy with a focus ring.
+  await chip.focus();
+  await page.keyboard.press("Enter");
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText("Copied");
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+  await page.keyboard.press("Space");
+  await expect(popup).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+
+  // Drag-selecting text across an inline chip selects text and does not trigger copy or open a popup.
+  const copyLogBeforeDrag = await root.locator("#copy-log").textContent();
+  await page.evaluate(() => navigator.clipboard.writeText("sentinel-before-drag"));
+  await chip.scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const chipBox = await chip.boundingBox();
+  expect(chipBox).not.toBeNull();
+  await page.mouse.move(chipBox.x + 12, chipBox.y + chipBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(chipBox.x + chipBox.width - 12, chipBox.y + chipBox.height / 2, { steps: 10 });
+  await page.mouse.up();
+  expect((await page.evaluate(() => window.getSelection()?.toString() ?? "")).length).toBeGreaterThan(0);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("sentinel-before-drag");
+  await expect(root.locator("#copy-log")).toHaveText(copyLogBeforeDrag ?? "");
+  await expect(popup).toHaveCount(0);
+  await page.evaluate(() => window.getSelection()?.removeAllRanges());
+
   // Reduced-motion provider marks popup as data-reduced="true".
-  await root.locator("#code-inline-reduced").click();
+  await clickSettled(root.locator("#code-inline-reduced"));
   await expect(page.locator('.j3-code--copy-result[data-reduced="true"]')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+
+  // Copy failure displays Copy failed popup with data-result="error".
+  await page.evaluate(() => {
+    const orig = navigator.clipboard.writeText.bind(navigator.clipboard);
+    (window).__origWriteText = orig;
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      configurable: true,
+      value: () => Promise.reject(new Error("denied")),
+    });
+  });
+  await clickSettled(chip);
+  await expect(page.locator('.j3-code--copy-result[data-result="error"]')).toBeVisible();
+  await expect(page.locator('.j3-code--copy-result[data-result="error"]')).toContainText("Copy failed");
+  await page.evaluate(() => {
+    if ((window).__origWriteText) {
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: (window).__origWriteText,
+      });
+    }
+    window.dispatchEvent(new Event("scroll"));
+  });
 
   // Chips inside links or beside J3CopyButton never become copy chips.
   await expect(root.locator("#code-inline-in-link")).not.toHaveAttribute("data-copy-chip", "");
@@ -136,8 +237,12 @@ test("J3Code has zero horizontal overflow at 1440 px and 412 px and hydrates SSR
   await fixture(page);
   for (const width of [1440, 412]) {
     await page.setViewportSize({ width, height: 900 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, `horizontal overflow at ${width} px`).toBeLessThanOrEqual(0);
+    await expect
+      .poll(
+        () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        { message: `horizontal overflow at ${width} px` },
+      )
+      .toBeLessThanOrEqual(0);
   }
 
   // SSR + hydration check with zero console errors or hydration warnings.
@@ -150,8 +255,13 @@ test("J3Code has zero horizontal overflow at 1440 px and 412 px and hydrates SSR
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/code-ssr.ts").then(() => undefined));
   await expect(page.locator("#ssr-code-block")).toBeVisible();
+  await expect(page.locator("#ssr-code-tabs")).toBeVisible();
   await expect(page.locator("#ssr-code-inline")).toBeVisible();
   await page.evaluate(() => (window).hydrate());
   expect(await page.evaluate(() => (window).ssrHydrated)).toBe(true);
+  const ssrTab = page.locator('#ssr-code-tabs [role="tab"][aria-selected="true"]');
+  const ssrPanel = page.locator('#ssr-code-tabs pre[role="tabpanel"]');
+  expect(await ssrTab.getAttribute("aria-controls")).toBe(await ssrPanel.getAttribute("id"));
+  expect(await ssrPanel.getAttribute("aria-labelledby")).toBe(await ssrTab.getAttribute("id"));
   expect(warnings).toEqual([]);
 });

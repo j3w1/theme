@@ -3,6 +3,7 @@ import { computed, ref, useId, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   exampleFrameDefaults,
+  resolvePlaygroundHref,
   type J3ExampleFrameEvents,
   type J3ExampleFrameProps,
   type J3ExampleFrameSlots,
@@ -54,12 +55,7 @@ watch(
   { flush: "post" },
 );
 
-const playgroundHref = computed(() => {
-  const raw = props.playground?.trim();
-  if (!raw) return "";
-  const target = raw.replace(/^#/, "");
-  return target ? `#${target}` : "";
-});
+const playgroundHref = computed(() => resolvePlaygroundHref(props.playground));
 
 function onToggle(): void {
   shown.value = !shown.value;
@@ -97,7 +93,17 @@ function onToggle(): void {
       class="j3-example-frame-code"
     >
       <slot name="source">
-        <J3Code lang="vue" :text="props.code" :selectable="resolvedSelectable" />
+        <J3Code
+          :lang="props.lang"
+          :text="props.code"
+          :tabs="props.tabs"
+          :label="props.label"
+          :line-numbers="props.lineNumbers"
+          :highlights="props.highlights"
+          :copyable="props.copyable"
+          :wrap="props.wrap"
+          :selectable="resolvedSelectable"
+        />
       </slot>
     </div>
   </div>

@@ -30,6 +30,18 @@ try {
     }
   }
   console.log(`Verified notices (${notices.join(", ")}) in ${tarballName}`);
+  const packedPkg = JSON.parse(execFileSync("tar", ["-xOf", tarballPath, "package/package.json"], { encoding: "utf8" }));
+  if (packedPkg.bin?.["j3w1-ui"] !== "./cli/j3w1-ui.mjs") {
+    throw new Error(`Packed package.json missing bin["j3w1-ui"] === "./cli/j3w1-ui.mjs"`);
+  }
+  const cliEntries = ["cli/j3w1-ui.mjs", "cli/init.mjs", "cli/check.mjs", "cli/metadata.mjs", "cli/metadata.generated.json"];
+  for (const entry of cliEntries) {
+    const packed = execFileSync("tar", ["-xOf", tarballPath, `package/${entry}`]);
+    if (!packed.equals(await fs.readFile(path.join(repoRoot, "packages/ui", entry)))) {
+      throw new Error(`Packed ${entry} differs from packages/ui/${entry}`);
+    }
+  }
+  console.log(`Verified bin j3w1-ui (${cliEntries.length} CLI files) in ${tarballName}`);
   const bytes = await fs.readFile(tarballPath);
   await fs.writeFile(
     path.join(staging, "release.json"),

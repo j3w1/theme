@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Docs kit > Page content
 
 [Documentation](https://j3w1.github.io/theme/components/j3exampleframe/)
 
+Pair a live result with its source and a playground link.
+
 ## Example
 
 ```vue
@@ -20,6 +22,18 @@ const code = '<J3Status state="ok" label="Delivered" />';
   </J3ExampleFrame>
 </template>
 ```
+
+## Usage
+
+Start with the working component. Keep its code close to the result.
+
+### On phones
+
+Toggle the code below the live preview. Long lines scroll in the code frame.
+
+## States
+
+- Source open
 
 ## Keyboard
 
@@ -42,6 +56,13 @@ Import from `@j3w1/ui/docs`.
 | --- | --- | --- | --- |
 | `playground` | `string` | No | — |
 | `code` | `string` | No | — |
+| `lang` | `string` | No | `"vue"` |
+| `tabs` | `readonly J3CodeTab[]` | No | — |
+| `label` | `string` | No | — |
+| `lineNumbers` | `boolean` | No | `false` |
+| `highlights` | `readonly number[]` | No | — |
+| `copyable` | `boolean` | No | `true` |
+| `wrap` | `boolean` | No | `false` |
 | `expanded` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
@@ -74,3 +95,9 @@ Import from `@j3w1/ui/docs`.
 - `--v5-type-font-panel`
 - `--v5-type-leading-reading`
 - `--v5-type-mono`
+
+## Related
+
+- J3PageActions
+- J3ApiTable
+- J3DosAndDonts

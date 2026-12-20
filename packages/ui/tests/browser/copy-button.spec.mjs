@@ -2,8 +2,8 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const variants = ["icon", "label"];
-const fixture = async page => {
-  await page.goto("/tests/browser/harness.html");
+const fixture = async (page, scenario = "") => {
+  await page.goto(`/tests/browser/harness.html?copy=${scenario}`);
   await page.evaluate(() => import("/tests/browser/copy-button.ts").then(() => undefined));
   await page.mouse.move(0, 0);
 };
@@ -11,6 +11,70 @@ const bright = "rgb(255, 162, 167)", rose = "rgb(233, 148, 153)", heading = "rgb
 const clear = "rgba(0, 0, 0, 0)", edge = "rgb(152, 111, 114)", disabled = "rgb(42, 26, 26)";
 const green = "rgb(130, 217, 160)", danger = "rgb(240, 113, 120)", focus = "rgb(229, 57, 53)";
 const hover = "rgb(13, 7, 7)";
+
+test("a value field has a 24 px copy action", verification({
+  component: "j3copybutton", category: "appearance", variants: ["value"], states: ["rest"],
+  note: "Chromium computed dimensions of the embedded icon action at the default density.",
+}), async ({ page }) => {
+  await fixture(page, "field");
+  await expect(page.locator("#copies code")).toHaveText("pnpm test");
+  expect(await page.locator("#copies button").evaluate(button => {
+    const { width, height, minWidth, minHeight } = getComputedStyle(button);
+    return [width, height, minWidth, minHeight];
+  })).toEqual(["24px", "24px", "24px", "24px"]);
+});
+
+test("the plugin alone can suppress both result animations", verification({
+  component: "j3copybutton", category: "motion", variants: ["icon"], states: ["copied", "error"],
+  note: "Chromium animation names with no OS motion preference and no provider wrapper.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await fixture(page, "reduce");
+  expect(await page.locator("#copies svg").evaluateAll(icons => icons.map(icon => getComputedStyle(icon).animationName)))
+    .toEqual(["none", "none"]);
+});
+
+const closeOverlay = el => el instanceof HTMLDialogElement ? el.close() : el.hidePopover();
+for (const inner of ["dialog", "popover"]) {
+  test(`the status follows the innermost open ${inner} and returns on close`, verification({
+    component: "j3copybutton", category: "structure", variants: ["icon"], states: ["copied"],
+    note: "Chromium native modal and manual popover. Checks the polite region location, not spoken output.",
+  }), async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-write"]);
+    await fixture(page, inner);
+    await expect(page.locator("dialog:modal, :popover-open")).toHaveCount(2);
+    await page.locator("#inner .j3-copy-button button").click();
+    await expect(page.locator('[role="status"][aria-live="polite"]')).toHaveText("Copied");
+    expect(await page.locator('[role="status"]').evaluate(status => status.parentElement.id)).toBe("inner");
+    await page.locator("#inner").evaluate(closeOverlay);
+    await expect(page.locator('#outer > [role="status"]')).toHaveText("Copied");
+    await page.locator("#outer").evaluate(closeOverlay);
+    await expect(page.locator('body > [role="status"]')).toHaveText("Copied");
+    await expect(page.locator('[role="status"]')).toHaveCount(1);
+  });
+}
+
+for (const pending of [true, false]) {
+  test(`removing the overlay preserves the ${pending ? "pending" : "completed"} announcement`, verification({
+    component: "j3copybutton", category: "structure", variants: ["icon"], states: ["copied"],
+    note: "Chromium with a paused clock and a surviving button in the modal. Tests DOM text only.",
+  }), async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-write"]);
+    await page.clock.install();
+    await fixture(page, "popover");
+    await page.clock.pauseAt(Date.now() + 60_000);
+    await page.locator("#inner .j3-copy-button button").evaluate(button => button.click());
+    const status = page.locator('#inner > [role="status"]');
+    await expect(status).toHaveCount(1);
+    if (!pending) await page.clock.runFor(32);
+    await expect(status).toHaveText(pending ? "" : "Copied");
+    await page.locator("#remove").evaluate(button => button.click());
+    await expect(page.locator("#inner")).toHaveCount(0);
+    await page.clock.runFor(32);
+    expect(await page.locator('[role="status"]').allTextContents()).toEqual(["Copied"]);
+    await expect(page.locator('#outer > [role="status"]')).toHaveCount(1);
+  });
+}
 
 test.describe("copy on a touch device", () => {
   test.use({ hasTouch: true });

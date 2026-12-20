@@ -149,8 +149,35 @@ version together when upgrading Playwright.
 
 `pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
 with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
-`84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. CI does not run it, because the repository does
-not hold that page. [parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
+`84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. The repository does not hold that page;
+instead, the hosted on-demand workflow [`.github/workflows/parity.yml`](../.github/workflows/parity.yml) (`ui-parity`,
+`workflow_dispatch` only, never in `release-gate`) runs the P5 A48 raster-only matrix on GitHub Actions using the
+same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per component with one worker. Changes to
+`.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
+without making `ui-parity` a required check.
+
+To dispatch a hosted parity run and inspect its artifacts:
+
+```sh
+gh workflow run parity.yml --ref v5 -f components=j3radiogroup -f ref=<commit-or-branch> -f scales=0.8,1,2
+gh run download <run-id> -n parity-report-<run-id>-1
+```
+
+Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to
+`origin/v5`, resolving shared browser fixtures directly from `packages/ui/tests/parity/*.mjs`), `ref` (target git ref
+or SHA in this repository; defaults to the dispatched commit), and `scales` (default `0.8,1,2`; pass
+`0.8,1,1.15,1.3,2` for full Job C). Trust model: `workflow_dispatch` requires repository write access and runs only
+trusted repository refs in a single-user container (same trust model as `ci.yml`, not an OS sandbox against hostile
+target-ref code). As accidental-leak hygiene, the job checks out `docs-site-v1.38.html` from the private repository
+named in repository variable `vars.V138_REFERENCE_REPO` using the read-only deploy key in
+`secrets.V138_REFERENCE_DEPLOY_KEY` (`sparse-checkout` to `reference/`, `persist-credentials: false`), verifies exact
+SHA-256 `84219155...` via `hosted-parity.mjs --stage-reference` before target-ref install, stages it into
+`$RUNNER_TEMP/j3w1-parity-ref`, removes `reference/`, strips reference/runner env vars from child processes, and copies
+only allowlisted, validated `parity-report.json`, `allowances.json`, `<component>/summary.json`,
+`<component>/summary.md`, and per-capture `<component>/<state>/<profile>/values.json` and `diff.png` files (excluding
+raw `v138.png`/`kit.png` captures and HTML) into `$RUNNER_TEMP/j3w1-parity-upload` for artifact upload.
+
+[parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
 [description](../packages/ui/tests/parity/j3thumbnail.mjs) on that page and on the kit fixture
 `packages/ui/tests/browser/parity.ts`, driven by a real pointer, Tab or held button, and both sides must reach the
 driven state. Both run in the `visual.mjs` environment, with the real `fonts/fonts.css` faces checked against
@@ -201,11 +228,15 @@ the `visual.mjs` environment) with near-zero transitions (0.01 ms, no delay), so
 mid-transition frame; `kit.holder` records both. The v1.38 specimen is moved to the nearest point that is a whole number of device pixels and that layout holds
 exactly, in steps of 1 CSS px at DPR 1, 4 at 1.25, 2 at 1.5 and 0.5 at 2 (so a move can reach 2 CSS px), by a
 relative offset on its nearest ancestor that is already `position: relative` (the States card is), which moves only
-paint, and the kit root is placed at the same point, so the same content cannot rasterise differently by sub-pixel
-position; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
+paint, and the kit root is placed at the same point inside a scroller preserving `v1.38`'s `scrollWidth` and
+`scrollHeight` even when `scrollTop`/`scrollLeft` are 0 (A59b), so both crops share the same composited scroll layer
+and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
 capture records `facts` in `values.json` and `summary.json`: whether the computed values are equal, whether every
 listed part's rect is equal (`rectDifferences` names the others), and `maxChannelDelta`, the largest per-channel
-colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255.
+colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255. Value comparison skips
+non-drawing properties when both sides agree the stroke is absent: `outline-{color,offset,width}` when both sides have
+`outline-style: none`, and `border-{top,right,bottom,left}-color` on any side whose computed width is `0` or whose
+style is `none` on both sides (A68(2); text `color` and visible border sides always compare).
 
 By ruling A15, rules scoped to docs-page containers (`.usage-spec`, `.state-render`, `.demo-view`, `.thumb-set`,
 `.state-render.hold-*`) are page layout and state simulation and never define a component. A description renders the
@@ -225,12 +256,34 @@ description is refused otherwise:
   contradict its own pin names;
 - a rect-delta entry (A59a) has `part`, `property` (`x`, `y`, `width` or `height`) and a non-zero finite `rectDelta`
   (exact unrounded `kit - v138`), optionally scoped by `state`, `width`, fractional `dpr`, `scale` or `touch`, with no
-  `v138`/`kit` values or `pixels`. It applies only inside A48 fractional-DPR `raster-only` classification.
+  `v138`/`kit` values or `pixels`. It applies only inside A48 fractional-DPR `raster-only` classification;
+- a shift-compare entry (A54 / A36a) has `shift: { dx, dy }` (whole device pixels, exactly one pixel horizontally or
+  vertically: `|dx| + |dy| === 1`), optionally scoped by `state`, `width`, `dpr`, `scale` or `touch`, with no
+  `part`, `property`, `v138`/`kit`, `pixels` or `rectDelta`. The tool compares `v1.38`'s crop shifted by `{ dx, dy }`
+  against `kit`'s crop on the overlapping region with zero tolerance (`valuesEqual === true`, `rectsEqual === true`,
+  matching crop sizes and `0` changed pixels after the shift pass; any other result fails with both unshifted and
+  shifted counts and never falls through to A48). Every attempted shift compare is listed in `summary.md` (`## Shifted
+  compares (A54)`) and `summary.json` (`shiftedCompares`);
+- a named non-pin entry (`kind: "named"`, A61.1) declares a ruled difference that is not pixel-pinned (for example
+  `j3diffview`'s A50.2 syntax pixels until `#296`) with `cause`, `removalTrigger`, and optional `scope` (only on
+  `kind: "named"` entries, never mixed with scalar `state`/`width`/`dpr`/`scale`/`touch`) / `count` and no
+  `part`/`property`/`v138`/`kit`/`pixels`/`rectDelta`/`shift`. In `judge()`, a `kind: "named"` entry never auto-passes
+  unexpected differences and never reports a false stale error.
+
+Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
+an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word
+`cause` (required when `removalTrigger === "permanent"` or `kind === "named"`), and both `v138Sha256` and `kitSha256` on
+every pinned profile (missing `v138Sha256` is tolerated only while `removalTrigger` points at an open issue, never on
+`"permanent"`). No allow entry may be left as a comment only. Run `pnpm run ui:parity:allowances` (Job F release gate)
+to list every machine-data entry, fail while any trigger issue is open (via `gh issue view`), and write
+`exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate` and `exports/digests.json`). Pass
+`--evidence <dir>` to verify paired `v138.png` and `kit.png` SHA-256 bytes against the pinned hashes (failing on mismatch)
+and `--images-out <dir>` (outside `exports/`, never committing PNGs) to copy verified pairs and embed image links.
 
 Any other value, crop size, kit image, count or channel delta, or a profile the entry does not pin, fails. A stale allowance
 (including a pinned profile that ran without a difference), a missing specimen or zero comparable captures fail; a pin for a
-profile the run did not capture is not exercised, and a `rectDelta` entry is exercised only when a matching comparable fractional-DPR
-capture runs. Two tool-managed statuses apply without hand-authored pins:
+profile the run did not capture is not exercised, a `rectDelta` entry is exercised only when a matching comparable fractional-DPR
+capture runs, and a `shift` entry is exercised only when a matching comparable capture runs. Two tool-managed statuses apply without hand-authored pins:
 
 - **Not comparable (A32.4):** when the `v1.38` reference crop with its 4 px margin exceeds the viewport width or
   height (for example tall 412 px scale-2 prose captures), the capture gets status `not comparable (crop exceeds

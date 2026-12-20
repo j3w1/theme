@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Developer tools > Code
 
 [Documentation](https://j3w1.github.io/theme/components/j3diffview/)
 
+Make additions, removals and changes distinguishable on a black canvas.
+
 ## Example
 
 ```vue
@@ -22,6 +24,25 @@ const lines: J3DiffLine[] = [
   <J3DiffView label="Token diff" language="css" :lines="lines" split />
 </template>
 ```
+
+## Usage
+
+The left marker and line sign carry meaning alongside colour. Keep line numbers stable when hiding context.
+
+### Do and don't
+
+- Do: Use the stronger 5.0 diff tints (#0f2a17 / #3a1110 / #2a2210) with word highlights enabled.
+- Don't: Don’t collapse split panes into cramped < 200 px columns on mobile (switch to unified).
+
+### On phones
+
+The comparison stacks on narrow screens and preserves the line markers.
+
+## States
+
+- Added (#0f2a17)
+- Removed (#3a1110)
+- Changed (#2a2210)
 
 ## Keyboard
 
@@ -90,3 +111,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
+- J3CodeEditor
+- J3EditorSearch

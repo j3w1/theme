@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { PNG } from "pngjs";
 import * as parityLib from "../scripts/tooling/parity-lib.mjs";
 const {
   captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
@@ -107,6 +108,77 @@ test("values compare part by property, and silent outlines are not compared", ()
     [{ part: "root", property: "border-top-width", v138: "1px", kit: "2px" }]);
   assert.deepEqual(compareValues({ root: part(), image: part() }, { root: part() }), [{ part: "image", property: "present", v138: "yes", kit: "no" }]);
   assert.deepEqual(compareValues({ input: { hover: "false" } }, { input: { hover: "true" } }, { skip: ["input"] }), []);
+});
+
+test("A68(2): border-*-color is skipped only on sides with computed width 0 or style none; visible borders and text color still compare", () => {
+  const legend = (borderColor, extra = {}) => ({
+    color: "rgb(240, 113, 120)",
+    "border-top-width": "0px", "border-top-style": "none", "border-top-color": borderColor,
+    "border-right-width": "0px", "border-right-style": "none", "border-right-color": borderColor,
+    "border-bottom-width": "0px", "border-bottom-style": "none", "border-bottom-color": borderColor,
+    "border-left-width": "0px", "border-left-style": "none", "border-left-color": borderColor,
+    ...extra,
+  });
+  // J3RadioGroup error legend: 0px none on all four sides, differing border-*-color, matching danger text color -> passes.
+  assert.deepEqual(
+    compareValues({ legend: legend("rgb(212, 134, 139)") }, { legend: legend("rgb(240, 113, 120)") }),
+    [],
+  );
+  // Zero width even with solid style, and style none even with non-zero width -> skipped on that side.
+  assert.deepEqual(
+    compareValues(
+      { box: { "border-top-width": "0px", "border-top-style": "solid", "border-top-color": "rgb(1, 1, 1)", "border-right-width": "2px", "border-right-style": "none", "border-right-color": "rgb(1, 1, 1)" } },
+      { box: { "border-top-width": "0px", "border-top-style": "solid", "border-top-color": "rgb(9, 9, 9)", "border-right-width": "2px", "border-right-style": "none", "border-right-color": "rgb(9, 9, 9)" } },
+    ),
+    [],
+  );
+  // Visible border on one side still fails on color even when another side on the same part is 0px none.
+  assert.deepEqual(
+    compareValues(
+      { legend: legend("rgb(212, 134, 139)", { "border-bottom-width": "1px", "border-bottom-style": "solid" }) },
+      { legend: legend("rgb(240, 113, 120)", { "border-bottom-width": "1px", "border-bottom-style": "solid" }) },
+    ),
+    [{ part: "legend", property: "border-bottom-color", v138: "rgb(212, 134, 139)", kit: "rgb(240, 113, 120)" }],
+  );
+  // One-sided visible border still reports width, style and color differences.
+  assert.deepEqual(
+    compareValues(
+      { box: { "border-top-width": "0px", "border-top-style": "none", "border-top-color": "rgb(1, 1, 1)" } },
+      { box: { "border-top-width": "1px", "border-top-style": "solid", "border-top-color": "rgb(2, 2, 2)" } },
+    ),
+    [
+      { part: "box", property: "border-top-width", v138: "0px", kit: "1px" },
+      { part: "box", property: "border-top-style", v138: "none", kit: "solid" },
+      { part: "box", property: "border-top-color", v138: "rgb(1, 1, 1)", kit: "rgb(2, 2, 2)" },
+    ],
+  );
+  // Missing width/style keys never silently suppress a color diff.
+  assert.deepEqual(
+    compareValues(
+      { box: { "border-left-color": "rgb(1, 1, 1)" } },
+      { box: { "border-left-color": "rgb(2, 2, 2)" } },
+    ),
+    [{ part: "box", property: "border-left-color", v138: "rgb(1, 1, 1)", kit: "rgb(2, 2, 2)" }],
+  );
+  // Legend text color is always compared and must still match --danger on both sides.
+  assert.deepEqual(
+    compareValues(
+      { legend: legend("rgb(212, 134, 139)", { color: "rgb(240, 113, 120)" }) },
+      { legend: legend("rgb(240, 113, 120)", { color: "rgb(212, 134, 139)" }) },
+    ),
+    [{ part: "legend", property: "color", v138: "rgb(240, 113, 120)", kit: "rgb(212, 134, 139)" }],
+  );
+});
+
+test("J3Select A70.1 allows only the hover fill on a pointing device", async () => {
+  const spec = await loadComponent("j3select");
+  assert.equal(spec.states.hover?.drive, "hover");
+  const fill = { part: "trigger", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgb(0, 0, 0)" };
+  const result = (state, difference) => judge([capture(state, [difference])], spec.allow, [state]).pass;
+  assert.equal(result("hover", fill), true);
+  assert.equal(result("default", fill), false);
+  assert.equal(result("hover", { ...fill, property: "border-top-color" }), false);
+  assert.equal(result("hover", { ...fill, kit: "rgb(13, 7, 7)" }), false);
 });
 
 test("every committed parity description is valid, and an allowance must name its ruling", async () => {
@@ -805,7 +877,7 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
     assert.equal(c.status, "raster-only");
   }
   for (const dpr of [1, 2]) {
-    const c = mk({ dpr, changed: 1, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 });
+    const c = mk({ dpr, changed: 1, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 2 });
     const v = judge([c], [], ["rest"]);
     assert.equal(v.pass, false, `integer dpr ${dpr} must fail`);
     assert.equal(c.status, "FAIL");
@@ -1352,6 +1424,450 @@ test("A59(a): A48 accepts declared exact rectDelta allowances (+4 px passes, und
       writeFileSync(f, JSON.stringify({ component: "j3list", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
       assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
     }
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
+});
+
+// Issue #354: A54 declared one-device-pixel shift compare.
+test("A54: declared 1-device-pixel shift passes at 0 changed px, 2-px shift and overlapping conflicts fail with counts, and report lists shifted compares (#354)", () => {
+  assert.equal(typeof parityLib.diffShiftedImages, "function");
+  assert.equal(typeof parityLib.summarizeShiftCompares, "function");
+
+  // Fabricate a 16x16 dark image with a white 4x4 block at (6, 6)..(9, 9).
+  const makeBoxPng = (bx, by, { width = 16, height = 16, tweakPixel = null } = {}) => {
+    const img = new PNG({ width, height });
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const inside = x >= bx && x < bx + 4 && y >= by && y < by + 4;
+        const c = inside ? 255 : 18;
+        img.data[i] = c; img.data[i + 1] = c; img.data[i + 2] = c; img.data[i + 3] = 255;
+      }
+    }
+    if (tweakPixel) {
+      const i = (tweakPixel.y * width + tweakPixel.x) * 4;
+      img.data[i] = tweakPixel.r;
+    }
+    return PNG.sync.write(img);
+  };
+
+  const basePng = makeBoxPng(6, 6);
+  const shift1Down = makeBoxPng(6, 7);
+  const shift1Right = makeBoxPng(7, 6);
+  const shift2Down = makeBoxPng(6, 8);
+  const shift1DownPlus1Channel = makeBoxPng(6, 7, { tweakPixel: { x: 6, y: 7, r: 254 } });
+  const widerPng = makeBoxPng(6, 7, { width: 17, height: 16 });
+
+  // Direct diffShiftedImages checks: exact 0 changed for 1-px shift; non-zero for 2-px shift, wrong direction, 1-channel diff (no tolerance), and size mismatch.
+  const okDown = parityLib.diffShiftedImages(basePng, shift1Down, { dx: 0, dy: 1 });
+  assert.equal(okDown.changed, 0);
+  assert.equal(okDown.maxChannelDelta, 0);
+  assert.equal(okDown.comparedPixels, 16 * 15);
+  assert.equal(okDown.sizeMismatch, false);
+
+  const okRight = parityLib.diffShiftedImages(basePng, shift1Right, { dx: 1, dy: 0 });
+  assert.equal(okRight.changed, 0);
+
+  const fail2Down = parityLib.diffShiftedImages(basePng, shift2Down, { dx: 0, dy: 1 });
+  assert.equal(fail2Down.changed > 0, true);
+  assert.equal(fail2Down.maxChannelDelta, 237);
+
+  const failNoTolerance = parityLib.diffShiftedImages(basePng, shift1DownPlus1Channel, { dx: 0, dy: 1 });
+  assert.equal(failNoTolerance.changed, 1);
+  assert.equal(failNoTolerance.maxChannelDelta, 1);
+
+  const failSize = parityLib.diffShiftedImages(basePng, widerPng, { dx: 0, dy: 1 });
+  assert.equal(failSize.sizeMismatch, true);
+  assert.equal(failSize.comparedPixels, 0);
+  assert.equal(failSize.changed, null);
+  assert.equal(failSize.maxChannelDelta, null);
+
+  // Invalid shifts (2 px, diagonal, zero, float, symbol/non-enumerable keys, getters) are refused by diffShiftedImages.
+  const getterShift = { dx: 0 };
+  let reads = 0;
+  Object.defineProperty(getterShift, "dy", { enumerable: true, get: () => (++reads <= 2 ? 1 : 2) });
+  const symShift = { dx: 0, dy: 1, [Symbol("extra")]: true };
+  const hiddenShift = { dx: 0, dy: 1 };
+  Object.defineProperty(hiddenShift, "extra", { enumerable: false, value: 1 });
+  for (const badShift of [{ dx: 0, dy: 2 }, { dx: -2, dy: 0 }, { dx: 1, dy: 1 }, { dx: 0, dy: 0 }, { dx: 0.5, dy: 0 }, getterShift, symShift, hiddenShift]) {
+    assert.throws(() => parityLib.diffShiftedImages(basePng, shift1Down, badShift), Refusal, "bad shift refused");
+  }
+  assert.equal(reads, 0);
+
+  // Judge + summaryMarkdown: 1-px shift passes and report lists it; 2-px shift fails with both unshifted and shifted counts.
+  const mkShiftCap = ({ state = "examples", width = 1440, dpr = 1.5, scale = 2, changed = 8, valuesEqual = true, rectsEqual = true, v138Size = "16x16", kitSize = "16x16" } = {}) => ({
+    state,
+    profile: profile({ width, dpr, scale }),
+    differences: valuesEqual ? [] : [{ part: "root", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" }],
+    pixels: { changed, maxChannelDelta: 237, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual, rectsEqual, rectDifferences: rectsEqual ? [] : ["root"], maxChannelDelta: 237 },
+  });
+  const allowDown = [{ ruling: "A54 scroll-layer 1 px shift", state: "examples", dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
+
+  const passCap = mkShiftCap();
+  const passVerdict = judge([passCap], allowDown, ["examples"], { images: new Map([[passCap, { v138: basePng, kit: shift1Down }]]) });
+  assert.equal(passVerdict.pass, true);
+  assert.equal(passCap.status, "pass");
+  assert.equal(passCap.rasterOnly, false);
+  assert.deepEqual(passCap.shifted, { dx: 0, dy: 1, ruling: "A54 scroll-layer 1 px shift", unshiftedChanged: 8, shiftedChanged: 0, comparedPixels: 240 });
+  const mdPass = summaryMarkdown({
+    component: { id: "j3sidebarnav", kit: { component: "J3SidebarNav" }, route: "/components/j3sidebarnav/", v138: { hash: "j3sidebarnav" }, states: { examples: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3sidebarnav", "--dpr", "1.5", "--scale", "2"]),
+    states: ["examples"],
+    captures: [passCap],
+    verdict: passVerdict,
+    browser: "136.0.7103.25",
+  });
+  assert.match(mdPass, /crop shift \(dx=0, dy=\+1\) \(A54 scroll-layer 1 px shift\)/);
+  assert.match(mdPass, /## Shifted compares \(A54\)/);
+  assert.match(mdPass, /\| examples \| w1440-dpr1\.5-s2 \| \(0, \+1\) \| 8 \| 0 \| A54 scroll-layer 1 px shift \| pass \|/);
+
+  // 2-pixel shifted image fails a 1-pixel shift allowance with BOTH unshifted and shifted counts reported (never falls back to A48 raster-only).
+  const fail2Cap = mkShiftCap({ changed: 16 });
+  const fail2Verdict = judge([fail2Cap], allowDown, ["examples"], { images: new Map([[fail2Cap, { v138: basePng, kit: shift2Down }]]) });
+  assert.equal(fail2Verdict.pass, false);
+  assert.equal(fail2Cap.status, "FAIL");
+  assert.equal(fail2Cap.rasterOnly, false);
+  const mdFail = summaryMarkdown({
+    component: { id: "j3sidebarnav", kit: { component: "J3SidebarNav" }, route: "/components/j3sidebarnav/", v138: { hash: "j3sidebarnav" }, states: { examples: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3sidebarnav", "--dpr", "1.5", "--scale", "2"]),
+    states: ["examples"],
+    captures: [fail2Cap],
+    verdict: fail2Verdict,
+    browser: "136.0.7103.25",
+  });
+  assert.match(mdFail, /after shift \(dx=0, dy=\+1\): 8 changed/);
+  assert.match(mdFail, /\| examples \| w1440-dpr1\.5-s2 \| \(0, \+1\) \| 16 \| 8 \| A54 scroll-layer 1 px shift \| FAIL \|/);
+
+  // Zero tolerance: even 1 pixel with maxChannelDelta 1 after shift fails.
+  const failTolCap = mkShiftCap({ changed: 8 });
+  assert.equal(judge([failTolCap], allowDown, ["examples"], { images: new Map([[failTolCap, { v138: basePng, kit: shift1DownPlus1Channel }]]) }).pass, false);
+
+  // Shift never masks a CSS value difference or DOM rect difference.
+  const failRectCap = mkShiftCap({ rectsEqual: false });
+  assert.equal(judge([failRectCap], allowDown, ["examples"], { images: new Map([[failRectCap, { v138: basePng, kit: shift1Down }]]) }).pass, false);
+  const failValCap = mkShiftCap({ valuesEqual: false });
+  assert.equal(judge([failValCap], [
+    ...allowDown,
+    { ruling: "color", state: "examples", part: "root", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" },
+  ], ["examples"], { images: new Map([[failValCap, { v138: basePng, kit: shift1Down }]]) }).pass, false);
+
+  // Stale shift entry fails when matching capture ran with 0 changed pixels, even when another in-scope capture passed (#354 a1.1).
+  const zeroCap = { ...mkShiftCap({ width: 1280, changed: 0 }), pixels: { changed: 0, maxChannelDelta: 0, v138Size: "16x16", kitSize: "16x16" } };
+  assert.equal(judge([zeroCap], allowDown, ["examples"]).pass, false);
+  const pass1440 = mkShiftCap({ width: 1440 });
+  const mixedZeroVerdict = judge([pass1440, zeroCap], allowDown, ["examples"], { images: new Map([[pass1440, { v138: basePng, kit: shift1Down }]]) });
+  assert.equal(mixedZeroVerdict.pass, false);
+  assert.equal(mixedZeroVerdict.problems.some(p => p.includes("w1280-dpr1.5-s2")), true);
+  const dpr1Cap = { ...mkShiftCap({ dpr: 1, scale: 1, changed: 0 }), pixels: { changed: 0, maxChannelDelta: 0, v138Size: "16x16", kitSize: "16x16" } };
+  assert.equal(judge([dpr1Cap], allowDown, ["examples"]).pass, true);
+
+  // A matching pixel pin cannot bypass a declared shift entry in the same scope (#354 a1.1).
+  const p1440 = mkShiftCap({ width: 1440 });
+  const p1280 = mkShiftCap({ width: 1280, changed: 16 });
+  const bypassVerdict = judge([p1440, p1280], [
+    ...allowDown,
+    { ruling: "exact pin", state: "examples", pixels: { "w1280-dpr1.5-s2": { v138Size: "16x16", kitSize: "16x16", kitSha256: "2".repeat(64), changed: 16 } } },
+  ], ["examples"], { images: new Map([[p1440, { v138: basePng, kit: shift1Down }], [p1280, { v138: basePng, kit: shift2Down }]]) });
+  assert.equal(bypassVerdict.pass, false);
+  assert.equal(p1280.status, "FAIL");
+  assert.equal(p1280.shiftAttempts.length, 1);
+
+  // Re-judging a reused capture with updated PNGs never reuses stale shiftResults (#354 a1.2).
+  const reusedCap = mkShiftCap();
+  assert.equal(judge([reusedCap], allowDown, ["examples"], { images: new Map([[reusedCap, { v138: basePng, kit: shift1Down }]]) }).pass, true);
+  reusedCap.pixels = { ...reusedCap.pixels, changed: 16, kitSha256: "3".repeat(64) };
+  assert.equal(judge([reusedCap], allowDown, ["examples"], { images: new Map([[reusedCap, { v138: basePng, kit: shift2Down }]]) }).pass, false);
+
+  // Overlapping shift declarations in the same scope must ALL pass on every covered capture, in any declaration order (#354 a2.1).
+  const down1440 = { ruling: "A54 down 1440", state: "examples", width: 1440, dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } };
+  const rightBoth = { ruling: "A54 right both", state: "examples", dpr: 1.5, scale: 2, shift: { dx: 1, dy: 0 } };
+  for (const order of [[down1440, rightBoth], [rightBoth, down1440]]) {
+    const c1440 = mkShiftCap({ width: 1440 });
+    const c1280 = mkShiftCap({ width: 1280 });
+    const overlapVerdict = judge([c1440, c1280], order, ["examples"], {
+      images: new Map([[c1440, { v138: basePng, kit: shift1Down }], [c1280, { v138: basePng, kit: shift1Right }]]),
+    });
+    assert.equal(overlapVerdict.pass, false);
+    assert.equal(c1440.status, "FAIL");
+    assert.equal(c1440.shiftAttempts.length, 2);
+    assert.equal(c1440.shiftAttempts.some(a => a.dx === 1 && a.dy === 0 && a.pass === false && a.shiftedChanged > 0), true);
+  }
+
+  // Not-comparable crop inside a shift scope is always refused, even when another state in scope passed (#354 a1.4).
+  const scopeAll = [{ ruling: "A54 all states", width: 412, dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
+  const ok412 = mkShiftCap({ state: "a", width: 412 });
+  const overflow412 = {
+    state: "b",
+    profile: profile({ width: 412, dpr: 1.5, scale: 2 }),
+    notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138", clip: { x: 0, y: 0, width: 412, height: 1200 }, viewport: { width: 412, height: 900 } },
+    differences: [],
+    pixels: { changed: 0 },
+  };
+  const notCompVerdict = judge([ok412, overflow412], scopeAll, ["a", "b"], { images: new Map([[ok412, { v138: basePng, kit: shift1Down }]]) });
+  assert.equal(notCompVerdict.pass, false);
+  assert.equal(notCompVerdict.problems.some(p => p.includes("Cannot shift-compare a not-comparable capture") && p.includes("b w412-dpr1.5-s2")), true);
+
+  // validateComponent validates shift entries strictly (including symbols, non-enumerable keys, getters).
+  const okSpec = field();
+  okSpec.allow = [{ ruling: "A54 shift", state: "help", dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
+  validateComponent(okSpec, "j3field");
+  const entryGetter = { ruling: "entry getter" };
+  Object.defineProperty(entryGetter, "shift", { enumerable: true, get: () => ({ dx: 0, dy: 1 }) });
+  for (const badAllow of [
+    [{ ruling: "2px y", shift: { dx: 0, dy: 2 } }],
+    [{ ruling: "2px x", shift: { dx: -2, dy: 0 } }],
+    [{ ruling: "diag", shift: { dx: 1, dy: 1 } }],
+    [{ ruling: "zero", shift: { dx: 0, dy: 0 } }],
+    [{ ruling: "float", shift: { dx: 0, dy: 0.5 } }],
+    [{ ruling: "extra key", shift: { dx: 0, dy: 1, dz: 0 } }],
+    [{ ruling: "sym key", shift: symShift }],
+    [{ ruling: "hidden key", shift: hiddenShift }],
+    [{ ruling: "getter dy", shift: getterShift }],
+    [entryGetter],
+    [{ ruling: "null", shift: null }],
+    [{ ruling: "mix pix", shift: { dx: 0, dy: 1 }, pixels: { "w1440-dpr1-s1": pin() } }],
+    [{ ruling: "mix part", part: "label", property: "width", shift: { dx: 0, dy: 1 } }],
+    [{ ruling: "mix rectDelta", part: "label", property: "width", rectDelta: 4, shift: { dx: 0, dy: 1 } }],
+    [{ ruling: "bad dpr", dpr: 3, shift: { dx: 0, dy: 1 } }],
+    [{ ruling: "bad width", width: 999, shift: { dx: 0, dy: 1 } }],
+    [{ ruling: "bad touch", touch: true, width: 1440, shift: { dx: 0, dy: 1 } }],
+  ]) {
+    const broken = field();
+    broken.allow = badAllow;
+    assert.throws(() => validateComponent(broken, "j3field"), Refusal, "bad allow refused");
+  }
+});
+
+// Issue #395: A59(b) preserve v1.38 scrollWidth/scrollHeight on #parity-content at scrollTop === 0.
+test("A59(b): scrollerContentSize preserves v1.38 scrollWidth/scrollHeight at scrollTop 0 so kit composites like v1.38 (#395)", () => {
+  assert.equal(typeof parityLib.scrollerContentSize, "function");
+  // Scrollable v1.38 viewport at scrollTop 0 keeps full scrollHeight (> clientHeight) instead of collapsing to height.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 1000, height: 860, top: 0, left: 0, scrollWidth: 1000, scrollHeight: 4776 }),
+    { width: 1000, height: 4776 },
+  );
+  // Horizontal-only scroller at scrollLeft 0 keeps full scrollWidth (> clientWidth).
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 1000, height: 860, top: 0, left: 0, scrollWidth: 1600, scrollHeight: 860 }),
+    { width: 1600, height: 860 },
+  );
+  // Legacy box without scrollWidth/scrollHeight falls back to left + width and top + height.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 784, height: 860, top: 38, left: 0 }),
+    { width: 784, height: 898 },
+  );
+  // Non-finite or negative values never produce NaN or negative sizes.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 412, height: 860, top: Number.NaN, left: 0, scrollWidth: -10, scrollHeight: Infinity }),
+    { width: 412, height: 860 },
+  );
+});
+
+// Issue #423 + Analyst A77: J3Segmented parity fixture propagates v1.38 state-card width and pins the 4 exact w1024-dpr2-s2 glyph-edge pixels.
+test("j3segmented parity fixture sets kit.width container and exact A77 glyph-edge pins (#423)", async () => {
+  const segmented = await loadComponent("j3segmented");
+  assert.equal(segmented.kit.width, "container");
+  validateComponent(segmented, "j3segmented", { strictAllowances: true });
+  assert.equal(segmented.allow.length, 4);
+  const expectedStates = ["default", "hover", "pressed", "focus"];
+  assert.deepEqual(segmented.allow.map(e => e.state), expectedStates);
+  for (const entry of segmented.allow) {
+    assert.equal(entry.removalTrigger, "permanent");
+    assert.equal(entry.cause, "Skia glyph antialiasing at integer DPR");
+    assert.deepEqual(Object.keys(entry.pixels), ["w1024-dpr2-s2"]);
+    const pin = entry.pixels["w1024-dpr2-s2"];
+    assert.equal(pin.changed, 1);
+    assert.equal(pin.maxChannelDelta, 37);
+    const exactCap = {
+      state: entry.state,
+      inventory: segmented.states[entry.state].inventory,
+      profile: { width: 1024, touch: false, dpr: 2, scale: 2 },
+      differences: [],
+      pixels: { ...pin },
+      facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 37 },
+    };
+    const passVerdict = judge([exactCap], [entry], [entry.state]);
+    assert.equal(passVerdict.pass, true, `${entry.state} exact pin passes`);
+    // Any other count, SHA, delta, or value/rect mismatch must fail.
+    for (const mutated of [
+      { ...exactCap, pixels: { ...pin, changed: 2 } },
+      { ...exactCap, pixels: { ...pin, maxChannelDelta: 38 }, facts: { ...exactCap.facts, maxChannelDelta: 38 } },
+      { ...exactCap, pixels: { ...pin, kitSha256: "0".repeat(64) } },
+      { ...exactCap, pixels: { ...pin, v138Sha256: "f".repeat(64) } },
+      { ...exactCap, facts: { ...exactCap.facts, rectsEqual: false, rectDifferences: ["firstText"] } },
+    ]) {
+      const failVerdict = judge([mutated], [entry], [entry.state]);
+      assert.equal(failVerdict.pass, false, `${entry.state} mutated capture must fail`);
+    }
+  }
+});
+
+test("stale-value checks respect exercised profile scopes while preserving exact match and stale detection (#284 a4.5)", () => {
+  const allow = [
+    { ruling: "scale 0.8 back line-height", scale: 0.8, part: "back", property: "line-height", v138: "14.4px", kit: "17.6px" },
+    { ruling: "scale 1 back line-height", scale: 1, part: "back", property: "line-height", v138: "18px", kit: "22px" },
+    { ruling: "scale 2 back line-height", scale: 2, part: "back", property: "line-height", v138: "36px", kit: "44px" },
+    { ruling: "narrow touch root height", width: 412, touch: true, dpr: 2, scale: 1, part: "root", property: "height", v138: 124, kit: 132 },
+  ];
+  const s1Diff = { part: "back", property: "line-height", v138: "18px", kit: "22px" };
+  const s1Cap = width => ({
+    state: "first",
+    profile: { width, touch: false, dpr: 1, scale: 1 },
+    differences: [s1Diff],
+    pixels: { changed: 0, v138Size: "8x8", kitSize: "8x8" },
+  });
+
+  // Default scale-1 run exercises only the scale-1 entry; unexercised scale 0.8, scale 2, and touch/dpr2 entries are not stale.
+  let verdict = judge([1440, 1280, 1024, 412].map(s1Cap), allow, ["first"]);
+  assert.equal(verdict.pass, true, verdict.problems.join("; "));
+  assert.deepEqual(verdict.problems, []);
+
+  // An exercised entry whose profile ran still fails as stale when it matches no difference.
+  verdict = judge([{ ...s1Cap(1440), differences: [] }], allow, ["first"]);
+  assert.equal(verdict.pass, false);
+  assert.deepEqual(verdict.problems, ['Stale allow-list entry: "scale 1 back line-height" matched no difference']);
+
+  // An exercised entry still rejects wrong values.
+  verdict = judge([{ ...s1Cap(1440), differences: [{ part: "back", property: "line-height", v138: "18px", kit: "24px" }] }], allow, ["first"]);
+  assert.equal(verdict.pass, false);
+
+  // When scale 2 runs without its expected difference, the scale-2 entry IS caught as stale.
+  const s2NoDiff = {
+    state: "first",
+    profile: { width: 1440, touch: false, dpr: 1, scale: 2 },
+    differences: [],
+    pixels: { changed: 0, v138Size: "8x8", kitSize: "8x8" },
+  };
+  verdict = judge([s1Cap(1440), s2NoDiff], allow, ["first"]);
+  assert.equal(verdict.pass, false);
+  assert.deepEqual(verdict.problems, ['Stale allow-list entry: "scale 2 back line-height" matched no difference']);
+});
+
+// Issue #426: Analyst A74 / decision D-076 delta-1 raster-only at integer DPR (1, 2).
+test("A74 (D-076): integer-DPR delta-1 raster-only enforces values/rects equality, maxChannelDelta===1, 1%/2000 caps, A48.4 reporting, and keeps A48 unchanged (#426)", () => {
+  const mk = ({
+    dpr = 1,
+    changed = 12,
+    v138Size = "200x100",
+    kitSize = "200x100",
+    maxChannelDelta = 1,
+    valuesEqual = true,
+    rectsEqual = true,
+    differences = [],
+    scrollLayer,
+    state = "rest",
+    width: w = 1440,
+  } = {}) => ({
+    state,
+    ...(scrollLayer !== undefined ? { scrollLayer } : {}),
+    profile: profile({ width: w, dpr }),
+    differences,
+    pixels: { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual, rectsEqual, rectDifferences: rectsEqual ? [] : ["root"], maxChannelDelta },
+  });
+
+  // (1) Integer DPR 1 and 2 with maxChannelDelta === 1, clean values/rects, <= 1% and <= 2,000 px pass as raster-only.
+  for (const dpr of [1, 2]) {
+    const atOnePct = mk({ dpr, changed: 200, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 }); // 200/20000 = 1%
+    const v1 = judge([atOnePct], [], ["rest"]);
+    assert.equal(v1.pass, true, `dpr ${dpr} at 1% delta 1`);
+    assert.equal(atOnePct.status, "raster-only");
+    assert.equal(atOnePct.rasterOnly, true);
+
+    const at2000 = mk({ dpr, changed: 2000, v138Size: "1000x1000", kitSize: "1000x1000", maxChannelDelta: 1 }); // 0.2%, 2000 px
+    const v2 = judge([at2000], [], ["rest"]);
+    assert.equal(v2.pass, true, `dpr ${dpr} at 2000 px delta 1`);
+    assert.equal(at2000.status, "raster-only");
+  }
+
+  // (2) Delta >= 2 at integer DPR does NOT pass as raster-only; explicit A26.2 pin still matches delta 2.
+  for (const dpr of [1, 2]) {
+    for (const delta of [2, 3]) {
+      const c = mk({ dpr, changed: 1, maxChannelDelta: delta });
+      const v = judge([c], [], ["rest"]);
+      assert.equal(v.pass, false, `dpr ${dpr} delta ${delta} must fail`);
+      assert.equal(c.status, "FAIL");
+    }
+  }
+  const pinnedDelta2 = mk({ dpr: 1, changed: 4, maxChannelDelta: 2 });
+  const pinVerdict = judge(
+    [pinnedDelta2],
+    [{ ruling: "A26.2 delta-2 pin", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "200x100", kitSize: "200x100", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 4, maxChannelDelta: 2 } } }],
+    ["rest"],
+  );
+  assert.equal(pinVerdict.pass, true);
+  assert.equal(pinnedDelta2.status, "pass");
+
+  // (3) Values or rects differing at integer DPR fail even with delta 1 (and A59a rectsAllowed never applies at integer DPR).
+  const badVal = mk({ dpr: 1, changed: 1, maxChannelDelta: 1, valuesEqual: false, differences: [width(100, 102)] });
+  assert.equal(judge([badVal], [{ ruling: "test", state: "rest", part: "root", property: "width", v138: 100, kit: 102 }], ["rest"]).pass, false);
+  const badRect = mk({ dpr: 2, changed: 1, maxChannelDelta: 1, rectsEqual: false });
+  assert.equal(judge([badRect], [], ["rest"]).pass, false);
+  assert.equal(parityLib.isRasterOnly({ ...mk({ dpr: 1, changed: 1, maxChannelDelta: 1, rectsEqual: false }), rectsAllowed: true }), false);
+
+  // (4) Cap boundaries: 2,001 px fails (even with scrollLayer: true) and >1% (201/20000) fails.
+  assert.equal(judge([mk({ dpr: 1, changed: 2001, v138Size: "1000x1000", kitSize: "1000x1000", maxChannelDelta: 1 })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ dpr: 1, changed: 2001, v138Size: "1000x1000", kitSize: "1000x1000", maxChannelDelta: 1, scrollLayer: true })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ dpr: 2, changed: 201, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 })], [], ["rest"]).pass, false);
+  // Size mismatch (nonOverlap > 0) never qualifies at integer DPR.
+  assert.equal(parityLib.isRasterOnly(mk({ dpr: 1, changed: 100, v138Size: "199x100", kitSize: "200x100", maxChannelDelta: 1 })), false);
+
+  // (5) Non-integer DPR A48 remains unchanged (delta up to 255 and scrollLayer > 2,000 px still pass).
+  const fracHighDelta = mk({ dpr: 1.5, changed: 50, maxChannelDelta: 255 });
+  assert.equal(judge([fracHighDelta], [], ["rest"]).pass, true);
+  assert.equal(fracHighDelta.status, "raster-only");
+  const fracScroll = mk({ dpr: 1.25, changed: 3112, v138Size: "800x500", kitSize: "800x500", maxChannelDelta: 180, scrollLayer: true });
+  assert.equal(judge([fracScroll], [], ["rest"]).pass, true);
+  assert.equal(fracScroll.status, "raster-only");
+
+  // (6) A48.4 reporting and saved --previous baseline validation accept integer-DPR delta-1 rows and reject delta-2 / >2000.
+  const intCap = mk({ state: "rest", dpr: 1, width: 1440, changed: 9, maxChannelDelta: 1 });
+  const intVerdict = judge([intCap], [], ["rest"]);
+  assert.equal(intVerdict.pass, true);
+  const previousInt = {
+    component: "j3radiogroup",
+    environment: { browser: "136.0.7103.25" },
+    captures: [
+      {
+        state: "rest",
+        profile: "w1440-dpr1-s1",
+        status: "raster-only",
+        rasterOnly: true,
+        pass: true,
+        differences: [],
+        unexpected: [],
+        allowed: [],
+        pixels: { changed: 5, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 },
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 1 },
+      },
+    ],
+  };
+  const md = summaryMarkdown({
+    component: { id: "j3radiogroup", kit: { component: "J3RadioGroup" }, route: "/components/j3radiogroup/", v138: { hash: "j3radiogroup" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3radiogroup", "--previous", "/tmp/prev.json"]),
+    states: ["rest"],
+    captures: [intCap],
+    verdict: intVerdict,
+    browser: "136.0.7103.25",
+    previous: previousInt,
+  });
+  assert.match(md, /\| raster-only \|/);
+  assert.match(md, new RegExp(`9 changed.*max channel delta 1.*v1\\.38 sha256 ${"1".repeat(64)}.*kit sha256 ${"2".repeat(64)}`));
+  assert.match(md, /j3radiogroup: 1 raster-only capture \(9 changed px\); vs previous Chromium 136\.0\.7103\.25: 0 captures, \+4 changed px/);
+
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a74-"));
+  try {
+    const okFile = path.join(prevRoot, "ok.json");
+    writeFileSync(okFile, JSON.stringify(previousInt));
+    assert.equal(parityLib.loadPreviousSummary(okFile).captures[0].pixels.changed, 5);
+    const badDelta2 = path.join(prevRoot, "bad-delta2.json");
+    writeFileSync(badDelta2, JSON.stringify({
+      ...previousInt,
+      captures: [{ ...previousInt.captures[0], pixels: { changed: 5, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 2 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 2 } }],
+    }));
+    assert.throws(() => parityLib.loadPreviousSummary(badDelta2), Refusal);
   } finally {
     rmSync(prevRoot, { recursive: true, force: true });
   }

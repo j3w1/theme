@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Developer tools > Runtime
 
 [Documentation](https://j3w1.github.io/theme/components/j3terminal/)
 
+Display recorded command output with restrained severity colours.
+
 ## Example
 
 ```vue
@@ -40,6 +42,25 @@ const lines: J3TerminalLine[] = [
   <J3Terminal label="Build output" :lines="lines" :height="240" cursor />
 </template>
 ```
+
+## Usage
+
+This is a read-only transcript. Supply a label and separate the severity word from the rest of the line.
+
+### Do and don't
+
+- Do: Use solid 3 px #f73f35 progress bars and A · Ember ANSI tokens inside terminal views.
+- Don't: Don’t use grey ANSI dim text below 4.50:1 contrast or white progress glows.
+
+### On phones
+
+Scroll the transcript inside its panel. The height follows the visible viewport.
+
+## States
+
+- Running (3 px bar)
+- Exit 0
+- Exit 1
 
 ## Keyboard
 
@@ -100,3 +121,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-2`
 - `--v5-size-space-8`
 - `--v5-type-mono`
+
+## Related
+
+- J3LogViewer
+- J3JsonViewer
+- J3Diagnostics

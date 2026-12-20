@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import { onMounted } from "vue";
 import { J3Code, type J3CodeTab } from "@j3w1/ui";
+
+// Optional lazy syntax highlighting when the `shiki` peer is installed.
+onMounted(() => {
+  void import("@j3w1/ui/code");
+});
 
 const tabs: J3CodeTab[] = [
   {

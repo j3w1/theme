@@ -1,51 +1,17 @@
 import { createApp, h, nextTick } from "vue";
-import UI, { J3Code, J3Provider, type J3CodeTab } from "../../src/index";
+import UI, { J3Code, J3Provider, type J3CodeProps } from "../../src/index";
 import { highlightCode } from "../../src/code";
+import { assertParityProps } from "./parity-guard";
 
 // The kit side of the C6-01 v1.38 parity description (tests/parity/j3code.mjs); no spec imports it.
-// Rebuilds the v1.38 J3Code specimens in their own context (A15) and declares no custom parityInputs for P5 (#221).
+// Renders only the single active specimen directly at input.at using declared J3CodeProps, and requires
+// real Shiki highlighting to finish before signalling parityReady (never falling back to plain text).
 export const parityInputs: readonly string[] = [];
 
-const rows = ["Arequipa", "Lima", "Cusco", "Piura", "Tacna", "Iquitos", "Trujillo", "Chiclayo"].map((city, i) => ({
-  id: "R" + (14 + i),
-  city,
-  boxes: [18, 6, 25, 12, 4, 16, 9, 21][i],
-}));
-
-const tabs: J3CodeTab[] = [
-  {
-    label: "Script",
-    lang: "ts",
-    text: `import { ref } from 'vue'
-import { J3Status } from '@j3w1/ui'
-
-// Count parcels ready for pickup
-const count = ref(18)
-function collect(boxes: number) {
-  count.value -= boxes
-}`,
-    highlights: [5, 6],
-  },
-  {
-    label: "Template",
-    lang: "vue",
-    text: '<section class="pickup">\n  <J3Status state="ok" label="Ready" :count="count"/>\n  <button @click="collect(1)" :disabled="!count">Collect</button>\n</section>',
-  },
-  {
-    label: "Style",
-    lang: "css",
-    text: ".pickup {\n  display: flex;\n  align-items: center;\n  gap: var(--gap);\n}",
-  },
-];
-
-const longCode =
-  "export const routes = [\n" +
-  rows.map((r) => `  {\n    id: '${r.id}', city: '${r.city}', boxes: ${r.boxes}\n  }`).join(",\n") +
-  "\n]";
-
-type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
+type Box = { x: number; y: number; width: number; height: number; top: number; left: number; scrollWidth?: number; scrollHeight?: number };
 type ParityInput = {
   component: string;
+  props?: Partial<J3CodeProps>;
   at: { x: number; y: number };
   scroller: Box | null;
   width?: number | null;
@@ -57,6 +23,9 @@ if (input) {
     throw new Error(`parity-code.ts renders J3Code, not ${input.component}`);
   }
 
+  const codeProps = assertParityProps("J3Code", { ...(input.props ?? {}), id: "pc-code" }) as unknown as J3CodeProps & { id: string };
+  const expectedLang = codeProps.tabs?.[0]?.lang ?? codeProps.lang ?? "ts";
+
   document.getElementById("app")?.setAttribute("hidden", "");
   const target = document.body.appendChild(document.createElement("section"));
   target.id = "parity";
@@ -66,11 +35,7 @@ if (input) {
       h("div", { id: "parity-scroller" }, [
         h("div", { id: "parity-content" }, [
           h("div", { id: "parity-at" }, [
-            h("div", { style: "display: grid; gap: 64px; grid-template-columns: minmax(0, 1fr); width: 100%" }, [
-              h(J3Code, { id: "pc-code-tabs", lang: "vue", language: "Vue", label: "Pickup.vue", tabs, lineNumbers: true }),
-              h(J3Code, { id: "pc-code-rest", lang: "json", language: "JSON", label: "pickup.json", text: '{ "order": "R22", "boxes": [4, 8] }' }),
-              h(J3Code, { id: "pc-code-folded", lang: "ts", language: "TypeScript", label: "routes.ts", text: longCode, lineNumbers: true, highlights: [3, 6] }),
-            ]),
+            h(J3Code, codeProps),
           ]),
         ]),
       ]),
@@ -78,12 +43,21 @@ if (input) {
   ).use(UI).mount(target);
 
   void (async () => {
-    await Promise.all([highlightCode("const x = 1", "ts"), highlightCode('{"a":1}', "json")]);
+    const warmed = await highlightCode("const x = 1", expectedLang);
+    if (warmed.fallback) {
+      throw new Error(`parity-code.ts: Shiki failed to highlight ${expectedLang}`);
+    }
     await nextTick();
-    for (let i = 0; i < 40; i += 1) {
-      const highlighted = target.querySelectorAll(".j3-code .j3-code-line span[style]").length;
-      if (highlighted > 0) break;
+    let ready = false;
+    for (let i = 0; i < 80; i += 1) {
+      if (target.querySelectorAll("#pc-code .j3-code-line span[style]").length > 0) {
+        ready = true;
+        break;
+      }
       await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    if (!ready) {
+      throw new Error(`parity-code.ts: timed out waiting for Shiki tokens on #pc-code (${expectedLang})`);
     }
     await nextTick();
     const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };
@@ -92,7 +66,11 @@ if (input) {
     Object.assign(scroller.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
     const content = document.getElementById("parity-content")!;
     content.style.cssText = "position: relative";
-    Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
+    // Preserve measured v1.38 scroller extents (A59b) so Chromium composites identically at scrollTop 0.
+    Object.assign(content.style, {
+      width: `${Math.max(0, box.left + box.width, Number.isFinite(box.scrollWidth) ? box.scrollWidth! : 0)}px`,
+      height: `${Math.max(0, box.top + box.height, Number.isFinite(box.scrollHeight) ? box.scrollHeight! : 0)}px`,
+    });
     const holder = document.getElementById("parity-at")!;
     holder.style.cssText = typeof input.width === "number"
       ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px; transition-property: none`

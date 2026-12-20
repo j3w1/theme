@@ -6,7 +6,7 @@ import valueParser from "postcss-value-parser";
 import { repoRoot, stableJson, writeFileEnsured } from "../../scripts/lib/fs.mjs";
 import { attribute } from "../../scripts/lib/markup.mjs";
 import { UI_RULES } from "../../scripts/lib/ui-rules.mjs";
-import { buildDetailedRoutes, renderPlaceholderMarkdown, SITE_BASE, SITE_URL } from "./routes.mjs";
+import { buildDetailedRoutes, renderRouteMarkdown, SITE_BASE, SITE_URL } from "./routes.mjs";
 
 const D1_COMPONENTS_JSON = path.join(repoRoot, "exports/ui/components.json");
 const D1_COMPONENTS_DIR = path.join(repoRoot, "exports/ui/components");
@@ -259,7 +259,7 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
   const d1ComponentsDir = inputs.d1ComponentsDir ? path.resolve(String(inputs.d1ComponentsDir)) : D1_COMPONENTS_DIR;
   const d1ComponentsJson = inputs.d1ComponentsJson ? path.resolve(String(inputs.d1ComponentsJson)) : D1_COMPONENTS_JSON;
   const details = await buildDetailedRoutes(inputs);
-  const { version, packageName, siteBase, siteUrl, portEntries, orderedRoutes } = details;
+  const { version, packageName, siteBase, siteUrl, pageText, shippedIds, portEntries, orderedRoutes } = details;
   const rawComponentsJson = inputs.componentsExport
     ? stableJson(inputs.componentsExport)
     : await fs.readFile(d1ComponentsJson, "utf8");
@@ -294,8 +294,8 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
       }
       body = normalizeD1ComponentMarkdown(rawComponentDoc, version);
     } else {
-      const rawPlaceholder = renderPlaceholderMarkdown(route, { portEntries });
-      body = normalizePlaceholderTwinMarkdown(rawPlaceholder, {
+      const rawPageMarkdown = renderRouteMarkdown(route, { pageText, portEntries, shippedIds });
+      body = normalizePlaceholderTwinMarkdown(rawPageMarkdown, {
         siteUrl,
         packageName,
         version,

@@ -53,7 +53,7 @@ const J3W1_CSS_VARIABLES_THEME = {
       },
     },
     {
-      scope: ["comment", "punctuation.definition.comment", "string.quoted.docstring.multi"],
+      scope: ["comment", "punctuation.definition.comment"],
       settings: { foreground: "var(--j3-code-token-comment)", fontStyle: "italic" },
     },
     {
@@ -103,6 +103,9 @@ const J3W1_CSS_VARIABLES_THEME = {
         "string.interpolated",
         "string.template",
         "string.unquoted.plain.out.yaml",
+        "punctuation.definition.string",
+        "punctuation.definition.string.begin",
+        "punctuation.definition.string.end",
         "markup.fenced_code",
         "markup.inline.raw",
         "markup.raw",
@@ -111,11 +114,19 @@ const J3W1_CSS_VARIABLES_THEME = {
     },
     {
       scope: [
+        "string.quoted.docstring.multi",
+        "string.quoted.docstring.multi punctuation.definition.string",
+        "string.quoted.docstring.multi punctuation.definition.string.begin",
+        "string.quoted.docstring.multi punctuation.definition.string.end",
+      ],
+      settings: { foreground: "var(--j3-code-token-comment)", fontStyle: "italic" },
+    },
+    {
+      scope: [
         "constant.numeric",
         "constant.language",
         "constant.other.placeholder",
         "constant.character.format.placeholder",
-        "variable.other.constant",
       ],
       settings: { foreground: "var(--j3-code-token-constant)" },
     },
@@ -147,8 +158,10 @@ const J3W1_CSS_VARIABLES_THEME = {
         "entity.other.attribute-name",
         "support.type.property-name",
         "support.type.property-name.json",
+        "punctuation.support.type.property-name",
+        "punctuation.support.type.property-name.begin",
+        "punctuation.support.type.property-name.end",
         "variable.other.property",
-        "variable.parameter",
         "meta.object-literal.key",
         "meta.property-name",
       ],

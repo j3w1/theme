@@ -19,6 +19,17 @@ const App = {
             highlights: [1],
           }),
           h(J3Code, {
+            id: "ssr-code-tabs",
+            lang: "vue",
+            language: "Vue",
+            label: "Pickup.vue",
+            tabs: [
+              { label: "Script", lang: "ts", text: "const count = 18;" },
+              { label: "Style", lang: "css", text: ".pickup { display: flex; }" },
+            ],
+            lineNumbers: true,
+          }),
+          h(J3Code, {
             id: "ssr-code-inline",
             inline: true,
             text: "packages/ui/src/index.ts",
