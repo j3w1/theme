@@ -205,21 +205,21 @@ test("J3Breadcrumbs link underline strip follows --hair at DPR 1, 1.25, 1.5, 1.7
   note: "Chromium deviceScaleFactor emulation at DPR 1, 1.25, 1.5, 1.75 and 2 against A29's --hair steps (1px, 0.8px, 0.666667px, 0.571429px, 0.5px): verifies the breadcrumb link underline strip's linear-gradient stops match --hair at every DPR and track a local --hair override directly. No manual screen reader claim.",
 }), async ({ browser, baseURL }) => {
   const steps = [
-    [1, "1px"],
-    [1.25, "0.8px"],
-    [1.5, "0.666667px"],
-    [1.75, "0.571429px"],
-    [2, "0.5px"],
+    [1, "1px", "1px"],
+    [1.25, "calc(1px / 1.25)", "0.8px"],
+    [1.5, "calc(1px / 1.5)", "0.666667px"],
+    [1.75, "calc(1px / 1.75)", "0.571429px"],
+    [2, "calc(1px / 2)", "0.5px"],
   ];
-  for (const [dpr, hair] of steps) {
+  for (const [dpr, hairToken, stopPx] of steps) {
     const context = await browser.newContext({ baseURL, deviceScaleFactor: dpr, viewport: { width: 1280, height: 800 } });
     try {
       const page = await context.newPage();
       const root = await fixture(page);
       const link = root.locator("#crumbs a");
       const resolvedHair = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--hair").trim());
-      expect(resolvedHair, `DPR ${dpr} --hair`).toBe(hair);
-      expect((await read(link)).image, `DPR ${dpr} strip`).toBe(strip(V138.linkInk, hair));
+      expect(resolvedHair, `DPR ${dpr} --hair`).toBe(hairToken);
+      expect((await read(link)).image, `DPR ${dpr} strip`).toBe(strip(V138.linkInk, stopPx));
     } finally {
       await context.close();
     }
@@ -254,6 +254,51 @@ test("J3Breadcrumbs Focused link: Tab draws the C0 link ring and the full underl
   await root.locator("#crumbs a").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#picked")).toHaveText(JSON.stringify({ label: "Home", href: "#home" }));
+});
+
+test("J3Breadcrumbs External link: renders inline arrow with link-icon gap, shortens underline before the arrow, and keeps accessible suffix", verification({
+  component: "j3breadcrumbs", category: "appearance",
+  states: ["default-trail"], variants: ["external-link"],
+  note: "Chromium computed style and accessibility tree against SPEC link.icons (625-634) and v1.38 html:3230-3255: external breadcrumb links render an inline aria-hidden 1em arrow SVG with --v5-size-link-icon-gap (0.25em), shorten the underline strip by 1em + 0.25em so it stops before the arrow, and expose '(opens in new tab)' in the accessible name. Internal links carry neither arrow nor shortening. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const nav = root.locator("#crumbs-external");
+  const internal = nav.locator('a[href="#home"]');
+  const external = nav.locator("a.j3-breadcrumbs-link--external");
+  await expect(internal.locator(".j3-breadcrumbs-out")).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Docs (opens in new tab)", exact: true })).toHaveCount(1);
+
+  const arrow = external.locator("svg.j3-breadcrumbs-out");
+  await expect(arrow).toHaveCount(1);
+  await expect(arrow).toHaveAttribute("aria-hidden", "true");
+  const metrics = await external.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const svg = el.querySelector("svg.j3-breadcrumbs-out");
+    const svgStyle = svg ? getComputedStyle(svg) : null;
+    const box = el.getBoundingClientRect();
+    const svgBox = svg ? svg.getBoundingClientRect() : null;
+    return {
+      columnGap: parseFloat(style.columnGap),
+      fontSize: parseFloat(style.fontSize),
+      bgSize: style.backgroundSize,
+      width: box.width,
+      svgWidth: svgBox?.width ?? 0,
+      svgHeight: svgBox?.height ?? 0,
+      svgPointerEvents: svgStyle?.pointerEvents ?? "",
+      svgMask: svgStyle?.maskImage ?? "",
+    };
+  });
+  expect(metrics.fontSize).toBe(11);
+  expect(metrics.columnGap).toBeCloseTo(11 * 0.25, 3);
+  expect(metrics.svgWidth).toBeCloseTo(11, 2);
+  expect(metrics.svgHeight).toBeCloseTo(11, 2);
+  expect(metrics.svgPointerEvents).toBe("none");
+  expect(metrics.svgMask).toContain("data:image/svg+xml");
+  // Computed background-size shrinks the underline by 1em + 0.25em (external end) plus the 0.25em inset.
+  expect(metrics.bgSize).toBe(`calc(100% - ${11 * 1.5}px) 8px`);
+
+  const internalBg = await internal.evaluate((el) => getComputedStyle(el).backgroundSize);
+  expect(internalBg).toBe(`calc(100% - ${11 * 0.25}px) 8px`);
 });
 
 test("J3SkipLink and J3Breadcrumbs pass axe, at rest and with the skip link focused", verification({
@@ -301,6 +346,13 @@ test.describe("on a touch screen", () => {
     await expect(parentLink).toHaveCount(1);
     await expect(linked.locator('[aria-current="page"]')).toHaveText("J3TimePicker");
     expect(await read(parentLink, "::after")).toMatchObject({ position: "absolute", pseudoHeight: "24px" });
+
+    // External parent link keeps its inline arrow, accessible suffix, AND 24 px ::after touch reach without collision.
+    const ext = root.locator("#crumbs-external");
+    const extParent = ext.getByRole("link", { name: "Docs (opens in new tab)", exact: true });
+    await expect(extParent).toHaveCount(1);
+    await expect(extParent.locator("svg.j3-breadcrumbs-out")).toHaveCount(1);
+    expect(await read(extParent, "::after")).toMatchObject({ position: "absolute", pseudoHeight: "24px" });
 
     // Hardware keyboard focus ring on both the coarse-pointer parent button and parent link (focus table).
     await root.locator("#inside").focus();

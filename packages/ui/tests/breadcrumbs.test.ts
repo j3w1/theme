@@ -83,7 +83,7 @@ describe("J3Breadcrumbs", () => {
     const wrapper = mount(J3Breadcrumbs, { props: { items: [
       { label: "Bad", href: "javascript:alert(1)" }, { label: "Docs", href: "https://example.com/docs" }, { label: "Here" },
     ] } });
-    expect(levels(wrapper)).toEqual(["span:Bad", "a:Docs", "span[current]:Here"]);
+    expect(levels(wrapper)).toEqual(["span:Bad", "a:Docs (opens in new tab)", "span[current]:Here"]);
     expect(wrapper.get("a").attributes()).toEqual({
       class: "j3-breadcrumbs-link j3-breadcrumbs-link--external", href: "https://example.com/docs", target: "_blank", rel: "noopener noreferrer",
     });
@@ -238,5 +238,213 @@ describe("J3Breadcrumbs", () => {
       vi.restoreAllMocks();
       host.remove();
     }
+  });
+
+  it("supports vue-router to items with $router, leaves modified clicks native, gives href precedence, and works without a router", async () => {
+    const push = vi.fn();
+    const resolve = vi.fn((to: string | Record<string, unknown>) => ({
+      href: typeof to === "string" ? `/app${to}` : `/named/${String(to.name)}`,
+    }));
+    const $router = { resolve, push };
+    const items = [
+      { label: "Projects", to: "/projects" },
+      { label: "Theme", to: { name: "theme" } },
+      { label: "Both", to: "/ignored", href: "/explicit" },
+      { label: "Here", to: "/here" },
+    ] as J3BreadcrumbItem[];
+    const wrapper = mount(J3Breadcrumbs, {
+      props: { items },
+      global: { config: { globalProperties: { $router } } },
+    });
+    const links = wrapper.findAll("a.j3-breadcrumbs-link");
+    expect(links.map(a => [a.text(), a.attributes("href")])).toEqual([
+      ["Projects", "/app/projects"],
+      ["Theme", "/named/theme"],
+      ["Both", "/explicit"],
+    ]);
+    expect(wrapper.get('[aria-current="page"]').element.tagName).toBe("SPAN");
+    // Current page never resolves its route; explicit href wins over to without calling resolve.
+    expect(resolve.mock.calls.map(args => args[0])).toEqual(["/projects", { name: "theme" }]);
+
+    // Modified clicks stay native: no router.push, no select emission.
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }, { button: 1 }]) {
+      const event = new MouseEvent("click", { bubbles: true, cancelable: true, ...init });
+      links[0]!.element.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(push).not.toHaveBeenCalled();
+    expect(wrapper.emitted("select")).toBeUndefined();
+
+    // Plain left click prevents default, calls router.push(to), and emits select.
+    const plain = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    links[0]!.element.dispatchEvent(plain);
+    await nextTick();
+    expect(plain.defaultPrevented).toBe(true);
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith("/projects");
+    expect(wrapper.emitted("select")).toEqual([[items[0]]]);
+
+    const objClick = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    links[1]!.element.dispatchEvent(objClick);
+    await nextTick();
+    expect(objClick.defaultPrevented).toBe(true);
+    expect(push).toHaveBeenLastCalledWith({ name: "theme" });
+
+    // Explicit href wins: clicking Both stays native and does not call router.push.
+    push.mockClear();
+    const explicitClick = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    links[2]!.element.dispatchEvent(explicitClick);
+    await nextTick();
+    expect(explicitClick.defaultPrevented).toBe(false);
+    expect(push).not.toHaveBeenCalled();
+
+    // Coarse pointer parent item with to resolves through $router too.
+    pointer(true);
+    const coarse = mount(J3Breadcrumbs, {
+      props: { items: [{ label: "Home", to: "/" }, { label: "Docs", to: { name: "docs" } }, { label: "Here" }] as J3BreadcrumbItem[] },
+      global: { config: { globalProperties: { $router } } },
+    });
+    await nextTick();
+    const parentLink = coarse.get(".j3-breadcrumbs-parent-item a");
+    expect(parentLink.attributes("href")).toBe("/named/docs");
+    const parentClick = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    parentLink.element.dispatchEvent(parentClick);
+    await nextTick();
+    expect(parentClick.defaultPrevented).toBe(true);
+    expect(push).toHaveBeenLastCalledWith({ name: "docs" });
+
+    // Without $router: explicit href (even alongside to) renders a plain <a href> with no warning;
+    // to-only falls back to plain text on fine pointer and warns in development.
+    vi.unstubAllGlobals();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const noRouterHref = mount(J3Breadcrumbs, {
+      props: { items: [{ label: "Docs", href: "/docs" }, { label: "Both", to: "/ignored", href: "/explicit" }, { label: "Here" }] as J3BreadcrumbItem[] },
+    });
+    expect(noRouterHref.findAll("a").map(a => a.attributes("href"))).toEqual(["/docs", "/explicit"]);
+    expect(warn).not.toHaveBeenCalled();
+
+    const noRouterTo = mount(J3Breadcrumbs, {
+      props: { items: [{ label: "RouteOnly", to: "/projects" }, { label: "Here" }] as J3BreadcrumbItem[] },
+    });
+    expect(levels(noRouterTo)).toEqual(["span:RouteOnly", "span[current]:Here"]);
+    expect(warn.mock.calls.some(args => /router/i.test(String(args[0])))).toBe(true);
+  });
+
+  it("resolves vue-router to links during SSR with $router, hydrates cleanly, and renders plain href anchors without a router", async () => {
+    const push = vi.fn();
+    const resolve = vi.fn((to: string | Record<string, unknown>) => ({
+      href: typeof to === "string" ? `/app${to}` : `/named/${String(to.name)}`,
+    }));
+    const $router = { resolve, push };
+    const routeItems = [
+      { label: "Projects", to: "/projects" },
+      { label: "Theme", to: { name: "theme" } },
+      { label: "Here", to: "/here" },
+    ] as J3BreadcrumbItem[];
+    const tree = () => h(J3Breadcrumbs, { items: routeItems });
+
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    let routerHtml: string;
+    let plainHtml: string;
+    try {
+      const ssrWithRouter = createSSRApp(tree).use(UI);
+      ssrWithRouter.config.globalProperties.$router = $router;
+      routerHtml = await renderToString(ssrWithRouter);
+
+      const ssrPlain = createSSRApp(() => h(J3Breadcrumbs, {
+        items: [{ label: "Docs", href: "/docs" }, { label: "Both", to: "/ignored", href: "/explicit" }, { label: "Here" }] as J3BreadcrumbItem[],
+      })).use(UI);
+      plainHtml = await renderToString(ssrPlain);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(routerHtml).toContain('<a class="j3-breadcrumbs-link" href="/app/projects">Projects</a>');
+    expect(routerHtml).toContain('<a class="j3-breadcrumbs-link" href="/named/theme">Theme</a>');
+    expect(routerHtml).toContain('<span class="j3-breadcrumbs-current" aria-current="page">Here</span>');
+    expect(routerHtml.match(/<!--.*?-->/g)).toBeNull();
+    expect(plainHtml).toContain('<a class="j3-breadcrumbs-link" href="/docs">Docs</a>');
+    expect(plainHtml).toContain('<a class="j3-breadcrumbs-link" href="/explicit">Both</a>');
+
+    // Hydrate with $router and verify no mismatch plus router navigation works.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const host = document.body.appendChild(document.createElement("div"));
+    host.innerHTML = routerHtml;
+    const nav = host.firstElementChild;
+    const clientApp = createSSRApp(tree).use(UI);
+    clientApp.config.globalProperties.$router = $router;
+    clientApp.mount(host);
+    expect(host.firstElementChild).toBe(nav);
+    expect([...warn.mock.calls, ...error.mock.calls].map(String).filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
+    const first = host.querySelector("a.j3-breadcrumbs-link")!;
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    first.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(push).toHaveBeenCalledWith("/projects");
+    host.remove();
+  });
+
+  it("draws an aria-hidden external-link arrow and (opens in new tab) suffix on external links only, across slots, coarse pointer and SSR", async () => {
+    const items: J3BreadcrumbItem[] = [
+      { label: "Home", href: "#home" },
+      { label: "Docs", href: "https://example.com/docs" },
+      { label: "Here", href: "https://example.com/here" },
+    ];
+    const wrapper = mount(J3Breadcrumbs, { props: { items } });
+    const [internal, external] = wrapper.findAll("a.j3-breadcrumbs-link");
+    expect(internal!.find(".j3-breadcrumbs-out").exists()).toBe(false);
+    expect(internal!.find(".j3-breadcrumbs-sr-only").exists()).toBe(false);
+    expect(wrapper.get('[aria-current="page"]').find(".j3-breadcrumbs-out").exists()).toBe(false);
+
+    const arrow = external!.get("svg.j3-breadcrumbs-out");
+    expect(arrow.attributes()).toMatchObject({
+      "aria-hidden": "true",
+      focusable: "false",
+      viewBox: "0 -2.5714 17.1429 17.1429",
+      width: "1em",
+      height: "1em",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.6",
+      "stroke-linejoin": "round",
+    });
+    expect(arrow.get("path").attributes("d")).toBe("M1 11L11 1M2 1h9v9");
+    expect(external!.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in new tab)");
+    expect(external!.text()).toBe("Docs (opens in new tab)");
+
+    // Custom item slot keeps its rendered content and still receives the external arrow and sr-only suffix.
+    const slotted = mount(J3Breadcrumbs, {
+      props: { items },
+      slots: { item: ({ item }: { item: J3BreadcrumbItem }) => h("em", typeof item === "string" ? item : item.label ?? "") },
+    });
+    const slottedExternal = slotted.get("a.j3-breadcrumbs-link--external");
+    expect(slottedExternal.get("em").text()).toBe("Docs");
+    expect(slottedExternal.find("svg.j3-breadcrumbs-out").exists()).toBe(true);
+    expect(slottedExternal.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in new tab)");
+
+    // Coarse pointer parent link gets the arrow and sr-only suffix too.
+    pointer(true);
+    const coarse = mount(J3Breadcrumbs, { props: { items } });
+    await nextTick();
+    const parentExternal = coarse.get(".j3-breadcrumbs-parent-item a.j3-breadcrumbs-link--external");
+    expect(parentExternal.find("svg.j3-breadcrumbs-out").exists()).toBe(true);
+    expect(parentExternal.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in new tab)");
+    expect(parentExternal.text()).toBe("Docs (opens in new tab)");
+    vi.unstubAllGlobals();
+
+    // SSR output includes the inline arrow SVG and sr-only suffix without comments.
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    let html: string;
+    try {
+      html = await renderToString(createSSRApp(() => h(J3Breadcrumbs, { items })).use(UI));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(html).toContain('class="j3-breadcrumbs-out"');
+    expect(html).toContain('<span class="j3-breadcrumbs-sr-only"> (opens in new tab)</span>');
+    expect(html.match(/<!--.*?-->/g)).toBeNull();
   });
 });

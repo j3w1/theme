@@ -2,12 +2,12 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType, type VNodeChild } from "vue";
 import J3Icon from "./J3Icon.vue";
 import { useSelectable, type J3Selectable } from "../config";
-import { linkAttrs } from "../primitives/url";
+import { routeLink } from "../primitives/route-link";
 import {
   BREADCRUMBS, breadcrumbLabel, breadcrumbsDefaults, type J3BreadcrumbItem,
 } from "../metadata/breadcrumbs";
 
-export type { J3BreadcrumbItem, J3BreadcrumbsProps } from "../metadata/breadcrumbs";
+export type { J3BreadcrumbItem, J3BreadcrumbsProps, J3RouteLocation } from "../metadata/breadcrumbs";
 
 /** True on a coarse pointer once mounted (v1.38 mobile.js isPhone); false on the server, so hydration matches. */
 function useCoarsePointer() {
@@ -37,18 +37,34 @@ export default /* @__PURE__ */ defineComponent({
     const coarse = useCoarsePointer();
 
     const separator = () => h(J3Icon, { class: "j3-breadcrumbs-separator", name: BREADCRUMBS.separator, size: BREADCRUMBS.separatorSize });
+    /** External-link arrow matching v1.38's 12x12 glyph at 70 % in a 1em box (SPEC link.icons), plus sr-only suffix. */
+    const externalArrow = () => h("svg", {
+      class: "j3-breadcrumbs-out", "aria-hidden": "true", focusable: "false",
+      viewBox: "0 -2.5714 17.1429 17.1429", width: "1em", height: "1em",
+      fill: "none", stroke: "currentColor", "stroke-width": "1.6", "stroke-linejoin": "round",
+    }, [h("path", { d: "M1 11L11 1M2 1h9v9" })]);
+    const linkChildren = (content: VNodeChild, external: boolean) => external
+      ? [content, externalArrow(), h("span", { class: "j3-breadcrumbs-sr-only" }, " (opens in new tab)")]
+      : [content];
 
     /** A level: a link when its destination is allowed, else plain text; the current page is never a link. */
     const level = (item: J3BreadcrumbItem, current: boolean) => {
       const content: VNodeChild = slots.item?.({ item }) ?? breadcrumbLabel(item);
-      const onClick = () => emit("select", item);
-      const link = current ? null : linkAttrs(typeof item === "object" ? item.href : undefined);
+      const entry = typeof item === "object" ? item : undefined;
+      const link = current ? null : routeLink(entry?.to, entry?.href);
+      const onClick = (event: MouseEvent) => {
+        // A link opened in a new tab or window stays native and changes nothing here.
+        if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button)) return;
+        link?.onClick?.(event);
+        emit("select", item);
+      };
       if (current) return h("span", { class: "j3-breadcrumbs-current", "aria-current": "page", onClick }, content);
       if (!link) return h("span", { class: "j3-breadcrumbs-text", onClick }, content);
+      const external = link.target === "_blank";
       return h("a", {
-        class: ["j3-breadcrumbs-link", { "j3-breadcrumbs-link--external": link.external }], href: link.href,
-        target: link.external ? "_blank" : undefined, rel: link.external ? "noopener noreferrer" : undefined, onClick,
-      }, content);
+        class: ["j3-breadcrumbs-link", { "j3-breadcrumbs-link--external": external }], href: link.href,
+        target: link.target, rel: link.rel, onClick,
+      }, linkChildren(content, external));
     };
 
     /**
@@ -58,15 +74,21 @@ export default /* @__PURE__ */ defineComponent({
     const parentEntries = (items: readonly J3BreadcrumbItem[]) => {
       const item = items.at(-2)!;
       const current = items.at(-1)!;
-      const link = linkAttrs(typeof item === "object" ? item.href : undefined);
+      const entry = typeof item === "object" ? item : undefined;
+      const link = routeLink(entry?.to, entry?.href);
       const content: VNodeChild = slots.item?.({ item }) ?? breadcrumbLabel(item);
-      const onClick = () => emit("select", item);
+      const onClick = (event: MouseEvent) => {
+        if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button)) return;
+        link?.onClick?.(event);
+        emit("select", item);
+      };
+      const external = link?.target === "_blank";
       return [
         h("li", { class: "j3-breadcrumbs-item j3-breadcrumbs-parent-item" }, [link
           ? h("a", {
-            class: ["j3-breadcrumbs-link", { "j3-breadcrumbs-link--external": link.external }], href: link.href,
-            target: link.external ? "_blank" : undefined, rel: link.external ? "noopener noreferrer" : undefined, onClick,
-          }, content)
+            class: ["j3-breadcrumbs-link", { "j3-breadcrumbs-link--external": external }], href: link.href,
+            target: link.target, rel: link.rel, onClick,
+          }, linkChildren(content, external))
           : h("button", { type: "button", class: "j3-breadcrumbs-parent", onClick }, content)]),
         h("li", { class: "j3-breadcrumbs-item j3-breadcrumbs-sr-only" }, [level(current, true)]),
       ];

@@ -1,5 +1,8 @@
 import type { J3Selectable } from "../config";
+import type { J3RouteLocation } from "../primitives/route-link";
 import type { ComponentMetadata } from "./component";
+
+export type { J3RouteLocation };
 
 // J3Breadcrumbs: the frozen v1.38 kit's trail (navigation.js J3Breadcrumbs). Collapsed middle levels are held and
 // arrive with J3Menu (C2-12); until then the trail always renders every level.
@@ -8,8 +11,10 @@ import type { ComponentMetadata } from "./component";
 export type J3BreadcrumbItem = string | {
   /** The level's text. */
   label?: string;
-  /** Where the level goes. Without one, or when the destination is refused, the level is plain text. */
+  /** Where the level goes. Without one, or when the destination is refused, the level is plain text. Wins over to when both are given. */
   href?: string;
+  /** A vue-router location: with $router on the app the level is a link whose plain left clicks call router.push(to). */
+  to?: J3RouteLocation;
 };
 
 export interface J3BreadcrumbsProps {

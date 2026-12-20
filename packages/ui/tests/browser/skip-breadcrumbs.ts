@@ -12,6 +12,11 @@ const linked: J3BreadcrumbItem[] = [
   { label: "Forms", href: "#forms" },
   { label: "J3TimePicker" },
 ];
+const externalTrail: J3BreadcrumbItem[] = [
+  { label: "Home", href: "#home" },
+  { label: "Docs", href: "https://example.com/docs" },
+  { label: "Here" },
+];
 
 const target = document.body.insertBefore(document.createElement("section"), document.body.firstChild);
 target.id = "skip-crumbs";
@@ -30,5 +35,8 @@ createApp(() => h(J3Provider, null, () => [
   h("div", { style: "width: 734px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 8px" }, [
     // A second trail on one page needs its own landmark name; the attribute falls through to the nav.
     h(J3Breadcrumbs, { id: "crumbs-linked", items: linked, "aria-label": "Example breadcrumb" }),
+  ]),
+  h("div", { style: "width: 734px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 8px" }, [
+    h(J3Breadcrumbs, { id: "crumbs-external", items: externalTrail, "aria-label": "External breadcrumb" }),
   ]),
 ])).use(UI).mount(target);
