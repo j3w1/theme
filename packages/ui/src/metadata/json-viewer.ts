@@ -77,7 +77,9 @@ export interface J3JsonTreeRow {
   value: unknown;
   /** Whether this node is an array (when kind === "branch" or "close"). */
   isArray: boolean;
-  /** Whether this branch is currently expanded (only meaningful when kind === "branch"). */
+  /** Whether this branch has children and can be expanded or collapsed (false for empty `{}` / `[]`). */
+  expandable: boolean;
+  /** Whether this branch is currently expanded (only meaningful when expandable is true). */
   open: boolean;
   /** Whether this node is the last entry in its parent container (omits trailing comma). */
   last: boolean;
@@ -194,13 +196,22 @@ export function safeJsonStringify(value: unknown): string {
   }
 
   type SerializeFrame =
-    | { kind: "value"; value: unknown; key: string; depth: number; inArray: boolean; isLast: boolean; prefix: string }
+    | {
+        kind: "value";
+        value: unknown;
+        key: string;
+        depth: number;
+        inArray: boolean;
+        isLast: boolean;
+        prefix: string;
+        unwrapped: boolean;
+      }
     | { kind: "close"; obj: object; closeChar: "]" | "}"; depth: number; isLast: boolean };
 
   const chunks: string[] = [];
   const ancestors = new Set<object>();
   const stack: SerializeFrame[] = [
-    { kind: "value", value: rootUnwrapped, key: "", depth: 0, inArray: false, isLast: true, prefix: "" },
+    { kind: "value", value: rootUnwrapped, key: "", depth: 0, inArray: false, isLast: true, prefix: "", unwrapped: true },
   ];
 
   while (stack.length > 0) {
@@ -211,7 +222,7 @@ export function safeJsonStringify(value: unknown): string {
       continue;
     }
 
-    const current = frame.depth === 0 ? frame.value : unwrapToJson(frame.value, frame.key);
+    const current = frame.unwrapped ? frame.value : unwrapToJson(frame.value, frame.key);
     if (current === null || typeof current !== "object") {
       const prim = serializePrimitiveJson(current);
       const token = prim !== undefined ? prim : "null";
@@ -252,6 +263,7 @@ export function safeJsonStringify(value: unknown): string {
           inArray: true,
           isLast: i === list.length - 1,
           prefix: `\n${childIndent}`,
+          unwrapped: false,
         });
       }
     } else {
@@ -293,6 +305,7 @@ export function safeJsonStringify(value: unknown): string {
           inArray: false,
           isLast: i === kept.length - 1,
           prefix: `\n${childIndent}${JSON.stringify(entry.key)}: `,
+          unwrapped: true,
         });
       }
     }
@@ -361,6 +374,7 @@ export function flattenJsonTree(
         propKey: null,
         value: frame.obj,
         isArray: frame.isArray,
+        expandable: false,
         open: false,
         last: frame.last,
         countLabel: "",
@@ -385,6 +399,7 @@ export function flattenJsonTree(
         propKey,
         value,
         isArray: false,
+        expandable: false,
         open: false,
         last,
         countLabel: "",
@@ -407,6 +422,7 @@ export function flattenJsonTree(
         propKey,
         value,
         isArray: false,
+        expandable: false,
         open: false,
         last,
         countLabel: "",
@@ -417,7 +433,9 @@ export function flattenJsonTree(
     }
 
     const isArray = Array.isArray(value);
-    const open = isOpen(path, depth);
+    const childCount = isArray ? (value as unknown[]).length : Object.keys(value as Record<string, unknown>).length;
+    const expandable = childCount > 0;
+    const open = expandable && isOpen(path, depth);
     const countLabel = jsonCountText(value);
     const entries = open ? readContainerEntries(value, isArray) : [];
     const childPaths = entries.map((entry) => `${path}[${entry.keySegment}]`);
@@ -434,6 +452,7 @@ export function flattenJsonTree(
       propKey,
       value,
       isArray,
+      expandable,
       open,
       last,
       countLabel,

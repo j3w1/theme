@@ -33,6 +33,13 @@ import J3CopyButton, { type J3CopyButtonProps, type J3CopyButtonState } from "./
 import J3ToggleButton, { type J3ToggleButtonProps } from "./components/J3ToggleButton.vue";
 import J3ButtonGroup, { type J3ButtonGroupProps } from "./components/J3ButtonGroup.vue";
 import Select from "./components/J3Select.vue";
+import J3TimePicker, {
+  type J3TimePickerEvents,
+  type J3TimePickerMode,
+  type J3TimePickerOption,
+  type J3TimePickerOptionObject,
+  type J3TimePickerProps,
+} from "./components/J3TimePicker.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -88,6 +95,14 @@ export { J3ButtonGroup, type J3ButtonGroupProps };
 // Vue types generic SFCs as call signatures. Keep the runtime options visible to catalogue readers.
 export const J3Select = Select as typeof Select & Pick<import("vue").ComponentOptions, "props" | "emits">;
 export type { J3SelectItem, J3SelectOption, J3SelectProps, J3SelectValue } from "./metadata/select";
+export {
+  J3TimePicker,
+  type J3TimePickerEvents,
+  type J3TimePickerMode,
+  type J3TimePickerOption,
+  type J3TimePickerOptionObject,
+  type J3TimePickerProps,
+};
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -245,6 +260,7 @@ export const components: {
   readonly J3ToggleButton: typeof J3ToggleButton;
   readonly J3ButtonGroup: typeof J3ButtonGroup;
   readonly J3Select: typeof J3Select;
+  readonly J3TimePicker: typeof J3TimePicker;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -308,6 +324,7 @@ export const components: {
   J3ToggleButton,
   J3ButtonGroup,
   J3Select,
+  J3TimePicker,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -396,6 +413,7 @@ declare module "vue" {
     J3ToggleButton: typeof J3ToggleButton;
     J3ButtonGroup: typeof J3ButtonGroup;
     J3Select: typeof J3Select;
+    J3TimePicker: typeof J3TimePicker;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;

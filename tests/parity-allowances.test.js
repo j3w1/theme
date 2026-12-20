@@ -382,7 +382,7 @@ test("A61.1 repo inventory: every committed packages/ui/tests/parity/*.mjs entry
   const collected = await collectAllowances();
   assert.equal(collected.schemaErrors.length, 0, collected.schemaErrors.join("\n"));
   assert.equal(collected.commentOnlyErrors.length, 0, collected.commentOnlyErrors.join("\n"));
-  assert.ok(collected.entries.some(e => e.component === "j3diffview" && e.removalTrigger === 296), "j3diffview A50.2 #296 must be migrated to machine data");
+  assert.ok(!collected.entries.some(e => e.component === "j3diffview" && e.removalTrigger === 296), "j3diffview A50.2 #296 allowance must remain removed now that #296 is closed");
   assert.ok(collected.entries.some(e => e.component === "j3button" && e.removalTrigger === 337), "j3button B2 pins must carry removalTrigger 337");
   assert.ok(collected.entries.every(e => e.removalTrigger !== "permanent" || (typeof e.cause === "string" && e.cause.trim().length > 0)));
 });

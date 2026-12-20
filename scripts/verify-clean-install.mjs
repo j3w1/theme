@@ -73,6 +73,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
   J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
+  J3TimePicker: 24 * 1024, // measured 21443 B in hosted clean-install-proof (+10 % = 23588 B, next KiB; composes J3Popover and J3ScrollArea)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -101,9 +102,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
-  J3LogViewer: 19 * 1024, // measured 16890 B (+10 % = 18579 B, next KiB; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
-  J3JsonViewer: 20 * 1024, // measured 18432 B (+10 % = 20276 B, next KiB; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
-  J3Diagnostics: 3 * 1024, // measured 2366 B (+10 % = 2603 B, next KiB)
+  J3LogViewer: 19 * 1024, // measured 16867 B local / 17080 B hosted CI (+10 % = 18788 B, next KiB; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
+  J3JsonViewer: 20 * 1024, // measured 18510 B local / 18595 B hosted CI (+10 % = 20455 B, next KiB; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
+  J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI (+10 % = 2643 B, next KiB)
 };
 
 const COMPACT_DENSITY = {
@@ -532,6 +533,9 @@ export default defineConfig({
       <J3Select label="Supplier" :options="['Lin', { label: 'Chen', disabled: true }]" model-value="Lin" searchable :open="false" @update:open="(open: boolean) => open" @select="(item: unknown) => item">
         <template #option="{ option, selected }">{{ selected ? '✓ ' : '' }}{{ typeof option === 'object' ? option.label : option }}</template>
       </J3Select>
+      <J3TimePicker model-value="09:30" label="Start time" :minute-step="30" @update:model-value="(value: string) => value" />
+      <J3TimePicker mode="duration" model-value="1 h" label="Break reminder" />
+      <J3TimePicker mode="range" label="Quiet hours" start="22:00" end="07:00" :days="[1, 2, 3, 4, 5]" @update:days="(days: number[]) => days.length" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -640,6 +644,7 @@ import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
 import type { J3SelectProps } from "@j3w1/ui";
+import type { J3TimePickerMode, J3TimePickerOption, J3TimePickerProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -768,6 +773,26 @@ export const groupNumber: J3ButtonGroupProps = { label: 1 };
 export const selectProps: J3SelectProps<number> = { label: "Supplier", options: [{ label: "Lin", value: 1 }], modelValue: 1, searchable: true, open: false };
 // @ts-expect-error A numeric selection cannot be a string.
 export const selectText: J3SelectProps<number> = { modelValue: "Lin" };
+export const timePickerMode: J3TimePickerMode = "range";
+export const timePickerOption: J3TimePickerOption = { value: "30m", label: "30 min" };
+export const timePickerProps: J3TimePickerProps = {
+  modelValue: "14:15",
+  mode: timePickerMode,
+  use24h: true,
+  minuteStep: 30,
+  options: [timePickerOption],
+  start: "22:00",
+  end: "07:00",
+  days: [1, 2, 3, 4, 5],
+  showDays: true,
+  label: "Quiet hours",
+  disabled: false,
+  readonly: false,
+  required: false,
+  error: "",
+};
+// @ts-expect-error J3TimePicker mode is a closed list.
+export const badTimePickerMode: J3TimePickerProps = { mode: "clock" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";

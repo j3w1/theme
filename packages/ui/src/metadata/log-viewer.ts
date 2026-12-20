@@ -132,9 +132,12 @@ export function filterLogItems(items: readonly J3LogViewerItem[], query: string)
   });
   if (direct.length) return direct;
   return items.filter((item) => {
+    const raw = logItemLevel(item);
     const badge = logLevelText(item);
     const text = logItemText(item);
-    return queryWords.every((word) => matches(text, word, true) || matches(badge, word, true));
+    return queryWords.every(
+      (word) => matches(text, word, true) || matches(badge, word, true) || (raw.length > 0 && matches(raw, word, false)),
+    );
   });
 }
 

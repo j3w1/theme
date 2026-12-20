@@ -191,9 +191,9 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
   }
   if (event.key === "ArrowRight") {
     event.preventDefault();
-    if (row.kind === "branch" && !row.open) {
+    if (row.expandable && !row.open) {
       flip(row.path, row.depth);
-    } else if (row.kind === "branch" && row.open) {
+    } else if (row.expandable && row.open) {
       const firstChild = list[index + 1];
       if (firstChild && firstChild.parentPath === row.path) {
         focusRow(firstChild.path);
@@ -203,7 +203,7 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
   }
   if (event.key === "ArrowLeft") {
     event.preventDefault();
-    if (row.kind === "branch" && row.open) {
+    if (row.expandable && row.open) {
       flip(row.path, row.depth);
     } else if (row.parentPath) {
       focusRow(row.parentPath);
@@ -213,7 +213,7 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
     selectRow(row);
-    if (row.kind === "branch") {
+    if (row.expandable) {
       flip(row.path, row.depth);
     }
   }
@@ -248,7 +248,7 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
         :aria-level="row.depth + 1"
         :aria-posinset="row.posInSet"
         :aria-setsize="row.setSize"
-        :aria-expanded="row.kind === 'branch' ? row.open : undefined"
+        :aria-expanded="row.expandable ? row.open : undefined"
         :aria-selected="picked === row.path ? 'true' : 'false'"
         v-bind="rowPathAttr(row.path)"
         :style="{ paddingInlineStart: `${row.depth * 16}px` }"
@@ -256,14 +256,14 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
         @keydown="onRowKeydown($event, row)"
       >
         <button
-          v-if="row.kind === 'branch'"
+          v-if="row.expandable"
           type="button"
           tabindex="-1"
           class="j3-json-toggle"
           :aria-expanded="row.open"
           :aria-label="`${row.open ? 'Collapse' : 'Expand'} ${row.propKey ?? 'root'}`"
           @click.stop="onToggleClick(row)"
-        >{{ row.open ? "▾" : "▸" }}</button><i v-else class="j3-json-gap" aria-hidden="true" /><template v-if="row.propKey != null"><span class="j3-json-key">{{ JSON.stringify(row.propKey) }}</span><span class="j3-json-colon"> : </span></template><template v-if="row.kind === 'leaf'"><code :class="['j3-json-value', `j3-json-value--${row.literalKind}`]">{{ row.literalText }}</code><span v-if="!row.last" class="j3-json-colon">,</span></template><template v-else-if="!row.open"><span class="j3-json-brace">{{ row.isArray ? "[" : "{" }}</span><small class="j3-json-count">{{ ` ${row.countLabel} ` }}</small><span class="j3-json-brace">{{ row.isArray ? "]" : "}" }}</span><span v-if="!row.last" class="j3-json-colon">,</span></template><template v-else><span class="j3-json-brace">{{ row.isArray ? "[" : "{" }}</span><small v-if="row.depth === 0" class="j3-json-count">{{ ` ${row.countLabel}` }}</small></template><span
+        >{{ row.open ? "▾" : "▸" }}</button><i v-else class="j3-json-gap" aria-hidden="true" /><template v-if="row.propKey != null"><span class="j3-json-key">{{ JSON.stringify(row.propKey) }}</span><span class="j3-json-colon"> : </span></template><template v-if="row.kind === 'leaf'"><code :class="['j3-json-value', `j3-json-value--${row.literalKind}`]">{{ row.literalText }}</code><span v-if="!row.last" class="j3-json-colon">,</span></template><template v-else-if="!row.expandable"><span class="j3-json-brace">{{ row.isArray ? "[]" : "{}" }}</span><small v-if="row.depth === 0" class="j3-json-count">{{ ` ${row.countLabel}` }}</small><span v-if="!row.last" class="j3-json-colon">,</span></template><template v-else-if="!row.open"><span class="j3-json-brace">{{ row.isArray ? "[" : "{" }}</span><small class="j3-json-count">{{ ` ${row.countLabel} ` }}</small><span class="j3-json-brace">{{ row.isArray ? "]" : "}" }}</span><span v-if="!row.last" class="j3-json-colon">,</span></template><template v-else><span class="j3-json-brace">{{ row.isArray ? "[" : "{" }}</span><small v-if="row.depth === 0" class="j3-json-count">{{ ` ${row.countLabel}` }}</small></template><span
           v-if="copyable && row.depth > 0 && picked === row.path"
           class="j3-json-actions"
           @click.stop
@@ -272,7 +272,7 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
           class="j3-json-actions j3-json-all"
           @click.stop
         ><J3CopyButton :text="serializedRoot" label="Copy $" show-label /></span><span
-          v-if="row.kind === 'branch' && row.open && row.childPaths.length"
+          v-if="row.expandable && row.open && row.childPaths.length"
           class="j3-json-sr"
           role="group"
           :aria-owns="childIdsFor(row)"

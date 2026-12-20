@@ -583,6 +583,84 @@ describe("C6-07 a2 review regressions (deep JSON, APG tree, focus recovery, coll
     expect(filterLogItems(items, "wrb")).toHaveLength(0);
     expect(filterLogItems(items, "warning")).toHaveLength(1);
     expect(filterLogItems(items, "rndr")).toHaveLength(1);
+    // Mixed raw-level alias + fuzzy text query must still match in the fuzzy pass (a3.3).
+    expect(filterLogItems(items, "warning rndr")).toHaveLength(1);
+  });
+
+  it("treats empty objects and arrays as non-expandable end nodes without aria-expanded or toggle buttons (a3.1)", async () => {
+    const wrapper = mount(J3JsonViewer, {
+      attachTo: document.body,
+      props: { value: { emptyObj: {}, emptyArr: [], leaf: 1 }, expandDepth: 3 },
+    });
+
+    const root = wrapper.find('[data-j3-json-path="$"]');
+    const emptyObj = wrapper.find('[data-j3-json-path=\'$["emptyObj"]\']');
+    const emptyArr = wrapper.find('[data-j3-json-path=\'$["emptyArr"]\']');
+
+    expect(emptyObj.attributes("aria-expanded")).toBeUndefined();
+    expect(emptyObj.find("button.j3-json-toggle").exists()).toBe(false);
+    expect(emptyObj.text()).toContain("{}");
+    expect(emptyArr.attributes("aria-expanded")).toBeUndefined();
+    expect(emptyArr.find("button.j3-json-toggle").exists()).toBe(false);
+    expect(emptyArr.text()).toContain("[]");
+
+    // ArrowLeft on an empty container moves focus straight to its parent; ArrowRight/Enter/Space never toggle it.
+    (emptyObj.element as HTMLElement).focus();
+    await emptyObj.trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    expect(emptyObj.attributes("aria-expanded")).toBeUndefined();
+
+    await emptyObj.trigger("keydown", { key: "Enter" });
+    await nextTick();
+    expect(wrapper.emitted("select")?.at(-1)).toEqual([{ path: '$["emptyObj"]', value: {} }]);
+    expect(emptyObj.attributes("aria-expanded")).toBeUndefined();
+
+    await emptyObj.trigger("keydown", { key: "ArrowLeft" });
+    await nextTick();
+    expect(document.activeElement).toBe(root.element);
+
+    // Omitted / empty root also exposes no aria-expanded or disclosure toggle while keeping Copy $ and 0 keys.
+    const emptyRoot = mount(J3JsonViewer, { props: { value: {}, copyable: true } });
+    const emptyRootRow = emptyRoot.find('[data-j3-json-path="$"]');
+    expect(emptyRootRow.attributes("aria-expanded")).toBeUndefined();
+    expect(emptyRootRow.find("button.j3-json-toggle").exists()).toBe(false);
+    expect(emptyRootRow.find(".j3-json-count").element.textContent).toBe(" 0 keys");
+    expect(emptyRootRow.find(".j3-json-all button.j3-button").text()).toContain("Copy $");
+
+    wrapper.unmount();
+  });
+
+  it("invokes toJSON at most once per property or array item in safeJsonStringify (a3.2)", () => {
+    let calls = 0;
+    const inner = {
+      x: 1,
+      toJSON() {
+        calls += 1;
+        return "twice";
+      },
+    };
+    const payload = {
+      nested: {
+        toJSON() {
+          calls += 1;
+          return inner;
+        },
+      },
+      list: [
+        {
+          toJSON() {
+            calls += 1;
+            return inner;
+          },
+        },
+      ],
+    };
+
+    const expected = JSON.stringify(payload, null, 2);
+    calls = 0;
+    const actual = safeJsonStringify(payload);
+    expect(actual).toBe(expected);
+    expect(calls).toBe(2);
   });
 });
 
