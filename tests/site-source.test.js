@@ -72,3 +72,59 @@ test("code-editor whitespace remains decorative while historical bytes stay exac
   assert.equal(renderSpecimenMarkup(source, "graphic"), '<span class="code-editor-ws" aria-hidden="true" data-whitespace="··"></span>');
   assert.equal(renderSpecimenMarkup(source, "record", { decorations: false }), source);
 });
+
+const RETIRED_ASTRO_FILES = [
+  "site/src/styles/base.css",
+  "site/src/styles/chrome.css",
+  "site/src/styles/hex-swatches.css",
+  "site/src/styles/print.css",
+  "site/src/styles/releases.css",
+  "site/src/styles/site.css",
+  "site/src/styles/components/field.css",
+  "site/src/styles/components/fieldset.css",
+  "site/src/styles/components/switch.css",
+];
+
+const RETAINED_TOP_LEVEL_STYLES = new Set([
+  "site/src/styles/recipe-foundation.css",
+  "site/src/styles/themed-controls.css",
+  "site/src/styles/tokens.generated.css",
+]);
+
+test("VitePress site never imports from site/src/styles and retired 4.x Astro leftovers are absent (D2-08)", async () => {
+  const { existsSync } = await import("node:fs");
+  const path = await import("node:path");
+  const { repoRoot } = await import("../scripts/lib/fs.mjs");
+
+  for (const rel of RETIRED_ASTRO_FILES) {
+    assert.equal(existsSync(path.join(repoRoot, rel)), false, `${rel} must be deleted`);
+  }
+
+  const topLevelStyles = await listFiles("site/src/styles", {
+    filter: (f) => /^site\/src\/styles\/[^/]+\.css$/.test(f),
+  });
+  for (const file of topLevelStyles) {
+    assert.ok(
+      RETAINED_TOP_LEVEL_STYLES.has(file),
+      `Unexpected top-level legacy stylesheet in site/src/styles/: ${file}`,
+    );
+  }
+
+  const vitepressFiles = [
+    ...(await listFiles("site/.vitepress", {
+      filter: (f) => !f.includes("/cache/") && !f.includes("/dist/") && /\.(?:m?[jt]s|vue|css|md)$/.test(f),
+    })),
+    ...(await listFiles("site/lib", { filter: (f) => /\.(?:m?[jt]s|css)$/.test(f) })),
+    ...(await listFiles("site/pages", { filter: (f) => /\.(?:m?[jt]s|vue|md)$/.test(f) })),
+  ];
+  assert.ok(vitepressFiles.length > 0, "expected VitePress source files under site/");
+
+  for (const file of vitepressFiles) {
+    const text = await readText(file);
+    assert.doesNotMatch(
+      text,
+      /(?:from\s+["']|import\s*\(\s*["']|import\s+["']|@import\s+(?:url\()?["']?)[^"'\n]*src\/styles\//,
+      `${file} must not import from legacy site/src/styles/`,
+    );
+  }
+});
