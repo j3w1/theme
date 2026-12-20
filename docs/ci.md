@@ -233,7 +233,22 @@ description is refused otherwise:
   against `kit`'s crop on the overlapping region with zero tolerance (`valuesEqual === true`, `rectsEqual === true`,
   matching crop sizes and `0` changed pixels after the shift pass; any other result fails with both unshifted and
   shifted counts and never falls through to A48). Every attempted shift compare is listed in `summary.md` (`## Shifted
-  compares (A54)`) and `summary.json` (`shiftedCompares`).
+  compares (A54)`) and `summary.json` (`shiftedCompares`);
+- a named non-pin entry (`kind: "named"`, A61.1) declares a ruled difference that is not pixel-pinned (for example
+  `j3diffview`'s A50.2 syntax pixels until `#296`) with `cause`, `removalTrigger`, and optional `scope` (only on
+  `kind: "named"` entries, never mixed with scalar `state`/`width`/`dpr`/`scale`/`touch`) / `count` and no
+  `part`/`property`/`v138`/`kit`/`pixels`/`rectDelta`/`shift`. In `judge()`, a `kind: "named"` entry never auto-passes
+  unexpected differences and never reports a false stale error.
+
+Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
+an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word
+`cause` (required when `removalTrigger === "permanent"` or `kind === "named"`), and both `v138Sha256` and `kitSha256` on
+every pinned profile (missing `v138Sha256` is tolerated only while `removalTrigger` points at an open issue, never on
+`"permanent"`). No allow entry may be left as a comment only. Run `pnpm run ui:parity:allowances` (Job F release gate)
+to list every machine-data entry, fail while any trigger issue is open (via `gh issue view`), and write
+`exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate` and `exports/digests.json`). Pass
+`--evidence <dir>` to verify paired `v138.png` and `kit.png` SHA-256 bytes against the pinned hashes (failing on mismatch)
+and `--images-out <dir>` (outside `exports/`, never committing PNGs) to copy verified pairs and embed image links.
 
 Any other value, crop size, kit image, count or channel delta, or a profile the entry does not pin, fails. A stale allowance
 (including a pinned profile that ran without a difference), a missing specimen or zero comparable captures fail; a pin for a

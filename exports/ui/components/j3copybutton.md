@@ -1,0 +1,108 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3CopyButton
+
+Theme 5.0.0-alpha.0 · Actions > Buttons
+
+[Documentation](https://j3w1.github.io/theme/components/j3copybutton/)
+
+Copy a value with one action.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3CopyButton } from "@j3w1/ui";
+
+defineProps<{ markdown: string }>();
+</script>
+
+<template>
+  <J3CopyButton text="var(--color-action-bg)" label="Copy token" />
+  <J3CopyButton :text="markdown" label="Copy page as Markdown" show-label />
+  <J3CopyButton value="pnpm run build" label="Copy build command" />
+</template>
+```
+
+## Usage
+
+Pass value to show the code and its button in one field. Use text for a standalone action. Only the icon changes when the clipboard responds.
+
+### Do and don't
+
+- Do: Always provide a specific accessible label (“Copy SHA-256”) and confirm with ✓ + live region.
+- Don't: Don’t leave the button unlabelled or silently swallow clipboard failures without selecting fallback text.
+
+### On phones
+
+Tap once to copy. The glyph confirms the result without changing the label.
+
+## States
+
+- Icon-only · rest
+- Icon-only · hover
+- Icon-only · keyboard focus
+- Icon-only · copied
+- Icon-only · failed
+- Icon-only · disabled (38%)
+- Labelled · rest
+- Labelled · hover
+- Labelled · keyboard focus
+- Labelled · copied (no tooltip)
+- Labelled · failed
+- Labelled · disabled (38%)
+
+## Keyboard
+
+Tab reaches the button unless disabled. Enter copies on press and Space on release. Focus stays on the button. The 1 px solid v5 focus ring sits 2 px outside the button and appears only on keyboard focus. A long visible value scrolls horizontally and has its own tab stop.
+
+## Accessibility
+
+The label names the native button and showLabel also displays it. The icon-only button has an 18 px icon in a 32 px square with a v5 edge frame. The labelled button is 24 px tall with a 16 px icon, an 8 px gap and an 11.5 px rose label. Both use an 18 px line. A pointer hover fills the button and removes the icon-only frame. Disabled buttons stay at 38% opacity and keep their frame. The Clipboard API writes text, or the visible selectable value when supplied. Success emits copy with the copied string and shows a green check. Failure emits error with the original reason and shows a danger cross. The label stays in place. A shared polite status announces Copied or Copy failed. After 1.2 seconds the copy icon returns. Reduced motion skips the icon animation. Set state to preview a result.
+
+## Focus ring
+
+- The copy button, icon-only or labelled: 1 px solid v5 focus red, 2 px outside its edge.
+- The value viewport when it scrolls: J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `label` | `string` | No | `"Copy"` |
+| `showLabel` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `state` | `"copied" \| "error"` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `copy` | `value: string` |
+| `error` | `error: unknown` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-code-surface`
+- `--color-v5-danger`
+- `--color-v5-edge`
+- `--color-v5-green`
+- `--color-v5-hairline`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--font-weight-regular`
+- `--v5-motion-motion-fast`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-6`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- J3IconButton
+- J3SplitButton

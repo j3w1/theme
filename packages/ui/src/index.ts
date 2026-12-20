@@ -24,6 +24,9 @@ import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
 import J3RadioGroup, { type J3RadioGroupOrientation, type J3RadioGroupProps } from "./components/J3RadioGroup.vue";
 import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps } from "./components/J3Segmented.vue";
 import J3FileInput, { type J3FileInputFile, type J3FileInputProps } from "./components/J3FileInput.vue";
+import J3CopyButton, { type J3CopyButtonProps, type J3CopyButtonState } from "./components/J3CopyButton.vue";
+import J3ToggleButton, { type J3ToggleButtonProps } from "./components/J3ToggleButton.vue";
+import J3ButtonGroup, { type J3ButtonGroupProps } from "./components/J3ButtonGroup.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -31,6 +34,7 @@ import J3SidebarNav, {
   type J3RouteLocation, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup, type J3SidebarNavItem,
   type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
 } from "./components/J3SidebarNav.vue";
+import J3Splitter from "./components/J3Splitter.vue";
 import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
 // C3 components: imports (C3 coordinator).
@@ -65,6 +69,9 @@ export { J3RadioGroup, type J3RadioGroupOrientation, type J3RadioGroupProps };
 export type { J3ChoiceItem, J3ChoiceOption, J3ChoiceValue } from "./primitives/options";
 export { J3Segmented, type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps };
 export { J3FileInput, type J3FileInputFile, type J3FileInputProps };
+export { J3CopyButton, type J3CopyButtonProps, type J3CopyButtonState };
+export { J3ToggleButton, type J3ToggleButtonProps };
+export { J3ButtonGroup, type J3ButtonGroupProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -74,6 +81,8 @@ export {
   J3SidebarNav, type J3RouteLocation, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
 };
+export { J3Splitter };
+export type { J3SplitterProps } from "./components/J3Splitter.vue";
 export { J3Page };
 export type { J3PageProps } from "./components/J3Page.vue";
 export { J3PageHeader };
@@ -178,10 +187,14 @@ export const components: {
   readonly J3RadioGroup: typeof J3RadioGroup;
   readonly J3Segmented: typeof J3Segmented;
   readonly J3FileInput: typeof J3FileInput;
+  readonly J3CopyButton: typeof J3CopyButton;
+  readonly J3ToggleButton: typeof J3ToggleButton;
+  readonly J3ButtonGroup: typeof J3ButtonGroup;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
   readonly J3SidebarNav: typeof J3SidebarNav;
+  readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
   readonly J3PageHeader: typeof J3PageHeader;
   // C3 components (C3 coordinator).
@@ -226,10 +239,14 @@ export const components: {
   J3RadioGroup,
   J3Segmented,
   J3FileInput,
+  J3CopyButton,
+  J3ToggleButton,
+  J3ButtonGroup,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
   J3SidebarNav,
+  J3Splitter,
   J3Page,
   J3PageHeader,
   // C3 components (C3 coordinator).
@@ -299,10 +316,14 @@ declare module "vue" {
     J3RadioGroup: typeof J3RadioGroup;
     J3Segmented: typeof J3Segmented;
     J3FileInput: typeof J3FileInput;
+    J3CopyButton: typeof J3CopyButton;
+    J3ToggleButton: typeof J3ToggleButton;
+    J3ButtonGroup: typeof J3ButtonGroup;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
     J3SidebarNav: typeof J3SidebarNav;
+    J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
     J3PageHeader: typeof J3PageHeader;
     // C3 components (C3 coordinator).

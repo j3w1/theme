@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3scrollarea/)
 
+Bound a scrolling region and keep the same scrollbar as the page.
+
 ## Example
 
 ```vue
@@ -19,6 +21,18 @@ const orders = Array.from({ length: 40 }, (_, i) => `Order ${1001 + i}`);
   </J3ScrollArea>
 </template>
 ```
+
+## Usage
+
+Give the scrolling region a name. Back, Forward and reload restore the reading position.
+
+### On phones
+
+Swipe inside the panel. A visible indicator marks content beyond its edge.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -68,3 +82,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-indicator`
+
+## Related
+
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)

@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Navigation > App shell
 
 [Documentation](https://j3w1.github.io/theme/components/j3sidebarnav/)
 
+Navigate a set of destinations with one current item.
+
 ## Example
 
 ```vue
@@ -35,6 +37,25 @@ const sections: J3SidebarNavGroup[] = [
   </div>
 </template>
 ```
+
+## Usage
+
+Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content.
+
+### Do and don't
+
+- Do: Keep group labels short and expand the group containing the active route.
+- Don't: Don’t nest 3+ levels of collapsible accordions in the sidebar.
+
+### On phones
+
+Place the same navigation in a drawer with one scroll area. Share a memoryKey across layouts to keep groups and scroll position on close. Escape collapses the nearest group or closes the drawer.
+
+## States
+
+- Active row
+- Hover (#0d0707 lift)
+- Disabled (38%)
 
 ## Keyboard
 
@@ -99,3 +120,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3AppBar
+- J3WorkspaceSwitcher
+- J3SkipLink

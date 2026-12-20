@@ -11,8 +11,11 @@
 // sides share: the title, the count badge, the actions box (the last child) and its button.
 const live = '#example .example-frame > .usage-spec > .j3-page-head';
 const kit = "#parity-page-header";
-const A23_1 = "A23.1: the docs page wraps the specimen in .j3-prose, whose h2 rule adds 8 px padding-bottom to its title (Chromium: h2 padding-bottom 8px, h2::after content none), so the title box is 8 px taller and the header taller with it (root 34.71875 vs 32 at scale 0.8, 39.390625 vs 32 at scale 1, 62.796875 vs 54.796875 at scale 2) (removal trigger: the parity tool renders the specimen outside the docs prose wrapper)";
-const A29_TITLE = "A29: at 1.25 and 1.5 dppx v1.38 draws the title line unscaled, 1 CSS px thick (1.25 or 1.5 device px of coverage), so it covers two device rows in all 36 of these captures; the kit scales it to one device pixel of coverage (A29), which fills one device row in 25 captures and spreads over two lighter rows in 11 of the 12 at scale 2, where the line falls between device rows (removal trigger: none; A29 extends the scale steps to every hairline step, permanent)";
+const A23_1 = "A23.1 (A66): the docs page wraps the specimen in .j3-prose, whose h2 rule adds 8 px padding-bottom to its title (Chromium: h2 padding-bottom 8px, h2::after content none), so the title box is 8 px taller and the header taller with it (root 34.71875 vs 32 at scale 0.8, 39.390625 vs 32 at scale 1, 62.796875 vs 54.796875 at scale 2)";
+const A23_1_CAUSE = "v1.38's docs prose padding leaks into the page-head specimen (A15/A23).";
+const A29_TITLE = "A29: at 1.25 and 1.5 dppx v1.38 draws the title line unscaled, 1 CSS px thick (1.25 or 1.5 device px of coverage), so it covers two device rows in all 36 of these captures; the kit scales it to one device pixel of coverage (A29), which fills one device row in 25 captures and spreads over two lighter rows in 11 of the 12 at scale 2, where the line falls between device rows";
+const A23_1_A29_CAUSE = "v1.38's docs prose padding leaks into the page-head specimen (A15/A23) and draws an unscaled 1 CSS px title line at 1.25/1.5 DPR where the kit draws a 1-device-pixel hairline (A29).";
+const A23_1_TRIGGER = "permanent";
 
 export default {
   id: "j3pageheader",
@@ -48,15 +51,15 @@ export default {
   allow: [
     // A23.1: v1.38's docs article wraps every specimen in .j3-prose, whose :is(.j3-prose h2, ...) rule leaks 8 px
     // padding-bottom onto the specimen's h2 (its ::after is content none there); the kit's 0 px padding-bottom is right.
-    { ruling: A23_1, state: "rest", part: "title", property: "padding-bottom", v138: "8px", kit: "0px" },
-    { ruling: A23_1, state: "rest", scale: 0.8, part: "title", property: "height", v138: 26.71875, kit: 18.71875 },
-    { ruling: A23_1, state: "rest", scale: 1, part: "title", property: "height", v138: 31.390625, kit: 23.390625 },
-    { ruling: A23_1, state: "rest", scale: 2, part: "title", property: "height", v138: 54.796875, kit: 46.796875 },
-    { ruling: A23_1, state: "rest", scale: 0.8, part: "root", property: "height", v138: 34.71875, kit: 32 },
-    { ruling: A23_1, state: "rest", scale: 1, part: "root", property: "height", v138: 39.390625, kit: 32 },
-    { ruling: A23_1, state: "rest", scale: 2, part: "root", property: "height", v138: 62.796875, kit: 54.796875 },
+    { id: "a23-1-title-padding-bottom", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", part: "title", property: "padding-bottom", v138: "8px", kit: "0px" },
+    { id: "a23-1-title-height-s0-8", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 0.8, part: "title", property: "height", v138: 26.71875, kit: 18.71875 },
+    { id: "a23-1-title-height-s1", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 1, part: "title", property: "height", v138: 31.390625, kit: 23.390625 },
+    { id: "a23-1-title-height-s2", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 2, part: "title", property: "height", v138: 54.796875, kit: 46.796875 },
+    { id: "a23-1-root-height-s0-8", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 0.8, part: "root", property: "height", v138: 34.71875, kit: 32 },
+    { id: "a23-1-root-height-s1", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 1, part: "root", property: "height", v138: 39.390625, kit: 32 },
+    { id: "a23-1-root-height-s2", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", scale: 2, part: "root", property: "height", v138: 62.796875, kit: 54.796875 },
     // Pixels of the same A23.1 difference (taller v1.38 crop from .j3-prose h2 8 px padding-bottom).
-    { ruling: A23_1, state: "rest", pixels: {
+    { id: "a23-1-integer-dpr-pixels", ruling: A23_1, cause: A23_1_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", pixels: {
       "w1024-dpr1-s0.8": { v138Size: "722x42", kitSize: "722x40", changed: 3997, v138Sha256: "214e716da8798fb8f9f3dcbbbc377f5b881e6caba159295f521e06acbf78e501", kitSha256: "5a429afab4211bfd435f06f5aa1f12c3533e4b507c24743d7f5bbce8776919a7" },
       "w1024-dpr1-s1": { v138Size: "722x47", kitSize: "722x40", changed: 6519, v138Sha256: "2445016ea072e88f0389312c0435e3c1ee4e03de05573691ed368e0ff83f20da", kitSha256: "ccb46f5cd0104f7475c3f6d5e5cfb5e5dfa49bc9b6cc5c1fd7d352c6c34df1d5" },
       "w1024-dpr1-s2": { v138Size: "722x70", kitSize: "722x62", changed: 8032, v138Sha256: "e939f58c7abebc2c36cced2b5f090a9acd1fa364450f15bafdaf4a124d9d641c", kitSha256: "46bf429ca4385ca07d6896bc8d23bc533a93ee922e1048a1342c97088e5caf0c" },
@@ -96,7 +99,7 @@ export default {
     } },
     // The same A23.1 difference at 1.25 and 1.5 dppx also holds A29's unscaled v1.38 title line: both rulings, each with its
     // own removal condition.
-    { ruling: `${A23_1}; ${A29_TITLE}`, state: "rest", pixels: {
+    { id: "a23-1-a29-fractional-dpr-pixels", ruling: `${A23_1}; ${A29_TITLE}`, cause: A23_1_A29_CAUSE, removalTrigger: A23_1_TRIGGER, state: "rest", pixels: {
       "w1024-dpr1.25-s0.8": { v138Size: "903x53", kitSize: "903x50", changed: 7210, v138Sha256: "62b59f993c83edb10f6ffaff1f177750663cc8c60c0509d702b071fd798f1f11", kitSha256: "983723833cf3cb9c2e5aa39c7851418eb0d25016aacbfd4a9100d35f27dc0933" },
       "w1024-dpr1.25-s1": { v138Size: "903x59", kitSize: "903x50", changed: 10444, v138Sha256: "21fffbdad772d1af0277cba50bf75d342c5e0e0dac5f73525b97ac308279de8a", kitSha256: "08cf2c0e6320dd9b16924ec3830a1727967373c85b08d4d529254711839d2e11" },
       "w1024-dpr1.25-s2": { v138Size: "903x88", kitSize: "903x78", changed: 13651, v138Sha256: "eab52c2281b84dce9d3fe457e29c8feaa496ab8cff317e9527ffbc5439c99a08", kitSha256: "0958216fbc8fd98c7395f21219ef531a303c3150612f38aad47049a92c949337" },

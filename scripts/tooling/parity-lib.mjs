@@ -247,20 +247,73 @@ export const notData = (root, rootWhere, maxDepth = MAX_DATA_DEPTH) => {
   }
   return null;
 };
+
+/**
+ * Single-read deep-frozen plain-data snapshot (rejects getters/accessors, symbols, non-enumerable keys, cycles,
+ * non-plain prototypes, and depth > maxDepth) so validation and downstream consumers read identical immutable values.
+ */
+export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
+  const seen = new Set();
+  const clone = (value, where, depth) => {
+    if (value === undefined || value === null || ["string", "number", "boolean"].includes(typeof value)) return value;
+    if (typeof value !== "object") throw new Refusal(`${where} is not plain data`);
+    if (seen.has(value)) throw new Refusal(`${where} is cyclic`);
+    if (depth >= maxDepth) throw new Refusal(`${where} exceeds the maximum data depth (${maxDepth})`);
+    const array = Array.isArray(value);
+    if (array ? Object.getPrototypeOf(value) !== Array.prototype : !plain(value)) {
+      throw new Refusal(`${where} is not plain data`);
+    }
+    seen.add(value);
+    try {
+      const keys = Reflect.ownKeys(value);
+      if (array) {
+        const out = new Array(value.length);
+        for (const key of keys) {
+          if (key === "length") continue;
+          const at = `${where}[${String(key)}]`;
+          if (typeof key !== "string" || !isArrayIndex(key)) throw new Refusal(`${at} is not plain data`);
+          const desc = Object.getOwnPropertyDescriptor(value, key);
+          if (!desc || !("value" in desc) || !desc.enumerable) throw new Refusal(`${at} must be an enumerable plain data property`);
+          out[Number(key)] = clone(desc.value, at, depth + 1);
+        }
+        return Object.freeze(out);
+      }
+      const out = {};
+      for (const key of keys) {
+        const at = `${where}.${String(key)}`;
+        if (typeof key !== "string" || key.startsWith("__v")) throw new Refusal(`${at} is not plain data`);
+        const desc = Object.getOwnPropertyDescriptor(value, key);
+        if (!desc || !("value" in desc) || !desc.enumerable) throw new Refusal(`${at} must be an enumerable plain data property`);
+        Object.defineProperty(out, key, {
+          value: clone(desc.value, at, depth + 1),
+          enumerable: true,
+          writable: false,
+          configurable: false,
+        });
+      }
+      return Object.freeze(out);
+    } finally {
+      seen.delete(value);
+    }
+  };
+  return clone(root, rootWhere, 0);
+}
 export const undeclaredKeys = (props, declared, extra = ["id"]) => Object.keys(props).filter(key => !extra.includes(key) && !declared.has(key));
 
-/** One component's description from packages/ui/tests/parity/<id>.mjs, checked. */
+/** One component's description from packages/ui/tests/parity/<id>.mjs, snapshotted and checked. */
 export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/tests/parity")) {
   const file = path.join(dir, `${id}.mjs`);
   if (!existsSync(file)) throw new Refusal(`No parity description ${path.relative(repoRoot, file)}`);
-  const spec = (await import(pathToFileURL(file).href)).default;
+  const raw = (await import(pathToFileURL(file).href)).default;
+  const spec = snapshotPlainData(raw, id);
   validateComponent(spec, id);
   return spec;
 }
 
 const plain = value => value !== null && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
-export function validateComponent(spec, id) {
+export function validateComponent(spec, id, options = {}) {
+  const strictAllowances = options?.strictAllowances === true;
   const fail = message => { throw new Refusal(`Parity description ${id}: ${message}`); };
   if (spec?.id !== id) fail("id differs from the file name");
   if (typeof spec.route !== "string" || !spec.route.startsWith("/components/")) fail("route must be a /components/ path");
@@ -329,13 +382,91 @@ export function validateComponent(spec, id) {
       fail(`state ${name} scrollLayer must be a boolean`);
     }
   }
-  if (!Array.isArray(spec.allow)) fail("allow must be a list");
-  for (const entry of spec.allow) {
+  const allowDesc = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "allow") : null;
+  if (!allowDesc) fail("allow must be a list");
+  if (!("value" in allowDesc) || !allowDesc.enumerable) fail("allow must be an enumerable plain data property");
+  const rawAllow = allowDesc.value;
+  if (!Array.isArray(rawAllow) || Object.getPrototypeOf(rawAllow) !== Array.prototype) fail("allow must be a list");
+  for (const key of Reflect.ownKeys(rawAllow)) {
+    if (key === "length") continue;
+    if (typeof key !== "string" || !isArrayIndex(key)) fail(`allow.${String(key)} is not plain data`);
+  }
+  const allowSnapshot = [];
+  for (let i = 0; i < rawAllow.length; i++) {
+    const rawDesc = Object.getOwnPropertyDescriptor(rawAllow, String(i));
+    if (!rawDesc || !("value" in rawDesc) || !rawDesc.enumerable) {
+      fail(`allow[${i}] must be an enumerable plain data entry`);
+    }
+    const rawEntry = rawDesc.value;
+    if (!plain(rawEntry)) fail("every allow-list entry names its ruling");
+    const entryObj = {};
+    for (const key of Reflect.ownKeys(rawEntry)) {
+      if (typeof key !== "string" || key.startsWith("__v")) fail(`allow[${i}].${String(key)} is not plain data`);
+      const desc = Object.getOwnPropertyDescriptor(rawEntry, key);
+      if (!desc || !("value" in desc) || !desc.enumerable) {
+        fail(`allow[${i}].${key} must be an enumerable plain data property`);
+      }
+      Object.defineProperty(entryObj, key, {
+        value: desc.value,
+        enumerable: true,
+        writable: false,
+        configurable: false,
+      });
+    }
+    allowSnapshot.push(Object.freeze(entryObj));
+  }
+  const seenAllowIds = new Set();
+  for (const entry of allowSnapshot) {
     if (!plain(entry) || typeof entry.ruling !== "string" || !entry.ruling.trim()) fail("every allow-list entry names its ruling");
     const unknown = Object.keys(entry).filter(key => !ALLOW_KEYS.includes(key));
     if (unknown.length) fail(`allow entry "${entry.ruling}" has unknown keys ${unknown.join(", ")}`);
-    if (!("pixels" in entry) && !isShiftEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
-      fail(`allow entry "${entry.ruling}" needs part and property, pixels, or shift`);
+    if ("id" in entry || strictAllowances) {
+      if (typeof entry.id !== "string" || !ALLOWANCE_ID_RE.test(entry.id)) {
+        fail(`allow entry "${entry.ruling}" id must be a non-empty kebab-case string`);
+      }
+      if (seenAllowIds.has(entry.id)) fail(`allow entry "${entry.ruling}" duplicates id ${entry.id}`);
+      seenAllowIds.add(entry.id);
+    }
+    if (strictAllowances && !extractRulings(entry.ruling).length) {
+      fail(`allow entry "${entry.ruling}" ruling must cite an Analyst A-number (such as A18 or A50.2)`);
+    }
+    if ("removalTrigger" in entry || strictAllowances) {
+      const trigger = entry.removalTrigger;
+      const validTrigger = trigger === "permanent" || (typeof trigger === "number" && Number.isSafeInteger(trigger) && trigger > 0);
+      if (!validTrigger) {
+        fail(`allow entry "${entry.ruling}" removalTrigger must be a positive integer issue number or "permanent"`);
+      }
+    }
+    if ("cause" in entry && (typeof entry.cause !== "string" || !entry.cause.trim())) {
+      fail(`allow entry "${entry.ruling}" cause must be a non-empty string`);
+    }
+    if (entry.removalTrigger === "permanent" && (typeof entry.cause !== "string" || !entry.cause.trim())) {
+      fail(`allow entry "${entry.ruling}" is permanent and must include a non-empty plain-word cause`);
+    }
+    if ("kind" in entry && entry.kind !== "named") {
+      fail(`allow entry "${entry.ruling}" kind must be "named" when specified`);
+    }
+    if ("count" in entry && (typeof entry.count !== "number" || !Number.isSafeInteger(entry.count) || entry.count <= 0)) {
+      fail(`allow entry "${entry.ruling}" count must be a positive whole number`);
+    }
+    if ("scope" in entry) {
+      if (!isNamedEntry(entry)) {
+        fail(`allow entry "${entry.ruling}" scope is supported only on kind "named" entries; use state/width/dpr/scale/touch or pixels keys`);
+      }
+      if ("state" in entry || "width" in entry || "dpr" in entry || "scale" in entry || "touch" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes scope with scalar state/width/dpr/scale/touch`);
+      }
+      let scopeSnap;
+      try {
+        scopeSnap = snapshotPlainData(entry.scope, "scope");
+      } catch (error) {
+        fail(`allow entry "${entry.ruling}" ${error.message}`);
+      }
+      const scopeErr = scopeProblem(scopeSnap, spec, entry);
+      if (scopeErr) fail(`allow entry "${entry.ruling}" scope ${scopeErr}`);
+    }
+    if (!("pixels" in entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
+      fail(`allow entry "${entry.ruling}" needs part and property, pixels, shift, or kind "named"`);
     }
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
@@ -343,18 +474,47 @@ export function validateComponent(spec, id) {
     if (entry.part !== undefined && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
       fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
     }
+    if (strictAllowances) {
+      if (entry.width !== undefined && !WIDTHS.includes(entry.width)) fail(`allow entry "${entry.ruling}" width must be one of ${WIDTHS.join(", ")}`);
+      if (entry.dpr !== undefined && !DPRS.includes(entry.dpr)) fail(`allow entry "${entry.ruling}" dpr must be one of ${DPRS.join(", ")}`);
+      if (entry.scale !== undefined && !TEXT_SCALES.includes(entry.scale)) fail(`allow entry "${entry.ruling}" scale must be one of ${TEXT_SCALES.join(", ")}`);
+      if (entry.touch !== undefined && typeof entry.touch !== "boolean") fail(`allow entry "${entry.ruling}" touch must be a boolean`);
+      if (entry.touch === true && entry.width !== undefined && entry.width !== TOUCH_WIDTH) {
+        fail(`allow entry "${entry.ruling}" touch contradicts width ${entry.width}`);
+      }
+    }
     // An allowance pins exactly what it rules on, so a later kit change it did not rule on still fails (#193 a2.2).
     // A present pixels key, null included, is a pixel entry and must be a non-empty plain object (#193 a4.1).
-    if ("pixels" in entry) {
+    if (isNamedEntry(entry)) {
+      if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "pixels" in entry || "rectDelta" in entry || "shift" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes kind "named" with a value, pixels, rectDelta or shift`);
+      }
+      if (typeof entry.cause !== "string" || !entry.cause.trim()) {
+        fail(`allow entry "${entry.ruling}" kind "named" must include a non-empty plain-word cause`);
+      }
+      if (!("removalTrigger" in entry)) {
+        fail(`allow entry "${entry.ruling}" kind "named" must include removalTrigger`);
+      }
+    } else if ("pixels" in entry) {
       if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "rectDelta" in entry || "shift" in entry) {
         fail(`allow entry "${entry.ruling}" mixes pixels with a value, rectDelta or shift`);
       }
-      const pins = entry.pixels;
-      if (!plain(pins) || !Object.keys(pins).length) {
+      const rawPins = entry.pixels;
+      if (!plain(rawPins) || !Object.keys(rawPins).length) {
         fail(`allow entry "${entry.ruling}" pixels must map each profile name to its exact crop sizes and kit SHA-256`);
       }
+      let pins;
+      try {
+        pins = snapshotPlainData(rawPins, "pixels");
+      } catch (error) {
+        fail(`allow entry "${entry.ruling}" ${error.message}`);
+      }
+      if ("count" in entry && entry.count !== Object.keys(pins).length) {
+        fail(`allow entry "${entry.ruling}" count (${entry.count}) does not match pinned profile count (${Object.keys(pins).length})`);
+      }
+      const requireV138Sha = entry.removalTrigger === "permanent" || (strictAllowances && typeof entry.removalTrigger !== "number");
       for (const [name, pin] of Object.entries(pins)) {
-        const why = pixelPinProblem(name, pin);
+        const why = pixelPinProblem(name, pin, { requireV138Sha });
         if (why) fail(`allow entry "${entry.ruling}" pixels ${name}: ${why}`);
         // A pin its own scope excludes would never apply and never go stale (#193 a4.4).
         const pinned = parseProfileName(name);
@@ -420,9 +580,78 @@ export function validateComponent(spec, id) {
   }
 }
 
-const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta", "shift"];
+export const ALLOWANCE_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const ANALYST_RULING_RE = /\bA\d+(?:\.\d+|[a-z])?\b/g;
+export const extractRulings = text => [...new Set(String(text ?? "").match(ANALYST_RULING_RE) ?? [])];
+export const isNamedEntry = entry => entry?.kind === "named";
+
+const ALLOW_KEYS = [
+  "id", "kind", "ruling", "cause", "removalTrigger", "scope", "count",
+  "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta", "shift",
+];
+const SCOPE_KEYS = ["states", "widths", "dprs", "scales", "touch"];
 const RECT_PROPERTIES = ["x", "y", "width", "height"];
 const PIN_KEYS = ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "maxChannelDelta"];
+
+function scopeProblem(scope, spec, entry) {
+  if (!plain(scope)) return "must be a plain object";
+  const unknown = Object.keys(scope).filter(k => !SCOPE_KEYS.includes(k));
+  if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
+  if ("states" in scope) {
+    if (!Array.isArray(scope.states) || !scope.states.length) return "states must be a non-empty array";
+    const seen = new Set();
+    for (const s of scope.states) {
+      if (typeof s !== "string" || !Object.hasOwn(spec.states, s)) return `names unknown state ${String(s)}`;
+      if (seen.has(s)) return `duplicates state ${s}`;
+      seen.add(s);
+    }
+    if (entry.state && entry.state !== "*" && !scope.states.includes(entry.state)) return `states contradicts state ${entry.state}`;
+  }
+  if ("widths" in scope) {
+    if (!Array.isArray(scope.widths) || !scope.widths.length) return "widths must be a non-empty array";
+    const seen = new Set();
+    for (const w of scope.widths) {
+      if (!WIDTHS.includes(w)) return `width ${String(w)} must be one of ${WIDTHS.join(", ")}`;
+      if (seen.has(w)) return `duplicates width ${w}`;
+      seen.add(w);
+    }
+    if (entry.width !== undefined && !scope.widths.includes(entry.width)) return `widths contradicts width ${entry.width}`;
+  }
+  if ("dprs" in scope) {
+    if (!Array.isArray(scope.dprs) || !scope.dprs.length) return "dprs must be a non-empty array";
+    const seen = new Set();
+    for (const d of scope.dprs) {
+      if (!DPRS.includes(d)) return `dpr ${String(d)} must be one of ${DPRS.join(", ")}`;
+      if (seen.has(d)) return `duplicates dpr ${d}`;
+      seen.add(d);
+    }
+    if (entry.dpr !== undefined && !scope.dprs.includes(entry.dpr)) return `dprs contradicts dpr ${entry.dpr}`;
+  }
+  if ("scales" in scope) {
+    if (!Array.isArray(scope.scales) || !scope.scales.length) return "scales must be a non-empty array";
+    const seen = new Set();
+    for (const sc of scope.scales) {
+      if (!TEXT_SCALES.includes(sc)) return `scale ${String(sc)} must be one of ${TEXT_SCALES.join(", ")}`;
+      if (seen.has(sc)) return `duplicates scale ${sc}`;
+      seen.add(sc);
+    }
+    if (entry.scale !== undefined && !scope.scales.includes(entry.scale)) return `scales contradicts scale ${entry.scale}`;
+  }
+  if ("touch" in scope) {
+    if (!Array.isArray(scope.touch) || !scope.touch.length) return "touch must be a non-empty array";
+    const seen = new Set();
+    for (const t of scope.touch) {
+      if (typeof t !== "boolean") return "touch values must be booleans";
+      if (seen.has(t)) return `duplicates touch ${t}`;
+      seen.add(t);
+    }
+    if (entry.touch !== undefined && !scope.touch.includes(entry.touch)) return `touch contradicts touch ${entry.touch}`;
+    if (scope.touch.length === 1 && scope.touch[0] === true && scope.widths && scope.widths.some(w => w !== TOUCH_WIDTH)) {
+      return "touch [true] contradicts non-412 widths";
+    }
+  }
+  return null;
+}
 
 /** Validates and extracts a two-field plain-data one-device-pixel shift { dx, dy } in a single read (A54). */
 function parseShift(shift) {
@@ -444,7 +673,7 @@ function parseShift(shift) {
 }
 
 /** A profile name's width, touch, DPR and scale, or null when it is not one. */
-function parseProfileName(name) {
+export function parseProfileName(name) {
   const match = /^w(\d+)(-touch)?-dpr(\d+(?:\.\d+)?)-s(\d+(?:\.\d+)?)$/.exec(name);
   if (!match) return null;
   const parsed = { width: Number(match[1]), touch: Boolean(match[2]), dpr: Number(match[3]), scale: Number(match[4]) };
@@ -453,8 +682,8 @@ function parseProfileName(name) {
   return parsed;
 }
 
-/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the kit SHA-256. */
-function pixelPinProblem(name, pin) {
+/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256s. */
+function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
   const parsed = parseProfileName(name);
   if (!parsed) return "is not a profile name such as w1440-dpr1-s1";
   const { width, touch, dpr, scale } = parsed;
@@ -470,6 +699,7 @@ function pixelPinProblem(name, pin) {
   if (pin.kitSha256 === undefined) return "needs kitSha256";
   if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
   if (pin.changed !== undefined && !(Number.isInteger(pin.changed) && pin.changed > 0)) return "changed must be a positive whole number";
+  if (requireV138Sha && pin.v138Sha256 === undefined) return "needs v138Sha256 (both image shas required on permanent pins)";
   if (pin.v138Sha256 !== undefined && !/^[0-9a-f]{64}$/.test(pin.v138Sha256)) return "v138Sha256 must be 64 hex digits";
   if (pin.maxChannelDelta !== undefined && !(Number.isInteger(pin.maxChannelDelta) && pin.maxChannelDelta > 0 && pin.maxChannelDelta <= 255)) {
     return "maxChannelDelta must be a whole number from 1 to 255";
@@ -589,9 +819,19 @@ export function compareValues(v138, kit, { skip = [] } = {}) {
   return differences;
 }
 
-const applies = (entry, capture) =>
-  (!entry.state || entry.state === "*" || entry.state === capture.state) &&
-  ["width", "dpr", "scale", "touch"].every(key => entry[key] === undefined || entry[key] === capture.profile[key]);
+const applies = (entry, capture) => {
+  if (entry.state && entry.state !== "*" && entry.state !== capture.state) return false;
+  if (!["width", "dpr", "scale", "touch"].every(key => entry[key] === undefined || entry[key] === capture.profile[key])) return false;
+  const scope = entry.scope;
+  if (scope) {
+    if (scope.states && !scope.states.includes(capture.state)) return false;
+    if (scope.widths && !scope.widths.includes(capture.profile.width)) return false;
+    if (scope.dprs && !scope.dprs.includes(capture.profile.dpr)) return false;
+    if (scope.scales && !scope.scales.includes(capture.profile.scale)) return false;
+    if (scope.touch && !scope.touch.includes(capture.profile.touch)) return false;
+  }
+  return true;
+};
 
 const isRectDeltaEntry = entry => "rectDelta" in entry;
 const isShiftEntry = entry => "shift" in entry;
@@ -867,7 +1107,7 @@ export function judge(captures, allow, statesRun, options = {}) {
       continue;
     }
     for (const difference of capture.differences) {
-      const index = allow.findIndex(entry => !entry.pixels && !isRectDeltaEntry(entry) && !isShiftEntry(entry) && applies(entry, capture) && valueMatches(entry, difference));
+      const index = allow.findIndex(entry => !entry.pixels && !isRectDeltaEntry(entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && applies(entry, capture) && valueMatches(entry, difference));
       if (index < 0) capture.unexpected.push(difference);
       else { used.add(index); capture.allowed.push({ ...difference, ruling: allow[index].ruling }); }
     }
@@ -1018,6 +1258,7 @@ export function judge(captures, allow, statesRun, options = {}) {
   }
   const exercised = entry => {
     if (entry.state && entry.state !== "*" && !statesRun.includes(entry.state)) return false;
+    if (entry.scope?.states && !entry.scope.states.some(s => statesRun.includes(s))) return false;
     if (isRectDeltaEntry(entry)) {
       return captures.some(capture => !capture.error && !capture.notComparable &&
         isFractionalMatrixDpr(capture.profile?.dpr) && applies(entry, capture));
@@ -1025,10 +1266,13 @@ export function judge(captures, allow, statesRun, options = {}) {
     if (isShiftEntry(entry)) {
       return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
     }
+    if (entry.scope) {
+      return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
+    }
     return true;
   };
   const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
-  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry) && !isShiftEntry(entry));
+  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry) && !isShiftEntry(entry) && !isNamedEntry(entry));
   if (!captures.length) problems.push("Zero specimens were captured");
   else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);

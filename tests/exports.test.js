@@ -15,7 +15,7 @@ test("exports carry the version, no timestamps, no commit hashes, and no main UR
   // Temporary A49.3 split: @j3w1/ui package exports carry uiPkg.version (5.0.0-alpha.0) while
   // theme-spec exports carry manifest.version (4.0.0). Removal trigger: Job F bumps theme.json
   // to 5.0.0, after which both versions equal and this split collapses back to one rule.
-  const isUiExport = (file) => file.startsWith("exports/ui/") || file === "exports/llms-full.txt";
+  const isUiExport = (file) => file.startsWith("exports/ui/") || file.startsWith("exports/parity/") || file === "exports/llms-full.txt";
   for (const file of await listFiles("exports")) {
     const text = await readText(file);
     const expectedVersion = isUiExport(file) ? uiPkg.version : manifest.version;

@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3button/)
 
+Use a button to change something on this page. Use a link to take the reader somewhere else.
+
 ## Example
 
 ```vue
@@ -24,6 +26,28 @@ const emit = defineEmits<{ save: []; preview: []; cancel: []; remove: [] }>();
   <J3Button disabled>Publish</J3Button>
 </template>
 ```
+
+## Usage
+
+Reserve primary for the main action in a group. Use secondary for standard actions, tertiary for quiet actions, and danger for destructive operations. Keep labels concise and verb-led.
+
+### Do and don't
+
+- Do: One primary per group, a label that says the action.
+- Don't: Two primaries side by side, or a label like “Click here”.
+
+### On phones
+
+Adjacent buttons wrap together when space runs out.
+
+## States
+
+- default
+- hover
+- focus-visible
+- pressed
+- disabled
+- loading
 
 ## Keyboard
 
@@ -70,6 +94,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-active`
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-control`
 - `--color-v5-danger`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
@@ -78,8 +103,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-icon`
 - `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-primary`
 - `--color-v5-primary-hover`
 - `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
 - `--color-v5-text`
 - `--density-control-height`
 - `--density-control-padding-x`
@@ -90,6 +121,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-busy-turn`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
 - `--v5-size-arc-size`
 - `--v5-size-control-height`
 - `--v5-size-control-icon-gap`
@@ -97,3 +129,12 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
+
+## Related
+
+- J3Dialog
+- [Forms](https://j3w1.github.io/theme/forms/)
+
+## Change note
+
+J3Button is 24 px tall. Labels use 12 px text.

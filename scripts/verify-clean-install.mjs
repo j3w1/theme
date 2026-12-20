@@ -64,10 +64,14 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   J3FileInput: 14 * 1024, // measured 12275 B
+  J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
+  J3ToggleButton: 9 * 1024, // measured 8067 B
+  J3ButtonGroup: 3 * 1024, // measured 2054 B
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
   J3SidebarNav: 17 * 1024, // measured 15522 B, +10 % to the next KiB; J3Icon, v-j3-scroll, scroll memory and route-link included
+  J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
   // C3 components (C3 coordinator).
@@ -500,6 +504,12 @@ export default defineConfig({
       <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
       <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
       <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
+      <J3CopyButton label="Copy token" text="var(--color-action-bg)" />
+      <J3CopyButton label="Copy number" :value="0" show-label state="copied" />
+      <J3ButtonGroup label="Review">
+        <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
+        <J3Button loading>Save</J3Button>
+      </J3ButtonGroup>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -508,6 +518,7 @@ export default defineConfig({
         <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
       </J3SidebarNav>
       <J3SidebarNav label="Project" :items="['Labels', { label: 'Orders', value: 2 }]" :model-value="2" />
+      <J3Splitter :model-value="40" :min="20" :max="80" label="Resize the order list" stack @update:model-value="(value: number) => value"><template #first>Orders</template><template #second>Order 14</template></J3Splitter>
       <J3Page title="Batch review" description="5 orders awaiting sign-off" :count="5" :height="200" role="region" aria-label="Batch review">
         <template #actions><button type="button">Export</button></template>
         <p>Order 4471</p>
@@ -595,10 +606,14 @@ import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
 import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
+import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
+import type { J3ToggleButtonProps } from "@j3w1/ui";
+import type { J3ButtonGroupProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3SidebarNavGroup, J3SidebarNavItem, J3SidebarNavProps } from "@j3w1/ui";
+import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
@@ -683,6 +698,16 @@ export const upload: J3FileInputFile = Object.assign(new File([], "notes.md"), {
 export const fileInputProps: J3FileInputProps = { label: "Notes", modelValue: [upload], accept: ".md", multiple: true, maxFiles: 3, maxBytes: 1024, compact: false, required: true };
 // @ts-expect-error File names alone are not files.
 export const badUpload: J3FileInputProps = { modelValue: ["notes.md"] };
+export const copyState: J3CopyButtonState = "error";
+export const copyProps: J3CopyButtonProps = { value: 0, text: "build", label: "Copy", showLabel: true, disabled: false, state: copyState, selectable: "all" };
+// @ts-expect-error The copy result is a closed list.
+export const invalidCopyState: J3CopyButtonProps = { state: "pending" };
+export const toggleProps: J3ToggleButtonProps = { modelValue: true, icon: "save", variant: "secondary", label: "Check", selectable: false, disabled: false, loading: true };
+export const groupProps: J3ButtonGroupProps = { label: "History", selectable: "all" };
+// @ts-expect-error The pressed state is boolean.
+export const toggleText: J3ToggleButtonProps = { modelValue: "true" };
+// @ts-expect-error Groups take a text label.
+export const groupNumber: J3ButtonGroupProps = { label: 1 };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -705,6 +730,9 @@ export const sidebarProps: J3SidebarNavProps = { label: "Workspace", groups: sid
 export const unkeyedGroup: J3SidebarNavGroup = { label: "Work", items: [] };
 // @ts-expect-error J3SidebarNav scrollKey is a string.
 export const numericKey: J3SidebarNavProps = { scrollKey: 1 };
+export const splitterProps: J3SplitterProps = { modelValue: 45, min: 25, max: 70, label: "Resize order list", stack: true };
+// @ts-expect-error J3Splitter takes its share as a number of percent.
+export const splitterText: J3SplitterProps = { modelValue: "45%" };
 export const pageProps: J3PageProps = { title: "Batch review", description: "5 orders", count: 5, compact: false, height: "50vh" };
 // @ts-expect-error J3Page height is pixels or a CSS length, never a boolean.
 export const pageHeight: J3PageProps = { height: true };
