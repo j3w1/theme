@@ -780,7 +780,7 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     if (typeof (svg as unknown as { focus?: () => void }).focus === "function") {
       (svg as unknown as { focus: () => void }).focus();
     }
-    const origActiveDesc = Object.getOwnPropertyDescriptor(Document.prototype, "activeElement");
+    const origActiveDesc = Object.getOwnPropertyDescriptor(document, "activeElement");
     const activeGetter = () => (blurred ? document.body : svg);
     Object.defineProperty(document, "activeElement", { configurable: true, get: activeGetter });
     try {
@@ -793,7 +793,84 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     } finally {
       if (origActiveDesc) Object.defineProperty(document, "activeElement", origActiveDesc);
       else delete (document as unknown as Record<string, unknown>).activeElement;
+      wrapper.unmount();
     }
-    wrapper.unmount();
+  });
+
+  it("a8.1: catches slotted controls inserted synchronously during blur or tabindex suppression", async () => {
+    // Path 1: initial disable blurs focused child whose synchronous blur handler appends a new button
+    const disabled = ref(false);
+    const Host1 = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            {
+              leading: () =>
+                h("div", { id: "blur-host" }, [
+                  h("input", {
+                    id: "blur-input",
+                    type: "text",
+                    onBlur: () => {
+                      const host = document.getElementById("blur-host");
+                      if (host && !document.getElementById("blur-added-btn")) {
+                        const b = document.createElement("button");
+                        b.id = "blur-added-btn";
+                        b.type = "button";
+                        b.textContent = "Added on blur";
+                        host.appendChild(b);
+                      }
+                    },
+                  }),
+                ]),
+            },
+          );
+      },
+    });
+    const w1 = mount(Host1, { attachTo: document.body });
+    try {
+      const inp = w1.get("#blur-input").element as HTMLInputElement;
+      inp.focus();
+      expect(document.activeElement).toBe(inp);
+      disabled.value = true;
+      await nextTick();
+      const addedOnBlur = w1.get("#blur-added-btn").element as HTMLElement;
+      expect(addedOnBlur.getAttribute("tabindex")).toBe("-1");
+    } finally {
+      w1.unmount();
+    }
+
+    // Path 2: on an already-disabled row, a focusable child whose setAttribute('tabindex', '-1')
+    // synchronously appends another button (like a custom element's attributeChangedCallback)
+    const w2 = mount(J3ListRow, {
+      props: { title: "Row", disabled: true },
+      slots: { leading: () => h("div", { id: "ce-host" }) },
+      attachTo: document.body,
+    });
+    try {
+      const host = w2.get("#ce-host").element as HTMLElement;
+      const customEl = document.createElement("div");
+      customEl.id = "ce-child";
+      customEl.setAttribute("tabindex", "0");
+      const origSetAttr = customEl.setAttribute.bind(customEl);
+      customEl.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1" && !document.getElementById("ce-added-btn")) {
+          const b = document.createElement("button");
+          b.id = "ce-added-btn";
+          b.type = "button";
+          b.textContent = "Added in callback";
+          host.appendChild(b);
+        }
+      };
+      host.appendChild(customEl);
+      await new Promise((r) => setTimeout(r, 0));
+      expect(customEl.getAttribute("tabindex")).toBe("-1");
+      const addedInCb = w2.get("#ce-added-btn").element as HTMLElement;
+      expect(addedInCb.getAttribute("tabindex")).toBe("-1");
+    } finally {
+      w2.unmount();
+    }
   });
 });

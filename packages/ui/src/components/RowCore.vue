@@ -114,6 +114,45 @@ export default /* @__PURE__ */ defineComponent({
       }
     }
 
+    function ensureObserving(root: HTMLElement): void {
+      if (observer || typeof MutationObserver !== "function") return;
+      observer = new MutationObserver((records) => {
+        if (syncing || !props.disabled) return;
+        recordOwnerTabindexMutations(records);
+        syncDisabledControls();
+      });
+      observer.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["tabindex", "href", "contenteditable", "controls"],
+      });
+    }
+
+    function drainConsumerMutations(skipSelfTarget?: Element): boolean {
+      if (!observer) return false;
+      const records = observer.takeRecords();
+      let skipped = false;
+      let hasConsumerMutation = false;
+      for (const rec of records) {
+        if (
+          skipSelfTarget &&
+          !skipped &&
+          rec.type === "attributes" &&
+          rec.attributeName === "tabindex" &&
+          rec.target === skipSelfTarget
+        ) {
+          skipped = true;
+          continue;
+        }
+        hasConsumerMutation = true;
+        if (rec.type === "attributes" && rec.attributeName === "tabindex" && rec.target instanceof Element) {
+          savedTabindex.set(rec.target, rec.target.getAttribute("tabindex"));
+        }
+      }
+      return hasConsumerMutation;
+    }
+
     function syncDisabledControls(): void {
       const root = rootRef.value;
       if (!root) return;
@@ -134,49 +173,44 @@ export default /* @__PURE__ */ defineComponent({
           savedTabindex.clear();
           return;
         }
-        const current = new Set(root.querySelectorAll<Element>(CONTROL_SELECTOR));
-        for (const [el, prev] of savedTabindex) {
-          if (!current.has(el) && !root.contains(el)) {
-            if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
-            savedTabindex.delete(el);
+        // Attach observer BEFORE suppression writes and blur so synchronous mutations from
+        // blur handlers or custom-element attributeChangedCallbacks are preserved and re-scanned.
+        ensureObserving(root);
+        for (let pass = 0; pass < 8; pass += 1) {
+          let needsRescan = false;
+          const current = new Set(root.querySelectorAll<Element>(CONTROL_SELECTOR));
+          for (const [el, prev] of savedTabindex) {
+            if (!current.has(el) && !root.contains(el)) {
+              if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
+              savedTabindex.delete(el);
+            }
           }
-        }
-        for (const el of current) {
-          const attr = el.getAttribute("tabindex");
-          if (!savedTabindex.has(el)) {
-            savedTabindex.set(el, attr);
-          } else if (attr !== "-1") {
-            savedTabindex.set(el, attr);
+          for (const el of current) {
+            const attr = el.getAttribute("tabindex");
+            if (!savedTabindex.has(el)) {
+              savedTabindex.set(el, attr);
+            } else if (attr !== "-1") {
+              savedTabindex.set(el, attr);
+            }
+            if (attr !== "-1") {
+              if (drainConsumerMutations()) needsRescan = true;
+              el.setAttribute("tabindex", "-1");
+              if (drainConsumerMutations(el)) needsRescan = true;
+            }
           }
-          if (attr !== "-1") {
-            el.setAttribute("tabindex", "-1");
+          const activeEl = typeof document !== "undefined" ? document.activeElement : null;
+          if (
+            activeEl instanceof Element &&
+            activeEl !== root &&
+            root.contains(activeEl) &&
+            typeof (activeEl as HTMLElement).blur === "function"
+          ) {
+            if (drainConsumerMutations()) needsRescan = true;
+            (activeEl as HTMLElement).blur();
+            if (drainConsumerMutations()) needsRescan = true;
           }
+          if (!needsRescan) break;
         }
-        const activeEl = typeof document !== "undefined" ? document.activeElement : null;
-        if (
-          activeEl instanceof Element &&
-          activeEl !== root &&
-          root.contains(activeEl) &&
-          typeof (activeEl as HTMLElement).blur === "function"
-        ) {
-          (activeEl as HTMLElement).blur();
-        }
-        if (!observer && typeof MutationObserver === "function") {
-          observer = new MutationObserver((records) => {
-            if (syncing || !props.disabled) return;
-            recordOwnerTabindexMutations(records);
-            syncDisabledControls();
-          });
-          observer.observe(root, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ["tabindex", "href", "contenteditable", "controls"],
-          });
-        }
-        // Discard mutation records caused by our own suppression writes so any subsequent
-        // tabindex attribute record (including an owner writing "-1") is unambiguously an owner write.
-        observer?.takeRecords();
       } finally {
         syncing = false;
       }
