@@ -33,13 +33,30 @@ if (input) {
   const props = assertParityProps(input.component, input.props);
   const { body = "", bodyKind, cancelLabel, confirmLabel, confirmBusy = false, stage } = input.inputs ?? {};
 
-  // Fixture-only layout CSS mirroring v1.38's .open-sample.drawer-stage.small container geometry (A15 / A73.3).
+  // Fixture-only layout CSS mirroring v1.38's .open-sample.drawer-stage.small container frame (A15 / A73.3 / A75).
+  const isLeftDrawer = input.component === "J3Drawer" && props.side === "left";
   if (stage === "drawer-state") {
     const style = document.createElement("style");
     style.textContent = `
-      #parity-at.parity-drawer-stage { display: flex !important; width: 120px !important; min-height: 94px !important; align-items: stretch !important; }
-      #parity-at.parity-drawer-stage > .j3-drawer.j3-dialog--inline { width: 120px !important; height: auto !important; display: flex !important; }
-      #parity-at.parity-drawer-stage > .j3-drawer.j3-dialog--inline > .j3-dialog-content { flex: 1 1 auto !important; max-height: none !important; }
+      #parity-at.parity-drawer-stage {
+        box-sizing: border-box !important;
+        display: flex !important;
+        width: 200px !important;
+        min-height: 96px !important;
+        align-items: stretch !important;
+        justify-content: ${isLeftDrawer ? "flex-start" : "flex-end"} !important;
+        border: 1px solid var(--color-v5-line) !important;
+        background: var(--color-v5-canvas) !important;
+      }
+      #parity-at.parity-drawer-stage > .j3-drawer.j3-dialog--inline {
+        width: 120px !important;
+        height: auto !important;
+        display: flex !important;
+      }
+      #parity-at.parity-drawer-stage > .j3-drawer.j3-dialog--inline > .j3-dialog-content {
+        flex: 1 1 auto !important;
+        max-height: none !important;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -90,7 +107,7 @@ if (input) {
     const holder = document.getElementById("parity-at")!;
     const measuredWidth = typeof input.width === "number" ? input.width : null;
     if (stage === "drawer-state") {
-      holder.style.cssText = "position: absolute; display: flex; width: 120px; min-height: 94px; align-items: stretch; transition: none";
+      holder.style.cssText = "position: absolute; transition: none";
     } else if (stage === "dialog-state") {
       const capped = measuredWidth != null ? Math.min(measuredWidth, 300) : 300;
       holder.style.cssText = `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${capped}px; transition: none`;
@@ -99,8 +116,10 @@ if (input) {
         ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${measuredWidth}px; transition: none`
         : "position: absolute; display: flex; align-items: flex-start; transition: none";
     }
-    holder.dataset.x = String(input.at.x - box.x + box.left);
-    holder.dataset.y = String(input.at.y - box.y + box.top);
+    const stageOffsetX = stage === "drawer-state" ? (isLeftDrawer ? 1 : 79) : 0;
+    const stageOffsetY = stage === "drawer-state" ? 1 : 0;
+    holder.dataset.x = String(input.at.x - box.x + box.left - stageOffsetX);
+    holder.dataset.y = String(input.at.y - box.y + box.top - stageOffsetY);
     holder.style.left = `${holder.dataset.x}px`;
     holder.style.top = `${holder.dataset.y}px`;
     scroller.scrollTop = box.top;

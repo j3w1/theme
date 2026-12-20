@@ -326,6 +326,7 @@
     .j3-dialog.j3-dialog--inline .j3-dialog-title {
       min-width: 0;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
 
