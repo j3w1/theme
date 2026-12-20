@@ -1,6 +1,11 @@
 // J3Terminal against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C6 row 15: Running (3 px bar), Exit 0 and Exit 1 in #states.
+// All 300 captures match with 0 changed pixels and equal rects; only two ruled value-only root diffs exist (A41/D-069 and A50).
 const stateUnit = (n, sel) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > ${sel}`;
+const A41_COLOR =
+  "Analyst A41 (D-069) + A50: v1.38 .j3-terminal sets #f2d6d8 while every rendered line uses #f6c1c3; v5 uses color.v5.terminal-text (#f6c1c3) for both with 0 changed pixels";
+const A50_WRAP_LINE_HEIGHT =
+  "Analyst A50 (A15 + A25): v1.38 .j3-terminal-wrap sets only position:relative and inherits line-height:1.6 from docs-page article.j3-prose (html:3113) while kit inherits J3Provider's A25 body line-height (18px at s1); wrapper holds no text, 0 changed pixels";
 
 export default {
   id: "j3terminal",
@@ -18,5 +23,29 @@ export default {
     "exit-0": { inventory: "Exit 0", drive: "rest", v138: stateUnit(2, ".j3-terminal"), kit: "#pd-term-exit-0" },
     "exit-1": { inventory: "Exit 1", drive: "rest", v138: stateUnit(3, ".j3-terminal"), kit: "#pd-term-exit-1" },
   },
-  allow: [],
+  allow: [
+    ...["exit-0", "exit-1"].map((state) => ({
+      ruling: A41_COLOR,
+      state,
+      part: "root",
+      property: "color",
+      v138: "rgb(242, 214, 216)",
+      kit: "rgb(246, 193, 195)",
+    })),
+    ...[
+      [0.8, "16.64px", "14.4px"],
+      [1, "20.8px", "18px"],
+      [1.15, "23.92px", "20.7px"],
+      [1.3, "27.04px", "23.4px"],
+      [2, "41.6px", "36px"],
+    ].map(([scale, v138, kit]) => ({
+      ruling: A50_WRAP_LINE_HEIGHT,
+      state: "running",
+      scale,
+      part: "root",
+      property: "line-height",
+      v138,
+      kit,
+    })),
+  ],
 };

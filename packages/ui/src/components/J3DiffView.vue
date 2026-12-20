@@ -11,6 +11,7 @@ import {
   type J3DiffViewProps,
   type J3DiffViewSlots,
 } from "../metadata/devtools";
+import { getCodeHighlighterLoader } from "../primitives/code-registry";
 import {
   highlightDiffLines,
   isPlainLanguage,
@@ -62,7 +63,7 @@ onMounted(() => {
 });
 
 watch(
-  [rows, () => props.language, () => props.split],
+  [rows, () => props.language, () => props.split, getCodeHighlighterLoader],
   () => {
     if (mounted) void refreshHighlight();
   },

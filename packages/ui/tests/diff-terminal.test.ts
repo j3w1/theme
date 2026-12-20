@@ -10,6 +10,7 @@ import UI, {
   type J3TerminalLine,
   type J3TerminalTone,
 } from "../src/index";
+import { registerCodeHighlighter } from "../src/primitives/code-registry";
 import { setDiffHighlighter } from "../src/primitives/diff";
 
 afterEach(() => {
@@ -155,6 +156,7 @@ describe("J3DiffView", () => {
     expect(wrapper.find("mark.j3-diff-word").text()).toBe("42");
     expect(wrapper.find("mark.j3-diff-word span[style]").attributes("style")).toContain("--j3-code-token-constant");
     expect(wrapper.find(".j3-diff-text").text()).toBe("const count = 42;");
+    wrapper.unmount();
 
     // Plain language never invokes the loader.
     const plainLoader = vi.fn(async () => null);
@@ -180,6 +182,17 @@ describe("J3DiffView", () => {
     expect(fallback.findAll(".j3-diff-text span[style]")).toHaveLength(0);
     expect(fallback.find("mark.j3-diff-word").text()).toBe("1");
     expect(fallback.find(".j3-diff-text").text()).toBe("const count = 1;");
+
+    // Late registration through code-registry.ts reactively highlights already-mounted J3DiffView instances.
+    registerCodeHighlighter(async (_code, lang) => ({
+      lang: lang ?? "text",
+      fallback: false,
+      html: '<pre class="shiki j3w1-css-vars"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">const</span><span style="color:var(--j3-code-foreground)"> count = </span><span style="color:var(--j3-code-token-constant)">1</span><span style="color:var(--j3-code-foreground)">;</span></span></code></pre>',
+    }));
+    await vi.waitFor(() => {
+      expect(fallback.findAll(".j3-diff-text span[style]").length).toBeGreaterThan(0);
+    }, { timeout: 2000 });
+    expect(fallback.find("mark.j3-diff-word span[style]").attributes("style")).toContain("--j3-code-token-constant");
   });
 
   it("renders SSR HTML deterministically with plain text and default label", async () => {

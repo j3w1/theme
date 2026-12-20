@@ -1,7 +1,15 @@
+import {
+  getCodeHighlighterLoader,
+  registerCodeHighlighterLoader,
+  type CodeHighlighter,
+  type CodeHighlighterLoader,
+  type CodeHighlightResult,
+} from "./code-registry";
+
 /**
- * Lazy syntax highlighting and word-mark run splitting for J3DiffView.
- * Loads @j3w1/ui/code only on demand at runtime so the optional highlighter
- * never enters the main @j3w1/ui bundle and single-component builds emit one chunk.
+ * Syntax highlighting and word-mark run splitting for J3DiffView.
+ * Reads the shared code-highlighter registry populated by @j3w1/ui/code (C6-01) so
+ * Shiki never enters the main @j3w1/ui bundle and single-component builds emit one chunk.
  */
 
 export interface DiffToken {
@@ -15,21 +23,12 @@ export interface DiffLineRuns {
   after: DiffToken[];
 }
 
-export interface DiffHighlightResult {
-  html: string;
-  lang: string;
-  fallback: boolean;
-}
-
-export type DiffHighlighter = (code: string, lang?: string) => Promise<DiffHighlightResult>;
-export type DiffHighlighterLoader = () => Promise<DiffHighlighter | null>;
+export type DiffHighlightResult = CodeHighlightResult;
+export type DiffHighlighter = CodeHighlighter;
+export type DiffHighlighterLoader = CodeHighlighterLoader;
 
 const PLAIN_LANGS = new Set(["", "text", "txt", "plain", "plaintext"]);
-const CODE_SUBPATH = ["@j3w1", "ui", "code"].join("/");
 const SAFE_COLOR_VAR = /color\s*:\s*(var\(--j3-code-[a-z0-9-]+\))/i;
-
-let cachedLoader: Promise<DiffHighlighter | null> | null = null;
-let overrideLoader: DiffHighlighterLoader | null = null;
 
 export function isPlainLanguage(language: string | undefined): boolean {
   return PLAIN_LANGS.has((language ?? "").trim().toLowerCase());
@@ -37,24 +36,18 @@ export function isPlainLanguage(language: string | undefined): boolean {
 
 /** Replaces the runtime code-highlighter loader (intended for tests and custom environments). */
 export function setDiffHighlighter(loader: DiffHighlighterLoader | null): void {
-  overrideLoader = loader;
-  cachedLoader = null;
+  registerCodeHighlighterLoader(loader);
 }
 
-/** Loads highlightCode lazily from @j3w1/ui/code, returning null when unavailable. */
-export function loadDiffHighlighter(): Promise<DiffHighlighter | null> {
-  if (overrideLoader) return overrideLoader();
-  if (!cachedLoader) {
-    cachedLoader = (async () => {
-      try {
-        const mod = (await import(/* @vite-ignore */ CODE_SUBPATH)) as { highlightCode?: unknown };
-        return typeof mod?.highlightCode === "function" ? (mod.highlightCode as DiffHighlighter) : null;
-      } catch {
-        return null;
-      }
-    })();
+/** Loads the registered code highlighter, returning null when none is registered or available. */
+export async function loadDiffHighlighter(): Promise<DiffHighlighter | null> {
+  const loader = getCodeHighlighterLoader();
+  if (!loader) return null;
+  try {
+    return (await loader()) ?? null;
+  } catch {
+    return null;
   }
-  return cachedLoader;
 }
 
 function decodeEntities(input: string): string {

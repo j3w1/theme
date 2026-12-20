@@ -1,5 +1,9 @@
 // J3DiffView against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C6 row 14: Added (#0f2a17), Removed (#3a1110) and Changed (#2a2210) in #states.
+// Analyst A50 named allowance (not pixel pins; removal trigger: C6-01 #296):
+// All 300 captures match with valuesEqual=true, rectsEqual=true, and exact non-syntax pixels (border, gutter,
+// divider, +/-/~ marker, and row fill). Only the syntax-coloured glyph pixels differ until C6-01 (#296) lands
+// the role-mapped Shiki TextMate theme in packages/ui/src/code.ts and populates code-registry.ts.
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-patch`;
 
 export default {
