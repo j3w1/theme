@@ -30,7 +30,7 @@ const tabs: J3CodeTab[] = [
 
 const longText = Array.from(
   { length: 24 },
-  (_, index) => `export const route${index + 1} = { id: "R${14 + index}", url: "https://example.invalid/routes/shipment-${index + 1}/manifest" };`,
+  (_, index) => `export const route${index + 1} = { id: "R${14 + index}", url: "https://example.invalid/routes/shipment-${index + 1}/manifest/customs-verification-pack/segment-alpha-omega.json" };`,
 ).join("\n");
 
 const lastCopied = ref("");

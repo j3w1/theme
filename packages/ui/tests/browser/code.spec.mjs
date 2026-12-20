@@ -132,9 +132,17 @@ test("J3Code block and inline copy, top-layer popup, drag selection, reduced mot
   await root.locator("#code-short .j3-copy-button button").click();
   await expect(root.locator("#copy-log")).toHaveText('{ "order": "R22", "boxes": [4, 8] }');
 
+  // Scroll off-screen chips into view and let the browser's async scroll event settle before clicking
+  // so beginCopy()'s scroll-dismissal listener does not catch Playwright's pre-click scrollIntoView.
+  const clickSettled = async (locator) => {
+    await locator.scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await locator.click();
+  };
+
   // Inline chip click copies without showing a focus ring and displays top-layer :popover-open popup.
   const chip = root.locator("#code-inline");
-  await chip.click();
+  await clickSettled(chip);
   const popup = page.locator(".j3-code--copy-result");
   await expect(popup).toBeVisible();
   await expect(popup).toContainText("Copied");
@@ -178,7 +186,7 @@ test("J3Code block and inline copy, top-layer popup, drag selection, reduced mot
   await page.evaluate(() => window.getSelection()?.removeAllRanges());
 
   // Reduced-motion provider marks popup as data-reduced="true".
-  await root.locator("#code-inline-reduced").click();
+  await clickSettled(root.locator("#code-inline-reduced"));
   await expect(page.locator('.j3-code--copy-result[data-reduced="true"]')).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
   await expect(popup).toHaveCount(0);
@@ -192,7 +200,7 @@ test("J3Code block and inline copy, top-layer popup, drag selection, reduced mot
       value: () => Promise.reject(new Error("denied")),
     });
   });
-  await chip.click();
+  await clickSettled(chip);
   await expect(page.locator('.j3-code--copy-result[data-result="error"]')).toBeVisible();
   await expect(page.locator('.j3-code--copy-result[data-result="error"]')).toContainText("Copy failed");
   await page.evaluate(() => {
