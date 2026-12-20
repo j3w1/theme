@@ -33,5 +33,7 @@
   { "id": "j3currencycoin", "group": "Finance > Amounts", "route": "/components/j3currencycoin/" },
   { "id": "j3emptystate", "group": "Feedback > States", "route": "/components/j3emptystate/" },
   { "id": "j3errorstate", "group": "Feedback > States", "route": "/components/j3errorstate/" },
-  { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" }
+  { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" },
+  { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
+  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" }
 ]

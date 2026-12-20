@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
@@ -8,7 +6,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { J3Popover, J3Provider } from "../src/index";
 import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
 
-const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const view = { x: 0, y: 0, width: 800, height: 600 };
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, width, bottom: top + height, right: left + width });
 
@@ -471,7 +468,7 @@ it("renders on the server: a closed trigger with no panel, and an open one with 
 });
 
 it("draws the overlay look from v5 roles only", () => {
-  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const start = css.indexOf(".j3-popover > .j3-popover-panel {");
   expect(start).toBeGreaterThan(-1);
   const block = css.slice(start, css.indexOf("}", start));

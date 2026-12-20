@@ -654,3 +654,36 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `close` | — |
 | `retry` | — |
+
+## J3DiffView
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `readonly J3DiffLine[]` | No | — |
+| `label` | `string` | No | `"Difference"` |
+| `language` | `string` | No | — |
+| `split` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { line: J3DiffLine }` |
+
+## J3Terminal
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `readonly J3TerminalLine[]` | No | — |
+| `label` | `string` | No | `"Terminal"` |
+| `height` | `number` | No | `240` |
+| `cursor` | `boolean` | No | `false` |
+| `running` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { line: J3TerminalLine; index: number }` |

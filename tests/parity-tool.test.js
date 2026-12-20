@@ -1016,3 +1016,143 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
     rmSync(prevRoot, { recursive: true, force: true });
   }
 });
+
+// Issue #356: A55.1 scrollLayer flag and #267 a5.1/a5.2/a5.3 baseline tightening (A59(1) split to its own PR).
+test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap and all other A48 conditions (#356)", () => {
+  const mk = ({ dpr = 1.5, changed = 3112, v138Size = "800x500", kitSize = "800x500", scrollLayer, maxChannelDelta = 180 } = {}) => ({
+    state: "rest",
+    ...(scrollLayer !== undefined ? { scrollLayer } : {}),
+    profile: profile({ width: 1440, dpr }),
+    differences: [],
+    pixels: { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta },
+  });
+  // 3,112 / 400,000 = 0.778% (< 1%, > 2,000 px): passes with scrollLayer: true, fails without it.
+  const withFlag = mk({ scrollLayer: true, changed: 3112 });
+  assert.equal(judge([withFlag], [], ["rest"]).pass, true);
+  assert.equal(withFlag.status, "raster-only");
+  const withoutFlag = mk({ changed: 3112 });
+  assert.equal(judge([withoutFlag], [], ["rest"]).pass, false);
+  assert.equal(withoutFlag.status, "FAIL");
+  const falseFlag = mk({ scrollLayer: false, changed: 3112 });
+  assert.equal(judge([falseFlag], [], ["rest"]).pass, false);
+  // 1 % cap and fractional matrix DPR (1.25, 1.5) still hold with scrollLayer: true.
+  assert.equal(judge([mk({ scrollLayer: true, changed: 4001 })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ scrollLayer: true, dpr: 1, changed: 10 })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ scrollLayer: true, dpr: 2, changed: 10 })], [], ["rest"]).pass, false);
+  assert.equal(parityLib.isRasterOnly(mk({ scrollLayer: true, dpr: 1.75, changed: 10 })), false);
+  // validateComponent accepts boolean scrollLayer and refuses non-boolean values.
+  const okSpec = field();
+  okSpec.states.help.scrollLayer = true;
+  validateComponent(okSpec, "j3field");
+  for (const bad of ["true", 1, null, {}]) {
+    const badSpec = field();
+    badSpec.states.help.scrollLayer = bad;
+    assert.throws(() => validateComponent(badSpec, "j3field"), /state help scrollLayer must be a boolean/, String(bad));
+  }
+  // Saved baseline row with scrollLayer: true > 2,000 px (< 1%) is accepted by loadPreviousSummary.
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a55-"));
+  try {
+    const f = path.join(prevRoot, "summary.json");
+    writeFileSync(f, JSON.stringify({
+      component: "j3sidebarnav",
+      environment: { browser: "136.0.7103.25" },
+      captures: [{
+        state: "rest",
+        scrollLayer: true,
+        profile: "w1440-dpr1.5-s1",
+        status: "raster-only",
+        rasterOnly: true,
+        pass: true,
+        differences: [],
+        unexpected: [],
+        allowed: [],
+        pixels: { changed: 3112, v138Size: "800x500", kitSize: "800x500", maxChannelDelta: 180 },
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 180 },
+      }],
+    }));
+    const loaded = parityLib.loadPreviousSummary(f);
+    assert.equal(loaded.captures[0].pixels.changed, 3112);
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
+});
+
+test("saved A48 baselines reject impossible crop sizes, channel delta > 255, contradictory pin metadata, and flag unprofiled state differences (#356, #267 a5)", () => {
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a5-tighten-"));
+  const validRow = (over = {}) => ({
+    state: "rest",
+    status: "raster-only",
+    rasterOnly: true,
+    pass: true,
+    profile: "w1440-dpr1.5-s1",
+    differences: [],
+    unexpected: [],
+    allowed: [],
+    pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 40 },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 },
+    ...over,
+  });
+  try {
+    for (const [tag, badRow] of [
+      ["zero-width", validRow({ pixels: { changed: 12, v138Size: "0x100", kitSize: "200x100", maxChannelDelta: 40 } })],
+      ["array-size", validRow({ pixels: { changed: 12, v138Size: ["200x100"], kitSize: "200x100", maxChannelDelta: 40 } })],
+      ["below-non-overlap", validRow({ pixels: { changed: 12, v138Size: "200x1", kitSize: "200x100", maxChannelDelta: 40 } })],
+      ["delta-256", validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 256 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 256 } })],
+      ["delta-0", validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 0 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 } })],
+      ["missing-delta", validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100" }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [] } })],
+      ["non-overlap-delta-40", validRow({ pixels: { changed: 100, v138Size: "99x100", kitSize: "100x100", maxChannelDelta: 40 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 } })],
+      ["rasterOnly-false", validRow({ rasterOnly: false })],
+      ["matched-pixel-pin", validRow({ allowed: [{ part: "crop", property: "pixels", ruling: "B6" }] })],
+      ["null-diff-entry", validRow({ differences: [null] })],
+      ["null-differences", validRow({ differences: null })],
+      ["null-pass", validRow({ pass: null })],
+    ]) {
+      const f = path.join(prevRoot, `${tag}.json`);
+      writeFileSync(f, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
+      assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
+    }
+    // Missing maxChannelDelta and non-overlap delta < 255 fail live isRasterOnly too.
+    assert.equal(parityLib.isRasterOnly(validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100" }, profile: profile({ width: 1440, dpr: 1.5 }) })), false);
+    assert.equal(parityLib.isRasterOnly(validRow({ pixels: { changed: 100, v138Size: "99x100", kitSize: "100x100", maxChannelDelta: 40 }, profile: profile({ width: 1440, dpr: 1.5 }) })), false);
+    // Direct summarizeRasterOnly with differences: [null] returns compared: false instead of throwing TypeError.
+    const curForNull = capture("rest", []);
+    judge([curForNull], [], ["rest"]);
+    const nullDiffSummary = parityLib.summarizeRasterOnly([curForNull], {
+      componentId: "j3button",
+      browser: "136.0.7103.25",
+      previous: { component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [validRow({ differences: [null] })] },
+      states: ["rest"],
+    });
+    assert.equal(nullDiffSummary.compared, false);
+    // Unprofiled previous-only state flags coverageChanged: true; overlapping unprofiled state without matrix reports null.
+    const cur = capture("rest", []);
+    judge([cur], [], ["rest"]);
+    const diffState = parityLib.summarizeRasterOnly([cur], {
+      componentId: "j3button",
+      browser: "136.0.7103.25",
+      previous: {
+        component: "j3button",
+        environment: { browser: "136.0.7103.25" },
+        captures: [{ state: "removed-state", status: "pass" }],
+      },
+      states: ["rest"],
+    });
+    assert.equal(diffState.coverageChanged, true);
+    assert.match(diffState.comparisonNote, /different capture coverage/);
+    const unknownCov = parityLib.summarizeRasterOnly([cur], {
+      componentId: "j3button",
+      browser: "136.0.7103.25",
+      previous: {
+        component: "j3button",
+        environment: { browser: "136.0.7103.25" },
+        captures: [{ state: "rest", status: "pass" }],
+      },
+      states: ["rest"],
+    });
+    assert.equal(unknownCov.coverageChanged, null);
+    assert.match(unknownCov.comparisonNote, /capture coverage unknown/);
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
+});

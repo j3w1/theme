@@ -6,6 +6,10 @@ import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { expect, it, vi } from "vitest";
 import { J3Button, J3Field, J3Fieldset, J3FileInput } from "../src/index";
+import { readUiStyles } from "./helpers/styles";
+
+const fileInputStyles = () =>
+  readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/components/j3fileinput.css"), "utf8");
 
 const file = (name: string, type = "text/plain", size = 1) => new File(["x".repeat(size)], name, { type });
 const first = file("one.MD"), second = file("two.txt");
@@ -199,14 +203,14 @@ it("hydrates stable standalone and nested label associations without mismatch", 
 });
 
 it("keeps file selection styles in the component block and uses the matching spacing tokens", () => {
-  const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
-  const block = css.slice(css.indexOf("/* J3FileInput"), css.indexOf("/* C2 components"));
+  const css = readUiStyles();
+  const block = fileInputStyles();
   expect.soft(css.replace(block, "")).not.toContain(".j3-file-input");
   expect(block).not.toMatch(/(?:padding|margin[\w-]*|gap):[^;]*\b(?:2|4|8|12)px/);
 });
 
 it("uses no px text sizes or line heights in file input rules (A16, D-061)", () => {
-  const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const rules = [...css.matchAll(/[^{}]*\.j3-file-input[^{}]*\{([^}]*)\}/g)];
   const text = rules.flatMap(rule => rule[1].match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
@@ -216,9 +220,11 @@ it("uses no px text sizes or line heights in file input rules (A16, D-061)", () 
 // a2.8: J3FileInput's styles live in their own block and take every spacing length and the progress track height from
 // size tokens. Equal literals would render the same today, so this reads the source rather than the computed style.
 it("keeps every J3FileInput rule in its block and its spacing on size tokens", () => {
-  const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
-  const start = css.indexOf("/* J3FileInput (C1 row 25)");
-  const end = css.indexOf("\n/* ", start + 1);
+  // A60: the block is the component's own stylesheet; the rest of the cascade carries no J3FileInput selector.
+  const css = readUiStyles();
+  const own = fileInputStyles();
+  const start = css.indexOf(own);
+  const end = start + own.length;
   expect(start).toBeGreaterThan(-1);
   expect(end).toBeGreaterThan(start);
   const outside = [...css.matchAll(/j3-file-input/g)].map(m => m.index!).filter(at => at < start || at > end);
