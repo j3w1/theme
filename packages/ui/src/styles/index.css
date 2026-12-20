@@ -828,11 +828,11 @@
   .j3-button.j3-toggle-button[aria-pressed="false"]:disabled { color: var(--color-v5-muted); }
   .j3-button.j3-toggle-button[aria-pressed="true"]:disabled { color: var(--color-v5-heading); }
 
-  /* A27 R1: use the approved ramp steps for the on face until the matching D-062 roles ship. */
+  /* The on face's hover and press are D-062's roles (A27 R1), as J3Segmented's chosen thumb. */
   .j3-button.j3-toggle-button[aria-pressed="true"]:not(:disabled, .j3-button--primary) {
     --_j3-on: var(--color-v5-select);
-    --_j3-on-hover: var(--wine-425);
-    --_j3-on-press: var(--wine-375);
+    --_j3-on-hover: var(--color-v5-on-hover);
+    --_j3-on-press: var(--color-v5-on-press);
     background-color: var(--_j3-on);
     border-color: var(--_j3-on);
     color: var(--color-v5-heading);

@@ -80,6 +80,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-icon`
 - `--color-v5-line`
 - `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
 - `--color-v5-primary`
 - `--color-v5-primary-hover`
 - `--color-v5-select`
@@ -103,5 +105,3 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
-- `--wine-375`
-- `--wine-425`

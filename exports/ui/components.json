@@ -465,6 +465,8 @@
         "--color-v5-icon",
         "--color-v5-line",
         "--color-v5-muted",
+        "--color-v5-on-hover",
+        "--color-v5-on-press",
         "--color-v5-primary",
         "--color-v5-primary-hover",
         "--color-v5-select",
@@ -487,9 +489,7 @@
         "--v5-size-control-padding",
         "--v5-size-hair",
         "--v5-state-disabled-opacity",
-        "--v5-type-font-ui",
-        "--wine-375",
-        "--wine-425"
+        "--v5-type-font-ui"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3button/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3button.md"
@@ -671,6 +671,8 @@
         "--color-v5-hover",
         "--color-v5-line",
         "--color-v5-muted",
+        "--color-v5-on-hover",
+        "--color-v5-on-press",
         "--color-v5-primary",
         "--color-v5-primary-hover",
         "--color-v5-select",
@@ -678,9 +680,7 @@
         "--color-v5-text",
         "--font-weight-bold",
         "--font-weight-regular",
-        "--v5-size-hair",
-        "--wine-375",
-        "--wine-425"
+        "--v5-size-hair"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3togglebutton/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3togglebutton.md"
