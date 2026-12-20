@@ -127,6 +127,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 - `--v5-size-hair`
+- `--v5-size-space-2`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 

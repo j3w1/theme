@@ -1,0 +1,257 @@
+/* J3AppBar: top application shell header (inventory C2 row 9, v1.38 appbar source).
+   Black v5 canvas bar framed by 1 px v5 track on top and sides and 1 px v5 thumb-expanded on the bottom,
+   36 px minimum height (34 px inner row), 0 10 px horizontal padding (narrowed to 4 px from tight down),
+   8 px column gaps, 13 / 18 px mono text (D-061 rem product). Leading brand draws bold v5 heading text;
+   trailing group holds the version stamp (11 / 16 px v5 muted, shortening to 10 / 16 px at compact/tight,
+   or moving into an inline More menu / fallback J3Popover at more/dense/fallback) and actions/agents.
+   Inline J3Tabs shrink to 88 px before wrapping onto a full-width second row via data-wrap="true".
+   Keyboard focus on the version stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after
+   a mouse press. On coarse-pointer phones, bottomTabs pins the #tabs nav to the bottom edge. */
+@layer j3.components {
+  .j3-app-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 var(--v5-size-space-10);
+    gap: var(--v5-size-gap);
+    border-top: var(--v5-size-hair) solid var(--color-v5-track);
+    border-right: var(--v5-size-hair) solid var(--color-v5-track);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-thumb-expanded);
+    border-left: var(--v5-size-hair) solid var(--color-v5-track);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+
+  .j3-app-bar:has(> .j3-app-bar-row:not([data-fit="full"], [data-fit="compact"])) {
+    padding-inline: var(--v5-size-space-4);
+  }
+
+  .j3-app-bar > .j3-app-bar-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    min-width: 0;
+    min-height: 34px;
+    padding: 0;
+    gap: var(--v5-size-gap);
+    column-gap: var(--v5-size-gap);
+    border: 0 none var(--color-v5-text);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+
+  .j3-app-bar > .j3-app-bar-row:has(.j3-select > .j3-select-label) {
+    padding-block: var(--v5-size-space-6);
+  }
+
+  .j3-app-bar > .j3-app-bar-row:not([data-fit="full"]) {
+    padding-block: 0;
+  }
+
+  .j3-app-bar > .j3-app-bar-row > :not(.j3-popover-panel),
+  .j3-app-bar .j3-app-bar-end > *,
+  .j3-app-bar > .j3-app-bar-row .j3-cluster > * {
+    flex: none;
+  }
+
+  .j3-app-bar > .j3-app-bar-row > .j3-tabs {
+    flex: 0 1 auto;
+    min-width: min(100%, 88px);
+  }
+
+  .j3-app-bar > .j3-app-bar-row[data-wrap="true"] {
+    flex-wrap: wrap;
+    row-gap: var(--v5-size-gap);
+  }
+
+  .j3-app-bar > .j3-app-bar-row[data-wrap="true"] > .j3-tabs {
+    order: 9;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .j3-app-bar > .j3-app-bar-row .j3-cluster {
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .j3-app-bar > .j3-app-bar-row .j3-popover-panel .j3-cluster {
+    flex-wrap: wrap;
+  }
+
+  .j3-app-bar .j3-app-bar-brand {
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+
+  .j3-app-bar .j3-app-bar-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: var(--v5-size-gap);
+    column-gap: var(--v5-size-gap);
+    margin-inline-start: auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .j3-app-bar .j3-app-bar-stamp-host,
+  .j3-app-bar .j3-app-bar-version {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .j3-app-bar .j3-app-bar-version {
+    flex: none;
+    white-space: nowrap;
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    outline: 0;
+  }
+
+  .j3-app-bar .j3-app-bar-version:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  .j3-app-bar .j3-app-bar-version:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-app-bar .j3-app-bar-stamp-fallback,
+  .j3-app-bar .j3-app-bar-stamp-short {
+    display: none;
+  }
+
+  .j3-app-bar > .j3-app-bar-row:not([data-fit="full"]) .j3-app-bar-stamp-full {
+    display: none;
+  }
+
+  .j3-app-bar > .j3-app-bar-row:not([data-fit="full"]) .j3-app-bar-stamp-short {
+    display: inline;
+  }
+
+  .j3-app-bar > .j3-app-bar-row:not([data-fit="full"]) .j3-app-bar-end .j3-app-bar-version {
+    font-size: calc(0.769231rem * 0.8125);
+  }
+
+  .j3-app-bar > .j3-app-bar-row:is([data-fit="more"], [data-fit="dense"], [data-fit^="fallback"]) .j3-app-bar-stamp-host {
+    display: none;
+  }
+
+  .j3-app-bar > .j3-app-bar-row[data-fit^="fallback"] .j3-app-bar-stamp-fallback {
+    display: inline-flex;
+  }
+
+  .j3-app-bar > .j3-app-bar-row:not([data-fit="full"]) .j3-select > .j3-select-label {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+  }
+
+  .j3-app-bar > .j3-app-bar-row:is([data-fit="tight"], [data-fit="more"], [data-fit="dense"], [data-fit^="fallback"]),
+  .j3-app-bar > .j3-app-bar-row:is([data-fit="tight"], [data-fit="more"], [data-fit="dense"], [data-fit^="fallback"]) .j3-app-bar-end {
+    row-gap: var(--v5-size-space-4);
+    column-gap: var(--v5-size-gap);
+  }
+
+  .j3-app-bar > .j3-app-bar-row[data-fit="dense"] :is(.j3-button, .j3-switch) {
+    padding-inline: var(--v5-size-space-2);
+  }
+
+  .j3-app-bar > .j3-app-bar-row[data-fit="dense"] .j3-switch {
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  .j3-app-bar > .j3-app-bar-row[data-fit="fallback-dense"] .j3-tabs .j3-tabs-tab {
+    padding-inline: var(--v5-size-space-6);
+  }
+
+  .j3-app-bar-version-note {
+    display: block;
+    padding: 5px 9px;
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    white-space: nowrap;
+  }
+
+  .j3-app-bar > .j3-app-bar-place {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    min-height: 32px;
+    padding: var(--v5-size-space-4) 0;
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    color: var(--color-v5-muted);
+  }
+
+  @media (max-width: 600px) {
+    .j3-app-bar > .j3-app-bar-place {
+      min-height: 44px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .j3-app-bar {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .j3-app-bar:has(.j3-bottom-tabs) {
+      display: contents;
+    }
+
+    .j3-app-bar .j3-bottom-tabs {
+      display: block;
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      max-width: 100%;
+      scroll-margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .j3-app-bar > .j3-app-bar-row,
+    .j3-app-bar > .j3-app-bar-row .j3-app-bar-end,
+    .j3-app-bar > .j3-app-bar-row .j3-cluster {
+      flex-wrap: wrap;
+      height: auto;
+      min-width: 0;
+      max-width: 100%;
+      gap: var(--v5-size-gap);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-app-bar .j3-app-bar-version:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

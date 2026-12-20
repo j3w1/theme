@@ -36,6 +36,7 @@
   { "id": "j3pageheader", "group": "Layout > Page", "route": "/components/j3pageheader/" },
   { "id": "j3commandpalette", "group": "Navigation > Commands", "route": "/components/j3commandpalette/" },
   { "id": "j3tabs", "group": "Navigation > In the page", "route": "/components/j3tabs/" },
+  { "id": "j3appbar", "group": "Navigation > App shell", "route": "/components/j3appbar/" },
   { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
   { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
   { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },

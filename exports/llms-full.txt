@@ -764,6 +764,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 - `--v5-size-hair`
+- `--v5-size-space-2`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 
@@ -2603,6 +2604,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
@@ -3811,6 +3813,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
@@ -3823,6 +3826,119 @@ Import from `@j3w1/ui`.
 - J3Breadcrumbs
 - J3Pagination
 - J3Toolbar
+
+# @j3w1/ui 5.0.0-alpha.0 — J3AppBar
+
+Theme 5.0.0-alpha.0 · Navigation > App shell
+
+[Documentation](https://j3w1.github.io/theme/components/j3appbar/)
+
+Keep identity, workspace context and global actions in one header.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3AppBar, J3Button, J3Provider, J3RouteProgress, J3Tabs, J3Text } from "@j3w1/ui";
+
+const selected = ref<string | number>("Overview");
+const loading = ref(true);
+</script>
+
+<template>
+  <J3Provider>
+    <div style="position: relative">
+      <J3AppBar brand="j3w1 / app">
+        <J3Tabs v-model="selected" label="App sections" :items="['Overview', 'Releases', 'Settings']" />
+        <template #actions>
+          <J3Text tone="ok" text="✓ ready" />
+          <J3Button variant="tertiary" icon="search" aria-label="Search" />
+        </template>
+      </J3AppBar>
+      <J3RouteProgress inline :loading="loading" label="Opening route" />
+    </div>
+  </J3Provider>
+</template>
+```
+
+## Usage
+
+Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap.
+
+### Do and don't
+
+- Do: Keep top bar to one 36 px row with 2–5 primary destinations.
+- Don't: Don’t stack two heavy navigation bars on phones.
+
+### On phones
+
+Enable the bottom tab option to keep frequent destinations within thumb reach.
+
+## States
+
+- Idle (no route bar)
+- Route navigating (2 px top progress)
+
+## Keyboard
+
+Tab moves through slotted controls and the version stamp (tabindex 0) in source order. Focusing the version stamp opens its J3Tooltip with the full version string immediately; Escape dismisses the tooltip and leaves focus on the stamp. On keyboard focus the stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press. When the bar overflows with no inline menu, the stamp moves into the fallback More J3Popover whose tertiary icon-only J3Button trigger draws J3Button's 2 px outside focus ring and opens the popover on Enter or Space.
+
+## Accessibility
+
+Renders a header element framed on v5 canvas by 1 px v5 track on top and sides and 1 px v5 thumb-expanded on the bottom, at least 36 px tall (34 px inner row) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Compose J3RouteProgress alongside J3AppBar for route navigation feedback. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The version stamp (tabindex 0, while shown inline): 1 px solid v5 focus red, 2 px outside its edge.
+- The fallback More popover trigger (when the bar overflows with no inline menu): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `brand` | `string` | No | — |
+| `bottomTabs` | `boolean` | No | `false` |
+| `version` | `string` | No | — |
+| `appVersion` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `brand` | — |
+| `default` | — |
+| `actions` | — |
+| `place` | — |
+| `tabs` | — |
+| `agents` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--color-v5-thumb-expanded`
+- `--color-v5-track`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- J3WorkspaceSwitcher
+- J3SidebarNav
+- J3SkipLink
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 

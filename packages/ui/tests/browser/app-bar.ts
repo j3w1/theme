@@ -1,0 +1,99 @@
+import { createApp, h, ref } from "vue";
+import UI, { J3AppBar, J3Button, J3Provider, J3RouteProgress, J3Tabs, J3Text } from "../../src/index";
+
+const host = window as unknown as {
+  setNarrowWidth: (px: number) => void;
+  setRouteProgress: (progress: number | undefined, state?: "idle" | "loading" | "finish" | "error") => void;
+};
+
+document.getElementById("app")?.setAttribute("hidden", "");
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "app-bar-fixture";
+target.style.cssText = "padding: 24px; display: grid; gap: 20px; width: 100%; max-width: 720px";
+
+const idleTab = ref<string | number>("Work");
+const routeTab = ref<string | number>("Logs");
+const routeProgress = ref<number | undefined>(58);
+const routeState = ref<"idle" | "loading" | "finish" | "error" | undefined>(undefined);
+const narrowWidth = ref(640);
+const bottomTab = ref<string | number>("Queue");
+
+host.setNarrowWidth = (px: number) => {
+  narrowWidth.value = px;
+};
+host.setRouteProgress = (progress, state) => {
+  routeProgress.value = progress;
+  routeState.value = state;
+};
+
+createApp(() =>
+  h(J3Provider, null, () => [
+    h("button", { type: "button", id: "before-app-bar" }, "Before"),
+    h("div", { "data-id": "idle", style: "width: 640px; max-width: 100%" }, [
+      h(
+        J3AppBar,
+        { brand: "app" },
+        {
+          default: () =>
+            h(J3Tabs, {
+              label: "Sections",
+              items: ["Work", "Logs"],
+              modelValue: idleTab.value,
+              "onUpdate:modelValue": (v: string | number) => { idleTab.value = v; },
+            }),
+        },
+      ),
+    ]),
+    h("div", { "data-id": "route-navigating", style: "position: relative; width: 640px; max-width: 100%" }, [
+      h(
+        J3AppBar,
+        { brand: "app" },
+        {
+          default: () =>
+            h(J3Tabs, {
+              label: "Sections",
+              items: ["Work", "Logs"],
+              modelValue: routeTab.value,
+              "onUpdate:modelValue": (v: string | number) => { routeTab.value = v; },
+            }),
+        },
+      ),
+      h(J3RouteProgress, {
+        inline: true,
+        progress: routeProgress.value,
+        state: routeState.value,
+        label: "Route",
+      }),
+    ]),
+    h("div", { "data-id": "overflow", style: `width: ${narrowWidth.value}px; max-width: 100%` }, [
+      h(
+        J3AppBar,
+        { brand: "Workspace", appVersion: "China v21.1" },
+        {
+          actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+          agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+        },
+      ),
+    ]),
+    h("div", { "data-id": "full-slots", style: "width: 640px; max-width: 100%" }, [
+      h(
+        J3AppBar,
+        { brand: "j3w1 / app", bottomTabs: true },
+        {
+          actions: () => [
+            h(J3Text, { tone: "ok", text: "✓ ready" }),
+            h(J3Button, { variant: "tertiary", icon: "search", "aria-label": "Search" }),
+          ],
+          place: () => h(J3Text, { kind: "small", text: "Orders / 4471" }),
+          tabs: () =>
+            h(J3Tabs, {
+              label: "Bottom destinations",
+              items: ["Queue", "Shipments", "Reports"],
+              modelValue: bottomTab.value,
+              "onUpdate:modelValue": (v: string | number) => { bottomTab.value = v; },
+            }),
+        },
+      ),
+    ]),
+  ]),
+).use(UI).mount(target);
