@@ -758,12 +758,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | metadata column on the hover fill | hover | text | `color.text.muted` #d4868b | `color.interaction.hover.bg` #1c1010 | 6.70 | 4.5 | pass |
 | disabled option text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
 | row divider (decorative) | — | ui | `color.border.divider` #482b2b | `color.surface.default` #0d0707 | 1.58 | 1 | pass |
-| loading-indicator default text | default | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
-| loading-indicator reduced-motion text | reduced-motion | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
-| glyph on the canvas | — | text | `color.text.muted` #d4868b | `color.surface.canvas` #000000 | 7.58 | 4.5 | pass |
-| block label on the panel surface | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| block glyph on the panel surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| block edge (decorative) | — | ui | `color.border.divider` #482b2b | `color.surface.canvas` #000000 | 1.66 | 1 | pass |
 | menu default text | default | text | `color.text.default` #e99499 | `color.surface.raised` #140b0b | 8.46 | 4.5 | pass |
 | menu default border | default | ui | `color.border.overlay` #c81a1a | `color.surface.raised` #140b0b | 3.34 | 3 | pass |
 | menu hover text | hover | text | `color.text.link-hover` #f4eeee | `color.interaction.hover.bg-strong` #1c1010 | 16.19 | 4.5 | pass |

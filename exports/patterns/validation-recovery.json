@@ -152,17 +152,17 @@
     "name": "j3w1-theme",
     "version": "4.0.0",
     "profile": "default",
-    "sourceDigest": "sha256-1bRXmZGWTceHlKLO4r6Ll+JOuDfaiKAyubMZjeEhKf4="
+    "sourceDigest": "sha256-hKp5Tq/SYXQ8OxnQ4VQ5Qr2GC3xkQmpcqN1R2fHOslQ="
   },
   "componentDigests": {
-    "admin-form": "sha256-Q6+vzVIGeaN5qpCBMj+t/yL2hSccbTPCxRgbyF6Oaag=",
-    "alert": "sha256-/LqttQ4dLFOY0YWer+yxdo9P9g+Jr9vRFcUEJgYcnWE=",
-    "button": "sha256-SbCX80a7wW/iNtW19QF6GjMw6qFtLgfgRZXKOB2vO7M=",
-    "checkbox": "sha256-9LxieNBE5vkZYNVohdZdDHoUKFtRWBiEymcx/BshtDA=",
-    "radio-group": "sha256-674pkIha85j3DdQQclbTAUVb7QJCTFoWp/t01mNaQkg=",
-    "select": "sha256-qPvuX8A73OHgqcqOUE6tCdRTzkJctVbL1rn8DN5kAJE=",
-    "table": "sha256-HEG/W00bTyLGOnnxEMGAUFUOd1Txwuxi9CN5drBrmGE=",
-    "text-field": "sha256-oklrVrIYS5bT32oShE0niX41r4yfLl1IVW/xt9UiEiU=",
-    "textarea": "sha256-ZOa1vEWrR/Fgfg99yLP3Jrwkcd/ljuizNKsNvBtXvU8="
+    "admin-form": "sha256-kHisOGJqo3f3IN/TenZ503s4iCnsMH8zFDnc9zOPDVQ=",
+    "alert": "sha256-1EStNz/3E3yy+JSRmDh23YW61gFdhI4/5O6ecDJ3WaQ=",
+    "button": "sha256-Ujv3UNvd6jv0OfHWwRRanBMxuhnDFK8Ilt3lqhGYwWM=",
+    "checkbox": "sha256-9Ku6qnX+0eIu4jHAa1GgAxw/KRODMdRnezDPV9FXZPI=",
+    "radio-group": "sha256-HSh3YUGUhrLTm0NB8r4bwncO0GXBXePcrb0ZBl5gMJs=",
+    "select": "sha256-+hqMBDlxu2WuGwkQi5ME5KsKN/HMUn8zuzqNdnE3HFg=",
+    "table": "sha256-1voJU2BZDg9PxuzZajCnAWdSmnQKc/3Yae9ZZeQhJHY=",
+    "text-field": "sha256-mlzuAUSygj8npL+o1vZE0Gf3AwteQWDGLjU6ORBZ5IE=",
+    "textarea": "sha256-dN2kwei9BxpTmqVYJG99rKrB8UGGn4yi9s1ZH/gdas4="
   }
 }
