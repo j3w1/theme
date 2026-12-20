@@ -22,6 +22,14 @@ try {
     throw new Error(`Packed ${skill} differs from the generated skill`);
   }
   console.log(`Verified ${skill} in ${tarballName}`);
+  const notices = ["LICENSE.md", "THIRD-PARTY-NOTICES.md"];
+  for (const notice of notices) {
+    const packedNotice = execFileSync("tar", ["-xOf", tarballPath, `package/${notice}`]);
+    if (!packedNotice.equals(await fs.readFile(path.join(repoRoot, "packages/ui", notice)))) {
+      throw new Error(`Packed ${notice} differs from packages/ui/${notice}`);
+    }
+  }
+  console.log(`Verified notices (${notices.join(", ")}) in ${tarballName}`);
   const packedPkg = JSON.parse(execFileSync("tar", ["-xOf", tarballPath, "package/package.json"], { encoding: "utf8" }));
   if (packedPkg.bin?.["j3w1-ui"] !== "./cli/j3w1-ui.mjs") {
     throw new Error(`Packed package.json missing bin["j3w1-ui"] === "./cli/j3w1-ui.mjs"`);
@@ -44,7 +52,8 @@ try {
       integrity: result.integrity ?? null,
       sha256: sha256(bytes),
       bytes: bytes.length,
-      publication: "Owner release action on v* tags; this artifact does not assert registry publication",
+      notices,
+      publication: "npm trusted publishing (OIDC provenance) and GitHub release on v* tags",
     }),
   );
   await fs.rename(tarballPath, path.join(directory, tarballName));

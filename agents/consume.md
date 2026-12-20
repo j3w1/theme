@@ -30,8 +30,12 @@ pinned version (copy mode was removed in 5.0).
    j3w1-ui check
    ```
 
-Web fonts and user-level font installers stay separate (`fonts/`). Native hosts
-keep the mapping, lock and deviation workflow below.
+Starting at the `5.0.0` release (Job F), install `@j3w1/ui@<version>` from npm
+and commit the lockfile; each GitHub release also carries the same `.tgz` digest
+and `release.json` provenance metadata. Before `5.0.0` is published, build and
+pack `@j3w1/ui` locally (`pnpm run ui:pack`). Web fonts and user-level font
+installers stay separate (`fonts/`). Native hosts keep the mapping, lock and
+deviation workflow below.
 
 ## Entry points
 

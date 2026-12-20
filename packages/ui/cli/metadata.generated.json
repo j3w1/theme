@@ -111,6 +111,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3RadioGroup",
+      "id": "j3radiogroup",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3RelativeTime",
       "id": "j3relativetime",
       "import": "@j3w1/ui"
@@ -123,6 +128,11 @@
     {
       "name": "J3ScrollArea",
       "id": "j3scrollarea",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Segmented",
+      "id": "j3segmented",
       "import": "@j3w1/ui"
     },
     {
@@ -1247,6 +1257,14 @@
     "j3-progress-track",
     "j3-progress-track--determinate",
     "j3-provider",
+    "j3-radio",
+    "j3-radio-group",
+    "j3-radio-group--invalid",
+    "j3-radio-group--row",
+    "j3-radio-group-help",
+    "j3-radio-group-legend",
+    "j3-radio-group-list",
+    "j3-radio-mark",
     "j3-relative-time",
     "j3-relative-time-label",
     "j3-route-progress",
@@ -1271,6 +1289,15 @@
     "j3-scroll-area-thumb",
     "j3-scroll-area-viewport",
     "j3-scroll-overlay",
+    "j3-segmented",
+    "j3-segmented--ready",
+    "j3-segmented--thumb",
+    "j3-segmented--wrapped",
+    "j3-segmented-label",
+    "j3-segmented-option",
+    "j3-segmented-rail",
+    "j3-segmented-text",
+    "j3-segmented-thumb",
     "j3-selectable",
     "j3-skeleton",
     "j3-skeleton--avatar",
