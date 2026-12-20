@@ -250,11 +250,127 @@ it("J3NumberField renders the same ids on the server and hydrates without mismat
   host.remove();
 });
 
-it("writes every J3NumberField and J3SearchField text size and line height in rem (D-056, A16)", () => {
+it("keeps exact J3NumberField and J3SearchField rem products and type tokens (D-061)", () => {
   const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
   const rules = [...css.matchAll(/\n  ([^{\n]*\.j3-(?:number|search)-field[^{]*)\{([^}]*)\}/g)].map(match => match[2]);
   expect(rules.length).toBeGreaterThan(10);
   const text = rules.flatMap(body => body.match(/(?:^|[\s;])(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThanOrEqual(6);
-  for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
+  for (const declaration of text) {
+    expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
+    expect(declaration, declaration).not.toMatch(/(?:^|[\s:])[\d.]+rem\b/);
+  }
+  for (const size of ["1.384615", "0.923077", "1.692308", "1.230769"]) {
+    expect(text.join(" ")).toContain("calc(" + size + "rem * 0.8125)");
+  }
+  expect(text.filter(line => line.includes("var(--v5-type-font-panel)"))).toHaveLength(2);
+});
+
+it("steps and validates decimals on the same grid, including the last reachable fraction", async () => {
+  const wrapper = field({ min: 0.1, max: 1, step: 0.2, modelValue: 0.1 });
+  const input = wrapper.get("input");
+  await key(wrapper, "ArrowUp");
+  expect(emitted(wrapper)).toEqual([0.3]);
+  expect(input.element.value).toBe("0.3");
+  expect(input.attributes("inputmode")).toBe("decimal");
+  await key(wrapper, "End");
+  expect(input.element.value).toBe("0.9");
+  expect(wrapper.findAll("button")[1].element.disabled).toBe(true);
+  await input.setValue("0.4");
+  await key(wrapper, "Enter");
+  expect(wrapper.get("[role=alert]").text()).toBe("× Enter 0.1 to 1 in steps of 0.2.");
+  await input.setValue("0.7");
+  await key(wrapper, "Enter");
+  expect(emitted(wrapper)).toEqual([0.3, 0.9, 0.7]);
+  expect(wrapper.find("[role=alert]").exists()).toBe(false);
+});
+
+it("preserves negative fractions, grouping and a step written in exponential notation", async () => {
+  const wrapper = field({ min: -2000, max: 0.0000003, step: 1e-7, modelValue: 0 });
+  const input = wrapper.get("input");
+  await key(wrapper, "End");
+  expect(input.element.value).toBe("0.0000003");
+  await input.setValue("-1234.56789");
+  expect(input.element.value).toBe("−1,234.56789");
+  await key(wrapper, "ArrowDown");
+  expect(emitted(wrapper)).toEqual([0.0000003, -1234.56789, -1234.5678901]);
+});
+
+it("keeps a signed zero while typing a negative fraction through a model echo", async () => {
+  const value = ref(1);
+  const wrapper = mount(defineComponent(() => () => h(J3NumberField, {
+    label: "Offset", min: -1, max: 1, step: 0.1, modelValue: value.value,
+    "onUpdate:modelValue": (next: number) => { value.value = next; },
+  })));
+  const input = wrapper.get("input");
+  await input.setValue("-0");
+  expect(input.element.value).toBe("−0");
+  await input.setValue(input.element.value + ".3");
+  expect(value.value).toBe(-0.3);
+  await input.trigger("blur");
+  expect(input.element.value).toBe("−0.3");
+});
+
+it("blocks reversed bounds, describes the configuration error and recovers when fixed", async () => {
+  const wrapper = field({ min: 10, max: 0, modelValue: 10 });
+  const input = wrapper.get("input");
+  for (const name of ["End", "Home", "ArrowUp", "ArrowDown"]) await key(wrapper, name);
+  const vm = wrapper.vm as unknown as { increment(): void; decrement(): void };
+  vm.increment();
+  vm.decrement();
+  await input.trigger("blur");
+  expect(emitted(wrapper)).toEqual([]);
+  expect(wrapper.findAll("button").every(button => button.element.disabled)).toBe(true);
+  for (const attr of ["role", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"]) {
+    expect(input.attributes(attr)).toBeUndefined();
+  }
+  expect(input.attributes("aria-invalid")).toBe("true");
+  expect(wrapper.get("[role=alert]").text()).toContain("Minimum must not exceed maximum.");
+  await wrapper.setProps({ max: 15 });
+  expect(wrapper.find("[role=alert]").exists()).toBe(false);
+  await key(wrapper, "ArrowUp");
+  expect(emitted(wrapper)).toEqual([11]);
+});
+
+it.each([
+  [0, 3, 4, 6, 3], [-10, 3, -5, -4, -7], [0, 0.2, 0.1, 0.2, 0],
+])("steps from an off-grid model to a valid neighbour (min %s, step %s, value %s)", async (min, step, modelValue, up, down) => {
+  for (const [arrow, expected] of [["ArrowUp", up], ["ArrowDown", down]] as const) {
+    const wrapper = field({ min, step, modelValue });
+    await key(wrapper, arrow);
+    await key(wrapper, "Enter");
+    expect(emitted(wrapper)).toEqual([expected]);
+    expect(wrapper.find("[role=alert]").exists()).toBe(false);
+  }
+});
+
+it("disables a number field directly inside a disabled fieldset, including its methods", async () => {
+  const wrapper = mount(J3Fieldset, {
+    props: { legend: "Archived", disabled: true },
+    slots: { default: () => h(J3NumberField, { label: "Workers", min: 0, max: 10, modelValue: 5 }) },
+  });
+  const control = wrapper.getComponent(J3NumberField);
+  const vm = control.vm as unknown as { increment(): void; decrement(): void };
+  vm.increment();
+  vm.decrement();
+  expect(control.emitted("update:modelValue")).toBeUndefined();
+  expect(wrapper.get(".j3-number-field-box").classes()).toContain("j3-number-field-box--disabled");
+  expect(wrapper.get("input").element.disabled).toBe(true);
+  await wrapper.setProps({ disabled: false });
+  vm.increment();
+  expect(control.emitted("update:modelValue")).toEqual([[6]]);
+});
+
+it.each(["pointerup", "pointercancel"])("stops repeating on %s below the limit", async release => {
+  vi.useFakeTimers();
+  const wrapper = field();
+  const increase = wrapper.findAll("button")[1];
+  await increase.trigger("pointerdown", { button: 0, pointerId: 1 });
+  vi.advanceTimersByTime(480);
+  expect(emitted(wrapper)).toEqual([6, 7]);
+  await increase.trigger(release, { pointerId: 1 });
+  vi.advanceTimersByTime(400);
+  expect(emitted(wrapper)).toEqual([6, 7]);
+  await increase.trigger("click", { detail: 0 });
+  expect(emitted(wrapper)).toEqual([6, 7, 8]);
 });

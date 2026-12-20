@@ -59,7 +59,7 @@ const measure = component => component.evaluate(root => {
   return {
     root: read(root), label: read(root.querySelector(":scope > label")), box: read(box), lens: read(box.firstElementChild),
     input: read(root.querySelector("input")), placeholder: read(root.querySelector("input"), "::placeholder"),
-    busy: read(root.querySelector("[role='status']")), count: read(root.querySelector(".j3-search-field-count")),
+    busy: read(root.querySelector(".j3-text-field-busy")), count: read(root.querySelector(".j3-search-field-count")),
     clear: read(root.querySelector("button")), clearSvg: read(root.querySelector("button svg")),
   };
 });
@@ -222,7 +222,7 @@ test("J3SearchField keyboard journey: type, Enter searches, Tab reaches the clea
 test("J3SearchField is a named text box; loading is aria-busy with a Checking status; the clear x and the count are named", verification({
   component: "j3searchfield", category: "structure",
   states: ["filled", "loading", "disabled", "invalid"], variants: ["standalone", "in-field", "count"],
-  note: "Chromium accessibility tree through Playwright's role, name and description queries: the input is a text box named by its label, which is visually hidden (inside J3Field, the field's label); loading sets aria-busy on the box and shows a status named Checking, as J3TextField's busy arc; the clear x is a button named Clear with the label; the count reads as a number of results. No manual screen reader claim.",
+  note: "Chromium accessibility tree through Playwright's role, name and description queries: the input is a text box named by its label, which is visually hidden (inside J3Field, the field's label); loading sets aria-busy on the box and updates a separate status named Checking; the clear x is a button named Clear with the label; the count reads as a number of results. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const query = root.locator(".sf-query");
@@ -240,4 +240,61 @@ test("J3SearchField is a named text box; loading is aria-busy with a Checking st
   const filter = page.getByRole("textbox", { name: "Filter components" });
   await expect(filter).toHaveAccessibleDescription("Name or task.");
   await expect(page.getByRole("button", { name: "Clear Filter components" })).toHaveCount(1);
+});
+
+test("J3SearchField actions include the ARIA name of their input", verification({
+  component: "j3searchfield", category: "structure",
+  states: ["filled"], variants: ["aria-label", "aria-labelledby"],
+  note: "Chromium accessible names for two standalone fields and their actions. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const [selector, name] of [[".sf-aria", "Find via ARIA"], [".sf-ref", "Find by reference"]]) {
+    const field = root.locator(selector);
+    await expect(field.locator("input")).toHaveAccessibleName(name);
+    const actions = field.locator("button");
+    await expect(actions).toHaveAccessibleName(`Clear ${name}`);
+  }
+});
+
+test("J3SearchField forced colours distinguish keyboard focus", verification({
+  component: "j3searchfield", category: "appearance",
+  states: ["rest", "focus-visible"], variants: ["forced-colors"],
+  note: "Chromium forced colours emulation, comparing the focused border with a system Highlight probe.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  const field = root.locator(".sf-query");
+  const box = field.locator(".j3-text-field-box");
+  const highlight = await box.evaluate(el => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.border = "1px solid Highlight";
+    const color = getComputedStyle(probe).borderTopColor;
+    probe.remove();
+    return color;
+  });
+  await expect(box).not.toHaveCSS("border-top-color", highlight);
+  await field.locator("input").focus();
+  await expect(box).toHaveCSS("border-top-color", highlight);
+  await page.keyboard.press("Tab");
+  await expect(field.locator("button")).toBeFocused();
+  await expect(field.locator("button")).toHaveCSS("outline-color", highlight);
+  await expect(box).not.toHaveCSS("border-top-color", highlight);
+});
+
+test("J3SearchField Escape on Clear returns to the input before the next Escape reaches the parent", verification({
+  component: "j3searchfield", category: "keyboard",
+  states: ["filled", "empty", "focus-visible"], variants: ["clear"],
+  note: "Chromium Tab and Escape with a parent counting bubbled Escape events. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const input = root.locator(".j-query input");
+  await input.fill("ring");
+  await page.keyboard.press("Tab");
+  await expect(root.locator(".j-query button")).toBeFocused();
+  await page.keyboard.press("Escape");
+  expect(await root.locator("#escapes").textContent()).toBe("0");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(root.locator("#escapes")).toHaveText("1");
 });

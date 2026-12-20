@@ -1009,9 +1009,9 @@
     min-width: 0;
     margin: 0;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-ui) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
   }
-  .j3-number-field > .j3-number-field-label { display: block; margin: 0; color: var(--color-v5-muted); font-size: 0.75rem; }
+  .j3-number-field > .j3-number-field-label { display: block; margin: 0; color: var(--color-v5-muted); font-size: calc(0.923077rem * 0.8125); }
   .j3-number-field > .j3-number-field-box {
     display: flex;
     align-items: center;
@@ -1027,8 +1027,8 @@
     background: var(--color-v5-canvas);
     box-shadow: none;
     color: var(--color-v5-text);
-    font-size: 0.8125rem;
-    line-height: 1.125rem;
+    font-size: var(--v5-type-font-panel);
+    line-height: calc(1.384615rem * 0.8125);
     transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   @media (hover: hover) {
@@ -1079,7 +1079,7 @@
     background: none;
     color: var(--color-v5-text);
     font: inherit;
-    line-height: 1.375rem;
+    line-height: calc(1.692308rem * 0.8125);
     cursor: pointer;
     user-select: none;
     transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
@@ -1122,7 +1122,7 @@
     overflow: hidden;
     white-space: nowrap;
   }
-  .j3-search-field > .j3-text-field-box { color: var(--color-v5-text); font-size: 0.8125rem; line-height: 1.125rem; }
+  .j3-search-field > .j3-text-field-box { color: var(--color-v5-text); font-size: var(--v5-type-font-panel); line-height: calc(1.384615rem * 0.8125); }
   .j3-search-field > .j3-text-field-box:has(> .j3-text-field-clear) { padding-inline-start: var(--v5-size-space-6); }
   @media (hover: hover) {
     .j3-text-field.j3-search-field > .j3-text-field-box:hover:not(.j3-text-field-box--disabled) { border-color: var(--color-v5-active); }
@@ -1133,13 +1133,18 @@
     padding-inline-start: var(--v5-size-space-2);
     color: var(--color-v5-subtle);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-search-field .j3-search-field-count:not(:last-child) { padding-inline-end: var(--v5-size-space-4); }
   .j3-search-field > .j3-text-field-box:has(> .j3-text-field-clear) > .j3-search-field-count { margin-inline-start: var(--v5-size-space-8); }
   .j3-search-field .j3-text-field-clear { color: var(--color-v5-text); }
   .j3-search-field .j3-text-field-clear > .j3-search-field-glyph { color: var(--color-v5-icon); }
   .j3-search-field .j3-text-field-clear:active { color: var(--color-v5-heading); }
+  @media (forced-colors: active) {
+    .j3-number-field > .j3-number-field-box:has(> .j3-number-field-input:focus),
+    .j3-text-field.j3-search-field > .j3-text-field-box:has(> .j3-text-field-input:focus) { border-color: Highlight; }
+    .j3-search-field .j3-text-field-clear:focus-visible { outline-color: Highlight; }
+  }
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */

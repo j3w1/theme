@@ -30,7 +30,7 @@ const plural = new Intl.PluralRules("en");
 const countWords = computed(() => `${numberText(props.count!)} ${plural.select(props.count!) === "one" ? "result" : "results"}`);
 
 function update(next: string) {
-  model.value = next;
+  if (!wiring.value.disabled && !props.readonly) model.value = next;
 }
 function clear() {
   update("");
@@ -38,13 +38,11 @@ function clear() {
 }
 // Enter asks for the query (v1.38). Escape empties a query that can change and stops there, so a first Escape inside a
 // dialog clears the search and only a second one closes the dialog; with nothing to clear it passes on.
-function key(event: KeyboardEvent) {
-  if (event.isComposing) return;
-  if (event.key === "Enter") emit("search", value.value);
-  else if (event.key === "Escape" && clearable.value) {
+function escape(event: KeyboardEvent) {
+  if (!event.isComposing && clearable.value) {
     event.preventDefault();
     event.stopPropagation();
-    update("");
+    clear();
   }
 }
 
@@ -66,6 +64,7 @@ defineExpose({ focus: () => input.value?.focus() });
         'j3-text-field-box--disabled': wiring.disabled,
       }]"
       :aria-busy="loading || undefined"
+      @keydown.esc="escape"
     >
       <J3Icon class="j3-search-field-lens" name="search" :size="18" />
       <input
@@ -84,22 +83,21 @@ defineExpose({ focus: () => input.value?.focus() });
         :aria-invalid="wiring.invalid || undefined"
         :aria-describedby="wiring.describedBy"
         @input="update(($event.target as HTMLInputElement).value)"
-        @keydown="key"
+        @keydown.enter="!$event.isComposing && emit('search', value)"
       />
-      <span v-if="loading" class="j3-text-field-busy" role="status" aria-label="Checking"></span>
+      <span v-if="loading" class="j3-text-field-busy" aria-hidden="true"></span>
       <span v-if="counted" class="j3-search-field-count"><span aria-hidden="true">{{ numberText(count!) }}</span><span class="j3-search-field-hidden">{{ countWords }}</span></span>
       <button
         v-if="clearable"
         type="button"
         class="j3-text-field-clear"
-        :id="`${wiring.id}-clear`"
-        :aria-label="wiring.labelId ? 'Clear' : `Clear ${label ?? ''}`.trim()"
-        :aria-labelledby="wiring.labelId ? `${wiring.id}-clear ${wiring.labelId}` : undefined"
+        v-bind="wiring.action('clear', 'Clear')"
         @click="clear"
       >
         <J3Icon class="j3-search-field-glyph" name="close" :size="18" />
       </button>
     </div>
+    <span class="j3-search-field-hidden" role="status" :aria-label="loading ? 'Checking' : undefined">{{ loading ? "Checking" : "" }}</span>
     <span v-if="error" :id="wiring.errorId" class="j3-text-field-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>
   </div>
 </template>

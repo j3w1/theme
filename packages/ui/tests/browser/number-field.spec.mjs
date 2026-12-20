@@ -311,3 +311,117 @@ test("J3NumberField is a named spinbutton with its range; its steppers are named
   await expect(retries).toHaveJSProperty("required", true);
   await expect(page.getByRole("button", { name: "Increase Retries", exact: true })).toHaveCount(1);
 });
+
+test("J3NumberField actions include the ARIA name of their input", verification({
+  component: "j3numberfield", category: "structure",
+  states: ["filled"], variants: ["aria-label", "aria-labelledby"],
+  note: "Chromium accessible names for two standalone fields and their actions. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const [selector, name] of [[".nf-aria", "Workers via ARIA"], [".nf-ref", "Workers by reference"]]) {
+    const field = root.locator(selector);
+    await expect(field.locator("input")).toHaveAccessibleName(name);
+    const actions = field.locator("button");
+    await expect(actions.first()).toHaveAccessibleName(`Decrease ${name}`);
+    await expect(actions.last()).toHaveAccessibleName(`Increase ${name}`);
+  }
+});
+
+test("J3NumberField forced colours distinguish keyboard focus", verification({
+  component: "j3numberfield", category: "appearance",
+  states: ["rest", "focus-visible"], variants: ["forced-colors"],
+  note: "Chromium forced colours emulation, comparing the focused border with a system Highlight probe.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  const field = root.locator(".nf-default");
+  const box = field.locator(".j3-number-field-box");
+  const highlight = await box.evaluate(el => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.border = "1px solid Highlight";
+    const color = getComputedStyle(probe).borderTopColor;
+    probe.remove();
+    return color;
+  });
+  await expect(box).not.toHaveCSS("border-top-color", highlight);
+  await field.locator("input").focus();
+  await expect(box).toHaveCSS("border-top-color", highlight);
+});
+
+test("J3NumberField wheel takes one focused vertical step and leaves scrolling and zoom alone otherwise", verification({
+  component: "j3numberfield", category: "rendering",
+  states: ["rest", "focus", "readonly"], variants: ["vertical", "horizontal", "ctrl-wheel"],
+  note: "Cancelable WheelEvents in Chromium verify direction, model changes and scroll cancellation. Pinch is represented by Ctrl+wheel.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const input = root.locator(".j-workers input");
+  const wheel = (target, deltaY, deltaX = 0, ctrlKey = false) => target.evaluate((el, init) => {
+    const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+    el.dispatchEvent(event);
+    return event.defaultPrevented;
+  }, { deltaY, deltaX, ctrlKey });
+  const model = root.locator("#workers-value");
+  expect(await wheel(input, 120)).toBe(false);
+  await expect(model).toHaveText("5");
+  await input.focus();
+  expect(await wheel(input, 0, -120)).toBe(false);
+  expect(await wheel(input, -10, 0, true)).toBe(false);
+  await expect(model).toHaveText("5");
+  expect(await wheel(input, -500)).toBe(true);
+  await expect(model).toHaveText("6");
+  expect(await wheel(input, 1)).toBe(true);
+  await expect(model).toHaveText("5");
+  const readonly = root.locator(".nf-readonly input");
+  await readonly.focus();
+  expect(await wheel(readonly, 1)).toBe(false);
+  await expect(readonly).toHaveValue("5");
+});
+
+test("J3NumberField native submission blocks invalid drafts until corrected", verification({
+  component: "j3numberfield", category: "keyboard",
+  states: ["invalid", "filled"], variants: ["native-form"],
+  note: "Chromium implicit and button submission with a named input. Checks native validity and submitted FormData.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const form = root.locator("form");
+  const input = form.locator("input");
+  await input.fill("11");
+  await input.press("Enter");
+  await expect(input).toHaveValue("11");
+  await expect(form.getByRole("alert")).toBeVisible();
+  expect(await form.locator("output").textContent()).toBe("");
+  expect(await input.evaluate(el => el.validity.customError)).toBe(true);
+  await input.fill("7");
+  await form.locator("button[type=submit]").click();
+  expect(await form.locator("output").textContent()).toBe("");
+  await expect(input).toHaveValue("7");
+  await input.fill("8");
+  expect(await input.evaluate(el => el.checkValidity())).toBe(true);
+  await input.press("Enter");
+  await expect(form.locator("output")).toHaveText("8");
+});
+
+test("J3NumberField release below max stops the hold and accepts later Space and click", verification({
+  component: "j3numberfield", category: "keyboard",
+  states: ["pressed", "focus"], variants: ["hold"],
+  note: "Chromium mouse release and keyboard activation with a paused clock. DOM click also exercises non-pointer activation.",
+}), async ({ page }) => {
+  await page.clock.install();
+  const root = await fixture(page);
+  const increase = root.locator(".j-workers button").last();
+  const value = root.locator("#workers-value");
+  await increase.hover();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.mouse.down();
+  await page.clock.runFor(480);
+  await expect(value).toHaveText("7");
+  await page.mouse.up();
+  expect(await value.textContent()).toBe("7");
+  await page.clock.runFor(400);
+  expect(await value.textContent()).toBe("7");
+  await expect(increase).toBeFocused();
+  await page.keyboard.press("Space");
+  expect(await value.textContent()).toBe("8");
+  await increase.evaluate(el => el.click());
+  await expect(value).toHaveText("9");
+});

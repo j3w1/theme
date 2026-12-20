@@ -76,10 +76,11 @@ it("J3SearchField: count shows before the clear × and reads as the number of re
   expect(wrapper.find(".j3-search-field-count").exists()).toBe(false);
 });
 
-it("J3SearchField: loading sets aria-busy and shows the Checking status, as J3TextField's busy arc", async () => {
+it("J3SearchField: loading sets aria-busy and names the Checking status separately from the visual arc", async () => {
   const wrapper = mount(J3SearchField, { props: { label: "Search tokens", loading: true } });
   expect(wrapper.get(".j3-text-field-box").attributes("aria-busy")).toBe("true");
-  expect(wrapper.get(".j3-text-field-busy").attributes()).toMatchObject({ role: "status", "aria-label": "Checking" });
+  expect(wrapper.get("[role=status]").attributes("aria-label")).toBe("Checking");
+  expect(wrapper.get(".j3-text-field-busy").attributes("aria-hidden")).toBe("true");
   await wrapper.setProps({ loading: false });
   expect(wrapper.get(".j3-text-field-box").attributes("aria-busy")).toBeUndefined();
 });
@@ -170,4 +171,37 @@ it("J3SearchField renders the same ids on the server and hydrates without mismat
   expect([...host.querySelectorAll("input")].map(input => input.id)).toEqual(ids);
   app.unmount();
   host.remove();
+});
+
+it("keeps the same status outside the busy box and updates its text", async () => {
+  const wrapper = mount(J3SearchField, { props: { label: "Search tokens" } });
+  const status = wrapper.get("[role=status]").element;
+  expect(status.textContent).toBe("");
+  await wrapper.setProps({ loading: true });
+  expect(status.closest("[aria-busy=true]")).toBeNull();
+  expect(status.textContent).toBe("Checking");
+  expect(wrapper.get("[role=status]").element).toBe(status);
+  await wrapper.setProps({ loading: false });
+  expect(status.textContent).toBe("");
+  expect(wrapper.get("[role=status]").element).toBe(status);
+});
+
+it("shows zero results and leaves out an unknown count", async () => {
+  const wrapper = mount(J3SearchField, { props: { label: "Find" } });
+  expect(wrapper.find(".j3-search-field-count").exists()).toBe(false);
+  await wrapper.setProps({ count: 0 });
+  const count = wrapper.get(".j3-search-field-count");
+  expect(count.get("[aria-hidden=true]").text()).toBe("0");
+  expect(count.get(".j3-search-field-hidden").text()).toBe("0 results");
+});
+
+it("hides Clear when directly inside a disabled fieldset", async () => {
+  const wrapper = mount(J3Fieldset, {
+    props: { legend: "Archived", disabled: true },
+    slots: { default: () => h(J3SearchField, { label: "Find", modelValue: "red" }) },
+  });
+  expect(wrapper.find(".j3-text-field-clear").exists()).toBe(false);
+  expect(wrapper.get("input").element.disabled).toBe(true);
+  await wrapper.setProps({ disabled: false });
+  expect(wrapper.find(".j3-text-field-clear").exists()).toBe(true);
 });

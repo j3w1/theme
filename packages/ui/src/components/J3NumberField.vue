@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, useModel, useTemplateRef, watch } from "vue";
+import { computed, onUnmounted, ref, useModel, useTemplateRef, watch, watchEffect } from "vue";
 import { useSelectable } from "../config";
 import {
-  groupDraft, highestStep, numberFieldDefaults, numberText, readDraft,
+  gridPoint, groupDraft, numberFieldDefaults, numberText,
   type J3NumberFieldEvents, type J3NumberFieldProps, type J3NumberFieldSlots,
 } from "../metadata/number-field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
@@ -10,9 +10,8 @@ import J3Icon from "./J3Icon.vue";
 
 export type { J3NumberFieldProps } from "../metadata/number-field";
 
-// v1.38's NumberField.vue on the kit's field wiring: the typed draft stays local until it is a valid whole number in
-// range on a step, the keys and the steppers clamp to [min, the highest step], and a bad draft keeps its text and shows
-// the range message on blur or Enter, never a silent clamp (field.number). As in v1.38 the wheel never changes the value.
+// A typed draft stays local until it lands on the grid. An explicit step replaces a bad
+// draft from the model, while Enter or blur keeps the draft and describes the problem.
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<J3NumberFieldProps>(), numberFieldDefaults);
 const emit = defineEmits<J3NumberFieldEvents>();
@@ -24,24 +23,42 @@ const input = useTemplateRef<HTMLInputElement>("input");
 // v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
 const model = useModel(props, "modelValue");
 const value = computed(() => model.value ?? props.min);
-const step = computed(() => Math.max(1, Math.floor(props.step) || 1));
-const hi = computed(() => highestStep(props.min, props.max, step.value));
+const configurationError = computed(() => {
+  if (!Number.isFinite(props.min) || !Number.isFinite(props.max)) return "Bounds must be finite.";
+  if (props.min > props.max) return "Minimum must not exceed maximum.";
+  if (!Number.isFinite(props.step) || props.step <= 0) return "Step must be a positive number.";
+});
+const point = (text: string, steps: number | "end" = 0) =>
+  configurationError.value ? undefined : gridPoint(props.min, props.max, props.step, text, steps);
+const hi = computed(() => point(numberText(props.max), "end"));
 const draft = ref(numberText(value.value));
 const problem = ref(false);
-const read = computed(() => readDraft(draft.value, props.min, props.max, step.value));
-const digits = computed(() => Math.max(numberText(props.min).length, numberText(props.max).length));
-const rangeMessage = computed(() => `Enter ${numberText(props.min)} to ${numberText(props.max)}${step.value > 1 ? ` in steps of ${step.value}` : ""}.`);
-const message = computed(() => problem.value ? rangeMessage.value : props.error);
+const read = computed(() => point(draft.value));
+const valid = computed(() => read.value !== undefined);
+const decimal = computed(() => !Number.isInteger(props.min) || !Number.isInteger(props.step));
+const digits = computed(() => {
+  const places = Math.max(...[props.min, props.step].map(n => numberText(n).split(".")[1]?.length ?? 0));
+  return Math.max(...[props.min, props.max].map(n => numberText(n).split(".")[0].length)) + (places ? places + 1 : 0);
+});
+const rangeMessage = computed(() => `Enter ${numberText(props.min)} to ${numberText(props.max)}${props.step !== 1 ? ` in steps of ${numberText(props.step)}` : ""}.`);
+const message = computed(() => configurationError.value ?? (problem.value && !valid.value ? rangeMessage.value : props.error));
 const wiring = useFieldControl({
   get label() { return props.label; },
   get disabled() { return props.disabled; },
   get required() { return props.required; },
   get error() { return message.value; },
 }, "J3NumberField");
-const locked = computed(() => wiring.value.disabled || props.readonly);
+const locked = computed(() => wiring.value.disabled || props.readonly || Boolean(configurationError.value));
 
-watch(value, next => { draft.value = numberText(next); problem.value = false; });
-watch(() => read.value.valid, valid => emit("validity", valid), { flush: "sync" });
+watch(value, next => {
+  // A parent echo must leave the sign and decimal point intact while typing e.g. −0.3.
+  if (next !== read.value) draft.value = numberText(next);
+  problem.value = false;
+});
+watch(valid, next => emit("validity", next), { flush: "sync" });
+watchEffect(() => {
+  input.value?.setCustomValidity(configurationError.value ?? (valid.value ? "" : rangeMessage.value));
+}, { flush: "sync" });
 
 let before: string | undefined;
 let eraseBack = false;
@@ -52,22 +69,27 @@ function remember(event: InputEvent) {
 }
 function typed(event: Event) {
   const target = event.target as HTMLInputElement;
-  draft.value = /^[−-]?[\d,]*$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
-  if (read.value.valid) { model.value = read.value.value; problem.value = false; }
+  if (locked.value) { target.value = draft.value; return; }
+  draft.value = /^[−-]?[\d,]*(?:\.\d*)?$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
+  if (read.value !== undefined) { model.value = read.value; problem.value = false; }
 }
 function validate() {
-  problem.value = !read.value.valid;
-  if (read.value.valid) draft.value = numberText(value.value);
+  problem.value = !valid.value;
+  if (valid.value) draft.value = numberText(value.value);
 }
-function set(next: number) {
-  if (locked.value) return;
-  const clamped = Math.min(hi.value, Math.max(props.min, next));
-  model.value = clamped;
-  draft.value = numberText(clamped);
+function set(next: number | undefined) {
+  if (locked.value || next === undefined) return;
+  model.value = next;
+  draft.value = numberText(next);
   problem.value = false;
 }
 function adjust(direction: number, large = false) {
-  set(value.value + step.value * direction * (large ? 10 : 1));
+  set(point(numberText(value.value), direction * (large ? 10 : 1)));
+}
+function wheel(event: WheelEvent) {
+  if (locked.value || event.ctrlKey || !event.deltaY || !(event.currentTarget as HTMLElement).matches(":focus-within")) return;
+  event.preventDefault();
+  adjust(event.deltaY < 0 ? 1 : -1);
 }
 const STEPS: Record<string, number> = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 };
 function key(event: KeyboardEvent) {
@@ -84,30 +106,36 @@ function key(event: KeyboardEvent) {
 // Holding a stepper repeats after 400 ms every 80 ms (field.number); a press that repeated adds no extra click step.
 let timer: ReturnType<typeof setTimeout> | undefined;
 let repeated = false;
+let suppressClick = false;
 function stop() {
   clearTimeout(timer);
+  repeated = false;
+}
+function release() {
+  suppressClick = repeated;
+  stop();
 }
 function hold(event: PointerEvent, direction: number) {
   if (event.button !== 0 || locked.value) return;
   (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-  repeated = false;
+  suppressClick = false;
   const tick = () => {
     repeated = true;
     adjust(direction, event.shiftKey);
-    if (direction > 0 ? value.value < hi.value : value.value > props.min) timer = setTimeout(tick, 80);
+    if (!locked.value && (direction > 0 ? value.value < (hi.value ?? props.min) : value.value > props.min)) timer = setTimeout(tick, 80);
   };
   stop();
   timer = setTimeout(tick, 400);
 }
 function press(event: MouseEvent, direction: number) {
-  if (!repeated) adjust(direction, event.shiftKey);
+  if (!suppressClick || !event.detail) adjust(direction, event.shiftKey);
+  suppressClick = false;
 }
 onUnmounted(stop);
 
-const name = (verb: string) => wiring.value.labelId ? verb : `${verb} ${props.label ?? ""}`.trim();
 const steppers = computed(() => [
   { direction: -1, icon: "minus", verb: "Decrease", part: "decrease", off: locked.value || value.value <= props.min },
-  { direction: 1, icon: "plus", verb: "Increase", part: "increase", off: locked.value || value.value >= hi.value },
+  { direction: 1, icon: "plus", verb: "Increase", part: "increase", off: locked.value || value.value >= (hi.value ?? props.min) },
 ]);
 
 defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), decrement: () => adjust(-1) });
@@ -122,6 +150,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
   >
     <label v-if="!wiring.inField && label" class="j3-number-field-label" :for="wiring.id">{{ label }}</label>
     <div
+      @wheel="wheel"
       :class="['j3-number-field-box', {
         'j3-number-field-box--invalid': wiring.invalid,
         'j3-number-field-box--disabled': wiring.disabled,
@@ -132,12 +161,10 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
         type="button"
         tabindex="-1"
         :class="['j3-number-field-step', `j3-number-field-step--${steppers[0].part}`]"
-        :id="`${wiring.id}-${steppers[0].part}`"
-        :aria-label="name(steppers[0].verb)"
-        :aria-labelledby="wiring.labelId ? `${wiring.id}-${steppers[0].part} ${wiring.labelId}` : undefined"
+        v-bind="wiring.action(steppers[0].part, steppers[0].verb)"
         :disabled="steppers[0].off"
         @pointerdown="hold($event, steppers[0].direction)"
-        @pointerup="stop"
+        @pointerup="release"
         @pointercancel="stop"
         @lostpointercapture="stop"
         @click="press($event, steppers[0].direction)"
@@ -150,13 +177,13 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
         v-bind="attrs.control.value"
         :id="wiring.id"
         type="text"
-        inputmode="numeric"
+        :inputmode="decimal ? 'decimal' : 'numeric'"
         enterkeyhint="done"
-        role="spinbutton"
-        :aria-valuemin="min"
-        :aria-valuemax="max"
-        :aria-valuenow="read.valid ? read.value : value"
-        :aria-valuetext="read.valid ? undefined : draft"
+        :role="configurationError ? undefined : 'spinbutton'"
+        :aria-valuemin="configurationError ? undefined : min"
+        :aria-valuemax="configurationError ? undefined : max"
+        :aria-valuenow="configurationError ? undefined : read ?? value"
+        :aria-valuetext="configurationError || valid ? undefined : draft"
         :aria-invalid="wiring.invalid || undefined"
         :aria-describedby="wiring.describedBy"
         :style="{ width: `calc(${digits}ch + 16px)` }"
@@ -166,6 +193,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
         :required="wiring.required || undefined"
         @beforeinput="remember"
         @input="typed"
+        @invalid="validate"
         @blur="validate"
         @keydown="key"
       />
@@ -173,12 +201,10 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
         type="button"
         tabindex="-1"
         :class="['j3-number-field-step', `j3-number-field-step--${steppers[1].part}`]"
-        :id="`${wiring.id}-${steppers[1].part}`"
-        :aria-label="name(steppers[1].verb)"
-        :aria-labelledby="wiring.labelId ? `${wiring.id}-${steppers[1].part} ${wiring.labelId}` : undefined"
+        v-bind="wiring.action(steppers[1].part, steppers[1].verb)"
         :disabled="steppers[1].off"
         @pointerdown="hold($event, steppers[1].direction)"
-        @pointerup="stop"
+        @pointerup="release"
         @pointercancel="stop"
         @lostpointercapture="stop"
         @click="press($event, steppers[1].direction)"

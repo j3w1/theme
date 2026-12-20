@@ -9,6 +9,7 @@ const field = (id: string, props: Record<string, unknown>) => cell(h(J3NumberFie
 
 // The keyboard journey's value is live, so each step shows in the model.
 const workers = ref(5);
+const submitted = ref<string[]>([]);
 const retries = ref(50);
 const validity = ref<boolean[]>([]);
 
@@ -39,5 +40,16 @@ createApp(() => h(J3Provider, null, () => [
     h("output", { id: "retries-value" }, String(retries.value)),
     h(J3Fieldset, { legend: "Archived", disabled: true }, () => h(J3Field, { label: "Old" }, () => h(J3NumberField, { class: "j-archived", min: 0, max: 10, modelValue: 1 }))),
     h("button", { id: "after", type: "button" }, "After"),
+  ]),
+  field("nf-aria", { label: undefined, "aria-label": "Workers via ARIA" }),
+  h("span", { id: "nf-label" }, "Workers by reference"),
+  field("nf-ref", { label: undefined, "aria-labelledby": "nf-label" }),
+  h("form", { onSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    submitted.value.push(String(new FormData(event.target as HTMLFormElement).get("workers")));
+  } }, [
+    h(J3NumberField, { name: "workers", label: "Team size", min: 0, max: 10, step: 2 }),
+    h("button", { type: "submit" }, "Submit"),
+    h("output", { id: "submitted" }, submitted.value.join("|")),
   ]),
 ])).use(UI).mount(target);

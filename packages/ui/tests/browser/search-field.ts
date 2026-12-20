@@ -41,4 +41,7 @@ createApp(() => h(J3Provider, null, () => [
     h(J3Fieldset, { legend: "Archived", disabled: true }, () => h(J3Field, { label: "Old filter" }, () => h(J3SearchField, { class: "j-archived", modelValue: "old" }))),
     h("button", { id: "after", type: "button" }, "After"),
   ]),
+  field("sf-aria", { label: undefined, "aria-label": "Find via ARIA" }),
+  h("span", { id: "sf-label" }, "Find by reference"),
+  field("sf-ref", { label: undefined, "aria-labelledby": "sf-label" }),
 ])).use(UI).mount(target);
