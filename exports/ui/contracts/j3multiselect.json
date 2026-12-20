@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3multiselect",
+    "name": "J3Multiselect",
+    "import": "@j3w1/ui",
+    "group": "Forms > Choices",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "options": {
+        "type": "readonly J3SelectItem[]",
+        "required": false
+      },
+      "modelValue": {
+        "type": "readonly J3SelectValue[]",
+        "required": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "placeholder": {
+        "type": "string",
+        "required": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "searchable": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "icon": {
+        "type": "string",
+        "required": false
+      },
+      "variant": {
+        "type": "string",
+        "required": false
+      },
+      "open": {
+        "type": "boolean",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "trigger": {
+        "props": [
+          "scope: { open: boolean; toggle: () => void }"
+        ]
+      },
+      "option": {
+        "props": [
+          "scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string | number) => VNodeChild }"
+        ]
+      }
+    },
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: J3SelectValue[]"
+        ]
+      },
+      "select": {
+        "payload": [
+          "option: J3SelectItem"
+        ]
+      },
+      "update:open": {
+        "payload": [
+          "open: boolean"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-control",
+      "--color-v5-disabled-border",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-primary",
+      "--color-v5-rose",
+      "--v5-size-control-height",
+      "--v5-size-hair",
+      "--v5-size-space-16",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-state-disabled-opacity"
+    ],
+    "purpose": "Pick several keys while the list remains open.",
+    "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger.",
+    "onPhones": "Search in the sheet and tap several rows before dismissing it.",
+    "doAndDont": {
+      "do": [
+        "Give each option a unique key and a short label so selected chips stay readable."
+      ],
+      "dont": [
+        "Use a native multiple select for a searchable list."
+      ]
+    },
+    "states": [
+      "Empty",
+      "Selected",
+      "Disabled (38%)"
+    ],
+    "related": [
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch"
+    ],
+    "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+    "keyboard": "Tab reaches the trigger and the remove buttons. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. Enter and Space toggle the focused row and leave the list open. Without search, type-ahead moves focus by prefix. Repeat an initial to cycle through matches. With search, other printable keys move to the filter and edit it. In the filter, Down focuses the first enabled match and Enter toggles it. Escape returns focus to the trigger.",
+    "accessibility": "Use label or a J3Field. Bind v-model to an array of keys. Each option is a string, number or object with a unique value, id or key and a label, title or name. Text is the fallback key. The trigger announces the selected count and exposes aria-expanded and aria-controls. The listbox has aria-multiselectable and each option exposes aria-selected and a 16 px checkbox. Only divider entries separate groups. A toggle emits the new array before select emits the original option. Each J3Chip removes one value. Clear removes all values, including hidden matches. Neither action emits select. Set searchable for a filter and Clear. On phones the bottom sheet adds search for five or more options. Rows remain 24 px tall. Hover brightens the field border and leaves the fill unchanged. Disabled controls fade to 38%. Bind v-model:open for a controlled list. A trigger slot receives open and toggle and supplies its own accessible name and state. The option slot receives option, selected, query and highlight.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3multiselect/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3multiselect.md"
+  }
+}

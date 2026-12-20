@@ -174,11 +174,33 @@ test("J3Select A70.1 allows only the hover fill on a pointing device", async () 
   const spec = await loadComponent("j3select");
   assert.equal(spec.states.hover?.drive, "hover");
   const fill = { part: "trigger", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgb(0, 0, 0)" };
-  const result = (state, difference) => judge([capture(state, [difference])], spec.allow, [state]).pass;
+  const pinFor = ({ profile: p }) => spec.allow.find(entry => entry.pixels)?.pixels[`w${p.width}${p.touch ? "-touch" : ""}-dpr${p.dpr}-s${p.scale}`];
+  const result = (state, difference) => {
+    const shot = capture(state, [difference]);
+    return judge([{ ...shot, pixels: { ...pinFor(shot) } }], spec.allow, [state]).pass;
+  };
   assert.equal(result("hover", fill), true);
   assert.equal(result("default", fill), false);
   assert.equal(result("hover", { ...fill, property: "border-top-color" }), false);
   assert.equal(result("hover", { ...fill, kit: "rgb(13, 7, 7)" }), false);
+});
+
+test("J3Select A70.1 hover crops pass only with their exact pins (#420)", async () => {
+  const spec = await loadComponent("j3select");
+  const entry = spec.allow.find(item => item.pixels);
+  assert.equal(entry.id, "a70-1-trigger-hover-fill-pixels");
+  assert.equal(entry.removalTrigger, "permanent");
+  assert.equal(Object.keys(entry.pixels).length, 80);
+  assert.ok(Object.keys(entry.pixels).every(name => !name.includes("-touch")));
+  const fill = { part: "trigger", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgb(0, 0, 0)" };
+  const at = (name, pixels, extra = {}) => {
+    const [, width, dpr, scale] = /^w(\d+)-dpr([\d.]+)-s([\d.]+)$/.exec(name);
+    return judge([{ state: "hover", profile: { width: +width, touch: false, dpr: +dpr, scale: +scale }, differences: [fill], pixels: { ...pixels, ...extra } }], spec.allow, ["hover"]);
+  };
+  for (const [name, pin] of Object.entries(entry.pixels)) assert.equal(at(name, pin).pass, true, name);
+  const [name, pin] = Object.entries(entry.pixels)[0];
+  assert.equal(at(name, pin, { changed: pin.changed + 1 }).pass, false);
+  assert.equal(at(name, pin, { kitSha256: "f".repeat(64) }).pass, false);
 });
 
 test("every committed parity description is valid, and an allowance must name its ruling", async () => {
@@ -1663,6 +1685,45 @@ test("A59(b): scrollerContentSize preserves v1.38 scrollWidth/scrollHeight at sc
     parityLib.scrollerContentSize({ width: 412, height: 860, top: Number.NaN, left: 0, scrollWidth: -10, scrollHeight: Infinity }),
     { width: 412, height: 860 },
   );
+});
+
+// Issue #423 + Analyst A77: J3Segmented parity fixture propagates v1.38 state-card width and pins the 4 exact w1024-dpr2-s2 glyph-edge pixels.
+test("j3segmented parity fixture sets kit.width container and exact A77 glyph-edge pins (#423)", async () => {
+  const segmented = await loadComponent("j3segmented");
+  assert.equal(segmented.kit.width, "container");
+  validateComponent(segmented, "j3segmented", { strictAllowances: true });
+  assert.equal(segmented.allow.length, 4);
+  const expectedStates = ["default", "hover", "pressed", "focus"];
+  assert.deepEqual(segmented.allow.map(e => e.state), expectedStates);
+  for (const entry of segmented.allow) {
+    assert.equal(entry.removalTrigger, "permanent");
+    assert.equal(entry.cause, "Skia glyph antialiasing at integer DPR");
+    assert.deepEqual(Object.keys(entry.pixels), ["w1024-dpr2-s2"]);
+    const pin = entry.pixels["w1024-dpr2-s2"];
+    assert.equal(pin.changed, 1);
+    assert.equal(pin.maxChannelDelta, 37);
+    const exactCap = {
+      state: entry.state,
+      inventory: segmented.states[entry.state].inventory,
+      profile: { width: 1024, touch: false, dpr: 2, scale: 2 },
+      differences: [],
+      pixels: { ...pin },
+      facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 37 },
+    };
+    const passVerdict = judge([exactCap], [entry], [entry.state]);
+    assert.equal(passVerdict.pass, true, `${entry.state} exact pin passes`);
+    // Any other count, SHA, delta, or value/rect mismatch must fail.
+    for (const mutated of [
+      { ...exactCap, pixels: { ...pin, changed: 2 } },
+      { ...exactCap, pixels: { ...pin, maxChannelDelta: 38 }, facts: { ...exactCap.facts, maxChannelDelta: 38 } },
+      { ...exactCap, pixels: { ...pin, kitSha256: "0".repeat(64) } },
+      { ...exactCap, pixels: { ...pin, v138Sha256: "f".repeat(64) } },
+      { ...exactCap, facts: { ...exactCap.facts, rectsEqual: false, rectDifferences: ["firstText"] } },
+    ]) {
+      const failVerdict = judge([mutated], [entry], [entry.state]);
+      assert.equal(failVerdict.pass, false, `${entry.state} mutated capture must fail`);
+    }
+  }
 });
 
 test("stale-value checks respect exercised profile scopes while preserving exact match and stale detection (#284 a4.5)", () => {
