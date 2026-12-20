@@ -16,8 +16,8 @@ function page(target: string, props: Record<string, unknown> = {}) {
   return mount(J3SkipLink, { props, attachTo: "#app" });
 }
 
-/** Flush the macrotask queue so J3SkipLink's post-dispatch focus decision settles. */
-const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+/** Flush the macrotask queue (and advance Date.now past Vue's invoker.attached guard). */
+const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 2));
 
 describe("J3SkipLink", () => {
   it("renders one link to #main named Skip to content by default, as chrome that is not selectable", () => {
@@ -140,6 +140,7 @@ describe("J3SkipLink", () => {
       template: '<section @click.prevent="onSection"><J3SkipLink href="#main" /></section>',
       methods: { onSection: ancestorPrevent },
     }, { attachTo: "#app" });
+    await nextTask();
     const anchor = wrapper.get("a").element as HTMLAnchorElement;
     anchor.focus();
     expect(document.activeElement).toBe(anchor);
@@ -159,6 +160,7 @@ describe("J3SkipLink", () => {
       template: '<section @click.stop.prevent="onSection"><J3SkipLink href="#main" /></section>',
       methods: { onSection: ancestorStopPrevent },
     }, { attachTo: "#app" });
+    await nextTask();
     const stoppedAnchor = stoppedPrevented.get("a").element as HTMLAnchorElement;
     stoppedAnchor.focus();
     await stoppedPrevented.get("a").trigger("click");
@@ -177,6 +179,7 @@ describe("J3SkipLink", () => {
       template: '<section @click.stop="onSection"><J3SkipLink href="#main" /></section>',
       methods: { onSection: ancestorStopOnly },
     }, { attachTo: "#app" });
+    await nextTask();
     const stopOnlyAnchor = stoppedOnly.get("a").element as HTMLAnchorElement;
     stopOnlyAnchor.focus();
     await stoppedOnly.get("a").trigger("click");
@@ -213,6 +216,7 @@ describe("J3SkipLink", () => {
         },
       },
     }, { attachTo: "#app" });
+    await nextTask();
     const delegatedAnchor = delegated.get("a").element as HTMLAnchorElement;
     delegatedAnchor.focus();
     const delegatedClick = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
@@ -234,6 +238,7 @@ describe("J3SkipLink", () => {
       template: '<section @click.prevent="onSection"><J3SkipLink href="#main" /></section>',
       methods: { onSection(event: MouseEvent) { preventEvents.push(event); } },
     }, { attachTo: "#app" });
+    await nextTask();
     const preventedAnchor = prevented.get("a").element as HTMLAnchorElement;
     preventedAnchor.focus();
     const preventedClick = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
@@ -252,6 +257,7 @@ describe("J3SkipLink", () => {
       template: '<section @click="onSection"><J3SkipLink href="#main" /></section>',
       methods: { onSection(event: MouseEvent) { allowedEvents.push(event); } },
     }, { attachTo: "#app" });
+    await nextTask();
     const allowedAnchor = allowed.get("a").element as HTMLAnchorElement;
     allowedAnchor.focus();
     const allowedClick = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
@@ -325,7 +331,6 @@ describe("J3SkipLink", () => {
       await new Promise<void>((resolve) => queueMicrotask(resolve));
       await Promise.resolve();
     };
-    const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 2));
 
     // Replay HTML native click order: anchor listener -> microtask checkpoint -> ancestor @click.prevent -> window bubble.
     const ancestorPrevent = vi.fn();
