@@ -9,12 +9,23 @@
  * - the scroll area's .viewport: -3 px (inside, so a ring on a clipped viewport is never cut off);
  * - the thumbnail's button.j3-thumb: 2 px (outside, the default);
  * - J3Button's button.btn: 2 px for secondary, tertiary and danger, and 1 px for primary, whose frame turns
- *   transparent while the ring shows (theme.css:1512).
+ *   transparent while the ring shows (theme.css:1512);
+ * - the text field's clear button (.input-box > .btn.icon-only): -1 px (inside).
+ *
+ * A field's own control draws no ring (spec focus.ring, field.look): the frame its part names, the field's box, turns
+ * its 1 px border v5 active red on any focus, keyboard or pointer, inside the same box (v1.38 .input-box:focus-within
+ * and .j3-scroll-input:focus-within, outline none).
  *
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
  */
-export type J3FocusRing = { offset: number } | null | "J3Button" | "J3ScrollArea";
+export type J3FocusRing =
+  | { offset: number }
+  | { frame: string }
+  | { border: string; target: string }
+  | null
+  | "J3Button"
+  | "J3ScrollArea";
 
 export interface J3FocusPart {
   /** What the part is, for the docs. */
@@ -22,6 +33,8 @@ export interface J3FocusPart {
   /** The part's selector inside the component's root element, for the check. */
   selector: string;
   ring: J3FocusRing;
+  /** False when the part is a keyboard-triggered fallback (tabindex -1) kept out of Tab order. */
+  tabStop?: boolean;
 }
 
 export const focusRings = {
@@ -63,10 +76,119 @@ export const focusRings = {
   J3Switch: [
     { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
   ],
+  J3Wizard: [
+    { part: "Back", selector: ".j3-wizard-actions > button:first-child", ring: { offset: 2 } },
+    { part: "Next or Finish", selector: ".j3-wizard-actions > button:last-child", ring: { offset: 1 } },
+    { part: "The step body, focused when all actions become disabled (tabindex -1, out of Tab order)", selector: ".j3-wizard-body", ring: { offset: -1 }, tabStop: false },
+  ],
+  J3TextField: [
+    { part: "The input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while there is a value to clear", selector: ".j3-text-field-clear", ring: { offset: -1 } },
+  ],
+  J3Textarea: [
+    { part: "The textarea", selector: ".j3-textarea-input", ring: { frame: ".j3-textarea-box" } },
+  ],
+  // Measured on v1.38 like the entries above: the stepper and the search box turn their frame v5 active on any focus
+  // inside them (.stepper:focus-within, .input-box:focus-within); the search clear × (.input-box > .btn.icon-only) is -1 px.
+  J3NumberField: [
+    { part: "The input (the − and + buttons sit outside the tab order)", selector: ".j3-number-field-input", ring: { frame: ".j3-number-field-box" } },
+  ],
+  J3SearchField: [
+    { part: "The input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while there is a query to clear", selector: ".j3-search-field .j3-text-field-clear", ring: { offset: -1 } },
+  ],
+  // v1.38 html:1480 (.j3-rad[role=radio]:focus-visible, outline-offset 1px !important), measured on the real J3RadioGroup
+  // under Tab: the ring goes around the whole row. One tab stop: the chosen row, else the first enabled one.
+  J3RadioGroup: [
+    { part: "The group's one tab stop: the chosen row, else the first enabled row", selector: 'button.j3-radio[tabindex="0"]', ring: { offset: 1 } },
+  ],
+  // v1.38 html:3596 (segments button:focus-visible, outline-offset -1px !important; A14 inset inside groups), measured on
+  // the real J3Segmented under Tab. One tab stop: the chosen segment, else the first enabled one.
+  J3Segmented: [
+    { part: "The group's one tab stop: the chosen segment, else the first enabled segment", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  J3FileInput: [
+    { part: "The native file input, with the ring drawn on Browse or Choose file", selector: ".j3-file-input-picker input", ring: "J3Button" },
+    { part: "A shortened file name", selector: ".j3-file-input-name > [tabindex]", ring: { offset: 2 } },
+    { part: "Remove file", selector: ".j3-file-input .j3-button[aria-label]", ring: "J3Button" },
+  ],
+  J3CopyButton: [
+    { part: "The copy button, icon-only or labelled", selector: "button.j3-button", ring: { offset: 2 } },
+    { part: "The value viewport when it scrolls", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3ToggleButton: [
+    { part: "The standalone toggle", selector: "button.j3-toggle-button", ring: { offset: 1 } },
+  ],
+  J3ButtonGroup: [
+    { part: "Each enabled button, including a busy button or toggle", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
+  ],
+  J3Select: [
+    { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
+  ],
+  // v1.38 html:1451+late focus rule (.btn.j3-clock:focus-visible, outline-offset 2px), measured on the real J3TimePicker.
+  J3TimePicker: [
+    { part: "The time trigger button", selector: "button.j3-time-picker-trigger", ring: { offset: 2 } },
+  ],
+  // v1.38 html:1521 (.j3-track button[role=slider]:focus-visible, outline-offset 1px !important, border-color transparent)
+  // with html:3434 (outline 1px solid var(--focus) !important).
+  J3Range: [
+    { part: "The slider handle (whose border clears while the ring shows)", selector: "button.j3-range-thumb", ring: { offset: 1 } },
+  ],
+  J3RangeSlider: [
+    { part: "The lower handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--min", ring: { offset: 1 } },
+    { part: "The upper handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--max", ring: { offset: 1 } },
+  ],
+  J3Multiselect: [
+    { part: "The multiple selection trigger", selector: ".j3-multiselect-trigger", ring: { offset: 2 } },
+  ],
+  J3TagInput: [
+    { part: "Each tag's remove button (when populated and editable)", selector: ".j3-chip-remove", ring: { offset: 0 } },
+    { part: "The input", selector: ".j3-tag-input-input", ring: { frame: ".j3-tag-input-box" } },
+  ],
+  J3InlineEdit: [
+    { part: "The read-mode edit trigger", selector: "button.j3-inline-edit-trigger", ring: "J3Button" },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
+  ],
+  J3Splitter: [
+    { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
+  ],
+  J3Page: [
+    { part: "Its scroll area's viewport, when height is set and the content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3PageHeader: [],
+  // While closed J3CommandPalette renders no trigger or page tab stop; when open its Close button draws a 2 px ring,
+  // the search combobox highlights its search box border in v5 active red, Clear draws a -1 px inset ring, and
+  // overflowing results draw J3ScrollArea's -3 px ring.
+  J3CommandPalette: [
+    { part: "The close button (when open)", selector: "button.j3-command-palette-close", ring: { offset: 2 } },
+    {
+      part: "The search combobox (when open)",
+      selector: "input.j3-command-palette-input",
+      ring: {
+        border: "1 px solid v5 active red border on the search box (no outline on the input)",
+        target: ".j3-command-palette-input-box",
+      },
+    },
+    { part: "The clear button (when open with a query)", selector: "button.j3-command-palette-clear", ring: { offset: -1 } },
+    {
+      part: "The body scroll area viewport, when the modal is shorter than its content (tabindex 0)",
+      selector: ".j3-command-palette-body > .j3-scroll-area-viewport",
+      ring: "J3ScrollArea",
+    },
+    {
+      part: "The results scroll area viewport, when results overflow (tabindex 0)",
+      selector: ".j3-command-palette-scroll > .j3-scroll-area-viewport",
+      ring: "J3ScrollArea",
+    },
+  ],
+  // v1.38 html:3428 (.j3-row *:focus-visible, outline-offset -3px !important), measured on the real J3Tabs under Tab.
+  // One tab stop: the selected tab, else the first enabled one.
+  J3Tabs: [
+    { part: "The tablist's one tab stop: the selected tab, else the first enabled tab", selector: 'button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
   ],
   // C3 components (C3 coordinator).
   J3Badge: [
@@ -113,8 +235,43 @@ export const focusRings = {
     { part: "The interactive donut surface (role slider)", selector: "figure.j3-chart--donut > svg.j3-point", ring: { offset: -2 } },
     { part: "A donut legend item button (donut)", selector: ".j3-donut-key > .j3-button", ring: "J3Button" },
   ],
-  J3Sparkline: [
-    { part: "The interactive sparkline surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },
+  // C5 components (C5 coordinator).
+  J3PlatformMark: [],
+  J3BarcodeLabel: [],
+  // C6 components (C5/C6 coordinator).
+  // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
+  // clicking expand folds the block, hiding fullscreen; Tab order is verified independently by DOM order.
+  J3Code: [
+    { part: "The active header tab (when tabs are provided)", selector: 'button.j3-code-tab[tabindex="0"]', ring: { offset: -3 } },
+    { part: "The wrap toggle button in the header strip", selector: "button.j3-code-wrap", ring: { offset: -3 } },
+    { part: "The fullscreen toggle and exit button in the header strip (when not folded)", selector: "button.j3-code-screen", ring: { offset: -3 } },
+    { part: "The expand or collapse button in the header strip (when over 20 lines)", selector: "button.j3-code-expand", ring: { offset: -3 } },
+    { part: "The copy button in the header strip", selector: ".j3-copy-button > button.j3-button", ring: { offset: -3 } },
+    { part: 'Its scroll area\'s viewport when lines overflow, or the active tab panel (pre[role="tabpanel"][tabindex="0"]) when short and non-scrolling (both use a 3 px inset ring)', selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The footer fold toggle button (when over 20 lines)", selector: "button.j3-code-fold", ring: "J3Button" },
+    { part: "An inline copyable code chip", selector: "code.j3-code--inline[data-copy-chip]", ring: { offset: 2 } },
+  ],
+  J3DiffView: [
+    { part: "Its scroll area's viewport, when the diff scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3Terminal: [
+    { part: "Its scroll area's viewport, when the terminal scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3LogViewer: [
+    { part: "The filter search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Follow tail switch", selector: "button.j3-switch", ring: { offset: 2 } },
+    { part: "The log window viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3JsonViewer: [
+    { part: "The active tree row (roving tabindex 0)", selector: '.j3-json-line[role="treeitem"][tabindex="0"]', ring: { offset: -1 } },
+    { part: "The Copy button (when copyable)", selector: ".j3-json-actions .j3-button", ring: "J3Button" },
+  ],
+  J3Diagnostics: [
+    { part: "Each diagnostic row button", selector: "button.j3-diagnostics-row", ring: { offset: -1 } },
+  ],
+  J3ExampleFrame: [
+    { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

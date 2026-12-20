@@ -1,0 +1,530 @@
+/* J3Chart (C3 row 15): v1.38 final cascade on approved v5 roles (A15, D-061, D-073, star 314). */
+@layer j3.components {
+  .j3-plot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    font: var(--font-weight-regular) var(--v5-type-font-ui) / calc(1.230769rem * 0.8125) var(--v5-type-mono);
+    color: var(--color-v5-rose);
+    font-variant-numeric: tabular-nums;
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-plot-top,
+  .j3-plot-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-plot-top {
+    min-height: 24px;
+  }
+
+  .j3-plot-top > .j3-plot-title {
+    font: var(--font-weight-bold) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-plot-top > .j3-plot-toggle {
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-plot-key {
+    justify-content: start;
+    gap: var(--v5-size-space-8) var(--v5-size-space-16);
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-plot-key > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+  }
+
+  .j3-plot-swatch {
+    display: inline-block;
+    flex: none;
+    overflow: visible;
+  }
+
+  .j3-plot-body {
+    position: relative;
+    min-width: 0;
+    touch-action: pan-y pinch-zoom;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-plot-body[role="slider"] {
+    cursor: crosshair;
+    outline: 0;
+  }
+
+  .j3-plot-body[role="slider"]:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  .j3-plot-body[role="slider"]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-plot-svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .j3-plot-svg text {
+    font: var(--font-weight-regular) var(--v5-type-font-caption) var(--v5-type-mono);
+    fill: var(--color-v5-subtle);
+  }
+
+  .j3-plot-tip {
+    position: absolute;
+    inset: auto 0 100% auto;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    background-color: var(--color-v5-canvas);
+    box-shadow: 0 0 0 var(--v5-size-hair) var(--color-v5-line);
+    color: var(--color-v5-heading);
+    z-index: 4;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  .j3-chart {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .j3-chart:not(.j3-chart--compact) {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    color: var(--color-v5-text);
+    background-color: var(--color-v5-canvas);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    padding: 10px 12px;
+    border-radius: var(--radius-none);
+    border: var(--v5-size-hair) solid var(--color-v5-data-rule);
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+
+  .j3-chart--compact {
+    width: min(170px, 100%);
+    display: grid;
+    gap: var(--v5-size-space-4);
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-chart > svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .j3-chart .j3-point {
+    touch-action: pan-y;
+    display: block;
+    cursor: crosshair;
+    min-height: 44px;
+    min-width: 44px;
+    user-select: none;
+    outline: 0;
+  }
+
+  .j3-chart .j3-point:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  .j3-chart .j3-point:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -2px;
+  }
+
+  .j3-chart .j3-point > *,
+  .j3-chart svg.j3-point text {
+    pointer-events: none;
+  }
+
+  .j3-chart .j3-point text {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-chart-value {
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .j3-chart figcaption,
+  .j3-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    flex-wrap: wrap;
+    color: var(--color-v5-bright);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-axis > small {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-chart figcaption {
+    min-height: 20px;
+  }
+
+  .j3-chart--compact figcaption {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    min-height: 18px;
+    position: relative;
+  }
+
+  .j3-chart--compact output {
+    min-height: 0;
+  }
+
+  .j3-chart--compact output:not(:empty) {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background-color: var(--color-v5-raised);
+    padding-inline: var(--v5-size-space-4);
+    pointer-events: none;
+  }
+
+  .j3-plot-body > .j3-chart {
+    margin: 0;
+  }
+
+  .j3-plot-body > .j3-chart > figcaption:empty,
+  .j3-plot-body > .j3-chart > figcaption:has(output:empty) {
+    display: none;
+  }
+
+  .j3-plot-body > .j3-chart > figcaption:has(output:not(:empty)) {
+    position: absolute;
+    top: auto;
+    bottom: 100%;
+    right: 0;
+    z-index: 2;
+    background-color: var(--color-v5-canvas);
+    pointer-events: none;
+  }
+
+  .j3-chart--donut {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+    gap: var(--v5-size-space-8) var(--v5-size-space-12);
+    align-items: center;
+  }
+
+  .j3-chart--compact.j3-chart--donut {
+    width: min(260px, 100%);
+  }
+
+  .j3-chart--donut figcaption {
+    grid-column: 1 / -1;
+  }
+
+  .j3-chart--donut svg {
+    max-width: 156px;
+    justify-self: center;
+  }
+
+  .j3-chart--donut .j3-point {
+    max-width: none;
+    min-height: 44px;
+    height: auto !important;
+    aspect-ratio: 1;
+  }
+
+  .j3-donut-key {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+
+  .j3-donut-key .j3-button {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: var(--density-control-height, var(--v5-size-control-height));
+    flex-wrap: wrap;
+    justify-content: start;
+  }
+
+  .j3-donut-key strong {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-chart-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .j3-treemap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-4);
+    height: 160px;
+    min-width: 0;
+  }
+
+  .j3-treemap > div {
+    display: flex;
+    gap: var(--v5-size-space-4);
+    flex-basis: 0;
+    min-height: 0;
+  }
+
+  .j3-treemap button {
+    flex-basis: 0;
+    min-width: 0;
+    padding: var(--v5-size-space-6) var(--v5-size-space-8);
+    border: 0;
+    border-radius: var(--radius-none);
+    text-align: start;
+    align-content: start;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-text);
+    background:
+      linear-gradient(var(--_j3-series), var(--_j3-series)) top / 100% 2px no-repeat,
+      color-mix(in srgb, var(--_j3-series) 26%, var(--color-v5-canvas));
+    box-shadow: none;
+    overflow: hidden;
+    white-space: normal;
+    cursor: pointer;
+    outline: 0;
+  }
+
+  @media (hover: hover) {
+    .j3-treemap button:hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-treemap button:focus-visible {
+    color: var(--color-v5-heading);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-hbars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+  }
+
+  .j3-hbar {
+    display: grid;
+    grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    text-align: start;
+    color: var(--color-v5-text);
+    cursor: pointer;
+    outline: 0;
+  }
+
+  .j3-hbar-track {
+    position: relative;
+    height: 16px;
+    display: block;
+    background-color: var(--color-v5-track);
+  }
+
+  .j3-hbar-zero {
+    position: absolute;
+    inset-block: 0;
+    width: var(--v5-size-hair);
+    background-color: var(--color-v5-subtle);
+    pointer-events: none;
+  }
+
+  .j3-hbar-track > i {
+    display: block;
+    height: 100%;
+    border-radius: 0 3px 3px 0;
+    background-color: var(--color-v5-rose);
+  }
+
+  .j3-hbar-track > i[data-negative="true"] {
+    border-radius: 3px 0 0 3px;
+  }
+
+  @media (hover: hover) {
+    .j3-hbar:hover .j3-hbar-track > i {
+      background-color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-hbar:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-hbar-value {
+    color: var(--color-v5-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-chart-gauge > svg {
+    max-width: 240px;
+  }
+
+  .j3-plot-table-wrap {
+    max-height: 320px;
+    overflow: auto;
+    min-width: 0;
+    max-width: 100%;
+    outline: 0;
+  }
+
+  .j3-plot-table-wrap:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -2px;
+  }
+
+  .j3-plot-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
+    color: var(--color-v5-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-plot-table th,
+  .j3-plot-table td {
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    text-align: start;
+  }
+
+  .j3-plot-table thead th {
+    color: var(--color-v5-muted);
+    font-weight: var(--font-weight-bold);
+    border-block-end: var(--v5-size-hair) solid var(--color-v5-structure);
+  }
+
+  .j3-plot-table thead th + th {
+    box-shadow: inset var(--v5-size-hair) 0 0 0 var(--color-v5-header-separator);
+  }
+
+  .j3-plot-table tbody tr:not(:last-child) td {
+    border-block-end: var(--v5-size-hair) solid var(--color-v5-hairline);
+  }
+
+  .j3-plot-table .j3-plot-table-num {
+    text-align: end;
+  }
+
+  .j3-chart-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-plot,
+    .j3-chart,
+    .j3-treemap button,
+    .j3-hbar,
+    .j3-hbar-track > i {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) :is(.j3-plot, .j3-chart, .j3-treemap button, .j3-hbar, .j3-hbar-track > i) {
+    transition: none;
+    animation: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-chart .j3-point:focus-visible,
+    .j3-plot-body[role="slider"]:focus-visible,
+    .j3-plot-table-wrap:focus-visible,
+    .j3-treemap button:focus-visible,
+    .j3-hbar:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .j3-chart-bar,
+    .j3-plot-bar {
+      fill: CanvasText;
+      stroke: CanvasText;
+      stroke-width: 1px;
+    }
+
+    .j3-chart-bar:not([data-series="0"]),
+    .j3-plot-bar:not([data-series="0"]) {
+      fill: Canvas;
+      stroke: CanvasText;
+      stroke-width: 1px;
+    }
+
+    .j3-chart-pattern {
+      forced-color-adjust: none;
+    }
+
+    .j3-chart-pattern-line {
+      stroke: CanvasText;
+      stroke-opacity: 1;
+    }
+
+    .j3-plot-line {
+      stroke: CanvasText;
+    }
+
+    .j3-plot-mark {
+      fill: CanvasText;
+      stroke: CanvasText;
+    }
+
+    .j3-plot-mark:not([data-series="0"]) {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+  }
+}

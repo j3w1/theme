@@ -1,13 +1,24 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfigWithTheme } from "vitepress";
+import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
+import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
 import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
+import { buildHeadForPage, emitSeoArtifacts } from "../lib/seo.mjs";
+
+interface SiteRouteIndex {
+  base: string;
+  components: ReadonlyArray<string>;
+  legacyComponents: Readonly<Record<string, string>>;
+}
 
 interface SiteThemeConfig {
   tabs: ReadonlyArray<{ label: string; id: string; path: string }>;
+  routeIndex: SiteRouteIndex;
 }
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const { routeIndex } = await buildRedirectContext();
 
 export default defineConfigWithTheme<SiteThemeConfig>({
   lang: "en",
@@ -30,6 +41,24 @@ export default defineConfigWithTheme<SiteThemeConfig>({
   ],
   themeConfig: {
     tabs: TOP_TABS,
+    routeIndex,
+  },
+  transformHtml(code, _id, ctx) {
+    if (ctx.page === "404.md" && ctx.content) {
+      return code.replace('<div id="app"></div>', `<div id="app">${ctx.content}</div>`);
+    }
+  },
+  async transformHead(context) {
+    const [agentHead, seoHead] = await Promise.all([
+      agentFilesTransformHead(context),
+      buildHeadForPage(context),
+    ]);
+    return [...agentHead, ...seoHead];
+  },
+  async buildEnd(siteConfig) {
+    await writeRedirectPages(siteConfig.outDir);
+    await emitAgentFiles({ distDir: siteConfig.outDir });
+    await emitSeoArtifacts(siteConfig.outDir);
   },
   vite: {
     publicDir: path.join(siteDir, "public"),

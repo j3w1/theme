@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3waitstate/)
 
+Describe an external dependency that prevents the next step.
+
 ## Example
 
 ```vue
@@ -21,6 +23,18 @@ import { J3Stack, J3WaitState } from "@j3w1/ui";
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Name the missing condition. Do not offer a retry button when the user must wait for another person.
+
+### On phones
+
+The message stays centred inside the available panel.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -90,3 +104,8 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
+- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)

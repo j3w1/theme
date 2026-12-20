@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3fieldset/)
 
+Group related inputs under one shared legend.
+
 ## Example
 
 ```vue
@@ -27,6 +29,24 @@ const tag = ref("v5.0.0");
   <J3Button @click="locked = !locked">{{ locked ? "Unlock" : "Lock" }} the release</J3Button>
 </template>
 ```
+
+## Usage
+
+Disabling the group prevents editing all its fields. The legend supplies context for each label.
+
+### Do and don't
+
+- Do: Use one fieldset per logical section (for example date range or credentials).
+- Don't: Don’t nest 4+ fieldsets deep; flatten into separate sections.
+
+### On phones
+
+The legend stays above the group and the fields stack on narrow screens.
+
+## States
+
+- Enabled
+- Disabled (38%)
 
 ## Keyboard
 
@@ -67,3 +87,8 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-panel`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Field](https://j3w1.github.io/theme/components/j3field/)
+- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)

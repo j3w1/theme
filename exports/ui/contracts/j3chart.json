@@ -110,6 +110,7 @@
       "--color-v5-accent",
       "--color-v5-bright",
       "--color-v5-canvas",
+      "--color-v5-data-rule",
       "--color-v5-edge",
       "--color-v5-focus",
       "--color-v5-gold",
@@ -146,6 +147,26 @@
       "--v5-type-font-ui",
       "--v5-type-mono"
     ],
+    "purpose": "Compare quantities, track trends and explain changes in a total.",
+    "usage": "Use arrows to inspect marks. Choose View as table for the source values.",
+    "onPhones": "Tap a mark to inspect it. Switch to the table for exact values.",
+    "doAndDont": {
+      "do": [
+        "Keep charts frameless on #000 with Series 1 red and Series 2 rose, plus direct value labels."
+      ],
+      "dont": [
+        "Don’t add rainbow palettes, 3D bevels, or heavy box borders around every chart."
+      ]
+    },
+    "states": [
+      "Populated",
+      "Loading (skeleton)",
+      "Empty"
+    ],
+    "related": [
+      "j3sparkline"
+    ],
+    "change": null,
     "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button) and the chart surface (role slider), or horizontal bar rows, treemap tiles, and donut legend buttons on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks, announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
     "accessibility": "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle) on multi-line series, and matching inline SVG legend swatches surviving forced colours, tabular figures, missing-value dashes, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3chart/",

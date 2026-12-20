@@ -1,6 +1,6 @@
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import UI, { J3Chart, J3Provider, J3Sparkline } from "../../src/index";
+import UI, { J3Chart, J3Provider } from "../../src/index";
 
 const state = window as unknown as { ssrHtml: string; ssrHydrated: boolean; hydrate: () => void };
 const tree = () =>
@@ -19,7 +19,7 @@ const tree = () =>
       }),
       h(J3Chart, { id: "ssr-chart-loading", label: "Loading", loading: true }),
       h(J3Chart, { id: "ssr-chart-empty", label: "Empty", items: [] }),
-      h(J3Sparkline, { id: "ssr-sparkline", label: "Latency", items: [7, 11, 10, 6, 9] }),
+      h(J3Chart, { id: "ssr-sparkline", label: "Latency", type: "sparkline", compact: true, items: [7, 11, 10, 6, 9] }),
     ]),
   );
 

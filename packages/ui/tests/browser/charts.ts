@@ -1,5 +1,5 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3Chart, J3Cluster, J3Provider, J3Sparkline, type J3ChartItem } from "../../src/index";
+import UI, { J3Chart, J3Cluster, J3Provider, type J3ChartItem } from "../../src/index";
 
 const selected = ref<Array<{ source: string; index: number; seriesIndex: number; label: string }>>([]);
 const retries = ref<string[]>([]);
@@ -182,34 +182,43 @@ createApp(() =>
         }),
       ]),
       h(J3Cluster, { id: "sparklines" }, () => [
-        h(J3Sparkline, {
+        h(J3Chart, {
           id: "spark-up",
           label: "Orders up",
+          type: "sparkline",
+          compact: true,
           items: [4, 7, 9, 12, 15],
           onSelect: record("spark-up"),
         }),
-        h(J3Sparkline, {
+        h(J3Chart, {
           id: "spark-down",
           label: "Errors down",
+          type: "sparkline",
+          compact: true,
           items: [15, 12, 8, 5, 2],
           onSelect: record("spark-down"),
         }),
-        h(J3Sparkline, {
+        h(J3Chart, {
           id: "spark-flat",
           label: "Steady",
+          type: "sparkline",
+          compact: true,
           items: [8, 8, 8, 8, 8],
           onSelect: record("spark-flat"),
         }),
-        h(J3Sparkline, {
+        h(J3Chart, {
           id: "spark-bar",
           label: "Orders bar",
           type: "bar",
+          compact: true,
           items: [4, 8, 6, 10, 13, 5, 7, 12, 8, 13, 9, 13, 14, 15],
           onSelect: record("spark-bar"),
         }),
-        h(J3Sparkline, {
+        h(J3Chart, {
           id: "spark-empty",
           label: "Empty spark",
+          type: "sparkline",
+          compact: true,
           items: [],
         }),
       ]),

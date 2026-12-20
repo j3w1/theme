@@ -26,13 +26,13 @@ const styleOf = (locator, properties) =>
   }, properties);
 
 test(
-  "J3Chart populated, loading, empty, error, reduced-motion, and J3Sparkline states match v1.38 final computed cascade (A15)",
+  "J3Chart populated, loading, empty, error, reduced-motion, and compact sparkline states match v1.38 final computed cascade (A15)",
   verification({
     component: "j3chart",
     category: "appearance",
     states: ["populated", "loading", "empty", "error", "reduced-motion", "up", "down", "flat", "bar"],
     variants: ["bar", "sparkline"],
-    note: "Chromium computed style on J3Chart populated bar plot (v1.38 final cascade: 1 px track/data-rule border, 10/12 px padding, 13/18 px bold heading title, 11/16 px bright axis labels), loading J3Skeleton, empty J3EmptyState, error J3ErrorState, reduced-motion suppression (provider motion='reduce' and prefers-reduced-motion: reduce), and J3Sparkline compact 170x66 figure (up, down, flat, bar, empty); inventory C3 rows 15-16. Pixel parity runs via parity/j3chart.mjs and parity/j3sparkline.mjs.",
+    note: "Chromium computed style on J3Chart populated bar plot (v1.38 final cascade: 1 px data-rule border, 10/12 px padding, 13/18 px bold heading title, 11/16 px bright axis labels), loading J3Skeleton, empty J3EmptyState, error J3ErrorState, reduced-motion suppression (provider motion='reduce' and prefers-reduced-motion: reduce), and compact 170x66 sparkline mode (up, down, flat, bar, empty); inventory C3 row 15. Pixel parity runs via parity/j3chart.mjs.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -192,13 +192,13 @@ test(
 );
 
 test(
-  "J3Chart and J3Sparkline pass axe-core with zero violations in both chart and table views",
+  "J3Chart passes axe-core with zero violations in both chart and table views",
   verification({
     component: "j3chart",
     category: "axe",
     states: ["populated", "loading", "empty", "error", "table-view", "sparkline"],
     variants: ["bar", "grouped", "line", "donut", "donut-compact", "treemap", "hbar", "gauge", "waterfall", "stacked", "multi-line", "sparkline"],
-    note: "Automated Chromium axe-core WCAG scan across #charts covering all rendered J3Chart types, View as table open, and all J3Sparkline states; does not prove manual screen-reader conformance.",
+    note: "Automated Chromium axe-core WCAG scan across #charts covering all rendered J3Chart types, View as table open, and compact sparkline states; does not prove manual screen-reader conformance.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -213,7 +213,7 @@ test(
 );
 
 test(
-  "J3Chart and J3Sparkline have zero horizontal overflow at 1440 px, 412 px, 320 px, and 200% text scale including compact donut and SVG labels",
+  "J3Chart has zero horizontal overflow at 1440 px, 412 px, 320 px, and 200% text scale including compact donut and SVG labels",
   verification({
     component: "j3chart",
     category: "reflow",
@@ -272,13 +272,13 @@ test(
 );
 
 test(
-  "J3Chart and J3Sparkline show forced-colors Highlight focus rings and non-colour multi-series distinction",
+  "J3Chart shows forced-colors Highlight focus rings and non-colour multi-series distinction",
   verification({
     component: "j3chart",
     category: "appearance",
     states: ["focus-visible", "forced-colors"],
     variants: ["bar", "grouped", "stacked", "multi-line", "sparkline", "table-toggle"],
-    note: "Chromium forcedColors: active emulation verifying Highlight outline color on svg.j3-point (offset -2 px) for both J3Chart and J3Sparkline plus View as table J3Button toggle (offset 2 px) under real keyboard focus, rendered pattern overlays via computed fill on grouped/stacked bars and legend swatches, and distinct stroke-dasharray + marker shapes on multi-line series and legend swatches surviving forced colours.",
+    note: "Chromium forcedColors: active emulation verifying Highlight outline color on svg.j3-point (offset -2 px) for both full and compact sparkline J3Chart plus View as table J3Button toggle (offset 2 px) under real keyboard focus, rendered pattern overlays via computed fill on grouped/stacked bars and legend swatches, and distinct stroke-dasharray + marker shapes on multi-line series and legend swatches surviving forced colours.",
   }),
   async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
@@ -423,7 +423,7 @@ test(
 );
 
 test(
-  "J3Chart and J3Sparkline hydrate cleanly from SSR HTML in Chromium without warnings or errors",
+  "J3Chart hydrates cleanly from SSR HTML in Chromium without warnings or errors",
   verification({
     component: "j3chart",
     category: "rendering",

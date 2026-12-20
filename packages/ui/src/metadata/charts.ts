@@ -1,7 +1,7 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 
-// J3Chart and J3Sparkline metadata (C3 rows 15-16, v1.38 chart.js, chart-i4.js, plot.js, visuals.js).
+// J3Chart metadata (C3 row 15, v1.38 chart.js, chart-i4.js, plot.js, visuals.js).
 // Warm-only series palette (colour.charts-no-blue, chart.style, star 314): no blue in charts.
 export const CHART_SERIES_PALETTE = [
   "var(--color-v5-accent)",
@@ -192,24 +192,6 @@ export interface J3ChartSlots {
   detail?(props: J3ChartDetailSlotProps): unknown;
 }
 
-export type J3SparklineType = "line" | "bar";
-
-export interface J3SparklineProps {
-  /** Compact series values to render as an inline line or bar sparkline. */
-  items?: readonly J3ChartItem[];
-  /** Accessible name for the sparkline slider surface. */
-  label?: string;
-  /** Sparkline mark kind: "line" (default) or "bar". */
-  type?: J3SparklineType;
-  selectable?: J3Selectable;
-}
-
-export interface J3SparklineEvents {
-  select: [item: J3ChartItem, index: number, seriesIndex: number];
-}
-
-export type J3SparklineSlots = Record<never, never>;
-
 export const chartDefaults = {
   items: undefined,
   label: undefined,
@@ -227,13 +209,6 @@ export const chartDefaults = {
   track: false,
   loading: false,
   error: undefined,
-  selectable: undefined,
-} as const;
-
-export const sparklineDefaults = {
-  items: undefined,
-  label: undefined,
-  type: "line" as J3SparklineType,
   selectable: undefined,
 } as const;
 
@@ -269,17 +244,3 @@ export const chartMetadata = {
   },
   methods: {},
 } satisfies ComponentMetadata<J3ChartProps, J3ChartSlots, J3ChartEvents>;
-
-export const sparklineMetadata = {
-  props: {
-    items: { required: false, type: "readonly J3ChartItem[]" },
-    label: { required: false, type: "string" },
-    type: { required: false, type: '"line" | "bar"', default: "line" },
-    selectable: { required: false, type: 'boolean | "all"' },
-  },
-  slots: {},
-  events: {
-    select: { payload: ["item: J3ChartItem", "index: number", "seriesIndex: number"] },
-  },
-  methods: {},
-} satisfies ComponentMetadata<J3SparklineProps, J3SparklineSlots, J3SparklineEvents>;

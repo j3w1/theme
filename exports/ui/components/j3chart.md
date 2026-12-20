@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Charts > Trends
 
 [Documentation](https://j3w1.github.io/theme/components/j3chart/)
 
+Compare quantities, track trends and explain changes in a total.
+
 ## Example
 
 ```vue
@@ -28,6 +30,25 @@ const orders: J3ChartItem[] = [
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Use arrows to inspect marks. Choose View as table for the source values.
+
+### Do and don't
+
+- Do: Keep charts frameless on #000 with Series 1 red and Series 2 rose, plus direct value labels.
+- Don't: Don’t add rainbow palettes, 3D bevels, or heavy box borders around every chart.
+
+### On phones
+
+Tap a mark to inspect it. Switch to the table for exact values.
+
+## States
+
+- Populated
+- Loading (skeleton)
+- Empty
 
 ## Keyboard
 
@@ -86,6 +107,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-accent`
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-data-rule`
 - `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-gold`
@@ -121,3 +143,7 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3Sparkline

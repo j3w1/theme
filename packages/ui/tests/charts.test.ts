@@ -5,7 +5,6 @@ import { mount } from "@vue/test-utils";
 import UI, {
   J3Chart,
   J3Provider,
-  J3Sparkline,
   type J3ChartItem,
 } from "../src/index";
 import { CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
@@ -23,7 +22,7 @@ const WEEKLY_GROUPED: J3ChartItem[] = [
   { label: "Wed", track: 62, bars: [{ value: 17, forecast: 22 }, { value: 13 }] },
 ];
 
-describe("J3Chart & J3Sparkline (C3-05)", () => {
+describe("J3Chart (C3-05)", () => {
   it("uses a warm-only series palette with zero blue/sky/cyan tokens (colour.charts-no-blue, star 314)", () => {
     expect(CHART_SERIES_PALETTE).toEqual([
       "var(--color-v5-accent)",
@@ -261,9 +260,9 @@ describe("J3Chart & J3Sparkline (C3-05)", () => {
     }
   });
 
-  it("renders J3Sparkline inventory states (up, down, flat, bar, empty) and forwards select", async () => {
-    const up = mount(J3Sparkline, { props: { label: "Orders", items: [4, 6, 9, 14] } });
-    expect(up.find("figure.j3-chart--compact.j3-sparkline").exists()).toBe(true);
+  it("renders compact sparkline mode (up, down, flat, bar, empty) and forwards select", async () => {
+    const up = mount(J3Chart, { props: { label: "Orders", type: "sparkline", compact: true, items: [4, 6, 9, 14] } });
+    expect(up.find("figure.j3-chart--compact").exists()).toBe(true);
     expect(up.find(".j3-plot").exists()).toBe(false);
     expect(up.findAll("svg.j3-point line")).toHaveLength(3);
     const svg = up.find("svg.j3-point");
@@ -272,19 +271,19 @@ describe("J3Chart & J3Sparkline (C3-05)", () => {
     expect(up.emitted("select")).toEqual([[4, 0, 0]]);
     up.unmount();
 
-    const down = mount(J3Sparkline, { props: { label: "Errors", items: [14, 10, 7, 3] } });
+    const down = mount(J3Chart, { props: { label: "Errors", type: "sparkline", compact: true, items: [14, 10, 7, 3] } });
     expect(down.findAll("svg.j3-point line")).toHaveLength(3);
     down.unmount();
 
-    const flat = mount(J3Sparkline, { props: { label: "Steady", items: [8, 8, 8, 8] } });
+    const flat = mount(J3Chart, { props: { label: "Steady", type: "sparkline", compact: true, items: [8, 8, 8, 8] } });
     expect(flat.findAll("svg.j3-point line")).toHaveLength(3);
     flat.unmount();
 
-    const bar = mount(J3Sparkline, { props: { label: "Orders", type: "bar", items: [4, 8, 6, 10] } });
+    const bar = mount(J3Chart, { props: { label: "Orders", type: "bar", compact: true, items: [4, 8, 6, 10] } });
     expect(bar.findAll("svg.j3-point rect[data-bar]")).toHaveLength(4);
     bar.unmount();
 
-    const empty = mount(J3Sparkline, { props: { label: "Empty", items: [] } });
+    const empty = mount(J3Chart, { props: { label: "Empty", type: "sparkline", compact: true, items: [] } });
     expect(empty.find('[data-j3-cmp="J3EmptyState"]').exists()).toBe(true);
     empty.unmount();
   });
@@ -316,7 +315,7 @@ describe("J3Chart & J3Sparkline (C3-05)", () => {
     const tree = () =>
       h(J3Provider, null, () => [
         h(J3Chart, { items: SAMPLE_SERIES, type: "bar", label: "Daily orders", height: 130 }),
-        h(J3Sparkline, { items: [4, 8, 6, 10], label: "Orders", type: "bar" }),
+        h(J3Chart, { items: [4, 8, 6, 10], label: "Orders", type: "bar", compact: true }),
         h(J3Chart, { items: [], label: "Empty" }),
         h(J3Chart, { loading: true, label: "Loading" }),
       ]);
@@ -461,8 +460,8 @@ describe("J3Chart & J3Sparkline (C3-05)", () => {
   });
 
   it("a2.3: scales negative signed domains meaningfully and clamps/filters negative donut segments", () => {
-    const spark = mount(J3Sparkline, {
-      props: { items: [-1, -9, -3], label: "Negative trend" },
+    const spark = mount(J3Chart, {
+      props: { items: [-1, -9, -3], type: "sparkline", compact: true, label: "Negative trend" },
     });
     const lines = spark.findAll("svg.j3-point line");
     expect(lines).toHaveLength(2);
@@ -549,9 +548,9 @@ describe("J3Chart & J3Sparkline (C3-05)", () => {
     w.unmount();
   });
 
-  it("a2.6: renders a visible stationary circle at rest for a 1-point J3Sparkline", () => {
-    const single = mount(J3Sparkline, {
-      props: { items: [42], label: "Single point" },
+  it("a2.6: renders a visible stationary circle at rest for a 1-point compact sparkline J3Chart", () => {
+    const single = mount(J3Chart, {
+      props: { items: [42], type: "sparkline", compact: true, label: "Single point" },
     });
     const circles = single.findAll("svg.j3-point circle");
     expect(circles).toHaveLength(1);
