@@ -10,12 +10,9 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // widths are not compared here. Pinned here, so a changed token or rule fails.
 const V138 = {
   muted: "rgb(212, 134, 139)", // v5 muted: the trail, its separators and a plain level
-  text: "rgb(233, 148, 153)", // v5 text: the collapse button at rest
-  heading: "rgb(244, 238, 238)", // v5 heading: the skip link's label, the current page, the collapse button lit
-  icon: "rgb(244, 238, 238)", // v5 icon: the collapse button's three dots
+  heading: "rgb(244, 238, 238)", // v5 heading: the skip link's label and the current page
   link: "rgb(247, 63, 53)", // v5 link: a level's link and its underline on hover and focus
   linkInk: "color(srgb 0.968627 0.247059 0.207843 / 0.6)", // v5 link at 60 %: a link's underline at rest
-  selected: "rgb(20, 8, 8)", // v5 selected: the collapse button's fill under the pointer and on focus
   focus: "rgb(229, 57, 53)", // v5 focus: every ring
   control: "rgb(200, 26, 26)", // v5 control: the focused skip link's border
   primary: "rgb(125, 19, 16)", // v5 primary: the focused skip link's fill
@@ -144,7 +141,7 @@ test("J3SkipLink moves focus to its target: a target that cannot take focus gets
 test("J3Breadcrumbs Default trail: a labelled nav of an ordered list, muted 11 px mono, links in v5 link, the current page bold", verification({
   component: "j3breadcrumbs", category: "appearance",
   states: ["default-trail"], variants: ["default"],
-  note: "Chromium computed style against the measured v1.38 values (inventory row 14, Default trail; the j3-crumbs rules and html:3200-3241): v5 muted 11 px / 18 px mono, a wrapping row with 4 px rows and 8 px columns on the baseline, the link in v5 link with no text decoration and the 1 px underline strip at 60 %, a plain level muted, the current page v5 heading 700, 10 px chevrons. Text widths depend on the installed mono face and are not compared. No manual screen reader claim.",
+  note: "Chromium computed style against the measured v1.38 values (inventory row 14, Default trail; the j3-crumbs rules and html:3200-3241): v5 muted 11 px / 18 px mono, a wrapping row with 4 px rows and 8 px columns on the baseline, the link in v5 link with no text decoration and the 1 px underline strip at 60 %, a plain level muted, the current page v5 heading 700, 10 px chevrons. Text widths depend on the installed mono face and are not compared. Collapsed state is held and arrives with J3Menu (C2-12). No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nav = root.locator("#crumbs");
@@ -171,11 +168,12 @@ test("J3Breadcrumbs Default trail: a labelled nav of an ordered list, muted 11 p
 
 test("J3Breadcrumbs Default trail structure: nav landmark, ordered list, the current page not a link, separators hidden", verification({
   component: "j3breadcrumbs", category: "structure",
-  states: ["default-trail"], variants: ["default", "overflow"],
-  note: "Chromium accessibility tree: one navigation landmark named Breadcrumb holding an ordered list of one item per level; the last level is aria-current=page text, never a link; the chevrons are aria-hidden; the collapse button is named for its hidden levels and claims no popup while its menu is held for J3Menu. No manual screen reader claim.",
+  states: ["default-trail"], variants: ["default"],
+  note: "Chromium accessibility tree: one navigation landmark named Breadcrumb holding an ordered list of one item per level; the last level is aria-current=page text, never a link; the chevrons are aria-hidden; a second trail takes its own landmark name; no collapse button renders while the collapsed state is held and arrives with J3Menu (C2-12). No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  const nav = page.getByRole("navigation", { name: "Breadcrumb" }).first();
+  const nav = page.getByRole("navigation", { name: "Breadcrumb", exact: true });
+  await expect(nav).toHaveCount(1);
   await expect(nav).toHaveAttribute("id", "crumbs");
   await expect(nav.getByRole("list")).toHaveCount(1);
   await expect(nav.locator("ol > li")).toHaveCount(3);
@@ -185,10 +183,9 @@ test("J3Breadcrumbs Default trail structure: nav landmark, ordered list, the cur
   await expect(nav.locator("[aria-current=page]")).not.toHaveAttribute("href");
   await expect(nav.locator(".j3-breadcrumbs-separator")).toHaveCount(2);
   for (const separator of await nav.locator(".j3-breadcrumbs-separator").all()) await expect(separator).toHaveAttribute("aria-hidden", "true");
-  const more = root.locator("#crumbs-overflow").getByRole("button", { name: "Show 2 hidden levels" });
-  await expect(more).toHaveCount(1);
-  await expect(more).not.toHaveAttribute("aria-haspopup");
-  await expect(more).not.toHaveAttribute("aria-expanded");
+  const second = page.getByRole("navigation", { name: "Example breadcrumb", exact: true });
+  await expect(second).toHaveCount(1);
+  await expect(second.locator("button")).toHaveCount(0);
 });
 
 test("J3Breadcrumbs link under the pointer: the underline strip goes to full v5 link", verification({
@@ -215,49 +212,18 @@ test("J3Breadcrumbs Focused link: Tab draws the C0 link ring and the full underl
   expect(await read(link)).toMatchObject({
     outline: `1px solid ${V138.focus}`, offset: "2px", background: V138.clear, color: V138.link, image: strip(V138.link),
   });
-  // The next stop is the overflow trail's first link: the plain level and the current page take no focus.
+  // The next stop is the second trail's first link: the plain level and the current page take no focus.
   await page.keyboard.press("Tab");
-  await expect(root.locator("#crumbs-overflow a").first()).toBeFocused();
+  await expect(root.locator("#crumbs-linked a").first()).toBeFocused();
   await root.locator("#crumbs a").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#picked")).toHaveText(JSON.stringify({ label: "Home", href: "#home" }));
 });
 
-test("J3Breadcrumbs collapse button: v1.38's 24 px ghost J3Button with the dots, lit under the pointer and on focus", verification({
-  component: "j3breadcrumbs", category: "appearance",
-  states: ["default-trail", "focused-link"], variants: ["overflow"],
-  note: "Chromium computed style against the measured v1.38 values (html:3826-3840, the Examples overflow trail): a 24 x 24 tertiary J3Button, no padding or border, transparent, v5 text; 18 px dots in v5 icon; under the pointer and on keyboard focus the v5 selected fill with v5 heading, the C0 ring on focus; the trail centres its levels on the button's line. Held: the collapsed levels' menu arrives with J3Menu, so pressing the button opens nothing. No manual screen reader claim.",
-}), async ({ page }) => {
-  const root = await fixture(page);
-  const nav = root.locator("#crumbs-overflow");
-  expect(await read(nav.locator("ol"))).toMatchObject({ align: "center", height: 24 });
-  const more = nav.locator(".j3-breadcrumbs-more");
-  await expect(more).toHaveClass(/\bj3-button--tertiary\b/);
-  expect(await read(more)).toMatchObject({
-    width: 24, height: 24, padding: "0px", border: `0px none ${V138.text}`, background: V138.clear, color: V138.text,
-  });
-  expect(await read(more.locator(".j3-breadcrumbs-more-glyph"))).toMatchObject({ width: 18, height: 18, color: V138.icon });
-  await more.hover();
-  await expect(more).toHaveCSS("background-color", V138.selected);
-  expect(await read(more)).toMatchObject({ background: V138.selected, color: V138.heading, outlineStyle: "none" });
-  await page.mouse.move(0, 0);
-  await nav.locator("a").first().focus();
-  await page.keyboard.press("Tab");
-  await expect(more).toBeFocused();
-  await expect(more).toHaveCSS("background-color", V138.selected);
-  expect(await read(more)).toMatchObject({ background: V138.selected, color: V138.heading, outline: `1px solid ${V138.focus}`, offset: "2px" });
-  await page.keyboard.press("Enter");
-  await expect(more).toBeFocused();
-  await expect(page.getByRole("menu")).toHaveCount(0);
-  expect(V138.selected).toBe(await colour(root, "--color-v5-selected"));
-  expect(V138.text).toBe(await colour(root, "--color-v5-text"));
-  expect(V138.icon).toBe(await colour(root, "--color-v5-icon"));
-});
-
 test("J3SkipLink and J3Breadcrumbs pass axe, at rest and with the skip link focused", verification({
   component: "j3breadcrumbs", category: "axe",
-  states: ["default-trail", "at-rest", "focused"], variants: ["default", "overflow"],
-  note: "Automated axe-core WCAG scan in Chromium of the skip link (at rest, then focused) and both trails (landmark name, list structure, link names, the collapse button's name, contrast). Does not prove manual keyboard or screen-reader conformance.",
+  states: ["default-trail", "at-rest", "focused"], variants: ["default"],
+  note: "Automated axe-core WCAG scan in Chromium of the skip link (at rest, then focused) and both trails (landmark name, list structure, link names, contrast). Does not prove manual keyboard or screen-reader conformance.",
 }), async ({ page }) => {
   await fixture(page);
   expect((await new AxeBuilder({ page }).include("#skip-crumbs").analyze()).violations).toEqual([]);
@@ -269,14 +235,15 @@ test("J3SkipLink and J3Breadcrumbs pass axe, at rest and with the skip link focu
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
 
-  test("J3Breadcrumbs shows only the parent level, with a 24 px reach", verification({
+  test("J3Breadcrumbs shows the parent visually with 24 px reach, keeps aria-current=page in the landmark, and rings on keyboard focus", verification({
     component: "j3breadcrumbs", category: "appearance",
-    states: ["default-trail"], variants: ["default", "overflow"],
-    note: "Chromium with touch emulation (pointer: coarse) against the measured v1.38 touch values (navigation.js:322 isPhone; html:5364-5381): one level, the parent, as a muted 11.5 px button on the trail's 18 px line when it has no link, or as a link (Forms in the overflow trail; the last hidden level when the parent itself is collapsed), each with a transparent 24 px minimum target. No manual screen reader claim.",
+    states: ["default-trail", "focused-link"], variants: ["default"],
+    note: "Chromium with touch emulation (pointer: coarse) against the measured v1.38 touch values (navigation.js:322 isPhone; html:5364-5381): visually only the parent level renders (as a muted 11.5 px button on the 18 px line when it has no link, or as a link), each with a transparent 24 px minimum target, while the current page stays in the landmark visually hidden (clip-path inset(50%)) with aria-current=page without changing the nav's 18 px box. Real keyboard Tab focuses both the parent button and parent link with the 1 px solid v5 focus ring at 2 px offset, and axe passes. No manual screen reader claim.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const nav = root.locator("#crumbs");
-    await expect(nav.locator("li")).toHaveCount(1);
+    await expect(nav.locator("li")).toHaveCount(2);
+    expect((await read(nav)).height).toBe(18);
     const parent = nav.getByRole("button", { name: "Projects" });
     expect(await read(parent)).toMatchObject({
       height: 18, color: V138.muted, fontSize: "11.5px", lineHeight: "18px", fontWeight: "400", padding: "0px",
@@ -285,12 +252,31 @@ test.describe("on a touch screen", () => {
     const reach = await read(parent, "::after");
     expect(reach).toMatchObject({ position: "absolute", pseudoHeight: "24px", background: V138.clear });
     expect(parseFloat(reach.pseudoWidth)).toBeCloseTo((await read(parent)).width, 3);
-    const overflow = root.locator("#crumbs-overflow");
-    await expect(overflow.locator("li")).toHaveCount(1);
-    await expect(overflow.getByRole("link")).toHaveText("Forms");
-    await expect(overflow.locator(".j3-breadcrumbs-more")).toHaveCount(0);
-    expect(await read(overflow.getByRole("link"), "::after")).toMatchObject({ position: "absolute", pseudoHeight: "24px" });
+    // Current page stays in the landmark for assistive technology, clipped out of sight.
+    const hiddenItem = nav.locator("li.j3-breadcrumbs-sr-only");
+    await expect(hiddenItem).toHaveCount(1);
+    await expect(hiddenItem.locator('[aria-current="page"]')).toHaveText("Theme");
+    expect(await read(hiddenItem)).toMatchObject({ position: "absolute", clipPath: "inset(50%)", pointerEvents: "none" });
+
+    const linked = root.locator("#crumbs-linked");
+    await expect(linked.locator("li")).toHaveCount(2);
+    expect((await read(linked)).height).toBe(18);
+    const parentLink = linked.getByRole("link", { name: "Forms" });
+    await expect(parentLink).toHaveCount(1);
+    await expect(linked.locator('[aria-current="page"]')).toHaveText("J3TimePicker");
+    expect(await read(parentLink, "::after")).toMatchObject({ position: "absolute", pseudoHeight: "24px" });
+
+    // Hardware keyboard focus ring on both the coarse-pointer parent button and parent link (focus table).
+    await root.locator("#inside").focus();
+    await page.keyboard.press("Tab");
+    await expect(parent).toBeFocused();
+    expect(await read(parent)).toMatchObject({ outline: `1px solid ${V138.focus}`, offset: "2px" });
+    await page.keyboard.press("Tab");
+    await expect(parentLink).toBeFocused();
+    expect(await read(parentLink)).toMatchObject({ outline: `1px solid ${V138.focus}`, offset: "2px", image: strip(V138.link) });
+
     await parent.tap();
     await expect(page.locator("#picked")).toHaveText(JSON.stringify({ label: "Projects" }));
+    expect((await new AxeBuilder({ page }).include("#skip-crumbs").analyze()).violations).toEqual([]);
   });
 });

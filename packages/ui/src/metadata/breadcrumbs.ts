@@ -1,16 +1,15 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 
-// J3Breadcrumbs: the frozen v1.38 kit's trail (navigation.js J3Breadcrumbs).
+// J3Breadcrumbs: the frozen v1.38 kit's trail (navigation.js J3Breadcrumbs). Collapsed middle levels are held and
+// arrive with J3Menu (C2-12); until then the trail always renders every level.
 
 /** One level of the trail. A string is a level with that label and no link. */
 export type J3BreadcrumbItem = string | {
-  /** The level's text; for a collapsed item, the collapse button's name (else "Show N hidden levels"). */
+  /** The level's text. */
   label?: string;
   /** Where the level goes. Without one, or when the destination is refused, the level is plain text. */
   href?: string;
-  /** The middle levels this item stands for: it renders as the collapse button instead of a level. */
-  hidden?: readonly J3BreadcrumbItem[];
 };
 
 export interface J3BreadcrumbsProps {
@@ -34,8 +33,6 @@ export const BREADCRUMBS = Object.freeze({
   /** The J3Icon drawn between levels, and its size in pixels (v1.38 .j3-crumbs>svg). */
   separator: "right",
   separatorSize: 10,
-  /** The collapse button's square, in pixels (v1.38 .j3-crumbs .crumb-more .btn.crumb-more-btn). */
-  moreSize: 24,
 });
 
 /** v1.38's label for a level (parts.js label). */
@@ -44,22 +41,6 @@ export function breadcrumbLabel(item: J3BreadcrumbItem | undefined): string {
   if (typeof item !== "object") return String(item);
   const named = item as { label?: unknown; title?: unknown; name?: unknown };
   return String(named.label ?? named.title ?? named.name ?? "");
-}
-
-/** The collapsed levels an item stands for, or undefined when it is an ordinary level. */
-export function breadcrumbHidden(item: J3BreadcrumbItem | undefined): readonly J3BreadcrumbItem[] | undefined {
-  return item && typeof item === "object" && Array.isArray(item.hidden) ? item.hidden : undefined;
-}
-
-const plural = new Intl.PluralRules("en");
-const number = new Intl.NumberFormat("en");
-
-/** The collapse button's name: the item's own label, else "Show 1 hidden level" or "Show N hidden levels". */
-export function breadcrumbMoreLabel(item: J3BreadcrumbItem): string {
-  const own = breadcrumbLabel(item);
-  if (own) return own;
-  const count = breadcrumbHidden(item)?.length ?? 0;
-  return `Show ${number.format(count)} hidden ${plural.select(count) === "one" ? "level" : "levels"}`;
 }
 
 export const breadcrumbsDefaults = {

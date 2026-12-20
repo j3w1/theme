@@ -65,8 +65,7 @@ export const focusRings = {
     { part: "The link, shown while it has focus", selector: "a.j3-skip-link", ring: { offset: 2 } },
   ],
   J3Breadcrumbs: [
-    { part: "Each level's link", selector: "a.j3-breadcrumbs-link", ring: { offset: 2 } },
-    { part: "The collapse button", selector: ".j3-breadcrumbs-more", ring: "J3Button" },
+    { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

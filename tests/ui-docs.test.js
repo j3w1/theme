@@ -37,7 +37,7 @@ const requiredTokens = {
   J3Text: ["--color-v5-text", "--color-v5-heading", "--color-v5-violet", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-muted", "--v5-type-font-h1", "--v5-type-font-h2", "--v5-type-font-h3", "--v5-type-font-h4", "--v5-type-font-caption", "--v5-type-leading-heading", "--v5-type-mono"], // C2 row 6
   J3RelativeTime: ["--color-v5-text", "--color-v5-time-rule", "--color-v5-focus", "--v5-size-hair"], // C2 row 8
   J3SkipLink: ["--v5-size-space-4", "--v5-size-space-10", "--v5-size-control-height", "--v5-size-hair", "--color-v5-heading", "--color-v5-primary", "--color-v5-control", "--color-v5-focus", "--color-v5-message-own", "--v5-type-mono", "--v5-motion-quick"], // C2 row 12
-  J3Breadcrumbs: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair", "--color-v5-muted", "--color-v5-link", "--color-v5-heading", "--color-v5-focus", "--color-v5-text", "--color-v5-icon", "--color-v5-selected", "--v5-type-font-caption", "--v5-type-font-ui", "--v5-type-mono", "--v5-size-control-height", "--link-underline-width"], // C2 row 14
+  J3Breadcrumbs: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair", "--color-v5-muted", "--color-v5-link", "--color-v5-heading", "--color-v5-focus", "--v5-type-font-caption", "--v5-type-font-ui", "--v5-type-mono", "--v5-size-control-height", "--link-underline-width"], // C2 row 14
 };
 
 function assertTokens(name, tokens) {
@@ -116,8 +116,7 @@ test("the focus table covers every shipped component in it and only them", async
   assert.match(table, /\| J3Button \| A primary button, whose frame clears while the ring shows \| 1 px solid v5 focus red, 1 px outside its edge \|/);
   // C2 components (C2 coordinator).
   assert.match(table, /\| J3SkipLink \| The link, shown while it has focus \| 1 px solid v5 focus red, 2 px outside its edge \|/);
-  assert.match(table, /\| J3Breadcrumbs \| Each level's link \| 1 px solid v5 focus red, 2 px outside its edge \|/);
-  assert.match(table, /\| J3Breadcrumbs \| The collapse button \| J3Button's ring \|/);
+  assert.match(table, /\| J3Breadcrumbs \| Each level's link, or the parent link or button on a coarse pointer \| 1 px solid v5 focus red, 2 px outside its edge \|/);
 });
 
 test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {

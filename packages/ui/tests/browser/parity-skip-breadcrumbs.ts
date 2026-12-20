@@ -68,6 +68,6 @@ void nextTick(() => {
   holder.style.top = `${holder.dataset.y}px`;
   scroller.scrollTop = box.top;
   scroller.scrollLeft = box.left;
-  // The collapse button's row flag is set from a frame after mount (useButtonRow); wait for it before the tool measures.
+  // Wait a frame after mount so coarse-pointer media state settles before the tool measures.
   requestAnimationFrame(() => requestAnimationFrame(() => { target.dataset.parityReady = "true"; }));
 });

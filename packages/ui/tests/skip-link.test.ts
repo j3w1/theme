@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, withModifiers } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3SkipLink } from "../src/index";
 
@@ -83,6 +83,41 @@ describe("J3SkipLink", () => {
     const wrapper = page('<main id="main content">Main</main>', { href: "#main%20content" });
     await wrapper.get("a").trigger("click");
     expect(document.activeElement).toBe(document.getElementById("main content"));
+  });
+
+  it("honours a consumer's @click.prevent and leaves focus alone when navigation is cancelled", async () => {
+    document.body.innerHTML = '<button id="before">Before</button><div id="app"></div><main id="main">Main</main>';
+    const btn = document.getElementById("before") as HTMLButtonElement;
+    const main = document.getElementById("main")!;
+    const handler = vi.fn();
+    const wrapper = mount(J3SkipLink, {
+      attrs: { onClick: withModifiers(handler, ["prevent"]) },
+      attachTo: "#app",
+    });
+    btn.focus();
+    await wrapper.get("a").trigger("click");
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(btn);
+    expect(main.hasAttribute("tabindex")).toBe(false);
+    wrapper.unmount();
+
+    // Also when bound through a parent render function (the shape @click.prevent compiles to) and when not prevented.
+    const parentPrevent = vi.fn();
+    const wrapped = mount({ render: () => h(J3SkipLink, { onClick: withModifiers(parentPrevent, ["prevent"]) }) }, { attachTo: "#app" });
+    btn.focus();
+    await wrapped.get("a").trigger("click");
+    expect(parentPrevent).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(btn);
+    expect(main.hasAttribute("tabindex")).toBe(false);
+    wrapped.unmount();
+
+    const allowed = vi.fn();
+    const unprevented = mount(J3SkipLink, { attrs: { onClick: allowed }, attachTo: "#app" });
+    btn.focus();
+    await unprevented.get("a").trigger("click");
+    expect(allowed).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(main);
+    unprevented.unmount();
   });
 
   it("keeps focus where it is on a modified click, a click with no target, and a link to another page", async () => {

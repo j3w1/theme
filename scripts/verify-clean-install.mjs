@@ -55,8 +55,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
-  J3SkipLink: 3 * 1024, // measured 2644 B
-  J3Breadcrumbs: 10 * 1024, // measured 8857 B: its collapse button is a J3Button, which brings J3Icon's path data and the row look
+  J3SkipLink: 3 * 1024, // measured 2685 B
+  J3Breadcrumbs: 8 * 1024, // measured 7007 B: its chevron separator is a J3Icon, which brings J3Icon's path data
 };
 
 const COMPACT_DENSITY = {
@@ -290,7 +290,7 @@ export default defineConfig({
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
       <J3SkipLink href="#main" label="Skip to content" />
-      <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { hidden: [{ label: 'Gallery', href: '#gallery' }] }, 'Workboard']" @select="(item) => item">
+      <J3Breadcrumbs :items="[{ label: 'Library', href: '#library' }, { label: 'Gallery', href: '#gallery' }, 'Workboard']" @select="(item) => item">
         <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
       </J3Breadcrumbs>
     </J3Stack>
@@ -406,7 +406,7 @@ export const missingTime: J3RelativeTimeProps = {};
 export const skipLinkProps: J3SkipLinkProps = { href: "#main", label: "Skip to content", selectable: false };
 // @ts-expect-error J3SkipLink's label is text, not a node.
 export const skipLinkNode: J3SkipLinkProps = { label: 1 };
-export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects", href: "/projects" }, { hidden: [{ label: "Theme" }] }];
+export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects", href: "/projects" }, { label: "Theme" }];
 export const breadcrumbsProps: J3BreadcrumbsProps = { items: breadcrumbItems, selectable: "all" };
 // @ts-expect-error J3Breadcrumbs needs its items.
 export const breadcrumbsEmpty: J3BreadcrumbsProps = {};

@@ -41,11 +41,13 @@ export default /* @__PURE__ */ defineComponent({
     label: { type: String, default: skipLinkDefaults.label },
     selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: skipLinkDefaults.selectable },
   },
-  setup(props) {
+  emits: { click: (event: MouseEvent) => event instanceof Event },
+  setup(props, { emit }) {
     const selectable = useSelectable("chrome", () => props.selectable);
 
     function onClick(event: MouseEvent): void {
-      // A modified click opens the link elsewhere; the page keeps its focus.
+      emit("click", event);
+      // A consumer's @click.prevent cancels navigation; a modified click opens the link elsewhere. In either case focus stays.
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.currentTarget as HTMLAnchorElement;
       const target = destination(link, link.getAttribute("href") ?? "");

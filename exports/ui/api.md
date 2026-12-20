@@ -324,6 +324,10 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | `"Skip to content"` |
 | `selectable` | `boolean \| "all"` | No | — |
 
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
 ## J3Breadcrumbs
 
 Import from `@j3w1/ui`.

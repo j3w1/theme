@@ -922,11 +922,10 @@
 
 /* J3Breadcrumbs: v1.38's trail (C2 row 14), its final computed cascade measured in Chromium (A15). One wrapping row of
    levels, 4 px between lines and 8 px between items, aligned on their text baseline, in 11 px / 18 px mono v5 muted;
-   links in v5 link, underlined by v1.38's reading-link strip at 60 %, full on hover and focus; the current page bold in v5 heading; a 10 px chevron between levels in the row's
-   colour. Links take the link focus ring: 1 px solid v5 focus red, 2 px outside. The collapse button is a tertiary
-   icon-only J3Button drawn as v1.38's trail draws it: a 24 px square with no frame, its 18 px three-dot glyph in v5 icon,
-   v5 text at rest, the v5 selected fill with v5 heading on hover and keyboard focus, and J3Button's own ring. A trail
-   with the button centres its levels on the button's line. Text sizes are v1.38's rem times 0.8125 (D-061). */
+   links in v5 link, underlined by v1.38's reading-link strip at 60 %, full on hover and focus; the current page bold in
+   v5 heading; a 10 px chevron between levels in the row's colour. Links and the coarse-pointer parent button take the
+   link focus ring: 1 px solid v5 focus red, 2 px outside. Collapsed middle levels are held and arrive with J3Menu
+   (C2-12); until then the trail renders every level. Text sizes are v1.38's rem times 0.8125 (D-061). */
 @layer j3.components {
   .j3-breadcrumbs {
     display: block;
@@ -939,6 +938,7 @@
     letter-spacing: normal;
   }
   .j3-breadcrumbs > .j3-breadcrumbs-list {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -948,7 +948,6 @@
     padding: 0;
     list-style: none;
   }
-  .j3-breadcrumbs > .j3-breadcrumbs-list--collapsed { align-items: center; }
   .j3-breadcrumbs .j3-breadcrumbs-item {
     display: flex;
     align-items: inherit;
@@ -993,6 +992,20 @@
     color: var(--color-v5-heading);
     font-weight: var(--font-weight-bold);
   }
+  /* Keeps the current page in the navigation landmark for assistive technology on a coarse pointer while showing only
+     the parent level visually, as v1.38 does. */
+  .j3-breadcrumbs .j3-breadcrumbs-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
   /* On a coarse pointer a parent level with no link is a button, as v1.38 draws it: text only, in ui text on the
      trail's line. */
   .j3-breadcrumbs .j3-breadcrumbs-parent {
@@ -1020,29 +1033,6 @@
       width: max(100%, var(--v5-size-control-height));
       height: max(100%, var(--v5-size-control-height));
       transform: translate(-50%, -50%);
-    }
-  }
-  .j3-breadcrumbs .j3-breadcrumbs-more {
-    width: var(--v5-size-control-height);
-    height: var(--v5-size-control-height);
-    padding: 0;
-    border: 0;
-    background-color: transparent;
-    color: var(--color-v5-text);
-  }
-  .j3-breadcrumbs .j3-breadcrumbs-more > .j3-breadcrumbs-more-glyph {
-    width: 18px;
-    height: 18px;
-    color: var(--color-v5-icon);
-  }
-  .j3-breadcrumbs .j3-breadcrumbs-more:focus-visible:not(:disabled) {
-    background-color: var(--color-v5-selected);
-    color: var(--color-v5-heading);
-  }
-  @media (hover: hover) {
-    .j3-breadcrumbs .j3-breadcrumbs-more:hover:not(:disabled) {
-      background-color: var(--color-v5-selected);
-      color: var(--color-v5-heading);
     }
   }
 }

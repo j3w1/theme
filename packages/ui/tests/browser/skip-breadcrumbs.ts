@@ -3,12 +3,12 @@ import UI, { J3Breadcrumbs, J3Provider, J3SkipLink, type J3BreadcrumbItem } from
 
 // The J3SkipLink and J3Breadcrumbs states from the C2 inventory (rows 12 and 14). The skip link is the page's first
 // Tab stop, in a relative shell like an app bar, before a header control and a target that is not focusable; the
-// breadcrumbs are v1.38's States trail (Home linked, Projects plain, Theme current) in its 359 px cell and the
-// Examples overflow trail (two hidden levels) in its 734 px cell.
+// breadcrumbs are v1.38's States trail (Home linked, Projects plain, Theme current) in its 359 px cell and a second
+// trail with a linked parent (Forms) to cover a custom landmark name and a linked coarse-pointer parent. The collapsed
+// state is held and arrives with J3Menu (C2-12).
 const trail: J3BreadcrumbItem[] = [{ label: "Home", href: "#home" }, { label: "Projects" }, { label: "Theme" }];
-const overflow: J3BreadcrumbItem[] = [
+const linked: J3BreadcrumbItem[] = [
   { label: "Theme", href: "#components" },
-  { hidden: [{ label: "Components", href: "#components" }, { label: "Navigation", href: "#gallery-shell" }] },
   { label: "Forms", href: "#forms" },
   { label: "J3TimePicker" },
 ];
@@ -29,6 +29,6 @@ createApp(() => h(J3Provider, null, () => [
   ]),
   h("div", { style: "width: 734px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 8px" }, [
     // A second trail on one page needs its own landmark name; the attribute falls through to the nav.
-    h(J3Breadcrumbs, { id: "crumbs-overflow", items: overflow, "aria-label": "Example breadcrumb" }),
+    h(J3Breadcrumbs, { id: "crumbs-linked", items: linked, "aria-label": "Example breadcrumb" }),
   ]),
 ])).use(UI).mount(target);

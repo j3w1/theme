@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import UI, { J3Breadcrumbs, J3Button, J3Provider, type J3BreadcrumbItem } from "../src/index";
+import UI, { J3Breadcrumbs, J3Provider, type J3BreadcrumbItem } from "../src/index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -11,9 +11,8 @@ afterEach(() => {
 });
 
 const trail: J3BreadcrumbItem[] = [{ label: "Home", href: "#home" }, { label: "Projects" }, { label: "Theme", href: "#theme" }];
-const deep: J3BreadcrumbItem[] = [
+const linkedTrail: J3BreadcrumbItem[] = [
   { label: "Theme", href: "#components" },
-  { hidden: [{ label: "Components", href: "#c" }, { label: "Inputs", href: "#i" }] },
   { label: "Forms", href: "#forms" },
   { label: "J3TimePicker" },
 ];
@@ -26,10 +25,11 @@ function pointer(coarse: boolean) {
   return { listeners, set(value: boolean) { query.matches = value; for (const fn of listeners) fn(); } };
 }
 
-/** The visible levels of a trail, as text with the element that holds each one. */
+/** The levels of a trail, as text with the element that holds each one (marking visually-hidden items). */
 const levels = (wrapper: ReturnType<typeof mount>) => wrapper.findAll("li").map(li => {
   const node = li.element.firstElementChild!;
-  return `${node.tagName.toLowerCase()}${node.getAttribute("aria-current") ? "[current]" : ""}:${node.textContent || node.getAttribute("aria-label")}`;
+  const sr = li.element.classList.contains("j3-breadcrumbs-sr-only") ? "[sr]" : "";
+  return `${node.tagName.toLowerCase()}${node.getAttribute("aria-current") ? "[current]" : ""}${sr}:${node.textContent || node.getAttribute("aria-label")}`;
 });
 
 describe("J3Breadcrumbs", () => {
@@ -102,63 +102,86 @@ describe("J3Breadcrumbs", () => {
     expect(wrapper.emitted("select")).toEqual([[trail[0]], [trail[1]], [trail[2]]]);
   });
 
-  it("draws collapsed middle levels as v1.38's collapse button, a named J3Button that claims no popup until J3Menu", async () => {
-    const wrapper = mount(J3Breadcrumbs, { props: { items: deep } });
-    expect(wrapper.get("ol").classes()).toEqual(["j3-breadcrumbs-list", "j3-breadcrumbs-list--collapsed"]);
-    expect(levels(wrapper)).toEqual(["a:Theme", "button:Show 2 hidden levels", "a:Forms", "span[current]:J3TimePicker"]);
-    const more = wrapper.findComponent(J3Button);
-    expect(more.props()).toMatchObject({ variant: "tertiary", disabled: false, loading: false });
-    const button = wrapper.get("button");
-    expect(button.classes()).toEqual(["j3-button", "j3-button--tertiary", "j3-button--icon-only", "j3-breadcrumbs-more"]);
-    expect(button.attributes()).toMatchObject({ type: "button", "aria-label": "Show 2 hidden levels" });
-    expect(button.attributes("aria-haspopup")).toBeUndefined();
-    expect(button.attributes("aria-expanded")).toBeUndefined();
-    // v1.38's three-dot glyph in a 16-unit box, hidden from assistive technology.
-    const glyph = button.get("svg");
-    expect(glyph.attributes()).toMatchObject({ class: "j3-breadcrumbs-more-glyph", viewBox: "0 0 16 16", "aria-hidden": "true", "stroke-width": "1.35" });
-    expect(glyph.findAll("circle").map(c => c.attributes("cx"))).toEqual(["3.5", "8", "12.5"]);
-    // The menu is held: pressing the button opens nothing and selects nothing.
-    await button.trigger("click");
-    expect(wrapper.emitted("select")).toBeUndefined();
-    expect(wrapper.find("[role=menu]").exists()).toBe(false);
-    expect(document.querySelector("[role=menu]")).toBeNull();
+  it("never renders a held collapse button; always renders the full trail while collapsing is held for J3Menu (C2-12)", () => {
+    const withHidden = [
+      { label: "Theme", href: "#components" },
+      { label: "Earlier levels", hidden: [{ label: "Components", href: "#c" }, { label: "Inputs", href: "#i" }] },
+      { label: "Forms", href: "#forms" },
+      { label: "J3TimePicker" },
+    ] as unknown as J3BreadcrumbItem[];
+    const wrapper = mount(J3Breadcrumbs, { props: { items: withHidden } });
+    expect(wrapper.find(".j3-breadcrumbs-more").exists()).toBe(false);
+    expect(wrapper.find("button").exists()).toBe(false);
+    expect(wrapper.get("ol").classes()).toEqual(["j3-breadcrumbs-list"]);
+    expect(levels(wrapper)).toEqual(["a:Theme", "span:Earlier levels", "a:Forms", "span[current]:J3TimePicker"]);
   });
 
-  it("names the collapse button by the item's label, and counts one hidden level in the singular", () => {
-    const named = mount(J3Breadcrumbs, { props: { items: [{ label: "Root", href: "#r" }, { label: "Earlier levels", hidden: [{ label: "A" }] }, { label: "Here" }] } });
-    expect(named.get("button").attributes("aria-label")).toBe("Earlier levels");
-    const one = mount(J3Breadcrumbs, { props: { items: [{ label: "Root", href: "#r" }, { hidden: [{ label: "A" }] }, { label: "Here" }] } });
-    expect(one.get("button").attributes("aria-label")).toBe("Show 1 hidden level");
+  it("keeps the current page in the landmark with aria-current=page on a coarse pointer, visually hidden", async () => {
+    pointer(true);
+    const wrapper = mount(J3Breadcrumbs, { props: { items: trail } });
+    await nextTick();
+    const current = wrapper.find('[aria-current="page"]');
+    expect(current.exists()).toBe(true);
+    expect(current.text()).toBe("Theme");
+    expect(current.element.closest("li")?.classList.contains("j3-breadcrumbs-sr-only")).toBe(true);
+    expect(wrapper.findAll("li")).toHaveLength(2);
+    expect(wrapper.get("button.j3-breadcrumbs-parent").text()).toBe("Projects");
   });
 
-  it("renders every item through the item slot, and then collapses nothing", () => {
+  it("renders the coarse-pointer parent and hidden current page through the item slot so accessible names are kept", async () => {
+    pointer(true);
+    const keyed = [
+      { href: "#home", id: "home" },
+      { href: "#docs", id: "docs" },
+      { id: "here" },
+    ] as unknown as J3BreadcrumbItem[];
     const wrapper = mount(J3Breadcrumbs, {
-      props: { items: deep },
-      slots: { item: ({ item }: { item: J3BreadcrumbItem }) => h("em", typeof item === "string" ? item : item.label ?? "More") },
+      props: { items: keyed },
+      slots: { item: ({ item }: { item: J3BreadcrumbItem }) => h("span", (item as { id: string }).id.toUpperCase()) },
+    });
+    await nextTick();
+    const parentLink = wrapper.get(".j3-breadcrumbs-parent-item a");
+    expect(parentLink.text()).toBe("DOCS");
+    expect(parentLink.attributes("href")).toBe("#docs");
+    const current = wrapper.get('[aria-current="page"]');
+    expect(current.text()).toBe("HERE");
+
+    // Also when the parent has no href and renders as a button.
+    const plainParent = mount(J3Breadcrumbs, {
+      props: { items: [{ id: "home" }, { id: "section" }, { id: "here" }] as unknown as J3BreadcrumbItem[] },
+      slots: { item: ({ item }: { item: J3BreadcrumbItem }) => h("span", (item as { id: string }).id.toUpperCase()) },
+    });
+    await nextTick();
+    expect(plainParent.get("button.j3-breadcrumbs-parent").text()).toBe("SECTION");
+    expect(plainParent.get('[aria-current="page"]').text()).toBe("HERE");
+  });
+
+  it("renders every item through the item slot", () => {
+    const wrapper = mount(J3Breadcrumbs, {
+      props: { items: linkedTrail },
+      slots: { item: ({ item }: { item: J3BreadcrumbItem }) => h("em", typeof item === "string" ? item : item.label ?? "") },
     });
     expect(wrapper.find("button").exists()).toBe(false);
     expect(wrapper.get("ol").classes()).toEqual(["j3-breadcrumbs-list"]);
     expect(wrapper.findAll("li").map(li => li.element.firstElementChild!.outerHTML)).toEqual([
       '<a class="j3-breadcrumbs-link" href="#components"><em>Theme</em></a>',
-      '<span class="j3-breadcrumbs-text"><em>More</em></span>',
       '<a class="j3-breadcrumbs-link" href="#forms"><em>Forms</em></a>',
       '<span class="j3-breadcrumbs-current" aria-current="page"><em>J3TimePicker</em></span>',
     ]);
   });
 
-  it("takes selection from selectable or the provider, and passes it to the collapse button", () => {
-    const own = mount(J3Breadcrumbs, { props: { items: deep, selectable: true } });
+  it("takes selection from selectable or the provider", () => {
+    const own = mount(J3Breadcrumbs, { props: { items: linkedTrail, selectable: true } });
     expect(own.get("nav").attributes("data-j3-selectable")).toBe("true");
-    const provided = mount(J3Provider, { props: { selectable: "all" }, slots: { default: () => h(J3Breadcrumbs, { items: deep }) } });
+    const provided = mount(J3Provider, { props: { selectable: "all" }, slots: { default: () => h(J3Breadcrumbs, { items: linkedTrail }) } });
     expect(provided.get("nav").attributes("data-j3-selectable")).toBe("all");
-    expect(provided.get("button").attributes("data-j3-selectable")).toBe("all");
   });
 
-  it("shows only the parent level on a coarse pointer, as v1.38 does, and the trail again on a fine one", async () => {
+  it("shows only the parent level visually on a coarse pointer while keeping the current page, and the full trail again on a fine one", async () => {
     const media = pointer(true);
     const wrapper = mount(J3Breadcrumbs, { props: { items: trail } });
     await nextTick();
-    expect(levels(wrapper)).toEqual(["button:Projects"]);
+    expect(levels(wrapper)).toEqual(["button:Projects", "span[current][sr]:Theme"]);
     const parent = wrapper.get("button");
     expect(parent.attributes()).toEqual({ type: "button", class: "j3-breadcrumbs-parent" });
     expect(wrapper.find(".j3-breadcrumbs-separator").exists()).toBe(false);
@@ -171,17 +194,14 @@ describe("J3Breadcrumbs", () => {
     expect(media.listeners.size).toBe(0);
   });
 
-  it("on a coarse pointer, shows a linked parent as its link, and a collapsed parent as its last hidden level", async () => {
+  it("on a coarse pointer, shows a linked parent as its link and keeps a single-level trail as the current page", async () => {
     pointer(true);
-    const linked = mount(J3Breadcrumbs, { props: { items: deep } });
+    const linked = mount(J3Breadcrumbs, { props: { items: linkedTrail } });
     await nextTick();
-    expect(levels(linked)).toEqual(["a:Forms"]);
+    expect(levels(linked)).toEqual(["a:Forms", "span[current][sr]:J3TimePicker"]);
     expect(linked.get("ol").classes()).toEqual(["j3-breadcrumbs-list"]);
-    const collapsed = mount(J3Breadcrumbs, { props: { items: deep.slice(0, 2).concat({ label: "Here" }) } });
-    await nextTick();
-    expect(levels(collapsed)).toEqual(["a:Inputs"]);
-    await collapsed.get("a").trigger("click");
-    expect(collapsed.emitted("select")).toEqual([[{ label: "Inputs", href: "#i" }]]);
+    await linked.get("a").trigger("click");
+    expect(linked.emitted("select")).toEqual([[linkedTrail[1]]]);
     // A single level is the trail itself.
     const single = mount(J3Breadcrumbs, { props: { items: [{ label: "Home" }] } });
     await nextTick();
@@ -189,7 +209,7 @@ describe("J3Breadcrumbs", () => {
   });
 
   it("renders the whole trail on the server without a window or document, and hydrates without a mismatch on any pointer", async () => {
-    const tree = () => h(J3Breadcrumbs, { items: deep });
+    const tree = () => h(J3Breadcrumbs, { items: linkedTrail });
     vi.stubGlobal("window", undefined);
     vi.stubGlobal("document", undefined);
     let html: string;
@@ -198,9 +218,9 @@ describe("J3Breadcrumbs", () => {
     } finally {
       vi.unstubAllGlobals();
     }
-    expect(html).toMatch(/^<nav class="j3-breadcrumbs" aria-label="Breadcrumb" data-j3-selectable="false"><ol class="j3-breadcrumbs-list j3-breadcrumbs-list--collapsed"><li class="j3-breadcrumbs-item"><a class="j3-breadcrumbs-link" href="#components">Theme<\/a><span class="j3-icon j3-breadcrumbs-separator" [^>]*aria-hidden="true"[^>]*>.*?<\/span><\/li><li class="j3-breadcrumbs-item"><button type="button" class="j3-button j3-button--tertiary j3-button--icon-only j3-breadcrumbs-more" [^>]*aria-label="Show 2 hidden levels"[^>]*>.*<\/button><span class="j3-icon j3-breadcrumbs-separator".*<li class="j3-breadcrumbs-item"><span class="j3-breadcrumbs-current" aria-current="page">J3TimePicker<\/span><\/li><\/ol><\/nav>$/);
-    // No comment for an unset part; the only markers are the collapse button's own slot fragment.
-    expect(html.match(/<!--.*?-->/g)).toEqual(["<!--[-->", "<!--]-->"]);
+    expect(html).toMatch(/^<nav class="j3-breadcrumbs" aria-label="Breadcrumb" data-j3-selectable="false"><ol class="j3-breadcrumbs-list"><li class="j3-breadcrumbs-item"><a class="j3-breadcrumbs-link" href="#components">Theme<\/a><span class="j3-icon j3-breadcrumbs-separator" [^>]*aria-hidden="true"[^>]*>.*?<\/span><\/li><li class="j3-breadcrumbs-item"><a class="j3-breadcrumbs-link" href="#forms">Forms<\/a><span class="j3-icon j3-breadcrumbs-separator" [^>]*aria-hidden="true"[^>]*>.*?<\/span><\/li><li class="j3-breadcrumbs-item"><span class="j3-breadcrumbs-current" aria-current="page">J3TimePicker<\/span><\/li><\/ol><\/nav>$/);
+    // No comment nodes in server-rendered markup.
+    expect(html.match(/<!--.*?-->/g)).toBeNull();
     for (const coarse of [false, true]) {
       pointer(coarse);
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -212,8 +232,9 @@ describe("J3Breadcrumbs", () => {
       expect(host.firstElementChild).toBe(nav);
       expect([...warn.mock.calls, ...error.mock.calls].map(String).filter(text => /hydration|mismatch/i.test(text)), `coarse ${coarse}`).toEqual([]);
       await nextTick();
-      // Once mounted, a coarse pointer shows only the parent.
-      expect(host.querySelectorAll("li")).toHaveLength(coarse ? 1 : 4);
+      // Once mounted, a coarse pointer renders the parent item and the visually-hidden current page.
+      expect(host.querySelectorAll("li")).toHaveLength(coarse ? 2 : 3);
+      expect(host.querySelector('[aria-current="page"]')?.textContent).toBe("J3TimePicker");
       vi.restoreAllMocks();
       host.remove();
     }

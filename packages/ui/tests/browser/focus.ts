@@ -50,10 +50,9 @@ createApp(() => [
     h("div", { class: "j3-skip-link-pressable", style: "position: relative; height: 32px" }, [h(J3SkipLink, { href: "#focus-skip-target" })]),
     h("p", { id: "focus-skip-target", style: "margin: 0" }, "Main content"),
   ]),
-  // One level link and the collapse button: the walk names a stop by its part, so a second link would read as a repeat.
+  // One level link: the walk names a stop by its part, so a second link would read as a repeat.
   box("J3Breadcrumbs", h(J3Breadcrumbs, { items: [
     { label: "Theme", href: "#focus-crumb-theme" },
-    { hidden: [{ label: "Components", href: "#focus-crumb-components" }] },
     { label: "J3TimePicker" },
   ] })),
 ]).use(UI).mount(target);

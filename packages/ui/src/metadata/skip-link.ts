@@ -11,6 +11,10 @@ export interface J3SkipLinkProps {
   selectable?: J3Selectable;
 }
 
+export interface J3SkipLinkEvents {
+  click: [event: MouseEvent];
+}
+
 export const skipLinkDefaults = {
   href: "#main",
   label: "Skip to content",
@@ -24,6 +28,6 @@ export const skipLinkMetadata = {
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {},
-  events: {},
+  events: { click: { payload: ["event: MouseEvent"] } },
   methods: {},
-} satisfies ComponentMetadata<J3SkipLinkProps, Record<never, never>, Record<never, never>>;
+} satisfies ComponentMetadata<J3SkipLinkProps, Record<never, never>, J3SkipLinkEvents>;
