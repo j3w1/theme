@@ -39,6 +39,11 @@ import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
+// C5 components: imports (C5 coordinator).
+import J3PlatformMark from "./components/J3PlatformMark.vue";
+import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
+import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
+import { J3BarcodeError } from "./primitives/barcode";
 // C6 components: imports (C5/C6 coordinator).
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
@@ -83,6 +88,22 @@ export { J3ErrorState };
 export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
+// C5 components: one export statement each, with its types (C5 coordinator).
+export { J3PlatformMark, registerMarks };
+export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
+export { J3BarcodeLabel, J3BarcodeError };
+export type {
+  J3BarcodeErrorCode,
+  J3BarcodeGeometry,
+  J3BarcodeLabelEvents,
+  J3BarcodeLabelKind,
+  J3BarcodeLabelMethods,
+  J3BarcodeLabelProps,
+  J3BarcodeLanguage,
+  J3BarcodeLogoSource,
+  J3BarcodeRenderResult,
+  J3BarcodeSymbology,
+} from "./components/J3BarcodeLabel.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
 export { J3DiffView };
 export type { J3DiffLine, J3DiffLineKind, J3DiffViewProps, J3DiffViewSlots } from "./components/J3DiffView.vue";
@@ -156,6 +177,9 @@ export const components: {
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
+  // C5 components (C5 coordinator).
+  readonly J3PlatformMark: typeof J3PlatformMark;
+  readonly J3BarcodeLabel: typeof J3BarcodeLabel;
   // C6 components (C5/C6 coordinator).
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
@@ -197,12 +221,17 @@ export const components: {
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
+  // C5 components (C5 coordinator).
+  J3PlatformMark,
+  J3BarcodeLabel,
   // C6 components (C5/C6 coordinator).
   J3DiffView,
   J3Terminal,
 };
 
 export function install(app: App, options?: J3Config): void {
+  ensureBrandRenderer((app as App & { _context?: object })._context);
+  installAppMarksStore(app);
   app.directive?.("j3-selectable", vJ3Selectable);
   app.directive?.("j3-scroll", vJ3Scroll);
   if (options) {
@@ -261,6 +290,9 @@ declare module "vue" {
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
+    // C5 components (C5 coordinator).
+    J3PlatformMark: typeof J3PlatformMark;
+    J3BarcodeLabel: typeof J3BarcodeLabel;
     // C6 components (C5/C6 coordinator).
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;

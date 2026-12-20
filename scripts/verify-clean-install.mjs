@@ -79,6 +79,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
+  // C5 components (C5 coordinator).
+  J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
+  J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
   // C6 components (C5/C6 coordinator).
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
@@ -303,6 +306,9 @@ export function verifyTarballContract(tarball) {
       notice,
     );
   }
+  const packedReadme = readTarEntry(tarball, "package/README.md").toString("utf8");
+  assert.match(packedReadme, /Google,\s*CC BY 3\.0/i, "packed README.md must retain the Android CC BY 3.0 attribution");
+  assert.match(packedReadme, /https:\/\/creativecommons\.org\/licenses\/by\/3\.0\//, "packed README.md must link the CC BY 3.0 licence");
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
   const pkg = JSON.parse(pkgRaw);
@@ -513,6 +519,11 @@ export default defineConfig({
       <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
       <J3ErrorState title="Could not load metrics" inline retry closable />
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
+      <!-- C5 components (C5 coordinator). -->
+      <J3PlatformMark platform="aliwangwang" />
+      <J3PlatformMark name="telegram" :size="20" :brand="true" />
+      <J3PlatformMark platform="github" :brand="false" />
+      <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
       <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
@@ -585,6 +596,9 @@ import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
 import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
+// C5 components: one import type statement each (C5 coordinator).
+import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
+import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
 import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
@@ -709,6 +723,22 @@ export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
 export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
 // @ts-expect-error J3WaitState state is a closed list.
 export const badWaitState: J3WaitStateProps = { state: "sleeping" };
+// C5 components: props checks (C5 coordinator).
+export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
+export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
+export const registerMarksCheck: typeof registerMarks = registerMarks;
+// @ts-expect-error J3PlatformMark size is a number.
+export const platformMarkStringSize: J3PlatformMarkProps = { platform: "telegram", size: "16px" };
+export const barcodeKind: J3BarcodeLabelKind = "mark";
+export const barcodeLanguage: J3BarcodeLanguage = "es";
+export const barcodeSymbology: J3BarcodeSymbology = "CODE128";
+export const barcodeProps: J3BarcodeLabelProps = { kind: "barcode", code: "NP00012345A", pattern: /^NP\d+[A-Z]?$/, name: "Taza", category: "陶瓷杯", language: "zh", dpi: 300, selectable: true };
+export type BarcodeErrorCode = J3BarcodeError["code"];
+export type BarcodeMethods = J3BarcodeLabelMethods;
+// @ts-expect-error J3BarcodeLabel supports CODE128 symbology only.
+export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
+// @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
+export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
 // C6 components: props checks (C5/C6 coordinator).
 export const diffKind: J3DiffLineKind = "change";
 export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
@@ -882,8 +912,16 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
     const files = readdirSync(out).filter((file) => /\.m?js$/.test(file));
     assert.equal(files.length, 1, `${name} must build to one chunk, got ${files.join(", ")}`);
     const code = readFileSync(path.join(out, files[0]));
-    assert.doesNotMatch(code.toString("utf8"), /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
-    assert.doesNotMatch(code.toString("utf8"), /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    const codeText = code.toString("utf8");
+    assert.doesNotMatch(codeText, /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
+    assert.doesNotMatch(codeText, /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    if (name === "J3Icon" || name === "J3Cluster") {
+      assert.doesNotMatch(
+        codeText,
+        /M145 74C139 46|M59\.5 91a16\.5|M0 11L36 0L36 96/,
+        `${name} single-import bundle must not pull in shared brand artwork geometry (A40)`,
+      );
+    }
     sizes[name] = gzipSync(code, { level: 9 }).length;
     assertComponentBudget(name, sizes[name], budget);
   }

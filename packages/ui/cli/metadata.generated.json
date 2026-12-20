@@ -21,6 +21,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3BarcodeLabel",
+      "id": "j3barcodelabel",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Button",
       "id": "j3button",
       "import": "@j3w1/ui"
@@ -98,6 +103,11 @@
     {
       "name": "J3Money",
       "id": "j3money",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3PlatformMark",
+      "id": "j3platformmark",
       "import": "@j3w1/ui"
     },
     {
@@ -1120,6 +1130,10 @@
     "j3-badge--info",
     "j3-badge--ok",
     "j3-badge--warn",
+    "j3-barcode-error",
+    "j3-barcode-label",
+    "j3-barcode-label--src",
+    "j3-barcode-meta",
     "j3-button",
     "j3-button--busy",
     "j3-button--danger",
@@ -1262,6 +1276,20 @@
     "j3-money-sym",
     "j3-money-val",
     "j3-money-val--masked",
+    "j3-platform-mark",
+    "j3-platform-mark--brand-1688",
+    "j3-platform-mark--brand-aliwangwang",
+    "j3-platform-mark--brand-facebook",
+    "j3-platform-mark--brand-instagram",
+    "j3-platform-mark--brand-jd",
+    "j3-platform-mark--brand-pinduoduo",
+    "j3-platform-mark--brand-taobao",
+    "j3-platform-mark--brand-telegram",
+    "j3-platform-mark--brand-tmall",
+    "j3-platform-mark--brand-wechat",
+    "j3-platform-mark--brand-whatsapp",
+    "j3-platform-mark--brand-xiaohongshu",
+    "j3-platform-mark--masked",
     "j3-popover",
     "j3-popover-chevron",
     "j3-popover-leave-active",
@@ -1269,6 +1297,7 @@
     "j3-popover-panel",
     "j3-popover-scrim",
     "j3-popover-trigger",
+    "j3-print-label",
     "j3-progress",
     "j3-progress--caption",
     "j3-progress-fill",
