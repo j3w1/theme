@@ -218,6 +218,24 @@ describe("J3Button row look (A18 B1)", () => {
     }
   });
 
+  it("warns in development when an icon-only button has no accessible name, and not when it has one", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const named = (text: unknown) => String(text).includes("J3Button: an icon-only button needs an accessible name");
+    try {
+      mount(J3Button, { props: { icon: "save" } });
+      mount(J3Button, { props: { icon: "save" }, slots: { icon: () => h("svg") } });
+      expect(warn.mock.calls.filter(([text]) => named(text))).toHaveLength(2);
+      warn.mockClear();
+      for (const attrs of [{ "aria-label": "Save" }, { "aria-labelledby": "save-label" }, { title: "Save" }]) {
+        mount(J3Button, { props: { icon: "save" }, attrs });
+      }
+      mount(J3Button, { props: { icon: "save" }, slots: { default: "Save" } });
+      expect(warn.mock.calls.filter(([text]) => named(text))).toEqual([]);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("never marks a row on the server", async () => {
     const html = await renderToString(createSSRApp({ render: () => h(J3Cluster, null, () => [h(J3Button, null, () => "One"), h(J3Button, null, () => "Two")]) }));
     expect(html).not.toContain("data-j3-in-row");

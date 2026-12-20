@@ -146,9 +146,10 @@
 
   .j3-button--tertiary.j3-button--icon-only { color: var(--color-v5-text); }
 
-  /* Pressed with no pointer over it (Space held, or a touch): tertiary and danger take the v5 select fill. The hover
-     rules below come later, so a mouse press keeps the hover look, as in v1.38. */
-  .j3-button:is(.j3-button--tertiary, .j3-button--danger):active:not(:disabled, .j3-button--busy, [data-j3-press-cancelled]) {
+  /* Pressed with no pointer over it (Space held, or a touch): tertiary and danger take the v5 select fill, busy or not,
+     as v1.38 (its pressed fill rule has no busy exclusion). The hover rules below come later, so a mouse press keeps
+     the hover look, as in v1.38. */
+  .j3-button:is(.j3-button--tertiary, .j3-button--danger):active:not(:disabled, [data-j3-press-cancelled]) {
     background-color: var(--color-v5-select);
   }
 
@@ -190,7 +191,8 @@
   .j3-button:disabled > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
 
   /* Busy: the content is hidden at the same width and one 12 px arc turns in the middle. The button keeps its label
-     colour, as v1.38 does (only primary's turns transparent), so the label text is hidden by its fill. */
+     colour, as v1.38 does (only primary's turns transparent), so the label text is hidden by its fill and an element in
+     the label by opacity, as v1.38's busy label rule: both still name the button (visibility would remove the name). */
   .j3-button--busy {
     cursor: progress;
     -webkit-text-fill-color: transparent;
@@ -198,15 +200,16 @@
 
   .j3-button--primary.j3-button--busy { color: transparent; }
 
-  .j3-button--busy > :not(.j3-button-arc) { visibility: hidden; }
+  .j3-button--busy > :not(.j3-button-arc) { opacity: 0; }
 
+  /* The arc is drawn in the button's label colour (v1.38's currentColor), so a tertiary arc follows its label: bright
+     alone, rose in a row and heading on hover, keyboard focus and press there. The other levels set their own. */
   .j3-button > .j3-button-arc {
     position: absolute;
     inset: 0;
     width: var(--v5-size-arc-size);
     height: var(--v5-size-arc-size);
     margin: auto;
-    color: var(--color-v5-bright);
     animation: j3-button-turn var(--v5-motion-busy-turn) linear infinite;
   }
 
@@ -218,27 +221,23 @@
 
   /* Row look (A18 B1): a secondary or tertiary button sharing a line with other controls has a rose label, heading on
      hover and keyboard focus, so a mouse or Space press shows heading through them while a touch press keeps the rose
-     label, as v1.38 (no :active rule); icons in a row take the label colour on every level. */
+     label, as v1.38 (no :active rule); a busy button keeps this look, as v1.38's rules have no busy exclusion; icons in a
+     row take the label colour on every level. */
   .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled) {
     color: var(--color-v5-text);
   }
 
   @media (hover: hover) {
-    .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--busy):hover {
+    .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled):hover {
       color: var(--color-v5-heading);
     }
   }
 
-  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--busy):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
     color: var(--color-v5-heading);
   }
 
   .j3-button[data-j3-in-row] > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
-  .j3-button--tertiary[data-j3-in-row] > .j3-button-arc { color: var(--color-v5-text); }
-
-  @media (hover: hover) {
-    .j3-button--tertiary[data-j3-in-row]:hover > .j3-button-arc { color: var(--color-v5-heading); }
-  }
 
   /* Reduced motion stops the arc rather than shortening its turn, which would make it jitter. */
   @media (prefers-reduced-motion: reduce) {

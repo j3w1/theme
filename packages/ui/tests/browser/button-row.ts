@@ -38,4 +38,11 @@ createApp(() => [
     h(J3Button, { id: "shrinks-stays" }, () => "Stays"),
     state.peer ? h(J3Button, { id: "shrinks-goes" }, () => "Goes") : null,
   ]),
+  // v1.38's Busy row (#examples): the four levels busy in one cluster, so each keeps the row look while busy.
+  h(J3Cluster, { id: "row-busy" }, () => [
+    h(J3Button, { id: "busy-row-primary", variant: "primary", loading: true }, () => "Saving"),
+    h(J3Button, { id: "busy-row-secondary", variant: "secondary", loading: true }, () => "Loading"),
+    h(J3Button, { id: "busy-row-tertiary", variant: "tertiary", loading: true }, () => "Cancelling"),
+    h(J3Button, { id: "busy-row-danger", variant: "danger", loading: true }, () => "Deleting"),
+  ]),
 ]).use(UI).mount(target);

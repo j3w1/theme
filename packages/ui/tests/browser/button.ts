@@ -10,7 +10,8 @@ const count = (id: string) => () => { state.clicks[id] = (state.clicks[id] ?? 0)
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "buttons";
-target.style.cssText = "display: grid; gap: 16px; justify-items: start; padding: 24px";
+// The buttons sit on the v5 canvas surface, painted here, so a contrast check measures against a real colour.
+target.style.cssText = "display: grid; gap: 16px; justify-items: start; padding: 24px; background-color: var(--color-v5-canvas)";
 document.getElementById("app")?.setAttribute("hidden", "");
 createApp(() => [
   h("button", { id: "before", type: "button" }, "Before"),
@@ -22,4 +23,9 @@ createApp(() => [
     h(J3Button, { id: `${level}-loading`, variant: level, loading: state.loading, onClick: count(`${level}-loading`) }, () => "Save changes"),
   ])),
   h("button", { id: "after", type: "button" }, "After"),
+  // Accessible names while busy: a text label and an element label, after the keyboard journey's last stop.
+  h("div", { id: "names", style: "display: grid; gap: 16px; justify-items: start" }, [
+    h(J3Button, { id: "name-text", loading: state.loading }, () => "Save draft"),
+    h(J3Button, { id: "name-span", loading: state.loading }, () => h("span", "Save draft")),
+  ]),
 ]).use(UI).mount(target);

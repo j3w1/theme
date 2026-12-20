@@ -155,7 +155,7 @@ test("J3Button hover and press match v1.38: a mouse press keeps the hover look, 
 test("J3Button keyboard focus draws v1.38's ring: 1 px solid #e53935 at 2 px, a primary at 1 px with its frame cleared; never after a mouse press", verification({
   component: "j3button", category: "keyboard",
   states: ["focus-visible"], variants: ["primary", "secondary", "tertiary", "danger"],
-  note: "Chromium: Tab to each level computes a 1 px solid rgb(229, 57, 53) outline at 2 px (primary 1 px, its frame transparent while the ring shows, as v1.38 theme.css:1512), the frame otherwise unchanged; while Space is held with no pointer the ring stays, outside and clear of the pressed fill (danger and tertiary take the v5 select fill), with at least 3:1 contrast against the surface it is drawn on; Enter activates once without moving the button; a mouse press focuses with no ring; under forced colours the ring of every level is Highlight, not CanvasText. Not Firefox or WebKit; no screen reader claim.",
+  note: "Chromium: Tab to each level computes a 1 px solid rgb(229, 57, 53) outline at 2 px (primary 1 px, its frame transparent while the ring shows, as v1.38 theme.css:1512), the frame otherwise unchanged; while Space is held with no pointer the ring stays, outside and clear of the pressed fill (danger and tertiary take the v5 select fill), with at least 3:1 contrast against the surface it is drawn on (the fixture's painted v5 canvas, required to be opaque); Enter activates once without moving the button; a mouse press focuses with no ring; under forced colours every level keeps a 1 px solid Highlight ring (not CanvasText) on :focus-visible at its own offset (2 px, primary 1 px), and the shipped forced-colours rule that sets Highlight applies to it (Chromium forces a focused outline to Highlight on its own, so the computed colour alone cannot show that rule). Not Firefox or WebKit; no screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const ring = locator => locator.evaluate(el => {
@@ -183,13 +183,17 @@ test("J3Button keyboard focus draws v1.38's ring: 1 px solid #e53935 at 2 px, a 
     const fill = await button.evaluate(el => getComputedStyle(el).backgroundColor);
     expect(fill, `${level} pressed fill`).toBe(V138[level].keyPressed);
     expect(parseFloat(pressed.offset), `${level}: the ring clears the pressed fill`).toBeGreaterThanOrEqual(1);
+    // The fixture paints its own v5 canvas surface, so the ring is compared with a painted colour, never an assumed one.
+    // Opaque means alpha 1: an rgb() value, or rgba() with alpha 1 (a test for a trailing ", 0)" would also skip black).
     const surface = await button.evaluate(el => {
       for (let node = el.parentElement; node; node = node.parentElement) {
         const bg = getComputedStyle(node).backgroundColor;
-        if (bg !== "rgba(0, 0, 0, 0)" && !bg.endsWith(", 0)")) return bg;
+        const alpha = bg.startsWith("rgba(") ? Number(bg.slice(5, -1).split(",")[3]) : 1;
+        if (alpha === 1) return bg;
       }
-      return getComputedStyle(document.documentElement).backgroundColor;
+      return null;
     });
+    expect(surface, `${level}: an opaque surface is painted behind the button`).toBe(C.canvas);
     expect(contrastHex(rgbCssToHex(pressed.color), rgbCssToHex(surface)), `${level} ring contrast on ${surface} while pressed`).toBeGreaterThanOrEqual(3);
     await page.keyboard.up("Space");
     const before = await clicks(page, `${level}-rest`);
@@ -220,6 +224,25 @@ test("J3Button keyboard focus draws v1.38's ring: 1 px solid #e53935 at 2 px, a 
     await focusBefore(page, button);
     await page.keyboard.press("Tab");
     expect((await ring(button)).color, `${level} forced-colours ring`).toBe(highlight);
+    await settled(button);
+    expect(await ring(button), `${level} forced-colours ring`).toEqual({
+      visible: true, style: "solid", width: "1px", color: highlight, offset: V138[level].focus.offset,
+    });
+    // Chromium itself forces a focused element's outline colour to Highlight, so the computed colour cannot show the
+    // kit's own forced-colours rule; read the shipped rule that applies to this focused button instead.
+    const rules = await button.evaluate(el => {
+      const found = [];
+      const walk = (list, forced) => {
+        for (const rule of list) {
+          const inForced = forced || (rule instanceof CSSMediaRule && /forced-colors:\s*active/.test(rule.conditionText));
+          if (rule instanceof CSSStyleRule && inForced && el.matches(rule.selectorText)) found.push(rule.style.getPropertyValue("outline-color"));
+          if (rule.cssRules) walk(rule.cssRules, inForced);
+        }
+      };
+      for (const sheet of document.styleSheets) walk(sheet.cssRules, false);
+      return found;
+    });
+    expect(rules, `${level}: a forced-colours rule draws the focused ring in Highlight`).toContain("highlight");
   }
 });
 
@@ -424,4 +447,99 @@ test("A server-rendered row hydrates without a mismatch and takes the row look i
   const after = await page.locator("#rows-ssr button").evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().toJSON()));
   expect(after).toEqual(await page.evaluate(() => window.rowBefore));
   expect(warnings.filter(text => /hydrat|mismatch/i.test(text))).toEqual([]);
+});
+
+// Busy (loading) under real input, measured on v1.38 with real input: its Busy row (#examples, a cluster, so every
+// button there has the row look) and clones of those buttons standing alone. Each entry is [label colour, fill, top
+// frame, arc colour] and, while keyboard focus shows, the ring offset; mouse is a held mouse button, space a held Space
+// with the pointer away. A busy button keeps its level's look: the row look, the Space fill and the tertiary arc,
+// which is drawn in the label colour.
+const BUSY = {
+  alone: {
+    primary: { rest: [C.none, C.primary, C.active, C.heading], hover: [C.none, C.primary, C.active, C.heading], mouse: [C.none, C.primary, C.active, C.heading], focus: [C.none, C.primary, C.none, C.heading, "1px"], space: [C.none, C.primary, C.none, C.heading, "1px"] },
+    secondary: { rest: [C.bright, C.canvas, C.line, C.active], hover: [C.bright, C.hover, C.line, C.active], mouse: [C.bright, C.hover, C.line, C.active], focus: [C.bright, C.canvas, C.line, C.active, "2px"], space: [C.bright, C.canvas, C.line, C.active, "2px"] },
+    tertiary: { rest: [C.bright, C.none, C.none, C.bright], hover: [C.bright, C.hover, C.none, C.bright], mouse: [C.bright, C.hover, C.none, C.bright], focus: [C.bright, C.none, C.none, C.bright, "2px"], space: [C.bright, C.select, C.none, C.bright, "2px"] },
+    danger: { rest: [C.danger, C.none, C.active, C.danger], hover: [C.danger, C.hover, C.active, C.danger], mouse: [C.danger, C.hover, C.active, C.danger], focus: [C.danger, C.none, C.active, C.danger, "2px"], space: [C.danger, C.select, C.active, C.danger, "2px"] },
+  },
+  row: {
+    primary: { rest: [C.none, C.primary, C.active, C.heading], hover: [C.none, C.primary, C.active, C.heading], mouse: [C.none, C.primary, C.active, C.heading], focus: [C.none, C.primary, C.none, C.heading, "1px"], space: [C.none, C.primary, C.none, C.heading, "1px"] },
+    secondary: { rest: [C.rose, C.canvas, C.line, C.active], hover: [C.heading, C.hover, C.line, C.active], mouse: [C.heading, C.hover, C.line, C.active], focus: [C.heading, C.canvas, C.line, C.active, "2px"], space: [C.heading, C.canvas, C.line, C.active, "2px"] },
+    tertiary: { rest: [C.rose, C.none, C.none, C.rose], hover: [C.heading, C.hover, C.none, C.heading], mouse: [C.heading, C.hover, C.none, C.heading], focus: [C.heading, C.none, C.none, C.heading, "2px"], space: [C.heading, C.select, C.none, C.heading, "2px"] },
+    danger: { rest: [C.danger, C.none, C.active, C.danger], hover: [C.danger, C.hover, C.active, C.danger], mouse: [C.danger, C.hover, C.active, C.danger], focus: [C.danger, C.none, C.active, C.danger, "2px"], space: [C.danger, C.select, C.active, C.danger, "2px"] },
+  },
+};
+const REACHED = { rest: [false, false, false], hover: [true, false, false], mouse: [true, false, true], focus: [false, true, false], space: [false, true, true] };
+
+test("A busy J3Button keeps v1.38's look under hover, a mouse press, keyboard focus and Space, standalone and in a row", verification({
+  component: "j3button", category: "appearance",
+  states: ["loading", "hover", "focus-visible", "pressed"], variants: ["primary", "secondary", "tertiary", "danger", "row", "standalone"],
+  note: "Chromium with real input (pointer move, held mouse button, Tab, Space held with the pointer away) on busy buttons standing alone and in a J3Cluster: label colour, fill, top frame, arc colour and ring match v1.38's values measured the same way (its Busy row and clones of it alone). In a row a busy secondary or tertiary label turns heading on hover, press and keyboard focus; a busy tertiary or danger held with Space takes the v5 select fill; a busy tertiary arc follows its label colour (bright alone, rose in a row, heading there on hover, focus and press); keyboard focus draws the level's ring. Touch presses are not exercised. Not Firefox or WebKit.",
+}), async ({ page }) => {
+  const look = button => button.evaluate(el => {
+    const s = getComputedStyle(el);
+    const arc = el.querySelector(":scope > .j3-button-arc");
+    return {
+      reached: [el.matches(":hover"), el.matches(":focus-visible"), el.matches(":active")],
+      look: [s.color, s.backgroundColor, s.borderTopColor, arc && getComputedStyle(arc).color],
+      ring: s.outlineStyle === "none" ? "none" : `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} ${s.outlineOffset}`,
+    };
+  });
+  const check = async (button, expected, label) => {
+    for (const [how, [color, bg, border, arc, offset]] of Object.entries(expected)) {
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => document.activeElement?.blur());
+      if (how === "hover" || how === "mouse") await button.hover();
+      if (how === "mouse") await page.mouse.down();
+      if (how === "focus" || how === "space") {
+        await focusBefore(page, button);
+        await page.keyboard.press("Tab");
+        await expect(button).toBeFocused();
+      }
+      if (how === "space") await page.keyboard.down("Space");
+      await settled(button);
+      expect(await look(button), `${label} ${how}`).toEqual({
+        reached: REACHED[how], look: [color, bg, border, arc], ring: offset ? `solid 1px ${C.active} ${offset}` : "none",
+      });
+      if (how === "mouse") await page.mouse.up();
+      if (how === "space") await page.keyboard.up("Space");
+    }
+  };
+
+  const root = await fixture(page, { loading: true });
+  for (const level of LEVELS) {
+    const button = root.locator(`#${level}-loading`);
+    await expect(button).not.toHaveAttribute("data-j3-in-row");
+    await check(button, BUSY.alone[level], `${level} busy alone`);
+    expect(await clicks(page, `${level}-loading`), `${level}: a busy button never activates`).toBe(0);
+  }
+
+  const row = await rows(page);
+  for (const level of LEVELS) {
+    const button = row.locator(`#busy-row-${level}`);
+    await expect(button).toHaveAttribute("data-j3-in-row", "");
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await check(button, BUSY.row[level], `${level} busy in a row`);
+  }
+});
+
+test("A busy J3Button keeps its accessible name, with a text label and with an element label", verification({
+  component: "j3button", category: "structure",
+  states: ["loading"], variants: ["secondary", "text-label", "element-label"],
+  note: "Chromium: a busy J3Button whose label is a text node and one whose label is a <span> are each a button named \"Save draft\", both in Playwright's accessible-name computation and in Chromium's own accessibility tree (CDP Accessibility.getPartialAXTree); the element label is hidden as v1.38's .busy .label is, by opacity 0 while it stays visible to the accessibility tree. Not Firefox or WebKit; no screen reader announcement claim.",
+}), async ({ page }) => {
+  const root = await fixture(page, { loading: true });
+  const cdp = await page.context().newCDPSession(page);
+  const { root: documentNode } = await cdp.send("DOM.getDocument", { depth: 0 });
+  for (const id of ["name-text", "name-span"]) {
+    const button = root.locator(`#${id}`);
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await expect(button, `${id}: Playwright's accessible name`).toHaveAccessibleName("Save draft");
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: documentNode.nodeId, selector: `#${id}` });
+    const { nodes } = await cdp.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+    const node = nodes.find(candidate => candidate.role?.value === "button");
+    expect({ role: node?.role?.value, name: node?.name?.value }, `${id}: Chromium's accessibility tree`).toEqual({ role: "button", name: "Save draft" });
+  }
+  const label = root.locator("#name-span > span");
+  await expect(label).toHaveCSS("opacity", "0");
+  await expect(label).toHaveCSS("visibility", "visible");
 });

@@ -35,23 +35,23 @@ const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
 // accidental growth; any later raise needs its reason in the pull request.
 const COMPONENT_GZIP_BUDGET_BYTES = {
   // C0 components.
-  J3Cluster: 3 * 1024, // measured 1979 B
-  J3Grid: 3 * 1024, // measured 2175 B
-  J3Icon: 7 * 1024, // measured 5848 B
-  J3Kbd: 3 * 1024, // measured 1925 B
-  J3Match: 3 * 1024, // measured 2492 B
-  J3Popover: 18 * 1024, // measured 15865 B (#200), +10 % to the next KiB: its default trigger is a J3Button, whose icon prop brings J3Icon's path data and whose row look adds the row observers; in a real app J3Icon's data is shared with J3Icon itself
-  J3Provider: 3 * 1024, // measured 2194 B
-  J3ScrollArea: 9 * 1024, // measured 7886 B
-  J3Stack: 3 * 1024, // measured 1986 B
-  J3Status: 3 * 1024, // measured 2655 B
-  J3Thumbnail: 3 * 1024, // measured 2338 B
-  J3Tooltip: 4 * 1024, // measured 3416 B
-  J3VirtualList: 10 * 1024, // measured 9074 B
+  J3Cluster: 3 * 1024, // measured 2042 B
+  J3Grid: 3 * 1024, // measured 2233 B
+  J3Icon: 7 * 1024, // measured 5915 B
+  J3Kbd: 3 * 1024, // measured 1992 B
+  J3Match: 3 * 1024, // measured 2556 B
+  J3Popover: 18 * 1024, // measured 16018 B (#200), +10 % to the next KiB: its default trigger is a J3Button, whose icon prop brings J3Icon's path data and whose row look adds the row observers; in a real app J3Icon's data is shared with J3Icon itself
+  J3Provider: 3 * 1024, // measured 2261 B
+  J3ScrollArea: 9 * 1024, // measured 7960 B
+  J3Stack: 3 * 1024, // measured 2051 B
+  J3Status: 3 * 1024, // measured 2720 B
+  J3Thumbnail: 3 * 1024, // measured 2403 B
+  J3Tooltip: 4 * 1024, // measured 3486 B
+  J3VirtualList: 10 * 1024, // measured 9140 B
   // C1 components (C1 coordinator).
-  J3Button: 9 * 1024, // measured 7471 B, the row look included
-  J3Field: 3 * 1024, // measured 2503 B
-  J3Fieldset: 3 * 1024, // measured 2043 B
+  J3Button: 9 * 1024, // measured 7647 B, the row look included
+  J3Field: 3 * 1024, // measured 2531 B
+  J3Fieldset: 3 * 1024, // measured 2069 B
   // C2 components (C2 coordinator).
 };
 

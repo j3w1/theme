@@ -9,14 +9,15 @@
 // - With an icon: a secondary button with the download icon, alone, so it shows the standalone look.
 // - Standalone primary: the States card's Default specimen (.state-render, html:5826 justify-self:start and
 //   max-width:100%, layout only, as for J3Thumbnail). The held copies and the anatomy figure (.hold-*) are not compared.
-// - Busy: the four levels and an icon-only secondary in a row, at rest. The arc's turn is one infinite animation;
-//   the tool's screenshot cancels it to its first frame on both sides and the kit stops it under the run's reduced
-//   motion, so the crop compares the arc at its start position and the values compare the root.
+// - Busy: the four levels and an icon-only secondary in a row, at rest, hover, focus and pressed (a busy button keeps
+//   its level's look, its row look and its tertiary arc in the label colour). The arc's turn is one infinite
+//   animation; the tool's screenshot cancels it to its first frame on both sides and the kit stops it under the run's
+//   reduced motion, so the crop compares the arc at its start position and the values compare the root.
 // - Disabled: the four levels and an icon-only secondary in a row, at rest and under the pointer (A18 B2). A disabled
 //   button takes no focus and no press.
 // The page has no enabled icon-only J3Button: its enabled icon-only buttons sit in the code bars (.source-bar
 // .code-actions), whose rules make them 20 px squares, so they are not specimens. The icon-only form is compared busy
-// and disabled. The pressed drive is the tool's held mouse button; Space held is in button.spec.mjs.
+// and disabled. The pressed drive is the tool's held mouse button; Space held, busy or not, is in button.spec.mjs.
 const examples = "#examples .case-example";
 const variants = `${examples} > div.j3-cluster:nth-of-type(1)`;
 const busy = `${examples} > div.j3-cluster:nth-of-type(2)`;
@@ -38,8 +39,14 @@ for (const drive of live) {
 }
 for (const level of levels) {
   add(`busy-${level}`, `Loading, ${level}, in a row`, "rest", `${busy} > .btn.${level}:not(.icon-only)`, `#pb-busy-${level}`);
+  for (const drive of live.slice(1)) {
+    add(`busy-${level}-${drive}`, `Loading, ${inventory[drive]}, ${level}, in a row`, drive, `${busy} > .btn.${level}:not(.icon-only)`, `#pb-busy-${level}`);
+  }
 }
 add("busy-icon-only", "Loading, icon-only secondary, in a row", "rest", `${busy} > .btn.secondary.icon-only`, "#pb-busy-icon");
+for (const drive of live.slice(1)) {
+  add(`busy-icon-only-${drive}`, `Loading, ${inventory[drive]}, icon-only secondary, in a row`, drive, `${busy} > .btn.secondary.icon-only`, "#pb-busy-icon");
+}
 for (const level of levels) {
   for (const drive of ["rest", "hover"]) {
     add(`disabled-${level}-${drive}`, `Disabled${drive === "hover" ? " under the pointer" : ""}, ${level}, in a row`, drive,

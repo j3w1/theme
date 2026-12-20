@@ -1,5 +1,5 @@
 <script lang="ts">
-import { computed, defineComponent, h, ref, type PropType, type VNodeChild } from "vue";
+import { computed, defineComponent, h, onMounted, ref, warn, type PropType, type VNodeChild } from "vue";
 import J3Icon from "./J3Icon.vue";
 import { usePress } from "../primitives/interaction";
 import { useButtonRow } from "../primitives/button-row";
@@ -30,13 +30,18 @@ export default /* @__PURE__ */ defineComponent({
       (this.$el as HTMLButtonElement | null)?.focus();
     },
   },
-  setup(props, { slots, emit }) {
+  setup(props, { slots, emit, attrs }) {
     const button = ref<HTMLButtonElement | null>(null);
     usePress(button);
     const inRow = useButtonRow(button);
     const config = useJ3Config();
     const selectable = computed<J3Selectable>(() => props.selectable ?? config.value.selectable);
     const busy = computed(() => props.loading && !props.disabled);
+    // An icon-only button has no text to name it; development builds say so, as J3Popover does for its trigger.
+    onMounted(() => {
+      const named = ["aria-label", "ariaLabel", "aria-labelledby", "ariaLabelledby", "title"].some(key => attrs[key] != null && attrs[key] !== "");
+      if (!slots.default && !named) warn("J3Button: an icon-only button needs an accessible name. Set aria-label, aria-labelledby or title, or pass a label in the default slot.");
+    });
 
     function onClick(event: MouseEvent): void {
       // A busy button keeps its focus but never acts; a busy submit button does not submit its form.
