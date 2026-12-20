@@ -1,0 +1,223 @@
+<script lang="ts">
+import {
+  Comment,
+  defineComponent,
+  Fragment,
+  h,
+  onUpdated,
+  Text,
+  type PropType,
+  type VNode,
+} from "vue";
+import { useJ3Config, useSelectable, type J3Selectable } from "../config";
+import type { J3StatusState } from "../metadata/display";
+import { textOf } from "../metadata/text";
+import { useRowActions } from "../primitives/row";
+import { linkAttrs } from "../primitives/url";
+import J3Badge from "./J3Badge.vue";
+import J3Button from "./J3Button.vue";
+import J3Status from "./J3Status.vue";
+
+function hasRenderableVNodes(vnodes: readonly VNode[] | undefined): boolean {
+  if (!vnodes?.length) return false;
+  for (const node of vnodes) {
+    if (node == null || node.type === Comment) continue;
+    if (node.type === Text) {
+      if (typeof node.children === "string" && node.children.trim() === "") continue;
+      return true;
+    }
+    if (node.type === Fragment) {
+      if (Array.isArray(node.children) && hasRenderableVNodes(node.children as VNode[])) return true;
+      continue;
+    }
+    return true;
+  }
+  return false;
+}
+
+const moreIcon = () =>
+  h(
+    "svg",
+    {
+      viewBox: "0 0 16 16",
+      width: "16",
+      height: "16",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "2",
+      "stroke-linecap": "round",
+      "aria-hidden": "true",
+      focusable: "false",
+    },
+    [h("path", { d: "M3 8h.1M8 8h.1M13 8h.1" })],
+  );
+
+export default defineComponent({
+  name: "RowCore",
+  props: {
+    kind: { type: String as PropType<"list" | "activity">, required: true },
+    hasActivate: { type: Boolean, default: false },
+    title: { type: String, default: undefined },
+    meta: { type: String, default: undefined },
+    value: { type: [String, Number] as PropType<string | number | undefined>, default: undefined },
+    state: { type: String as PropType<J3StatusState | undefined>, default: undefined },
+    detail: { type: String, default: undefined },
+    time: { type: String, default: undefined },
+    count: { type: Number, default: undefined },
+    unread: { type: Boolean, default: false },
+    active: { type: Boolean, default: false },
+    disabled: { type: Boolean, default: false },
+    interactive: { type: Boolean, default: false },
+    href: { type: String, default: undefined },
+    selectable: { type: [Boolean, String] as PropType<J3Selectable | undefined>, default: undefined },
+  },
+  emits: {
+    select: () => true,
+    activate: (_event: MouseEvent) => true,
+  },
+  setup(props, { attrs, emit, slots }) {
+    const config = useJ3Config();
+    const selectable = useSelectable("content", () => props.selectable);
+    const rowActions = useRowActions();
+    let hadActions = false;
+
+    onUpdated(() => {
+      if (!hadActions && rowActions.expanded.value) rowActions.collapse();
+    });
+
+    function onActionClick(event: MouseEvent): void {
+      if (props.disabled) {
+        event.preventDefault();
+        return;
+      }
+      emit("activate", event);
+      emit("select");
+    }
+
+    return () => {
+      const link = props.href ? linkAttrs(props.href) : null;
+      const actionable = Boolean(props.interactive || link || props.hasActivate);
+      const actionsNodes = slots.actions?.();
+      const hasActions = hasRenderableVNodes(actionsNodes);
+      hadActions = hasActions;
+
+      const phone = rowActions.phone.value;
+      const expanded = hasActions && rowActions.expanded.value;
+      const showMoreToggle = phone && hasActions;
+      const showActions = hasActions && (!phone || expanded);
+
+      const kindClass = props.kind === "activity" ? "j3-activity-row" : "j3-list-row";
+      const cmpName = props.kind === "activity" ? "J3ActivityRow" : "J3ListRow";
+      const actionLabel = props.title || props.meta || "Open item";
+      const moreLabel = `Actions for ${props.title || "row"}`;
+      const formattedValue =
+        props.value === undefined || props.value === ""
+          ? undefined
+          : typeof props.value === "number"
+            ? textOf(props.value, config.value.locale)
+            : props.value;
+      const hasCount = props.count != null && Number.isFinite(props.count) && props.count !== 0;
+
+      const forwardedAria: Record<string, unknown> = {};
+      if (attrs["aria-expanded"] !== undefined) forwardedAria["aria-expanded"] = attrs["aria-expanded"];
+      if (attrs["aria-controls"] !== undefined) forwardedAria["aria-controls"] = attrs["aria-controls"];
+      const actionCurrent = props.active ? (attrs["aria-current"] ?? "true") : attrs["aria-current"];
+
+      const leading = slots.leading
+        ? slots.leading()
+        : props.state
+          ? h(J3Status, { state: props.state })
+          : null;
+
+      const content = h(
+        "div",
+        { class: "j3-row-content", inert: props.disabled ? true : undefined },
+        [
+          slots.default ? slots.default() : h("strong", props.title),
+          slots.meta ? slots.meta() : props.meta ? h("small", props.meta) : null,
+          props.detail ? h("span", props.detail) : null,
+        ],
+      );
+
+      const trailing = slots.trailing
+        ? slots.trailing()
+        : h(
+            "div",
+            { class: "j3-end", inert: props.disabled ? true : undefined },
+            [
+              formattedValue !== undefined ? formattedValue : null,
+              props.time ? h("small", props.time) : null,
+              hasCount ? h(J3Badge, { label: props.count }) : null,
+            ],
+          );
+
+      const action = actionable
+        ? link
+          ? h("a", {
+              class: ["j3-row-action", { "j3-row-action--external": !props.disabled && link.external }],
+              href: props.disabled ? undefined : link.href,
+              target: props.disabled ? undefined : link.target,
+              rel: props.disabled ? undefined : link.rel,
+              role: props.disabled ? "link" : undefined,
+              "aria-disabled": props.disabled ? "true" : undefined,
+              "aria-label": actionLabel,
+              "aria-current": actionCurrent,
+              ...forwardedAria,
+              onClick: onActionClick,
+            })
+          : h("button", {
+              class: "j3-row-action",
+              type: "button",
+              disabled: props.disabled,
+              "aria-label": actionLabel,
+              "aria-current": actionCurrent,
+              ...forwardedAria,
+              onClick: onActionClick,
+            })
+        : null;
+
+      const moreToggle = showMoreToggle
+        ? h(
+            J3Button,
+            {
+              class: "j3-row-more",
+              variant: "tertiary",
+              "aria-label": moreLabel,
+              "aria-expanded": String(expanded),
+              disabled: props.disabled,
+              onClick: rowActions.toggle,
+            },
+            { icon: moreIcon },
+          )
+        : null;
+
+      const actionsEl = showActions
+        ? h("div", { class: "j3-row-actions", inert: props.disabled ? true : undefined }, actionsNodes)
+        : null;
+
+      return h(
+        "div",
+        {
+          class: [
+            "j3-data-row",
+            kindClass,
+            {
+              [`${kindClass}--active`]: props.active,
+              [`${kindClass}--unread`]: props.unread,
+              "j3-row-has-action": actionable,
+            },
+          ],
+          "data-j3-cmp": cmpName,
+          "data-j3-selectable": String(selectable.value),
+          "aria-disabled": props.disabled ? "true" : undefined,
+          "aria-current": props.active && !actionable ? "true" : undefined,
+          onTouchstart: !props.disabled && hasActions ? rowActions.onTouchstart : undefined,
+          onTouchend: !props.disabled && hasActions ? rowActions.onTouchend : undefined,
+          onTouchcancel: rowActions.onTouchcancel,
+        },
+        [leading, content, trailing, action, moreToggle, actionsEl],
+      );
+    };
+  },
+});
+</script>

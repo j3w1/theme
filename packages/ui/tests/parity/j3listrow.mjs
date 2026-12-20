@@ -1,5 +1,9 @@
 // J3ListRow against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C3 row 7: rest, hover (#0d0707 lift), and keyboard focus on the real #example J3ListRow specimen.
+//
+// Ruling (Analyst A47): standalone J3ListRow `selected` (`active`) has no `#j3listrow` specimen in docs-site-v1.38.html
+// (only inside `#j3list`, covered by j3list.mjs). Standalone `selected` (`active`) is verified against the v1.38 CSS
+// cascade in unit tests (packages/ui/tests/lists.test.ts) and Chromium Playwright specs (packages/ui/tests/browser/lists.spec.mjs).
 const v138Row = "#example .usage-spec[data-example=J3ListRow] > .j3-data-row";
 const kitRow = "#parity-listrow";
 

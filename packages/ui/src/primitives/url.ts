@@ -4,7 +4,7 @@
 // network-path //host and \\host, objects, and any control characters.
 
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
-const EDGE = /^[\u0000- ]+|[\u0000- ]+$/g;
+const EDGE_SPACE = /^ +| +$/g;
 const SCHEME = /^([a-z][a-z0-9+.-]*):/i;
 const NETWORK_PATH = /^[\\/]{2}/;
 const HTTP_HOST = /^https?:[\\/]{2}[^\\/?#\s]/i;
@@ -18,8 +18,10 @@ export interface J3LinkAttrs {
 
 export function safeUrl(raw: unknown): string | null {
   if (raw == null || typeof raw === "object") return null;
-  const url = String(raw).replace(EDGE, "");
-  if (!url || CONTROL.test(url)) return null;
+  const text = String(raw);
+  if (CONTROL.test(text)) return null;
+  const url = text.replace(EDGE_SPACE, "");
+  if (!url) return null;
   if (NETWORK_PATH.test(url)) return null;
   const scheme = url.match(SCHEME)?.[1].toLowerCase();
   if (scheme == null) return url;

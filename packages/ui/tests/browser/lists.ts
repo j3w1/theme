@@ -25,6 +25,9 @@ createApp({
     const lastEvent = ref("none");
     const rowActive = ref(false);
     const activityState = ref<"failed" | "ok">("failed");
+    const stringItems = ref(["Alpha", "Beta"]);
+    const leadChecked = ref(false);
+    const selectedPriority = ref("normal");
 
     return () =>
       h(J3Provider, null, () => [
@@ -74,8 +77,16 @@ createApp({
           ),
         ),
 
-        // 2. Empty J3List
+        // 2. Empty J3List and string-array sortable J3List (a2.6)
         h(J3List, { id: "list-empty", items: [], empty: "No profiles yet" }),
+        h(J3List, {
+          id: "list-strings",
+          sortable: true,
+          items: stringItems.value,
+          "onUpdate:items": (next: unknown[]) => {
+            stringItems.value = next as string[];
+          },
+        }),
 
         // 3. Standalone J3ListRow variants (interactive, active, unread, disabled, safe href, refused href, actions)
         h(J3ListRow, {
@@ -151,6 +162,82 @@ createApp({
               ),
           },
         ),
+
+        h(
+          J3ListRow,
+          {
+            id: "row-active-standalone",
+            title: "Selected shipment",
+            meta: "Standalone active specimen",
+            value: "$140",
+            interactive: true,
+            active: true,
+          },
+          {
+            leading: () => h(J3Icon, { name: "file" }),
+          },
+        ),
+        h(
+          J3ListRow,
+          {
+            id: "row-nested-controls",
+            title: "Batch routing",
+            meta: "Leading checkbox label + trailing select",
+            interactive: true,
+            onActivate: () => {
+              lastEvent.value = "nested-controls-row-activate";
+            },
+            onSelect: () => {
+              lastEvent.value = "nested-controls-row-select";
+            },
+          },
+          {
+            leading: () => [
+              h("input", {
+                id: "row-lead-check",
+                type: "checkbox",
+                checked: leadChecked.value,
+                onChange: (ev: Event) => {
+                  leadChecked.value = (ev.target as HTMLInputElement).checked;
+                },
+              }),
+              h("label", { id: "row-lead-label", for: "row-lead-check" }, "Pick"),
+            ],
+            trailing: () =>
+              h(
+                "select",
+                {
+                  id: "row-trailing-select",
+                  "aria-label": "Priority",
+                  value: selectedPriority.value,
+                  onChange: (ev: Event) => {
+                    selectedPriority.value = (ev.target as HTMLSelectElement).value;
+                    lastEvent.value = `select:${selectedPriority.value}`;
+                  },
+                },
+                [
+                  h("option", { value: "normal" }, "Normal"),
+                  h("option", { value: "urgent" }, "Urgent"),
+                ],
+              ),
+          },
+        ),
+        h(J3ListRow, {
+          id: "row-long-wrap",
+          title: "Consolidated_manifest_batch_2026_December_Lima_Callao_Warehouse_Inspection_Record_Without_Breakable_Spaces",
+          meta: "Extended_metadata_identifier_for_narrow_viewport_and_200_percent_text_scaling_verification_check",
+          value: "REF-2026-UNBROKEN-TRAILING-VALUE-99887766554433221100",
+          time: "2026-12-20T16:45:00-LONG-TIMESTAMP-TOKEN",
+          interactive: true,
+        }),
+        h(J3ActivityRow, {
+          id: "activity-long-wrap",
+          title: "Synchronization_job_for_long_activity_title_wrapping_at_narrow_viewport_and_200_percent_scale",
+          meta: "Secondary_activity_metadata_line_without_spaces_for_reflow_verification",
+          time: "2026-12-20T16:45:00-UNBROKEN-ACTIVITY-TIME",
+          state: "working",
+          unread: true,
+        }),
 
         // 4. J3ActivityRow variants (failed + Retry, unread, hoverable, disabled)
         h(

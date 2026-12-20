@@ -3,8 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, nextTick } from "vue";
-import { describe, expect, it } from "vitest";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { describe, expect, it, vi } from "vitest";
 import UI, { J3ActivityRow, J3Button, J3Icon, J3List, J3ListRow, J3Provider } from "../src/index";
 import { isExternal, linkAttrs, safeUrl } from "../src/primitives/url";
 
@@ -65,6 +65,21 @@ describe("URL safety helper (F01)", () => {
       "mailto:",
       "https://example.com/\nnewline",
       "/path/\u007fdel",
+      // a2.10: edge C0/C1 control characters on otherwise benign paths must be rejected BEFORE space trimming
+      "/orders\0",
+      "\0/orders",
+      "/orders\t",
+      "\t/orders",
+      "/orders\n",
+      "\n/orders",
+      "/orders\r",
+      "\r/orders",
+      "/orders\u000b",
+      "/orders\u000c",
+      "/orders\u001f",
+      "\u001f/orders",
+      "/orders\u007f",
+      "/orders\u0085",
     ];
     for (const raw of refused) {
       expect(safeUrl(raw), `safeUrl(${JSON.stringify(raw)})`).toBeNull();
@@ -171,18 +186,29 @@ describe("J3ListRow", () => {
     }
   });
 
-  it("marks unread and active states and blocks activate/select/navigation when disabled", async () => {
+  it("marks unread and active states (including aria-current) and blocks activate/select/navigation when disabled without making root inert", async () => {
     const active = mount(J3ListRow, {
       props: { title: "Default", active: true, unread: true, interactive: true },
     });
     expect(active.classes()).toContain("j3-list-row--active");
     expect(active.classes()).toContain("j3-list-row--unread");
+    expect(active.get("button.j3-row-action").attributes("aria-current")).toBe("true");
+    expect(active.attributes("aria-current")).toBeUndefined();
+
+    const activeStatic = mount(J3ListRow, {
+      props: { title: "Static active", active: true },
+    });
+    expect(activeStatic.attributes("aria-current")).toBe("true");
 
     const disabledBtn = mount(J3ListRow, {
       props: { title: "Locked", interactive: true, disabled: true },
+      slots: { actions: () => h(J3Button, null, () => "Inspect") },
     });
     expect(disabledBtn.attributes("aria-disabled")).toBe("true");
-    expect(disabledBtn.attributes("inert")).toBeDefined();
+    // a2.11: disabled root must remain hit-testable (not inert) so cursor: not-allowed applies
+    expect(disabledBtn.attributes("inert")).toBeUndefined();
+    expect(disabledBtn.get(".j3-row-content").attributes("inert")).toBeDefined();
+    expect(disabledBtn.get(".j3-row-actions").attributes("inert")).toBeDefined();
     const btn = disabledBtn.get("button.j3-row-action");
     expect(btn.attributes("disabled")).toBeDefined();
     await btn.trigger("click");
@@ -192,6 +218,7 @@ describe("J3ListRow", () => {
     const disabledLink = mount(J3ListRow, {
       props: { title: "Locked link", href: "https://example.com", disabled: true },
     });
+    expect(disabledLink.attributes("inert")).toBeUndefined();
     const anchor = disabledLink.get("a.j3-row-action");
     expect(anchor.attributes("href")).toBeUndefined();
     expect(anchor.attributes("target")).toBeUndefined();
@@ -200,6 +227,139 @@ describe("J3ListRow", () => {
     await anchor.trigger("click");
     expect(disabledLink.emitted("activate")).toBeUndefined();
     expect(disabledLink.emitted("select")).toBeUndefined();
+  });
+
+  it("reacts to dynamic onActivate and #actions add/remove on both J3ListRow and J3ActivityRow (a2.4, a2.5)", async () => {
+    const origMatchMedia = window.matchMedia;
+    const listeners = new Set<() => void>();
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+    })) as unknown as typeof window.matchMedia;
+
+    try {
+      for (const RowCmp of [J3ListRow, J3ActivityRow]) {
+        const hasActivate = ref(false);
+        const hasActions = ref(false);
+        const activated = ref(0);
+
+        const Host = defineComponent({
+          setup() {
+            return () =>
+              h(
+                RowCmp,
+                {
+                  title: "Dynamic row",
+                  ...(hasActivate.value ? { onActivate: () => { activated.value += 1; } } : {}),
+                },
+                hasActions.value
+                  ? { actions: () => h(J3Button, { class: "j3-test-act" }, () => "Act") }
+                  : {},
+              );
+          },
+        });
+
+        const wrapper = mount(Host);
+        await nextTick();
+        expect(wrapper.find(".j3-row-action").exists()).toBe(false);
+        expect(wrapper.find(".j3-row-more").exists()).toBe(false);
+        expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+        // Dynamically add onActivate listener
+        hasActivate.value = true;
+        await nextTick();
+        expect(wrapper.find("button.j3-row-action").exists()).toBe(true);
+        await wrapper.get("button.j3-row-action").trigger("click");
+        expect(activated.value).toBe(1);
+
+        // Dynamically remove onActivate listener
+        hasActivate.value = false;
+        await nextTick();
+        expect(wrapper.find(".j3-row-action").exists()).toBe(false);
+
+        // Dynamically add #actions on coarse pointer -> toggle appears, actions collapsed
+        hasActions.value = true;
+        await nextTick();
+        expect(wrapper.find(".j3-row-more").exists()).toBe(true);
+        expect(wrapper.get(".j3-row-more").attributes("aria-expanded")).toBe("false");
+        expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+        // Expand actions
+        await wrapper.get(".j3-row-more").trigger("click");
+        expect(wrapper.get(".j3-row-more").attributes("aria-expanded")).toBe("true");
+        expect(wrapper.find(".j3-row-actions").exists()).toBe(true);
+
+        // Remove expanded #actions -> hides both toggle and wrapper, and collapses state
+        hasActions.value = false;
+        await nextTick();
+        expect(wrapper.find(".j3-row-more").exists()).toBe(false);
+        expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+        // Re-adding #actions starts collapsed
+        hasActions.value = true;
+        await nextTick();
+        expect(wrapper.find(".j3-row-more").exists()).toBe(true);
+        expect(wrapper.get(".j3-row-more").attributes("aria-expanded")).toBe("false");
+        expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+        wrapper.unmount();
+      }
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
+
+  it("tracks initiating touch identifier and cancels swipe on multi-touch or touchcancel (a2.17)", async () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+
+    try {
+      const wrapper = mount(J3ListRow, {
+        props: { title: "Swipe row" },
+        slots: { actions: () => h(J3Button, null, () => "Archive") },
+      });
+      await nextTick();
+      expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+      const makeTouch = (identifier: number, clientX: number, clientY = 10) => ({ identifier, clientX, clientY });
+
+      // Multi-touch (second finger lands) cancels swipe
+      await wrapper.trigger("touchstart", { touches: [makeTouch(1, 200)] });
+      await wrapper.trigger("touchstart", { touches: [makeTouch(1, 200), makeTouch(2, 240)] });
+      await wrapper.trigger("touchend", { touches: [makeTouch(2, 240)], changedTouches: [makeTouch(1, 100)] });
+      expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+      // touchcancel clears gesture state so subsequent touchend does not expand
+      await wrapper.trigger("touchstart", { touches: [makeTouch(3, 200)] });
+      await wrapper.trigger("touchcancel");
+      await wrapper.trigger("touchend", { touches: [], changedTouches: [makeTouch(3, 100)] });
+      expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+      // Mismatched touch identifier in touchend is ignored
+      await wrapper.trigger("touchstart", { touches: [makeTouch(4, 200)] });
+      await wrapper.trigger("touchend", { touches: [], changedTouches: [makeTouch(99, 100)] });
+      expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+      // Valid single-finger swipe left expands, swipe right collapses
+      await wrapper.trigger("touchstart", { touches: [makeTouch(5, 200)] });
+      await wrapper.trigger("touchend", { touches: [], changedTouches: [makeTouch(5, 120)] });
+      expect(wrapper.find(".j3-row-actions").exists()).toBe(true);
+
+      await wrapper.trigger("touchstart", { touches: [makeTouch(6, 120)] });
+      await wrapper.trigger("touchend", { touches: [], changedTouches: [makeTouch(6, 200)] });
+      expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+
+      wrapper.unmount();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
   });
 });
 
@@ -353,6 +513,143 @@ describe("J3List", () => {
 
     wrapper.unmount();
   });
+
+  it("preserves focus on moved item grip after ArrowDown/ArrowUp even for index-keyed string arrays (a2.6)", async () => {
+    const list = ref(["Alpha", "Beta"]);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(J3List, {
+            items: list.value,
+            sortable: true,
+            "onUpdate:items": (next: unknown[]) => {
+              list.value = next as string[];
+            },
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const firstGrip = wrapper.findAll("button.j3-sort-grip")[0].element as HTMLElement;
+    firstGrip.focus();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Move Alpha");
+
+    await wrapper.findAll("button.j3-sort-grip")[0].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(list.value).toEqual(["Beta", "Alpha"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Move Alpha");
+
+    // ArrowUp without manual refocus moves Alpha back to index 0 and keeps focus on Move Alpha
+    await wrapper.findAll("button.j3-sort-grip")[1].trigger("keydown", { key: "ArrowUp" });
+    await nextTick();
+    expect(list.value).toEqual(["Alpha", "Beta"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Move Alpha");
+
+    wrapper.unmount();
+  });
+
+  it("ignores secondary overlapping pointer drag and validates current item bounds on mid-drag removal (a2.7)", async () => {
+    const liveItems = ref([
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+      { id: "c", label: "Gamma" },
+    ]);
+    const reorders: Array<{ from: number; to: number; items: unknown[] }> = [];
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(J3List, {
+            items: liveItems.value,
+            sortable: true,
+            onReorder: (payload: { from: number; to: number; items: unknown[] }) => {
+              reorders.push(payload);
+            },
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const stubRects = () => {
+      wrapper.findAll(".j3-sort-row").forEach((row, idx) => {
+        row.element.getBoundingClientRect = () => ({
+          top: idx * 30,
+          bottom: (idx + 1) * 30,
+          left: 0,
+          right: 300,
+          width: 300,
+          height: 30,
+          x: 0,
+          y: idx * 30,
+          toJSON: () => ({}),
+        });
+      });
+    };
+    const stubCapture = (el: HTMLElement) => {
+      const held = new Set<number>();
+      el.setPointerCapture = (id: number) => { held.add(id); };
+      el.hasPointerCapture = (id: number) => held.has(id);
+      el.releasePointerCapture = (id: number) => { held.delete(id); };
+    };
+
+    stubRects();
+    const grips = wrapper.findAll("button.j3-sort-grip").map((g) => g.element as HTMLElement);
+    grips.forEach(stubCapture);
+
+    // 1. Overlapping second pointer is ignored while pointer 1 owns the drag
+    grips[0].dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientY: 10, bubbles: true }));
+    grips[0].dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, clientY: 45, bubbles: true }));
+    grips[2].dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 2, clientY: 75, bubbles: true }));
+    grips[2].dispatchEvent(new PointerEvent("pointermove", { pointerId: 2, clientY: 5, bubbles: true }));
+    grips[2].dispatchEvent(new PointerEvent("pointerup", { pointerId: 2, clientY: 5, bubbles: true }));
+    await nextTick();
+    expect(reorders).toHaveLength(0);
+
+    // Pointer 1 commits cleanly (0 -> 1)
+    grips[0].dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, clientY: 45, bubbles: true }));
+    await nextTick();
+    expect(reorders).toHaveLength(1);
+    expect(reorders[0].from).toBe(0);
+    expect(reorders[0].to).toBe(1);
+
+    // 2. Removing dragged item mid-drag (sourceIndex >= current.length) never emits undefined
+    grips[2].dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 3, clientY: 75, bubbles: true }));
+    grips[2].dispatchEvent(new PointerEvent("pointermove", { pointerId: 3, clientY: 10, bubbles: true }));
+    liveItems.value = liveItems.value.slice(0, 2);
+    await nextTick();
+    grips[2].dispatchEvent(new PointerEvent("pointerup", { pointerId: 3, clientY: 10, bubbles: true }));
+    await nextTick();
+    expect(reorders).toHaveLength(1);
+
+    // 3. Removing tail item so targetIndex >= current.length never emits out-of-bounds reorder
+    liveItems.value = [
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+      { id: "c", label: "Gamma" },
+    ];
+    await nextTick();
+    stubRects();
+    const freshGrips = wrapper.findAll("button.j3-sort-grip").map((g) => g.element as HTMLElement);
+    freshGrips.forEach(stubCapture);
+    freshGrips[0].dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 4, clientY: 10, bubbles: true }));
+    freshGrips[0].dispatchEvent(new PointerEvent("pointermove", { pointerId: 4, clientY: 75, bubbles: true }));
+    liveItems.value = liveItems.value.slice(0, 2);
+    await nextTick();
+    freshGrips[0].dispatchEvent(new PointerEvent("pointerup", { pointerId: 4, clientY: 75, bubbles: true }));
+    await nextTick();
+    expect(reorders).toHaveLength(1);
+
+    wrapper.unmount();
+  });
+
+  it("forwards explicit selectable prop to default-rendered child J3ListRow instances (a2.8)", () => {
+    const off = mount(J3List, { props: { items: ["Alpha", "Beta"], selectable: false } });
+    expect(off.attributes("data-j3-selectable")).toBe("false");
+    for (const row of off.findAll('[data-j3-cmp="J3ListRow"]')) {
+      expect(row.attributes("data-j3-selectable")).toBe("false");
+    }
+
+    const all = mount(J3List, { props: { items: ["Alpha"], selectable: "all" } });
+    expect(all.attributes("data-j3-selectable")).toBe("all");
+    expect(all.get('[data-j3-cmp="J3ListRow"]').attributes("data-j3-selectable")).toBe("all");
+  });
 });
 
 describe("SSR, hydration, and CSS token contract", () => {
@@ -404,5 +701,14 @@ describe("SSR, hydration, and CSS token contract", () => {
     expect(slice).not.toMatch(/line-height\s*:\s*[^;]*\dpx/i);
     // Disabled hover guard (A31)
     expect(slice).toMatch(/:not\(\[aria-disabled="true"\]\)/);
+    // a2.12: forced-colors active maps active rows to Highlight / HighlightText
+    expect(slice).toMatch(/@media\s*\(forced-colors:\s*active\)[\s\S]*background-color:\s*Highlight[\s\S]*color:\s*HighlightText/);
+    // a2.13: standalone prefers-reduced-motion: reduce + provider motion="reduce" without var(--
+    expect(slice).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.j3-data-row/);
+    const providerReduce = slice.match(/:where\(\.j3-provider\[data-j3-motion="reduce"\]\)[^{]*\{[^}]*\}/);
+    expect(providerReduce).not.toBeNull();
+    expect(providerReduce![0]).not.toContain("var(--");
+    // a2.14: select and label elevated above .j3-row-action overlay
+    expect(slice).toMatch(/:is\([^)]*\bselect\b[^)]*\blabel\b[^)]*\):not\(\.j3-row-action\)/);
   });
 });

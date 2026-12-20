@@ -39,6 +39,7 @@ Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom
 ## Focus ring
 
 - The row action overlay (when interactive, href, or activate is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The mobile actions toggle (coarse pointer, when actions slot is set): J3Button's ring.
 
 ## API
 

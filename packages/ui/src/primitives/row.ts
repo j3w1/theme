@@ -82,20 +82,26 @@ export interface J3RowActionsController {
   expanded: Ref<boolean>;
   onTouchstart: (event: TouchEvent) => void;
   onTouchend: (event: TouchEvent) => void;
+  onTouchcancel: () => void;
   toggle: () => void;
+  collapse: () => void;
 }
 
 /** SSR-safe coarse-pointer row-actions swipe & toggle controller (v1.38 mobile.js useRowActions). */
 export function useRowActions(): J3RowActionsController {
   const phone = ref(false);
   const expanded = ref(false);
+  let touchId: number | null = null;
   let startX = 0;
   let startY = 0;
   let media: MediaQueryList | null = null;
 
   const refresh = (): void => {
     phone.value = Boolean(media?.matches);
-    if (!phone.value) expanded.value = false;
+    if (!phone.value) {
+      expanded.value = false;
+      touchId = null;
+    }
   };
 
   onMounted(() => {
@@ -110,14 +116,32 @@ export function useRowActions(): J3RowActionsController {
   });
 
   const onTouchstart = (event: TouchEvent): void => {
-    if (!phone.value || event.touches.length !== 1) return;
-    startX = event.touches[0].clientX;
-    startY = event.touches[0].clientY;
+    if (!phone.value || event.touches.length !== 1) {
+      touchId = null;
+      return;
+    }
+    const finger = event.touches[0];
+    touchId = finger.identifier;
+    startX = finger.clientX;
+    startY = finger.clientY;
+  };
+
+  const onTouchcancel = (): void => {
+    touchId = null;
   };
 
   const onTouchend = (event: TouchEvent): void => {
-    if (!phone.value || !event.changedTouches.length) return;
-    const finger = event.changedTouches[0];
+    if (!phone.value || touchId === null) return;
+    let finger: Touch | null = null;
+    for (let i = 0; i < event.changedTouches.length; i += 1) {
+      if (event.changedTouches[i].identifier === touchId) {
+        finger = event.changedTouches[i];
+        break;
+      }
+    }
+    if (!finger) return;
+    touchId = null;
+    if (event.touches.length > 0) return;
     const dx = finger.clientX - startX;
     const dy = finger.clientY - startY;
     const target = event.target as HTMLElement | null;
@@ -138,7 +162,11 @@ export function useRowActions(): J3RowActionsController {
     expanded.value = !expanded.value;
   };
 
-  return { phone, expanded, onTouchstart, onTouchend, toggle };
+  const collapse = (): void => {
+    expanded.value = false;
+  };
+
+  return { phone, expanded, onTouchstart, onTouchend, onTouchcancel, toggle, collapse };
 }
 
 /** Extracts display label from a list item (v1.38 parts.js label). */

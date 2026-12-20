@@ -72,7 +72,7 @@ test(
     const onlyRow = root.locator("#list-item-high-contrast");
     await expect(onlyRow.locator(".j3-row-content > strong")).toHaveCSS("color", V138.text);
 
-    // Disabled row (print): 38% opacity, 1px disabled-border, cursor not-allowed, NEVER lifts on hover (A31)
+    // Disabled row (print): 38% opacity, 1px disabled-border, cursor not-allowed, hit-testable, NEVER lifts on hover (A31, a2.11)
     const disabledRow = root.locator("#list-item-print");
     expect(await styleOf(disabledRow, ["background-color", "opacity", "cursor", "border-top-width", "border-top-color"])).toEqual({
       "background-color": V138.transparent,
@@ -82,8 +82,15 @@ test(
       "border-top-color": V138.disabledBorder,
     });
     const box = await disabledRow.boundingBox();
+    const listDisabledHit = await page.evaluate(({ x, y }) => {
+      const el = document.elementFromPoint(x, y);
+      return { id: el?.id ?? null, cursor: el ? getComputedStyle(el).cursor : null };
+    }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+    expect(listDisabledHit).toEqual({ id: "list-item-print", cursor: "not-allowed" });
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(disabledRow).toHaveCSS("background-color", V138.transparent);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(root.locator("#lists-event")).toHaveText("none");
 
     // Empty list
     await expect(root.locator("#list-empty .j3-list-empty")).toHaveText("No profiles yet");
@@ -120,15 +127,26 @@ test(
     await page.keyboard.press("ArrowUp");
     await expect(root.locator("#lists-order")).toHaveText("default,extended,high-contrast,print");
 
-    // ArrowDown moves default from 0 to 1
+    // ArrowDown moves default from 0 to 1 and keeps focus on Move default without manual refocus (a2.6)
     await page.keyboard.press("ArrowDown");
     await expect(root.locator("#lists-order")).toHaveText("extended,default,high-contrast,print");
     await expect(root.locator("#lists-event")).toHaveText("reorder:0->1");
+    await expect(grips.nth(1)).toBeFocused();
+    await expect(grips.nth(1)).toHaveAttribute("aria-label", "Move default");
 
-    // ArrowUp moves it back to 0
-    await grips.nth(1).focus();
+    // ArrowUp moves it back to 0 without manual refocus
     await page.keyboard.press("ArrowUp");
     await expect(root.locator("#lists-order")).toHaveText("default,extended,high-contrast,print");
+    await expect(grips.first()).toBeFocused();
+    await expect(grips.first()).toHaveAttribute("aria-label", "Move default");
+
+    // Index-keyed string array ['Alpha', 'Beta'] also preserves focus on 'Move Alpha' (a2.6)
+    const strGrips = root.locator("#list-strings .j3-sort-grip");
+    await strGrips.first().focus();
+    await expect(strGrips.first()).toHaveAttribute("aria-label", "Move Alpha");
+    await page.keyboard.press("ArrowDown");
+    await expect(strGrips.nth(1)).toBeFocused();
+    await expect(strGrips.nth(1)).toHaveAttribute("aria-label", "Move Alpha");
   },
 );
 
@@ -171,14 +189,39 @@ test(
       "outline-offset": "2px",
     });
 
-    // Disabled standalone J3ListRow NEVER lifts on hover (A31)
+    // Standalone active (selected) J3ListRow matches v1.38 cascade + aria-current (a2.3, a2.12)
+    const standaloneActive = root.locator("#row-active-standalone");
+    expect(await styleOf(standaloneActive, ["background-color", "color", "font-weight"])).toEqual({
+      "background-color": V138.hover,
+      color: V138.heading,
+      "font-weight": "700",
+    });
+    await expect(standaloneActive.locator(".j3-row-content > small")).toHaveCSS("color", V138.text);
+    await expect(standaloneActive.locator(":scope > .j3-icon")).toHaveCSS("color", V138.bright);
+    await expect(standaloneActive.locator(".j3-row-action")).toHaveAttribute("aria-current", "true");
+
+    // Disabled standalone J3ListRow is hit-testable with cursor not-allowed and NEVER lifts or emits (A31, a2.11)
     const disabledRow = root.locator("#row-disabled");
     await expect(disabledRow).toHaveCSS("opacity", "0.38");
     await expect(disabledRow).toHaveCSS("cursor", "not-allowed");
     await expect(disabledRow).toHaveCSS("border-top-color", V138.disabledBorder);
     const dBox = await disabledRow.boundingBox();
+    const rowDisabledHit = await page.evaluate(({ x, y }) => {
+      const el = document.elementFromPoint(x, y);
+      return { id: el?.id ?? null, cursor: el ? getComputedStyle(el).cursor : null };
+    }, { x: dBox.x + dBox.width / 2, y: dBox.y + dBox.height / 2 });
+    expect(rowDisabledHit).toEqual({ id: "row-disabled", cursor: "not-allowed" });
     await page.mouse.move(dBox.x + dBox.width / 2, dBox.y + dBox.height / 2);
     await expect(disabledRow).toHaveCSS("background-color", V138.transparent);
+    await page.mouse.click(dBox.x + dBox.width / 2, dBox.y + dBox.height / 2);
+    await expect(root.locator("#lists-event")).not.toHaveText("disabled-activated");
+
+    // Nested <label> for leading checkbox and <select> stay above .j3-row-action without triggering row activate/select (a2.14)
+    await root.locator("#row-lead-label").click();
+    await expect(root.locator("#row-lead-check")).toBeChecked();
+    await expect(root.locator("#lists-event")).toHaveText("none");
+    await root.locator("#row-trailing-select").selectOption("urgent");
+    await expect(root.locator("#lists-event")).toHaveText("select:urgent");
 
     // Safe vs refused href
     const safeLink = root.locator("#row-link-safe a.j3-row-action");
@@ -219,8 +262,15 @@ test(
     await expect(activityDisabled).toHaveCSS("opacity", "0.38");
     await expect(activityDisabled).toHaveCSS("cursor", "not-allowed");
     const adBox = await activityDisabled.boundingBox();
+    const activityDisabledHit = await page.evaluate(({ x, y }) => {
+      const el = document.elementFromPoint(x, y);
+      return { id: el?.id ?? null, cursor: el ? getComputedStyle(el).cursor : null };
+    }, { x: adBox.x + adBox.width / 2, y: adBox.y + adBox.height / 2 });
+    expect(activityDisabledHit).toEqual({ id: "activity-disabled", cursor: "not-allowed" });
     await page.mouse.move(adBox.x + adBox.width / 2, adBox.y + adBox.height / 2);
     await expect(activityDisabled).toHaveCSS("background-color", V138.transparent);
+    await page.mouse.click(adBox.x + adBox.width / 2, adBox.y + adBox.height / 2);
+    await expect(root.locator("#lists-event")).not.toHaveText("activity-disabled-activate");
   },
 );
 
@@ -249,12 +299,45 @@ test(
     await expect(page.locator("#ssr-list-row")).toHaveClass(/j3-list-row--active/);
     expect(errors).toEqual([]);
 
-    // Zero horizontal overflow at 1440 px and 412 px on main fixture
+    // Zero horizontal overflow at 1440 px, 412 px, and 412 px at 200% text scale with long unbroken titles/meta/trailing values (a2.15)
     for (const width of [1440, 412]) {
       await page.setViewportSize({ width, height: 900 });
       await fixture(page);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
+    }
+
+    // 412 px at 200% text scale: long unbroken titles, meta, and trailing values wrap cleanly with zero overflow or clipping
+    await page.setViewportSize({ width: 412, height: 900 });
+    await fixture(page);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "32px";
+    });
+    const scaled = await page.evaluate(() => {
+      const docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      const rows = ["#row-long-wrap", "#activity-long-wrap"].map((sel) => {
+        const el = document.querySelector(sel);
+        const strong = el.querySelector(".j3-row-content > strong");
+        const end = el.querySelector(".j3-end");
+        const rRect = el.getBoundingClientRect();
+        const sRect = strong.getBoundingClientRect();
+        const eRect = end.getBoundingClientRect();
+        return {
+          sel,
+          rowOverflow: el.scrollWidth - el.clientWidth,
+          strongClipped: strong.scrollWidth > strong.clientWidth + 1,
+          strongWraps: sRect.height > parseFloat(getComputedStyle(strong).lineHeight) * 1.5,
+          endWithinRow: eRect.right <= rRect.right + 1,
+        };
+      });
+      return { docOverflow, rows };
+    });
+    expect(scaled.docOverflow, "horizontal overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
+    for (const r of scaled.rows) {
+      expect(r.rowOverflow, `${r.sel} overflow at 200%`).toBeLessThanOrEqual(0);
+      expect(r.strongClipped, `${r.sel} strong must wrap rather than clip`).toBe(false);
+      expect(r.strongWraps, `${r.sel} strong must wrap across multiple lines`).toBe(true);
+      expect(r.endWithinRow, `${r.sel} trailing end must stay inside row`).toBe(true);
     }
   },
 );

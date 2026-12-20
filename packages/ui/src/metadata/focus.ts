@@ -22,6 +22,8 @@ export interface J3FocusPart {
   /** The part's selector inside the component's root element, for the check. */
   selector: string;
   ring: J3FocusRing;
+  /** Rendered only on coarse pointers (pointer: coarse). */
+  coarse?: true;
 }
 
 export const focusRings = {
@@ -89,9 +91,11 @@ export const focusRings = {
   ],
   J3ListRow: [
     { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
   ],
   J3ActivityRow: [
     { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
