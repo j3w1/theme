@@ -66,7 +66,8 @@ export function formatTextReport(report) {
         : "";
     lines.push(`${result.ok ? "PASS" : "FAIL"} ${label}${warningSuffix}`);
     for (const err of result.errors) {
-      lines.push(`  - [${err.rule}] ${err.file}: ${err.message}`);
+      const location = Number.isInteger(err.line) && err.line >= 1 ? `${err.file}:${err.line}` : err.file;
+      lines.push(`  - [${err.rule}] ${location}: ${err.message}`);
     }
     if (result.check === "docs-lint" && result.inheritedD1Warnings.length > 0) {
       for (const warn of result.inheritedD1Warnings) {

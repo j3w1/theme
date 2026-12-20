@@ -894,6 +894,19 @@ test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warning
     const parsedPartial = JSON.parse(stdout);
     assert.equal(parsedPartial.ok, false);
     assert.ok(parsedPartial.errorCount > 100);
+    // Every diagnostic returned by the CLI across all three checks must carry a 1-based integer line (a6.4)
+    for (const checkResult of [
+      parsedPartial.checks.agentDrift,
+      parsedPartial.checks.docsLint,
+      parsedPartial.checks.anchors,
+    ]) {
+      for (const err of checkResult.errors) {
+        assert.ok(
+          Number.isInteger(err.line) && err.line >= 1,
+          `expected 1-based integer line on ${checkResult.check} diagnostic, got: ${JSON.stringify(err)}`,
+        );
+      }
+    }
   }
 
   // Duplicate explicit heading ID in Markdown twin must return a file-scoped diagnostic with valid --json output (a5.5)
@@ -934,6 +947,313 @@ test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warning
     assert.notEqual(res.status, 0, `expected non-zero exit for malformed args: ${badArgs.join(" ")}`);
     assert.equal(res.stdout, "", `malformed args must not write stdout: ${badArgs.join(" ")}`);
     assert.match(res.stderr, expectedPattern, `expected stderr diagnostic for malformed args: ${badArgs.join(" ")}`);
+  }
+});
+
+test("A52 regressions (a6.1-a6.5): whole-body D1 Markdown context, fenced 5-line llms-full header, @property colour syntax, exact diagnostic lines, and missing D1 source handling", async (t) => {
+  const { checkAgentDrift, checkAnchors, checkDocsLint, emitAgentFiles } = await import("../site/lib/agent-files.mjs");
+  const baseComponentsExport = await readJson("exports/ui/components.json");
+
+  // a6.1: Whole-body D1 Markdown rendering preserves wrapped phrases, Vue code fences, and duplicate heading IDs
+  // across BOTH component twins and llms-full.txt produced by emitAgentFiles.
+  {
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-a6-1-d1-context-"));
+    t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+    const fixtureDist = path.join(scratch, "dist");
+    const d1Dir = path.join(scratch, "d1-components");
+    await fs.mkdir(d1Dir, { recursive: true });
+
+    const singleComponent = baseComponentsExport.components.find((c) => c.id === "j3button");
+    assert.ok(singleComponent, "expected j3button in exports/ui/components.json");
+    const miniComponentsExport = {
+      ...baseComponentsExport,
+      components: [singleComponent],
+    };
+
+    const d1Markdown = [
+      "# J3Button",
+      "",
+      `Theme ${baseComponentsExport.package.version} · Action button`,
+      "",
+      "With**out**",
+      "Vue",
+      "",
+      "```vue",
+      '<span class="badge">New</span>',
+      "```",
+      "",
+    ].join("\n");
+    await fs.writeFile(path.join(d1Dir, "j3button.md"), d1Markdown, "utf8");
+
+    await emitAgentFiles({
+      distDir: fixtureDist,
+      inputs: {
+        componentsExport: miniComponentsExport,
+        d1ComponentsDir: d1Dir,
+      },
+    });
+    await fs.writeFile(
+      path.join(fixtureDist, "index.html"),
+      '<!doctype html><html><head><title>Clean</title></head><body><main id="main"><p>Clean</p></main></body></html>',
+      "utf8",
+    );
+
+    const inheritedCounts = new Map();
+    for (const line of d1Markdown.trimEnd().split("\n")) {
+      inheritedCounts.set(line, (inheritedCounts.get(line) ?? 0) + 1);
+    }
+    const inheritedByComponent = new Map([["j3button", inheritedCounts]]);
+
+    const res = await checkDocsLint(fixtureDist, { inheritedByComponent });
+    assert.equal(res.ok, true, `clean inherited D1 fixture must pass with warnings only, got:\n${JSON.stringify(res.errors, null, 2)}`);
+    assert.ok(
+      res.inheritedD1Warnings.some((w) => w.file === "components/j3button.md" && w.rule === "without-vue" && w.line >= 1),
+      `expected wrapped With**out**/Vue warning in components/j3button.md, got:\n${JSON.stringify(res.inheritedD1Warnings, null, 2)}`,
+    );
+    assert.ok(
+      res.inheritedD1Warnings.some((w) => w.file === "llms-full.txt" && w.rule === "without-vue" && w.line >= 1),
+      `expected wrapped With**out**/Vue warning in llms-full.txt, got:\n${JSON.stringify(res.inheritedD1Warnings, null, 2)}`,
+    );
+    assert.equal(
+      res.inheritedD1Warnings.some((w) => w.rule === "new-badge-semantic"),
+      false,
+      `Vue-fenced badge example must NOT produce spurious new-badge-semantic warning, got:\n${JSON.stringify(res.inheritedD1Warnings, null, 2)}`,
+    );
+
+    // Duplicate explicit heading ID inside inherited D1 body must emit a file-scoped markdown-render-error at the 2nd heading's exact line.
+    const dupD1Markdown = [
+      "# J3Button",
+      "",
+      "## First {#dup-d1}",
+      "",
+      "## Second {#dup-d1}",
+      "",
+    ].join("\n");
+    await fs.writeFile(path.join(d1Dir, "j3button.md"), dupD1Markdown, "utf8");
+    await emitAgentFiles({
+      distDir: fixtureDist,
+      inputs: {
+        componentsExport: miniComponentsExport,
+        d1ComponentsDir: d1Dir,
+      },
+    });
+    const dupInheritedCounts = new Map();
+    for (const line of dupD1Markdown.trimEnd().split("\n")) {
+      dupInheritedCounts.set(line, (dupInheritedCounts.get(line) ?? 0) + 1);
+    }
+    const dupRes = await checkDocsLint(fixtureDist, {
+      inheritedByComponent: new Map([["j3button", dupInheritedCounts]]),
+    });
+    assert.equal(dupRes.ok, false, "duplicate explicit heading ID in inherited D1 body must fail checkDocsLint");
+    const twinDupErr = dupRes.errors.find((e) => e.file === "components/j3button.md" && e.rule === "markdown-render-error");
+    const twinLines = (await fs.readFile(path.join(fixtureDist, "components/j3button.md"), "utf8")).split("\n");
+    const expectedTwinDupLine = twinLines.indexOf("## Second {#dup-d1}") + 1;
+    assert.ok(twinDupErr, `expected markdown-render-error on components/j3button.md, got: ${JSON.stringify(dupRes.errors)}`);
+    assert.equal(twinDupErr.line, expectedTwinDupLine, `expected exact 2nd heading line ${expectedTwinDupLine}, got ${twinDupErr.line}`);
+
+    const fullDupErr = dupRes.errors.find((e) => e.file === "llms-full.txt" && e.rule === "markdown-render-error");
+    const fullLines = (await fs.readFile(path.join(fixtureDist, "llms-full.txt"), "utf8")).split("\n");
+    const expectedFullDupLine = fullLines.indexOf("## Second {#dup-d1}") + 1;
+    assert.ok(fullDupErr, `expected markdown-render-error on llms-full.txt, got: ${JSON.stringify(dupRes.errors)}`);
+    assert.equal(fullDupErr.line, expectedFullDupLine, `expected exact 2nd heading line ${expectedFullDupLine} in llms-full.txt, got ${fullDupErr.line}`);
+  }
+
+  // a6.2: A fenced code block in llms-full.txt quoting a COMPLETE generated 5-line page header must NOT split the fence.
+  {
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-a6-2-fenced-header-"));
+    t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+    const fixtureDist = path.join(scratch, "dist");
+    await fs.mkdir(fixtureDist, { recursive: true });
+    await fs.writeFile(
+      path.join(fixtureDist, "index.html"),
+      '<!doctype html><html><head><title>Fixture</title></head><body><main id="main"><p>Clean</p></main></body></html>',
+      "utf8",
+    );
+    const rule = "=".repeat(80);
+    await fs.writeFile(
+      path.join(fixtureDist, "llms-full.txt"),
+      [
+        rule,
+        "PAGE: /introduction/",
+        "URL: https://example.test/theme/introduction/",
+        "MARKDOWN: https://example.test/theme/introduction.md",
+        rule,
+        "",
+        "```markdown",
+        rule,
+        "PAGE: /example/",
+        "URL: https://example.test/theme/example/",
+        "MARKDOWN: https://example.test/theme/example.md",
+        rule,
+        '<span class="badge">New</span>',
+        "```",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    const cleanRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map() });
+    assert.equal(
+      cleanRes.ok,
+      true,
+      `fenced 5-line llms-full header followed by badge example must not split fence, got:\n${JSON.stringify(cleanRes.errors, null, 2)}`,
+    );
+
+    // A live badge placed AFTER the closing fence must still fail with its exact line number.
+    await fs.appendFile(path.join(fixtureDist, "llms-full.txt"), '\n<span class="badge">New</span>\n', "utf8");
+    const liveLines = (await fs.readFile(path.join(fixtureDist, "llms-full.txt"), "utf8")).split("\n");
+    const expectedLiveBadgeLine = liveLines.lastIndexOf('<span class="badge">New</span>') + 1;
+    const liveRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map() });
+    assert.equal(liveRes.ok, false, "live New badge after closing fence must fail checkDocsLint");
+    const badgeErr = liveRes.errors.find((e) => e.file === "llms-full.txt" && e.rule === "new-badge-semantic");
+    assert.ok(
+      badgeErr && badgeErr.line === expectedLiveBadgeLine,
+      `expected live badge at line ${expectedLiveBadgeLine}, got: ${JSON.stringify(liveRes.errors)}`,
+    );
+  }
+
+  // a6.3: @property colour registrations reject named colour literals in initial-value, while non-colour registrations pass.
+  {
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-a6-3-at-property-"));
+    t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+    const fixtureDist = path.join(scratch, "dist");
+    const badThemeDir = path.join(scratch, "theme-bad");
+    const goodThemeDir = path.join(scratch, "theme-good");
+    await fs.mkdir(fixtureDist, { recursive: true });
+    await fs.mkdir(badThemeDir, { recursive: true });
+    await fs.mkdir(goodThemeDir, { recursive: true });
+    await fs.writeFile(
+      path.join(fixtureDist, "index.html"),
+      '<!doctype html><html><head><title>Fixture</title></head><body><main id="main"><p>Clean</p></main></body></html>',
+      "utf8",
+    );
+    await fs.writeFile(path.join(fixtureDist, "index.md"), "# Clean\n", "utf8");
+
+    await fs.writeFile(
+      path.join(badThemeDir, "prop.css"),
+      [
+        "/* registration */",
+        "@property --demo-colour {",
+        '  syntax: "<color>";',
+        "  inherits: false;",
+        "  initial-value: red;",
+        "}",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    const badRes = await checkDocsLint(fixtureDist, { themeDir: badThemeDir, inheritedByComponent: new Map() });
+    assert.equal(badRes.ok, false, '@property with syntax: "<color>" and initial-value: red must fail checkDocsLint');
+    const propErr = badRes.errors.find((e) => e.file.endsWith("prop.css") && e.rule === "raw-colour-literal");
+    assert.ok(propErr && propErr.line === 5, `expected raw-colour-literal on line 5 of prop.css, got: ${JSON.stringify(badRes.errors)}`);
+
+    await fs.writeFile(
+      path.join(goodThemeDir, "prop-ident.css"),
+      '@property --demo-ident {\n  syntax: "<custom-ident>";\n  inherits: false;\n  initial-value: white;\n}\n',
+      "utf8",
+    );
+    const goodRes = await checkDocsLint(fixtureDist, { themeDir: goodThemeDir, inheritedByComponent: new Map() });
+    assert.equal(goodRes.ok, true, `@property <custom-ident> must not false-flag, got:\n${JSON.stringify(goodRes.errors, null, 2)}`);
+  }
+
+  // a6.4: Exact parser source lines across HTML lint, Markdown duplicate heading, Vue <style>, and broken anchor.
+  {
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-a6-4-lines-"));
+    t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+    const fixtureDist = path.join(scratch, "dist");
+    const themeDir = path.join(scratch, "theme");
+    await fs.mkdir(fixtureDist, { recursive: true });
+    await fs.mkdir(themeDir, { recursive: true });
+
+    await fs.writeFile(
+      path.join(fixtureDist, "index.html"),
+      [
+        "<!doctype html>",
+        "<html>",
+        "<head><title>Lines</title></head>",
+        "<body>",
+        "<main id=\"main\">",
+        "<p>Line 6 clean</p>",
+        "<p>Decision D-042</p>",
+        '<a href="/theme/missing-target/">Broken</a>',
+        "</main>",
+        "</body>",
+        "</html>",
+      ].join("\n"),
+      "utf8",
+    );
+    await fs.writeFile(
+      path.join(fixtureDist, "index.md"),
+      [
+        "# Title",
+        "",
+        "## One {#dup}",
+        "",
+        "## Two {#dup}",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    await fs.writeFile(
+      path.join(themeDir, "Bad.vue"),
+      [
+        "<template>",
+        "  <div>ok</div>",
+        "</template>",
+        "<style>",
+        ".x {",
+        "  color: rebeccapurple;",
+        "}",
+        "</style>",
+      ].join("\n"),
+      "utf8",
+    );
+
+    const lintRes = await checkDocsLint(fixtureDist, { themeDir, inheritedByComponent: new Map() });
+    assert.equal(lintRes.ok, false);
+    const htmlErr = lintRes.errors.find((e) => e.file === "index.html" && e.rule === "decision-number");
+    assert.ok(htmlErr && htmlErr.line === 7, `expected HTML decision-number on line 7, got: ${JSON.stringify(lintRes.errors)}`);
+    const dupErr = lintRes.errors.find((e) => e.file === "index.md" && e.rule === "markdown-render-error");
+    assert.ok(dupErr && dupErr.line === 5, `expected duplicate heading on line 5 (not 1), got: ${JSON.stringify(lintRes.errors)}`);
+    const vueErr = lintRes.errors.find((e) => e.file.endsWith("Bad.vue") && e.rule === "raw-colour-literal");
+    assert.ok(vueErr && vueErr.line === 6, `expected Vue <style> colour literal on line 6, got: ${JSON.stringify(lintRes.errors)}`);
+
+    const anchorRes = await checkAnchors(fixtureDist);
+    assert.equal(anchorRes.ok, false);
+    const linkErr = anchorRes.errors.find((e) => e.file === "index.html" && e.rule === "broken-link");
+    assert.ok(linkErr && linkErr.line === 8, `expected broken anchor on line 8, got: ${JSON.stringify(anchorRes.errors)}`);
+  }
+
+  // a6.5: Omitted D1 component Markdown source produces a file-scoped missing-source diagnostic instead of unhandled ENOENT.
+  {
+    const { copyDir } = await copyDist(t);
+    const ghostComponentsExport = {
+      ...baseComponentsExport,
+      components: [
+        ...baseComponentsExport.components,
+        {
+          id: "j3ghost",
+          name: "J3Ghost",
+          group: "Actions",
+          description: "Synthetic component with omitted D1 markdown source",
+          docsUrl: "https://j3w1.github.io/theme/components/j3ghost/",
+          markdownUrl: "https://j3w1.github.io/theme/components/j3ghost.md",
+        },
+      ],
+    };
+    const driftRes = await checkAgentDrift(copyDir, {
+      inputs: { componentsExport: ghostComponentsExport },
+    });
+    assert.equal(driftRes.ok, false, "missing D1 component source must fail checkAgentDrift");
+    const missingSrc = driftRes.errors.find(
+      (e) => e.rule === "missing-source" && e.file === "exports/ui/components/j3ghost.md" && e.line === 1,
+    );
+    assert.ok(
+      missingSrc,
+      `expected file-scoped missing-source diagnostic for exports/ui/components/j3ghost.md:1, got:\n${JSON.stringify(driftRes.errors, null, 2)}`,
+    );
+    for (const err of driftRes.errors) {
+      assert.ok(Number.isInteger(err.line) && err.line >= 1, `missing line on drift diagnostic: ${JSON.stringify(err)}`);
+    }
   }
 });
 

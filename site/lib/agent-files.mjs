@@ -88,6 +88,14 @@ function toPosix(filePath) {
   return filePath.split(path.sep).join("/");
 }
 
+function displayPath(fullPath) {
+  const rel = path.relative(repoRoot, fullPath);
+  if (rel && !rel.startsWith("..") && !path.isAbsolute(rel)) {
+    return toPosix(rel);
+  }
+  return toPosix(fullPath);
+}
+
 function walkActiveMarkup(node, visit) {
   if (node.tagName && INERT_TAGS.has(node.tagName)) return;
   visit(node);
@@ -210,7 +218,7 @@ function buildLlmsIndex({ packageName, version, siteUrl, orderedRoutes }) {
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
-function buildLlmsFull({ packageName, version, orderedRoutes, twins }) {
+function buildLlmsFull({ packageName, version, orderedRoutes, twins, missingRoutes = new Set() }) {
   const chunks = [
     [
       `# ${packageName} ${version} — Complete Site Documentation`,
@@ -222,6 +230,7 @@ function buildLlmsFull({ packageName, version, orderedRoutes, twins }) {
   for (const route of orderedRoutes) {
     const twinContent = twins.get(route.markdownPath);
     if (typeof twinContent !== "string") {
+      if (missingRoutes.has(route.markdownPath)) continue;
       throw new Error(`Missing generated twin for route ${route.path}`);
     }
     chunks.push(
@@ -243,24 +252,46 @@ function buildLlmsFull({ packageName, version, orderedRoutes, twins }) {
 /**
  * Deterministically generate all site agent files from canonical routes and D1 outputs.
  * @param {Record<string, unknown>} [inputs]
+ * @param {{ collectSourceErrors?: boolean }} [options]
  */
-export async function generateAgentFiles(inputs = {}) {
+export async function generateAgentFiles(inputs = {}, options = {}) {
+  const collectSourceErrors = Boolean(options.collectSourceErrors);
+  const d1ComponentsDir = inputs.d1ComponentsDir ? path.resolve(String(inputs.d1ComponentsDir)) : D1_COMPONENTS_DIR;
+  const d1ComponentsJson = inputs.d1ComponentsJson ? path.resolve(String(inputs.d1ComponentsJson)) : D1_COMPONENTS_JSON;
   const details = await buildDetailedRoutes(inputs);
   const { version, packageName, siteBase, siteUrl, portEntries, orderedRoutes } = details;
   const rawComponentsJson = inputs.componentsExport
     ? stableJson(inputs.componentsExport)
-    : await fs.readFile(D1_COMPONENTS_JSON, "utf8");
+    : await fs.readFile(d1ComponentsJson, "utf8");
   const componentsJsonBytes = projectComponentsJson(rawComponentsJson, version);
 
   /** @type {Map<string, string>} */
   const twins = new Map();
+  /** @type {Array<{ file: string, line: number, rule: string, message: string }>} */
+  const sourceErrors = [];
+  /** @type {Set<string>} */
+  const missingRoutes = new Set();
 
   for (const route of orderedRoutes) {
     const frontmatter = buildFrontmatter(route, packageName, version);
     let body;
     if (route.kind === "component") {
-      const d1File = path.join(D1_COMPONENTS_DIR, `${route.id}.md`);
-      const rawComponentDoc = await fs.readFile(d1File, "utf8");
+      const d1File = path.join(d1ComponentsDir, `${route.id}.md`);
+      let rawComponentDoc;
+      try {
+        rawComponentDoc = await fs.readFile(d1File, "utf8");
+      } catch (error) {
+        if (!collectSourceErrors) throw error;
+        const sourceDisplay = displayPath(d1File);
+        sourceErrors.push({
+          file: sourceDisplay,
+          line: 1,
+          rule: "missing-source",
+          message: `Failed to read D1 component source ${sourceDisplay}: ${error.message}`,
+        });
+        missingRoutes.add(route.markdownPath);
+        continue;
+      }
       body = normalizeD1ComponentMarkdown(rawComponentDoc, version);
     } else {
       const rawPlaceholder = renderPlaceholderMarkdown(route, { portEntries });
@@ -275,7 +306,7 @@ export async function generateAgentFiles(inputs = {}) {
   }
 
   const llmsTxt = buildLlmsIndex({ packageName, version, siteUrl, orderedRoutes });
-  const llmsFullTxt = buildLlmsFull({ packageName, version, orderedRoutes, twins });
+  const llmsFullTxt = buildLlmsFull({ packageName, version, orderedRoutes, twins, missingRoutes });
 
   return {
     version,
@@ -287,6 +318,8 @@ export async function generateAgentFiles(inputs = {}) {
     llmsTxt,
     llmsFullTxt,
     componentsJsonBytes,
+    sourceErrors,
+    missingRoutes,
   };
 }
 
@@ -383,8 +416,36 @@ function isMarkdownAlternateLink(node) {
   return relTokens.includes("alternate") && type === "text/markdown";
 }
 
+function nodeLine(node, baseLine = 1) {
+  const loc = node?.sourceCodeLocation;
+  const rawLine = loc?.startLine ?? loc?.startTag?.startLine ?? 1;
+  return baseLine + rawLine - 1;
+}
+
+function attrLine(node, attrName, baseLine = 1) {
+  const loc = node?.sourceCodeLocation;
+  const rawLine = loc?.attrs?.[attrName]?.startLine ?? loc?.startLine ?? loc?.startTag?.startLine ?? 1;
+  return baseLine + rawLine - 1;
+}
+
+function lineNumberAtIndex(text, index, baseLine = 1) {
+  let line = baseLine;
+  for (let i = 0; i < index && i < text.length; i += 1) {
+    if (text.charCodeAt(i) === 10) line += 1;
+  }
+  return line;
+}
+
+function matchStartOffset(match) {
+  const base = match.index ?? 0;
+  const raw = match[0] ?? "";
+  if (raw.startsWith("\r\n")) return base + 2;
+  if (raw.startsWith("\n") || raw.startsWith("\r")) return base + 1;
+  return base;
+}
+
 function collectMarkdownAlternateLinks(html) {
-  const doc = parse(html);
+  const doc = parse(html, { sourceCodeLocationInfo: true });
   const headLinks = [];
   const misplacedLinks = [];
   let headNode = null;
@@ -397,10 +458,11 @@ function collectMarkdownAlternateLinks(html) {
     const nowInsideHead = insideHead || node === headNode;
     if (isMarkdownAlternateLink(node)) {
       const href = attribute(node, "href") ?? "";
+      const line = nodeLine(node, 1);
       if (nowInsideHead) {
-        headLinks.push(href);
+        headLinks.push({ href, line });
       } else {
-        misplacedLinks.push(href);
+        misplacedLinks.push({ href, line });
       }
     }
     for (const child of node.childNodes ?? []) {
@@ -409,7 +471,8 @@ function collectMarkdownAlternateLinks(html) {
   };
 
   walk(doc, false);
-  return { headLinks, misplacedLinks };
+  const headLine = headNode ? nodeLine(headNode, 1) : 1;
+  return { headLinks, misplacedLinks, headLine };
 }
 
 function safeDecode(value) {
@@ -447,13 +510,14 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
   try {
     distWalk = await walkDirectory(resolvedDist);
   } catch (error) {
-    errors.push({ file: resolvedDist, rule: "missing-dist", message: error.message });
+    errors.push({ file: resolvedDist, line: 1, rule: "missing-dist", message: error.message });
     return { ok: false, check: "agent-drift", errors, stats: { routesChecked: 0, twinsChecked: 0, orphansFound: 0 } };
   }
 
   for (const relSymlink of distWalk.symlinks) {
     errors.push({
       file: relSymlink,
+      line: 1,
       rule: "symlink-entry",
       message: `Symbolic link is not allowed in build output: ${relSymlink}`,
     });
@@ -470,11 +534,29 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
     return false;
   };
 
-  const expected = await generateAgentFiles(options.inputs);
+  let expected;
+  try {
+    expected = await generateAgentFiles(options.inputs, { collectSourceErrors: true });
+  } catch (error) {
+    const errFile = error?.path ? displayPath(error.path) : displayPath(D1_COMPONENTS_JSON);
+    errors.push({
+      file: errFile,
+      line: 1,
+      rule: "missing-source",
+      message: `Failed to generate expected agent files from ${errFile}: ${error.message}`,
+    });
+    return { ok: false, check: "agent-drift", errors, stats: { routesChecked: 0, twinsChecked: 0, orphansFound: 0 } };
+  }
+
+  for (const sourceErr of expected.sourceErrors) {
+    errors.push(sourceErr);
+  }
+
   const siteUrlObj = new URL(expected.siteUrl);
   const siteOrigin = siteUrlObj.origin;
   const siteBase = expected.siteBase;
   const siteBaseNoSlash = siteBase === "/" ? "" : siteBase.slice(0, -1);
+  const expectedRouteMarkdownPaths = new Set(expected.routes.map((route) => route.markdownPath));
 
   for (const route of expected.routes) {
     // 1. Check .md twin exists as a regular file in inventory and matches expected bytes byte-for-byte.
@@ -482,11 +564,12 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
       if (!hasSymlinkPath(route.markdownPath)) {
         errors.push({
           file: route.markdownPath,
+          line: 1,
           rule: "missing-twin",
           message: `Missing Markdown twin for route ${route.path}: ${route.markdownPath}`,
         });
       }
-    } else {
+    } else if (!expected.missingRoutes.has(route.markdownPath)) {
       const twinFullPath = path.join(resolvedDist, route.markdownPath);
       const expectedTwinBytes = Buffer.from(expected.twins.get(route.markdownPath) ?? "", "utf8");
       try {
@@ -494,6 +577,7 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
         if (!actualTwinBytes.equals(expectedTwinBytes)) {
           errors.push({
             file: route.markdownPath,
+            line: 1,
             rule: "twin-drift",
             message: `Markdown twin does not match generated output: ${route.markdownPath}`,
           });
@@ -501,6 +585,7 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
       } catch (error) {
         errors.push({
           file: route.markdownPath,
+          line: 1,
           rule: "read-error",
           message: `Failed to read Markdown twin ${route.markdownPath}: ${error.message}`,
         });
@@ -512,6 +597,7 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
       if (!hasSymlinkPath(route.outputHtml)) {
         errors.push({
           file: route.outputHtml,
+          line: 1,
           rule: "missing-html",
           message: `Missing built HTML page for route ${route.path}: ${route.outputHtml}`,
         });
@@ -520,24 +606,28 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
       const htmlFullPath = path.join(resolvedDist, route.outputHtml);
       try {
         const html = await fs.readFile(htmlFullPath, "utf8");
-        const { headLinks, misplacedLinks } = collectMarkdownAlternateLinks(html);
-        if (headLinks.length !== 1 || headLinks[0] !== route.markdownFullPath) {
+        const { headLinks, misplacedLinks, headLine } = collectMarkdownAlternateLinks(html);
+        const headHrefs = headLinks.map((link) => link.href);
+        if (headLinks.length !== 1 || headHrefs[0] !== route.markdownFullPath) {
           errors.push({
             file: route.outputHtml,
+            line: headLinks[0]?.line ?? headLine,
             rule: "alternate-link-mismatch",
-            message: `Expected exactly one <link rel="alternate" type="text/markdown" href="${route.markdownFullPath}"> in <head>, found ${JSON.stringify(headLinks)}`,
+            message: `Expected exactly one <link rel="alternate" type="text/markdown" href="${route.markdownFullPath}"> in <head>, found ${JSON.stringify(headHrefs)}`,
           });
         }
-        for (const rawHref of misplacedLinks) {
+        for (const link of misplacedLinks) {
           errors.push({
             file: route.outputHtml,
+            line: link.line,
             rule: "misplaced-alternate-link",
-            message: `Alternate markdown link "${rawHref}" must be placed inside <head>, not document body`,
+            message: `Alternate markdown link "${link.href}" must be placed inside <head>, not document body`,
           });
         }
       } catch (error) {
         errors.push({
           file: route.outputHtml,
+          line: 1,
           rule: "read-error",
           message: `Failed to read built HTML page ${route.outputHtml}: ${error.message}`,
         });
@@ -550,25 +640,39 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
   let orphansFound = 0;
 
   for (const rel of allDistFiles) {
-    if (rel.endsWith(".md") && !expected.twins.has(rel)) {
+    if (rel.endsWith(".md") && !expectedRouteMarkdownPaths.has(rel)) {
       orphansFound += 1;
       errors.push({
         file: rel,
+        line: 1,
         rule: "orphan-markdown",
         message: `Orphan Markdown file in dist not mapped to any canonical route: ${rel}`,
       });
     } else if (rel.endsWith(".html") && !canonicalHtmlSet.has(rel)) {
-      const html = await fs.readFile(path.join(resolvedDist, rel), "utf8");
-      const { headLinks, misplacedLinks } = collectMarkdownAlternateLinks(html);
-      for (const rawHref of misplacedLinks) {
+      let html;
+      try {
+        html = await fs.readFile(path.join(resolvedDist, rel), "utf8");
+      } catch (error) {
         errors.push({
           file: rel,
+          line: 1,
+          rule: "read-error",
+          message: `Failed to read non-canonical HTML page ${rel}: ${error.message}`,
+        });
+        continue;
+      }
+      const { headLinks, misplacedLinks } = collectMarkdownAlternateLinks(html);
+      for (const link of misplacedLinks) {
+        errors.push({
+          file: rel,
+          line: link.line,
           rule: "misplaced-alternate-link",
-          message: `Non-canonical HTML page has misplaced alternate markdown link "${rawHref}" outside <head>`,
+          message: `Non-canonical HTML page has misplaced alternate markdown link "${link.href}" outside <head>`,
         });
       }
       const pageUrl = pageUrlForHtml(rel, siteOrigin, siteBase);
-      for (const rawHref of headLinks) {
+      for (const link of headLinks) {
+        const rawHref = link.href;
         let targetRel = null;
         try {
           const resolved = new URL(rawHref.trim(), pageUrl);
@@ -595,6 +699,7 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
         if (!targetRel || !targetRel.endsWith(".md") || !allDistFileSet.has(targetRel)) {
           errors.push({
             file: rel,
+            line: link.line,
             rule: "broken-alternate-link",
             message: `Non-canonical HTML page advertises missing alternate markdown link "${rawHref}"`,
           });
@@ -605,28 +710,31 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
 
   // 4. Verify projected components.json, llms.txt, and llms-full.txt as regular files byte-for-byte.
   const rootArtifacts = [
-    ["components.json", expected.componentsJsonBytes, "projected exports/ui/components.json (version -> package.version)"],
-    ["llms.txt", Buffer.from(expected.llmsTxt, "utf8"), "generated llms.txt"],
-    ["llms-full.txt", Buffer.from(expected.llmsFullTxt, "utf8"), "generated llms-full.txt"],
+    ["components.json", expected.componentsJsonBytes, "projected exports/ui/components.json (version -> package.version)", true],
+    ["llms.txt", Buffer.from(expected.llmsTxt, "utf8"), "generated llms.txt", true],
+    ["llms-full.txt", Buffer.from(expected.llmsFullTxt, "utf8"), "generated llms-full.txt", expected.missingRoutes.size === 0],
   ];
 
-  for (const [relFile, expectedBytes, sourceLabel] of rootArtifacts) {
+  for (const [relFile, expectedBytes, sourceLabel, compareBytes] of rootArtifacts) {
     if (!allDistFileSet.has(relFile)) {
       if (!hasSymlinkPath(relFile)) {
         errors.push({
           file: relFile,
+          line: 1,
           rule: "missing-root-artifact",
           message: `Missing site-root agent file: ${relFile}`,
         });
       }
       continue;
     }
+    if (!compareBytes) continue;
     const full = path.join(resolvedDist, relFile);
     try {
       const actualBytes = await fs.readFile(full);
       if (!actualBytes.equals(expectedBytes)) {
         errors.push({
           file: relFile,
+          line: 1,
           rule: "root-artifact-drift",
           message: `${relFile} does not match ${sourceLabel} byte-for-byte`,
         });
@@ -634,6 +742,7 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
     } catch (error) {
       errors.push({
         file: relFile,
+        line: 1,
         rule: "read-error",
         message: `Failed to read site-root agent file ${relFile}: ${error.message}`,
       });
@@ -652,13 +761,16 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
   };
 }
 
-function scanBannedRules(relFile, text, rules, errors) {
+function scanBannedRules(relFile, text, rules, errors, baseLine = 1) {
   for (const { rule, pattern, label } of rules) {
     const matches = [...text.matchAll(pattern)];
     if (matches.length > 0) {
-      const sample = matches[0][0].trim();
+      const first = matches[0];
+      const sample = first[0].trim();
+      const line = lineNumberAtIndex(text, matchStartOffset(first), baseLine);
       errors.push({
         file: relFile,
+        line,
         rule,
         message: `Banned ${label} found (${JSON.stringify(sample)})`,
       });
@@ -695,8 +807,41 @@ function cloneLineCountMap(sourceMap) {
   return sourceMap ? new Map(sourceMap) : null;
 }
 
-function stripFrontmatterForRender(markdown) {
-  return markdown.replace(/^---\n[\s\S]*?\n---\n?/, "");
+function updateFenceState(line, openFence) {
+  if (!openFence) {
+    const openMatch = /^[ ]{0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (!openMatch) return null;
+    const marker = openMatch[1];
+    const info = openMatch[2];
+    if (marker[0] === "`" && info.includes("`")) return null;
+    return { char: marker[0], length: marker.length };
+  }
+  const closeMatch = /^[ ]{0,3}(`{3,}|~{3,})[ \t]*$/.exec(line);
+  if (closeMatch && closeMatch[1][0] === openFence.char && closeMatch[1].length >= openFence.length) {
+    return null;
+  }
+  return openFence;
+}
+
+function splitFrontmatter(sectionLines) {
+  let idx = 0;
+  while (idx < sectionLines.length && sectionLines[idx].trim() === "") idx += 1;
+  if (idx < sectionLines.length && sectionLines[idx] === "---") {
+    for (let end = idx + 1; end < sectionLines.length; end += 1) {
+      if (sectionLines[end] === "---") {
+        return {
+          frontmatterLines: sectionLines.slice(0, end + 1),
+          bodyLines: sectionLines.slice(end + 1),
+          bodyOffset: end + 1,
+        };
+      }
+    }
+  }
+  return {
+    frontmatterLines: [],
+    bodyLines: sectionLines,
+    bodyOffset: 0,
+  };
 }
 
 function isLlmsFullPageHeaderAt(lines, startIndex) {
@@ -711,6 +856,112 @@ function isLlmsFullPageHeaderAt(lines, startIndex) {
   );
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function locateDuplicateHeadingIdLine(bodyLines, errorMessage, bodyStartLine) {
+  const match = /User defined "id" attribute "([^"]+)" is not unique/.exec(String(errorMessage ?? ""));
+  if (!match) return bodyStartLine;
+  const escapedId = escapeRegExp(match[1]);
+  const attrIdRe = new RegExp(`\\{[^}]*#${escapedId}(?=[\\s}.#]|\\})`);
+  const headingMatches = [];
+  const fallbackMatches = [];
+  let openFence = null;
+  for (let k = 0; k < bodyLines.length; k += 1) {
+    const line = bodyLines[k];
+    const nextFence = updateFenceState(line, openFence);
+    if (openFence || nextFence) {
+      openFence = nextFence;
+      continue;
+    }
+    const withoutCode = line.replace(/`[^`]*`/g, "");
+    if (!attrIdRe.test(withoutCode)) continue;
+    const isAtxHeading = /^[ ]{0,3}#{1,6}[ \t]/.test(withoutCode);
+    const nextLine = bodyLines[k + 1] ?? "";
+    const isSetextHeading = k + 1 < bodyLines.length && /^[ ]{0,3}(?:=+|-+)[ \t]*$/.test(nextLine);
+    if (isAtxHeading || isSetextHeading) {
+      headingMatches.push(bodyStartLine + k);
+    }
+    fallbackMatches.push(bodyStartLine + k);
+  }
+  if (headingMatches.length >= 2) return headingMatches[1];
+  if (fallbackMatches.length >= 2) return fallbackMatches[1];
+  return headingMatches[0] ?? fallbackMatches[0] ?? bodyStartLine;
+}
+
+function isBlockInherited(map, bodyLines, isInheritedLine) {
+  if (!map) return false;
+  const start = Math.max(0, map[0]);
+  const end = Math.min(bodyLines.length, map[1]);
+  let sawContent = false;
+  for (let k = start; k < end; k += 1) {
+    if (bodyLines[k].trim() === "") continue;
+    sawContent = true;
+    if (!isInheritedLine[k]) return false;
+  }
+  return sawContent;
+}
+
+function findMatchingCloseIndex(tokens, openIndex) {
+  let depth = 0;
+  for (let i = openIndex; i < tokens.length; i += 1) {
+    depth += tokens[i].nesting;
+    if (depth === 0) return i;
+  }
+  return openIndex;
+}
+
+function extractRenderableUnits(tokens, mdRenderer, env) {
+  /** @type {Array<{ html: string, map: [number, number] | null, lineOffset: number }>} */
+  const units = [];
+  /** @type {Array<[number, number] | null>} */
+  const ancestorMaps = [];
+  const currentAncestorMap = () => {
+    for (let j = ancestorMaps.length - 1; j >= 0; j -= 1) {
+      if (ancestorMaps[j]) return ancestorMaps[j];
+    }
+    return null;
+  };
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i];
+    if (tok.type === "paragraph_open" || tok.type === "heading_open") {
+      const closeIdx = findMatchingCloseIndex(tokens, i);
+      const slice = tokens.slice(i, closeIdx + 1);
+      const html = mdRenderer.renderer.render(slice, mdRenderer.options, env);
+      units.push({ html, map: tok.map ?? currentAncestorMap(), lineOffset: 0 });
+      i = closeIdx;
+    } else if (tok.type === "tr_open") {
+      const closeIdx = findMatchingCloseIndex(tokens, i);
+      const slice = tokens.slice(i, closeIdx + 1);
+      const innerHtml = mdRenderer.renderer.render(slice, mdRenderer.options, env);
+      units.push({
+        html: `<table><tbody>${innerHtml}</tbody></table>`,
+        map: tok.map ?? currentAncestorMap(),
+        lineOffset: 0,
+      });
+      i = closeIdx;
+    } else if (tok.nesting === 0) {
+      const html = mdRenderer.renderer.render([tok], mdRenderer.options, env);
+      const isFence = tok.type === "fence";
+      units.push({ html, map: tok.map ?? currentAncestorMap(), lineOffset: isFence ? 1 : 0 });
+    } else if (tok.nesting === 1) {
+      const map = tok.map ?? currentAncestorMap();
+      ancestorMaps.push(map);
+      const openHtml = mdRenderer.renderer.render([tok], mdRenderer.options, env);
+      if (openHtml && openHtml.trim()) {
+        const openMap = tok.map ? [tok.map[0], tok.map[0] + 1] : map;
+        units.push({ html: openHtml, map: openMap, lineOffset: 0 });
+      }
+    } else if (tok.nesting === -1) {
+      ancestorMaps.pop();
+    }
+  }
+
+  return units;
+}
+
 function scanMarkdownWithInheritedD1(
   relFile,
   text,
@@ -722,125 +973,203 @@ function scanMarkdownWithInheritedD1(
   const componentMatch = /^components\/(j3[a-z0-9]+)\.md$/.exec(relFile);
   const isLlmsFull = relFile === "llms-full.txt";
 
-  let activeCounts = componentMatch ? cloneLineCountMap(inheritedByComponent.get(componentMatch[1])) : null;
   /** @type {Map<string, Map<string, number>>} */
-  const llmsComponentCounts = new Map();
-  const seenErrorRules = new Set();
+  const componentCountsCache = new Map();
+  const getComponentCounts = (compId) => {
+    if (!compId) return null;
+    if (!componentCountsCache.has(compId)) {
+      componentCountsCache.set(compId, cloneLineCountMap(inheritedByComponent.get(compId)) ?? new Map());
+    }
+    return componentCountsCache.get(compId);
+  };
 
-  /** @type {Array<{ startLine: number, lines: string[] }>} */
-  const siteAuthoredSections = [];
-  let currentSection = { startLine: 1, lines: [] };
+  /** @type {Array<{ startLine: number, componentId: string | null, lines: string[] }>} */
+  const sections = [];
+  let currentSection = {
+    startLine: 1,
+    componentId: componentMatch ? componentMatch[1] : null,
+    lines: [],
+  };
 
+  let splitFence = null;
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
 
-    // Recognize ONLY the exact generated llms-full.txt 5-line page header framing
-    // (SECTION_RULE / PAGE: ... / URL: ... / MARKDOWN: ... / SECTION_RULE)
-    // so fenced code examples containing "PAGE: " never split sections.
-    if (isLlmsFull && isLlmsFullPageHeaderAt(lines, i)) {
+    // Recognize the exact generated llms-full.txt 5-line page header framing ONLY outside code fences
+    // so fenced examples quoting a complete 5-line header never split the fence or section (a5.2, a6.2).
+    if (isLlmsFull && splitFence === null && isLlmsFullPageHeaderAt(lines, i)) {
       if (currentSection.lines.length > 0) {
-        siteAuthoredSections.push(currentSection);
+        sections.push(currentSection);
       }
       const pageLine = lines[i + 1];
       const pageCompMatch = /^PAGE: \/components\/(j3[a-z0-9]+)\/$/.exec(pageLine);
-      if (pageCompMatch) {
-        const compId = pageCompMatch[1];
-        if (!llmsComponentCounts.has(compId)) {
-          llmsComponentCounts.set(compId, cloneLineCountMap(inheritedByComponent.get(compId)) ?? new Map());
-        }
-        activeCounts = llmsComponentCounts.get(compId);
-      } else {
-        activeCounts = null;
-      }
-      // Skip all 5 framing lines (opening rule, PAGE, URL, MARKDOWN, closing rule).
       i += 4;
-      currentSection = { startLine: i + 2, lines: [] };
+      currentSection = {
+        startLine: i + 2,
+        componentId: pageCompMatch ? pageCompMatch[1] : null,
+        lines: [],
+      };
       continue;
     }
 
-    const remainingInherited = activeCounts?.get(line) ?? 0;
-    if (remainingInherited > 0) {
-      activeCounts.set(line, remainingInherited - 1);
-      currentSection.lines.push("");
-
-      const warnedRulesForLine = new Set();
-      for (const ruleDef of rules) {
-        const matches = [...line.matchAll(ruleDef.pattern)];
-        if (matches.length > 0) {
-          warnedRulesForLine.add(ruleDef.rule);
-          inheritedD1Warnings.push({
-            file: relFile,
-            line: i + 1,
-            rule: ruleDef.rule,
-            message: `Inherited D1 ${ruleDef.label} found (${JSON.stringify(matches[0][0].trim())})`,
-          });
-        }
-      }
-      // Also render the exact verbatim D1 line via VitePress's Markdown renderer so
-      // Markdown-formatted D1 phrases (e.g. `With**out** Vue`) stay visible in inheritedD1Warnings.
-      if (line.trim()) {
-        try {
-          const renderedD1 = mdRenderer.render(line, {});
-          const renderedD1Findings = [];
-          inspectHtmlForLint(relFile, renderedD1, renderedD1Findings);
-          for (const finding of renderedD1Findings) {
-            if (warnedRulesForLine.has(finding.rule)) continue;
-            warnedRulesForLine.add(finding.rule);
-            inheritedD1Warnings.push({
-              file: relFile,
-              line: i + 1,
-              rule: finding.rule,
-              message: `Inherited D1 ${finding.message}`,
-            });
-          }
-        } catch (error) {
-          errors.push({
-            file: relFile,
-            line: i + 1,
-            rule: "markdown-render-error",
-            message: `Failed to render Markdown line: ${error.message}`,
-          });
-        }
-      }
-      continue;
-    }
-
+    splitFence = updateFenceState(line, splitFence);
     currentSection.lines.push(line);
   }
   if (currentSection.lines.length > 0) {
-    siteAuthoredSections.push(currentSection);
+    sections.push(currentSection);
   }
 
-  for (const section of siteAuthoredSections) {
-    const sectionRaw = section.lines.join("\n");
-    const rawErrors = [];
-    scanBannedRules(relFile, sectionRaw, rules, rawErrors);
-    for (const err of rawErrors) {
-      if (seenErrorRules.has(err.rule)) continue;
-      seenErrorRules.add(err.rule);
-      errors.push(err);
+  const seenErrorRules = new Set();
+  const seenWarningKeys = new Set();
+  const recordSiteError = (err) => {
+    if (seenErrorRules.has(err.rule)) return;
+    seenErrorRules.add(err.rule);
+    errors.push(err);
+  };
+  const recordInheritedWarning = (warn) => {
+    const key = `${warn.file}:${warn.line}:${warn.rule}`;
+    if (seenWarningKeys.has(key)) return;
+    seenWarningKeys.add(key);
+    inheritedD1Warnings.push(warn);
+  };
+
+  for (const section of sections) {
+    const { frontmatterLines, bodyLines, bodyOffset } = splitFrontmatter(section.lines);
+    const bodyStartLine = section.startLine + bodyOffset;
+
+    // 1. Frontmatter is always site-authored.
+    if (frontmatterLines.length > 0) {
+      const fmErrors = [];
+      scanBannedRules(relFile, frontmatterLines.join("\n"), rules, fmErrors, section.startLine);
+      for (const err of fmErrors) recordSiteError(err);
     }
 
-    const bodyToRender = stripFrontmatterForRender(sectionRaw);
-    if (!bodyToRender.trim()) continue;
-    let renderedHtml;
+    // 2. Attribute each body line to verbatim inherited D1 vs site-authored.
+    const activeCounts = getComponentCounts(section.componentId);
+    const isInheritedLine = new Array(bodyLines.length).fill(false);
+    if (activeCounts) {
+      for (let k = 0; k < bodyLines.length; k += 1) {
+        const line = bodyLines[k];
+        const remaining = activeCounts.get(line) ?? 0;
+        if (remaining > 0) {
+          activeCounts.set(line, remaining - 1);
+          isInheritedLine[k] = true;
+        }
+      }
+    }
+
+    // 3. Scan raw non-fenced lines for Markdown-only constructs (`> New`, `badge-new`, `data-new`)
+    // and plain-text matches with exact line attribution.
+    let rawFence = null;
+    for (let k = 0; k < bodyLines.length; k += 1) {
+      const line = bodyLines[k];
+      const wasInFence = rawFence !== null;
+      const nextFence = updateFenceState(line, rawFence);
+      const inFence = wasInFence || nextFence !== null;
+      rawFence = nextFence;
+      if (inFence) continue;
+
+      const lineNo = bodyStartLine + k;
+      const lineMatches = [];
+      scanBannedRules(relFile, line, rules, lineMatches, lineNo);
+      for (const finding of lineMatches) {
+        if (isInheritedLine[k]) {
+          recordInheritedWarning({
+            file: relFile,
+            line: lineNo,
+            rule: finding.rule,
+            message: `Inherited D1 ${finding.message.replace(/^Banned /, "")}`,
+          });
+        } else {
+          recordSiteError(finding);
+        }
+      }
+    }
+
+    // 4. Parse and render the COMPLETE section body with VitePress's Markdown renderer so
+    // wrapped phrases, fenced code blocks, and duplicate explicit heading IDs are evaluated
+    // in full Markdown context, then attribute each rendered unit via token.map (a6.1).
+    const bodyText = bodyLines.join("\n");
+    if (!bodyText.trim()) continue;
+
+    const env = {};
+    let tokens;
     try {
-      renderedHtml = mdRenderer.render(bodyToRender, {});
+      tokens = mdRenderer.parse(bodyText, env);
     } catch (error) {
+      const errLine = locateDuplicateHeadingIdLine(bodyLines, error.message, bodyStartLine);
       errors.push({
         file: relFile,
-        line: section.startLine,
+        line: errLine,
         rule: "markdown-render-error",
         message: `Failed to render Markdown content: ${error.message}`,
       });
       continue;
     }
-    const renderedErrors = [];
-    inspectHtmlForLint(relFile, renderedHtml, renderedErrors);
-    for (const err of renderedErrors) {
-      if (seenErrorRules.has(err.rule)) continue;
-      seenErrorRules.add(err.rule);
-      errors.push(err);
+
+    const units = extractRenderableUnits(tokens, mdRenderer, env);
+    const seenSectionRules = new Set();
+
+    for (const unit of units) {
+      const unitStartLine = unit.map ? bodyStartLine + unit.map[0] + unit.lineOffset : bodyStartLine;
+      const unitMaxLine = unit.map
+        ? Math.max(unitStartLine, bodyStartLine + Math.max(unit.map[0], unit.map[1] - 1))
+        : bodyStartLine + Math.max(0, bodyLines.length - 1);
+      const unitFindings = [];
+      inspectHtmlForLint(relFile, unit.html, unitFindings, unitStartLine);
+      if (unitFindings.length === 0) continue;
+
+      const inherited = isBlockInherited(unit.map, bodyLines, isInheritedLine);
+      for (const finding of unitFindings) {
+        const clampedLine = Math.min(unitMaxLine, Math.max(unitStartLine, finding.line));
+        seenSectionRules.add(finding.rule);
+        if (inherited) {
+          recordInheritedWarning({
+            file: relFile,
+            line: clampedLine,
+            rule: finding.rule,
+            message: `Inherited D1 ${finding.message}`,
+          });
+        } else {
+          recordSiteError({
+            ...finding,
+            line: clampedLine,
+          });
+        }
+      }
+    }
+
+    // Also inspect full rendered body HTML for cross-block raw HTML wrappers (e.g. blank lines inside <div class="badge">).
+    let fullHtml;
+    try {
+      fullHtml = mdRenderer.renderer.render(tokens, mdRenderer.options, env);
+    } catch (error) {
+      errors.push({
+        file: relFile,
+        line: bodyStartLine,
+        rule: "markdown-render-error",
+        message: `Failed to render Markdown content: ${error.message}`,
+      });
+      continue;
+    }
+    const fullFindings = [];
+    inspectHtmlForLint(relFile, fullHtml, fullFindings, bodyStartLine);
+    const wholeBodyInherited = isBlockInherited([0, bodyLines.length], bodyLines, isInheritedLine);
+    for (const finding of fullFindings) {
+      if (seenSectionRules.has(finding.rule)) continue;
+      if (wholeBodyInherited) {
+        recordInheritedWarning({
+          file: relFile,
+          line: bodyStartLine,
+          rule: finding.rule,
+          message: `Inherited D1 ${finding.message}`,
+        });
+      } else {
+        recordSiteError({
+          ...finding,
+          line: bodyStartLine,
+        });
+      }
     }
   }
 }
@@ -855,26 +1184,51 @@ function extractElementText(node) {
   return out;
 }
 
-function inspectHtmlForLint(relFile, html, errors) {
-  const doc = parse(html);
-  const textSegments = [];
-  const attrSegments = [];
-  let currentSegment = "";
-  let hasBadgeNewClass = false;
-  let hasDataNewAttr = false;
-  let hasBadgeNewSemantic = false;
+function lineForChunkOffset(chunks, offset) {
+  let cursor = 0;
+  for (const chunk of chunks) {
+    const end = cursor + chunk.text.length;
+    if (offset < end || (offset === end && chunk === chunks[chunks.length - 1])) {
+      return lineNumberAtIndex(chunk.text, Math.max(0, offset - cursor), chunk.startLine);
+    }
+    cursor = end;
+  }
+  return chunks[0]?.startLine ?? 1;
+}
+
+function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
+  const doc = parse(html, { sourceCodeLocationInfo: true });
+  /** @type {Array<{ text: string, chunks: Array<{ text: string, startLine: number }> }>} */
+  const segments = [];
+  /** @type {Array<{ text: string, startLine: number }>} */
+  let currentChunks = [];
+  let badgeNewClassLine = null;
+  let dataNewAttrLine = null;
+  let badgeNewSemanticLine = null;
 
   const flushSegment = () => {
-    if (currentSegment) {
-      textSegments.push(currentSegment);
-      currentSegment = "";
+    if (currentChunks.length > 0) {
+      segments.push({
+        text: currentChunks.map((chunk) => chunk.text).join(""),
+        chunks: currentChunks,
+      });
+      currentChunks = [];
     }
+  };
+
+  const pushAttrSegment = (val, line) => {
+    segments.push({
+      text: val,
+      chunks: [{ text: val, startLine: line }],
+    });
   };
 
   const visit = (node) => {
     if (node.tagName === "script" || node.tagName === "style") return;
     if (node.nodeName === "#text") {
-      if (node.value) currentSegment += node.value;
+      if (node.value) {
+        currentChunks.push({ text: node.value, startLine: nodeLine(node, baseLine) });
+      }
       return;
     }
 
@@ -893,10 +1247,10 @@ function inspectHtmlForLint(relFile, html, errors) {
       const classAttr = attribute(node, "class") ?? "";
       const classTokens = classAttr.trim().toLowerCase().split(/\s+/).filter(Boolean);
       if (classTokens.includes("badge-new") || /\bbadge-new\b/i.test(classAttr)) {
-        hasBadgeNewClass = true;
+        if (badgeNewClassLine === null) badgeNewClassLine = attrLine(node, "class", baseLine);
       }
       if (attribute(node, "data-new") !== undefined) {
-        hasDataNewAttr = true;
+        if (dataNewAttrLine === null) dataNewAttrLine = attrLine(node, "data-new", baseLine);
       }
       const isBadgeElement =
         classTokens.some((token) => BADGE_CLASS_TOKENS.has(token)) ||
@@ -904,28 +1258,28 @@ function inspectHtmlForLint(relFile, html, errors) {
       if (isBadgeElement) {
         const badgeText = extractElementText(node).trim() || (attribute(node, "text") ?? "").trim();
         if (/^new$/i.test(badgeText)) {
-          hasBadgeNewSemantic = true;
+          if (badgeNewSemanticLine === null) badgeNewSemanticLine = nodeLine(node, baseLine);
         }
       }
 
       for (const attrName of ["alt", "aria-label", "title", "placeholder"]) {
         const val = attribute(node, attrName);
-        if (val) attrSegments.push(val);
+        if (val) pushAttrSegment(val, attrLine(node, attrName, baseLine));
       }
       if (node.tagName === "input") {
         const inputType = (attribute(node, "type") ?? "text").trim().toLowerCase();
         if (TEXT_VALUE_INPUT_TYPES.has(inputType)) {
           const val = attribute(node, "value");
-          if (val) attrSegments.push(val);
+          if (val) pushAttrSegment(val, attrLine(node, "value", baseLine));
         }
       }
       if (node.tagName === "optgroup" || node.tagName === "option") {
         const label = attribute(node, "label");
-        if (label) attrSegments.push(label);
+        if (label) pushAttrSegment(label, attrLine(node, "label", baseLine));
       }
       if (node.tagName === "meta" && (attribute(node, "name") ?? "").toLowerCase() === "description") {
         const desc = attribute(node, "content");
-        if (desc) attrSegments.push(desc);
+        if (desc) pushAttrSegment(desc, attrLine(node, "content", baseLine));
       }
     }
 
@@ -946,30 +1300,48 @@ function inspectHtmlForLint(relFile, html, errors) {
   visit(doc);
   flushSegment();
 
-  if (hasBadgeNewClass) {
+  if (badgeNewClassLine !== null) {
     errors.push({
       file: relFile,
+      line: badgeNewClassLine,
       rule: "new-badge-class",
       message: "Banned 'badge-new' class found in built HTML",
     });
   }
-  if (hasDataNewAttr) {
+  if (dataNewAttrLine !== null) {
     errors.push({
       file: relFile,
+      line: dataNewAttrLine,
       rule: "new-badge-attr",
       message: "Banned 'data-new' attribute found in built HTML",
     });
   }
-  if (hasBadgeNewSemantic) {
+  if (badgeNewSemanticLine !== null) {
     errors.push({
       file: relFile,
+      line: badgeNewSemanticLine,
       rule: "new-badge-semantic",
       message: "Banned 'New' badge element found in built HTML",
     });
   }
 
-  const combined = [...textSegments, ...attrSegments].join("\n");
-  scanBannedRules(relFile, combined, BANNED_TEXT_RULES, errors);
+  for (const { rule, pattern, label } of BANNED_TEXT_RULES) {
+    for (const segment of segments) {
+      const matches = [...segment.text.matchAll(pattern)];
+      if (matches.length > 0) {
+        const first = matches[0];
+        const sample = first[0].trim();
+        const line = lineForChunkOffset(segment.chunks, matchStartOffset(first));
+        errors.push({
+          file: relFile,
+          line,
+          rule,
+          message: `Banned ${label} found (${JSON.stringify(sample)})`,
+        });
+        break;
+      }
+    }
+  }
 }
 
 function findColourLiteralInNodes(nodes, checkNamedWords) {
@@ -998,19 +1370,37 @@ function findColourLiteralInNodes(nodes, checkNamedWords) {
   return null;
 }
 
-function findColourLiteralInCssValue(prop, value) {
-  const checkNamedAtTop = COLOUR_ACCEPTING_CSS_PROP_RE.test(prop);
+function isColourPropertyInitialValue(decl) {
+  if (decl.prop.toLowerCase() !== "initial-value") return false;
+  const parent = decl.parent;
+  if (!parent || parent.type !== "atrule" || parent.name.toLowerCase() !== "property") {
+    return false;
+  }
+  let syntaxValue = null;
+  for (const sibling of parent.nodes ?? []) {
+    if (sibling.type === "decl" && sibling.prop.toLowerCase() === "syntax") {
+      syntaxValue = sibling.value;
+    }
+  }
+  return syntaxValue !== null && /<color>/i.test(syntaxValue);
+}
+
+function findColourLiteralInCssValue(prop, value, decl = null) {
+  const checkNamedAtTop =
+    COLOUR_ACCEPTING_CSS_PROP_RE.test(prop) ||
+    (decl ? isColourPropertyInitialValue(decl) : false);
   const parsed = valueParser(value);
   return findColourLiteralInNodes(parsed.nodes, checkNamedAtTop);
 }
 
-function lintCssBlockForColourLiterals(cssText, displayFile, errors) {
+function lintCssBlockForColourLiterals(cssText, displayFile, errors, baseLine = 1) {
   let root;
   try {
     root = postcss.parse(cssText, { from: displayFile });
   } catch (error) {
     errors.push({
       file: displayFile,
+      line: baseLine + (error?.line ?? 1) - 1,
       rule: "css-parse-error",
       message: `Failed to parse CSS in theme source: ${error.message}`,
     });
@@ -1020,11 +1410,12 @@ function lintCssBlockForColourLiterals(cssText, displayFile, errors) {
   let reported = false;
   root.walkDecls((decl) => {
     if (reported) return;
-    const literal = findColourLiteralInCssValue(decl.prop, decl.value);
+    const literal = findColourLiteralInCssValue(decl.prop, decl.value, decl);
     if (literal) {
       reported = true;
       errors.push({
         file: displayFile,
+        line: baseLine + (decl.source?.start?.line ?? 1) - 1,
         rule: "raw-colour-literal",
         message: `Raw colour literal found in VitePress theme declaration '${decl.prop}: ${decl.value}' (${JSON.stringify(literal)})`,
       });
@@ -1037,7 +1428,11 @@ function extractVueStyleBlocks(vueSource) {
   const styleRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
   let match;
   while ((match = styleRe.exec(vueSource)) !== null) {
-    blocks.push(match[1]);
+    const openEnd = match.index + match[0].indexOf(">") + 1;
+    blocks.push({
+      css: match[1],
+      baseLine: lineNumberAtIndex(vueSource, openEnd, 1),
+    });
   }
   return blocks;
 }
@@ -1059,7 +1454,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   try {
     distWalk = await walkDirectory(resolvedDist);
   } catch (error) {
-    errors.push({ file: resolvedDist, rule: "missing-dist", message: error.message });
+    errors.push({ file: resolvedDist, line: 1, rule: "missing-dist", message: error.message });
     return {
       ok: false,
       check: "docs-lint",
@@ -1073,12 +1468,29 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   for (const relSymlink of distWalk.symlinks) {
     errors.push({
       file: relSymlink,
+      line: 1,
       rule: "symlink-entry",
       message: `Symbolic link is not allowed in build output: ${relSymlink}`,
     });
   }
 
-  const inheritedByComponent = options.inheritedByComponent ?? (await loadInheritedD1ComponentLines());
+  let inheritedByComponent;
+  if (options.inheritedByComponent) {
+    inheritedByComponent = options.inheritedByComponent;
+  } else {
+    try {
+      inheritedByComponent = await loadInheritedD1ComponentLines();
+    } catch (error) {
+      const errPath = error?.path ? displayPath(error.path) : displayPath(D1_COMPONENTS_DIR);
+      errors.push({
+        file: errPath,
+        line: 1,
+        rule: "missing-source",
+        message: `Failed to load D1 component sources: ${error.message}`,
+      });
+      inheritedByComponent = new Map();
+    }
+  }
   const mdRenderer = await getMarkdownRenderer();
   const markdownRules = [...BANNED_TEXT_RULES, ...BANNED_MARKDOWN_EXTRA_RULES];
 
@@ -1092,7 +1504,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
         const html = await fs.readFile(path.join(resolvedDist, rel), "utf8");
         inspectHtmlForLint(rel, html, errors);
       } catch (error) {
-        errors.push({ file: rel, rule: "read-error", message: `Failed to read HTML file ${rel}: ${error.message}` });
+        errors.push({ file: rel, line: 1, rule: "read-error", message: `Failed to read HTML file ${rel}: ${error.message}` });
       }
     } else if (rel.endsWith(".md") || rel === "llms.txt" || rel === "llms-full.txt") {
       markdownScanned += 1;
@@ -1105,7 +1517,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
           inheritedD1Warnings,
         });
       } catch (error) {
-        errors.push({ file: rel, rule: "read-error", message: `Failed to read Markdown file ${rel}: ${error.message}` });
+        errors.push({ file: rel, line: 1, rule: "read-error", message: `Failed to read Markdown file ${rel}: ${error.message}` });
       }
     }
   }
@@ -1113,6 +1525,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   if (htmlScanned === 0) {
     errors.push({
       file: resolvedDist,
+      line: 1,
       rule: "empty-dist",
       message: `No HTML files found in build output directory: ${resolvedDist}`,
     });
@@ -1120,6 +1533,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   if (markdownScanned === 0) {
     errors.push({
       file: resolvedDist,
+      line: 1,
       rule: "empty-dist",
       message: `No Markdown or llms agent files found in build output directory: ${resolvedDist}`,
     });
@@ -1132,6 +1546,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   } catch (error) {
     errors.push({
       file: resolvedThemeDir,
+      line: 1,
       rule: "missing-theme-dir",
       message: `VitePress theme directory could not be read: ${error.message}`,
     });
@@ -1141,6 +1556,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
     for (const relSymlink of themeWalk.symlinks) {
       errors.push({
         file: toPosix(path.relative(repoRoot, path.join(resolvedThemeDir, relSymlink))),
+        line: 1,
         rule: "symlink-entry",
         message: `Symbolic link is not allowed in VitePress theme directory: ${relSymlink}`,
       });
@@ -1149,6 +1565,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
     if (styleSources.length === 0) {
       errors.push({
         file: resolvedThemeDir,
+        line: 1,
         rule: "empty-theme-dir",
         message: `No .css or .vue files found in VitePress theme directory: ${resolvedThemeDir}`,
       });
@@ -1157,12 +1574,23 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
       themeFilesScanned += 1;
       const full = path.join(resolvedThemeDir, rel);
       const displayFile = toPosix(path.relative(repoRoot, full));
-      const text = await fs.readFile(full, "utf8");
+      let text;
+      try {
+        text = await fs.readFile(full, "utf8");
+      } catch (error) {
+        errors.push({
+          file: displayFile,
+          line: 1,
+          rule: "read-error",
+          message: `Failed to read VitePress theme file ${displayFile}: ${error.message}`,
+        });
+        continue;
+      }
       if (rel.endsWith(".css")) {
-        lintCssBlockForColourLiterals(text, displayFile, errors);
+        lintCssBlockForColourLiterals(text, displayFile, errors, 1);
       } else if (rel.endsWith(".vue")) {
         for (const block of extractVueStyleBlocks(text)) {
-          lintCssBlockForColourLiterals(block, displayFile, errors);
+          lintCssBlockForColourLiterals(block.css, displayFile, errors, block.baseLine);
         }
       }
     }
@@ -1223,13 +1651,14 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
   try {
     distWalk = await walkDirectory(resolvedDist);
   } catch (error) {
-    errors.push({ file: resolvedDist, rule: "missing-dist", message: error.message });
+    errors.push({ file: resolvedDist, line: 1, rule: "missing-dist", message: error.message });
     return { ok: false, check: "anchors", errors, stats: { pagesParsed: 0, linksChecked: 0 } };
   }
 
   for (const relSymlink of distWalk.symlinks) {
     errors.push({
       file: relSymlink,
+      line: 1,
       rule: "symlink-entry",
       message: `Symbolic link is not allowed in build output: ${relSymlink}`,
     });
@@ -1242,6 +1671,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
   if (htmlFiles.length === 0) {
     errors.push({
       file: resolvedDist,
+      line: 1,
       rule: "empty-dist",
       message: `No HTML files found in build output directory: ${resolvedDist}`,
     });
@@ -1250,12 +1680,23 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
 
   /** @type {Map<string, Set<string>>} */
   const idsByPage = new Map();
-  /** @type {Map<string, string[]>} */
+  /** @type {Map<string, Array<{ href: string, line: number }>>} */
   const linksByPage = new Map();
 
   for (const relHtml of htmlFiles) {
-    const html = await fs.readFile(path.join(resolvedDist, relHtml), "utf8");
-    const doc = parse(html);
+    let html;
+    try {
+      html = await fs.readFile(path.join(resolvedDist, relHtml), "utf8");
+    } catch (error) {
+      errors.push({
+        file: relHtml,
+        line: 1,
+        rule: "read-error",
+        message: `Failed to read HTML file ${relHtml}: ${error.message}`,
+      });
+      continue;
+    }
+    const doc = parse(html, { sourceCodeLocationInfo: true });
     const ids = new Set();
     const hrefs = [];
 
@@ -1264,7 +1705,9 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
       if (id) ids.add(id);
       if (node.tagName === "a" || node.tagName === "area") {
         const href = attribute(node, "href");
-        if (href !== undefined) hrefs.push(href);
+        if (href !== undefined) {
+          hrefs.push({ href, line: attrLine(node, "href", 1) });
+        }
       }
     });
 
@@ -1280,7 +1723,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
   for (const [sourceHtml, hrefs] of linksByPage) {
     const pageUrl = pageUrlForHtml(sourceHtml, siteOrigin, siteBase);
 
-    for (const rawHref of hrefs) {
+    for (const { href: rawHref, line } of hrefs) {
       const href = rawHref.trim();
       if (!href) continue;
 
@@ -1292,6 +1735,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
         linksChecked += 1;
         errors.push({
           file: sourceHtml,
+          line,
           rule: "invalid-url",
           message: `Malformed URL "${href}"`,
         });
@@ -1310,6 +1754,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
       if (!isWithinSiteBase(resolved.pathname)) {
         errors.push({
           file: sourceHtml,
+          line,
           rule: "outside-site-base",
           message: `Internal link "${href}" escapes site base "${siteBase}" (resolved pathname: "${resolved.pathname}")`,
         });
@@ -1327,6 +1772,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
       if (normalized.startsWith("..")) {
         errors.push({
           file: sourceHtml,
+          line,
           rule: "broken-link",
           message: `Internal link "${href}" escapes dist root`,
         });
@@ -1338,6 +1784,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
       if (!resolvedFile) {
         errors.push({
           file: sourceHtml,
+          line,
           rule: "broken-link",
           message: `Broken internal link "${href}" (target not found in dist)`,
         });
@@ -1351,6 +1798,7 @@ export async function checkAnchors(distDir = DEFAULT_DIST_DIR, options = {}) {
         if (!targetIds || !targetIds.has(fragment)) {
           errors.push({
             file: sourceHtml,
+            line,
             rule: "missing-anchor",
             message: `Unresolved anchor "#${fragment}" in link "${href}" (target: ${resolvedFile})`,
           });
