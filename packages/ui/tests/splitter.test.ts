@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, ref } from "vue";
@@ -218,4 +221,22 @@ it("server-renders and hydrates without mismatches", async () => {
   expect(host.innerHTML).toBe(html);
   client.unmount();
   host.remove();
+});
+
+const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
+
+it("J3Splitter keeps D-061's exact rem product line height, fixed 1 px lines (A29) and P5 parity inputs", () => {
+  const css = repoFile("packages/ui/src/styles/index.css");
+  const from = css.indexOf("/* J3Splitter:");
+  expect(from).toBeGreaterThan(-1);
+  const block = css.slice(from).replace(/\/\*[\s\S]*?\*\//g, "");
+  expect(block).toContain("font-size: var(--v5-type-font-panel);");
+  expect(block).toContain("line-height: calc(1.384615rem * 0.8125);");
+  expect(block).not.toContain("line-height: 1.125rem;");
+  expect(block).toContain("border: var(--v5-size-hair) solid var(--color-v5-track);");
+  expect(block).toContain("center / 1px 100% no-repeat");
+  expect(block).not.toContain("var(--hair)");
+  const fixture = repoFile("packages/ui/tests/browser/parity-splitter.ts");
+  expect(fixture).toContain('export const parityInputs = ["first", "second", "cell"];');
+  expect(fixture).toContain("input.inputs");
 });

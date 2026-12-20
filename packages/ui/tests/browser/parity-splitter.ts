@@ -4,23 +4,29 @@ import UI, { J3Provider, J3Splitter } from "../../src/index";
 // The kit side of the v1.38 parity tool (scripts/tooling/parity.mjs) for J3Splitter (packages/ui/tests/parity/
 // j3splitter.mjs); no spec imports it. parity.ts mounts a component with one default-slot string; J3Splitter takes a
 // first and a second slot, and as a grid it fills the width of the box it sits in. So this fixture mounts J3Splitter
-// with the two pane texts the tool copied from the v1.38 specimen, inside a box with the v1.38 States card cell's
-// layout (.state-render: one minmax(0, 1fr) grid column, items at the start) and that cell's width for the viewport,
-// which is page layout, never the component (ruling A15). The geometry follows parity.ts, which runs on import and
-// exports nothing to share: the holder sits at the viewport point where the v1.38 specimen sits, inside a scroller
-// at the same place and scroll offset as the v1.38 specimen's own scroller, so both crops rasterise in the same kind
-// of layer at the same sub-pixel phase.
+// with the two pane texts from input.inputs, inside a box with the v1.38 States card cell's layout (.state-render:
+// one minmax(0, 1fr) grid column, items at the start) and the container width measured by the tool (input.width from
+// kit.width "container", or input.inputs.cell by viewport as a fallback), which is page layout, never the component
+// (ruling A15). The geometry follows parity.ts, which runs on import and exports nothing to share: the holder sits at
+// the viewport point where the v1.38 specimen sits, inside a scroller at the same place and scroll offset as the
+// v1.38 specimen's own scroller, so both crops rasterise in the same kind of layer at the same sub-pixel phase.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
-  component: string; props: Record<string, unknown>; slot?: string; at: { x: number; y: number }; scroller: Box | null;
+  component: string;
+  props: Record<string, unknown>;
+  inputs: { first?: string; second?: string; cell?: Record<string, number> };
+  slot?: string;
+  at: { x: number; y: number };
+  scroller: Box | null;
+  width?: number | null;
 };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3Splitter") throw new Error(`parity-splitter.ts mounts J3Splitter, not ${input.component}`);
-// first and second arrive as copied values; cell is the v1.38 cell width by viewport ("412-touch" on a touch screen).
-const { first, second, cell, ...props } = input.props as { first?: string; second?: string; cell?: Record<string, number> } & Record<string, unknown>;
+// first and second arrive as fixture inputs; width comes from kit.width "container" (or cell by viewport).
+const { first, second, cell } = input.inputs;
 if (typeof first !== "string" || typeof second !== "string") throw new Error("parity-splitter.ts needs the first and second pane texts");
 const shape = `${innerWidth}${matchMedia("(pointer: coarse)").matches ? "-touch" : ""}`;
-const width = cell?.[shape];
+const width = typeof input.width === "number" ? input.width : cell?.[shape];
 if (typeof width !== "number") throw new Error(`parity-splitter.ts has no v1.38 cell width for ${shape}`);
 
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -30,7 +36,7 @@ target.style.cssText = "position: fixed; inset: 0; margin: 0";
 createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
   h("div", { id: "parity-scroller" }, [
     h("div", { id: "parity-content" }, [
-      h("div", { id: "parity-at" }, [h(J3Splitter, props, { first: () => first, second: () => second })]),
+      h("div", { id: "parity-at" }, [h(J3Splitter, input.props, { first: () => first, second: () => second })]),
     ]),
   ]),
 ])).use(UI).mount(target);
@@ -47,7 +53,7 @@ void nextTick(() => {
   Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
   const holder = document.getElementById("parity-at")!;
   // No transition on the holder: the provider's reduced-motion rule gives every element a near-zero transition, which
-  // would leave the tool's placement reading the old position when it moves the holder to put the divider in place.
+  // would leave the tool's placement reading the old position when it moves the holder to put the splitter in place.
   holder.style.cssText = "position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; transition: none";
   holder.style.width = `${width}px`;
   holder.dataset.x = String(input.at.x - box.x + box.left);
@@ -58,3 +64,6 @@ void nextTick(() => {
   scroller.scrollLeft = box.left;
   target.dataset.parityReady = "true";
 });
+
+// The inputs this fixture consumes apart from J3Splitter's declared props (scripts/tooling/parity-lib.mjs reads this).
+export const parityInputs = ["first", "second", "cell"];

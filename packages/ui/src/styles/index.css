@@ -1058,7 +1058,7 @@
   .j3-relative-time > .j3-relative-time-label:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
 }
 
-/* J3Splitter: two panes beside a divider (layout.splitter). The divider is a 10 px column holding a 1 px active-red line
+/* J3Splitter: two panes beside a divider (layout splitter). The divider is a 10 px column holding a 1 px active-red line
    and a grip of three 4 px dots 7 px apart; on hover and while dragging both turn accent red and the line grows to 2 px.
    The splitter draws a 1 px track frame on the canvas, and each pane keeps an 8 / 12 px inset so text never touches
    it. These follow the final v1.38 cascade for the splitter in its own context. */
@@ -1074,7 +1074,8 @@
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-panel);
-    line-height: 1.125rem;
+    /* v1.38's line height, 1.384615rem on its 13 px root kept as that product (D-061): 18 px at the default text size. */
+    line-height: calc(1.384615rem * 0.8125);
   }
   .j3-splitter > .j3-splitter-pane { min-width: 0; padding: 8px 12px; }
   .j3-splitter > .j3-splitter-handle {

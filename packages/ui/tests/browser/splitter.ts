@@ -16,6 +16,7 @@ const example = bound("split-example", 38, { min: 10, max: 80 });
 const stacked = bound("split-stack", 45, { min: 25, max: 70, label: "Resize order list", stack: true });
 const plain = bound("split-plain", 42);
 
+document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "splitters";
 createApp(() => [
