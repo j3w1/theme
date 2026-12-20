@@ -525,7 +525,7 @@ test.describe("J3Prose phone table", () => {
   test("J3Prose distributes columns around the sticky first column on touch", verification({
     component: "j3prose", category: "reflow",
     states: ["standard"], variants: ["markdown", "touch"],
-    note: "Chromium at 412 CSS px with a coarse pointer. The table viewport contains inline overscroll (v1.38 html:5184) while leaving block overscroll auto, the first column wraps within the v1.38 html:5351 bounds, and the second starts 193.25 px into the 362 px usage table.",
+    note: "Chromium at 412 CSS px with a coarse pointer. The table viewport contains inline overscroll (v1.38 html:5184) while leaving block overscroll auto, the first column wraps within the v1.38 html:5351 bounds (min(12ch, 38vw) to min(28ch, 40vw)), and shares the 362 px usage table inside J3Provider (~190.2 px first column under border-box).",
   }), async ({ page }) => {
     const root = await fixture(page);
     // Use the same 362px content width as the v1.38 touch usage frame, not the harness body.
@@ -537,9 +537,11 @@ test.describe("J3Prose phone table", () => {
     const first = table.locator("th").first();
     await expect(first).toHaveCSS("white-space", "normal");
     await expect(first).toHaveCSS("overflow-wrap", "break-word");
+    expect(parseFloat(await css(first, "min-width"))).toBeCloseTo(await ch(first, 12), 1);
+    expect(parseFloat(await css(first, "max-width"))).toBeCloseTo(412 * 0.4, 1);
     expect((await box(table)).width).toBe(362);
-    // System monospace metrics vary by ~0.3 px between local hosts and the Playwright container (193.25 vs 192.92 px).
-    expect((await box(first)).width).toBeCloseTo(193.1, 0);
+    // Under J3Provider's border-box, the first column measures 190.203125 px in Playwright's noble container (~0.3 px system-mono variance across hosts).
+    expect((await box(first)).width).toBeCloseTo(190.35, 0);
   });
   test("J3Prose paragraph and list links drop padding and shift the underline on touch", verification({
     component: "j3prose", category: "reflow",
