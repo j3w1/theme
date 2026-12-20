@@ -259,6 +259,73 @@ it("restores focus to the enabled trigger when a button inside the body closes t
   wrapper.unmount();
 });
 
+it("restores focus to the enabled trigger inside an open ShadowRoot when an internal button closes the disclosure (a4.2)", async () => {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const shadow = host.attachShadow({ mode: "open" });
+  const container = document.createElement("div");
+  shadow.appendChild(container);
+  const outside = document.createElement("button");
+  outside.type = "button";
+  outside.textContent = "Light DOM outside";
+  document.body.appendChild(outside);
+
+  const open = ref(true);
+  let moveOutside = false;
+  const wrapper = mount(
+    () =>
+      h(
+        J3Disclosure,
+        {
+          label: "Shadow details",
+          open: open.value,
+          "onUpdate:open": (next: boolean) => { open.value = next; },
+        },
+        {
+          default: () =>
+            h(
+              "button",
+              {
+                type: "button",
+                class: "shadow-close",
+                onClick: () => {
+                  open.value = false;
+                  if (moveOutside) outside.focus();
+                },
+              },
+              "Close",
+            ),
+        },
+      ),
+    { attachTo: container },
+  );
+
+  const trigger = wrapper.find("button.j3-disclosure-trigger").element as HTMLButtonElement;
+  const closeBtn = wrapper.find("button.shadow-close");
+  (closeBtn.element as HTMLButtonElement).focus();
+  expect(shadow.activeElement).toBe(closeBtn.element);
+
+  await closeBtn.trigger("click");
+  await nextTick();
+  expect(open.value).toBe(false);
+  expect(shadow.activeElement).toBe(trigger);
+
+  // Reopen and move focus explicitly outside the shadow root: external focus is preserved
+  open.value = true;
+  await nextTick();
+  moveOutside = true;
+  const closeBtn2 = wrapper.find("button.shadow-close");
+  (closeBtn2.element as HTMLButtonElement).focus();
+  await closeBtn2.trigger("click");
+  await nextTick();
+  expect(open.value).toBe(false);
+  expect(document.activeElement).toBe(outside);
+
+  wrapper.unmount();
+  host.remove();
+  outside.remove();
+});
+
 it("ships layered, prefixed, zero-literal disclosure CSS with forced-colors and reduced-motion rules", () => {
   const css = readUiStyles();
   expect(css).toContain(".j3-disclosure");

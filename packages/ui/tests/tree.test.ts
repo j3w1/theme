@@ -443,6 +443,79 @@ it("uses logical inline-start indentation and start alignment so dir=rtl indents
   }
 });
 
+it("keeps emitted selection and expansion keys stable when unrelated duplicate items are removed or colliding explicit keys are added (a4.1)", async () => {
+  const items = ref<J3TreeItem[]>([
+    {
+      label: "alpha",
+      children: [
+        "README.md",
+        { label: "src", children: ["a.ts"] },
+      ],
+    },
+    {
+      label: "beta",
+      children: [
+        "README.md",
+        { label: "src", children: ["b.ts"] },
+      ],
+    },
+  ]);
+  const selected = ref<string | number | undefined>(undefined);
+  const expanded = ref<Array<string | number>>(["alpha", "beta"]);
+  const wrapper = mount(() =>
+    h(J3Tree, {
+      label: "Repos",
+      items: items.value,
+      modelValue: selected.value,
+      expanded: expanded.value,
+      "onUpdate:modelValue": (next: string | number) => { selected.value = next; },
+      "onUpdate:expanded": (next: Array<string | number>) => { expanded.value = next; },
+    }),
+  );
+
+  // Select beta/README.md and expand beta/src
+  const rows = () => wrapper.findAll('[role="treeitem"]');
+  await rows()[4].trigger("click"); // beta/README.md
+  expect(selected.value).toBe("beta/README.md");
+  await rows()[5].trigger("click"); // beta/src (toggles expand + selects)
+  expect(expanded.value).toContain("beta/src");
+  await rows()[4].trigger("click"); // re-select beta/README.md
+  expect(selected.value).toBe("beta/README.md");
+  expect(rows()[4].attributes("aria-selected")).toBe("true");
+  expect(rows()[5].attributes("aria-expanded")).toBe("true");
+
+  // 1. Removing alpha's README.md and alpha/src keeps beta/README.md selected and beta/src expanded
+  items.value = [
+    { label: "alpha", children: ["other.md"] },
+    {
+      label: "beta",
+      children: [
+        "README.md",
+        { label: "src", children: ["b.ts"] },
+      ],
+    },
+  ];
+  await nextTick();
+  const afterRemove = wrapper.findAll('[role="treeitem"]');
+  const betaReadme = afterRemove.find(r => r.text() === "README.md");
+  const betaSrc = afterRemove.find(r => r.text() === "src");
+  expect(betaReadme?.attributes("aria-selected")).toBe("true");
+  expect(betaSrc?.attributes("aria-expanded")).toBe("true");
+  expect(labels(wrapper)).toContain("b.ts");
+
+  // 2. Adding an unrelated row with explicit value "beta/README.md" does not steal selection from beta/README.md
+  items.value = [
+    ...items.value,
+    { label: "Colliding", value: "beta/README.md" },
+  ];
+  await nextTick();
+  const afterCollide = wrapper.findAll('[role="treeitem"]');
+  const betaReadmeAfter = afterCollide.find(r => r.text() === "README.md");
+  const collidingRow = afterCollide.find(r => r.text() === "Colliding");
+  expect(betaReadmeAfter?.attributes("aria-selected")).toBe("true");
+  expect(collidingRow?.attributes("aria-selected")).toBe("false");
+});
+
 it("ships layered, prefixed, zero-literal tree CSS with red open triangle, logical padding, forced-colors selected focus ring, and no .j3-match selectors", () => {
   const css = readUiStyles();
   expect(css).toContain(".j3-tree");

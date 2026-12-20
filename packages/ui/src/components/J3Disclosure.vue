@@ -35,14 +35,20 @@ watch(
 
 let pendingRestoreBody: HTMLElement | undefined;
 
+function activeInRoot(node: Node | undefined): Element | null {
+  if (!node) return null;
+  const root = node.getRootNode();
+  if (root instanceof ShadowRoot || root instanceof Document) return root.activeElement;
+  return node.ownerDocument?.activeElement ?? null;
+}
+
 watch(isOpen, (next, prev) => {
   if (!prev || next) {
     pendingRestoreBody = undefined;
     return;
   }
   const body = bodyEl.value;
-  const doc = body?.ownerDocument ?? triggerEl.value?.ownerDocument;
-  const active = doc?.activeElement ?? null;
+  const active = activeInRoot(body);
   pendingRestoreBody = body && active && body.contains(active) ? body : undefined;
 });
 
@@ -53,11 +59,18 @@ onUpdated(() => {
   if (isOpen.value) return;
   const trigger = triggerEl.value;
   if (!trigger || trigger.disabled) return;
-  const { activeElement, body: docBody } = trigger.ownerDocument;
-  const detached = activeElement instanceof Node && !activeElement.isConnected;
-  const lost = !activeElement || activeElement === docBody || detached || body.contains(activeElement);
+  const doc = trigger.ownerDocument;
+  const docBody = doc.body;
+  const root = trigger.getRootNode();
+  const active = root instanceof ShadowRoot || root instanceof Document ? root.activeElement : doc.activeElement;
+  if (root instanceof ShadowRoot) {
+    const docActive = doc.activeElement;
+    if (docActive && docActive !== docBody && docActive !== root.host && !root.contains(docActive)) return;
+  }
+  const detached = active instanceof Node && !active.isConnected;
+  const lost = !active || active === docBody || detached || body.contains(active);
   if (!lost) return;
-  if (activeElement === docBody && docBody?.hasAttribute("tabindex") && docBody.matches(":focus")) return;
+  if (active === docBody && docBody?.hasAttribute("tabindex") && docBody.matches(":focus")) return;
   trigger.focus();
 });
 
