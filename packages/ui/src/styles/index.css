@@ -81,108 +81,173 @@
 }
 
 @layer j3.components {
+  /* J3Button (C1 row 1): v1.38's final computed values for each level and state, measured in Chromium on a button
+     rendered outside the docs-page containers (A15) and rebuilt from tokens. The look is the standalone button's. */
   .j3-button {
-    --_j3-ring: var(--color-interaction-focus-ring);
+    position: relative;
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    gap: var(--control-icon-gap);
-    min-height: var(--density-control-height, var(--control-height));
-    padding: 0 var(--density-control-padding-x, var(--control-padding));
-    border: var(--border-width-default) solid var(--color-action-secondary-border);
+    gap: var(--v5-size-control-icon-gap);
+    max-width: 100%;
+    height: var(--density-control-height, var(--v5-size-control-height));
+    padding: 0 var(--density-control-padding-x, var(--v5-size-control-padding));
+    border: var(--v5-size-hair) solid transparent;
     border-radius: var(--radius-none);
-    background-color: var(--color-action-secondary-bg);
-    color: var(--color-action-secondary-text);
+    background-color: transparent;
+    color: var(--color-v5-bright);
     font-family: var(--mono);
-    font-size: var(--font-ui);
+    font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);
-    line-height: var(--leading-ui);
+    /* The label line, 22 px at a 16 px root, fills the box inside its frame (24 px less two 1 px borders) and scales
+       with the text, as v1.38's 1.692308rem at its 13 px root does (A16). */
+    line-height: 1.375rem;
+    vertical-align: middle;
+    text-decoration: none;
     cursor: pointer;
     outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
-  .j3-button:focus:not(:focus-visible) {
-    outline: 0;
-  }
-
-  .j3-button:focus-visible {
-    outline: var(--border-width-default) dashed var(--_j3-ring);
-    outline-offset: var(--focus-offset);
-  }
-
-  @media (hover: hover) {
-    .j3-button:hover:not(:disabled) {
-      background-color: var(--color-action-secondary-hover-bg);
-    }
-  }
-
-  .j3-button:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-action-secondary-pressed-bg);
-    border-color: var(--color-border-active);
-  }
+  /* Icons take the v5 icon colour from their holder (A4, A5); a danger button's icon keeps the danger label colour. */
+  .j3-button > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: var(--color-v5-icon); }
 
   .j3-button--primary {
-    --_j3-ring: var(--color-interaction-focus-ring-container);
+    border-color: var(--color-v5-active);
     background-color: var(--color-action-primary-bg);
-    border-color: var(--color-action-primary-border);
-    color: var(--color-action-primary-text);
+    font-weight: var(--font-weight-bold);
   }
 
-  @media (hover: hover) {
-    .j3-button--primary:hover:not(:disabled) {
-      background-color: var(--color-action-primary-hover-bg);
-    }
-  }
-
-  .j3-button--primary:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-action-primary-pressed-bg);
-    border-color: var(--color-action-primary-border);
-  }
-
-  .j3-button--tertiary {
-    border-color: transparent;
-    background-color: transparent;
-    color: var(--color-action-tertiary-text);
-  }
-
-  @media (hover: hover) {
-    .j3-button--tertiary:hover:not(:disabled) {
-      background-color: var(--color-action-tertiary-hover-bg);
-    }
-  }
-
-  .j3-button--tertiary:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-interaction-pressed-bg);
-    border-color: var(--color-border-active);
+  .j3-button--secondary {
+    border-color: var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
   }
 
   .j3-button--danger {
-    border-color: var(--color-action-destructive-border);
-    background-color: var(--color-surface-default);
-    color: var(--color-action-destructive-text);
+    border-color: var(--color-v5-active);
+    color: var(--color-v5-danger);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-button--danger > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+
+  /* Icon-only: an 18 px icon in a 32 px square, a primary's 20 px icon in 36 px (the button states rule; VALUE-CENSUS row 7). */
+  .j3-button--icon-only {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  .j3-button--primary.j3-button--icon-only {
+    width: 36px;
+    height: 36px;
+  }
+
+  .j3-button--tertiary.j3-button--icon-only { color: var(--color-v5-text); }
+
+  /* Pressed with no pointer over it (Space held, or a touch): tertiary and danger take the v5 select fill, busy or not,
+     as v1.38 (its pressed fill rule has no busy exclusion). The hover rules below come later, so a mouse press keeps
+     the hover look, as in v1.38. */
+  .j3-button:is(.j3-button--tertiary, .j3-button--danger):active:not(:disabled, [data-j3-press-cancelled]) {
+    background-color: var(--color-v5-select);
   }
 
   @media (hover: hover) {
-    .j3-button--danger:hover:not(:disabled) {
-      --_j3-ring: var(--color-action-destructive-hover-text);
-      background-color: var(--color-action-destructive-hover-bg);
-      color: var(--color-action-destructive-hover-text);
+    .j3-button--primary:hover:not(:disabled, .j3-button--busy) {
+      background-color: var(--color-v5-primary-hover);
+    }
+
+    .j3-button:not(.j3-button--primary):hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+    }
+
+    .j3-button--danger:hover:not(:disabled, .j3-button--busy) {
+      color: var(--color-v5-heading);
     }
   }
 
-  .j3-button--danger:active:not(:disabled, [data-j3-press-cancelled]) {
-    --_j3-ring: var(--color-action-destructive-hover-text);
-    background-color: var(--color-action-destructive-pressed-bg);
-    border-color: var(--color-action-destructive-border);
-    color: var(--color-action-destructive-hover-text);
+  /* Focus ring (A14): 1 px solid v5 focus red, 2 px outside, on keyboard focus only. A primary's ring sits 1 px out and
+     its frame clears while the ring shows. */
+  .j3-button:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-button--primary:focus-visible {
+    outline-offset: 1px;
+    border-color: transparent;
   }
 
   .j3-button:disabled {
-    border-color: var(--color-border-disabled);
-    background-color: var(--color-interaction-disabled-bg);
-    color: var(--color-text-disabled);
+    opacity: var(--v5-state-disabled-opacity);
+    border-color: var(--color-v5-disabled-border);
+    background-color: transparent;
     cursor: not-allowed;
   }
+
+  .j3-button--primary:disabled { color: var(--color-v5-hint); }
+  .j3-button--tertiary:disabled { color: var(--color-v5-text); }
+  .j3-button:disabled > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+
+  /* Busy: the content is hidden at the same width and one 12 px arc turns in the middle. The button keeps its label
+     colour, as v1.38 does (only primary's turns transparent), so the label text is hidden by its fill and an element in
+     the label by opacity, as v1.38's busy label rule: both still name the button (visibility would remove the name). */
+  .j3-button--busy {
+    cursor: progress;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .j3-button--primary.j3-button--busy { color: transparent; }
+
+  .j3-button--busy > :not(.j3-button-arc) { opacity: 0; }
+
+  /* The arc is drawn in the button's label colour (v1.38's currentColor), so a tertiary arc follows its label: bright
+     alone, rose in a row and heading on hover, keyboard focus and press there. The other levels set their own. */
+  .j3-button > .j3-button-arc {
+    position: absolute;
+    inset: 0;
+    width: var(--v5-size-arc-size);
+    height: var(--v5-size-arc-size);
+    margin: auto;
+    animation: j3-button-turn var(--v5-motion-busy-turn) linear infinite;
+  }
+
+  .j3-button--primary > .j3-button-arc { color: var(--color-v5-heading); }
+  .j3-button--secondary > .j3-button-arc { color: var(--color-v5-active); }
+  .j3-button--danger > .j3-button-arc { color: var(--color-v5-danger); }
+
+  @keyframes j3-button-turn { to { transform: rotate(1turn); } }
+
+  /* Row look (A18 B1): a secondary or tertiary button sharing a line with other controls has a rose label, heading on
+     hover and keyboard focus, so a mouse or Space press shows heading through them while a touch press keeps the rose
+     label, as v1.38 (no :active rule); a busy button keeps this look, as v1.38's rules have no busy exclusion; icons in a
+     row take the label colour on every level. */
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled) {
+    color: var(--color-v5-text);
+  }
+
+  @media (hover: hover) {
+    .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled):hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-button[data-j3-in-row] > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+
+  /* Reduced motion stops the arc rather than shortening its turn, which would make it jitter. */
+  @media (prefers-reduced-motion: reduce) {
+    .j3-button > .j3-button-arc { animation: none !important; }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-button > .j3-button-arc { animation: none !important; }
 
   @media (forced-colors: active) {
     .j3-button:focus-visible {
