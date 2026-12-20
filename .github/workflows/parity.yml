@@ -43,6 +43,20 @@ jobs:
       VISUAL_RUNNER_IMAGE: *visual-image
     timeout-minutes: 45
     steps:
+      - name: Verify private v1.38 reference configuration is present
+        shell: bash
+        env:
+          V138_REFERENCE_REPO: ${{ vars.V138_REFERENCE_REPO }}
+          HAS_DEPLOY_KEY: ${{ secrets.V138_REFERENCE_DEPLOY_KEY != '' }}
+        run: |
+          if [ -z "$V138_REFERENCE_REPO" ]; then
+            echo "::error::Missing repository variable vars.V138_REFERENCE_REPO (private repo holding docs-site-v1.38.html)."
+            exit 1
+          fi
+          if [ "$HAS_DEPLOY_KEY" != "true" ]; then
+            echo "::error::Missing repository secret secrets.V138_REFERENCE_DEPLOY_KEY (read-only deploy key for vars.V138_REFERENCE_REPO)."
+            exit 1
+          fi
       - name: Checkout workflow revision
         uses: actions/checkout@v7
         with:
@@ -54,6 +68,29 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/j3w1-parity-runner"
           cp scripts/ci/hosted-parity.mjs "$RUNNER_TEMP/j3w1-parity-runner/hosted-parity.mjs"
+      - name: Checkout private v1.38 reference snapshot (read-only deploy key)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.V138_REFERENCE_REPO }}
+          ssh-key: ${{ secrets.V138_REFERENCE_DEPLOY_KEY }}
+          path: reference
+          sparse-checkout: docs-site-v1.38.html
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify v1.38 SHA-256 and stage outside workspace before target-ref install
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Stage verified v1.38 reference into RUNNER_TEMP and remove workspace checkout
+        shell: bash
+        env:
+          PARITY_REF_SOURCE: reference/docs-site-v1.38.html
+          PARITY_REF_DIR: ${{ runner.temp }}/j3w1-parity-ref
+          PARITY_OUT: ${{ runner.temp }}/j3w1-parity-out
+        run: |
+          trap 'rm -rf reference' EXIT
+          node "$RUNNER_TEMP/j3w1-parity-runner/hosted-parity.mjs" --stage-reference
       - name: Checkout requested target ref
         if: inputs.ref != ''
         uses: actions/checkout@v7
@@ -91,8 +128,6 @@ jobs:
           PARITY_STATES: ${{ inputs.states }}
           PARITY_OUT: ${{ runner.temp }}/j3w1-parity-out
           PARITY_REF_DIR: ${{ runner.temp }}/j3w1-parity-ref
-          V138_REFERENCE_URL: ${{ vars.V138_REFERENCE_URL }}
-          V138_REFERENCE_TOKEN: ${{ secrets.V138_REFERENCE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: node "$RUNNER_TEMP/j3w1-parity-runner/hosted-parity.mjs"
       - name: Upload parity summary, diffs, and allowance report

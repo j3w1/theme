@@ -165,11 +165,13 @@ gh run download <run-id> -n parity-report-<run-id>-1
 
 Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to
 `origin/v5`), `ref` (target git ref or SHA; defaults to the dispatched commit), `scales` (default `0.8,1,2`; pass
-`0.8,1,1.15,1.3,2` for full Job C), and optional `states`. The runner fetches `docs-site-v1.38.html` from private
-storage configured via repository variable `vars.V138_REFERENCE_URL` and read-only secret
-`secrets.V138_REFERENCE_TOKEN`, verifies SHA-256 `84219155...` before writing it to `$RUNNER_TEMP/j3w1-parity-ref`
-(disjoint from the upload directory so the HTML is never uploaded), and uploads `parity-report.json`, `allowances.json`,
-and per-component `summary.json`, `summary.md`, `values.json`, and capture diffs from `$RUNNER_TEMP/j3w1-parity-out`.
+`0.8,1,1.15,1.3,2` for full Job C), and optional `states`. The workflow checks out `docs-site-v1.38.html` from the
+private repository named in repository variable `vars.V138_REFERENCE_REPO` using the read-only deploy key in
+`secrets.V138_REFERENCE_DEPLOY_KEY` (`sparse-checkout` to `reference/`, `persist-credentials: false`), verifies exact
+SHA-256 `84219155...` via `hosted-parity.mjs --stage-reference` before target-ref install, stages it into
+`$RUNNER_TEMP/j3w1-parity-ref` (disjoint from the upload directory so the HTML is never uploaded), removes
+`reference/`, and uploads `parity-report.json`, `allowances.json`, and per-component `summary.json`, `summary.md`,
+`values.json`, and capture diffs from `$RUNNER_TEMP/j3w1-parity-out`.
 
 [parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
 [description](../packages/ui/tests/parity/j3thumbnail.mjs) on that page and on the kit fixture

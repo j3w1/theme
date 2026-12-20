@@ -1,19 +1,35 @@
 #!/usr/bin/env node
 // Hosted v1.38 parity matrix runner for .github/workflows/parity.yml (#408).
-// Node built-ins only so the workflow can copy this file to $RUNNER_TEMP and
+// Node built-ins only so the workflow can stage this file in $RUNNER_TEMP and
 // run it against an older target ref (such as v5 c207ef6a) that predates it.
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  closeSync,
+  constants as fsConstants,
+  existsSync,
+  fstatSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REFERENCE_SHA256 = "84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10";
+export const REFERENCE_FILENAME = "docs-site-v1.38.html";
 export const ALLOWED_SCALES = ["0.8", "1", "1.15", "1.3", "2"];
 export const DEFAULT_WIDTHS = "1440,1280,1024,412";
 export const DEFAULT_DPRS = "1,1.25,1.5,2";
-const MAX_REDIRECTS = 5;
+
+const OPEN_TRIGGER_PROBLEM_RE = /^Temporary allowance .+ waits on issue #(\d+) \(OPEN\)/;
 
 function realish(target) {
   let current = path.resolve(target);
@@ -43,6 +59,115 @@ export function assertSafeDirs({ repoDir = process.cwd(), outDir, refDir }) {
     throw new Error(`PARITY_REF_DIR (${ref}) and PARITY_OUT (${out}) must be disjoint so the v1.38 reference is never uploaded as an artifact.`);
   }
   return { repo, out, ref };
+}
+
+export function assertNoSymlinks(rootDir, { forbidFilename = REFERENCE_FILENAME } = {}) {
+  const resolved = path.resolve(rootDir);
+  if (!existsSync(resolved)) return;
+  const rootStat = lstatSync(resolved);
+  if (rootStat.isSymbolicLink()) {
+    throw new Error(`Refusing symbolic link at artifact root: ${resolved}`);
+  }
+  const stack = [resolved];
+  while (stack.length) {
+    const dir = stack.pop();
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      const st = lstatSync(full);
+      if (st.isSymbolicLink()) {
+        throw new Error(`Refusing symbolic link inside artifact tree: ${full}`);
+      }
+      if (forbidFilename && entry.name === forbidFilename) {
+        throw new Error(`Refusing forbidden reference file inside artifact tree: ${full}`);
+      }
+      if (st.isDirectory()) stack.push(full);
+    }
+  }
+}
+
+function readRegularNoFollow(filePath) {
+  const resolved = path.resolve(filePath);
+  let fd;
+  try {
+    fd = openSync(resolved, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0));
+    const st = fstatSync(fd);
+    if (!st.isFile()) throw new Error(`Reference path ${resolved} is not a regular file.`);
+    return readFileSync(fd);
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+export function stageReference({
+  sourceFile,
+  refDir,
+  outDir = null,
+  repoDir = process.cwd(),
+  expectedSha256 = REFERENCE_SHA256,
+}) {
+  if (!sourceFile || !String(sourceFile).trim()) {
+    throw new Error("Missing PARITY_REF_SOURCE (checked-out private v1.38 reference file).");
+  }
+  if (!refDir || !String(refDir).trim()) {
+    throw new Error("Missing PARITY_REF_DIR.");
+  }
+  if (outDir) {
+    assertSafeDirs({ repoDir, outDir, refDir });
+  } else {
+    const repo = realish(repoDir);
+    const ref = realish(refDir);
+    if (inside(ref, repo)) throw new Error(`PARITY_REF_DIR (${ref}) must be outside the repository (${repo}).`);
+  }
+
+  const bytes = readRegularNoFollow(sourceFile);
+  const actualSha = createHash("sha256").update(bytes).digest("hex");
+  if (actualSha !== expectedSha256) {
+    throw new Error(`v1.38 reference SHA-256 mismatch: expected ${expectedSha256}, got ${actualSha}.`);
+  }
+
+  const resolvedRefDir = path.resolve(refDir);
+  if (existsSync(resolvedRefDir) && lstatSync(resolvedRefDir).isSymbolicLink()) {
+    throw new Error(`PARITY_REF_DIR (${resolvedRefDir}) must not be a symbolic link.`);
+  }
+  mkdirSync(resolvedRefDir, { recursive: true, mode: 0o700 });
+  if (lstatSync(resolvedRefDir).isSymbolicLink()) {
+    throw new Error(`PARITY_REF_DIR (${resolvedRefDir}) must not be a symbolic link.`);
+  }
+
+  const dest = path.join(resolvedRefDir, REFERENCE_FILENAME);
+  const flags =
+    fsConstants.O_WRONLY |
+    fsConstants.O_CREAT |
+    fsConstants.O_EXCL |
+    (fsConstants.O_NOFOLLOW ?? 0);
+  let fd;
+  try {
+    fd = openSync(dest, flags, 0o600);
+    writeFileSync(fd, bytes);
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+  return dest;
+}
+
+export function verifyStagedReference(referenceFile, expectedSha256 = REFERENCE_SHA256) {
+  const bytes = readRegularNoFollow(referenceFile);
+  const actualSha = createHash("sha256").update(bytes).digest("hex");
+  if (actualSha !== expectedSha256) {
+    throw new Error(`Staged v1.38 reference SHA-256 mismatch: expected ${expectedSha256}, got ${actualSha}.`);
+  }
+  return path.resolve(referenceFile);
+}
+
+export function cleanChildEnv(baseEnv = process.env, { includeGhToken = false } = {}) {
+  const env = {};
+  for (const [key, value] of Object.entries(baseEnv)) {
+    if (value === undefined) continue;
+    if (/^V138_REFERENCE/i.test(key)) continue;
+    if (!includeGhToken && (key === "GH_TOKEN" || key === "GITHUB_TOKEN")) continue;
+    env[key] = value;
+  }
+  return env;
 }
 
 function hasParityFile(repoDir, id) {
@@ -136,84 +261,7 @@ export function parseStates(raw) {
   return unique.length ? unique : null;
 }
 
-function acceptHeaderFor(urlObj) {
-  if (urlObj.hostname === "api.github.com" && /\/releases\/assets\/\d+$/.test(urlObj.pathname)) {
-    return "application/octet-stream";
-  }
-  if (urlObj.hostname === "api.github.com" && /\/repos\/[^/]+\/[^/]+\/contents\//.test(urlObj.pathname)) {
-    return "application/vnd.github.raw+json";
-  }
-  return "application/octet-stream, text/html;q=0.9";
-}
-
-export async function fetchReference({
-  url,
-  token,
-  refDir,
-  expectedSha256 = REFERENCE_SHA256,
-  fetchImpl = fetch,
-}) {
-  const trimmedUrl = String(url ?? "").trim();
-  const trimmedToken = String(token ?? "").trim();
-  if (!trimmedUrl) {
-    throw new Error("Missing repository variable V138_REFERENCE_URL. Configure vars.V138_REFERENCE_URL pointing to the private v1.38 reference asset.");
-  }
-  if (!trimmedToken) {
-    throw new Error("Missing repository secret V138_REFERENCE_TOKEN. Configure secrets.V138_REFERENCE_TOKEN with read-only access to the private v1.38 reference asset.");
-  }
-  let currentUrl;
-  try {
-    currentUrl = new URL(trimmedUrl);
-  } catch {
-    throw new Error("V138_REFERENCE_URL is not a valid URL.");
-  }
-  if (currentUrl.protocol !== "https:") {
-    throw new Error(`V138_REFERENCE_URL must use https: (got ${currentUrl.protocol}).`);
-  }
-
-  const initialOrigin = currentUrl.origin;
-  let response = null;
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
-    const headers = {
-      Accept: acceptHeaderFor(currentUrl),
-      "User-Agent": "j3w1-theme-hosted-parity",
-    };
-    if (currentUrl.origin === initialOrigin) {
-      headers.Authorization = `Bearer ${trimmedToken}`;
-    }
-    response = await fetchImpl(currentUrl.href, { method: "GET", headers, redirect: "manual" });
-    if ([301, 302, 303, 307, 308].includes(response.status)) {
-      if (hop === MAX_REDIRECTS) {
-        throw new Error(`Too many redirects (${MAX_REDIRECTS}) while fetching v1.38 reference.`);
-      }
-      const location = response.headers?.get?.("location");
-      if (!location) throw new Error(`Redirect response ${response.status} missing Location header while fetching v1.38 reference.`);
-      const nextUrl = new URL(location, currentUrl);
-      if (nextUrl.protocol !== "https:") {
-        throw new Error(`Refusing non-https redirect (${nextUrl.protocol}) while fetching v1.38 reference.`);
-      }
-      currentUrl = nextUrl;
-      continue;
-    }
-    break;
-  }
-
-  if (!response?.ok) {
-    throw new Error(`Failed to fetch v1.38 reference (HTTP ${response?.status ?? "unknown"} from ${currentUrl.origin}${currentUrl.pathname}).`);
-  }
-  const bytes = Buffer.from(await response.arrayBuffer());
-  const actualSha = createHash("sha256").update(bytes).digest("hex");
-  if (actualSha !== expectedSha256) {
-    throw new Error(`v1.38 reference SHA-256 mismatch: expected ${expectedSha256}, got ${actualSha}.`);
-  }
-
-  mkdirSync(refDir, { recursive: true, mode: 0o700 });
-  const dest = path.join(refDir, "docs-site-v1.38.html");
-  writeFileSync(dest, bytes, { mode: 0o600 });
-  return dest;
-}
-
-function summarizeCaptures(summaryJson) {
+export function summarizeCaptures(summaryJson) {
   const captures = Array.isArray(summaryJson?.captures) ? summaryJson.captures : [];
   let passed = 0;
   let rasterOnly = 0;
@@ -224,11 +272,56 @@ function summarizeCaptures(summaryJson) {
     const status = String(cap?.status ?? "");
     if (status === "pass" || status === "allowed" || status === "shifted") passed += 1;
     else if (status === "raster-only") rasterOnly += 1;
-    else if (status === "FAIL" || cap?.pass === false) failed += 1;
     else if (status.startsWith("not comparable")) notComparable += 1;
+    else if (status === "FAIL" || cap?.pass === false) failed += 1;
     else other += 1;
   }
   return { total: captures.length, passed, rasterOnly, failed, notComparable, other };
+}
+
+export function evaluateAllowancesReport(exitCode, parsed) {
+  if (!parsed || typeof parsed !== "object") {
+    return {
+      ok: false,
+      skipped: false,
+      exitCode,
+      schemaErrors: 1,
+      commentOnlyErrors: 0,
+      evidenceErrors: 0,
+      openTriggers: 0,
+      nonOpenProblems: 1,
+    };
+  }
+  const schemaErrors = Array.isArray(parsed.schemaErrors) ? parsed.schemaErrors.length : 0;
+  const commentOnlyErrors = Array.isArray(parsed.commentOnlyErrors) ? parsed.commentOnlyErrors.length : 0;
+  const evidenceErrors = Array.isArray(parsed.evidenceErrors) ? parsed.evidenceErrors.length : 0;
+  const openTriggerList = Array.isArray(parsed.openTriggers) ? parsed.openTriggers : [];
+  const openTriggers = openTriggerList.length;
+  const openIssueNums = new Set(
+    openTriggerList
+      .filter(t => t && t.state === "OPEN" && Number.isInteger(t.issue))
+      .map(t => t.issue),
+  );
+  const problems = Array.isArray(parsed.problems) ? parsed.problems : [];
+  let nonOpenProblems = 0;
+  for (const problem of problems) {
+    const m = OPEN_TRIGGER_PROBLEM_RE.exec(String(problem));
+    if (!m || !openIssueNums.has(Number(m[1]))) nonOpenProblems += 1;
+  }
+  // A non-zero exit with zero reported problems is still an unexpected failure.
+  if (exitCode !== 0 && problems.length === 0) nonOpenProblems += 1;
+
+  const ok = schemaErrors === 0 && commentOnlyErrors === 0 && evidenceErrors === 0 && nonOpenProblems === 0;
+  return {
+    ok,
+    skipped: false,
+    exitCode,
+    schemaErrors,
+    commentOnlyErrors,
+    evidenceErrors,
+    openTriggers,
+    nonOpenProblems,
+  };
 }
 
 function formatMarkdownSummary(report) {
@@ -250,7 +343,7 @@ function formatMarkdownSummary(report) {
   } else {
     lines.push(
       "",
-      `Allowance report: exit ${report.allowances.exitCode} (schema errors: ${report.allowances.schemaErrors}, comment-only errors: ${report.allowances.commentOnlyErrors}, open triggers: ${report.allowances.openTriggers}).`,
+      `Allowance report: exit ${report.allowances.exitCode} (schema errors: ${report.allowances.schemaErrors}, comment-only errors: ${report.allowances.commentOnlyErrors}, evidence errors: ${report.allowances.evidenceErrors}, non-open problems: ${report.allowances.nonOpenProblems}, open triggers: ${report.allowances.openTriggers}).`,
     );
   }
   lines.push("");
@@ -265,16 +358,23 @@ export async function runHostedParity({
   components,
   scales,
   states = null,
+  expectedSha256 = REFERENCE_SHA256,
   stepSummaryPath = null,
   githubOutputPath = null,
+  env = process.env,
   spawnSyncImpl = spawnSync,
 }) {
   assertSafeDirs({ repoDir, outDir, refDir });
+  verifyStagedReference(referenceFile, expectedSha256);
   if (!components.length) throw new Error("No parity components selected.");
   mkdirSync(outDir, { recursive: true });
+  assertNoSymlinks(outDir);
 
   const parityEntry = path.join(repoDir, "scripts/tooling/parity.mjs");
   if (!existsSync(parityEntry)) throw new Error(`Missing parity script at ${parityEntry}.`);
+
+  const parityEnv = cleanChildEnv(env, { includeGhToken: false });
+  const allowancesEnv = cleanChildEnv(env, { includeGhToken: true });
 
   const results = [];
   let anyParityFailure = false;
@@ -294,7 +394,7 @@ export async function runHostedParity({
     ];
     if (states?.length) args.push("--states", states.join(","));
 
-    const child = spawnSyncImpl(process.execPath, args, { cwd: repoDir, stdio: "inherit" });
+    const child = spawnSyncImpl(process.execPath, args, { cwd: repoDir, env: parityEnv, stdio: "inherit" });
     const exitCode = child.status ?? 1;
     const summaryFile = path.join(compOut, "summary.json");
     let summaryJson = null;
@@ -315,11 +415,11 @@ export async function runHostedParity({
 
   // Machine-readable allowance report (when present on the target ref).
   const allowancesEntry = path.join(repoDir, "scripts/tooling/parity-allowances.mjs");
-  let allowances = { skipped: true, reason: "scripts/tooling/parity-allowances.mjs not present on target ref" };
-  let allowanceSchemaFailure = false;
+  let allowances = { ok: true, skipped: true, reason: "scripts/tooling/parity-allowances.mjs not present on target ref" };
   if (existsSync(allowancesEntry)) {
     const child = spawnSyncImpl(process.execPath, [allowancesEntry, "--no-write", "--json"], {
       cwd: repoDir,
+      env: allowancesEnv,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -328,23 +428,17 @@ export async function runHostedParity({
     try { parsed = JSON.parse(child.stdout || ""); } catch { parsed = null; }
     if (parsed) {
       writeFileSync(path.join(outDir, "allowances.json"), `${JSON.stringify(parsed, null, 2)}\n`);
-      const schemaErrors = parsed.schemaErrors?.length ?? 0;
-      const commentOnlyErrors = parsed.commentOnlyErrors?.length ?? 0;
-      const evidenceErrors = parsed.evidenceErrors?.length ?? 0;
-      const openTriggers = parsed.openTriggers?.length ?? 0;
-      if (schemaErrors > 0 || commentOnlyErrors > 0 || evidenceErrors > 0) allowanceSchemaFailure = true;
-      allowances = { skipped: false, exitCode, schemaErrors, commentOnlyErrors, evidenceErrors, openTriggers };
+      allowances = evaluateAllowancesReport(exitCode, parsed);
     } else {
       const fallback = { skipped: false, exitCode, error: (child.stderr || child.stdout || "unparseable JSON").trim() };
       writeFileSync(path.join(outDir, "allowances.json"), `${JSON.stringify(fallback, null, 2)}\n`);
-      allowanceSchemaFailure = true;
-      allowances = { skipped: false, exitCode, schemaErrors: 1, commentOnlyErrors: 0, evidenceErrors: 0, openTriggers: 0 };
+      allowances = evaluateAllowancesReport(exitCode, null);
     }
   } else {
     writeFileSync(path.join(outDir, "allowances.json"), `${JSON.stringify(allowances, null, 2)}\n`);
   }
 
-  const ok = !anyParityFailure && !allowanceSchemaFailure;
+  const ok = !anyParityFailure && allowances.ok;
   const report = {
     schemaVersion: 1,
     ok,
@@ -354,13 +448,27 @@ export async function runHostedParity({
     allowances,
   };
   writeFileSync(path.join(outDir, "parity-report.json"), `${JSON.stringify(report, null, 2)}\n`);
+  // Refuse artifact upload if any subprocess created a symlink or placed the reference HTML inside outDir.
+  assertNoSymlinks(outDir);
   if (githubOutputPath) appendFileSync(githubOutputPath, "has_artifacts=true\n");
   if (stepSummaryPath) appendFileSync(stepSummaryPath, formatMarkdownSummary(report));
   return { ok, exitCode: ok ? 0 : 1, report };
 }
 
-async function main() {
+async function main(argv = process.argv.slice(2)) {
   const repoDir = process.cwd();
+  if (argv.includes("--stage-reference")) {
+    const dest = stageReference({
+      sourceFile: process.env.PARITY_REF_SOURCE,
+      refDir: process.env.PARITY_REF_DIR,
+      outDir: process.env.PARITY_OUT || null,
+      repoDir,
+      expectedSha256: REFERENCE_SHA256,
+    });
+    console.log(`Staged verified v1.38 reference (${REFERENCE_SHA256.slice(0, 12)}) at ${dest}.`);
+    return;
+  }
+
   const outDir = process.env.PARITY_OUT;
   const refDir = process.env.PARITY_REF_DIR;
   assertSafeDirs({ repoDir, outDir, refDir });
@@ -374,13 +482,7 @@ async function main() {
   }
   const scales = parseScales(process.env.PARITY_SCALES);
   const states = parseStates(process.env.PARITY_STATES);
-
-  const referenceFile = await fetchReference({
-    url: process.env.V138_REFERENCE_URL,
-    token: process.env.V138_REFERENCE_TOKEN,
-    refDir,
-    expectedSha256: REFERENCE_SHA256,
-  });
+  const referenceFile = verifyStagedReference(path.join(refDir, REFERENCE_FILENAME), REFERENCE_SHA256);
 
   const { exitCode } = await runHostedParity({
     repoDir,
