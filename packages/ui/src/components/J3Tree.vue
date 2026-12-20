@@ -129,11 +129,16 @@ const indexedTree = computed(() => {
 
       const hasExplicitValue =
         typeof item === "object" && item !== null && "value" in item && item.value !== undefined;
-      const selectKey: J3ChoiceValue = hasExplicitValue
+      let selectKey: J3ChoiceValue = hasExplicitValue
         ? key
         : (keyCounts.get(key) ?? 0) > 1
           ? id
           : key;
+      if (!hasExplicitValue && explicitKeys.has(selectKey)) {
+        let candidate = `\0${id}`;
+        while (explicitKeys.has(candidate)) candidate = `\0${candidate}`;
+        selectKey = candidate;
+      }
 
       const node: IndexedNode = {
         item,
@@ -169,10 +174,11 @@ const rows = computed<TreeRow[]>(() => {
   function visit(nodes: readonly IndexedNode[], parent: number): void {
     for (const node of nodes) {
       if (!keep(node)) continue;
+      const ownId = !node.hasExplicitValue && !indexedTree.value.explicitKeys.has(node.id);
       const ownFlatKey = node.hasExplicitValue || !indexedTree.value.explicitKeys.has(node.key);
       const expanded = Boolean(query)
-        || openSet.has(node.id)
         || openSet.has(node.selectKey)
+        || (ownId && openSet.has(node.id))
         || (ownFlatKey && openSet.has(node.key));
       const runs = matchRuns(node.label, query || undefined);
       const hasMatch = Boolean(query) && runs.some(run => run.marked);
@@ -216,17 +222,26 @@ let pendingFocusId: string | undefined;
 const selectedId = computed<string | undefined>(() => {
   const model = props.modelValue;
   if (model === undefined) return undefined;
-  const byId = rows.value.find(row => row.id === model);
-  if (byId) return byId.id;
-  if (lastSelectedId.value !== undefined) {
-    const remembered = rows.value.find(
-      row => row.id === lastSelectedId.value && (row.selectKey === model || row.key === model),
-    );
-    if (remembered) return remembered.id;
+  if (indexedTree.value.explicitKeys.has(model)) {
+    if (lastSelectedId.value !== undefined) {
+      const rememberedExplicit = rows.value.find(
+        row => row.id === lastSelectedId.value && row.hasExplicitValue && row.key === model,
+      );
+      if (rememberedExplicit) return rememberedExplicit.id;
+    }
+    return rows.value.find(row => row.hasExplicitValue && row.key === model)?.id;
   }
   const exact = rows.value.find(row => row.selectKey === model);
   if (exact) return exact.id;
-  return rows.value.find(row => row.key === model)?.id;
+  const byId = rows.value.find(row => !row.hasExplicitValue && row.id === model);
+  if (byId) return byId.id;
+  if (lastSelectedId.value !== undefined) {
+    const remembered = rows.value.find(
+      row => row.id === lastSelectedId.value && !row.hasExplicitValue && row.key === model,
+    );
+    if (remembered) return remembered.id;
+  }
+  return rows.value.find(row => !row.hasExplicitValue && row.key === model)?.id;
 });
 
 const stopId = computed<string | undefined>(() => {
@@ -319,10 +334,16 @@ onUpdated(() => {
 
 function toggle(row: TreeRow): void {
   const targetKey = row.selectKey;
+  const ownId = !row.hasExplicitValue && !indexedTree.value.explicitKeys.has(row.id);
   const ownFlatKey = row.hasExplicitValue || !indexedTree.value.explicitKeys.has(row.key);
-  const isExpanded = open.value.includes(row.id) || open.value.includes(targetKey) || (ownFlatKey && open.value.includes(row.key));
+  const isExpanded =
+    open.value.includes(targetKey)
+    || (ownId && open.value.includes(row.id))
+    || (ownFlatKey && open.value.includes(row.key));
   open.value = isExpanded
-    ? open.value.filter(entry => entry !== row.id && entry !== targetKey && (!ownFlatKey || entry !== row.key))
+    ? open.value.filter(
+        entry => entry !== targetKey && (!ownId || entry !== row.id) && (!ownFlatKey || entry !== row.key),
+      )
     : [...open.value, targetKey];
   emit("update:expanded", open.value);
 }

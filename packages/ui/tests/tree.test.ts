@@ -550,6 +550,59 @@ it("keeps emitted selection and expansion keys stable and collision-free across 
   expect(labels(dupWrapper)).toEqual(["dup", "src", "dup", "src"]);
   await dupWrapper.findAll('[role="treeitem"]')[1].trigger("click"); // expand first dup's src only
   expect(labels(dupWrapper)).toEqual(["dup", "src", "first.ts", "dup", "src"]);
+  await dupWrapper.findAll('[role="treeitem"]')[1].trigger("click"); // collapse first dup's src
+  expect(labels(dupWrapper)).toEqual(["dup", "src", "dup", "src"]);
+  await dupWrapper.findAll('[role="treeitem"]')[3].trigger("click"); // expand second dup's src only
+  expect(labels(dupWrapper)).toEqual(["dup", "src", "dup", "src", "second.ts"]);
+  await dupWrapper.findAll('[role="treeitem"]')[3].trigger("click"); // collapse second dup's src
+  expect(labels(dupWrapper)).toEqual(["dup", "src", "dup", "src"]);
+
+  // 6. Explicit value colliding with synthetic node.id or an unnamed duplicate always wins ownership (a6.1, a6.2)
+  const colExpanded = ref<Array<string | number>>([]);
+  const colSelected = ref<string | number | undefined>(undefined);
+  const colWrapper = mount(() =>
+    h(J3Tree, {
+      label: "Collision",
+      items: [
+        { label: "src", children: ["unnamed-a.ts"] },
+        { label: "src", children: ["unnamed-b.ts"] },
+        { label: "Explicit synthetic", value: "string:src#0", children: ["explicit-synth.ts"] },
+        { label: "Explicit src", value: "src", children: ["explicit-src.ts"] },
+      ],
+      modelValue: colSelected.value,
+      "onUpdate:modelValue": (next: string | number) => { colSelected.value = next; },
+      expanded: colExpanded.value,
+      "onUpdate:expanded": (next: Array<string | number>) => { colExpanded.value = next; },
+    }),
+  );
+  // Click first unnamed "src" (whose synthetic id is "string:src#0"): must NOT couple with explicit value "string:src#0"
+  await colWrapper.findAll('[role="treeitem"]')[0].trigger("click");
+  await nextTick();
+  expect(labels(colWrapper)).toContain("unnamed-a.ts");
+  expect(labels(colWrapper)).not.toContain("explicit-synth.ts");
+  expect(labels(colWrapper)).not.toContain("explicit-src.ts");
+  expect(colWrapper.findAll('[role="treeitem"]')[0].attributes("aria-selected")).toBe("true");
+  expect(colWrapper.findAll('[role="treeitem"]')[3].attributes("aria-selected")).toBe("false");
+
+  // Programmatically select explicit "string:src#0": must select the explicit row, not unnamed "src"
+  colSelected.value = "string:src#0";
+  await nextTick();
+  const afterSynth = colWrapper.findAll('[role="treeitem"]');
+  expect(afterSynth.find(r => r.text() === "Explicit synthetic")?.attributes("aria-selected")).toBe("true");
+  expect(afterSynth[0].attributes("aria-selected")).toBe("false");
+
+  // Programmatically select explicit "src" after lastSelectedId was on unnamed "src": must select explicit "src"
+  colSelected.value = "src";
+  await nextTick();
+  const afterSrc = colWrapper.findAll('[role="treeitem"]');
+  expect(afterSrc.find(r => r.text() === "Explicit src")?.attributes("aria-selected")).toBe("true");
+  expect(afterSrc[0].attributes("aria-selected")).toBe("false");
+
+  // Expanding explicit "string:src#0" must not expand or collapse unnamed "src"
+  await colWrapper.findAll('[role="treeitem"]').find(r => r.text() === "Explicit synthetic")!.trigger("click");
+  await nextTick();
+  expect(labels(colWrapper)).toContain("unnamed-a.ts");
+  expect(labels(colWrapper)).toContain("explicit-synth.ts");
 });
 
 it("ships layered, prefixed, zero-literal tree CSS with red open triangle, logical padding, forced-colors selected focus ring, and no .j3-match selectors", () => {
