@@ -202,11 +202,30 @@ onMounted(() => {
     if (!open || !listEl) return;
     const panel = listEl.closest<HTMLElement>(".j3-popover-panel");
     if (panel) {
+      const doc = panel.ownerDocument;
+      const onDocEscape = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || !isOpen.value || !lostFocusInPanel) return;
+        const active = doc.activeElement;
+        if (!active || active === doc.body || active === doc.documentElement) {
+          lostFocusInPanel = false;
+          // Move focus onto the menu's own panel just before useOverlay's bubble-phase Escape listener runs,
+          // so useOverlay's top-layer check still decides dismissal and restores focus to the trigger.
+          panel.focus({ preventScroll: true });
+        }
+      };
+      const onDocFocusin = () => {
+        lostFocusInPanel = false;
+      };
       panel.addEventListener("keydown", onPanelKeydown);
       panel.addEventListener("focusout", onPanelFocusout);
+      doc.addEventListener("keydown", onDocEscape, true);
+      doc.addEventListener("focusin", onDocFocusin, true);
       cleanup(() => {
+        lostFocusInPanel = false;
         panel.removeEventListener("keydown", onPanelKeydown);
         panel.removeEventListener("focusout", onPanelFocusout);
+        doc.removeEventListener("keydown", onDocEscape, true);
+        doc.removeEventListener("focusin", onDocFocusin, true);
       });
     }
     const activeTarget = listEl.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]');
@@ -272,6 +291,7 @@ function onTriggerKeydown(event: KeyboardEvent) {
 
 let tabCloseTimer: ReturnType<typeof setTimeout> | undefined;
 let tabClosing = false;
+let lostFocusInPanel = false;
 
 function clearTabClose() {
   tabClosing = false;
@@ -285,21 +305,26 @@ function onPanelFocusout(event: FocusEvent) {
   if (!isOpen.value) return;
   const panel = event.currentTarget as HTMLElement | null;
   const next = event.relatedTarget as HTMLElement | null;
-  if (next && panel?.contains(next)) return;
+  if (next && panel?.contains(next)) {
+    lostFocusInPanel = false;
+    return;
+  }
   const wasTab = tabClosing;
   clearTabClose();
   if (wasTab) {
+    lostFocusInPanel = false;
     setOpen(false);
     return;
   }
   if (next && !root.value?.contains(next)) {
+    lostFocusInPanel = false;
     setOpen(false);
     return;
   }
   // Clicks on disabled items, dividers, padding, or the scrollbar produce relatedTarget === null and keep the menu open;
-  // keep focus inside the panel so Escape still restores focus to the trigger via the shared overlay.
-  if (!next && panel && !panel.contains(document.activeElement)) {
-    panel.focus({ preventScroll: true });
+  // remember that focus was lost inside the open menu so Escape still restores focus to the trigger without stealing focus on blur.
+  if (!next) {
+    lostFocusInPanel = true;
   }
 }
 

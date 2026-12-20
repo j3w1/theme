@@ -402,7 +402,6 @@ describe("J3Menu", () => {
     (items[1].element as HTMLElement).blur();
     await nextTick();
     expect(wrapper.find('[role="menu"]').exists()).toBe(true);
-    expect(document.activeElement).not.toBe(document.body);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await nextTick();
     expect(wrapper.find('[role="menu"]').exists()).toBe(false);
