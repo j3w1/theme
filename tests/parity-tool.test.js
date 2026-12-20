@@ -1017,7 +1017,7 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
   }
 });
 
-// Issue #356: A55.1 scrollLayer flag, A59(1) declared rectDelta allowance in A48, and #267 a5.1/a5.2/a5.3 tightening.
+// Issue #356: A55.1 scrollLayer flag and #267 a5.1/a5.2/a5.3 baseline tightening (A59(1) split to its own PR).
 test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap and all other A48 conditions (#356)", () => {
   const mk = ({ dpr = 1.5, changed = 3112, v138Size = "800x500", kitSize = "800x500", scrollLayer, maxChannelDelta = 180 } = {}) => ({
     state: "rest",
@@ -1036,10 +1036,11 @@ test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap 
   assert.equal(withoutFlag.status, "FAIL");
   const falseFlag = mk({ scrollLayer: false, changed: 3112 });
   assert.equal(judge([falseFlag], [], ["rest"]).pass, false);
-  // 1 % cap and non-integer DPR still hold with scrollLayer: true (4,001 / 400,000 = 1.00025% fails; DPR 1 fails).
+  // 1 % cap and fractional matrix DPR (1.25, 1.5) still hold with scrollLayer: true.
   assert.equal(judge([mk({ scrollLayer: true, changed: 4001 })], [], ["rest"]).pass, false);
   assert.equal(judge([mk({ scrollLayer: true, dpr: 1, changed: 10 })], [], ["rest"]).pass, false);
   assert.equal(judge([mk({ scrollLayer: true, dpr: 2, changed: 10 })], [], ["rest"]).pass, false);
+  assert.equal(parityLib.isRasterOnly(mk({ scrollLayer: true, dpr: 1.75, changed: 10 })), false);
   // validateComponent accepts boolean scrollLayer and refuses non-boolean values.
   const okSpec = field();
   okSpec.states.help.scrollLayer = true;
@@ -1077,107 +1078,6 @@ test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap 
   }
 });
 
-test("A59(1): A48 accepts a declared exact rectDelta allowance (+4 px passes, undeclared +1 px fails) (#356)", () => {
-  assert.equal(typeof parityLib.rectDeltas, "function");
-  const deltas = parityLib.rectDeltas(
-    { root: { x: 0, y: 0, width: 200, height: 100 }, title: { x: 10, y: 12, width: 100, height: 20 } },
-    { root: { x: 0, y: 0, width: 200, height: 100 }, title: { x: 10, y: 12, width: 104, height: 20 } },
-  );
-  assert.deepEqual(deltas, [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }]);
-  const mkRectCap = (kitWidth, extraDiffs = [], extraDeltas = []) => ({
-    state: "rest",
-    profile: profile({ width: 1440, dpr: 1.5 }),
-    differences: [{ part: "title", property: "width", v138: 100, kit: kitWidth }, ...extraDiffs],
-    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: kitWidth, delta: kitWidth - 100 }, ...extraDeltas],
-    pixels: { changed: 40, maxChannelDelta: 120, v138Size: "200x100", kitSize: "200x100", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
-    facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 120 },
-  });
-  const allow4 = [{ ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 }];
-  // Declared +4 px passes as raster-only at fractional DPR.
-  const passCap = mkRectCap(104);
-  const passVerdict = judge([passCap], allow4, ["rest"]);
-  assert.equal(passVerdict.pass, true);
-  assert.equal(passCap.status, "raster-only");
-  assert.equal(passCap.rectsAllowed, true);
-  // Undeclared +1 px fails (both with no allow and with allow4).
-  const fail1NoAllow = mkRectCap(101);
-  assert.equal(judge([fail1NoAllow], [], ["rest"]).pass, false);
-  const fail1WrongAllow = mkRectCap(101);
-  assert.equal(judge([fail1WrongAllow], allow4, ["rest"]).pass, false);
-  // Extra undeclared rect delta on another axis fails.
-  const extraAxis = mkRectCap(104, [], [{ part: "title", property: "height", v138: 20, kit: 21, delta: 1 }]);
-  assert.equal(judge([extraAxis], allow4, ["rest"]).pass, false);
-  // Non-rect CSS value diff still fails A48 even when allow-listed.
-  const withColorDiff = mkRectCap(104, [{ part: "title", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" }]);
-  assert.equal(judge([withColorDiff], [
-    ...allow4,
-    { ruling: "color diff", state: "rest", part: "title", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" },
-  ], ["rest"]).pass, false);
-  // x/y-only rect delta (valuesEqual: true) also passes with declared rectDelta.
-  const xyCap = {
-    state: "rest",
-    profile: profile({ width: 1440, dpr: 1.25 }),
-    differences: [],
-    rectDeltas: [{ part: "title", property: "x", v138: 10, kit: 14, delta: 4 }],
-    pixels: { changed: 25, maxChannelDelta: 90, v138Size: "200x100", kitSize: "200x100", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
-    facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 90 },
-  };
-  assert.equal(judge([xyCap], [{ ruling: "A15 title x +4", state: "rest", part: "title", property: "x", rectDelta: 4 }], ["rest"]).pass, true);
-  assert.equal(xyCap.status, "raster-only");
-  // Integer DPR still fails even with declared rectDelta (both with changed pixels and with 0 changed pixels, a1.2).
-  const dpr1Cap = { ...mkRectCap(104), profile: profile({ width: 1440, dpr: 1 }) };
-  assert.equal(judge([dpr1Cap], allow4, ["rest"]).pass, false);
-  const dpr1ZeroPx = {
-    state: "rest",
-    profile: profile({ width: 1440, dpr: 1 }),
-    differences: [{ part: "title", property: "width", v138: 12, kit: 16 }],
-    rectDeltas: [{ part: "title", property: "width", v138: 12, kit: 16, delta: 4 }],
-    pixels: { changed: 0, maxChannelDelta: 0, v138Size: "200x100", kitSize: "200x100" },
-    facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 0 },
-  };
-  assert.equal(judge([dpr1ZeroPx], allow4, ["rest"]).pass, false);
-  // Exact unrounded rectDelta: 4.000000476837158 must NOT match rectDelta: 4 (a1.1).
-  const subMicroDeltas = parityLib.rectDeltas(
-    { title: { x: 0, y: 0, width: 100, height: 20 } },
-    { title: { x: 4.000000476837158, y: 0, width: 100, height: 20 } },
-  );
-  assert.equal(subMicroDeltas[0].delta, 4.000000476837158);
-  const subMicroCap = {
-    state: "rest",
-    profile: profile({ width: 1440, dpr: 1.5 }),
-    differences: [],
-    rectDeltas: subMicroDeltas,
-    pixels: { changed: 25, maxChannelDelta: 90, v138Size: "200x100", kitSize: "200x100", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
-    facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 90 },
-  };
-  assert.equal(judge([subMicroCap], [{ ruling: "A15 title x +4", state: "rest", part: "title", property: "x", rectDelta: 4 }], ["rest"]).pass, false);
-  // Non-matrix fractional DPR (e.g. 1.75) fails direct isRasterOnly (a1.7).
-  assert.equal(parityLib.isRasterOnly({
-    state: "rest",
-    profile: profile({ width: 1440, dpr: 1.75 }),
-    differences: [],
-    pixels: { changed: 10, maxChannelDelta: 40, v138Size: "200x100", kitSize: "200x100" },
-    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 },
-  }), false);
-  // validateComponent validates rectDelta entries strictly (including rejecting integer DPR scope).
-  const okSpec = field();
-  okSpec.allow = [{ ruling: "A56", state: "help", part: "label", property: "width", rectDelta: 4 }];
-  validateComponent(okSpec, "j3field");
-  for (const badAllow of [
-    [{ ruling: "zero", part: "label", property: "width", rectDelta: 0 }],
-    [{ ruling: "bad prop", part: "label", property: "color", rectDelta: 4 }],
-    [{ ruling: "mix val", part: "label", property: "width", v138: 10, kit: 14, rectDelta: 4 }],
-    [{ ruling: "mix pix", part: "label", property: "width", pixels: { "w1440-dpr1-s1": pin() }, rectDelta: 4 }],
-    [{ ruling: "no part", property: "width", rectDelta: 4 }],
-    [{ ruling: "str", part: "label", property: "width", rectDelta: "4" }],
-    [{ ruling: "int dpr", part: "label", property: "width", dpr: 1, rectDelta: 4 }],
-  ]) {
-    const broken = field();
-    broken.allow = badAllow;
-    assert.throws(() => validateComponent(broken, "j3field"), Refusal, JSON.stringify(badAllow));
-  }
-});
-
 test("saved A48 baselines reject impossible crop sizes, channel delta > 255, contradictory pin metadata, and flag unprofiled state differences (#356, #267 a5)", () => {
   const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a5-tighten-"));
   const validRow = (over = {}) => ({
@@ -1204,48 +1104,16 @@ test("saved A48 baselines reject impossible crop sizes, channel delta > 255, con
       ["non-overlap-delta-40", validRow({ pixels: { changed: 100, v138Size: "99x100", kitSize: "100x100", maxChannelDelta: 40 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 } })],
       ["rasterOnly-false", validRow({ rasterOnly: false })],
       ["matched-pixel-pin", validRow({ allowed: [{ part: "crop", property: "pixels", ruling: "B6" }] })],
-      ["rectsEqual-with-rectsAllowed", validRow({ rectsAllowed: true, rectDeltas: [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }] })],
-      ["rectsFalse-empty-rectDiffs", validRow({
-        rectsAllowed: true,
-        rectDeltas: [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }],
-        allowed: [{ part: "title", property: "rect.x", v138: 0, kit: 4, delta: 4, ruling: "A15" }],
-        facts: { valuesEqual: true, rectsEqual: false, rectDifferences: [], maxChannelDelta: 40 },
-      })],
-      ["dup-rectDelta-axis", validRow({
-        rectsAllowed: true,
-        rectDeltas: [
-          { part: "title", property: "x", v138: 0, kit: 4, delta: 4 },
-          { part: "title", property: "x", v138: 0, kit: 4, delta: 4 },
-        ],
-        allowed: [{ part: "title", property: "rect.x", v138: 0, kit: 4, delta: 4, ruling: "A15" }],
-        facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 40 },
-      })],
-      ["endpoint-mismatch", validRow({
-        rectsAllowed: true,
-        rectDeltas: [{ part: "title", property: "x", v138: 0, kit: 4, delta: 4 }],
-        allowed: [{ part: "title", property: "rect.x", v138: 10, kit: 14, delta: 4, ruling: "A15" }],
-        facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 40 },
-      })],
       ["null-diff-entry", validRow({ differences: [null] })],
     ]) {
       const f = path.join(prevRoot, `${tag}.json`);
       writeFileSync(f, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
       assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
     }
-    // Missing maxChannelDelta and non-overlap delta < 255 fail live isRasterOnly too (a1.5).
+    // Missing maxChannelDelta and non-overlap delta < 255 fail live isRasterOnly too.
     assert.equal(parityLib.isRasterOnly(validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100" }, profile: profile({ width: 1440, dpr: 1.5 }) })), false);
     assert.equal(parityLib.isRasterOnly(validRow({ pixels: { changed: 100, v138Size: "99x100", kitSize: "100x100", maxChannelDelta: 40 }, profile: profile({ width: 1440, dpr: 1.5 }) })), false);
-    // A component part named "crop" with a valid rect.x allowance is NOT misidentified as a pixel pin (a1.4).
-    const cropPartRow = validRow({
-      rectsAllowed: true,
-      rectDeltas: [{ part: "crop", property: "x", v138: 0, kit: 4, delta: 4 }],
-      allowed: [{ part: "crop", property: "rect.x", v138: 0, kit: 4, delta: 4, ruling: "A15 crop part x +4" }],
-      facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["crop"], maxChannelDelta: 40 },
-    });
-    const cropPartFile = path.join(prevRoot, "crop-part-ok.json");
-    writeFileSync(cropPartFile, JSON.stringify({ component: "j3thumb", environment: { browser: "136.0.7103.25" }, captures: [cropPartRow] }));
-    assert.equal(parityLib.loadPreviousSummary(cropPartFile).captures.length, 1);
-    // Direct summarizeRasterOnly with differences: [null] returns compared: false instead of throwing TypeError (a1.6).
+    // Direct summarizeRasterOnly with differences: [null] returns compared: false instead of throwing TypeError.
     const curForNull = capture("rest", []);
     judge([curForNull], [], ["rest"]);
     const nullDiffSummary = parityLib.summarizeRasterOnly([curForNull], {
@@ -1255,7 +1123,7 @@ test("saved A48 baselines reject impossible crop sizes, channel delta > 255, con
       states: ["rest"],
     });
     assert.equal(nullDiffSummary.compared, false);
-    // Unprofiled previous-only state flags coverageChanged: true (a5.3).
+    // Unprofiled previous-only state flags coverageChanged: true; overlapping unprofiled state without matrix reports null.
     const cur = capture("rest", []);
     judge([cur], [], ["rest"]);
     const diffState = parityLib.summarizeRasterOnly([cur], {
@@ -1270,7 +1138,6 @@ test("saved A48 baselines reject impossible crop sizes, channel delta > 255, con
     });
     assert.equal(diffState.coverageChanged, true);
     assert.match(diffState.comparisonNote, /different capture coverage/);
-    // Unprofiled prior row with overlapping state and no matrix header reports coverageChanged: null (unknown).
     const unknownCov = parityLib.summarizeRasterOnly([cur], {
       componentId: "j3button",
       browser: "136.0.7103.25",

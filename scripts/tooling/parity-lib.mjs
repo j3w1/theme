@@ -339,7 +339,7 @@ export function validateComponent(spec, id) {
     // An allowance pins exactly what it rules on, so a later kit change it did not rule on still fails (#193 a2.2).
     // A present pixels key, null included, is a pixel entry and must be a non-empty plain object (#193 a4.1).
     if ("pixels" in entry) {
-      if (entry.part || entry.property || "v138" in entry || "kit" in entry || "rectDelta" in entry) {
+      if (entry.part || entry.property || "v138" in entry || "kit" in entry) {
         fail(`allow entry "${entry.ruling}" mixes pixels with a value`);
       }
       const pins = entry.pixels;
@@ -355,17 +355,6 @@ export function validateComponent(spec, id) {
           if (entry[key] !== undefined && entry[key] !== pinned[key]) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts its ${key} ${entry[key]}`);
         }
       }
-    } else if ("rectDelta" in entry) {
-      if ("v138" in entry || "kit" in entry) fail(`allow entry "${entry.ruling}" mixes rectDelta with v138/kit`);
-      if (!RECT_PROPERTIES.includes(entry.property)) {
-        fail(`allow entry "${entry.ruling}" rectDelta property must be one of ${RECT_PROPERTIES.join(", ")}`);
-      }
-      if (typeof entry.rectDelta !== "number" || !Number.isFinite(entry.rectDelta) || entry.rectDelta === 0) {
-        fail(`allow entry "${entry.ruling}" rectDelta must be a non-zero finite number`);
-      }
-      if (entry.dpr !== undefined && (!DPRS.includes(entry.dpr) || Number.isInteger(entry.dpr))) {
-        fail(`allow entry "${entry.ruling}" rectDelta applies only at fractional DPR (1.25, 1.5)`);
-      }
     } else {
       for (const side of ["v138", "kit"]) {
         if (!["string", "number"].includes(typeof entry[side])) fail(`allow entry "${entry.ruling}" must pin the exact ${side} value`);
@@ -374,8 +363,7 @@ export function validateComponent(spec, id) {
   }
 }
 
-const RECT_PROPERTIES = ["x", "y", "width", "height"];
-const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta"];
+const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels"];
 const PIN_KEYS = ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "maxChannelDelta"];
 
 /** A profile name's width, touch, DPR and scale, or null when it is not one. */
@@ -451,27 +439,9 @@ export const captureFacts = (differences, v138Rects, kitRects, pixels) => {
 
 /** The listed parts whose rects (x, y, width, height) differ between the two sides, by name. */
 export function rectDifferences(v138, kit) {
+  const keys = ["x", "y", "width", "height"];
   return [...new Set([...Object.keys(v138), ...Object.keys(kit)])].filter(part => !v138[part] || !kit[part] ||
-    RECT_PROPERTIES.some(key => v138[part][key] !== kit[part][key]));
-}
-
-/** Exact per-part, per-axis rect deltas between v1.38 and kit (A59(1)). */
-export function rectDeltas(v138, kit) {
-  const out = [];
-  for (const part of [...new Set([...Object.keys(v138), ...Object.keys(kit)])]) {
-    const a = v138[part];
-    const b = kit[part];
-    if (!a || !b) {
-      out.push({ part, property: "present", v138: Boolean(a), kit: Boolean(b) });
-      continue;
-    }
-    for (const property of RECT_PROPERTIES) {
-      if (a[property] !== b[property]) {
-        out.push({ part, property, v138: a[property], kit: b[property], delta: b[property] - a[property] });
-      }
-    }
-  }
-  return out;
+    keys.some(key => v138[part][key] !== kit[part][key]));
 }
 
 /** Every (width, touch, dpr, scale) profile the options ask for. */
@@ -572,16 +542,12 @@ export function cropTotalPixels(pixels) {
   return cropPixelBounds(pixels)?.total ?? 0;
 }
 
-const rectDeltaMatches = (entry, part, property, delta) =>
-  "rectDelta" in entry && entry.part === part && entry.property === property && entry.rectDelta === delta;
-
 const isFractionalMatrixDpr = dpr => typeof dpr === "number" && Number.isFinite(dpr) && DPRS.includes(dpr) && !Number.isInteger(dpr);
 
 /**
- * Analyst A48 + A55.1 + A59(1): fractional-DPR raster-only status. Passes only when ALL hold:
+ * Analyst A48 + A55.1: fractional-DPR raster-only status. Passes only when ALL hold:
  * (1) fractional matrix DPR (1.25, 1.5); DPR 1 and 2 stay exact;
- * (2) valuesEqual AND rectsEqual for every measured part, except (A59(1)) rect differences and their matching
- *     width/height value entries explicitly declared with exact rectDelta in allow;
+ * (2) valuesEqual AND rectsEqual for every measured part (zero value differences);
  * (3) changed pixels > 0, >= non-overlap area, valid maxChannelDelta in 1..255 (255 when non-overlap > 0),
  *     <= 1 % of capture, AND (unless declared scrollLayer: true per A55.1) <= 2,000 px.
  */
@@ -589,21 +555,8 @@ export function isRasterOnly(capture) {
   if (capture.error || capture.notComparable) return false;
   if (!isFractionalMatrixDpr(capture.profile?.dpr)) return false;
   const diffs = capture.differences ?? [];
-  if (!Array.isArray(diffs)) return false;
-  if (capture.facts?.rectsEqual === true) {
-    if (capture.facts?.valuesEqual !== true || diffs.length > 0) return false;
-  } else if (capture.rectsAllowed === true && Array.isArray(capture.rectDeltas) && capture.rectDeltas.length > 0) {
-    // Every value difference (if any) must be a width/height diff matching one of the declared rect deltas; no other CSS diffs.
-    for (const d of diffs) {
-      if (!plain(d) || !["width", "height"].includes(d.property) || typeof d.v138 !== "number" || typeof d.kit !== "number") return false;
-      const delta = d.kit - d.v138;
-      if (!capture.rectDeltas.some(rd => plain(rd) && rd.part === d.part && rd.property === d.property && rd.delta === delta &&
-        (rd.v138 === undefined || (rd.v138 === d.v138 && rd.kit === d.kit)))) return false;
-    }
-    if (diffs.length === 0 && capture.facts?.valuesEqual !== true) return false;
-  } else {
-    return false;
-  }
+  if (!Array.isArray(diffs) || diffs.length > 0) return false;
+  if (capture.facts?.valuesEqual !== true || capture.facts?.rectsEqual !== true) return false;
   const changed = capture.pixels?.changed ?? 0;
   const bounds = cropPixelBounds(capture.pixels);
   if (!bounds || !Number.isSafeInteger(changed) || changed <= 0 || changed < bounds.nonOverlap) return false;
@@ -616,7 +569,7 @@ export function isRasterOnly(capture) {
 
 /**
  * Applies the allow-list to the captures. A capture passes when every value difference and any pixel difference
- * is allowed by an entry naming its ruling, or (A48/A55.1/A59(1)) qualifies as fractional-DPR raster-only. Crops
+ * is allowed by an entry naming its ruling, or (A48/A55.1) qualifies as fractional-DPR raster-only. Crops
  * exceeding the viewport (A32.4) are reported apart as not comparable, never pass, and cannot be pinned. An entry
  * that matches nothing fails, as do zero comparable captures.
  */
@@ -628,7 +581,6 @@ export function judge(captures, allow, statesRun) {
     capture.unexpected = [];
     capture.allowed = [];
     capture.rasterOnly = false;
-    capture.rectsAllowed = false;
     if (capture.notComparable) {
       capture.status = NOT_COMPARABLE_OVERFLOW;
       capture.pass = false;
@@ -639,46 +591,10 @@ export function judge(captures, allow, statesRun) {
       capture.pass = false;
       continue;
     }
-    // A59(1): rectDelta allowances apply ONLY to fractional-DPR A48 raster-only captures (never integer DPR or 0-changed).
-    const allowA59Rects = isFractionalMatrixDpr(capture.profile?.dpr) && capture.pixels.changed > 0;
     for (const difference of capture.differences) {
-      let index = allow.findIndex(entry => !entry.pixels && !("rectDelta" in entry) && applies(entry, capture) && valueMatches(entry, difference));
-      if (index < 0 && allowA59Rects && ["width", "height"].includes(difference.property) &&
-        typeof difference.v138 === "number" && typeof difference.kit === "number") {
-        const delta = difference.kit - difference.v138;
-        index = allow.findIndex(entry => applies(entry, capture) && rectDeltaMatches(entry, difference.part, difference.property, delta));
-      }
+      const index = allow.findIndex(entry => !entry.pixels && applies(entry, capture) && valueMatches(entry, difference));
       if (index < 0) capture.unexpected.push(difference);
       else { used.add(index); capture.allowed.push({ ...difference, ruling: allow[index].ruling }); }
-    }
-    // A59(1): check whether every measured rect difference matches a declared exact rectDelta allow entry.
-    if (allowA59Rects && capture.facts?.rectsEqual === false && Array.isArray(capture.rectDeltas) && capture.rectDeltas.length > 0) {
-      const coveredParts = new Set();
-      const matchedRectEntries = [];
-      let allMatched = true;
-      for (const rd of capture.rectDeltas) {
-        if (!RECT_PROPERTIES.includes(rd.property) || typeof rd.delta !== "number" || !Number.isFinite(rd.delta) || rd.delta === 0) {
-          allMatched = false;
-          break;
-        }
-        const index = allow.findIndex(entry => applies(entry, capture) && rectDeltaMatches(entry, rd.part, rd.property, rd.delta));
-        if (index < 0) {
-          allMatched = false;
-          break;
-        }
-        coveredParts.add(rd.part);
-        matchedRectEntries.push({ index, rd });
-      }
-      const listedParts = Array.isArray(capture.facts.rectDifferences) ? capture.facts.rectDifferences : [];
-      if (allMatched && listedParts.every(part => coveredParts.has(part))) {
-        capture.rectsAllowed = true;
-        for (const { index, rd } of matchedRectEntries) {
-          used.add(index);
-          capture.allowed.push({
-            part: rd.part, property: `rect.${rd.property}`, v138: rd.v138, kit: rd.kit, delta: rd.delta, ruling: allow[index].ruling,
-          });
-        }
-      }
     }
     if (capture.pixels.changed) {
       const index = allow.findIndex(entry => entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
@@ -783,9 +699,8 @@ function previousSummaryProblem(parsed) {
         return `captures[${i}].rasterOnly contradicts status raster-only`;
       }
       if (item.allowed !== undefined) {
-        if (!Array.isArray(item.allowed)) return `captures[${i}].allowed must be an array`;
-        if (item.allowed.some(entry => plain(entry) && entry.part === "crop" && entry.property === "pixels")) {
-          return `captures[${i}].allowed contains a matched pixel pin, contradicting status raster-only`;
+        if (!Array.isArray(item.allowed) || item.allowed.length > 0) {
+          return `captures[${i}].allowed must be empty on a raster-only capture`;
         }
       }
       if (!plain(item.pixels) || !Number.isSafeInteger(item.pixels.changed) || item.pixels.changed <= 0) {
@@ -805,105 +720,18 @@ function previousSummaryProblem(parsed) {
         return `captures[${i}].pixels.maxChannelDelta must be 255 when crop sizes differ`;
       }
       const diffs = item.differences ?? [];
-      if (!Array.isArray(diffs)) {
-        return `captures[${i}].differences must be an array`;
-      }
-      for (const d of diffs) {
-        if (!plain(d)) return `captures[${i}].differences contains a non-object entry`;
+      if (!Array.isArray(diffs) || diffs.length > 0) {
+        return `captures[${i}].differences must be empty on a raster-only capture`;
       }
       if (!plain(item.facts)) return `captures[${i}].facts is missing or invalid`;
       if (!Number.isInteger(item.facts.maxChannelDelta) || item.facts.maxChannelDelta !== item.pixels.maxChannelDelta) {
         return `captures[${i}].facts.maxChannelDelta must match pixels.maxChannelDelta`;
       }
-      if (item.facts.rectsEqual === true) {
-        if (item.rectsAllowed !== undefined && item.rectsAllowed !== false) {
-          return `captures[${i}].rectsAllowed contradicts rectsEqual: true`;
-        }
-        if (item.rectDeltas !== undefined && (!Array.isArray(item.rectDeltas) || item.rectDeltas.length > 0)) {
-          return `captures[${i}].rectDeltas must be empty when rectsEqual is true`;
-        }
-        if (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0)) {
-          return `captures[${i}].facts.rectDifferences must be empty when rectsEqual is true`;
-        }
-        if (diffs.length > 0 || item.facts.valuesEqual !== true) {
-          return `captures[${i}] must have equal values and empty differences when rectsEqual is true`;
-        }
-        if (Array.isArray(item.allowed) && item.allowed.length > 0) {
-          return `captures[${i}].allowed must be empty when rectsEqual is true`;
-        }
-      } else if (item.facts.rectsEqual === false && item.rectsAllowed === true) {
-        if (!Array.isArray(item.rectDeltas) || !item.rectDeltas.length || !Array.isArray(item.allowed)) {
-          return `captures[${i}] with rectsAllowed must record rectDeltas and allowed rect rulings`;
-        }
-        const covered = new Set();
-        const seenAxes = new Set();
-        for (const rd of item.rectDeltas) {
-          if (!plain(rd) || typeof rd.part !== "string" || !rd.part || !RECT_PROPERTIES.includes(rd.property) ||
-            typeof rd.delta !== "number" || !Number.isFinite(rd.delta) || rd.delta === 0) {
-            return `captures[${i}].rectDeltas contains an invalid entry`;
-          }
-          const axisKey = `${rd.part}::${rd.property}`;
-          if (seenAxes.has(axisKey)) return `captures[${i}].rectDeltas duplicates ${rd.part}.${rd.property}`;
-          seenAxes.add(axisKey);
-          if ((rd.v138 !== undefined || rd.kit !== undefined) &&
-            (typeof rd.v138 !== "number" || typeof rd.kit !== "number" || !Number.isFinite(rd.v138) || !Number.isFinite(rd.kit) || rd.kit - rd.v138 !== rd.delta)) {
-            return `captures[${i}].rectDeltas entry ${rd.part}.${rd.property} has inconsistent v138/kit/delta`;
-          }
-          const backed = item.allowed.some(entry => plain(entry) && typeof entry.ruling === "string" && entry.ruling.trim() &&
-            entry.part === rd.part && entry.property === `rect.${rd.property}` && entry.delta === rd.delta &&
-            (entry.v138 === undefined || rd.v138 === undefined || entry.v138 === rd.v138) &&
-            (entry.kit === undefined || rd.kit === undefined || entry.kit === rd.kit) &&
-            ((entry.v138 === undefined && entry.kit === undefined) ||
-              (typeof entry.v138 === "number" && typeof entry.kit === "number" && entry.kit - entry.v138 === entry.delta)));
-          if (!backed) return `captures[${i}].rectDeltas entry ${rd.part}.${rd.property} lacks a matching allowed ruling`;
-          covered.add(rd.part);
-        }
-        if (!Array.isArray(item.facts.rectDifferences) || !item.facts.rectDifferences.length) {
-          return `captures[${i}].facts.rectDifferences must list changed parts when rectsEqual is false`;
-        }
-        const listedSet = new Set();
-        for (const part of item.facts.rectDifferences) {
-          if (typeof part !== "string" || !part || listedSet.has(part)) {
-            return `captures[${i}].facts.rectDifferences must contain unique non-empty part names`;
-          }
-          listedSet.add(part);
-        }
-        if (listedSet.size !== covered.size || [...covered].some(part => !listedSet.has(part))) {
-          return `captures[${i}].facts.rectDifferences disagrees with rectDeltas parts`;
-        }
-        if (item.facts.valuesEqual !== (diffs.length === 0)) {
-          return `captures[${i}].facts.valuesEqual disagrees with differences`;
-        }
-        const seenDiffAxes = new Set();
-        for (const d of diffs) {
-          if (!["width", "height"].includes(d.property) || typeof d.part !== "string" ||
-            typeof d.v138 !== "number" || typeof d.kit !== "number" || !Number.isFinite(d.v138) || !Number.isFinite(d.kit)) {
-            return `captures[${i}].differences contains a non-rect or malformed entry`;
-          }
-          const diffKey = `${d.part}::${d.property}`;
-          if (seenDiffAxes.has(diffKey)) return `captures[${i}].differences duplicates ${d.part}.${d.property}`;
-          seenDiffAxes.add(diffKey);
-          const matchesRd = item.rectDeltas.some(rd => rd.part === d.part && rd.property === d.property &&
-            d.kit - d.v138 === rd.delta && (rd.v138 === undefined || (rd.v138 === d.v138 && rd.kit === d.kit)));
-          const backedDiff = item.allowed.some(entry => plain(entry) && typeof entry.ruling === "string" && entry.ruling.trim() &&
-            entry.part === d.part && entry.property === d.property && entry.v138 === d.v138 && entry.kit === d.kit);
-          if (!matchesRd || !backedDiff) return `captures[${i}].differences entry ${d.part}.${d.property} lacks a matching rectDelta ruling`;
-        }
-        for (const entry of item.allowed) {
-          const isRectRuling = plain(entry) && typeof entry.ruling === "string" && entry.ruling.trim() &&
-            item.rectDeltas.some(rd => rd.part === entry.part && (
-              (entry.property === `rect.${rd.property}` && entry.delta === rd.delta &&
-                (entry.v138 === undefined || rd.v138 === undefined || entry.v138 === rd.v138) &&
-                (entry.kit === undefined || rd.kit === undefined || entry.kit === rd.kit) &&
-                ((entry.v138 === undefined && entry.kit === undefined) ||
-                  (typeof entry.v138 === "number" && typeof entry.kit === "number" && entry.kit - entry.v138 === entry.delta))) ||
-              (["width", "height"].includes(rd.property) && entry.property === rd.property &&
-                diffs.some(d => d.part === entry.part && d.property === entry.property && d.v138 === entry.v138 && d.kit === entry.kit))
-            ));
-          if (!isRectRuling) return `captures[${i}].allowed contains a non-rect or inconsistent entry contradicting status raster-only`;
-        }
-      } else {
-        return `captures[${i}].facts.rectsEqual is false without declared rectsAllowed`;
+      if (item.facts.valuesEqual !== true || item.facts.rectsEqual !== true) {
+        return `captures[${i}].facts must have valuesEqual: true and rectsEqual: true`;
+      }
+      if (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0)) {
+        return `captures[${i}].facts.rectDifferences must be empty when rectsEqual is true`;
       }
       if (item.pass === false) return `captures[${i}] is marked pass: false`;
       if (item.unexpected !== undefined && (!Array.isArray(item.unexpected) || item.unexpected.length > 0)) {
@@ -913,11 +741,9 @@ function previousSummaryProblem(parsed) {
         error: item.error,
         notComparable: item.notComparable,
         scrollLayer: item.scrollLayer === true,
-        rectsAllowed: item.rectsAllowed === true,
-        rectDeltas: item.rectDeltas,
         profile: parsedProfile,
         facts: item.facts,
-        differences: item.differences ?? [],
+        differences: diffs,
         pixels: item.pixels,
       });
       if (!eligible) return `captures[${i}] is not A48 raster-only eligible`;

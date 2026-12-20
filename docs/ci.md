@@ -217,9 +217,6 @@ description is refused otherwise:
 
 - a value entry has `part`, `property` and the exact `v138` and `kit` values, optionally scoped by `state`, `width`,
   `dpr`, `scale` or `touch`;
-- a `rectDelta` entry (A59(1), fractional-DPR A48 `raster-only` captures only) has `part`, `property` (`x`, `y`,
-  `width` or `height`) and a non-zero finite `rectDelta` (exact unrounded `kit - v138`), optionally scoped by `state`,
-  `width`, fractional `dpr` (`1.25` or `1.5`), `scale` or `touch`, and may not mix with `v138`, `kit` or `pixels`;
 - a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on
@@ -235,16 +232,15 @@ profile the run did not capture is not exercised. Two tool-managed statuses appl
   height (for example tall 412 px scale-2 prose captures), the capture gets status `not comparable (crop exceeds
   viewport)`. It is reported apart from passes and failures, never counts as a pass, and cannot be pinned in `allow`.
   If the `v1.38` crop fits and only the kit crop overflows the viewport, the capture still fails as a regression.
-- **Fractional-DPR raster-only (A48, A55.1, A59):** when a capture at a non-integer DPR (`1.25` or `1.5`; DPR `1` and `2` stay
-  exact) has no matching explicit pin, `valuesEqual === true` and `rectsEqual === true` for every measured part (or
-  per A59(1) every rect difference and its matching `width`/`height` value entry is explicitly declared with its exact
-  `rectDelta` in `allow`, with no other CSS value differences), and changed pixels are at most 1 % of the capture and
-  at most 2,000 px (any channel delta up to 255), it passes with status `raster-only`. Per A55.1, a specimen that
-  explicitly declares `scrollLayer: true` on its state entry drops the 2,000 px cap while keeping the 1 % cap and
-  every other A48 condition (captures above 1 % use A54 shift compare #354 when the whole layer shifted, or require an
-  Analyst ruling). Per capture the report records status `raster-only`, changed count, max channel delta and both
-  crop SHA-256s; `summary.md` and `summary.json` list every `raster-only` capture with counts per component and state
-  plus the count change against `--previous <summary.json|dir>` on the same Chromium version.
+- **Fractional-DPR raster-only (A48, A55.1):** when a capture at a non-integer DPR (`1.25` or `1.5`; DPR `1` and `2` stay
+  exact) has no matching explicit pin, `valuesEqual === true` and `rectsEqual === true` for every measured part, and
+  changed pixels are at most 1 % of the capture and at most 2,000 px (any channel delta up to 255), it passes with
+  status `raster-only`. Per A55.1, a specimen that explicitly declares `scrollLayer: true` on its state entry drops
+  the 2,000 px cap while keeping the 1 % cap and every other A48 condition (captures above 1 % use A54 shift compare
+  #354 when the whole layer shifted, or require an Analyst ruling). Per capture the report records status `raster-only`,
+  changed count, max channel delta and both crop SHA-256s; `summary.md` and `summary.json` list every `raster-only`
+  capture with counts per component and state plus the count change against `--previous <summary.json|dir>` on the
+  same Chromium version.
 
 The summary prints each unexpected crop's kit SHA-256 to pin. `--break-kit-border` widens the kit border by 1 px to show a failure. The v1.38, kit and diff PNGs, `values.json`
 for every state and profile, and `summary.md` go to the given directory, which must be empty and outside both the
