@@ -494,7 +494,7 @@ async function run(argv) {
   const declared = declaredProps(component.kit.component);
   const stateNames = options.states ?? Object.keys(component.states);
   for (const name of stateNames) if (!component.states[name]) throw new Refusal(`${component.id} has no state ${name}`);
-  const explicitPrevious = options.previous ? loadPreviousSummary(options.previous) : null;
+  const previous = options.previous ? loadPreviousSummary(options.previous) : null;
   const fonts = realFonts();
 
   const { chromium } = await import("@playwright/test");
@@ -562,7 +562,6 @@ async function run(argv) {
     await server?.close();
     rmSync(cacheDir, { recursive: true, force: true });
   }
-  const previous = explicitPrevious ?? loadPreviousSummary(null, { outDir: out, componentId: component.id, browser: environment.browser });
   const verdict = judge(captures, component.allow, stateNames);
   const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames });
   for (const capture of captures) {

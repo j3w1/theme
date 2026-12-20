@@ -614,6 +614,18 @@ export function judge(captures, allow, statesRun) {
 const signed = n => (n > 0 ? `+${n}` : String(n));
 const plural = (n, word) => `${n} ${word}${Math.abs(n) === 1 ? "" : "s"}`;
 
+/** Validates a capture profile from a saved summary.json (profile name string or plain profile object). */
+function savedProfileName(profile) {
+  if (typeof profile === "string") return parseProfileName(profile) ? profile : null;
+  if (!plain(profile)) return null;
+  if (typeof profile.width !== "number" || !Number.isFinite(profile.width)) return null;
+  if (typeof profile.dpr !== "number" || !Number.isFinite(profile.dpr)) return null;
+  if (typeof profile.scale !== "number" || !Number.isFinite(profile.scale)) return null;
+  if (typeof profile.touch !== "boolean") return null;
+  const name = profileName(profile);
+  return parseProfileName(name) ? name : null;
+}
+
 /** Validates that a loaded JSON value has the structure of a parity summary.json (A48). */
 function previousSummaryProblem(parsed) {
   if (!plain(parsed)) return "expected a JSON object";
@@ -624,7 +636,13 @@ function previousSummaryProblem(parsed) {
   if (!Array.isArray(parsed.captures)) return "missing captures array";
   for (let i = 0; i < parsed.captures.length; i++) {
     const item = parsed.captures[i];
-    if (!plain(item) || typeof item.state !== "string") return `captures[${i}] is not a capture summary`;
+    if (!plain(item) || typeof item.state !== "string" || !item.state) return `captures[${i}] is not a capture summary`;
+    if (item.status === "raster-only") {
+      if (!savedProfileName(item.profile)) return `captures[${i}].profile is missing or invalid`;
+      if (!plain(item.pixels) || !Number.isInteger(item.pixels.changed) || item.pixels.changed <= 0) {
+        return `captures[${i}].pixels.changed must be a positive whole number`;
+      }
+    }
   }
   return null;
 }
@@ -640,21 +658,23 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
   let previousCount = 0;
   let previousTotalChanged = 0;
   if (previous) {
-    const prevBrowser = previous.environment?.browser;
-    const prevCaptures = Array.isArray(previous.captures) ? previous.captures : null;
-    if (previous.component && componentId && previous.component !== componentId) {
+    const prevProblem = previousSummaryProblem(previous);
+    const prevBrowser = previous?.environment?.browser;
+    if (previous?.component && componentId && previous.component !== componentId) {
       comparisonNote = `previous run was for ${previous.component}, not ${componentId}`;
-    } else if (!browser || !prevBrowser || !prevCaptures) {
+    } else if (!browser || !prevBrowser) {
       comparisonNote = "previous or current run has no recorded Chromium version";
     } else if (prevBrowser !== browser) {
       comparisonNote = `previous run used Chromium ${prevBrowser}, not ${browser}`;
+    } else if (prevProblem) {
+      comparisonNote = `previous run summary is invalid (${prevProblem})`;
     } else {
       compared = true;
       comparisonNote = `vs previous Chromium ${browser}`;
-      for (const prev of prevCaptures) {
-        if (prev?.status !== "raster-only") continue;
-        const pName = typeof prev.profile === "string" ? prev.profile : profileName(prev.profile);
-        const changed = prev.pixels?.changed ?? 0;
+      for (const prev of previous.captures) {
+        if (prev.status !== "raster-only") continue;
+        const pName = savedProfileName(prev.profile);
+        const changed = prev.pixels.changed;
         previousCount += 1;
         previousTotalChanged += changed;
         prevByKey.set(`${prev.state}::${pName}`, changed);
@@ -676,11 +696,16 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
     const count = items.length;
     const changed = items.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
     const prev = prevByState.get(state) ?? { count: 0, totalChanged: 0 };
-    byState[state] = {
-      count,
-      totalChanged: changed,
-      ...(compared ? { deltaCount: count - prev.count, deltaChanged: changed - prev.totalChanged } : {}),
-    };
+    Object.defineProperty(byState, state, {
+      value: {
+        count,
+        totalChanged: changed,
+        ...(compared ? { deltaCount: count - prev.count, deltaChanged: changed - prev.totalChanged } : {}),
+      },
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
   const rows = list.map(c => {
     const pName = profileName(c.profile);
@@ -716,48 +741,24 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
   };
 }
 
-/** Loads an explicit --previous summary.json or discovers the newest same-component, same-Chromium sibling run. */
-export function loadPreviousSummary(previousArg, { outDir, componentId, browser } = {}) {
-  if (previousArg) {
-    const resolved = path.resolve(previousArg);
-    let file = resolved;
-    try {
-      if (statSync(resolved).isDirectory()) file = path.join(resolved, "summary.json");
-    } catch {
-      throw new Refusal(`Cannot read --previous ${previousArg}`);
-    }
-    try {
-      const parsed = JSON.parse(readFileSync(file, "utf8"));
-      const problem = previousSummaryProblem(parsed);
-      if (problem) throw new Error(problem);
-      return parsed;
-    } catch (error) {
-      throw new Refusal(`Cannot read --previous ${file}: ${error.message}`);
-    }
+/** Loads an explicit --previous summary.json (or directory containing summary.json) for A48 comparison. */
+export function loadPreviousSummary(previousArg) {
+  if (!previousArg) return null;
+  const resolved = path.resolve(previousArg);
+  let file = resolved;
+  try {
+    if (statSync(resolved).isDirectory()) file = path.join(resolved, "summary.json");
+  } catch {
+    throw new Refusal(`Cannot read --previous ${previousArg}`);
   }
-  if (!outDir || !componentId || !browser) return null;
-  const parent = path.dirname(outDir);
-  if (!existsSync(parent)) return null;
-  let newest = null;
-  let newestMtime = -1;
-  const outReal = realish(outDir);
-  for (const entry of readdirSync(parent, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const candidateDir = path.join(parent, entry.name);
-    if (realish(candidateDir) === outReal) continue;
-    const file = path.join(candidateDir, "summary.json");
-    if (!existsSync(file)) continue;
-    try {
-      const parsed = JSON.parse(readFileSync(file, "utf8"));
-      if (previousSummaryProblem(parsed)) continue;
-      if (parsed.component !== componentId || parsed.environment.browser !== browser) continue;
-      const mtime = statSync(file).mtimeMs;
-      if (mtime > newestMtime) { newestMtime = mtime; newest = parsed; }
-    } catch {
-      // Ignore unrelated or malformed sibling files during auto-discovery.
-    }
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8"));
+    const problem = previousSummaryProblem(parsed);
+    if (problem) throw new Error(problem);
+    return parsed;
+  } catch (error) {
+    throw new Refusal(`Cannot read --previous ${file}: ${error.message}`);
   }
-  return newest;
 }
 
 const cell = value => String(value ?? "").replaceAll("|", "\\|").replaceAll("\n", " ");

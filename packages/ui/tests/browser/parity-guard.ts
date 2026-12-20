@@ -15,14 +15,14 @@ type CloneResult = { ok: true; value: unknown } | { ok: false; problem: string }
  * Iterative, depth-bounded plain-data check + fresh plain-data clone matching scripts/tooling/parity-lib.mjs's notData.
  * Reads every own property descriptor once so getters cannot slip through and later mutations cannot alter mount data.
  */
-function checkAndClonePlainData(root: unknown, rootPath: string, maxDepth: number = MAX_MOUNT_DATA_DEPTH): CloneResult {
+function checkAndClonePlainData(root: unknown, rootPath: string, maxDepth: number = MAX_MOUNT_DATA_DEPTH, initialDepth: number = 0): CloneResult {
   const seen = new Set<object>();
   type Container = Record<string, unknown> | unknown[];
   type Frame =
     | { kind: "visit"; value: unknown; where: string; depth: number; assign: (cloned: unknown) => void }
     | { kind: "exit"; object: object; clone: Container };
   let clonedRoot: unknown;
-  const stack: Frame[] = [{ kind: "visit", value: root, where: rootPath, depth: 0, assign: v => { clonedRoot = v; } }];
+  const stack: Frame[] = [{ kind: "visit", value: root, where: rootPath, depth: initialDepth, assign: v => { clonedRoot = v; } }];
   while (stack.length) {
     const frame = stack.pop()!;
     if (frame.kind === "exit") {
@@ -100,7 +100,7 @@ export function cloneValidatedMountProps(
     if (key !== "id" && !allowed.has(key)) {
       return { ok: false, problem: `mount props ${key} are not ${componentName} props: only declared props and an id hook may reach the component` };
     }
-    const cloned = checkAndClonePlainData(descriptor.value, `mount props.${key}`);
+    const cloned = checkAndClonePlainData(descriptor.value, `mount props.${key}`, MAX_MOUNT_DATA_DEPTH, 1);
     if (!cloned.ok) return { ok: false, problem: cloned.problem };
     Object.defineProperty(safe, key, { value: cloned.value, enumerable: true, writable: true, configurable: true });
   }

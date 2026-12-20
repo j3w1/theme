@@ -644,32 +644,41 @@ test("prop/input collision, J3Text input read and CLI-to-fixture split routing a
     width: null,
     declared,
   });
-  assert.equal(handed.fixture, "/tests/browser/parity-text.ts");
-  assert.equal(handed.input.component, "J3Text");
-  assert.equal(handed.input.slot, "Copied text");
-  assert.deepEqual(handed.input.inputs, { v138Class: "j3-text bright" });
-  assert.equal("v138Class" in handed.input.props, false, "fixture input must not leak into props");
-  assert.equal(handed.input.props.id, j3text.kit.props.id);
-  assert.ok(handed.declaredProps.includes("tone"));
-  // A PARITY_REFUSAL error raised during page.evaluate is mapped to Refusal (exit 2).
-  const refusingPage = {
-    async evaluate(fn, arg) {
-      if (arg !== undefined) throw new Error("PARITY_REFUSAL: mount props style are not J3Text props");
-      return "mount props style are not J3Text props";
-    },
-  };
-  await assert.rejects(
-    () => mountFixtureInPage(refusingPage, {
-      component: j3text,
-      state: j3text.states[Object.keys(j3text.states)[0]],
-      copy: { slot: "Copied text", v138Class: "j3-text bright" },
+  assert.deepEqual(handed, {
+    fixture: "/tests/browser/parity-text.ts",
+    input: {
+      component: "J3Text",
+      props: { id: j3text.kit.props.id },
+      inputs: { v138Class: "j3-text bright" },
+      slot: "Copied text",
       at: { x: 10, y: 20 },
       scroller: null,
       width: null,
-      declared,
-    }),
-    error => error instanceof Refusal && /Parity mount refused for J3Text: mount props style/.test(error.message),
-  );
+    },
+    declaredProps: [...declared],
+  });
+  // A PARITY_REFUSAL error raised during page.evaluate is mapped to Refusal (exit 2) via side-channel or marker fallback.
+  for (const [label, sideChannel] of [["side-channel", "mount props style are not J3Text props"], ["marker-only", null]]) {
+    const refusingPage = {
+      async evaluate(_fn, arg) {
+        if (arg !== undefined) throw new Error("PARITY_REFUSAL: mount props style are not J3Text props");
+        return sideChannel;
+      },
+    };
+    await assert.rejects(
+      () => mountFixtureInPage(refusingPage, {
+        component: j3text,
+        state: j3text.states[Object.keys(j3text.states)[0]],
+        copy: { slot: "Copied text", v138Class: "j3-text bright" },
+        at: { x: 10, y: 20 },
+        scroller: null,
+        width: null,
+        declared,
+      }),
+      error => error instanceof Refusal && /Parity mount refused for J3Text: mount props style/.test(error.message),
+      label,
+    );
+  }
 });
 
 test("mount-boundary guard refuses undeclared keys, freezes a single-read clone, and all committed parity descriptions validate (#267 R1)", async () => {
@@ -681,6 +690,14 @@ test("mount-boundary guard refuses undeclared keys, freezes a single-read clone,
   assert.match(String(validateMountProps("J3Field", { id: "parity-field", style: "padding: 0 5px" }, declared)), /style.*not J3Field props/);
   assert.match(String(validateMountProps("J3Field", { id: "parity-field", class: "hack" }, declared)), /class.*not J3Field props/);
   assert.match(String(validateMountProps("J3Field", { id: "parity-field", label: { __v_isVNode: true } }, declared)), /__v_isVNode is not plain data/);
+  // Depth limit matches notData exactly (props container is depth 0, prop values start at depth 1).
+  let depth31 = { leaf: "ok" };
+  for (let i = 1; i < 31; i++) depth31 = { next: depth31 };
+  const depth32 = { next: depth31 };
+  assert.equal(notData({ label: depth31 }, "kit.props"), null);
+  assert.equal(validateMountProps("J3Field", { label: depth31 }, declared), null);
+  assert.match(String(notData({ label: depth32 }, "kit.props")), /maximum data depth \(32\)/);
+  assert.match(String(validateMountProps("J3Field", { label: depth32 }, declared)), /maximum data depth \(32\)/);
   // Single-read frozen snapshot: mutating the original object or invoking a stateful props getter cannot bypass mount.
   let reads = 0;
   const statefulInput = {};
@@ -861,9 +878,16 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
   });
   assert.deepEqual(Object.keys(mixedSummary.byState), ["rest", "hover"]);
   assert.equal(mixedSummary.byState.hover.count, 0);
-  // --previous refuses absent, invalid, non-object or malformed JSON files (such as values.json); sibling auto-discovery ignores them.
+  // A state named __proto__ is stored as an own property in byState and appears in JSON and Markdown.
+  const protoCap = capture("__proto__", []);
+  judge([protoCap], [], ["__proto__"]);
+  const protoSummary = parityLib.summarizeRasterOnly([protoCap], { componentId: "j3button", browser: "136.0.7103.25", states: ["__proto__"] });
+  assert.equal(Object.hasOwn(protoSummary.byState, "__proto__"), true);
+  assert.equal(protoSummary.byState["__proto__"].count, 0);
+  // --previous refuses absent, invalid, non-object, or malformed JSON files (missing profile or non-numeric pixels.changed).
   const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-prev-"));
   try {
+    assert.equal(parityLib.loadPreviousSummary(null), null);
     assert.throws(() => parityLib.loadPreviousSummary(path.join(prevRoot, "missing.json")), Refusal);
     const badJson = path.join(prevRoot, "bad.json");
     writeFileSync(badJson, "[]\n");
@@ -874,13 +898,31 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
     const objectCaptures = path.join(prevRoot, "bad-captures.json");
     writeFileSync(objectCaptures, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: {} }));
     assert.throws(() => parityLib.loadPreviousSummary(objectCaptures), Refusal);
+    const missingProfile = path.join(prevRoot, "missing-profile.json");
+    writeFileSync(missingProfile, JSON.stringify({
+      component: "j3button", environment: { browser: "136.0.7103.25" },
+      captures: [{ state: "rest", status: "raster-only", pixels: { changed: 12 } }],
+    }));
+    assert.throws(() => parityLib.loadPreviousSummary(missingProfile), Refusal);
+    const nonNumericChanged = path.join(prevRoot, "bad-changed.json");
+    writeFileSync(nonNumericChanged, JSON.stringify({
+      component: "j3button", environment: { browser: "136.0.7103.25" },
+      captures: [{ state: "rest", status: "raster-only", profile: "w1440-dpr1.5-s1", pixels: { changed: "12" } }],
+    }));
+    assert.throws(() => parityLib.loadPreviousSummary(nonNumericChanged), Refusal);
+    // Direct summarizeRasterOnly with malformed previous does not throw or produce NaN.
+    const badDirect = parityLib.summarizeRasterOnly([r1], {
+      componentId: "j3button", browser: "136.0.7103.25",
+      previous: { component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [{ state: "rest", status: "raster-only", pixels: { changed: "oops" } }] },
+    });
+    assert.equal(badDirect.compared, false);
+    assert.equal(badDirect.deltaChanged, null);
+    // Valid --previous directory loads its summary.json cleanly.
     const run1 = path.join(prevRoot, "run1");
-    const run2 = path.join(prevRoot, "run2");
     mkdirSync(run1, { recursive: true });
     writeFileSync(path.join(run1, "summary.json"), JSON.stringify(previousSame));
-    const discovered = parityLib.loadPreviousSummary(null, { outDir: run2, componentId: "j3button", browser: "136.0.7103.25" });
-    assert.equal(discovered?.environment?.browser, "136.0.7103.25");
-    assert.equal(parityLib.loadPreviousSummary(null, { outDir: run2, componentId: "j3button", browser: "137.0.0.1" }), null);
+    const loaded = parityLib.loadPreviousSummary(run1);
+    assert.equal(loaded?.environment?.browser, "136.0.7103.25");
   } finally {
     rmSync(prevRoot, { recursive: true, force: true });
   }

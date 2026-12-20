@@ -229,8 +229,7 @@ profile the run did not capture is not exercised. Two tool-managed statuses appl
   changed pixels are at most 1 % of the capture and at most 2,000 px (any channel delta up to 255), it passes with
   status `raster-only`. Per capture the report records status `raster-only`, changed count, max channel delta and both
   crop SHA-256s; `summary.md` and `summary.json` list every `raster-only` capture with counts per component and state
-  plus the count change against `--previous <summary.json|dir>` (or the newest same-component sibling run) on the same
-  Chromium version.
+  plus the count change against `--previous <summary.json|dir>` on the same Chromium version.
 
 The summary prints each unexpected crop's kit SHA-256 to pin. `--break-kit-border` widens the kit border by 1 px to show a failure. The v1.38, kit and diff PNGs, `values.json`
 for every state and profile, and `summary.md` go to the given directory, which must be empty and outside both the
