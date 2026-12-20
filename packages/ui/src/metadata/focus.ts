@@ -89,6 +89,9 @@ export const focusRings = {
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  J3Splitter: [
+    { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
+  ],
   J3Page: [
     { part: "Its scroll area's viewport, when height is set and the content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],

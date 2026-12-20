@@ -17,6 +17,7 @@ const names = [
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
   "J3Text", "J3RelativeTime",
+  "J3Splitter",
   "J3Page", "J3PageHeader",
   // C3 components (C3 coordinator).
   "J3Badge", "J3Chip", "J3Avatar",
@@ -57,6 +58,7 @@ const requiredTokens = {
   // C2 components (C2 coordinator).
   J3Text: ["--color-v5-text", "--color-v5-heading", "--color-v5-violet", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-muted", "--v5-type-font-h1", "--v5-type-font-h2", "--v5-type-font-h3", "--v5-type-font-h4", "--v5-type-font-caption", "--v5-type-leading-heading", "--v5-type-mono"], // C2 row 6
   J3RelativeTime: ["--color-v5-text", "--color-v5-time-rule", "--color-v5-focus", "--v5-size-hair"], // C2 row 8
+  J3Splitter: ["--v5-size-hair", "--color-v5-track", "--color-v5-canvas", "--color-v5-text", "--v5-type-font-panel", "--color-v5-active", "--color-v5-accent", "--color-v5-focus", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C2 row 4
   J3Page: ["--v5-size-space-lg", "--color-v5-text", "--v5-size-hair", "--color-v5-line"], // C2 row 1
   J3PageHeader: ["--v5-size-gap", "--density-row-height", "--color-v5-heading", "--v5-type-font-h1", "--v5-type-leading-heading", "--v5-type-font-caption", "--color-v5-title-line"], // C2 row 2
   // C3 components (C3 coordinator).
@@ -184,6 +186,7 @@ test("the focus table covers every shipped component in it and only them", async
   const c2 = [
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime",
+    "J3Splitter",
     "J3Page", "J3PageHeader",
   ];
   const c3 = [
