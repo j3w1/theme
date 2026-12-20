@@ -1,0 +1,38 @@
+{
+  "ci": {
+    "collect": {
+      "staticDistDir": "./dist",
+      "url": [
+        "http://localhost/theme/",
+        "http://localhost/theme/introduction/",
+        "http://localhost/theme/components/",
+        "http://localhost/theme/components/j3button/",
+        "http://localhost/theme/tokens/",
+        "http://localhost/theme/app-themes/"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "desktop"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "categories:best-practices": ["error", { "minScore": 0.9 }],
+        "categories:seo": ["error", { "minScore": 0.95 }],
+        "first-contentful-paint": ["warn", { "maxNumericValue": 1800 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
+        "total-blocking-time": ["error", { "maxNumericValue": 200 }],
+        "resource-summary:document:size": ["error", { "maxNumericValue": 32768 }],
+        "resource-summary:stylesheet:size": ["error", { "maxNumericValue": 131072 }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 262144 }],
+        "resource-summary:total:size": ["error", { "maxNumericValue": 524288 }]
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}
