@@ -67,9 +67,9 @@
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="all"]) { user-select: all; }
   /* C3 selectable roots (C3 coordinator): the same three rules for C3 root classes. */
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -1312,4 +1312,318 @@
   .j3-avatar > .j3-avatar-presence--busy { color: var(--color-v5-danger); background-color: currentColor; }
   .j3-avatar > .j3-avatar-presence--busy::before { content: ""; position: absolute; inset: 2px 0; background-color: var(--color-v5-canvas); }
   .j3-avatar > .j3-avatar-presence--offline { color: var(--color-v5-muted); }
+}
+
+@property --_j3-skel-p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* J3Skeleton (C3 row 33): synchronized block-level skeleton sweep (A17 D-057, A25 G). Base v5 skeleton
+   role, sweep band peak v5 track role, 40% soft band sweeping in 1.6 s (0% to 80%) then resting 0.4 s
+   (2 s linear cycle). Container inline-size query locks every line and avatar to one x coordinate regardless of width;
+   stops under prefers-reduced-motion and provider motion="reduce". */
+@layer j3.components {
+  @keyframes j3-skeleton-sweep {
+    0% { --_j3-skel-p: -0.4; }
+    80% { --_j3-skel-p: 1; }
+    100% { --_j3-skel-p: 1; }
+  }
+  .j3-skeleton {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    direction: ltr;
+    width: 100%;
+    min-width: 96px;
+    container-type: inline-size;
+    --_j3-skel-p: -0.4;
+    animation: j3-skeleton-sweep 2s linear infinite;
+  }
+  .j3-skeleton > .j3-skeleton-lines {
+    flex: 1 1 auto;
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+  }
+  .j3-skeleton > .j3-skeleton-avatar,
+  .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
+    display: block;
+    border-radius: 999px;
+    background-color: var(--color-v5-skeleton);
+    background-image: linear-gradient(90deg, var(--color-v5-skeleton) 0%, var(--color-v5-track) 50%, var(--color-v5-skeleton) 100%);
+    background-size: 40cqi 100%;
+    background-repeat: no-repeat;
+    background-position-x: calc(var(--_j3-skel-p) * 100cqi - var(--_j3-skel-off, 0px));
+    background-position-y: 0;
+  }
+  .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
+    height: 10px;
+  }
+  .j3-skeleton > .j3-skeleton-avatar {
+    --_j3-skel-off: 0px;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 50%;
+  }
+  .j3-skeleton--avatar > .j3-skeleton-lines > .j3-skeleton-line {
+    --_j3-skel-off: 36px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-skeleton { animation: none !important; }
+    .j3-skeleton > .j3-skeleton-avatar,
+    .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
+      background-image: none;
+    }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton { animation: none !important; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton > .j3-skeleton-avatar,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
+    background-image: none;
+  }
+}
+
+/* J3LoadingIndicator (C3 row 32): compact status indicator with a spinning arc (12 px sm, 16 px default md, 24 px lg)
+   in v5 accent on v5 track, turning every v5 busy-turn (650 ms); stops under reduced motion. */
+@layer j3.components {
+  @keyframes j3-loading-indicator-turn {
+    to { transform: rotate(1turn); }
+  }
+  .j3-loading-indicator {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: var(--v5-type-leading-ui);
+  }
+  .j3-loading-indicator--sm {
+    display: inline-flex;
+  }
+  .j3-loading-indicator > .j3-loading-indicator-ring {
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 2px solid var(--color-v5-track);
+    border-top-color: var(--color-v5-accent);
+    border-radius: 50%;
+    animation: j3-loading-indicator-turn var(--v5-motion-busy-turn) linear infinite;
+  }
+  .j3-loading-indicator--sm > .j3-loading-indicator-ring {
+    width: 12px;
+    height: 12px;
+    border-width: 1.5px;
+  }
+  .j3-loading-indicator--lg > .j3-loading-indicator-ring {
+    width: 24px;
+    height: 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-loading-indicator > .j3-loading-indicator-ring { animation: none !important; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-loading-indicator > .j3-loading-indicator-ring { animation: none !important; }
+}
+
+/* J3Progress (C3 row 30): 3 px pill track in v5 track with solid v5 accent fill. Determinate width
+   transitions over v5 motion-fast; indeterminate slides a 30% bar over v5 progress-slide (1100 ms) and rests
+   centred under reduced motion. Caption layout hugs 416 px with a 12 / 18 px head and 12 / 16 px tabular readout
+   (D-061 rem products). Item breakdown rows use v1.38 ListRow spacing, UI font/leading and single-line ellipsis. */
+@layer j3.components {
+  @keyframes j3-progress-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(334%); }
+  }
+  .j3-progress {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: var(--v5-type-leading-ui);
+  }
+  .j3-progress--caption {
+    display: grid;
+    gap: var(--v5-size-gap);
+    width: min(100%, 416px);
+  }
+  .j3-progress > .j3-progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--v5-size-space-16);
+    min-width: 0;
+    color: var(--color-v5-text);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-progress > .j3-progress-head > small {
+    color: var(--color-v5-text);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .j3-progress > .j3-progress-line {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+  }
+  .j3-progress > .j3-progress-line > .j3-progress-track {
+    flex: 1;
+    min-width: 48px;
+  }
+  .j3-progress > .j3-progress-line > .j3-progress-readout {
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .j3-progress .j3-progress-track {
+    width: 100%;
+    height: var(--v5-size-progress-height);
+    border-radius: 999px;
+    background-color: var(--color-v5-track);
+    overflow: hidden;
+  }
+  .j3-progress .j3-progress-fill {
+    display: block;
+    width: 30%;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--color-v5-accent);
+    animation: j3-progress-slide var(--v5-motion-progress-slide) ease-in-out infinite;
+  }
+  .j3-progress .j3-progress-track--determinate > .j3-progress-fill {
+    animation: none;
+    transition: width var(--v5-motion-motion-fast) ease;
+    margin: 0;
+  }
+  .j3-progress > .j3-progress-item {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    padding: 5px var(--v5-size-space-10);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+  .j3-progress .j3-progress-item-content {
+    flex: 1;
+    display: grid;
+    gap: 0;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .j3-progress .j3-progress-item-content > strong {
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .j3-progress .j3-progress-item-content > small {
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-progress .j3-progress-item-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    flex: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-progress .j3-progress-track:not(.j3-progress-track--determinate) > .j3-progress-fill {
+      animation: none !important;
+      margin: auto;
+    }
+    .j3-progress .j3-progress-track--determinate > .j3-progress-fill { transition: none !important; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-progress .j3-progress-track:not(.j3-progress-track--determinate) > .j3-progress-fill {
+    animation: none !important;
+    margin: auto;
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-progress .j3-progress-track--determinate > .j3-progress-fill {
+    transition: none !important;
+  }
+}
+
+/* J3RouteProgress (C3 row 31): 2 px line pinned under the 40 px app bar (or inline at bottom 0 of a positioned host)
+   with zero layout shift. Solid v5 accent fill, v5 danger on error, fades in place over 200 ms. */
+@layer j3.components {
+  .j3-route-progress {
+    position: fixed;
+    top: 40px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 40;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+    background-color: transparent;
+    opacity: 0;
+    transition: opacity var(--v5-motion-collapse-time) var(--v5-motion-motion-ease);
+  }
+  .j3-route-progress--inline {
+    position: absolute;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 8;
+  }
+  .j3-route-progress--visible { opacity: 1; }
+  .j3-route-progress--fading { opacity: 0; }
+  .j3-route-progress > .j3-route-progress-bar {
+    display: block;
+    width: 100%;
+    height: 2px;
+  }
+  .j3-route-progress .j3-route-progress-fill {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-v5-accent);
+    transform-origin: left center;
+    transition:
+      transform var(--v5-motion-motion-regular) var(--v5-motion-motion-ease),
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-route-progress--error .j3-route-progress-fill {
+    background-color: var(--color-v5-danger);
+  }
+  .j3-route-progress > .j3-route-progress-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-route-progress,
+    .j3-route-progress .j3-route-progress-fill { transition: none !important; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-route-progress,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-route-progress .j3-route-progress-fill { transition: none !important; }
 }
