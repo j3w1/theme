@@ -34,6 +34,10 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3badge brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3badge.md)
 - [j3chip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chip.md)
 - [j3avatar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3avatar.md)
+- [j3skeleton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3skeleton.md)
+- [j3loadingindicator brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3loadingindicator.md)
+- [j3progress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3progress.md)
+- [j3routeprogress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3routeprogress.md)
 - [j3diffview brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diffview.md)
 - [j3terminal brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3terminal.md)
 

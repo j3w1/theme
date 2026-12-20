@@ -22,6 +22,7 @@ import { checkboxMetadata, switchMetadata } from "../../packages/ui/src/metadata
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
 // C3 components: metadata imports (C3 coordinator).
 import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/src/metadata/labels.ts";
+import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
@@ -145,6 +146,26 @@ const records = [
     name: "J3Avatar", ...avatarMetadata,
     keyboard: "The avatar adds no tab stop.",
     accessibility: "Renders a circular span sized in rem from size (default 28 px) so it scales with root text size; draws a 1 px v5 line frame on v5 canvas with bold 12 / 12 px v5 heading initials (first two characters of name, or ? when unset). An informative portrait requires name (or an explicit aria-label or aria-labelledby): with name or presence it exposes role img and aria-label combining them with a middot (e.g. Ana · online), with only caller aria-label or aria-labelledby it exposes role img with that caller name, and without any name it is hidden from assistive technology as decorative (aria-hidden true, no role img). When src is provided it renders a covering image with empty alt and falls back to initials if the image fails to load (including a server-rendered image that already failed before hydration), resetting when src changes. Optional presence renders an 8 px bottom-right dot framed by a 1 px v5 canvas cutout ring, distinguished by both colour and shape: online filled v5 green, away half v5 gold, busy v5 danger with a horizontal v5 canvas bar, and offline a hollow v5 muted ring. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Skeleton", ...skeletonMetadata,
+    keyboard: "The placeholder adds no tab stop.",
+    accessibility: "Exposes role status with aria-label (default \"Loading\") to name the loading region while reserving the height of upcoming content. Draws 10 px pill lines in v1.38's repeating widths (86 %, 100 %, 67 %, 73 %) separated by 7 px gaps, and an optional 28 px circular avatar placeholder hidden from assistive technology with an 8 px gap. Uses color.v5.skeleton (#160b0b, D-057) as the base with one synchronized color.v5.track (#241414) sweep band locked to the block's inline-size container over a 2 s linear cycle (1.6 s sweep from 0 % to 80 %, then 0.4 s rest); under prefers-reduced-motion or a provider with motion reduce the sweep stops and leaves a static base. Empty data is never shown as a skeleton. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3LoadingIndicator", ...loadingIndicatorMetadata,
+    keyboard: "The indicator adds no tab stop.",
+    accessibility: "Exposes role status with a decorative spinning ring (aria-hidden) and a visible text label (default \"Loading\"); pass an empty string for icon-only placement inside a busy toast or control that supplies its own name. The ring draws a solid color.v5.accent top arc on color.v5.track sides, turning once every v5.motion-busy-turn (650 ms), at 16 px (default md), 12 px inline (sm, 1.5 px stroke) or 24 px block (lg), paired with v5.type.font-ui (11.5 px) text on 1.5 leading in v5 text rose with an 8 px gap. Under prefers-reduced-motion or a provider with motion reduce the ring stops turning and stays static. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Progress", ...progressMetadata,
+    keyboard: "The progress bar adds no tab stop. When items includes a failed entry, its Retry J3Button is one tab stop and activates with Enter or Space.",
+    accessibility: "Renders a native progressbar role with aria-label (label, else caption, else \"Progress\"), aria-valuemin 0 and aria-valuemax (normalized positive max defaulting to 100, or item count when items are given). When a finite value or items array (including an empty array as 0/0) is provided, aria-valuenow reports the clamped value and the 3 px pill fill in color.v5.accent on color.v5.track clamps to 0–100 % with tabular readout text; without value or items, it runs an indeterminate 30 % bar sliding over v5.motion-progress-slide (1.1 s) and exposes loadingText (default \"Loading\") via aria-valuetext and the visible readout. Under prefers-reduced-motion or a provider with motion reduce, the indeterminate bar stops centred and determinate transitions stop. caption switches to a 416 px grid with a 12 / 18 px heading row and 12 / 16 px tabular readout (aria-hidden so screen readers read the progressbar values once). Passing items renders per-item status rows with a Retry J3Button on failed items that emits retry(item), or the #item slot. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3RouteProgress", ...routeProgressMetadata,
+    keyboard: "The progress bar adds no tab stop and takes no pointer events.",
+    accessibility: "Draws a 2 px line in color.v5.accent pinned at top 40 px under the app bar (or inline at bottom 0 of a positioned host) with zero layout shift. The inner bar exposes role progressbar with aria-label (default \"Page loading\"), aria-valuemin 0 and aria-valuemax 100, setting aria-hidden true on the bar alone and omitting aria-valuenow while idle; a sibling role status polite live region stays outside the progressbar and remains exposed to assistive technology in every phase. Starting via loading, state \"loading\" or positive progress trickles from 14 % to 90 % every 180 ms (or holds explicit progress) and acquires reference-counted aria-busy true on the containing main or main[data-page] when not inline only if the host has not already set aria-busy, releasing only its own mark. Finishing fills to 100 %, releases aria-busy, announces \"Loaded\" in the live region, and fades in place over 200 ms; state \"error\" turns the fill color.v5.danger through the fade, releases aria-busy, and announces \"Navigation failed\". Under prefers-reduced-motion or a provider with motion reduce (including mid-route changes), trickle stops at a static 48 % and transitions disable. All timers, media listeners and aria-busy clean up on unmount and no timers start on the server. Selection follows the provider and defaults to on for content.",
   },
   // C6 components (C5/C6 coordinator).
   {

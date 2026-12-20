@@ -79,10 +79,10 @@ export function assertVisual(expected, actual) {
 
 // Shared with the v1.38 parity tool (scripts/tooling/parity.mjs), which renders with the real fonts instead.
 
-/** The bundled Playwright 1.65.2 Chromium, never a channel build. */
+/** The bundled Playwright 1.66.0 Chromium, never a channel build. */
 export function assertVisualBrowser(browser) {
   assert.equal(browser.browserType().name(), "chromium");
-  assert.equal(browser.version(), "159.0.8154.6", "Expected Playwright 1.65.2 Chromium");
+  assert.equal(browser.version(), "160.0.8195.19", "Expected Playwright 1.66.0 Chromium");
   assert.ok(!process.env.PW_CHANNEL, "Use the bundled Chromium for visual checks");
 }
 
