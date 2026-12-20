@@ -268,6 +268,25 @@ test("J3Prose never styles a real J3Button placed inside it: its strong and code
   expect(await readRoot(inside)).toEqual(await readRoot(outside));
 });
 
+test("J3Prose still styles its own slotted HTML that uses the v-j3-selectable directive (A23)", verification({
+  component: "j3prose", category: "structure",
+  states: ["standard"], variants: ["slot", "selectable-directive"],
+  note: "Chromium computed style: a code, a paragraph and a list in the default slot that carry the public v-j3-selectable directive (class j3-selectable, data-j3-selectable) take exactly the prose look of the same elements without it: the inline code chip, the strong colour, the 72ch measure, the list inset and the flow margin. Only a component root stops the prose.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const props = ["color", "background-color", "box-shadow", "padding-left", "padding-top", "font-size", "line-height", "font-weight",
+    "margin-top", "max-width"];
+  const read = (id) => root.locator(`#${id}`).evaluate((el, names) => Object.fromEntries(names.map(name => [name, getComputedStyle(el).getPropertyValue(name)])), props);
+  await expect(root.locator("#dir-code")).toHaveAttribute("data-j3-selectable", "all");
+  await expect(root.locator("#dir-p")).toHaveAttribute("data-j3-selectable", "false");
+  const plainCode = await read("dir-plain-code");
+  expect(await read("dir-code"), "code with the directive").toEqual(plainCode);
+  expect(await read("dir-p-code"), "code in a paragraph with the directive").toEqual(plainCode);
+  expect(await read("dir-p-strong"), "strong in a paragraph with the directive").toEqual(await read("dir-plain-strong"));
+  expect(await read("dir-p"), "paragraph with the directive").toEqual(await read("dir-second-p"));
+  expect(await read("dir-ul"), "list with the directive").toEqual(await read("dir-plain-ul"));
+});
+
 test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hover and focus, ↗ on external links", verification({
   component: "j3prose", category: "appearance",
   states: ["rest", "hover", "focus-visible", "pressed"], variants: ["internal", "external", "slot"],

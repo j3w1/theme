@@ -714,12 +714,13 @@
   }
   /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. Ruling A23: a component placed
      in the prose is never styled by it, so its root takes the gap only where it sets no margin of its own. A kit
-     component root carries data-j3-cmp or data-j3-selectable (J3Button carries only the second). */
-  .j3-prose > * + :not([data-j3-cmp], [data-j3-selectable]) { margin-block-start: var(--_j3-prose-flow); }
-  .j3-prose > :first-child:not([data-j3-cmp], [data-j3-selectable]) { margin-block-start: 0; }
-  :where(.j3-prose > * + :is([data-j3-cmp], [data-j3-selectable])) { margin-block-start: var(--_j3-prose-flow); }
+     component root carries data-j3-cmp; J3Button's root carries none, so it is named by its own class. The
+     v-j3-selectable directive marks plain elements too, so its attribute never ends the prose. */
+  .j3-prose > * + :not([data-j3-cmp], .j3-button) { margin-block-start: var(--_j3-prose-flow); }
+  .j3-prose > :first-child:not([data-j3-cmp], .j3-button) { margin-block-start: 0; }
+  :where(.j3-prose > * + :is([data-j3-cmp], .j3-button)) { margin-block-start: var(--_j3-prose-flow); }
 
-  @scope (.j3-prose) to (:is([data-j3-cmp], [data-j3-selectable]):not(.j3-prose-table, .j3-prose-code-scroll)) {
+  @scope (.j3-prose) to (:is([data-j3-cmp], .j3-button):not(.j3-prose-table, .j3-prose-code-scroll)) {
     /* The scope ends at every component root but the prose's own scroll areas (ruling A23), so a slotted component's
        headings, paragraphs and parts keep their own look. */
     :scope.j3-prose :is(p, li, blockquote) {

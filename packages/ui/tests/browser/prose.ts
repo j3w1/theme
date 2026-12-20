@@ -1,5 +1,5 @@
-import { createApp, h } from "vue";
-import UI, { J3Button, J3Prose, J3Stack } from "../../src/index";
+import { createApp, h, withDirectives } from "vue";
+import UI, { J3Button, J3Prose, J3Stack, vJ3Selectable } from "../../src/index";
 import { HOSTILE, SAMPLE } from "../prose-samples";
 
 // One J3Prose per inventory state (C2 row 7: Standard (68 ch), Compact (cards)), the v1.38 Markdown sample, the parts
@@ -38,6 +38,18 @@ createApp(() => [
     h(J3Button, { id: "nested-button", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
     h("h2", "Prose title"),
   ])),
+  // The prose's own slotted HTML using the public v-j3-selectable directive (class j3-selectable, data-j3-selectable)
+  // is still prose content, not a component root.
+  box("directive-box", h(J3Prose, { id: "directive" }, () => {
+    const select = (node: ReturnType<typeof h>, value: unknown) => withDirectives(node, [[vJ3Selectable, value]]);
+    return [
+      h("p", { id: "dir-plain-p" }, ["Invoice ", h("code", { id: "dir-plain-code" }, "INV-123"), " ", h("strong", { id: "dir-plain-strong" }, "due")]),
+      h("p", { id: "dir-second-p" }, ["Invoice ", select(h("code", { id: "dir-code" }, "INV-123"), "all")]),
+      select(h("p", { id: "dir-p" }, ["Fixed ", h("code", { id: "dir-p-code" }, "INV-9"), " ", h("strong", { id: "dir-p-strong" }, "due")]), false),
+      h("ul", { id: "dir-plain-ul" }, [h("li", "item")]),
+      select(h("ul", { id: "dir-ul" }, [h("li", "item")]), "all"),
+    ];
+  })),
   // The same button outside any prose, for comparison: a J3Button root marks itself only with data-j3-selectable.
   box("button-box", h(J3Button, { id: "plain-button", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")])),
   box("hostile-box", h(J3Prose, { id: "hostile", markdown: HOSTILE })),
