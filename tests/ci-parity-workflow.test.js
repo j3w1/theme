@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
@@ -309,4 +309,79 @@ test("hosted-parity.mjs resolves shared fixtures, strips GITHUB_OUTPUT/secrets, 
     () => mod.stageUploadArtifacts({ outDir: badMdOut, uploadDir: badMdUpload, components: ["j3radiogroup"], referenceSha256: payloadSha }),
     /HTML markup/i,
   );
+});
+
+test("hosted-parity.mjs captures >1.5 MiB parity-allowances JSON from a real subprocess without hitting Node's 1 MiB maxBuffer", async t => {
+  const mod = await import(`../${PARITY_SCRIPT}`);
+  const tmp = scratchDirSync(t, "hosted-parity-large-json-");
+  const fakeRepo = path.join(tmp, "repo");
+  const toolingDir = path.join(fakeRepo, "scripts", "tooling");
+  mkdirSync(toolingDir, { recursive: true });
+
+  writeFileSync(
+    path.join(toolingDir, "parity.mjs"),
+    `import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+const args = process.argv.slice(2);
+const outDir = args[args.indexOf("--out") + 1];
+const comp = args[args.indexOf("--component") + 1];
+mkdirSync(outDir, { recursive: true });
+writeFileSync(path.join(outDir, "summary.json"), JSON.stringify({ component: comp, pass: true, captures: [{ status: "pass", pass: true }] }));
+writeFileSync(path.join(outDir, "summary.md"), "# " + comp + "\\n");
+`,
+  );
+
+  // Emit >1.5 MiB of valid JSON on stdout to exceed Node's default 1 MiB spawnSync/execFileSync maxBuffer.
+  writeFileSync(
+    path.join(toolingDir, "parity-allowances.mjs"),
+    `import { writeFileSync } from "node:fs";
+const pad = "a".repeat(1024);
+const entries = Array.from({ length: 1600 }, (_, i) => ({ id: "entry-" + i, note: pad }));
+const body = JSON.stringify({
+  pass: true,
+  entries,
+  schemaErrors: [],
+  commentOnlyErrors: [],
+  evidenceErrors: [],
+  openTriggers: [],
+  problems: [],
+});
+writeFileSync(1, body + "\\n");
+`,
+  );
+
+  const srcDir = path.join(tmp, "src");
+  mkdirSync(srcDir, { recursive: true });
+  const payload = Buffer.from("<!doctype html><title>fixture</title>\n");
+  const payloadSha = createHash("sha256").update(payload).digest("hex");
+  const srcFile = path.join(srcDir, "docs-site-v1.38.html");
+  writeFileSync(srcFile, payload);
+
+  const outDir = path.join(tmp, "out");
+  const uploadDir = path.join(tmp, "upload");
+  const refDir = path.join(tmp, "ref");
+  const refFile = mod.stageReference({ sourceFile: srcFile, refDir, outDir, uploadDir, repoDir: fakeRepo, expectedSha256: payloadSha });
+
+  const result = await mod.runHostedParity({
+    repoDir: fakeRepo,
+    outDir,
+    uploadDir,
+    refDir,
+    referenceFile: refFile,
+    expectedSha256: payloadSha,
+    components: ["j3button"],
+    scales: ["1"],
+    env: { PATH: process.env.PATH },
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.report.allowances.ok, true);
+  assert.equal(result.report.allowances.schemaErrors, 0);
+  assert.equal(existsSync(path.join(outDir, ".allowances-stdout.json")), false, "temporary stdout capture file must be removed");
+  assert.equal(existsSync(path.join(uploadDir, ".allowances-stdout.json")), false, "temporary stdout capture file must not enter uploadDir");
+  const uploadedAllowances = path.join(uploadDir, "allowances.json");
+  assert.ok(statSync(uploadedAllowances).size > 1_500_000, "uploaded allowances.json must retain full >1.5 MiB report");
+  const parsed = JSON.parse(readFileSync(uploadedAllowances, "utf8"));
+  assert.equal(parsed.entries.length, 1600);
 });
