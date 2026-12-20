@@ -36403,9 +36403,9 @@
         "v5.type.font-caption": {
           "path": "v5.type.font-caption",
           "group": "v5",
-          "css": "0.6875rem",
+          "css": "0.687500125rem",
           "variable": "--v5-type-font-caption",
-          "description": "Theme 5.0 typography dimension font-caption (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-caption (D-049; rem per D-056; v1.38 0.846154rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36483,9 +36483,9 @@
         "v5.type.font-h1": {
           "path": "v5.type.font-h1",
           "group": "v5",
-          "css": "1.375rem",
+          "css": "1.37500025rem",
           "variable": "--v5-type-font-h1",
-          "description": "Theme 5.0 typography dimension font-h1 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h1 (D-049; rem per D-056; v1.38 1.692308rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36523,9 +36523,9 @@
         "v5.type.font-h2": {
           "path": "v5.type.font-h2",
           "group": "v5",
-          "css": "1.125rem",
+          "css": "1.1249996875rem",
           "variable": "--v5-type-font-h2",
-          "description": "Theme 5.0 typography dimension font-h2 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h2 (D-049; rem per D-056; v1.38 1.384615rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36563,9 +36563,9 @@
         "v5.type.font-h3": {
           "path": "v5.type.font-h3",
           "group": "v5",
-          "css": "0.9375rem",
+          "css": "0.937499875rem",
           "variable": "--v5-type-font-h3",
-          "description": "Theme 5.0 typography dimension font-h3 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h3 (D-049; rem per D-056; v1.38 1.153846rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36605,7 +36605,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-h4",
-          "description": "Theme 5.0 typography dimension font-h4 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h4 (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36643,9 +36643,9 @@
         "v5.type.font-inline": {
           "path": "v5.type.font-inline",
           "group": "v5",
-          "css": "0.7875rem",
+          "css": "0.7875001875rem",
           "variable": "--v5-type-font-inline",
-          "description": "Theme 5.0 typography dimension font-inline (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-inline (D-049; rem per D-056; v1.38 0.969231rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36683,9 +36683,9 @@
         "v5.type.font-lead": {
           "path": "v5.type.font-lead",
           "group": "v5",
-          "css": "0.875rem",
+          "css": "0.8749999375rem",
           "variable": "--v5-type-font-lead",
-          "description": "Theme 5.0 typography dimension font-lead (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36765,7 +36765,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-panel",
-          "description": "Theme 5.0 typography dimension font-panel (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-panel (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36805,7 +36805,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-reading",
-          "description": "Theme 5.0 typography dimension font-reading (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-reading (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -36883,9 +36883,9 @@
         "v5.type.font-ui": {
           "path": "v5.type.font-ui",
           "group": "v5",
-          "css": "0.71875rem",
+          "css": "0.7187496875rem",
           "variable": "--v5-type-font-ui",
-          "description": "Theme 5.0 typography dimension font-ui (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-ui (D-049; rem per D-056; v1.38 0.884615rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -63816,9 +63816,9 @@
         "v5.type.font-caption": {
           "path": "v5.type.font-caption",
           "group": "v5",
-          "css": "0.6875rem",
+          "css": "0.687500125rem",
           "variable": "--v5-type-font-caption",
-          "description": "Theme 5.0 typography dimension font-caption (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-caption (D-049; rem per D-056; v1.38 0.846154rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -63876,9 +63876,9 @@
         "v5.type.font-h1": {
           "path": "v5.type.font-h1",
           "group": "v5",
-          "css": "1.375rem",
+          "css": "1.37500025rem",
           "variable": "--v5-type-font-h1",
-          "description": "Theme 5.0 typography dimension font-h1 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h1 (D-049; rem per D-056; v1.38 1.692308rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -63906,9 +63906,9 @@
         "v5.type.font-h2": {
           "path": "v5.type.font-h2",
           "group": "v5",
-          "css": "1.125rem",
+          "css": "1.1249996875rem",
           "variable": "--v5-type-font-h2",
-          "description": "Theme 5.0 typography dimension font-h2 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h2 (D-049; rem per D-056; v1.38 1.384615rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -63936,9 +63936,9 @@
         "v5.type.font-h3": {
           "path": "v5.type.font-h3",
           "group": "v5",
-          "css": "0.9375rem",
+          "css": "0.937499875rem",
           "variable": "--v5-type-font-h3",
-          "description": "Theme 5.0 typography dimension font-h3 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h3 (D-049; rem per D-056; v1.38 1.153846rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -63968,7 +63968,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-h4",
-          "description": "Theme 5.0 typography dimension font-h4 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h4 (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -63996,9 +63996,9 @@
         "v5.type.font-inline": {
           "path": "v5.type.font-inline",
           "group": "v5",
-          "css": "0.7875rem",
+          "css": "0.7875001875rem",
           "variable": "--v5-type-font-inline",
-          "description": "Theme 5.0 typography dimension font-inline (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-inline (D-049; rem per D-056; v1.38 0.969231rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -64026,9 +64026,9 @@
         "v5.type.font-lead": {
           "path": "v5.type.font-lead",
           "group": "v5",
-          "css": "0.875rem",
+          "css": "0.8749999375rem",
           "variable": "--v5-type-font-lead",
-          "description": "Theme 5.0 typography dimension font-lead (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -64088,7 +64088,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-panel",
-          "description": "Theme 5.0 typography dimension font-panel (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-panel (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -64118,7 +64118,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-reading",
-          "description": "Theme 5.0 typography dimension font-reading (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-reading (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -64176,9 +64176,9 @@
         "v5.type.font-ui": {
           "path": "v5.type.font-ui",
           "group": "v5",
-          "css": "0.71875rem",
+          "css": "0.7187496875rem",
           "variable": "--v5-type-font-ui",
-          "description": "Theme 5.0 typography dimension font-ui (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-ui (D-049; rem per D-056; v1.38 0.884615rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91136,9 +91136,9 @@
         "v5.type.font-caption": {
           "path": "v5.type.font-caption",
           "group": "v5",
-          "css": "0.6875rem",
+          "css": "0.687500125rem",
           "variable": "--v5-type-font-caption",
-          "description": "Theme 5.0 typography dimension font-caption (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-caption (D-049; rem per D-056; v1.38 0.846154rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91196,9 +91196,9 @@
         "v5.type.font-h1": {
           "path": "v5.type.font-h1",
           "group": "v5",
-          "css": "1.375rem",
+          "css": "1.37500025rem",
           "variable": "--v5-type-font-h1",
-          "description": "Theme 5.0 typography dimension font-h1 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h1 (D-049; rem per D-056; v1.38 1.692308rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91226,9 +91226,9 @@
         "v5.type.font-h2": {
           "path": "v5.type.font-h2",
           "group": "v5",
-          "css": "1.125rem",
+          "css": "1.1249996875rem",
           "variable": "--v5-type-font-h2",
-          "description": "Theme 5.0 typography dimension font-h2 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h2 (D-049; rem per D-056; v1.38 1.384615rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91256,9 +91256,9 @@
         "v5.type.font-h3": {
           "path": "v5.type.font-h3",
           "group": "v5",
-          "css": "0.9375rem",
+          "css": "0.937499875rem",
           "variable": "--v5-type-font-h3",
-          "description": "Theme 5.0 typography dimension font-h3 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h3 (D-049; rem per D-056; v1.38 1.153846rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91288,7 +91288,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-h4",
-          "description": "Theme 5.0 typography dimension font-h4 (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-h4 (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91316,9 +91316,9 @@
         "v5.type.font-inline": {
           "path": "v5.type.font-inline",
           "group": "v5",
-          "css": "0.7875rem",
+          "css": "0.7875001875rem",
           "variable": "--v5-type-font-inline",
-          "description": "Theme 5.0 typography dimension font-inline (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-inline (D-049; rem per D-056; v1.38 0.969231rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91346,9 +91346,9 @@
         "v5.type.font-lead": {
           "path": "v5.type.font-lead",
           "group": "v5",
-          "css": "0.875rem",
+          "css": "0.8749999375rem",
           "variable": "--v5-type-font-lead",
-          "description": "Theme 5.0 typography dimension font-lead (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91408,7 +91408,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-panel",
-          "description": "Theme 5.0 typography dimension font-panel (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-panel (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91438,7 +91438,7 @@
           "group": "v5",
           "css": "0.8125rem",
           "variable": "--v5-type-font-reading",
-          "description": "Theme 5.0 typography dimension font-reading (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-reading (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -91496,9 +91496,9 @@
         "v5.type.font-ui": {
           "path": "v5.type.font-ui",
           "group": "v5",
-          "css": "0.71875rem",
+          "css": "0.7187496875rem",
           "variable": "--v5-type-font-ui",
-          "description": "Theme 5.0 typography dimension font-ui (D-049, rem per D-056).",
+          "description": "Theme 5.0 typography dimension font-ui (D-049; rem per D-056; v1.38 0.884615rem times 0.8125 per D-061).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {

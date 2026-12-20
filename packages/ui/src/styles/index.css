@@ -107,8 +107,8 @@
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);
     /* The label line, 22 px at a 16 px root, fills the box inside its frame (24 px less two 1 px borders) and scales
-       with the text, as v1.38's 1.692308rem at its 13 px root does (A16). */
-    line-height: 1.375rem;
+       with the text, as v1.38's 1.692308rem at its 13 px root does: 1.692308rem * 0.8125 (D-061). */
+    line-height: 1.37500025rem;
     vertical-align: middle;
     text-decoration: none;
     cursor: pointer;
@@ -647,7 +647,7 @@
    all four sides, 8 px padding, square corners, no shadow, at least the trigger's width and at most 320 px less 6 px
    viewport margins. The popup primitive places it: a framed trigger shares its border with the panel and takes the
    control border while open; a frameless one opens 2 px clear. On a coarse pointer it is a bottom sheet over a dim
-   backdrop. The content scrolls inside its scroll area, never past the viewport. */
+   backdrop, and a press on the dim only closes it. The content scrolls inside its scroll area, never past the viewport. */
 @layer j3.components {
   .j3-popover { display: inline-flex; align-items: center; vertical-align: middle; }
   .j3-popover > .j3-popover-trigger { display: contents; }
@@ -701,6 +701,22 @@
   }
   /* The sheet dims the page like every dialog and drawer, with the v5 backdrop role (D-055). */
   .j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }
+  /* The browser lets presses pass through a popover's ::backdrop, so the dim also takes them on the sheet's scrim: a
+     transparent popover shown just under the panel that covers the viewport. It keeps taking presses while the sheet
+     fades out. */
+  .j3-popover > .j3-popover-panel > .j3-popover-scrim {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+  }
+  .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-popover-scrim,
+  .j3-popover > .j3-popover-panel > .j3-popover-scrim:not(:popover-open) { display: none; }
   /* It rises 2 px into place as it fades in, and leaves with a fade and a 4 px move away from its side; under reduced
      motion it appears and goes at once. */
   .j3-popover > .j3-popover-panel:popover-open { animation: j3-popover-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }
