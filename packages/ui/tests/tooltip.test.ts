@@ -247,8 +247,8 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain("background: var(--color-v5-canvas);");
   expect(block).toContain("color: var(--color-v5-heading);");
   expect(block).toContain("padding: 4px 8px;");
-  expect(block).toContain("font-size: 0.75rem;"); // D-056: 12 px / 16
-  expect(block).toContain("line-height: 1rem;"); // D-056: 16 px / 16
+  expect(block).toContain("font-size: 0.7500000625rem;"); // D-061: 0.923077rem * 0.8125
+  expect(block).toContain("line-height: 0.9999998125rem;"); // D-061: 1.230769rem * 0.8125
   for (const reset of ["font-weight: 400;", "font-style: normal;", "letter-spacing: normal;", "text-transform: none;"]) expect(block).toContain(reset);
   expect(block).toContain(`max-width: min(${TOOLTIP_MAX_WIDTH}px, calc(100vw - ${2 * TOOLTIP_GAP}px));`);
   expect(block).toContain("box-shadow: none;");

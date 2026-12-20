@@ -94,6 +94,26 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   assert.equal(root["--divider-start"], d062["--on-hover"]);
   assert.equal(root["--diff-remove"], d062["--on-press"]);
   for (const name of Object.keys(d062)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  // D-064 adds the approved white print surface for J3BarcodeLabel canvas and
+  // print labels only (A38, value census v12 row 98; i6.css:36, media.css:5).
+  const d064 = { "--print-surface": "#ffffff" };
+  for (const name of Object.keys(d064)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  // D-065 adds AliWangwang's brand-mark identity colour beside the platform
+  // tokens (A38, value census v12 row 99; icons-i6.js:82, mark only).
+  const d065 = { "--aliwangwang": "#1675cb" };
+  for (const name of Object.keys(d065)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  // D-066..D-068 add J3DiffView's removed-line text and added/removed word
+  // highlight colours (A39, value census v13 rows 100-102;
+  // docs-site-v1.38.html lines 584, 2262 and 2263).
+  const d066 = { "--diff-remove-text": "#ff9d99" };
+  const d067 = { "--diff-word-add": "#1f5a32" };
+  const d068 = { "--diff-word-remove": "#7a1f1c" };
+  // D-069 adds J3Terminal's plain output line and root text colour (A41, value
+  // census v14 row 103; docs-site-v1.38.html line 577).
+  const d069 = { "--terminal-text": "#f6c1c3" };
+  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069)]) {
+    assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
+  }
   // D-056 writes the ten frozen px font sizes in rem so they follow the
   // reader's text size; D-061 keeps each as v1.38's own rem (the frozen
   // fontSizesRem, at its 81.25 % root) times 0.8125, the exact decimal product,
@@ -102,7 +122,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     return [name, `${v138Product(rem)}rem`];
   }));
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062 };
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 
@@ -118,18 +138,24 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
       profiles.push(rule);
     }
   }
-  // Issue #262 (A29) adds the 1.25, 1.5 and 1.75 dppx --hair steps in CSS
-  // (v1.38 set --hair to 1/devicePixelRatio at runtime, so the frozen static
-  // media fixture only carries 2dppx and 3dppx).
-  const a29Media = {
-    "(min-resolution: 1.25dppx)": { "--hair": "0.8px" },
-    "(min-resolution: 1.5dppx)": { "--hair": "0.666667px" },
-    "(min-resolution: 1.75dppx)": { "--hair": "0.571429px" },
+  // Issue #262 (A29) adds the 1.25, 1.5 and 1.75 dppx --hair steps in CSS, and
+  // issue #273 (A32) emits all five steps as exact calc(1px / N) values,
+  // overriding the frozen static fixture's rounded 2dppx and 3dppx entries.
+  const hairMedia = {
+    "(min-resolution: 1.25dppx)": { "--hair": "calc(1px / 1.25)" },
+    "(min-resolution: 1.5dppx)": { "--hair": "calc(1px / 1.5)" },
+    "(min-resolution: 1.75dppx)": { "--hair": "calc(1px / 1.75)" },
+    "(min-resolution: 2dppx)": { "--hair": "calc(1px / 2)" },
+    "(min-resolution: 3dppx)": { "--hair": "calc(1px / 3)" },
   };
-  for (const query of Object.keys(a29Media)) {
+  for (const query of [
+    "(min-resolution: 1.25dppx)",
+    "(min-resolution: 1.5dppx)",
+    "(min-resolution: 1.75dppx)",
+  ]) {
     assert.ok(!Object.hasOwn(media, query), `the frozen bundle does not set ${query}`);
   }
-  const expectedMedia = { ...media, ...a29Media };
+  const expectedMedia = { ...media, ...hairMedia };
   assert.deepEqual(overrides, expectedMedia);
   assert.deepEqual(Object.keys(overrides), [
     "(width > 1440px)",

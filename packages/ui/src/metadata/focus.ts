@@ -55,6 +55,14 @@ export const focusRings = {
   ],
   J3Field: [],
   J3Fieldset: [],
+  // v1.38 html:1006 (.j3-check [role=checkbox]:focus-visible), measured on the real J3Checkbox under Tab.
+  J3Checkbox: [
+    { part: "The row's button: the box and its label", selector: "button.j3-checkbox-control", ring: { offset: 1 } },
+  ],
+  // v1.38 html:3453 (.toggle[role=switch]:focus-visible, outline-offset 2px !important), measured on the real J3Switch.
+  J3Switch: [
+    { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -63,6 +71,41 @@ export const focusRings = {
   J3Prose: [
     { part: "A Markdown link", selector: "a.j3-prose-link", ring: { offset: 2 } },
     { part: "A table's or code block's scroll area viewport, when its content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  // C3 components (C3 coordinator).
+  J3Badge: [
+    { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
+    { part: "The remove button (when removable)", selector: ".j3-badge-remove", ring: "J3Button" },
+  ],
+  J3Chip: [
+    { part: "A toggle chip (when pressed is set)", selector: "button.j3-chip", ring: { offset: 2 } },
+    { part: "The remove button (when removable is set)", selector: "button.j3-chip-remove", ring: { offset: 0 } },
+  ],
+  J3Avatar: [],
+  J3Skeleton: [],
+  J3LoadingIndicator: [],
+  J3Progress: [
+    { part: "The retry button on a failed item", selector: ".j3-progress-item-actions > .j3-button", ring: "J3Button" },
+  ],
+  J3RouteProgress: [],
+  J3Money: [],
+  J3CurrencyCoin: [],
+  J3EmptyState: [
+    { part: "The inline details toggle button", selector: "button.j3-empty-state-details-toggle", ring: { offset: -1 } },
+    { part: "The inline Retry button", selector: "button.j3-empty-state-retry", ring: "J3Button" },
+    { part: "The inline Dismiss button", selector: "button.j3-empty-state-close", ring: "J3Button" },
+  ],
+  J3ErrorState: [
+    { part: "The Retry button (primary J3Button)", selector: "button.j3-error-state-retry", ring: { offset: 1 } },
+    { part: "The inline Retry button (tertiary J3Button)", selector: "button.j3-error-state-quiet-retry", ring: "J3Button" },
+    { part: "The Show details toggle button", selector: "button.j3-error-state-toggle", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-error-state-close", ring: "J3Button" },
+  ],
+  // Private inline details toggle matches v1.38 html:4677 (outline-offset -1 px); swapped for J3Disclosure when C2-10 lands.
+  J3WaitState: [
+    { part: "The details toggle button", selector: "button.j3-wait-state-details-toggle", ring: { offset: -1 } },
+    { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
+    { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

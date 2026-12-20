@@ -68,7 +68,7 @@ portability:
     - Qt QProgressBar; the chunk is the fill, minimum = maximum = 0 for indeterminate with a static hatched brush.
     - "Terminal UI: a bar of block characters; indeterminate as alternating half blocks."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-STATE-MATRIX]
-related: [loading-indicator, file-input, wizard, toast]
+related: [file-input, wizard, toast]
 specimens: [admin-form, i3-window-frame]
 keywords: [progress, bar, indeterminate, upload, percentage, busy, stripes]
 sources: [j3w1-web]

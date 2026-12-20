@@ -2395,6 +2395,36 @@
       "surface": "outside-claude",
       "reason": "color.v5.on-press: accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.print-surface": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.print-surface: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.aliwangwang": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.aliwangwang: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.diff-remove-text": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.diff-remove-text: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.diff-word-add": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.diff-word-add: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.diff-word-remove": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.diff-word-remove: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.terminal-text": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.terminal-text: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-claude",

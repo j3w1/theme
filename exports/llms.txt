@@ -30,6 +30,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Button](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3button.md)
 - [J3Field](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3field.md)
 - [J3Fieldset](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3fieldset.md)
+- [J3Checkbox](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3checkbox.md)
+- [J3Switch](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3switch.md)
 - [J3VirtualList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3virtuallist.md)
 - [J3Status](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3status.md)
 - [J3Thumbnail](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3thumbnail.md)
@@ -38,6 +40,18 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Text](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3text.md)
 - [J3RelativeTime](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3relativetime.md)
 - [J3Prose](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3prose.md)
+- [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)
+- [J3Chip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chip.md)
+- [J3Avatar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3avatar.md)
+- [J3Skeleton](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3skeleton.md)
+- [J3LoadingIndicator](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3loadingindicator.md)
+- [J3Progress](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3progress.md)
+- [J3RouteProgress](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3routeprogress.md)
+- [J3Money](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3money.md)
+- [J3CurrencyCoin](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3currencycoin.md)
+- [J3EmptyState](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3emptystate.md)
+- [J3ErrorState](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3errorstate.md)
+- [J3WaitState](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3waitstate.md)
 
 ## Data
 
