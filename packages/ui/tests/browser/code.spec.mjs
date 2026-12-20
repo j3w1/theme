@@ -235,8 +235,12 @@ test("J3Code has zero horizontal overflow at 1440 px and 412 px and hydrates SSR
   await fixture(page);
   for (const width of [1440, 412]) {
     await page.setViewportSize({ width, height: 900 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, `horizontal overflow at ${width} px`).toBeLessThanOrEqual(0);
+    await expect
+      .poll(
+        () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        { message: `horizontal overflow at ${width} px` },
+      )
+      .toBeLessThanOrEqual(0);
   }
 
   // SSR + hydration check with zero console errors or hydration warnings.
