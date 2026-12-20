@@ -40,7 +40,7 @@ const styleOf = (locator, properties) =>
 
 test("J3LogViewer matches v1.38 styles, filters lines, toggles Follow tail and preserves scroll position", verification({
   component: "j3logviewer",
-  category: "behavior",
+  category: "appearance",
   states: ["following-tail", "paused", "filtered"],
   variants: ["default"],
   note: "Chromium computed styles for J3LogViewer toolbar and 26 px tabular-nums virtualized lines, live filtering with J3SearchField, Follow tail switch toggle preserving reading position, and severity badge colours.",
