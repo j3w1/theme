@@ -1,0 +1,45 @@
+# Release process and SemVer policy (`@j3w1/ui` and `j3w1/theme`)
+
+The theme specification and `@j3w1/ui` share one version number (for example,
+`5.0.0` for tag `v5.0.0`). Every public change carries a changeset under
+`.changeset/`.
+
+## SemVer boundaries
+
+| Surface | Patch (`x.y.Z`) | Minor (`x.Y.0`) | Major (`X.0.0`) |
+| --- | --- | --- | --- |
+| **Vue component API** (`@j3w1/ui`, `@j3w1/ui/code`, `@j3w1/ui/documents`, `@j3w1/ui/docs`) | Bug fixes, accessibility fixes, visual parity fixes within existing rules, internal refactors | New components, new optional props/slots/events, new optional entry points | Removing/renaming components, props, slots, events, or entry points; narrowing prop types; changing default behaviour incompatibly |
+| **Design tokens & CSS** (`tokens/`, `@j3w1/ui/styles.css`, `@j3w1/ui/tokens.css`, `exports/tokens.*`) | Documentation, contrast/evidence fixes, exact rounding fixes that preserve visual intent | New approved roles or profiles; additive CSS custom properties | Removing/renaming approved roles or CSS custom properties; breaking changes to focus, selection, density, or contrast rules |
+| **CLI** (`j3w1-ui` init / kit / check) | Bug fixes, improved diagnostics, non-breaking output clarifications | New subcommands, new optional flags, new check rules that are opt-in | Removing/renaming subcommands or flags; breaking exit-code or output-schema changes |
+
+## Distribution (A37)
+
+- `@j3w1/ui` is published publicly to **npm** from the tag-only `release` job in
+  `.github/workflows/ci.yml` after `pack`, `clean-install-proof`, and
+  `release-gate` succeed on the tagged commit.
+- Build once, pack once: `pack` builds and packs one `.tgz` and writes
+  `.cache/packages/release.json` (name, version, file, integrity, `sha256`,
+  bytes, notices). `clean-install-proof` verifies that exact `.tgz` through a
+  registry install, and `release` verifies the `sha256` before publishing the
+  exact same `.tgz` to npm and attaching it to the GitHub release.
+- **Trusted publishing:** `release` runs in the GitHub `npm` environment
+  (restricted to `v*` tags) with `id-token: write` (granted to `release` only)
+  and publishes with `npm publish --provenance --access public`.
+- **First-publish bootstrap token (Job F only):** npm trusted publishing
+  requires the package to exist on npm before an OIDC publisher can be bound to
+  it. For the very first publish only, the owner places a short-lived (7-day)
+  granular publish token in the `npm` environment secret `NPM_BOOTSTRAP_TOKEN`,
+  binds trusted publishing immediately after, and revokes/deletes the bootstrap
+  token before Job F closes. No secret is stored in the repository.
+- **Dry-run:** `vars.NPM_PUBLISH_DRY_RUN == 'true'` (or running
+  `node scripts/ci/release-dry-run.mjs`) verifies the single pack, digest,
+  notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command without
+  publishing to npm or creating a GitHub release.
+
+## Staged GitHub repository About (A13, applied at 5.0.0 release only)
+
+- **Description:** `Compact black-and-red UI kit for Vue 3.5: @j3w1/ui components, design tokens and app themes, with docs built for AI agents.`
+- **Website:** `https://j3w1.github.io/theme/`
+- **Topics:** `vue`, `vue3`, `ui-kit`, `component-library`, `design-system`,
+  `design-tokens`, `dark-theme`, `typescript`, `css`, `npm-package`,
+  `ai-agents`, `llms-txt`, `color-scheme`, `terminal-theme`

@@ -157,11 +157,13 @@ This summarises the rules above and in `README.md`; it adds none.
 - A merge takes the exact reviewed candidate, a green `release-gate` on that
   head, and any live acceptance the objective's criteria name.
 - Releases are tags. `theme.json` records the release and its commit, and
-  consumers and exports pin the tag, never `main`. On `v5`, GitHub release
-  creation and tarball upload run only on `v*` tag pushes after `pack`,
-  `clean-install-proof`, and `release-gate` pass; Pages portal deployment is
-  deferred until Job 4 replaces the 4.0 site (opt-in Telegram publication runs
-  on `main` pushes after `release-gate`).
+  consumers and exports pin the tag, never `main`. On `v5`, the tag-only
+  `release` job runs after `pack`, `clean-install-proof`, and `release-gate`
+  pass to publish the verified `.tgz` to npm via trusted publishing (`npm`
+  environment, `id-token: write`, provenance) and attach the same `.tgz` and
+  `release.json` to the GitHub release (`docs/release.md`); Pages portal
+  deployment is deferred until Job 4 replaces the 4.0 site (opt-in Telegram
+  publication runs on `main` pushes after `release-gate`).
 
 ## CE Meta integration
 

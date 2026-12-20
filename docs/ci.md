@@ -79,9 +79,12 @@ consumer receives the tarball from the same run via artifact.
 
 None of these jobs contributes to the gate.
 
-- `release` creates a GitHub release on a `v*` tag push after `pack`,
-  `clean-install-proof` and `release-gate` succeed. It uploads the verified
-  tarball and release metadata. Only this job has write access to contents.
+- `release` runs only on `v*` tag pushes after `pack`, `clean-install-proof`
+  and `release-gate` succeed, in the `npm` GitHub environment. It verifies the
+  packed `.tgz` digest from `release.json`, publishes that exact tarball to npm
+  via trusted publishing (`id-token: write`, `--provenance --access public`),
+  and creates the GitHub release with the same `.tgz` and `release.json`. Only
+  this job has write access to `contents` and `id-token`. See `docs/release.md`.
 - `telegram-gate` runs on successful gated pushes to `main` with
   `vars.TELEGRAM_PUBLISH == 'enabled'`. It permits only the current tip and
   either a first deployment or changed `ports/telegram/dist` bytes relative to

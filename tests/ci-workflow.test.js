@@ -87,7 +87,15 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   assert.ok(release.needs.includes("release-gate"), "release depends on release-gate");
   assert.match(release.if, /github\.event_name == 'push'/);
   assert.match(release.if, /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
-  assert.deepEqual(release.permissions, { contents: "write" });
+  assert.equal(release.environment, "npm", "release must run in the npm GitHub environment");
+  assert.deepEqual(release.permissions, { contents: "write", "id-token": "write" });
+
+  const verifyStep = release.steps.find((s) => s.run?.includes("scripts/ci/release-dry-run.mjs"));
+  assert.ok(verifyStep, "release verifies the single pack, digest, and notices before publishing");
+  const publishStep = release.steps.find((s) => s.run?.includes("npm publish"));
+  assert.ok(publishStep, "release publishes the verified tarball to npm");
+  assert.match(publishStep.run, /--provenance/, "release publishes with npm provenance");
+  assert.match(publishStep.run, /--access public/, "release publishes publicly");
 
   const createStep = release.steps.find((s) => s.run?.includes("gh release create"));
   assert.ok(createStep, "release creates a GitHub release");
@@ -96,6 +104,7 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   for (const [name, job] of Object.entries(workflow.jobs)) {
     if (name === "release") continue;
     assert.notEqual(job.permissions?.contents, "write", `${name} must not grant contents: write`);
+    assert.notEqual(job.permissions?.["id-token"], "write", `${name} must not grant id-token: write`);
   }
 });
 

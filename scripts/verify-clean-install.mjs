@@ -13,6 +13,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -124,9 +125,74 @@ function assertDensityContract(tokensCss) {
   }
 }
 
+function resolveRegistry(argv) {
+  const idx = argv.indexOf("--registry");
+  if (idx < 0) return null;
+  const provided = argv[idx + 1];
+  if (!provided) throw new Error("--registry requires a URL");
+  return provided.replace(/\/+$/, "");
+}
+
+function resolveVersion(argv, fallback) {
+  const idx = argv.indexOf("--version");
+  if (idx < 0) return fallback;
+  const provided = argv[idx + 1];
+  if (!provided) throw new Error("--version requires a semver string");
+  return provided;
+}
+
+async function startLocalRegistry(tarball, pkg) {
+  const tarballBytes = readFileSync(tarball);
+  const tarballName = path.basename(tarball);
+  const shasum = createHash("sha1").update(tarballBytes).digest("hex");
+  const integrity = `sha512-${createHash("sha512").update(tarballBytes).digest("base64")}`;
+  const server = http.createServer((req, res) => {
+    const reqPath = (req.url || "/").split("?")[0];
+    if (reqPath === "/@j3w1%2fui" || reqPath === "/@j3w1/ui") {
+      const addr = server.address();
+      const baseUrl = `http://127.0.0.1:${addr.port}`;
+      const packument = {
+        name: pkg.name,
+        "dist-tags": { latest: pkg.version },
+        versions: {
+          [pkg.version]: {
+            ...pkg,
+            dist: {
+              tarball: `${baseUrl}/tarballs/${tarballName}`,
+              shasum,
+              integrity,
+            },
+          },
+        },
+      };
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(packument));
+      return;
+    }
+    if (reqPath === `/tarballs/${tarballName}`) {
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      res.end(tarballBytes);
+      return;
+    }
+    res.writeHead(404);
+    res.end("Not found");
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  return { server, url: `http://127.0.0.1:${port}` };
+}
+
 const skill = "skills/j3w1-ui/SKILL.md";
+const notices = ["LICENSE.md", "THIRD-PARTY-NOTICES.md"];
 function verifyTarballContract(tarball) {
   assert.deepEqual(readTarEntry(tarball, `package/${skill}`), readFileSync(path.join(repoRoot, skill)), skill);
+  for (const notice of notices) {
+    assert.deepEqual(
+      readTarEntry(tarball, `package/${notice}`),
+      readFileSync(path.join(repoRoot, "packages/ui", notice)),
+      notice,
+    );
+  }
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
   const pkg = JSON.parse(pkgRaw);
@@ -170,15 +236,18 @@ function verifyTarballContract(tarball) {
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, budget ${CORE_GZIP_BUDGET_BYTES} B; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B)`);
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, budget ${CORE_GZIP_BUDGET_BYTES} B; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B; notices ${notices.join(", ")})`);
+  return pkg;
 }
 
-function writeApp(dir, tarball) {
+function writeApp(dir, { version, registryUrl }) {
   const put = (rel, content) => {
     const full = path.join(dir, rel);
     mkdirSync(path.dirname(full), { recursive: true });
     writeFileSync(full, content);
   };
+
+  put(".npmrc", `@j3w1:registry=${registryUrl}/\n`);
 
   put(
     "package.json",
@@ -192,7 +261,7 @@ function writeApp(dir, tarball) {
           typecheck: "vue-tsc --noEmit",
         },
         dependencies: {
-          "@j3w1/ui": `file:${tarball}`,
+          "@j3w1/ui": version,
           vue: "3.5.47",
         },
         devDependencies: {
@@ -638,12 +707,27 @@ function verifyComponentBudgets(dir) {
 }
 
 async function main(argv) {
-  const tarball = resolveTarball(argv);
-  verifyTarballContract(tarball);
+  const explicitRegistry = resolveRegistry(argv);
+  let localRegistry = null;
+  let version;
+  let registryUrl;
+  if (explicitRegistry) {
+    const pkgJson = JSON.parse(readFileSync(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
+    version = resolveVersion(argv, pkgJson.version);
+    registryUrl = explicitRegistry;
+    console.log(`Installing @j3w1/ui@${version} from registry ${registryUrl}`);
+  } else {
+    const tarball = resolveTarball(argv);
+    const pkg = verifyTarballContract(tarball);
+    version = pkg.version;
+    localRegistry = await startLocalRegistry(tarball, pkg);
+    registryUrl = localRegistry.url;
+    console.log(`Serving packed @j3w1/ui@${version} from local registry ${registryUrl}`);
+  }
 
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-clean-install-proof-"));
   try {
-    writeApp(tmpDir, tarball);
+    writeApp(tmpDir, { version, registryUrl });
     execPnpmSync(["install", "--ignore-workspace", "--no-lockfile"], {
       cwd: tmpDir,
       stdio: "inherit",
@@ -651,6 +735,11 @@ async function main(argv) {
     const installedSkill = path.join(tmpDir, "node_modules/@j3w1/ui", skill);
     assert.deepEqual(readFileSync(installedSkill), readFileSync(path.join(repoRoot, skill)), skill);
     console.log(`Installed ${skill} matches the generated skill`);
+    for (const notice of notices) {
+      const installedNotice = path.join(tmpDir, "node_modules/@j3w1/ui", notice);
+      assert.deepEqual(readFileSync(installedNotice), readFileSync(path.join(repoRoot, "packages/ui", notice)), notice);
+    }
+    console.log(`Installed notices (${notices.join(", ")}) match packages/ui/`);
     execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
@@ -679,6 +768,7 @@ async function main(argv) {
     });
     console.log("Clean-install proof PASSED");
   } finally {
+    if (localRegistry) await new Promise((resolve) => localRegistry.server.close(resolve));
     rmSync(tmpDir, { recursive: true, force: true });
   }
 }
