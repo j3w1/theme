@@ -112,8 +112,10 @@ const currentStored = (): J3SidebarNavValue | null => (current.value == null ? n
 let mounted = false;
 let skipNextCurrent = false;
 let navToken = 0;
-// Kept while a restored snapshot waits for late-arriving groups (e.g. delayed async remount with groups: []).
+// Kept while a restored snapshot waits for late-arriving groups (e.g. delayed async remount with groups: [] or partial groups).
 let pendingRestore: ReadonlySet<string> | null = null;
+// Tracks the state object written by our own remember() so the state watcher ignores self-writes.
+let ownSavedState: typeof groupMemory.state.value | null = null;
 
 function applyPendingRestore() {
   if (!pendingRestore) return;
@@ -126,6 +128,7 @@ function remember() {
   if (!mounted || !key()) return;
   const groups = Object.keys(tree.value.defaults).filter(isOpen);
   groupMemory.save({ groups, current: currentStored(), top: 0 });
+  ownSavedState = groupMemory.state.value;
 }
 
 /**
@@ -151,7 +154,7 @@ function restore(fromHistory: boolean): boolean {
   const savedSet = new Set(saved.groups);
   const paths = Object.keys(tree.value.defaults);
   for (const path of paths) open[path] = savedSet.has(path);
-  pendingRestore = paths.length ? null : savedSet;
+  pendingRestore = savedSet;
   return true;
 }
 
@@ -179,7 +182,8 @@ onBeforeUnmount(() => {
   mounted = false;
 });
 // Back, Forward, a reload or a new key read the entry's record again.
-watch(() => groupMemory.state.value, () => {
+watch(() => groupMemory.state.value, (next) => {
+  if (next === ownSavedState) return;
   if (!restore(true)) pendingRestore = null;
 });
 // Late-arriving groups inherit the restored disclosure intent until the user or route changes it.
@@ -236,6 +240,48 @@ const countText = (n: number) => (Number.isFinite(n) ? counts.format(n || 0).rep
 const meta = (count: number | undefined) => count == null ? null
   : h("span", { class: "j3-sidebar-nav-meta" }, [h("small", { class: "j3-sidebar-nav-count" }, countText(count))]);
 
+const resolveHrefUrl = (href?: string): string | null => {
+  if (!href || typeof window === "undefined") return null;
+  try {
+    return new URL(href, window.location.href).href;
+  } catch {
+    return null;
+  }
+};
+
+interface RouteLike {
+  href?: unknown;
+  fullPath?: unknown;
+  path?: unknown;
+}
+
+const routerCurrentHref = (): string | null => {
+  const router = instance?.appContext.config.globalProperties.$router as {
+    resolve?: (to: unknown) => { href?: unknown } | null | undefined;
+    currentRoute?: { value?: RouteLike } | RouteLike;
+  } | undefined;
+  if (!router || typeof router !== "object") return null;
+  const raw = router.currentRoute;
+  const route: RouteLike | undefined = raw && typeof raw === "object"
+    ? ("value" in raw ? (raw as { value?: RouteLike }).value : (raw as RouteLike))
+    : undefined;
+  if (!route || typeof route !== "object") return null;
+  if (typeof route.href === "string" && route.href) return route.href;
+  const loc = typeof route.fullPath === "string" && route.fullPath
+    ? route.fullPath
+    : (typeof route.path === "string" && route.path ? route.path : null);
+  if (!loc) return null;
+  if (typeof router.resolve === "function") {
+    try {
+      const resolved = router.resolve(loc);
+      if (typeof resolved?.href === "string" && resolved.href) return resolved.href;
+    } catch {
+      // Fall back to the route's own path below.
+    }
+  }
+  return loc;
+};
+
 function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path?: string): VNode {
   const entry = typeof item === "string" ? undefined : item;
   const off = !!entry?.disabled;
@@ -257,12 +303,40 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
       }
       // A link opened in a new tab or window stays native and changes nothing here.
       if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button)) return;
+      const expectedHref = link?.href;
+      const expectedUrl = resolveHrefUrl(expectedHref);
+      const beforeLocation = typeof window !== "undefined" ? window.location.href : null;
+      const beforeHistoryState = typeof window !== "undefined" ? window.history.state : undefined;
+      const beforeCurrent = current.value;
+      const clickedValue = itemValue(item);
       const navigation = link?.onClick?.(event);
-      // Keep the source entry's snapshot intact until a guarded/async router navigation commits.
+      // Keep the source entry's snapshot intact until a guarded/async router navigation commits, and reconcile
+      // with the committed destination and route-derived model so a guarded redirect never overwrites them.
       if (navigation && typeof (navigation as PromiseLike<unknown>).then === "function") {
         const token = ++navToken;
-        void Promise.resolve(navigation).then((failure) => {
-          if (!failure && mounted && token === navToken) choose(item);
+        void Promise.resolve(navigation).then(async (failure) => {
+          if (failure || !mounted || token !== navToken) return;
+          const committedRouteHref = routerCurrentHref();
+          if (committedRouteHref && expectedHref) {
+            const committedRouteUrl = resolveHrefUrl(committedRouteHref);
+            if (committedRouteUrl && expectedUrl ? committedRouteUrl !== expectedUrl : committedRouteHref !== expectedHref) {
+              return;
+            }
+          }
+          if (expectedUrl && typeof window !== "undefined") {
+            const afterLocation = window.location.href;
+            if (afterLocation !== expectedUrl && (afterLocation !== beforeLocation || window.history.state !== beforeHistoryState)) {
+              return;
+            }
+          }
+          if (isBound()) {
+            if (current.value !== clickedValue) {
+              await nextTick();
+              if (!mounted || token !== navToken) return;
+            }
+            if (current.value !== beforeCurrent && current.value !== clickedValue) return;
+          }
+          choose(item);
         }, () => {});
         return;
       }

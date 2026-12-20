@@ -12,14 +12,16 @@
 const active = "#states .state-unit:nth-child(1) > .state-render > nav.j3-side";
 const disabled = "#states .state-unit:nth-child(3) > .state-render > nav.j3-side";
 const usage = ".usage-spec .side-usage > nav.docnav";
-// Ruling A31: 48 non-touch captures (4 widths x 4 DPRs x 3 scales); the allow entries below carry its cause and trigger.
-const A31 = "v1.38 lifts a disabled row under the pointer; A31: a disabled row keeps its rest look (48 captures; removal trigger: none: permanent)";
-// Ruling A54 (superseding A36(a) interim exact pins after #354 landed shift-compare): examples at DPR 1.5 scale 2
-// (w1440, w1280, w1024; 3 captures): the kit image is v1.38's shifted exactly 1 device px down (0 changed pixels when
-// compared with shift { dx: 0, dy: 1 }).
-const A54 = "A54: the kit image is v1.38's shifted one device px down, 0 changed pixels under shift { dx: 0, dy: 1 } (3 captures at DPR 1.5 scale 2; permanent: v1.38's specimen sits on a sub-device-pixel offset, A54(b))";
+const A31 = "A31: v1.38 lifts a disabled flat row under a hovering pointer; the kit keeps the rest look (non-touch profiles; permanent).";
 const A31_CAUSE = "v1.38's .j3-side > :is(a, button):hover rule lifts a disabled flat row under the pointer (a mockup leak); the kit keeps the rest look.";
-const A54_CAUSE = "v1.38's specimen lands on a sub-device-pixel offset (dy 0.421875 at DPR 1.5), so its raster is the kit's moved one device row; the images match exactly under the declared shift.";
+const A36_A54 = "A36(a) / A54.1: examples at DPR 1.5 scale 2 match v1.38 shifted one device pixel down (0 changed pixels under shift { dx: 0, dy: 1 }; permanent per A36 — overflow-y stays and shift-compare has landed).";
+const A54_SHIFT_PROFILES = [
+  { width: 1440, hostDy: 0.953125 },
+  { width: 1280, hostDy: 0.953125 },
+  { width: 1024, hostDy: 0.671875 },
+];
+const a54Cause = (width, hostDy) =>
+  `The groups root is a scroll container (v-j3-scroll, A7) that rasterises on its own layer at DPR 1.5 (observed v1.38 host adjustment dy ${hostDy} at w${width}), and the whole kit image equals v1.38's moved by exactly one device pixel (0 changed pixels under shift { dx: 0, dy: 1 }).`;
 
 export default {
   id: "j3sidebarnav",
@@ -43,12 +45,10 @@ export default {
     "groups-title-hover": { inventory: "Hover (#0d0707 lift), a group title", drive: "hover", v138: `${usage} > .navgroup:nth-child(1) > .group-title`, kit: "#ps-groups > .j3-sidebar-nav-group:nth-child(1) > .j3-sidebar-nav-title" },
     "groups-item-hover": { inventory: "Hover (#0d0707 lift), a grouped item", drive: "hover", v138: `${usage} > .navgroup:nth-child(1) > .group-rows > button:nth-of-type(2)`, kit: "#ps-groups > .j3-sidebar-nav-group:nth-child(1) > .j3-sidebar-nav-rows > button:nth-of-type(2)" },
   },
-  // A31: v1.38's .j3-side > :is(a, button):hover lifts a disabled flat row under the pointer (a mockup leak); the kit
-  // keeps its rest look. Exact capture count: 48 non-touch captures (touch has no hover).
   allow: [
     ...["color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color"].map(property => (
-      { id: `a31-disabled-hover-${property}`, ruling: A31, cause: A31_CAUSE, removalTrigger: "permanent", state: "disabled-row-hover", part: "root", property, v138: "rgb(244, 238, 238)", kit: "rgb(233, 148, 153)" })),
-    { id: "a31-disabled-hover-background-color", ruling: A31, cause: A31_CAUSE, removalTrigger: "permanent", state: "disabled-row-hover", part: "root", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgba(0, 0, 0, 0)" },
+      { id: `a31-disabled-hover-${property}`, ruling: A31, cause: A31_CAUSE, removalTrigger: "permanent", state: "disabled-row-hover", touch: false, part: "root", property, v138: "rgb(244, 238, 238)", kit: "rgb(233, 148, 153)" })),
+    { id: "a31-disabled-hover-background-color", ruling: A31, cause: A31_CAUSE, removalTrigger: "permanent", state: "disabled-row-hover", touch: false, part: "root", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgba(0, 0, 0, 0)" },
     {
       id: "a31-disabled-hover-pixels",
       ruling: A31,
@@ -107,11 +107,10 @@ export default {
         "w412-dpr2-s2": { v138Size: "348x64", kitSize: "348x64", v138Sha256: "2cce64c2884a3e6ac25104c2ae5a90b441e5da3e698a865cab313d4294b2d315", kitSha256: "77238efb9f1d1cfe75e2c1c15209952f6a1e108d59493f603e6d56e95063def8", changed: 15936 },
       },
     },
-    // A54: declared 1-device-pixel shift for examples at w1440, w1280 and w1024, DPR 1.5, scale 2.
-    ...[1440, 1280, 1024].map(width => ({
+    ...A54_SHIFT_PROFILES.map(({ width, hostDy }) => ({
       id: `a54-examples-shift-w${width}`,
-      ruling: A54,
-      cause: A54_CAUSE,
+      ruling: A36_A54,
+      cause: a54Cause(width, hostDy),
       removalTrigger: "permanent",
       state: "examples",
       width,
