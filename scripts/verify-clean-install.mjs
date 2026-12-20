@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
-import { execPnpmSync } from "./tooling/npm.mjs";
+import { execPnpmAsync, execPnpmSync } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -148,7 +148,7 @@ async function startLocalRegistry(tarball, pkg) {
   const integrity = `sha512-${createHash("sha512").update(tarballBytes).digest("base64")}`;
   const server = http.createServer((req, res) => {
     const reqPath = (req.url || "/").split("?")[0];
-    if (reqPath === "/@j3w1%2fui" || reqPath === "/@j3w1/ui") {
+    if (reqPath.toLowerCase() === "/@j3w1%2fui" || reqPath === "/@j3w1/ui") {
       const addr = server.address();
       const baseUrl = `http://127.0.0.1:${addr.port}`;
       const packument = {
@@ -728,7 +728,7 @@ async function main(argv) {
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-clean-install-proof-"));
   try {
     writeApp(tmpDir, { version, registryUrl });
-    execPnpmSync(["install", "--ignore-workspace", "--no-lockfile"], {
+    await execPnpmAsync(["install", "--ignore-workspace", "--no-lockfile"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
