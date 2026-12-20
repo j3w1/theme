@@ -54,8 +54,8 @@ const manual: Record<string, string> = { popover: "manual" };
   <div class="j3-popover" data-j3-cmp="J3Popover">
     <div ref="trigger" class="j3-popover-trigger">
       <slot name="trigger" :toggle="toggle" :open="isOpen">
-        <J3Button :disabled="disabled" :aria-expanded="String(isOpen)" :aria-controls="id" @click="toggle">
-          {{ label }}<svg class="j3-popover-chevron" width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M.75 .75 4 4.25 7.25 .75" /></svg>
+        <J3Button :icon="icon" :disabled="disabled" :aria-expanded="String(isOpen)" :aria-controls="id" @click="toggle">
+          {{ label }}<svg v-if="!icon" class="j3-popover-chevron" width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M.75 .75 4 4.25 7.25 .75" /></svg>
         </J3Button>
       </slot>
     </div>

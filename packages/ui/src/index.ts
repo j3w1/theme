@@ -19,12 +19,16 @@ import { vJ3Scroll } from "./scroll";
 // C1 components: imports (C1 coordinator).
 import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3Field.vue";
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
+import J3IconButton, { type J3IconButtonProps } from "./components/J3IconButton.vue";
+import J3Link, { type J3LinkProps } from "./components/J3Link.vue";
 // C2 components: imports (C2 coordinator).
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
 export { J3Field, type J3FieldControl, type J3FieldProps };
 export { J3Fieldset, type J3FieldsetProps };
+export { J3IconButton, type J3IconButtonProps };
+export { J3Link, type J3LinkProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
@@ -65,6 +69,8 @@ export const components: {
   // C1 components (C1 coordinator).
   readonly J3Field: typeof J3Field;
   readonly J3Fieldset: typeof J3Fieldset;
+  readonly J3IconButton: typeof J3IconButton;
+  readonly J3Link: typeof J3Link;
   // C2 components (C2 coordinator).
 } = {
   J3Button,
@@ -84,6 +90,8 @@ export const components: {
   // C1 components (C1 coordinator).
   J3Field,
   J3Fieldset,
+  J3IconButton,
+  J3Link,
   // C2 components (C2 coordinator).
 };
 
@@ -126,6 +134,8 @@ declare module "vue" {
     // C1 components (C1 coordinator).
     J3Field: typeof J3Field;
     J3Fieldset: typeof J3Fieldset;
+    J3IconButton: typeof J3IconButton;
+    J3Link: typeof J3Link;
     // C2 components (C2 coordinator).
   }
 }

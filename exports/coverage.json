@@ -38,11 +38,11 @@
       "total": 10
     },
     "actions": {
-      "specified": 5,
-      "demonstrated": 5,
-      "tested": 2,
-      "testImplemented": 2,
-      "total": 5
+      "specified": 3,
+      "demonstrated": 3,
+      "tested": 1,
+      "testImplemented": 1,
+      "total": 3
     },
     "forms-basic": {
       "specified": 9,
@@ -375,26 +375,6 @@
       "demonstrated": true,
       "tested": false,
       "testImplemented": false,
-      "states": 5
-    },
-    "icon-button": {
-      "family": "actions",
-      "priority": "R1",
-      "maturity": "stable",
-      "specified": true,
-      "demonstrated": true,
-      "tested": false,
-      "testImplemented": false,
-      "states": 7
-    },
-    "link": {
-      "family": "actions",
-      "priority": "R1",
-      "maturity": "stable",
-      "specified": true,
-      "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
       "states": 5
     },
     "list": {

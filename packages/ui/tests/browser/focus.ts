@@ -5,6 +5,8 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
+import { J3IconButton } from "../../src/index";
+import { J3Link } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
@@ -37,5 +39,8 @@ createApp(() => [
   // Neither adds a tab stop of its own: the field holds a control that takes no focus, the fieldset only text.
   box("J3Field", h(J3Field, { label: "Branch", hint: "Protected default." }, { default: ({ id }: { id: string }) => h("output", { id }, "main") })),
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
+  // Each a tab stop of its own; the disabled link is not.
+  box("J3IconButton", h(J3IconButton, { label: "Refresh", icon: "reset" })),
+  box("J3Link", [h(J3Link, { href: "#focus-rings", label: "Tokens reference" }), h(J3Link, { href: "#focus-rings", label: "Archived", disabled: true, style: "margin-left: 16px" })]),
   // C2 components (C2 coordinator).
 ]).use(UI).mount(target);

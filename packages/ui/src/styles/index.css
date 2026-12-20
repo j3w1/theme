@@ -56,6 +56,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-link[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-link[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-link[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
@@ -787,6 +790,169 @@
   }
   .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
   .j3-fieldset:disabled > .j3-fieldset-legend { opacity: var(--v5-state-disabled-opacity); }
+}
+
+/* J3IconButton (C1 row 2): a J3Button with no label, so its levels, 32 px square (36 px primary), 18 px icon (20 px
+   primary), hover lift, ring, busy arc, disabled look and row look are J3Button's. v1.38's default ghost level is
+   tertiary. Drawn here only, as measured in Chromium on the j3iconbutton page: a toggled icon button (aria-pressed
+   true) keeps the v5 hover lift with a heading icon, and a standalone tertiary one under the pointer turns its label
+   rose again (html:1011, :1638, :1688); and a pressed tertiary icon button never takes J3Button's select fill
+   (v1.38's ghost icon-only rule outranks its press fill, html:302): pressed by touch or a held Space it keeps no
+   fill, or the lift if toggled, and under a hovering pointer the lift. */
+@layer j3.components {
+  .j3-icon-button[aria-pressed="true"]:not(:disabled, .j3-button--danger) {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-icon-button.j3-button--tertiary:active:not(:disabled) { background-color: transparent; }
+  .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:active:not(:disabled) { background-color: var(--color-v5-hover); }
+
+  @media (hover: hover) {
+    .j3-icon-button.j3-button--tertiary:active:hover:not(:disabled) { background-color: var(--color-v5-hover); }
+
+    .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:not([data-j3-in-row], :disabled, .j3-button--busy):hover {
+      color: var(--color-v5-text);
+    }
+  }
+}
+
+/* J3Link (C1 row 7): v1.38's final computed cascade for a text link (html:699, :1007, :3206-3243), measured in
+   Chromium. The link colour at 12 px / 18 px in the mono face, no text decoration: a one-screen-pixel hairline under
+   the label's ink span, the link colour at 60 % at rest and full on hover and focus (the spec's link text rule),
+   0.24em below the text and inset 0.125em at each end. 80 % opacity while pressed, a 1 px focus-red ring 2 px out on
+   keyboard focus only. An external link ends in a ↗ drawn at 70 % of a 1em box, 0.25em after the text, raised 0.06em.
+   Disabled keeps the look at the 38 % disabled opacity. A refused destination is plain text in the surrounding colour. */
+@property --_j3-link-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer j3.components {
+  .j3-link {
+    --_j3-link-hair: calc(var(--v5-size-link-underline-width) * var(--_j3-pixel, 1));
+    --_j3-link-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4) var(--v5-size-link-icon-gap);
+    justify-self: start;
+    inline-size: fit-content;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-link);
+    font-family: var(--v5-type-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.125rem;
+    letter-spacing: normal;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      --_j3-link-ink var(--v5-motion-motion-fast),
+      opacity var(--v5-motion-motion-fast);
+  }
+
+  /* In running text (a paragraph or list item, directly or inside inline emphasis) the link is inline on the
+     baseline, so a wrapped link underlines each line; on a coarse pointer or at 800 px and below its ink drops its
+     padding, may break anywhere and draws the underline 7 px below its box (v1.38's mobile script marks such links
+     data-j3-inline for html:5339-5346). */
+  :is(p, li) > .j3-link,
+  :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link {
+    display: inline;
+    vertical-align: baseline;
+  }
+
+  @media (pointer: coarse), (max-width: 800px) {
+    :is(p, li) > .j3-link,
+    :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link,
+    :is(p, li) > .j3-link > .j3-link-label > .j3-link-ink,
+    :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link > .j3-link-label > .j3-link-ink {
+      display: inline;
+      vertical-align: baseline;
+      padding: 0;
+      margin-block: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      background-position: 0.125em calc(100% + 7px);
+    }
+  }
+
+  /* One screen pixel at every pixel ratio (v1.38 --hair): --_j3-pixel is 1 / devicePixelRatio, set on the root by
+     the screen-pixel primitive once a link mounts; before that, v1.38's 2 and 3 dppx steps. */
+  @media (min-resolution: 2dppx) {
+    .j3-link { --_j3-link-hair: calc(var(--v5-size-link-underline-width) * var(--_j3-pixel, 0.5)); }
+  }
+
+  @media (min-resolution: 3dppx) {
+    .j3-link { --_j3-link-hair: calc(var(--v5-size-link-underline-width) * var(--_j3-pixel, 0.334)); }
+  }
+
+  .j3-link > .j3-link-label > .j3-link-ink {
+    padding-block: 0.2em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background-image: linear-gradient(var(--_j3-link-ink) 0 var(--_j3-link-hair), transparent var(--_j3-link-hair));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.6em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
+  }
+
+  @media (hover: hover) {
+    .j3-link[href]:hover { --_j3-link-ink: var(--color-v5-link); }
+  }
+
+  .j3-link[href]:focus { --_j3-link-ink: var(--color-v5-link); }
+
+  .j3-link[href]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-link[href]:active { opacity: 0.8; }
+
+  .j3-link > .j3-link-out {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    margin: 0;
+    vertical-align: 0.03em;
+    line-height: 1;
+    transform: translateY(-0.06em);
+    background: currentColor;
+    pointer-events: none;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www%2Ew3%2Eorg/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+  }
+
+  .j3-link > .j3-link-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .j3-link--disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  .j3-link--plain {
+    color: inherit;
+    cursor: default;
+  }
+
+  @media (forced-colors: active) {
+    .j3-link { --_j3-link-ink: LinkText; }
+  }
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */

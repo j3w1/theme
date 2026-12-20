@@ -25,3 +25,5 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Button | A primary button, whose frame clears while the ring shows | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Field | none | no focusable element of its own |
 | J3Fieldset | none | no focusable element of its own |
+| J3IconButton | The button, a J3Button with no label | J3Button's ring |
+| J3Link | The link (a disabled link has no destination and takes no focus) | 1 px solid v5 focus red, 2 px outside its edge |

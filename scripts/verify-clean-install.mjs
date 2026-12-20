@@ -52,6 +52,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Button: 9 * 1024, // measured 7471 B, the row look included
   J3Field: 3 * 1024, // measured 2503 B
   J3Fieldset: 3 * 1024, // measured 2043 B
+  J3IconButton: 9 * 1024, // measured 7818 B, a J3Button underneath
+  J3Link: 3 * 1024, // measured 2684 B
   // C2 components (C2 coordinator).
 };
 
@@ -281,6 +283,10 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
+      <J3IconButton label="Refresh" icon="reset" variant="secondary" :aria-pressed="false" @click="(event: MouseEvent) => event.type" />
+      <J3IconButton label="Saving" loading><template #icon><J3Icon name="save" :size="18" /></template></J3IconButton>
+      <J3Link href="https://github.com/j3w1/theme/releases" label="Releases" @click="(event: MouseEvent) => event.type" />
+      <J3Link href="/archive" disabled>Archived</J3Link>
       <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
@@ -330,6 +336,8 @@ createApp(App).use(J3w1UI).mount("#app");
 import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
+import type { J3IconButton, J3IconButtonProps } from "@j3w1/ui";
+import type { J3LinkProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 
 declare module "@j3w1/ui" {
@@ -377,6 +385,17 @@ export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
 export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
+export const iconButtonProps: J3IconButtonProps = { label: "Refresh", icon: "reset", variant: "secondary", type: "button", loading: false, disabled: false, selectable: false };
+// @ts-expect-error J3IconButton needs its label, its accessible name.
+export const unnamedIconButton: J3IconButtonProps = { icon: "reset" };
+// @ts-expect-error J3IconButton levels are J3Button's; v1.38's ghost is tertiary.
+export const ghostIconButton: J3IconButtonProps = { label: "Refresh", variant: "ghost" };
+export function focusIconButton(button: InstanceType<typeof J3IconButton>) {
+  button.focus();
+}
+export const linkProps: J3LinkProps = { href: "https://github.com/j3w1/theme", label: "Theme", external: true, disabled: false, selectable: "all" };
+// @ts-expect-error J3Link disabled is a boolean.
+export const lockedLink: J3LinkProps = { href: "/archive", disabled: "yes" };
 // C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";

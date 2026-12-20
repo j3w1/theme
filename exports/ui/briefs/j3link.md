@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Link brief
+
+Theme 4.0.0 · Actions > Links
+
+Import `J3Link` from `@j3w1/ui`.
+
+Tab to the link and press Enter to follow it. A disabled link has no destination and is skipped. The ring shows on keyboard focus only, never after a mouse press: 1 px solid v5 focus red 2 px outside the link.
+
+A native link named by its text (the default slot, else label). The look is v1.38's final computed cascade, measured in Chromium on the j3link page: the v5 link colour (#f73f35) at 12 px on an 18 px line in the mono face, with no text decoration but a hairline one screen pixel thick under the text only, the link colour at 60 % at rest and full on hover and focus; the colour itself stays the link colour (spec link.text). While pressed it shows at 80 %. Absolute http and https destinations, or external, open in a new tab with noopener noreferrer, end in a ↗ drawn at 70 % of a 1em box 0.25em after the text in the label colour, hidden from assistive technology, and add a hidden "(opens in a new tab)" to the name. The destination follows v1.38's link rule: http and https with a host, mailto, #anchor, ?query and relative paths; any other value (javascript:, data:, a network path) renders the text without a link. disabled keeps the link in place at 38 % opacity with a not-allowed cursor and no destination, so it takes no focus and no click, and exposes role link with aria-disabled true. Not ported from v1.38: to (a second name for href, not a router link), download and the leading icon. Selection follows the provider and defaults to on for content.
+
+[Example and API](../components/j3link.md) · [JSON contract](../contracts/j3link.json) · [Documentation](https://j3w1.github.io/theme/components/j3link/)

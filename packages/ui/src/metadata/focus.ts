@@ -55,6 +55,17 @@ export const focusRings = {
   ],
   J3Field: [],
   J3Fieldset: [],
+  // J3IconButton is a J3Button and draws its ring (v1.38: 2 px out on the tertiary and secondary specimens, by a real
+  // Tab). Inside a table, menu or button row v1.38 insets a .btn ring 3 px (html:3454) and inside a toolbar row 1 px
+  // (html:3596), measured -3 px on J3DataTable's filter-clear button; its toolbars and menus hold no icon button. Those
+  // insets belong to the containers, which come later. J3Link: 2 px out (html:1007), by a real Tab on the standalone
+  // and the prose link.
+  J3IconButton: [
+    { part: "The button, a J3Button with no label", selector: "button.j3-icon-button", ring: "J3Button" },
+  ],
+  J3Link: [
+    { part: "The link (a disabled link has no destination and takes no focus)", selector: "a.j3-link[href]", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
