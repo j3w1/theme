@@ -252,7 +252,7 @@ function onInputKeydown(event: KeyboardEvent): void {
 }
 
 function onDialogKeydown(event: KeyboardEvent): void {
-  if (specimen) return;
+  if (specimen || event.isComposing) return;
   if (event.key === "Escape" && !event.defaultPrevented) {
     event.preventDefault();
     close();

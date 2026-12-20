@@ -44,6 +44,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3CommandPalette | The close button (when open) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3CommandPalette | The search combobox (when open) | 1 px solid v5 active red border on the search box (no outline on the input) |
 | J3CommandPalette | The clear button (when open with a query) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3CommandPalette | The body scroll area viewport, when the modal is shorter than its content (tabindex 0) | J3ScrollArea's ring |
 | J3CommandPalette | The results scroll area viewport, when results overflow (tabindex 0) | J3ScrollArea's ring |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |

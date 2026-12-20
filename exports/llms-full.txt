@@ -2899,6 +2899,7 @@ Renders a native modal dialog opened in the top layer via showModal() (aria-moda
 - The close button (when open): 1 px solid v5 focus red, 2 px outside its edge.
 - The search combobox (when open): 1 px solid v5 active red border on the search box (no outline on the input).
 - The clear button (when open with a query): 1 px solid v5 focus red, 1 px inside its edge.
+- The body scroll area viewport, when the modal is shorter than its content (tabindex 0): J3ScrollArea's ring.
 - The results scroll area viewport, when results overflow (tabindex 0): J3ScrollArea's ring.
 
 ## API

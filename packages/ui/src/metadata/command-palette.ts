@@ -16,7 +16,7 @@ export interface J3CommandPaletteOption extends J3ChoiceOption {
   details?: string;
   /** Extra search terms matched when filtering. */
   tags?: string | readonly string[];
-  /** Up to four individual key names rendered as separate J3Kbd caps (e.g. ["Ctrl", "K"]). */
+  /** Up to four individual key names rendered as separate compact native `<kbd>` keycaps (e.g. ["Ctrl", "K"]). */
   shortcut?: readonly string[];
   /** @deprecated Use `shortcut`. Accepts individual string key names only. */
   keys?: string | readonly string[];

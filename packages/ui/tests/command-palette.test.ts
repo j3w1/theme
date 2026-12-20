@@ -306,7 +306,16 @@ describe("J3CommandPalette", () => {
     expect(reopenedInput.value).toBe("");
     expect(document.body.querySelectorAll('dialog[data-j3-cmp="J3CommandPalette"] [role="option"]')).toHaveLength(4);
 
-    // Escape closes.
+    // Composing Escape must not dismiss the palette or lose the query (a5.3).
+    reopenedInput.value = "tok";
+    reopenedInput.dispatchEvent(new Event("input"));
+    await nextTick();
+    reopenedInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, isComposing: true }));
+    await nextTick();
+    expect(open.value).toBe(true);
+    expect(reopenedInput.value).toBe("tok");
+
+    // Ordinary Escape closes.
     reopenedInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await nextTick();
     expect(open.value).toBe(false);

@@ -250,6 +250,7 @@ test("Every component in the focus table draws the ring its table entry gives, o
     "J3CommandPalette button.j3-command-palette-close",
     "J3CommandPalette input.j3-command-palette-input",
     "J3CommandPalette button.j3-command-palette-clear",
+    "J3CommandPalette .j3-command-palette-body > .j3-scroll-area-viewport",
     "J3CommandPalette .j3-command-palette-scroll > .j3-scroll-area-viewport",
   ]);
 });

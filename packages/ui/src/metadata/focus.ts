@@ -120,6 +120,11 @@ export const focusRings = {
     },
     { part: "The clear button (when open with a query)", selector: "button.j3-command-palette-clear", ring: { offset: -1 } },
     {
+      part: "The body scroll area viewport, when the modal is shorter than its content (tabindex 0)",
+      selector: ".j3-command-palette-body > .j3-scroll-area-viewport",
+      ring: "J3ScrollArea",
+    },
+    {
       part: "The results scroll area viewport, when results overflow (tabindex 0)",
       selector: ".j3-command-palette-scroll > .j3-scroll-area-viewport",
       ring: "J3ScrollArea",

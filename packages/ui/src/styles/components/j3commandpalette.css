@@ -687,7 +687,8 @@
     }
 
     .j3-command-palette .j3-command-palette-close:focus-visible,
-    .j3-command-palette .j3-command-palette-clear:focus-visible {
+    .j3-command-palette .j3-command-palette-clear:focus-visible,
+    .j3-command-palette .j3-scroll-area-viewport:focus-visible {
       outline-color: Highlight;
     }
 

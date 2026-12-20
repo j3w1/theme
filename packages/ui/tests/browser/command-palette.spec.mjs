@@ -143,6 +143,13 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
   await page.keyboard.type("Command");
   await expect(options).toHaveCount(18);
   await expect(options.nth(0)).toHaveAttribute("aria-selected", "true");
+  // Home/End stay native query caret editing and leave the active result unchanged (a5.4).
+  await page.keyboard.press("Home");
+  expect(await input.evaluate((el) => el.selectionStart)).toBe(0);
+  await expect(options.nth(0)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  expect(await input.evaluate((el) => el.selectionStart)).toBe("Command".length);
+  await expect(options.nth(0)).toHaveAttribute("aria-selected", "true");
   const row0Visible = await dialog.evaluate((el) => {
     const vp = el.querySelector(".j3-command-palette-scroll > .j3-scroll-area-viewport").getBoundingClientRect();
     const row0 = el.querySelector("[role='option']").getBoundingClientRect();
@@ -237,6 +244,53 @@ test("J3CommandPalette preserves Highlight and HighlightText under forced-colors
   const clearBtn = dialog.locator(".j3-command-palette-clear");
   await expect(clearBtn).toBeFocused();
   await expect(clearBtn).toHaveCSS("outline-color", systemColors.highlight);
+
+  // Clearing restores the full overflowing list; Tab to the results scroll viewport and verify Highlight outline (a5.2).
+  await clearBtn.click();
+  const scrollVp = dialog.locator(".j3-command-palette-scroll > .j3-scroll-area-viewport");
+  await expect(scrollVp).toHaveAttribute("tabindex", "0");
+  await page.keyboard.press("Tab");
+  await expect(scrollVp).toBeFocused();
+  await expect(scrollVp).toHaveCSS("outline-color", systemColors.highlight);
+});
+
+test("J3CommandPalette exposes the conditional body scroll viewport tab stop and ring at constrained desktop height (a5.1)", verification({
+  component: "j3commandpalette", category: "keyboard",
+  states: ["open", "focus-visible"], variants: ["constrained-height"],
+  note: "Chromium 1280x300 constrained desktop viewport: outer .j3-command-palette-body scroll viewport becomes tabindex=0, sits in Tab order before the search input, and draws J3ScrollArea's 1px solid -3px focus ring.",
+}), async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 300 },
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/command-palette.ts").then(() => undefined));
+    await page.locator("#open-palette").click();
+
+    const dialog = page.locator("dialog#live-palette[open]");
+    await expect(dialog).toBeVisible();
+    const bodyVp = dialog.locator(".j3-command-palette-body > .j3-scroll-area-viewport");
+    const closeBtn = dialog.locator(".j3-command-palette-close");
+    await expect(bodyVp).toHaveAttribute("tabindex", "0");
+
+    // Shift+Tab from the focused search input lands on the outer body scroll viewport with J3ScrollArea's -3px ring.
+    await page.keyboard.press("Shift+Tab");
+    await expect(bodyVp).toBeFocused();
+    const ring = await bodyVp.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { fv: el.matches(":focus-visible"), style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset };
+    });
+    expect(ring).toEqual({ fv: true, style: "solid", width: "1px", color: V138.active, offset: "-3px" });
+
+    // One more Shift+Tab lands on the Close button.
+    await page.keyboard.press("Shift+Tab");
+    await expect(closeBtn).toBeFocused();
+  } finally {
+    await context.close();
+  }
 });
 
 test("J3CommandPalette takes the full screen on coarse-pointer phones and preserves docs search groups", verification({

@@ -1,6 +1,7 @@
 // J3CommandPalette against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C2 row 20 (Navigation > Commands): Active match and Empty results in #states.
-// All 120/120 captures have equal computed values and equal part rects (0 value or rect differences):
+// All 120/120 captures have equal computed values and equal part rects on all declared common parts (whole-crop
+// pixels cover the active option and empty status; a67-glyph-rects.json verifies full-precision glyph/keycap rects):
 // 90/120 exact 0 changed px, 15/120 fractional-DPR A48 raster-only, 8/120 permanent A26.2 pins (1-2 px at
 // maxChannelDelta 1 <= 3 on DPR-2 rounded <kbd> corners), and 7/120 permanent A67 pins (integer-DPR Skia
 // antialiasing of identical SVG/border geometry; full-precision rects equal in both builds, a67-glyph-rects.json).
