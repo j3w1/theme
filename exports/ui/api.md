@@ -397,6 +397,27 @@ Import from `@j3w1/ui`.
 | `time` | `string \| number \| Date` | Yes | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
+## J3Tabs
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3TabsItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3TabsItem; active: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3TabsItem` |
+
 ## J3Badge
 
 Import from `@j3w1/ui`.

@@ -78,6 +78,11 @@ export const focusRings = {
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  // v1.38 html:3428 (.j3-row *:focus-visible, outline-offset -3px !important), measured on the real J3Tabs under Tab.
+  // One tab stop: the selected tab, else the first enabled one.
+  J3Tabs: [
+    { part: "The tablist's one tab stop: the selected tab, else the first enabled tab", selector: 'button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
