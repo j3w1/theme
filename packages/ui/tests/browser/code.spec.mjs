@@ -132,13 +132,18 @@ test("J3Code block and inline copy, top-layer popup, drag selection, reduced mot
   await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
   await expect(popup).toHaveCount(0);
 
-  // Drag-selecting text across an inline chip does not trigger copy or open a popup.
+  // Drag-selecting text across an inline chip selects text and does not trigger copy or open a popup.
+  const copyLogBeforeDrag = await root.locator("#copy-log").textContent();
+  await page.evaluate(() => navigator.clipboard.writeText("sentinel-before-drag"));
   const chipBox = await chip.boundingBox();
   expect(chipBox).not.toBeNull();
   await page.mouse.move(chipBox.x + 4, chipBox.y + chipBox.height / 2);
   await page.mouse.down();
   await page.mouse.move(chipBox.x + chipBox.width - 4, chipBox.y + chipBox.height / 2, { steps: 6 });
   await page.mouse.up();
+  expect((await page.evaluate(() => window.getSelection()?.toString() ?? "")).length).toBeGreaterThan(0);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("sentinel-before-drag");
+  await expect(root.locator("#copy-log")).toHaveText(copyLogBeforeDrag ?? "");
   await expect(popup).toHaveCount(0);
   await page.evaluate(() => window.getSelection()?.removeAllRanges());
 
@@ -204,8 +209,13 @@ test("J3Code has zero horizontal overflow at 1440 px and 412 px and hydrates SSR
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/code-ssr.ts").then(() => undefined));
   await expect(page.locator("#ssr-code-block")).toBeVisible();
+  await expect(page.locator("#ssr-code-tabs")).toBeVisible();
   await expect(page.locator("#ssr-code-inline")).toBeVisible();
   await page.evaluate(() => (window).hydrate());
   expect(await page.evaluate(() => (window).ssrHydrated)).toBe(true);
+  const ssrTab = page.locator('#ssr-code-tabs [role="tab"][aria-selected="true"]');
+  const ssrPanel = page.locator('#ssr-code-tabs pre[role="tabpanel"]');
+  expect(await ssrTab.getAttribute("aria-controls")).toBe(await ssrPanel.getAttribute("id"));
+  expect(await ssrPanel.getAttribute("aria-labelledby")).toBe(await ssrTab.getAttribute("id"));
   expect(warnings).toEqual([]);
 });

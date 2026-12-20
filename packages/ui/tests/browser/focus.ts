@@ -97,13 +97,6 @@ createApp(() => [
         { label: "Style", lang: "css", text: ".route { display: flex; }" },
       ],
     }),
-    h(J3Code, {
-      label: "pickup.json",
-      language: "JSON",
-      lang: "json",
-      text: '{ "order": "R22", "boxes": [4, 8] }',
-      style: "margin: 8px 0 0",
-    }),
     h("p", { style: "margin: 8px 0 0" }, [h(J3Code, { inline: true, text: "count" })]),
   ]),
   box("J3DiffView", h(J3DiffView, {
@@ -121,3 +114,7 @@ createApp(() => [
     lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
   })),
 ]).use(UI).mount(target);
+
+// Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
+// controls are mounted together on one block without duplicating wrap, copy or viewport stops.
+(target.querySelector('[data-c0="J3Code"] button.j3-code-expand') as HTMLButtonElement | null)?.click();

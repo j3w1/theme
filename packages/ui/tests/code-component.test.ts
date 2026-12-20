@@ -177,19 +177,20 @@ describe("J3Code block mode", () => {
     try {
       await wrapper.find(".j3-code-screen").trigger("click");
       await flushAsync();
-      expect(wrapper.element.tagName).toBe("DIALOG");
-      expect(wrapper.classes()).toContain("j3-code--wide");
-      expect(wrapper.attributes("aria-label")).toBe("config.ts");
+      const dialog = wrapper.find("dialog.j3-code--wide");
+      expect(dialog.exists()).toBe(true);
+      expect(dialog.attributes("open")).toBe("");
+      expect(dialog.attributes("aria-label")).toBe("config.ts");
       expect(showModalSpy).toHaveBeenCalledTimes(1);
-      expect(wrapper.find(".j3-code-screen").attributes("aria-expanded")).toBe("true");
-      expect(wrapper.find(".j3-code-screen").attributes("aria-label")).toBe("Exit full screen");
-      expect(document.activeElement).toBe(wrapper.find(".j3-code-screen").element);
+      expect(dialog.find(".j3-code-screen").attributes("aria-expanded")).toBe("true");
+      expect(dialog.find(".j3-code-screen").attributes("aria-label")).toBe("Exit full screen");
+      expect(document.activeElement).toBe(dialog.find(".j3-code-screen").element);
 
       // Cancel event closes dialog and restores focus to .j3-code-screen.
-      await wrapper.trigger("cancel");
+      await dialog.trigger("cancel");
       await flushAsync();
       expect(closeSpy).toHaveBeenCalledTimes(1);
-      expect(wrapper.element.tagName).toBe("DIV");
+      expect(dialog.attributes("open")).toBeUndefined();
       expect(wrapper.classes()).not.toContain("j3-code--wide");
       expect(document.activeElement).toBe(wrapper.find(".j3-code-screen").element);
     } finally {
@@ -518,7 +519,7 @@ describe("J3Code inline mode", () => {
     expect(parsed).not.toBeNull();
     expect(parsed?.[0]?.[0]?.text).toBe("&#x110000; &#9999999; A");
 
-    // 2. Shrinking tabs from 3 to 2 while tab 3 is selected & focused clamps to tab 2 (not 0) and transfers focus.
+    // 2. Tab removal focus recovery: end shrink, middle removal, final removal, and short-panel tabindex.
     const tabsWrapper = mount(J3Code, {
       props: {
         label: "tabs.ts",
@@ -535,13 +536,15 @@ describe("J3Code inline mode", () => {
     await tab3.trigger("click");
     expect(tabsWrapper.find(".j3-code-line").text()).toBe("const c = 3;");
 
-    // Verify ARIA tab-to-panel linkage (id, aria-controls, role=tabpanel, aria-labelledby).
+    // Verify ARIA tab-to-panel linkage and focusable short tabpanel.
     const prePanel = tabsWrapper.find("pre");
     expect(prePanel.attributes("role")).toBe("tabpanel");
     expect(prePanel.attributes("id")).toBeTruthy();
+    expect(prePanel.attributes("tabindex")).toBe("0");
     expect(tab3.attributes("aria-controls")).toBe(prePanel.attributes("id"));
     expect(prePanel.attributes("aria-labelledby")).toBe(tab3.attributes("id"));
 
+    // End removal: [One, Two, Three] -> [One, Two] clamps to Two (not One) and keeps focus on Two.
     await tabsWrapper.setProps({
       tabs: [
         { label: "One", lang: "ts", text: "const a = 1;" },
@@ -549,16 +552,46 @@ describe("J3Code inline mode", () => {
       ],
     });
     await flushAsync();
-    const survivingTabs = tabsWrapper.findAll('[role="tab"]');
+    let survivingTabs = tabsWrapper.findAll('[role="tab"]');
     expect(survivingTabs).toHaveLength(2);
     expect(survivingTabs[0].attributes("aria-selected")).toBe("false");
     expect(survivingTabs[1].attributes("aria-selected")).toBe("true");
     expect(tabsWrapper.find(".j3-code-line").text()).toBe("const b = 2;");
     expect(document.activeElement).toBe(survivingTabs[1].element);
     expect(prePanel.attributes("aria-labelledby")).toBe(survivingTabs[1].attributes("id"));
+
+    // Middle removal: [One, Two, Three] with Two selected & focused -> [One, Three] focuses Three.
+    await tabsWrapper.setProps({
+      tabs: [
+        { label: "One", lang: "ts", text: "const a = 1;" },
+        { label: "Two", lang: "ts", text: "const b = 2;" },
+        { label: "Three", lang: "ts", text: "const c = 3;" },
+      ],
+    });
+    await flushAsync();
+    const midTab = tabsWrapper.findAll('[role="tab"]')[1];
+    (midTab.element as HTMLElement).focus();
+    await midTab.trigger("click");
+    await tabsWrapper.setProps({
+      tabs: [
+        { label: "One", lang: "ts", text: "const a = 1;" },
+        { label: "Three", lang: "ts", text: "const c = 3;" },
+      ],
+    });
+    await flushAsync();
+    survivingTabs = tabsWrapper.findAll('[role="tab"]');
+    expect(survivingTabs[1].text()).toBe("Three");
+    expect(survivingTabs[1].attributes("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(survivingTabs[1].element);
+
+    // Final tab removal: removing all tabs hands focus to the wrap button instead of dropping to body.
+    await tabsWrapper.setProps({ tabs: [] });
+    await flushAsync();
+    expect(tabsWrapper.findAll('[role="tab"]')).toHaveLength(0);
+    expect(document.activeElement).toBe(tabsWrapper.find(".j3-code-wrap").element);
     tabsWrapper.unmount();
 
-    // 3. Unmounting, inline switch, and native close event all synchronize fullscreen <dialog>.
+    // 3. Unmounting, inline switch, native close, and stateful slot + scroll preservation across fullscreen.
     const showModal = vi.fn(function (this: HTMLDialogElement) {
       this.setAttribute("open", "");
     });
@@ -581,35 +614,55 @@ describe("J3Code inline mode", () => {
       fullWrapper.unmount();
       expect(closeDialog).toHaveBeenCalledTimes(1);
 
-      // Switching to inline while fullscreen closes & clears full so returning to block renders a visible <div>.
+      // Switching to inline while fullscreen closes & clears full so returning to block renders a visible closed state.
       const toggleFullWrapper = mount(J3Code, {
         props: { label: "switch.ts", lang: "ts", text: "const x = 1;" },
         attachTo: document.body,
       });
       await toggleFullWrapper.find(".j3-code-screen").trigger("click");
       await flushAsync();
-      expect(toggleFullWrapper.element.tagName).toBe("DIALOG");
+      expect(toggleFullWrapper.find("dialog.j3-code--wide").attributes("open")).toBe("");
       await toggleFullWrapper.setProps({ inline: true });
       await flushAsync();
       expect(toggleFullWrapper.element.tagName).toBe("CODE");
       await toggleFullWrapper.setProps({ inline: false });
       await flushAsync();
       expect(toggleFullWrapper.element.tagName).toBe("DIV");
+      expect(toggleFullWrapper.find("dialog.j3-code--wide").attributes("open")).toBeUndefined();
+      expect(toggleFullWrapper.find(".j3-code-bar").exists()).toBe(true);
       toggleFullWrapper.unmount();
 
-      // Native dialog close event (e.g. form method="dialog") restores non-dialog block mode.
-      const nativeCloseWrapper = mount(J3Code, {
+      // Stateful header-slot <input> and scroll viewport position survive fullscreen entry and native dialog close.
+      const statefulWrapper = mount(J3Code, {
         props: { label: "native.ts", lang: "ts", text: "const y = 2;" },
+        slots: { default: () => h("input", { class: "slot-filter", type: "text" }) },
         attachTo: document.body,
       });
-      await nativeCloseWrapper.find(".j3-code-screen").trigger("click");
+      const slotInputBefore = statefulWrapper.find<HTMLInputElement>(".slot-filter").element;
+      slotInputBefore.value = "unsaved-draft";
+      const viewportBefore = statefulWrapper.find<HTMLElement>(".j3-scroll-area-viewport").element;
+      viewportBefore.scrollTop = 42;
+      viewportBefore.scrollLeft = 17;
+
+      await statefulWrapper.find(".j3-code-screen").trigger("click");
       await flushAsync();
-      expect(nativeCloseWrapper.element.tagName).toBe("DIALOG");
-      nativeCloseWrapper.element.dispatchEvent(new Event("close"));
+      const dialogNode = statefulWrapper.find("dialog.j3-code--wide");
+      expect(dialogNode.attributes("open")).toBe("");
+      expect(dialogNode.find<HTMLInputElement>(".slot-filter").element).toBe(slotInputBefore);
+      expect(slotInputBefore.value).toBe("unsaved-draft");
+      expect(dialogNode.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollTop).toBe(42);
+      expect(dialogNode.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollLeft).toBe(17);
+
+      // Native dialog close event (e.g. form method="dialog") restores block mode without remounting slot input.
+      dialogNode.element.removeAttribute("open");
+      dialogNode.element.dispatchEvent(new Event("close"));
       await flushAsync();
-      expect(nativeCloseWrapper.element.tagName).toBe("DIV");
-      expect(document.activeElement).toBe(nativeCloseWrapper.find(".j3-code-screen").element);
-      nativeCloseWrapper.unmount();
+      expect(statefulWrapper.find<HTMLInputElement>(".slot-filter").element).toBe(slotInputBefore);
+      expect(slotInputBefore.value).toBe("unsaved-draft");
+      expect(statefulWrapper.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollTop).toBe(42);
+      expect(statefulWrapper.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollLeft).toBe(17);
+      expect(document.activeElement).toBe(statefulWrapper.find(".j3-code-screen").element);
+      statefulWrapper.unmount();
 
       // 4. Exiting fullscreen when long code was folded focuses a visible fallback control.
       const longText = Array.from({ length: 24 }, (_, i) => `const line${i + 1} = ${i + 1};`).join("\n");

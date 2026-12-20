@@ -230,6 +230,12 @@
     font: inherit;
     color: inherit;
     white-space: pre;
+    outline: 0;
+  }
+
+  .j3-code pre[tabindex="0"]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
   }
 
   .j3-code pre > code {
@@ -328,6 +334,7 @@
     overflow: visible;
   }
 
+  dialog.j3-code.j3-code--wide:not([open]),
   dialog.j3-code:not([open]) {
     display: none;
   }

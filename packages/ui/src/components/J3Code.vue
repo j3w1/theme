@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useId, useTemplateRef, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import {
   codeDefaults,
@@ -27,13 +27,14 @@ import J3Button from "./J3Button.vue";
 import J3CopyButton from "./J3CopyButton.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 
-defineOptions({ name: "J3Code" });
+defineOptions({ name: "J3Code", inheritAttrs: false });
 
 export type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "../metadata/code";
 
 const props = withDefaults(defineProps<J3CodeProps>(), codeDefaults);
 const emit = defineEmits<J3CodeEvents>();
 defineSlots<J3CodeSlots>();
+const attrs = useAttrs();
 
 const config = useJ3Config();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
@@ -44,8 +45,11 @@ const panelId = `${baseId}-panel`;
 
 const host = useTemplateRef<HTMLElement>("host");
 const surface = ref<HTMLElement | null>(null);
+const dialogEl = ref<HTMLDialogElement | null>(null);
 const rail = ref<{ measure?: () => void } | null>(null);
 const popupEl = ref<HTMLElement | null>(null);
+const viewportFocusable = ref(false);
+let viewportObserver: MutationObserver | null = null;
 
 const activeTab = ref(0);
 const clampedTab = computed(() => (props.tabs?.length ? Math.min(activeTab.value, props.tabs.length - 1) : 0));
@@ -273,12 +277,43 @@ async function onInlineActivate(event: MouseEvent | KeyboardEvent): Promise<void
   popupTimer = setTimeout(() => request.abort(), totalMs);
 }
 
+function activeBlockRoot(): HTMLElement | null {
+  return full.value && dialogEl.value ? dialogEl.value : surface.value;
+}
+
+function readViewportScroll(): { top: number; left: number } {
+  const vp = activeBlockRoot()?.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+  return vp ? { top: vp.scrollTop, left: vp.scrollLeft } : { top: 0, left: 0 };
+}
+
+function restoreViewportScroll(pos: { top: number; left: number }): void {
+  const vp = activeBlockRoot()?.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+  if (!vp) return;
+  vp.scrollTop = pos.top;
+  vp.scrollLeft = pos.left;
+}
+
+function syncViewportFocusable(): void {
+  const vp = activeBlockRoot()?.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+  viewportFocusable.value = Boolean(vp && vp.getAttribute("tabindex") === "0");
+}
+
+function attachViewportObserver(): void {
+  viewportObserver?.disconnect();
+  viewportObserver = null;
+  const vp = activeBlockRoot()?.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+  syncViewportFocusable();
+  if (!vp || typeof MutationObserver === "undefined") return;
+  viewportObserver = new MutationObserver(() => syncViewportFocusable());
+  viewportObserver.observe(vp, { attributes: true, attributeFilter: ["tabindex"] });
+}
+
 // Block mode interactions.
 function toggleFold(): void {
   expanded.value = !expanded.value;
   if (!expanded.value) {
     void nextTick(() => {
-      const button = surface.value?.querySelector<HTMLElement>(".j3-code-fold");
+      const button = activeBlockRoot()?.querySelector<HTMLElement>(".j3-code-fold");
       if (button && button.getBoundingClientRect().bottom < 0) {
         button.scrollIntoView({ block: "center" });
       }
@@ -286,44 +321,50 @@ function toggleFold(): void {
   }
 }
 
+function focusAfterScreen(root: HTMLElement | null): void {
+  const focusTarget =
+    root?.querySelector<HTMLElement>(".j3-code-screen") ??
+    root?.querySelector<HTMLElement>(".j3-code-expand") ??
+    root?.querySelector<HTMLElement>(".j3-code-wrap");
+  focusTarget?.focus({ preventScroll: true });
+}
+
 async function screen(value: boolean): Promise<void> {
-  if (!value) {
-    const dialog = surface.value as HTMLDialogElement | null;
-    if (dialog && typeof dialog.close === "function" && dialog.open) dialog.close();
-    else dialog?.removeAttribute("open");
+  if (full.value === value) return;
+  const savedScroll = readViewportScroll();
+  const dialog = dialogEl.value;
+  if (!value && dialog) {
+    if (typeof dialog.close === "function" && dialog.open) dialog.close();
+    else dialog.removeAttribute("open");
   }
   full.value = value;
   await nextTick();
-  const el = surface.value;
-  if (!el || !el.isConnected || full.value !== value) return;
-  if (value) {
-    const dialog = el as HTMLDialogElement;
+  const root = activeBlockRoot();
+  if (!root || !root.isConnected || full.value !== value) return;
+  if (value && dialog) {
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
     } else {
       dialog.setAttribute("open", "");
     }
   }
-  const focusTarget =
-    el.querySelector<HTMLElement>(".j3-code-screen") ??
-    el.querySelector<HTMLElement>(".j3-code-expand") ??
-    el.querySelector<HTMLElement>(".j3-code-wrap");
-  focusTarget?.focus({ preventScroll: true });
+  restoreViewportScroll(savedScroll);
+  focusAfterScreen(root);
   rail.value?.measure?.();
+  syncViewportFocusable();
 }
 
 function onDialogClose(): void {
   if (!full.value) return;
+  const savedScroll = readViewportScroll();
   full.value = false;
   void nextTick(() => {
     const el = surface.value;
     if (!el || !el.isConnected || full.value) return;
-    const focusTarget =
-      el.querySelector<HTMLElement>(".j3-code-screen") ??
-      el.querySelector<HTMLElement>(".j3-code-expand") ??
-      el.querySelector<HTMLElement>(".j3-code-wrap");
-    focusTarget?.focus({ preventScroll: true });
+    restoreViewportScroll(savedScroll);
+    focusAfterScreen(el);
     rail.value?.measure?.();
+    syncViewportFocusable();
   });
 }
 
@@ -346,22 +387,38 @@ function moveTab(event: KeyboardEvent): void {
 }
 
 watch(
-  () => props.tabs?.length ?? 0,
-  (len) => {
+  () => (props.tabs ?? []).map((item) => item.label),
+  (newLabels, oldLabels) => {
+    const len = newLabels.length;
+    const root = activeBlockRoot();
+    const tablist = root?.querySelector<HTMLElement>(".j3-code-tabs");
+    const activeEl = tablist?.ownerDocument.activeElement ?? null;
+    const focusedTabEl = tablist && activeEl && tablist.contains(activeEl) ? (activeEl as HTMLElement) : null;
+    const focusedIndex = focusedTabEl ? Array.from(tablist!.querySelectorAll<HTMLElement>(".j3-code-tab")).indexOf(focusedTabEl) : -1;
+    const focusedOldLabel = focusedIndex >= 0 ? oldLabels?.[focusedIndex] : undefined;
+    const focusedTabRemoved = focusedTabEl !== null && (focusedOldLabel === undefined || !newLabels.includes(focusedOldLabel));
+
     if (len === 0) {
       activeTab.value = 0;
-      return;
-    }
-    if (activeTab.value >= len) {
-      const tablist = surface.value?.querySelector<HTMLElement>(".j3-code-tabs");
-      const activeEl = tablist?.ownerDocument.activeElement ?? null;
-      const focusedRemovedTab = Boolean(tablist && activeEl && tablist.contains(activeEl));
-      activeTab.value = len - 1;
-      if (focusedRemovedTab) {
+      if (focusedTabEl) {
         void nextTick(() => {
-          surface.value?.querySelector<HTMLElement>('.j3-code-tab[aria-selected="true"]')?.focus({ preventScroll: true });
+          const fallback =
+            activeBlockRoot()?.querySelector<HTMLElement>(".j3-code-wrap") ??
+            activeBlockRoot()?.querySelector<HTMLElement>(".j3-code-screen") ??
+            activeBlockRoot()?.querySelector<HTMLElement>(".j3-copy-button button");
+          fallback?.focus({ preventScroll: true });
         });
       }
+      return;
+    }
+
+    if (activeTab.value >= len) {
+      activeTab.value = len - 1;
+    }
+    if (focusedTabRemoved) {
+      void nextTick(() => {
+        activeBlockRoot()?.querySelector<HTMLElement>('.j3-code-tab[aria-selected="true"]')?.focus({ preventScroll: true });
+      });
     }
   },
 );
@@ -375,7 +432,10 @@ watch(
   },
 );
 watch([source, wrapped, folded], () => {
-  void nextTick(() => rail.value?.measure?.());
+  void nextTick(() => {
+    rail.value?.measure?.();
+    syncViewportFocusable();
+  });
 });
 watch([source, grammar, getCodeHighlighterLoader], () => {
   if (mounted) void refreshHighlight();
@@ -386,11 +446,13 @@ watch(
     if (!mounted) return;
     if (isInline) {
       if (full.value) {
-        const dialog = surface.value as HTMLDialogElement | null;
+        const dialog = dialogEl.value;
         if (dialog && typeof dialog.close === "function" && dialog.open) dialog.close();
         else dialog?.removeAttribute("open");
         full.value = false;
       }
+      viewportObserver?.disconnect();
+      viewportObserver = null;
     } else {
       activeCopyRequest?.abort();
       dismissPopup();
@@ -398,6 +460,7 @@ watch(
     await nextTick();
     updateInlineBlocked();
     attachParentObserver();
+    if (!isInline) attachViewportObserver();
   },
 );
 
@@ -406,15 +469,19 @@ onMounted(() => {
   if (props.inline) {
     updateInlineBlocked();
     attachParentObserver();
+  } else {
+    attachViewportObserver();
   }
   void refreshHighlight();
 });
 
 onBeforeUnmount(() => {
   unmounted = true;
-  if (full.value && surface.value && typeof (surface.value as HTMLDialogElement).close === "function" && (surface.value as HTMLDialogElement).open) {
-    (surface.value as HTMLDialogElement).close();
+  if (full.value && dialogEl.value && typeof dialogEl.value.close === "function" && dialogEl.value.open) {
+    dialogEl.value.close();
   }
+  viewportObserver?.disconnect();
+  viewportObserver = null;
   parentObserver?.disconnect();
   parentObserver = null;
   activeCopyRequest?.abort();
@@ -425,6 +492,7 @@ onBeforeUnmount(() => {
 <template>
   <code
     v-if="inline"
+    v-bind="attrs"
     ref="host"
     class="j3-code j3-code--inline"
     data-j3-cmp="J3Code"
@@ -470,23 +538,32 @@ onBeforeUnmount(() => {
     aria-hidden="true"
     focusable="false"
   ><path :d="popup.state === 'success' ? 'M2 8l4 4 8-9' : 'M3 3l10 10M13 3L3 13'" /></svg></span></Teleport></code>
-  <component
-    :is="full ? 'dialog' : 'div'"
+  <div
     v-else
     ref="surface"
+    v-bind="full ? undefined : attrs"
     class="j3-code"
     :class="{
       'j3-code--folded': folded,
       'j3-code--wrapped': wrapped,
-      'j3-code--wide': full,
     }"
     data-j3-cmp="J3Code"
     :data-lang="grammar"
-    :aria-label="full ? label : undefined"
     :data-j3-selectable="String(resolvedSelectable)"
-    @cancel.prevent="screen(false)"
-    @close="onDialogClose"
   >
+    <dialog
+      ref="dialogEl"
+      v-bind="full ? attrs : undefined"
+      class="j3-code j3-code--wide"
+      :class="{ 'j3-code--wrapped': wrapped }"
+      data-j3-cmp="J3Code"
+      :data-lang="grammar"
+      :aria-label="label"
+      :data-j3-selectable="String(resolvedSelectable)"
+      @cancel.prevent="screen(false)"
+      @close="onDialogClose"
+    />
+    <Teleport :to="dialogEl || 'body'" :disabled="!full || !dialogEl">
     <div class="j3-code-bar">
       <span class="j3-code-label"><span v-if="displayLanguage">{{ displayLanguage }} · </span>{{ label }}</span>
       <slot />
@@ -580,6 +657,7 @@ onBeforeUnmount(() => {
         :role="tabs?.length ? 'tabpanel' : undefined"
         :aria-labelledby="tabs?.length ? tabId(clampedTab) : undefined"
         :aria-label="tabs?.length ? undefined : (current?.label || label)"
+        :tabindex="tabs?.length && !viewportFocusable ? 0 : undefined"
       ><code><span
         v-for="(tokens, i) in displayLines"
         :key="i"
@@ -606,5 +684,6 @@ onBeforeUnmount(() => {
     >
       <div class="j3-code-live" role="status" aria-live="polite" aria-atomic="true">{{ region.message }}</div>
     </Teleport>
-  </component>
+    </Teleport>
+  </div>
 </template>

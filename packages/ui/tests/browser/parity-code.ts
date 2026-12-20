@@ -1,6 +1,7 @@
 import { createApp, h, nextTick } from "vue";
 import UI, { J3Code, J3Provider, type J3CodeProps } from "../../src/index";
 import { highlightCode } from "../../src/code";
+import { assertParityProps } from "./parity-guard";
 
 // The kit side of the C6-01 v1.38 parity description (tests/parity/j3code.mjs); no spec imports it.
 // Renders only the single active specimen directly at input.at using declared J3CodeProps, and requires
@@ -22,7 +23,7 @@ if (input) {
     throw new Error(`parity-code.ts renders J3Code, not ${input.component}`);
   }
 
-  const codeProps: J3CodeProps = { ...(input.props ?? {}) };
+  const codeProps = assertParityProps("J3Code", { ...(input.props ?? {}), id: "pc-code" }) as unknown as J3CodeProps & { id: string };
   const expectedLang = codeProps.tabs?.[0]?.lang ?? codeProps.lang ?? "ts";
 
   document.getElementById("app")?.setAttribute("hidden", "");
@@ -34,7 +35,7 @@ if (input) {
       h("div", { id: "parity-scroller" }, [
         h("div", { id: "parity-content" }, [
           h("div", { id: "parity-at" }, [
-            h(J3Code, { id: "pc-code", ...codeProps }),
+            h(J3Code, codeProps),
           ]),
         ]),
       ]),
@@ -65,7 +66,8 @@ if (input) {
     Object.assign(scroller.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
     const content = document.getElementById("parity-content")!;
     content.style.cssText = "position: relative";
-    Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
+    // Keep #parity-content taller than #parity-scroller even at scrollTop 0 so Chromium composites identically to v1.38 (A59b).
+    Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height + 1}px` });
     const holder = document.getElementById("parity-at")!;
     holder.style.cssText = typeof input.width === "number"
       ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px; transition-property: none`
