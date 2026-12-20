@@ -352,13 +352,25 @@ function isValidRepoName(repoName) {
   return owner !== "." && owner !== ".." && repo !== "." && repo !== "..";
 }
 
-async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env }) {
+async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, timeoutMs = GITHUB_REST_TIMEOUT_MS }) {
   const token = String(env?.GH_TOKEN ?? "").trim();
   if (!isValidRepoName(repoName)) {
-    return { issue: issueNumber, state: "ERROR", title: null, url: null, error: `invalid repo name: ${String(repoName)}` };
+    return {
+      issue: issueNumber,
+      state: "ERROR",
+      title: null,
+      url: null,
+      error: redactToken(`invalid repo name: ${String(repoName)}`, token),
+    };
   }
   if (!Number.isInteger(issueNumber) || issueNumber <= 0) {
-    return { issue: issueNumber, state: "ERROR", title: null, url: null, error: `invalid issue number: ${String(issueNumber)}` };
+    return {
+      issue: issueNumber,
+      state: "ERROR",
+      title: null,
+      url: null,
+      error: redactToken(`invalid issue number: ${String(issueNumber)}`, token),
+    };
   }
   if (typeof fetchImpl !== "function") {
     return { issue: issueNumber, state: "ERROR", title: null, url: null, error: "gh is absent and fetch is unavailable" };
@@ -373,7 +385,7 @@ async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env }) {
     const response = await fetchImpl(`https://api.github.com/repos/${repoName}/issues/${issueNumber}`, {
       headers,
       redirect: "error",
-      signal: AbortSignal.timeout(GITHUB_REST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response?.ok) {
       return {
@@ -418,6 +430,7 @@ export async function defaultCheckIssueState(
     execFile = execFileSync,
     fetchImpl = globalThis.fetch,
     env = process.env,
+    timeoutMs = GITHUB_REST_TIMEOUT_MS,
   } = {},
 ) {
   try {
@@ -435,7 +448,7 @@ export async function defaultCheckIssueState(
     };
   } catch (error) {
     if (error?.code === "ENOENT") {
-      return fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env });
+      return fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, timeoutMs });
     }
     const token = String(env?.GH_TOKEN ?? "").trim();
     const stderr = redactToken(error?.stderr ?? error?.message ?? "", token);

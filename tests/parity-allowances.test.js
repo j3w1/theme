@@ -724,14 +724,14 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
     url: "https://github.com/j3w1/theme/issues/296",
   });
 
-  // 2. When gh is present but exits non-zero (non-ENOENT), fetch is NOT called.
+  // 2. When gh is present but exits non-zero (non-ENOENT), fetch is NOT called and GH_TOKEN is redacted from stderr.
   fetchCalled = 0;
   const nonEnoent = await defaultCheckIssueState(296, {
     repoName: "j3w1/theme",
     execFile: () => {
       const err = new Error("Command failed");
       err.code = 1;
-      err.stderr = "gh auth failed\n";
+      err.stderr = "gh auth failed for fake-token-must-not-leak\n";
       throw err;
     },
     fetchImpl: async () => {
@@ -743,6 +743,7 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
   assert.equal(fetchCalled, 0);
   assert.equal(nonEnoent.state, "ERROR");
   assert.match(nonEnoent.error, /gh auth failed/);
+  assert.equal(nonEnoent.error.includes("fake-token-must-not-leak"), false);
 
   // 3. When gh is absent (ENOENT), falls back to GitHub REST with Bearer GH_TOKEN, redirect:error, and AbortSignal.
   const calls = [];
@@ -818,9 +819,9 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
   assert.match(httpErr.error, /HTTP 404/);
   assert.equal(httpErr.error.includes(secretToken), false);
 
-  // 6. Malformed repoName (including dot-segments) is rejected before calling fetch.
+  // 6. Malformed repoName (including dot-segments and token-bearing strings) is rejected before calling fetch, with token redacted.
   fetchCalled = 0;
-  for (const invalid of ["j3w1/theme/../../evil", "j3w1/..", "../theme", ""]) {
+  for (const invalid of ["j3w1/theme/../../evil", "j3w1/..", "../theme", "", `bad/${secretToken}/extra`]) {
     const badRepo = await defaultCheckIssueState(296, {
       repoName: invalid,
       execFile: enoentExec,
@@ -832,6 +833,24 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
     });
     assert.equal(badRepo.state, "ERROR");
     assert.match(badRepo.error, /invalid repo/i);
+    assert.equal(badRepo.error.includes(secretToken), false);
+  }
+  assert.equal(fetchCalled, 0);
+
+  // 6b. Invalid issue numbers (0, negative, float, token-bearing string) are rejected before calling fetch, with token redacted.
+  for (const badIssue of [0, -5, 1.5, "296", secretToken]) {
+    const badNum = await defaultCheckIssueState(badIssue, {
+      repoName: "j3w1/theme",
+      execFile: enoentExec,
+      fetchImpl: async () => {
+        fetchCalled++;
+        throw new Error("fetch must not run on invalid issueNumber");
+      },
+      env: { GH_TOKEN: secretToken },
+    });
+    assert.equal(badNum.state, "ERROR");
+    assert.match(badNum.error, /invalid issue number/i);
+    assert.equal(badNum.error.includes(secretToken), false);
   }
   assert.equal(fetchCalled, 0);
 
@@ -856,4 +875,19 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
   });
   assert.equal(malformed.state, "ERROR");
   assert.match(malformed.error, /missing issue state/i);
+
+  // 9. Timeout AbortSignal aborts hung REST fetch.
+  const timedOut = await defaultCheckIssueState(296, {
+    repoName: "j3w1/theme",
+    execFile: enoentExec,
+    timeoutMs: 25,
+    fetchImpl: (_url, { signal }) =>
+      new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason ?? new Error("aborted")), { once: true });
+      }),
+    env: { GH_TOKEN: secretToken },
+  });
+  assert.equal(timedOut.state, "ERROR");
+  assert.match(timedOut.error, /timed? ?out|abort/i);
+  assert.equal(timedOut.error.includes(secretToken), false);
 });
