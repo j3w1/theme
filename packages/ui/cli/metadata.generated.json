@@ -1654,6 +1654,7 @@
     "j3-thumbnail-image",
     "j3-time-empty",
     "j3-time-filter",
+    "j3-time-filter--pointer",
     "j3-time-filter-wrap",
     "j3-time-list",
     "j3-time-listbox",
