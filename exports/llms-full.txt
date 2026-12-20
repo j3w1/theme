@@ -1209,7 +1209,7 @@ The default trigger is a button: Tab to it and press Enter or Space to open or c
 
 ## Accessibility
 
-The default trigger is a J3Button showing the label and a chevron, with aria-expanded and aria-controls naming the panel; a trigger slot receives toggle and open and must set aria-expanded on its own control. The default trigger needs a label to have an accessible name; development builds warn when it has none. A trigger slot with no button, link, input or tabindex element anchors the panel to its first element. The panel has role group and is named by the label; its content scrolls inside a J3ScrollArea named by the label, else "Details". It opens in the top layer, so no clipping ancestor cuts it off. It is a black v5 canvas surface in one 1 px v5 control-red frame on all four sides, with v5 text, 8 px padding, square corners and no shadow, at least the trigger's width and at most 320 px less 6 px viewport margins. A trigger with a visible top border joins the panel: the panel overlaps its border by 1 px and the trigger takes the v5 control border while open; a frameless trigger opens 2 px clear. The panel aligns to the trigger's left edge, shifts to stay inside the visible viewport, opens below or flips above when below is too short and above has more room, and is never taller than the room on its side. It follows the trigger on scroll, resize, zoom and size changes and, while anchored, closes when the trigger leaves the screen or when the browser reports it wholly hidden by a scrolling or clipping ancestor, including a scroller inside an open shadow root, which it follows too; as a sheet it stays open when the page scrolls or an on-screen keyboard shrinks the viewport. Popovers nest: Escape and a press outside close only the top one. On a coarse pointer it is a bottom sheet over the v5 backdrop dim; a tap on the dim only closes the sheet and returns focus to its trigger: nothing on the page underneath gets the press, focus or click, however long the press is held, nor does a press that starts while the sheet fades out, even one held until the sheet has gone, or the second tap of a double tap, while presses on the sheet's own frame and padding stay in the sheet and a nested sheet's dim closes only that sheet. Known limit (#190): a mouse or pen double-click that lands within one frame of a finger lifting off a just-closed sheet loses its dblclick; it needs two pointers within one frame. Only a tap closes it: a drag, a cancelled touch or a long press that ends without a click leaves the sheet open, and a drag may scroll the page. An input in it is not focused on opening, so the on-screen keyboard does not cover it. Anchored, it rises 2 px as it fades in over v5.motion-fast and fades out with a 4 px move over v5.motion-regular; as a sheet it fades without moving; under reduced motion, or in a provider with motion reduce, it appears and goes at once. open (v-model:open) controls it; left unset, the popover keeps its own state. disabled disables the default trigger and closes the popover, emitting update:open false; an uncontrolled popover stays closed when re-enabled, while a bound open that its parent leaves true opens it again. A popover kept alive by KeepAlive closes when its page is hidden. The chevron is v5 rose at rest and when disabled, v5 bright on hover and v5 active while open, and under reduced motion it turns without a transition. Not yet ported from v1.38: the icon and count props, which wait for a J3Button icon and for J3Badge. Selection follows the provider.
+The default trigger is a J3Button showing the label and a chevron, with aria-expanded and aria-controls naming the panel; a trigger slot receives toggle and open and must set aria-expanded on its own control. The default trigger needs a label to have an accessible name; development builds warn when it has none. A trigger slot with no button, link, input or tabindex element anchors the panel to its first element. The panel has role group and is named by the label; its content scrolls inside a J3ScrollArea named by the label, else "Details". It opens in the top layer, so no clipping ancestor cuts it off. It is a black v5 canvas surface in one 1 px v5 control-red frame on all four sides, with v5 text, 8 px padding, square corners and no shadow, at least the trigger's width and at most 320 px less 6 px viewport margins. A trigger with a visible top border joins the panel: the panel overlaps its border by 1 px and the trigger takes the v5 control border while open; a frameless trigger opens 2 px clear. The panel aligns to the trigger's left edge, shifts to stay inside the visible viewport, opens below or flips above when below is too short and above has more room, and is never taller than the room on its side. It follows the trigger on scroll, resize, zoom and size changes and, while anchored, closes when the trigger leaves the screen or when the browser reports it wholly hidden by a scrolling or clipping ancestor, including a scroller inside an open shadow root, which it follows too; as a sheet it stays open when the page scrolls or an on-screen keyboard shrinks the viewport. Popovers nest: Escape and a press outside close only the top one. On a coarse pointer it is a bottom sheet over the v5 backdrop dim; a tap on the dim only closes the sheet and returns focus to its trigger: nothing on the page underneath gets the press, focus or click, however long the press is held, nor does a press that starts while the sheet fades out, even one held until the sheet has gone, or the second tap of a double tap, while presses on the sheet's own frame and padding stay in the sheet and a nested sheet's dim closes only that sheet. Known limit (#190): a mouse or pen double-click that lands within one frame of a finger lifting off a just-closed sheet loses its dblclick; it needs two pointers within one frame. Only a tap closes it: a drag, a cancelled touch or a long press that ends without a click leaves the sheet open, and a drag may scroll the page. An input in it is not focused on opening, so the on-screen keyboard does not cover it. Anchored, it rises 2 px as it fades in over v5.motion-fast and fades out with a 4 px move over v5.motion-regular; as a sheet it fades without moving; under reduced motion, or in a provider with motion reduce, it appears and goes at once. open (v-model:open) controls it; left unset, the popover keeps its own state. disabled disables the default trigger and closes the popover, emitting update:open false; an uncontrolled popover stays closed when re-enabled, while a bound open that its parent leaves true opens it again. A popover kept alive by KeepAlive closes when its page is hidden. The chevron is v5 rose at rest and when disabled, v5 bright on hover and v5 active while open, and under reduced motion it turns without a transition. count renders a J3Badge inside the default trigger beside the label, formatting finite numbers in the provider locale. Not yet ported from v1.38: the icon prop, which waits for C1-02. Selection follows the provider.
 
 ## Focus ring
 
@@ -1226,6 +1226,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — |
 | `open` | `boolean` | No | — |
 | `disabled` | `boolean` | No | `false` |
+| `count` | `string \| number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -1375,3 +1376,261 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-time-rule`
 - `--v5-size-hair`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Badge
+
+Theme 4.0.0 · Data display > Labels and status
+
+[Documentation](https://j3w1.github.io/theme/components/j3badge/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Badge, J3Cluster } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Badge label="ok" tone="ok" />
+    <J3Badge label="warning" tone="warn" />
+    <J3Badge label="error" tone="danger" />
+    <J3Badge label="info" tone="info" />
+    <J3Badge :label="24" />
+    <J3Badge :label="3" tone="action" />
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+A static badge adds no tab stop. When pressed is boolean, the badge is one button tab stop (Enter and Space activate it, drawing a 1 px solid v5 focus ring 2 px outside its edge). When removable is set on a non-toggle badge, its remove button is a tertiary icon-only J3Button tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge. Disabled badges are skipped.
+
+## Accessibility
+
+Renders a compact square label or count at 16 px min-height with 0 4 px padding, a 1 px v5 line frame on v5 canvas, and 11 / 14 px mono text (v5.type.font-caption). Finite number labels format in the provider locale; the default slot replaces label. quiet draws in v5 muted, ok in v5 green, warn in v5 gold, danger in v5 danger, info in v5 sky, and action in v5 accent with a matching v5 accent border; J3Status states resolve to their tones. Placed as a direct child of J3Chip, it renders as a 16 px rounded count pill (999 px radius, 10 / 16 px bold v5 heading on v5 track, switching to v5 canvas on a pressed chip, while tone action keeps v5 accent ink). When removable on a non-toggle badge, it renders a 32 px square tertiary icon-only J3Button with an 18 px close icon, labelled Remove plus the badge text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- A toggle badge (when pressed is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The remove button (when removable): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string \| number` | No | — |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "action" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
+| `variant` | `"default" \| "count"` | No | — |
+| `removable` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `pressed` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `remove` | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-focus`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-sky`
+- `--color-v5-track`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Chip
+
+Theme 4.0.0 · Data display > Labels and status
+
+[Documentation](https://j3w1.github.io/theme/components/j3chip/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Badge, J3Chip, J3Cluster, J3Stack } from "@j3w1/ui";
+
+const selected = ref<"All" | "New" | "Changed">("All");
+const filters = ref(["Ready", "Peru", "In stock"]);
+</script>
+
+<template>
+  <J3Stack>
+    <J3Cluster>
+      <J3Chip :pressed="selected === 'All'" @click="selected = 'All'">
+        <span>All</span>
+        <J3Badge :label="70" />
+      </J3Chip>
+      <J3Chip :pressed="selected === 'New'" @click="selected = 'New'">
+        <span>New</span>
+        <J3Badge :label="10" />
+      </J3Chip>
+      <J3Chip label="Changed" :pressed="selected === 'Changed'" @click="selected = 'Changed'" />
+      <J3Chip label="Archived" :pressed="false" disabled />
+    </J3Cluster>
+    <J3Cluster>
+      <J3Chip
+        v-for="item in filters"
+        :key="item"
+        :label="item"
+        removable
+        @remove="filters = filters.filter((entry) => entry !== item)"
+      />
+      <J3Chip label="Violet" tone="violet" />
+      <J3Chip label="R14" variant="code" />
+      <J3Chip label="v5.0.0" variant="version" />
+      <J3Chip label="USD" variant="unit" />
+    </J3Cluster>
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+Static and unit chips add no tab stop. When pressed is boolean (on non-unit chips), the chip is a native button with aria-pressed (Tab reaches it, Enter and Space toggle it, drawing a 1 px solid v5 focus ring 2 px outside its edge). When removable is set on a non-toggle chip, its remove button is one tab stop (Enter or Space emits remove, drawing a 1 px solid v5 focus ring at 0 px offset). Disabled chips are skipped.
+
+## Accessibility
+
+Renders a 22 px tall square tag, filter button, removable chip, or non-interactive currency unit at 11 / 20 px mono text (v5.type.font-caption) with 0 7 px padding. Static chips use a 1 px v5 line frame on v5 canvas with v5 hover under pointer and v5 text rose (or ok v5 green, warn v5 gold, danger v5 danger, info v5 sky, violet v5 violet, bright v5 heading); variant code uses v5 raised with v5 heading, variant version uses v5 raised with v5 text, and variant unit renders a non-interactive span sized with clamp(v5.type.font-caption, 0.7em, v5.type.font-h3) at 1.1 line-height so it scales beside monetary amounts. Toggle chips (pressed boolean) rest on v5 canvas with a 1 px v5 edge frame, take v5 ghost-hover under pointer when unpressed, and when aria-pressed is true fill with v5 select (with a v5 select border when enabled and a transparent border when disabled), v5 on-hover under pointer and v5 on-press while held (D-062), with bold v5 heading text. Removable chips draw a 7 px 1 px-stroke cross inside a 14 px square with an invisible 24 px hit target (v5 chip-remove at rest, v5 selected fill and v5 accent ink on hover and keyboard focus), labelled Remove plus the chip text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Disabled chips fade to 38 % with cursor not-allowed and no hover lift. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- A toggle chip (when pressed is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The remove button (when removable is set): 1 px solid v5 focus red, 0 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string \| number` | No | — |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "violet" \| "bright" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
+| `variant` | `"code" \| "version" \| "unit"` | No | — |
+| `removable` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `pressed` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `remove` | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-canvas`
+- `--color-v5-chip-remove`
+- `--color-v5-danger`
+- `--color-v5-disabled-border`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-ghost-hover`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-raised`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-sky`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--color-v5-violet`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-chip-height`
+- `--v5-size-control-icon-gap`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-h3`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Avatar
+
+Theme 4.0.0 · Data display > Labels and status
+
+[Documentation](https://j3w1.github.io/theme/components/j3avatar/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Avatar, J3Cluster } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Avatar name="Ana" :size="24" presence="online" />
+    <J3Avatar name="J3" :size="32" presence="away" />
+    <J3Avatar name="Ming" :size="32" presence="busy" />
+    <J3Avatar name="Rafael" :size="40" presence="offline" />
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+The avatar adds no tab stop.
+
+## Accessibility
+
+Renders a circular span sized in rem from size (default 28 px) so it scales with root text size; draws a 1 px v5 line frame on v5 canvas with bold 12 / 12 px v5 heading initials (first two characters of name, or ? when unset). An informative portrait requires name (or an explicit aria-label or aria-labelledby): with name or presence it exposes role img and aria-label combining them with a middot (e.g. Ana · online), with only caller aria-label or aria-labelledby it exposes role img with that caller name, and without any name it is hidden from assistive technology as decorative (aria-hidden true, no role img). When src is provided it renders a covering image with empty alt and falls back to initials if the image fails to load (including a server-rendered image that already failed before hydration), resetting when src changes. Optional presence renders an 8 px bottom-right dot framed by a 1 px v5 canvas cutout ring, distinguished by both colour and shape: online filled v5 green, away half v5 gold, busy v5 danger with a horizontal v5 canvas bar, and offline a hollow v5 muted ring. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `name` | `string` | No | — |
+| `src` | `string` | No | — |
+| `size` | `number` | No | `28` |
+| `presence` | `"online" \| "away" \| "busy" \| "offline"` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--v5-size-hair`
+- `--v5-type-mono`
