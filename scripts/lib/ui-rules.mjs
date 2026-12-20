@@ -1,7 +1,7 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 
-const checkAvailable = false;
+const checkAvailable = true;
 export const UI_REUSE = [
   "Reuse shipped components, layouts, sidebars and tokens as they are.",
   "Extend only through props, slots, tokens and scoped styles.",
@@ -10,10 +10,11 @@ export const UI_REUSE = [
 export const UI_CHECK = `Run \`j3w1-ui check\` before finishing consumer work${checkAvailable ? "" : " (available from 5.0.0)"}.`;
 export const UI_RULES = [UI_REUSE, UI_CHECK].join(" ");
 
-const guidance = [
+export const UI_GUIDANCE = [
   `## ${ui.name} ${ui.version} reuse rules`, "", UI_RULES, "",
   "Read the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`.",
 ].join("\n");
+const guidance = UI_GUIDANCE;
 
 // Only root HTML comments can mark a block. Use offsets in the original
 // source so parsing never rewrites handwritten Markdown or its line endings.
