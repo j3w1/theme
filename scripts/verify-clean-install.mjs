@@ -77,6 +77,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Range: 5 * 1024, // measured 3930 B (+10 % = 4323 B, next KiB)
   J3RangeSlider: 5 * 1024, // measured 4442 B (+10 % = 4887 B, next KiB)
   J3Multiselect: 25 * 1024, // measured 22599 B including J3Chip and the shared chooser
+  J3TagInput: 20 * 1024, // measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
+  J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
   J3ColorField: 28 * 1024, // measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
@@ -554,6 +556,10 @@ export default defineConfig({
       <J3Multiselect label="Topics" :options="['Releases', 'Guides']" :model-value="['Guides']" searchable>
         <template #option="{ selected, option }">{{ selected }} {{ option }}</template>
       </J3Multiselect>
+      <J3TagInput label="Labels" :model-value="['Review', 'Draft']" placeholder="Add a label" :suggestions="['tokens', 'theme']" @update:model-value="(tags: string[]) => tags.length" />
+      <J3Field label="Project tags"><J3TagInput :model-value="['tokens']" /></J3Field>
+      <J3InlineEdit label="Name" model-value="Release" origin="Agent guess" :max-length="24" required @update:model-value="(value: string) => value.length" @save="(value: string) => value.length" @cancel="() => undefined" />
+      <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
       <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string) => value.length" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
@@ -673,6 +679,8 @@ import type { J3SelectProps } from "@j3w1/ui";
 import type { J3TimePickerMode, J3TimePickerOption, J3TimePickerProps } from "@j3w1/ui";
 import type { J3RangeProps, J3RangeSliderProps, J3RangeTuple } from "@j3w1/ui";
 import type { J3MultiselectProps } from "@j3w1/ui";
+import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1/ui";
+import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
 import type { J3ColorFieldProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
@@ -833,6 +841,14 @@ export const rangeSliderScalar: J3RangeSliderProps = { modelValue: 40 };
 export const multiProps: J3MultiselectProps<number> = { options: [{ label: "Lin", value: 1 }], modelValue: [1] };
 // @ts-expect-error The multiple chooser requires an array.
 export const multiScalar: J3MultiselectProps<number> = { modelValue: 1 };
+export const tagInputProps: J3TagInputProps = { label: "Labels", modelValue: ["Review"], placeholder: "Add", suggestions: ["tokens"], disabled: false, readonly: false, required: true, error: "" };
+export type TagInputCheck = [J3TagInputEvents, J3TagInputMethods];
+// @ts-expect-error J3TagInput takes an array of string tags.
+export const tagInputString: J3TagInputProps = { modelValue: "Review" };
+export const inlineEditProps: J3InlineEditProps = { label: "Name", modelValue: "Release", origin: "Workspace", required: true, maxLength: 16, lang: "en", editing: false, disabled: false, readonly: false, error: "" };
+export type InlineEditCheck = [J3InlineEditEvents, J3InlineEditMethods];
+// @ts-expect-error J3InlineEdit maxLength is a number.
+export const inlineEditMaxText: J3InlineEditProps = { maxLength: "16" };
 export const colorFieldProps: J3ColorFieldProps = { modelValue: "#f73f35", label: "Series colour", placeholder: "#rrggbb", colors: ["#f73f35", "#000000"], opacity: true, swatchesOnly: false, names: { "#f73f35": "Red" }, disabled: false, readonly: false, required: false, error: "" };
 // @ts-expect-error J3ColorField's v-model is a hex string.
 export const colorFieldNumber: J3ColorFieldProps = { modelValue: 0xff0000 };

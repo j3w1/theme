@@ -639,6 +639,64 @@ Import from `@j3w1/ui`.
 | `select` | `option: J3SelectItem` |
 | `update:open` | `open: boolean` |
 
+## J3TagInput
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `readonly string[]` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `suggestions` | `readonly string[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `name` | `string` | No | — |
+| `autocomplete` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `tags: string[]` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3InlineEdit
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `origin` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `maxLength` | `number` | No | — |
+| `lang` | `string` | No | — |
+| `error` | `string` | No | — |
+| `editing` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `autocomplete` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:editing` | `editing: boolean` |
+| `save` | `value: string` |
+| `cancel` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
 ## J3ColorField
 
 Import from `@j3w1/ui`.

@@ -43,6 +43,8 @@ import J3TimePicker, {
 import J3Range, { type J3RangeProps } from "./components/J3Range.vue";
 import J3RangeSlider, { type J3RangeSliderProps } from "./components/J3RangeSlider.vue";
 import Multiselect from "./components/J3Multiselect.vue";
+import J3TagInput, { type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps } from "./components/J3TagInput.vue";
+import J3InlineEdit, { type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps } from "./components/J3InlineEdit.vue";
 import J3ColorField, {
   type J3ColorFieldEvents,
   type J3ColorFieldMethods,
@@ -116,6 +118,8 @@ export { J3RangeSlider, type J3RangeSliderProps };
 export type { J3RangeTuple } from "./metadata/range";
 export const J3Multiselect = Multiselect as typeof Multiselect & Pick<import("vue").ComponentOptions, "props" | "emits">;
 export type { J3MultiselectEvents, J3MultiselectProps, J3MultiselectSlots } from "./metadata/multiselect";
+export { J3TagInput, type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps };
+export { J3InlineEdit, type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps };
 export { J3ColorField, type J3ColorFieldEvents, type J3ColorFieldMethods, type J3ColorFieldProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
@@ -278,6 +282,8 @@ export const components: {
   readonly J3Range: typeof J3Range;
   readonly J3RangeSlider: typeof J3RangeSlider;
   readonly J3Multiselect: typeof J3Multiselect;
+  readonly J3TagInput: typeof J3TagInput;
+  readonly J3InlineEdit: typeof J3InlineEdit;
   readonly J3ColorField: typeof J3ColorField;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
@@ -346,6 +352,8 @@ export const components: {
   J3Range,
   J3RangeSlider,
   J3Multiselect,
+  J3TagInput,
+  J3InlineEdit,
   J3ColorField,
   // C2 components (C2 coordinator).
   J3Text,
@@ -439,6 +447,8 @@ declare module "vue" {
     J3Range: typeof J3Range;
     J3RangeSlider: typeof J3RangeSlider;
     J3Multiselect: typeof J3Multiselect;
+    J3TagInput: typeof J3TagInput;
+    J3InlineEdit: typeof J3InlineEdit;
     J3ColorField: typeof J3ColorField;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;

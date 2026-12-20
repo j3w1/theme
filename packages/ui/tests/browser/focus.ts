@@ -18,6 +18,7 @@ import { J3Select } from "../../src/index";
 import { J3TimePicker } from "../../src/index";
 import { J3Range, J3RangeSlider } from "../../src/index";
 import { J3Multiselect } from "../../src/index";
+import { J3InlineEdit, J3TagInput } from "../../src/index";
 import { J3ColorField } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
@@ -99,6 +100,10 @@ createApp(() => [
   box("J3Range", h(J3Range, { label: "Preview volume", modelValue: 40 })),
   box("J3RangeSlider", h(J3RangeSlider, { label: "Reply delay", modelValue: [20, 70], unit: "s" })),
   box("J3Multiselect", h(J3Multiselect, { label: "Topics", options: ["Releases", "Guides"] })),
+  // One bound tag keeps its remove button mounted after a mouse click, like J3TextField's clear button.
+  box("J3TagInput", h(J3TagInput, { label: "Labels", modelValue: ["Review"], "onUpdate:modelValue": () => undefined })),
+  // Controlled editing: false keeps the read-mode trigger mounted during the mouse-ring check.
+  box("J3InlineEdit", h(J3InlineEdit, { label: "Name", modelValue: "Release", editing: false })),
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
   // C2 components (C2 coordinator).
