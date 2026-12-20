@@ -21,6 +21,7 @@
     width: fit-content;
     min-width: 0;
     max-width: 100%;
+    height: var(--v5-size-control-height);
     min-height: var(--v5-size-control-height);
     margin: 0;
     padding: 0;
@@ -31,7 +32,7 @@
     font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
   }
   .j3-segmented[aria-invalid="true"] { border-color: var(--color-v5-active); }
-  .j3-segmented--wrapped { flex-wrap: wrap; }
+  .j3-segmented--wrapped { height: auto; flex-wrap: wrap; }
   .j3-segmented > .j3-segmented-thumb {
     position: absolute;
     top: 0;
@@ -56,6 +57,7 @@
     gap: 0;
     box-sizing: border-box;
     min-width: 0;
+    height: 22px;
     min-height: 22px;
     margin: 0;
     padding: 0 var(--v5-size-space-8);
@@ -132,6 +134,7 @@
     font-weight: 700;
     pointer-events: none;
   }
+  .j3-segmented--wrapped > .j3-segmented-option { height: auto; }
   .j3-segmented--wrapped .j3-segmented-label,
   .j3-segmented--wrapped .j3-segmented-text {
     min-width: 0;

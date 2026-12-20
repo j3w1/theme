@@ -211,26 +211,51 @@ for (const hasTouch of [false, true]) {
           await viewport.evaluate(el => { el.parentElement.style.width = "80px"; });
           expect(await viewport.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
         }
-        if (!hasTouch && id === "long") await expect(group).toHaveClass(/j3-segmented--wrapped/);
+        const wrapped = !hasTouch && id === "long";
+        if (wrapped) await expect(group).toHaveClass(/j3-segmented--wrapped/);
         else await expect(group).not.toHaveClass(/j3-segmented--wrapped/);
-        const bounds = await group.evaluate(el => {
-          const frame = el.getBoundingClientRect();
-          const viewport = el.closest(".j3-scroll-area-viewport")?.getBoundingClientRect();
-          return [...el.querySelectorAll("button")].map(button => {
-            const box = button.getBoundingClientRect();
-            const range = document.createRange();
-            range.selectNodeContents(button.querySelector(".j3-segmented-text"));
-            const text = range.getBoundingClientRect();
-            return {
-              lineFits: box.height >= parseFloat(getComputedStyle(button).lineHeight),
-              textFits: text.top >= box.top && text.bottom <= box.bottom,
-              buttonFits: box.top >= frame.top && box.bottom <= frame.bottom,
-              frameFits: !viewport || (frame.top >= viewport.top && frame.bottom <= viewport.bottom),
-            };
+        if (wrapped) {
+          const bounds = await group.evaluate(el => {
+            const frame = el.getBoundingClientRect();
+            const viewport = el.closest(".j3-scroll-area-viewport")?.getBoundingClientRect();
+            return [...el.querySelectorAll("button")].map(button => {
+              const box = button.getBoundingClientRect();
+              const range = document.createRange();
+              range.selectNodeContents(button.querySelector(".j3-segmented-text"));
+              const text = range.getBoundingClientRect();
+              return {
+                lineFits: box.height >= parseFloat(getComputedStyle(button).lineHeight),
+                textFits: text.top >= box.top && text.bottom <= box.bottom,
+                buttonFits: box.top >= frame.top && box.bottom <= frame.bottom,
+                frameFits: !viewport || (frame.top >= viewport.top && frame.bottom <= viewport.bottom),
+              };
+            });
           });
-        });
-        expect.soft(bounds, id).toEqual(Array.from({ length: id === "long" ? 3 : 2 },
-          () => ({ lineFits: true, textFits: true, buttonFits: true, frameFits: true })));
+          expect.soft(bounds, id).toEqual(Array.from({ length: 3 },
+            () => ({ lineFits: true, textFits: true, buttonFits: true, frameFits: true })));
+        } else {
+          // A69(2): unwrapped J3Segmented stays a fixed 24 px root with 22 px nowrap options at 200 % text.
+          const bounds = await group.evaluate(el => {
+            const frame = el.getBoundingClientRect();
+            const viewport = el.closest(".j3-scroll-area-viewport")?.getBoundingClientRect();
+            return [...el.querySelectorAll("button")].map(button => {
+              const box = button.getBoundingClientRect();
+              const labelBox = button.querySelector(".j3-segmented-label").getBoundingClientRect();
+              const boxCenter = (box.top + box.bottom) / 2;
+              const labelCenter = (labelBox.top + labelBox.bottom) / 2;
+              return {
+                frameHeight: frame.height,
+                buttonHeight: box.height,
+                whiteSpace: getComputedStyle(button).whiteSpace,
+                labelCentred: Math.abs(labelCenter - boxCenter) <= 0.5,
+                buttonFits: box.top >= frame.top && box.bottom <= frame.bottom,
+                frameFits: !viewport || (frame.top >= viewport.top && frame.bottom <= viewport.bottom),
+              };
+            });
+          });
+          expect.soft(bounds, id).toEqual(Array.from({ length: id === "long" ? 3 : 2 },
+            () => ({ frameHeight: 24, buttonHeight: 22, whiteSpace: "nowrap", labelCentred: true, buttonFits: true, frameFits: true })));
+        }
       }
     });
   });
