@@ -78,6 +78,10 @@ export const focusRings = {
     { part: "A shortened file name", selector: ".j3-file-input-name > [tabindex]", ring: { offset: 2 } },
     { part: "Remove file", selector: ".j3-file-input .j3-button[aria-label]", ring: "J3Button" },
   ],
+  J3CopyButton: [
+    { part: "The copy button, icon-only or labelled", selector: "button.j3-button", ring: { offset: 2 } },
+    { part: "The value viewport when it scrolls", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
