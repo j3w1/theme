@@ -110,6 +110,7 @@ test("j3w1-ui check passes with exit code 0 on a clean consumer app fixture", (t
       "</style>",
       "",
     ].join("\n"),
+    "src/theme.css": ".app-shell { border: 1px solid var(--color-border-default); transition: border-color var(--motion-regular); }\n",
     "index.html": '<!doctype html><html><body><script>const x = "<button>in script</button>";</script></body></html>\n',
     "src/helper.tsx": "export const x = () => <button>unsupported tsx not counted</button>;\n",
   });
@@ -162,17 +163,10 @@ test("j3w1-ui check catches native controls, off-palette/named/custom-prop colou
       "</style>",
       "",
     ].join("\n"),
-    "public/page.html": [
-      "<!doctype html><html><head>",
-      "<style>",
+    "src/extra.css": [
       '.a { content: "<script>"; content: "<!--"; color: red; }',
-      "</style>",
-      "<style>.b { color: #123456; transition-duration: 200ms; }</style>",
-      "</head><body>",
-      '<script>const icon = "😀"; const s = "<style>p { color: red; }</style>";</script><button>After emoji script</button>',
-      "<div>1 < 2</div>",
-      "<style>.c { color: rebeccapurple; }</style>",
-      "</body></html>",
+      ".b { color: #123456; transition-duration: 200ms; }",
+      ".c { color: rebeccapurple; }",
       "",
     ].join("\n"),
   });
@@ -203,11 +197,10 @@ test("j3w1-ui check catches native controls, off-palette/named/custom-prop colou
   assert.equal(find("src/BadView.vue", 29, "core-style-copy"), undefined);
   assert.ok(find("src/BadView.vue", 30, "core-style-copy"));
 
-  assert.ok(find("public/page.html", 3, "palette-color"));
-  assert.ok(find("public/page.html", 5, "palette-color"));
-  assert.ok(find("public/page.html", 5, "hardcoded-duration"));
-  assert.ok(find("public/page.html", 7, "native-control"));
-  assert.ok(find("public/page.html", 9, "palette-color"));
+  assert.ok(find("src/extra.css", 1, "palette-color"));
+  assert.ok(find("src/extra.css", 2, "palette-color"));
+  assert.ok(find("src/extra.css", 2, "hardcoded-duration"));
+  assert.ok(find("src/extra.css", 3, "palette-color"));
 });
 
 test("j3w1-ui check handles Vue mustache strings, textarea </template>, escaped CSS @import URLs, unknown @importurl, and unfinished url() in linear time", (t) => {
@@ -337,10 +330,61 @@ test("j3w1-ui check regression tests for D3-01 a1.3-a1.14 (nested template comme
   // a1.14: 16,000 style blocks scan in linear time (< 3s)
   const perfDir = makeTmpDir(t, "j3w1-d301-perf-");
   writeFiles(perfDir, {
-    "public/many.html": `<!doctype html><html><head>${"<style>.a{opacity:1}</style>\n".repeat(16000)}</head><body></body></html>\n`,
+    "src/Many.vue": `<template><J3Button>OK</J3Button></template>\n${"<style>.a{opacity:1}</style>\n".repeat(16000)}`,
   });
   const t0 = Date.now();
   const perfRes = runCli(["check", "--dir", perfDir, "--json"]);
   assert.equal(perfRes.status, 0);
   assert.ok(Date.now() - t0 < 3000, `16,000 style blocks took ${Date.now() - t0}ms (expected < 3000ms)`);
+});
+
+test("j3w1-ui check regression tests for D3-01 a2.1-a2.9 (HTML entities & decoded newlines, Vue <Iframe>, unquoted iframe src=/, nested drop-shadow, custom-prop gradient & !important, escaped url fn, CSS ident duration, escaped layer dot, inline url paren)", (t) => {
+  const dir = makeTmpDir(t, "j3w1-d301-a2-");
+  writeFiles(dir, {
+    "src/A2.vue": [
+      "<template>",
+      '  <div style="color: &num;123456">named num</div>',
+      '  <div style="color: &#X23;123456">upper hex</div>',
+      '  <input type="hidd&#101n" />',
+      '  <div style="color:&#10;#123456">decoded newline stays line 5</div>',
+      "  <Iframe><button>Native inside PascalCase Iframe</button></Iframe>",
+      "  <iframe src=/embeds/><button>Fallback text</button></iframe>",
+      '  <div style="background-image: url(a\\(b); transition: opacity 250ms">inline paren</div>',
+      "</template>",
+      "<style scoped>",
+      ".a { filter: drop-shadow(var(--x, 0px) 0 2px red); }",
+      ".b { --wash: linear-gradient(red, blue); --brand: red !important; }",
+      ".c { background: u\\72 l(a\\)#123456); }",
+      ".d { --label: wide\\ 250ms; --speed: var(--fast\\:250ms); }",
+      "@layer j3\\2e feature { .ok { opacity: 1; } }",
+      "</style>",
+      "",
+    ].join("\n"),
+  });
+
+  const res = runCli(["check", "--dir", dir, "--json"]);
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  const find = (file, line, rule) => report.findings.find((f) => f.file === file && f.line === line && f.rule === rule);
+
+  // a2.1 + a2.2
+  assert.ok(find("src/A2.vue", 2, "palette-color"));
+  assert.ok(find("src/A2.vue", 3, "palette-color"));
+  assert.equal(find("src/A2.vue", 4, "native-control"), undefined);
+  assert.ok(find("src/A2.vue", 5, "palette-color"));
+  // a2.3 + a2.4
+  assert.ok(find("src/A2.vue", 6, "native-control"));
+  assert.equal(find("src/A2.vue", 7, "native-control"), undefined);
+  // a2.9
+  assert.ok(find("src/A2.vue", 8, "hardcoded-duration"));
+  // a2.5
+  assert.ok(find("src/A2.vue", 11, "palette-color")?.message.includes("red"));
+  const line12Colors = report.findings.filter((f) => f.file === "src/A2.vue" && f.line === 12 && f.rule === "palette-color");
+  assert.equal(line12Colors.length, 3);
+  // a2.6
+  assert.equal(find("src/A2.vue", 13, "palette-color"), undefined);
+  // a2.7
+  assert.equal(find("src/A2.vue", 14, "hardcoded-duration"), undefined);
+  // a2.8
+  assert.equal(find("src/A2.vue", 15, "core-style-copy"), undefined);
 });

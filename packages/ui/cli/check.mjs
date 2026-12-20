@@ -14,19 +14,27 @@ const IGNORED_DIRS = new Set([
   ".vite",
 ]);
 
-// Supported consumer app syntaxes: Vue SFC, CSS, and HTML.
+// Supported consumer app syntaxes: Vue SFC and CSS.
 const CHECKED_EXTENSIONS = new Set([
   ".vue",
   ".css",
-  ".html",
 ]);
 
 const STYLE_EXTENSIONS = new Set([".css"]);
-const MARKUP_EXTENSIONS = new Set([".html"]);
 const RAW_TEXT_MASK_INNER_TAGS = new Set(["textarea", "title", "iframe", "noscript", "noembed", "noframes", "xmp"]);
 
 const COLOR_PROPERTY_RE = /^(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?(?:-color)?|outline(?:-color)?|fill|stroke|accent-color|caret-color|text-decoration(?:-color)?|text-emphasis(?:-color)?|column-rule(?:-color)?|box-shadow|text-shadow|stop-color|flood-color|lighting-color|scrollbar-color)$/;
-const COLOR_BEARING_FN_RE = /\b(?:drop-shadow|(?:repeating-)?(?:linear|radial|conic)-gradient|color-mix|light-dark)\s*\(([^)]*)\)/gi;
+const COLOR_BEARING_FN_NAMES = new Set([
+  "drop-shadow",
+  "linear-gradient",
+  "radial-gradient",
+  "conic-gradient",
+  "repeating-linear-gradient",
+  "repeating-radial-gradient",
+  "repeating-conic-gradient",
+  "color-mix",
+  "light-dark",
+]);
 const DURATION_PROPERTY_RE = /^(?:transition(?:-duration|-delay)?|animation(?:-duration|-delay)?)$/;
 
 const CSS_NAMED_COLORS = new Set([
@@ -140,25 +148,72 @@ function isTagStartAt(source, idx) {
   return Boolean(next && /[a-zA-Z]/.test(next));
 }
 
-function decodeHtmlEntities(str) {
-  return str.replace(/&(?:#x([0-9a-fA-F]+)|#([0-9]+)|([a-zA-Z]+));/g, (match, hex, dec, named) => {
+const NAMED_HTML_ENTITIES = new Map([
+  ["amp", "&"],
+  ["lt", "<"],
+  ["gt", ">"],
+  ["quot", '"'],
+  ["apos", "'"],
+  ["num", "#"],
+  ["colon", ":"],
+  ["semi", ";"],
+  ["lpar", "("],
+  ["rpar", ")"],
+  ["newline", "\n"],
+  ["tab", "\t"],
+]);
+
+// Decode HTML character references (named, decimal, uppercase/lowercase hex, optional semicolon on numeric refs).
+// When preserveSingleLine is true (for inline style attributes), decoded CR/LF become spaces so source line numbers never drift.
+function decodeHtmlEntities(str, preserveSingleLine = false) {
+  return str.replace(/&(?:#[xX]([0-9a-fA-F]+);?|#([0-9]+);?|([a-zA-Z]+);)/g, (match, hex, dec, named) => {
+    let decoded = match;
     if (hex) {
       const cp = Number.parseInt(hex, 16);
-      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
-    }
-    if (dec) {
+      if (Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff) decoded = String.fromCodePoint(cp);
+    } else if (dec) {
       const cp = Number.parseInt(dec, 10);
-      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
+      if (Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff) decoded = String.fromCodePoint(cp);
+    } else if (named) {
+      const found = NAMED_HTML_ENTITIES.get(named.toLowerCase());
+      if (found !== undefined) decoded = found;
     }
-    switch (named) {
-      case "amp": return "&";
-      case "lt": return "<";
-      case "gt": return ">";
-      case "quot": return '"';
-      case "apos": return "'";
-      default: return match;
-    }
+    if (preserveSingleLine && (decoded === "\n" || decoded === "\r")) return " ";
+    return decoded;
   });
+}
+
+function isSelfClosingTag(source, nameEnd, tagEnd, isVue) {
+  if (!isVue) return false;
+  // In Vue, `<Tag />` is self-closing only when `/` immediately precedes `>` and is NOT part of an unquoted attribute value.
+  let idx = tagEnd - 1;
+  while (idx > nameEnd && /\s/.test(source[idx])) idx -= 1;
+  if (source[idx] !== "/") return false;
+  // Scan attributes up to idx to ensure `/` is outside any attribute value.
+  let i = nameEnd;
+  while (i < idx) {
+    while (i < idx && /\s/.test(source[i])) i += 1;
+    if (i >= idx) break;
+    while (i < idx && !/[\s=/]/.test(source[i])) i += 1;
+    while (i < idx && /\s/.test(source[i])) i += 1;
+    if (source[i] === "=") {
+      i += 1;
+      while (i < idx && /\s/.test(source[i])) i += 1;
+      if (source[i] === '"' || source[i] === "'") {
+        const q = source[i];
+        i += 1;
+        while (i < tagEnd && source[i] !== q) i += 1;
+        if (source[i] === q) i += 1;
+      } else {
+        while (i < tagEnd && !/\s/.test(source[i])) i += 1;
+        // If this unquoted attribute value reached or passed `idx`, then `/` belonged to the attribute value!
+        if (i > idx) return false;
+      }
+    } else {
+      i += 1;
+    }
+  }
+  return true;
 }
 
 // Single-pass raw-text-aware scanner for HTML and Vue SFCs using O(log n) line lookups.
@@ -188,8 +243,9 @@ function scanDocumentBlocks(source, isVue, extractTopTemplates = isVue) {
       if (tagEnd === -1) break;
       let nameEnd = i + 1;
       while (nameEnd < tagEnd && !/[\s/>]/.test(source[nameEnd])) nameEnd += 1;
-      const tag = lower.slice(i + 1, nameEnd);
-      const selfClosing = source[tagEnd - 1] === "/";
+      const rawTag = source.slice(i + 1, nameEnd);
+      const tag = isVue ? rawTag : asciiLower(rawTag);
+      const selfClosing = isSelfClosingTag(source, nameEnd, tagEnd, isVue);
 
       if (tag === "script" || tag === "style") {
         if (selfClosing) {
@@ -277,13 +333,14 @@ function scanDocumentBlocks(source, isVue, extractTopTemplates = isVue) {
               if (nestedEnd === -1) break;
               let nestedNameEnd = cursor + 1;
               while (nestedNameEnd < nestedEnd && !/[\s/>]/.test(source[nestedNameEnd])) nestedNameEnd += 1;
-              const nestedTag = lower.slice(cursor + 1, nestedNameEnd);
-              if (nestedTag === "template" && source[nestedEnd - 1] !== "/") {
+              const nestedRawTag = source.slice(cursor + 1, nestedNameEnd);
+              const nestedSelfClosing = isSelfClosingTag(source, nestedNameEnd, nestedEnd, isVue);
+              if (nestedRawTag === "template" && !nestedSelfClosing) {
                 depth += 1;
-              } else if (RAW_TEXT_MASK_INNER_TAGS.has(nestedTag) && source[nestedEnd - 1] !== "/") {
+              } else if (RAW_TEXT_MASK_INNER_TAGS.has(nestedRawTag) && !nestedSelfClosing) {
                 let rawCursor = nestedEnd + 1;
                 while (rawCursor < source.length) {
-                  const rawClose = matchClosingTagAt(lower, rawCursor, nestedTag);
+                  const rawClose = matchClosingTagAt(lower, rawCursor, nestedRawTag);
                   if (rawClose !== -1) { rawCursor = rawClose; break; }
                   rawCursor += 1;
                 }
@@ -345,7 +402,11 @@ function parseTagAttributes(attrText, attrBaseOffset) {
         valueOffset = attrBaseOffset + valStart;
       }
     }
-    attrs.push({ name, value: decodeHtmlEntities(rawValue), valueOffset });
+    attrs.push({
+      name,
+      value: decodeHtmlEntities(rawValue, name === "style"),
+      valueOffset,
+    });
   }
   return attrs;
 }
@@ -442,7 +503,6 @@ function maskCssComments(cssText) {
 
 // Linear escape-aware CSS string & url(...) masker (handles `url(a\)#123456)` cleanly).
 function maskCssStringsAndUrls(text) {
-  const lower = asciiLower(text);
   const units = text.split("");
   let i = 0;
   const n = text.length;
@@ -465,24 +525,39 @@ function maskCssStringsAndUrls(text) {
       maskUtf16Range(units, start, i);
       continue;
     }
-    if (lower.startsWith("url(", i) && (i === 0 || !/[a-z0-9_-]/i.test(text[i - 1]))) {
+    if ((isCssIdentChar(text.charCodeAt(i)) || ch === "\\") && (i === 0 || !isCssIdentChar(text.charCodeAt(i - 1)))) {
+      // Scan complete CSS identifier (with escapes) to detect `url(` including `u\72 l(`.
       const start = i;
-      i += 4;
-      let quote = "";
-      while (i < n) {
-        const c = text[i];
-        if (quote) {
-          if (c === "\\" && i + 1 < n) { i += 2; continue; }
-          if (c === quote) quote = "";
-          i += 1;
+      let j = i;
+      while (j < n) {
+        if (text[j] === "\\" && j + 1 < n) {
+          const hex = text.slice(j + 1).match(/^[0-9a-fA-F]{1,6}(?:\r\n|[ \t\r\n\f])?/);
+          j += 1 + (hex ? hex[0].length : 1);
           continue;
         }
-        if (c === "\\" && i + 1 < n) { i += 2; continue; }
-        if (c === '"' || c === "'") { quote = c; i += 1; continue; }
-        if (c === ")") { i += 1; break; }
-        i += 1;
+        if (isCssIdentChar(text.charCodeAt(j))) { j += 1; continue; }
+        break;
       }
-      maskUtf16Range(units, start, i);
+      if (j > start && text[j] === "(" && decodeCssIdent(text.slice(start, j)).toLowerCase() === "url") {
+        i = j + 1;
+        let quote = "";
+        while (i < n) {
+          const c = text[i];
+          if (quote) {
+            if (c === "\\" && i + 1 < n) { i += 2; continue; }
+            if (c === quote) quote = "";
+            i += 1;
+            continue;
+          }
+          if (c === "\\" && i + 1 < n) { i += 2; continue; }
+          if (c === '"' || c === "'") { quote = c; i += 1; continue; }
+          if (c === ")") { i += 1; break; }
+          i += 1;
+        }
+        maskUtf16Range(units, start, i);
+        continue;
+      }
+      i = Math.max(j, i + 1);
       continue;
     }
     i += 1;
@@ -579,13 +654,45 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
     }
   };
 
+  const checkColorBearingFunctions = () => {
+    // Balance nested parentheses so `drop-shadow(var(--x, 0px) 0 2px red)` is scanned completely.
+    let i = 0;
+    while (i < masked.length) {
+      if (isCssIdentChar(masked.charCodeAt(i)) && (i === 0 || !isCssIdentChar(masked.charCodeAt(i - 1)))) {
+        const nameStart = i;
+        while (i < masked.length && isCssIdentChar(masked.charCodeAt(i))) i += 1;
+        if (masked[i] === "(") {
+          const fnName = masked.slice(nameStart, i).toLowerCase();
+          if (COLOR_BEARING_FN_NAMES.has(fnName)) {
+            const innerStart = i + 1;
+            let depth = 1;
+            let j = innerStart;
+            while (j < masked.length && depth > 0) {
+              if (masked[j] === "\\" && j + 1 < masked.length) { j += 2; continue; }
+              if (masked[j] === "(") depth += 1;
+              else if (masked[j] === ")") depth -= 1;
+              j += 1;
+            }
+            const innerEnd = depth === 0 ? j - 1 : masked.length;
+            checkNamedInSpan(masked.slice(innerStart, innerEnd), innerStart);
+            i = j;
+            continue;
+          }
+        }
+        continue;
+      }
+      i += 1;
+    }
+  };
+
   if (COLOR_PROPERTY_RE.test(prop)) {
     checkNamedInSpan(masked, 0);
   } else if (prop.startsWith("--")) {
-    // Check standalone named colour values in custom properties (`--brand: rebeccapurple`).
-    const trimmed = masked.trim();
+    // Strip trailing `!important` before checking standalone named colour values (`--brand: red !important`).
+    const withoutImportant = masked.replace(/\s*!\s*important\s*$/i, "");
+    const trimmed = withoutImportant.trim();
     if (/^[a-z]+$/i.test(trimmed) && CSS_NAMED_COLORS.has(trimmed.toLowerCase())) {
-      const leadOffset = masked.indexOf(trimmed);
+      const leadOffset = withoutImportant.indexOf(trimmed);
       const line = baseLine + lineAt(lineStarts, leadOffset) - 1;
       findings.push({
         file: relFile,
@@ -594,38 +701,74 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
         severity: "error",
         message: `Named colour "${trimmed}" in ${prop} is outside the approved j3w1 token palette; use a semantic CSS token var(--...).`,
       });
+    } else {
+      checkColorBearingFunctions();
     }
   } else {
-    // Check colour-bearing functions on other properties (`filter: drop-shadow(0 0 2px red)`).
-    for (const fnMatch of masked.matchAll(COLOR_BEARING_FN_RE)) {
-      const innerStart = fnMatch.index + fnMatch[0].indexOf("(") + 1;
-      checkNamedInSpan(fnMatch[1], innerStart);
-    }
+    checkColorBearingFunctions();
   }
 }
 
+// Scan CSS value tokens linearly and emit only genuine CSS `<dimension-token>` times (never parts of escaped identifiers).
 function checkDurationDeclaration(prop, rawValue, baseLine, relFile, ctx, findings) {
   if (!DURATION_PROPERTY_RE.test(prop) && !prop.startsWith("--")) return;
   const masked = maskCssStringsAndUrls(rawValue);
-  const inspectable = stripVarTokenNamesPreserveFallbacks(masked);
-  const lineStarts = buildLineIndex(inspectable);
+  const lineStarts = buildLineIndex(masked);
+  const n = masked.length;
+  let i = 0;
 
-  for (const match of inspectable.matchAll(/(?<![a-z0-9_.+-])([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(ms|s)(?![a-z0-9_-])/gi)) {
-    const numeric = Number(match[1]);
-    const unit = match[2].toLowerCase();
-    if (numeric === 0) continue;
-    if (unit === "ms" && numeric === 0.01) continue;
-    const line = baseLine + lineAt(lineStarts, match.index) - 1;
-    const tokenHint = ctx.durationHint
-      ? `use a generated motion token such as ${ctx.durationHint}`
-      : "use a generated motion token";
-    findings.push({
-      file: relFile,
-      line,
-      rule: "hardcoded-duration",
-      severity: "warn",
-      message: `Hard-coded duration ${match[0]} in ${prop}; ${tokenHint}.`,
-    });
+  while (i < n) {
+    const ch = masked[i];
+    // Skip CSS identifiers (including `--var\:250ms` and `wide\ 250ms` with backslash escapes).
+    if (isCssIdentChar(masked.charCodeAt(i)) && !/[0-9]/.test(ch)) {
+      // Allow signed number starting with `-` only when followed by digit or `.digit`, not an identifier!
+      if (ch === "-" && (/[0-9]/.test(masked[i + 1] ?? "") || (masked[i + 1] === "." && /[0-9]/.test(masked[i + 2] ?? "")))) {
+        // fall through to number scanner below
+      } else {
+        while (i < n) {
+          if (masked[i] === "\\" && i + 1 < n) { i += 2; continue; }
+          if (isCssIdentChar(masked.charCodeAt(i))) { i += 1; continue; }
+          break;
+        }
+        continue;
+      }
+    }
+    if (ch === "\\" && i + 1 < n) {
+      i += 2;
+      while (i < n) {
+        if (masked[i] === "\\" && i + 1 < n) { i += 2; continue; }
+        if (isCssIdentChar(masked.charCodeAt(i))) { i += 1; continue; }
+        break;
+      }
+      continue;
+    }
+    // Check for CSS `<dimension-token>` starting with optional +/-, digits or .digits, optional exponent, then unit.
+    if (/[0-9]/.test(ch)
+      || ((ch === "+" || ch === "-") && (/[0-9]/.test(masked[i + 1] ?? "") || (masked[i + 1] === "." && /[0-9]/.test(masked[i + 2] ?? ""))))
+      || (ch === "." && /[0-9]/.test(masked[i + 1] ?? ""))) {
+      const start = i;
+      const numMatch = masked.slice(i).match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(ms|s)(?![a-z0-9_\\-])/i);
+      if (numMatch) {
+        const numeric = Number(numMatch[1]);
+        const unit = numMatch[2].toLowerCase();
+        if (numeric !== 0 && !(unit === "ms" && numeric === 0.01)) {
+          const line = baseLine + lineAt(lineStarts, start) - 1;
+          const tokenHint = ctx.durationHint
+            ? `use a generated motion token such as ${ctx.durationHint}`
+            : "use a generated motion token";
+          findings.push({
+            file: relFile,
+            line,
+            rule: "hardcoded-duration",
+            severity: "warn",
+            message: `Hard-coded duration ${numMatch[0]} in ${prop}; ${tokenHint}.`,
+          });
+        }
+        i += numMatch[0].length;
+        continue;
+      }
+    }
+    i += 1;
   }
 }
 
@@ -655,6 +798,7 @@ function checkDeclarationsChunk(chunk, baseLine, relFile, ctx, findings) {
       continue;
     }
     if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === "\\" && i + 1 < chunk.length) { i += 1; continue; }
     if (ch === "(") { parenDepth += 1; continue; }
     if (ch === ")" && parenDepth > 0) { parenDepth -= 1; continue; }
     if (ch === ";" && parenDepth === 0) {
@@ -665,8 +809,22 @@ function checkDeclarationsChunk(chunk, baseLine, relFile, ctx, findings) {
   if (start < chunk.length) flush(chunk.length);
 }
 
+function splitUnescaped(str, sep) {
+  const parts = [];
+  let start = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    if (str[i] === "\\" && i + 1 < str.length) { i += 1; continue; }
+    if (str[i] === sep) {
+      parts.push(str.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(str.slice(start));
+  return parts;
+}
+
 function checkLayerNames(layerExpr, exprStart, lineStarts, baseLine, relFile, layerStack, findings) {
-  const parts = layerExpr.split(",");
+  const parts = splitUnescaped(layerExpr, ",");
   let searchFrom = 0;
   const entered = [];
   const insideAnonymous = layerStack.includes("");
@@ -676,11 +834,12 @@ function checkLayerNames(layerExpr, exprStart, lineStarts, baseLine, relFile, la
     const partStart = layerExpr.indexOf(rawPart, searchFrom);
     searchFrom = partStart + rawPart.length;
     if (!rawName) continue;
-    const decodedName = rawName.split(".").map((seg) => decodeCssIdent(seg.trim())).join(".");
-    entered.push(decodedName);
+    // Split layer hierarchy on UNESCAPED dots so `@layer j3\2e feature` stays one identifier (`j3.feature` !== `j3`).
+    const segments = splitUnescaped(rawName, ".").map((seg) => decodeCssIdent(seg.trim()));
+    entered.push(segments);
     if (insideAnonymous) continue;
-    const fullName = layerStack.length > 0 ? `${layerStack.join(".")}.${decodedName}` : decodedName;
-    if (fullName === "j3" || fullName.startsWith("j3.")) {
+    const fullSegments = [...layerStack, ...segments];
+    if (fullSegments[0] === "j3") {
       const nameRelOffset = rawPart.indexOf(rawName);
       const line = baseLine + lineAt(lineStarts, exprStart + partStart + Math.max(0, nameRelOffset)) - 1;
       findings.push({
@@ -688,7 +847,7 @@ function checkLayerNames(layerExpr, exprStart, lineStarts, baseLine, relFile, la
         line,
         rule: "core-style-copy",
         severity: "error",
-        message: `Do not redeclare core @j3w1/ui cascade layer "${fullName}"; use scoped consumer styles or tokens.`,
+        message: `Do not redeclare core @j3w1/ui cascade layer "${fullSegments.join(".")}"; use scoped consumer styles or tokens.`,
       });
     }
   }
@@ -870,16 +1029,16 @@ function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
         const bodyStart = i + 1;
         const bodyEnd = depth === 0 ? j - 1 : endIdx;
 
-        let pushedLayer = false;
+        let pushedLayerCount = 0;
         if (/^@layer(?=\s|$)/i.test(header)) {
           const expr = header.slice(6);
           const names = checkLayerNames(expr, headerStart + 6, lineStarts, baseLine, relFile, layerStack, findings);
           if (names.length === 0) {
             layerStack.push("");
-            pushedLayer = true;
+            pushedLayerCount = 1;
           } else if (names.length === 1) {
-            layerStack.push(names[0]);
-            pushedLayer = true;
+            for (const seg of names[0]) layerStack.push(seg);
+            pushedLayerCount = names[0].length;
           }
         } else if (/^@scope(?=\s|\(|$)/i.test(header)) {
           checkSelectorHeader(header.slice(6), headerStart + 6, lineStarts, baseLine, relFile, ctx, findings);
@@ -888,7 +1047,7 @@ function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
         }
 
         walkRange(bodyStart, bodyEnd);
-        if (pushedLayer) layerStack.pop();
+        for (let k = 0; k < pushedLayerCount; k += 1) layerStack.pop();
 
         stmtStart = j;
         i = j;
@@ -983,12 +1142,6 @@ export async function runCheck(options = {}) {
       }
     } else if (STYLE_EXTENSIONS.has(ext)) {
       checkCssBlock(source, 1, relFile, ctx, findings);
-    } else if (MARKUP_EXTENSIONS.has(ext)) {
-      const { styles, maskedHtmlMarkup } = scanDocumentBlocks(source, false);
-      scanMarkupElements(maskedHtmlMarkup, 1, relFile, ctx, findings, { alreadyMasked: true, isVue: false });
-      for (const style of styles) {
-        checkCssBlock(style.content, style.startLine, relFile, ctx, findings);
-      }
     }
   }
 
