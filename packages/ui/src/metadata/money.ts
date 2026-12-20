@@ -56,7 +56,7 @@ export interface J3MoneyProps {
   disabled?: boolean;
   /** Compatibility flag; movements always show a sign before the symbol. */
   signed?: boolean;
-  /** Compatibility flag; amount changes flash for 600 ms unless disabled or reduced motion is active. */
+  /** Compatibility flag; amount changes hold a 22 % tint for 600 ms and then ease out over 600 ms once the flash class clears unless masked, disabled, non-finite, or reduced motion is active. */
   flash?: boolean;
   /** Hero-size change pill rendered beneath the figure when unmasked. */
   change?: J3MoneyChange;
@@ -110,13 +110,13 @@ export const moneyMetadata = {
 } satisfies ComponentMetadata<J3MoneyProps, Record<never, never>, Record<never, never>>;
 
 export interface J3CurrencyCoinProps {
-  /** The front currency code (e.g. "USD"). */
+  /** The front currency code (e.g. "USD"); falls back to "USD" only when empty or omitted, while unknown or short codes are uppercased and sliced up to 3 characters (e.g. "XTS" -> "XTS", "a" -> "A"). */
   code?: string;
   /** Optional second currency code rendered behind the front coin for an FX pair. */
   quote?: string;
-  /** Circle diameter in pixels, clamped to 16..48. */
+  /** Circle diameter in pixels, clamped to 16..48 (finite negatives clamp to 16; omitted, 0, or non-finite fall back to 24). */
   size?: number;
-  /** Show the three-letter code on a single known coin; pairs prefer symbols while unknown codes always show three letters. */
+  /** Show up to 3 uppercase characters of the code on a single known coin; pairs prefer symbols while unknown codes always show up to 3 uppercase characters (e.g. "XTS" -> "XTS", "a" -> "A"). */
   showCode?: boolean;
   selectable?: J3Selectable;
 }
@@ -166,11 +166,12 @@ export const DEFAULT_CURRENCY_COIN: CurrencyCoinMeta = {
   variant: "default",
 };
 
-/** Clamps a currency coin diameter to 16..48 px, falling back to 24 px when zero or non-finite. */
+/** Clamps a currency coin diameter to 16..48 px (finite negatives clamp to 16 px; omitted, 0, or non-finite fall back to 24 px). */
 export function clampCoinSize(size: number | undefined): number {
+  if (size === undefined || size === null) return 24;
   const n = Number(size);
-  const resolved = Number.isFinite(n) && n > 0 ? n : 24;
-  return Math.max(16, Math.min(48, resolved));
+  if (!Number.isFinite(n) || n === 0) return 24;
+  return Math.max(16, Math.min(48, n));
 }
 
 /** Pixel font size for a coin label so 1-, 2- and 3-character marks never clip inside the circle. */

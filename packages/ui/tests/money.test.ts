@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -8,21 +8,21 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import UI, { J3CurrencyCoin, J3Money, J3Provider } from "../src/index";
 import {
   changeArrow, changePill, finIcon, formatMoneyParts, J3_PRIVACY_KEY, miniSparkline, moneyFill, movement, numberText,
-  solSymbol, usePrivacyMode,
+  resetPrivacyMode, solSymbol, usePrivacyMode,
 } from "../src/primitives/money";
 
 const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
 
 beforeEach(() => {
-  usePrivacyMode().set(false);
   try { sessionStorage.removeItem("j3-privacy"); } catch {}
+  resetPrivacyMode();
 });
 
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  usePrivacyMode().set(false);
   try { sessionStorage.removeItem("j3-privacy"); } catch {}
+  resetPrivacyMode();
   document.body.innerHTML = "";
 });
 
@@ -88,9 +88,10 @@ it("J3Money renders all four inventory states: inflow, outflow, zero/neutral, an
   expect(inflow.attributes("data-j3-cmp")).toBe("J3Money");
   expect(inflow.attributes("data-money")).toBe("in");
   expect(inflow.attributes("data-size")).toBe("list");
-  expect(inflow.attributes("aria-label")).toBe("plus 1,240.00 US dollars");
+  expect(inflow.attributes("aria-label")).toBeUndefined();
+  expect(inflow.find(".j3-money-sr").text()).toBe("plus 1,240.00 US dollars");
   expect(inflow.attributes("data-j3-selectable")).toBe("true");
-  expect(inflow.text()).toBe("+$1,240.00");
+  expect(inflow.find(".j3-money-num").text()).toBe("+$1,240.00");
   expect(inflow.find(".j3-money-sign").text()).toBe("+");
   expect(inflow.find(".j3-money-sym").text()).toBe("$");
   expect(inflow.find(".j3-money-int").text()).toBe("1,240");
@@ -98,20 +99,23 @@ it("J3Money renders all four inventory states: inflow, outflow, zero/neutral, an
 
   const outflow = mount(J3Money, { props: { amount: -318.5, signed: true } });
   expect(outflow.attributes("data-money")).toBe("out");
-  expect(outflow.attributes("aria-label")).toBe("minus 318.50 US dollars");
-  expect(outflow.text()).toBe("−$318.50");
+  expect(outflow.attributes("aria-label")).toBeUndefined();
+  expect(outflow.find(".j3-money-sr").text()).toBe("minus 318.50 US dollars");
+  expect(outflow.find(".j3-money-num").text()).toBe("−$318.50");
 
   const zero = mount(J3Money, { props: { amount: 0, signed: true } });
   expect(zero.attributes("data-money")).toBe("neutral");
-  expect(zero.attributes("aria-label")).toBe("0.00 US dollars");
+  expect(zero.attributes("aria-label")).toBeUndefined();
+  expect(zero.find(".j3-money-sr").text()).toBe("0.00 US dollars");
   expect(zero.find(".j3-money-sign").exists()).toBe(false);
-  expect(zero.text()).toBe("$0.00");
+  expect(zero.find(".j3-money-num").text()).toBe("$0.00");
 
   const disabled = mount(J3Money, { props: { amount: 120, disabled: true, signed: true } });
   expect(disabled.attributes("data-money")).toBe("note");
   expect(disabled.attributes("aria-disabled")).toBe("true");
-  expect(disabled.attributes("aria-label")).toBe("plus 120.00 US dollars");
-  expect(disabled.text()).toBe("+$120.00");
+  expect(disabled.attributes("aria-label")).toBeUndefined();
+  expect(disabled.find(".j3-money-sr").text()).toBe("plus 120.00 US dollars");
+  expect(disabled.find(".j3-money-num").text()).toBe("+$120.00");
 });
 
 it("J3Money supports all four sizes, categories, tint, code chip, note suffix, and fallback defaults", () => {
@@ -141,7 +145,7 @@ it("J3Money supports all four sizes, categories, tint, code chip, note suffix, a
 
   // Omitted amount renders neutral $0.00.
   const empty = mount(J3Money);
-  expect(empty.text()).toBe("$0.00");
+  expect(empty.find(".j3-money-num").text()).toBe("$0.00");
   expect(empty.attributes("data-money")).toBe("neutral");
 });
 
@@ -160,11 +164,13 @@ it("J3Money hero renders change pill (unsigned with arrow) and sparkline, and hi
   const pill = hero.find(".j3-change-pill");
   expect(pill.exists()).toBe(true);
   expect(pill.classes()).toContain("j3-change-pill--in");
-  expect(pill.attributes("aria-label")).toBe("Up ¥1,240.00 (2.40%)");
+  expect(pill.attributes("aria-label")).toBeUndefined();
+  expect(pill.find(".j3-money-sr").element.textContent).toBe("Up ");
+  expect(pill.text()).toBe("Up ¥1,240.00 (2.40%)");
   expect(pill.find(".j3-change-arrow--in").exists()).toBe(true);
   // Rulebook §20: changes carry arrow + unsigned figures, never arrow and sign together.
-  expect(pill.text()).toBe("¥1,240.00 (2.40%)");
-  expect(pill.text()).not.toMatch(/[+−-]/);
+  expect(pill.find(".j3-change-pill-text").text()).toBe("¥1,240.00 (2.40%)");
+  expect(pill.find(".j3-change-pill-text").text()).not.toMatch(/[+−-]/);
   expect(hero.find("svg.j3-mini-spark.j3-mini-spark--in").exists()).toBe(true);
 
   const maskedHero = mount(J3Money, {
@@ -175,7 +181,8 @@ it("J3Money hero renders change pill (unsigned with arrow) and sparkline, and hi
     },
   });
   expect(maskedHero.find(".j3-change-pill").exists()).toBe(false);
-  expect(maskedHero.find(".j3-money").attributes("aria-label")).toBe("masked amount");
+  expect(maskedHero.find(".j3-money").attributes("aria-label")).toBeUndefined();
+  expect(maskedHero.find(".j3-money-sr").text()).toBe("masked amount");
   expect(maskedHero.find(".j3-money-mask").text()).toBe("••••");
   expect(maskedHero.find(".j3-money-num").attributes("aria-hidden")).toBe("true");
   expect(maskedHero.find("svg.j3-mini-spark.j3-mini-spark--out").exists()).toBe(true);
@@ -184,7 +191,8 @@ it("J3Money hero renders change pill (unsigned with arrow) and sparkline, and hi
 it("J3Money honours masked prop, injected privacy ref, and usePrivacyMode session toggle", async () => {
   const direct = mount(J3Money, { props: { amount: 1240, masked: true } });
   expect(direct.attributes("data-money")).toBe("neutral");
-  expect(direct.attributes("aria-label")).toBe("masked amount");
+  expect(direct.attributes("aria-label")).toBeUndefined();
+  expect(direct.find(".j3-money-sr").text()).toBe("masked amount");
   expect(direct.find(".j3-money-val").classes()).toContain("j3-money-val--masked");
   expect(direct.find(".j3-money-mask").text()).toBe("••••");
 
@@ -195,7 +203,7 @@ it("J3Money honours masked prop, injected privacy ref, and usePrivacyMode sessio
   privacy.toggle();
   await nextTick();
   expect(session.attributes("data-money")).toBe("neutral");
-  expect(session.attributes("aria-label")).toBe("masked amount");
+  expect(session.find(".j3-money-sr").text()).toBe("masked amount");
   privacy.set(false);
   await nextTick();
   expect(session.attributes("data-money")).toBe("in");
@@ -206,10 +214,10 @@ it("J3Money honours masked prop, injected privacy ref, and usePrivacyMode sessio
     props: { amount: 500 },
     global: { provide: { [J3_PRIVACY_KEY as symbol]: injected } },
   });
-  expect(scoped.attributes("aria-label")).toBe("masked amount");
+  expect(scoped.find(".j3-money-sr").text()).toBe("masked amount");
   injected.value = false;
   await nextTick();
-  expect(scoped.attributes("aria-label")).toBe("plus 500.00 US dollars");
+  expect(scoped.find(".j3-money-sr").text()).toBe("plus 500.00 US dollars");
 });
 
 it("J3Money flashes for 600 ms on amount change, clears on unmount, and skips under reduced motion", async () => {
@@ -255,9 +263,11 @@ it("shared finance helpers changeArrow, changePill, miniSparkline, finIcon rende
   expect(flat.classes()).toEqual(["j3-change-arrow", "j3-change-arrow--flat"]);
   expect(flat.find("svg rect").exists()).toBe(true);
 
-  const pillDown = mount({ render: () => changePill({ pct: -0.45 }) });
-  expect(pillDown.attributes("aria-label")).toBe("Down 0.45%");
-  expect(pillDown.text()).toBe("0.45%");
+  const pillDown = mount({ render: () => changePill({ pct: -0.45 })! });
+  expect(pillDown.attributes("aria-label")).toBeUndefined();
+  expect(pillDown.find(".j3-money-sr").element.textContent).toBe("Down ");
+  expect(pillDown.text()).toBe("Down 0.45%");
+  expect(pillDown.find(".j3-change-pill-text").text()).toBe("0.45%");
 
   expect(miniSparkline([10])).toBeNull();
   const spark = mount({ render: () => miniSparkline([10, 12, 15])! });
@@ -355,4 +365,189 @@ it("J3Money uses rem (D-061) for text sizes/line-heights and zero literal colour
   const moneySection = clean.slice(0, clean.indexOf(".j3-currency-coin"));
   const sizes = [...moneySection.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(m => `${m[1]}: ${m[2]}`);
   expect(sizes.filter(s => /\dpx/.test(s))).toEqual([]);
+});
+
+it("a2.1: renderToString reads sessionStorage j3-privacy=1 synchronously without leaking clear digits or hero change pill", async () => {
+  sessionStorage.setItem("j3-privacy", "1");
+  vi.resetModules();
+  const { default: FreshUI, J3Money: FreshMoney, J3Provider: FreshProvider } = await import("../src/index");
+  const html = await renderToString(
+    createSSRApp(() =>
+      h(FreshProvider, null, () => [
+        h(FreshMoney, { amount: 1240, signed: true }),
+        h(FreshMoney, {
+          amount: 1234567.89, currency: "CNY", size: "hero", kind: "balance", code: true,
+          change: { pct: 2.4, amount: 1240, currency: "CNY" }, sparkline: [100, 120, 140],
+        }),
+      ]),
+    ).use(FreshUI),
+  );
+  expect(html).toContain("••••");
+  expect(html).not.toContain("1,240");
+  expect(html).not.toContain("1,234,567");
+  expect(html).not.toContain("j3-change-pill");
+});
+
+it("a2.1: provided J3_PRIVACY_KEY works deterministically across SSR and hydration without consulting sessionStorage", async () => {
+  const buildTree = (masked: boolean) => defineComponent({
+    setup() {
+      provide(J3_PRIVACY_KEY, ref(masked));
+      return () => h(J3Provider, null, () => [
+        h(J3Money, { amount: 1240, signed: true }),
+        h(J3Money, {
+          amount: 1234567.89, currency: "CNY", size: "hero", kind: "balance", code: true,
+          change: { pct: 2.4, amount: 1240, currency: "CNY" }, sparkline: [100, 120, 140],
+        }),
+      ]);
+    },
+  });
+
+  const maskedHtml = await renderToString(createSSRApp(buildTree(true)).use(UI));
+  expect(maskedHtml).toContain("••••");
+  expect(maskedHtml).not.toContain("1,240");
+  expect(maskedHtml).not.toContain("1,234,567");
+  expect(maskedHtml).not.toContain("j3-change-pill");
+
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = maskedHtml;
+  const app = createSSRApp(buildTree(true)).use(UI);
+  app.mount(host);
+  await nextTick();
+  expect([...warn.mock.calls, ...error.mock.calls].map(String).filter(t => /hydrat|mismatch/i.test(t))).toEqual([]);
+  app.unmount();
+
+  sessionStorage.setItem("j3-privacy", "1");
+  const unmaskedHtml = await renderToString(createSSRApp(buildTree(false)).use(UI));
+  expect(unmaskedHtml).toContain("1,240");
+  expect(unmaskedHtml).toContain("j3-change-pill");
+});
+
+it("a2.2: J3Money and changePill expose spoken text via visually hidden .j3-money-sr without prohibited aria-label on span", () => {
+  const inflow = mount(J3Money, { props: { amount: 1240, signed: true } });
+  expect(inflow.attributes("aria-label")).toBeUndefined();
+  expect(inflow.find(".j3-money-sr").text()).toBe("plus 1,240.00 US dollars");
+  expect(inflow.find(".j3-money-num").attributes("aria-hidden")).toBe("true");
+
+  const masked = mount(J3Money, { props: { amount: 1240, masked: true } });
+  expect(masked.attributes("aria-label")).toBeUndefined();
+  expect(masked.find(".j3-money-sr").text()).toBe("masked amount");
+  expect(masked.find(".j3-money-num").attributes("aria-hidden")).toBe("true");
+  expect(masked.find(".j3-money-mask").attributes("aria-hidden")).toBe("true");
+
+  const disabled = mount(J3Money, { props: { amount: 120, disabled: true, signed: true } });
+  expect(disabled.attributes("aria-label")).toBeUndefined();
+  expect(disabled.find(".j3-money-sr").text()).toBe("plus 120.00 US dollars");
+
+  const pillDown = mount({ render: () => changePill({ pct: -4.2, amount: -120, currency: "USD" })! });
+  expect(pillDown.attributes("aria-label")).toBeUndefined();
+  expect(pillDown.find(".j3-change-arrow").attributes("aria-hidden")).toBe("true");
+  expect(pillDown.find(".j3-money-sr").element.textContent).toBe("Down ");
+  expect(pillDown.text()).toBe("Down $120.00 (4.20%)");
+  expect(pillDown.find(".j3-change-pill-text").text()).toBe("$120.00 (4.20%)");
+});
+
+it("a2.3: J3Money skips flash when masked or non-finite, and clears active flash immediately on disable/mask/non-finite", async () => {
+  vi.useFakeTimers();
+  const clear = vi.spyOn(globalThis, "clearTimeout");
+
+  // Masked 50 -> 60 gets no flash class.
+  const masked = mount(J3Money, { props: { amount: 50, masked: true } });
+  await masked.setProps({ amount: 60 });
+  expect(masked.classes()).not.toContain("j3-money--flash-up");
+  expect(masked.classes()).not.toContain("j3-money--flash-down");
+
+  // Disabling mid-flash clears flashDir and timer immediately.
+  const live = mount(J3Money, { props: { amount: 50 } });
+  await live.setProps({ amount: 60 });
+  expect(live.classes()).toContain("j3-money--flash-up");
+  clear.mockClear();
+  await live.setProps({ disabled: true });
+  expect(live.classes()).not.toContain("j3-money--flash-up");
+  expect(clear).toHaveBeenCalled();
+
+  // Masking mid-flash clears flashDir and timer immediately.
+  const maskLive = mount(J3Money, { props: { amount: 50 } });
+  await maskLive.setProps({ amount: 60 });
+  expect(maskLive.classes()).toContain("j3-money--flash-up");
+  clear.mockClear();
+  await maskLive.setProps({ masked: true });
+  expect(maskLive.classes()).not.toContain("j3-money--flash-up");
+  expect(clear).toHaveBeenCalled();
+
+  // 50 -> NaN and NaN -> Infinity get no flash class.
+  const nonFinite = mount(J3Money, { props: { amount: 50 } });
+  await nonFinite.setProps({ amount: Number.NaN });
+  expect(nonFinite.classes()).not.toContain("j3-money--flash-up");
+  expect(nonFinite.classes()).not.toContain("j3-money--flash-down");
+  await nonFinite.setProps({ amount: Number.POSITIVE_INFINITY });
+  expect(nonFinite.classes()).not.toContain("j3-money--flash-up");
+  expect(nonFinite.classes()).not.toContain("j3-money--flash-down");
+});
+
+it("a2.4: changePill and miniSparkline sanitize non-finite values and never emit NaN/Infinity in SSR or DOM", async () => {
+  const partialPill = changePill({ pct: Number.NaN, amount: 100 });
+  expect(partialPill).not.toBeNull();
+  const partialMount = mount({ render: () => partialPill! });
+  expect(partialMount.classes()).toContain("j3-change-pill--in");
+  expect(partialMount.find(".j3-change-pill-text").text()).toBe("$100.00");
+  expect(partialMount.html()).not.toMatch(/NaN|Infinity/);
+
+  expect(changePill({ pct: Number.POSITIVE_INFINITY })).toBeNull();
+  expect(changePill({ pct: Number.NaN })).toBeNull();
+
+  const filteredSpark = miniSparkline([100, Number.NaN, 200]);
+  expect(filteredSpark).not.toBeNull();
+  const sparkMount = mount({ render: () => filteredSpark! });
+  expect(sparkMount.html()).not.toMatch(/NaN|Infinity/);
+  expect(sparkMount.classes()).toContain("j3-mini-spark--in");
+
+  expect(miniSparkline([Number.NaN, Number.POSITIVE_INFINITY])).toBeNull();
+
+  const ssrHtml = await renderToString(
+    createSSRApp(() =>
+      h(J3Provider, null, () => [
+        h(J3Money, {
+          amount: 500, size: "hero",
+          change: { pct: Number.NaN, amount: 100 },
+          sparkline: [100, Number.NaN, 200],
+        }),
+        h(J3Money, {
+          amount: 500, size: "hero",
+          change: { pct: Number.POSITIVE_INFINITY },
+          sparkline: [Number.NaN, Number.POSITIVE_INFINITY],
+        }),
+      ]),
+    ).use(UI),
+  );
+  expect(ssrHtml).not.toMatch(/NaN|Infinity/);
+  expect(ssrHtml).toContain("$100.00");
+  expect(ssrHtml.match(/j3-change-pill-text/g)?.length).toBe(1);
+  expect(ssrHtml.match(/j3-mini-spark--/g)?.length).toBe(1);
+});
+
+it("a2.5: J3Money isolates the formatted numeric run LTR with dir=ltr and unicode-bidi: isolate", () => {
+  const standard = mount(J3Money, { props: { amount: -318.5, signed: true, code: true } });
+  expect(standard.find(".j3-money-num").attributes("dir")).toBe("ltr");
+  const hero = mount(J3Money, { props: { amount: -318.5, size: "hero", change: { pct: -1.2 } } });
+  expect(hero.find(".j3-money-num").attributes("dir")).toBe("ltr");
+  const css = repoFile("packages/ui/src/styles/index.css");
+  const block = css.slice(css.indexOf("/* J3Money:"));
+  expect(block).toMatch(/\.j3-money-num\s*\{[^}]*direction:\s*ltr;/);
+  expect(block).toMatch(/\.j3-money-num\s*\{[^}]*unicode-bidi:\s*isolate;/);
+});
+
+it("a2.8: J3CurrencyCoin clamps negative finite sizes to 16px while 0, undefined, and NaN fall back to 24px (mount + SSR)", async () => {
+  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: -1 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 16px");
+  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: 0 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 24px");
+  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: undefined } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 24px");
+  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: Number.NaN } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 24px");
+
+  const htmlNeg = await renderToString(createSSRApp(() => h(J3CurrencyCoin, { code: "USD", size: -1 })).use(UI));
+  expect(htmlNeg).toContain("width:16px");
+  const htmlZero = await renderToString(createSSRApp(() => h(J3CurrencyCoin, { code: "USD", size: 0 })).use(UI));
+  expect(htmlZero).toContain("width:24px");
+  const htmlNaN = await renderToString(createSSRApp(() => h(J3CurrencyCoin, { code: "USD", size: Number.NaN })).use(UI));
+  expect(htmlNaN).toContain("width:24px");
 });

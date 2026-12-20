@@ -143,8 +143,11 @@ export function changeArrow(dir?: J3MoneyChangeDirection): VNode {
 }
 
 /** Change pill built on J3Status: one directional arrow and unsigned magnitudes (Rulebook §20). */
-export function changePill({ pct, amount, currency = "USD", dir }: J3MoneyChange = {}): VNode {
-  const delta = pct || amount || 0;
+export function changePill({ pct, amount, currency = "USD", dir }: J3MoneyChange = {}): VNode | null {
+  const safePct = typeof pct === "number" && Number.isFinite(pct) ? pct : undefined;
+  const safeAmount = typeof amount === "number" && Number.isFinite(amount) ? amount : undefined;
+  if (safePct === undefined && safeAmount === undefined) return null;
+  const delta = safePct || safeAmount || 0;
   const kind: "in" | "out" | "flat" = dir === "in" || dir === "up"
     ? "in"
     : dir === "out" || dir === "down"
@@ -156,8 +159,8 @@ export function changePill({ pct, amount, currency = "USD", dir }: J3MoneyChange
           : delta < 0
             ? "out"
             : "flat";
-  const percent = pct == null ? "" : `${numberText(Math.abs(pct), 2)}%`;
-  const parts = amount == null ? null : formatMoneyParts(Math.abs(amount), currency);
+  const percent = safePct === undefined ? "" : `${numberText(Math.abs(safePct), 2)}%`;
+  const parts = safeAmount === undefined ? null : formatMoneyParts(Math.abs(safeAmount), currency);
   const text = parts
     ? `${parts.symbol}${parts.integer}${parts.fraction}${percent ? ` (${percent})` : ""}`
     : percent;
@@ -167,11 +170,13 @@ export function changePill({ pct, amount, currency = "USD", dir }: J3MoneyChange
     {
       class: ["j3-change-pill", `j3-change-pill--${kind}`],
       state: kind === "in" ? "ok" : kind === "out" ? "failed" : "idle",
-      "aria-label": `${prefix}${text}`,
     },
     {
       glyph: () => changeArrow(kind),
-      default: () => h("span", { class: "j3-change-pill-text" }, text),
+      default: () => [
+        h("span", { class: "j3-money-sr" }, prefix),
+        h("span", { class: "j3-change-pill-text" }, text),
+      ],
     },
   );
 }
@@ -184,20 +189,22 @@ export interface MiniSparklineOptions {
 
 /** Compact inline SVG sparkline with soft area fade on approved v5 money roles. */
 export function miniSparkline(points: readonly number[] = [], { width = 76, height = 24, tone }: MiniSparklineOptions = {}): VNode | null {
-  if (!Array.isArray(points) || points.length < 2) return null;
-  const min = Math.min(...points);
-  const max = Math.max(...points);
+  if (!Array.isArray(points)) return null;
+  const finite = points.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  if (finite.length < 2) return null;
+  const min = Math.min(...finite);
+  const max = Math.max(...finite);
   const span = max - min || 1;
   const pad = 2;
-  const coords = points.map((v, i) => [
-    +(pad + (i / (points.length - 1)) * (width - pad * 2)).toFixed(1),
+  const coords = finite.map((v, i) => [
+    +(pad + (i / (finite.length - 1)) * (width - pad * 2)).toFixed(1),
     +(height - pad - ((v - min) / span) * (height - pad * 2)).toFixed(1),
   ] as const);
   const line = `M${coords.map(c => c.join(" ")).join(" L")}`;
   const last = coords[coords.length - 1]!;
   const first = coords[0]!;
   const area = `${line} L${last[0]} ${height} L${first[0]} ${height} Z`;
-  const up = tone ? tone === "in" : points[points.length - 1]! >= points[0]!;
+  const up = tone ? tone === "in" : finite[finite.length - 1]! >= finite[0]!;
   const color = up ? "var(--color-v5-money-in)" : "var(--color-v5-money-out)";
   return h(
     "svg",
@@ -288,19 +295,28 @@ export function finIcon(kind = "transfer", size = 32, tone?: "in" | "out" | "neu
 /** Injection key for scoped privacy masking of J3Money descendants. */
 export const J3_PRIVACY_KEY: InjectionKey<Ref<boolean>> = Symbol("j3-privacy");
 
-// Starts false so SSR and initial client hydration match; syncPrivacyFromStorage reads sessionStorage on mount.
-const sessionPrivacy = ref(false);
-let privacyExplicit = false;
-
-export function syncPrivacyFromStorage(): void {
-  if (privacyExplicit) return;
+function readStoredPrivacy(): boolean {
   try {
     if (typeof sessionStorage !== "undefined") {
-      sessionPrivacy.value = sessionStorage.getItem("j3-privacy") === "1";
+      return sessionStorage.getItem("j3-privacy") === "1";
     }
   } catch {
     // Ignore storage access errors in restricted frames.
   }
+  return false;
+}
+
+const sessionPrivacy = ref(readStoredPrivacy());
+let privacyExplicit = false;
+
+export function syncPrivacyFromStorage(): void {
+  if (privacyExplicit) return;
+  sessionPrivacy.value = readStoredPrivacy();
+}
+
+export function resetPrivacyMode(): void {
+  privacyExplicit = false;
+  sessionPrivacy.value = readStoredPrivacy();
 }
 
 export function usePrivacyMode() {

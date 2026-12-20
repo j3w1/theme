@@ -37,6 +37,24 @@ createApp(() => h(J3Provider, null, () => h("div", { id: "body", style: "padding
     h(J3Money, { id: "m-tint", amount: 88, tint: true, note: "fee" }),
     h(J3Money, { id: "m-live", amount: liveAmount.value }),
     h(J3Provider, { motion: "reduce" }, () => h(J3Money, { id: "m-reduced", amount: reducedAmount.value })),
+    // Regression fixtures for a2.2, a2.5, a2.6, a2.7, a2.9.
+    h(J3Money, {
+      id: "m-hero-down", amount: 9420.5, currency: "USD", size: "hero", kind: "balance",
+      change: { pct: -4.2, amount: -120, currency: "USD" },
+    }),
+    h("div", { id: "m-rtl-wrap", dir: "rtl" }, [
+      h(J3Money, { id: "m-rtl", amount: -318.5, currency: "USD", signed: true, code: true }),
+    ]),
+    h(J3Money, { id: "m-masked-jpy", amount: 0, currency: "JPY", masked: true }),
+    h("div", { id: "m-hero-reflow-wrap", style: "width: 320px; max-width: 100%; box-sizing: border-box;" }, [
+      h(J3Money, {
+        id: "m-hero-reflow", amount: 987654321.1, currency: "USD", size: "hero", kind: "balance", code: true,
+        change: { pct: 12.4, amount: 10000000000, currency: "USD" },
+      }),
+    ]),
+    h("div", { id: "m-ancestor-disabled", "aria-disabled": "true" }, [
+      h(J3Money, { id: "m-disabled-ancestor-inflow", amount: 1240, signed: true }),
+    ]),
   ]),
   // J3CurrencyCoin inventory states (C3 row 38) + showCode + currencies.
   h("div", { id: "coin-states", style: "display: flex; flex-wrap: wrap; gap: 16px; align-items: center; max-width: 100%" }, [

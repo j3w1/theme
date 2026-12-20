@@ -38,7 +38,7 @@ const requiredTokens = {
   J3Text: ["--color-v5-text", "--color-v5-heading", "--color-v5-violet", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-muted", "--v5-type-font-h1", "--v5-type-font-h2", "--v5-type-font-h3", "--v5-type-font-h4", "--v5-type-font-caption", "--v5-type-leading-heading", "--v5-type-mono"], // C2 row 6
   J3RelativeTime: ["--color-v5-text", "--color-v5-time-rule", "--color-v5-focus", "--v5-size-hair"], // C2 row 8
   // C3 components (C3 coordinator).
-  J3Money: ["--color-v5-money-neutral", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label", "--color-v5-money-note", "--color-v5-canvas", "--color-v5-surface", "--color-v5-line", "--color-v5-text", "--v5-type-font-lead", "--v5-type-font-caption", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6"], // C3 row 37
+  J3Money: ["--color-v5-money-neutral", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label", "--color-v5-money-note", "--color-v5-canvas", "--color-v5-surface", "--color-v5-hover", "--color-v5-line", "--color-v5-text", "--v5-type-font-lead", "--v5-type-font-caption", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6"], // C3 row 37
   J3CurrencyCoin: ["--v5-size-hair", "--color-v5-line", "--color-v5-rose", "--color-v5-canvas", "--color-v5-money-in", "--color-v5-accent", "--color-v5-money-out", "--color-v5-violet", "--color-v5-bright", "--color-v5-heading"], // C3 row 38
 };
 

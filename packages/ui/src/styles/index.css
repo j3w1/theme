@@ -872,9 +872,11 @@
 
 /* J3Money: stylized balance or movement in four sizes (row 12/16, list 14/18, card 20/24, hero 32/36 with -0.02em
    tracking), weight 700, tabular figures, decimals at 0.72em in 75% of currentColor mixed with canvas, top-aligned on
-   card and hero, non-interactive unit code chip (VALUE-CENSUS rows 33-36), width-preserving mask, 600 ms change flash
-   (skipped under reduced motion), hero change pill and mini sparkline, plus shared circular finance icon rules.
-   Values match v1.38's final computed cascade (A15) with D-061 exact rem * 0.8125 text sizes and approved v5 roles. */
+   card and hero, non-interactive unit code chip (VALUE-CENSUS rows 33-36), width-preserving mask, change flash held
+   for 600 ms then eased out over 600 ms once the flash class clears (matching v1.38; no --v5-motion-flash-hold token
+   exists yet, skipped under reduced motion), hero change pill and mini sparkline, plus shared circular finance icon
+   rules. Values match v1.38's final computed cascade (A15) with D-061 exact rem * 0.8125 text sizes and approved v5
+   roles. */
 @layer j3.components {
   .j3-money {
     display: inline-flex;
@@ -901,6 +903,8 @@
   .j3-money[data-money="note"],
   .j3-money .j3-money-note { color: var(--color-v5-money-note); }
   .j3-money[aria-disabled="true"] { color: var(--color-v5-money-note); opacity: var(--v5-state-disabled-opacity); }
+  [aria-disabled="true"] .j3-money,
+  [aria-disabled="true"] .j3-money[data-money] { color: var(--color-v5-money-note); }
   .j3-money--tint { padding: 0 var(--v5-size-space-6); }
   .j3-money--flash-up { background: color-mix(in srgb, var(--color-v5-money-in) 22%, transparent); transition: none; }
   .j3-money--flash-down { background: color-mix(in srgb, var(--color-v5-money-out) 22%, transparent); transition: none; }
@@ -911,12 +915,33 @@
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-money--flash-up,
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-money--flash-down { background: transparent; }
 
-  .j3-money > .j3-money-val { position: relative; display: inline-flex; align-items: baseline; min-width: 0; max-width: 100%; }
-  .j3-money > .j3-money-val > .j3-money-num { display: inline-flex; align-items: baseline; min-width: 0; max-width: 100%; }
+  .j3-money-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .j3-money > .j3-money-val { position: relative; display: inline-grid; align-items: baseline; min-width: 0; max-width: 100%; }
+  .j3-money > .j3-money-val > .j3-money-num {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: baseline;
+    min-width: 0;
+    max-width: 100%;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
   .j3-money > .j3-money-val--masked > .j3-money-num { visibility: hidden; }
   .j3-money > .j3-money-val > .j3-money-mask {
-    position: absolute;
-    inset: 0;
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: center;
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
@@ -956,6 +981,11 @@
     line-height: 1.1;
     letter-spacing: normal;
     white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .j3-money:not([aria-disabled="true"]) > .j3-money-code:hover {
+      background-color: var(--color-v5-hover);
+    }
   }
   .j3-money:has(> .j3-money-code) { flex-wrap: nowrap; align-items: center; }
   .j3-money:has(> .j3-money-code) > .j3-money-val { flex: 0 1 auto; }
@@ -997,10 +1027,25 @@
   }
   .j3-change-arrow > svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .j3-change-arrow--flat { color: var(--color-v5-money-label); }
+  .j3-change-pill { position: relative; }
   .j3-change-pill.j3-change-pill--in { --_j3-status: var(--color-v5-money-in); }
   .j3-change-pill.j3-change-pill--out { --_j3-status: var(--color-v5-money-out); }
   .j3-change-pill.j3-change-pill--flat { --_j3-status: var(--color-v5-money-label); }
   .j3-change-pill .j3-change-arrow { transform: none; }
+  .j3-money-hero .j3-change-pill {
+    width: auto;
+    max-width: 100%;
+    flex: 0 1 auto;
+    height: auto;
+    min-height: 16px;
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+  .j3-money-hero .j3-change-pill .j3-change-pill-text {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
   .j3-mini-spark { display: block; flex: none; overflow: visible; }
 
   .j3-fin-icon {
