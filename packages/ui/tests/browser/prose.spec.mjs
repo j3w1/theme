@@ -537,8 +537,8 @@ test.describe("J3Prose phone table", () => {
     const first = table.locator("th").first();
     await expect(first).toHaveCSS("white-space", "normal");
     await expect(first).toHaveCSS("overflow-wrap", "break-word");
-    expect(parseFloat(await css(first, "min-width"))).toBeCloseTo(await ch(first, 12), 1);
-    expect(parseFloat(await css(first, "max-width"))).toBeCloseTo(412 * 0.4, 1);
+    expect(parseFloat(await css(first, "min-width"))).toBeCloseTo(Math.min(await ch(first, 12), 412 * 0.38), 1);
+    expect(parseFloat(await css(first, "max-width"))).toBeCloseTo(Math.min(await ch(first, 28), 412 * 0.4), 1);
     expect((await box(table)).width).toBe(362);
     // Under J3Provider's border-box, the first column measures 190.203125 px in Playwright's noble container (~0.3 px system-mono variance across hosts).
     expect((await box(first)).width).toBeCloseTo(190.35, 0);
