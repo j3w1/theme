@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch, type Ref, type VNode } from "vue";
+import { computed, inject, onBeforeUnmount, ref, watch, type Ref, type VNode } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { moneyDefaults, type J3MoneyProps, type J3MoneySize } from "../metadata/money";
 import {
-  changePill, FLASH_HOLD_MS, formatMoneyParts, J3_PRIVACY_KEY, miniSparkline, movement, syncPrivacyFromStorage,
-  usePrivacyMode,
+  changePill, FLASH_HOLD_MS, formatMoneyParts, J3_PRIVACY_KEY, miniSparkline, movement,
 } from "../primitives/money";
 
 export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "../metadata/money";
@@ -14,14 +13,6 @@ const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 
 const injectedPrivacy = inject<Ref<boolean> | null>(J3_PRIVACY_KEY, null) ?? inject<Ref<boolean> | null>("j3-privacy", null);
-const { masked: sessionPrivacy } = usePrivacyMode();
-const mounted = ref(false);
-onMounted(() => {
-  mounted.value = true;
-  if (!injectedPrivacy) {
-    syncPrivacyFromStorage();
-  }
-});
 
 const SIZES: ReadonlySet<string> = new Set<J3MoneySize>(["row", "list", "card", "hero"]);
 const resolvedSize = computed<J3MoneySize>(() => SIZES.has(props.size) ? props.size : "list");
@@ -29,9 +20,7 @@ const numericAmount = computed(() => (typeof props.amount === "number" && Number
 const currencyCode = computed(() => String(props.currency || "USD").toUpperCase());
 const locale = computed(() => props.locale || config.value.locale || "en");
 
-const isMasked = computed(() =>
-  Boolean(props.masked || (injectedPrivacy ? injectedPrivacy.value : (mounted.value ? sessionPrivacy.value : false))),
-);
+const isMasked = computed(() => Boolean(props.masked || injectedPrivacy?.value));
 const resolvedMovement = computed(() => movement(numericAmount.value, props.kind));
 const parts = computed(() => formatMoneyParts(numericAmount.value, currencyCode.value, locale.value, resolvedMovement.value));
 
@@ -136,10 +125,6 @@ const hasHeroMeta = computed(() => resolvedSize.value === "hero" && Boolean(hero
 const moneyAttrs = computed<Record<string, string | undefined>>(() => ({
   "data-money": dataMoney.value,
   "data-size": resolvedSize.value,
-  "data-j3-hydrated": mounted.value ? "1" : undefined,
-}));
-const heroAttrs = computed<Record<string, string | undefined>>(() => ({
-  "data-j3-hydrated": mounted.value ? "1" : undefined,
 }));
 
 const RenderNode = (p: { node: VNode | null }) => p.node;
@@ -151,7 +136,6 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
     class="j3-money-hero"
     data-j3-cmp="J3Money"
     :data-j3-selectable="String(selectable)"
-    v-bind="heroAttrs"
   >
     <span
       :class="moneyClasses"

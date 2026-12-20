@@ -354,7 +354,7 @@ import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
-import { J3_PRIVACY_KEY, usePrivacyMode } from "@j3w1/ui";
+import { J3_PRIVACY_KEY } from "@j3w1/ui";
 import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
 import type { J3CurrencyCoinProps } from "@j3w1/ui";
 
@@ -422,7 +422,6 @@ export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:
 export const missingTime: J3RelativeTimeProps = {};
 // C3 components: props checks (C3 coordinator).
 export const privacyKey = J3_PRIVACY_KEY;
-export const privacyComposable = usePrivacyMode;
 export const moneySize: J3MoneySize = "hero";
 export const moneyKind: J3MoneyKind = "balance";
 export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };

@@ -182,79 +182,45 @@ test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero m
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 });
 
-test("a2.1/a4.1/a6.2/a6.3: SSR + independent client hydration with J3_PRIVACY_KEY and sessionStorage j3-privacy=1 + pre-hydration guard", verification({
+test("a2.1/a4.1: SSR + client hydration with exported J3_PRIVACY_KEY (masked and unmasked)", verification({
   component: "j3money", category: "rendering",
-  states: ["masked", "hero"], variants: ["ssr", "hydration", "session-privacy", "injected-privacy", "scoped-unmasked"],
-  note: "Chromium SSR renderToString + delayed client hydration proving (a) independent server-without-storage HTML + client-only sessionStorage j3-privacy=1 with data-j3-privacy=1 pre-hydration guard hides clear amounts and spoken text before hydration and hydrates with zero Vue mismatch warnings into masked state; (b) exported J3_PRIVACY_KEY=ref(true) masks server HTML, keeps its 'masked amount' spoken text accessible even when html[data-j3-privacy=1] is set pre-hydration (a6.2), and hydrates cleanly with zero mismatches and zero hero change pill (a6.3); and (c) scoped J3_PRIVACY_KEY=ref(false) stamps data-j3-hydrated=1 on mount and stays visible and spoken even while session privacy + data-j3-privacy=1 are active (a5.2).",
+  states: ["masked", "hero"], variants: ["ssr", "hydration", "injected-privacy"],
+  note: "Chromium SSR renderToString + client hydration proving exported J3_PRIVACY_KEY=ref(true) omits clear digits and hero change pills in server HTML, exposes 'masked amount' before and after hydration with zero Vue mismatch warnings, and J3_PRIVACY_KEY=ref(false) renders and hydrates clear amounts and hero change pills cleanly. Global session-storage privacy mode is split to #312 (C3-04b).",
 }), async ({ page }) => {
-  // (a) Independent server render (empty storage) -> client sets sessionStorage j3-privacy=1 + data-j3-privacy=1 before hydration.
   const warnings = [];
   page.on("console", message => { if (["warning", "error"].includes(message.type())) warnings.push(message.text()); });
+
+  // (a) Exported J3_PRIVACY_KEY=ref(true) masks server HTML and hydrates cleanly with zero clear digits or mismatches.
   await page.goto("/tests/browser/harness.html");
-  await page.evaluate(() => { sessionStorage.removeItem("j3-privacy"); delete document.documentElement.dataset.j3Privacy; });
+  await page.evaluate(() => { window.providePrivacy = true; });
   await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
-
-  // Client environment has j3-privacy=1 and pre-hydration html[data-j3-privacy="1"] before JS hydrates.
-  await page.evaluate(() => {
-    sessionStorage.setItem("j3-privacy", "1");
-    document.documentElement.dataset.j3Privacy = "1";
-  });
-  await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveCSS("visibility", "hidden");
-  await expect(page.locator("#ssr-inflow .j3-money-sr")).toHaveCSS("display", "none");
-  await expect(page.locator("#ssr-hero .j3-change-pill")).toHaveCSS("display", "none");
-  // Pre-hydration accessibility tree must expose neither the clear spoken amount nor the hero change text (a5.1).
-  expect(await page.locator("#ssr-inflow").ariaSnapshot()).not.toContain("1,240");
-  expect(await page.locator("#ssr-hero").ariaSnapshot()).not.toContain("2.40%");
-
+  const injectedHtml = await page.evaluate(() => window.ssrHtml);
+  expect(injectedHtml).toContain("••••");
+  expect(injectedHtml).not.toContain("1,240");
+  expect(injectedHtml).not.toContain("1,234,567");
+  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: masked amount");
+  expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
   await page.evaluate(() => window.hydrate());
   await page.waitForFunction(() => window.ssrHydrated === true);
   await expect(page.locator("#ssr-inflow")).toHaveClass(/j3-money--masked/);
   await expect(page.locator("#ssr-inflow")).toHaveAttribute("data-money", "neutral");
   await expect(page.locator("#ssr-inflow .j3-money-mask")).toHaveText("••••");
   await expect(page.locator("#ssr-hero .j3-money-mask")).toHaveText("••••");
-  expect(await page.locator("#money-ssr").innerHTML()).not.toContain("1,240");
-  expect(await page.locator("#money-ssr").innerHTML()).not.toContain("1,234,567");
+  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: masked amount");
   expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 
-  // (b) Exported J3_PRIVACY_KEY=ref(true) masks server HTML, preserves pre-hydration "masked amount" under html[data-j3-privacy=1] (a6.2), and hydrates cleanly (a6.3).
+  // (b) Exported J3_PRIVACY_KEY=ref(false) renders and hydrates clear amounts and hero change pills with zero mismatches.
   warnings.length = 0;
   await page.goto("/tests/browser/harness.html");
-  await page.evaluate(() => {
-    sessionStorage.removeItem("j3-privacy");
-    document.documentElement.dataset.j3Privacy = "1";
-    window.providePrivacy = true;
-  });
-  await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
-  const injectedHtml = await page.evaluate(() => window.ssrHtml);
-  expect(injectedHtml).toContain("••••");
-  expect(injectedHtml).not.toContain("1,240");
-  await expect(page.locator("#ssr-inflow .j3-money-sr")).not.toHaveCSS("display", "none");
-  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: masked amount");
-  expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
-  await page.evaluate(() => window.hydrate());
-  await page.waitForFunction(() => window.ssrHydrated === true);
-  await expect(page.locator("#ssr-inflow")).toHaveClass(/j3-money--masked/);
-  await expect(page.locator("#ssr-inflow .j3-money-mask")).toHaveText("••••");
-  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: masked amount");
-  expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
-  expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
-  // (c) Scoped J3_PRIVACY_KEY=ref(false) stays visible after hydration even while session privacy + data-j3-privacy=1 are active (a5.2).
-  warnings.length = 0;
-  await page.goto("/tests/browser/harness.html");
-  await page.evaluate(() => {
-    sessionStorage.setItem("j3-privacy", "1");
-    document.documentElement.dataset.j3Privacy = "1";
-    window.providePrivacy = false;
-  });
+  await page.evaluate(() => { window.providePrivacy = false; });
   await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
   await page.evaluate(() => window.hydrate());
   await page.waitForFunction(() => window.ssrHydrated === true);
-  await expect(page.locator("#ssr-inflow")).toHaveAttribute("data-j3-hydrated", "1");
+  await expect(page.locator("#ssr-inflow")).not.toHaveClass(/j3-money--masked/);
   await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveCSS("visibility", "visible");
-  await expect(page.locator("#ssr-inflow .j3-money-sr")).not.toHaveCSS("display", "none");
-  await expect(page.locator("#ssr-hero .j3-change-pill")).not.toHaveCSS("display", "none");
   await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: plus 1,240.00 US dollars");
+  await expect(page.locator("#ssr-hero .j3-change-pill .j3-change-pill-text")).toHaveText("¥1,240.00 (2.40%)");
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 });
 

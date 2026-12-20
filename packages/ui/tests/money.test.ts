@@ -4,25 +4,18 @@ import { renderToString } from "@vue/server-renderer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3CurrencyCoin, J3Money, J3Provider } from "../src/index";
 import {
   changeArrow, changePill, finIcon, formatMoneyParts, J3_PRIVACY_KEY, miniSparkline, moneyFill, movement, numberText,
-  resetPrivacyMode, solSymbol, usePrivacyMode,
+  solSymbol,
 } from "../src/primitives/money";
 
 const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
 
-beforeEach(() => {
-  try { sessionStorage.removeItem("j3-privacy"); } catch {}
-  resetPrivacyMode();
-});
-
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  try { sessionStorage.removeItem("j3-privacy"); } catch {}
-  resetPrivacyMode();
   document.body.innerHTML = "";
 });
 
@@ -188,7 +181,7 @@ it("J3Money hero renders change pill (unsigned with arrow) and sparkline, and hi
   expect(maskedHero.find("svg.j3-mini-spark.j3-mini-spark--out").exists()).toBe(true);
 });
 
-it("J3Money honours masked prop, injected privacy ref, and usePrivacyMode session toggle", async () => {
+it("J3Money honours masked prop and injected J3_PRIVACY_KEY ref", async () => {
   const direct = mount(J3Money, { props: { amount: 1240, masked: true } });
   expect(direct.attributes("data-money")).toBe("neutral");
   expect(direct.attributes("aria-label")).toBeUndefined();
@@ -196,27 +189,17 @@ it("J3Money honours masked prop, injected privacy ref, and usePrivacyMode sessio
   expect(direct.find(".j3-money-val").classes()).toContain("j3-money-val--masked");
   expect(direct.find(".j3-money-mask").text()).toBe("••••");
 
-  // Session privacy mode.
-  const session = mount(J3Money, { props: { amount: 500 } });
-  expect(session.attributes("data-money")).toBe("in");
-  const privacy = usePrivacyMode();
-  privacy.toggle();
-  await nextTick();
-  expect(session.attributes("data-money")).toBe("neutral");
-  expect(session.find(".j3-money-sr").text()).toBe("masked amount");
-  privacy.set(false);
-  await nextTick();
-  expect(session.attributes("data-money")).toBe("in");
-
-  // Injected privacy ref overrides session ref.
+  // Injected privacy ref masks reactively without session storage (global session privacy moved to #312).
   const injected = ref(true);
   const scoped = mount(J3Money, {
     props: { amount: 500 },
     global: { provide: { [J3_PRIVACY_KEY as symbol]: injected } },
   });
+  expect(scoped.attributes("data-money")).toBe("neutral");
   expect(scoped.find(".j3-money-sr").text()).toBe("masked amount");
   injected.value = false;
   await nextTick();
+  expect(scoped.attributes("data-money")).toBe("in");
   expect(scoped.find(".j3-money-sr").text()).toBe("plus 500.00 US dollars");
 });
 
@@ -422,7 +405,6 @@ it("a2.1: provided J3_PRIVACY_KEY works deterministically across SSR and hydrati
   expect([...warn.mock.calls, ...error.mock.calls].map(String).filter(t => /hydrat|mismatch/i.test(t))).toEqual([]);
   app.unmount();
 
-  sessionStorage.setItem("j3-privacy", "1");
   const unmaskedHtml = await renderToString(createSSRApp(buildTree(false)).use(UI));
   expect(unmaskedHtml).toContain("1,240");
   expect(unmaskedHtml).toContain("j3-change-pill");
@@ -556,26 +538,29 @@ it("a2.8: J3CurrencyCoin clamps negative finite sizes to 16px while 0, undefined
   expect(htmlNaN).toContain("width:24px");
 });
 
-it("a4.1: exports J3_PRIVACY_KEY from package root and hydrates cleanly when only client has j3-privacy=1", async () => {
+it("a4.1: exports J3_PRIVACY_KEY from package root and keeps SSR/hydration deterministic", async () => {
   const pkgRoot = await import("../src/index");
   expect((pkgRoot as Record<string, unknown>).J3_PRIVACY_KEY).toBe(J3_PRIVACY_KEY);
 
-  // Server render without sessionStorage (clear HTML) -> client hydration with j3-privacy=1 set in sessionStorage.
-  sessionStorage.clear();
-  resetPrivacyMode();
-  const tree = () => h(J3Provider, null, () => [
-    h(J3Money, { amount: 1240, signed: true }),
-    h(J3Money, { amount: 1240, size: "hero", change: { pct: 2.4, amount: 1240 } }),
-  ]);
-  const serverHtml = await renderToString(createSSRApp(tree).use(UI));
+  const tree = (masked: boolean) => defineComponent({
+    setup() {
+      provide(J3_PRIVACY_KEY, ref(masked));
+      return () => h(J3Provider, null, () => [
+        h(J3Money, { amount: 1240, signed: true }),
+        h(J3Money, { amount: 1240, size: "hero", change: { pct: 2.4, amount: 1240 } }),
+      ]);
+    },
+  });
+  const serverHtml = await renderToString(createSSRApp(tree(true)).use(UI));
+  expect(serverHtml).toContain("••••");
+  expect(serverHtml).not.toContain("1,240");
+  expect(serverHtml).not.toContain("j3-change-pill");
 
-  sessionStorage.setItem("j3-privacy", "1");
-  resetPrivacyMode();
   const host = document.body.appendChild(document.createElement("div"));
   host.innerHTML = serverHtml;
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
-  const app = createSSRApp(tree).use(UI);
+  const app = createSSRApp(tree(true)).use(UI);
   app.mount(host);
   await nextTick();
   const mismatches = [...warn.mock.calls, ...error.mock.calls].map(String).filter(s => /hydrat|mismatch/i.test(s));
@@ -584,12 +569,10 @@ it("a4.1: exports J3_PRIVACY_KEY from package root and hydrates cleanly when onl
   expect(firstMoney.classList.contains("j3-money--masked")).toBe(true);
   expect(firstMoney.getAttribute("data-money")).toBe("neutral");
   expect(firstMoney.querySelector(".j3-money-mask")?.textContent).toBe("••••");
-  expect(firstMoney.querySelector(".j3-money-num")?.textContent).not.toContain("1,240");
+  expect(firstMoney.querySelector(".j3-money-sr")?.textContent).toBe("masked amount");
   expect(host.querySelector(".j3-change-pill")).toBeNull();
   app.unmount();
   host.remove();
-  sessionStorage.clear();
-  resetPrivacyMode();
 });
 
 it("a4.2 & a4.4: masked/disabled CSS suppresses flash tint and transition immediately, and disabled code chip keeps v1.38 hover", () => {
@@ -609,91 +592,4 @@ it("a4.3: miniSparkline emits only finite SVG coordinates for extreme finite end
     createSSRApp(() => h(J3Money, { amount: 500, size: "hero", sparkline: [-Number.MAX_VALUE, Number.NaN, Number.MAX_VALUE] })).use(UI),
   );
   expect(ssrHtml).not.toMatch(/NaN|Infinity/);
-});
-
-it("a5.1–a5.4 & a6.1–a6.4: pre-hydration guard preserves already-masked spoken text, keeps scoped ref(false) visible, and usePrivacyMode hydrates without mismatch", async () => {
-  // a5.3 & a6.4: write saved privacy AFTER resetPrivacyMode so standalone usePrivacyMode reads storage directly.
-  sessionStorage.clear();
-  resetPrivacyMode();
-  sessionStorage.setItem("j3-privacy", "1");
-  const mode = usePrivacyMode();
-  expect(mode.masked.value).toBe(true);
-  mode.toggle();
-  expect(mode.masked.value).toBe(false);
-  expect(sessionStorage.getItem("j3-privacy")).toBe("0");
-  sessionStorage.clear();
-  resetPrivacyMode();
-
-  // a6.1: SSR route with ONLY a privacy toggle calling usePrivacyMode() (no J3Money) hydrates with zero mismatch and adopts saved privacy on mount.
-  const PrivacyToggle = defineComponent({
-    setup() {
-      const privacy = usePrivacyMode();
-      return () => h("button", {
-        type: "button",
-        "aria-pressed": String(privacy.masked.value),
-        onClick: privacy.toggle,
-      }, privacy.masked.value ? "Privacy on" : "Privacy off");
-    },
-  });
-  const toggleSsr = await renderToString(createSSRApp(PrivacyToggle));
-  expect(toggleSsr).toContain('aria-pressed="false"');
-  expect(toggleSsr).toContain("Privacy off");
-
-  sessionStorage.setItem("j3-privacy", "1");
-  const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  const toggleHost = document.createElement("div");
-  document.body.appendChild(toggleHost);
-  toggleHost.innerHTML = toggleSsr;
-  const toggleApp = createSSRApp(PrivacyToggle);
-  toggleApp.mount(toggleHost);
-  await nextTick();
-  const hydrateWarnings = [...warnSpy.mock.calls, ...errSpy.mock.calls]
-    .map(args => args.join(" "))
-    .filter(text => /hydration|mismatch/i.test(text));
-  expect(hydrateWarnings).toEqual([]);
-  const btn = toggleHost.querySelector("button")!;
-  expect(btn.getAttribute("aria-pressed")).toBe("true");
-  expect(btn.textContent).toBe("Privacy on");
-  btn.click();
-  await nextTick();
-  expect(btn.getAttribute("aria-pressed")).toBe("false");
-  expect(sessionStorage.getItem("j3-privacy")).toBe("0");
-  toggleApp.unmount();
-  toggleHost.remove();
-  warnSpy.mockRestore();
-  errSpy.mockRestore();
-  sessionStorage.clear();
-  resetPrivacyMode();
-
-  // a5.1, a5.2 & a6.2: pre-hydration CSS scopes strictly to clear unhydrated figures (:not(.j3-money--masked):not([data-j3-hydrated="1"])).
-  const css = repoFile("packages/ui/src/styles/index.css");
-  const block = css.slice(css.indexOf("/* J3Money:"));
-  expect(block).toContain('.j3-money:not(.j3-money--masked):not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-sr');
-  expect(block).toContain('.j3-money-hero:not([data-j3-hydrated="1"]) > .j3-money-hero-meta > .j3-change-pill');
-  expect(block).toContain('.j3-money:not(.j3-money--masked):not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-num');
-
-  // Mounted J3Money (both simple and hero) stamps data-j3-hydrated="1", so scoped J3_PRIVACY_KEY=ref(false) is unguarded after mount.
-  resetPrivacyMode();
-  sessionStorage.setItem("j3-privacy", "1");
-  const ScopedUnmasked = defineComponent({
-    setup() {
-      provide(J3_PRIVACY_KEY, ref(false));
-      return () => h(J3Provider, null, () => [
-        h(J3Money, { amount: 1240, signed: true }),
-        h(J3Money, { amount: 1240, size: "hero", change: { pct: 2.4, amount: 1240 } }),
-      ]);
-    },
-  });
-  const ssrScoped = await renderToString(createSSRApp(ScopedUnmasked).use(UI));
-  expect(ssrScoped).not.toContain("data-j3-hydrated");
-  const w = mount(ScopedUnmasked);
-  await nextTick();
-  expect(w.find(".j3-money").attributes("data-j3-hydrated")).toBe("1");
-  expect(w.find(".j3-money-hero").attributes("data-j3-hydrated")).toBe("1");
-  expect(w.find(".j3-money").classes()).not.toContain("j3-money--masked");
-  expect(w.find(".j3-change-pill").exists()).toBe(true);
-  w.unmount();
-  sessionStorage.clear();
-  resetPrivacyMode();
 });
