@@ -855,6 +855,7 @@
   @media (hover: hover) {
     .j3-text-field .j3-text-field-clear:hover { background: var(--color-v5-hover); }
   }
+  .j3-text-field .j3-text-field-clear:active { background: var(--color-v5-select); }
   .j3-text-field .j3-text-field-clear:focus { outline: none; }
   .j3-text-field .j3-text-field-clear:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -1px; }
   .j3-text-field > .j3-text-field-error { display: block; margin: 0; color: var(--color-v5-danger); }

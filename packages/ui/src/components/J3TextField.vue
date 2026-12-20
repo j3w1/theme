@@ -68,7 +68,9 @@ defineExpose({ focus: () => input.value?.focus() });
         v-if="clearable && value && !readonly && !wiring.disabled"
         type="button"
         class="j3-text-field-clear"
-        :aria-label="`Clear ${label ?? ''}`.trim()"
+        :id="`${wiring.id}-clear`"
+        :aria-label="wiring.labelId ? 'Clear' : `Clear ${label ?? ''}`.trim()"
+        :aria-labelledby="wiring.labelId ? `${wiring.id}-clear ${wiring.labelId}` : undefined"
         @click="clear"
       >
         <J3Icon name="close" :size="18" />

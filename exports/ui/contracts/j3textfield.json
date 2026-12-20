@@ -95,6 +95,7 @@
       "--color-v5-hover",
       "--color-v5-icon",
       "--color-v5-muted",
+      "--color-v5-select",
       "--color-v5-text",
       "--v5-motion-busy-turn",
       "--v5-motion-motion-ease",

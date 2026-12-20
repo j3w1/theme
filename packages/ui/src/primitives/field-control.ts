@@ -1,4 +1,4 @@
-import { computed, onMounted, onUnmounted, useAttrs, useId, warn, type ComputedRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, useAttrs, useId, warn, type ComputedRef } from "vue";
 import { useField } from "./field";
 
 // The wiring every C1 field control shares (J3TextField, J3Textarea and the later fields). Inside a J3Field the control
@@ -16,7 +16,9 @@ function useOwnedField() {
   if (!field || claims.has(field)) return null;
   const claim = Symbol("j3-field-claim");
   claims.set(field, claim);
-  onUnmounted(() => {
+  // Released before the control leaves, not after: a control swapped for another in one render (v-if/v-else, a new
+  // key) unmounts before its successor sets up, so the successor can claim the field.
+  onBeforeUnmount(() => {
     if (claims.get(field) === claim) claims.delete(field);
   });
   return field;
@@ -34,6 +36,8 @@ export interface FieldControlWiring {
   inField: boolean;
   /** The input's id: the field's, an id attribute, else a server-stable useId. */
   id: string;
+  /** The enclosing J3Field's label id when the control owns the field. */
+  labelId: string | undefined;
   /** The control's own error line's id. */
   errorId: string;
   describedBy: string | undefined;
@@ -61,6 +65,7 @@ export function useFieldControl(props: ControlProps, name: string): ComputedRef<
     return {
       inField: Boolean(scope),
       id,
+      labelId: scope?.labelId,
       errorId,
       describedBy,
       invalid: Boolean(props.error) || Boolean(scope?.invalid),

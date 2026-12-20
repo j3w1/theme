@@ -255,3 +255,41 @@ it("renders the same ids on the server and hydrates without mismatch warnings", 
   app.unmount();
   host.remove();
 });
+
+it("A control swapped for another inside a J3Field in one render (v-if/v-else or a new key) takes the field's wiring (#222 review a2.1)", async () => {
+  const multiline = ref(false);
+  const generation = ref(0);
+  const Host = defineComponent(() => () => h(J3Field, { label: "Release notes", hint: "One line.", error: "Write one line." }, () =>
+    multiline.value ? h(J3Textarea, { key: `area-${generation.value}`, modelValue: "" }) : h(J3TextField, { key: `line-${generation.value}`, modelValue: "" })));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const label = () => wrapper.get(".j3-field-head label");
+  const wired = (control: ReturnType<typeof wrapper.get>) => {
+    expect(control.attributes("id")).toBe(label().attributes("for"));
+    expect(control.attributes("aria-describedby")).toBeTruthy();
+    expect(control.attributes("aria-invalid")).toBe("true");
+  };
+  wired(wrapper.get("input"));
+  multiline.value = true;
+  await nextTick();
+  wired(wrapper.get("textarea"));
+  expect(wrapper.find(".j3-textarea-label").exists()).toBe(false);
+  generation.value++;
+  await nextTick();
+  wired(wrapper.get("textarea"));
+  multiline.value = false;
+  await nextTick();
+  wired(wrapper.get("input"));
+  expect(wrapper.find(".j3-text-field-label").exists()).toBe(false);
+});
+
+it("Inside a J3Field the clear × is named Clear and the field's label; alone it is named Clear and its own label (#222 review a2.2)", async () => {
+  const inField = mount(J3Field, { props: { label: "Release tag" }, slots: { default: () => h(J3TextField, { modelValue: "v5.0.0", clearable: true }) }, attachTo: document.body });
+  const clear = inField.get(".j3-text-field-clear");
+  const label = inField.get(".j3-field-head label");
+  expect(label.attributes("id")).toBeTruthy();
+  expect(clear.attributes("aria-label")).toBe("Clear");
+  expect(clear.attributes("aria-labelledby")).toBe(`${clear.attributes("id")} ${label.attributes("id")}`);
+  const alone = mount(J3TextField, { props: { label: "Release tag", modelValue: "v5.0.0", clearable: true } });
+  expect(alone.get(".j3-text-field-clear").attributes("aria-label")).toBe("Clear Release tag");
+  expect(alone.get(".j3-text-field-clear").attributes("aria-labelledby")).toBeUndefined();
+});

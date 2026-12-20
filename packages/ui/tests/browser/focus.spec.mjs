@@ -143,6 +143,8 @@ test("Every component in the focus table draws the ring its table entry gives, o
     // A field shows its frame however focus arrives (spec focus.ring); every other part shows no ring after a mouse press.
     if (typeof ring === "object" && "frame" in ring) {
       await page.evaluate(() => document.activeElement?.blur());
+      // The frame must clear when focus leaves, or a frame that is always red would pass.
+      await expect.poll(() => frameOf(part, ring.frame).then(({ border }) => border), { message: `${name}: ${selector} frame clears on blur` }).not.toBe(FOCUS_RED);
       await part.click();
       await expectRing(part, ring, references, `${name}: ${selector} after a mouse press`);
     } else await expectNoMouseRing(page, part, name);

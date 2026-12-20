@@ -197,6 +197,20 @@ test("J3TextField clearable: a 34 px box and a 32 px clear × with the hover fil
   expect(await colour(root, "--color-v5-hover")).toBe(V138.hover);
 });
 
+test("J3TextField clearable: a mouse press on the clear × shows v1.38's pressed fill (#222 review a2.3)", verification({
+  component: "j3textfield", category: "appearance",
+  states: ["pressed"], variants: ["clearable"],
+  note: "Chromium computed style while the mouse button is held on the clear ×: v1.38's final cascade (the unscoped html body :is(.input-box, …) button:not(.primary, :disabled):active rule) fills it with v5 select rgb(66, 15, 12), not the hover fill. Not Firefox or WebKit.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const clear = root.locator(".tf-clearable button");
+  await page.mouse.move(...await centre(clear));
+  await page.mouse.down();
+  expect((await measure(root.locator(".tf-clearable"))).clear.background).toBe("rgb(66, 15, 12)");
+  expect(await colour(root, "--color-v5-select")).toBe("rgb(66, 15, 12)");
+  await page.mouse.up();
+});
+
 test("J3Textarea Default, Read-only, Invalid and Disabled draw v1.38's field.look, and any focus turns the frame red", verification({
   component: "j3textarea", category: "appearance",
   states: ["rest", "filled", "readonly", "invalid", "disabled", "hover", "focus-visible", "focus"], variants: ["default"],

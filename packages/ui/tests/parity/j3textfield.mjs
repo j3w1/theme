@@ -20,9 +20,9 @@ export default {
     component: "J3TextField",
     props: { class: "parity-textfield" },
     // The label and value of the v1.38 specimen.
-    copy: { label: { part: "label", text: true }, modelValue: { part: "input", attribute: "value" } },
+    copy: { label: { part: "label", text: true }, modelValue: { part: "control", attribute: "value" } },
   },
-  parts: { root: ":scope", label: ":scope > label", box: ":scope > div", input: ":scope > div > input" },
+  parts: { root: ":scope", label: ":scope > label", box: ":scope > div", control: ":scope > div > input" },
   states: {
     rest: { inventory: "Default", drive: "rest", v138: specimen, kit },
     hover: { inventory: "Hover (border only)", drive: "hover", v138: specimen, kit },
