@@ -204,31 +204,80 @@ it("disables the trigger and removals through the control, field and fieldset", 
 });
 
 it("uses scalable text for the multi trigger, chips and list", () => {
-  const blocks = readUiStyles().match(/[^{}]*\.j3-multiselect[^{}]*\{[^{}]*\}/g) ?? [];
-  const text = blocks.flatMap(rule => rule.match(/\b(?:font(?:-size)?|line-height)\s*:[^;}]+/g) ?? []);
-  expect(text.length).toBeGreaterThan(0);
-  for (const declaration of text) expect(scalableText(declaration), declaration).toBe(true);
+  const css = readUiStyles();
+  expect(typographyIn(css).length).toBeGreaterThan(0);
+  expect(typographyViolations(css)).toEqual([]);
 });
 
 // A81: a px value in line-height is allowed only as the fixed content-box cap inside min(), and that min()
 // must sit inside max() with an em; every other line-height is unitless, em or rem. The only cap is the
-// chip's 16 px content box (18 px less two hairlines). Font sizes never use px. Units are case-insensitive.
-function scalableText(declaration: string) {
-  const [property, value = ""] = declaration.split(/:(.*)/s).map(part => part.trim().toLowerCase());
-  const scalable = /^(?:\d*\.?\d+(?:r?em)?|normal|inherit|var\([^)]*\))$/;
-  if (property !== "line-height") return !/\d(?:px|pt|pc|cm|mm|in|q)\b/.test(value);
-  if (scalable.test(value)) return true;
-  return /^max\(\s*\d*\.?\d+em\s*,\s*min\(\s*\d*\.?\d+r?em\s*,\s*16px\s*\)\s*\)$/.test(value);
+// chip's own approved value on the chip's own rule. Font sizes are em, rem or %; the font shorthand is
+// only inherit. Properties and units are case-insensitive, !important is ignored, nested rules count.
+const chipRule = ".j3-multiselect .j3-multiselect-chips > .j3-chip";
+const chipLineHeight = "max(1em, min(0.9999998125rem, 16px))";
+const number = String.raw`[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?`;
+const lineHeight = new RegExp(`^${number}(?:em|rem)?$`, "i");
+const fontSize = new RegExp(`^${number}(?:em|rem|%)$`, "i");
+
+type Typography = { selector: string; nested: string[]; property: string; value: string };
+
+// Every font, font-size and line-height declaration in a rule whose selector, or an enclosing rule's,
+// names .j3-multiselect. At-rule blocks such as @layer are transparent.
+function typographyIn(css: string): Typography[] {
+  const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const found: Typography[] = [];
+  const stack: string[] = [];
+  let text = "";
+  for (const char of source) {
+    if (char === "{") { stack.push(text.trim()); text = ""; continue; }
+    if (char !== ";" && char !== "}") { text += char; continue; }
+    const declaration = text.trim();
+    text = "";
+    const rules = stack.filter(selector => !selector.startsWith("@"));
+    const match = /^([a-z-]+)\s*:([\s\S]*)$/i.exec(declaration);
+    if (match && rules.some(selector => /\.j3-multiselect\b/i.test(selector))) {
+      const property = match[1].toLowerCase();
+      if (property === "font" || property === "font-size" || property === "line-height") {
+        const value = match[2].replace(/!\s*important\s*$/i, "").trim();
+        found.push({ selector: rules.at(-1) ?? "", nested: rules, property, value });
+      }
+    }
+    if (char === "}") stack.pop();
+  }
+  return found;
 }
 
-it("allows a px line height only as the chip's 16 px content-box cap (A81)", () => {
-  expect(scalableText("line-height: max(1em, min(0.9999998125rem, 16px))")).toBe(true);
-  expect(scalableText("line-height: 1")).toBe(true);
-  expect(scalableText("line-height: 1.230769rem")).toBe(true);
-  expect(scalableText("line-height: max(1em, min(1rem, 99px))")).toBe(false);
-  expect(scalableText("line-height: 20PX")).toBe(false);
-  expect(scalableText("line-height: 16px")).toBe(false);
-  expect(scalableText("line-height: max(1em, 16px)")).toBe(false);
-  expect(scalableText("font-size: 13PX")).toBe(false);
-  expect(scalableText("font-size: 0.846154rem")).toBe(true);
+function typographyViolations(css: string) {
+  return typographyIn(css).filter(({ selector, nested, property, value }) => {
+    if (property === "font") return value.toLowerCase() !== "inherit";
+    if (property === "font-size") return !fontSize.test(value);
+    if (lineHeight.test(value)) return false;
+    return !(nested.length === 1 && selector === chipRule && value === chipLineHeight);
+  }).map(({ selector, property, value }) => `${selector} { ${property}: ${value} }`);
+}
+
+it("allows a px line height only as the chip's approved content-box cap (A81)", () => {
+  const at = (selector: string, body: string) => `@layer j3 { ${selector} { ${body} } }`;
+  const other = ".j3-multiselect .j3-multiselect-search";
+  const ok = (css: string) => expect(typographyViolations(css), css).toEqual([]);
+  const bad = (css: string) => expect(typographyViolations(css), css).toHaveLength(1);
+  ok(at(chipRule, `line-height: ${chipLineHeight};`));
+  for (const value of ["1", "+1.25em", "1.2rem !important", "1.230769REM", ".5em"]) ok(at(other, `line-height: ${value};`));
+  for (const value of ["0.846154rem", "1em", "85%"]) ok(at(other, `font-size: ${value};`));
+  ok(at(other, "font: inherit;"));
+  // Pixels, other caps, other rules, keywords and custom properties are refused.
+  for (const value of ["20PX", "16px", "max(1em, 16px)", "max(1em, min(1rem, 99px))", "max(2em, min(1rem, 16px))",
+    "max(1em, min(1rem, 16px))", "normal", "inherit", "var(--missing, 20PX)", "var(--v5-size-control-height)"]) {
+    bad(at(other, `line-height: ${value};`));
+  }
+  bad(at(other, `line-height: ${chipLineHeight};`));
+  bad(at(`${chipRule}:hover`, `line-height: ${chipLineHeight};`));
+  for (const value of ["13PX", "var(--v5-size-control-height)", "normal"]) bad(at(other, `font-size: ${value};`));
+  bad(at(other, "font: 1rem/120% sans-serif;"));
+  // Upper-case properties and nested rules are still read.
+  bad(at(other, "LINE-HEIGHT: 20PX;"));
+  bad(at(other, "FONT-SIZE: 13PX;"));
+  bad(`.j3-multiselect { .j3-multiselect-option { line-height: 20PX; } }`);
+  // The chip exception holds only on the chip rule at top level, not nested inside another rule.
+  bad(`.j3-multiselect { ${chipRule} { line-height: ${chipLineHeight}; } }`);
 });
