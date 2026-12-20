@@ -21,8 +21,11 @@ import { checkboxMetadata, switchMetadata } from "../../packages/ui/src/metadata
 import { radioGroupMetadata } from "../../packages/ui/src/metadata/radio-group.ts";
 import { segmentedMetadata } from "../../packages/ui/src/metadata/segmented.ts";
 import { fileInputMetadata } from "../../packages/ui/src/metadata/file-input.ts";
+import { copyButtonMetadata } from "../../packages/ui/src/metadata/copy-button.ts";
+import { buttonGroupMetadata, toggleButtonMetadata } from "../../packages/ui/src/metadata/toggle-button.ts";
 // C2 components: metadata imports (C2 coordinator).
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
+import { splitterMetadata } from "../../packages/ui/src/metadata/splitter.ts";
 import { pageHeaderMetadata, pageMetadata } from "../../packages/ui/src/metadata/page.ts";
 import { commandPaletteMetadata } from "../../packages/ui/src/metadata/command-palette.ts";
 // C3 components: metadata imports (C3 coordinator).
@@ -36,6 +39,7 @@ import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
+import { buildPagesExport, getComponentPageText, loadPageText, renderComponentTwinText } from "./ui-page-text.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
 const records = [
@@ -121,6 +125,11 @@ const records = [
     accessibility: "A native fieldset named by its legend, so assistive technology announces the group with each control. disabled disables every form control inside natively and tells each J3Field inside, so its slot's disabled is true. The look is v1.38's final computed cascade, measured in Chromium: a grid with 12 px between children, 12 px top and bottom and 14 px side padding, a 1 px v5 line frame on the v5 canvas, square corners; the legend in the top border at 12 px bold in v5 heading with 4 px either side; disabled turns the frame to the v5 disabled border and fades the legend to v5.state.disabled-opacity, while each control draws its own disabled look. Selection follows the provider and defaults to on for content.",
   },
   {
+    name: "J3CopyButton", ...copyButtonMetadata,
+    keyboard: "Tab reaches the button unless disabled. Enter copies on press and Space on release. Focus stays on the button. The 1 px solid v5 focus ring sits 2 px outside the button and appears only on keyboard focus. A long visible value scrolls horizontally and has its own tab stop.",
+    accessibility: "The label names the native button and showLabel also displays it. The icon-only button has an 18 px icon in a 32 px square with a v5 edge frame. The labelled button is 24 px tall with a 16 px icon, an 8 px gap and an 11.5 px rose label. Both use an 18 px line. A pointer hover fills the button and removes the icon-only frame. Disabled buttons stay at 38% opacity and keep their frame. The Clipboard API writes text, or the visible selectable value when supplied. Success emits copy with the copied string and shows a green check. Failure emits error with the original reason and shows a danger cross. The label stays in place. A shared polite status announces Copied or Copy failed. After 1.2 seconds the copy icon returns. Reduced motion skips the icon animation. Set state to preview a result.",
+  },
+  {
     name: "J3Checkbox", ...checkboxMetadata,
     keyboard: "The checkbox is one tab stop. Space or Enter toggles it, emitting update:modelValue with the opposite of its value; bound with v-model the parent's value decides, and unbound the box keeps its own state, as defineModel does. A mixed box becomes checked when the parent sets modelValue true and clears indeterminate. A disabled checkbox is skipped. A readonly checkbox stays a tab stop and ignores the keys.",
     accessibility: "A button with role checkbox: aria-checked is true, false or mixed (indeterminate), named by its label or default slot. Class and style stay on the root; every other attribute goes to the checkbox button, so a box with no label is named by an aria-label or aria-labelledby attribute. error adds a × line under the row, announced (role alert), that describes the box, and sets aria-invalid; its × is hidden. readonly sets aria-readonly and required sets aria-required. Inside a J3Field the box takes the field's id (so the field label names it), its help or error line as the description, and its invalid, required and disabled state; with its own label too, it is named by the field label and then its own. Inside a disabled J3Fieldset it is disabled. The look is v1.38's final computed cascade, measured in Chromium: a 24 px row with 4 px right padding, a 16 px square box in a 1 px v5 control frame on the v5 canvas, 8 px before the label in v5 text at 12 / 18 px; checked and mixed fill the box v5 primary with a 2 px v5 bright tick or bar in a 14 px mark that grows in over v5.motion-fast; invalid turns the label v5 danger and the box v5 active on the v5 track fill with a 2 px v5 active halo at 25 %, which pulses once to 4 px v5 accent at 40 % over v5.motion-slow as the state appears (the submit pulse) and never under reduced motion; the error line in v5 danger at 11.5 / 18 px, 4 px under the row. Disabled fades the row to v5.state.disabled-opacity with a v5 disabled-border frame and no fill, with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 1 px around the whole row, never after a mouse press. Under forced colours the frame, the tick and the bar take the system colours, so on, off and mixed stay apart. Selection follows the provider and defaults to off for chrome.",
@@ -145,6 +154,16 @@ const records = [
     keyboard: "Tab reaches the visually hidden native file input. Enter or Space opens the chooser. Its keyboard ring appears on Browse or, in compact mode, Choose file. Tab also reaches a shortened name to show the full name and each Remove button. Disabled and readonly pickers are skipped. Paste files while the picker has focus.",
     accessibility: "Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. A polite status announces each accepted selection, including replacements with the same filename. Each row has its full filename and describes any upload error. Each rejected file emits reject and has an alert explaining the directory, format, size or count restriction. A zero maxFiles allows no files. A zero maxBytes allows only empty files. The native selection is ready for submission when update:modelValue fires. Readonly keeps selected files in form data while disabled excludes them. An uncancelled reset of the owning form clears the selection and rejection messages, including when the form attribute names the owner. One known limit affects native resets in the same task as a pending FileList update (#315). Cleared files can reappear or join the next selection. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.",
   },
+  {
+    name: "J3ToggleButton", ...toggleButtonMetadata(),
+    keyboard: "Tab focuses the toggle. Enter toggles on press and Space on release. Disabled toggles are skipped. Loading keeps focus and blocks activation. Keyboard focus draws a 1 px solid ring 1 px outside the toggle or 3 px inside a group. A mouse press leaves no ring.",
+    accessibility: "Bind v-model to a boolean. The native button exposes aria-pressed and emits update:modelValue before click. Keep the name stable. The default slot replaces label. Give an icon-only toggle an aria-label. J3Button supplies the icon, size, loading arc and levels. The default secondary toggle is 24 px tall with 8 px sides and an 11.5 px label. Off uses a rose label on black with a line frame and the selected fill on hover and mouse press. On uses a bold heading label and a select fill and frame that darken on press. Disabled content stays at 38% under the pointer. Loading sets aria-busy and aria-disabled. Announce the busy action in a polite status region mounted outside the button before loading starts. Under forced colours a pressed toggle uses Highlight and HighlightText when enabled and GrayText and Canvas when disabled. If a slotted child changes its own text, the group may reserve the old bold width until the toggle updates (#306, slotted text updates). Selection follows the provider and defaults to off.",
+  },
+  {
+    name: "J3ButtonGroup", ...buttonGroupMetadata,
+    keyboard: "Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press.",
+    accessibility: "Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.",
+  },
   // C2 components (C2 coordinator).
   {
     name: "J3Text", ...textMetadata,
@@ -155,6 +174,11 @@ const records = [
     name: "J3RelativeTime", ...relativeTimeMetadata,
     keyboard: "The time is one tab stop. Focusing it shows its short local time in the tooltip at once; Escape hides the tooltip, and leaving the time hides it.",
     accessibility: "Renders a time element whose datetime attribute holds the exact instant in ISO 8601 and whose text is the elapsed time in whole minutes: Now (also for a future time), then 3 min ago under an hour, 4 hr ago under a day, the weekday and 24-hour time (Wed 19:02) under six days, then the month and day (Nov 3). Hovering for 500 ms, focusing or tapping the time shows a J3Tooltip with the short local time: the weekday and 24-hour time (Thu 07:57) under six days, the month, day and time (Nov 3, 19:02) from six days; while shown the time is described by it. Times are shown in the provider's timeZone, else in the reader's own zone; a zone Intl does not know counts as none, and development builds warn once about it. The wording is English by default, the weekday and 24-hour time as en-GB writes them and the month and day as en-US does, also for an English provider locale. When the provider locale is not English, the label and tooltip use that language through Intl: the weekday, time and date from Intl.DateTimeFormat, and Now, minutes and hours from Intl.RelativeTimeFormat (numeric auto, short), so de-DE shows vor 3 Min. and Do., 07:57. The label reads the clock and the reader's zone only once mounted. The server and the hydrating first render show the short date and time in the provider's timeZone (Dec 31, 07:57) or, with none, in UTC marked so (Dec 31, 23:57 UTC); both depend only on time, the zone and the locale, so hydration matches as long as the time prop is the same on the server and the client; pass a fixed instant from your data, never a Date.now() read while rendering. Server-rendered apps should set the provider timeZone so the first label is in their zone. On mount it shows the relative label and reads the clock again every 30 s, and the timer stops when it unmounts. A time that names no instant shows Unknown time with no tooltip and no tab stop. The time is v5 text rose at 12 px on an 18 px line with tabular figures and a 1 px v5 time-rule line under it; keyboard focus draws the one 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Splitter", ...splitterMetadata,
+    keyboard: "The divider is one tab stop. Left and Right move it two percentage points, Home and End move it to min and max. While dragging it with the pointer, Escape puts it back where the drag began.",
+    accessibility: "The divider is a vertical separator named by label (default \"Resize panels\") with aria-valuenow, aria-valuemin and aria-valuemax in percent. The value is the first pane's share of the width, rounded to a whole percent and kept between min (default 15) and max (default 85). As v1.38 measures it: a 1 px v5 track frame on the canvas, panes inset 8 / 12 px, a 10 px divider column with a 1 px active-red line and a grip of three 4 px dots 7 px apart, both turning accent red with a 2 px line on hover and while dragging, and a 1 px v5 focus ring 2 px outside the divider on keyboard focus. On a touch screen every drag that starts on the divider moves it; the page scrolls from the panes. With stack, a screen 600 px wide or less shows the panes as one column with a 12 px gap and no divider.",
   },
   {
     name: "J3Page", ...pageMetadata,
@@ -289,7 +313,7 @@ const readUiStylesheet = async (rel = "packages/ui/src/styles/index.css") => {
   return parts.join("\n");
 };
 
-const loadComponents = async (manifest) => {
+const loadComponents = async (manifest, pageText) => {
   const navigation = await readJson("packages/ui/src/metadata/navigation.json");
   const css = postcss.parse(await readUiStylesheet("packages/ui/src/styles/index.css"));
   const remaining = new Map(records.map((record) => [record.name.toLowerCase(), record]));
@@ -299,7 +323,8 @@ const loadComponents = async (manifest) => {
     if (!record || route !== `/components/${id}/` || !group) throw new Error(`Invalid UI navigation entry: ${id}`);
     remaining.delete(id);
     const docsUrl = new URL(route.slice(1), manifest.site.url).href;
-    return { ...record, id, group, import: ui.name, tokens: tokensUsed(css, record.name),
+    const text = getComponentPageText(pageText, id);
+    return { ...record, ...text, id, group, import: ui.name, tokens: tokensUsed(css, record.name),
       docsUrl, markdownUrl: docsUrl.slice(0, -1) + ".md" };
   });
   if (remaining.size) throw new Error(`Missing UI navigation: ${[...remaining.keys()].join(", ")}`);
@@ -405,23 +430,30 @@ const focusTable = (version) => [
   "",
 ].join("\n");
 
-const twin = async (item, version) => {
+const twin = async (item, version, ctx) => {
   const example = await readText(`packages/ui/examples/${item.name}.vue`);
+  const { usageLines, statesLines, relatedLines, changeLines } = renderComponentTwinText(item, ctx);
   return [
     `# ${ui.name} ${ui.version} — ${item.name}`, "", `Theme ${version} · ${item.group}`, "",
-    `[Documentation](${item.docsUrl})`, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
+    `[Documentation](${item.docsUrl})`, "", item.purpose, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
+    ...usageLines, ...statesLines,
     "## Keyboard", "", item.keyboard, "", "## Accessibility", "", item.accessibility, "", ...focusSection(item.name),
     "## API", "", apiSection(item), "## Tokens", "", ...item.tokens.map((token) => `- ${code(token)}`), "",
+    ...relatedLines, ...changeLines,
   ].join("\n");
 };
 
 export const uiMetadataGenerator = {
   name: "ui metadata",
   async run({ manifest, check }) {
-    const components = await loadComponents(manifest);
-    const twins = await Promise.all(components.map((item) => twin(item, ui.version)));
+    const pageText = await loadPageText();
+    const components = await loadComponents(manifest, pageText);
+    const shippedIds = new Set(components.map((c) => c.id));
+    const twinCtx = { pageText, shippedIds, siteUrl: manifest.site.url };
+    const twins = await Promise.all(components.map((item) => twin(item, ui.version, twinCtx)));
     const outputs = {
       "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: ui.version, components }),
+      "exports/ui/pages.json": stableJson(buildPagesExport({ pageText, pkg: ui, manifest, shippedIds })),
       "exports/ui/focus.md": focusTable(ui.version),
       "exports/ui/api.md": [
         `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${ui.version}`, "",

@@ -9,7 +9,7 @@ import { repoRoot } from "../scripts/lib/fs.mjs";
 test("UI API tables and catalogue regenerate together and report drift without writing", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "theme-ui-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
+  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-page-text.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
     await cp(join(repoRoot, file), join(root, file), { recursive: true });
   }
   await symlink(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
@@ -29,9 +29,12 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Checkbox", "J3Switch",
     "J3RadioGroup", "J3Segmented",
     "J3FileInput",
+    "J3CopyButton",
+    "J3ToggleButton", "J3ButtonGroup",
     "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime",
+    "J3Splitter",
     "J3Page", "J3PageHeader",
     "J3CommandPalette",
     // C3 components (C3 coordinator).
@@ -55,7 +58,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
   }
   assert.deepEqual((await run(true)).orphans, strays);
   assert.deepEqual((await run(true)).changed.sort(),
-    [api, json, ...twinPaths, "exports/llms.txt", "exports/llms-full.txt", "exports/ui/focus.md", ...briefPaths, ...contractPaths].sort());
+    [api, json, "exports/ui/pages.json", ...twinPaths, "exports/llms.txt", "exports/llms-full.txt", "exports/ui/focus.md", ...briefPaths, ...contractPaths].sort());
   await run(false);
   for (const path of strays) await assert.rejects(readFile(join(root, path)), { code: "ENOENT" });
   for (const path of [...briefPaths, ...contractPaths]) assert.ok((await readFile(join(root, path))).length);

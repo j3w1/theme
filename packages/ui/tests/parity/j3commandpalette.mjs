@@ -4,8 +4,10 @@
 // 90/120 exact 0 changed px, 15/120 fractional-DPR A48 raster-only, 8/120 permanent A26.2 pins (1-2 px at
 // maxChannelDelta 1 <= 3 on DPR-2 rounded <kbd> corners), and 7/120 permanent A67 pins (integer-DPR Skia
 // antialiasing of identical SVG/border geometry; full-precision rects equal in both builds, a67-glyph-rects.json).
-const A26_2 = "A26.2 (permanent, A61.1 / A66): equal computed values and rects; 1-2 antialiased <kbd> border-radius corner pixels (maxChannelDelta 1 <= 3) at DPR 2";
+const A26_2 = "A26.2 (permanent): 1-2 antialiased <kbd> border-radius corner pixels (maxChannelDelta 1 <= 3) at DPR 2 with equal computed values and rects";
+const A26_2_CAUSE = "Skia antialiasing of identical <kbd> border-radius corners at DPR 2 (maxChannelDelta 1 <= 3)";
 const A67 = "A67 (permanent): Skia antialiasing of identical SVG or border geometry at integer DPR; glyph/kbd-corner pixels only (measured full-precision rects equal in both builds, a67-glyph-rects.json)";
+const A67_CAUSE = "Skia antialiasing of identical SVG or border geometry at integer DPR";
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample.palette-state > .j3-command`;
 const kit = "#parity-command-palette";
 
@@ -66,7 +68,10 @@ export default {
   },
   allow: [
     {
+      id: "a26-2-active-match-kbd-corners",
       ruling: A26_2,
+      cause: A26_2_CAUSE,
+      removalTrigger: "permanent",
       state: "activeMatch",
       pixels: {
         "w412-dpr2-s0.8": { v138Size: "732x418", kitSize: "732x418", v138Sha256: "899c3f60074a1145f5e25297c350bc1b6ca85e4afe74da22d2d50e1e045a5432", kitSha256: "795f71d4783ca75af4aefed4f1df0d85fcd2416a46773ef8bfd78d25f3047896", changed: 1, maxChannelDelta: 1 },
@@ -74,7 +79,10 @@ export default {
       },
     },
     {
+      id: "a26-2-empty-results-kbd-corners",
       ruling: A26_2,
+      cause: A26_2_CAUSE,
+      removalTrigger: "permanent",
       state: "emptyResults",
       pixels: {
         "w1440-dpr2-s2": { v138Size: "734x482", kitSize: "734x482", v138Sha256: "e5b77e4198c37d0b13c969de67c4440cc22cd4d8c82ddde855b71ab00eb8ef12", kitSha256: "693ac43a777341fb74445f6f3797f11c75fca186962bb8ef7db053a8b2ed677a", changed: 2, maxChannelDelta: 1 },
@@ -86,7 +94,10 @@ export default {
       },
     },
     {
+      id: "a67-active-match-skia-aa",
       ruling: A67,
+      cause: A67_CAUSE,
+      removalTrigger: "permanent",
       state: "activeMatch",
       pixels: {
         "w1440-dpr1-s2": { v138Size: "367x237", kitSize: "367x237", v138Sha256: "4e730e8ae003ff8931827d8cc8a635a72ca49d742955cbfe59bc1c4e271b3fb2", kitSha256: "ce7cdf16cc1a4ee42cb779fb17f02680f41b132a79dc8df103548bea34569119", changed: 11, maxChannelDelta: 33 },
@@ -96,7 +107,10 @@ export default {
       },
     },
     {
+      id: "a67-empty-results-skia-aa",
       ruling: A67,
+      cause: A67_CAUSE,
+      removalTrigger: "permanent",
       state: "emptyResults",
       pixels: {
         "w1440-dpr2-s0.8": { v138Size: "734x354", kitSize: "734x354", v138Sha256: "2801faceffea9c31e86d03835b0209d904b375c19b982af178985859eae61d8b", kitSha256: "65aa7579f73fdefa43abe6d46446bfa53f76301a078d4bfadb0b15024763d340", changed: 19, maxChannelDelta: 11 },

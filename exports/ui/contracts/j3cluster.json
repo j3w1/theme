@@ -42,6 +42,21 @@
     "tokens": [
       "--v5-size-gap"
     ],
+    "purpose": "Group short labels or actions in a row that can wrap.",
+    "usage": "Use a cluster for independent controls. Choose a toolbar when one arrow-key group is required.",
+    "onPhones": "Actions wrap as a group and leave space between tap targets.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "The component has one state; the examples above show it."
+    ],
+    "related": [
+      "j3stack",
+      "j3grid"
+    ],
+    "change": null,
     "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
     "accessibility": "Arranges children in a wrapping row without adding a role or landmark. Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3cluster/",

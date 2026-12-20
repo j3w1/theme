@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Navigation > Commands
 
 [Documentation](https://j3w1.github.io/theme/components/j3commandpalette/)
 
+Search a command list from a single keyboard entry point.
+
 ## Example
 
 ```vue
@@ -36,6 +38,24 @@ function runCommand(item: J3CommandPaletteItem): void {
   <span v-if="lastSelected">Selected: {{ lastSelected }}</span>
 </template>
 ```
+
+## Usage
+
+Search by name or purpose. Use the arrow keys to move, Enter to select and Escape to close. Pass a shortcut as a short list of key names.
+
+### Do and don't
+
+- Do: Keep command labels verb-first (“Toggle terminal”, “Copy tokens”) and show shortcut keycaps.
+- Don't: Don’t use command palette for long multi-field forms (use J3Dialog or J3Drawer).
+
+### On phones
+
+Search takes the full screen. Results scroll beneath the query.
+
+## States
+
+- Active match
+- Empty results
 
 ## Keyboard
 
@@ -113,3 +133,7 @@ Import from `@j3w1/ui`.
 - `--v5-type-leading-reading`
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3Menu
