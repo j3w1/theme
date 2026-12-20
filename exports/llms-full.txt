@@ -4050,6 +4050,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-fast`
 - `--v5-size-gap`
 - `--v5-size-hair`
+- `--v5-size-space-12`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-panel`

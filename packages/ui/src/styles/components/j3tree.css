@@ -28,7 +28,7 @@
     min-height: 26px;
     min-width: 0;
     margin: 0;
-    padding: 0 var(--v5-size-space-8);
+    padding: 0 var(--v5-size-space-12) 0 var(--v5-size-space-8);
     border: 0;
     border-radius: var(--radius-none);
     background-color: transparent;
