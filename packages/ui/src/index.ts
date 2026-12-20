@@ -33,6 +33,15 @@ import J3CopyButton, { type J3CopyButtonProps, type J3CopyButtonState } from "./
 import J3ToggleButton, { type J3ToggleButtonProps } from "./components/J3ToggleButton.vue";
 import J3ButtonGroup, { type J3ButtonGroupProps } from "./components/J3ButtonGroup.vue";
 import Select from "./components/J3Select.vue";
+import J3TimePicker, {
+  type J3TimePickerEvents,
+  type J3TimePickerMode,
+  type J3TimePickerOption,
+  type J3TimePickerOptionObject,
+  type J3TimePickerProps,
+} from "./components/J3TimePicker.vue";
+import J3Range, { type J3RangeProps } from "./components/J3Range.vue";
+import J3RangeSlider, { type J3RangeSliderProps } from "./components/J3RangeSlider.vue";
 import J3TagInput, { type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps } from "./components/J3TagInput.vue";
 import J3InlineEdit, { type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps } from "./components/J3InlineEdit.vue";
 // C2 components: imports (C2 coordinator).
@@ -87,6 +96,17 @@ export { J3ButtonGroup, type J3ButtonGroupProps };
 // Vue types generic SFCs as call signatures. Keep the runtime options visible to catalogue readers.
 export const J3Select = Select as typeof Select & Pick<import("vue").ComponentOptions, "props" | "emits">;
 export type { J3SelectItem, J3SelectOption, J3SelectProps, J3SelectValue } from "./metadata/select";
+export {
+  J3TimePicker,
+  type J3TimePickerEvents,
+  type J3TimePickerMode,
+  type J3TimePickerOption,
+  type J3TimePickerOptionObject,
+  type J3TimePickerProps,
+};
+export { J3Range, type J3RangeProps };
+export { J3RangeSlider, type J3RangeSliderProps };
+export type { J3RangeTuple } from "./metadata/range";
 export { J3TagInput, type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps };
 export { J3InlineEdit, type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
@@ -221,6 +241,9 @@ export const components: {
   readonly J3ToggleButton: typeof J3ToggleButton;
   readonly J3ButtonGroup: typeof J3ButtonGroup;
   readonly J3Select: typeof J3Select;
+  readonly J3TimePicker: typeof J3TimePicker;
+  readonly J3Range: typeof J3Range;
+  readonly J3RangeSlider: typeof J3RangeSlider;
   readonly J3TagInput: typeof J3TagInput;
   readonly J3InlineEdit: typeof J3InlineEdit;
   // C2 components (C2 coordinator).
@@ -283,6 +306,9 @@ export const components: {
   J3ToggleButton,
   J3ButtonGroup,
   J3Select,
+  J3TimePicker,
+  J3Range,
+  J3RangeSlider,
   J3TagInput,
   J3InlineEdit,
   // C2 components (C2 coordinator).
@@ -370,6 +396,9 @@ declare module "vue" {
     J3ToggleButton: typeof J3ToggleButton;
     J3ButtonGroup: typeof J3ButtonGroup;
     J3Select: typeof J3Select;
+    J3TimePicker: typeof J3TimePicker;
+    J3Range: typeof J3Range;
+    J3RangeSlider: typeof J3RangeSlider;
     J3TagInput: typeof J3TagInput;
     J3InlineEdit: typeof J3InlineEdit;
     // C2 components (C2 coordinator).

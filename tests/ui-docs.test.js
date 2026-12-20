@@ -31,6 +31,8 @@ const names = [
   "J3CopyButton",
   "J3ToggleButton", "J3ButtonGroup",
   "J3Select",
+  "J3TimePicker",
+  "J3Range", "J3RangeSlider",
   "J3TagInput", "J3InlineEdit",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
@@ -77,6 +79,9 @@ const requiredTokens = {
   J3ToggleButton: ["--color-v5-line", "--color-v5-text", "--color-v5-select", "--color-v5-selected", "--color-v5-heading", "--color-v5-on-hover", "--color-v5-on-press"],
   J3ButtonGroup: ["--color-v5-structure", "--color-v5-canvas", "--v5-state-disabled-opacity", "--v5-type-font-panel"],
   J3Select: ["--color-v5-text", "--color-v5-edge", "--color-v5-active", "--color-v5-muted", "--color-v5-danger", "--color-v5-focus", "--color-v5-selected", "--v5-type-font-ui", "--v5-size-control-height", "--v5-state-disabled-opacity"],
+  J3TimePicker: ["--color-v5-canvas", "--color-v5-edge", "--color-v5-active", "--color-v5-control", "--color-v5-focus", "--color-v5-hover", "--color-v5-selected", "--color-v5-raised", "--color-v5-line", "--color-v5-frame-hover", "--color-v5-primary", "--color-v5-toggle-rest", "--color-v5-data-rule", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-heading", "--color-v5-text", "--color-v5-rose", "--color-v5-muted", "--color-v5-subtle", "--color-v5-danger", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-control-height", "--v5-size-option-height", "--v5-size-gutter", "--v5-type-font-ui", "--v5-type-mono"], // C1 row 21
+  J3Range: ["--v5-size-control-height", "--v5-size-space-8", "--v5-size-space-6", "--v5-size-space-4", "--v5-size-space-2", "--v5-size-space-10", "--v5-size-hair", "--v5-size-icon-size", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-bright", "--color-v5-control", "--color-v5-active", "--color-v5-accent", "--color-v5-focus", "--color-v5-danger", "--v5-state-disabled-opacity", "--v5-type-mono", "--v5-type-font-ui", "--v5-motion-quick"], // C1 row 23
+  J3RangeSlider: ["--v5-size-control-height", "--v5-size-space-8", "--v5-size-space-6", "--v5-size-space-4", "--v5-size-space-2", "--v5-size-space-10", "--v5-size-hair", "--v5-size-icon-size", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-bright", "--color-v5-control", "--color-v5-active", "--color-v5-accent", "--color-v5-focus", "--color-v5-danger", "--v5-state-disabled-opacity", "--v5-type-mono", "--v5-type-font-ui", "--v5-motion-quick"], // C1 row 24
   J3TagInput: ["--color-v5-text", "--color-v5-edge", "--color-v5-canvas", "--color-v5-heading", "--color-v5-muted", "--color-v5-active", "--color-v5-control", "--color-v5-danger", "--color-v5-hover", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-option-height", "--v5-size-option-inset", "--v5-size-check-slot", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-type-font-panel", "--v5-type-mono", "--v5-state-disabled-opacity"], // C1 row 12
   J3InlineEdit: ["--color-v5-heading", "--color-v5-line", "--color-v5-danger", "--v5-size-hair", "--v5-size-control-height", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-ui", "--v5-type-mono"], // C1 row 13
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
@@ -232,6 +237,8 @@ test("the focus table covers every shipped component in it and only them", async
     "J3CopyButton",
     "J3ToggleButton", "J3ButtonGroup",
     "J3Select",
+    "J3TimePicker",
+    "J3Range", "J3RangeSlider",
     "J3TagInput", "J3InlineEdit",
   ];
   const c2 = [
@@ -271,6 +278,9 @@ test("the focus table covers every shipped component in it and only them", async
   assert.match(table, /\| J3ToggleButton \| .* \| 1 px solid v5 focus red, 1 px outside its edge \|/);
   assert.match(table, /\| J3ButtonGroup \| .* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
   assert.match(table, /\| J3Select \| .* \| 1 px solid v5 focus red, 2 px outside its edge \|/);
+  assert.match(table, /\| J3Range \| .* \| 1 px solid v5 focus red, 1 px outside its edge \|/);
+  assert.match(table, /\| J3RangeSlider \| .*lower handle.* \| 1 px solid v5 focus red, 1 px outside its edge \|/);
+  assert.match(table, /\| J3RangeSlider \| .*upper handle.* \| 1 px solid v5 focus red, 1 px outside its edge \|/);
   assert.match(table, /\| J3TagInput \| .* \| 1 px solid v5 focus red, 0 px outside its edge \|/);
   assert.match(table, /\| J3InlineEdit \| .* \| J3Button's ring \|/);
 });

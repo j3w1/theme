@@ -125,6 +125,19 @@ export const focusRings = {
   J3Select: [
     { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
   ],
+  // v1.38 html:1451+late focus rule (.btn.j3-clock:focus-visible, outline-offset 2px), measured on the real J3TimePicker.
+  J3TimePicker: [
+    { part: "The time trigger button", selector: "button.j3-time-picker-trigger", ring: { offset: 2 } },
+  ],
+  // v1.38 html:1521 (.j3-track button[role=slider]:focus-visible, outline-offset 1px !important, border-color transparent)
+  // with html:3434 (outline 1px solid var(--focus) !important).
+  J3Range: [
+    { part: "The slider handle (whose border clears while the ring shows)", selector: "button.j3-range-thumb", ring: { offset: 1 } },
+  ],
+  J3RangeSlider: [
+    { part: "The lower handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--min", ring: { offset: 1 } },
+    { part: "The upper handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--max", ring: { offset: 1 } },
+  ],
   J3TagInput: [
     { part: "Each tag's remove button (when populated and editable)", selector: ".j3-chip-remove", ring: { offset: 0 } },
     { part: "The input", selector: ".j3-tag-input-input", ring: { frame: ".j3-tag-input-box" } },
