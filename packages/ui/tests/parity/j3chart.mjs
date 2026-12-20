@@ -9,13 +9,14 @@
 //   plotState skeleton (plot.js:11). Covered by unit tests (charts.test.ts), Chromium spec (charts.spec.mjs), and
 //   J3Skeleton parity (j3skeleton.mjs).
 // Full matrix (200 captures): Empty passes 100/100 at 0 changed px. Populated passes 87/100 at 0 changed px with
-// equal computed values and rects (valuesEqual && rectsEqual) across all 100/100 captures. All 13 remaining
-// equal-value/equal-rect captures are tiny raster-only anti-aliasing differences (<= 6 px, well under Analyst A48's
-// 1 % and 2,000 px limits): 10 at DPR 1.25 with 1-2 changed px on the "V" glyph edge of "View as table" (max channel
-// delta 5-31) and 3 at DPR 1 scale 2 (w1440-dpr1-s2, w1280-dpr1-s2, w1024-dpr1-s2) with 6 changed px strictly on bar 0
-// rx=3 top rounded corners (y=175, max channel delta 14-18; flat top, border, gridlines and text are bit-identical,
-// and w412-dpr1-s2 / w412-touch-dpr1-s2 are 0 changed px). Per Analyst A48 (j3w1/theme#267) and coordinator ruling
-// msg_96c9db5604de, no per-capture pins are committed (allow: []).
+// equal computed values and rects (valuesEqual && rectsEqual) across all 100/100 captures.
+// - Analyst A59(b) (interim, removal trigger j3w1/theme#354): 3 integer-DPR (dpr=1 s=2) captures where v138.placement
+//   shifted div.state-render by dy -0.046875 / 0.21875 have 6 changed px strictly on bar 0 rx=3 top rounded corners
+//   (y=175, max channel delta 14-18; w412-dpr1-s2 and w412-touch-dpr1-s2 are 0 changed px). Recorded with interim exact
+//   pins below until #354 snaps both sides to the whole-device-pixel grid.
+// - Analyst A48 (j3w1/theme#267): remaining 10 fractional-DPR (dpr=1.25) captures with 1-2 changed px on the "V" glyph
+//   edge of "View as table" (valuesEqual && rectsEqual) stay unpinned.
+const placementRuling = "Analyst A59(b) (interim, removal trigger j3w1/theme#354): v1.38 specimen lands off device-pixel grid (dy -0.046875 / 0.21875 at DPR 1 s2) with bit-identical values and rects";
 const unit = (n, sel) => `#states .state-unit:nth-child(${n}) > .state-render > ${sel}`;
 const kit = "#parity-chart";
 
@@ -59,5 +60,35 @@ export default {
       props: { items: [] },
     },
   },
-  allow: [],
+  allow: [
+    {
+      ruling: placementRuling,
+      state: "populated",
+      dpr: 1,
+      scale: 2,
+      pixels: {
+        "w1440-dpr1-s2": {
+          v138Size: "367x264",
+          kitSize: "367x264",
+          v138Sha256: "c2c1d7ec930ced53b1316571f2878574f4f01329ca3f31e1600b385482b9fac1",
+          kitSha256: "72ea8d2f96a3fb6dbde14a6d2f308f27a4cb757134f6c1d1efd330c5d24f1dd5",
+          changed: 6,
+        },
+        "w1280-dpr1-s2": {
+          v138Size: "367x264",
+          kitSize: "367x264",
+          v138Sha256: "c2c1d7ec930ced53b1316571f2878574f4f01329ca3f31e1600b385482b9fac1",
+          kitSha256: "72ea8d2f96a3fb6dbde14a6d2f308f27a4cb757134f6c1d1efd330c5d24f1dd5",
+          changed: 6,
+        },
+        "w1024-dpr1-s2": {
+          v138Size: "357x264",
+          kitSize: "357x264",
+          v138Sha256: "ade900eb0f673e9b027e23b7faad590a30126566a991aabc02df6847096dd2a7",
+          kitSha256: "a4b3218a371e34c44333a0138392217b6fb22e0fe76f5add4f049df9e0820906",
+          changed: 6,
+        },
+      },
+    },
+  ],
 };
