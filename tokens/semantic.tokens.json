@@ -2497,6 +2497,30 @@
           }
         }
       },
+      "on-hover": {
+        "$value": "{color.primitive.ramp.wine-425}",
+        "$description": "Theme 5.0 colour role on-hover aliasing ramp step wine-425: the fill of a chosen, pressed or current item under the pointer (the J3Segmented thumb, J3ToggleButton when pressed, J3ButtonGroup, current pagination, chips, toolbar toggles); its own role, separate from color.v5.divider-start at the same hex; labels color.v5.heading 12.93:1, color.v5.bright 7.75:1 and color.v5.text 6.47:1 on it pass (D-062).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-062"
+            }
+          }
+        }
+      },
+      "on-press": {
+        "$value": "{color.primitive.ramp.wine-375}",
+        "$description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.44:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-062"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",

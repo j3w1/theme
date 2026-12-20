@@ -74,6 +74,12 @@ Styles: solid by default; dashed only for focus, drop targets and read-only
 fields; dotted for hints; double for conflicts. Radius is `0` everywhere,
 including checkboxes, switches, chips, avatars, badges and tooltips.
 
+In Theme 5.0, the hairline token `--hair` (`v5.size.hair`, base `1px`) steps at
+`1.25dppx` (`0.8px`), `1.5dppx` (`0.666667px`), `1.75dppx` (`0.571429px`),
+`2dppx` (`0.5px`), and `3dppx` (`0.334px`) in ascending order so the highest
+matching resolution wins and a hairline stays one device pixel; other
+fractional ratios fall back to the nearest lower step.
+
 <!-- @compact:start -->
 ## Interaction states
 
