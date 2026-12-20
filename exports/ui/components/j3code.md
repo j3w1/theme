@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Developer tools > Code
 
 [Documentation](https://j3w1.github.io/theme/components/j3code/)
 
+Present a readable, copyable source example in the Ember palette.
+
 ## Example
 
 ```vue
@@ -43,6 +45,18 @@ function collect(boxes: number) {
   <p>Call <J3Code lang="ts" inline text="collect(1)" /> to update the count.</p>
 </template>
 ```
+
+## Usage
+
+Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.
+
+### On phones
+
+Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -143,3 +157,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-ui`
 - `--v5-type-leading-reading`
 - `--v5-type-mono`
+
+## Related
+
+- J3CodeEditor
+- J3EditorSearch
+- [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)

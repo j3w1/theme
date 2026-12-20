@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3page/)
 
+Frame a complete view with a single primary title.
+
 ## Example
 
 ```vue
@@ -23,6 +25,18 @@ import { J3Button, J3Page, J3Status } from "@j3w1/ui";
   </J3Page>
 </template>
 ```
+
+## Usage
+
+Use one main landmark per document. In a small embed, place the page in its own review frame or use J3Panel.
+
+### On phones
+
+Use a single reading column and reserve the bottom safe area for navigation.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -64,3 +78,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-lg`
 - `--v5-type-font-panel`
+
+## Related
+
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- J3Panel

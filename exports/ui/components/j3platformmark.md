@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Text and content > Icons and marks
 
 [Documentation](https://j3w1.github.io/theme/components/j3platformmark/)
 
+Identify the source platform while keeping its approved brand colour.
+
 ## Example
 
 ```vue
@@ -28,6 +30,18 @@ registerMarks({
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.
+
+### On phones
+
+The mark scales with its surrounding control and keeps the accessible name.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -69,3 +83,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-xiaohongshu`
 - `--v5-size-space-16`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Icon](https://j3w1.github.io/theme/components/j3icon/)

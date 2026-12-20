@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Documents and media > Files
 
 [Documentation](https://j3w1.github.io/theme/components/j3thumbnail/)
 
+Give an attachment a compact preview and an explicit fallback.
+
 ## Example
 
 ```vue
@@ -27,6 +29,25 @@ const opened = ref("");
   <p>{{ opened ? "Opened the receipt" : "Press a thumbnail to open it" }}</p>
 </template>
 ```
+
+## Usage
+
+The zoom event carries the image source. Name the image and keep missing, loading and failed states distinct.
+
+### Do and don't
+
+- Do: Show a shimmer skeleton while loading and open full view in J3Lightbox.
+- Don't: Don’t put a full lightbox caption bar inside a small thumbnail.
+
+### On phones
+
+Tap the preview to open the larger image. The thumbnail keeps its aspect ratio.
+
+## States
+
+- Default
+- Hover (border #e53935)
+- Focus
 
 ## Keyboard
 
@@ -71,3 +92,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
+
+## Related
+
+- J3FileBrowser
+- J3DocumentGallery
+- J3DocumentCard

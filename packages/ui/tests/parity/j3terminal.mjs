@@ -25,7 +25,10 @@ export default {
   },
   allow: [
     ...["exit-0", "exit-1"].map((state) => ({
+      id: `a41-${state}-root-color`,
       ruling: A41_COLOR,
+      cause: "Terminal root uses color.v5.terminal-text (#f6c1c3) matching every rendered line instead of v1.38's unused #f2d6d8 root colour (0 changed pixels).",
+      removalTrigger: "permanent",
       state,
       part: "root",
       property: "color",
@@ -33,13 +36,16 @@ export default {
       kit: "rgb(246, 193, 195)",
     })),
     ...[
-      [0.8, "16.64px", "14.4px"],
-      [1, "20.8px", "18px"],
-      [1.15, "23.92px", "20.7px"],
-      [1.3, "27.04px", "23.4px"],
-      [2, "41.6px", "36px"],
-    ].map(([scale, v138, kit]) => ({
+      [0.8, "s0-8", "16.64px", "14.4px"],
+      [1, "s1", "20.8px", "18px"],
+      [1.15, "s1-15", "23.92px", "20.7px"],
+      [1.3, "s1-3", "27.04px", "23.4px"],
+      [2, "s2", "41.6px", "36px"],
+    ].map(([scale, slug, v138, kit]) => ({
+      id: `a50-running-wrap-line-height-${slug}`,
       ruling: A50_WRAP_LINE_HEIGHT,
+      cause: "Running terminal wrapper inherits J3Provider body line-height instead of v1.38's docs article .j3-prose 1.6 line-height; wrapper holds no direct text (0 changed pixels).",
+      removalTrigger: "permanent",
       state: "running",
       scale,
       part: "root",

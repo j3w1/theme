@@ -1,12 +1,6 @@
 // J3Code against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C6 row 11: rest, folded (>20 lines), tabs (ComponentSample.vue on #j3code).
-// Named A50 allowance (zero pixel pins): inside <pre>, v5 highlights lazily through Shiki (@j3w1/ui/code)
-// on approved --color-v5-syntax-* roles (plus approved general-purpose sky/green/danger/gold roles for
-// Shiki link and diff scopes; decision 293). Outside <pre>, 300/300 matrix captures match with
-// valuesEqual=true and rectsEqual=true: 291/300 have 0 changed chrome pixels (150/150 integer-DPR +
-// 141/150 fractional-DPR), 4/300 desktop dpr 1.5 scale 2 captures have 0 changed chrome pixels under
-// A54 1-device-pixel vertical shift (dy=+1), and 5/300 w412 fractional-DPR captures are within A48
-// limits (<= 646 px, <= 0.64%).
+// Matrix proof recorded in job-c6-01-code/parity/j3code-a50-report.md.
 const rows = ["Arequipa", "Lima", "Cusco", "Piura", "Tacna", "Iquitos", "Trujillo", "Chiclayo"].map((city, i) => ({
   id: "R" + (14 + i),
   city,
@@ -84,5 +78,15 @@ export default {
       props: { lang: "ts", language: "TypeScript", label: "routes.ts", text: longCode, lineNumbers: true, highlights: [3, 6] },
     },
   },
-  allow: [],
+  allow: [
+    {
+      id: "a50-2-code-shiki-syntax-pixels",
+      kind: "named",
+      ruling: "Analyst A50.2 / decision 293: syntax-coloured glyph pixels inside <pre> highlighted lazily through Shiki (@j3w1/ui/code) on approved --color-v5-syntax-* roles",
+      cause: "Inside <pre>, Shiki TextMate grammars assign finer semantic token roles than v1.38's regex tokenizer (quotes as punctuation, TypeScript types/functions as syntax-type/syntax-function); 100.00% of changed in-<pre> pixels across all 150 integer-DPR captures (152,322/152,322) are non-background glyph pixels on identical silhouettes, with 300/300 valuesEqual and rectsEqual.",
+      removalTrigger: "permanent",
+      scope: { states: ["tabs", "rest", "folded"] },
+      count: 300,
+    },
+  ],
 };

@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3buttongroup/)
 
+Keep related actions together while each retains its own focus stop.
+
 ## Example
 
 ```vue
@@ -22,6 +24,25 @@ const page = ref(1);
   <output>Page {{ page }}</output>
 </template>
 ```
+
+## Usage
+
+Use one primary action per group. Choose a toolbar for arrow-key navigation between tools.
+
+### Do and don't
+
+- Do: Group 2–4 tightly related actions.
+- Don't: Don’t mix unrelated destructive and navigation actions in one joined strip.
+
+### On phones
+
+Keep related commands together and swipe a long group to reach the rest.
+
+## States
+
+- Default group
+- Disabled member (38%)
+- Busy member (12 px arc)
 
 ## Keyboard
 
@@ -66,3 +87,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-panel`
+
+## Related
+
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- J3IconButton
+- J3SplitButton
