@@ -323,10 +323,19 @@ describe("J3Breadcrumbs", () => {
     expect(noRouterHref.findAll("a").map(a => a.attributes("href"))).toEqual(["/docs", "/explicit"]);
     expect(warn).not.toHaveBeenCalled();
 
+    // Without a router a safe string `to` is a native link (route-link's a5.4 contract); an object location
+    // cannot be resolved, so it falls back to text and warns in dev.
     const noRouterTo = mount(J3Breadcrumbs, {
       props: { items: [{ label: "RouteOnly", to: "/projects" }, { label: "Here" }] as J3BreadcrumbItem[] },
     });
-    expect(levels(noRouterTo)).toEqual(["span:RouteOnly", "span[current]:Here"]);
+    expect(levels(noRouterTo)).toEqual(["a:RouteOnly", "span[current]:Here"]);
+    expect(noRouterTo.find("a").attributes("href")).toBe("/projects");
+    expect(warn).not.toHaveBeenCalled();
+
+    const noRouterObject = mount(J3Breadcrumbs, {
+      props: { items: [{ label: "RouteOnly", to: { name: "projects" } }, { label: "Here" }] as J3BreadcrumbItem[] },
+    });
+    expect(levels(noRouterObject)).toEqual(["span:RouteOnly", "span[current]:Here"]);
     expect(warn.mock.calls.some(args => /router/i.test(String(args[0])))).toBe(true);
   });
 

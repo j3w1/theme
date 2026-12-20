@@ -13,7 +13,7 @@ export type J3BreadcrumbItem = string | {
   label?: string;
   /** Where the level goes. Without one, or when the destination is refused, the level is plain text. Wins over to when both are given. */
   href?: string;
-  /** A vue-router location: with $router on the app the level is a link whose plain left clicks call router.push(to). */
+  /** A vue-router location: with $router on the app the level is a link whose plain left clicks call router.push(to); without a router a safe string is a plain link. */
   to?: J3RouteLocation;
 };
 

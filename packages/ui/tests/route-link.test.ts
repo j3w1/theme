@@ -59,11 +59,54 @@ it("resolves to with $router, calls router.push on plain left click, and leaves 
   expect(push).toHaveBeenLastCalledWith({ name: "settings" });
 });
 
-it("returns null with a dev warning when to is given without a router", () => {
+it("renders a native anchor for a safe string to without a router, and falls back to a button for unsafe strings or object locations", () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-  const wrapper = mount(Probe, { props: { to: "/docs" } });
-  expect(wrapper.element.tagName).toBe("BUTTON");
+  const internal = mount(Probe, { props: { to: "/docs" } });
+  expect(internal.element.tagName).toBe("A");
+  expect(internal.attributes("href")).toBe("/docs");
+  expect(internal.attributes("target")).toBeUndefined();
+  expect(warn).not.toHaveBeenCalled();
+
+  const external = mount(Probe, { props: { to: "https://example.com/docs" } });
+  expect(external.element.tagName).toBe("A");
+  expect(external.attributes()).toMatchObject({ href: "https://example.com/docs", target: "_blank", rel: "noopener noreferrer" });
+  expect(warn).not.toHaveBeenCalled();
+
+  const unsafe = mount(Probe, { props: { to: "javascript:alert(1)" } });
+  expect(unsafe.element.tagName).toBe("BUTTON");
+  expect(warn).not.toHaveBeenCalled();
+
+  const objectLoc = mount(Probe, { props: { to: { name: "settings" } } });
+  expect(objectLoc.element.tagName).toBe("BUTTON");
   expect(warn.mock.calls.some((args) => /router/i.test(String(args[0])))).toBe(true);
+});
+
+it("accepts Vue Router RouteLocationRaw interfaces without index signatures at the type level", () => {
+  // Structural mirror of vue-router 4.6.4 RouteLocationRaw (interfaces without string index signatures).
+  interface RouteQueryAndHash {
+    query?: Record<string | number, string | number | null | undefined | (string | number | null | undefined)[]>;
+    hash?: string;
+  }
+  interface RouteLocationOptions {
+    replace?: boolean;
+    force?: boolean;
+    state?: Record<string, unknown>;
+  }
+  interface RouteLocationAsRelativeGeneric extends RouteQueryAndHash, RouteLocationOptions {
+    name?: string | symbol;
+    params?: Record<string, string | number | (string | number)[]>;
+    path?: undefined;
+  }
+  interface RouteLocationAsPathGeneric extends RouteQueryAndHash, RouteLocationOptions {
+    path: string;
+  }
+  type RouteLocationRaw = string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric;
+
+  const byPath: RouteLocationAsPathGeneric = { path: "/docs", query: { tab: "api" }, hash: "#props" };
+  const byName: RouteLocationAsRelativeGeneric = { name: "audit", params: { id: 1 }, replace: true };
+  const raw: RouteLocationRaw = byName;
+  const accepted: J3RouteLocation[] = [byPath, byName, raw, "/plain"];
+  expect(accepted).toHaveLength(4);
 });
 
 it("gives href precedence over to, refuses unsafe urls, and warns nothing when href is present", () => {
