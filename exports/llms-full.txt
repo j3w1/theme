@@ -1634,3 +1634,304 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--v5-size-hair`
 - `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3List
+
+Theme 4.0.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3list/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Icon, J3List, J3ListRow } from "@j3w1/ui";
+
+interface ProfileItem {
+  id: string;
+  label: string;
+  meta?: string;
+  locked?: boolean;
+}
+
+const profiles = ref<ProfileItem[]>([
+  { id: "default", label: "default", meta: "the profile in use" },
+  { id: "extended", label: "extended", meta: "two more colours" },
+  { id: "high-contrast", label: "high-contrast" },
+  { id: "print", label: "print", locked: true },
+]);
+const selected = ref("default");
+</script>
+
+<template>
+  <J3List
+    :items="profiles"
+    sortable
+    @update:items="(next) => { profiles = next as ProfileItem[]; }"
+  >
+    <template #item="{ item }">
+      <J3ListRow
+        :title="(item as ProfileItem).label"
+        :meta="(item as ProfileItem).meta"
+        interactive
+        :disabled="Boolean((item as ProfileItem).locked)"
+        :active="selected === (item as ProfileItem).label"
+        @activate="selected = (item as ProfileItem).label"
+      >
+        <template #leading>
+          <J3Icon :name="(item as ProfileItem).locked ? 'lock' : 'file'" />
+        </template>
+      </J3ListRow>
+    </template>
+  </J3List>
+</template>
+```
+
+## Keyboard
+
+A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp moves the item up one slot, ArrowDown moves it down one slot (clamped to bounds), and Escape cancels an active pointer drag.
+
+## Accessibility
+
+Renders a short vertical collection of rows with one empty state (default "No items", replaceable via empty prop or empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The reorder grip (when sortable): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | No | — |
+| `empty` | `string` | No | — |
+| `sortable` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `item` | `scope: { item: unknown; index: number }` |
+| `empty` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: unknown` |
+| `update:items` | `items: unknown[]` |
+| `reorder` | `payload: { from: number; to: number; items: unknown[] }` |
+
+## Tokens
+
+- `--color-v5-disabled-border`
+- `--color-v5-muted`
+- `--color-v5-selected`
+- `--color-v5-text`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ListRow
+
+Theme 4.0.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3listrow/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3ListRow } from "@j3w1/ui";
+
+const active = ref(false);
+</script>
+
+<template>
+  <J3ListRow
+    title="Order R14"
+    meta="18 labels · Today"
+    value="$84"
+    interactive
+    :active="active"
+    @select="active = !active"
+  />
+</template>
+```
+
+## Keyboard
+
+A static row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls in actions remain separate tab stops above the overlay. Disabled rows set inert and aria-disabled and are skipped by keyboard navigation.
+
+## Accessibility
+
+Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 heading ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), and unread rows draw bold v5 heading titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor, blocked activation, and never lift on hover (A31). On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The row action overlay (when interactive, href, or activate is set): 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `meta` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — |
+| `detail` | `string` | No | — |
+| `time` | `string` | No | — |
+| `count` | `number` | No | — |
+| `unread` | `boolean` | No | `false` |
+| `active` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `interactive` | `boolean` | No | `false` |
+| `href` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `leading` | — |
+| `default` | — |
+| `meta` | — |
+| `trailing` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+| `activate` | `event: MouseEvent` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ActivityRow
+
+Theme 4.0.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3activityrow/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3ActivityRow, J3Button } from "@j3w1/ui";
+
+const state = ref<"failed" | "ok">("failed");
+</script>
+
+<template>
+  <J3ActivityRow
+    title="Packing list"
+    meta="Last sync"
+    time="14:25"
+    :state="state"
+  >
+    <template #actions>
+      <J3Button v-if="state === 'failed'" @click="state = 'ok'">Retry</J3Button>
+    </template>
+  </J3ActivityRow>
+</template>
+```
+
+## Keyboard
+
+A static activity row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls such as Retry in actions remain independent tab stops. Disabled rows set inert and aria-disabled and are skipped.
+
+## Accessibility
+
+Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The row action overlay (when interactive, href, or activate is set): 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `meta` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — |
+| `detail` | `string` | No | — |
+| `time` | `string` | No | — |
+| `count` | `number` | No | — |
+| `unread` | `boolean` | No | `false` |
+| `active` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `interactive` | `boolean` | No | `false` |
+| `href` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `leading` | — |
+| `default` | — |
+| `meta` | — |
+| `trailing` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+| `activate` | `event: MouseEvent` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`

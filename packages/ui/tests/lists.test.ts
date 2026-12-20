@@ -1,0 +1,408 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { mount } from "@vue/test-utils";
+import { renderToString } from "@vue/server-renderer";
+import { createSSRApp, h, nextTick } from "vue";
+import { describe, expect, it } from "vitest";
+import UI, { J3ActivityRow, J3Button, J3Icon, J3List, J3ListRow, J3Provider } from "../src/index";
+import { isExternal, linkAttrs, safeUrl } from "../src/primitives/url";
+
+describe("URL safety helper (F01)", () => {
+  it("allows http(s) with host, mailto, anchors, queries, and relative paths", () => {
+    expect(safeUrl("https://example.com/orders/14")).toBe("https://example.com/orders/14");
+    expect(safeUrl("  HTTP://EXAMPLE.COM/path  ")).toBe("HTTP://EXAMPLE.COM/path");
+    expect(safeUrl("mailto:ops@example.com")).toBe("mailto:ops@example.com");
+    expect(safeUrl("#section-2")).toBe("#section-2");
+    expect(safeUrl("?page=2&sort=asc")).toBe("?page=2&sort=asc");
+    expect(safeUrl("/orders/14")).toBe("/orders/14");
+    expect(safeUrl("./items/row")).toBe("./items/row");
+    expect(safeUrl("../parent")).toBe("../parent");
+    expect(safeUrl("docs/guide.md")).toBe("docs/guide.md");
+
+    expect(isExternal("https://example.com")).toBe(true);
+    expect(isExternal("http://example.com")).toBe(true);
+    expect(isExternal("/orders/14")).toBe(false);
+    expect(isExternal("mailto:ops@example.com")).toBe(false);
+
+    expect(linkAttrs("https://example.com/a")).toEqual({
+      href: "https://example.com/a",
+      external: true,
+      target: "_blank",
+      rel: "noopener noreferrer",
+    });
+    expect(linkAttrs("/orders/14")).toEqual({
+      href: "/orders/14",
+      external: false,
+    });
+  });
+
+  it("refuses unsafe schemes, network-path URLs, empty values, objects, and control chars", () => {
+    const refused: unknown[] = [
+      null,
+      undefined,
+      "",
+      "   ",
+      {},
+      "javascript:alert(1)",
+      "  JAVASCRIPT:alert(1)",
+      "\x01javascript:alert(1)",
+      "java\x00script:alert(1)",
+      "data:text/html,<script>alert(1)</script>",
+      "data:image/svg+xml,<svg/>",
+      "vbscript:msgbox(1)",
+      "file:///etc/passwd",
+      "ftp://files.example.com/a",
+      "tel:+123456789",
+      "blob:https://example.com/1234",
+      "//evil.example/phish",
+      "\\\\evil.example\\share",
+      "/\\evil.example",
+      "\\/evil.example",
+      "https://",
+      "https:///no-host",
+      "http://?only-query",
+      "mailto:",
+      "https://example.com/\nnewline",
+      "/path/\u007fdel",
+    ];
+    for (const raw of refused) {
+      expect(safeUrl(raw), `safeUrl(${JSON.stringify(raw)})`).toBeNull();
+      expect(linkAttrs(raw), `linkAttrs(${JSON.stringify(raw)})`).toBeNull();
+    }
+  });
+});
+
+describe("J3ListRow", () => {
+  it("renders title, meta, detail, value, time, state (J3Status), count (J3Badge), and content selection", () => {
+    const wrapper = mount(J3ListRow, {
+      props: {
+        title: "Order R14",
+        meta: "18 labels · Today",
+        detail: "Ready to dispatch",
+        value: "$84",
+        time: "14:25",
+        state: "ok",
+        count: 1200,
+      },
+    });
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3ListRow");
+    expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+    expect(wrapper.classes()).toContain("j3-data-row");
+    expect(wrapper.classes()).toContain("j3-list-row");
+    expect(wrapper.get(".j3-row-content > strong").text()).toBe("Order R14");
+    expect(wrapper.get(".j3-row-content > small").text()).toBe("18 labels · Today");
+    expect(wrapper.get(".j3-row-content > span").text()).toBe("Ready to dispatch");
+    expect(wrapper.get('[data-j3-cmp="J3Status"]').text()).toContain("OK");
+    expect(wrapper.get(".j3-end").text()).toContain("$84");
+    expect(wrapper.get(".j3-end > small").text()).toBe("14:25");
+    expect(wrapper.get('[data-j3-cmp="J3Badge"]').text()).toBe("1,200");
+    expect(wrapper.find(".j3-row-action").exists()).toBe(false);
+  });
+
+  it("renders leading, default, meta, trailing, and actions slots", () => {
+    const wrapper = mount(J3ListRow, {
+      props: { title: "Ignored", meta: "Ignored" },
+      slots: {
+        leading: () => h(J3Icon, { name: "file" }),
+        default: () => h("strong", "Custom title"),
+        meta: () => h("small", "Custom meta"),
+        trailing: () => h("span", { class: "j3-custom-end" }, "End"),
+        actions: () => h(J3Button, null, () => "Open"),
+      },
+    });
+    expect(wrapper.find('[data-j3-cmp="J3Icon"]').exists()).toBe(true);
+    expect(wrapper.get(".j3-row-content > strong").text()).toBe("Custom title");
+    expect(wrapper.get(".j3-row-content > small").text()).toBe("Custom meta");
+    expect(wrapper.get(".j3-custom-end").text()).toBe("End");
+    expect(wrapper.get(".j3-row-actions button").text()).toBe("Open");
+  });
+
+  it("renders button overlay when interactive or onActivate is bound, and emits activate + select", async () => {
+    const wrapper = mount(J3ListRow, {
+      props: { title: "Order R14", interactive: true },
+    });
+    expect(wrapper.classes()).toContain("j3-row-has-action");
+    const action = wrapper.get("button.j3-row-action");
+    expect(action.attributes("type")).toBe("button");
+    expect(action.attributes("aria-label")).toBe("Order R14");
+    await action.trigger("click");
+    expect(wrapper.emitted("activate")).toHaveLength(1);
+    expect(wrapper.emitted("select")).toHaveLength(1);
+
+    let activated = 0;
+    const viaHandler = mount(J3ListRow, {
+      props: { title: "Via handler", onActivate: () => { activated += 1; } },
+    });
+    await viaHandler.get("button.j3-row-action").trigger("click");
+    expect(activated).toBe(1);
+    expect(viaHandler.emitted("select")).toHaveLength(1);
+  });
+
+  it("renders safe href as anchor (external gets target/rel), and refuses unsafe href", () => {
+    const internal = mount(J3ListRow, {
+      props: { title: "Order R14", href: "/orders/14" },
+    });
+    const a1 = internal.get("a.j3-row-action");
+    expect(a1.attributes("href")).toBe("/orders/14");
+    expect(a1.attributes("target")).toBeUndefined();
+    expect(a1.attributes("rel")).toBeUndefined();
+    expect(a1.classes()).not.toContain("j3-row-action--external");
+
+    const external = mount(J3ListRow, {
+      props: { title: "Docs", href: "https://example.com/docs" },
+    });
+    const a2 = external.get("a.j3-row-action");
+    expect(a2.attributes("href")).toBe("https://example.com/docs");
+    expect(a2.attributes("target")).toBe("_blank");
+    expect(a2.attributes("rel")).toBe("noopener noreferrer");
+    expect(a2.classes()).toContain("j3-row-action--external");
+
+    // Refused href without interactive renders plain non-link row
+    for (const bad of ["javascript:alert(1)", "data:text/html,hi", "//evil.example"]) {
+      const plain = mount(J3ListRow, { props: { title: "Bad", href: bad } });
+      expect(plain.find("a").exists()).toBe(false);
+      expect(plain.find(".j3-row-action").exists()).toBe(false);
+
+      // Refused href with interactive falls back to button (not anchor)
+      const fallback = mount(J3ListRow, { props: { title: "Bad", href: bad, interactive: true } });
+      expect(fallback.find("a").exists()).toBe(false);
+      expect(fallback.get("button.j3-row-action").attributes("type")).toBe("button");
+    }
+  });
+
+  it("marks unread and active states and blocks activate/select/navigation when disabled", async () => {
+    const active = mount(J3ListRow, {
+      props: { title: "Default", active: true, unread: true, interactive: true },
+    });
+    expect(active.classes()).toContain("j3-list-row--active");
+    expect(active.classes()).toContain("j3-list-row--unread");
+
+    const disabledBtn = mount(J3ListRow, {
+      props: { title: "Locked", interactive: true, disabled: true },
+    });
+    expect(disabledBtn.attributes("aria-disabled")).toBe("true");
+    expect(disabledBtn.attributes("inert")).toBeDefined();
+    const btn = disabledBtn.get("button.j3-row-action");
+    expect(btn.attributes("disabled")).toBeDefined();
+    await btn.trigger("click");
+    expect(disabledBtn.emitted("activate")).toBeUndefined();
+    expect(disabledBtn.emitted("select")).toBeUndefined();
+
+    const disabledLink = mount(J3ListRow, {
+      props: { title: "Locked link", href: "https://example.com", disabled: true },
+    });
+    const anchor = disabledLink.get("a.j3-row-action");
+    expect(anchor.attributes("href")).toBeUndefined();
+    expect(anchor.attributes("target")).toBeUndefined();
+    expect(anchor.attributes("rel")).toBeUndefined();
+    expect(anchor.attributes("aria-disabled")).toBe("true");
+    await anchor.trigger("click");
+    expect(disabledLink.emitted("activate")).toBeUndefined();
+    expect(disabledLink.emitted("select")).toBeUndefined();
+  });
+});
+
+describe("J3ActivityRow", () => {
+  it("renders compact activity row with status, time, actions, unread, and safe href", async () => {
+    const wrapper = mount(J3ActivityRow, {
+      props: {
+        title: "Packing list",
+        meta: "Last sync",
+        time: "14:25",
+        state: "failed",
+        unread: true,
+        interactive: true,
+      },
+      slots: {
+        actions: () => h(J3Button, null, () => "Retry"),
+      },
+    });
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3ActivityRow");
+    expect(wrapper.classes()).toContain("j3-data-row");
+    expect(wrapper.classes()).toContain("j3-activity-row");
+    expect(wrapper.classes()).toContain("j3-activity-row--unread");
+    expect(wrapper.get('[data-j3-cmp="J3Status"]').text()).toContain("Failed");
+    expect(wrapper.get(".j3-row-content > strong").text()).toBe("Packing list");
+    expect(wrapper.get(".j3-row-content > small").text()).toBe("Last sync");
+    expect(wrapper.get(".j3-end > small").text()).toBe("14:25");
+    expect(wrapper.get(".j3-row-actions button").text()).toBe("Retry");
+    await wrapper.get("button.j3-row-action").trigger("click");
+    expect(wrapper.emitted("activate")).toHaveLength(1);
+    expect(wrapper.emitted("select")).toHaveLength(1);
+
+    const refused = mount(J3ActivityRow, { props: { title: "Bad", href: "javascript:void(0)" } });
+    expect(refused.find("a").exists()).toBe(false);
+    expect(refused.find(".j3-row-action").exists()).toBe(false);
+  });
+});
+
+describe("J3List", () => {
+  const items = [
+    { id: "default", label: "default", meta: "the profile in use", active: true, interactive: true },
+    { id: "extended", label: "extended", meta: "two more colours", interactive: true },
+    { id: "print", label: "print", disabled: true, interactive: true },
+  ];
+
+  it("renders items with default J3ListRow, emits select, and handles empty state and custom slots", async () => {
+    const wrapper = mount(J3List, { props: { items } });
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3List");
+    expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+    expect(wrapper.classes()).toContain("j3-list");
+    const rows = wrapper.findAll('[data-j3-cmp="J3ListRow"]');
+    expect(rows).toHaveLength(3);
+    expect(rows[0].get(".j3-row-content > strong").text()).toBe("default");
+    await rows[1].get("button.j3-row-action").trigger("click");
+    expect(wrapper.emitted("select")?.[0]).toEqual([items[1]]);
+
+    // Disabled item never emits select
+    await rows[2].get("button.j3-row-action").trigger("click");
+    expect(wrapper.emitted("select")).toHaveLength(1);
+
+    // Empty state
+    const empty = mount(J3List, { props: { items: [], empty: "Nothing queued" } });
+    expect(empty.get(".j3-list-empty").text()).toBe("Nothing queued");
+
+    const customEmpty = mount(J3List, {
+      props: { items: [] },
+      slots: { empty: () => h("p", { class: "j3-custom-empty" }, "Custom empty") },
+    });
+    expect(customEmpty.get(".j3-custom-empty").text()).toBe("Custom empty");
+
+    // Default slot overrides items
+    const customDefault = mount(J3List, {
+      props: { items },
+      slots: { default: () => h("div", { class: "j3-custom-body" }, "Manual") },
+    });
+    expect(customDefault.get(".j3-custom-body").text()).toBe("Manual");
+    expect(customDefault.findAll('[data-j3-cmp="J3ListRow"]')).toHaveLength(0);
+  });
+
+  it("reorders sortable items via keyboard ArrowUp/ArrowDown with bounds clamping", async () => {
+    const wrapper = mount(J3List, { props: { items, sortable: true } });
+    const grips = wrapper.findAll("button.j3-sort-grip");
+    expect(grips).toHaveLength(3);
+    expect(grips[0].attributes("aria-label")).toBe("Move default");
+    expect(grips[0].text()).toBe("↕");
+
+    // Bounds: ArrowUp on index 0 is a no-op
+    await grips[0].trigger("keydown", { key: "ArrowUp" });
+    expect(wrapper.emitted("update:items")).toBeUndefined();
+    expect(wrapper.emitted("reorder")).toBeUndefined();
+
+    // Bounds: ArrowDown on last index is a no-op
+    await grips[2].trigger("keydown", { key: "ArrowDown" });
+    expect(wrapper.emitted("update:items")).toBeUndefined();
+
+    // Valid ArrowDown on index 0 moves item 0 to index 1
+    await grips[0].trigger("keydown", { key: "ArrowDown" });
+    expect(wrapper.emitted("update:items")).toHaveLength(1);
+    const next1 = wrapper.emitted("update:items")![0][0] as typeof items;
+    expect(next1.map((x) => x.id)).toEqual(["extended", "default", "print"]);
+    expect(wrapper.emitted("reorder")![0][0]).toEqual({ from: 0, to: 1, items: next1 });
+
+    // Valid ArrowUp on index 2 moves item 2 to index 1
+    await grips[2].trigger("keydown", { key: "ArrowUp" });
+    const next2 = wrapper.emitted("update:items")![1][0] as typeof items;
+    expect(next2.map((x) => x.id)).toEqual(["default", "print", "extended"]);
+    expect(wrapper.emitted("reorder")![1][0]).toEqual({ from: 2, to: 1, items: next2 });
+  });
+
+  it("reorders sortable items via pointer drag and cancels cleanly on Escape", async () => {
+    const wrapper = mount(J3List, { props: { items, sortable: true }, attachTo: document.body });
+    const rowEls = wrapper.findAll(".j3-sort-row");
+    rowEls.forEach((row, idx) => {
+      row.element.getBoundingClientRect = () => ({
+        top: idx * 30,
+        bottom: (idx + 1) * 30,
+        left: 0,
+        right: 300,
+        width: 300,
+        height: 30,
+        x: 0,
+        y: idx * 30,
+        toJSON: () => ({}),
+      });
+    });
+    const grip = wrapper.findAll("button.j3-sort-grip")[0].element as HTMLElement;
+    let captured: number | null = null;
+    grip.setPointerCapture = (id: number) => { captured = id; };
+    grip.hasPointerCapture = (id: number) => captured === id;
+    grip.releasePointerCapture = () => { captured = null; };
+
+    // Escape cancels drag without emitting reorder
+    grip.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientY: 10, bubbles: true }));
+    grip.dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, clientY: 75, bubbles: true }));
+    await nextTick();
+    expect(rowEls[2].classes()).toContain("j3-sort-row--target");
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await nextTick();
+    expect(rowEls[2].classes()).not.toContain("j3-sort-row--target");
+    expect(wrapper.emitted("reorder")).toBeUndefined();
+
+    // Pointer commit emits reorder
+    grip.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 2, clientY: 10, bubbles: true }));
+    grip.dispatchEvent(new PointerEvent("pointermove", { pointerId: 2, clientY: 75, bubbles: true }));
+    grip.dispatchEvent(new PointerEvent("pointerup", { pointerId: 2, clientY: 75, bubbles: true }));
+    await nextTick();
+    expect(wrapper.emitted("reorder")).toHaveLength(1);
+    const payload = wrapper.emitted("reorder")![0][0] as { from: number; to: number; items: typeof items };
+    expect(payload.from).toBe(0);
+    expect(payload.to).toBe(2);
+    expect(payload.items.map((x) => x.id)).toEqual(["extended", "print", "default"]);
+
+    wrapper.unmount();
+  });
+});
+
+describe("SSR, hydration, and CSS token contract", () => {
+  it("renders J3List, J3ListRow, and J3ActivityRow via SSR and hydrates without warnings", async () => {
+    const App = {
+      setup() {
+        return () => h(J3Provider, null, () => h("div", [
+          h(J3List, {
+            sortable: true,
+            items: [
+              { id: "default", label: "default", meta: "the profile in use", active: true, interactive: true },
+              { id: "print", label: "print", disabled: true, interactive: true },
+            ],
+          }),
+          h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }),
+          h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "failed" }, {
+            actions: () => h(J3Button, null, () => "Retry"),
+          }),
+        ]));
+      },
+    };
+    const html = await renderToString(createSSRApp(App).use(UI));
+    expect(html).toContain('data-j3-cmp="J3List"');
+    expect(html).toContain('data-j3-cmp="J3ListRow"');
+    expect(html).toContain('data-j3-cmp="J3ActivityRow"');
+
+    const warnings: string[] = [];
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    document.body.appendChild(host);
+    const app = createSSRApp(App).use(UI);
+    app.config.warnHandler = (msg) => warnings.push(msg);
+    app.mount(host);
+    await nextTick();
+    expect(warnings).toEqual([]);
+    app.unmount();
+    host.remove();
+  });
+
+  it("keeps list CSS free of literal colours, px font sizes, and disabled hover lifts (A31)", () => {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(path.join(dir, "../src/styles/index.css"), "utf8");
+    const marker = "/* J3List, J3ListRow, J3ActivityRow";
+    const start = css.indexOf(marker);
+    expect(start).toBeGreaterThan(-1);
+    const slice = css.slice(start);
+    expect(slice).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+    expect(slice).not.toMatch(/font-size\s*:\s*[^;]*\dpx/i);
+    expect(slice).not.toMatch(/line-height\s*:\s*[^;]*\dpx/i);
+    // Disabled hover guard (A31)
+    expect(slice).toMatch(/:not\(\[aria-disabled="true"\]\)/);
+  });
+});

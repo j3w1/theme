@@ -1,0 +1,163 @@
+import type { J3Selectable } from "../config";
+import type { ComponentMetadata } from "./component";
+import type { J3StatusState } from "./display.ts";
+
+// J3List, J3ListRow and J3ActivityRow: compact list collections and shared record/activity rows
+// from the frozen v1.38 kit (layout.js row / J3List / J3ListRow / J3ActivityRow).
+
+const STATUS_STATE_TYPE =
+  '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "warn" | "fail" | "down" | "info"';
+
+export interface J3RowProps {
+  /** Primary record or activity title. Replaced by the default slot when provided. */
+  title?: string;
+  /** Secondary metadata line below the title. Replaced by the meta slot when provided. */
+  meta?: string;
+  /** Trailing scalar value shown in the end column. */
+  value?: string | number;
+  /** Optional J3Status state rendered in the leading position when the leading slot is absent. */
+  state?: J3StatusState;
+  /** Optional detail text line rendered below meta. */
+  detail?: string;
+  /** Short time string shown in the trailing end column. */
+  time?: string;
+  /** Optional numeric count rendered as a J3Badge in the trailing end column. */
+  count?: number;
+  /** Marks the row as unread, setting the title in bold v5 heading ink. */
+  unread?: boolean;
+  /** Marks the row as current or selected. */
+  active?: boolean;
+  /** Disables interaction (38% opacity, disabled border, not-allowed cursor, never lifts on hover per A31). */
+  disabled?: boolean;
+  /** Makes the whole row a single keyboard/pointer action via .j3-row-action. */
+  interactive?: boolean;
+  /** Safe destination URL (http/https, mailto, anchor, query, or relative path). Unsafe schemes are refused. */
+  href?: string;
+  selectable?: J3Selectable;
+}
+
+export type J3ListRowProps = J3RowProps;
+export type J3ActivityRowProps = J3RowProps;
+
+export interface J3RowSlots {
+  leading?(): unknown;
+  default?(): unknown;
+  meta?(): unknown;
+  trailing?(): unknown;
+  actions?(): unknown;
+}
+
+export type J3ListRowSlots = J3RowSlots;
+export type J3ActivityRowSlots = J3RowSlots;
+
+export interface J3RowEvents {
+  select: [];
+  activate: [event: MouseEvent];
+}
+
+export type J3ListRowEvents = J3RowEvents;
+export type J3ActivityRowEvents = J3RowEvents;
+
+export const rowDefaults = {
+  title: undefined,
+  meta: undefined,
+  value: undefined,
+  state: undefined,
+  detail: undefined,
+  time: undefined,
+  count: undefined,
+  unread: false,
+  active: false,
+  disabled: false,
+  interactive: false,
+  href: undefined,
+  selectable: undefined,
+} as const satisfies Partial<J3RowProps>;
+
+const rowMetadata = {
+  props: {
+    title: { required: false, type: "string" },
+    meta: { required: false, type: "string" },
+    value: { required: false, type: "string | number" },
+    state: { required: false, type: STATUS_STATE_TYPE },
+    detail: { required: false, type: "string" },
+    time: { required: false, type: "string" },
+    count: { required: false, type: "number" },
+    unread: { required: false, type: "boolean", default: rowDefaults.unread },
+    active: { required: false, type: "boolean", default: rowDefaults.active },
+    disabled: { required: false, type: "boolean", default: rowDefaults.disabled },
+    interactive: { required: false, type: "boolean", default: rowDefaults.interactive },
+    href: { required: false, type: "string" },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {
+    leading: { props: [] },
+    default: { props: [] },
+    meta: { props: [] },
+    trailing: { props: [] },
+    actions: { props: [] },
+  },
+  events: {
+    select: { payload: [] },
+    activate: { payload: ["event: MouseEvent"] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3RowProps, J3RowSlots, J3RowEvents>;
+
+export const listRowMetadata = rowMetadata;
+export const activityRowMetadata = rowMetadata;
+
+export interface J3ListReorderPayload {
+  from: number;
+  to: number;
+  items: unknown[];
+}
+
+export interface J3ListProps {
+  /** Collection items rendered via the item slot or default J3ListRow. */
+  items?: readonly unknown[];
+  /** Message shown when items is empty and no empty slot is provided. */
+  empty?: string;
+  /** Enables pointer drag and ArrowUp/ArrowDown keyboard reordering via a leading grip handle. */
+  sortable?: boolean;
+  selectable?: J3Selectable;
+}
+
+export interface J3ListSlots {
+  default?(): unknown;
+  item?(scope: { item: unknown; index: number }): unknown;
+  empty?(): unknown;
+}
+
+export interface J3ListEvents {
+  select: [item: unknown];
+  "update:items": [items: unknown[]];
+  reorder: [payload: J3ListReorderPayload];
+}
+
+export const listDefaults = {
+  items: undefined,
+  empty: undefined,
+  sortable: false,
+  selectable: undefined,
+} as const satisfies Partial<J3ListProps>;
+
+export const listMetadata = {
+  props: {
+    items: { required: false, type: "readonly unknown[]" },
+    empty: { required: false, type: "string" },
+    sortable: { required: false, type: "boolean", default: listDefaults.sortable },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {
+    default: { props: [] },
+    item: { props: ["scope: { item: unknown; index: number }"] },
+    empty: { props: [] },
+  },
+  events: {
+    select: { payload: ["item: unknown"] },
+    "update:items": { payload: ["items: unknown[]"] },
+    reorder: { payload: ["payload: { from: number; to: number; items: unknown[] }"] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3ListProps, J3ListSlots, J3ListEvents>;

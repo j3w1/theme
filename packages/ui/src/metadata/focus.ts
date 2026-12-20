@@ -78,6 +78,15 @@ export const focusRings = {
     { part: "The remove button (when removable is set)", selector: "button.j3-chip-remove", ring: { offset: 0 } },
   ],
   J3Avatar: [],
+  J3List: [
+    { part: "The reorder grip (when sortable)", selector: ".j3-sort-grip", ring: "J3Button" },
+  ],
+  J3ListRow: [
+    { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
+  ],
+  J3ActivityRow: [
+    { part: "The row action overlay (when interactive, href, or activate is set)", selector: ".j3-row-action", ring: { offset: 2 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

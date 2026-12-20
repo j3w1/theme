@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3ListRow brief
+
+Theme 4.0.0 · Data display > Lists
+
+Import `J3ListRow` from `@j3w1/ui`.
+
+A static row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls in actions remain separate tab stops above the overlay. Disabled rows set inert and aria-disabled and are skipped by keyboard navigation.
+
+Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 heading ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), and unread rows draw bold v5 heading titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor, blocked activation, and never lift on hover (A31). On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
+
+[Example and API](../components/j3listrow.md) · [JSON contract](../contracts/j3listrow.json) · [Documentation](https://j3w1.github.io/theme/components/j3listrow/)

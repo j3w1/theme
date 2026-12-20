@@ -61,6 +61,9 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
   J3Avatar: 3 * 1024, // measured 2504 B
+  J3List: 14 * 1024, // measured 12420 B, +10 % to the next KiB: reuses J3ListRow, J3Button (grip) and J3Badge/J3Status
+  J3ListRow: 12 * 1024, // measured 11161 B, +10 % to the next KiB: reuses J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3ActivityRow: 12 * 1024, // measured 11165 B, +10 % to the next KiB: reuses J3Status, J3Badge and J3Button (mobile actions toggle)
 };
 
 const COMPACT_DENSITY = {
@@ -304,6 +307,9 @@ export default defineConfig({
       <J3Chip label="USD" variant="unit" />
       <J3Avatar name="Ana" :size="32" presence="online" />
       <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
+      <J3List :items="[{ id: 'a', label: 'Default', meta: 'Active' }]" sortable />
+      <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
+      <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -361,6 +367,9 @@ import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
 import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
+import type { J3ListProps, J3ListReorderPayload } from "@j3w1/ui";
+import type { J3ListRowProps } from "@j3w1/ui";
+import type { J3ActivityRowProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -438,6 +447,10 @@ export const chipProps: J3ChipProps = { label: "USD", tone: "bright", variant: "
 export const chipPill: J3ChipProps = { variant: "pill" };
 export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
+export const j3ListProps: J3ListProps = { items: [{ id: "1", label: "Default" }], empty: "None", sortable: true };
+export const j3ListReorder: J3ListReorderPayload = { from: 0, to: 1, items: [] };
+export const j3ListRowProps: J3ListRowProps = { title: "Order R14", meta: "Today", value: "$84", interactive: true, href: "/orders/14" };
+export const j3ActivityRowProps: J3ActivityRowProps = { title: "Sync", time: "14:25", state: "failed", unread: true };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".

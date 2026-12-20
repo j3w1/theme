@@ -1,0 +1,163 @@
+import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
+
+// Shared list/row interaction primitives ported from v1.38 drag.js and mobile.js.
+
+export interface J3DragCallbacks {
+  move?: (event: PointerEvent) => void;
+  commit?: (event?: PointerEvent) => void;
+  restore?: () => void;
+  finish?: (result: "commit" | "cancel" | "lost") => void;
+}
+
+export type J3DragCapture = (event: PointerEvent, callbacks: J3DragCallbacks) => boolean;
+
+/** One pointer-capture drag transaction per pointer, with Escape cancellation and unmount cleanup. */
+export function useDrag(): J3DragCapture {
+  const active = new Map<number, (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost") => void>();
+
+  function cancel(): void {
+    for (const end of [...active.values()]) end(null, "cancel");
+  }
+
+  function onEscape(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || !active.size) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    cancel();
+  }
+
+  onBeforeUnmount(() => {
+    for (const end of [...active.values()]) end(null, "lost");
+  });
+
+  return (event: PointerEvent, { move, commit, restore, finish }: J3DragCallbacks): boolean => {
+    if (event.button !== 0 || active.has(event.pointerId)) return false;
+    const node = event.currentTarget as HTMLElement | null;
+    if (!node) return false;
+    const id = event.pointerId;
+    if (typeof node.setPointerCapture === "function") node.setPointerCapture(id);
+
+    const track = (next: PointerEvent): void => {
+      if (next.pointerId === id) move?.(next);
+    };
+
+    const end = (next: PointerEvent | null, reason?: "commit" | "cancel" | "lost"): void => {
+      if (!active.has(id) || (next && next.pointerId !== id)) return;
+      active.delete(id);
+      node.removeEventListener("pointermove", track);
+      node.removeEventListener("pointerup", onEnd);
+      node.removeEventListener("pointercancel", onEnd);
+      node.removeEventListener("lostpointercapture", onEnd);
+      if (!active.size && typeof window !== "undefined") {
+        window.removeEventListener("keydown", onEscape, true);
+      }
+      if (typeof node.hasPointerCapture === "function" && node.hasPointerCapture(id)) {
+        node.releasePointerCapture(id);
+      }
+      const result: "commit" | "cancel" | "lost" =
+        reason ?? (next?.type === "pointerup" ? "commit" : next?.type === "pointercancel" ? "cancel" : "lost");
+      if (result === "commit") commit?.(next ?? undefined);
+      if (result === "cancel") restore?.();
+      finish?.(result);
+    };
+
+    const onEnd = (next: PointerEvent): void => end(next);
+
+    active.set(id, end);
+    node.addEventListener("pointermove", track);
+    node.addEventListener("pointerup", onEnd);
+    node.addEventListener("pointercancel", onEnd);
+    node.addEventListener("lostpointercapture", onEnd);
+    if (typeof window !== "undefined") {
+      window.addEventListener("keydown", onEscape, true);
+    }
+    return true;
+  };
+}
+
+const COARSE_QUERY = "(pointer: coarse)";
+
+export interface J3RowActionsController {
+  phone: Ref<boolean>;
+  expanded: Ref<boolean>;
+  onTouchstart: (event: TouchEvent) => void;
+  onTouchend: (event: TouchEvent) => void;
+  toggle: () => void;
+}
+
+/** SSR-safe coarse-pointer row-actions swipe & toggle controller (v1.38 mobile.js useRowActions). */
+export function useRowActions(): J3RowActionsController {
+  const phone = ref(false);
+  const expanded = ref(false);
+  let startX = 0;
+  let startY = 0;
+  let media: MediaQueryList | null = null;
+
+  const refresh = (): void => {
+    phone.value = Boolean(media?.matches);
+    if (!phone.value) expanded.value = false;
+  };
+
+  onMounted(() => {
+    if (typeof matchMedia !== "function") return;
+    media = matchMedia(COARSE_QUERY);
+    refresh();
+    media.addEventListener?.("change", refresh);
+  });
+
+  onBeforeUnmount(() => {
+    media?.removeEventListener?.("change", refresh);
+  });
+
+  const onTouchstart = (event: TouchEvent): void => {
+    if (!phone.value || event.touches.length !== 1) return;
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
+  };
+
+  const onTouchend = (event: TouchEvent): void => {
+    if (!phone.value || !event.changedTouches.length) return;
+    const finger = event.changedTouches[0];
+    const dx = finger.clientX - startX;
+    const dy = finger.clientY - startY;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest(".j3-row-more") && Math.hypot(dx, dy) < 8) {
+      if (event.cancelable) {
+        event.preventDefault();
+        expanded.value = !expanded.value;
+      }
+      return;
+    }
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (event.cancelable) event.preventDefault();
+      expanded.value = dx < 0;
+    }
+  };
+
+  const toggle = (): void => {
+    expanded.value = !expanded.value;
+  };
+
+  return { phone, expanded, onTouchstart, onTouchend, toggle };
+}
+
+/** Extracts display label from a list item (v1.38 parts.js label). */
+export function listItemLabel(item: unknown): string {
+  if (item !== null && typeof item === "object") {
+    const record = item as Record<string, unknown>;
+    if (record.label != null) return String(record.label);
+    if (record.title != null) return String(record.title);
+    if (record.name != null) return String(record.name);
+  }
+  return String(item ?? "");
+}
+
+/** Extracts stable key from a list item (v1.38 parts.js item). */
+export function listItemKey(item: unknown, index: number): string | number {
+  if (item !== null && typeof item === "object") {
+    const record = item as Record<string, unknown>;
+    if (typeof record.id === "string" || typeof record.id === "number") return record.id;
+    if (typeof record.key === "string" || typeof record.key === "number") return record.key;
+  }
+  return index;
+}
