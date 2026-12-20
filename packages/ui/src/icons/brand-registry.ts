@@ -1,9 +1,10 @@
-import { warn, type VNode } from "vue";
+import { shallowRef, warn, type ShallowRef, type VNode } from "vue";
 
 // App-scoped lightweight brand-mark registry for J3Icon (Analyst A40, amending A38.4).
-// Keyed per Vue AppContext (WeakMap) so SSR requests and independent app roots never leak
-// brand activation across apps, while keeping J3Icon and non-mark components free of
-// brand-paths.json unless J3PlatformMark or UI.install(app) activates brand artwork.
+// Keyed per Vue AppContext (WeakMap of per-app ShallowRef) so SSR requests and independent
+// app roots never leak brand activation across apps, while sibling mount order within one app
+// updates reactively without UI.install. Non-mark single-component imports remain completely
+// free of brand-paths.json.
 
 export type BrandRenderer = (
   name: string,
@@ -61,22 +62,30 @@ const KNOWN_BRAND_NAMES: ReadonlySet<string> = /*#__PURE__*/ new Set([
   "yape",
 ]);
 
-const appRenderers = /*#__PURE__*/ new WeakMap<object, BrandRenderer>();
+const appRenderers = /*#__PURE__*/ new WeakMap<object, ShallowRef<BrandRenderer | null>>();
 const appWarnings = /*#__PURE__*/ new WeakMap<object, Set<string>>();
 const fallbackWarnings = /*#__PURE__*/ new Set<string>();
+
+function rendererSlot(appContext: object): ShallowRef<BrandRenderer | null> {
+  let slot = appRenderers.get(appContext);
+  if (!slot) {
+    slot = shallowRef<BrandRenderer | null>(null);
+    appRenderers.set(appContext, slot);
+  }
+  return slot;
+}
 
 export function registerAppBrandRenderer(
   appContext: object | null | undefined,
   renderer: BrandRenderer | null,
 ): void {
   if (!appContext) return;
-  if (renderer) appRenderers.set(appContext, renderer);
-  else appRenderers.delete(appContext);
+  rendererSlot(appContext).value = renderer;
 }
 
 export function getAppBrandRenderer(appContext: object | null | undefined): BrandRenderer | null {
   if (!appContext) return null;
-  return appRenderers.get(appContext) ?? null;
+  return rendererSlot(appContext).value;
 }
 
 export function isKnownBrandName(name: string): boolean {

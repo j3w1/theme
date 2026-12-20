@@ -1,4 +1,13 @@
-import { h, shallowReactive, type VNode } from "vue";
+import {
+  getCurrentInstance,
+  h,
+  hasInjectionContext,
+  inject,
+  shallowReactive,
+  type App,
+  type InjectionKey,
+  type VNode,
+} from "vue";
 import rawBrandPaths from "./brand-paths.json";
 import { registerAppBrandRenderer } from "./brand-registry";
 
@@ -237,14 +246,61 @@ export function maskSvg(key: string): string {
   return `<svg viewBox="${outline.box}"><path ${paint} d="${outline.path}"/></svg>`;
 }
 
-function validateSvgMarkup(svg: string): string {
+interface ParsedSvg {
+  readonly trimmed: string;
+  readonly rootHasXmlns: boolean;
+}
+
+function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
+  let i = 0;
+  let hasXmlns = false;
+  const seen = new Set<string>();
+  const len = attrSource.length;
+  while (i < len) {
+    while (i < len && /\s/.test(attrSource[i])) i += 1;
+    if (i >= len) break;
+    const nameStart = i;
+    if (!/[A-Za-z_]/.test(attrSource[i])) {
+      throw new TypeError("Invalid SVG attribute name");
+    }
+    i += 1;
+    while (i < len && /[\w:.-]/.test(attrSource[i])) i += 1;
+    const attrName = attrSource.slice(nameStart, i);
+    if (seen.has(attrName)) throw new TypeError(`Duplicate SVG attribute ${attrName}`);
+    seen.add(attrName);
+    while (i < len && /\s/.test(attrSource[i])) i += 1;
+    if (i >= len || attrSource[i] !== "=") throw new TypeError(`Expected '=' after SVG attribute ${attrName}`);
+    i += 1;
+    while (i < len && /\s/.test(attrSource[i])) i += 1;
+    if (i >= len || (attrSource[i] !== '"' && attrSource[i] !== "'")) {
+      throw new TypeError(`SVG attribute ${attrName} must be quoted`);
+    }
+    const quote = attrSource[i];
+    i += 1;
+    while (i < len && attrSource[i] !== quote) {
+      if (attrSource[i] === "<") throw new TypeError(`Invalid '<' inside SVG attribute ${attrName}`);
+      i += 1;
+    }
+    if (i >= len) throw new TypeError(`Unclosed quote in SVG attribute ${attrName}`);
+    i += 1;
+    if (i < len && !/\s/.test(attrSource[i])) {
+      throw new TypeError(`Missing whitespace after SVG attribute ${attrName}`);
+    }
+    if (attrName === "xmlns") hasXmlns = true;
+  }
+  return { hasXmlns };
+}
+
+function validateSvgMarkup(svg: string): ParsedSvg {
   const trimmed = svg.trim();
-  if (!/^<svg\b/i.test(trimmed) || !/<\/svg>$/i.test(trimmed)) {
+  if (!/^<svg(?=[\s/>])/.test(trimmed) || !/<\/svg>$/.test(trimmed)) {
     throw new TypeError("Expected a complete SVG document");
   }
   const stack: string[] = [];
   let i = 0;
   let rootClosed = false;
+  let rootHasXmlns = false;
+  let sawRoot = false;
   while (i < trimmed.length) {
     const lt = trimmed.indexOf("<", i);
     if (lt < 0) {
@@ -296,7 +352,8 @@ function validateSvgMarkup(svg: string): string {
       const closeName = raw.slice(1).trim();
       if (!/^[A-Za-z_][\w:.-]*$/.test(closeName)) throw new TypeError("Invalid SVG closing tag");
       const openName = stack.pop();
-      if (!openName || openName.toLowerCase() !== closeName.toLowerCase()) {
+      // XML tag names are case-sensitive.
+      if (!openName || openName !== closeName) {
         throw new TypeError(`Mismatched SVG closing tag </${closeName}>`);
       }
       if (stack.length === 0) rootClosed = true;
@@ -304,55 +361,97 @@ function validateSvgMarkup(svg: string): string {
       if (rootClosed) throw new TypeError("Multiple root elements in SVG");
       const selfClosing = raw.endsWith("/");
       const body = selfClosing ? raw.slice(0, -1).trim() : raw;
-      const nameMatch = /^([A-Za-z_][\w:.-]*)(?:\s|$)/.exec(body);
+      const nameMatch = /^([A-Za-z_][\w:.-]*)(?:\s([\s\S]*))?$/.exec(body);
       if (!nameMatch) throw new TypeError("Invalid SVG opening tag");
       const tagName = nameMatch[1];
-      if (stack.length === 0 && tagName.toLowerCase() !== "svg") {
-        throw new TypeError("SVG root element must be <svg>");
+      const attrInfo = parseTagAttributes(nameMatch[2] ?? "");
+      if (!sawRoot) {
+        if (tagName !== "svg") throw new TypeError("SVG root element must be <svg>");
+        sawRoot = true;
+        rootHasXmlns = attrInfo.hasXmlns;
       }
       if (!selfClosing) stack.push(tagName);
       else if (stack.length === 0) rootClosed = true;
     }
     i = gt + 1;
   }
-  if (stack.length !== 0 || !rootClosed) {
+  if (!sawRoot || stack.length !== 0 || !rootClosed) {
     throw new TypeError("Unclosed SVG element");
   }
-  return trimmed;
+  return { trimmed, rootHasXmlns };
 }
 
 function normalizeSvgMarkup(svg: string): string {
-  const trimmed = validateSvgMarkup(svg);
-  const openEnd = trimmed.indexOf(">");
-  const rootOpen = trimmed.slice(0, openEnd + 1);
-  if (/(?:^|\s)xmlns\s*=/i.test(rootOpen)) return trimmed;
-  return `${rootOpen.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"')}${trimmed.slice(openEnd + 1)}`;
+  const { trimmed, rootHasXmlns } = validateSvgMarkup(svg);
+  if (rootHasXmlns) return trimmed;
+  return trimmed.replace(/^<svg(?=[\s/>])/, '<svg xmlns="http://www.w3.org/2000/svg"');
 }
 
 function toSvgDataUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(normalizeSvgMarkup(svg))}`;
 }
 
-let registeredMarksMap: Map<string, RegisteredMarkEntry> | null = null;
+export const J3_MARKS_KEY: InjectionKey<Map<string, RegisteredMarkEntry>> = /*#__PURE__*/ Symbol("j3-platform-marks");
 
-function getRegisteredMarks(): Map<string, RegisteredMarkEntry> {
-  if (!registeredMarksMap) {
-    registeredMarksMap = shallowReactive(new Map<string, RegisteredMarkEntry>());
-    registeredMarksMap.set("aliwangwang", {
+let defaultRegisteredMarks: Map<string, RegisteredMarkEntry> | null = null;
+const appContextMarks = /*#__PURE__*/ new WeakMap<object, Map<string, RegisteredMarkEntry>>();
+
+function createMarksStore(includeBuiltIn: boolean): Map<string, RegisteredMarkEntry> {
+  const store = shallowReactive(new Map<string, RegisteredMarkEntry>());
+  if (includeBuiltIn) {
+    store.set("aliwangwang", {
       url: toSvgDataUrl(maskSvg("aliwangwang")),
       color: TOKEN_BRAND_COLOURS.aliwangwang,
     });
   }
-  return registeredMarksMap;
+  return store;
+}
+
+function getDefaultRegisteredMarks(): Map<string, RegisteredMarkEntry> {
+  if (!defaultRegisteredMarks) {
+    defaultRegisteredMarks = createMarksStore(true);
+  }
+  return defaultRegisteredMarks;
+}
+
+function getAppContextStore(appContext: object, create: boolean): Map<string, RegisteredMarkEntry> | null {
+  let store = appContextMarks.get(appContext);
+  if (!store && create) {
+    store = createMarksStore(false);
+    appContextMarks.set(appContext, store);
+  }
+  return store ?? null;
+}
+
+/** Provides an isolated per-app custom-mark store during UI.install(app) so SSR apps never share registrations. */
+export function installAppMarksStore(app: App): void {
+  const ctx = (app as App & { _context?: object })._context;
+  const store = ctx ? getAppContextStore(ctx, true)! : createMarksStore(false);
+  app.provide(J3_MARKS_KEY, store);
+}
+
+function resolveWriteStore(app?: App): Map<string, RegisteredMarkEntry> {
+  if (app) {
+    const ctx = (app as App & { _context?: object })._context;
+    if (ctx) return getAppContextStore(ctx, true)!;
+  }
+  if (hasInjectionContext()) {
+    const injected = inject(J3_MARKS_KEY, null);
+    if (injected) return injected;
+  }
+  const ctx = getCurrentInstance()?.appContext;
+  if (ctx) return getAppContextStore(ctx, true)!;
+  return getDefaultRegisteredMarks();
 }
 
 /**
  * Registers app-supplied platform marks rendered as CSS masks inside J3PlatformMark.
- * Each SVG must be a complete `<svg>...</svg>` document; `xmlns` is added when absent.
+ * Each SVG must be a complete, well-formed `<svg>...</svg>` document; `xmlns` is added on the root `<svg>` when absent.
  * Re-registering `aliwangwang` preserves its canonical outline and brand colour (v1.38 marks.js:9-11).
+ * When called inside a Vue app (`app.use(UI)` + `app.runWithContext`, component `setup`, or with `app`), registrations stay isolated to that app.
  */
-export function registerMarks(entries: Readonly<Record<string, J3MarkInput>>): void {
-  const store = getRegisteredMarks();
+export function registerMarks(entries: Readonly<Record<string, J3MarkInput>>, app?: App): void {
+  const store = resolveWriteStore(app);
   for (const [name, entry] of Object.entries(entries)) {
     const svg = entry?.svg;
     if (typeof svg !== "string") {
@@ -360,7 +459,7 @@ export function registerMarks(entries: Readonly<Record<string, J3MarkInput>>): v
     }
     let validated: string;
     try {
-      validated = validateSvgMarkup(svg);
+      validated = validateSvgMarkup(svg).trimmed;
     } catch {
       throw new TypeError(`Expected a complete SVG for ${name}`);
     }
@@ -373,9 +472,19 @@ export function registerMarks(entries: Readonly<Record<string, J3MarkInput>>): v
   }
 }
 
-export function getRegisteredMark(name: string): RegisteredMarkEntry | undefined {
+export function getRegisteredMark(
+  name: string,
+  appStore?: Map<string, RegisteredMarkEntry> | null,
+  appContext?: object | null,
+): RegisteredMarkEntry | undefined {
   if (!name) return undefined;
-  return getRegisteredMarks().get(name.toLowerCase());
+  const key = name.toLowerCase();
+  if (appStore?.has(key)) return appStore.get(key);
+  if (appContext) {
+    const ctxStore = getAppContextStore(appContext, false);
+    if (ctxStore?.has(key)) return ctxStore.get(key);
+  }
+  return getDefaultRegisteredMarks().get(key);
 }
 
 export function hasBrandMark(name: string): boolean {

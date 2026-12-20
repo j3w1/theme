@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, useAttrs, useId, type CSSProperties } from "vue";
+import { computed, getCurrentInstance, inject, useAttrs, useId, type CSSProperties } from "vue";
 import { useSelectable } from "../config";
 import {
   ensureBrandRenderer,
   getRegisteredMark,
+  J3_MARKS_KEY,
   resolveBrandSvg,
   WHITE_ONLY_MARKS,
   type J3MarkInput,
@@ -20,7 +21,9 @@ defineOptions({ name: "J3PlatformMark", inheritAttrs: false });
 export type { J3MarkInput, J3PlatformMarkProps };
 
 const props = withDefaults(defineProps<J3PlatformMarkProps>(), platformMarkDefaults);
-ensureBrandRenderer(getCurrentInstance()?.appContext);
+const appContext = getCurrentInstance()?.appContext;
+ensureBrandRenderer(appContext);
+const appMarksStore = inject(J3_MARKS_KEY, null);
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 const uid = useId();
@@ -28,30 +31,34 @@ const uid = useId();
 const rawName = computed(() => String(props.platform || props.name || "").trim());
 const key = computed(() => rawName.value.toLowerCase());
 const safeIdKey = computed(() => key.value.replace(/[^a-z0-9-]/g, "_") || "m");
-const callerLabel = computed(() => {
+// Read attrs via plain functions during render (never cached in computed) so dynamically added
+// attributes and listeners forward reliably even when attrs starts empty on initial mount.
+function getCallerLabel(): string | undefined {
   const al = attrs["aria-label"];
   return typeof al === "string" && al.trim() ? al.trim() : undefined;
-});
-const callerLabelledBy = computed(() => {
+}
+function getCallerLabelledBy(): string | undefined {
   const alb = attrs["aria-labelledby"];
   return typeof alb === "string" && alb.trim() ? alb.trim() : undefined;
-});
-const isNamed = computed(() => Boolean(rawName.value || callerLabel.value || callerLabelledBy.value));
-const resolvedAriaLabel = computed(() =>
-  callerLabel.value ?? (callerLabelledBy.value ? undefined : rawName.value || undefined),
-);
-const passthroughAttrs = computed(() => {
+}
+function isNamed(): boolean {
+  return Boolean(rawName.value || getCallerLabel() || getCallerLabelledBy());
+}
+function getResolvedAriaLabel(): string | undefined {
+  return getCallerLabel() ?? (getCallerLabelledBy() ? undefined : rawName.value || undefined);
+}
+function getPassthroughAttrs(): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(attrs)) {
     if (k === "class" || k === "style" || k === "aria-label" || k === "aria-labelledby" || k === "role" || k === "aria-hidden") continue;
     out[k] = v;
   }
   return out;
-});
+}
 const resolvedSize = computed(() => platformMarkSize(props.size));
 const fallbackIconSize = computed(() => Math.max(1, Math.round((resolvedSize.value * 14) / 16)));
 
-const registered = computed(() => getRegisteredMark(key.value));
+const registered = computed(() => getRegisteredMark(key.value, appMarksStore, appContext));
 const builtin = computed(() =>
   registered.value ? null : resolveBrandSvg(key.value, resolvedSize.value, props.brand, `j3-mark-${safeIdKey.value}-${uid}-`),
 );
@@ -89,20 +96,20 @@ const rootStyle = computed<CSSProperties>(() => {
 
 <template>
   <span
-    v-bind="passthroughAttrs"
+    v-bind="getPassthroughAttrs()"
     :class="[
       'j3-platform-mark',
       {
         'j3-platform-mark--masked': Boolean(registered),
         'j3-platform-mark--brand': Boolean(brand || isWhiteOnly),
       },
-      brand && builtin ? `j3-platform-mark--brand-${key}` : undefined,
+      brand && (builtin || key === 'aliwangwang') ? `j3-platform-mark--brand-${key}` : undefined,
       attrs.class,
     ]"
-    :role="isNamed ? (typeof attrs.role === 'string' && attrs.role.trim() ? attrs.role : 'img') : undefined"
-    :aria-label="resolvedAriaLabel"
-    :aria-labelledby="callerLabelledBy"
-    :aria-hidden="isNamed ? undefined : 'true'"
+    :role="isNamed() ? (typeof attrs.role === 'string' && attrs.role.trim() ? attrs.role : 'img') : undefined"
+    :aria-label="getResolvedAriaLabel()"
+    :aria-labelledby="getCallerLabelledBy()"
+    :aria-hidden="isNamed() ? undefined : 'true'"
     :style="[rootStyle, attrs.style as CSSProperties]"
     data-j3-cmp="J3PlatformMark"
     :data-j3-selectable="String(selectable)"

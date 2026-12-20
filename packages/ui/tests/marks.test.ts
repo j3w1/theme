@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Icon, J3PlatformMark, J3Provider, registerMarks } from "../src/index";
 import { resetBrandWarningsForTest } from "../src/icons/brand-registry";
@@ -18,6 +18,7 @@ it("J3PlatformMark renders pre-registered aliwangwang with isolated mask styling
   expect(on.element.tagName).toBe("SPAN");
   expect(on.classes()).toContain("j3-platform-mark");
   expect(on.classes()).toContain("j3-platform-mark--masked");
+  expect(on.classes()).toContain("j3-platform-mark--brand-aliwangwang");
   expect(on.attributes("data-j3-cmp")).toBe("J3PlatformMark");
   expect(on.attributes("data-j3-selectable")).toBe("true");
   expect(on.attributes("role")).toBe("img");
@@ -162,8 +163,24 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   expect(() => registerMarks({ bad1: { svg: "<path d='M0 0'/>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad2: { svg: "<svg viewBox='0 0 16 16'>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad3: { svg: "" } })).toThrow(TypeError);
-  // Reject malformed SVG with an unclosed child element.
+  // Reject malformed SVG with an unclosed child element, case mismatch, or unquoted attribute.
   expect(() => registerMarks({ bad4: { svg: '<svg viewBox="0 0 16 16"><g><path d="M0 0"/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad5: { svg: "<svg><g></G></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad6: { svg: "<svg><path d=M0 /></svg>" } })).toThrow(TypeError);
+  // Quoted '>' in a root attribute must not truncate xmlns detection; text resembling xmlns in a value must not suppress injection.
+  registerMarks({
+    "quoted-gt": {
+      svg: '<svg aria-label="larger > smaller" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M0 0h16v16H0z"/></svg>',
+    },
+    "fake-xmlns": {
+      svg: '<svg aria-label="xmlns=fake" viewBox="0 0 16 16"><path d="M0 0h16v16H0z"/></svg>',
+    },
+  });
+  const quotedGt = mount(J3PlatformMark, { props: { platform: "quoted-gt" } });
+  const quotedGtSvg = decodeURIComponent(quotedGt.attributes("style") ?? "");
+  expect((quotedGtSvg.match(/xmlns=/g) ?? []).length).toBe(1);
+  const fakeXmlns = mount(J3PlatformMark, { props: { platform: "fake-xmlns" } });
+  expect(decodeURIComponent(fakeXmlns.attributes("style") ?? "")).toContain('<svg xmlns="http://www.w3.org/2000/svg" aria-label="xmlns=fake"');
   // Descendant xmlns must not suppress root SVG namespace injection.
   registerMarks({
     "nested-ns": {
@@ -333,7 +350,7 @@ it("J3Icon brand activation is app-scoped (A40): no SSR cross-app leak and clean
   );
   expect(pairWarnings.length).toBe(1);
 
-  // Within one app that renders J3PlatformMark, J3Icon renders real brand artwork.
+  // Within one app that renders J3PlatformMark, J3Icon renders real brand artwork regardless of sibling order or later mount.
   const shared = mount(
     defineComponent({
       render: () => h("div", [h(J3PlatformMark, { platform: "wechat" }), h(J3Icon, { name: "wechat", brand: true, size: 18 })]),
@@ -342,4 +359,96 @@ it("J3Icon brand activation is app-scoped (A40): no SSR cross-app leak and clean
   const iconSvg = shared.get('[data-j3-cmp="J3Icon"] svg');
   expect(iconSvg.attributes("viewBox")).toBe("1 13 194 194");
   expect(iconSvg.attributes("style")).toContain("var(--color-v5-wechat)");
+
+  // Simultaneous sibling order: J3Icon mounted BEFORE J3PlatformMark in one render without UI.install.
+  const sameRenderReverse = mount(
+    defineComponent({
+      render: () => h("div", [h(J3Icon, { name: "yape", brand: true }), h(J3PlatformMark, { platform: "yape" })]),
+    }),
+    { global: { config: { warnHandler: () => {} } } },
+  );
+  await nextTick();
+  expect(sameRenderReverse.get('[data-j3-cmp="J3Icon"] svg').attributes("viewBox")).toBe("0 0 188 188");
+
+  // Icon mounted BEFORE J3PlatformMark (and when J3PlatformMark mounts later) updates reactively without UI.install.
+  const showMark = ref(false);
+  const reverseOrder = mount(
+    defineComponent({
+      render: () => h("div", [
+        h(J3Icon, { name: "yape", brand: true }),
+        showMark.value ? h(J3PlatformMark, { platform: "yape" }) : null,
+      ]),
+    }),
+    { global: { config: { warnHandler: () => {} } } },
+  );
+  expect(reverseOrder.get('[data-j3-cmp="J3Icon"] svg').attributes("viewBox")).toBe("0 0 24 24");
+  showMark.value = true;
+  await nextTick();
+  expect(reverseOrder.get('[data-j3-cmp="J3Icon"] svg').attributes("viewBox")).toBe("0 0 188 188");
+});
+
+it("J3PlatformMark forwards passthrough attributes added dynamically after an initially attr-free mount", async () => {
+  const dynamicAttrs = ref<Record<string, string>>({});
+  const host = mount(
+    defineComponent({
+      render: () => h(J3PlatformMark, { platform: "telegram", ...dynamicAttrs.value }),
+    }),
+  );
+  expect(host.attributes("id")).toBeUndefined();
+  expect(host.attributes("aria-describedby")).toBeUndefined();
+  expect(host.attributes("aria-label")).toBe("telegram");
+
+  dynamicAttrs.value = { id: "tg-mark", "aria-describedby": "tg-hint", "aria-label": "Telegram channel" };
+  await nextTick();
+  expect(host.attributes("id")).toBe("tg-mark");
+  expect(host.attributes("aria-describedby")).toBe("tg-hint");
+  expect(host.attributes("aria-label")).toBe("Telegram channel");
+});
+
+it("registerMarks isolates per-app registrations across SSR apps and hydrates unrelated apps cleanly", async () => {
+  const MarkApp = defineComponent({ render: () => h(J3PlatformMark, { platform: "ssr-only-brand" }) });
+  const appA = createSSRApp(MarkApp).use(UI);
+  appA.runWithContext(() => {
+    registerMarks({
+      "ssr-only-brand": {
+        svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>',
+        color: "#ffa2a7",
+      },
+    });
+  });
+  const htmlA = await renderToString(appA);
+  expect(htmlA).toContain("j3-platform-mark--masked");
+
+  // Unrelated SSR app B must NOT see app A's custom mark and must hydrate cleanly on a fresh client.
+  const appB = createSSRApp(MarkApp).use(UI);
+  const htmlB = await renderToString(appB);
+  expect(htmlB).not.toContain("j3-platform-mark--masked");
+  expect(htmlB).toContain('data-j3-cmp="J3Icon"');
+
+  const host = document.createElement("div");
+  host.innerHTML = htmlB;
+  const warnings: string[] = [];
+  const clientB = createSSRApp(MarkApp).use(UI);
+  clientB.config.warnHandler = (msg) => warnings.push(msg);
+  clientB.mount(host);
+  await nextTick();
+  expect(warnings).toEqual([]);
+  clientB.unmount();
+
+  // Explicit app parameter isolates custom registrations even when UI.install is not used.
+  const PlainMarkApp = defineComponent({ render: () => h(J3PlatformMark, { platform: "plain-app-brand" }) });
+  const plainA = createSSRApp(PlainMarkApp);
+  registerMarks(
+    {
+      "plain-app-brand": {
+        svg: '<svg viewBox="0 0 16 16"><rect width="16" height="16"/></svg>',
+        color: "#ffa2a7",
+      },
+    },
+    plainA,
+  );
+  const plainHtmlA = await renderToString(plainA);
+  expect(plainHtmlA).toContain("j3-platform-mark--masked");
+  const plainHtmlB = await renderToString(createSSRApp(PlainMarkApp));
+  expect(plainHtmlB).not.toContain("j3-platform-mark--masked");
 });

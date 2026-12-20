@@ -2,12 +2,12 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, { J3PlatformMark, J3Provider, registerMarks } from "../../src/index";
 
-registerMarks({
+const NORTH_MARK = {
   north: {
     svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
     color: "#ffa2a7",
   },
-});
+};
 
 const state = window as unknown as { ssrHtml: string; ssrHydrated: boolean; hydrate: () => void };
 
@@ -30,8 +30,12 @@ const App = {
 
 const host = document.body.appendChild(document.createElement("section"));
 host.id = "marks-ssr";
-host.innerHTML = state.ssrHtml = await renderToString(createSSRApp(App).use(UI));
+const serverApp = createSSRApp(App).use(UI);
+serverApp.runWithContext(() => registerMarks(NORTH_MARK));
+host.innerHTML = state.ssrHtml = await renderToString(serverApp);
 state.hydrate = () => {
-  createSSRApp(App).use(UI).mount(host);
+  const clientApp = createSSRApp(App).use(UI);
+  clientApp.runWithContext(() => registerMarks(NORTH_MARK));
+  clientApp.mount(host);
   state.ssrHydrated = true;
 };
