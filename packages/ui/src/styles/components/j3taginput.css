@@ -17,9 +17,11 @@
   }
   .j3-tag-input > .j3-tag-input-label {
     display: block;
+    min-width: 0;
     margin: 0;
     color: inherit;
     font: inherit;
+    overflow-wrap: anywhere;
   }
   .j3-tag-input > .j3-tag-input-box {
     display: flex;
@@ -43,7 +45,6 @@
     letter-spacing: normal;
     box-shadow: none;
     outline: none;
-    user-select: text;
     transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
       border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
@@ -51,7 +52,7 @@
   .j3-tag-input > .j3-tag-input-box.j3-tag-input-box--invalid {
     border-color: var(--color-v5-active);
   }
-  .j3-tag-input > .j3-tag-input-box:has(> .j3-tag-input-input:focus) {
+  .j3-tag-input > .j3-tag-input-box:focus-within {
     border-color: var(--color-v5-active);
     outline: none;
     box-shadow: none;
@@ -62,6 +63,20 @@
   }
   .j3-tag-input > .j3-tag-input-box.j3-tag-input-box--disabled * {
     cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .j3-tag-input > .j3-tag-input-box.j3-tag-input-box--disabled > span.j3-chip:hover {
+      background-color: var(--color-v5-canvas);
+    }
+  }
+  .j3-tag-input > .j3-tag-input-box > .j3-chip {
+    min-width: 0;
+  }
+  .j3-tag-input .j3-tag-input-tag-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .j3-tag-input .j3-tag-input-input {
     flex: 1 1 0%;
@@ -98,8 +113,10 @@
   }
   .j3-tag-input > .j3-tag-input-error {
     display: block;
+    min-width: 0;
     margin: 0;
     color: var(--color-v5-danger);
+    overflow-wrap: anywhere;
   }
 
   /* Attached suggestion listbox: v1.38 .j3-fly.j3-suggestions cascade. */
@@ -140,8 +157,38 @@
   .j3-tag-input > .j3-tag-input-suggestions .j3-scroll-area-viewport {
     flex: 0 1 auto;
     height: auto;
-    max-height: 240px;
     min-height: 0;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions:not([data-sheet]) .j3-scroll-area-viewport {
+    max-height: min(240px, 48dvh);
+  }
+  .j3-tag-input > .j3-tag-input-suggestions[data-sheet] {
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: min(100%, 38rem);
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--v5-size-space-8) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overscroll-behavior: contain;
+    translate: none !important;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions[data-sheet]::backdrop {
+    background: var(--color-v5-backdrop);
+  }
+  .j3-tag-input > .j3-tag-input-suggestions > .j3-tag-input-scrim {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+  }
+  .j3-tag-input > .j3-tag-input-suggestions:not([data-sheet]) > .j3-tag-input-scrim,
+  .j3-tag-input > .j3-tag-input-suggestions > .j3-tag-input-scrim:not(:popover-open) {
+    display: none;
   }
   .j3-tag-input .j3-tag-input-option {
     display: flex;

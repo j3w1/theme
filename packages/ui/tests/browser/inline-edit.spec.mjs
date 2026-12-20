@@ -142,8 +142,9 @@ test("J3InlineEdit keyboard journey: Tab ring vs mouse press, Enter saves, Escap
   // Tab from Before lands on read trigger with J3Button's 1 px focus ring at 2 px offset
   await root.locator("#before").focus();
   await page.keyboard.press("Tab");
-  const trigger = live.locator(".j3-inline-edit-trigger");
+  const trigger = live.getByRole("button");
   await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAccessibleName("Release");
   await expect(trigger).toHaveCSS("outline-style", "solid");
   await expect(trigger).toHaveCSS("outline-width", "1px");
   await expect(trigger).toHaveCSS("outline-color", V138.active);
@@ -151,24 +152,23 @@ test("J3InlineEdit keyboard journey: Tab ring vs mouse press, Enter saves, Escap
 
   // Enter opens edit mode and focuses input (box turns active red, no input outline)
   await page.keyboard.press("Enter");
-  const input = live.locator("input");
+  const input = live.getByRole("textbox");
   const box = live.locator(".j3-text-field-box");
   await expect(input).toBeFocused();
+  await expect(input).toHaveAccessibleName("Name");
   await expect(box).toHaveCSS("border-top-color", V138.active);
   await expect(input).toHaveCSS("outline-style", "none");
 
-  // Tab to Save button (blurring input keeps edit mode open!)
+  // Tab to Save button (blurring input keeps edit mode open!) and Escape from Save cancels + restores focus (a2.3)
   await input.fill("Draft");
   await page.keyboard.press("Tab");
-  await expect(live.locator(".j3-inline-edit-save")).toBeFocused();
+  await expect(live.getByRole("button", { name: "Save" })).toBeFocused();
   await expect(input).toBeVisible();
-
-  // Return to input, Escape cancels and restores focus to trigger without changing value
-  await input.focus();
   await page.keyboard.press("Escape");
   await expect(liveOut).toHaveText("Release");
   await expect(liveEvents).toHaveText("cancel");
-  await expect(live.locator(".j3-inline-edit-trigger")).toBeFocused();
+  await expect(live.getByRole("button")).toBeFocused();
+  await expect(live.getByRole("button")).toHaveAccessibleName("Release");
 
   // Pointer press on read trigger draws no keyboard focus ring, then click enters edit mode
   await root.locator("#before").click();
@@ -177,12 +177,14 @@ test("J3InlineEdit keyboard journey: Tab ring vs mouse press, Enter saves, Escap
   await page.mouse.down();
   await expect(live.locator(".j3-inline-edit-trigger")).toHaveCSS("outline-style", "none");
   await page.mouse.up();
-  await expect(live.locator("input")).toBeFocused();
+  await expect(live.getByRole("textbox")).toBeFocused();
+  await expect(live.getByRole("textbox")).toHaveAccessibleName("Name");
   await live.locator("input").fill("v5.0.0");
   await page.keyboard.press("Enter");
   await expect(liveOut).toHaveText("v5.0.0");
   await expect(liveEvents).toHaveText("cancel|save:v5.0.0");
-  await expect(live.locator(".j3-inline-edit-trigger")).toBeFocused();
+  await expect(live.getByRole("button")).toBeFocused();
+  await expect(live.getByRole("button")).toHaveAccessibleName("v5.0.0");
 
   // Validation: required and maxLength keep edit mode open and disable Save
   const val = root.locator(".j-validated");
@@ -195,12 +197,52 @@ test("J3InlineEdit keyboard journey: Tab ring vs mouse press, Enter saves, Escap
   await page.keyboard.press("Escape");
   await expect(val.locator("input")).toBeHidden();
 
-  // J3Field wiring and disabled J3Fieldset
+  // J3Field wiring and accessible names across inline mode switches (a2.11)
   const inField = root.locator(".j-in-field");
-  await inField.locator(".j3-inline-edit-trigger").click();
+  await expect(inField.getByRole("button")).toHaveAccessibleName("Release branch");
+  await inField.getByRole("button").click();
   await expect(inField.locator("label")).toHaveCount(0);
+  await expect(inField.getByRole("textbox")).toHaveAccessibleName("Release branch");
   await expect(inField.locator("input")).toHaveAttribute("required", "");
   await page.keyboard.press("Escape");
+  await expect(inField.getByRole("button")).toBeFocused();
+  await expect(inField.getByRole("button")).toHaveAccessibleName("Release branch");
   await expect(root.locator(".j-disabled .j3-inline-edit-trigger")).toBeDisabled();
   await expect(root.locator(".j-in-fieldset .j3-inline-edit-trigger")).toBeDisabled();
+});
+
+test("J3InlineEdit narrow slot and 200% text reflow without horizontal overflow (a2.8)", verification({
+  component: "j3inlineedit", category: "appearance",
+  states: ["read", "editing"], variants: ["narrow", "origin", "200-percent-text"],
+  note: "Chromium 200 px narrow container at desktop (1280 px) and narrow (320 px) viewports under 1x and 200% text-only zoom verifying read trigger truncation and container-queried edit stacking without horizontal overflow.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const reflow = root.locator("#reflow");
+
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const fontSize of ["16px", "32px"]) {
+      await page.evaluate(size => { document.documentElement.style.fontSize = size; }, fontSize);
+      const report = await reflow.evaluate(container => {
+        const limit = container.getBoundingClientRect().right;
+        const items = [...container.querySelectorAll(".j3-inline-edit")].map(el => {
+          const r = el.getBoundingClientRect();
+          const children = [...el.querySelectorAll("button, .j3-text-field-box, .j3-chip")];
+          const maxChildRight = Math.max(...children.map(c => c.getBoundingClientRect().right));
+          return {
+            cls: el.className,
+            right: r.right,
+            maxChildRight,
+            overflow: el.scrollWidth - el.clientWidth,
+          };
+        });
+        return { limit, items };
+      });
+      for (const item of report.items) {
+        expect(item.right, `w=${width} ${fontSize} ${item.cls} right`).toBeLessThanOrEqual(report.limit + 1);
+        expect(item.maxChildRight, `w=${width} ${fontSize} ${item.cls} child right`).toBeLessThanOrEqual(report.limit + 1);
+        expect(item.overflow, `w=${width} ${fontSize} ${item.cls} scroll overflow`).toBeLessThanOrEqual(1);
+      }
+    }
+  }
 });

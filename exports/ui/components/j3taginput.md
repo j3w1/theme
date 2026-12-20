@@ -89,6 +89,7 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-active`
+- `--color-v5-backdrop`
 - `--color-v5-canvas`
 - `--color-v5-control`
 - `--color-v5-danger`

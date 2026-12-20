@@ -187,33 +187,155 @@ it("J3InlineEdit: wires through J3Field and J3Fieldset in read and edit modes", 
   wrapper.unmount();
 });
 
-it("J3InlineEdit: supports controlled v-model:editing and exposes focus()", async () => {
+it("J3InlineEdit: supports controlled v-model:editing with focus transfers on open, cancel and save, and exposes focus() (a2.2)", async () => {
   const editing = ref(false);
+  const value = ref("Release");
   const Host = defineComponent(() => () => h(J3InlineEdit, {
     label: "Name",
-    modelValue: "Release",
+    modelValue: value.value,
+    "onUpdate:modelValue": (next: string) => { value.value = next; },
     editing: editing.value,
     "onUpdate:editing": (next: boolean) => { editing.value = next; },
   }));
   const wrapper = mount(Host, { attachTo: document.body });
   expect(wrapper.find("input").exists()).toBe(false);
-  editing.value = true;
+
+  // User-initiated open in controlled mode transfers focus to input once rendered
+  await wrapper.get("button.j3-inline-edit-trigger").trigger("click");
   await nextTick();
+  expect(editing.value).toBe(true);
   expect(wrapper.find("input").exists()).toBe(true);
+  expect(document.activeElement).toBe(wrapper.get("input").element);
+
+  // Cancel in controlled mode restores focus to read trigger
   await wrapper.get("input").trigger("keydown", { key: "Escape" });
   await nextTick();
   expect(editing.value).toBe(false);
   expect(wrapper.find("input").exists()).toBe(false);
+  expect(document.activeElement).toBe(wrapper.get("button.j3-inline-edit-trigger").element);
 
-  // Unchanged false binding keeps trigger mounted on click
+  // Save in controlled mode restores focus to read trigger
+  await wrapper.get("button.j3-inline-edit-trigger").trigger("click");
+  await nextTick();
+  expect(document.activeElement).toBe(wrapper.get("input").element);
+  await wrapper.get("input").setValue("v5.1.0");
+  await wrapper.get("button.j3-inline-edit-save").trigger("click");
+  await nextTick();
+  expect(editing.value).toBe(false);
+  expect(value.value).toBe("v5.1.0");
+  expect(document.activeElement).toBe(wrapper.get("button.j3-inline-edit-trigger").element);
+
+  // Unchanged false binding keeps trigger mounted on click and does not leak pending focus to a later prop toggle
   const locked = mount(J3InlineEdit, { props: { label: "Name", modelValue: "Release", editing: false }, attachTo: document.body });
   await locked.get("button.j3-inline-edit-trigger").trigger("click");
+  await nextTick();
   expect(locked.emitted("update:editing")).toEqual([[true]]);
   expect(locked.find("button.j3-inline-edit-trigger").exists()).toBe(true);
   (locked.vm as unknown as { focus(): void }).focus();
   expect(document.activeElement).toBe(locked.get("button.j3-inline-edit-trigger").element);
   locked.unmount();
   wrapper.unmount();
+});
+
+it("J3InlineEdit: handles Escape on Save and Cancel buttons while keeping native Enter on buttons, and merges caller onKeydown (a2.3, a2.14)", async () => {
+  const value = ref("Release");
+  const keys: string[] = [];
+  let cancels = 0;
+  const Host = defineComponent(() => () => h(J3InlineEdit, {
+    label: "Name",
+    modelValue: value.value,
+    "onUpdate:modelValue": (next: string) => { value.value = next; },
+    onCancel: () => { cancels++; },
+    onKeydown: (event: KeyboardEvent) => { keys.push(event.key); },
+  }));
+  const wrapper = mount(Host, { attachTo: document.body });
+
+  // Open edit mode and press Escape on Save button
+  await wrapper.get("button.j3-inline-edit-trigger").trigger("click");
+  await nextTick();
+  await wrapper.get("input").setValue("Unsaved");
+  const saveBtn = wrapper.get("button.j3-inline-edit-save");
+  (saveBtn.element as HTMLButtonElement).focus();
+  await saveBtn.trigger("keydown", { key: "Escape" });
+  await nextTick();
+  expect(cancels).toBe(1);
+  expect(value.value).toBe("Release");
+  expect(wrapper.find("input").exists()).toBe(false);
+  expect(document.activeElement).toBe(wrapper.get("button.j3-inline-edit-trigger").element);
+
+  // Re-open edit mode and press Escape on Cancel button
+  await wrapper.get("button.j3-inline-edit-trigger").trigger("click");
+  await nextTick();
+  const cancelBtn = wrapper.get("button.j3-inline-edit-cancel");
+  (cancelBtn.element as HTMLButtonElement).focus();
+  await cancelBtn.trigger("keydown", { key: "Escape" });
+  await nextTick();
+  expect(cancels).toBe(2);
+  expect(wrapper.find("input").exists()).toBe(false);
+  expect(document.activeElement).toBe(wrapper.get("button.j3-inline-edit-trigger").element);
+
+  // Re-open edit mode: caller onKeydown still runs in edit mode, and Enter on Cancel button is NOT hijacked as save
+  await wrapper.get("button.j3-inline-edit-trigger").trigger("click");
+  await nextTick();
+  const input = wrapper.get("input");
+  await input.setValue("Updated");
+  await input.trigger("keydown", { key: "a" });
+  expect(keys).toContain("a");
+  const cancelBtn2 = wrapper.get("button.j3-inline-edit-cancel");
+  const enterEvent = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+  cancelBtn2.element.dispatchEvent(enterEvent);
+  await nextTick();
+  expect(enterEvent.defaultPrevented).toBe(false);
+  expect(wrapper.find("input").exists()).toBe(true);
+  expect(value.value).toBe("Release");
+
+  // Enter on input triggers caller onKeydown AND saves
+  await input.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect(keys).toContain("Enter");
+  expect(value.value).toBe("Updated");
+  wrapper.unmount();
+});
+
+it("J3InlineEdit: renders its own error node inside J3Field with hint so aria-describedby has no dangling IDs (a2.4)", async () => {
+  const wrapper = mount(defineComponent(() => () =>
+    h(J3Field, { label: "Release name", hint: "Short identifier." }, () =>
+      h(J3InlineEdit, { modelValue: "Release", error: "Name already taken." }))), { attachTo: document.body });
+
+  const trigger = wrapper.get("button.j3-inline-edit-trigger");
+  const describedBy = (trigger.attributes("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+  expect(describedBy.length).toBe(2);
+  for (const id of describedBy) {
+    expect(document.getElementById(id), `missing aria-describedby target #${id}`).not.toBeNull();
+  }
+  expect(wrapper.get(".j3-inline-edit-error").text()).toBe("× Name already taken.");
+  expect(wrapper.get(".j3-field-hint").text()).toBe("Short identifier.");
+
+  // Edit mode also keeps every aria-describedby target present in the DOM
+  await trigger.trigger("click");
+  await nextTick();
+  const input = wrapper.get("input");
+  const editDescribedBy = (input.attributes("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+  expect(editDescribedBy.length).toBe(2);
+  for (const id of editDescribedBy) {
+    expect(document.getElementById(id), `missing edit aria-describedby target #${id}`).not.toBeNull();
+  }
+  wrapper.unmount();
+});
+
+it("J3InlineEdit: propagates selectable=false and selectable='all' to read trigger and edit field (a2.9)", async () => {
+  for (const mode of [false, "all"] as const) {
+    const wrapper = mount(J3InlineEdit, {
+      props: { label: "Name", modelValue: "Release", selectable: mode },
+      attachTo: document.body,
+    });
+    expect(wrapper.get(".j3-inline-edit").attributes("data-j3-selectable")).toBe(String(mode));
+    expect(wrapper.get("button.j3-inline-edit-trigger").attributes("data-j3-selectable")).toBe(String(mode));
+    await wrapper.get("button.j3-inline-edit-trigger").trigger("click");
+    await nextTick();
+    expect(wrapper.get(".j3-text-field").attributes("data-j3-selectable")).toBe(String(mode));
+    wrapper.unmount();
+  }
 });
 
 it("J3InlineEdit: SSR renders stable markup and hydrates without mismatch warnings", async () => {

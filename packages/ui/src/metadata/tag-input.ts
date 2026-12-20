@@ -18,11 +18,11 @@ export interface J3TagInputProps {
   disabled?: boolean;
   /** Focusable and copyable, with no edits and no remove buttons. */
   readonly?: boolean;
-  /** Sets required on the input. An enclosing required J3Field does the same. */
+  /** Requires at least one committed tag for native form validation. An enclosing required J3Field does the same. */
   required?: boolean;
   /** The error under the field; marks it invalid and describes the input. */
   error?: string;
-  /** The name the input submits under in a form. */
+  /** The form field name submitted for each committed tag. */
   name?: string;
   /** The browser's autofill hint for the draft input. */
   autocomplete?: string;

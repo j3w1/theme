@@ -6,6 +6,8 @@ const cell = (child: unknown) => h("div", { class: "cell", style: "width: 234px"
 
 const liveTags = ref<string[]>(["Review", "Draft"]);
 const suggestionTags = ref<string[]>(["theme"]);
+const overflowTags = ref<string[]>([]);
+const overflowSuggestions = Array.from({ length: 24 }, (_, i) => `option-${String(i + 1).padStart(2, "0")}`);
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "tag-inputs";
@@ -41,9 +43,24 @@ createApp(() => h(J3Provider, null, () => [
     h("output", { id: "suggested-value" }, suggestionTags.value.join(",")),
     h(J3TagInput, { class: "j-disabled", label: "Disabled", modelValue: ["Locked"], disabled: true }),
     h(J3Field, { label: "Project tags", hint: "Separate with Enter.", required: true }, () =>
-      h(J3TagInput, { class: "j-in-field", modelValue: ["alpha"] })),
+      h(J3TagInput, { class: "j-in-field", modelValue: ["alpha"], suggestions: ["alpha", "beta", "gamma"] })),
     h(J3Fieldset, { legend: "Archived", disabled: true }, () =>
       h(J3Field, { label: "Legacy" }, () => h(J3TagInput, { class: "j-in-fieldset", modelValue: ["v4"] }))),
+    h(J3TagInput, {
+      class: "j-overflow",
+      label: "Overflow suggestions",
+      placeholder: "Type option",
+      modelValue: overflowTags.value,
+      suggestions: overflowSuggestions,
+      "onUpdate:modelValue": (next: string[]) => { overflowTags.value = next; },
+    }),
     h("button", { id: "after", type: "button" }, "After"),
+  ]),
+  h("div", { id: "reflow", style: "width: 200px; display: grid; gap: 12px; padding: 8px; box-sizing: border-box" }, [
+    h(J3TagInput, {
+      class: "ti-long-tag",
+      label: "Long tag",
+      modelValue: ["superlongunbrokentagnamewithoutanyspaces1234567890"],
+    }),
   ]),
 ])).use(UI).mount(target);

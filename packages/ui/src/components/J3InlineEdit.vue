@@ -35,10 +35,18 @@ const draft = ref(currentValue.value);
 
 const opener = useTemplateRef<{ focus(): void }>("opener");
 const input = useTemplateRef<{ focus(): void }>("input");
+let pendingFocus: "input" | "opener" | null = null;
 
 watch(isEditing, active => {
   if (active) draft.value = currentValue.value;
 });
+
+watch(isEditing, active => {
+  const target = pendingFocus;
+  pendingFocus = null;
+  if (active && target === "input") input.value?.focus();
+  else if (!active && target === "opener") opener.value?.focus();
+}, { flush: "post" });
 
 watch(locked, isLocked => {
   if (!isLocked) return;
@@ -59,11 +67,12 @@ const problem = computed(() => {
 function startEdit() {
   if (locked.value) return;
   draft.value = currentValue.value;
+  pendingFocus = "input";
   ownEditing.value = true;
   emit("update:editing", true);
-  if (props.editing !== false) {
-    void nextTick(() => input.value?.focus());
-  }
+  void nextTick(() => {
+    if (pendingFocus === "input") pendingFocus = null;
+  });
 }
 
 function finish(save: boolean) {
@@ -74,19 +83,37 @@ function finish(save: boolean) {
   } else {
     emit("cancel");
   }
+  pendingFocus = "opener";
   ownEditing.value = false;
   emit("update:editing", false);
-  if (props.editing !== true) {
-    void nextTick(() => opener.value?.focus());
+  void nextTick(() => {
+    if (pendingFocus === "opener") pendingFocus = null;
+  });
+}
+
+function invokeAttrHandler<E extends Event>(handler: unknown, event: E) {
+  if (typeof handler === "function") handler(event);
+  else if (Array.isArray(handler)) {
+    for (const fn of handler) if (typeof fn === "function") fn(event);
   }
 }
 
-function onKeydown(event: KeyboardEvent) {
-  if (event.isComposing) return;
-  if (event.key === "Enter" || event.key === "Escape") {
+function onInputKeydown(event: KeyboardEvent) {
+  invokeAttrHandler(attrs.control.value.onKeydown, event);
+  if (event.defaultPrevented || event.isComposing) return;
+  if (event.key === "Enter") {
     event.preventDefault();
     event.stopPropagation();
-    finish(event.key === "Enter");
+    finish(true);
+  }
+}
+
+function onRootKeydown(event: KeyboardEvent) {
+  if (!isEditing.value || event.defaultPrevented || event.isComposing) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    finish(false);
   }
 }
 
@@ -104,9 +131,10 @@ defineExpose({
     data-j3-cmp="J3InlineEdit"
     :data-j3-selectable="String(selectable)"
     v-bind="attrs.root.value"
+    @keydown="onRootKeydown"
   >
     <J3Tooltip v-if="origin" class="j3-inline-edit-origin-tip" :text="origin">
-      <J3Chip class="j3-inline-edit-origin" :label="origin" />
+      <J3Chip class="j3-inline-edit-origin"><span class="j3-inline-edit-origin-text">{{ origin }}</span></J3Chip>
     </J3Tooltip>
     <template v-if="isEditing">
       <J3TextField
@@ -118,7 +146,7 @@ defineExpose({
           id: wiring.inField ? undefined : wiring.id,
           lang,
           'aria-describedby': externalDescribedBy,
-          onKeydown,
+          onKeydown: onInputKeydown,
         }"
         :label="wiring.inField ? undefined : (label || origin || 'Value')"
         :placeholder="placeholder"
@@ -126,18 +154,21 @@ defineExpose({
         :required="wiring.required"
         :name="name"
         :autocomplete="autocomplete"
+        :selectable="selectable"
       />
-      <J3Button
-        class="j3-inline-edit-save"
-        variant="primary"
-        :disabled="Boolean(problem)"
-        @click="finish(true)"
-      >Save</J3Button>
-      <J3Button
-        class="j3-inline-edit-cancel"
-        variant="secondary"
-        @click="finish(false)"
-      >Cancel</J3Button>
+      <div class="j3-inline-edit-actions">
+        <J3Button
+          class="j3-inline-edit-save"
+          variant="primary"
+          :disabled="Boolean(problem)"
+          @click="finish(true)"
+        >Save</J3Button>
+        <J3Button
+          class="j3-inline-edit-cancel"
+          variant="secondary"
+          @click="finish(false)"
+        >Cancel</J3Button>
+      </div>
     </template>
     <template v-else>
       <J3Button
@@ -145,6 +176,7 @@ defineExpose({
         class="j3-inline-edit-trigger"
         variant="tertiary"
         icon="edit"
+        :selectable="selectable"
         v-bind="{
           ...attrs.control.value,
           id: wiring.id,
@@ -154,9 +186,9 @@ defineExpose({
         }"
         :disabled="locked"
         @click="startEdit"
-      >{{ currentValue || placeholder || "Edit" }}</J3Button>
+      ><span class="j3-inline-edit-value">{{ currentValue || placeholder || "Edit" }}</span></J3Button>
       <span
-        v-if="error && !wiring.inField"
+        v-if="error"
         :id="wiring.errorId"
         class="j3-inline-edit-error"
         role="alert"

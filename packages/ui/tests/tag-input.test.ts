@@ -146,13 +146,14 @@ it("J3TagInput: alone wires label, error, required, attributes and exposes focus
     attachTo: document.body,
   });
   const root = wrapper.get(".j3-tag-input");
-  const input = wrapper.get("input");
+  const input = wrapper.get("input.j3-tag-input-input");
   expect(input.attributes("id")).toBe("custom-tags");
   expect(wrapper.get("label").attributes("for")).toBe("custom-tags");
   expect(input.attributes("aria-invalid")).toBe("true");
   expect(input.attributes("aria-describedby")).toBe("custom-tags-error extra");
-  expect(input.attributes("required")).toBeDefined();
-  expect(input.attributes("name")).toBe("tags");
+  expect(input.attributes("aria-required")).toBe("true");
+  expect(input.attributes("required")).toBeUndefined();
+  expect(input.attributes("name")).toBeUndefined();
   expect(input.attributes("autocomplete")).toBe("off");
   expect(wrapper.get(".j3-tag-input-box").classes()).toContain("j3-tag-input-box--invalid");
   const err = wrapper.get(".j3-tag-input-error");
@@ -164,6 +165,125 @@ it("J3TagInput: alone wires label, error, required, attributes and exposes focus
   (wrapper.vm as unknown as { focus(): void }).focus();
   expect(document.activeElement).toBe(input.element);
   wrapper.unmount();
+});
+
+it("J3TagInput: validates and submits committed tags rather than transient draft text (a2.1)", async () => {
+  const tags = ref<string[]>([]);
+  const fieldTags = ref<string[]>([]);
+  const Host = defineComponent(() => () => h("form", [
+    h(J3TagInput, {
+      class: "standalone",
+      label: "Labels",
+      name: "tags",
+      required: true,
+      modelValue: tags.value,
+      "onUpdate:modelValue": (next: string[]) => { tags.value = next; },
+    }),
+    h(J3Field, { label: "Project tags", required: true }, () => h(J3TagInput, {
+      class: "in-field",
+      name: "projectTags",
+      modelValue: fieldTags.value,
+      "onUpdate:modelValue": (next: string[]) => { fieldTags.value = next; },
+    })),
+  ]));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const form = wrapper.get("form").element as HTMLFormElement;
+  const standaloneInput = wrapper.get(".standalone input.j3-tag-input-input");
+  const fieldInput = wrapper.get(".in-field input.j3-tag-input-input");
+
+  // Draft input never carries required or name
+  expect(standaloneInput.attributes("required")).toBeUndefined();
+  expect(standaloneInput.attributes("name")).toBeUndefined();
+  expect(standaloneInput.attributes("aria-required")).toBe("true");
+  expect(fieldInput.attributes("required")).toBeUndefined();
+  expect(fieldInput.attributes("name")).toBeUndefined();
+  expect(fieldInput.attributes("aria-required")).toBe("true");
+
+  // Empty tags with uncommitted draft text is invalid and submits no draft text
+  await standaloneInput.setValue("uncommitted");
+  await fieldInput.setValue("draft-only");
+  await nextTick();
+  expect((standaloneInput.element as HTMLInputElement).checkValidity()).toBe(false);
+  expect((fieldInput.element as HTMLInputElement).checkValidity()).toBe(false);
+  expect(form.checkValidity()).toBe(false);
+  expect(new FormData(form).getAll("tags")).toEqual([]);
+  expect(new FormData(form).getAll("projectTags")).toEqual([]);
+
+  // Committing tags makes both valid even when draft text is empty, and submits committed tags
+  await standaloneInput.trigger("keydown", { key: "Enter" });
+  await standaloneInput.setValue("second");
+  await standaloneInput.trigger("keydown", { key: "Enter" });
+  await fieldInput.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect((standaloneInput.element as HTMLInputElement).value).toBe("");
+  expect((standaloneInput.element as HTMLInputElement).checkValidity()).toBe(true);
+  expect((fieldInput.element as HTMLInputElement).checkValidity()).toBe(true);
+  expect(form.checkValidity()).toBe(true);
+  expect(new FormData(form).getAll("tags")).toEqual(["uncommitted", "second"]);
+  expect(new FormData(form).getAll("projectTags")).toEqual(["draft-only"]);
+
+  // Removing the last committed tag makes a required tag input invalid again
+  await fieldInput.trigger("keydown", { key: "Backspace" });
+  await nextTick();
+  expect((fieldInput.element as HTMLInputElement).checkValidity()).toBe(false);
+  expect(form.checkValidity()).toBe(false);
+  expect(new FormData(form).getAll("projectTags")).toEqual([]);
+  wrapper.unmount();
+});
+
+it("J3TagInput: excludes popup J3ScrollArea viewport from Tab sequence and resolves active option inside panel (a2.5, a2.13)", async () => {
+  const suggestions = Array.from({ length: 20 }, (_, i) => `item-${i + 1}`);
+  const getByIdSpy = vi.spyOn(document, "getElementById");
+  const wrapper = mount(J3TagInput, {
+    props: { label: "Labels", suggestions },
+    attachTo: document.body,
+  });
+  const input = wrapper.get("input.j3-tag-input-input");
+  await input.setValue("item");
+  await nextTick();
+  const viewport = wrapper.get(".j3-tag-input-suggestions .j3-scroll-area-viewport");
+  expect(viewport.attributes("tabindex")).toBe("-1");
+
+  const optionEls = wrapper.findAll('[role="option"]').map(o => o.element as HTMLElement);
+  const scrollSpy = vi.fn();
+  optionEls[0]!.scrollIntoView = scrollSpy;
+  getByIdSpy.mockClear();
+  await input.trigger("keydown", { key: "ArrowDown" });
+  await nextTick();
+  expect(scrollSpy).toHaveBeenCalledWith({ block: "nearest" });
+  expect(getByIdSpy).not.toHaveBeenCalled();
+
+  // Escape inside panel closes popup and restores focus to input
+  (viewport.element as HTMLElement).focus();
+  await wrapper.get(".j3-tag-input-suggestions").trigger("keydown", { key: "Escape" });
+  await nextTick();
+  expect(input.attributes("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(input.element);
+  wrapper.unmount();
+});
+
+it("J3TagInput: respects selectable=false and selectable='all' without CSS override (a2.9)", () => {
+  const none = mount(J3TagInput, { props: { label: "Labels", modelValue: ["Review"], selectable: false } });
+  expect(none.get(".j3-tag-input").attributes("data-j3-selectable")).toBe("false");
+  expect(none.get(".j3-chip").attributes("data-j3-selectable")).toBe("false");
+
+  const all = mount(J3TagInput, { props: { label: "Labels", modelValue: ["Review"], selectable: "all" } });
+  expect(all.get(".j3-tag-input").attributes("data-j3-selectable")).toBe("all");
+  expect(all.get(".j3-chip").attributes("data-j3-selectable")).toBe("all");
+
+  const css = readUiStyles();
+  const boxRule = css.match(/\.j3-tag-input\s*>\s*\.j3-tag-input-box\s*\{([^}]*)\}/)?.[1] ?? "";
+  expect(boxRule).not.toMatch(/user-select\s*:/);
+});
+
+it("J3TagInput: styles coarse-pointer [data-sheet], desktop 48dvh cap, :focus-within box frame, and disabled chip hover guard (a2.6, a2.7)", () => {
+  const css = readUiStyles();
+  expect(css).toContain(".j3-tag-input > .j3-tag-input-suggestions[data-sheet]");
+  expect(css).toContain(".j3-tag-input > .j3-tag-input-suggestions[data-sheet]::backdrop");
+  expect(css).toContain("safe-area-inset-bottom");
+  expect(css).toContain("max-height: min(240px, 48dvh);");
+  expect(css).toContain(".j3-tag-input > .j3-tag-input-box:focus-within");
+  expect(css).toMatch(/\.j3-tag-input-box--disabled[^{]*\.j3-chip:hover/);
 });
 
 it("J3TagInput: wires through J3Field and J3Fieldset and drops its own label inside J3Field", async () => {
@@ -179,7 +299,8 @@ it("J3TagInput: wires through J3Field and J3Fieldset and drops its own label ins
   expect(wrapper.find(".j3-tag-input-label").exists()).toBe(false);
   expect(input.attributes("aria-invalid")).toBe("true");
   expect(input.attributes("aria-describedby")).toBe(`${id}-message`);
-  expect(input.attributes("required")).toBeDefined();
+  expect(input.attributes("aria-required")).toBe("true");
+  expect(input.attributes("required")).toBeUndefined();
   expect(input.element.disabled).toBe(true);
   expect(wrapper.get(".j3-tag-input-box").classes()).toContain("j3-tag-input-box--disabled");
   expect(wrapper.get(".j3-tag-input-box").classes()).toContain("j3-tag-input-box--invalid");

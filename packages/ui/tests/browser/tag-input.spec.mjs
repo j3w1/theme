@@ -100,10 +100,13 @@ test("J3TagInput Empty, Populated, Disabled, Read-only, Invalid and Placeholder 
   expect(disabled.chipRemove).toBeNull();
   expect(disabled.input).toMatchObject({ opacity: "0.38", cursor: "not-allowed" });
 
-  // A18 B2: disabled keeps its look under pointer
+  // A18 B2: disabled keeps its look under pointer (both box and child J3Chip)
   await root.locator(".ti-disabled .j3-tag-input-box").hover();
   const disabledHover = await measure(root.locator(".ti-disabled"));
   expect(disabledHover.box).toMatchObject({ opacity: "0.38", border: `1px solid ${V138.edge}`, background: V138.canvas });
+  await root.locator(".ti-disabled .j3-chip").first().hover();
+  const disabledChipHover = await measure(root.locator(".ti-disabled"));
+  expect(disabledChipHover.chip).toMatchObject({ background: V138.canvas, border: `1px solid ${V138.line}`, opacity: "1", cursor: "not-allowed" });
 
   const readonly = await measure(root.locator(".ti-readonly"));
   expect(readonly.chipRemove).toBeNull();
@@ -132,18 +135,25 @@ test("J3TagInput keyboard journey, mouse-vs-keyboard focus rings, chip removal a
   await liveBox.hover();
   await expect(liveBox).toHaveCSS("border-top-color", V138.edge);
 
-  // Tab from Before lands on first chip's remove button with 1 px focus ring at 0 px offset
+  // Tab from Before lands on first chip's remove button with 1 px focus ring at 0 px offset,
+  // and box frame turns active red via :focus-within (a2.7)
   await root.locator("#before").focus();
   await page.keyboard.press("Tab");
   const firstRemove = live.locator(".j3-chip-remove").first();
   await expect(firstRemove).toBeFocused();
   await expect(firstRemove).toHaveAccessibleName("Remove Review");
+  await expect(liveBox).toHaveCSS("border-top-color", V138.active);
   await expect(firstRemove).toHaveCSS("outline-style", "solid");
   await expect(firstRemove).toHaveCSS("outline-width", "1px");
   await expect(firstRemove).toHaveCSS("outline-color", V138.active);
   await expect(firstRemove).toHaveCSS("outline-offset", "0px");
   await expect(firstRemove).toHaveCSS("color", V138.accent);
   await expect(firstRemove).toHaveCSS("background-color", V138.selected);
+
+  // Computed accessible names (a2.11): standalone textbox, standalone combobox, and J3Field combobox
+  await expect(live.getByRole("textbox")).toHaveAccessibleName("Labels");
+  await expect(root.locator(".j-suggestions").getByRole("combobox")).toHaveAccessibleName("Suggested");
+  await expect(root.locator(".j-in-field").getByRole("combobox")).toHaveAccessibleName("Project tags");
 
   // Tab through second remove button to input: box turns active red with no outline on box or input
   await page.keyboard.press("Tab");
@@ -182,8 +192,104 @@ test("J3TagInput keyboard journey, mouse-vs-keyboard focus rings, chip removal a
   await expect(sugOut).toHaveText("theme,tokens");
   await expect(panel).toBeHidden();
 
-  // Disabled TagInput and TagInput inside disabled J3Fieldset are skipped by Tab
+  // Overflowing suggestions popup: viewport excluded from Tab sequence, Tab leaves combobox, Escape restores focus (a2.5)
+  const over = root.locator(".j-overflow");
+  const overInput = over.getByRole("combobox", { name: "Overflow suggestions" });
+  await overInput.click();
+  await page.keyboard.type("option");
+  const overPanel = over.locator(".j3-tag-input-suggestions");
+  await expect(overPanel).toBeVisible();
+  const overViewport = overPanel.locator(".j3-scroll-area-viewport");
+  await expect(overViewport).toHaveAttribute("tabindex", "-1");
+  const viewportHeight = await overViewport.evaluate(el => el.getBoundingClientRect().height);
+  const maxAllowed = Math.min(240, Math.ceil((page.viewportSize()?.height ?? 720) * 0.48)) + 1;
+  expect(viewportHeight).toBeLessThanOrEqual(maxAllowed);
+  await page.keyboard.press("Tab");
+  await expect(root.locator("#after")).toBeFocused();
+  await expect(overPanel).toBeHidden();
+
+  // Reopen overflowing popup, press Escape, focus stays on input
+  await overInput.click();
+  await page.keyboard.press("ArrowDown");
+  await expect(overPanel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(overPanel).toBeHidden();
+  await expect(overInput).toBeFocused();
+
+  // Disabled TagInput and TagInput inside disabled J3Fieldset are skipped by Tab; required uses aria-required (a2.1)
   await expect(root.locator(".j-disabled input")).toBeDisabled();
   await expect(root.locator(".j-in-fieldset input")).toBeDisabled();
-  await expect(root.locator(".j-in-field input")).toHaveAttribute("required", "");
+  await expect(root.locator(".j-in-field input")).toHaveAttribute("aria-required", "true");
+  await expect(root.locator(".j-in-field input")).not.toHaveAttribute("required");
+});
+
+test("J3TagInput long unbroken tag does not overflow at narrow slot or 200% text (a2.8)", verification({
+  component: "j3taginput", category: "appearance",
+  states: ["populated"], variants: ["narrow", "200-percent-text"],
+  note: "Chromium narrow 200 px container at 1x and 200% text-only zoom verifying long unbroken tags truncate cleanly inside J3Chip without overflowing the box or page.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const container = root.locator("#reflow");
+  const box = container.locator(".ti-long-tag .j3-tag-input-box");
+  const chip = container.locator(".ti-long-tag .j3-chip");
+
+  for (const fontSize of ["16px", "32px"]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, fontSize);
+    const metrics = await container.evaluate(el => {
+      const boxEl = el.querySelector(".j3-tag-input-box");
+      const chipEl = el.querySelector(".j3-chip");
+      const removeEl = el.querySelector(".j3-chip-remove");
+      return {
+        containerRight: el.getBoundingClientRect().right,
+        boxRight: boxEl.getBoundingClientRect().right,
+        boxOverflow: boxEl.scrollWidth - boxEl.clientWidth,
+        chipRight: chipEl.getBoundingClientRect().right,
+        removeRight: removeEl.getBoundingClientRect().right,
+      };
+    });
+    expect(metrics.boxRight).toBeLessThanOrEqual(metrics.containerRight + 1);
+    expect(metrics.chipRight).toBeLessThanOrEqual(metrics.boxRight + 1);
+    expect(metrics.removeRight).toBeLessThanOrEqual(metrics.boxRight + 1);
+    expect(metrics.boxOverflow).toBeLessThanOrEqual(1);
+    await expect(chip).toBeVisible();
+    await expect(box).toBeVisible();
+  }
+});
+
+test.describe("coarse pointer", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 800 } });
+  test("J3TagInput suggestions open as a styled bottom sheet on coarse pointers (a2.6)", verification({
+    component: "j3taginput", category: "appearance",
+    states: ["open"], variants: ["sheet"],
+    note: "Chromium touch emulation (pointer: coarse) at 412 x 800 verifying [data-sheet] bottom positioning, centered width, safe-area padding and backdrop.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    const over = root.locator(".j-overflow");
+    const overInput = over.getByRole("combobox", { name: "Overflow suggestions" });
+    await overInput.tap();
+    await overInput.fill("option");
+    const sheet = over.locator(".j3-tag-input-suggestions[data-sheet]");
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveCSS("bottom", "0px");
+    const geom = await sheet.evaluate(el => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        width: r.width,
+        bottom: Math.round(r.bottom),
+        viewportHeight: innerHeight,
+        paddingLeft: parseFloat(s.paddingLeft),
+        paddingRight: parseFloat(s.paddingRight),
+        paddingBottom: parseFloat(s.paddingBottom),
+        overscroll: s.overscrollBehaviorY,
+      };
+    });
+    expect(geom.width).toBeLessThanOrEqual(412);
+    expect(Math.abs(geom.bottom - geom.viewportHeight)).toBeLessThanOrEqual(1);
+    expect(geom.paddingLeft).toBeGreaterThanOrEqual(12);
+    expect(geom.paddingRight).toBeGreaterThanOrEqual(12);
+    expect(geom.paddingBottom).toBeGreaterThanOrEqual(12);
+    expect(geom.overscroll).toBe("contain");
+  });
 });

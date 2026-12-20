@@ -53,4 +53,25 @@ createApp(() => h(J3Provider, null, () => [
       h(J3Field, { label: "Legacy" }, () => h(J3InlineEdit, { class: "j-in-fieldset", modelValue: "v4" }))),
     h("button", { id: "after", type: "button" }, "After"),
   ]),
+  h("div", { id: "reflow", style: "width: 200px; display: grid; gap: 12px; padding: 8px; box-sizing: border-box" }, [
+    h(J3InlineEdit, {
+      class: "rf-read-long",
+      label: "Long identifier",
+      origin: "LongOriginSourceName",
+      modelValue: "superlongunbrokenproductidentifierwithoutspaces1234567890",
+    }),
+    h(J3InlineEdit, {
+      class: "rf-edit-narrow",
+      label: "Long identifier",
+      modelValue: "superlongunbrokenproductidentifierwithoutspaces1234567890",
+      editing: true,
+    }),
+    h(J3InlineEdit, {
+      class: "rf-edit-origin",
+      label: "Long identifier",
+      origin: "Workspace",
+      modelValue: "superlongunbrokenproductidentifierwithoutspaces1234567890",
+      editing: true,
+    }),
+  ]),
 ])).use(UI).mount(target);

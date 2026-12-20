@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useModel, useTemplateRef, watch } from "vue";
+import { computed, nextTick, provide, ref, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -9,6 +9,7 @@ import {
 } from "../metadata/tag-input";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
 import { usePopup } from "../primitives/popup";
+import { embeddedScroll } from "../primitives/scroll-bar";
 import J3Chip from "./J3Chip.vue";
 import J3Icon from "./J3Icon.vue";
 import J3Match from "./J3Match.vue";
@@ -21,6 +22,8 @@ const props = withDefaults(defineProps<J3TagInputProps>(), tagInputDefaults);
 defineEmits<J3TagInputEvents>();
 
 const selectable = useSelectable("content", () => props.selectable);
+// Exclude the suggestions popup's J3ScrollArea viewport from the combobox Tab sequence.
+provide(embeddedScroll, true);
 // One control per J3Field (#211), sharing field-control.ts wiring with J3TextField.
 const wiring = useFieldControl(props, "J3TagInput");
 const attrs = useControlAttrs();
@@ -51,6 +54,18 @@ function closeSuggestions() {
   open.value = false;
   active.value = -1;
 }
+
+function closeAndFocus() {
+  closeSuggestions();
+  input.value?.focus({ preventScroll: true });
+}
+
+// Native constraint validation reflects committed tags rather than the transient draft input.
+function syncNative(el: HTMLInputElement | null = input.value) {
+  if (!el) return;
+  el.setCustomValidity(wiring.value.required && !tags.value.length ? "Add at least one tag." : "");
+}
+watch([input, () => wiring.value.required, () => tags.value.length], () => syncNative(), { flush: "sync" });
 
 // Anchors suggestions to the tag box while keeping focus on the typing input (focus = false).
 usePopup(open, box, panel, closeSuggestions, false, box);
@@ -103,7 +118,7 @@ function onKeydown(event: KeyboardEvent) {
       ? (active.value + 1) % count
       : active.value <= 0 ? count - 1 : active.value - 1;
     void nextTick(() => {
-      document.getElementById(`${listId.value}-${active.value}`)?.scrollIntoView({ block: "nearest" });
+      panel.value?.querySelectorAll<HTMLElement>('[role="option"]')[active.value]?.scrollIntoView({ block: "nearest" });
     });
   } else if (event.key === "Enter" || event.key === ",") {
     event.preventDefault();
@@ -134,6 +149,7 @@ function onFocusout(event: FocusEvent) {
 
 // Vue's DOM types predate the popover attribute.
 const manual: Record<string, string> = { popover: "manual" };
+const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
 
 defineExpose({ focus: () => input.value?.focus() });
 </script>
@@ -162,8 +178,9 @@ defineExpose({ focus: () => input.value?.focus() });
         :key="tag"
         :label="tag"
         :removable="!locked"
+        :selectable="selectable"
         @remove="remove(index, true)"
-      />
+      ><span class="j3-tag-input-tag-text">{{ tag }}</span></J3Chip>
       <input
         ref="input"
         class="j3-tag-input-input"
@@ -173,9 +190,8 @@ defineExpose({ focus: () => input.value?.focus() });
         :placeholder="placeholder"
         :disabled="wiring.disabled"
         :readonly="readonly"
-        :required="wiring.required || undefined"
-        :name="name"
         :autocomplete="autocomplete"
+        :aria-required="wiring.required || undefined"
         :aria-invalid="wiring.invalid || undefined"
         :aria-describedby="wiring.describedBy"
         :role="hasSuggestions ? 'combobox' : undefined"
@@ -189,6 +205,16 @@ defineExpose({ focus: () => input.value?.focus() });
         @keydown="onKeydown"
       />
     </div>
+    <template v-if="name">
+      <input
+        v-for="tag in tags"
+        :key="tag"
+        type="hidden"
+        :name="name"
+        :value="tag"
+        :disabled="wiring.disabled"
+      />
+    </template>
     <Transition name="j3-tag-input-fly">
       <div
         v-if="open"
@@ -196,8 +222,9 @@ defineExpose({ focus: () => input.value?.focus() });
         v-bind="manual"
         class="j3-tag-input-suggestions"
         :data-j3-selectable="String(selectable)"
+        @keydown.esc.stop.prevent="closeAndFocus"
       >
-        <J3ScrollArea class="j3-tag-input-scroll" label="Suggestions">
+        <J3ScrollArea class="j3-tag-input-scroll" label="Suggestions" :selectable="selectable">
           <div :id="listId" role="listbox" aria-label="Tag suggestions">
             <button
               v-for="(option, index) in options"
@@ -219,6 +246,7 @@ defineExpose({ focus: () => input.value?.focus() });
             </button>
           </div>
         </J3ScrollArea>
+        <div v-bind="scrim" class="j3-tag-input-scrim" aria-hidden="true" />
       </div>
     </Transition>
     <span v-if="error" :id="wiring.errorId" class="j3-tag-input-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>
