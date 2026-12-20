@@ -833,7 +833,22 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
     component: "j3button",
     environment: { browser: "136.0.7103.25" },
     captures: [
-      { state: "rest", profile: profile({ width: 1440, dpr: 1.5 }), status: "raster-only", pixels: { changed: 50 } },
+      {
+        state: "rest",
+        profile: profile({ width: 1440, dpr: 1.5 }),
+        status: "raster-only",
+        differences: [],
+        pixels: { changed: 50, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 120 },
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 120 },
+      },
+      {
+        state: "hover",
+        profile: profile({ width: 1280, dpr: 1.25 }),
+        status: "pass",
+        differences: [],
+        pixels: { changed: 0, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 0 },
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+      },
     ],
   };
   const md = summaryMarkdown({
@@ -851,6 +866,23 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
   assert.match(md, /j3button: 2 raster-only captures \(94 changed px\); vs previous Chromium 136\.0\.7103\.25: \+1 capture, \+44 changed px/);
   assert.match(md, /state rest: 1 capture, 64 changed px \(vs previous: 0 captures, \+14 changed px\)/);
   assert.match(md, /state hover: 1 capture, 30 changed px \(vs previous: \+1 capture, \+30 changed px\)/);
+  // Different capture coverage on the same Chromium version is explicitly flagged in JSON and Markdown (#267 a4.2).
+  const narrowerSummary = parityLib.summarizeRasterOnly([r1], {
+    componentId: "j3button", browser: "136.0.7103.25", previous: previousSame, states: ["rest"],
+  });
+  assert.equal(narrowerSummary.compared, true);
+  assert.equal(narrowerSummary.coverageChanged, true);
+  assert.match(narrowerSummary.comparisonNote, /different capture coverage/);
+  const mdNarrower = summaryMarkdown({
+    component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3button"]),
+    states: ["rest"],
+    captures: [r1],
+    verdict: judge([r1], [], ["rest"]),
+    browser: "136.0.7103.25",
+    previous: previousSame,
+  });
+  assert.match(mdNarrower, /vs previous Chromium 136\.0\.7103\.25 \(different capture coverage\):/);
   // Different Chromium version does not compare counts across versions.
   const mdDiffBrowser = summaryMarkdown({
     component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {} } },
@@ -928,25 +960,45 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
       captures: [{ state: "rest", status: "raster-only", profile: "w1440-dpr1.5-s1", pixels: { changed: "12" } }],
     }));
     assert.throws(() => parityLib.loadPreviousSummary(nonNumericChanged), Refusal);
+    const validRow = (over = {}) => ({
+      state: "rest",
+      status: "raster-only",
+      profile: "w1440-dpr1.5-s1",
+      differences: [],
+      pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 40 },
+      facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 },
+      ...over,
+    });
     for (const [tag, badRow] of [
-      ["malformed-dpr", { state: "rest", status: "raster-only", profile: "w1440-dpr..-s1", pixels: { changed: 12 } }],
-      ["unknown-width", { state: "rest", status: "raster-only", profile: "w999-dpr1.5-s1", pixels: { changed: 12 } }],
-      ["bad-touch", { state: "rest", status: "raster-only", profile: "w1440-touch-dpr1.5-s1", pixels: { changed: 12 } }],
-      ["unsafe-int", { state: "rest", status: "raster-only", profile: "w1440-dpr1.5-s1", pixels: { changed: 1e308 } }],
+      ["malformed-dpr", validRow({ profile: "w1440-dpr..-s1" })],
+      ["unknown-width", validRow({ profile: "w999-dpr1.5-s1" })],
+      ["bad-touch", validRow({ profile: "w1440-touch-dpr1.5-s1" })],
+      ["unsafe-int", validRow({ pixels: { changed: 1e308, v138Size: "200x100", kitSize: "200x100" } })],
+      ["integer-dpr-1", validRow({ profile: "w1440-dpr1-s1" })],
+      ["integer-dpr-2", validRow({ profile: "w1440-dpr2-s1" })],
+      ["over-2000-px", validRow({ pixels: { changed: 2001, v138Size: "1000x1000", kitSize: "1000x1000" } })],
+      ["over-1-percent", validRow({ pixels: { changed: 201, v138Size: "200x100", kitSize: "200x100" } })],
+      ["unequal-values", validRow({ facts: { valuesEqual: false, rectsEqual: true, rectDifferences: [] } })],
+      ["unequal-rects", validRow({ facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["root"] } })],
+      ["nonempty-diffs", validRow({ differences: [width(100, 102)] })],
+      ["missing-facts", validRow({ facts: undefined })],
+      ["missing-size", validRow({ pixels: { changed: 12 } })],
     ]) {
       const f = path.join(prevRoot, `${tag}.json`);
       writeFileSync(f, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
       assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
+      const direct = parityLib.summarizeRasterOnly([r1], {
+        componentId: "j3button", browser: "136.0.7103.25",
+        previous: { component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] },
+      });
+      assert.equal(direct.compared, false, `direct ${tag} must not compare`);
     }
-    const overflowSum = path.join(prevRoot, "overflow-sum.json");
-    writeFileSync(overflowSum, JSON.stringify({
+    const duplicateRow = path.join(prevRoot, "dup-row.json");
+    writeFileSync(duplicateRow, JSON.stringify({
       component: "j3button", environment: { browser: "136.0.7103.25" },
-      captures: [
-        { state: "rest", status: "raster-only", profile: "w1440-dpr1.5-s1", pixels: { changed: Number.MAX_SAFE_INTEGER } },
-        { state: "hover", status: "raster-only", profile: "w1280-dpr1.5-s1", pixels: { changed: 1 } },
-      ],
+      captures: [validRow(), validRow()],
     }));
-    assert.throws(() => parityLib.loadPreviousSummary(overflowSum), Refusal);
+    assert.throws(() => parityLib.loadPreviousSummary(duplicateRow), Refusal);
     // Direct summarizeRasterOnly with malformed previous does not throw or produce NaN.
     const badDirect = parityLib.summarizeRasterOnly([r1], {
       componentId: "j3button", browser: "136.0.7103.25",

@@ -618,8 +618,8 @@ export function judge(captures, allow, statesRun) {
 const signed = n => (n > 0 ? `+${n}` : String(n));
 const plural = (n, word) => `${n} ${word}${Math.abs(n) === 1 ? "" : "s"}`;
 
-/** Validates a capture profile from a saved summary.json (profile name string or plain profile object). */
-function savedProfileName(profile) {
+/** Parses and validates a capture profile from a saved summary.json (profile name string or plain profile object). */
+function parseSavedProfile(profile) {
   let name;
   if (typeof profile === "string") {
     name = profile;
@@ -637,10 +637,10 @@ function savedProfileName(profile) {
   if (!WIDTHS.includes(parsed.width) || !DPRS.includes(parsed.dpr) || !TEXT_SCALES.includes(parsed.scale) || (parsed.touch && parsed.width !== TOUCH_WIDTH)) {
     return null;
   }
-  return name;
+  return { ...parsed, name };
 }
 
-/** Validates that a loaded JSON value has the structure of a parity summary.json (A48). */
+/** Validates that a loaded JSON value has the structure of a parity summary.json and A48-eligible raster-only rows. */
 function previousSummaryProblem(parsed) {
   if (!plain(parsed)) return "expected a JSON object";
   if (typeof parsed.component !== "string" || !parsed.component) return "missing string component";
@@ -649,14 +649,45 @@ function previousSummaryProblem(parsed) {
   }
   if (!Array.isArray(parsed.captures)) return "missing captures array";
   let runningChanged = 0;
+  const seenKeys = new Set();
   for (let i = 0; i < parsed.captures.length; i++) {
     const item = parsed.captures[i];
     if (!plain(item) || typeof item.state !== "string" || !item.state) return `captures[${i}] is not a capture summary`;
+    const parsedProfile = item.profile === undefined ? null : parseSavedProfile(item.profile);
+    if (item.profile !== undefined && !parsedProfile) return `captures[${i}].profile is invalid`;
+    if (parsedProfile) {
+      const rowKey = `${item.state}::${parsedProfile.name}`;
+      if (seenKeys.has(rowKey)) return `captures[${i}] duplicates ${item.state} at ${parsedProfile.name}`;
+      seenKeys.add(rowKey);
+    }
     if (item.status === "raster-only") {
-      if (!savedProfileName(item.profile)) return `captures[${i}].profile is missing or invalid`;
+      if (!parsedProfile) return `captures[${i}].profile is missing or invalid`;
       if (!plain(item.pixels) || !Number.isSafeInteger(item.pixels.changed) || item.pixels.changed <= 0) {
         return `captures[${i}].pixels.changed must be a positive safe integer`;
       }
+      const total = cropTotalPixels(item.pixels);
+      if (!Number.isSafeInteger(total) || total <= 0) {
+        return `captures[${i}].pixels must include valid positive v138Size and kitSize`;
+      }
+      if (item.differences !== undefined && !Array.isArray(item.differences)) {
+        return `captures[${i}].differences must be an array`;
+      }
+      if (!plain(item.facts) || (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0))) {
+        return `captures[${i}].facts is missing or invalid`;
+      }
+      if (item.pass === false) return `captures[${i}] is marked pass: false`;
+      if (item.unexpected !== undefined && (!Array.isArray(item.unexpected) || item.unexpected.length > 0)) {
+        return `captures[${i}].unexpected must be empty`;
+      }
+      const eligible = isRasterOnly({
+        error: item.error,
+        notComparable: item.notComparable,
+        profile: parsedProfile,
+        facts: item.facts,
+        differences: item.differences ?? [],
+        pixels: item.pixels,
+      });
+      if (!eligible) return `captures[${i}] is not A48 raster-only eligible`;
       if (!Number.isSafeInteger(runningChanged + item.pixels.changed)) {
         return `captures[${i}].pixels.changed overflows safe integer total`;
       }
@@ -667,10 +698,11 @@ function previousSummaryProblem(parsed) {
 }
 
 /** Summarises A48 raster-only captures per component and state, with same-Chromium delta against a previous run. */
-export function summarizeRasterOnly(captures, { componentId, browser, previous, states } = {}) {
+export function summarizeRasterOnly(captures, { componentId, browser, previous, states, matrix } = {}) {
   const list = captures.filter(c => c.status === "raster-only");
   const totalChanged = list.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
   let compared = false;
+  let coverageChanged = null;
   let comparisonNote = browser ? `no previous run on Chromium ${browser}` : "no previous run";
   const prevByKey = new Map();
   const prevByState = new Map();
@@ -689,10 +721,15 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
       comparisonNote = `previous run summary is invalid (${prevProblem})`;
     } else {
       compared = true;
-      comparisonNote = `vs previous Chromium ${browser}`;
+      const currentCoverage = new Set(captures.map(c => `${c.state}::${profileName(c.profile)}`));
+      const prevCoverage = new Set();
+      let prevAllProfiled = previous.captures.length > 0;
       for (const prev of previous.captures) {
+        const parsedProfile = prev.profile === undefined ? null : parseSavedProfile(prev.profile);
+        if (parsedProfile) prevCoverage.add(`${prev.state}::${parsedProfile.name}`);
+        else prevAllProfiled = false;
         if (prev.status !== "raster-only") continue;
-        const pName = savedProfileName(prev.profile);
+        const pName = parsedProfile.name;
         const changed = prev.pixels.changed;
         previousCount += 1;
         previousTotalChanged += changed;
@@ -702,6 +739,14 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
         s.totalChanged += changed;
         prevByState.set(prev.state, s);
       }
+      if (prevAllProfiled) {
+        coverageChanged = prevCoverage.size !== currentCoverage.size || [...currentCoverage].some(key => !prevCoverage.has(key));
+      } else if (matrix && typeof previous.matrix === "string") {
+        coverageChanged = previous.matrix !== matrix;
+      } else {
+        coverageChanged = false;
+      }
+      comparisonNote = coverageChanged ? `vs previous Chromium ${browser} (different capture coverage)` : `vs previous Chromium ${browser}`;
     }
   }
   const stateNames = [...new Set([
@@ -750,6 +795,7 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
     count: list.length,
     totalChanged,
     compared,
+    coverageChanged,
     comparisonNote,
     previousCount: compared ? previousCount : null,
     previousTotalChanged: compared ? previousTotalChanged : null,
@@ -795,7 +841,8 @@ export function matrixName(options, states, allStates = states) {
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous }) {
   const passCount = captures.filter(c => c.pass).length;
-  const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states });
+  const matrix = matrixName(options, states, allStates);
+  const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
   const notComparable = captures.filter(c => Boolean(c.notComparable));
   const failCount = captures.filter(c => !c.pass && !c.notComparable).length;
   const resultParts = [`${passCount} of ${captures.length} captures pass`];

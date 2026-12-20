@@ -564,8 +564,9 @@ async function run(argv) {
     await server?.close();
     rmSync(cacheDir, { recursive: true, force: true });
   }
+  const matrix = matrixName(options, stateNames, Object.keys(component.states));
   const verdict = judge(captures, component.allow, stateNames);
-  const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames });
+  const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames, matrix });
   for (const capture of captures) {
     const dir = path.join(out, capture.state, profileName(capture.profile));
     mkdirSync(dir, { recursive: true });
@@ -584,7 +585,7 @@ async function run(argv) {
   const summary = summaryMarkdown({ component, options, states: stateNames, captures, verdict, fonts: fontsUsed, browser: environment.browser, previous });
   writeFileSync(path.join(out, "summary.md"), summary);
   writeFileSync(path.join(out, "summary.json"), JSON.stringify({
-    component: component.id, environment, matrix: matrixName(options, stateNames, Object.keys(component.states)),
+    component: component.id, environment, matrix,
     pass: verdict.pass, problems: verdict.problems, rasterOnly,
     captures: captures.map(({ record, ...rest }) => { void record; return rest; }),
   }, null, 2) + "\n");
