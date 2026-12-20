@@ -890,5 +890,41 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
   });
   assert.equal(timedOut.state, "ERROR");
   assert.match(timedOut.error, /timed? ?out|abort/i);
-  assert.equal(timedOut.error.includes(secretToken), false);
+  assert.equal(JSON.stringify(timedOut).includes(secretToken), false);
+
+  // 10. Successful REST and gh responses redact GH_TOKEN if it ever appears in title, url, or state.
+  const restWithToken = await defaultCheckIssueState(296, {
+    repoName: "j3w1/theme",
+    execFile: enoentExec,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        state: "open",
+        title: `Title leaking ${secretToken}`,
+        html_url: `https://github.com/j3w1/theme/issues/296#${secretToken}`,
+      }),
+    }),
+    env: { GH_TOKEN: secretToken },
+  });
+  assert.equal(restWithToken.state, "OPEN");
+  assert.equal(JSON.stringify(restWithToken).includes(secretToken), false);
+  assert.match(restWithToken.title, /\[redacted\]/);
+
+  const ghWithToken = await defaultCheckIssueState(296, {
+    repoName: "j3w1/theme",
+    execFile: () =>
+      JSON.stringify({
+        state: "open",
+        title: `Title leaking ${secretToken}`,
+        url: `https://github.com/j3w1/theme/issues/296#${secretToken}`,
+      }),
+    fetchImpl: async () => {
+      throw new Error("fetch must not run when gh succeeds");
+    },
+    env: { GH_TOKEN: secretToken },
+  });
+  assert.equal(ghWithToken.state, "OPEN");
+  assert.equal(JSON.stringify(ghWithToken).includes(secretToken), false);
+  assert.match(ghWithToken.title, /\[redacted\]/);
 });

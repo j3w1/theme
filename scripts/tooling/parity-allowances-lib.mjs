@@ -346,6 +346,19 @@ function redactToken(text, token) {
   return clean.replaceAll(token, "[redacted]");
 }
 
+function sanitizeIssueResult(result, token) {
+  const out = {
+    issue: Number.isInteger(result.issue) && result.issue > 0 ? result.issue : null,
+    state: redactToken(result.state ?? "UNKNOWN", token).toUpperCase(),
+    title: typeof result.title === "string" ? redactToken(result.title, token) : null,
+    url: typeof result.url === "string" ? redactToken(result.url, token) : null,
+  };
+  if (result.error !== undefined) {
+    out.error = redactToken(result.error, token);
+  }
+  return out;
+}
+
 function isValidRepoName(repoName) {
   if (typeof repoName !== "string" || !REPO_NAME_RE.test(repoName)) return false;
   const [owner, repo] = repoName.split("/");
@@ -356,25 +369,22 @@ async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, time
   const token = String(env?.GH_TOKEN ?? "").trim();
   const safeIssue = Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
   if (!isValidRepoName(repoName)) {
-    return {
-      issue: safeIssue,
-      state: "ERROR",
-      title: null,
-      url: null,
-      error: "invalid repo name",
-    };
+    return sanitizeIssueResult(
+      { issue: safeIssue, state: "ERROR", title: null, url: null, error: "invalid repo name" },
+      token,
+    );
   }
   if (safeIssue === null) {
-    return {
-      issue: null,
-      state: "ERROR",
-      title: null,
-      url: null,
-      error: "invalid issue number",
-    };
+    return sanitizeIssueResult(
+      { issue: null, state: "ERROR", title: null, url: null, error: "invalid issue number" },
+      token,
+    );
   }
   if (typeof fetchImpl !== "function") {
-    return { issue: issueNumber, state: "ERROR", title: null, url: null, error: "gh is absent and fetch is unavailable" };
+    return sanitizeIssueResult(
+      { issue: safeIssue, state: "ERROR", title: null, url: null, error: "gh is absent and fetch is unavailable" },
+      token,
+    );
   }
   const headers = {
     Accept: "application/vnd.github+json",
@@ -383,44 +393,44 @@ async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, time
   };
   if (token) headers.Authorization = `Bearer ${token}`;
   try {
-    const response = await fetchImpl(`https://api.github.com/repos/${repoName}/issues/${issueNumber}`, {
+    const response = await fetchImpl(`https://api.github.com/repos/${repoName}/issues/${safeIssue}`, {
       headers,
       redirect: "error",
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response?.ok) {
-      return {
-        issue: issueNumber,
-        state: "ERROR",
-        title: null,
-        url: null,
-        error: `GitHub REST HTTP ${response?.status ?? "unknown"}`,
-      };
+      return sanitizeIssueResult(
+        { issue: safeIssue, state: "ERROR", title: null, url: null, error: `GitHub REST HTTP ${response?.status ?? "unknown"}` },
+        token,
+      );
     }
     const parsed = await response.json();
     if (!parsed || typeof parsed !== "object" || typeof parsed.state !== "string" || !parsed.state.trim()) {
-      return {
-        issue: issueNumber,
+      return sanitizeIssueResult(
+        { issue: safeIssue, state: "ERROR", title: null, url: null, error: "GitHub REST response missing issue state" },
+        token,
+      );
+    }
+    return sanitizeIssueResult(
+      {
+        issue: safeIssue,
+        state: parsed.state.trim().toUpperCase(),
+        title: typeof parsed.title === "string" ? parsed.title : null,
+        url: typeof parsed.html_url === "string" ? parsed.html_url : null,
+      },
+      token,
+    );
+  } catch (error) {
+    return sanitizeIssueResult(
+      {
+        issue: safeIssue,
         state: "ERROR",
         title: null,
         url: null,
-        error: "GitHub REST response missing issue state",
-      };
-    }
-    return {
-      issue: issueNumber,
-      state: parsed.state.trim().toUpperCase(),
-      title: typeof parsed.title === "string" ? parsed.title : null,
-      url: typeof parsed.html_url === "string" ? parsed.html_url : null,
-    };
-  } catch (error) {
-    return {
-      issue: issueNumber,
-      state: "ERROR",
-      title: null,
-      url: null,
-      error: redactToken(error?.message ?? error, token) || "GitHub REST issue lookup failed",
-    };
+        error: redactToken(error?.message ?? error, token) || "GitHub REST issue lookup failed",
+      },
+      token,
+    );
   }
 }
 
@@ -434,6 +444,7 @@ export async function defaultCheckIssueState(
     timeoutMs = GITHUB_REST_TIMEOUT_MS,
   } = {},
 ) {
+  const token = String(env?.GH_TOKEN ?? "").trim();
   const safeIssue = Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
   try {
     const raw = execFile(
@@ -442,25 +453,30 @@ export async function defaultCheckIssueState(
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
     const parsed = JSON.parse(raw);
-    return {
-      issue: safeIssue,
-      state: String(parsed?.state ?? "UNKNOWN").toUpperCase(),
-      title: typeof parsed?.title === "string" ? parsed.title : null,
-      url: typeof parsed?.url === "string" ? parsed.url : null,
-    };
+    return sanitizeIssueResult(
+      {
+        issue: safeIssue,
+        state: String(parsed?.state ?? "UNKNOWN").toUpperCase(),
+        title: typeof parsed?.title === "string" ? parsed.title : null,
+        url: typeof parsed?.url === "string" ? parsed.url : null,
+      },
+      token,
+    );
   } catch (error) {
     if (error?.code === "ENOENT") {
       return fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, timeoutMs });
     }
-    const token = String(env?.GH_TOKEN ?? "").trim();
     const stderr = redactToken(error?.stderr ?? error?.message ?? "", token);
-    return {
-      issue: safeIssue,
-      state: "ERROR",
-      title: null,
-      url: null,
-      error: stderr || "gh issue view failed",
-    };
+    return sanitizeIssueResult(
+      {
+        issue: safeIssue,
+        state: "ERROR",
+        title: null,
+        url: null,
+        error: stderr || "gh issue view failed",
+      },
+      token,
+    );
   }
 }
 
