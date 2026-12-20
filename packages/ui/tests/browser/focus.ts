@@ -11,6 +11,7 @@ import { J3FileInput } from "../../src/index";
 import { J3CopyButton } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
+import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -63,6 +64,7 @@ createApp(() => [
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
+  box("J3Splitter", h(J3Splitter, { modelValue: 40 }, { first: () => "Orders", second: () => "Order 14" })),
   // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
   box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
   box("J3PageHeader", h(J3PageHeader, { title: "Shipments", level: 2 })),
