@@ -88,6 +88,16 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 thumb expanded on canvas (D-052) | — | ui | `color.v5.thumb-expanded` #9e231f | `color.v5.canvas` #000000 | 2.71 | 3 | waived: color.v5.thumb-expanded only shows while the pointer is on or dragging the thumb, which stays visible at rest as color.v5.thumb-indicator and meets the floor there; the expanded colour is a supplementary pointer cue and is never the only channel (D-047 waiver extended by D-052) |
 | v5 pressed key legend on pressed key face (D-053) | — | text | `color.v5.key-legend-pressed` #ff4a3d | `color.v5.canvas` #000000 | 6.30 | 4.5 | pass |
 | v5 lit key edge on canvas (decorative; D-053) | — | ui | `color.v5.key-lit-edge` #801f1a | `color.v5.canvas` #000000 | 2.13 | 3 | waived: 2px decorative structural bottom edge of the opt-in lit keycap; the keycap's own border and legend carry its shape and meaning, so the edge is never the only boundary or channel (D-053) |
+| v5 skeleton on canvas (decorative; D-057) | — | ui | `color.v5.skeleton` #160b0b | `color.v5.canvas` #000000 | 1.09 | 3 | waived: color.v5.skeleton is the base of a decorative loading placeholder (skeleton lines and shapes); aria-busy and the accessible name carry the loading state, so the skeleton is never the only boundary or channel (D-057) |
+| v5 title line on canvas (decorative; D-058) | — | ui | `color.v5.title-line` #7d1310 | `color.v5.canvas` #000000 | 1.97 | 3 | waived: color.v5.title-line is a one-device-pixel decorative structural line under section, dialog, drawer, card, panel and level-2 page titles; the title text and its heading level carry the meaning, so the line is never the only boundary or channel (D-058) |
+| v5 time underline on canvas (decorative; D-059) | — | ui | `color.v5.time-rule` #9e231f | `color.v5.canvas` #000000 | 2.71 | 3 | waived: color.v5.time-rule is the 1 px decorative underline under every J3RelativeTime, a cue that the time has a tooltip; the text in color.v5.text, the tooltip and the datetime attribute carry the time, so the underline is never the only channel (D-059) |
+| v5 header strip label: subtle on strip (D-060) | — | text | `color.v5.subtle` #bd787d | `color.v5.strip` #0d0707 | 5.85 | 4.5 | pass |
+| v5 chosen item label: heading on on-hover (D-062) | — | text | `color.v5.heading` #f4eeee | `color.v5.on-hover` #4a1614 | 12.93 | 4.5 | pass |
+| v5 chosen item label: bright on on-hover (D-062) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.on-hover` #4a1614 | 7.75 | 4.5 | pass |
+| v5 chosen item label: text on on-hover (D-062) | — | text | `color.v5.text` #e99499 | `color.v5.on-hover` #4a1614 | 6.47 | 4.5 | pass |
+| v5 chosen item label: heading on on-press (D-062) | — | text | `color.v5.heading` #f4eeee | `color.v5.on-press` #3a1110 | 14.44 | 4.5 | pass |
+| v5 chosen item label: bright on on-press (D-062) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.on-press` #3a1110 | 8.66 | 4.5 | pass |
+| v5 chosen item label: text on on-press (D-062) | — | text | `color.v5.text` #e99499 | `color.v5.on-press` #3a1110 | 7.23 | 4.5 | pass |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 popover text: text on the canvas surface (J3Popover, overlay look) | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 4.5 | pass |
@@ -637,21 +647,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | Control boundary | — | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | Button label | — | text | `color.action.secondary.text` #ffa2a7 | `color.surface.default` #0d0707 | 10.45 | 4.5 | pass |
 | Button label on hover | — | text | `color.action.secondary.text` #ffa2a7 | `color.action.secondary.hover-bg` #630f0d | 6.84 | 4.5 | pass |
-| field default text | default | text | `color.text.bright` #ffa2a7 | `color.surface.default` #0d0707 | 10.45 | 4.5 | pass |
-| field required text | required | text | `color.status.danger.text` #f07178 | `color.surface.default` #0d0707 | 6.98 | 4.5 | pass |
-| field invalid text | invalid | text | `color.status.danger.text` #f07178 | `color.surface.default` #0d0707 | 6.98 | 4.5 | pass |
-| help text on the panel surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| help text on the canvas | — | text | `color.text.muted` #d4868b | `color.surface.canvas` #000000 | 7.58 | 4.5 | pass |
-| disabled label (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
-| disabled control text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
-| disabled border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
-| fieldset default text | default | text | `color.text.bright` #ffa2a7 | `color.surface.default` #0d0707 | 10.45 | 4.5 | pass |
-| group border (decorative; the legend and spacing carry the grouping) | — | ui | `color.border.divider` #482b2b | `color.surface.default` #0d0707 | 1.58 | 1 | pass |
-| field labels inside the group | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| help text inside the group | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| disabled legend and labels (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
-| disabled field text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
-| disabled field border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
 | file-browser default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
 | file-browser default border | default | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | Primary content | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
@@ -962,22 +957,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | skip-link focus-visible border | focus-visible | ui | `color.border.overlay` #c81a1a | `color.surface.raised` #140b0b | 3.34 | 3 | pass |
 | skip-link focus-visible outline | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.surface.raised` #140b0b | 4.59 | 3 | pass |
 | ring on the raised surface | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.surface.raised` #140b0b | 4.59 | 3 | pass |
-| switch default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
-| switch hover border | hover | ui | `color.border.control` #c81a1a | `color.interaction.hover.bg` #1c1010 | 3.20 | 3 | pass |
-| switch focus-visible border | focus-visible | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
-| switch focus-visible outline | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.surface.input` #000000 | 4.97 | 3 | pass |
-| switch checked text | checked | text | `color.action.primary.text` #ffa2a7 | `color.action.primary.bg` #7d1310 | 5.57 | 4.5 | pass |
-| switch checked+focus-visible text | checked+focus-visible | text | `color.action.primary.text` #ffa2a7 | `color.action.primary.bg` #7d1310 | 5.57 | 4.5 | pass |
-| switch checked+focus-visible outline | checked+focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.action.primary.bg` #7d1310 | 5.57 | 3 | pass |
-| thumb on the off track | — | ui | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 3 | pass |
-| thumb on the hovered off track | hover | ui | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 3 | pass |
-| thumb on the hovered on track | hover | ui | `color.action.primary.text` #ffa2a7 | `color.action.primary.hover-bg` #911410 | 4.75 | 3 | pass |
-| on track edge against the panel (the border stays border.control) | checked | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
-| visible name on the panel surface | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| Off / On word on the panel surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| disabled thumb (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
-| disabled name (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
-| disabled border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
 | table default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
 | table hover text | hover | text | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 4.5 | pass |
 | table selected text | selected | text | `color.interaction.selection.text` #f4eeee | `color.interaction.selection.bg` #531310 | 12.47 | 4.5 | pass |

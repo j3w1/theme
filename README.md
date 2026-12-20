@@ -264,8 +264,6 @@ the sources.
 | `editor-search` | developer | R2 | yes | yes | — |
 | `empty-state` | feedback | R1 | yes | yes | — |
 | `error-state` | feedback | R2 | yes | yes | — |
-| `field` | forms-basic | R1 | yes | yes | — |
-| `fieldset` | forms-basic | R1 | yes | yes | — |
 | `file-browser` | composed | R2 | yes | yes | — |
 | `file-input` | forms-advanced | R1 | yes | yes | — |
 | `filterable-table` | composed | R1 | yes | yes | — |
@@ -292,7 +290,6 @@ the sources.
 | `sidebar-nav` | navigation | R1 | yes | yes | — |
 | `skeleton` | feedback | R2 | yes | yes | — |
 | `skip-link` | navigation | R1 | yes | yes | — |
-| `switch` | forms-basic | R1 | yes | yes | — |
 | `table` | display | R1 | yes | yes | yes |
 | `tabs` | navigation | R1 | yes | yes | yes |
 | `terminal` | developer | R1 | yes | yes | — |

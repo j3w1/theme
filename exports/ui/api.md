@@ -135,7 +135,70 @@ Import from `@j3w1/ui`.
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
 | `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `icon` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3Field
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | Yes | — |
+| `hint` | `string` | No | — |
+| `error` | `string` | No | — |
+| `required` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `count` | `number` | No | — |
+| `max` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | `scope: { id: string; labelId: string; describedBy: string \| undefined; invalid: boolean; required: boolean; disabled: boolean }` |
+
+## J3Fieldset
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `legend` | `string` | Yes | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## J3Checkbox
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `indeterminate` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
 | --- | --- |
@@ -143,7 +206,23 @@ Import from `@j3w1/ui`.
 
 | Event | Payload |
 | --- | --- |
-| `click` | `event: MouseEvent` |
+| `update:modelValue` | `value: boolean` |
+
+## J3Switch
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
 
 ## J3VirtualList
 
@@ -247,6 +326,32 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `update:open` | `open: boolean` |
+
+## J3Text
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string \| number` | No | — |
+| `kind` | `"span" \| "h1" \| "h2" \| "h3" \| "h4" \| "p" \| "strong" \| "small" \| "code" \| "pre" \| "em"` | No | `"span"` |
+| `tone` | `"normal" \| "bright" \| "violet" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"normal"` |
+| `truncate` | `boolean` | No | `false` |
+| `lang` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## J3RelativeTime
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `time` | `string \| number \| Date` | Yes | — |
+| `selectable` | `boolean \| "all"` | No | — |
 
 ## J3Splitter
 

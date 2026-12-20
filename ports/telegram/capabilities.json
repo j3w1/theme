@@ -2385,6 +2385,36 @@
       "surface": "developer-surfaces",
       "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
     },
+    "color.v5.skeleton": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
+    "color.v5.title-line": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
+    "color.v5.time-rule": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
+    "color.v5.strip": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
+    "color.v5.on-hover": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "color.v5.on-hover: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
+    "color.v5.on-press": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "color.v5.on-press: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",

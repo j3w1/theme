@@ -95,7 +95,7 @@ portability:
     - Qt QPlainTextEdit stylesheet; invalid through a dynamic property selector.
     - "Terminal UI: bordered multi-line box; the count in the bottom border."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-OVERFLOW, FX-STATE-MATRIX]
-related: [text-field, field, code-editor]
+related: [text-field, code-editor]
 specimens: [admin-form, settings-panel]
 keywords: [textarea, multiline, text, entry, count, resize, form]
 sources: [j3w1-web]

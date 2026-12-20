@@ -20,11 +20,17 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3kbd brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3kbd.md)
 - [j3match brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3match.md)
 - [j3button brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3button.md)
+- [j3field brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3field.md)
+- [j3fieldset brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fieldset.md)
+- [j3checkbox brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3checkbox.md)
+- [j3switch brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3switch.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)
 - [j3tooltip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3tooltip.md)
 - [j3popover brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3popover.md)
+- [j3text brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3text.md)
+- [j3relativetime brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3relativetime.md)
 - [j3splitter brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3splitter.md)
 
 Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).

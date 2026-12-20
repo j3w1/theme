@@ -29,6 +29,9 @@
     background-color: var(--color-surface-canvas);
     font-family: var(--mono);
     font-size: var(--v5-type-font-panel);
+    /* v1.38's body line height, 1.384615rem on its 13 px root kept as that product (A25): 18 px on its 13 px text at
+       the default text size, inherited by text that sets none. */
+    line-height: calc(1.384615rem * 0.8125);
     font-synthesis: none;
   }
 
@@ -53,7 +56,16 @@
   :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area, .j3-kbd, .j3-match-text, .j3-status, .j3-thumbnail, .j3-tooltip-tip, .j3-popover-panel)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-provider, .j3-provider *, .j3-selectable, .j3-icon, .j3-button, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area, .j3-kbd, .j3-match-text, .j3-status, .j3-thumbnail, .j3-tooltip-tip, .j3-popover-panel)[data-j3-selectable="all"]) { user-select: all; }
   /* C1 selectable roots (C1 coordinator): the same three rules for C1 root classes. */
+  :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
+  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-splitter[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-splitter[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-splitter[data-j3-selectable="all"]) { user-select: all; }
@@ -78,108 +90,173 @@
 }
 
 @layer j3.components {
+  /* J3Button (C1 row 1): v1.38's final computed values for each level and state, measured in Chromium on a button
+     rendered outside the docs-page containers (A15) and rebuilt from tokens. The look is the standalone button's. */
   .j3-button {
-    --_j3-ring: var(--color-interaction-focus-ring);
+    position: relative;
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    gap: var(--control-icon-gap);
-    min-height: var(--density-control-height, var(--control-height));
-    padding: 0 var(--density-control-padding-x, var(--control-padding));
-    border: var(--border-width-default) solid var(--color-action-secondary-border);
+    gap: var(--v5-size-control-icon-gap);
+    max-width: 100%;
+    height: var(--density-control-height, var(--v5-size-control-height));
+    padding: 0 var(--density-control-padding-x, var(--v5-size-control-padding));
+    border: var(--v5-size-hair) solid transparent;
     border-radius: var(--radius-none);
-    background-color: var(--color-action-secondary-bg);
-    color: var(--color-action-secondary-text);
+    background-color: transparent;
+    color: var(--color-v5-bright);
     font-family: var(--mono);
-    font-size: var(--font-ui);
+    font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);
-    line-height: var(--leading-ui);
+    /* The label line, 22 px at a 16 px root, fills the box inside its frame (24 px less two 1 px borders) and scales
+       with the text, as v1.38's 1.692308rem at its 13 px root does: 1.692308rem * 0.8125 (D-061). */
+    line-height: 1.37500025rem;
+    vertical-align: middle;
+    text-decoration: none;
     cursor: pointer;
     outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
-  .j3-button:focus:not(:focus-visible) {
-    outline: 0;
-  }
-
-  .j3-button:focus-visible {
-    outline: var(--border-width-default) dashed var(--_j3-ring);
-    outline-offset: var(--focus-offset);
-  }
-
-  @media (hover: hover) {
-    .j3-button:hover:not(:disabled) {
-      background-color: var(--color-action-secondary-hover-bg);
-    }
-  }
-
-  .j3-button:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-action-secondary-pressed-bg);
-    border-color: var(--color-border-active);
-  }
+  /* Icons take the v5 icon colour from their holder (A4, A5); a danger button's icon keeps the danger label colour. */
+  .j3-button > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: var(--color-v5-icon); }
 
   .j3-button--primary {
-    --_j3-ring: var(--color-interaction-focus-ring-container);
+    border-color: var(--color-v5-active);
     background-color: var(--color-action-primary-bg);
-    border-color: var(--color-action-primary-border);
-    color: var(--color-action-primary-text);
+    font-weight: var(--font-weight-bold);
   }
 
-  @media (hover: hover) {
-    .j3-button--primary:hover:not(:disabled) {
-      background-color: var(--color-action-primary-hover-bg);
-    }
-  }
-
-  .j3-button--primary:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-action-primary-pressed-bg);
-    border-color: var(--color-action-primary-border);
-  }
-
-  .j3-button--tertiary {
-    border-color: transparent;
-    background-color: transparent;
-    color: var(--color-action-tertiary-text);
-  }
-
-  @media (hover: hover) {
-    .j3-button--tertiary:hover:not(:disabled) {
-      background-color: var(--color-action-tertiary-hover-bg);
-    }
-  }
-
-  .j3-button--tertiary:active:not(:disabled, [data-j3-press-cancelled]) {
-    background-color: var(--color-interaction-pressed-bg);
-    border-color: var(--color-border-active);
+  .j3-button--secondary {
+    border-color: var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
   }
 
   .j3-button--danger {
-    border-color: var(--color-action-destructive-border);
-    background-color: var(--color-surface-default);
-    color: var(--color-action-destructive-text);
+    border-color: var(--color-v5-active);
+    color: var(--color-v5-danger);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-button--danger > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+
+  /* Icon-only: an 18 px icon in a 32 px square, a primary's 20 px icon in 36 px (the button states rule; VALUE-CENSUS row 7). */
+  .j3-button--icon-only {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  .j3-button--primary.j3-button--icon-only {
+    width: 36px;
+    height: 36px;
+  }
+
+  .j3-button--tertiary.j3-button--icon-only { color: var(--color-v5-text); }
+
+  /* Pressed with no pointer over it (Space held, or a touch): tertiary and danger take the v5 select fill, busy or not,
+     as v1.38 (its pressed fill rule has no busy exclusion). The hover rules below come later, so a mouse press keeps
+     the hover look, as in v1.38. */
+  .j3-button:is(.j3-button--tertiary, .j3-button--danger):active:not(:disabled, [data-j3-press-cancelled]) {
+    background-color: var(--color-v5-select);
   }
 
   @media (hover: hover) {
-    .j3-button--danger:hover:not(:disabled) {
-      --_j3-ring: var(--color-action-destructive-hover-text);
-      background-color: var(--color-action-destructive-hover-bg);
-      color: var(--color-action-destructive-hover-text);
+    .j3-button--primary:hover:not(:disabled, .j3-button--busy) {
+      background-color: var(--color-v5-primary-hover);
+    }
+
+    .j3-button:not(.j3-button--primary):hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+    }
+
+    .j3-button--danger:hover:not(:disabled, .j3-button--busy) {
+      color: var(--color-v5-heading);
     }
   }
 
-  .j3-button--danger:active:not(:disabled, [data-j3-press-cancelled]) {
-    --_j3-ring: var(--color-action-destructive-hover-text);
-    background-color: var(--color-action-destructive-pressed-bg);
-    border-color: var(--color-action-destructive-border);
-    color: var(--color-action-destructive-hover-text);
+  /* Focus ring (A14): 1 px solid v5 focus red, 2 px outside, on keyboard focus only. A primary's ring sits 1 px out and
+     its frame clears while the ring shows. */
+  .j3-button:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-button--primary:focus-visible {
+    outline-offset: 1px;
+    border-color: transparent;
   }
 
   .j3-button:disabled {
-    border-color: var(--color-border-disabled);
-    background-color: var(--color-interaction-disabled-bg);
-    color: var(--color-text-disabled);
+    opacity: var(--v5-state-disabled-opacity);
+    border-color: var(--color-v5-disabled-border);
+    background-color: transparent;
     cursor: not-allowed;
   }
+
+  .j3-button--primary:disabled { color: var(--color-v5-hint); }
+  .j3-button--tertiary:disabled { color: var(--color-v5-text); }
+  .j3-button:disabled > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+
+  /* Busy: the content is hidden at the same width and one 12 px arc turns in the middle. The button keeps its label
+     colour, as v1.38 does (only primary's turns transparent), so the label text is hidden by its fill and an element in
+     the label by opacity, as v1.38's busy label rule: both still name the button (visibility would remove the name). */
+  .j3-button--busy {
+    cursor: progress;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .j3-button--primary.j3-button--busy { color: transparent; }
+
+  .j3-button--busy > :not(.j3-button-arc) { opacity: 0; }
+
+  /* The arc is drawn in the button's label colour (v1.38's currentColor), so a tertiary arc follows its label: bright
+     alone, rose in a row and heading on hover, keyboard focus and press there. The other levels set their own. */
+  .j3-button > .j3-button-arc {
+    position: absolute;
+    inset: 0;
+    width: var(--v5-size-arc-size);
+    height: var(--v5-size-arc-size);
+    margin: auto;
+    animation: j3-button-turn var(--v5-motion-busy-turn) linear infinite;
+  }
+
+  .j3-button--primary > .j3-button-arc { color: var(--color-v5-heading); }
+  .j3-button--secondary > .j3-button-arc { color: var(--color-v5-active); }
+  .j3-button--danger > .j3-button-arc { color: var(--color-v5-danger); }
+
+  @keyframes j3-button-turn { to { transform: rotate(1turn); } }
+
+  /* Row look (A18 B1): a secondary or tertiary button sharing a line with other controls has a rose label, heading on
+     hover and keyboard focus, so a mouse or Space press shows heading through them while a touch press keeps the rose
+     label, as v1.38 (no :active rule); a busy button keeps this look, as v1.38's rules have no busy exclusion; icons in a
+     row take the label colour on every level. */
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled) {
+    color: var(--color-v5-text);
+  }
+
+  @media (hover: hover) {
+    .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled):hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-button[data-j3-in-row] > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+
+  /* Reduced motion stops the arc rather than shortening its turn, which would make it jitter. */
+  @media (prefers-reduced-motion: reduce) {
+    .j3-button > .j3-button-arc { animation: none !important; }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-button > .j3-button-arc { animation: none !important; }
 
   @media (forced-colors: active) {
     .j3-button:focus-visible {
@@ -573,7 +650,7 @@
    all four sides, 8 px padding, square corners, no shadow, at least the trigger's width and at most 320 px less 6 px
    viewport margins. The popup primitive places it: a framed trigger shares its border with the panel and takes the
    control border while open; a frameless one opens 2 px clear. On a coarse pointer it is a bottom sheet over a dim
-   backdrop. The content scrolls inside its scroll area, never past the viewport. */
+   backdrop, and a press on the dim only closes it. The content scrolls inside its scroll area, never past the viewport. */
 @layer j3.components {
   .j3-popover { display: inline-flex; align-items: center; vertical-align: middle; }
   .j3-popover > .j3-popover-trigger { display: contents; }
@@ -627,6 +704,22 @@
   }
   /* The sheet dims the page like every dialog and drawer, with the v5 backdrop role (D-055). */
   .j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }
+  /* The browser lets presses pass through a popover's ::backdrop, so the dim also takes them on the sheet's scrim: a
+     transparent popover shown just under the panel that covers the viewport. It keeps taking presses while the sheet
+     fades out. */
+  .j3-popover > .j3-popover-panel > .j3-popover-scrim {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+  }
+  .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-popover-scrim,
+  .j3-popover > .j3-popover-panel > .j3-popover-scrim:not(:popover-open) { display: none; }
   /* It rises 2 px into place as it fades in, and leaves with a fade and a 4 px move away from its side; under reduced
      motion it appears and goes at once. */
   .j3-popover > .j3-popover-panel:popover-open { animation: j3-popover-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }
@@ -651,7 +744,319 @@
 
 /* C1 components, actions and forms (C1 coordinator): each in its own @layer j3.components block. */
 
+/* J3Field: the form structure every C1 field sits in (the field look rule). A label row (the muted label, a red * when
+   required, a tabular count / max at the right), the control, then one line under it: the muted help, or the danger
+   error that replaces it. At most 240 px wide. The control draws its own frame, invalid border and 38 % disabled fade;
+   the field's own text keeps its colour when disabled, as v1.38 draws it. Values are v1.38's final computed cascade. */
+@layer j3.components {
+  .j3-field {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 240px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+  }
+  .j3-field > .j3-field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+  .j3-field .j3-field-label { color: var(--color-v5-muted); }
+  .j3-field .j3-field-required { color: var(--color-v5-active); }
+  .j3-field .j3-field-counter {
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-field .j3-field-counter--over { color: var(--color-v5-danger); }
+  .j3-field > .j3-field-hint {
+    display: block;
+    margin: 0;
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1rem;
+  }
+  .j3-field > .j3-field-error { display: block; margin: 0; color: var(--color-v5-danger); }
+}
+
+/* J3Fieldset: a group of fields under one legend. A 1 px line frame on the canvas with 12 / 14 px padding and 12 px
+   between fields; the legend, 12 px bold in the heading colour with 4 px either side, sits in the top border. Disabled
+   disables every control inside natively, turns the frame to the disabled border and fades the legend to 38 %. */
+@layer j3.components {
+  .j3-fieldset {
+    display: grid;
+    gap: var(--v5-size-space-12);
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: var(--v5-size-space-12) 14px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+  }
+  .j3-fieldset > .j3-fieldset-legend {
+    padding: 0 var(--v5-size-space-4);
+    color: var(--color-v5-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
+  .j3-fieldset:disabled > .j3-fieldset-legend { opacity: var(--v5-state-disabled-opacity); }
+}
+
+/* J3Checkbox: one independent choice on a 24 px row (the field look and choices rules). A 16 px square box in a 1 px
+   control-red frame on the canvas, 8 px before the 12 px label; checked and mixed fill it primary with a 2 px bright
+   tick or bar that grows in; invalid turns the label danger and the box active-framed on the track fill with a 2 px
+   soft active halo that pulses once to 4 px accent as it appears (the submit pulse; never under reduced motion); the
+   × error line sits 4 px under the row. Disabled fades the row to 38 % with a disabled-border frame and no fill, and
+   keeps that look under the pointer. Keyboard focus draws the 1 px focus ring 1 px around the row, never after a mouse
+   press. Values are v1.38's final computed cascade (the v1.38 fields source, J3Checkbox), measured in Chromium. */
+@layer j3.components {
+  .j3-checkbox {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    width: fit-content;
+    min-width: 0;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+  }
+  .j3-checkbox > .j3-checkbox-control {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-4) 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-checkbox > .j3-checkbox-control:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 1px;
+  }
+  .j3-checkbox .j3-checkbox-box {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-bright);
+  }
+  .j3-checkbox .j3-checkbox-box > svg {
+    display: block;
+    vertical-align: middle;
+    animation: j3-checkbox-mark var(--v5-motion-quick) var(--v5-motion-motion-ease);
+  }
+  .j3-checkbox [aria-checked="true"] > .j3-checkbox-box,
+  .j3-checkbox [aria-checked="mixed"] > .j3-checkbox-box { background: var(--color-v5-primary); }
+  .j3-checkbox > .j3-checkbox-control[aria-invalid="true"] { color: var(--color-v5-danger); }
+  .j3-checkbox [aria-invalid="true"] > .j3-checkbox-box {
+    border-color: var(--color-v5-active);
+    background: var(--color-v5-track);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-v5-active) 25%, transparent);
+    animation: j3-checkbox-halo var(--v5-motion-slow) ease-out;
+  }
+  .j3-checkbox > .j3-checkbox-control:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-checkbox > .j3-checkbox-control:disabled > .j3-checkbox-box {
+    border-color: var(--color-v5-disabled-border);
+    background: transparent;
+  }
+  .j3-checkbox > .j3-checkbox-error { display: block; margin: 0; color: var(--color-v5-danger); }
+  @keyframes j3-checkbox-mark { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+  @keyframes j3-checkbox-halo { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-v5-accent) 40%, transparent); } }
+  /* The same selectors as the rules they cancel, so they win on specificity as well as order. */
+  @media (prefers-reduced-motion: reduce) {
+    .j3-checkbox [aria-invalid="true"] > .j3-checkbox-box,
+    .j3-checkbox .j3-checkbox-box > svg { animation: none; }
+  }
+  [data-j3-motion="reduce"] .j3-checkbox .j3-checkbox-box,
+  [data-j3-motion="reduce"] .j3-checkbox .j3-checkbox-box > svg { animation: none; }
+}
+
+/* J3Switch: a setting that applies at once, on a 24 px row with 2 px side padding (the field look and choices rules).
+   A 30 x 16 px pill in a 1 px control-red frame with 2 px padding: off is the canvas with a 10 px text-coloured thumb at
+   the start, on fills it primary and slides a bright thumb 14 px over the v5 regular motion; no On or Off word, the label
+   sits 8 px after it at 11.5 px. Busy keeps the state, turns the thumb into a ring with a heading-coloured top that
+   turns (it stands still under reduced motion) and ignores presses. Disabled fades it to 38 % and keeps that look under the pointer.
+   Keyboard focus draws the 1 px focus ring 2 px outside, never after a mouse press. Values are v1.38's final computed
+   cascade (the v1.38 ui source, J3Switch), measured in Chromium. v1.38 rings the busy thumb in a dark red that has no v5 role; the
+   kit uses v5 track, the nearest dark track role, reported for a ruling. */
+@layer j3.components {
+  .j3-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: start;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 0;
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-2);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+    white-space: nowrap;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-switch:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  .j3-switch .j3-switch-track {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: 30px;
+    height: 16px;
+    padding: var(--v5-size-space-2);
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 999px;
+    background: var(--color-v5-canvas);
+    /* v1.38's track and thumb compute 12 px text (html:724); they draw none. */
+    font-size: 0.75rem;
+    transition: background-color var(--v5-motion-regular) var(--v5-motion-motion-ease), border-color var(--v5-motion-regular) var(--v5-motion-motion-ease);
+  }
+  .j3-switch .j3-switch-thumb {
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-v5-text);
+    transition: translate var(--v5-motion-regular) var(--v5-motion-motion-ease), background-color var(--v5-motion-regular) var(--v5-motion-motion-ease);
+  }
+  .j3-switch[aria-checked="true"] .j3-switch-track { background: var(--color-v5-primary); }
+  .j3-switch[aria-checked="true"] .j3-switch-thumb { background: var(--color-v5-bright); translate: 14px 0; }
+  .j3-switch[aria-busy="true"] .j3-switch-thumb {
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-top-color: var(--color-v5-heading);
+    background: transparent;
+    animation: j3-switch-turn var(--v5-motion-busy-turn) linear infinite;
+  }
+  .j3-switch:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  @keyframes j3-switch-turn { to { transform: rotate(1turn); } }
+  /* The same selector as the busy rule it cancels, so it wins on specificity as well as order. */
+  @media (prefers-reduced-motion: reduce) {
+    .j3-switch[aria-busy="true"] .j3-switch-thumb { animation: none; }
+  }
+  /* Forced colours would turn the thumb and the on track into the canvas, so on and off would look the same. The track
+     and the thumb draw in system colours instead: off is a CanvasText thumb at the start of a Canvas track in a
+     CanvasText frame, on a HighlightText thumb at the end of a Highlight track. Disabled draws in GrayText at full
+     strength; busy rings the thumb in its own colour with a gap in the track's. */
+  @media (forced-colors: active) {
+    .j3-switch .j3-switch-track,
+    .j3-switch .j3-switch-thumb { forced-color-adjust: none; }
+    .j3-switch .j3-switch-track { border-color: CanvasText; background: Canvas; }
+    .j3-switch .j3-switch-thumb { background: CanvasText; }
+    .j3-switch[aria-checked="true"] .j3-switch-track { border-color: Highlight; background: Highlight; }
+    .j3-switch[aria-checked="true"] .j3-switch-thumb { background: HighlightText; }
+    .j3-switch[aria-busy="true"] .j3-switch-thumb { border-color: CanvasText; border-top-color: Canvas; background: transparent; }
+    .j3-switch[aria-busy="true"][aria-checked="true"] .j3-switch-thumb { border-color: HighlightText; border-top-color: Highlight; }
+    .j3-switch:disabled { opacity: 1; color: GrayText; }
+    .j3-switch:disabled .j3-switch-track { border-color: GrayText; }
+    .j3-switch:disabled .j3-switch-thumb { background: GrayText; }
+    .j3-switch:disabled[aria-checked="true"] .j3-switch-track { background: GrayText; }
+    .j3-switch:disabled[aria-checked="true"] .j3-switch-thumb { background: Canvas; }
+  }
+  [data-j3-motion="reduce"] .j3-switch .j3-switch-thumb { animation: none; }
+}
+
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
+
+/* J3Text: one short line of text on the approved type roles (type.sizes). It sets no margin, and only its kind sets a
+   size: h1 to h4 are 22 / 18 / 15 / 13 px at 1.3 and bold, small is the 11 / 16 px caption, strong is bold, em italic,
+   code and pre the mono face (pre keeps its spaces); span, p, strong, em, code and pre take their size and line height
+   from where they sit. The normal tone is the rest body in v5 text rose, except that a normal heading takes v5
+   heading, the same ink as bright; violet is v5 violet, and the status tones colour any kind: ok v5 green, warn v5 gold, danger
+   v5 danger, info v5 sky, quiet v5 muted. These are v1.38's final cascade (A15), measured in Chromium at 1440 px in the
+   page's 13 / 18 px body; the text browser spec pins the measured values. Text sizes and line heights are rem (px / 16,
+   D-056). truncate is nowrap, hidden, ellipsis, min-width 0. */
+@layer j3.components {
+  .j3-text { margin: 0; color: var(--color-v5-text); }
+  .j3-text:is(h1, h2, h3, h4) { font-weight: 700; line-height: var(--v5-type-leading-heading); }
+  h1.j3-text { font-size: var(--v5-type-font-h1); }
+  h2.j3-text { font-size: var(--v5-type-font-h2); }
+  h3.j3-text { font-size: var(--v5-type-font-h3); }
+  h4.j3-text { font-size: var(--v5-type-font-h4); }
+  small.j3-text { font-size: var(--v5-type-font-caption); line-height: 1rem; }
+  strong.j3-text { font-weight: 700; }
+  em.j3-text { font-style: italic; }
+  .j3-text:is(code, pre) { font-family: var(--v5-type-mono); }
+  pre.j3-text { white-space: pre; }
+  .j3-text--normal:is(h1, h2, h3, h4) { color: var(--color-v5-heading); }
+  .j3-text--bright { color: var(--color-v5-heading); }
+  .j3-text--violet { color: var(--color-v5-violet); }
+  .j3-text--ok { color: var(--color-v5-green); }
+  .j3-text--warn { color: var(--color-v5-gold); }
+  .j3-text--danger { color: var(--color-v5-danger); }
+  .j3-text--info { color: var(--color-v5-sky); }
+  .j3-text--quiet { color: var(--color-v5-muted); }
+  .j3-text--truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+/* J3RelativeTime: an elapsed time in a <time> element, in a J3Tooltip that shows its short local time. v1.38's final
+   cascade (A15), measured in Chromium at 1440 px including the late pin block (line 800 of the pinned v1.38 docs page): the time is
+   v5 text rose at 12 / 18 px, weight 400, tabular figures, with a 1 px v5 time-rule line under it (D-059) (19 px tall
+   with the rule) and no padding; keyboard focus draws the 1 px solid v5 focus ring 2 px outside its edge, never after
+   a mouse press. The text browser spec pins the measured values. Its text size and line height are rem (12 / 16 and
+   18 / 16, D-056), written as J3Tooltip's 12 px is, since 12 px has no v5 type role. */
+@layer j3.components {
+  .j3-relative-time > .j3-relative-time-label {
+    padding: 0;
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-time-rule);
+    color: var(--color-v5-text);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    outline: 0;
+  }
+  .j3-relative-time > .j3-relative-time-label:focus:not(:focus-visible) { outline: 0; }
+  .j3-relative-time > .j3-relative-time-label:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+}
 
 /* J3Splitter: two panes beside a divider (layout.splitter). The divider is a 10 px column holding a 1 px active-red line
    and a grip of three 4 px dots 7 px apart; on hover and while dragging both turn accent red and the line grows to 2 px.
