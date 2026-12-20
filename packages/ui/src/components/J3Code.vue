@@ -46,10 +46,12 @@ const panelId = `${baseId}-panel`;
 const host = useTemplateRef<HTMLElement>("host");
 const surface = ref<HTMLElement | null>(null);
 const dialogEl = ref<HTMLDialogElement | null>(null);
-const rail = ref<{ measure?: () => void } | null>(null);
+const rail = ref<{ view?: HTMLElement | null; measure?: () => void } | null>(null);
 const popupEl = ref<HTMLElement | null>(null);
 const viewportFocusable = ref(false);
 let viewportObserver: MutationObserver | null = null;
+let observedViewport: HTMLElement | null = null;
+let lastScroll = { top: 0, left: 0 };
 
 const activeTab = ref(0);
 const clampedTab = computed(() => (props.tabs?.length ? Math.min(activeTab.value, props.tabs.length - 1) : 0));
@@ -141,13 +143,13 @@ const popupTarget = shallowRef<Element | ShadowRoot | null>(null);
 let popupSerial = 0;
 let popupTimer: ReturnType<typeof setTimeout> | undefined;
 let activeCopyRequest: AbortController | undefined;
-let disconnectObserver: MutationObserver | null = null;
+let disconnectObservers: MutationObserver[] = [];
 
 function dismissPopup(): void {
   clearTimeout(popupTimer);
   popupTimer = undefined;
-  disconnectObserver?.disconnect();
-  disconnectObserver = null;
+  for (const observer of disconnectObservers) observer.disconnect();
+  disconnectObservers = [];
   const el = popupEl.value;
   if (el && typeof el.hidePopover === "function") {
     try {
@@ -269,12 +271,17 @@ async function onInlineActivate(event: MouseEvent | KeyboardEvent): Promise<void
     return;
   }
 
-  const observeRoot = shadowRoot ?? chip.ownerDocument.body;
-  if (typeof MutationObserver !== "undefined" && observeRoot) {
-    disconnectObserver = new MutationObserver(() => {
-      if (!chip.isConnected) request.abort();
-    });
-    disconnectObserver.observe(observeRoot, { subtree: true, childList: true });
+  if (typeof MutationObserver !== "undefined") {
+    const observeTargets: Node[] = [];
+    if (shadowRoot) observeTargets.push(shadowRoot);
+    if (chip.ownerDocument.body) observeTargets.push(chip.ownerDocument.body);
+    for (const target of observeTargets) {
+      const observer = new MutationObserver(() => {
+        if (!chip.isConnected) request.abort();
+      });
+      observer.observe(target, { subtree: true, childList: true });
+      disconnectObservers.push(observer);
+    }
   }
 
   const totalMs = copyHold(el) + 2 * readMotionMs(el, "--v5-motion-motion-fast", 100);
@@ -285,29 +292,56 @@ function activeBlockRoot(): HTMLElement | null {
   return full.value && dialogEl.value ? dialogEl.value : surface.value;
 }
 
+function codeViewport(): HTMLElement | null {
+  return rail.value?.view ?? null;
+}
+
+function onViewportScroll(): void {
+  const vp = codeViewport();
+  if (!vp) return;
+  if (full.value && dialogEl.value && !dialogEl.value.open) return;
+  lastScroll = { top: vp.scrollTop, left: vp.scrollLeft };
+}
+
 function readViewportScroll(): { top: number; left: number } {
-  const vp = activeBlockRoot()?.querySelector<HTMLElement>(".j3-scroll-area-viewport");
-  return vp ? { top: vp.scrollTop, left: vp.scrollLeft } : { top: 0, left: 0 };
+  const vp = codeViewport();
+  if (!vp) return { ...lastScroll };
+  if (full.value && dialogEl.value && !dialogEl.value.open) return { ...lastScroll };
+  lastScroll = { top: vp.scrollTop, left: vp.scrollLeft };
+  return { ...lastScroll };
 }
 
 function restoreViewportScroll(pos: { top: number; left: number }): void {
-  const vp = activeBlockRoot()?.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+  const vp = codeViewport();
   if (!vp) return;
   vp.scrollTop = pos.top;
   vp.scrollLeft = pos.left;
+  lastScroll = { top: vp.scrollTop, left: vp.scrollLeft };
 }
 
 function syncViewportFocusable(): void {
-  const vp = activeBlockRoot()?.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+  const vp = codeViewport();
   viewportFocusable.value = Boolean(vp && vp.getAttribute("tabindex") === "0");
 }
 
-function attachViewportObserver(): void {
+function detachViewportObserver(): void {
   viewportObserver?.disconnect();
   viewportObserver = null;
-  const vp = activeBlockRoot()?.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+  if (observedViewport) {
+    observedViewport.removeEventListener("scroll", onViewportScroll);
+    observedViewport = null;
+  }
+}
+
+function attachViewportObserver(): void {
+  detachViewportObserver();
+  const vp = codeViewport();
   syncViewportFocusable();
-  if (!vp || typeof MutationObserver === "undefined") return;
+  if (!vp) return;
+  observedViewport = vp;
+  vp.addEventListener("scroll", onViewportScroll, { passive: true });
+  lastScroll = { top: vp.scrollTop, left: vp.scrollLeft };
+  if (typeof MutationObserver === "undefined") return;
   viewportObserver = new MutationObserver(() => syncViewportFocusable());
   viewportObserver.observe(vp, { attributes: true, attributeFilter: ["tabindex"] });
 }
@@ -360,7 +394,7 @@ async function screen(value: boolean): Promise<void> {
 
 function onDialogClose(): void {
   if (!full.value || dialogEl.value?.open) return;
-  const savedScroll = readViewportScroll();
+  const savedScroll = { ...lastScroll };
   full.value = false;
   void nextTick(() => {
     const el = surface.value;
@@ -404,6 +438,7 @@ watch(
     const focusedTabEl = tablist && activeEl && tablist.contains(activeEl) ? (activeEl as HTMLElement) : null;
     const focusedIndex = focusedTabEl ? Array.from(tablist!.querySelectorAll<HTMLElement>(".j3-code-tab")).indexOf(focusedTabEl) : -1;
     const focusedOldLabel = focusedIndex >= 0 ? oldLabels?.[focusedIndex] : undefined;
+    const prevActiveLabel = oldLabels?.[activeTab.value];
     const focusedTabRemoved = focusedTabEl !== null && (focusedOldLabel === undefined || !newLabels.includes(focusedOldLabel));
 
     if (len === 0) {
@@ -420,7 +455,9 @@ watch(
       return;
     }
 
-    if (activeTab.value >= len) {
+    if (prevActiveLabel !== undefined && newLabels.includes(prevActiveLabel)) {
+      activeTab.value = newLabels.indexOf(prevActiveLabel);
+    } else if (activeTab.value >= len) {
       activeTab.value = len - 1;
     }
     if (focusedTabRemoved) {
@@ -459,8 +496,7 @@ watch(
         else dialog?.removeAttribute("open");
         full.value = false;
       }
-      viewportObserver?.disconnect();
-      viewportObserver = null;
+      detachViewportObserver();
     } else {
       activeCopyRequest?.abort();
       dismissPopup();
@@ -489,8 +525,7 @@ onBeforeUnmount(() => {
   if (full.value && dialogEl.value && typeof dialogEl.value.close === "function" && dialogEl.value.open) {
     dialogEl.value.close();
   }
-  viewportObserver?.disconnect();
-  viewportObserver = null;
+  detachViewportObserver();
   parentObserver?.disconnect();
   parentObserver = null;
   activeCopyRequest?.abort();

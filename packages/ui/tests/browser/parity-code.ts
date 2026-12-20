@@ -8,7 +8,7 @@ import { assertParityProps } from "./parity-guard";
 // real Shiki highlighting to finish before signalling parityReady (never falling back to plain text).
 export const parityInputs: readonly string[] = [];
 
-type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
+type Box = { x: number; y: number; width: number; height: number; top: number; left: number; scrollWidth?: number; scrollHeight?: number };
 type ParityInput = {
   component: string;
   props?: Partial<J3CodeProps>;
@@ -66,8 +66,11 @@ if (input) {
     Object.assign(scroller.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
     const content = document.getElementById("parity-content")!;
     content.style.cssText = "position: relative";
-    // Keep #parity-content taller than #parity-scroller even at scrollTop 0 so Chromium composites identically to v1.38 (A59b).
-    Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height + 1}px` });
+    // Preserve measured v1.38 scroller extents (A59b) so Chromium composites identically at scrollTop 0.
+    Object.assign(content.style, {
+      width: `${Math.max(0, box.left + box.width, Number.isFinite(box.scrollWidth) ? box.scrollWidth! : 0)}px`,
+      height: `${Math.max(0, box.top + box.height, Number.isFinite(box.scrollHeight) ? box.scrollHeight! : 0)}px`,
+    });
     const holder = document.getElementById("parity-at")!;
     holder.style.cssText = typeof input.width === "number"
       ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px; transition-property: none`

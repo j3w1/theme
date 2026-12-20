@@ -9,6 +9,7 @@ import UI, {
   J3Code,
   J3CopyButton,
   J3Provider,
+  J3ScrollArea,
   type J3CodeTab,
 } from "../src/index";
 import { registerCodeHighlighter, registerCodeHighlighterLoader } from "../src/primitives/code-registry";
@@ -584,6 +585,32 @@ describe("J3Code inline mode", () => {
     expect(survivingTabs[1].attributes("aria-selected")).toBe("true");
     expect(document.activeElement).toBe(survivingTabs[1].element);
 
+    // Leading removal: [One, Two, Three] with Two selected & focused -> [Two, Three] keeps Two selected at index 0 & focused.
+    await tabsWrapper.setProps({
+      tabs: [
+        { label: "One", lang: "ts", text: "const a = 1;" },
+        { label: "Two", lang: "ts", text: "const b = 2;" },
+        { label: "Three", lang: "ts", text: "const c = 3;" },
+      ],
+    });
+    await flushAsync();
+    const leadMidTab = tabsWrapper.findAll('[role="tab"]')[1];
+    (leadMidTab.element as HTMLElement).focus();
+    await leadMidTab.trigger("click");
+    await tabsWrapper.setProps({
+      tabs: [
+        { label: "Two", lang: "ts", text: "const b = 2;" },
+        { label: "Three", lang: "ts", text: "const c = 3;" },
+      ],
+    });
+    await flushAsync();
+    survivingTabs = tabsWrapper.findAll('[role="tab"]');
+    expect(survivingTabs[0].text()).toBe("Two");
+    expect(survivingTabs[0].attributes("aria-selected")).toBe("true");
+    expect(survivingTabs[0].attributes("tabindex")).toBe("0");
+    expect(tabsWrapper.find(".j3-code-line").text()).toBe("const b = 2;");
+    expect(document.activeElement).toBe(survivingTabs[0].element);
+
     // Final tab removal: removing all tabs hands focus to the wrap button instead of dropping to body.
     await tabsWrapper.setProps({ tabs: [] });
     await flushAsync();
@@ -632,17 +659,27 @@ describe("J3Code inline mode", () => {
       expect(toggleFullWrapper.find(".j3-code-bar").exists()).toBe(true);
       toggleFullWrapper.unmount();
 
-      // Stateful header-slot <input> and scroll viewport position survive fullscreen entry and native dialog close.
+      // Stateful header-slot (including its own J3ScrollArea + <input>) and code viewport scroll survive fullscreen entry and native dialog close even when display:none zeroes DOM scrollTop before close fires.
       const statefulWrapper = mount(J3Code, {
         props: { label: "native.ts", lang: "ts", text: "const y = 2;" },
-        slots: { default: () => h("input", { class: "slot-filter", type: "text" }) },
+        slots: {
+          default: () => [
+            h(J3ScrollArea, { label: "Header rail", horizontal: true }, () => h("span", "header-rail")),
+            h("input", { class: "slot-filter", type: "text" }),
+          ],
+        },
         attachTo: document.body,
       });
       const slotInputBefore = statefulWrapper.find<HTMLInputElement>(".slot-filter").element;
       slotInputBefore.value = "unsaved-draft";
-      const viewportBefore = statefulWrapper.find<HTMLElement>(".j3-scroll-area-viewport").element;
-      viewportBefore.scrollTop = 42;
-      viewportBefore.scrollLeft = 17;
+      const viewports = statefulWrapper.findAll<HTMLElement>(".j3-scroll-area-viewport");
+      expect(viewports.length).toBeGreaterThanOrEqual(2);
+      const headerViewport = viewports[0].element;
+      const codeViewportEl = viewports[viewports.length - 1].element;
+      headerViewport.scrollTop = 99;
+      codeViewportEl.scrollTop = 42;
+      codeViewportEl.scrollLeft = 17;
+      codeViewportEl.dispatchEvent(new Event("scroll"));
 
       await statefulWrapper.find(".j3-code-screen").trigger("click");
       await flushAsync();
@@ -650,10 +687,14 @@ describe("J3Code inline mode", () => {
       expect(dialogNode.attributes("open")).toBe("");
       expect(dialogNode.find<HTMLInputElement>(".slot-filter").element).toBe(slotInputBefore);
       expect(slotInputBefore.value).toBe("unsaved-draft");
-      expect(dialogNode.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollTop).toBe(42);
-      expect(dialogNode.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollLeft).toBe(17);
+      expect(codeViewportEl.scrollTop).toBe(42);
+      expect(codeViewportEl.scrollLeft).toBe(17);
 
-      // Native dialog close event (e.g. form method="dialog") restores block mode without remounting slot input.
+      // Update scroll while open in fullscreen, then simulate real browser native close (open removed -> display:none zeroes scrollTop/Left BEFORE close event fires).
+      codeViewportEl.scrollTop = 64;
+      codeViewportEl.scrollLeft = 23;
+      codeViewportEl.dispatchEvent(new Event("scroll"));
+
       // First verify a stale close event while dialog.open is still true (same-tick close->reopen) is ignored.
       dialogNode.element.dispatchEvent(new Event("close"));
       await flushAsync();
@@ -661,12 +702,14 @@ describe("J3Code inline mode", () => {
       expect(dialogNode.find<HTMLInputElement>(".slot-filter").element).toBe(slotInputBefore);
 
       dialogNode.element.removeAttribute("open");
+      codeViewportEl.scrollTop = 0;
+      codeViewportEl.scrollLeft = 0;
       dialogNode.element.dispatchEvent(new Event("close"));
       await flushAsync();
       expect(statefulWrapper.find<HTMLInputElement>(".slot-filter").element).toBe(slotInputBefore);
       expect(slotInputBefore.value).toBe("unsaved-draft");
-      expect(statefulWrapper.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollTop).toBe(42);
-      expect(statefulWrapper.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollLeft).toBe(17);
+      expect(codeViewportEl.scrollTop).toBe(64);
+      expect(codeViewportEl.scrollLeft).toBe(23);
       expect(document.activeElement).toBe(statefulWrapper.find(".j3-code-screen").element);
       statefulWrapper.unmount();
 

@@ -70,7 +70,7 @@ test("J3Code matches v5 token styles for block rest, tabs, folding, wrap, fullsc
   await expect(wrapBtn).toHaveAttribute("aria-pressed", "true");
   await expect(shortBlock).toHaveClass(/j3-code--wrapped/);
 
-  // Fullscreen native dialog opens via showModal and restores focus on Escape.
+  // Fullscreen native dialog opens via showModal, preserves real overflow scroll across native close, and restores focus.
   const screenBtn = shortBlock.locator(".j3-code-screen");
   await screenBtn.click();
   const dialog = page.locator("dialog#code-short[open]");
@@ -79,6 +79,36 @@ test("J3Code matches v5 token styles for block rest, tabs, folding, wrap, fullsc
   await page.keyboard.press("Escape");
   await expect(page.locator("div#code-short")).toBeVisible();
   await expect(page.locator("div#code-short .j3-code-screen")).toBeFocused();
+
+  // Real overflow scroll position survives native dialog.close() (even though display:none zeroes DOM scroll before close fires).
+  const overflowBlock = root.locator("#code-folded");
+  await overflowBlock.locator(".j3-code-screen").click();
+  const wideDialog = page.locator("dialog#code-folded[open]");
+  await expect(wideDialog).toBeVisible();
+  await page.setViewportSize({ width: 412, height: 320 });
+  const scrollAfterClose = await wideDialog.evaluate(async (dlg) => {
+    const vp = dlg.querySelector(".j3-code-scroll > .j3-scroll-area-viewport");
+    if (!vp) return null;
+    vp.scrollLeft = 40;
+    vp.dispatchEvent(new Event("scroll"));
+    const recordedLeft = vp.scrollLeft;
+    dlg.close();
+    await new Promise((r) => setTimeout(r, 40));
+    return { recordedLeft, restoredLeft: vp.scrollLeft };
+  });
+  expect(scrollAfterClose).not.toBeNull();
+  expect(scrollAfterClose.recordedLeft).toBeGreaterThan(0);
+  expect(scrollAfterClose.restoredLeft).toBe(scrollAfterClose.recordedLeft);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // Short tabbed panel takes tabindex="0" and receives keyboard Tab focus; overflowing code hands the stop to the viewport.
+  const shortTabPanel = block.locator('pre[role="tabpanel"]');
+  await expect(shortTabPanel).toHaveAttribute("tabindex", "0");
+  await block.locator(".j3-copy-button button").focus();
+  await page.keyboard.press("Tab");
+  await expect(shortTabPanel).toBeFocused();
+  await expect(overflowBlock.locator(".j3-code-scroll > .j3-scroll-area-viewport")).toHaveAttribute("tabindex", "0");
+  await expect(overflowBlock.locator("pre")).not.toHaveAttribute("tabindex", "0");
 
   // Inline chip styling.
   const chip = root.locator("#code-inline");
