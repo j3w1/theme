@@ -1,6 +1,6 @@
 /* J3AppBar: top application shell header (inventory C2 row 9, v1.38 appbar source).
-   Black v5 canvas bar framed by 1 px v5 track on top and sides and 1 px v5 thumb-expanded on the bottom,
-   36 px minimum height (34 px inner row), 0 10 px horizontal padding (narrowed to 4 px from tight down),
+   Black v5 canvas bar framed by a 1 px v5 line border (v1.38 html:1226-1228),
+   36 px minimum height (34 px inner row on v5 canvas), 0 10 px horizontal padding (narrowed to 4 px from tight down),
    8 px column gaps, 13 / 18 px mono text (D-061 rem product). Leading brand draws bold v5 heading text;
    trailing group holds the version stamp (11 / 16 px v5 muted, shortening to 10 / 16 px at compact/tight,
    or moving into an inline More menu / fallback J3Popover at more/dense/fallback) and actions/agents.
@@ -16,10 +16,7 @@
     min-height: 36px;
     padding: 0 var(--v5-size-space-10);
     gap: var(--v5-size-gap);
-    border-top: var(--v5-size-hair) solid var(--color-v5-track);
-    border-right: var(--v5-size-hair) solid var(--color-v5-track);
-    border-bottom: var(--v5-size-hair) solid var(--color-v5-thumb-expanded);
-    border-left: var(--v5-size-hair) solid var(--color-v5-track);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 0;
     background-color: var(--color-v5-canvas);
     color: var(--color-v5-text);
@@ -46,9 +43,9 @@
     padding: 0;
     gap: var(--v5-size-gap);
     column-gap: var(--v5-size-gap);
-    border: 0 none var(--color-v5-text);
+    border: 0 none var(--color-v5-line);
     border-radius: 0;
-    background-color: transparent;
+    background-color: var(--color-v5-canvas);
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-panel);
     font-weight: 400;
@@ -73,6 +70,7 @@
   }
 
   .j3-app-bar > .j3-app-bar-row > .j3-tabs {
+    width: fit-content;
     flex: 0 1 auto;
     min-width: min(100%, 88px);
   }

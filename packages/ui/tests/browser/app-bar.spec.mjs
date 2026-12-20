@@ -2,14 +2,13 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 // v1.38 final computed values for J3AppBar, from design/docs-site-v1.38.html#j3appbar
-// (html:755, :756, :900, :901, :1084, :1085, :1103-1129, :1715, :2534).
+// (html:755, :756, :900, :901, :1084, :1085, :1103-1129, :1226-1228, :1715, :2534).
 const V138 = {
   canvas: "rgb(0, 0, 0)", // --color-v5-canvas
   text: "rgb(233, 148, 153)", // --color-v5-text
   heading: "rgb(244, 238, 238)", // --color-v5-heading
   muted: "rgb(212, 134, 139)", // --color-v5-muted
-  track: "rgb(36, 20, 20)", // --color-v5-track
-  thumbExpanded: "rgb(158, 35, 31)", // --color-v5-thumb-expanded
+  line: "rgb(72, 43, 43)", // --color-v5-line
   focus: "rgb(229, 57, 53)", // --color-v5-focus
   accent: "rgb(247, 63, 53)", // --color-v5-accent (J3RouteProgress)
 };
@@ -42,10 +41,13 @@ test("J3AppBar Idle and Route navigating states match v1.38 computed cascade and
   expect(headerStyle).toEqual({
     bg: V138.canvas, color: V138.text, fontSize: "13px", fontWeight: "400",
     lineHeight: "18px", padding: "0px 10px", gap: "8px", minHeight: "36px",
-    borderTop: `1px solid ${V138.track}`, borderRight: `1px solid ${V138.track}`,
-    borderBottom: `1px solid ${V138.thumbExpanded}`, borderLeft: `1px solid ${V138.track}`,
+    borderTop: `1px solid ${V138.line}`, borderRight: `1px solid ${V138.line}`,
+    borderBottom: `1px solid ${V138.line}`, borderLeft: `1px solid ${V138.line}`,
     borderRadius: "0px",
   });
+
+  const rowBg = await idleBar.locator(".j3-app-bar-row").evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(rowBg).toBe(V138.canvas);
 
   const brandStyle = await idleBar.locator("strong.j3-app-bar-brand").evaluate(el => {
     const cs = getComputedStyle(el);

@@ -304,8 +304,7 @@ it("uses only approved v5 tokens and D-061 rem products with zero literal colour
   const css = readUiStyles();
   const block = css.slice(css.indexOf("/* J3AppBar:"));
   expect(block).toContain("--color-v5-canvas");
-  expect(block).toContain("--color-v5-track");
-  expect(block).toContain("--color-v5-thumb-expanded");
+  expect(block).toContain("--color-v5-line");
   expect(block).toContain("--color-v5-focus");
   expect(block).toContain("calc(1.384615rem * 0.8125)");
   expect(block).toContain("calc(1.230769rem * 0.8125)");
