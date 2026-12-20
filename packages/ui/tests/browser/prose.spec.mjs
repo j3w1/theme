@@ -60,6 +60,19 @@ test("J3Prose Standard and Compact: v1.38 reading text at 13 / 20.8 px, compact 
   expect(parseFloat(await css(compact, "max-width"))).toBeCloseTo(await ch(compact, 72), 1);
 });
 
+test("J3Prose keeps the v1.38 text fractions in compact prose and fenced code (D-061)", verification({
+  component: "j3prose", category: "appearance",
+  states: ["compact", "standard"], variants: ["slot", "markdown"],
+  note: "Chromium CSS Typed OM preserves fractions that getComputedStyle rounds to 12, 18 and 20 px. Compare the compact root, code and language bar with v1.38 at its default 13 px root.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const [selector, leading] of [["#compact", 1.384615], ["#sample .j3-prose-code", 1.538462], ["#sample .j3-prose-code-bar", 1.384615]]) {
+    const metrics = await root.locator(selector).evaluate(el =>
+      ["font-size", "line-height"].map(name => el.computedStyleMap().get(name).value));
+    expect.soft(metrics, selector).toEqual([Math.fround(0.923077 * 13), Math.fround(leading * 13)]);
+  }
+});
+
 test("J3Prose wide prose: the measure is 80 ch above 1440 px viewports", verification({
   component: "j3prose", category: "reflow",
   states: ["standard"], variants: ["wide"],
@@ -280,11 +293,11 @@ test("J3Prose still styles its own slotted HTML that uses the v-j3-selectable di
   await expect(root.locator("#dir-code")).toHaveAttribute("data-j3-selectable", "all");
   await expect(root.locator("#dir-p")).toHaveAttribute("data-j3-selectable", "false");
   const plainCode = await read("dir-plain-code");
-  expect(await read("dir-code"), "code with the directive").toEqual(plainCode);
-  expect(await read("dir-p-code"), "code in a paragraph with the directive").toEqual(plainCode);
-  expect(await read("dir-p-strong"), "strong in a paragraph with the directive").toEqual(await read("dir-plain-strong"));
-  expect(await read("dir-p"), "paragraph with the directive").toEqual(await read("dir-second-p"));
-  expect(await read("dir-ul"), "list with the directive").toEqual(await read("dir-plain-ul"));
+  expect.soft(await read("dir-code"), "code with the directive").toEqual(plainCode);
+  expect.soft(await read("dir-p-code"), "code in a paragraph with the directive").toEqual(plainCode);
+  expect.soft(await read("dir-p-strong"), "strong in a paragraph with the directive").toEqual(await read("dir-plain-strong"));
+  expect.soft(await read("dir-p"), "paragraph with the directive").toEqual(await read("dir-second-p"));
+  expect.soft(await read("dir-ul"), "list with the directive").toEqual(await read("dir-plain-ul"));
 });
 
 test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hover and focus, ↗ on external links", verification({
@@ -315,6 +328,7 @@ test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hov
   await expect(external).toHaveAttribute("rel", "noopener noreferrer");
   await expect(external).toHaveAttribute("aria-label", "1688 seller page (opens in new tab)");
   const out = external.locator("svg.j3-prose-out");
+  await expect(out).toHaveCSS("mask-size", "70% 70%");
   expect(await box(out)).toMatchObject({ width: 13, height: 13 });
   await expect(out).toHaveCSS("margin-left", "3.25px");
   // v1.38's later external-arrow rule (html:3260) sets it 0.11 em below the baseline.
@@ -386,7 +400,7 @@ test("J3Prose code blocks, tables and callouts: the v1.38 frames, lines and tint
   await expect(pre).toHaveCSS("padding-left", "0px");
   await expect(pre).toHaveCSS("white-space", "pre");
   expect((await box(pre)).height).toBe(36);
-  // Each line is v1.38's code line (html:3280): at least 20 px tall, 12 px in from each side, 1.25 rem lines.
+  // Each line is v1.38's code line (html:3280): at least 20 px tall, 12 px in from each side, 1.538462rem × 0.8125.
   const line = pre.locator(".j3-prose-code-line");
   await expect(line).toHaveCount(1);
   for (const [property, value] of [["min-height", "20px"], ["padding-left", "12px"], ["padding-right", "12px"], ["line-height", "20px"]]) {

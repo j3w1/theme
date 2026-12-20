@@ -23,7 +23,9 @@ if (input.component !== "J3Prose") throw new Error(`parity-prose.ts mounts J3Pro
 // ("412-touch" on a touch screen).
 const { v138Class, cell, usage, ...props } = input.props as { v138Class?: string; cell?: Record<string, number>; usage?: Record<string, number> } & Record<string, unknown>;
 if (typeof input.slot !== "string") throw new Error("parity-prose.ts needs the specimen's text");
-const shape = `${innerWidth}${matchMedia("(pointer: coarse)").matches ? "-touch" : ""}`;
+// The harness can overflow a phone's viewport before it is hidden, inflating innerWidth.
+document.getElementById("app")?.setAttribute("hidden", "");
+const shape = `${document.documentElement.clientWidth}${matchMedia("(pointer: coarse)").matches ? "-touch" : ""}`;
 const classes = String(v138Class ?? "").split(/\s+/);
 const markdown = classes.includes("prose-usage") ? SAMPLE : undefined;
 const width = (markdown ? usage : cell)?.[shape];
@@ -31,7 +33,6 @@ if (typeof width !== "number") throw new Error(`parity-prose.ts has no v1.38 ${m
 const compact = classes.includes("held-compact");
 const text = input.slot;
 
-document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "parity";
 target.style.cssText = "position: fixed; inset: 0; margin: 0";

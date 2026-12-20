@@ -18,6 +18,8 @@ const compactParts = "Paragraph text.\n\n- List item\n\n> Quoted text.\n\n##### 
 // before the kit's, so an equal-specificity prose rule would win a tie; a real J3Stack holds an h2 and a paragraph.
 const own = document.createElement("style");
 own.textContent = "@layer j3.tokens, j3.base, j3.components; @layer j3.components { .j3-test-header { margin-block: 20px 4px; } .j3-test-header h2 { margin: 0; padding: 0 0 2px; } }";
+// Without a base reset, Chromium already draws strong at 700 even when the prose scope misses it.
+own.textContent += "@layer j3.base { #directive strong { font-weight: inherit; } }";
 document.head.prepend(own);
 
 const target = document.body.appendChild(document.createElement("section"));

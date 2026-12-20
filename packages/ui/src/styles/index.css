@@ -867,7 +867,8 @@
 /* J3Prose, rules type sizes and type reading: one document style for all reading text, rebuilt from v5 roles with the
    values of v1.38's final cascade (prose-i6.css, foundations.css; measured in Chromium at 1440, DPR 1). The root holds
    the colour and size roles; the element rules run in a scope that stops at any other kit component, so a component
-   placed in the default slot keeps its own look. */
+   placed in the default slot keeps its own look. D-061 keeps the exact v1.38 rem products for Compact (html:5808)
+   and the code block and bar (html:3270–3271). */
 @layer j3.components {
   .j3-prose {
     --_j3-prose-body: var(--color-v5-text);
@@ -920,8 +921,8 @@
      list items and quotes keep the reading size, as they do in v1.38. */
   .j3-prose--compact {
     padding: var(--v5-size-space-6);
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
   }
   /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. Ruling A23: a component placed
      in the prose is never styled by it, so its root takes the gap only where it sets no margin of its own. A kit
@@ -1042,6 +1043,15 @@
       margin-inline-start: var(--_j3-prose-icon-gap);
       vertical-align: -0.11em;
     }
+    /* v1.38 paints the arrow as a mask (html:3248). An inline path alone snaps differently at fractional
+       scales. Keep the SVG for forced colours, where the browser may suppress a background fill. */
+    @media (forced-colors: none) {
+      :scope.j3-prose .j3-prose-out {
+        stroke: none;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+      }
+    }
     @media (forced-colors: active) {
       :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])) { --_j3-prose-ink: LinkText; }
     }
@@ -1105,7 +1115,7 @@
     border: var(--v5-size-hair) solid var(--color-v5-code-line);
     background: var(--color-v5-code-surface);
     color: var(--color-v5-syntax-plain);
-    font: 400 0.75rem / 1.25rem var(--v5-type-mono);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.538462rem * 0.8125) var(--v5-type-mono);
   }
   .j3-prose .j3-prose-code-bar {
     position: relative;
@@ -1116,8 +1126,8 @@
     padding: var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-12);
     background: var(--color-v5-strip);
     color: var(--color-v5-subtle);
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
   }
   /* The bar's title line (D-058), inset 12 px each side, one device pixel. */
   .j3-prose .j3-prose-code-bar::after {
