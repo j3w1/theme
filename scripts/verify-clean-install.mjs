@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Clean-install proof for @j3w1/ui:
    1. Inspects the packed tarball (no workspace:* specifiers, zero runtime deps,
-      optional shiki peer, core gzip JS <= 60 KB, Shiki absent from core, clean
-      index.d.ts without CSS side-effect import, tokens.css density contract).
+      optional shiki peer, whole-entry core gzip JS reported only per A46,
+      Shiki absent from core, clean index.d.ts without CSS side-effect import,
+      styles.css <= 20 KB gzip, tokens.css density contract).
    2. Creates a fresh Vite + Vue 3.5 + TypeScript app in os.tmpdir() outside
       the workspace and installs the packed tarball.
    3. Runs vue-tsc --noEmit with skipLibCheck: false (including GlobalComponents
@@ -25,7 +26,7 @@ import { execPnpmSync } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
+const CORE_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/core-size-last.json");
 // styles.css, gzip level 9. A placeholder until Job E sets the final budget from the whole package (lead, #181).
 const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
 // What a single named import of each component in the focus table costs a consumer: the component re-exported alone from
@@ -33,7 +34,7 @@ const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
 // the size does not depend on where the tarball sits, then gzip level 9. Each budget is the size
 // measured from the first production pack plus 10 %, rounded up to the next KiB (#181). A budget catches
 // accidental growth; any later raise needs its reason in the pull request.
-const COMPONENT_GZIP_BUDGET_BYTES = {
+export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C0 components.
   J3Cluster: 3 * 1024, // measured 2042 B
   J3Grid: 3 * 1024, // measured 2233 B
@@ -82,6 +83,41 @@ const COMFORTABLE_DENSITY = {
   "--density-icon": "16px",
   "--density-gap": "4px",
 };
+
+export function formatCoreSizeReport(bytes, previousBytes = null) {
+  if (typeof previousBytes === "number" && Number.isFinite(previousBytes)) {
+    const diff = bytes - previousBytes;
+    const sign = diff >= 0 ? "+" : "";
+    return `Core dist/index.js size (report-only, A46): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)`;
+  }
+  return `Core dist/index.js size (report-only, A46): ${bytes} B gzip (delta n/a, first run)`;
+}
+
+export function reportCoreGzipSize(bytes, statePath = CORE_SIZE_REPORT_FILE, log = console.log) {
+  let previous = null;
+  if (statePath && existsSync(statePath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(statePath, "utf8"));
+      if (typeof parsed?.gzipBytes === "number" && Number.isFinite(parsed.gzipBytes)) {
+        previous = parsed.gzipBytes;
+      }
+    } catch {
+      previous = null;
+    }
+  }
+  const line = formatCoreSizeReport(bytes, previous);
+  log(line);
+  if (statePath) {
+    mkdirSync(path.dirname(statePath), { recursive: true });
+    writeFileSync(statePath, JSON.stringify({ gzipBytes: bytes }, null, 2) + "\n");
+  }
+  return line;
+}
+
+export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET_BYTES[name]) {
+  assert.ok(typeof budget === "number" && budget > 0, `Missing budget for ${name}`);
+  assert.ok(size <= budget, `${name} single-import size ${size} B gzip exceeds its ${budget} B budget`);
+}
 
 function resolveTarball(argv) {
   const idx = argv.indexOf("--tarball");
@@ -148,10 +184,8 @@ function verifyTarballContract(tarball) {
 
   const coreJs = readTarEntry(tarball, "package/dist/index.js");
   const gzipped = gzipSync(coreJs, { level: 9 });
-  assert.ok(
-    gzipped.length <= CORE_GZIP_BUDGET_BYTES,
-    `core dist/index.js gzipped size ${gzipped.length} exceeds ${CORE_GZIP_BUDGET_BYTES} bytes`,
-  );
+  // A46: whole-entry dist/index.js size is reported only (never gated) until Job F sets the 5.0 RC budget.
+  reportCoreGzipSize(gzipped.length);
   assert.doesNotMatch(coreJs.toString("utf8"), /shiki/i, "core dist/index.js must not reference shiki");
 
   const indexDts = readTarEntry(tarball, "package/dist/index.d.ts").toString("utf8");
@@ -170,7 +204,7 @@ function verifyTarballContract(tarball) {
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, budget ${CORE_GZIP_BUDGET_BYTES} B; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B)`);
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B)`);
 }
 
 function writeApp(dir, tarball) {
@@ -632,7 +666,7 @@ function verifyComponentBudgets(dir) {
     assert.doesNotMatch(code.toString("utf8"), /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
     assert.doesNotMatch(code.toString("utf8"), /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
     sizes[name] = gzipSync(code, { level: 9 }).length;
-    assert.ok(sizes[name] <= budget, `${name} single-import size ${sizes[name]} B gzip exceeds its ${budget} B budget`);
+    assertComponentBudget(name, sizes[name], budget);
   }
   console.log(`Component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
 }
@@ -683,4 +717,7 @@ async function main(argv) {
   }
 }
 
-await main(process.argv.slice(2));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  await main(process.argv.slice(2));
+}

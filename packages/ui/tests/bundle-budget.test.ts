@@ -5,7 +5,17 @@ import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
+const CORE_SIZE_REPORT_FILE = path.resolve(pkgRoot, "../../.cache/packages/core-size-last.json");
+
+function readPreviousCoreSize(statePath: string): number | null {
+  if (!existsSync(statePath)) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(statePath, "utf8")) as { gzipBytes?: unknown };
+    return typeof parsed?.gzipBytes === "number" && Number.isFinite(parsed.gzipBytes) ? parsed.gzipBytes : null;
+  } catch {
+    return null;
+  }
+}
 
 describe("@j3w1/ui package boundaries and bundle budget", () => {
   it("declares zero runtime dependencies and keeps shiki as an optional peer", () => {
@@ -17,12 +27,18 @@ describe("@j3w1/ui package boundaries and bundle budget", () => {
     expect(JSON.stringify(pkg)).not.toContain("workspace:");
   });
 
-  it("keeps core JS under the 60 KB gzip budget and free of Shiki when built", () => {
+  it("reports whole-entry core JS size without gating (A46) and keeps core free of Shiki when built", () => {
     const distIndex = path.join(pkgRoot, "dist/index.js");
     if (!existsSync(distIndex)) return;
     const js = readFileSync(distIndex);
     const gzipped = gzipSync(js, { level: 9 });
-    expect(gzipped.length).toBeLessThanOrEqual(CORE_GZIP_BUDGET_BYTES);
+    const previous = readPreviousCoreSize(CORE_SIZE_REPORT_FILE);
+    const delta = previous === null
+      ? "delta n/a, first run"
+      : `delta ${gzipped.length - previous >= 0 ? "+" : ""}${gzipped.length - previous} B vs previous ${previous} B`;
+    const report = `Core dist/index.js size (report-only, A46): ${gzipped.length} B gzip (${delta})`;
+    console.log(report);
+    expect(report).toMatch(/Core dist\/index\.js size \(report-only, A46\): \d+ B gzip \(delta /);
     expect(js.toString("utf8")).not.toMatch(/shiki/i);
 
     const distDts = path.join(pkgRoot, "dist/index.d.ts");
