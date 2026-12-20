@@ -26,11 +26,11 @@ export default {
   parts: { root: ":scope", box: ":scope > div", control: ":scope textarea" },
   states: {
     rest: { inventory: "Default", drive: "rest", v138: unit(1), kit },
-    focus: { inventory: "Default (focus)", drive: "focus", target: "control", v138: unit(1), kit },
-    readonly: { inventory: "Read-only", drive: "rest", v138: unit(2), kit, props: { modelValue: "Immutable log.", readonly: true } },
-    invalid: { inventory: "Invalid", drive: "rest", v138: unit(3), kit, props: { modelValue: "", error: "Summary required." } },
-    disabled: { inventory: "Disabled (38%)", drive: "rest", v138: unit(4), kit, props: { modelValue: "Locked text.", disabled: true } },
-    "disabled-hover": { inventory: "Disabled (38%) under pointer", drive: "hover", v138: unit(4), kit, props: { modelValue: "Locked text.", disabled: true } },
+    focus: { inventory: "Focus", drive: "focus", target: "control", v138: unit(1), kit },
+    readonly: { inventory: "Read-only", drive: "rest", v138: unit(3), kit, props: { modelValue: "Immutable log.", readonly: true } },
+    invalid: { inventory: "Invalid", drive: "rest", v138: unit(4), kit, props: { modelValue: "", error: "Summary required." } },
+    disabled: { inventory: "Disabled (38%)", drive: "rest", v138: unit(5), kit, props: { modelValue: "Locked text.", disabled: true } },
+    "disabled-hover": { inventory: "Disabled (38%) under pointer", drive: "hover", v138: unit(5), kit, props: { modelValue: "Locked text.", disabled: true } },
   },
   // Each expected difference names its ruling and pins exactly what it rules on (docs/ci.md#v138-parity-tool); an
   // entry that matches nothing fails the run.
