@@ -119,7 +119,8 @@ function focusItem(index: number) {
   const target = ((index % count) + count) % count;
   cursor.value = target;
   void nextTick(() => {
-    list.value?.querySelector<HTMLElement>(`[data-j3-opt="${target}"]`)?.focus();
+    const enabled = list.value?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled, [aria-disabled="true"])');
+    enabled?.[target]?.focus();
   });
 }
 
@@ -209,6 +210,8 @@ function onItemClick(event: MouseEvent, row: Extract<MenuRow, { kind: "item" }>,
 }
 
 const menuLabel = computed(() => props.label || "Commands");
+// Vue's strict HTML attribute types predate arbitrary data-* keys in templates.
+const currentAttr: Record<string, string> = { "data-current": "true" };
 </script>
 
 <template>
@@ -270,8 +273,7 @@ const menuLabel = computed(() => props.label || "Commands");
               :target="row.link.target"
               :rel="row.link.rel"
               role="menuitem"
-              :data-j3-opt="row.enabledIndex"
-              :data-current="row.item.checked ? 'true' : undefined"
+              v-bind="row.item.checked ? currentAttr : undefined"
               :aria-haspopup="row.item.submenu ? 'menu' : undefined"
               :tabindex="row.enabledIndex === cursor ? 0 : -1"
               :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
@@ -299,8 +301,7 @@ const menuLabel = computed(() => props.label || "Commands");
               role="menuitem"
               :disabled="row.item.disabled"
               :aria-disabled="row.item.disabled ? 'true' : undefined"
-              :data-j3-opt="row.enabledIndex"
-              :data-current="row.item.checked ? 'true' : undefined"
+              v-bind="row.item.checked ? currentAttr : undefined"
               :aria-haspopup="row.item.submenu ? 'menu' : undefined"
               :tabindex="row.enabledIndex === cursor ? 0 : -1"
               :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
