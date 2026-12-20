@@ -98,6 +98,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
   // C6 components (C5/C6 coordinator).
+  J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
 };
@@ -567,6 +568,8 @@ export default defineConfig({
       <J3PlatformMark platform="github" :brand="false" />
       <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
       <!-- C6 components (C5/C6 coordinator). -->
+      <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
+      <J3Code inline lang="ts" text="packages/ui/src/index.ts" />
       <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
       <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
     </J3Stack>
@@ -657,6 +660,7 @@ import type { J3WaitStateProps } from "@j3w1/ui";
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
+import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
 import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
 
@@ -855,6 +859,12 @@ export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
 // @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
 export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
 // C6 components: props checks (C5/C6 coordinator).
+export const codeTab: J3CodeTab = { label: "Script", text: "const x = 1;", lang: "ts", highlights: [1] };
+export const codeProps: J3CodeProps = { text: "const x = 1;", lang: "ts", language: "TypeScript", label: "app.ts", lineNumbers: true, highlights: [1], tabs: [codeTab], inline: false, copyable: true, wrap: false, selectable: "all" };
+export type CodeEvents = J3CodeEvents;
+export type CodeSlots = J3CodeSlots;
+// @ts-expect-error J3Code lineNumbers is a boolean.
+export const invalidCodeLineNumbers: J3CodeProps = { lineNumbers: "yes" };
 export const diffKind: J3DiffLineKind = "change";
 export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
 export const diffViewProps: J3DiffViewProps = { lines: [diffLine], label: "Patch", language: "ts", split: true, selectable: "all" };
