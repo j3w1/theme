@@ -1,5 +1,5 @@
 import { computed, onMounted, useAttrs, useId, warn, type ComputedRef } from "vue";
-import { useField } from "./field";
+import { useField, useFieldsetDisabled } from "./field";
 
 // The wiring every C1 field control shares (J3TextField, J3Textarea and the later fields). Inside a J3Field the control
 // takes the field's id, describing line, invalid, required and disabled state (useField) and drops its own visible
@@ -22,6 +22,8 @@ export interface FieldControlWiring {
   id: string;
   /** The enclosing J3Field's label id, inside a J3Field. */
   labelId: string | undefined;
+  /** The action names itself first, then the same label or label references as the input. */
+  action(part: string, verb: string): { id: string; "aria-label": string; "aria-labelledby"?: string };
   /** The control's own error line's id. */
   errorId: string;
   describedBy: string | undefined;
@@ -32,6 +34,7 @@ export interface FieldControlWiring {
 
 export function useFieldControl(props: ControlProps, name: string): ComputedRef<FieldControlWiring> {
   const field = useField();
+  const fieldsetDisabled = useFieldsetDisabled();
   const attrs = useAttrs();
   const own = useId();
   // A control alone needs a name: development builds warn after mount, when the attributes it was given are known.
@@ -50,11 +53,21 @@ export function useFieldControl(props: ControlProps, name: string): ComputedRef<
       inField: Boolean(scope),
       id,
       labelId: scope?.labelId,
+      action(part, verb) {
+        const actionId = `${id}-${part}`;
+        const label = attrs["aria-label"];
+        const refs = attrs["aria-labelledby"] || (!label && scope?.labelId);
+        return {
+          id: actionId,
+          "aria-label": refs ? verb : `${verb} ${label || props.label || ""}`.trim(),
+          "aria-labelledby": refs ? `${actionId} ${refs}` : undefined,
+        };
+      },
       errorId,
       describedBy,
       invalid: Boolean(props.error) || Boolean(scope?.invalid),
       required: Boolean(props.required) || Boolean(scope?.required),
-      disabled: Boolean(props.disabled) || Boolean(scope?.disabled),
+      disabled: Boolean(props.disabled) || Boolean(scope?.disabled) || fieldsetDisabled.value,
     };
   });
 }

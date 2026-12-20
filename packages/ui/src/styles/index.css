@@ -22,6 +22,8 @@
 @import "./components/j3copybutton.css";
 @import "./components/j3textfield.css";
 @import "./components/j3textarea.css";
+@import "./components/j3numberfield.css";
+@import "./components/j3searchfield.css";
 @import "./components/j3radiogroup.css";
 @import "./components/j3segmented.css";
 @import "./components/j3fileinput.css";
