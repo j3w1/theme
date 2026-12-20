@@ -80,6 +80,7 @@ async function render(): Promise<void> {
   }
   if (!canvas.value) return;
   const requestedLogo = props.logo;
+  let ownPromise: Promise<J3BarcodeLoadedLogo | null> | null = null;
   try {
     const dpi = checkDpi(props.dpi ?? 300);
     const widthMm = effectiveWidthMm.value;
@@ -90,15 +91,15 @@ async function render(): Promise<void> {
         pendingLogoSrc = requestedLogo;
         pendingLogoPromise = loadLogo(requestedLogo);
       }
-      const promise = pendingLogoPromise;
+      const promise = (ownPromise = pendingLogoPromise);
       const loaded = await promise;
       if (pendingLogoPromise === promise) {
         pendingLogoPromise = null;
         pendingLogoSrc = undefined;
-        loadedLogoSrc = requestedLogo;
-        logoImage = loaded;
       }
       if (seq !== renderSeq || props.src || !canvas.value) return;
+      loadedLogoSrc = requestedLogo;
+      logoImage = loaded;
       activeLogo = loaded;
     }
     // Keep the export independent of the host page's inherited text metrics.
@@ -121,7 +122,7 @@ async function render(): Promise<void> {
       print.height = 0;
     }
   } catch (err) {
-    if (pendingLogoSrc === requestedLogo) {
+    if (ownPromise && pendingLogoPromise === ownPromise) {
       pendingLogoPromise = null;
       pendingLogoSrc = undefined;
     }
@@ -208,7 +209,7 @@ defineExpose({ canvas, render, toBlob, toSVG });
     v-bind="figurePrintAttrs"
     data-j3-cmp="J3BarcodeLabel"
     :data-j3-selectable="String(selectable)"
-    :style="{ '--print-w': `${effectiveWidthMm}mm`, '--print-h': `${effectiveHeightMm}mm` }"
+    :style="{ '--print-w': `${renderedWidthMm ?? effectiveWidthMm}mm`, '--print-h': `${renderedHeightMm ?? effectiveHeightMm}mm` }"
   >
     <canvas
       ref="canvas"

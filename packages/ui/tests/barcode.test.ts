@@ -119,8 +119,7 @@ describe("CODE128 auto encoder", () => {
       for (let pos = 1; pos < syms.length - 1; pos++) {
         const s = syms[pos]!;
         const active = shift ? (set === 0 ? 1 : 0) : set;
-        if (!shift && s === 98) {
-          expect(set === 0 || set === 1, "SHIFT only valid in Code A or B").toBe(true);
+        if (!shift && (set === 0 || set === 1) && s === 98) {
           shift = true;
           continue;
         }
@@ -143,6 +142,9 @@ describe("CODE128 auto encoder", () => {
       "NP00012345",
       "NP00012345A",
       "12345678",
+      "98",
+      "9898",
+      "129834",
       "12a\x01b",
       "12\x01a\x02b",
       "a\x01b\x02c",
@@ -164,7 +166,7 @@ describe("DPI validation and J3BarcodeError", () => {
     expect(checkDpi(1)).toBe(1);
     expect(checkDpi(1200)).toBe(1200);
 
-    for (const invalid of [0, -1, 1201, 5000, Number.NaN, Number.POSITIVE_INFINITY, "300", null, undefined]) {
+    for (const invalid of [0, 0.5, -1, 1201, 5000, Number.NaN, Number.POSITIVE_INFINITY, "300", null, undefined]) {
       let caught: unknown;
       try {
         checkDpi(invalid);
@@ -417,9 +419,126 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       expect(() => drawLabel(fakeCanvas, { kind: "barcode", code: "NP123", name: "Taza", heightMm: bad }))
         .toThrow(/positive finite number/);
     }
+    // Huge finite textScale must fail cleanly without stalling the fitting loop.
+    expect(() => drawLabel(fakeCanvas, { kind: "barcode", code: "NP123", name: "Taza", textScale: 1e20 }))
+      .toThrow(/Text does not fit|Canvas 2D context is unavailable/);
   });
 
-  it("labelSVG serializes valid XML for CODE128 control characters while keeping exact bar geometry", () => {
+  it("rejects huge finite textScale immediately without stalling textBox or codeLayout", () => {
+    const fakeCtx = {
+      font: "700 20px Arial",
+      fillStyle: "#000",
+      strokeStyle: "#000",
+      lineWidth: 1,
+      textAlign: "center",
+      textBaseline: "middle",
+      fontKerning: "auto",
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      roundRect: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillText: vi.fn(),
+      drawImage: vi.fn(),
+      measureText: (t: string) => ({
+        width: t.length * 4,
+        actualBoundingBoxLeft: 0,
+        actualBoundingBoxRight: t.length * 4,
+        actualBoundingBoxAscent: 8,
+        actualBoundingBoxDescent: 2,
+        alphabeticBaseline: 0,
+      }),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeCtx as unknown as CanvasRenderingContext2D);
+    const canvas = document.createElement("canvas");
+    expect(() => drawLabel(canvas, { kind: "barcode", code: "NP00012345A", name: "Taza", textScale: 1e20 }))
+      .toThrow("Text does not fit this label. Shorten it or increase the label size.");
+  });
+
+  it("ignores superseded logo decodes (A -> B -> A) in toSVG and keeps completed print dimensions during pending logo decode", async () => {
+    const fakeCtx = {
+      font: "700 20px Arial",
+      fillStyle: "#000",
+      strokeStyle: "#000",
+      lineWidth: 1,
+      textAlign: "center",
+      textBaseline: "middle",
+      fontKerning: "auto",
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      roundRect: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillText: vi.fn(),
+      drawImage: vi.fn(),
+      clearRect: vi.fn(),
+      getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) }),
+      measureText: (t: string) => ({
+        width: t.length * 4,
+        actualBoundingBoxLeft: 0,
+        actualBoundingBoxRight: t.length * 4,
+        actualBoundingBoxAscent: 8,
+        actualBoundingBoxDescent: 2,
+        alphabeticBaseline: 0,
+      }),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeCtx as unknown as CanvasRenderingContext2D);
+
+    const logoA = placeholderLogo;
+    const logoB = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2210%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%224%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E";
+    let resolveB!: () => void;
+    const OrigImage = globalThis.Image;
+    class ControlledImage {
+      src = "";
+      width = 1;
+      height = 1;
+      naturalWidth = 1;
+      naturalHeight = 1;
+      decode() {
+        if (this.src === logoB) {
+          return new Promise<void>((resolve) => {
+            resolveB = resolve;
+          });
+        }
+        return Promise.resolve();
+      }
+    }
+    vi.stubGlobal("Image", ControlledImage);
+
+    try {
+      const wrapper = mount(J3BarcodeLabel, {
+        props: { kind: "barcode", code: "NP00012345A", name: "Taza", widthMm: 40, heightMm: 20, logo: logoA },
+      });
+      const vm = wrapper.vm as unknown as { render: () => Promise<void>; toSVG: () => string };
+      await vm.render();
+      expect(wrapper.get("figure.j3-barcode-label").attributes("style")).toContain("--print-w: 40mm");
+      expect(vm.toSVG()).toContain(logoA);
+
+      // Start deferred decode for logoB alongside a 60 mm width update: completed 40 mm print dimensions stay intact while pending.
+      await wrapper.setProps({ logo: logoB, widthMm: 60 });
+      const pendingB = vm.render();
+      expect(wrapper.get("figure.j3-barcode-label").attributes("style")).toContain("--print-w: 40mm");
+
+      // Switch back to logoA before logoB settles, then resolve logoB: stale decode must NOT clobber logoA in toSVG().
+      await wrapper.setProps({ logo: logoA, widthMm: 40 });
+      await vm.render();
+      resolveB();
+      await pendingB;
+      expect(vm.toSVG()).toContain(logoA);
+      expect(vm.toSVG()).not.toContain(logoB);
+      wrapper.unmount();
+    } finally {
+      vi.stubGlobal("Image", OrigImage);
+    }
+  });
     const fakeCtx = {
       font: "700 20px Arial",
       fillStyle: "#000",

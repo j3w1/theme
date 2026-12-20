@@ -107,9 +107,9 @@ export class J3BarcodeError extends Error {
 
 export const DPI_MAX = 1200;
 
-/** Validates print dpi (finite number in (0, 1200]), throwing J3BarcodeError('invalid-dpi') otherwise. */
+/** Validates print dpi (finite number in [1, 1200]), throwing J3BarcodeError('invalid-dpi') otherwise. */
 export function checkDpi(dpi: unknown): number {
-  if (typeof dpi !== "number" || !Number.isFinite(dpi) || dpi <= 0 || dpi > DPI_MAX) {
+  if (typeof dpi !== "number" || !Number.isFinite(dpi) || dpi < 1 || dpi > DPI_MAX) {
     throw new J3BarcodeError(
       "invalid-dpi",
       `PNG resolution must be between 1 and 1200 dpi (dpi is ${
@@ -406,9 +406,14 @@ function textBox(
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
   let lines = [value];
-  let fontSize = Math.floor(size);
+  const minPx = Math.ceil(minSize);
+  const maxFitPx = Math.ceil(Math.max(width, height) * 4);
+  if (minPx > maxFitPx) {
+    throw new Error("Text does not fit this label. Shorten it or increase the label size.");
+  }
+  let fontSize = Math.min(Math.floor(size), maxFitPx);
   let ink: { top: number; bottom: number } | undefined;
-  for (; fontSize >= Math.ceil(minSize); fontSize--) {
+  for (; fontSize >= minPx; fontSize--) {
     ctx.font = `${CODE_DESIGN.fontWeight} ${fontSize}px ${CODE_DESIGN.fontFamily}`;
     lines = [value];
     if (wrap && ctx.measureText(value).width > width) {
@@ -433,7 +438,7 @@ function textBox(
     const fitted = fitInk && ink ? ink.bottom - ink.top : lines.length * fontSize * 1.1;
     if (lines.length <= 2 && fitted <= height && lines.every((l) => ctx.measureText(l).width <= width)) break;
   }
-  if (fontSize < Math.ceil(minSize)) {
+  if (fontSize < minPx) {
     throw new Error("Text does not fit this label. Shorten it or increase the label size.");
   }
   const left = align === "left" ? x : align === "right" ? x + width : x + width / 2;
@@ -480,7 +485,8 @@ function codeLayout(
   const { kind, code } = model;
   const box = scaleBox(LABEL_FIELDS[kind].code, width, height);
   const minimum = Math.ceil(height * (kind === "mark" ? 0.11 : 0.065));
-  let fontSize = Math.floor(height * (kind === "mark" ? 0.182 : 0.12) * settings[kind].textScale);
+  const maxFitPx = Math.ceil(Math.max(box[2], box[3]) * 4);
+  let fontSize = Math.min(Math.floor(height * (kind === "mark" ? 0.182 : 0.12) * settings[kind].textScale), maxFitPx);
   let metrics!: TextMetrics;
   let design!: ReturnType<typeof designMetrics>;
   ctx.save();

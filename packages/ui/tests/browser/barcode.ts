@@ -136,7 +136,7 @@ createApp({
         src: placeholderLogo,
         label: "Supplied print image",
       }),
-      // D-064 print-surface token resolution probe (verifies CSS variable wiring before & after #313)
+      // D-064 print-surface token resolution probe
       h("div", { id: "barcode-print-surface", style: "--color-v5-print-surface: rgb(255, 255, 255)" }, [
         h(J3BarcodeLabel, {
           id: "barcode-surface-canvas",

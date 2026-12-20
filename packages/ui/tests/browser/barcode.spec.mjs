@@ -31,7 +31,7 @@ test("J3BarcodeLabel renders all 4 inventory states with real canvas bars, v1.38
   component: "j3barcodelabel", category: "appearance",
   states: ["barcode-zh", "barcode-es", "carton-mark", "pattern-mismatch"],
   variants: ["barcode", "mark", "src"],
-  note: "Chromium: all 4 C5-02 inventory states (Product barcode zh, Product barcode es, Carton mark base code, Pattern mismatch error) plus D-064 --color-v5-print-surface resolution (when #313 is merged on :root, and via resolved token wrapper).",
+  note: "Chromium: all 4 C5-02 inventory states (Product barcode zh, Product barcode es, Carton mark base code, Pattern mismatch error) plus unconditional D-064 --color-v5-print-surface resolution.",
 }), async ({ page }) => {
   const root = await fixture(page);
 
