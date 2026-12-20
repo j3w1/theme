@@ -70,6 +70,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RouteProgress: 4 * 1024, // measured 3255 B
   J3Money: 6 * 1024, // measured 5330 B
   J3CurrencyCoin: 3 * 1024, // measured 2273 B
+  J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
+  J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
+  J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
   J3List: 14 * 1024, // measured 12420 B, +10 % to the next KiB: reuses J3ListRow, J3Button (grip) and J3Badge/J3Status
   J3ListRow: 12 * 1024, // measured 11161 B, +10 % to the next KiB: reuses J3Status, J3Badge and J3Button (mobile actions toggle)
   J3ActivityRow: 12 * 1024, // measured 11165 B, +10 % to the next KiB: reuses J3Status, J3Badge and J3Button (mobile actions toggle)
@@ -365,6 +368,12 @@ export default defineConfig({
       <J3Money :amount="1240" signed code />
       <J3Money :amount="1234567.89" currency="CNY" size="hero" kind="balance" code :change="{ pct: 2.4, amount: 1240 }" :sparkline="[118200, 121300, 126480.5]" />
       <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
+      <J3EmptyState title="No documents" message="Add a document to get started." />
+      <J3EmptyState title="No documents" inline details="filter=active" retry closable />
+      <J3ErrorState title="Request failed" message="Check the connection." details="504 Gateway Timeout" closable />
+      <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
+      <J3ErrorState title="Could not load metrics" inline retry closable />
+      <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
       <J3List :items="[{ id: 'a', label: 'Default', meta: 'Active' }]" sortable />
       <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
       <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
@@ -432,6 +441,9 @@ import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
 import { J3_PRIVACY_KEY } from "@j3w1/ui";
 import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
 import type { J3CurrencyCoinProps } from "@j3w1/ui";
+import type { J3EmptyStateProps } from "@j3w1/ui";
+import type { J3ErrorStateProps } from "@j3w1/ui";
+import type { J3WaitStateProps } from "@j3w1/ui";
 import type { J3ListProps, J3ListReorderPayload } from "@j3w1/ui";
 import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
@@ -543,6 +555,17 @@ export const giantMoney: J3MoneyProps = { amount: 100, size: "xl" };
 export const coinProps: J3CurrencyCoinProps = { code: "USD", quote: "CNY", size: 24, showCode: false };
 // @ts-expect-error J3CurrencyCoin size is a number.
 export const textCoinSize: J3CurrencyCoinProps = { code: "USD", size: "24px" };
+export const emptyStateProps: J3EmptyStateProps = { title: "No documents", message: "Add one.", state: "idle", inline: false, retry: false, closable: false };
+// @ts-expect-error J3EmptyState state is a closed list.
+export const badEmptyState: J3EmptyStateProps = { state: "missing" };
+export const errorStateProps: J3ErrorStateProps = { title: "Request failed", message: "Timed out.", state: "error", details: "504", retry: true, closable: true, inline: false, boundary: true };
+// @ts-expect-error J3ErrorState retry is a boolean.
+export const badErrorRetry: J3ErrorStateProps = { retry: "yes" };
+// @ts-expect-error J3ErrorState boundary is a boolean.
+export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
+export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
+// @ts-expect-error J3WaitState state is a closed list.
+export const badWaitState: J3WaitStateProps = { state: "sleeping" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
