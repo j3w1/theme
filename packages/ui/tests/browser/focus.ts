@@ -31,7 +31,7 @@ import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
-import { J3DiffView, J3Terminal } from "../../src/index";
+import { J3Code, J3DiffView, J3Terminal } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -126,6 +126,25 @@ createApp(() => [
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
   // C6 components (C5/C6 coordinator).
+  box("J3Code", [
+    h(J3Code, {
+      label: "routes.ts",
+      language: "TypeScript",
+      lineNumbers: true,
+      tabs: [
+        {
+          label: "Script",
+          lang: "ts",
+          text: Array.from(
+            { length: 24 },
+            (_, index) => `export const shipmentRouteNumber${index + 1} = "https://example.invalid/routes/shipment-${index + 1}";`,
+          ).join("\n"),
+        },
+        { label: "Style", lang: "css", text: ".route { display: flex; }" },
+      ],
+    }),
+    h("p", { style: "margin: 8px 0 0" }, [h(J3Code, { inline: true, text: "count" })]),
+  ]),
   box("J3DiffView", h(J3DiffView, {
     label: "Release diff",
     style: "max-height: 120px",
@@ -141,3 +160,7 @@ createApp(() => [
     lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
   })),
 ]).use(UI).mount(target);
+
+// Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
+// controls are mounted together on one block without duplicating wrap, copy or viewport stops.
+(target.querySelector('[data-c0="J3Code"] button.j3-code-expand') as HTMLButtonElement | null)?.click();

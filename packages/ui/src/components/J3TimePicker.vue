@@ -1,9 +1,15 @@
 <script lang="ts">
-import type { ComputedRef, InjectionKey } from "vue";
+import type { ComputedRef, InjectionKey, Ref } from "vue";
+
+interface RangeChildContext {
+  active: ComputedRef<boolean>;
+  primaryId: ComputedRef<string | undefined>;
+  primaryToken: Ref<symbol | null>;
+}
 
 // Shared across all J3TimePicker instances so nested Start/End pickers in range mode
-// do not steal an outer J3Field's single id/labelId.
-const RANGE_CHILD_KEY: InjectionKey<ComputedRef<boolean>> = Symbol("j3-time-picker-range-child");
+// do not duplicate an outer J3Field's id/labelId while Start still receives field.id.
+const RANGE_CHILD_KEY: InjectionKey<RangeChildContext> = Symbol("j3-time-picker-range-child");
 </script>
 
 <script setup lang="ts">
@@ -11,6 +17,7 @@ import {
   computed,
   inject,
   nextTick,
+  onBeforeUnmount,
   provide,
   ref,
   useAttrs,
@@ -45,11 +52,28 @@ const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 
 const inRange = inject(RANGE_CHILD_KEY, null);
-provide(RANGE_CHILD_KEY, computed(() => props.mode === "range"));
+const isRangeChild = computed(() => Boolean(inRange?.active.value));
+const rangeSelf = Symbol("j3-time-picker-range-slot");
+if (inRange?.active.value && inRange.primaryToken.value === null) {
+  inRange.primaryToken.value = rangeSelf;
+}
+onBeforeUnmount(() => {
+  if (inRange && inRange.primaryToken.value === rangeSelf) {
+    inRange.primaryToken.value = null;
+  }
+});
+const isRangePrimary = computed(() => Boolean(inRange?.active.value && inRange.primaryToken.value === rangeSelf));
 
 const rawField = useField();
-const field = computed(() => (inRange?.value ? null : rawField?.value ?? null));
+const field = computed(() => (isRangeChild.value ? null : rawField?.value ?? null));
 const fieldsetDisabled = useFieldsetDisabled();
+
+const ownRangePrimary = ref<symbol | null>(null);
+provide(RANGE_CHILD_KEY, {
+  active: computed(() => props.mode === "range"),
+  primaryId: computed(() => field.value?.id),
+  primaryToken: ownRangePrimary,
+});
 
 const own = useId();
 const ids = {
@@ -63,7 +87,7 @@ const isDisabled = computed(() => props.disabled || fieldsetDisabled.value || Bo
 const isInvalid = computed(() => Boolean(props.error) || Boolean(field.value?.invalid));
 const isRequired = computed(() => props.required || Boolean(field.value?.required));
 const triggerId = computed<string | undefined>(() =>
-  field.value?.id ?? (inRange?.value && typeof attrs.id === "string" && attrs.id ? attrs.id : undefined),
+  field.value?.id ?? (isRangePrimary.value ? inRange?.primaryId.value : undefined),
 );
 const describedBy = computed(() => {
   const base = props.error ? ids.error : field.value?.describedBy;
@@ -74,7 +98,6 @@ const describedBy = computed(() => {
 function rootAttrs(): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(attrs)) {
-    if (key === "id" && inRange?.value) continue;
     if (key === "class" || key === "style" || key === "id" || key.startsWith("data-")) {
       out[key] = value;
     }
@@ -458,7 +481,6 @@ function updateEnd(value: string): void {
     <div class="j3-time-range-row">
       <span class="j3-range-word">from</span>
       <J3TimePicker
-        :id="field?.id"
         label="Start time"
         :model-value="startModel || '22:00'"
         :use24h="use24h"
