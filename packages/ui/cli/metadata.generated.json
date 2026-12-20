@@ -176,6 +176,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Select",
+      "id": "j3select",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Skeleton",
       "id": "j3skeleton",
       "import": "@j3w1/ui"
@@ -213,6 +218,16 @@
     {
       "name": "J3Text",
       "id": "j3text",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Textarea",
+      "id": "j3textarea",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3TextField",
+      "id": "j3textfield",
       "import": "@j3w1/ui"
     },
     {
@@ -275,12 +290,12 @@
     {
       "tag": "select",
       "type": null,
-      "kit": null
+      "kit": "J3Select"
     },
     {
       "tag": "textarea",
       "type": null,
-      "kit": null
+      "kit": "J3Textarea"
     },
     {
       "tag": "dialog",
@@ -1394,6 +1409,7 @@
     "j3-radio-group-help",
     "j3-radio-group-legend",
     "j3-radio-group-list",
+    "j3-radio-label",
     "j3-radio-mark",
     "j3-relative-time",
     "j3-relative-time-label",
@@ -1428,6 +1444,24 @@
     "j3-segmented-rail",
     "j3-segmented-text",
     "j3-segmented-thumb",
+    "j3-select",
+    "j3-select-content",
+    "j3-select-divider",
+    "j3-select-end",
+    "j3-select-error",
+    "j3-select-filter",
+    "j3-select-icon",
+    "j3-select-keys",
+    "j3-select-label",
+    "j3-select-option",
+    "j3-select-placeholder",
+    "j3-select-popup",
+    "j3-select-search",
+    "j3-select-text",
+    "j3-select-tick",
+    "j3-select-trigger",
+    "j3-select-trigger--ghost",
+    "j3-select-value",
     "j3-selectable",
     "j3-skeleton",
     "j3-skeleton--avatar",
@@ -1516,6 +1550,25 @@
     "j3-text--truncate",
     "j3-text--violet",
     "j3-text--warn",
+    "j3-text-field",
+    "j3-text-field-addon",
+    "j3-text-field-box",
+    "j3-text-field-box--action",
+    "j3-text-field-box--disabled",
+    "j3-text-field-box--invalid",
+    "j3-text-field-box--readonly",
+    "j3-text-field-busy",
+    "j3-text-field-clear",
+    "j3-text-field-error",
+    "j3-text-field-input",
+    "j3-text-field-label",
+    "j3-textarea",
+    "j3-textarea-box",
+    "j3-textarea-box--disabled",
+    "j3-textarea-box--invalid",
+    "j3-textarea-error",
+    "j3-textarea-input",
+    "j3-textarea-label",
     "j3-thumbnail",
     "j3-thumbnail--contain",
     "j3-thumbnail--fallback",

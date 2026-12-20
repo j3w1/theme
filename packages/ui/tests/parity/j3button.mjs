@@ -75,13 +75,38 @@ export default {
   // A18 B2: v1.38's .btn:disabled:hover turns a disabled secondary or danger label rose under the pointer (a mockup
   // leak); the kit keeps the disabled look, as spec button.states says (no fill or hover when disabled).
   allow: [
-    ...["disabled-secondary-hover", "disabled-icon-only-hover"].map(state => (
-      { ruling: B2, state, part: "root", property: "color", v138: "rgb(233, 148, 153)", kit: "rgb(255, 162, 167)" })),
-    { ruling: B2, state: "disabled-danger-hover", part: "root", property: "color", v138: "rgb(233, 148, 153)", kit: "rgb(240, 113, 120)" },
+    ...["disabled-secondary-hover", "disabled-icon-only-hover"].map(state => ({
+      id: `a18-b2-${state}-color`,
+      ruling: B2,
+      cause: `Disabled ${state === "disabled-icon-only-hover" ? "icon-only secondary" : "secondary"} button keeps its rest label colour under hover instead of v1.38's leaked rose hover colour.`,
+      removalTrigger: "permanent",
+      state,
+      part: "root",
+      property: "color",
+      v138: "rgb(233, 148, 153)",
+      kit: "rgb(255, 162, 167)",
+    })),
+    {
+      id: "a18-b2-disabled-danger-hover-color",
+      ruling: B2,
+      cause: "Disabled danger button keeps its rest danger label colour under hover instead of v1.38's leaked rose hover colour.",
+      removalTrigger: "permanent",
+      state: "disabled-danger-hover",
+      part: "root",
+      property: "color",
+      v138: "rgb(233, 148, 153)",
+      kit: "rgb(240, 113, 120)",
+    },
     // The same rose label in the crop, pinned at every profile where the label colour differs (no touch profile:
     // v1.38's rule needs a hovering pointer). With D-061 the labels measure the same, so labelled crops are pinned
     // like the icon-only one. Raster-only differences at non-integer DPR are A48's, not pins.
-    { ruling: B2, state: "disabled-icon-only-hover", pixels: {
+    {
+      id: "a18-b2-disabled-icon-only-hover-pixels",
+      ruling: B2,
+      cause: "Disabled icon-only secondary button keeps its rest label colour under hover instead of v1.38's rose hover colour (v138Sha256 backfill tracked in #337).",
+      removalTrigger: 337,
+      state: "disabled-icon-only-hover",
+      pixels: {
       "w1024-dpr1-s0.8": { v138Size: "40x40", kitSize: "40x40", kitSha256: "f7d5d81276e89d4afd7ee0389112aa05a80eb2a8e8556cbfd45c5e2f34807a1e" },
       "w1024-dpr1-s1": { v138Size: "40x40", kitSize: "40x40", kitSha256: "f7d5d81276e89d4afd7ee0389112aa05a80eb2a8e8556cbfd45c5e2f34807a1e" },
       "w1024-dpr1-s2": { v138Size: "40x40", kitSize: "40x40", kitSha256: "f7d5d81276e89d4afd7ee0389112aa05a80eb2a8e8556cbfd45c5e2f34807a1e" },
@@ -131,7 +156,13 @@ export default {
       "w412-dpr2-s1": { v138Size: "80x80", kitSize: "80x80", kitSha256: "3e3340484afcb849b3280cb9332548d7342d30715bcf656eeccd9768984b45b5" },
       "w412-dpr2-s2": { v138Size: "80x80", kitSize: "80x80", kitSha256: "c7c969065b4ea71012dc76c9d1c6dcb966d3c9c0ee7323e059798ee2bbb26bbd" },
     } },
-    { ruling: B2, state: "disabled-secondary-hover", pixels: {
+    {
+      id: "a18-b2-disabled-secondary-hover-pixels",
+      ruling: B2,
+      cause: "Disabled secondary button keeps its rest label colour under hover instead of v1.38's rose hover colour (v138Sha256 backfill tracked in #337).",
+      removalTrigger: 337,
+      state: "disabled-secondary-hover",
+      pixels: {
       "w1024-dpr1-s0.8": { v138Size: "68x32", kitSize: "68x32", kitSha256: "f1de822a59219027d8e37c1b644f333aec7bb07b105d082df284357e0fc48327" },
       "w1024-dpr1-s1": { v138Size: "75x32", kitSize: "75x32", kitSha256: "b38079bd3303cd1494490812eb802b7bfa55f09473a4a29ee94f58d6d9fb7678" },
       "w1024-dpr1-s2": { v138Size: "124x32", kitSize: "124x32", kitSha256: "b0bf344285c924e6a3fae541fb6b0a21d4fa259410ff8f7dcab7a0aab9f4f629" },
@@ -181,7 +212,13 @@ export default {
       "w412-dpr2-s1": { v138Size: "150x64", kitSize: "150x64", kitSha256: "fe366f213cdd12441f5bc92130dae3be161c1e5de556e33855dd3800ab94ecea" },
       "w412-dpr2-s2": { v138Size: "248x64", kitSize: "248x64", kitSha256: "2797cc5fa4beb40cbb50ef9f389e2ba043538806ccb3fb46ab7d98ee452f122f" },
     } },
-    { ruling: B2, state: "disabled-danger-hover", pixels: {
+    {
+      id: "a18-b2-disabled-danger-hover-pixels",
+      ruling: B2,
+      cause: "Disabled danger button keeps its rest danger label colour under hover instead of v1.38's rose hover colour (v138Sha256 backfill tracked in #337).",
+      removalTrigger: 337,
+      state: "disabled-danger-hover",
+      pixels: {
       "w1024-dpr1-s0.8": { v138Size: "62x32", kitSize: "62x32", kitSha256: "e64a0615e681cb8925860d76fa78663aee95eb9d1142600a0744c569f61f7dd7" },
       "w1024-dpr1-s1": { v138Size: "68x32", kitSize: "68x32", kitSha256: "5e88f7507b019ccfea2cf18b31b5464fc95743cfe6a6305cd02d3ad7f038f53a" },
       "w1024-dpr1-s2": { v138Size: "110x32", kitSize: "110x32", kitSha256: "b062c73591cbc04fdce0de998fe549311863da23efd167ebcb144660084c0b77" },

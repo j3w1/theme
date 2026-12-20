@@ -1,12 +1,6 @@
 // J3DiffView against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C6 row 14: Added (#0f2a17), Removed (#3a1110) and Changed (#2a2210) in #states.
-// Analyst A50 named allowance (not pixel pins; removal trigger: C6-01 #296):
-// All 300 captures match with valuesEqual=true and rectsEqual=true on root, line, gutter, marker and text,
-// with 0 changed pixels outside the syntax-coloured .j3-diff-text column (border, 2 px left stripe, gutter,
-// divider, +/-/~ marker and row fill are pixel-exact). Only the syntax-coloured glyph pixels inside
-// .j3-diff-text differ until C6-01 (#296) lands the role-mapped Shiki TextMate theme in
-// packages/ui/src/code.ts and populates code-registry.ts. Per-capture proof recorded in
-// /home/j3w1/evidence/theme/job-c6-06-diff-terminal/parity/j3diffview-a50-report.md (.json).
+// Per-capture proof recorded in /home/j3w1/evidence/theme/job-c6-06-diff-terminal/parity/j3diffview-a50-report.md (.json).
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-patch`;
 
 export default {
@@ -31,5 +25,15 @@ export default {
     removed: { inventory: "Removed (#3a1110)", drive: "rest", v138: stateUnit(2), kit: "#pd-diff-removed" },
     changed: { inventory: "Changed (#2a2210)", drive: "rest", v138: stateUnit(3), kit: "#pd-diff-changed" },
   },
-  allow: [],
+  allow: [
+    {
+      id: "a50-2-diff-syntax-pixels",
+      kind: "named",
+      ruling: "Analyst A50.2: syntax-coloured glyph pixels inside .j3-diff-text differ until C6-01 (#296) lands the role-mapped Shiki TextMate theme",
+      cause: "Syntax-coloured glyph pixels inside .j3-diff-text wait for C6-01 (#296) to land the Shiki TextMate theme; values, rects, border, stripe, gutter, marker, and row fill match.",
+      removalTrigger: 296,
+      scope: { states: ["added", "removed", "changed"] },
+      count: 300,
+    },
+  ],
 };
