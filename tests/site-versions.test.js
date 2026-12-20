@@ -669,16 +669,19 @@ test("a4.4: unmanaged file or directory anywhere inside destination or exportDir
 
 test("a4.5 & a4.8: two complete real VitePress builds preserve pinned /theme/v/5.0.0/ links and distinct stylesheets across all HTML pages through promote and rollback", async (t) => {
   const { assembleVersionedSite, switchCurrentVersion } = await import("../site/lib/versions.mjs");
+  const { withVitePressBuildLock } = await import("../site/lib/build-lock.mjs");
 
   const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a4-5-"));
   t.after(() => fs.rm(scratch, { recursive: true, force: true }));
 
   const vpOut = path.join(scratch, "vp-dist");
   const vpCache = path.join(scratch, "vp-cache");
-  const build = spawnSync("pnpm", ["exec", "vitepress", "build", "site", "--outDir", vpOut, "--cacheDir", vpCache], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  });
+  const build = await withVitePressBuildLock(() =>
+    spawnSync("pnpm", ["exec", "vitepress", "build", "site", "--outDir", vpOut, "--cacheDir", vpCache], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    }),
+  );
   assert.equal(build.status, 0, `vitepress build failed:\n${build.stdout}\n${build.stderr}`);
 
   const releasesDir = path.join(scratch, "releases");
@@ -1781,16 +1784,19 @@ test("a6.9 & a6.10: real VitePress flat guide.html pages and Vue-bound compiled 
 
 test("a6.11: real VitePress 5.0.0-alpha.0 -> 5.1.0 -> 5.0.0-alpha.0 rollback matches every file byte-for-byte and falls back cleanly on newer-only routes", async (t) => {
   const { assembleVersionedSite, switchCurrentVersion, resolveVersionSwitchTarget } = await import("../site/lib/versions.mjs");
+  const { withVitePressBuildLock } = await import("../site/lib/build-lock.mjs");
 
   const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-11-"));
   t.after(() => fs.rm(scratch, { recursive: true, force: true }));
 
   const vpOut = path.join(scratch, "vp-dist");
   const vpCache = path.join(scratch, "vp-cache");
-  const build = spawnSync("pnpm", ["exec", "vitepress", "build", "site", "--outDir", vpOut, "--cacheDir", vpCache], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  });
+  const build = await withVitePressBuildLock(() =>
+    spawnSync("pnpm", ["exec", "vitepress", "build", "site", "--outDir", vpOut, "--cacheDir", vpCache], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    }),
+  );
   assert.equal(build.status, 0, `vitepress build failed:\n${build.stdout}\n${build.stderr}`);
 
   const releasesDir = path.join(scratch, "releases");
