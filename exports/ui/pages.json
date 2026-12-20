@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 55,
+    "shippedComponents": 56,
     "pages": 41,
     "total": 194
   },
@@ -3886,9 +3886,9 @@
         "j3range"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timepicker/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timepicker.md"
     },
     {
       "id": "j3timerange",

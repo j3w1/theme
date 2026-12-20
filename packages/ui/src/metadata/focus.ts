@@ -125,6 +125,10 @@ export const focusRings = {
   J3Select: [
     { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
   ],
+  // v1.38 html:1451+late focus rule (.btn.j3-clock:focus-visible, outline-offset 2px), measured on the real J3TimePicker.
+  J3TimePicker: [
+    { part: "The time trigger button", selector: "button.j3-time-picker-trigger", ring: { offset: 2 } },
+  ],
   J3Multiselect: [
     { part: "The multiple selection trigger", selector: ".j3-multiselect-trigger", ring: { offset: 2 } },
   ],

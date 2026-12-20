@@ -76,6 +76,8 @@ ordered by topic.
 | D-070 | color.v5.typing-pill | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
 | D-071 | color.v5.latest-count | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
 | D-072 | color.v5.media-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-073 | color.v5.data-rule | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49) |
+| D-074 | color.v5.toggle-rest | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A49) |
 | D-075 | color.v5.tool-frame | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A72) |
 
 ### Typography and density
@@ -1583,6 +1585,22 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 **Decision.** `color.v5.media-scrim` = `rgb(0 0 0 / 55%)`: the scrim over the last J3MessageBubble media tile showing "+N". It is not the modal backdrop (65 %, D-055). The "+N" text uses `color.v5.heading` `#f4eeee` instead of v1.38's `#fff` (rules 162/163: no pure-white mass), a permanent allowed difference (A43.4). Source: `design/docs-site-v1.38.html:2743`. Census row 106 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
+
+## D-073 color.v5.data-rule
+
+**Decision.** `color.v5.data-rule` = ramp step `wine-300` (`#241414`), the quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as `.j3-time-filter-wrap` at `design/docs-site-v1.38.html:4616`). Its own role, separate from `color.v5.track` (progress/slider/skeleton rail) at the same hex, so each can change independently.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Analyst A45 established `color.v5.data-rule` for quiet `#241414` 1 px rules inside data displays, finance and viewers, and Analyst A49 widened it to picker popup separators including `.j3-time-filter-wrap`. Rejected: borrowing `color.v5.track` for borders or changing `#241414` to hairline (`#1a1010`), divider (`#2a1a1a`) or line (`#482b2b`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49).
+
+## D-074 color.v5.toggle-rest
+
+**Decision.** `color.v5.toggle-rest` = ramp step `wine-100` (`#0d0707`), the resting fill of an unchosen toggle chip (`J3TimePicker` circular 32 px day chips first; `design/docs-site-v1.38.html:4651`, `SPEC-5.0-final-v2.md:758`). Its own role, separate from `color.v5.hover` (pointer lift) and `color.v5.strip` (header strips) at the same hex, so each can change independently. Label text `color.v5.text` (`#e99499`) on it is `8.72:1` (>= 4.5:1, passes).
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Unchosen day chips rest on `#0d0707` rather than canvas black (`#000000`), and pointer hover must stay decoupled from resting toggle fills per Analyst A49. Rejected: reusing `color.v5.hover` or `color.v5.strip`.
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A49).
 
 ## D-075 color.v5.tool-frame
 
