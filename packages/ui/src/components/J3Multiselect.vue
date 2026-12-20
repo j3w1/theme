@@ -69,7 +69,7 @@ function clear() {
                Chip actions are siblings so no interactive element is nested in a button. -->
           <div class="j3-multiselect-frame" :class="{ 'j3-multiselect-filled': choices.length }">
             <button
-              ref="trigger" data-j3-framed-chips v-bind="attrs.control.value" :id="wiring.id" type="button" :disabled="disabled"
+              ref="trigger" v-bind="attrs.control.value" :id="wiring.id" type="button" :disabled="disabled"
               :class="['j3-select-trigger', 'j3-multiselect-trigger', { 'j3-select-trigger--ghost': !choices.length && variant === 'ghost' }]"
               :aria-label="(($attrs['aria-label'] as string) || label || 'Select') + ' ' + summary"
               :aria-labelledby="labelId && labelId + ' ' + wiring.id + '-value'"

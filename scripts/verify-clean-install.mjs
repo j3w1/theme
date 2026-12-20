@@ -70,7 +70,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
   J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
-  J3Multiselect: 25 * 1024, // measured 22607 B including J3Chip and the shared chooser
+  J3Multiselect: 25 * 1024, // measured 22599 B including J3Chip and the shared chooser
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
