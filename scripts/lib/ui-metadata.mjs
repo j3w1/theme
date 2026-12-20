@@ -29,6 +29,8 @@ import { currencyCoinMetadata, moneyMetadata } from "../../packages/ui/src/metad
 import { emptyStateMetadata, errorStateMetadata, waitStateMetadata } from "../../packages/ui/src/metadata/states.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
+// C6 components: metadata imports (C5/C6 coordinator).
+import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -212,6 +214,17 @@ const records = [
     keyboard: "The barcode label adds no tab stop. Put print, download or export controls in the surrounding view.",
     accessibility: "Renders a figure holding a print-resolution canvas with role img and an accessible name from label (else \"Barcode label <code>\" or \"Carton mark <code>\"). The white printed artefact uses D-064 color.v5.print-surface inside a 1 px v5 line outline at a 3 px offset, and prints at exact widthMm by heightMm while hiding the on-screen 11 px v5 rose metadata caption. Encodes real CODE128 bars with a zero-dependency auto-mode encoder (JsBarcode 3.12.3 MIT); label canvas typography keeps Arial and Microsoft YaHei per the carton-label font exception. Generic ASCII CODE128 validation accepts an optional pattern RegExp or anchored pattern string; invalid input or a dpi outside 1 to 1,200 draws nothing, emits error with the message, and announces it in a 12 px v5 danger figcaption with role alert. Exposed methods toBlob() (writes a PNG pHYs chunk, e.g. 300 dpi = 11,811 px/m, and returns null when no label is drawn) and toSVG() (self-contained SVG with mm dimensions, bars, text and cropped logo data URL) reject or throw J3BarcodeError (code invalid-dpi) on out-of-range dpi. logo accepts only local data (a data:image/... URL, an image Blob or File, or an ImageBitmap) and never fetches remote URLs. When src is set, renders an img.j3-print-label with alt from label (else \"Barcode\"). Selection follows the provider and defaults to on for content.",
   },
+  // C6 components (C5/C6 coordinator).
+  {
+    name: "J3DiffView", ...diffViewMetadata,
+    keyboard: "Scrolls inside J3ScrollArea: when lines overflow, the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Rows add no tab stops of their own.",
+    accessibility: "Renders unified or side-by-side Before and After diffs on v5 canvas in a 1 px v5 track frame with tabular 12 / 20 px mono rows (D-061 rem products). Each row shows its gutter line number in 11 px v5 muted separated by a 1 px v5 line border, a bold sign (+ for added, − for removed, ~ for changed, space for context) so state never relies on colour alone, and the line text (highlighting line.mark inside a mark element on v5 diff-word-add or v5 diff-word-remove with v5 heading text). Added rows use v5 diff-add fill and v5 green text, removed rows use v5 diff-remove fill and v5 diff-remove-text, and changed rows use v5 diff-change fill and v5 bright text. Split mode lays out Before and After sections in two columns separated by 12 px and collapses to one column at 540 px or narrower. Syntax highlighting is loaded lazily through @j3w1/ui/code when language is set (never bundling Shiki into the main entry); server renders and environments without the optional highlighter render plain text immediately with word marks preserved. The scrolling region is named by label (default \"Difference\"). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Terminal", ...terminalMetadata,
+    keyboard: "Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.",
+    accessibility: "Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default \"Terminal\"). Selection follows the provider and defaults to on for content.",
+  },
 ];
 
 const twinPath = (id) => `exports/ui/components/${id}.md`;
@@ -232,9 +245,24 @@ const tokensUsed = (css, name) => {
   return [...tokens].sort();
 };
 
+const readUiStylesheet = async (rel = "packages/ui/src/styles/index.css") => {
+  const text = await readText(rel);
+  const dir = rel.slice(0, rel.lastIndexOf("/") + 1);
+  const parts = [];
+  for (const line of text.split("\n")) {
+    const match = line.match(/^@import\s+["'](\.\/[^"']+)["'];\s*$/);
+    if (match) {
+      parts.push(await readUiStylesheet(`${dir}${match[1].slice(2)}`));
+    } else {
+      parts.push(line);
+    }
+  }
+  return parts.join("\n");
+};
+
 const loadComponents = async (manifest) => {
   const navigation = await readJson("packages/ui/src/metadata/navigation.json");
-  const css = postcss.parse(await readText("packages/ui/src/styles/index.css"));
+  const css = postcss.parse(await readUiStylesheet("packages/ui/src/styles/index.css"));
   const remaining = new Map(records.map((record) => [record.name.toLowerCase(), record]));
   if (remaining.size !== records.length) throw new Error("Duplicate UI metadata in navigation registry");
   const components = navigation.map(({ id, group, route }) => {

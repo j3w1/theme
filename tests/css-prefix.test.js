@@ -360,8 +360,20 @@ const collectLayers = (css) => {
   return layers;
 };
 
+const readExpandedUiStyles = async (rel = "packages/ui/src/styles/index.css") => {
+  const text = await readText(rel);
+  const dir = rel.slice(0, rel.lastIndexOf("/") + 1);
+  const out = [];
+  for (const line of text.split("\n")) {
+    const m = line.match(/^@import\s+["'](\.\/[^"']+)["'];\s*$/);
+    if (m) out.push(await readExpandedUiStyles(`${dir}${m[1].slice(2)}`));
+    else out.push(line);
+  }
+  return out.join("\n");
+};
+
 test("packages/ui/src/styles/index.css uses @layer j3.* in order, .j3- prefixes on every selector, inactive-window selection, and zero colour literals", async () => {
-  const css = await readText("packages/ui/src/styles/index.css");
+  const css = await readExpandedUiStyles("packages/ui/src/styles/index.css");
   assert.deepEqual(collectLayers(css), EXPECTED_LAYERS);
   assert.deepEqual(findPrefixViolations(css), []);
   assert.match(css, /var\(--selection-inactive\)/, "index.css must include inactive-window selection using --selection-inactive");
@@ -388,6 +400,16 @@ test(
     const stylesCss = await readText(distStylesPath);
     assert.deepEqual(collectLayers(stylesCss), EXPECTED_LAYERS);
     assert.deepEqual(findPrefixViolations(stylesCss), []);
+    // A60 byte-identity gate (runs unconditionally in hosted pack with REQUIRE_UI_DIST=1 after @j3w1/ui build):
+    // pre-split v5 baseline b087229d (117199 bytes).
+    const { createHash } = await import("node:crypto");
+    const stylesBytes = Buffer.from(stylesCss, "utf8");
+    assert.equal(stylesBytes.length, 117199, "dist/styles.css byte length must match pre-split v5 baseline b087229d (A60)");
+    assert.equal(
+      createHash("sha256").update(stylesBytes).digest("hex"),
+      "24149c7f88b0d32f8b8f319aa1a5db61022299af23e4e0bb36c1b5d1ae302201",
+      "dist/styles.css SHA-256 must match pre-split v5 baseline b087229d (A60)",
+    );
 
     const tokensCss = await readText(distTokensPath);
     assert.deepEqual(collectLayers(tokensCss), ["j3.tokens"]);

@@ -42,6 +42,9 @@ import J3WaitState from "./components/J3WaitState.vue";
 // C5 components: imports (C5 coordinator).
 import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
+// C6 components: imports (C5/C6 coordinator).
+import J3DiffView from "./components/J3DiffView.vue";
+import J3Terminal from "./components/J3Terminal.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -97,6 +100,20 @@ export type {
   J3BarcodeRenderResult,
   J3BarcodeSymbology,
 } from "./components/J3BarcodeLabel.vue";
+// C6 components: one export statement each, with its types (C5/C6 coordinator).
+export { J3DiffView };
+export type { J3DiffLine, J3DiffLineKind, J3DiffViewProps, J3DiffViewSlots } from "./components/J3DiffView.vue";
+export { J3Terminal };
+export type {
+  J3TerminalLevel,
+  J3TerminalLine,
+  J3TerminalLineObject,
+  J3TerminalPart,
+  J3TerminalPrompt,
+  J3TerminalProps,
+  J3TerminalSlots,
+  J3TerminalTone,
+} from "./components/J3Terminal.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -158,6 +175,9 @@ export const components: {
   readonly J3WaitState: typeof J3WaitState;
   // C5 components (C5 coordinator).
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
+  // C6 components (C5/C6 coordinator).
+  readonly J3DiffView: typeof J3DiffView;
+  readonly J3Terminal: typeof J3Terminal;
 } = {
   J3Button,
   J3Cluster,
@@ -198,6 +218,9 @@ export const components: {
   J3WaitState,
   // C5 components (C5 coordinator).
   J3BarcodeLabel,
+  // C6 components (C5/C6 coordinator).
+  J3DiffView,
+  J3Terminal,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -261,5 +284,8 @@ declare module "vue" {
     J3WaitState: typeof J3WaitState;
     // C5 components (C5 coordinator).
     J3BarcodeLabel: typeof J3BarcodeLabel;
+    // C6 components (C5/C6 coordinator).
+    J3DiffView: typeof J3DiffView;
+    J3Terminal: typeof J3Terminal;
   }
 }
