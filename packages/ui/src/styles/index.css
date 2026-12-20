@@ -29,6 +29,9 @@
     background-color: var(--color-surface-canvas);
     font-family: var(--mono);
     font-size: var(--v5-type-font-panel);
+    /* v1.38's body line height, 1.384615rem on its 13 px root kept as that product (A25): 18 px on its 13 px text at
+       the default text size, inherited by text that sets none. */
+    line-height: calc(1.384615rem * 0.8125);
     font-synthesis: none;
   }
 
@@ -57,9 +60,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
-  :where(:is(.j3-sidebar-nav)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-sidebar-nav)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-sidebar-nav)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-text, .j3-relative-time, .j3-sidebar-nav)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-text, .j3-relative-time, .j3-sidebar-nav)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-text, .j3-relative-time, .j3-sidebar-nav)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -101,8 +104,8 @@
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);
     /* The label line, 22 px at a 16 px root, fills the box inside its frame (24 px less two 1 px borders) and scales
-       with the text, as v1.38's 1.692308rem at its 13 px root does (A16). */
-    line-height: 1.375rem;
+       with the text, as v1.38's 1.692308rem at its 13 px root does: 1.692308rem * 0.8125 (D-061). */
+    line-height: 1.37500025rem;
     vertical-align: middle;
     text-decoration: none;
     cursor: pointer;
@@ -641,7 +644,7 @@
    all four sides, 8 px padding, square corners, no shadow, at least the trigger's width and at most 320 px less 6 px
    viewport margins. The popup primitive places it: a framed trigger shares its border with the panel and takes the
    control border while open; a frameless one opens 2 px clear. On a coarse pointer it is a bottom sheet over a dim
-   backdrop. The content scrolls inside its scroll area, never past the viewport. */
+   backdrop, and a press on the dim only closes it. The content scrolls inside its scroll area, never past the viewport. */
 @layer j3.components {
   .j3-popover { display: inline-flex; align-items: center; vertical-align: middle; }
   .j3-popover > .j3-popover-trigger { display: contents; }
@@ -695,6 +698,22 @@
   }
   /* The sheet dims the page like every dialog and drawer, with the v5 backdrop role (D-055). */
   .j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }
+  /* The browser lets presses pass through a popover's ::backdrop, so the dim also takes them on the sheet's scrim: a
+     transparent popover shown just under the panel that covers the viewport. It keeps taking presses while the sheet
+     fades out. */
+  .j3-popover > .j3-popover-panel > .j3-popover-scrim {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+  }
+  .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-popover-scrim,
+  .j3-popover > .j3-popover-panel > .j3-popover-scrim:not(:popover-open) { display: none; }
   /* It rises 2 px into place as it fades in, and leaves with a fade and a 4 px move away from its side; under reduced
      motion it appears and goes at once. */
   .j3-popover > .j3-popover-panel:popover-open { animation: j3-popover-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }
@@ -793,6 +812,58 @@
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 
+/* J3Text: one short line of text on the approved type roles (type.sizes). It sets no margin, and only its kind sets a
+   size: h1 to h4 are 22 / 18 / 15 / 13 px at 1.3 and bold, small is the 11 / 16 px caption, strong is bold, em italic,
+   code and pre the mono face (pre keeps its spaces); span, p, strong, em, code and pre take their size and line height
+   from where they sit. The normal tone is the rest body in v5 text rose, except that a normal heading takes v5
+   heading, the same ink as bright; violet is v5 violet, and the status tones colour any kind: ok v5 green, warn v5 gold, danger
+   v5 danger, info v5 sky, quiet v5 muted. These are v1.38's final cascade (A15), measured in Chromium at 1440 px in the
+   page's 13 / 18 px body; the text browser spec pins the measured values. Text sizes and line heights are rem (px / 16,
+   D-056). truncate is nowrap, hidden, ellipsis, min-width 0. */
+@layer j3.components {
+  .j3-text { margin: 0; color: var(--color-v5-text); }
+  .j3-text:is(h1, h2, h3, h4) { font-weight: 700; line-height: var(--v5-type-leading-heading); }
+  h1.j3-text { font-size: var(--v5-type-font-h1); }
+  h2.j3-text { font-size: var(--v5-type-font-h2); }
+  h3.j3-text { font-size: var(--v5-type-font-h3); }
+  h4.j3-text { font-size: var(--v5-type-font-h4); }
+  small.j3-text { font-size: var(--v5-type-font-caption); line-height: 1rem; }
+  strong.j3-text { font-weight: 700; }
+  em.j3-text { font-style: italic; }
+  .j3-text:is(code, pre) { font-family: var(--v5-type-mono); }
+  pre.j3-text { white-space: pre; }
+  .j3-text--normal:is(h1, h2, h3, h4) { color: var(--color-v5-heading); }
+  .j3-text--bright { color: var(--color-v5-heading); }
+  .j3-text--violet { color: var(--color-v5-violet); }
+  .j3-text--ok { color: var(--color-v5-green); }
+  .j3-text--warn { color: var(--color-v5-gold); }
+  .j3-text--danger { color: var(--color-v5-danger); }
+  .j3-text--info { color: var(--color-v5-sky); }
+  .j3-text--quiet { color: var(--color-v5-muted); }
+  .j3-text--truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+/* J3RelativeTime: an elapsed time in a <time> element, in a J3Tooltip that shows its short local time. v1.38's final
+   cascade (A15), measured in Chromium at 1440 px including the late pin block (line 800 of the pinned v1.38 docs page): the time is
+   v5 text rose at 12 / 18 px, weight 400, tabular figures, with a 1 px v5 time-rule line under it (D-059) (19 px tall
+   with the rule) and no padding; keyboard focus draws the 1 px solid v5 focus ring 2 px outside its edge, never after
+   a mouse press. The text browser spec pins the measured values. Its text size and line height are rem (12 / 16 and
+   18 / 16, D-056), written as J3Tooltip's 12 px is, since 12 px has no v5 type role. */
+@layer j3.components {
+  .j3-relative-time > .j3-relative-time-label {
+    padding: 0;
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-time-rule);
+    color: var(--color-v5-text);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    outline: 0;
+  }
+  .j3-relative-time > .j3-relative-time-label:focus:not(:focus-visible) { outline: 0; }
+  .j3-relative-time > .j3-relative-time-label:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+}
+
 /* J3SidebarNav (C2 row 11): v1.38's final computed cascade, measured in Chromium on the j3sidebarnav page (A15).
    A flat list (items) is a framed list: at least 168 px wide and as wide as its widest row, a 1 px v5 track frame on
    the canvas with 6 px above and below, 24 px rows of 12 px text indented 26 px. The current row is heading 700 on
@@ -818,7 +889,7 @@
     border-radius: 0;
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
   }
   .j3-sidebar-nav > .j3-sidebar-nav-item {
     display: flex;
@@ -835,8 +906,8 @@
     box-shadow: none;
     color: var(--color-v5-text);
     font: inherit;
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
     text-align: left;
     text-decoration: none;
     cursor: pointer;
@@ -878,8 +949,8 @@
     padding: var(--v5-size-space-8) 0 var(--v5-size-space-16);
     border: 0;
     background: none;
-    font-size: 0.75rem;
-    line-height: 1rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-sidebar-nav--groups .j3-sidebar-nav-group:not(.j3-sidebar-nav-group--nested) { padding: 0 0 var(--v5-size-space-4); }
   .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item) {
@@ -976,7 +1047,7 @@
     margin: var(--v5-size-space-16) 0 var(--v5-size-space-4);
     padding: 0 var(--v5-size-space-8) 0 var(--v5-size-space-24);
     color: var(--color-v5-subtle);
-    font: 700 0.625rem / 0.875rem var(--v5-type-mono);
+    font: 700 calc(0.769231rem * 0.8125) / calc(1.076923rem * 0.8125) var(--v5-type-mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }

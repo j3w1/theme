@@ -56,6 +56,10 @@ export const focusRings = {
   J3Field: [],
   J3Fieldset: [],
   // C2 components (C2 coordinator).
+  J3Text: [],
+  J3RelativeTime: [
+    { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
+  ],
   // J3SidebarNav: v1.38's final cascade (A15): a flat list's row (.j3-side > button) rings 2 px outside, as J3Button;
   // every row of a list of groups (.docnav button, a) rings 3 px inside (html body .docnav *:focus-visible).
   J3SidebarNav: [

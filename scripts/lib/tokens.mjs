@@ -157,7 +157,7 @@ export const toCss = (type, value) => {
   }
 };
 
-const trimNumber = (n) => String(Number(n.toFixed(5)));
+const trimNumber = (n) => String(Number(n.toFixed(10)));
 
 const quoteFamily = (family) => (/^[a-z-]+$/i.test(family) && ["monospace", "serif", "sans-serif", "system-ui", "ui-monospace"].includes(family) ? family : `"${family}"`);
 

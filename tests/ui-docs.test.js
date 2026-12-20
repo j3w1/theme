@@ -12,6 +12,7 @@ const names = [
   "J3Field", "J3Fieldset",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
+  "J3Text", "J3RelativeTime",
   "J3SidebarNav",
 ];
 const requiredTokens = {
@@ -33,6 +34,8 @@ const requiredTokens = {
   J3Tooltip: ["--color-v5-canvas", "--color-v5-control", "--color-v5-heading", "--v5-size-hair", "--v5-motion-motion-fast"], // C0 row 11
   J3Popover: ["--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--v5-size-hair", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C0 row 12
   // C2 components (C2 coordinator).
+  J3Text: ["--color-v5-text", "--color-v5-heading", "--color-v5-violet", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-muted", "--v5-type-font-h1", "--v5-type-font-h2", "--v5-type-font-h3", "--v5-type-font-h4", "--v5-type-font-caption", "--v5-type-leading-heading", "--v5-type-mono"], // C2 row 6
+  J3RelativeTime: ["--color-v5-text", "--color-v5-time-rule", "--color-v5-focus", "--v5-size-hair"], // C2 row 8
   J3SidebarNav: ["--v5-size-hair", "--color-v5-track", "--color-v5-canvas", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-hover", "--color-v5-subtle", "--color-v5-muted", "--color-v5-active", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono", "--v5-motion-motion-fast"], // C2 row 11
 };
 
@@ -98,6 +101,7 @@ test("the focus table covers every shipped component in it and only them", async
   ];
   const c2 = [
     // C2 components (C2 coordinator).
+    "J3Text", "J3RelativeTime",
     "J3SidebarNav",
   ];
   const listed = [...c0, ...c1, ...c2].sort();

@@ -241,11 +241,16 @@ it("keeps the open groups and the scroll position per history entry only under a
   keyless.unmount();
 });
 
-it("writes every J3SidebarNav text size and line height in rem (D-056, A16)", () => {
+it("writes every J3SidebarNav text size and line height as v1.38's rem times 0.8125 (D-061)", () => {
   const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
   const rules = [...css.matchAll(/\n {2,4}([^{}\n]*\.j3-sidebar-nav[^{}\n]*)\{([^}]*)\}/g)].map((match) => match[2]);
   expect(rules.length).toBeGreaterThan(10);
   const text = rules.flatMap((body) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThan(5);
-  for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
+  for (const declaration of text) {
+    expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
+    // A literal size is only ever v1.38's rem kept as the product, never rounded (D-061); the rest are type roles.
+    expect(declaration.replace(/calc\(\d+\.\d{6}rem \* 0\.8125\)/g, ""), declaration).not.toMatch(/\d(?:\.\d+)?rem/);
+  }
+  expect(text.filter((declaration) => declaration.includes("rem * 0.8125")).length).toBe(6);
 });
