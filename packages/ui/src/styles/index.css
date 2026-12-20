@@ -1218,16 +1218,17 @@
 /* J3ErrorState: Block error card (v1.38 html:815-816, 1148-1152, 1227, 2411-2412: v5 canvas fill, 1 px v5 line border,
    12 / 14 px padding, 12 px gap, 16 px danger warning icon with v5 accent 26.67% drop-shadow, 13 / 20 px bold heading
    title, 13 / 18 px rose message, primary Retry, tertiary Show/Hide details toggle with rotating triangle, black pre
-   details block with 1 px v5 track border at 12 / 18 px) and Inline one-line quiet alert (v1.38 html:2051-2054, 2073-2074,
-   5395: frameless flex row, 14 px danger warning icon, danger title, muted middot separator, heading tertiary Retry). */
+   details block with 1 px v5 track border at 12 / 18 px), centred both ways with 32 ch measure per Analyst A35 /
+   decision 287 (v1.38 html:4491 targeted .j3-error:not(.inline) while the demo rendered .j3-notice.error). Inline
+   one-line quiet alert (v1.38 html:2051-2054, 2073-2074, 5395: frameless flex row, 14 px danger warning icon, danger
+   title, muted middot separator, heading tertiary Retry) stays start-aligned. */
 @layer j3.components {
   .j3-error-state {
     box-sizing: border-box;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: var(--v5-size-space-12);
     min-width: 0;
     padding: var(--v5-size-space-12) 14px;
@@ -1239,18 +1240,22 @@
     font-size: var(--v5-type-font-panel);
     font-weight: var(--font-weight-regular);
     line-height: calc(1.384615rem * 0.8125);
+    text-align: center;
   }
 
   .j3-error-state .j3-error-state-top {
-    display: grid;
-    grid-template-columns: 18px minmax(0, 1fr) auto;
-    align-items: start;
-    gap: var(--v5-size-space-12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-8);
     min-width: 0;
+    max-width: 32ch;
+    text-align: center;
   }
 
   .j3-error-state .j3-error-state-top > .j3-error-state-icon {
-    margin-top: var(--v5-size-space-2);
+    margin-top: 0;
     color: var(--color-v5-danger);
     filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-v5-accent) 26.67%, transparent));
   }
@@ -1258,16 +1263,20 @@
   .j3-error-state .j3-error-state-copy {
     display: grid;
     min-width: 0;
+    max-width: 32ch;
     gap: var(--v5-size-space-4);
     align-content: start;
-    justify-items: start;
+    justify-items: center;
     color: var(--color-v5-text);
+    text-align: center;
     overflow-wrap: anywhere;
   }
 
   .j3-error-state .j3-error-state-copy > .j3-error-state-title {
     display: flex;
     align-items: center;
+    justify-content: center;
+    max-width: 32ch;
     color: var(--color-v5-heading);
     font-size: var(--v5-type-font-panel);
     font-weight: var(--font-weight-bold);
@@ -1281,6 +1290,7 @@
   .j3-error-state .j3-error-state-actions {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
     gap: var(--v5-size-space-8);
     margin-top: var(--v5-size-space-2);
@@ -1306,6 +1316,8 @@
   }
 
   .j3-error-state .j3-error-state-details {
+    box-sizing: border-box;
+    width: 100%;
     margin: 0;
     padding: var(--v5-size-space-8) var(--v5-size-space-10);
     border: var(--v5-size-hair) solid var(--color-v5-track);
@@ -1315,6 +1327,7 @@
     font-family: var(--v5-type-mono);
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.384615rem * 0.8125);
+    text-align: start;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -1323,7 +1336,7 @@
 
   .j3-error-state--inline {
     display: flex;
-    grid-template-columns: none;
+    flex-direction: row;
     align-items: center;
     justify-content: flex-start;
     flex-wrap: wrap;
@@ -1333,6 +1346,7 @@
     border: 0;
     background-color: transparent;
     color: var(--color-v5-danger);
+    text-align: start;
   }
 
   .j3-error-state--inline > * {

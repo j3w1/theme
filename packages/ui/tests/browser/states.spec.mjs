@@ -68,21 +68,29 @@ test("J3EmptyState Standard and Compact inline match v1.38 final computed cascad
   });
 });
 
-test("J3ErrorState Block and Inline match v1.38 computed styles and keyboard details toggle", verification({
+test("J3ErrorState Block (centred per A35 / decision 287) and Inline match computed styles and keyboard details toggle", verification({
   component: "j3errorstate", category: "keyboard",
   states: ["block", "details-open", "inline"], variants: ["block", "inline"],
-  note: "Chromium computed style and keyboard journey for J3ErrorState Block (12/14 px padding, 1 px line border, 16 px danger warning icon with drop shadow, bold 13/20 px heading title, primary Retry, tertiary Show/Hide details toggle, black pre block with 1 px track border) and Inline one-line (14 px warning icon, danger title, muted dot, heading tertiary Retry, no frame); inventory C3 row 35. No manual screen reader claim.",
+  note: "Chromium computed style and keyboard journey for J3ErrorState Block (Analyst A35 / decision 287: centred flex column with 32ch copy measure, 12/14 px padding, 1 px line border, 16 px danger warning icon with drop shadow, bold 13/20 px heading title, primary Retry, tertiary Show/Hide details toggle, black pre block with 1 px track border) and Inline one-line (14 px warning icon, danger title, muted dot, heading tertiary Retry, no frame); inventory C3 row 35. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const block = root.locator("#error-block");
   expect(await styleOf(block, [
-    "display", "padding-top", "padding-left", "gap", "background-color",
+    "display", "flex-direction", "align-items", "justify-content", "text-align",
+    "padding-top", "padding-left", "gap", "background-color",
     "border-top-width", "border-top-style", "border-top-color", "font-size", "line-height",
   ])).toEqual({
-    display: "grid", "padding-top": "12px", "padding-left": "14px", gap: "12px",
+    display: "flex", "flex-direction": "column", "align-items": "center",
+    "justify-content": "center", "text-align": "center",
+    "padding-top": "12px", "padding-left": "14px", gap: "12px",
     "background-color": V138.black, "border-top-width": "1px", "border-top-style": "solid",
     "border-top-color": V138.line, "font-size": "13px", "line-height": "18px",
   });
+  // Analyst A35 / decision 287 centring probe for non-inline J3ErrorState.
+  const errFrameBox = await boxOf(block);
+  const errTopBox = await boxOf(block.locator(".j3-error-state-top"));
+  expect(Math.abs((errFrameBox.left + errFrameBox.width / 2) - (errTopBox.left + errTopBox.width / 2))).toBeLessThanOrEqual(1);
+  expect(Math.abs((errFrameBox.top + errFrameBox.height / 2) - (errTopBox.top + errTopBox.height / 2))).toBeLessThanOrEqual(1);
   await expect(block.locator(".j3-error-state-title")).toHaveCSS("color", V138.heading);
   await expect(block.locator(".j3-error-state-title")).toHaveCSS("font-weight", "700");
   await expect(block.locator(".j3-error-state-title")).toHaveCSS("line-height", "20px");
