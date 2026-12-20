@@ -1,0 +1,195 @@
+import { createApp, defineComponent, h, provide, ref } from "vue";
+import UI, { J3Button, J3Dialog, J3Drawer, J3Provider, J3Text } from "../../src/index";
+
+const openStandard = ref(false);
+const openPersistent = ref(false);
+const openBusy = ref(false);
+const busySubmitting = ref(true);
+const openLong = ref(false);
+const openRightDrawer = ref(false);
+const openLeftDrawer = ref(false);
+const behindClicks = ref(0);
+
+const SpecimenBox = defineComponent({
+  setup(_, { slots }) {
+    provide("j3-specimen", true);
+    return () => h("div", { class: "specimen-box" }, slots.default?.());
+  },
+});
+
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "dialog-drawer-fixture";
+target.style.cssText = "padding: 24px; min-height: 200vh;";
+document.getElementById("app")?.setAttribute("hidden", "");
+
+createApp(() =>
+  h(J3Provider, null, () => [
+    // Inline specimens for every inventory state.
+    h(SpecimenBox, null, () => [
+      h(
+        J3Dialog,
+        { id: "specimen-dialog-standard", open: true, title: "Save draft?" },
+        {
+          default: () => "Review the draft before saving.",
+          footer: () => [
+            h(J3Button, null, () => "Cancel"),
+            h(J3Button, { variant: "primary" }, () => "Save"),
+          ],
+        },
+      ),
+      h(
+        J3Dialog,
+        { id: "specimen-dialog-busy", open: true, title: "Publishing release" },
+        {
+          default: () => "Uploading j3w1-ui-5.0.0.tgz.",
+          footer: () => [
+            h(J3Button, { disabled: true }, () => "Cancel"),
+            h(J3Button, { variant: "primary", loading: true }, () => "Publish"),
+          ],
+        },
+      ),
+      h(
+        J3Drawer,
+        { id: "specimen-drawer-right", open: true, side: "right", title: "Right" },
+        { default: () => h(J3Text, { kind: "small", text: "320 px" }) },
+      ),
+      h(
+        J3Drawer,
+        { id: "specimen-drawer-left", open: true, side: "left", title: "Left" },
+        { default: () => h(J3Text, { kind: "small", text: "320 px" }) },
+      ),
+    ]),
+
+    // Live triggers and a background target to verify dim presses never leak behind the modal (#190).
+    h("div", { style: "display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px;" }, [
+      h(J3Button, { id: "open-standard", onClick: () => { openStandard.value = true; } }, () => "Open dialog"),
+      h(J3Button, { id: "open-persistent", onClick: () => { openPersistent.value = true; } }, () => "Open persistent"),
+      h(J3Button, { id: "open-busy", onClick: () => { busySubmitting.value = true; openBusy.value = true; } }, () => "Open busy"),
+      h(J3Button, { id: "open-long", onClick: () => { openLong.value = true; } }, () => "Open long"),
+      h(J3Button, { id: "open-right-drawer", onClick: () => { openRightDrawer.value = true; } }, () => "Open right drawer"),
+      h(J3Button, { id: "open-left-drawer", onClick: () => { openLeftDrawer.value = true; } }, () => "Open left drawer"),
+      h(
+        "button",
+        {
+          id: "behind-target",
+          type: "button",
+          style: "position: fixed; top: 8px; left: 8px; width: 48px; height: 48px;",
+          onClick: () => { behindClicks.value += 1; },
+        },
+        () => `Behind:${behindClicks.value}`,
+      ),
+    ]),
+
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-standard",
+        open: openStandard.value,
+        title: "Publish release 5.0.0?",
+        "onUpdate:open": (v: boolean) => { openStandard.value = v; },
+      },
+      {
+        default: () => "Creates a release tarball and publishes its documentation.",
+        footer: ({ close }: { close: () => void }) => [
+          h(J3Button, { id: "std-cancel", onClick: close }, () => "Cancel"),
+          h(J3Button, { id: "std-confirm", variant: "primary", onClick: close }, () => "Publish"),
+        ],
+      },
+    ),
+
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-persistent",
+        open: openPersistent.value,
+        persistent: true,
+        title: "Unsaved changes",
+        "onUpdate:open": (v: boolean) => { openPersistent.value = v; },
+      },
+      {
+        default: () => "Choose Discard or Keep editing.",
+        footer: ({ close }: { close: () => void }) => [
+          h(J3Button, { id: "persist-close", onClick: close }, () => "Keep editing"),
+        ],
+      },
+    ),
+
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-busy",
+        open: openBusy.value,
+        title: "Publishing release",
+        "onUpdate:open": (v: boolean) => { openBusy.value = v; },
+      },
+      {
+        default: () => "Uploading j3w1-ui-5.0.0.tgz.",
+        footer: () => [
+          h(J3Button, { id: "busy-cancel", disabled: busySubmitting.value, onClick: () => { openBusy.value = false; } }, () => "Cancel"),
+          h(
+            J3Button,
+            {
+              id: "busy-publish",
+              variant: "primary",
+              loading: busySubmitting.value,
+              onClick: () => { busySubmitting.value = !busySubmitting.value; },
+            },
+            () => "Publish",
+          ),
+        ],
+      },
+    ),
+
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-long",
+        open: openLong.value,
+        title: "Review dispatches",
+        "onUpdate:open": (v: boolean) => { openLong.value = v; },
+      },
+      {
+        default: () => Array.from({ length: 40 }, (_, i) => h("p", { style: "margin: 0 0 8px" }, `Dispatch batch ${i + 1}`)),
+        footer: ({ close }: { close: () => void }) => [
+          h(J3Button, { onClick: close }, () => "Close"),
+        ],
+      },
+    ),
+
+    h(
+      J3Drawer,
+      {
+        id: "live-drawer-right",
+        open: openRightDrawer.value,
+        side: "right",
+        title: "Filters",
+        "onUpdate:open": (v: boolean) => { openRightDrawer.value = v; },
+      },
+      {
+        default: () => "Right drawer / phone bottom sheet content.",
+        footer: ({ close }: { close: () => void }) => [
+          h(J3Button, { variant: "tertiary", onClick: close }, () => "Reset"),
+          h(J3Button, { variant: "primary", onClick: close }, () => "Apply"),
+        ],
+      },
+    ),
+
+    h(
+      J3Drawer,
+      {
+        id: "live-drawer-left",
+        open: openLeftDrawer.value,
+        side: "left",
+        title: "Browse docs",
+        "onUpdate:open": (v: boolean) => { openLeftDrawer.value = v; },
+      },
+      {
+        default: () => Array.from({ length: 20 }, (_, i) => h("p", { style: "margin: 0 0 8px" }, `Doc section ${i + 1}`)),
+      },
+    ),
+  ]),
+).use(UI).mount(target);
+
+(window as unknown as { __setBusySubmitting?: (v: boolean) => void }).__setBusySubmitting = (v: boolean) => {
+  busySubmitting.value = v;
+};

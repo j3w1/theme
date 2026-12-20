@@ -81,6 +81,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
   J3CommandPalette: 20 * 1024, // measured 17721 B (+10 % = 19494 B, next KiB; includes J3ScrollArea, J3Button, J3Icon, J3Kbd)
   J3Tabs: 16 * 1024, // measured 14068 B (+10 % = 15475 B, next KiB; composes J3ScrollArea and J3Icon)
+  J3Dialog: 18 * 1024, // measured 16446 B (+10 % = 18091 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
+  J3Drawer: 19 * 1024, // measured 16784 B (+10 % = 18463 B, next KiB; built on J3Dialog)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -541,6 +543,15 @@ export default defineConfig({
       <J3PageHeader title="Shipments" :count="8" :level="2"><template #leading><J3Icon name="incoming" /></template></J3PageHeader>
       <J3CommandPalette :open="false" title="Commands" :items="[{ label: 'Open tokens', group: 'Foundations', icon: 'arrow', details: 'Foundations › Tokens', shortcut: ['↵'] }]" @update:open="(open: boolean) => open" @select="(item) => item" />
       <J3Tabs label="Views" model-value="Overview" :items="['Overview', { label: 'Review', icon: 'forms', count: 3, disabled: true }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item" />
+      <J3Dialog :open="false" title="Publish release 5.0.0?" width="sm" :persistent="false" :busy="false" :fullscreen-mobile="false" @update:open="(open: boolean) => open">
+        <template #header-actions="{ close }"><J3Button variant="tertiary" @click="close">Skip</J3Button></template>
+        <p>Creates a release.</p>
+        <template #footer="{ close }"><J3Button @click="close">Cancel</J3Button><J3Button variant="primary" @click="close">Publish</J3Button></template>
+      </J3Dialog>
+      <J3Drawer :open="false" title="Browse docs" side="left" width="sm" :persistent="false" :busy="false" @update:open="(open: boolean) => open">
+        <p>Navigation links</p>
+        <template #footer="{ close }"><J3Button variant="tertiary" @click="close">Reset</J3Button></template>
+      </J3Drawer>
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -639,6 +650,8 @@ import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
 import type { J3CommandPaletteItem, J3CommandPaletteOption, J3CommandPaletteProps } from "@j3w1/ui";
 import type { J3TabsItem, J3TabsOption, J3TabsProps } from "@j3w1/ui";
+import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
+import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -786,6 +799,16 @@ export const tabsItem: J3TabsItem = tabsOption;
 export const tabsProps: J3TabsProps = { label: "Settings", items: ["Overview", tabsItem], modelValue: "gen", disabled: false, selectable: false };
 // @ts-expect-error J3Tabs disabled is a boolean.
 export const badTabsDisabled: J3TabsProps = { disabled: "yes" };
+export const dialogWidth: J3DialogWidth = "md";
+export const dialogProps: J3DialogProps = { open: false, title: "Publish release?", width: dialogWidth, persistent: false, busy: false, fullscreenMobile: true, selectable: true };
+// @ts-expect-error J3Dialog width is a closed list.
+export const badDialogWidth: J3DialogProps = { width: "xl" };
+export const drawerSide: J3DrawerSide = "left";
+export const drawerProps: J3DrawerProps = { open: false, title: "Browse docs", side: drawerSide, width: "sm", persistent: false, busy: false, selectable: true };
+// @ts-expect-error J3Drawer side is left or right only.
+export const badDrawerSide: J3DrawerProps = { side: "top" };
+export type DialogMethodsCheck = J3DialogMethods;
+export type DrawerMethodsCheck = J3DrawerMethods;
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";

@@ -41,6 +41,8 @@ import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
 import J3CommandPalette from "./components/J3CommandPalette.vue";
 import J3Tabs from "./components/J3Tabs.vue";
+import J3Dialog from "./components/J3Dialog.vue";
+import J3Drawer from "./components/J3Drawer.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -105,6 +107,10 @@ export type {
 } from "./components/J3CommandPalette.vue";
 export { J3Tabs };
 export type { J3TabsEvents, J3TabsItem, J3TabsOption, J3TabsProps, J3TabsSlots } from "./components/J3Tabs.vue";
+export { J3Dialog };
+export type { J3DialogEvents, J3DialogMethods, J3DialogProps, J3DialogSlots, J3DialogWidth } from "./components/J3Dialog.vue";
+export { J3Drawer };
+export type { J3DrawerEvents, J3DrawerMethods, J3DrawerProps, J3DrawerSide, J3DrawerSlots } from "./components/J3Drawer.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -222,6 +228,8 @@ export const components: {
   readonly J3PageHeader: typeof J3PageHeader;
   readonly J3CommandPalette: typeof J3CommandPalette;
   readonly J3Tabs: typeof J3Tabs;
+  readonly J3Dialog: typeof J3Dialog;
+  readonly J3Drawer: typeof J3Drawer;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -281,6 +289,8 @@ export const components: {
   J3PageHeader,
   J3CommandPalette,
   J3Tabs,
+  J3Dialog,
+  J3Drawer,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -365,6 +375,8 @@ declare module "vue" {
     J3PageHeader: typeof J3PageHeader;
     J3CommandPalette: typeof J3CommandPalette;
     J3Tabs: typeof J3Tabs;
+    J3Dialog: typeof J3Dialog;
+    J3Drawer: typeof J3Drawer;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;

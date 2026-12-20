@@ -1,0 +1,117 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Dialog
+
+Theme 5.0.0-alpha.0 · Overlays > Dialogs
+
+[Documentation](https://j3w1.github.io/theme/components/j3dialog/)
+
+Pause a workflow for one decision. Keep short corrections next to the field that needs attention.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Dialog } from "@j3w1/ui";
+
+const visible = ref(false);
+</script>
+
+<template>
+  <J3Button @click="visible = true">Open dialog</J3Button>
+  <J3Dialog v-model:open="visible" title="Publish release 5.0.0?">
+    Creates a release with the reviewed j3w1-ui-5.0.0.tgz package and publishes its documentation.
+    <template #footer>
+      <J3Button @click="visible = false">Cancel</J3Button>
+      <J3Button variant="primary" @click="visible = false">Publish</J3Button>
+    </template>
+  </J3Dialog>
+</template>
+```
+
+## Usage
+
+Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.
+
+### Do and don't
+
+- Do: Keep dialogs focused on one decision (400 px default) with verb-specific confirm buttons.
+- Don't: Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions.
+
+### On phones
+
+Forms use the full viewport with a scrolling body and persistent action footer.
+
+## States
+
+- Standard (400 px)
+- Submitting (busy)
+
+## Keyboard
+
+While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open or the exposed open() method. Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to [data-initial], else the first enabled footer button or input, else the first focusable control. Tab and Shift+Tab cycle within the dialog without leaving it. Escape and backdrop presses close the dialog unless persistent or busy (via the busy prop or any descendant aria-busy="true" action); the header Close button closes unless busy. Closing restores background scroll and returns focus to the element that was focused before opening.
+
+## Accessibility
+
+Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055, never color.surface.backdrop) and square corners with no shadow. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The 40 px header shows the bold 13 / 18 px (D-061 rem products) v5 heading title, optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Footer actions align to the end with an 8 px gap; busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The close button (when open): J3Button's ring.
+- The body scroll area viewport, when the content scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `fullscreenMobile` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header-actions` | `scope: { close: () => void }` |
+| `footer` | `scope: { close: () => void }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
+## Tokens
+
+- `--color-v5-backdrop`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-text`
+- `--color-v5-title-line`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-8`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- [Scrollbars](https://j3w1.github.io/theme/scrollbar/)
+
+## Change note
+
+A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.

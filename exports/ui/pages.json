@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 53,
+    "shippedComponents": 55,
     "pages": 41,
     "total": 194
   },
@@ -1081,9 +1081,9 @@
         "scrollbar"
       ],
       "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3dialog/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3dialog.md"
     },
     {
       "id": "j3diffview",
@@ -1347,9 +1347,9 @@
         "j3shortcutsdialog"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3drawer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3drawer.md"
     },
     {
       "id": "j3editorsearch",

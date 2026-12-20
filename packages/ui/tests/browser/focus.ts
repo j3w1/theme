@@ -21,6 +21,7 @@ import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
+import { J3Dialog, J3Drawer } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -42,8 +43,20 @@ const paletteItems = Array.from({ length: 24 }, (_, index) => ({
   details: `Action ${index + 1}`,
 }));
 const paletteOpen = ref(false);
-(window as unknown as { __setFocusPaletteOpen?: (value: boolean) => void }).__setFocusPaletteOpen = (value) => {
+const dialogOpen = ref(false);
+const drawerOpen = ref(false);
+(window as unknown as {
+  __setFocusPaletteOpen?: (value: boolean) => void;
+  __setFocusDialogOpen?: (value: boolean) => void;
+  __setFocusDrawerOpen?: (value: boolean) => void;
+}).__setFocusPaletteOpen = (value) => {
   paletteOpen.value = value;
+};
+(window as unknown as { __setFocusDialogOpen?: (value: boolean) => void }).__setFocusDialogOpen = (value) => {
+  dialogOpen.value = value;
+};
+(window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
+  drawerOpen.value = value;
 };
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
@@ -104,6 +117,16 @@ createApp(() => [
     "onUpdate:open": (value: boolean) => { paletteOpen.value = value; },
   })),
   box("J3Tabs", h(J3Tabs, { label: "Views", modelValue: "Overview", items: ["Overview", { label: "Review", disabled: true }, "Logs"] })),
+  box("J3Dialog", h(J3Dialog, {
+    open: dialogOpen.value,
+    title: "Release notes",
+    "onUpdate:open": (value: boolean) => { dialogOpen.value = value; },
+  }, () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Dialog line ${index + 1}`)))),
+  box("J3Drawer", h(J3Drawer, {
+    open: drawerOpen.value,
+    title: "Details",
+    "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
+  }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),

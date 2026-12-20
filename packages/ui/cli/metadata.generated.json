@@ -66,8 +66,18 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Dialog",
+      "id": "j3dialog",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3DiffView",
       "id": "j3diffview",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Drawer",
+      "id": "j3drawer",
       "import": "@j3w1/ui"
     },
     {
@@ -320,7 +330,7 @@
     {
       "tag": "dialog",
       "type": null,
-      "kit": null
+      "kit": "J3Dialog"
     },
     {
       "tag": "progress",
@@ -1295,6 +1305,19 @@
     "j3-currency-coin-mark--quote",
     "j3-currency-coin-mark--sgd",
     "j3-currency-coin-mark--usd",
+    "j3-dialog",
+    "j3-dialog--fullscreen-mobile",
+    "j3-dialog--inline",
+    "j3-dialog--lg",
+    "j3-dialog--md",
+    "j3-dialog-body",
+    "j3-dialog-body--underflow",
+    "j3-dialog-close",
+    "j3-dialog-content",
+    "j3-dialog-footer",
+    "j3-dialog-header",
+    "j3-dialog-header-actions",
+    "j3-dialog-title",
     "j3-diff-line",
     "j3-diff-line--add",
     "j3-diff-line--change",
@@ -1309,6 +1332,8 @@
     "j3-diff-word",
     "j3-diff-word--add",
     "j3-diff-word--remove",
+    "j3-drawer",
+    "j3-drawer--start",
     "j3-empty-state",
     "j3-empty-state--card",
     "j3-empty-state--inline",
