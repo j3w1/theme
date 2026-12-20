@@ -21,6 +21,8 @@ import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
 import J3Checkbox, { type J3CheckboxProps } from "./components/J3Checkbox.vue";
 import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
+import J3RadioGroup, { type J3RadioGroupOrientation, type J3RadioGroupProps } from "./components/J3RadioGroup.vue";
+import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps } from "./components/J3Segmented.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -34,6 +36,9 @@ import J3Progress from "./components/J3Progress.vue";
 import J3RouteProgress from "./components/J3RouteProgress.vue";
 import J3Money from "./components/J3Money.vue";
 import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
+import J3EmptyState from "./components/J3EmptyState.vue";
+import J3ErrorState from "./components/J3ErrorState.vue";
+import J3WaitState from "./components/J3WaitState.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -41,6 +46,9 @@ export { J3Field, type J3FieldControl, type J3FieldProps };
 export { J3Fieldset, type J3FieldsetProps };
 export { J3Checkbox, type J3CheckboxProps };
 export { J3Switch, type J3SwitchProps };
+export { J3RadioGroup, type J3RadioGroupOrientation, type J3RadioGroupProps };
+export type { J3ChoiceItem, J3ChoiceOption, J3ChoiceValue } from "./primitives/options";
+export { J3Segmented, type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -66,6 +74,12 @@ export { J3_PRIVACY_KEY } from "./primitives/money";
 export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
 export { J3CurrencyCoin };
 export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
+export { J3EmptyState };
+export type { J3EmptyStateProps } from "./components/J3EmptyState.vue";
+export { J3ErrorState };
+export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
+export { J3WaitState };
+export type { J3WaitStateProps } from "./components/J3WaitState.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -107,6 +121,8 @@ export const components: {
   readonly J3Fieldset: typeof J3Fieldset;
   readonly J3Checkbox: typeof J3Checkbox;
   readonly J3Switch: typeof J3Switch;
+  readonly J3RadioGroup: typeof J3RadioGroup;
+  readonly J3Segmented: typeof J3Segmented;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -120,6 +136,9 @@ export const components: {
   readonly J3RouteProgress: typeof J3RouteProgress;
   readonly J3Money: typeof J3Money;
   readonly J3CurrencyCoin: typeof J3CurrencyCoin;
+  readonly J3EmptyState: typeof J3EmptyState;
+  readonly J3ErrorState: typeof J3ErrorState;
+  readonly J3WaitState: typeof J3WaitState;
 } = {
   J3Button,
   J3Cluster,
@@ -140,6 +159,8 @@ export const components: {
   J3Fieldset,
   J3Checkbox,
   J3Switch,
+  J3RadioGroup,
+  J3Segmented,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -153,6 +174,9 @@ export const components: {
   J3RouteProgress,
   J3Money,
   J3CurrencyCoin,
+  J3EmptyState,
+  J3ErrorState,
+  J3WaitState,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -196,6 +220,8 @@ declare module "vue" {
     J3Fieldset: typeof J3Fieldset;
     J3Checkbox: typeof J3Checkbox;
     J3Switch: typeof J3Switch;
+    J3RadioGroup: typeof J3RadioGroup;
+    J3Segmented: typeof J3Segmented;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
@@ -209,5 +235,8 @@ declare module "vue" {
     J3RouteProgress: typeof J3RouteProgress;
     J3Money: typeof J3Money;
     J3CurrencyCoin: typeof J3CurrencyCoin;
+    J3EmptyState: typeof J3EmptyState;
+    J3ErrorState: typeof J3ErrorState;
+    J3WaitState: typeof J3WaitState;
   }
 }

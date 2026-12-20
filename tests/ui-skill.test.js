@@ -73,6 +73,7 @@ test("skill regeneration repairs only its own two directories", async (t) => {
 
 test("the real pack command rejects a package missing the UI skill", async (t) => {
   const root = await fixture(t, ["package.json", "pnpm-workspace.yaml", "packages/ui/package.json",
+    "packages/ui/LICENSE.md", "packages/ui/THIRD-PARTY-NOTICES.md",
     "scripts/pack-ui.mjs", "scripts/lib/fs.mjs", "scripts/tooling/npm.mjs"]);
   const pack = () => spawnSync(process.execPath, ["scripts/pack-ui.mjs"], { cwd: root, encoding: "utf8" });
   await cp(join(repoRoot, skill), join(root, skill));
