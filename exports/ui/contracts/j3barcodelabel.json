@@ -4,7 +4,7 @@
     "name": "@j3w1/ui",
     "version": "5.0.0-alpha.0"
   },
-  "version": "4.0.0",
+  "version": "5.0.0-alpha.0",
   "component": {
     "id": "j3barcodelabel",
     "name": "J3BarcodeLabel",
@@ -127,6 +127,7 @@
       "--print-h",
       "--print-w",
       "--v5-size-hair",
+      "--v5-size-space-12",
       "--v5-size-space-4",
       "--v5-size-space-8",
       "--v5-type-font-caption",

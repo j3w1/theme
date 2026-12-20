@@ -428,6 +428,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       textAlign: "center",
       textBaseline: "middle",
       fontKerning: "auto",
+      save: vi.fn(),
+      restore: vi.fn(),
       fillRect: vi.fn(),
       beginPath: vi.fn(),
       moveTo: vi.fn(),
@@ -439,6 +441,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       drawImage: vi.fn(),
       measureText: (t: string) => ({
         width: t.length * 4,
+        actualBoundingBoxLeft: 0,
+        actualBoundingBoxRight: t.length * 4,
         actualBoundingBoxAscent: 8,
         actualBoundingBoxDescent: 2,
         alphabeticBaseline: 0,
@@ -463,6 +467,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       textAlign: "center",
       textBaseline: "middle",
       fontKerning: "auto",
+      save: vi.fn(),
+      restore: vi.fn(),
       fillRect: vi.fn(),
       beginPath: vi.fn(),
       moveTo: vi.fn(),
@@ -476,6 +482,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) }),
       measureText: (t: string) => ({
         width: t.length * 4,
+        actualBoundingBoxLeft: 0,
+        actualBoundingBoxRight: t.length * 4,
         actualBoundingBoxAscent: 8,
         actualBoundingBoxDescent: 2,
         alphabeticBaseline: 0,
@@ -537,6 +545,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       textAlign: "center",
       textBaseline: "middle",
       fontKerning: "auto",
+      save: vi.fn(),
+      restore: vi.fn(),
       fillRect: vi.fn(),
       beginPath: vi.fn(),
       moveTo: vi.fn(),
@@ -548,6 +558,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       drawImage: vi.fn(),
       measureText: (t: string) => ({
         width: t.length * 4,
+        actualBoundingBoxLeft: 0,
+        actualBoundingBoxRight: t.length * 4,
         actualBoundingBoxAscent: 8,
         actualBoundingBoxDescent: 2,
         alphabeticBaseline: 0,
@@ -558,37 +570,47 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       cb(new Blob([MINIMAL_PNG_BYTES], { type: "image/png" }));
     });
 
-    const wrapper = mount(J3BarcodeLabel, {
-      props: {
-        kind: "barcode",
-        code: "NP00012345A",
-        name: "Taza",
-        dpi: 300,
-      },
+    const prevFonts = Object.getOwnPropertyDescriptor(document, "fonts");
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: { ready: new Promise<void>(() => {}) },
     });
-    const vm = wrapper.vm as unknown as { render: () => Promise<void>; toBlob: () => Promise<Blob | null> };
-    // Before the first completed render, canvas has default 300x150 dims; toBlob must return null.
-    expect(await vm.toBlob()).toBeNull();
+    try {
+      const wrapper = mount(J3BarcodeLabel, {
+        props: {
+          kind: "barcode",
+          code: "NP00012345A",
+          name: "Taza",
+          dpi: 300,
+        },
+      });
+      const vm = wrapper.vm as unknown as { render: () => Promise<void>; toBlob: () => Promise<Blob | null> };
+      // Before the first completed render (e.g. while document.fonts.ready is pending), canvas has default 300x150 dims; toBlob must return null.
+      expect(await vm.toBlob()).toBeNull();
 
-    await vm.render();
-    const blob300 = await vm.toBlob();
-    expect(blob300).not.toBeNull();
-    const chunks300 = readPngChunks(new Uint8Array(await blob300!.arrayBuffer()));
-    expect(new DataView(chunks300[1]!.data.buffer, chunks300[1]!.data.byteOffset, 9).getUint32(0)).toBe(11811);
+      await vm.render();
+      const blob300 = await vm.toBlob();
+      expect(blob300).not.toBeNull();
+      const chunks300 = readPngChunks(new Uint8Array(await blob300!.arrayBuffer()));
+      expect(new DataView(chunks300[1]!.data.buffer, chunks300[1]!.data.byteOffset, 9).getUint32(0)).toBe(11811);
 
-    // Update dpi prop without awaiting the re-render yet: exported PNG still matches the completed 300 dpi canvas.
-    await wrapper.setProps({ dpi: 600 });
-    const blobBeforeRerender = await vm.toBlob();
-    expect(blobBeforeRerender).not.toBeNull();
-    const chunksBefore = readPngChunks(new Uint8Array(await blobBeforeRerender!.arrayBuffer()));
-    expect(new DataView(chunksBefore[1]!.data.buffer, chunksBefore[1]!.data.byteOffset, 9).getUint32(0)).toBe(11811);
+      // Update dpi prop without awaiting the re-render yet: exported PNG still matches the completed 300 dpi canvas.
+      await wrapper.setProps({ dpi: 600 });
+      const blobBeforeRerender = await vm.toBlob();
+      expect(blobBeforeRerender).not.toBeNull();
+      const chunksBefore = readPngChunks(new Uint8Array(await blobBeforeRerender!.arrayBuffer()));
+      expect(new DataView(chunksBefore[1]!.data.buffer, chunksBefore[1]!.data.byteOffset, 9).getUint32(0)).toBe(11811);
 
-    // Once the 600 dpi render completes, exported PNG is tagged at 600 dpi (23,622 px/m).
-    await vm.render();
-    const blob600 = await vm.toBlob();
-    expect(blob600).not.toBeNull();
-    const chunks600 = readPngChunks(new Uint8Array(await blob600!.arrayBuffer()));
-    expect(new DataView(chunks600[1]!.data.buffer, chunks600[1]!.data.byteOffset, 9).getUint32(0)).toBe(23622);
-    wrapper.unmount();
+      // Once the 600 dpi render completes, exported PNG is tagged at 600 dpi (23,622 px/m).
+      await vm.render();
+      const blob600 = await vm.toBlob();
+      expect(blob600).not.toBeNull();
+      const chunks600 = readPngChunks(new Uint8Array(await blob600!.arrayBuffer()));
+      expect(new DataView(chunks600[1]!.data.buffer, chunks600[1]!.data.byteOffset, 9).getUint32(0)).toBe(23622);
+      wrapper.unmount();
+    } finally {
+      if (prevFonts) Object.defineProperty(document, "fonts", prevFonts);
+      else delete (document as unknown as Record<string, unknown>).fonts;
+    }
   });
 });

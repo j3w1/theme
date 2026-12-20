@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3BarcodeLabel
 
-Theme 4.0.0 · Documents and media > Media
+Theme 5.0.0-alpha.0 · Documents and media > Media
 
 [Documentation](https://j3w1.github.io/theme/components/j3barcodelabel/)
 
@@ -88,6 +88,7 @@ Import from `@j3w1/ui`.
 - `--print-h`
 - `--print-w`
 - `--v5-size-hair`
+- `--v5-size-space-12`
 - `--v5-size-space-4`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
