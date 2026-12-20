@@ -63,4 +63,7 @@
 @import "./components/j3code.css";
 @import "./components/j3diffview.css";
 @import "./components/j3terminal.css";
+@import "./components/j3logviewer.css";
+@import "./components/j3jsonviewer.css";
+@import "./components/j3diagnostics.css";
 @import "./components/j3exampleframe.css";
