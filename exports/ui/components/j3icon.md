@@ -65,4 +65,4 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3PlatformMark
+- [J3PlatformMark](https://j3w1.github.io/theme/components/j3platformmark/)

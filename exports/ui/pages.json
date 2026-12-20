@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 37,
+    "shippedComponents": 40,
     "pages": 41,
     "total": 194
   },
@@ -2492,9 +2492,9 @@
         "j3panel"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3page/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3page.md"
     },
     {
       "id": "j3pageactions",
@@ -2541,9 +2541,9 @@
         "j3panel"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pageheader/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pageheader.md"
     },
     {
       "id": "j3pager",
@@ -2641,9 +2641,9 @@
         "j3icon"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3platformmark/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3platformmark.md"
     },
     {
       "id": "j3pnlcalendar",

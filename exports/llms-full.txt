@@ -90,8 +90,8 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Page
-- J3PageHeader
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
 - J3Panel
 
 # @j3w1/ui 5.0.0-alpha.0 — J3ScrollArea
@@ -182,8 +182,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
-- J3Page
-- J3PageHeader
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Stack
 
@@ -474,7 +474,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3PlatformMark
+- [J3PlatformMark](https://j3w1.github.io/theme/components/j3platformmark/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Kbd
 
@@ -2114,6 +2114,187 @@ Import from `@j3w1/ui`.
 - J3Prose
 - [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
 
+# @j3w1/ui 5.0.0-alpha.0 — J3Page
+
+Theme 5.0.0-alpha.0 · Layout > Page
+
+[Documentation](https://j3w1.github.io/theme/components/j3page/)
+
+Frame a complete view with a single primary title.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3Page, J3Status } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Page title="Batch review" description="5 orders awaiting sign-off">
+    <template #actions>
+      <J3Button>Export</J3Button>
+    </template>
+    <J3Status state="review" label="Review in progress" />
+    <template #footer>
+      <J3Button variant="primary">Sign off</J3Button>
+    </template>
+  </J3Page>
+</template>
+```
+
+## Usage
+
+Use one main landmark per document. In a small embed, place the page in its own review frame or use J3Panel.
+
+### On phones
+
+Use a single reading column and reserve the bottom safe area for navigation.
+
+## States
+
+- The component has one state; the examples above show it.
+
+## Keyboard
+
+The page adds no tab stop. Its header, content and footer keep their own keyboard behavior and source order. With height set, the scroll area's viewport becomes one tab stop once its content scrolls.
+
+## Accessibility
+
+Renders a main landmark, so use one page per document; to show a page inside another page, pass role="region" with a name, or use a panel. A title, or an actions slot, draws a J3PageHeader with the page's one level 1 heading, the description under it and any count as a J3Badge beside it; the header slot replaces that header. v1.38 values: a one-column grid with 16 px padding and a 16 px gap between header, content and footer (v5.size.space-lg); text 13 px on 18 px at the 16 px default, in rem so it follows the reader's text size, in v5 text; long words wrap anywhere instead of widening the page. The footer slot is a row ending at the right edge, 8 px between items, with a 1 px v5 line above and 8 px padding over it. height (a positive number of pixels, or a CSS length as a string) fixes the content's height and scrolls it in a J3ScrollArea named by the title; 0 or an empty string leaves it unset, as in v1.38. The scroll viewport is a tab stop named only by the title, so a page with a height needs a title; with a custom header slot, pass the title too: it names the scroll region while the slot draws the visible heading. An aria-label or aria-labelledby on the page names the main landmark, not the viewport. It has no scrollKey, so it keeps no scroll position. compact is accepted as in v1.38 and changes nothing on a page. On touch the column may shrink to the page width. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Its scroll area's viewport, when height is set and the content scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `height` | `number \| string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header` | — |
+| `actions` | — |
+| `footer` | — |
+
+## Tokens
+
+- `--color-v5-line`
+- `--color-v5-text`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-lg`
+- `--v5-type-font-panel`
+
+## Related
+
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- J3Panel
+
+# @j3w1/ui 5.0.0-alpha.0 — J3PageHeader
+
+Theme 5.0.0-alpha.0 · Layout > Page
+
+[Documentation](https://j3w1.github.io/theme/components/j3pageheader/)
+
+Align a title, count and action without adding a panel.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3PageHeader } from "@j3w1/ui";
+</script>
+
+<template>
+  <section>
+    <J3PageHeader title="Shipments" description="8 in transit" :level="2">
+      <template #actions>
+        <J3Button>Refresh</J3Button>
+      </template>
+    </J3PageHeader>
+    <p>Carton 4471 cleared customs.</p>
+  </section>
+</template>
+```
+
+## Usage
+
+Choose the heading level from the surrounding document. Keep actions short so the row can wrap.
+
+### On phones
+
+Actions wrap below the title so the heading stays readable.
+
+## States
+
+- The component has one state; the examples above show it.
+
+## Keyboard
+
+The header adds no tab stop. The leading slot, the title and the actions keep their own keyboard behavior in source order.
+
+## Accessibility
+
+A header element with the title as a heading, level 1 by default; choose the level from the surrounding document, 1 to 6 as a number or its numeric string, "1" to "6" (any other value falls back to 1). v1.38 styles levels 1 to 4; levels 5 and 6 keep the browser's heading look and inherit the row's colour and line height. Inside a page, section or article it is not a landmark; placed directly in the document body the browser exposes it as a banner. The default slot replaces the title text inside the heading; the description is a small line under it. count renders a default quiet J3Badge between the title and the actions (16 px tall with 0 4 px padding, a 1 px v5 line frame on v5 canvas, 11 / 14 px v5 muted text, centred on the row with 8 px gaps, non-selectable chrome), formatting finite numbers in the provider locale; 0 renders and undefined, null or an empty string draw none. v1.38 values: a wrapping row at least 28 px tall (the compact row height) with 8 px gaps; the title in v5 heading, bold, line height 1.3, 22, 18, 15 or 13 px for levels 1 to 4; the description 11 px on 16 px; the actions at the row's end, 11.5 px at 1.5, wrapping below the title on a narrow row. Text sizes are in rem, so they follow the reader's text size (13 px on 18 px at the 16 px default). A level 2 title takes the row's free width and the header adds 8 px below it, over the title line: one device pixel across the header's full width at its bottom edge, in v5 title-line (a 1 px bar scaled from the bottom at 1.25, 1.5, 1.75, 2 and 3 dppx), decorative only. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+| `leading` | — |
+
+## Tokens
+
+- `--color-v5-heading`
+- `--color-v5-text`
+- `--color-v5-title-line`
+- `--density-row-height`
+- `--font-weight-bold`
+- `--v5-size-gap`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-h1`
+- `--v5-type-font-h2`
+- `--v5-type-font-h3`
+- `--v5-type-font-h4`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-heading`
+- `--v5-type-leading-ui`
+
+## Related
+
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- J3Panel
+
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
 Theme 5.0.0-alpha.0 · Data display > Labels and status
@@ -3389,6 +3570,96 @@ Import from `@j3w1/ui`.
 
 - [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
 - [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3PlatformMark
+
+Theme 5.0.0-alpha.0 · Text and content > Icons and marks
+
+[Documentation](https://j3w1.github.io/theme/components/j3platformmark/)
+
+Identify the source platform while keeping its approved brand colour.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Chip, J3Cluster, J3PlatformMark, registerMarks } from "@j3w1/ui";
+
+registerMarks({
+  north: {
+    svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
+    color: "#ffa2a7",
+  },
+});
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Chip><J3PlatformMark platform="north" /> north</J3Chip>
+    <J3Chip><J3PlatformMark platform="aliwangwang" /> AliWangwang</J3Chip>
+    <J3Chip><J3PlatformMark platform="telegram" /> Telegram</J3Chip>
+    <J3Chip><J3PlatformMark platform="wechat" :brand="false" /> WeChat mono</J3Chip>
+    <J3Chip><J3PlatformMark platform="github" :brand="false" /> GitHub</J3Chip>
+  </J3Cluster>
+</template>
+```
+
+## Usage
+
+Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.
+
+### On phones
+
+The mark scales with its surrounding control and keeps the accessible name.
+
+## States
+
+- The component has one state; the examples above show it.
+
+## Keyboard
+
+The platform mark adds no tab stop.
+
+## Accessibility
+
+Identifies a source platform or payment brand while preserving its approved brand colour. Pair the mark with a visible text name when several platforms share one list. Renders a 16 px square inline-grid (customisable via size) with isolation isolate, role img, and aria-label set to the non-empty caller aria-label or the platform/name prop (or aria-hidden true when unnamed and no caller aria-label or aria-labelledby is supplied). App-registered marks added via registerMarks({ name: { svg, color } }) validate complete well-formed SVG markup, inject the SVG namespace on the root element when absent, and render as centred contain CSS masks isolated from surrounding text tone; aliwangwang is pre-registered in color.v5.aliwangwang. Built-in brand marks render inline SVG with SSR-safe gradient and mask IDs scoped by mark key and useId(); when multiple independent Vue apps render the same mark into one document, configure a distinct app.config.idPrefix per app root. With brand true (default), built-in and registered marks render in their real brand colours; with brand false, marks switch to currentColor (monochrome variants where provided) while black-and-white marks (tiktok, apple, x, github, ios, apple-pay) stay white and j3w1 retains its active-red dots. Unknown or missing marks fall back to J3Icon grid. Artwork provenance, versions, licences and the Android CC BY 3.0 attribution are recorded in docs/brand-sources.md and packages/ui/README.md. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `platform` | `string` | No | — |
+| `name` | `string` | No | — |
+| `size` | `number` | No | `16` |
+| `brand` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-1688-brand`
+- `--color-v5-active`
+- `--color-v5-aliwangwang`
+- `--color-v5-facebook`
+- `--color-v5-instagram`
+- `--color-v5-jd`
+- `--color-v5-pinduoduo`
+- `--color-v5-taobao`
+- `--color-v5-telegram`
+- `--color-v5-wechat`
+- `--color-v5-whatsapp`
+- `--color-v5-xiaohongshu`
+- `--v5-size-space-16`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Icon](https://j3w1.github.io/theme/components/j3icon/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3BarcodeLabel
 

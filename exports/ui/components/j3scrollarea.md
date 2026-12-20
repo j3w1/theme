@@ -86,5 +86,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
-- J3Page
-- J3PageHeader
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)

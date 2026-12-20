@@ -26,6 +26,8 @@ import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3Segme
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
+import J3Page from "./components/J3Page.vue";
+import J3PageHeader from "./components/J3PageHeader.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -40,6 +42,8 @@ import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
 // C5 components: imports (C5 coordinator).
+import J3PlatformMark from "./components/J3PlatformMark.vue";
+import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
 import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
 // C6 components: imports (C5/C6 coordinator).
@@ -60,6 +64,10 @@ export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
 export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
+export { J3Page };
+export type { J3PageProps } from "./components/J3Page.vue";
+export { J3PageHeader };
+export type { J3PageHeaderLevel, J3PageHeaderProps } from "./components/J3PageHeader.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -87,6 +95,8 @@ export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from 
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
+export { J3PlatformMark, registerMarks };
+export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
 export { J3BarcodeLabel, J3BarcodeError };
 export type {
   J3BarcodeErrorCode,
@@ -160,6 +170,8 @@ export const components: {
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
+  readonly J3Page: typeof J3Page;
+  readonly J3PageHeader: typeof J3PageHeader;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -174,6 +186,7 @@ export const components: {
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
   // C5 components (C5 coordinator).
+  readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
   // C6 components (C5/C6 coordinator).
   readonly J3DiffView: typeof J3DiffView;
@@ -203,6 +216,8 @@ export const components: {
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
+  J3Page,
+  J3PageHeader,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -217,6 +232,7 @@ export const components: {
   J3ErrorState,
   J3WaitState,
   // C5 components (C5 coordinator).
+  J3PlatformMark,
   J3BarcodeLabel,
   // C6 components (C5/C6 coordinator).
   J3DiffView,
@@ -224,6 +240,8 @@ export const components: {
 };
 
 export function install(app: App, options?: J3Config): void {
+  ensureBrandRenderer((app as App & { _context?: object })._context);
+  installAppMarksStore(app);
   app.directive?.("j3-selectable", vJ3Selectable);
   app.directive?.("j3-scroll", vJ3Scroll);
   if (options) {
@@ -269,6 +287,8 @@ declare module "vue" {
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
+    J3Page: typeof J3Page;
+    J3PageHeader: typeof J3PageHeader;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
@@ -283,6 +303,7 @@ declare module "vue" {
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
     // C5 components (C5 coordinator).
+    J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
     // C6 components (C5/C6 coordinator).
     J3DiffView: typeof J3DiffView;
