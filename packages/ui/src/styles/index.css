@@ -1079,6 +1079,16 @@
     /* One flexible column, the last: the others fit their content on one line. */
     :scope.j3-prose :is(th, td):not(:last-child) { width: 1px; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
     :scope.j3-prose :is(th, td):last-child { min-width: 10ch; }
+    /* v1.38 mobile.css:213. Let the sticky first column share the available width on touch. */
+    @media (pointer: coarse) {
+      :scope.j3-prose .j3-prose-table :is(th, td):first-child:not(:last-child) {
+        width: auto;
+        min-width: min(12ch, 38vw);
+        max-width: min(28ch, 40vw);
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+    }
     :scope.j3-prose tr { position: relative; }
     :scope.j3-prose thead > tr:first-child > th:not(:first-child) { position: relative; }
     :scope.j3-prose :is(th, td):first-child { position: sticky; inset-inline-start: 0; z-index: 1; background-color: var(--_j3-prose-canvas); }

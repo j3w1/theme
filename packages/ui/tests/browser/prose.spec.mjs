@@ -488,6 +488,24 @@ test("J3Prose scales underlines and column separators by DPR while row lines sta
   }
 });
 
+test.describe("J3Prose phone table", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
+  test("J3Prose distributes columns around the sticky first column on touch", verification({
+    component: "j3prose", category: "reflow",
+    states: ["standard"], variants: ["markdown", "touch"],
+    note: "Chromium at 412 CSS px with a coarse pointer. The first column wraps within the v1.38 mobile.css bounds and the second starts 193.25 px into the 362 px usage table.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    // Use the same 362px content width as the v1.38 touch usage frame, not the harness body.
+    await root.locator("#sample-box").evaluate(el => { el.style.width = "362px"; });
+    const table = root.locator("#sample table");
+    const first = table.locator("th").first();
+    await expect(first).toHaveCSS("white-space", "normal");
+    await expect(first).toHaveCSS("overflow-wrap", "break-word");
+    expect((await box(first)).width).toBe(193.25);
+  });
+});
+
 test("J3Prose wide tables scroll sideways in a named scroll area whose viewport is one tab stop", verification({
   component: "j3prose", category: "keyboard",
   states: ["standard"], variants: ["table"],
