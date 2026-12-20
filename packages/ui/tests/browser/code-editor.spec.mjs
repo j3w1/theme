@@ -82,13 +82,26 @@ test("J3CodeEditor matches v1.38 computed styles for Editable, Read-only, active
   await expect(editable.locator(".j3-code-editor-row--info .j3-code-editor-code-text")).toHaveCSS("text-decoration-style", "dotted");
   await expect(editable.locator(".j3-code-editor-indent").first()).toHaveCSS("color", V138.line);
 
-  // Scale 0.8 (Analyst A80): painted rows stay at least 20 px and textarea line-height aligns the caret to 20 px (no vertical drift).
+  // Scale 0.8 (Analyst A80): painted rows stay at least 20 px and textarea line-height aligns the caret to 20 px (no vertical drift),
+  // including wrapped multi-line rows where painted overlay and textarea share 20 px visual line boxes (a3.4).
   await page.evaluate(() => { document.documentElement.style.fontSize = "80%"; });
   expect(await styleOf(textarea, ["line-height"])).toEqual({ "line-height": "20px" });
   expect(await styleOf(editable.locator(".j3-code-editor-row").first(), ["min-height", "height"])).toEqual({
     "min-height": "20px",
     height: "20px",
   });
+  const wrapped = root.locator("#ce-wrapped");
+  const wrappedPaint = wrapped.locator(".j3-code-editor-paint");
+  const wrappedInput = wrapped.locator("textarea.j3-code-editor-input");
+  expect(await styleOf(wrappedPaint, ["line-height"])).toEqual({ "line-height": "20px" });
+  expect(await styleOf(wrappedInput, ["line-height"])).toEqual({ "line-height": "20px" });
+  const wrappedHeights = await wrapped.evaluate((el) => {
+    const paintRow = el.querySelector(".j3-code-editor-row").getBoundingClientRect().height;
+    const ta = el.querySelector("textarea.j3-code-editor-input");
+    return { paintRow: Math.round(paintRow), taLineHeight: getComputedStyle(ta).lineHeight };
+  });
+  expect(wrappedHeights.paintRow).toBeGreaterThanOrEqual(40);
+  expect(wrappedHeights.taLineHeight).toBe("20px");
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 
   // Focusing the textarea turns the editor frame active red with no outline.
@@ -168,13 +181,29 @@ test("J3EditorSearch matches v1.38 computed styles for Matches found, Replace op
   });
   expect(rtlOverlap).toEqual({ closeLeftOfToggle: true, closeWidth: 32 });
 
-  // Zero matches state shows bold danger "No results" and active-red border on the Find box.
+  // Zero matches state shows bold danger "No results", active-red border on the Find box at rest,
+  // and a distinct focus-visible ring when tabbed into (a3.5).
   const zero = root.locator("#es-zero");
   const zeroCount = zero.locator(".j3-editor-search-count");
   await expect(zeroCount).toHaveText("No results");
   await expect(zeroCount).toHaveCSS("color", V138.danger);
   await expect(zeroCount).toHaveCSS("font-weight", "700");
-  await expect(zero.locator(".j3-text-field-box").first()).toHaveCSS("border-top-color", V138.active);
+  const zeroBox = zero.locator(".j3-text-field-box").first();
+  await expect(zeroBox).toHaveCSS("border-top-color", V138.active);
+  await expect(zeroBox).toHaveCSS("outline-style", "none");
+  const zeroToggle = zero.locator("button.j3-editor-search-toggle");
+  await zeroToggle.scrollIntoViewIfNeeded();
+  await zeroToggle.focus();
+  await page.keyboard.press("Tab");
+  await expect(zero.locator("input").first()).toBeFocused();
+  expect(await styleOf(zeroBox, ["outline-style", "outline-width", "outline-color", "outline-offset"])).toEqual({
+    "outline-style": "solid",
+    "outline-width": "1px",
+    "outline-color": V138.active,
+    "outline-offset": "2px",
+  });
+  await page.evaluate(() => (document.activeElement)?.blur?.());
+  await expect(zeroBox).toHaveCSS("outline-style", "none");
 });
 
 test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/Shift+Enter navigation and Escape dismissal", verification({
@@ -206,6 +235,12 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
   await expect(search.locator(".j3-editor-search-count")).toHaveText("1 of 2");
   await page.keyboard.press("Enter");
   await expect(search.locator(".j3-editor-search-count")).toHaveText("2 of 2");
+  await expect(textarea).toBeFocused();
+
+  // Shift+Enter inside Find jumps to the previous match and selects it in the textarea (a3.8).
+  await searchInput.focus();
+  await page.keyboard.press("Shift+Enter");
+  await expect(search.locator(".j3-editor-search-count")).toHaveText("1 of 2");
   await expect(textarea).toBeFocused();
 
   // Escape inside Find closes inline search and restores focus to the textarea.

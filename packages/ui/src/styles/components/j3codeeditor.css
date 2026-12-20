@@ -182,6 +182,10 @@
     color: var(--color-v5-text);
   }
 
+  .j3-code-editor.j3-code-editor--wrapped .j3-code-editor-paint {
+    line-height: max(20px, calc(1.538462rem * 0.8125));
+  }
+
   .j3-code-editor .j3-code-editor-code-text {
     color: var(--color-v5-syntax-plain);
   }

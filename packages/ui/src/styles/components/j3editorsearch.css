@@ -101,6 +101,11 @@
     border-color: var(--color-v5-active);
   }
 
+  .j3-editor-search.j3-editor-search--empty .j3-editor-search-row:first-child .j3-text-field-box:has(> .j3-text-field-input:focus-visible) {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
   .j3-editor-search .j3-editor-search-row > .j3-button:not(.j3-editor-search-close) {
     margin: 0;
   }

@@ -23,6 +23,7 @@ import {
   replaceEditorRange,
   sliceLeadingTokens,
 } from "../src/metadata/code-editor";
+import { compileEditorRegex, executeEditorRegex } from "../src/metadata/code-editor";
 
 afterEach(() => {
   setDiffHighlighter(null);
@@ -399,15 +400,35 @@ describe("J3CodeEditor", () => {
     expect(bigMatches).toHaveLength(10_005);
     expect(replaceAllEditorRanges(big, bigMatches, "b")).toBe("b".repeat(10_005));
 
-    // 4. Catastrophic-backtracking (ReDoS) regexes are rejected immediately without hanging.
+    // 4. Unicode case-insensitive literal search preserves exact UTF-16 offsets when lowercasing expands characters (a3.2).
+    const unicodeSource = "İx x";
+    const unicodeMatches = findEditorMatches(unicodeSource, "x", []);
+    expect(unicodeMatches).toEqual([[1, 1], [3, 1]]);
+    expect(replaceAllEditorRanges(unicodeSource, unicodeMatches, "Y")).toBe("İY Y");
+
+    // 5. Bounded Thompson NFA executes pathological ReDoS patterns in linear time without hanging, and enforces a hard step budget (a3.3).
     const evil = "a".repeat(35) + "!";
-    for (const bad of ["(a+)+$", "(a*)*b", "(a|aa)+$", "(\\w+)+$", "((a+))+b", "(a{1,5})+b", ".*.*.*!$", "(\\w+)\\1+"]) {
-      expect(isSafeEditorRegex(bad), bad).toBe(false);
-      expect(findEditorMatches(evil, bad, [".*"])).toEqual([]);
+    const startMs = performance.now();
+    for (const tricky of ["(a+)+$", "(a*)*b", "(a|aa)+$", "(\\w+)+$", "((a+))+b", "(a{1,5})+b", ".*.*.*b$", "([a-z]+)*$", "(\\w+|\\d+)+$"]) {
+      expect(findEditorMatches(evil, tricky, [".*"]), tricky).toEqual([]);
     }
+    expect(findEditorMatches(evil, ".*.*.*!$", [".*"])).toEqual([[0, 36]]);
+    // Classic optional-quantifier ReDoS pattern completes in linear time and finds the exact match.
+    expect(findEditorMatches("a".repeat(30), "(a?){30}a{30}", [".*"])).toEqual([[0, 30]]);
+    expect(performance.now() - startMs).toBeLessThan(200);
+    // Unsupported backreferences / lookarounds return [] safely.
+    for (const unsupported of ["(\\w+)\\1+", "(?=a)a", "(?!b)a", "(?<=a)b"]) {
+      expect(isSafeEditorRegex(unsupported), unsupported).toBe(false);
+      expect(findEditorMatches("aa ab", unsupported, [".*"])).toEqual([]);
+    }
+    // Hard work-step budget aborts cleanly when exceeded.
+    const budgeted = compileEditorRegex("a+", false, false)!;
+    expect(executeEditorRegex("b".repeat(500) + "aaa", budgeted, 50)).toEqual([]);
     for (const good of ["foo", "const\\s+\\w+", "a*", "\\b\\d{2,4}\\b", "(foo|bar)", "https?://\\S+"]) {
       expect(isSafeEditorRegex(good), good).toBe(true);
     }
+    expect(findEditorMatches("const x = 42; const y = 7;", "const\\s+\\w+", [".*"])).toEqual([[0, 7], [14, 7]]);
+    expect(findEditorMatches("foo bar baz", "(foo|baz)", [".*"])).toEqual([[0, 3], [8, 3]]);
   });
 
   it("highlights lazily via code-registry while preserving indent guides, skips plain languages, and clears stale tokens", async () => {
@@ -487,5 +508,30 @@ describe("J3CodeEditor", () => {
       const bundle = readFileSync(distIndex, "utf8");
       expect(bundle).not.toMatch(/shiki/i);
     }
+  });
+
+  it("enforces C5 and C6 CSS rules (zero literal colours, zero motion-reduce token vars, D-061 rem text sizes with only the A80 20 px floor)", () => {
+    const stylesIndex = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css");
+    const indexCss = readFileSync(stylesIndex, "utf8");
+    const start = indexCss.indexOf("/* C5 components (C5 coordinator):");
+    expect(start).toBeGreaterThan(-1);
+    const imports = [...indexCss.slice(start).matchAll(/@import\s+"([^"]+)";/g)].map((m) => m[1]);
+    expect(imports.length).toBeGreaterThanOrEqual(6);
+    const combined = imports
+      .map((rel) => readFileSync(path.resolve(path.dirname(stylesIndex), rel), "utf8"))
+      .join("\n")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+
+    expect(combined).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+    for (const match of combined.matchAll(/:where\(\.j3-provider\[data-j3-motion="reduce"\]\)[^{]*\{([^}]*)\}/g)) {
+      expect(match[1]).not.toContain("var(--");
+    }
+    const textProps = [...combined.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map((m) => `${m[1]}: ${m[2].trim()}`);
+    const pxEntries = textProps.filter((entry) => /\dpx/.test(entry));
+    // Analyst A80 allows exactly the two 20 px minimum line-height floors on J3CodeEditor (textarea + wrapped paint).
+    expect(pxEntries).toEqual([
+      "line-height: max(20px, calc(1.538462rem * 0.8125))",
+      "line-height: max(20px, calc(1.538462rem * 0.8125))",
+    ]);
   });
 });

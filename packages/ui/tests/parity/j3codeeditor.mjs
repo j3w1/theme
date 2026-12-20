@@ -76,7 +76,7 @@ export default {
       id: "a50-2-code-editor-syntax-pixels",
       kind: "named",
       ruling: "Analyst A50.2 + A50.3: syntax-coloured glyph pixels inside .j3-code-editor-paint wait for C6-01 (#296) to land @j3w1/ui/code Shiki registration",
-      cause: "Syntax-coloured glyph pixels inside .j3-code-editor-paint wait for C6-01 (#296) to land @j3w1/ui/code Shiki registration; values, rects, gutter, and frames match (17 toolbar icon captures are tracked separately under a78-code-editor-toolbar-button-label).",
+      cause: "Syntax-coloured glyph pixels inside .j3-code-editor-paint wait for C6-01 (#296) to land @j3w1/ui/code Shiki registration; values, rects, gutter, and frames match (16 toolbar icon captures in hosted run 50656259371 are tracked separately under a78-code-editor-toolbar-button-label).",
       removalTrigger: 296,
       scope: { states: ["editable", "readonly"] },
       count: 200,
