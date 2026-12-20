@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -1064,4 +1064,709 @@ test("scripts/ci/select.mjs classifies site versions library, CLI, and tests as 
   });
   assert.deepEqual(result.ports, [], "versioned site core paths must not widen to port shards");
   assert.equal(result.windows, false);
+});
+
+async function collectFileBytes(rootDir, { excludeTopLevel = new Set() } = {}) {
+  const files = new Map();
+  async function walk(dir, prefix) {
+    for (const entry of (await fs.readdir(dir, { withFileTypes: true })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      if (!prefix && excludeTopLevel.has(entry.name)) continue;
+      const full = path.join(dir, entry.name);
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isSymbolicLink()) throw new Error(`Unexpected symlink in tree: ${full}`);
+      if (entry.isDirectory()) await walk(full, rel);
+      else if (entry.isFile()) files.set(rel, await fs.readFile(full));
+    }
+  }
+  await walk(rootDir, "");
+  return files;
+}
+
+function runInlineNoticeScript(html, search, defaultHref) {
+  const doc = parse(html);
+  let scriptSource = "";
+  walkMarkup(doc, (node) => {
+    if (node.tagName === "script" && node.childNodes?.length) {
+      scriptSource = node.childNodes.map((child) => child.value ?? "").join("");
+    }
+  });
+  assert.ok(scriptSource.trim().length > 0, "expected inline script in missing-page notice HTML");
+  const detail = { textContent: "", hidden: true };
+  const recommended = {
+    href: defaultHref,
+    textContent: "Open version home",
+    setAttribute(name, value) {
+      if (name === "href") this.href = value;
+    },
+  };
+  vm.runInNewContext(scriptSource, {
+    URLSearchParams,
+    window: { location: { search } },
+    document: {
+      getElementById(id) {
+        if (id === "missing-detail") return detail;
+        if (id === "missing-recommended") return recommended;
+        return null;
+      },
+    },
+  });
+  return { detail, recommended };
+}
+
+test("a6.2: interrupted publication leaving uncommitted generation or release directory recovers cleanly under lock", async (t) => {
+  const { assembleVersionedSite, switchCurrentVersion, readVersionsManifest } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-2-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const releasesDir = path.join(scratch, "releases");
+  await createSimulatedRelease(path.join(releasesDir, "5.0.0"), "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.0.0" }]);
+  await createSimulatedRelease(path.join(releasesDir, "5.1.0"), "5.1.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.1.0" }]);
+
+  const storeDir = path.join(scratch, "store");
+  await assembleVersionedSite({ releasesDir, outDir: storeDir, currentVersion: "5.0.0" });
+  const gen1Path = path.join(storeDir, "generations/gen-000001-5.0.0");
+  const gen1IndexBefore = await fs.readFile(path.join(gen1Path, "index.html"), "utf8");
+
+  // Simulate crash after renaming gen-000002-5.1.0 and releases/5.2.0 before committing .j3w1-versions-store.json
+  const partialGen = path.join(storeDir, "generations/gen-000002-5.1.0");
+  await fs.mkdir(partialGen, { recursive: true });
+  await fs.writeFile(path.join(partialGen, "partial.html"), "interrupted\n", "utf8");
+
+  const partialRel = path.join(storeDir, "releases/5.2.0");
+  await fs.mkdir(partialRel, { recursive: true });
+  await fs.writeFile(path.join(partialRel, "partial.html"), "interrupted-release\n", "utf8");
+
+  // Next switch must recover cleanly, prune uncommitted directories, preserve committed gen-000001-5.0.0, and switch to 5.1.0
+  const switched = await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.1.0" });
+  assert.equal(switched.current, "5.1.0");
+  assert.equal(await fs.readlink(path.join(storeDir, "current")), "generations/gen-000002-5.1.0");
+  assert.equal(await pathExists(path.join(storeDir, "generations/gen-000002-5.1.0/partial.html")), false);
+  assert.equal(await pathExists(partialRel), false);
+  assert.equal(await fs.readFile(path.join(gen1Path, "index.html"), "utf8"), gen1IndexBefore);
+  assert.deepEqual(await readVersionsManifest(storeDir), switched);
+
+  // Truly unmanaged entries (non-SemVer in releases/, non-gen name in generations/) must still fail closed without deletion
+  const unmanagedRel = path.join(storeDir, "releases/not-a-semver");
+  await fs.mkdir(unmanagedRel, { recursive: true });
+  await fs.writeFile(path.join(unmanagedRel, "keep.txt"), "keep\n", "utf8");
+  await assert.rejects(switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0" }), /Unmanaged/i);
+  assert.equal(await fs.readFile(path.join(unmanagedRel, "keep.txt"), "utf8"), "keep\n");
+});
+
+test("a6.3: ownership-safe directory-rename lock preserves live holder on timeout, recovers dead PID, and serializes concurrent processes", async (t) => {
+  const { assembleVersionedSite, switchCurrentVersion } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-3-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const releasesDir = path.join(scratch, "releases");
+  await createSimulatedRelease(path.join(releasesDir, "5.0.0"), "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.0.0" }]);
+  await createSimulatedRelease(path.join(releasesDir, "5.1.0"), "5.1.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.1.0" }]);
+
+  const storeDir = path.join(scratch, "store");
+  await assembleVersionedSite({ releasesDir, outDir: storeDir, currentVersion: "5.0.0" });
+
+  const lockDir = path.join(path.dirname(storeDir), `.${path.basename(storeDir)}.site-versions.lock`);
+
+  // 1. Live holder lock with ancient mtime: timeout must NEVER evict by age or unlink live holder's lock
+  const liveChild = spawn(process.execPath, ["-e", "process.stdin.resume()"], { stdio: ["pipe", "ignore", "ignore"] });
+  t.after(() => {
+    try {
+      liveChild.kill("SIGKILL");
+    } catch {}
+  });
+  const liveToken = "aabbccddeeff001122334455";
+  const liveOwnerPath = path.join(lockDir, `owner-${liveToken}.json`);
+  await fs.mkdir(lockDir, { mode: 0o755 });
+  const liveOwnerPayload = JSON.stringify({ schemaVersion: 1, pid: liveChild.pid, token: liveToken });
+  await fs.writeFile(liveOwnerPath, liveOwnerPayload, "utf8");
+  const ancient = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
+  await fs.utimes(liveOwnerPath, ancient, ancient);
+  await fs.utimes(lockDir, ancient, ancient);
+
+  await assert.rejects(
+    switchCurrentVersion({ outDir: storeDir, targetVersion: "5.1.0", lockTimeoutMs: 120 }),
+    /Timed out waiting for publication lock/i,
+  );
+  const lockStatAfterTimeout = await fs.lstat(lockDir);
+  assert.equal(lockStatAfterTimeout.isDirectory(), true, "timeout must never remove live holder lockDir");
+  assert.equal(await fs.readFile(liveOwnerPath, "utf8"), liveOwnerPayload, "timeout must never unlink live holder owner file");
+
+  // Clean up live child + live lock
+  await fs.unlink(liveOwnerPath);
+  await fs.rmdir(lockDir);
+  liveChild.kill("SIGKILL");
+
+  // 2. Dead-PID recovery: lock owned by an exited PID must be recovered cleanly
+  const exited = spawnSync(process.execPath, ["-e", ""], { encoding: "utf8" });
+  assert.equal(exited.status, 0);
+  assert.ok(Number.isInteger(exited.pid) && exited.pid > 0);
+  const deadToken = "11223344556677889900aabb";
+  const deadOwnerPath = path.join(lockDir, `owner-${deadToken}.json`);
+  await fs.mkdir(lockDir, { mode: 0o755 });
+  await fs.writeFile(deadOwnerPath, JSON.stringify({ schemaVersion: 1, pid: exited.pid, token: deadToken }), "utf8");
+
+  const recovered = await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.1.0", lockTimeoutMs: 2000 });
+  assert.equal(recovered.current, "5.1.0");
+  assert.equal(await pathExists(lockDir), false, "recovered lockDir must be removed after release");
+
+  // 3. Concurrent multi-process publishers stay serialized without corruption
+  const scriptPath = path.join(repoRoot, "scripts/site-versions.mjs");
+  const targets = ["5.0.0", "5.1.0", "5.0.0", "5.1.0"];
+  const results = await Promise.all(
+    targets.map(
+      (ver) =>
+        new Promise((resolve, reject) => {
+          const proc = spawn(process.execPath, [scriptPath, "--out", storeDir, "--switch", ver, "--json"], {
+            cwd: scratch,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+          let stdout = "";
+          let stderr = "";
+          proc.stdout.on("data", (d) => { stdout += d; });
+          proc.stderr.on("data", (d) => { stderr += d; });
+          proc.on("error", reject);
+          proc.on("close", (code) => resolve({ code, stdout, stderr, ver }));
+        }),
+    ),
+  );
+  for (const res of results) {
+    assert.equal(res.code, 0, `concurrent switch to ${res.ver} failed: ${res.stderr}`);
+    assert.equal(JSON.parse(res.stdout).current, res.ver);
+  }
+  const marker = JSON.parse(await fs.readFile(path.join(storeDir, ".j3w1-versions-store.json"), "utf8"));
+  assert.equal(marker.nextSeq, 1 + 1 + 1 + targets.length, "every concurrent switch must produce a distinct serialized generation");
+  assert.deepEqual(
+    (await fs.readdir(scratch)).filter((n) => n.endsWith(".lock") || n.includes(".lock-stage-")),
+    [],
+    "no lock or lock-stage dirs may remain",
+  );
+});
+
+test("a6.4: assembleVersionedSite stages snapshot before validating and digesting so mid-publish source mutation cannot corrupt store", async (t) => {
+  const { assembleVersionedSite, switchCurrentVersion } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-4-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const storeDir = path.join(scratch, "store");
+  const src500 = path.join(scratch, "src-5.0.0");
+  await createSimulatedRelease(src500, "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.0.0" }]);
+  await assembleVersionedSite({ releases: { "5.0.0": src500 }, outDir: storeDir, currentVersion: "5.0.0" });
+
+  const lockDir = path.join(path.dirname(storeDir), `.${path.basename(storeDir)}.site-versions.lock`);
+  const holdLock = async () => {
+    const token = "deadbeef0011223344556677";
+    const ownerPath = path.join(lockDir, `owner-${token}.json`);
+    await fs.mkdir(lockDir, { mode: 0o755 });
+    await fs.writeFile(ownerPath, JSON.stringify({ schemaVersion: 1, pid: process.pid, token }), "utf8");
+    return async () => {
+      await fs.unlink(ownerPath);
+      await fs.rmdir(lockDir).catch((err) => {
+        if (!err || typeof err !== "object" || !("code" in err) || (err.code !== "ENOENT" && err.code !== "ENOTEMPTY" && err.code !== "EEXIST")) {
+          throw err;
+        }
+      });
+    };
+  };
+
+  // Case 1: Mutate source content while publish waits for lock -> staged digest MUST match stored release bytes
+  const src510 = path.join(scratch, "src-5.1.0");
+  await createSimulatedRelease(src510, "5.1.0", [{ path: "/", outputHtml: "index.html", title: "Before Mutation" }]);
+  const releaseLock1 = await holdLock();
+  const pending510 = assembleVersionedSite({ releases: { "5.1.0": src510 }, outDir: storeDir, currentVersion: "5.1.0" });
+  await new Promise((r) => setTimeout(r, 80));
+  await writeRouteHtml(src510, "index.html", { title: "After Mutation", version: "5.1.0", routePath: "/" });
+  await releaseLock1();
+
+  const manifest510 = await pending510;
+  assert.equal(manifest510.current, "5.1.0");
+  assert.match(await fs.readFile(path.join(storeDir, "releases/5.1.0/index.html"), "utf8"), /After Mutation/);
+  assert.match(await fs.readFile(path.join(storeDir, "current/index.html"), "utf8"), /After Mutation/);
+  // Subsequent switch validates stored release digest against marker -> must succeed without integrity error
+  const switchedBack = await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0" });
+  assert.equal(switchedBack.current, "5.0.0");
+
+  // Case 2: Mutate source to inject off-mount URL while publish waits for lock -> MUST be rejected from staged snapshot
+  const src520 = path.join(scratch, "src-5.2.0");
+  await createSimulatedRelease(src520, "5.2.0", [{ path: "/", outputHtml: "index.html", title: "Clean 5.2.0" }]);
+  const releaseLock2 = await holdLock();
+  const pending520 = assembleVersionedSite({ releases: { "5.2.0": src520 }, outDir: storeDir, currentVersion: "5.2.0" });
+  await new Promise((r) => setTimeout(r, 80));
+  await writeRouteHtml(src520, "index.html", {
+    title: "Bad 5.2.0",
+    version: "5.2.0",
+    routePath: "/",
+    extraBody: '<a href="/other/off-mount/">Bad</a>',
+  });
+  await releaseLock2();
+
+  await assert.rejects(pending520, /mount mismatch/i);
+  assert.equal(await pathExists(path.join(storeDir, "releases/5.2.0")), false);
+});
+
+test("a6.5: readVersionsManifest reads current symlink coherently during concurrent switches without rejecting valid generations", async (t) => {
+  const { assembleVersionedSite, switchCurrentVersion, readVersionsManifest } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-5-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const releasesDir = path.join(scratch, "releases");
+  await createSimulatedRelease(path.join(releasesDir, "5.0.0"), "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.0.0" }]);
+  await createSimulatedRelease(path.join(releasesDir, "5.1.0"), "5.1.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.1.0" }]);
+
+  const storeDir = path.join(scratch, "store");
+  await assembleVersionedSite({ releasesDir, outDir: storeDir, currentVersion: "5.0.0" });
+
+  // Deterministic interleaving 1: switch occurs right after .j3w1-versions-store.json is read
+  const origReadFile = fs.readFile;
+  const origReadlink = fs.readlink;
+  t.after(() => {
+    fs.readFile = origReadFile;
+    fs.readlink = origReadlink;
+  });
+
+  const markerPath = path.join(storeDir, ".j3w1-versions-store.json");
+  let markerHookTriggered = false;
+  fs.readFile = async function wrappedReadFile(targetPath, ...rest) {
+    const content = await origReadFile.call(this, targetPath, ...rest);
+    if (!markerHookTriggered && path.resolve(String(targetPath)) === markerPath) {
+      markerHookTriggered = true;
+      await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.1.0" });
+    }
+    return content;
+  };
+  const manifestAfterMarkerRace = await readVersionsManifest(storeDir);
+  fs.readFile = origReadFile;
+  assert.equal(markerHookTriggered, true, "expected marker read barrier to trigger");
+  assert.ok(manifestAfterMarkerRace.current === "5.0.0" || manifestAfterMarkerRace.current === "5.1.0");
+
+  // Deterministic interleaving 2: switch occurs right after current symlink is read
+  const currentLinkPath = path.join(storeDir, "current");
+  let readlinkHookTriggered = false;
+  fs.readlink = async function wrappedReadlink(targetPath, ...rest) {
+    const target = await origReadlink.call(this, targetPath, ...rest);
+    if (!readlinkHookTriggered && path.resolve(String(targetPath)) === currentLinkPath) {
+      readlinkHookTriggered = true;
+      await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0" });
+    }
+    return target;
+  };
+  const manifestAfterLinkRace = await readVersionsManifest(currentLinkPath);
+  fs.readlink = origReadlink;
+  assert.equal(readlinkHookTriggered, true, "expected readlink barrier to trigger");
+  assert.equal(manifestAfterLinkRace.current, "5.1.0");
+
+  let keepReading = true;
+  let totalReads = 0;
+  const readErrors = [];
+  const currentLink = path.join(storeDir, "current");
+  const startReader = (target) =>
+    (async () => {
+      while (keepReading) {
+        try {
+          const manifest = await readVersionsManifest(target);
+          assert.ok(manifest.current === "5.0.0" || manifest.current === "5.1.0");
+          totalReads += 1;
+        } catch (err) {
+          readErrors.push(err);
+        }
+      }
+    })();
+
+  const readers = [startReader(storeDir), startReader(storeDir), startReader(currentLink), startReader(currentLink)];
+  for (let i = 0; i < 20; i += 1) {
+    await switchCurrentVersion({ outDir: storeDir, targetVersion: i % 2 === 0 ? "5.1.0" : "5.0.0" });
+  }
+  keepReading = false;
+  await Promise.all(readers);
+
+  assert.deepEqual(readErrors, [], "readVersionsManifest must never reject a valid generation during concurrent switches");
+  assert.ok(totalReads > 20, "expected concurrent readVersionsManifest completions");
+});
+
+test("a6.6: combined --switch/--current and --export validates export target upfront under a single lock so failing export never mutates current", async (t) => {
+  const { assembleVersionedSite, readVersionsManifest, switchCurrentVersion } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-6-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const scriptPath = path.join(repoRoot, "scripts/site-versions.mjs");
+  const releasesDir = path.join(scratch, "releases");
+  const storeDir = path.join(scratch, "store");
+  await createSimulatedRelease(path.join(releasesDir, "5.0.0"), "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.0.0" }]);
+  await createSimulatedRelease(path.join(releasesDir, "5.1.0"), "5.1.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.1.0" }]);
+
+  await assembleVersionedSite({ releasesDir, outDir: storeDir, currentVersion: "5.1.0" });
+  const linkBefore = await fs.readlink(path.join(storeDir, "current"));
+
+  const nonEmptyExport = path.join(scratch, "non-empty-export");
+  await fs.mkdir(nonEmptyExport, { recursive: true });
+  await fs.writeFile(path.join(nonEmptyExport, "keep.txt"), "keep-export\n", "utf8");
+
+  // CLI --switch + failing --export must NOT mutate current
+  const failSwitchExport = spawnSync(
+    process.execPath,
+    [scriptPath, "--out", storeDir, "--switch", "5.0.0", "--export", nonEmptyExport, "--json"],
+    { cwd: scratch, encoding: "utf8" },
+  );
+  assert.notEqual(failSwitchExport.status, 0);
+  assert.match(failSwitchExport.stderr, /non-empty/i);
+  assert.equal(await fs.readlink(path.join(storeDir, "current")), linkBefore, "failing --export must leave current symlink untouched");
+  assert.equal((await readVersionsManifest(storeDir)).current, "5.1.0");
+  assert.equal(await fs.readFile(path.join(nonEmptyExport, "keep.txt"), "utf8"), "keep-export\n");
+
+  // CLI --releases-dir + --current + failing --export must NOT mutate current
+  const failAssembleExport = spawnSync(
+    process.execPath,
+    [scriptPath, "--releases-dir", releasesDir, "--out", storeDir, "--current", "5.0.0", "--export", nonEmptyExport, "--json"],
+    { cwd: scratch, encoding: "utf8" },
+  );
+  assert.notEqual(failAssembleExport.status, 0);
+  assert.match(failAssembleExport.stderr, /non-empty/i);
+  assert.equal(await fs.readlink(path.join(storeDir, "current")), linkBefore, "failing assemble+--export must leave current untouched");
+
+  // JS API switchCurrentVersion with failing exportDir leaves current untouched, valid exportDir succeeds atomically
+  await assert.rejects(
+    switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0", exportDir: nonEmptyExport }),
+    /non-empty/i,
+  );
+  assert.equal(await fs.readlink(path.join(storeDir, "current")), linkBefore);
+
+  const okExport = path.join(scratch, "ok-export");
+  const okManifest = await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0", exportDir: okExport });
+  assert.equal(okManifest.current, "5.0.0");
+  assert.deepEqual(await readVersionsManifest(okExport), okManifest);
+  assert.deepEqual(await readVersionsManifest(storeDir), okManifest);
+});
+
+test("a6.7: disjointness check rejects <store>/..export and symlink aliases pointing into <store>", async (t) => {
+  const { assembleVersionedSite, exportVersionedSite } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-7-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const rel500 = path.join(scratch, "rel-5.0.0");
+  await createSimulatedRelease(rel500, "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.0.0" }]);
+  const storeDir = path.join(scratch, "store");
+  await assembleVersionedSite({ releases: { "5.0.0": rel500 }, outDir: storeDir, currentVersion: "5.0.0" });
+
+  // 1. <store>/..export must NOT bypass disjointness
+  const dotDotExport = path.join(storeDir, "..export");
+  await assert.rejects(
+    exportVersionedSite({ outDir: storeDir, exportDir: dotDotExport }),
+    /must not overlap/i,
+  );
+  assert.equal(await pathExists(dotDotExport), false);
+
+  // 2. Symlink pointing to <store> with nested child export target
+  const storeAlias = path.join(scratch, "store-alias");
+  await fs.symlink(storeDir, storeAlias);
+  await assert.rejects(
+    exportVersionedSite({ outDir: storeDir, exportDir: path.join(storeAlias, "nested-export") }),
+    /must not overlap/i,
+  );
+  assert.equal(await pathExists(path.join(storeDir, "nested-export")), false);
+
+  // 3. Dangling symlink pointing into a future child of <store>
+  const danglingAlias = path.join(scratch, "dangling-alias");
+  await fs.symlink(path.join(storeDir, "future-sub"), danglingAlias);
+  await assert.rejects(
+    exportVersionedSite({ outDir: storeDir, exportDir: path.join(danglingAlias, "leaf") }),
+    /must not overlap/i,
+  );
+  assert.equal(await pathExists(path.join(storeDir, "future-sub")), false);
+
+  // 4. Sibling ..export outside <store> IS genuinely disjoint and allowed
+  const siblingDotDot = path.join(scratch, "..export");
+  const exported = await exportVersionedSite({ outDir: storeDir, exportDir: siblingDotDot });
+  assert.equal(exported.current, "5.0.0");
+});
+
+test("a6.8: CSS @import validates /theme/ mount rules and rewrites on-mount @import URLs in pinned copies", async (t) => {
+  const { discoverReleaseRoutes, assembleVersionedSite } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-8-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  // 1. Off-mount @import forms must all be rejected
+  for (const [label, cssBody] of [
+    ["double-quote", '@import "/other/guide.css";\n'],
+    ["single-quote", "@import '/other/guide.css';\n"],
+    ["no-space", '@import"/other/guide.css";\n'],
+    ["url-double", '@import url("/other/guide.css");\n'],
+    ["url-single", "@import url('/other/guide.css');\n"],
+    ["url-bare", "@import url(/other/guide.css);\n"],
+  ]) {
+    const badDir = path.join(scratch, `bad-${label}`);
+    await createSimulatedRelease(badDir, "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home" }]);
+    await fs.writeFile(path.join(badDir, "assets/theme-5.0.0.css"), cssBody, "utf8");
+    await assert.rejects(discoverReleaseRoutes(badDir, { version: "5.0.0" }), /mount mismatch/i, `expected rejection for ${label}`);
+  }
+
+  // Inline <style> @import in HTML must also be rejected
+  const badInlineHtml = path.join(scratch, "bad-inline-html");
+  await createSimulatedRelease(badInlineHtml, "5.0.0", [
+    { path: "/", outputHtml: "index.html", title: "Home", extraBody: '<style>@import "/other/inline.css";</style>' },
+  ]);
+  await assert.rejects(discoverReleaseRoutes(badInlineHtml, { version: "5.0.0" }), /mount mismatch/i);
+
+  // 2. On-mount @import forms must be rewritten to /theme/v/5.0.0/ in pinned copies (and preserved in current)
+  const goodDir = path.join(scratch, "good-5.0.0");
+  await createSimulatedRelease(goodDir, "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home" }]);
+  await fs.writeFile(path.join(goodDir, "assets/extra.css"), ".extra { color: var(--color-text-default); }\n", "utf8");
+  const cssInput = [
+    '@import "/theme/assets/extra.css";',
+    "@import '/theme/assets/extra.css' screen;",
+    '@import url("/theme/assets/extra.css");',
+    "@import url('/theme/assets/extra.css');",
+    "@import url(/theme/assets/extra.css);",
+    '@import "/theme/v/5.0.0/assets/extra.css";',
+    "",
+  ].join("\n");
+  await fs.writeFile(path.join(goodDir, "assets/theme-5.0.0.css"), cssInput, "utf8");
+
+  const storeDir = path.join(scratch, "store");
+  await assembleVersionedSite({ releases: { "5.0.0": goodDir }, outDir: storeDir, currentVersion: "5.0.0" });
+
+  assert.equal(await fs.readFile(path.join(storeDir, "current/assets/theme-5.0.0.css"), "utf8"), cssInput);
+  const pinnedCss = await fs.readFile(path.join(storeDir, "current/v/5.0.0/assets/theme-5.0.0.css"), "utf8");
+  assert.equal(
+    pinnedCss,
+    [
+      '@import "/theme/v/5.0.0/assets/extra.css";',
+      "@import '/theme/v/5.0.0/assets/extra.css' screen;",
+      '@import url("/theme/v/5.0.0/assets/extra.css");',
+      "@import url('/theme/v/5.0.0/assets/extra.css');",
+      "@import url(/theme/v/5.0.0/assets/extra.css);",
+      '@import "/theme/v/5.0.0/assets/extra.css";',
+      "",
+    ].join("\n"),
+  );
+});
+
+test("a6.9 & a6.10: real VitePress flat guide.html pages and Vue-bound compiled JS links rewrite cleanly in pinned copies and resolve via routes manifest", async (t) => {
+  const { assembleVersionedSite, resolveVersionSwitchTarget } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-9-10-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  await fs.symlink(path.join(repoRoot, "node_modules"), path.join(scratch, "node_modules"));
+  const docsDir = path.join(scratch, "docs");
+  await fs.mkdir(path.join(docsDir, ".vitepress"), { recursive: true });
+  await fs.mkdir(path.join(docsDir, "docs"), { recursive: true });
+  await fs.writeFile(path.join(docsDir, ".vitepress/config.mjs"), 'export default { base: "/theme/", cleanUrls: false };\n', "utf8");
+  await fs.writeFile(
+    path.join(docsDir, "index.md"),
+    [
+      "<script setup>",
+      'const guideHref = "/theme/guide.html";',
+      "const sectionHref = `/theme/guide.html#details`;",
+      'const pinnedHref = "/theme/v/5.0.0/guide.html";',
+      "</script>",
+      "",
+      "# Home",
+      "",
+      '<a id="vue-bound" :href="guideHref">Vue bound guide</a>',
+      '<a id="vue-tpl" :href="sectionHref">Vue template guide</a>',
+      '<a id="vue-inline" :href="\'/theme/guide.html\'">Vue inline guide</a>',
+      '<a id="vue-pinned" :href="pinnedHref">Pinned 5.0.0 guide</a>',
+      '<a id="static-link" href="/theme/guide.html">Static guide</a>',
+      "",
+    ].join("\n"),
+    "utf8",
+  );
+  await fs.writeFile(path.join(docsDir, "guide.md"), "# Guide\n\n## Details {#details}\n\nFlat guide page.\n", "utf8");
+  await fs.writeFile(path.join(docsDir, "docs/nested.md"), "# Nested\n\nNested flat page.\n", "utf8");
+
+  const vpOut500 = path.join(scratch, "dist-5.0.0");
+  const vpCache = path.join(scratch, "vp-cache");
+  const build = spawnSync("pnpm", ["exec", "vitepress", "build", docsDir, "--outDir", vpOut500, "--cacheDir", vpCache], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  assert.equal(build.status, 0, `vitepress build failed:\n${build.stdout}\n${build.stderr}`);
+  assert.equal(await pathExists(path.join(vpOut500, "guide.html")), true, "expected flat guide.html from VitePress");
+  assert.equal(await pathExists(path.join(vpOut500, "404.html")), true, "expected 404.html from VitePress");
+
+  const vpOut510 = path.join(scratch, "dist-5.1.0");
+  await copyTree(vpOut500, vpOut510);
+  await fs.rm(path.join(vpOut510, "docs/nested.html"));
+  await writeRouteHtml(vpOut510, "docs/future.html", { title: "Future", version: "5.1.0", routePath: "/docs/future.html" });
+
+  const storeDir = path.join(scratch, "store");
+  await assembleVersionedSite({ releases: { "5.0.0": vpOut500, "5.1.0": vpOut510 }, outDir: storeDir, currentVersion: "5.1.0" });
+
+  const cur = path.join(storeDir, "current");
+  // a6.9: Both prerendered HTML AND compiled JS page modules under v/5.0.0/assets/ must point to /theme/v/5.0.0/
+  const pinnedIndexHtml = await fs.readFile(path.join(cur, "v/5.0.0/index.html"), "utf8");
+  assert.match(pinnedIndexHtml, /href="\/theme\/v\/5\.0\.0\/guide\.html"/);
+  assert.match(pinnedIndexHtml, /href="\/theme\/v\/5\.0\.0\/guide\.html#details"/);
+  assert.equal(pinnedIndexHtml.includes("/theme/v/5.0.0/v/5.0.0/"), false, "already-pinned URL must not be double-prefixed");
+  await assertMountUrlsResolve(path.join(cur, "v/5.0.0/index.html"), path.join(cur, "v/5.0.0"), "/theme/v/5.0.0/", { siteRootDir: cur });
+
+  const indexJsModules = (await fs.readdir(path.join(cur, "v/5.0.0/assets"))).filter((f) => /^index\.md\..+\.js$/.test(f));
+  assert.ok(indexJsModules.length > 0, "expected compiled index.md.*.js modules");
+  for (const modFile of indexJsModules) {
+    const pinnedJs = await fs.readFile(path.join(cur, "v/5.0.0/assets", modFile), "utf8");
+    assert.match(pinnedJs, /\/theme\/v\/5\.0\.0\/guide\.html/, `${modFile} must rewrite Vue-bound link to /theme/v/5.0.0/guide.html`);
+    assert.match(pinnedJs, /\/theme\/v\/5\.0\.0\/guide\.html#details/, `${modFile} must rewrite template literal link`);
+    assert.equal(pinnedJs.includes("/theme/guide.html"), false, `${modFile} must not retain unpinned /theme/guide.html link`);
+    assert.equal(pinnedJs.includes("/theme/v/5.0.0/v/5.0.0/"), false, `${modFile} must not double-prefix already-pinned link`);
+  }
+
+  // a6.10: Flat .html pages indexed in routes.json (excluding 404.html) and preserved through resolveVersionSwitchTarget
+  const routes500 = JSON.parse(await fs.readFile(path.join(cur, "v/5.0.0/routes.json"), "utf8"));
+  assert.ok(routes500.routes.some((r) => r.path === "/guide.html" && r.outputHtml === "guide.html"), "guide.html must be indexed");
+  assert.ok(routes500.routes.some((r) => r.path === "/docs/nested.html" && r.outputHtml === "docs/nested.html"), "docs/nested.html must be indexed");
+  assert.equal(routes500.routes.some((r) => r.path.includes("404.html")), false, "404.html must be excluded");
+  assert.equal(routes500.routes.some((r) => r.path.includes("missing-page")), false, "missing-page must be excluded");
+
+  assert.deepEqual(
+    resolveVersionSwitchTarget({
+      fromRoute: "/theme/guide.html",
+      targetVersion: "5.0.0",
+      targetRoutes: routes500,
+      currentVersion: "5.1.0",
+    }),
+    {
+      found: true,
+      fallbackKind: "exact",
+      fromRoute: "/guide.html",
+      targetVersion: "5.0.0",
+      isCurrentTarget: false,
+      resolvedRoute: "/guide.html",
+      targetUrl: "/theme/v/5.0.0/guide.html",
+      fallbackUrl: "/theme/v/5.0.0/guide.html",
+      noticeUrl: null,
+    },
+  );
+
+  assert.deepEqual(
+    resolveVersionSwitchTarget({
+      fromRoute: "/theme/v/5.0.0/guide.html",
+      targetVersion: "5.1.0",
+      targetRoutes: JSON.parse(await fs.readFile(path.join(cur, "v/5.1.0/routes.json"), "utf8")),
+      currentVersion: "5.1.0",
+    }),
+    {
+      found: true,
+      fallbackKind: "exact",
+      fromRoute: "/guide.html",
+      targetVersion: "5.1.0",
+      isCurrentTarget: true,
+      resolvedRoute: "/guide.html",
+      targetUrl: "/theme/guide.html",
+      fallbackUrl: "/theme/guide.html",
+      noticeUrl: null,
+    },
+  );
+
+  const missingFlat = resolveVersionSwitchTarget({
+    fromRoute: "/theme/docs/future.html",
+    targetVersion: "5.0.0",
+    targetRoutes: routes500,
+    currentVersion: "5.1.0",
+  });
+  assert.equal(missingFlat.found, false);
+  assert.equal(missingFlat.fromRoute, "/docs/future.html");
+  assert.equal(missingFlat.noticeUrl, "/theme/v/5.0.0/missing-page/?from=%2Fdocs%2Ffuture.html&target=5.0.0");
+});
+
+test("a6.11: real VitePress 5.0.0-alpha.0 -> 5.1.0 -> 5.0.0-alpha.0 rollback matches every file byte-for-byte and falls back cleanly on newer-only routes", async (t) => {
+  const { assembleVersionedSite, switchCurrentVersion, resolveVersionSwitchTarget } = await import("../site/lib/versions.mjs");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-11-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const vpOut = path.join(scratch, "vp-dist");
+  const vpCache = path.join(scratch, "vp-cache");
+  const build = spawnSync("pnpm", ["exec", "vitepress", "build", "site", "--outDir", vpOut, "--cacheDir", vpCache], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  assert.equal(build.status, 0, `vitepress build failed:\n${build.stdout}\n${build.stderr}`);
+
+  const releasesDir = path.join(scratch, "releases");
+  const dirAlpha = path.join(releasesDir, "5.0.0-alpha.0");
+  const dir510 = path.join(releasesDir, "5.1.0");
+  await copyTree(vpOut, dirAlpha);
+  await copyTree(vpOut, dir510);
+
+  const origCss = (await fs.readdir(path.join(dirAlpha, "assets"))).find((f) => /^style\..+\.css$/.test(f));
+  assert.ok(origCss);
+  const nextCss = "style.v510.css";
+  await fs.rename(path.join(dir510, "assets", origCss), path.join(dir510, "assets", nextCss));
+  for (const relHtml of await listHtmlFiles(dir510)) {
+    const p = path.join(dir510, relHtml);
+    await fs.writeFile(p, (await fs.readFile(p, "utf8")).replaceAll(origCss, nextCss), "utf8");
+  }
+  await writeRouteHtml(dir510, "components/j3future/index.html", { title: "J3Future", version: "5.1.0", routePath: "/components/j3future/" });
+  await writeRouteHtml(dir510, "future-only/index.html", { title: "Future Only", version: "5.1.0", routePath: "/future-only/" });
+
+  const originalAlphaFiles = await collectFileBytes(dirAlpha);
+  assert.ok(originalAlphaFiles.size > 100, `expected >100 real VitePress files, got ${originalAlphaFiles.size}`);
+
+  const storeDir = path.join(scratch, "store");
+  await assembleVersionedSite({ releases: { "5.0.0-alpha.0": dirAlpha }, outDir: storeDir, currentVersion: "5.0.0-alpha.0" });
+  await assembleVersionedSite({ releasesDir, outDir: storeDir, currentVersion: "5.1.0" });
+  const rolledBack = await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0-alpha.0" });
+  assert.equal(rolledBack.current, "5.0.0-alpha.0");
+
+  // Whole-release byte-for-byte comparison across ALL files in stored release AND rolled-back current
+  const excludeGenerated = new Set(["v", "versions.json", "routes.json", "missing-page"]);
+  const storedAlphaFiles = await collectFileBytes(path.join(storeDir, "releases/5.0.0-alpha.0"));
+  const rolledBackCurrentFiles = await collectFileBytes(path.join(storeDir, "current"), { excludeTopLevel: excludeGenerated });
+
+  assert.deepEqual([...storedAlphaFiles.keys()], [...originalAlphaFiles.keys()]);
+  assert.deepEqual([...rolledBackCurrentFiles.keys()], [...originalAlphaFiles.keys()]);
+  for (const [relPath, expectedBytes] of originalAlphaFiles.entries()) {
+    assert.equal(Buffer.compare(storedAlphaFiles.get(relPath), expectedBytes), 0, `stored release byte mismatch: ${relPath}`);
+    assert.equal(Buffer.compare(rolledBackCurrentFiles.get(relPath), expectedBytes), 0, `rolled-back current byte mismatch: ${relPath}`);
+  }
+
+  // Post-rollback missing-page fallback on newer-only routes (parent-section and version-root)
+  const routesAlpha = JSON.parse(await fs.readFile(path.join(storeDir, "current/routes.json"), "utf8"));
+  const parentFallback = resolveVersionSwitchTarget({
+    fromRoute: "/theme/v/5.1.0/components/j3future/",
+    targetVersion: "5.0.0-alpha.0",
+    targetRoutes: routesAlpha,
+    currentVersion: "5.0.0-alpha.0",
+  });
+  assert.deepEqual(parentFallback, {
+    found: false,
+    fallbackKind: "parent-section",
+    fromRoute: "/components/j3future/",
+    targetVersion: "5.0.0-alpha.0",
+    isCurrentTarget: true,
+    resolvedRoute: "/components/",
+    targetUrl: "/theme/components/",
+    fallbackUrl: "/theme/components/",
+    noticeUrl: "/theme/missing-page/?from=%2Fcomponents%2Fj3future%2F&target=5.0.0-alpha.0",
+  });
+
+  const rootFallback = resolveVersionSwitchTarget({
+    fromRoute: "/theme/v/5.1.0/future-only/",
+    targetVersion: "5.0.0-alpha.0",
+    targetRoutes: routesAlpha,
+    currentVersion: "5.0.0-alpha.0",
+  });
+  assert.deepEqual(rootFallback, {
+    found: false,
+    fallbackKind: "version-root",
+    fromRoute: "/future-only/",
+    targetVersion: "5.0.0-alpha.0",
+    isCurrentTarget: true,
+    resolvedRoute: "/",
+    targetUrl: "/theme/",
+    fallbackUrl: "/theme/",
+    noticeUrl: "/theme/missing-page/?from=%2Ffuture-only%2F&target=5.0.0-alpha.0",
+  });
+
+  const noticeHtml = await fs.readFile(path.join(storeDir, "current/missing-page/index.html"), "utf8");
+  const scriptRes = runInlineNoticeScript(noticeHtml, "?from=%2Fcomponents%2Fj3future%2F&target=5.0.0-alpha.0", "/theme/");
+  assert.equal(scriptRes.detail.hidden, false);
+  assert.equal(scriptRes.detail.textContent, "Requested route: /components/j3future/");
+  assert.equal(scriptRes.recommended.href, "/theme/components/");
 });

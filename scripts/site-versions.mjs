@@ -98,21 +98,22 @@ async function main(argv) {
   let manifest;
   try {
     const resolvedOutDir = path.resolve(process.cwd(), options.outDir);
+    const resolvedExportDir = options.exportDir !== null ? path.resolve(process.cwd(), options.exportDir) : null;
     if (options.releasesDir !== null) {
       const resolvedReleasesDir = path.resolve(process.cwd(), options.releasesDir);
       manifest = await assembleVersionedSite({
         releasesDir: resolvedReleasesDir,
         outDir: resolvedOutDir,
         currentVersion: options.currentVersion,
+        exportDir: resolvedExportDir,
       });
     } else if (options.switchVersion !== null || options.currentVersion !== null) {
       manifest = await switchCurrentVersion({
         outDir: resolvedOutDir,
         targetVersion: options.switchVersion ?? options.currentVersion,
+        exportDir: resolvedExportDir,
       });
-    }
-    if (options.exportDir !== null) {
-      const resolvedExportDir = path.resolve(process.cwd(), options.exportDir);
+    } else if (resolvedExportDir !== null) {
       manifest = await exportVersionedSite({
         outDir: resolvedOutDir,
         exportDir: resolvedExportDir,

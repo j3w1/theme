@@ -1,3 +1,25 @@
+/**
+ * Versioned documentation site assembler, switcher, and static exporter.
+ *
+ * Public URL layout (the served root of `storeDir/current/` or an exported tree):
+ * - Active release is served directly at `/theme/` (canonical docs paths live at
+ *   `/theme/<route>/`, alongside `/theme/versions.json`, `/theme/routes.json`,
+ *   and `/theme/missing-page/`).
+ * - Pinned immutable releases are served under `/theme/v/<ver>/` (so pinned
+ *   snapshots never collide with canonical `/theme/<route>/` docs paths or with
+ *   the store's internal `current` symlink).
+ *
+ * Internal store layout (`storeDir` on disk — never served directly at `/theme/`):
+ * - `.j3w1-versions-store.json`: store marker tracking immutable `releases`
+ *   digests, committed `generations` digests, and monotonic `nextSeq`.
+ * - `releases/<ver>/`: immutable raw release snapshots (one per version).
+ * - `generations/gen-NNNNNN-<ver>/`: immutable complete assembled site snapshots
+ *   ready to serve at `/theme/` (active release at root + pinned copies under `v/<ver>/`).
+ * - `current`: internal relative symlink (`generations/gen-NNNNNN-<ver>`) flipped
+ *   atomically via `rename(2)`. Web servers serve `storeDir/current/` (or the
+ *   standalone output of `exportVersionedSite`) at `/theme/`.
+ * - `.staging/`: transient staging directory inside `storeDir`, pruned on recovery.
+ */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -20,6 +42,8 @@ const DIR_MODE = 0o755;
 const FILE_MODE = 0o644;
 const LOCK_RETRY_DELAY_MS = 25;
 const LOCK_TIMEOUT_MS = 10_000;
+const LOCK_OWNER_FILE_RE = /^owner-([0-9a-f]+)\.json$/;
+const MAX_SYMLINK_HOPS = 40;
 
 /**
  * Release-tag SemVer subset enforced by this repository's versioned site layout:
@@ -35,20 +59,36 @@ const GENERATION_NAME_RE = /^gen-(\d{6})-(.+)$/;
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
 const PREFERRED_SECTIONS = Object.freeze(["/introduction/", "/components/", "/tokens/", "/icons/", "/app-themes/", "/playground/"]);
 const EXCLUDE_GENERATED = new Set([VERSIONS_DIR, VERSIONS_MANIFEST_FILE, MISSING_PAGE_DIR, ROUTES_MANIFEST_FILE]);
+const EXCLUDED_FLAT_HTML = new Set(["404.html", "missing-page.html"]);
 const inProcessStoreLocks = new Map();
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const escapeHtml = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const toJsonScript = (v) => JSON.stringify(v).replaceAll("<", "\\u003c");
-const randHex = () => crypto.randomBytes(6).toString("hex");
+const randHex = (bytes = 6) => crypto.randomBytes(bytes).toString("hex");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const isSafeRouteSegment = (s) => typeof s === "string" && s.length > 0 && s !== "." && s !== ".." && SAFE_ROUTE_SEGMENT_RE.test(s);
+const isFlatHtmlSegment = (seg) => typeof seg === "string" && seg.length > 5 && /\.html$/i.test(seg);
+const isOutsideRel = (rel) => rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
+const isSameOrInside = (parent, child) => {
+  const rel = path.relative(parent, child);
+  return rel === "" || !isOutsideRel(rel);
+};
 
 function assertNoBaseOverride(options) {
   if (options && typeof options === "object" && Object.hasOwn(options, "base") && options.base !== undefined) {
     throw new Error(`Custom base override is not supported; canonical base ${JSON.stringify(SITE_BASE)} from theme.json is always used`);
   }
+}
+
+function resolveLockTimeoutMs(options) {
+  if (!options || !Object.hasOwn(options, "lockTimeoutMs") || options.lockTimeoutMs === undefined) return LOCK_TIMEOUT_MS;
+  const v = options.lockTimeoutMs;
+  if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) {
+    throw new Error(`Invalid lockTimeoutMs: ${JSON.stringify(v)}`);
+  }
+  return v;
 }
 
 /**
@@ -102,7 +142,16 @@ export function normalizeRoutePath(routePath) {
   for (const seg of segments) {
     if (!isSafeRouteSegment(seg)) throw new Error(`Invalid route path (unsafe segment ${JSON.stringify(seg)}): ${JSON.stringify(routePath)}`);
   }
-  return segments.length ? `/${segments.join("/")}/` : "/";
+  if (!segments.length) return "/";
+  const last = segments[segments.length - 1];
+  if (last.toLowerCase() === "index.html") {
+    segments.pop();
+    return segments.length ? `/${segments.join("/")}/` : "/";
+  }
+  if (isFlatHtmlSegment(last)) {
+    return `/${segments.join("/")}`;
+  }
+  return `/${segments.join("/")}/`;
 }
 
 function extractRoutePaths(targetRoutes) {
@@ -244,7 +293,13 @@ export function renderMissingPageHtml(options) {
       if (/[\\x00-\\x1f\\x7f\\\\]/.test(raw)) return;
       var segments = raw.split("/").filter(Boolean);
       if (segments.some(function (s) { return !isSafeSegment(s); })) return;
-      var normalized = segments.length ? "/" + segments.join("/") + "/" : "/";
+      var isFlatHtml = false;
+      if (segments.length) {
+        var last = segments[segments.length - 1];
+        if (last.toLowerCase() === "index.html") segments.pop();
+        else if (last.length > 5 && /\\.html$/i.test(last)) isFlatHtml = true;
+      }
+      var normalized = segments.length ? "/" + segments.join("/") + (isFlatHtml ? "" : "/") : "/";
       var detail = document.getElementById("missing-detail");
       if (detail) { detail.textContent = "Requested route: " + normalized; detail.hidden = false; }
       var resolved = "/";
@@ -265,17 +320,10 @@ export function renderMissingPageHtml(options) {
 }
 
 function assertWithinDir(parentDir, childPath, label) {
-  const rel = path.relative(path.resolve(parentDir), path.resolve(childPath));
-  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) throw new Error(`Path escapes ${label}: ${childPath}`);
-  return path.resolve(childPath);
-}
-
-function assertDirectoriesDisjoint(dirA, dirB, labelA, labelB) {
-  const [a, b] = [path.resolve(dirA), path.resolve(dirB)];
-  const [ab, ba] = [path.relative(a, b), path.relative(b, a)];
-  if (a === b || (!ab.startsWith("..") && !path.isAbsolute(ab)) || (!ba.startsWith("..") && !path.isAbsolute(ba))) {
-    throw new Error(`${labelA} (${a}) and ${labelB} (${b}) must not overlap`);
-  }
+  const resolvedChild = path.resolve(childPath);
+  const rel = path.relative(path.resolve(parentDir), resolvedChild);
+  if (!rel || isOutsideRel(rel)) throw new Error(`Path escapes ${label}: ${childPath}`);
+  return resolvedChild;
 }
 
 async function statOrNull(p) {
@@ -284,6 +332,42 @@ async function statOrNull(p) {
   } catch (e) {
     if (e && typeof e === "object" && "code" in e && e.code === "ENOENT") return null;
     throw e;
+  }
+}
+
+async function resolveRealPathWithAncestors(targetPath) {
+  let current = path.resolve(targetPath);
+  const tail = [];
+  let hops = 0;
+  while (true) {
+    try {
+      const real = await fs.realpath(current);
+      return tail.length ? path.join(real, ...tail.reverse()) : real;
+    } catch (err) {
+      if (!err || typeof err !== "object" || !("code" in err) || (err.code !== "ENOENT" && err.code !== "ENOTDIR")) {
+        throw err;
+      }
+      const st = await statOrNull(current);
+      if (st && st.isSymbolicLink()) {
+        hops += 1;
+        if (hops > MAX_SYMLINK_HOPS) throw new Error(`Too many symlink levels while resolving ${targetPath}`);
+        const linkTarget = await fs.readlink(current);
+        current = path.resolve(path.dirname(current), linkTarget);
+        continue;
+      }
+      const parent = path.dirname(current);
+      if (parent === current) return tail.length ? path.join(current, ...tail.reverse()) : current;
+      tail.push(path.basename(current));
+      current = parent;
+    }
+  }
+}
+
+async function assertDirectoriesDisjoint(dirA, dirB, labelA, labelB) {
+  const [a, b] = [path.resolve(dirA), path.resolve(dirB)];
+  const [realA, realB] = await Promise.all([resolveRealPathWithAncestors(a), resolveRealPathWithAncestors(b)]);
+  if (isSameOrInside(a, b) || isSameOrInside(b, a) || isSameOrInside(realA, realB) || isSameOrInside(realB, realA)) {
+    throw new Error(`${labelA} (${a}) and ${labelB} (${b}) must not overlap`);
   }
 }
 
@@ -321,8 +405,10 @@ function validateFileMountUrls(text, ext, relPath, version) {
       for (const part of m[2].split(",")) check(part.trim().split(/\s+/, 1)[0]);
     }
     for (const m of text.matchAll(/\burl\(\s*(["']?)([^)"']*)\1\s*\)/gi)) check(m[2].trim());
+    for (const m of text.matchAll(/(?<!\\)@import\s*(["'])([^"'\r\n]*)\1/gi)) check(m[2].trim());
   } else if (ext === ".css") {
     for (const m of text.matchAll(/\burl\(\s*(["']?)([^)"']*)\1\s*\)/gi)) check(m[2].trim());
+    for (const m of text.matchAll(/(?<!\\)@import\s*(["'])([^"'\r\n]*)\1/gi)) check(m[2].trim());
   } else if ((ext === ".js" || ext === ".mjs") && /^metadata\..+\.js$/i.test(path.basename(relPath))) {
     for (const m of text.matchAll(/\\"base\\"\s*:\s*\\"([^"\\]+)\\"/g)) {
       if (m[1] !== SITE_BASE) throw new Error(`Release ${version} mount mismatch in ${relPath}: base ${JSON.stringify(m[1])} must equal ${JSON.stringify(SITE_BASE)}`);
@@ -338,10 +424,17 @@ function rewriteArchiveUrl(url, versionBase) {
 
 function rewriteArchiveText(text, ext, versionBase) {
   const rewriteCss = (s) =>
-    s.replace(/(\burl\(\s*)(["']?)([^)"']*)\2(\s*\))/gi, (f, o, q, u, c) => {
-      const n = rewriteArchiveUrl(u, versionBase);
-      return n === u ? f : `${o}${q}${n}${q}${c}`;
-    });
+    s
+      .replace(/(\burl\(\s*)(["']?)([^)"']*)\2(\s*\))/gi, (f, o, q, u, c) => {
+        const trimmed = u.trim();
+        const n = rewriteArchiveUrl(trimmed, versionBase);
+        return n === trimmed ? f : `${o}${q}${n}${q}${c}`;
+      })
+      .replace(/(?<!\\)(@import\s*)(["'])([^"'\r\n]*)\2/gi, (f, o, q, u) => {
+        const trimmed = u.trim();
+        const n = rewriteArchiveUrl(trimmed, versionBase);
+        return n === trimmed ? f : `${o}${q}${n}${q}`;
+      });
   if (ext === ".css") return rewriteCss(text);
   if (ext === ".html" || ext === ".htm") {
     const out = text
@@ -367,6 +460,10 @@ function rewriteArchiveText(text, ext, versionBase) {
   }
   if (ext === ".js" || ext === ".mjs") {
     const esc = escapeRegExp(SITE_BASE);
+    const rewriteQuoted = (f, o, u, c) => {
+      const n = rewriteArchiveUrl(u, versionBase);
+      return n === u ? f : `${o}${n}${c}`;
+    };
     return rewriteCss(
       text
         .replace(new RegExp(`(\\\\"base\\\\"\\s*:\\s*\\\\")${esc}(\\\\")`, "g"), (_m, o, c) => `${o}${versionBase}${c}`)
@@ -378,7 +475,11 @@ function rewriteArchiveText(text, ext, versionBase) {
         .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(\\")([^"\\]*)(\\")/gi, (f, p, o, u, c) => {
           const n = rewriteArchiveUrl(u, versionBase);
           return n === u ? f : `${p}${o}${n}${c}`;
-        }),
+        })
+        .replace(new RegExp(`(?<!\\\\)(\\\\")(${esc}[^"\\\\\\r\\n]*)(\\\\")`, "g"), rewriteQuoted)
+        .replace(new RegExp(`(?<!\\\\)(")(${esc}[^"\\\\\\r\\n]*)(")`, "g"), rewriteQuoted)
+        .replace(new RegExp(`(?<!\\\\)(')(${esc}[^'\\\\\\r\\n]*)(')`, "g"), rewriteQuoted)
+        .replace(new RegExp(`(?<!\\\\)(\`)(${esc}[^\`\\\\\\r\\n]*)(\`)`, "g"), rewriteQuoted),
     );
   }
   return text;
@@ -475,6 +576,9 @@ async function inspectRelease(releaseDir, version) {
           if (e.name === "index.html") {
             const routePath = segs.length ? normalizeRoutePath(`/${segs.join("/")}/`) : "/";
             discovered.push({ path: routePath, outputHtml: rel, ...(metaByPath.get(routePath) || {}) });
+          } else if (isFlatHtmlSegment(e.name) && !EXCLUDED_FLAT_HTML.has(e.name.toLowerCase())) {
+            const routePath = normalizeRoutePath(`/${rel}`);
+            discovered.push({ path: routePath, outputHtml: rel, ...(metaByPath.get(routePath) || {}) });
           }
         }
       } else {
@@ -564,18 +668,27 @@ async function readStoreMarker(storeDir) {
   return raw;
 }
 
-async function resolveCurrentLink(storeDir, marker) {
+async function readCurrentLinkTarget(storeDir) {
   const currentPath = path.join(storeDir, CURRENT_LINK);
   const st = await statOrNull(currentPath);
   if (!st || !st.isSymbolicLink()) throw new Error(`Invalid ${CURRENT_LINK} in ${storeDir}: expected a relative symlink`);
   const target = await fs.readlink(currentPath);
   const match = !path.isAbsolute(target) && !target.includes("\\") ? /^generations\/(gen-\d{6}-[^/]+)$/.exec(target) : null;
-  if (!match || !Object.hasOwn(marker.generations, match[1])) {
+  const gm = match ? GENERATION_NAME_RE.exec(match[1]) : null;
+  if (!match || !gm || !isValidVersion(gm[2])) {
     throw new Error(`Invalid ${CURRENT_LINK} symlink target in ${storeDir}: ${JSON.stringify(target)}`);
   }
   const genDir = assertWithinDir(path.join(storeDir, GENERATIONS_DIR), path.join(storeDir, GENERATIONS_DIR, match[1]), GENERATIONS_DIR);
   await assertRealDir(genDir, `active generation ${match[1]}`);
-  return { genName: match[1], genDir, version: GENERATION_NAME_RE.exec(match[1])[2] };
+  return { genName: match[1], genDir, version: gm[2], target };
+}
+
+async function resolveCurrentLink(storeDir, marker) {
+  const active = await readCurrentLinkTarget(storeDir);
+  if (!Object.hasOwn(marker.generations, active.genName)) {
+    throw new Error(`Invalid ${CURRENT_LINK} symlink target in ${storeDir}: ${JSON.stringify(active.target)}`);
+  }
+  return { genName: active.genName, genDir: active.genDir, version: active.version };
 }
 
 async function readManifestFileStrict(dirPath) {
@@ -589,6 +702,18 @@ async function readManifestFileStrict(dirPath) {
   return raw;
 }
 
+async function readStoreVersionsManifest(storeDir) {
+  // Resolve `current` BEFORE reading the append-only marker: commits always update
+  // the marker before atomically flipping `current`, so any generation observed via
+  // `current` is guaranteed to be registered in a marker read afterward.
+  const active = await readCurrentLinkTarget(storeDir);
+  const marker = await readStoreMarker(storeDir);
+  if (!marker || !Object.hasOwn(marker.generations, active.genName)) {
+    throw new Error(`Invalid ${CURRENT_LINK} symlink target in ${storeDir}: ${JSON.stringify(active.target)}`);
+  }
+  return readManifestFileStrict(active.genDir);
+}
+
 export async function readVersionsManifest(targetDir) {
   const resolved = path.resolve(targetDir);
   const st = await statOrNull(resolved);
@@ -596,18 +721,18 @@ export async function readVersionsManifest(targetDir) {
   if (st.isSymbolicLink()) {
     const parent = path.dirname(resolved);
     if (path.basename(resolved) === CURRENT_LINK && (await statOrNull(path.join(parent, STORE_MARKER_FILE)))) {
-      return readManifestFileStrict((await resolveCurrentLink(parent, await readStoreMarker(parent))).genDir);
+      return readStoreVersionsManifest(parent);
     }
     throw new Error(`Refusing to follow symlink directory: ${resolved}`);
   }
   if (!st.isDirectory()) throw new Error(`Expected directory: ${resolved}`);
   if (await statOrNull(path.join(resolved, STORE_MARKER_FILE))) {
-    return readManifestFileStrict((await resolveCurrentLink(resolved, await readStoreMarker(resolved))).genDir);
+    return readStoreVersionsManifest(resolved);
   }
   return readManifestFileStrict(resolved);
 }
 
-async function inspectStore(storeDir, { requireManaged = false } = {}) {
+async function inspectStore(storeDir, { requireManaged = false, pruneUncommitted = false, allowUncommitted = false } = {}) {
   const dirStat = await statOrNull(storeDir);
   if (!dirStat) {
     if (requireManaged) throw new Error(`Versioned site store does not exist: ${storeDir}`);
@@ -631,68 +756,176 @@ async function inspectStore(storeDir, { requireManaged = false } = {}) {
   const [releasesRoot, generationsRoot] = [path.join(storeDir, RELEASES_DIR), path.join(storeDir, GENERATIONS_DIR)];
   await assertRealDir(releasesRoot, `${RELEASES_DIR}/`);
   await assertRealDir(generationsRoot, `${GENERATIONS_DIR}/`);
+  const active = await resolveCurrentLink(storeDir, marker);
 
   const releases = new Map();
   for (const e of await fs.readdir(releasesRoot, { withFileTypes: true })) {
-    if (e.isSymbolicLink() || !e.isDirectory() || !Object.hasOwn(marker.releases, e.name)) {
+    if (e.isSymbolicLink() || !e.isDirectory()) {
       throw new Error(`Unmanaged or invalid entry ${JSON.stringify(e.name)} in ${releasesRoot}`);
     }
     const relDir = assertWithinDir(releasesRoot, path.join(releasesRoot, e.name), releasesRoot);
-    const { digest, routesManifest } = await inspectRelease(relDir, e.name);
-    if (digest !== marker.releases[e.name].digest) throw new Error(`Integrity check failed for stored release ${e.name} (unexpected modification or unmanaged file)`);
-    releases.set(e.name, { dir: relDir, digest, routesManifest });
+    if (Object.hasOwn(marker.releases, e.name)) {
+      const { digest, routesManifest } = await inspectRelease(relDir, e.name);
+      if (digest !== marker.releases[e.name].digest) throw new Error(`Integrity check failed for stored release ${e.name} (unexpected modification or unmanaged file)`);
+      releases.set(e.name, { dir: relDir, digest, routesManifest });
+      continue;
+    }
+    if ((pruneUncommitted || allowUncommitted) && isValidVersion(e.name)) {
+      if (pruneUncommitted) await fs.rm(relDir, { recursive: true, force: true });
+      continue;
+    }
+    throw new Error(`Unmanaged or invalid entry ${JSON.stringify(e.name)} in ${releasesRoot}`);
   }
   if (releases.size !== Object.keys(marker.releases).length) throw new Error(`Missing registered release directories in ${releasesRoot}`);
 
-  const genEntries = await fs.readdir(generationsRoot, { withFileTypes: true });
-  for (const e of genEntries) {
-    if (e.isSymbolicLink() || !e.isDirectory() || !Object.hasOwn(marker.generations, e.name)) {
+  let committedGenCount = 0;
+  for (const e of await fs.readdir(generationsRoot, { withFileTypes: true })) {
+    if (e.isSymbolicLink() || !e.isDirectory()) {
       throw new Error(`Unmanaged or invalid entry ${JSON.stringify(e.name)} in ${generationsRoot}`);
     }
     const genDir = assertWithinDir(generationsRoot, path.join(generationsRoot, e.name), generationsRoot);
-    await readManifestFileStrict(genDir);
-    if ((await computeTreeDigest(genDir)) !== marker.generations[e.name].digest) {
-      throw new Error(`Integrity check failed for generation ${e.name} (unexpected modification or unmanaged file)`);
+    if (Object.hasOwn(marker.generations, e.name)) {
+      await readManifestFileStrict(genDir);
+      if ((await computeTreeDigest(genDir)) !== marker.generations[e.name].digest) {
+        throw new Error(`Integrity check failed for generation ${e.name} (unexpected modification or unmanaged file)`);
+      }
+      committedGenCount += 1;
+      continue;
     }
+    const gm = GENERATION_NAME_RE.exec(e.name);
+    if ((pruneUncommitted || allowUncommitted) && gm && isValidVersion(gm[2]) && Number(gm[1]) >= marker.nextSeq && e.name !== active.genName) {
+      if (pruneUncommitted) await fs.rm(genDir, { recursive: true, force: true });
+      continue;
+    }
+    throw new Error(`Unmanaged or invalid entry ${JSON.stringify(e.name)} in ${generationsRoot}`);
   }
-  if (genEntries.length !== Object.keys(marker.generations).length) throw new Error(`Missing registered generation directories in ${generationsRoot}`);
+  if (committedGenCount !== Object.keys(marker.generations).length) throw new Error(`Missing registered generation directories in ${generationsRoot}`);
 
-  return { exists: true, isManaged: true, marker, releases, active: await resolveCurrentLink(storeDir, marker) };
+  return { exists: true, isManaged: true, marker, releases, active };
 }
 
-async function withStoreLock(storeDir, fn) {
+function isPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return true;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    if (err && typeof err === "object" && "code" in err) {
+      if (err.code === "ESRCH") return false;
+      if (err.code === "EPERM") return true;
+    }
+    return true;
+  }
+}
+
+async function tryRecoverDeadLock(lockDir) {
+  const st = await statOrNull(lockDir);
+  if (!st) return true;
+  if (st.isSymbolicLink()) throw new Error(`Refusing to use symlink lock: ${lockDir}`);
+  if (!st.isDirectory()) throw new Error(`Invalid lock entry (expected directory): ${lockDir}`);
+
+  let entries;
+  try {
+    entries = await fs.readdir(lockDir, { withFileTypes: true });
+  } catch (err) {
+    if (err && typeof err === "object" && "code" in err && err.code === "ENOENT") return true;
+    throw err;
+  }
+  if (!entries.length) return true;
+  if (entries.length !== 1) return false;
+
+  const entry = entries[0];
+  const m = LOCK_OWNER_FILE_RE.exec(entry.name);
+  if (!m || entry.isSymbolicLink() || !entry.isFile()) return false;
+
+  const ownerPath = path.join(lockDir, entry.name);
+  let raw;
+  try {
+    raw = JSON.parse(await fs.readFile(ownerPath, "utf8"));
+  } catch (err) {
+    if (err && typeof err === "object" && "code" in err && err.code === "ENOENT") return true;
+    return false;
+  }
+  if (!raw || typeof raw !== "object" || !Number.isInteger(raw.pid) || raw.pid <= 0 || raw.token !== m[1]) {
+    return false;
+  }
+  if (isPidAlive(raw.pid)) return false;
+
+  // Dead PID confirmed: unlink only that dead owner's exact file and call non-recursive rmdir.
+  await fs.unlink(ownerPath).catch((err) => {
+    if (!err || typeof err !== "object" || !("code" in err) || err.code !== "ENOENT") throw err;
+  });
+  await fs.rmdir(lockDir).catch((err) => {
+    if (!err || typeof err !== "object" || !("code" in err) || (err.code !== "ENOENT" && err.code !== "ENOTEMPTY" && err.code !== "EEXIST")) {
+      throw err;
+    }
+  });
+  return true;
+}
+
+async function withInProcessStoreQueue(storeDir, fn) {
   const prev = inProcessStoreLocks.get(storeDir) ?? Promise.resolve();
   let release;
   const tail = prev.then(() => new Promise((r) => { release = r; }));
   inProcessStoreLocks.set(storeDir, tail);
   await prev;
-  const lockPath = path.join(path.dirname(storeDir), `.${path.basename(storeDir)}.site-versions.lock`);
-  const deadline = Date.now() + LOCK_TIMEOUT_MS;
-  let handle = null;
   try {
-    while (!handle) {
-      try {
-        handle = await fs.open(lockPath, "wx");
-      } catch (err) {
-        if (err && typeof err === "object" && "code" in err && err.code === "EEXIST") {
-          const st = await statOrNull(lockPath);
-          if (st && st.isSymbolicLink()) throw new Error(`Refusing to use symlink lockfile: ${lockPath}`);
-          if (Date.now() >= deadline) throw new Error(`Timed out waiting for publication lock on ${storeDir}`);
-          await sleep(LOCK_RETRY_DELAY_MS);
-          continue;
-        }
-        throw err;
-      }
-    }
-    await handle.writeFile(`${process.pid}\n`, "utf8");
-    await handle.close();
-    handle = null;
     return await fn();
   } finally {
-    if (handle) await handle.close().catch(() => {});
-    await fs.unlink(lockPath).catch(() => {});
     release();
     if (inProcessStoreLocks.get(storeDir) === tail) inProcessStoreLocks.delete(storeDir);
+  }
+}
+
+async function withFileStoreLock(storeDir, fn, { lockTimeoutMs = LOCK_TIMEOUT_MS } = {}) {
+  const parentDir = path.dirname(storeDir);
+  const lockDir = path.join(parentDir, `.${path.basename(storeDir)}.site-versions.lock`);
+  const token = randHex(12);
+  const ownerFileName = `owner-${token}.json`;
+  const deadline = Date.now() + lockTimeoutMs;
+  let stageDir = null;
+  let acquired = false;
+
+  try {
+    stageDir = await fs.mkdtemp(path.join(parentDir, `.${path.basename(storeDir)}.lock-stage-`));
+    await fs.chmod(stageDir, DIR_MODE);
+    await writeFile644(
+      path.join(stageDir, ownerFileName),
+      JSON.stringify({ schemaVersion: 1, pid: process.pid, token }),
+      "utf8",
+    );
+
+    while (!acquired) {
+      try {
+        await fs.rename(stageDir, lockDir);
+        acquired = true;
+        break;
+      } catch (err) {
+        const code = err && typeof err === "object" && "code" in err ? err.code : null;
+        const st = await statOrNull(lockDir);
+        if (st && st.isSymbolicLink()) throw new Error(`Refusing to use symlink lock: ${lockDir}`);
+        if (st && !st.isDirectory()) throw new Error(`Invalid lock entry (expected directory): ${lockDir}`);
+        if (code !== "ENOTEMPTY" && code !== "EEXIST") throw err;
+
+        const recovered = await tryRecoverDeadLock(lockDir);
+        if (Date.now() >= deadline) throw new Error(`Timed out waiting for publication lock on ${storeDir}`);
+        if (!recovered) {
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) throw new Error(`Timed out waiting for publication lock on ${storeDir}`);
+          await sleep(Math.min(LOCK_RETRY_DELAY_MS, remaining));
+          if (Date.now() >= deadline) throw new Error(`Timed out waiting for publication lock on ${storeDir}`);
+        }
+      }
+    }
+
+    return await fn();
+  } finally {
+    if (acquired) {
+      await fs.unlink(path.join(lockDir, ownerFileName)).catch(() => {});
+      await fs.rmdir(lockDir).catch(() => {});
+    } else if (stageDir) {
+      await fs.rm(stageDir, { recursive: true, force: true }).catch(() => {});
+    }
   }
 }
 
@@ -748,7 +981,48 @@ function resolveStoreDirOption(options) {
   return resolved;
 }
 
-async function publishGeneration({ storeDir, existing, newReleases, currentVersion, tokensCssBytes }) {
+async function validateExportDirOption(exportDir, storeDir, otherDirs = []) {
+  if (typeof exportDir !== "string" || !exportDir.trim()) throw new Error(`Invalid exportDir: ${JSON.stringify(exportDir)}`);
+  const resolvedExport = path.resolve(exportDir);
+  if (resolvedExport === path.dirname(resolvedExport)) throw new Error(`Invalid exportDir (refusing filesystem root): ${resolvedExport}`);
+  await assertDirectoriesDisjoint(storeDir, resolvedExport, "outDir", "exportDir");
+  for (const [label, dir] of otherDirs) {
+    await assertDirectoriesDisjoint(dir, resolvedExport, label, "exportDir");
+  }
+  return resolvedExport;
+}
+
+async function inspectExportTarget(resolvedExport, storeDir) {
+  await assertDirectoriesDisjoint(storeDir, resolvedExport, "outDir", "exportDir");
+  const exportStat = await statOrNull(resolvedExport);
+  let removeEmptyDir = false;
+  if (exportStat) {
+    if (exportStat.isSymbolicLink() || !exportStat.isDirectory()) {
+      throw new Error(`Refusing to export into non-directory or symlink: ${resolvedExport}`);
+    }
+    if ((await fs.readdir(resolvedExport)).length > 0) {
+      throw new Error(`Refusing to export into non-empty directory: ${resolvedExport}`);
+    }
+    removeEmptyDir = true;
+  }
+  return { removeEmptyDir, parentDir: path.dirname(resolvedExport) };
+}
+
+async function stageExportTree(sourceGenDir, resolvedExport, storeDir) {
+  const { removeEmptyDir, parentDir } = await inspectExportTarget(resolvedExport, storeDir);
+  if (!(await statOrNull(parentDir))) await mkdir755(parentDir);
+  const tempDir = await fs.mkdtemp(path.join(parentDir, `.${path.basename(resolvedExport)}.export-`));
+  try {
+    await copyTree(sourceGenDir, tempDir);
+    const manifest = await readManifestFileStrict(tempDir);
+    return { tempDir, removeEmptyDir, manifest };
+  } catch (err) {
+    await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    throw err;
+  }
+}
+
+async function publishGeneration({ storeDir, existing, incomingPaths, currentVersion, tokensCssBytes, resolvedExport = null }) {
   const nextSeq = existing.isManaged ? existing.marker.nextSeq : 1;
   const genName = `gen-${String(nextSeq).padStart(6, "0")}-${currentVersion}`;
   const isFresh = !existing.exists;
@@ -756,8 +1030,14 @@ async function publishGeneration({ storeDir, existing, newReleases, currentVersi
     ? await fs.mkdtemp(path.join(path.dirname(storeDir), `.${path.basename(storeDir)}.init-`))
     : path.join(storeDir, STAGING_DIR);
   let committed = false;
+  let stagedExport = null;
+  let exportCommitted = false;
 
   try {
+    if (resolvedExport !== null) {
+      await inspectExportTarget(resolvedExport, storeDir);
+    }
+
     if (isFresh) {
       await fs.chmod(workRoot, DIR_MODE);
     } else {
@@ -773,21 +1053,36 @@ async function publishGeneration({ storeDir, existing, newReleases, currentVersi
       await mkdir755(generationsRoot);
     }
 
+    // Stage incoming releases into workRoot FIRST, then validate, digest, and build
+    // route manifests strictly from the staged snapshot so concurrent source mutations
+    // cannot corrupt stored release digests or bypass mount/route checks.
     const releaseInfos = new Map(existing.releases);
     const stagedReleases = [];
-    for (const [ver, incoming] of newReleases.entries()) {
+    for (const [ver, srcDir] of incomingPaths.entries()) {
       const destDir = isFresh
         ? assertWithinDir(releasesRoot, path.join(releasesRoot, ver), releasesRoot)
         : path.join(workRoot, `release-${ver}-${randHex()}`);
-      await copyTree(incoming.dir, destDir);
-      stagedReleases.push({ ver, stagedDir: destDir, digest: incoming.digest });
-      releaseInfos.set(ver, { dir: destDir, digest: incoming.digest, routesManifest: incoming.routesManifest });
+      await copyTree(srcDir, destDir);
+      const { digest, routesManifest } = await inspectRelease(destDir, ver);
+      if (existing.releases.has(ver)) {
+        if (existing.releases.get(ver).digest !== digest) {
+          throw new Error(`Cannot overwrite already-published version ${JSON.stringify(ver)}: releases under ${RELEASES_DIR}/ are immutable`);
+        }
+        await fs.rm(destDir, { recursive: true, force: true });
+        continue;
+      }
+      stagedReleases.push({ ver, stagedDir: destDir, digest });
+      releaseInfos.set(ver, { dir: destDir, digest, routesManifest });
     }
 
     const stagedGenDir = isFresh
       ? assertWithinDir(generationsRoot, path.join(generationsRoot, genName), generationsRoot)
       : path.join(workRoot, `${genName}-${randHex()}`);
     const { manifest, digest: genDigest } = await buildGeneration({ genDir: stagedGenDir, releaseInfos, currentVersion, tokensCssBytes });
+
+    if (resolvedExport !== null) {
+      stagedExport = await stageExportTree(stagedGenDir, resolvedExport, storeDir);
+    }
 
     const markerReleases = existing.isManaged ? { ...existing.marker.releases } : {};
     for (const item of stagedReleases) markerReleases[item.ver] = { digest: item.digest };
@@ -812,112 +1107,122 @@ async function publishGeneration({ storeDir, existing, newReleases, currentVersi
       await fs.rename(tmpLink, path.join(storeDir, CURRENT_LINK));
     }
     committed = true;
+
+    if (stagedExport !== null) {
+      if (stagedExport.removeEmptyDir) await fs.rmdir(resolvedExport);
+      await fs.rename(stagedExport.tempDir, resolvedExport);
+      exportCommitted = true;
+    }
+
     return manifest;
   } finally {
-    if (!isFresh || !committed) await fs.rm(workRoot, { recursive: true, force: true });
+    if (stagedExport && !exportCommitted) await fs.rm(stagedExport.tempDir, { recursive: true, force: true }).catch(() => {});
+    if (!isFresh || !committed) await fs.rm(workRoot, { recursive: true, force: true }).catch(() => {});
   }
 }
 
 export async function assembleVersionedSite(options) {
   assertNoBaseOverride(options);
-  const { releases = null, releasesDir = null, currentVersion, tokensCssPath = TOKENS_CSS_SOURCE_PATH } = options ?? {};
+  const { releases = null, releasesDir = null, currentVersion, tokensCssPath = TOKENS_CSS_SOURCE_PATH, exportDir = null } = options ?? {};
   if (options && Object.hasOwn(options, "overwriteExisting") && options.overwriteExisting !== undefined) {
     throw new Error("overwriteExisting is not supported: published releases are immutable");
   }
+  const lockTimeoutMs = resolveLockTimeoutMs(options);
   const storeDir = resolveStoreDirOption(options);
   assertValidVersion(currentVersion, "currentVersion");
 
-  if (releasesDir !== null && releasesDir !== undefined) assertDirectoriesDisjoint(releasesDir, storeDir, "releasesDir", "outDir");
-  const incomingPaths = await collectIncomingReleases({ releases, releasesDir });
-  for (const [ver, relDir] of incomingPaths.entries()) assertDirectoriesDisjoint(relDir, storeDir, `release ${ver}`, "outDir");
-
-  const incomingInfos = new Map();
-  for (const [ver, relDir] of incomingPaths.entries()) {
-    incomingInfos.set(ver, { dir: relDir, ...(await inspectRelease(relDir, ver)) });
-  }
-
-  await assertRegularFile(tokensCssPath, "notice tokens stylesheet");
-  const tokensCssBytes = await fs.readFile(tokensCssPath);
-  const parentDir = path.dirname(storeDir);
-  if (!(await statOrNull(parentDir))) {
-    if (!incomingInfos.size) throw new Error("No releases found to assemble");
-    if (!incomingInfos.has(currentVersion)) {
-      throw new Error(`Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...incomingInfos.keys()].sort(compareVersionsDesc).join(", ")}`);
+  return withInProcessStoreQueue(storeDir, async () => {
+    if (releasesDir !== null && releasesDir !== undefined) await assertDirectoriesDisjoint(releasesDir, storeDir, "releasesDir", "outDir");
+    const incomingPaths = await collectIncomingReleases({ releases, releasesDir });
+    const otherDirs = [];
+    if (releasesDir !== null && releasesDir !== undefined) otherDirs.push(["releasesDir", releasesDir]);
+    for (const [ver, relDir] of incomingPaths.entries()) {
+      await assertDirectoriesDisjoint(relDir, storeDir, `release ${ver}`, "outDir");
+      await assertRealDir(relDir, `release directory for ${ver}`);
+      otherDirs.push([`release ${ver}`, relDir]);
     }
-    await mkdir755(parentDir);
-  }
+    const resolvedExport = exportDir !== null && exportDir !== undefined ? await validateExportDirOption(exportDir, storeDir, otherDirs) : null;
 
-  return withStoreLock(storeDir, async () => {
-    const existing = await inspectStore(storeDir, { requireManaged: false });
-    if (!incomingInfos.size && !existing.releases.size) throw new Error("No releases found to assemble");
-    const newReleases = new Map();
-    for (const [ver, incoming] of incomingInfos.entries()) {
-      if (existing.releases.has(ver)) {
-        if (existing.releases.get(ver).digest !== incoming.digest) {
-          throw new Error(`Cannot overwrite already-published version ${JSON.stringify(ver)}: releases under ${RELEASES_DIR}/ are immutable`);
-        }
-        continue;
+    await assertRegularFile(tokensCssPath, "notice tokens stylesheet");
+    const tokensCssBytes = await fs.readFile(tokensCssPath);
+    const parentDir = path.dirname(storeDir);
+    if (!(await statOrNull(parentDir))) {
+      if (!incomingPaths.size) throw new Error("No releases found to assemble");
+      if (!incomingPaths.has(currentVersion)) {
+        throw new Error(`Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...incomingPaths.keys()].sort(compareVersionsDesc).join(", ")}`);
       }
-      newReleases.set(ver, incoming);
+      await mkdir755(parentDir);
     }
-    const allVersions = new Set([...existing.releases.keys(), ...newReleases.keys()]);
-    if (!allVersions.has(currentVersion)) {
-      throw new Error(`Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...allVersions].sort(compareVersionsDesc).join(", ")}`);
-    }
-    return publishGeneration({ storeDir, existing, newReleases, currentVersion, tokensCssBytes });
+
+    return withFileStoreLock(
+      storeDir,
+      async () => {
+        const existing = await inspectStore(storeDir, { requireManaged: false, pruneUncommitted: true });
+        if (!incomingPaths.size && !existing.releases.size) throw new Error("No releases found to assemble");
+        const allVersions = new Set([...existing.releases.keys(), ...incomingPaths.keys()]);
+        if (!allVersions.has(currentVersion)) {
+          throw new Error(`Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...allVersions].sort(compareVersionsDesc).join(", ")}`);
+        }
+        return publishGeneration({ storeDir, existing, incomingPaths, currentVersion, tokensCssBytes, resolvedExport });
+      },
+      { lockTimeoutMs },
+    );
   });
 }
 
 export async function switchCurrentVersion(options) {
   assertNoBaseOverride(options);
-  const { targetVersion, tokensCssPath = TOKENS_CSS_SOURCE_PATH } = options ?? {};
+  const { targetVersion, tokensCssPath = TOKENS_CSS_SOURCE_PATH, exportDir = null } = options ?? {};
+  const lockTimeoutMs = resolveLockTimeoutMs(options);
   const storeDir = resolveStoreDirOption(options);
   assertValidVersion(targetVersion, "targetVersion");
-  await assertRealDir(storeDir, "versioned site store");
-  await assertRegularFile(tokensCssPath, "notice tokens stylesheet");
-  const tokensCssBytes = await fs.readFile(tokensCssPath);
 
-  return withStoreLock(storeDir, async () => {
-    const existing = await inspectStore(storeDir, { requireManaged: true });
-    if (!existing.releases.has(targetVersion)) {
-      throw new Error(`Unknown target version ${JSON.stringify(targetVersion)}; available: ${[...existing.releases.keys()].sort(compareVersionsDesc).join(", ") || "none"}`);
-    }
-    return publishGeneration({ storeDir, existing, newReleases: new Map(), currentVersion: targetVersion, tokensCssBytes });
+  return withInProcessStoreQueue(storeDir, async () => {
+    const resolvedExport = exportDir !== null && exportDir !== undefined ? await validateExportDirOption(exportDir, storeDir) : null;
+    await assertRealDir(storeDir, "versioned site store");
+    await assertRegularFile(tokensCssPath, "notice tokens stylesheet");
+    const tokensCssBytes = await fs.readFile(tokensCssPath);
+
+    return withFileStoreLock(
+      storeDir,
+      async () => {
+        const existing = await inspectStore(storeDir, { requireManaged: true, pruneUncommitted: true });
+        if (!existing.releases.has(targetVersion)) {
+          throw new Error(`Unknown target version ${JSON.stringify(targetVersion)}; available: ${[...existing.releases.keys()].sort(compareVersionsDesc).join(", ") || "none"}`);
+        }
+        return publishGeneration({ storeDir, existing, incomingPaths: new Map(), currentVersion: targetVersion, tokensCssBytes, resolvedExport });
+      },
+      { lockTimeoutMs },
+    );
   });
 }
 
 export async function exportVersionedSite(options) {
   assertNoBaseOverride(options);
   const { exportDir } = options ?? {};
+  const lockTimeoutMs = resolveLockTimeoutMs(options);
   const storeDir = resolveStoreDirOption(options);
-  if (typeof exportDir !== "string" || !exportDir.trim()) throw new Error(`Invalid exportDir: ${JSON.stringify(exportDir)}`);
-  const resolvedExport = path.resolve(exportDir);
-  if (resolvedExport === path.dirname(resolvedExport)) throw new Error(`Invalid exportDir (refusing filesystem root): ${resolvedExport}`);
-  assertDirectoriesDisjoint(storeDir, resolvedExport, "outDir", "exportDir");
-  await assertRealDir(storeDir, "versioned site store");
 
-  return withStoreLock(storeDir, async () => {
-    const existing = await inspectStore(storeDir, { requireManaged: true });
-    const exportStat = await statOrNull(resolvedExport);
-    let removeEmptyDir = false;
-    if (exportStat) {
-      if (exportStat.isSymbolicLink() || !exportStat.isDirectory()) throw new Error(`Refusing to export into non-directory or symlink: ${resolvedExport}`);
-      if ((await fs.readdir(resolvedExport)).length > 0) throw new Error(`Refusing to export into non-empty directory: ${resolvedExport}`);
-      removeEmptyDir = true;
-    }
-    const parentDir = path.dirname(resolvedExport);
-    if (!(await statOrNull(parentDir))) await mkdir755(parentDir);
-    const tempDir = await fs.mkdtemp(path.join(parentDir, `.${path.basename(resolvedExport)}.export-`));
-    let committed = false;
-    try {
-      await copyTree(existing.active.genDir, tempDir);
-      const manifest = await readManifestFileStrict(tempDir);
-      if (removeEmptyDir) await fs.rmdir(resolvedExport);
-      await fs.rename(tempDir, resolvedExport);
-      committed = true;
-      return manifest;
-    } finally {
-      if (!committed) await fs.rm(tempDir, { recursive: true, force: true });
-    }
+  return withInProcessStoreQueue(storeDir, async () => {
+    const resolvedExport = await validateExportDirOption(exportDir, storeDir);
+    await assertRealDir(storeDir, "versioned site store");
+
+    return withFileStoreLock(
+      storeDir,
+      async () => {
+        const existing = await inspectStore(storeDir, { requireManaged: true, allowUncommitted: true });
+        const staged = await stageExportTree(existing.active.genDir, resolvedExport, storeDir);
+        let committed = false;
+        try {
+          if (staged.removeEmptyDir) await fs.rmdir(resolvedExport);
+          await fs.rename(staged.tempDir, resolvedExport);
+          committed = true;
+          return staged.manifest;
+        } finally {
+          if (!committed) await fs.rm(staged.tempDir, { recursive: true, force: true }).catch(() => {});
+        }
+      },
+      { lockTimeoutMs },
+    );
   });
 }
