@@ -282,7 +282,7 @@ export default defineConfig({
       <J3Checkbox :model-value="true" label="Wrap long lines" @update:model-value="(value: boolean) => value" />
       <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
       <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
-      <J3Switch :model-value="false" label="Auto-save" busy @update:model-value="(value: boolean) => value" />
+      <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
       <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
@@ -374,9 +374,9 @@ export const lockedText: J3FieldsetProps = { legend: "Release target", disabled:
 export const checkboxProps: J3CheckboxProps = { modelValue: true, indeterminate: false, label: "Wrap long lines", disabled: false, readonly: false, required: true, error: "" };
 // @ts-expect-error J3Checkbox's v-model is a boolean.
 export const checkedText: J3CheckboxProps = { modelValue: "yes" };
-export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, busy: true };
-// @ts-expect-error J3Switch has no loading prop; busy is its name.
-export const loadingSwitch: J3SwitchProps = { loading: true };
+export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, loading: true };
+// @ts-expect-error J3Switch has no busy prop; loading is its name, as on v1.38, J3Button and J3TextField.
+export const busySwitch: J3SwitchProps = { busy: true };
 // C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";

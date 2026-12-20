@@ -17,7 +17,7 @@ async function save(value: boolean): Promise<void> {
 <template>
   <J3Cluster>
     <J3Switch v-model="strict" label="Strict dark-only check" />
-    <J3Switch :model-value="verbose" :busy="saving" label="Verbose token log" @update:model-value="save" />
+    <J3Switch :model-value="verbose" :loading="saving" label="Verbose token log" @update:model-value="save" />
     <J3Switch :model-value="true" disabled label="Locked" />
   </J3Cluster>
 </template>

@@ -38,12 +38,12 @@ it("emits update:modelValue with the opposite value on a press, and works with v
 });
 
 it("ignores presses while busy or disabled, and marks them", async () => {
-  const busy = mount(J3Switch, { props: { label: "Syncing", busy: true, modelValue: true } });
+  const busy = mount(J3Switch, { props: { label: "Syncing", loading: true, modelValue: true } });
   expect(busy.attributes("aria-busy")).toBe("true");
   expect(busy.attributes("disabled")).toBeUndefined();
   await busy.trigger("click");
   expect(busy.emitted("update:modelValue")).toBeUndefined();
-  await busy.setProps({ busy: false });
+  await busy.setProps({ loading: false });
   await busy.trigger("click");
   expect(busy.emitted("update:modelValue")).toEqual([[false]]);
   const disabled = mount(J3Switch, { props: { label: "Locked", disabled: true } });
@@ -83,7 +83,7 @@ it("is chrome for selection unless the provider or the prop says otherwise", () 
 it("renders the same ids on the server and hydrates without mismatch warnings", async () => {
   const tree = () => h(J3Fieldset, { legend: "Settings" }, () => [
     h(J3Field, { label: "Auto-save", hint: "Saves every change." }, () => h(J3Switch)),
-    h(J3Switch, { label: "Syncing", busy: true, modelValue: true }),
+    h(J3Switch, { label: "Syncing", loading: true, modelValue: true }),
     h(J3Switch, { label: "Locked", disabled: true }),
   ]);
   vi.stubGlobal("window", undefined);

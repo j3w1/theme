@@ -29,7 +29,7 @@ export default {
     pressed: { inventory: "Off, pressed", drive: "pressed", v138: unit(2), kit },
     focus: { inventory: "Off, keyboard focus", drive: "focus", v138: unit(2), kit },
     disabled: { inventory: "Disabled (38%)", drive: "rest", v138: unit(3), kit, props: { modelValue: true } },
-    busy: { inventory: "Busy", drive: "rest", v138: unit(4), kit, props: { modelValue: true, busy: true } },
+    busy: { inventory: "Busy", drive: "rest", v138: unit(4), kit, props: { modelValue: true, loading: true } },
   },
   allow: [],
 };

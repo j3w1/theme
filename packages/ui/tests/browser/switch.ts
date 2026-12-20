@@ -22,13 +22,13 @@ createApp(() => h(J3Provider, null, () => [
     toggle("on", { label: "Enabled" }),
     toggle("off", { label: "Paused" }),
     toggle("disabled", { label: "Locked", disabled: true }),
-    toggle("busy", { label: "Syncing", busy: true }),
+    toggle("busy", { label: "Syncing", loading: true }),
   ]),
   h("div", { id: "wired", style: "width: 320px; display: grid; gap: 16px; padding: 8px" }, [
     h(J3Field, { id: "field-wrap", label: "Auto-save", hint: "Saves every change." }, () => toggle("field")),
     h(J3Fieldset, { id: "locked", legend: "Locked", disabled: true }, () => toggle("fieldset", { label: "Strict dark-only check" })),
   ]),
-  h(J3Provider, { motion: "reduce" }, () => h("div", { style: "padding: 8px" }, [toggle("reduced", { label: "Syncing", busy: true })])),
+  h(J3Provider, { motion: "reduce" }, () => h("div", { style: "padding: 8px" }, [toggle("reduced", { label: "Syncing", loading: true })])),
   h("div", { id: "journey", style: "display: grid; justify-items: start; gap: 8px; padding: 8px" }, [
     h("button", { id: "before", type: "button" }, "Before"),
     toggle("journey-a", { label: "Strict dark-only check" }),

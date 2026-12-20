@@ -17,7 +17,7 @@ const fieldsetDisabled = useFieldsetDisabled();
 const disabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field?.value.disabled));
 
 function toggle(): void {
-  if (!props.busy && !disabled.value) emit("update:modelValue", !props.modelValue);
+  if (!props.loading && !disabled.value) emit("update:modelValue", !props.modelValue);
 }
 </script>
 
@@ -30,7 +30,7 @@ function toggle(): void {
     data-j3-cmp="J3Switch"
     :data-j3-selectable="String(selectable)"
     :aria-checked="modelValue"
-    :aria-busy="busy ? 'true' : undefined"
+    :aria-busy="loading ? 'true' : undefined"
     :aria-invalid="field?.invalid ? 'true' : undefined"
     :aria-describedby="field?.describedBy"
     :aria-required="field?.required ? 'true' : undefined"

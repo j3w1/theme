@@ -210,7 +210,7 @@ Import from `@j3w1/ui`.
 | `modelValue` | `boolean` | No | `false` |
 | `label` | `string` | No | — |
 | `disabled` | `boolean` | No | `false` |
-| `busy` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Event | Payload |

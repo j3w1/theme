@@ -65,7 +65,7 @@ export interface J3SwitchProps {
   /** Keeps the switch visible, out of the tab order and unchangeable, faded to 38 %. */
   disabled?: boolean;
   /** Turns the thumb into a turning ring and ignores presses until the change is saved; sets aria-busy. */
-  busy?: boolean;
+  loading?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -77,7 +77,7 @@ export const switchDefaults = {
   modelValue: false,
   label: undefined,
   disabled: false,
-  busy: false,
+  loading: false,
   selectable: undefined,
 } as const satisfies Partial<J3SwitchProps>;
 
@@ -86,7 +86,7 @@ export const switchMetadata = {
     modelValue: { required: false, type: "boolean", default: switchDefaults.modelValue },
     label: { required: false, type: "string" },
     disabled: { required: false, type: "boolean", default: switchDefaults.disabled },
-    busy: { required: false, type: "boolean", default: switchDefaults.busy },
+    loading: { required: false, type: "boolean", default: switchDefaults.loading },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {},
