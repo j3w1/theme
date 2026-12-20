@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3inlineedit",
+    "name": "J3InlineEdit",
+    "import": "@j3w1/ui",
+    "group": "Forms > Text entry",
+    "props": {
+      "modelValue": {
+        "type": "string",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "placeholder": {
+        "type": "string",
+        "required": false
+      },
+      "origin": {
+        "type": "string",
+        "required": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "readonly": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "required": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "maxLength": {
+        "type": "number",
+        "required": false
+      },
+      "lang": {
+        "type": "string",
+        "required": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "editing": {
+        "type": "boolean",
+        "required": false
+      },
+      "name": {
+        "type": "string",
+        "required": false
+      },
+      "autocomplete": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: string"
+        ]
+      },
+      "update:editing": {
+        "payload": [
+          "editing: boolean"
+        ]
+      },
+      "save": {
+        "payload": [
+          "value: string"
+        ]
+      },
+      "cancel": {
+        "payload": []
+      }
+    },
+    "methods": {
+      "focus": {
+        "parameters": [],
+        "returns": "void"
+      }
+    },
+    "tokens": [
+      "--color-v5-danger",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--v5-size-control-height",
+      "--v5-size-hair",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Edit a single value in place while preserving its origin.",
+    "usage": "Enter commits a valid change and Escape restores the original. Too-long and required values stay in edit mode.",
+    "onPhones": "Enter the value with the on-screen keyboard. Save and cancel stay separate.",
+    "doAndDont": {
+      "do": [
+        "Keep read and edit modes the exact same 24 px height so table rows stay rock-steady."
+      ],
+      "dont": [
+        "Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog)."
+      ]
+    },
+    "states": [
+      "Read (click to edit)",
+      "Editing (Enter / Esc)",
+      "Disabled (38%)"
+    ],
+    "related": [
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield"
+    ],
+    "change": null,
+    "keyboard": "In read mode, Tab reaches the edit trigger button and Enter or Space opens edit mode, focusing the input. In edit mode, Tab moves from the input to Save and Cancel; blurring the input keeps edit mode open so Save and Cancel stay reachable. Enter commits a valid change and returns focus to the trigger; Escape discards the draft, emits cancel and returns focus to the trigger. Invalid drafts (empty when required, or exceeding maxLength) stay in edit mode on Enter and disable Save. Composition events are ignored.",
+    "accessibility": "Inside a J3Field the control takes the field's id, description, invalid, required and disabled state in both read and edit modes and drops its own edit-mode label. Alone, label names the edit input; optional origin renders a J3Chip wrapped in a J3Tooltip showing the full origin text. Read mode renders a 24 px tertiary J3Button with an edit icon (subtle v5 line border on hover, 38% fade when disabled or read-only). Edit mode composes J3TextField with primary Save and secondary Cancel J3Buttons on a 24 px grid row with 8 px gaps, wrapping Save and Cancel below the input below 380 px. Bind v-model:editing to control edit mode externally. Selection defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3inlineedit/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3inlineedit.md"
+  }
+}

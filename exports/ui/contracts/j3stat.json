@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3stat",
+    "name": "J3Stat",
+    "import": "@j3w1/ui",
+    "group": "Data display > Values",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "value": {
+        "type": "string | number",
+        "required": false
+      },
+      "detail": {
+        "type": "string",
+        "required": false
+      },
+      "tone": {
+        "type": "\"normal\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
+        "required": false
+      },
+      "status": {
+        "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+        "required": false
+      },
+      "currency": {
+        "type": "string",
+        "required": false
+      },
+      "moneyKind": {
+        "type": "\"in\" | \"out\" | \"neutral\" | \"balance\" | \"total\" | \"own\" | \"bill\" | \"credit\" | \"fee\" | \"charge\" | \"loan\" | \"refund\"",
+        "required": false
+      },
+      "framed": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "default": {
+        "props": []
+      }
+    },
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-gold",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-money-in",
+      "--color-v5-money-label",
+      "--color-v5-money-out",
+      "--color-v5-muted",
+      "--color-v5-status-info",
+      "--color-v5-text",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-4"
+    ],
+    "purpose": "Give one high-priority number a label and a short qualifier.",
+    "usage": "Put the unit or time period next to the value. Keep comparisons in a chart or table.",
+    "onPhones": "The value stays with its label. Place multiple metrics in a wrapping grid.",
+    "doAndDont": {
+      "do": [
+        "Keep value concise with unit and signed delta."
+      ],
+      "dont": [
+        "Don’t colour a bare number green or red without + / − or ▲ / ▼."
+      ]
+    },
+    "states": [
+      "Loaded",
+      "Loading skeleton",
+      "Error"
+    ],
+    "related": [
+      "j3statlist"
+    ],
+    "change": null,
+    "keyboard": "The stat block adds no tab stop. Interactive content placed in the default slot keeps its own keyboard order.",
+    "accessibility": "Pairs one metric label with a bold tabular figure and an optional qualifier or trailing slot content. When status is set (warn maps to warning, fail maps to failed), the label renders a J3Status with both glyph and word and propagates the status tone to the figure; without status, tone tints the figure (ok v5 green, warn v5 gold, danger v5 danger, info v5 status-info, quiet v5 muted, default v5 heading). Passing currency with a finite numeric value delegates formatting and spoken text to J3Money (default kind neutral); otherwise finite numbers format with comma grouping and a true minus sign. detail highlights gain prefixes (+, ↑, ▲) in v5 money-in green and loss prefixes (−, ↓, ▼ or a leading hyphen) in v5 money-out red without relying on colour alone. error exposes role alert with a 14 px warning J3Icon beside the message in place of the figure (and an active-red border when framed), and loading sets aria-busy true with a two-line J3Skeleton placeholder. Framed cards sit on v5 canvas with a 1 px v5 line border and 12 px padding. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3stat/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3stat.md"
+  }
+}
