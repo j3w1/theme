@@ -217,6 +217,9 @@ description is refused otherwise:
 
 - a value entry has `part`, `property` and the exact `v138` and `kit` values, optionally scoped by `state`, `width`,
   `dpr`, `scale` or `touch`;
+- a `rectDelta` entry (A59(1), fractional-DPR A48 `raster-only` captures only) has `part`, `property` (`x`, `y`,
+  `width` or `height`) and a non-zero finite `rectDelta` (exact unrounded `kit - v138`), optionally scoped by `state`,
+  `width`, fractional `dpr` (`1.25` or `1.5`), `scale` or `touch`, and may not mix with `v138`, `kit` or `pixels`;
 - a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on
