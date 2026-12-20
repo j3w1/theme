@@ -32,6 +32,8 @@ import J3Skeleton from "./components/J3Skeleton.vue";
 import J3LoadingIndicator from "./components/J3LoadingIndicator.vue";
 import J3Progress from "./components/J3Progress.vue";
 import J3RouteProgress from "./components/J3RouteProgress.vue";
+import J3Money from "./components/J3Money.vue";
+import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 // C6 components: imports (C5/C6 coordinator).
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
@@ -62,6 +64,11 @@ export { J3Progress };
 export type { J3ProgressEvents, J3ProgressItem, J3ProgressProps, J3ProgressSlots } from "./components/J3Progress.vue";
 export { J3RouteProgress };
 export type { J3RouteProgressProps, J3RouteProgressState } from "./components/J3RouteProgress.vue";
+export { J3Money };
+export { J3_PRIVACY_KEY } from "./primitives/money";
+export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
+export { J3CurrencyCoin };
+export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
 export { J3DiffView };
 export type { J3DiffLine, J3DiffLineKind, J3DiffViewProps, J3DiffViewSlots } from "./components/J3DiffView.vue";
@@ -128,6 +135,8 @@ export const components: {
   readonly J3LoadingIndicator: typeof J3LoadingIndicator;
   readonly J3Progress: typeof J3Progress;
   readonly J3RouteProgress: typeof J3RouteProgress;
+  readonly J3Money: typeof J3Money;
+  readonly J3CurrencyCoin: typeof J3CurrencyCoin;
   // C6 components (C5/C6 coordinator).
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
@@ -162,6 +171,8 @@ export const components: {
   J3LoadingIndicator,
   J3Progress,
   J3RouteProgress,
+  J3Money,
+  J3CurrencyCoin,
   // C6 components (C5/C6 coordinator).
   J3DiffView,
   J3Terminal,
@@ -219,6 +230,8 @@ declare module "vue" {
     J3LoadingIndicator: typeof J3LoadingIndicator;
     J3Progress: typeof J3Progress;
     J3RouteProgress: typeof J3RouteProgress;
+    J3Money: typeof J3Money;
+    J3CurrencyCoin: typeof J3CurrencyCoin;
     // C6 components (C5/C6 coordinator).
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;

@@ -1,147 +1,33 @@
 [
-  {
-    "id": "j3provider",
-    "group": "Layout > Page",
-    "route": "/components/j3provider/"
-  },
-  {
-    "id": "j3scrollarea",
-    "group": "Layout > Page",
-    "route": "/components/j3scrollarea/"
-  },
-  {
-    "id": "j3stack",
-    "group": "Layout > Arrange",
-    "route": "/components/j3stack/"
-  },
-  {
-    "id": "j3cluster",
-    "group": "Layout > Arrange",
-    "route": "/components/j3cluster/"
-  },
-  {
-    "id": "j3grid",
-    "group": "Layout > Arrange",
-    "route": "/components/j3grid/"
-  },
-  {
-    "id": "j3icon",
-    "group": "Text and content > Icons and marks",
-    "route": "/components/j3icon/"
-  },
-  {
-    "id": "j3kbd",
-    "group": "Text and content > Text",
-    "route": "/components/j3kbd/"
-  },
-  {
-    "id": "j3match",
-    "group": "Text and content > Text",
-    "route": "/components/j3match/"
-  },
-  {
-    "id": "j3button",
-    "group": "Actions > Buttons",
-    "route": "/components/j3button/"
-  },
-  {
-    "id": "j3field",
-    "group": "Forms > Form structure",
-    "route": "/components/j3field/"
-  },
-  {
-    "id": "j3fieldset",
-    "group": "Forms > Form structure",
-    "route": "/components/j3fieldset/"
-  },
-  {
-    "id": "j3checkbox",
-    "group": "Forms > Choices",
-    "route": "/components/j3checkbox/"
-  },
-  {
-    "id": "j3switch",
-    "group": "Forms > Choices",
-    "route": "/components/j3switch/"
-  },
-  {
-    "id": "j3virtuallist",
-    "group": "Data display > Lists",
-    "route": "/components/j3virtuallist/"
-  },
-  {
-    "id": "j3status",
-    "group": "Data display > Labels and status",
-    "route": "/components/j3status/"
-  },
-  {
-    "id": "j3thumbnail",
-    "group": "Documents and media > Files",
-    "route": "/components/j3thumbnail/"
-  },
-  {
-    "id": "j3tooltip",
-    "group": "Overlays > Floating",
-    "route": "/components/j3tooltip/"
-  },
-  {
-    "id": "j3popover",
-    "group": "Overlays > Floating",
-    "route": "/components/j3popover/"
-  },
-  {
-    "id": "j3text",
-    "group": "Text and content > Text",
-    "route": "/components/j3text/"
-  },
-  {
-    "id": "j3relativetime",
-    "group": "Text and content > Text",
-    "route": "/components/j3relativetime/"
-  },
-  {
-    "id": "j3badge",
-    "group": "Data display > Labels and status",
-    "route": "/components/j3badge/"
-  },
-  {
-    "id": "j3chip",
-    "group": "Data display > Labels and status",
-    "route": "/components/j3chip/"
-  },
-  {
-    "id": "j3avatar",
-    "group": "Data display > Labels and status",
-    "route": "/components/j3avatar/"
-  },
-  {
-    "id": "j3skeleton",
-    "group": "Feedback > Progress",
-    "route": "/components/j3skeleton/"
-  },
-  {
-    "id": "j3loadingindicator",
-    "group": "Feedback > Progress",
-    "route": "/components/j3loadingindicator/"
-  },
-  {
-    "id": "j3progress",
-    "group": "Feedback > Progress",
-    "route": "/components/j3progress/"
-  },
-  {
-    "id": "j3routeprogress",
-    "group": "Feedback > Progress",
-    "route": "/components/j3routeprogress/"
-  },
-  {
-    "id": "j3diffview",
-    "group": "Developer tools > Code",
-    "route": "/components/j3diffview/"
-  },
-  {
-    "id": "j3terminal",
-    "group": "Developer tools > Runtime",
-    "route": "/components/j3terminal/"
-  }
+  { "id": "j3provider", "group": "Layout > Page", "route": "/components/j3provider/" },
+  { "id": "j3scrollarea", "group": "Layout > Page", "route": "/components/j3scrollarea/" },
+  { "id": "j3stack", "group": "Layout > Arrange", "route": "/components/j3stack/" },
+  { "id": "j3cluster", "group": "Layout > Arrange", "route": "/components/j3cluster/" },
+  { "id": "j3grid", "group": "Layout > Arrange", "route": "/components/j3grid/" },
+  { "id": "j3icon", "group": "Text and content > Icons and marks", "route": "/components/j3icon/" },
+  { "id": "j3kbd", "group": "Text and content > Text", "route": "/components/j3kbd/" },
+  { "id": "j3match", "group": "Text and content > Text", "route": "/components/j3match/" },
+  { "id": "j3button", "group": "Actions > Buttons", "route": "/components/j3button/" },
+  { "id": "j3field", "group": "Forms > Form structure", "route": "/components/j3field/" },
+  { "id": "j3fieldset", "group": "Forms > Form structure", "route": "/components/j3fieldset/" },
+  { "id": "j3checkbox", "group": "Forms > Choices", "route": "/components/j3checkbox/" },
+  { "id": "j3switch", "group": "Forms > Choices", "route": "/components/j3switch/" },
+  { "id": "j3virtuallist", "group": "Data display > Lists", "route": "/components/j3virtuallist/" },
+  { "id": "j3status", "group": "Data display > Labels and status", "route": "/components/j3status/" },
+  { "id": "j3thumbnail", "group": "Documents and media > Files", "route": "/components/j3thumbnail/" },
+  { "id": "j3tooltip", "group": "Overlays > Floating", "route": "/components/j3tooltip/" },
+  { "id": "j3popover", "group": "Overlays > Floating", "route": "/components/j3popover/" },
+  { "id": "j3text", "group": "Text and content > Text", "route": "/components/j3text/" },
+  { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" },
+  { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
+  { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
+  { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
+  { "id": "j3skeleton", "group": "Feedback > Progress", "route": "/components/j3skeleton/" },
+  { "id": "j3loadingindicator", "group": "Feedback > Progress", "route": "/components/j3loadingindicator/" },
+  { "id": "j3progress", "group": "Feedback > Progress", "route": "/components/j3progress/" },
+  { "id": "j3routeprogress", "group": "Feedback > Progress", "route": "/components/j3routeprogress/" },
+  { "id": "j3money", "group": "Finance > Amounts", "route": "/components/j3money/" },
+  { "id": "j3currencycoin", "group": "Finance > Amounts", "route": "/components/j3currencycoin/" },
+  { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
+  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" }
 ]

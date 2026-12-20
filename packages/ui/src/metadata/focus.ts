@@ -84,6 +84,8 @@ export const focusRings = {
     { part: "The retry button on a failed item", selector: ".j3-progress-item-actions > .j3-button", ring: "J3Button" },
   ],
   J3RouteProgress: [],
+  J3Money: [],
+  J3CurrencyCoin: [],
   // C6 components (C5/C6 coordinator).
   J3DiffView: [
     { part: "Its scroll area's viewport, when the diff scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
