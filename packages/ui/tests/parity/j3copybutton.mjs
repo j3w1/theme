@@ -32,6 +32,8 @@ export default {
     component: "J3CopyButton",
     props: { id: "parity-copy", text: "var(--color-action-bg)" },
     copy: { label: { part: "root", attribute: "aria-label" } },
+    // A15, A73.3: the kit fills the same States cell as v1.38.
+    width: "container",
   },
   parts: { root: ":scope", icon: "svg" },
   states,
