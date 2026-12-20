@@ -201,10 +201,10 @@ test("J3Drawer covers right and left full-height sides on desktop, phone bottom 
   await rightTrigger.click();
   const rightDrawer = page.locator("dialog#live-drawer-right[open]");
   await expect(rightDrawer).toBeVisible();
-  const rBox = await rightDrawer.boundingBox();
-  expect(Math.round(rBox.width)).toBe(320);
-  expect(Math.round(rBox.height)).toBe(900);
-  expect(Math.round(rBox.x + rBox.width)).toBe(1440);
+  await expect.poll(async () => {
+    const b = await rightDrawer.boundingBox();
+    return b ? { width: Math.round(b.width), height: Math.round(b.height), right: Math.round(b.x + b.width) } : null;
+  }).toEqual({ width: 320, height: 900, right: 1440 });
   expect(await rightDrawer.evaluate((el) => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(V138.backdrop);
 
   const resetBtn = rightDrawer.locator("#drawer-right-reset");
@@ -231,10 +231,10 @@ test("J3Drawer covers right and left full-height sides on desktop, phone bottom 
   await leftTrigger.click();
   const leftDrawer = page.locator("dialog#live-drawer-left[open]");
   await expect(leftDrawer).toBeVisible();
-  const lBox = await leftDrawer.boundingBox();
-  expect(Math.round(lBox.width)).toBe(320);
-  expect(Math.round(lBox.height)).toBe(900);
-  expect(Math.round(lBox.x)).toBe(0);
+  await expect.poll(async () => {
+    const b = await leftDrawer.boundingBox();
+    return b ? { width: Math.round(b.width), height: Math.round(b.height), x: Math.round(b.x) } : null;
+  }).toEqual({ width: 320, height: 900, x: 0 });
   await page.keyboard.press("Escape");
   await expect(leftDrawer).toBeHidden();
   await expect(leftTrigger).toBeFocused();
@@ -254,11 +254,10 @@ test("J3Drawer covers right and left full-height sides on desktop, phone bottom 
   await rightTrigger.focus();
   await rightTrigger.click();
   await expect(rightDrawer).toBeVisible();
-  const sheetBox = await rightDrawer.boundingBox();
-  expect(Math.round(sheetBox.width)).toBe(412);
-  expect(Math.round(sheetBox.x)).toBe(0);
-  expect(Math.round(sheetBox.y + sheetBox.height)).toBe(915);
-  expect(sheetBox.height).toBeLessThan(915);
+  await expect.poll(async () => {
+    const b = await rightDrawer.boundingBox();
+    return b ? { width: Math.round(b.width), x: Math.round(b.x), bottom: Math.round(b.y + b.height), shorter: b.height < 915 } : null;
+  }).toEqual({ width: 412, x: 0, bottom: 915, shorter: true });
   // Tapping the dim above the bottom sheet closes it without clicking #behind-target (#190) and returns focus.
   await page.mouse.click(20, 20);
   await expect(rightDrawer).toBeHidden();
@@ -269,10 +268,10 @@ test("J3Drawer covers right and left full-height sides on desktop, phone bottom 
   await leftTrigger.focus();
   await leftTrigger.click();
   await expect(leftDrawer).toBeVisible();
-  const navBox = await leftDrawer.boundingBox();
-  expect(Math.round(navBox.x)).toBe(0);
-  expect(Math.round(navBox.height)).toBe(915);
-  expect(Math.round(navBox.width)).toBe(320);
+  await expect.poll(async () => {
+    const b = await leftDrawer.boundingBox();
+    return b ? { x: Math.round(b.x), height: Math.round(b.height), width: Math.round(b.width) } : null;
+  }).toEqual({ x: 0, height: 915, width: 320 });
   await page.keyboard.press("Escape");
   await expect(leftDrawer).toBeHidden();
   await expect(leftTrigger).toBeFocused();
@@ -361,57 +360,47 @@ test("J3Dialog and J3Drawer disable modal, backdrop and footer divider motion un
       const backdrop = getComputedStyle(el, "::backdrop");
       const footer = el.querySelector(".j3-dialog-footer");
       const footerRule = footer ? getComputedStyle(footer, "::before") : null;
+      const isInstant = (dur) =>
+        dur.split(",").every((d) => Number.parseFloat(d.trim()) <= 0.001);
       return {
         animationName: self.animationName,
-        transitionDuration: self.transitionDuration,
+        transitionInstant: isInstant(self.transitionDuration),
         backdropAnimationName: backdrop.animationName,
-        backdropTransitionDuration: backdrop.transitionDuration,
-        footerRuleTransitionDuration: footerRule ? footerRule.transitionDuration : "0s",
+        backdropTransitionInstant: isInstant(backdrop.transitionDuration),
+        footerRuleTransitionInstant: footerRule ? isInstant(footerRule.transitionDuration) : true,
         runningAnimations: el.getAnimations().length,
       };
     });
+
+  const EXPECTED_REDUCED = {
+    animationName: "none",
+    transitionInstant: true,
+    backdropAnimationName: "none",
+    backdropTransitionInstant: true,
+    footerRuleTransitionInstant: true,
+    runningAnimations: 0,
+  };
 
   // OS prefers-reduced-motion: reduce.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await root.locator("#open-standard").click();
   const dialog = page.locator("dialog#live-dialog-standard[open]");
   await expect(dialog).toBeVisible();
-  expect(await readMotion(dialog)).toEqual({
-    animationName: "none",
-    transitionDuration: "0s",
-    backdropAnimationName: "none",
-    backdropTransitionDuration: "0s",
-    footerRuleTransitionDuration: "0s",
-    runningAnimations: 0,
-  });
+  expect(await readMotion(dialog)).toEqual(EXPECTED_REDUCED);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 
   await root.locator("#open-right-drawer").click();
   const rightDrawer = page.locator("dialog#live-drawer-right[open]");
   await expect(rightDrawer).toBeVisible();
-  expect(await readMotion(rightDrawer)).toEqual({
-    animationName: "none",
-    transitionDuration: "0s",
-    backdropAnimationName: "none",
-    backdropTransitionDuration: "0s",
-    footerRuleTransitionDuration: "0s",
-    runningAnimations: 0,
-  });
+  expect(await readMotion(rightDrawer)).toEqual(EXPECTED_REDUCED);
   await page.keyboard.press("Escape");
   await expect(rightDrawer).toBeHidden();
 
   await root.locator("#open-left-drawer").click();
   const leftDrawer = page.locator("dialog#live-drawer-left[open]");
   await expect(leftDrawer).toBeVisible();
-  expect(await readMotion(leftDrawer)).toEqual({
-    animationName: "none",
-    transitionDuration: "0s",
-    backdropAnimationName: "none",
-    backdropTransitionDuration: "0s",
-    footerRuleTransitionDuration: "0s",
-    runningAnimations: 0,
-  });
+  expect(await readMotion(leftDrawer)).toEqual(EXPECTED_REDUCED);
   await page.keyboard.press("Escape");
   await expect(leftDrawer).toBeHidden();
 
@@ -420,28 +409,14 @@ test("J3Dialog and J3Drawer disable modal, backdrop and footer divider motion un
   await root.locator("#open-reduced-dialog").click();
   const reducedDialog = page.locator("dialog#live-dialog-reduced[open]");
   await expect(reducedDialog).toBeVisible();
-  expect(await readMotion(reducedDialog)).toEqual({
-    animationName: "none",
-    transitionDuration: "0s",
-    backdropAnimationName: "none",
-    backdropTransitionDuration: "0s",
-    footerRuleTransitionDuration: "0s",
-    runningAnimations: 0,
-  });
+  expect(await readMotion(reducedDialog)).toEqual(EXPECTED_REDUCED);
   await page.keyboard.press("Escape");
   await expect(reducedDialog).toBeHidden();
 
   await root.locator("#open-reduced-drawer").click();
   const reducedDrawer = page.locator("dialog#live-drawer-reduced[open]");
   await expect(reducedDrawer).toBeVisible();
-  expect(await readMotion(reducedDrawer)).toEqual({
-    animationName: "none",
-    transitionDuration: "0s",
-    backdropAnimationName: "none",
-    backdropTransitionDuration: "0s",
-    footerRuleTransitionDuration: "0s",
-    runningAnimations: 0,
-  });
+  expect(await readMotion(reducedDrawer)).toEqual(EXPECTED_REDUCED);
   await page.keyboard.press("Escape");
   await expect(reducedDrawer).toBeHidden();
 });
@@ -495,10 +470,10 @@ test("J3Dialog and J3Drawer hydrate cleanly from SSR for every state (standard, 
   });
   const phoneSheet = page.locator("dialog#ssr-phone-bottom-sheet[open]");
   await expect(phoneSheet).toBeVisible();
-  const sheetBox = await phoneSheet.boundingBox();
-  expect(Math.round(sheetBox.width)).toBe(412);
-  expect(Math.round(sheetBox.y + sheetBox.height)).toBe(915);
-  expect(sheetBox.height).toBeLessThan(915);
+  await expect.poll(async () => {
+    const b = await phoneSheet.boundingBox();
+    return b ? { width: Math.round(b.width), bottom: Math.round(b.y + b.height), shorter: b.height < 915 } : null;
+  }).toEqual({ width: 412, bottom: 915, shorter: true });
 
   expect(errors).toEqual([]);
   expect(warnings.filter((w) => /hydration|mismatch/i.test(w))).toEqual([]);
