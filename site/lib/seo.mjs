@@ -587,6 +587,7 @@ function parseLockOwner(raw) {
 }
 
 const OWNER_FILE_RE = /^owner-(.+)\.json$/;
+const LEGACY_TMP_OWNER_RE = /^\.owner\.[^/]+\.tmp$/;
 
 /**
  * Serializes concurrent `vitepress build` runs in the same worktree so they
@@ -646,11 +647,26 @@ export async function acquireVitePressBuildLock(options = {}) {
           throw readDirErr;
         }
 
-        const ownerFiles = entries.filter((name) => name === "owner.json" || OWNER_FILE_RE.test(name));
-        let removedAnyDead = false;
+        const ownerFiles = entries.filter(
+          (name) => name === "owner.json" || OWNER_FILE_RE.test(name) || LEGACY_TMP_OWNER_RE.test(name),
+        );
+        let removedLockDir = false;
         if (ownerFiles.length > 0) {
+          let removedAnyDead = false;
           for (const entryName of ownerFiles) {
             const entryPath = path.join(lockDir, entryName);
+            if (LEGACY_TMP_OWNER_RE.test(entryName)) {
+              try {
+                const stat = await fs.stat(entryPath);
+                if (Date.now() - stat.mtimeMs > staleWithoutMetadataMs) {
+                  await fs.unlink(entryPath).catch(() => {});
+                  removedAnyDead = true;
+                }
+              } catch {
+                // Already removed.
+              }
+              continue;
+            }
             let raw;
             try {
               raw = await fs.readFile(entryPath, "utf8");
@@ -677,24 +693,35 @@ export async function acquireVitePressBuildLock(options = {}) {
             }
           }
           if (removedAnyDead) {
-            await fs.rmdir(lockDir).catch(() => {});
-            continue;
+            try {
+              await fs.rmdir(lockDir);
+              removedLockDir = true;
+            } catch (rmdirErr) {
+              if (rmdirErr?.code === "ENOENT") removedLockDir = true;
+            }
           }
-        } else {
-          // Empty or unrecognised lockDir without owner metadata: non-recursive rmdir only succeeds if empty.
+        } else if (entries.length === 0) {
+          // Empty lockDir without owner metadata: non-recursive rmdir only succeeds if still empty.
           try {
             const stat = await fs.stat(lockDir);
             if (Date.now() - stat.mtimeMs > staleWithoutMetadataMs) {
-              await fs.rmdir(lockDir).catch(() => {});
-              continue;
+              try {
+                await fs.rmdir(lockDir);
+                removedLockDir = true;
+              } catch (rmdirErr) {
+                if (rmdirErr?.code === "ENOENT") removedLockDir = true;
+              }
             }
-          } catch {
-            // Already removed.
+          } catch (statErr) {
+            if (statErr?.code === "ENOENT") removedLockDir = true;
           }
         }
 
         if (Date.now() >= deadline) {
           throw new Error(`Timed out waiting for VitePress build lock: ${lockDir}`);
+        }
+        if (removedLockDir) {
+          continue;
         }
         await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
       }
@@ -793,35 +820,61 @@ function collectActiveCanonicalLinks(node, out) {
 }
 
 function extractHtmlSeo(html) {
-  const doc = parse(html);
+  const doc = parse(html, { sourceCodeLocationInfo: true });
   const htmlEl = findDirectChildByTag(doc, "html");
   const headEl = findDirectChildByTag(htmlEl, "head");
   const bodyEl = findDirectChildByTag(htmlEl, "body");
+  const headEndOffset = headEl?.sourceCodeLocation?.endTag?.startOffset;
 
   const titles = [];
   const canonicals = [];
+  const misplacedHeadTags = [];
   const metaByName = new Map();
   const metaByProperty = new Map();
   const jsonLdScripts = [];
 
-  // Traverse ONLY direct active <head> children; skip <template>, <style>, <noscript>, and non-JSON-LD <script>.
+  // Traverse ONLY direct active <head> children whose source location lies strictly inside the explicit </head> boundary.
   for (const node of headEl?.childNodes ?? []) {
     const tag = node.tagName;
     if (!tag || INERT_OR_RAW_TAGS.has(tag)) continue;
+    const startOffset = node.sourceCodeLocation?.startOffset;
+    const isReparentedAfterHead =
+      typeof headEndOffset === "number" &&
+      typeof startOffset === "number" &&
+      startOffset >= headEndOffset;
+
     if (tag === "title") {
-      titles.push(textOf(node).trim());
+      if (isReparentedAfterHead) {
+        misplacedHeadTags.push("<title> placed outside explicit </head>");
+      } else {
+        titles.push(textOf(node).trim());
+      }
     } else if (tag === "link" && hasRelToken(node, "canonical")) {
-      canonicals.push(attribute(node, "href") ?? "");
+      if (isReparentedAfterHead) {
+        misplacedHeadTags.push('<link rel="canonical"> placed outside explicit </head>');
+      } else {
+        canonicals.push(attribute(node, "href") ?? "");
+      }
     } else if (tag === "meta") {
       const rawName = attribute(node, "name");
       const rawProp = attribute(node, "property");
       const content = attribute(node, "content") ?? "";
-      if (rawName) pushMapArray(metaByName, rawName.trim().toLowerCase(), content);
-      if (rawProp) pushMapArray(metaByProperty, rawProp.trim().toLowerCase(), content);
+      if (isReparentedAfterHead) {
+        if (rawName || rawProp) {
+          misplacedHeadTags.push(`<meta ${rawName ? `name="${rawName}"` : `property="${rawProp}"`}> placed outside explicit </head>`);
+        }
+      } else {
+        if (rawName) pushMapArray(metaByName, rawName.trim().toLowerCase(), content);
+        if (rawProp) pushMapArray(metaByProperty, rawProp.trim().toLowerCase(), content);
+      }
     } else if (tag === "script") {
       const type = (attribute(node, "type") ?? "").trim().toLowerCase();
       if (type === "application/ld+json") {
-        jsonLdScripts.push(textOf(node).trim());
+        if (isReparentedAfterHead) {
+          misplacedHeadTags.push('<script type="application/ld+json"> placed outside explicit </head>');
+        } else {
+          jsonLdScripts.push(textOf(node).trim());
+        }
       }
     }
   }
@@ -829,7 +882,7 @@ function extractHtmlSeo(html) {
   const bodyCanonicals = [];
   if (bodyEl) collectActiveCanonicalLinks(bodyEl, bodyCanonicals);
 
-  return { titles, canonicals, bodyCanonicals, metaByName, metaByProperty, jsonLdScripts };
+  return { titles, canonicals, bodyCanonicals, misplacedHeadTags, metaByName, metaByProperty, jsonLdScripts };
 }
 
 async function listDistHtmlFiles(distDir) {
@@ -839,7 +892,6 @@ async function listDistHtmlFiles(distDir) {
     for (const entry of entries) {
       const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
       if (entry.isDirectory()) {
-        if (rel === "og" || rel === "assets") continue;
         await walk(path.join(dir, entry.name), rel);
       } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".html")) {
         htmlFiles.push(rel);
@@ -992,6 +1044,214 @@ function validateJsonLdGraph(ld, route, description, siteUrl, errors) {
   return "TechArticle";
 }
 
+function decodeXmlEntities(text) {
+  return text.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (_match, entity) => {
+    if (entity === "amp") return "&";
+    if (entity === "lt") return "<";
+    if (entity === "gt") return ">";
+    if (entity === "quot") return '"';
+    if (entity === "apos") return "'";
+    if (entity.startsWith("#x")) return String.fromCodePoint(Number.parseInt(entity.slice(2), 16));
+    if (entity.startsWith("#")) return String.fromCodePoint(Number.parseInt(entity.slice(1), 10));
+    return _match;
+  });
+}
+
+function parseXmlAttributes(rawAttrs) {
+  const attrs = Object.create(null);
+  const trimmed = rawAttrs.trim();
+  if (!trimmed) return { ok: true, attrs };
+  const attrRe = /([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let lastIndex = 0;
+  let match;
+  while ((match = attrRe.exec(trimmed)) !== null) {
+    const gap = trimmed.slice(lastIndex, match.index);
+    if (gap.trim().length > 0) return { ok: false, attrs };
+    attrs[match[1]] = decodeXmlEntities(match[2] ?? match[3] ?? "");
+    lastIndex = attrRe.lastIndex;
+  }
+  if (trimmed.slice(lastIndex).trim().length > 0) return { ok: false, attrs };
+  return { ok: true, attrs };
+}
+
+/**
+ * Structurally parse a sitemap.xml document into a validated element tree and decoded URL list.
+ * Independent of formatting/indentation so multi-line valid XML parses cleanly while malformed XML fails.
+ * @param {string} xml
+ * @returns {{ urls: string[], errors: string[] }}
+ */
+export function parseSitemapXml(xml) {
+  const errors = [];
+  const urls = [];
+  let source = String(xml ?? "");
+  if (source.startsWith("\uFEFF")) source = source.slice(1);
+  source = source.trimStart();
+
+  if (source.startsWith("<?xml")) {
+    const declEnd = source.indexOf("?>");
+    if (declEnd === -1) {
+      errors.push("sitemap.xml: unterminated XML declaration");
+      return { urls, errors };
+    }
+    const declBody = source.slice(5, declEnd);
+    const parsedDecl = parseXmlAttributes(declBody);
+    if (!parsedDecl.ok || parsedDecl.attrs.version !== "1.0") {
+      errors.push("sitemap.xml: invalid XML declaration");
+    }
+    source = source.slice(declEnd + 2);
+  }
+
+  const rootNodes = [];
+  const stack = [];
+  const tokenRe = /<!--[\s\S]*?-->|<\/([A-Za-z_:][\w:.-]*)\s*>|<([A-Za-z_:][\w:.-]*)(\s[^<>]*?)?(\/?)>|([^<]+)/g;
+  let pos = 0;
+  let match;
+  while ((match = tokenRe.exec(source)) !== null) {
+    if (match.index !== pos) {
+      errors.push("sitemap.xml: malformed XML syntax");
+      return { urls, errors };
+    }
+    pos = tokenRe.lastIndex;
+    const [full, closeName, openName, rawAttrs, selfClose, text] = match;
+    if (full.startsWith("<!--")) continue;
+    if (text !== undefined) {
+      if (stack.length === 0) {
+        if (text.trim().length > 0) {
+          errors.push("sitemap.xml: unexpected text outside root element");
+          return { urls, errors };
+        }
+      } else {
+        stack.at(-1).text += text;
+      }
+      continue;
+    }
+    if (closeName) {
+      const current = stack.pop();
+      if (!current || current.name !== closeName) {
+        errors.push(`sitemap.xml: mismatched closing tag </${closeName}>`);
+        return { urls, errors };
+      }
+      continue;
+    }
+    if (openName) {
+      const parsedAttrs = parseXmlAttributes(rawAttrs ?? "");
+      if (!parsedAttrs.ok) {
+        errors.push(`sitemap.xml: malformed attributes on <${openName}>`);
+        return { urls, errors };
+      }
+      const node = { name: openName, attrs: parsedAttrs.attrs, children: [], text: "" };
+      if (stack.length === 0) {
+        rootNodes.push(node);
+      } else {
+        stack.at(-1).children.push(node);
+      }
+      if (!selfClose) stack.push(node);
+    }
+  }
+
+  if (pos !== source.length || stack.length > 0) {
+    errors.push("sitemap.xml: unclosed or truncated XML document");
+    return { urls, errors };
+  }
+  if (rootNodes.length !== 1 || rootNodes[0].name !== "urlset") {
+    errors.push("sitemap.xml: root element must be a single <urlset>");
+    return { urls, errors };
+  }
+  const urlset = rootNodes[0];
+  if (urlset.attrs.xmlns !== "http://www.sitemaps.org/schemas/sitemap/0.9") {
+    errors.push('sitemap.xml: <urlset> must declare xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
+  }
+  if (urlset.text.trim().length > 0) {
+    errors.push("sitemap.xml: unexpected text inside <urlset>");
+  }
+
+  for (const child of urlset.children) {
+    if (child.name !== "url") {
+      errors.push(`sitemap.xml: unexpected <${child.name}> inside <urlset>`);
+      continue;
+    }
+    if (child.text.trim().length > 0) {
+      errors.push("sitemap.xml: unexpected text inside <url>");
+    }
+    let locCount = 0;
+    for (const field of child.children) {
+      if (field.name === "lastmod") {
+        errors.push("sitemap.xml: must not contain <lastmod> timestamps");
+      } else if (field.name === "loc") {
+        locCount += 1;
+        if (field.children.length > 0) {
+          errors.push("sitemap.xml: <loc> must contain text only");
+        } else {
+          const decoded = decodeXmlEntities(field.text.trim());
+          if (!decoded) {
+            errors.push("sitemap.xml: empty <loc> element");
+          } else {
+            urls.push(decoded);
+          }
+        }
+      } else {
+        errors.push(`sitemap.xml: unexpected <${field.name}> inside <url>`);
+      }
+    }
+    if (locCount !== 1) {
+      errors.push(`sitemap.xml: each <url> must contain exactly one <loc> (found ${locCount})`);
+    }
+  }
+
+  return { urls, errors };
+}
+
+/**
+ * Parse robots.txt into RFC 9309 User-agent groups and document-level Sitemap directives.
+ * @param {string} text
+ * @returns {{ groups: Array<{ userAgents: string[], allows: string[], disallows: string[] }>, sitemaps: string[], ungroupedDirectives: string[] }}
+ */
+export function parseRobotsTxt(text) {
+  const groups = [];
+  const sitemaps = [];
+  const ungroupedDirectives = [];
+  let currentGroup = null;
+  let seenRuleInGroup = false;
+
+  for (const rawLine of String(text ?? "").split(/\r?\n/)) {
+    const withoutComment = rawLine.replace(/#.*$/, "").trim();
+    if (!withoutComment) {
+      currentGroup = null;
+      seenRuleInGroup = false;
+      continue;
+    }
+    const colon = withoutComment.indexOf(":");
+    if (colon === -1) continue;
+    const field = withoutComment.slice(0, colon).trim().toLowerCase();
+    const value = withoutComment.slice(colon + 1).trim();
+
+    if (field === "sitemap") {
+      sitemaps.push(value);
+      continue;
+    }
+    if (field === "user-agent") {
+      if (!currentGroup || seenRuleInGroup) {
+        currentGroup = { userAgents: [], allows: [], disallows: [] };
+        groups.push(currentGroup);
+        seenRuleInGroup = false;
+      }
+      currentGroup.userAgents.push(value);
+      continue;
+    }
+    if (field === "allow" || field === "disallow") {
+      if (!currentGroup) {
+        ungroupedDirectives.push(`${field}: ${value}`);
+      } else {
+        seenRuleInGroup = true;
+        if (field === "allow") currentGroup.allows.push(value);
+        else currentGroup.disallows.push(value);
+      }
+    }
+  }
+
+  return { groups, sitemaps, ungroupedDirectives };
+}
+
 export async function buildSeoReport(distDir) {
   const { routeTable } = await loadRouteContext();
   const errors = [];
@@ -1020,7 +1280,11 @@ export async function buildSeoReport(distDir) {
   try {
     const notFoundHtml = await fs.readFile(path.join(distDir, "404.html"), "utf8");
     const notFoundSeo = extractHtmlSeo(notFoundHtml);
-    if (notFoundSeo.canonicals.length > 0 || notFoundSeo.bodyCanonicals.length > 0) {
+    if (
+      notFoundSeo.canonicals.length > 0 ||
+      notFoundSeo.bodyCanonicals.length > 0 ||
+      notFoundSeo.misplacedHeadTags.some((msg) => msg.includes("canonical"))
+    ) {
       errors.push(`404.html: non-canonical 404 page must not emit <link rel="canonical">`);
     }
   } catch (error) {
@@ -1044,6 +1308,10 @@ export async function buildSeoReport(distDir) {
     const slug = socialImageSlug(route);
     const expectedOgImage = socialImageUrl(route, routeTable.site.url);
     const expectedOgType = route.kind === "home" ? "website" : "article";
+
+    for (const misplaced of head.misplacedHeadTags) {
+      errors.push(`${route.outputHtml}: ${misplaced}`);
+    }
 
     if (head.titles.length !== 1) {
       errors.push(`${route.outputHtml}: expected exactly 1 <title> in <head>, found ${head.titles.length}`);
@@ -1150,35 +1418,28 @@ export async function buildSeoReport(distDir) {
     });
   }
 
-  // Validate sitemap.xml strictly against canonical XML structure & deterministic output (a2.8)
+  // Validate sitemap.xml structurally AND against deterministic canonical output (a2.8, a4.4)
   let sitemapUrls = [];
   try {
     const sitemap = await fs.readFile(path.join(distDir, "sitemap.xml"), "utf8");
     const expectedSitemap = renderSitemapXml(routeTable.routes);
-    if (/<lastmod>/i.test(sitemap)) {
-      errors.push("sitemap.xml: must not contain <lastmod> timestamps");
+    const parsedSitemap = parseSitemapXml(sitemap);
+    sitemapUrls = parsedSitemap.urls;
+    for (const err of parsedSitemap.errors) {
+      errors.push(err);
     }
-    const lines = sitemap.split("\n");
-    const hasTrailingNewline = lines.at(-1) === "";
-    const contentLines = hasTrailingNewline ? lines.slice(0, -1) : lines;
-    const validHeader =
-      contentLines[0] === '<?xml version="1.0" encoding="UTF-8"?>' &&
-      contentLines[1] === '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' &&
-      contentLines.at(-1) === "</urlset>";
-    if (!validHeader) {
-      errors.push("sitemap.xml: invalid XML declaration or urlset wrapper");
-    } else {
-      let malformedEntry = false;
-      for (const line of contentLines.slice(2, -1)) {
-        const match = /^  <url><loc>([^<]+)<\/loc><\/url>$/.exec(line);
-        if (!match) {
-          malformedEntry = true;
-          break;
+    if (parsedSitemap.errors.length === 0) {
+      const expectedUrls = routeTable.routes
+        .map((route) => route.url)
+        .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      const actualSet = new Set(sitemapUrls);
+      for (const expectedUrl of expectedUrls) {
+        if (!actualSet.has(expectedUrl)) {
+          errors.push(`sitemap.xml: missing canonical URL ${expectedUrl}`);
         }
-        sitemapUrls.push(match[1]);
       }
-      if (malformedEntry) {
-        errors.push("sitemap.xml: malformed <url><loc>...</loc></url> XML element");
+      if (actualSet.size !== sitemapUrls.length) {
+        errors.push("sitemap.xml: contains duplicate <loc> URLs");
       }
     }
     if (sitemap !== expectedSitemap) {
@@ -1188,21 +1449,18 @@ export async function buildSeoReport(distDir) {
     errors.push(`sitemap.xml: missing or unreadable (${error.message})`);
   }
 
-  // Validate robots.txt strictly with User-agent: * group and exact deterministic output (a2.8)
+  // Validate robots.txt per User-agent group AND against deterministic canonical output (a2.8, a4.5)
   try {
     const robots = await fs.readFile(path.join(distDir, "robots.txt"), "utf8");
     const expectedRobots = renderRobotsTxt(routeTable.site.base, routeTable.site.url);
-    const lines = robots.split(/\r?\n/).filter((line) => line.trim().length > 0);
-    const userAgentIdx = lines.indexOf("User-agent: *");
-    const allowIdx = lines.indexOf(`Allow: ${routeTable.site.base}`);
-    const sitemapIdx = lines.indexOf(`Sitemap: ${routeTable.site.url}sitemap.xml`);
-    if (userAgentIdx === -1) {
+    const parsedRobots = parseRobotsTxt(robots);
+    const wildcardGroups = parsedRobots.groups.filter((group) => group.userAgents.includes("*"));
+    if (wildcardGroups.length === 0) {
       errors.push('robots.txt: missing "User-agent: *" group');
-    }
-    if (allowIdx === -1 || (userAgentIdx !== -1 && allowIdx < userAgentIdx)) {
+    } else if (!wildcardGroups.some((group) => group.allows.includes(routeTable.site.base))) {
       errors.push(`robots.txt: missing "Allow: ${routeTable.site.base}" inside User-agent: * group`);
     }
-    if (sitemapIdx === -1) {
+    if (!parsedRobots.sitemaps.includes(`${routeTable.site.url}sitemap.xml`)) {
       errors.push(`robots.txt: missing "Sitemap: ${routeTable.site.url}sitemap.xml"`);
     }
     if (robots !== expectedRobots) {

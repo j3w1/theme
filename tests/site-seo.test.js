@@ -467,6 +467,91 @@ test("buildSeoReport fails on injected duplicate title, missing canonical, or in
       `expected TechArticle breadcrumb rejection, got: ${JSON.stringify(report.errors)}`,
     );
   }
+
+  // 12. Unmapped extra.html inside assets/ and og/ must be detected (a4.2)
+  for (const nestedRel of ["assets/extra.html", "og/extra.html"]) {
+    const dir = await copyDist(`nested-${nestedRel.replace("/", "-")}`);
+    await fs.writeFile(
+      path.join(dir, nestedRel),
+      "<!doctype html><html><head><title>Extra</title></head><body><main>Extra</main></body></html>",
+      "utf8",
+    );
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => e.includes(nestedRel) && /unexpected HTML/i.test(e)),
+      `expected unmapped HTML rejection for ${nestedRel}, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 13. Canonical link placed immediately after </head> (reparented by parse5) must be rejected (a4.3)
+  {
+    const dir = await copyDist("after-head-canonical");
+    const target = path.join(dir, "introduction", "index.html");
+    const html = await fs.readFile(target, "utf8");
+    const canonicalMatch = html.match(/<link\b[^>]*rel="canonical"[^>]*>/i);
+    assert.ok(canonicalMatch, "expected canonical link in introduction/index.html");
+    const moved = html
+      .replace(canonicalMatch[0], "")
+      .replace("</head>", `</head>${canonicalMatch[0]}`);
+    await fs.writeFile(target, moved, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /introduction\/index\.html.*outside explicit <\/head>|canonical link mismatch/i.test(e)),
+      `expected after-</head> canonical rejection, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 14. Structural multi-line XML sitemap parsing succeeds independently of byte-exact comparison (a4.4)
+  {
+    const { parseSitemapXml } = await import("../site/lib/seo.mjs");
+    const dir = await copyDist("multiline-sitemap");
+    const sitemapPath = path.join(dir, "sitemap.xml");
+    const rawSitemap = await fs.readFile(sitemapPath, "utf8");
+    const multilineSitemap = rawSitemap.replace(
+      /<url><loc>([^<]+)<\/loc><\/url>/g,
+      "<url>\n    <loc>$1</loc>\n  </url>",
+    );
+    const parsed = parseSitemapXml(multilineSitemap);
+    assert.deepEqual(parsed.errors, [], `valid multi-line XML must parse with zero structural errors: ${JSON.stringify(parsed.errors)}`);
+    assert.ok(parsed.urls.length >= 60, `expected full sitemap URL count, got ${parsed.urls.length}`);
+
+    await fs.writeFile(sitemapPath, multilineSitemap, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false, "non-canonical formatting still fails byte-exact determinism check");
+    assert.equal(report.counts.sitemapUrls, parsed.urls.length, "multi-line XML must preserve full URL count");
+    assert.equal(
+      report.errors.some((e) => /malformed|invalid XML/i.test(e)),
+      false,
+      `multi-line valid XML must not trigger malformed-XML errors: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 15. robots.txt moving Allow: /theme/ into another bot's User-agent group must fail wildcard policy check (a4.5)
+  {
+    const dir = await copyDist("robots-wrong-group");
+    const robotsPath = path.join(dir, "robots.txt");
+    await fs.writeFile(
+      robotsPath,
+      [
+        "User-agent: *",
+        "Disallow: /private/",
+        "",
+        "User-agent: OtherBot",
+        "Allow: /theme/",
+        "Sitemap: https://j3w1.github.io/theme/sitemap.xml",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /robots\.txt.*missing "Allow: \/theme\/" inside User-agent: \* group/i.test(e)),
+      `expected missing wildcard Allow error when Allow is in another bot's group, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
 });
 
 test("acquireVitePressBuildLock never steals aged live-PID locks and verifies token on release (a2.5)", async (t) => {
@@ -538,6 +623,36 @@ test("acquireVitePressBuildLock never steals aged live-PID locks and verifies to
   await Promise.all([runContender(), runContender(), runContender()]);
   assert.equal(maxConcurrent, 1, "competing stale recoverers must maintain strict mutual exclusion");
   await assert.rejects(fs.stat(deadLockDir), { code: "ENOENT" });
+
+  // 4. Interrupted legacy .owner.<token>.tmp file respects deadline (no spin-loop) and cleans up once stale (a4.1)
+  const tmpLockDir = path.join(scratch, "legacy-tmp.lock");
+  await fs.mkdir(tmpLockDir, { recursive: true });
+  const tmpOwnerFile = path.join(tmpLockDir, ".owner.interrupted.tmp");
+  await fs.writeFile(tmpOwnerFile, '{"pid": 1', "utf8");
+  const startMs = Date.now();
+  await assert.rejects(
+    acquireVitePressBuildLock({
+      lockDir: tmpLockDir,
+      timeoutMs: 80,
+      pollIntervalMs: 15,
+      staleWithoutMetadataMs: 60_000,
+    }),
+    /Timed out waiting for VitePress build lock/,
+    "fresh .owner.*.tmp must respect timeoutMs without spinning past deadline",
+  );
+  assert.ok(Date.now() - startMs < 1000, "deadline timeout must return promptly");
+
+  const staleTime = new Date(Date.now() - 600_000);
+  await fs.utimes(tmpOwnerFile, staleTime, staleTime);
+  await fs.utimes(tmpLockDir, staleTime, staleTime);
+  const relTmp = await acquireVitePressBuildLock({
+    lockDir: tmpLockDir,
+    timeoutMs: 1000,
+    pollIntervalMs: 15,
+    staleWithoutMetadataMs: 1000,
+  });
+  relTmp();
+  await assert.rejects(fs.stat(tmpLockDir), { code: "ENOENT" });
 });
 
 test("lighthouserc.json is valid JSON with base-aware server, sampled canonical routes, filesystem upload, and calibrated budgets", async () => {
@@ -772,65 +887,6 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
   assert.equal(await fs.readFile(outFile, "utf8"), good.stdout);
 });
 
-test("scripts/site-speed.mjs --measure records real Chromium lab metrics, trusted nav clicks, and fails closed without nav links (a2.2, a2.3)", async (t) => {
-  const { measureInteractionLatency } = await import("../scripts/site-speed.mjs");
-  const distDir = await ensureBuiltSite();
-
-  const report = await measureInteractionLatency({ distDir });
-  assert.equal(report.ok, true, `measure violations: ${JSON.stringify(report.violations)}`);
-  assert.equal(report.violations.length, 0);
-  assert.deepEqual(report.fieldINP, { status: "not_measured", value: null });
-  assert.equal(report.measured.routes.length, EXPECTED_SAMPLED_ROUTES.length);
-
-  for (const r of report.measured.routes) {
-    assert.ok(typeof r.fcpMs === "number" && Number.isFinite(r.fcpMs) && r.fcpMs >= 0, `${r.route}: fcpMs`);
-    assert.ok(typeof r.lcpMs === "number" && Number.isFinite(r.lcpMs) && r.lcpMs >= 0, `${r.route}: lcpMs`);
-    assert.ok(typeof r.cls === "number" && Number.isFinite(r.cls) && r.cls >= 0, `${r.route}: cls`);
-    assert.ok(typeof r.tbtMs === "number" && Number.isFinite(r.tbtMs) && r.tbtMs >= 0, `${r.route}: tbtMs`);
-    assert.ok(r.transferBytes && typeof r.transferBytes === "object", `${r.route}: transferBytes`);
-    assert.ok(r.transferBytes.document > 0, `${r.route}: transferBytes.document`);
-    assert.ok(r.transferBytes.stylesheet > 0, `${r.route}: transferBytes.stylesheet`);
-    assert.ok(r.transferBytes.script > 0, `${r.route}: transferBytes.script`);
-    assert.ok(r.transferBytes.total >= r.transferBytes.document, `${r.route}: transferBytes.total`);
-    assert.ok(
-      typeof r.labInteractionLatencyMs === "number" &&
-        Number.isFinite(r.labInteractionLatencyMs) &&
-        r.labInteractionLatencyMs >= 0,
-      `${r.route}: labInteractionLatencyMs`,
-    );
-    assert.equal(r.interactionVerified, true, `${r.route}: trusted interaction must be verified`);
-    assert.ok(
-      typeof r.interactionTargetRoute === "string" &&
-        r.interactionTargetRoute.startsWith("/theme/") &&
-        r.interactionTargetRoute !== r.route,
-      `${r.route}: interactionTargetRoute must navigate to a different /theme/ route`,
-    );
-  }
-
-  // Fail closed when a page has no real navigation links (no inert body fallback)
-  const noNavDist = await fs.mkdtemp(path.join(tmpdir(), "site-speed-nonav-"));
-  t.after(() => fs.rm(noNavDist, { recursive: true, force: true }));
-  await fs.cp(distDir, noNavDist, { recursive: true });
-  const tokensHtmlPath = path.join(noNavDist, "tokens", "index.html");
-  const tokensHtml = await fs.readFile(tokensHtmlPath, "utf8");
-  const strippedHtml = tokensHtml
-    .replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, "<header></header>")
-    .replace(/<a\b[^>]*href="\/theme\/[^"]*"[^>]*>/gi, "<span>")
-    .replace(/<\/a>/gi, "</span>")
-    .replace(/<script\b[^>]*src="\/theme\/assets\/[^"]*"[^>]*><\/script>/gi, "");
-  await fs.writeFile(tokensHtmlPath, strippedHtml, "utf8");
-
-  const failReport = await measureInteractionLatency({
-    distDir: noNavDist,
-    routes: ["/theme/tokens/"],
-  });
-  assert.equal(failReport.ok, false, "measure must fail closed when no real navigation link exists");
-  assert.ok(
-    failReport.violations.some((v) => /tokens.*interactive|navigation|link/i.test(v)),
-    `expected interactive navigation violation, got: ${JSON.stringify(failReport.violations)}`,
-  );
-});
-
 test("scripts/site-speed.mjs always closes HTTP server when browser.close() rejects and preserves primary error (a2.4)", async () => {
   const { measureInteractionLatency } = await import("../scripts/site-speed.mjs");
   const distDir = await ensureBuiltSite();
@@ -929,6 +985,7 @@ test("scripts/ci/select.mjs routes D2-04 SEO/speed files to core-only proofs", a
       "site/lib/seo.mjs",
       "site/.vitepress/config.mts",
       "tests/site-seo.test.js",
+      "tests/browser/site-speed.spec.js",
     ],
   });
   assert.deepEqual(result.ports, []);
