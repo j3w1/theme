@@ -5,7 +5,6 @@
     { "id": "icon-button", "family": "actions", "priority": "R1" },
     { "id": "link", "family": "actions", "priority": "R1" },
     { "id": "button-group", "family": "actions", "priority": "R2" },
-    { "id": "segmented-control", "family": "actions", "priority": "R2" },
     { "id": "text-field", "family": "forms-basic", "priority": "R1" },
     { "id": "textarea", "family": "forms-basic", "priority": "R1" },
     { "id": "select", "family": "forms-basic", "priority": "R1" },

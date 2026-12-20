@@ -38,11 +38,11 @@
       "total": 10
     },
     "actions": {
-      "specified": 5,
-      "demonstrated": 5,
+      "specified": 4,
+      "demonstrated": 4,
       "tested": 2,
       "testImplemented": 2,
-      "total": 5
+      "total": 4
     },
     "forms-basic": {
       "specified": 9,
@@ -526,16 +526,6 @@
       "tested": false,
       "testImplemented": false,
       "states": 8
-    },
-    "segmented-control": {
-      "family": "actions",
-      "priority": "R2",
-      "maturity": "stable",
-      "specified": true,
-      "demonstrated": true,
-      "tested": false,
-      "testImplemented": false,
-      "states": 4
     },
     "select": {
       "family": "forms-basic",

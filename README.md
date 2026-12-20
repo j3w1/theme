@@ -284,7 +284,6 @@ the sources.
 | `repeater` | forms-advanced | R2 | yes | yes | — |
 | `scrollbar` | display | R1 | yes | yes | — |
 | `search-field` | forms-basic | R1 | yes | yes | — |
-| `segmented-control` | actions | R2 | yes | yes | — |
 | `select` | forms-basic | R1 | yes | yes | yes |
 | `settings-panel` | composed | R1 | yes | yes | — |
 | `sidebar-nav` | navigation | R1 | yes | yes | — |
