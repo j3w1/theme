@@ -618,10 +618,8 @@
           "required": false
         },
         "selectable": {
-          "type": "boolean | \"all\"",
           "required": false,
-          "inherits": true,
-          "fallback": false
+          "type": "boolean | \"all\""
         },
         "icon": {
           "required": false,
@@ -695,10 +693,8 @@
           "required": false
         },
         "selectable": {
-          "type": "boolean | \"all\"",
           "required": false,
-          "inherits": true,
-          "fallback": false
+          "type": "boolean | \"all\""
         }
       },
       "slots": {

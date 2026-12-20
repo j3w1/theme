@@ -35,7 +35,7 @@ export const toggleDefaults = {
 export const buttonGroupMetadata = {
   props: {
     label: { type: "string", required: false },
-    selectable: { type: 'boolean | "all"', required: false, inherits: true, fallback: false },
+    selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: { default: { props: [] } },
   events: {},

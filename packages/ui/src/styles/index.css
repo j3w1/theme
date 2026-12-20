@@ -864,7 +864,7 @@
   }
 }
 
-/* J3ButtonGroup (button.groups). The frame belongs to the row. A18 B1 is handled by J3Button. */
+/* J3ButtonGroup (joined buttons). The frame belongs to the row. A18 B1 is handled by J3Button. */
 @layer j3.components {
   .j3-button-group {
     display: inline-flex;

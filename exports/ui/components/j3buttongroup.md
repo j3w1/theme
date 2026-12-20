@@ -42,7 +42,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
 | `label` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `false`) |
+| `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
 | --- | --- |

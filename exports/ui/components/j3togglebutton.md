@@ -39,7 +39,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `modelValue` | `boolean` | No | `false` |
 | `label` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `false`) |
+| `selectable` | `boolean \| "all"` | No | — |
 | `icon` | `string` | No | — |
 | `disabled` | `boolean` | No | `false` |
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | — |
