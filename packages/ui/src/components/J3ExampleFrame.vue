@@ -97,7 +97,7 @@ function onToggle(): void {
       class="j3-example-frame-code"
     >
       <slot name="source">
-        <J3Code lang="vue" :text="props.code" />
+        <J3Code lang="vue" :text="props.code" :selectable="resolvedSelectable" />
       </slot>
     </div>
   </div>

@@ -134,13 +134,25 @@ describe("J3ExampleFrame", () => {
     expect(wrapper.find("a.j3-example-frame-link").exists()).toBe(false);
   });
 
-  it("honours selectable prop and J3Provider scope while keeping toggle button non-selectable", () => {
+  it("honours selectable prop and J3Provider scope, forwards to default J3Code, and keeps toggle non-selectable", () => {
+    const disabledOnDefault = mount(() =>
+      h(J3Provider, null, () =>
+        h(J3ExampleFrame, { code: SAMPLE_CODE, expanded: true, selectable: false }),
+      ),
+    );
+    expect(disabledOnDefault.find(".j3-example-frame").attributes("data-j3-selectable")).toBe("false");
+    expect(disabledOnDefault.find('[data-j3-cmp="J3Code"]').attributes("data-j3-selectable")).toBe("false");
+    expect(disabledOnDefault.find(".j3-scroll-area").attributes("data-j3-selectable")).toBe("false");
+    expect(disabledOnDefault.find("button.j3-example-frame-toggle").attributes("data-j3-selectable")).toBe("false");
+
     const inherited = mount(() =>
       h(J3Provider, { selectable: false }, () =>
         h(J3ExampleFrame, { code: SAMPLE_CODE }),
       ),
     );
     expect(inherited.find(".j3-example-frame").attributes("data-j3-selectable")).toBe("false");
+    expect(inherited.find('[data-j3-cmp="J3Code"]').attributes("data-j3-selectable")).toBe("false");
+    expect(inherited.find(".j3-scroll-area").attributes("data-j3-selectable")).toBe("false");
     expect(inherited.find("button.j3-example-frame-toggle").attributes("data-j3-selectable")).toBe("false");
 
     const overridden = mount(() =>
@@ -149,6 +161,8 @@ describe("J3ExampleFrame", () => {
       ),
     );
     expect(overridden.find(".j3-example-frame").attributes("data-j3-selectable")).toBe("all");
+    expect(overridden.find('[data-j3-cmp="J3Code"]').attributes("data-j3-selectable")).toBe("all");
+    expect(overridden.find(".j3-scroll-area").attributes("data-j3-selectable")).toBe("all");
     expect(overridden.find("button.j3-example-frame-toggle").attributes("data-j3-selectable")).toBe("false");
   });
 

@@ -70,20 +70,13 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(toggle).toHaveCSS("outline-offset", "2px");
   await expect(toggle).toHaveCSS("color", V5.heading);
 
-  // Enter toggles open; Space toggles closed.
+  // Enter toggles open; Tab continues to Playground link and then into the expanded J3Code controls.
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveText("Hide code");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(codePanel).toBeVisible();
   await expect(root.locator("#toggle-log")).toHaveText("[true]");
 
-  await page.keyboard.press("Space");
-  await expect(toggle).toHaveText("Show code");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(codePanel).toBeHidden();
-  await expect(root.locator("#toggle-log")).toHaveText("[true,false]");
-
-  // Tab advances to Playground link with 2 px focus ring.
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
   await expect(link).toHaveCSS("outline-style", "solid");
@@ -91,6 +84,22 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(link).toHaveCSS("outline-color", V5.focus);
   await expect(link).toHaveCSS("outline-offset", "2px");
   await expect(link).toHaveCSS("color", V5.heading);
+
+  await page.keyboard.press("Tab");
+  const firstCodeControl = codePanel.locator(".j3-code-head button").first();
+  await expect(firstCodeControl).toBeFocused();
+
+  // Shift+Tab back to toggle and close with Space.
+  await page.keyboard.press("Shift+Tab");
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(toggle).toBeFocused();
+
+  await page.keyboard.press("Space");
+  await expect(toggle).toHaveText("Show code");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(codePanel).toBeHidden();
+  await expect(root.locator("#toggle-log")).toHaveText("[true,false]");
 
   // Mouse click leaves no focus ring.
   await page.evaluate(() => (document.activeElement)?.blur?.());
@@ -147,8 +156,19 @@ test("J3ExampleFrame has zero horizontal overflow at 1440 px and 412 px and hydr
   await expect(page.locator("#ssr-ef-collapsed")).toBeVisible();
   await expect(page.locator("#ssr-ef-collapsed > .j3-example-frame-code")).toBeHidden();
   await expect(page.locator("#ssr-ef-expanded > .j3-example-frame-code")).toBeVisible();
+  const ssrCollapsedId = await page.locator("#ssr-ef-collapsed > .j3-example-frame-code").getAttribute("id");
+  const ssrExpandedId = await page.locator("#ssr-ef-expanded > .j3-example-frame-code").getAttribute("id");
+  expect(ssrCollapsedId).toBeTruthy();
+  expect(ssrExpandedId).toBeTruthy();
+  expect(ssrCollapsedId).not.toBe(ssrExpandedId);
+  await expect(page.locator("#ssr-ef-collapsed button.j3-example-frame-toggle")).toHaveAttribute("aria-controls", ssrCollapsedId);
+  await expect(page.locator("#ssr-ef-expanded button.j3-example-frame-toggle")).toHaveAttribute("aria-controls", ssrExpandedId);
   await page.evaluate(() => (window).hydrate());
   expect(await page.evaluate(() => (window).ssrHydrated)).toBe(true);
+  await expect(page.locator("#ssr-ef-collapsed > .j3-example-frame-code")).toHaveAttribute("id", ssrCollapsedId);
+  await expect(page.locator("#ssr-ef-expanded > .j3-example-frame-code")).toHaveAttribute("id", ssrExpandedId);
+  await expect(page.locator("#ssr-ef-collapsed button.j3-example-frame-toggle")).toHaveAttribute("aria-controls", ssrCollapsedId);
+  await expect(page.locator("#ssr-ef-expanded button.j3-example-frame-toggle")).toHaveAttribute("aria-controls", ssrExpandedId);
   await page.locator("#ssr-ef-collapsed button.j3-example-frame-toggle").click();
   await expect(page.locator("#ssr-ef-collapsed > .j3-example-frame-code")).toBeVisible();
   expect(warnings).toEqual([]);
