@@ -532,8 +532,8 @@
   .j3-status--plain { padding: 0; background: none; }
   .j3-status--boxed { background: none; box-shadow: inset 0 0 0 var(--v5-size-hair) currentColor; }
   .j3-status--solid { background: var(--_j3-solid); }
-  /* v1.38 sizes the glyph in root rem (A34): 9 px at default, 8 px at sm (D-061). */
-  .j3-status-glyph { flex: none; width: auto; height: calc(0.6923077rem * 0.8125); aspect-ratio: 1; }
+  /* v1.38 sizes the glyph in root rem (A34): 9 px at default, 8 px at sm (D-061); width from SVG ratio (A47). */
+  .j3-status-glyph { flex: none; width: auto; height: calc(0.6923077rem * 0.8125); }
   .j3-status--sm .j3-status-glyph { height: calc(0.6153846rem * 0.8125); }
   .j3-status-count { font-weight: 700; line-height: 1; }
   /* Presence: an 8 px dot told apart by shape (filled, half, bar, hollow ring). */
