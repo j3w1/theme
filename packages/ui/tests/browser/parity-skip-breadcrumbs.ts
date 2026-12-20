@@ -11,8 +11,11 @@ import UI, { J3Breadcrumbs, J3Provider, J3SkipLink } from "../../src/index";
 // point where the v1.38 specimen sits, inside a scroller at the same place and scroll offset as the v1.38 specimen's
 // own scroller, so both crops rasterise in the same kind of layer at the same sub-pixel phase.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
+type Cell = Record<string, number>;
+type Specimen = { cell?: Cell; layout?: string } & Record<string, unknown>;
+type ParityInputs = { also?: Specimen[]; cell?: Cell; layout?: string };
 type ParityInput = {
-  component: string; props: Record<string, unknown>; slot?: string; at: { x: number; y: number }; scroller: Box | null;
+  component: string; props: Record<string, unknown>; inputs?: ParityInputs; slot?: string; at: { x: number; y: number }; scroller: Box | null;
 };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 const components = { J3SkipLink, J3Breadcrumbs } as const;
@@ -22,9 +25,8 @@ if (!component) throw new Error(`parity-skip-breadcrumbs.ts mounts J3SkipLink or
 // specimen, as an inline style on the component's root. also lists more specimens of the same component, each with its
 // own props and cell (a description has one set of kit props): each sits in its own box below the first, 96 px apart,
 // so no other specimen enters a crop, and the holder moves them all together.
-type Cell = Record<string, number>;
-type Specimen = { cell?: Cell; layout?: string } & Record<string, unknown>;
-const { also = [], ...first } = input.props as Specimen & { also?: Specimen[] };
+const { also = [], cell, layout } = input.inputs ?? {};
+const first: Specimen = { ...input.props, cell, layout };
 // The screen's width names the viewport: on a touch screen the layout viewport can grow past it when the page is wider.
 const shape = `${screen.width}${matchMedia("(pointer: coarse)").matches ? "-touch" : ""}`;
 const widthOf = (cell: Cell | undefined) => {
@@ -71,3 +73,6 @@ void nextTick(() => {
   // Wait a frame after mount so coarse-pointer media state settles before the tool measures.
   requestAnimationFrame(() => requestAnimationFrame(() => { target.dataset.parityReady = "true"; }));
 });
+
+// The inputs this fixture takes apart from component props (scripts/tooling/parity-lib.mjs reads it).
+export const parityInputs = ["also", "cell", "layout"];
