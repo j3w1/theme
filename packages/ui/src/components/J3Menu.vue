@@ -131,16 +131,24 @@ function onTriggerKeydown(event: KeyboardEvent) {
     event.preventDefault();
     pendingCursor = 0;
     setOpen(true);
+    void nextTick(() => {
+      if (!isOpen.value) pendingCursor = null;
+    });
   } else if (event.key === "ArrowUp") {
     event.preventDefault();
     pendingCursor = Math.max(0, enabledRows.value.length - 1);
     setOpen(true);
+    void nextTick(() => {
+      if (!isOpen.value) pendingCursor = null;
+    });
   }
 }
 
 let tabCloseTimer: ReturnType<typeof setTimeout> | undefined;
+let tabClosing = false;
 
 function clearTabClose() {
+  tabClosing = false;
   if (tabCloseTimer !== undefined) {
     clearTimeout(tabCloseTimer);
     tabCloseTimer = undefined;
@@ -155,11 +163,20 @@ function onMenuFocusout(event: FocusEvent) {
   if (!isOpen.value) return;
   const next = event.relatedTarget as HTMLElement | null;
   if (next && list.value?.contains(next)) return;
+  const wasTab = tabClosing;
   clearTabClose();
-  if (next && root.value?.contains(next) && next.classList.contains("j3-scroll-area-viewport")) {
-    focusTrigger();
+  if (wasTab) {
+    if (next && root.value?.contains(next) && next.classList.contains("j3-scroll-area-viewport")) {
+      focusTrigger();
+    }
+    setOpen(false);
+    return;
   }
-  setOpen(false);
+  // Clicks on disabled items, dividers, padding, or the scrollbar produce relatedTarget === null and keep the menu open;
+  // outside clicks are handled by J3Popover, while programmatic focus outside the menu closes it.
+  if (next && !root.value?.contains(next)) {
+    setOpen(false);
+  }
 }
 
 function onItemKeydown(event: KeyboardEvent, index: number, isLink: boolean) {
@@ -167,8 +184,10 @@ function onItemKeydown(event: KeyboardEvent, index: number, isLink: boolean) {
     // Let native Tab move focus first; focusout closes the menu synchronously once focus leaves,
     // and the timer covers Tab leaving the document into browser chrome.
     clearTabClose();
+    tabClosing = true;
     tabCloseTimer = setTimeout(() => {
       tabCloseTimer = undefined;
+      tabClosing = false;
       if (isOpen.value) setOpen(false);
     }, 0);
     return;
@@ -287,7 +306,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
               <span class="j3-menu-label">
                 <slot name="item" :item="row.item" :disabled="false">{{ row.item.label }}</slot>
               </span>
-              <small v-if="row.item.count != null" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
+              <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
               <span v-if="row.item.keys?.length" class="j3-menu-keys">
                 <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
               </span>
@@ -315,7 +334,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
               <span class="j3-menu-label">
                 <slot name="item" :item="row.item" :disabled="Boolean(row.item.disabled)">{{ row.item.label }}</slot>
               </span>
-              <small v-if="row.item.count != null" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
+              <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
               <span v-if="row.item.keys?.length" class="j3-menu-keys">
                 <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
               </span>

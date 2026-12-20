@@ -282,6 +282,31 @@ describe("J3Menu", () => {
     wrapper.unmount();
   });
 
+  it("keeps the menu open when focus blurs with null relatedTarget (e.g. clicking a disabled item or scrollbar) and skips non-finite counts", async () => {
+    const wrapper = mount(J3Menu, {
+      props: {
+        label: "Actions",
+        items: [
+          { label: "Rename", value: "rename", count: Number.NaN },
+          { label: "Archive", value: "archive", disabled: true, count: Number.POSITIVE_INFINITY },
+        ],
+      },
+      attachTo: document.body,
+    });
+    await wrapper.find("button.j3-button").trigger("click");
+    const menu = wrapper.find('[role="menu"]');
+    expect(menu.exists()).toBe(true);
+    expect(wrapper.find(".j3-menu-count").exists()).toBe(false);
+    // Focusout with null relatedTarget without a prior Tab keydown (disabled item / divider / scrollbar click) keeps menu open.
+    await menu.trigger("focusout", { relatedTarget: null });
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+    // Tab keydown followed by focusout closes the menu.
+    await wrapper.findAll('[role="menuitem"]')[0].trigger("keydown", { key: "Tab" });
+    await menu.trigger("focusout", { relatedTarget: null });
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it("renders cleanly on the server (SSR) and uses D-061 rem products and --v5-size-hair", async () => {
     const html = await renderToString(createSSRApp(() => h(J3Provider, null, () => h(J3Menu, { label: "File", items: SAMPLE }))).use(UI));
     expect(html).toContain('data-j3-cmp="J3Menu"');
@@ -290,7 +315,9 @@ describe("J3Menu", () => {
     expect(html).not.toContain('role="menu"');
 
     const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
-    const block = css.slice(css.indexOf("/* J3Menu:"));
+    const start = css.indexOf("/* J3Menu:");
+    const end = css.indexOf("/* C3 components", start);
+    const block = end > start ? css.slice(start, end) : css.slice(start);
     expect(block).toContain("calc(1.230769rem * 0.8125)");
     expect(block).toContain("calc(1.076923rem * 0.8125)");
     expect(block).toContain("var(--v5-size-hair)");
