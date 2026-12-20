@@ -86,6 +86,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ExampleFrame",
+      "id": "j3exampleframe",
+      "import": "@j3w1/ui/docs"
+    },
+    {
       "name": "J3Field",
       "id": "j3field",
       "import": "@j3w1/ui"
@@ -1396,6 +1401,13 @@
     "j3-error-state-title",
     "j3-error-state-top",
     "j3-error-state-triangle",
+    "j3-example-frame",
+    "j3-example-frame-arrow",
+    "j3-example-frame-bar",
+    "j3-example-frame-code",
+    "j3-example-frame-link",
+    "j3-example-frame-toggle",
+    "j3-example-frame-toggle-label",
     "j3-field",
     "j3-field-counter",
     "j3-field-counter--over",
