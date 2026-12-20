@@ -539,6 +539,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       vi.stubGlobal("Image", OrigImage);
     }
   });
+
+  it("labelSVG serializes valid XML for CODE128 control characters while keeping exact bar geometry", () => {
     const fakeCtx = {
       font: "700 20px Arial",
       fillStyle: "#000",
