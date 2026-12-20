@@ -16,9 +16,8 @@
 const card = "#states .state-render:not(.hold-hover, .hold-focus, .hold-pressed) > nav.j3-crumbs";
 const kit = "#parity-breadcrumbs";
 const link = { v138: `${card} > :is(a, button)`, kit: `${kit} :is(a, button)` };
-// A26 general antialias/dither rule (valuesEqual && rectsEqual, maxChannelDelta <= 3, exact count and both shas;
-// verified 100 % deterministic across two independent runs per A54; removal trigger: A48 / P5 raster-only or later fix).
-const A26 = "A26 (equal values and rects, maxChannelDelta 1 <= 3 underline-strip dither at scale 2, deterministic across runs per A54; removal trigger: A48 / P5 raster-only)";
+const A26 = "A26.2";
+const A26_CAUSE = "The link underline strip dithers differently at scale 2: equal computed values and rects, max channel delta 1 (A26.2 limit 3), exact changed count and both shas, the same in two independent runs (A54)";
 
 export default {
   id: "j3breadcrumbs",
@@ -47,7 +46,10 @@ export default {
   // entry that matches nothing fails the run.
   allow: [
     {
+      id: "a26-2-rest-underline-dither-pixels",
       ruling: A26,
+      cause: A26_CAUSE,
+      removalTrigger: "permanent",
       state: "rest",
       pixels: {
         "w1440-dpr1-s2": { v138Size: "367x44", kitSize: "367x44", v138Sha256: "ef909ed8a1695232398dc61d303b7a91c0749927b9319546b8df8bb26b2227ad", kitSha256: "23e6f344e033216ff9e5cca8e38a1c16dae7441ddd1b18fc21a32da821cf5e62", changed: 29, maxChannelDelta: 1 },
@@ -59,7 +61,10 @@ export default {
       },
     },
     {
+      id: "a26-2-link-rest-underline-dither-pixels",
       ruling: A26,
+      cause: A26_CAUSE,
+      removalTrigger: "permanent",
       state: "link-rest",
       pixels: {
         "w1440-dpr1-s2": { v138Size: "60x44", kitSize: "60x44", v138Sha256: "f17c629a248ab3cbefdb63d291ef0f9f956ab9c90529c3d6a930f9883adc8267", kitSha256: "ea1e4b5dcbd02f6f247d8c4925d903ec60ec7214d6d6e087987e28642b72c3b4", changed: 29, maxChannelDelta: 1 },
@@ -71,7 +76,10 @@ export default {
       },
     },
     {
+      id: "a26-2-link-hover-underline-dither-pixels",
       ruling: A26,
+      cause: A26_CAUSE,
+      removalTrigger: "permanent",
       state: "link-hover",
       pixels: {
         "w1440-dpr1-s2": { v138Size: "60x44", kitSize: "60x44", v138Sha256: "b790e12541b6bc8c1c384ffeceac63281deea6fc81f949d1fd447c9bab82fef8", kitSha256: "d86366f796343cb72045833d4a294c2b5eb05025e2cf2ac243155d02306a8500", changed: 1, maxChannelDelta: 1 },
@@ -83,7 +91,10 @@ export default {
       },
     },
     {
+      id: "a26-2-link-focus-underline-dither-pixels",
       ruling: A26,
+      cause: A26_CAUSE,
+      removalTrigger: "permanent",
       state: "link-focus",
       pixels: {
         "w1440-dpr1-s2": { v138Size: "60x44", kitSize: "60x44", v138Sha256: "f399cf1a48b20cc862e5014b4e288955841ca363ea21024f2334866787bd05b5", kitSha256: "ab22a66f58557eedc6d2ea668d21b88b5adbba9684bb18857f162cd9fc261ab6", changed: 1, maxChannelDelta: 1 },
