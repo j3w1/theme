@@ -30,7 +30,7 @@ const tabs: J3CodeTab[] = [
 
 const longText = Array.from(
   { length: 24 },
-  (_, index) => `export const route${index + 1} = { id: "R${14 + index}", url: "https://example.invalid/routes/shipment-${index + 1}/manifest/customs-verification-pack/segment-alpha-omega.json" };`,
+  (_, index) => `export const route${index + 1} = { id: "R${14 + index}", url: "https://example.invalid/routes/shipment-${index + 1}/manifest/customs-verification-pack/segment-alpha-omega/warehouse-north-pier-dispatch-record-00${index + 1}.json" };`,
 ).join("\n");
 
 const lastCopied = ref("");
@@ -47,9 +47,9 @@ host.style.cssText = "padding: 16px; max-width: 960px; box-sizing: border-box";
 
 createApp(() =>
   h(J3Provider, null, () =>
-    h("div", { style: "display: grid; gap: 16px; min-width: 0" }, [
-      h("output", { id: "copy-log" }, () => lastCopied.value),
-      h("output", { id: "error-log" }, () => lastError.value),
+    h("div", { style: "display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0" }, [
+      h("output", { id: "copy-log", style: "min-height: 18px" }, () => lastCopied.value),
+      h("output", { id: "error-log", style: "min-height: 18px" }, () => lastError.value),
       h(
         J3Code,
         {

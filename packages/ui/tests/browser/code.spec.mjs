@@ -173,11 +173,13 @@ test("J3Code block and inline copy, top-layer popup, drag selection, reduced mot
   // Drag-selecting text across an inline chip selects text and does not trigger copy or open a popup.
   const copyLogBeforeDrag = await root.locator("#copy-log").textContent();
   await page.evaluate(() => navigator.clipboard.writeText("sentinel-before-drag"));
+  await chip.scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const chipBox = await chip.boundingBox();
   expect(chipBox).not.toBeNull();
-  await page.mouse.move(chipBox.x + 4, chipBox.y + chipBox.height / 2);
+  await page.mouse.move(chipBox.x + 12, chipBox.y + chipBox.height / 2);
   await page.mouse.down();
-  await page.mouse.move(chipBox.x + chipBox.width - 4, chipBox.y + chipBox.height / 2, { steps: 6 });
+  await page.mouse.move(chipBox.x + chipBox.width - 12, chipBox.y + chipBox.height / 2, { steps: 10 });
   await page.mouse.up();
   expect((await page.evaluate(() => window.getSelection()?.toString() ?? "")).length).toBeGreaterThan(0);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("sentinel-before-drag");
