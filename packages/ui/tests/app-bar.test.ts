@@ -1,6 +1,7 @@
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
@@ -358,6 +359,177 @@ it("remeasures fit when a slotted child changes width via an attribute mutation 
   wrapper.unmount();
 });
 
+it("re-attaches ResizeObserver and MutationObserver when bottomTabs toggles with #tabs present", async () => {
+  const makeRect = (left: number, right: number, h = 24): DOMRect =>
+    ({ left, right, top: 0, bottom: h, width: right - left, height: h, x: left, y: 0, toJSON() {} }) as DOMRect;
+
+  const observedResize = new Set<Element>();
+  const disconnectedResize = new Set<Element>();
+  const resizeInstances: FakeResizeObserver[] = [];
+
+  class FakeResizeObserver {
+    #callback: ResizeObserverCallback;
+    #targets = new Set<Element>();
+    constructor(callback: ResizeObserverCallback) {
+      this.#callback = callback;
+      resizeInstances.push(this);
+    }
+    observe(target: Element): void {
+      this.#targets.add(target);
+      observedResize.add(target);
+    }
+    unobserve(target: Element): void {
+      this.#targets.delete(target);
+      observedResize.delete(target);
+    }
+    disconnect(): void {
+      for (const target of this.#targets) {
+        observedResize.delete(target);
+        disconnectedResize.add(target);
+      }
+      this.#targets.clear();
+    }
+    trigger(target: Element): void {
+      if (this.#targets.has(target)) {
+        this.#callback([], this as unknown as ResizeObserver);
+      }
+    }
+  }
+
+  const NativeMutationObserver = globalThis.MutationObserver;
+  const observedMutations = new Set<Node>();
+  const disconnectedMutations = new Set<Node>();
+
+  class TrackingMutationObserver {
+    #inner: MutationObserver;
+    #targets = new Set<Node>();
+    constructor(callback: MutationCallback) {
+      this.#inner = new NativeMutationObserver(callback);
+    }
+    observe(target: Node, options?: MutationObserverInit): void {
+      this.#targets.add(target);
+      observedMutations.add(target);
+      this.#inner.observe(target, options);
+    }
+    disconnect(): void {
+      for (const target of this.#targets) {
+        observedMutations.delete(target);
+        disconnectedMutations.add(target);
+      }
+      this.#targets.clear();
+      this.#inner.disconnect();
+    }
+    takeRecords(): MutationRecord[] {
+      return this.#inner.takeRecords();
+    }
+  }
+
+  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+  vi.stubGlobal("MutationObserver", TrackingMutationObserver);
+
+  let rowWidth = 640;
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    if (this.classList.contains("j3-app-bar-row")) return makeRect(0, rowWidth, 34);
+    const row = this.closest<HTMLElement>(".j3-app-bar-row");
+    const fit = row?.dataset.fit ?? "full";
+    const action = row?.querySelector<HTMLElement>(".dynamic-action");
+    const widenedAction = action?.style.width === "500px";
+    if (this.classList.contains("j3-app-bar-end") || this.closest(".j3-app-bar-end")) {
+      if (widenedAction && fit === "full") return makeRect(0, rowWidth + 90);
+      return fit === "full" ? makeRect(0, 330) : makeRect(0, 220);
+    }
+    return makeRect(0, 120);
+  });
+
+  const triggerResize = (target: Element): void => {
+    for (const instance of [...resizeInstances]) instance.trigger(target);
+  };
+
+  const bottomTabs = ref(false);
+  const Host = defineComponent({
+    setup() {
+      return () =>
+        h(J3Provider, null, () =>
+          h(
+            J3AppBar,
+            { brand: "app", bottomTabs: bottomTabs.value },
+            {
+              actions: () => h("button", { type: "button", class: "dynamic-action", style: "width: 40px" }, "Act"),
+              tabs: () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs"], modelValue: "Work" }),
+            },
+          ),
+        );
+    },
+  });
+
+  const wrapper = mount(Host);
+  const row1 = wrapper.find(".j3-app-bar-row").element;
+  expect(row1.getAttribute("data-fit")).toBe("full");
+  expect(observedResize.has(row1)).toBe(true);
+  expect(observedMutations.has(row1)).toBe(true);
+
+  // Narrow 640 -> 240 before toggle: reaches compact
+  rowWidth = 240;
+  triggerResize(row1);
+  await nextTick();
+  expect(row1.getAttribute("data-fit")).toBe("compact");
+
+  // Widen back to 640 before toggle: returns to full
+  rowWidth = 640;
+  triggerResize(row1);
+  await nextTick();
+  expect(row1.getAttribute("data-fit")).toBe("full");
+
+  // Toggle bottomTabs false -> true with #tabs present: replaces .j3-app-bar-row inside .j3-app-bar-chrome
+  bottomTabs.value = true;
+  await nextTick();
+  const row2 = wrapper.find(".j3-app-bar-row").element;
+  expect(row2).not.toBe(row1);
+  expect(disconnectedResize.has(row1)).toBe(true);
+  expect(observedResize.has(row1)).toBe(false);
+  expect(observedResize.has(row2)).toBe(true);
+  expect(disconnectedMutations.has(row1)).toBe(true);
+  expect(observedMutations.has(row1)).toBe(false);
+  expect(observedMutations.has(row2)).toBe(true);
+  expect(row2.getAttribute("data-fit")).toBe("full");
+
+  // Narrow 640 -> 240 after toggle: new row must reach compact
+  rowWidth = 240;
+  triggerResize(row2);
+  await nextTick();
+  expect(row2.getAttribute("data-fit")).toBe("compact");
+
+  // Widen back to 640 and verify MutationObserver re-attached to row2
+  rowWidth = 640;
+  triggerResize(row2);
+  await nextTick();
+  expect(row2.getAttribute("data-fit")).toBe("full");
+  const action2 = wrapper.find(".dynamic-action").element as HTMLElement;
+  action2.style.width = "500px";
+  await nextTick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(row2.getAttribute("data-fit")).toBe("compact");
+
+  // Reset action width and toggle bottomTabs true -> false: re-attaches again
+  action2.style.width = "40px";
+  bottomTabs.value = false;
+  await nextTick();
+  const row3 = wrapper.find(".j3-app-bar-row").element;
+  expect(row3).not.toBe(row2);
+  expect(observedResize.has(row2)).toBe(false);
+  expect(observedResize.has(row3)).toBe(true);
+  expect(observedMutations.has(row2)).toBe(false);
+  expect(observedMutations.has(row3)).toBe(true);
+  rowWidth = 240;
+  triggerResize(row3);
+  await nextTick();
+  expect(row3.getAttribute("data-fit")).toBe("compact");
+
+  wrapper.unmount();
+  expect(observedResize.size).toBe(0);
+  expect(observedMutations.size).toBe(0);
+});
+
 it("keeps data-fit=full and wraps on coarse pointers when overflowing", () => {
   vi.stubGlobal(
     "matchMedia",
@@ -650,78 +822,204 @@ it("uses only approved v5 tokens and D-061 rem products with zero literal colour
   expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
 });
 
-it("fails A84.1 and A86.2 (#448) parity self-checks when triggers resolve and builds permanent named + temporary entries", async () => {
+it("fails A84.1 parity self-check when package version loses prerelease and builds permanent pixel + #319 stamp entries", async () => {
   const parityFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "parity/j3appbar.mjs");
   const mod = existsSync(parityFile)
     ? ((await import(/* @vite-ignore */ parityFile)) as {
-        buildAppBarAllow?: (
-          version: string,
-          contracts?: ReadonlyArray<{ component: { name: string; props: Record<string, unknown> } }>,
-        ) => Array<Record<string, unknown>>;
-        assertA86DenseHooksAbsent?: (
-          contracts?: ReadonlyArray<{ component: { name: string; props: Record<string, unknown> } }>,
-        ) => void;
-        DEFAULT_DENSE_CONTRACTS?: ReadonlyArray<{ component: { name: string; props: Record<string, unknown> } }>;
+        buildAppBarAllow?: (version: string) => Array<Record<string, unknown>>;
+        default?: { states?: Record<string, unknown> };
       })
     : {};
   expect(typeof mod.buildAppBarAllow).toBe("function");
-  expect(typeof mod.assertA86DenseHooksAbsent).toBe("function");
   const build = mod.buildAppBarAllow!;
-  const assertDense = mod.assertA86DenseHooksAbsent!;
 
   expect(() => build("5.0.0")).toThrow(/A84\.1 is stale/);
   expect(() => build("5.0.0+build.1")).toThrow(/A84\.1 is stale/);
   expect(() => build("")).toThrow(/A84\.1 is stale/);
 
-  // A86.2 (#448) self-check fails as stale once J3Button or J3Tabs exposes a density prop
-  expect(() => assertDense(mod.DEFAULT_DENSE_CONTRACTS)).not.toThrow();
-  expect(() =>
-    assertDense([
-      { component: { name: "J3Button", props: { variant: {}, density: { type: '"default" | "dense"' } } } },
-      { component: { name: "J3Tabs", props: { items: {} } } },
-    ]),
-  ).toThrow(/A86\.2 \(#448\) is stale.*J3Button.*density/);
-  expect(() =>
-    build("5.0.0-alpha.0", [
-      { component: { name: "J3Button", props: { variant: {} } } },
-      { component: { name: "J3Tabs", props: { items: {}, compact: { type: "boolean" } } } },
-    ]),
-  ).toThrow(/A86\.2 \(#448\) is stale.*J3Tabs.*compact/);
+  // A95: example-dense state and #448 entries are out of scope for #383
+  expect(Object.keys(mod.default?.states ?? {})).toEqual(["idle", "route-navigating", "focus"]);
 
   const entries = build("5.0.0-alpha.0");
-  const permanentNamed = entries.filter((e) => e.kind === "named" && e.removalTrigger === "permanent");
-  expect(permanentNamed.map((e) => ({ id: e.id, count: e.count }))).toEqual([
-    { id: "a84-2-route-navigating-bar", count: 100 },
-    { id: "a86-1-stale-v138-tab-ink-s0-8", count: 60 },
+  expect(entries.some((e) => e.removalTrigger === 448)).toBe(false);
+
+  const permanentPixels = entries.filter(
+    (e) => typeof e.pixels === "object" && e.pixels !== null && e.removalTrigger === "permanent",
+  );
+  expect(permanentPixels.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([
+    { id: "a84-2-route-navigating-pixels", state: "route-navigating", count: 80 },
+    { id: "a84-2-a86-1-route-navigating-s0-8-pixels", state: "route-navigating", count: 20 },
+    { id: "a86-1-idle-s0-8-pixels", state: "idle", count: 20 },
+    { id: "a86-1-focus-s0-8-pixels", state: "focus", count: 20 },
   ]);
+
   const widthEntries = entries.filter((e) => e.property === "width" && e.removalTrigger === 319);
   expect(widthEntries).toHaveLength(10);
   expect(widthEntries.every((e) => e.part === "end" || e.part === "version")).toBe(true);
-  const pixelEntries319 = entries.filter((e) => typeof e.pixels === "object" && e.pixels !== null && e.removalTrigger === 319);
-  expect(pixelEntries319).toHaveLength(6);
-  const s08 = pixelEntries319.filter((e) => String(e.id).endsWith("-s0-8-pixels"));
-  expect(s08).toHaveLength(3);
-  expect(s08.every((e) => String(e.ruling).includes("A86.1") && String(e.ruling).includes("A84.1") && e.count === 20)).toBe(true);
-  const routeEntry = pixelEntries319.find((e) => e.id === "a84-1-a84-2-route-navigating-pixels");
-  expect(routeEntry).toBeDefined();
-  expect(String(routeEntry?.ruling)).toContain("A84.1");
-  expect(String(routeEntry?.ruling)).toContain("A84.2");
-  expect(routeEntry?.count).toBe(80);
 
-  const denseEntries448 = entries.filter((e) => e.removalTrigger === 448);
-  const densePixels448 = denseEntries448.filter((e) => typeof e.pixels === "object" && e.pixels !== null);
-  const denseValues448 = denseEntries448.filter((e) => typeof e.property === "string");
-  expect(densePixels448).toHaveLength(2);
-  expect(densePixels448.reduce((sum, e) => sum + Number(e.count ?? 0), 0)).toBe(100);
-  expect(denseValues448).toHaveLength(27);
-  expect(
-    denseEntries448.every(
-      (e) =>
-        e.state === "example-dense" &&
-        String(e.cause).includes("J3Button") &&
-        String(e.cause).includes("J3Tabs") &&
-        String(e.cause).includes("J3Switch") &&
-        String(e.cause).includes("J3Select"),
-    ),
-  ).toBe(true);
+  const stampOnlyPixels319 = entries.filter(
+    (e) => typeof e.pixels === "object" && e.pixels !== null && e.removalTrigger === 319,
+  );
+  expect(stampOnlyPixels319.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([
+    { id: "a84-1-idle-stamp-pixels", state: "idle", count: 80 },
+    { id: "a84-1-focus-stamp-pixels", state: "focus", count: 80 },
+  ]);
+});
+
+it("returns durable crop pins and paired images for both A84.2 and A86.1 permanent entries without double-counting captures", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const repoRoot = path.resolve(here, "../../..");
+  const parityUrl = pathToFileURL(path.resolve(here, "parity/j3appbar.mjs")).href;
+  const parityLibUrl = pathToFileURL(path.resolve(repoRoot, "scripts/tooling/parity-lib.mjs")).href;
+  const allowancesLibUrl = pathToFileURL(path.resolve(repoRoot, "scripts/tooling/parity-allowances-lib.mjs")).href;
+
+  const probe = `
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+const parityMod = await import(${JSON.stringify(parityUrl)});
+const { snapshotPlainData, validateComponent } = await import(${JSON.stringify(parityLibUrl)});
+const { normalizeEntry, renderPermanentDifferencesMarkdown, resolvePairedImages } = await import(${JSON.stringify(allowancesLibUrl)});
+const spec = snapshotPlainData(parityMod.default, "j3appbar");
+validateComponent(spec, "j3appbar", { strictAllowances: true });
+const normalized = spec.allow.map((entry) => normalizeEntry(spec, entry, "packages/ui/tests/parity/j3appbar.mjs"));
+const permanent = normalized.filter((entry) => entry.removalTrigger === "permanent");
+const seenCapturePins = new Set();
+const duplicateCapturePins = [];
+for (const entry of spec.allow) {
+  if (typeof entry.pixels !== "object" || entry.pixels === null) continue;
+  const state = String(entry.state ?? "*");
+  for (const profile of Object.keys(entry.pixels)) {
+    const key = state + "::" + profile;
+    if (seenCapturePins.has(key)) duplicateCapturePins.push(key);
+    seenCapturePins.add(key);
+  }
+}
+const signOffWithoutImages = renderPermanentDifferencesMarkdown({ entries: normalized, version: ${JSON.stringify(VERSION)} });
+const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3-appbar-signoff-"));
+try {
+  const emptyEvidence = path.join(tmpDir, "empty-evidence");
+  mkdirSync(emptyEvidence, { recursive: true });
+  const missingCheck = resolvePairedImages({
+    permanentEntries: permanent,
+    evidenceDir: emptyEvidence,
+    outPath: path.join(tmpDir, "signoff.md"),
+    root: ${JSON.stringify(repoRoot)},
+  });
+  const evidenceDir = path.join(tmpDir, "evidence");
+  mkdirSync(evidenceDir, { recursive: true });
+  const permanentWithFixtureShas = permanent.map((entry, idx) => {
+    if (!entry.representative) return entry;
+    const rep = entry.representative;
+    const pairDir = path.join(evidenceDir, entry.component, rep.state, rep.profile);
+    mkdirSync(pairDir, { recursive: true });
+    const v138Bytes = Buffer.from("v138-appbar-crop-" + idx + "-" + entry.entryId);
+    const kitBytes = Buffer.from("kit-appbar-crop-" + idx + "-" + entry.entryId);
+    writeFileSync(path.join(pairDir, "v138.png"), v138Bytes);
+    writeFileSync(path.join(pairDir, "kit.png"), kitBytes);
+    return {
+      ...entry,
+      representative: {
+        ...rep,
+        v138Sha256: createHash("sha256").update(v138Bytes).digest("hex"),
+        kitSha256: createHash("sha256").update(kitBytes).digest("hex"),
+      },
+    };
+  });
+  const resolved = resolvePairedImages({
+    permanentEntries: permanentWithFixtureShas,
+    evidenceDir,
+    outPath: path.join(tmpDir, "signoff.md"),
+    root: ${JSON.stringify(repoRoot)},
+  });
+  const signOffWithImages = renderPermanentDifferencesMarkdown({
+    entries: permanentWithFixtureShas,
+    version: ${JSON.stringify(VERSION)},
+    imagesByEntryId: resolved.imagesByEntryId,
+  });
+  process.stdout.write(JSON.stringify({
+    permanent: permanent.map((e) => ({
+      id: e.id,
+      entryId: e.entryId,
+      kind: e.kind,
+      rulings: e.rulings,
+      count: e.count,
+      pinCount: e.pins.length,
+      missingV138Sha256Count: e.missingV138Sha256Count,
+      representative: e.representative,
+    })),
+    duplicateCapturePins,
+    signOffWithoutImages,
+    missingEvidenceErrorCount: missingCheck.evidenceErrors.length,
+    resolvedErrorCount: resolved.evidenceErrors.length,
+    resolvedPairs: [...resolved.imagesByEntryId.entries()].map(([id, pair]) => ({
+      id,
+      state: pair.state,
+      profile: pair.profile,
+      v138Rel: pair.v138Rel,
+      kitRel: pair.kitRel,
+    })),
+    signOffWithImages,
+  }));
+} finally {
+  rmSync(tmpDir, { recursive: true, force: true });
+}
+`;
+
+  const raw = execFileSync(process.execPath, ["--input-type=module", "-e", probe], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  const result = JSON.parse(raw) as {
+    permanent: Array<{
+      id: string;
+      entryId: string;
+      kind: string;
+      rulings: string[];
+      count: number;
+      pinCount: number;
+      missingV138Sha256Count: number;
+      representative: { state: string; profile: string; v138Sha256: string | null; kitSha256: string } | null;
+    }>;
+    duplicateCapturePins: string[];
+    signOffWithoutImages: string;
+    missingEvidenceErrorCount: number;
+    resolvedErrorCount: number;
+    resolvedPairs: Array<{ id: string; state: string; profile: string; v138Rel: string; kitRel: string }>;
+    signOffWithImages: string;
+  };
+
+  // Both A84.2 (route bar) and A86.1 (stale tab ink) must have permanent pixel entries with durable crop pins
+  expect(result.permanent.some((entry) => entry.rulings.includes("A84.2"))).toBe(true);
+  expect(result.permanent.some((entry) => entry.rulings.includes("A86.1"))).toBe(true);
+  expect(result.permanent.every((entry) => entry.kind === "pixels")).toBe(true);
+  expect(result.permanent.every((entry) => entry.pinCount > 0)).toBe(true);
+  expect(result.permanent.every((entry) => entry.missingV138Sha256Count === 0)).toBe(true);
+  expect(result.permanent.every((entry) => entry.representative !== null)).toBe(true);
+  expect(result.duplicateCapturePins).toEqual([]);
+
+  // Sign-off renderer without --evidence renders pinned crop SHAs (never "no pinned crops")
+  expect(result.signOffWithoutImages).not.toContain("no pinned crops");
+  for (const entry of result.permanent) {
+    expect(result.signOffWithoutImages).toContain(entry.id);
+    expect(result.signOffWithoutImages).toContain(`${entry.representative!.state}/${entry.representative!.profile}`);
+    expect(result.signOffWithoutImages).toContain(entry.representative!.v138Sha256!);
+    expect(result.signOffWithoutImages).toContain(entry.representative!.kitSha256);
+  }
+
+  // Paired-image resolver requires and resolves paired images for every permanent entry
+  expect(result.missingEvidenceErrorCount).toBe(result.permanent.length);
+  expect(result.resolvedErrorCount).toBe(0);
+  expect(result.resolvedPairs).toHaveLength(result.permanent.length);
+  expect(result.signOffWithImages).not.toContain("no pinned crops");
+  for (const entry of result.permanent) {
+    const rep = entry.representative!;
+    const pair = result.resolvedPairs.find((p) => p.id === entry.id);
+    expect(pair).toBeDefined();
+    expect(pair!.state).toBe(rep.state);
+    expect(pair!.profile).toBe(rep.profile);
+    expect(result.signOffWithImages).toContain(`![v1.38 j3appbar ${rep.state} ${rep.profile}]`);
+    expect(result.signOffWithImages).toContain(`![kit j3appbar ${rep.state} ${rep.profile}]`);
+  }
 });

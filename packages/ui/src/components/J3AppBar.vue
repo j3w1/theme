@@ -8,6 +8,7 @@ import {
   provide,
   ref,
   shallowRef,
+  watch,
   type FunctionalComponent,
 } from "vue";
 import { version as pkgVersion } from "../../package.json";
@@ -63,8 +64,49 @@ provide(J3_APP_BAR_VERSION_KEY, { menu, text: full });
 
 let observer: ResizeObserver | undefined;
 let changes: MutationObserver | undefined;
+let observedRow: HTMLElement | null = null;
 let unmounted = false;
 let measuring = false;
+
+function disconnectObservers(): void {
+  observer?.disconnect();
+  observer = undefined;
+  changes?.disconnect();
+  changes = undefined;
+  observedRow = null;
+}
+
+function observeRow(row: HTMLElement | null): void {
+  if (unmounted) {
+    disconnectObservers();
+    return;
+  }
+  if (row === observedRow) return;
+  disconnectObservers();
+  if (!row) return;
+  observedRow = row;
+  if (typeof ResizeObserver === "function") {
+    observer = new ResizeObserver(measure);
+    observer.observe(row);
+  }
+  if (typeof MutationObserver === "function") {
+    changes = new MutationObserver((records) => {
+      const relevant = records.some((record) => {
+        const target = record.target instanceof Element ? record.target : record.target.parentElement;
+        if (!target) return true;
+        return !target.closest(".j3-popover-panel, .j3-tooltip-tip");
+      });
+      if (relevant) measure();
+    });
+    changes.observe(row, {
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["style", "class", "hidden", "dir"],
+      subtree: true,
+    });
+  }
+}
 
 function measure(): void {
   const row = bar.value;
@@ -152,42 +194,33 @@ function measure(): void {
   }
 }
 
+watch(
+  bar,
+  (row) => {
+    observeRow(row);
+    if (row && !unmounted) measure();
+  },
+  { flush: "post" },
+);
+
 onMounted(() => {
-  const row = bar.value;
-  if (!row) return;
-  if (typeof ResizeObserver === "function") {
-    observer = new ResizeObserver(measure);
-    observer.observe(row);
-  }
-  if (typeof MutationObserver === "function") {
-    changes = new MutationObserver((records) => {
-      const relevant = records.some((record) => {
-        const target = record.target instanceof Element ? record.target : record.target.parentElement;
-        if (!target) return true;
-        return !target.closest(".j3-popover-panel, .j3-tooltip-tip");
-      });
-      if (relevant) measure();
-    });
-    changes.observe(row, {
-      childList: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["style", "class", "hidden", "dir"],
-      subtree: true,
+  observeRow(bar.value);
+  if (typeof document !== "undefined") {
+    void document.fonts?.ready.then(() => {
+      if (!unmounted) measure();
     });
   }
-  void document.fonts?.ready.then(() => {
-    if (!unmounted) measure();
-  });
   measure();
 });
 
-onUpdated(measure);
+onUpdated(() => {
+  observeRow(bar.value);
+  measure();
+});
 
 onBeforeUnmount(() => {
   unmounted = true;
-  observer?.disconnect();
-  changes?.disconnect();
+  disconnectObservers();
   menu.value = null;
 });
 </script>
