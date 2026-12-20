@@ -63,6 +63,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3TextField: 8 * 1024, // measured 7365 B
   J3Textarea: 9 * 1024, // measured 8186 B
+  J3NumberField: 10 * 1024, // measured 8749 B
+  J3SearchField: 9 * 1024, // measured 7648 B
   J3Wizard: 10 * 1024, // measured 8720 B including J3Button, +10 % to the next KiB
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
@@ -70,6 +72,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
+  J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -501,6 +504,8 @@ export default defineConfig({
       <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
       <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
       <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
+      <J3NumberField :model-value="5" label="Workers" :min="0" :max="10" :step="1" @update:model-value="(value: number) => value + 1" @validity="(valid: boolean) => !valid" />
+      <J3Field label="Filter"><J3SearchField model-value="red" placeholder="Find a token" :count="12" :loading="false" @update:model-value="(value: string) => value.length" @search="(value: string) => value.length" /></J3Field>
       <J3Wizard :steps="['Prepare', 'Verify']" :model-value="1" @finish="() => undefined">
         <template #default="{ index, step }">{{ index }} {{ step }}</template>
         <template #actions><J3Button>Save draft</J3Button></template>
@@ -518,6 +523,9 @@ export default defineConfig({
         <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
         <J3Button loading>Save</J3Button>
       </J3ButtonGroup>
+      <J3Select label="Supplier" :options="['Lin', { label: 'Chen', disabled: true }]" model-value="Lin" searchable :open="false" @update:open="(open: boolean) => open" @select="(item: unknown) => item">
+        <template #option="{ option, selected }">{{ selected ? '✓ ' : '' }}{{ typeof option === 'object' ? option.label : option }}</template>
+      </J3Select>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -609,6 +617,8 @@ import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3TextFieldProps, J3TextFieldType } from "@j3w1/ui";
 import type { J3TextareaProps } from "@j3w1/ui";
+import type { J3NumberFieldProps } from "@j3w1/ui";
+import type { J3SearchFieldProps } from "@j3w1/ui";
 import type { J3WizardProps, J3WizardStep } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
@@ -616,6 +626,7 @@ import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
 import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
+import type { J3SelectProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -701,6 +712,14 @@ export const numberType: J3TextFieldProps = { type: "number" };
 export const textareaProps: J3TextareaProps = { modelValue: "", label: "Notes", rows: 4, maxLength: 500, lang: "en", readonly: false, disabled: false, required: false, error: "" };
 // @ts-expect-error J3Textarea rows is a number.
 export const rowsText: J3TextareaProps = { rows: "4" };
+export const numberFieldProps: J3NumberFieldProps = { modelValue: 5, label: "Workers", min: 0, max: 10, step: 1, readonly: false, disabled: false, required: false, error: "" };
+// @ts-expect-error J3NumberField needs min and max.
+export const numberFieldUnbounded: J3NumberFieldProps = { modelValue: 5, label: "Workers" };
+// @ts-expect-error J3NumberField's v-model is a number.
+export const numberFieldText: J3NumberFieldProps = { modelValue: "5", min: 0, max: 10 };
+export const searchFieldProps: J3SearchFieldProps = { modelValue: "red", label: "Search tokens", placeholder: "Find a token", readonly: false, disabled: false, required: false, loading: true, count: 12, error: "" };
+// @ts-expect-error J3SearchField count is a number.
+export const searchCountText: J3SearchFieldProps = { count: "12" };
 export const wizardSteps: J3WizardStep[] = ["Prepare", { label: "Verify" }];
 export const wizardProps: J3WizardProps = { steps: wizardSteps, modelValue: 0, busy: true, finishLabel: "Publish" };
 // @ts-expect-error J3Wizard uses a zero-based numeric step index.
@@ -727,6 +746,9 @@ export const groupProps: J3ButtonGroupProps = { label: "History", selectable: "a
 export const toggleText: J3ToggleButtonProps = { modelValue: "true" };
 // @ts-expect-error Groups take a text label.
 export const groupNumber: J3ButtonGroupProps = { label: 1 };
+export const selectProps: J3SelectProps<number> = { label: "Supplier", options: [{ label: "Lin", value: 1 }], modelValue: 1, searchable: true, open: false };
+// @ts-expect-error A numeric selection cannot be a string.
+export const selectText: J3SelectProps<number> = { modelValue: "Lin" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";

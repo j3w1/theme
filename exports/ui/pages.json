@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 48,
+    "shippedComponents": 51,
     "pages": 41,
     "total": 194
   },
@@ -2468,9 +2468,9 @@
         "forms"
       ],
       "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3numberfield/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3numberfield.md"
     },
     {
       "id": "j3page",
@@ -3096,9 +3096,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3searchfield/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3searchfield.md"
     },
     {
       "id": "j3segmented",
@@ -3155,10 +3155,10 @@
         "j3radiogroup",
         "j3switch"
       ],
-      "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3select/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3select.md"
     },
     {
       "id": "j3settingspanel",

@@ -22,12 +22,15 @@
 @import "./components/j3copybutton.css";
 @import "./components/j3textfield.css";
 @import "./components/j3textarea.css";
+@import "./components/j3numberfield.css";
+@import "./components/j3searchfield.css";
 @import "./components/j3wizard.css";
 @import "./components/j3radiogroup.css";
 @import "./components/j3segmented.css";
 @import "./components/j3fileinput.css";
 @import "./components/j3togglebutton.css";
 @import "./components/j3buttongroup.css";
+@import "./components/j3select.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";

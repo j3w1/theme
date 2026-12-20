@@ -2805,7 +2805,7 @@
         "j3radiogroup",
         "j3switch"
       ],
-      "change": null
+      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter."
     },
     "j3settingspanel": {
       "id": "j3settingspanel",
