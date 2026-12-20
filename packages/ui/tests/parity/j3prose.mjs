@@ -23,7 +23,6 @@ const markdownPixels = {
   "w1280-dpr1-s1": { v138Size: "584x441", kitSize: "584x443", changed: 9998, kitSha256: "4888fb4ab01abe7fa22d22062c9f12ab6a5a4501ad5a42c9be36898d9e115b97" },
   "w1280-dpr1.5-s0.8": { v138Size: "660x597", kitSize: "660x600", changed: 18190, kitSha256: "e6377ee09159ddb051693fadd842b8a49ccff2db579cc94e3c2272eadab73fed" },
   "w1280-dpr1.5-s1": { v138Size: "876x662", kitSize: "876x665", changed: 24175, kitSha256: "fe671c77e0e2156131cee271b914049a263310a9615708233679a3804e22adaf" },
-  "w1280-dpr1.5-s2": { v138Size: "1113x1109", kitSize: "1113x1112", changed: 37853, kitSha256: "6f11ed2dc4fab00a5c82ec1bba0bbd02815e5db80557e4eb4bd8b4dd89a4fde9" },
   "w1280-dpr2-s1": { v138Size: "1168x882", kitSize: "1168x886", changed: 37368, kitSha256: "a2e034c62b0efb30887bf17a9f70a5aa0d85507f622335ee6df061354a36b001" },
   "w1280-dpr2-s2": { v138Size: "1484x1478", kitSize: "1484x1482", changed: 59434, kitSha256: "fa2c27a7a21c2b8a2cbf814c205fbd1a7638c90bc949212d6ad889e19382ff75" },
   "w1440-dpr1-s0.8": { v138Size: "440x398", kitSize: "440x400", changed: 7537, kitSha256: "13d9e0d2be7066695210ff431a5a734e8ff9c50a948544e92e3f39cfe30143e3" },

@@ -888,8 +888,8 @@
     --_j3-prose-zebra: var(--color-v5-zebra);
     --_j3-prose-focus: var(--color-v5-focus);
     --_j3-prose-measure: var(--measure);
-    --_j3-prose-hair: var(--_j3-prose-pixel, var(--hair));
-    --_j3-prose-underline: var(--_j3-prose-pixel, var(--link-underline-width));
+    --_j3-prose-hair: var(--hair);
+    --_j3-prose-underline: var(--link-underline-width);
     --_j3-prose-icon-gap: var(--v5-size-link-icon-gap);
     --_j3-prose-ring: var(--v5-size-hair);
     --_j3-prose-h1: var(--v5-type-font-h1);

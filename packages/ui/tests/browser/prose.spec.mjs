@@ -469,15 +469,16 @@ test("J3Prose code blocks, tables and callouts: the v1.38 frames, lines and tint
 test("J3Prose scales underlines and column separators by DPR while row lines stay one CSS pixel", verification({
   component: "j3prose", category: "appearance",
   states: ["standard"], variants: ["markdown"],
-  note: "Chromium at DPR 1.25, 1.5 and 2. The gradient stops track one device pixel (v1.38 library.js and rules.js). Both horizontal rules keep their 1px CSS height (foundations.css).",
+  note: "Chromium at DPR 1.25, 1.5, 1.75 and 2. The gradient stops track one device pixel through the A29 --hair token without inline style scaling. Both horizontal rules keep their 1px CSS height (foundations.css).",
 }), async ({ browser }, testInfo) => {
-  for (const [dpr, hair, stop] of [[1.25, "0.8px", "1.8px"], [1.5, "0.666667px", "1.66667px"], [2, "0.5px", "1.5px"]]) {
+  for (const [dpr, hair, stop] of [[1.25, "0.8px", "1.8px"], [1.5, "0.666667px", "1.66667px"], [1.75, "0.571429px", "1.57143px"], [2, "0.5px", "1.5px"]]) {
     const context = await browser.newContext({ ...testInfo.project.use, deviceScaleFactor: dpr });
     try {
       const root = await fixture(await context.newPage());
       const sample = root.locator("#sample");
       const ink = sample.locator(".j3-prose-ink").first();
       const separator = sample.locator("th").nth(1);
+      expect.soft(await sample.getAttribute("style"), `inline style at ${dpr}`).toBeNull();
       expect.soft(await css(ink, "background-image"), `underline at ${dpr}`).toContain(` ${hair}, rgba(0, 0, 0, 0) ${hair})`);
       expect.soft(await css(separator, "background-image", "::before"), `separator at ${dpr}`).toContain(` ${stop}, rgba(0, 0, 0, 0) ${stop})`);
       for (const row of ["thead", "tbody"]) {
