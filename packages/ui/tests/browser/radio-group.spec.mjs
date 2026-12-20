@@ -229,7 +229,7 @@ test("J3RadioGroup names and states: radiogroup named by its legend or field lab
 test("J3RadioGroup row height stays 24 px at text scale 0.8, 1 and 2 for enabled and disabled rows (A68, A69)", verification({
   component: "j3radiogroup", category: "appearance",
   states: ["chosen", "unchosen", "disabled-option", "disabled"], variants: ["text-scale-0.8", "text-scale-1", "text-scale-2"],
-  note: "Chromium computed height and bounding-box height at root font-size 12.8 px (0.8x), 16 px (1x) and 32 px (2x), matching v1.38 .j3-rad 24 px single-line rows (html:716, :720, :1463; A68/A69) and wrapped growth of 24 + (lines - 1) * line-height on narrow viewports. Checks enabled and disabled rows in the usage and disabled specimens. No manual zoom or screen reader claim.",
+  note: "Chromium computed height and bounding-box height at root font-size 12.8 px (0.8x), 16 px (1x) and 32 px (2x), matching v1.38 .j3-rad 24 px single-line rows (html:716, :720, :1463; A68/A69) and wrapped growth of 24 + (lines - 1) * line-height when line-height exceeds 24 px (or max(24, lines * line-height) when at most 24 px). Checks enabled and disabled rows in the usage and disabled specimens. No manual zoom or screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const wide = (page.viewportSize()?.width ?? 1280) >= 1024;

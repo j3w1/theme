@@ -796,8 +796,14 @@ export function profiles({ widths, dprs, scales, touch }) {
 
 export const profileName = ({ width, touch, dpr, scale }) => `w${width}${touch ? "-touch" : ""}-dpr${dpr}-s${scale}`;
 
-// Outline colour and offset draw nothing while both outlines are none.
+// Outline colour, offset and width draw nothing while both outlines are none.
 const silentOutline = ["outline-color", "outline-offset", "outline-width"];
+
+// Border colour draws nothing on a side whose computed width is 0 or whose style is none (A68(2)).
+const BORDER_COLOR_SIDE = /^border-(top|right|bottom|left)-color$/;
+const isZeroBorderWidth = value => value === 0 || (typeof value === "string" && /^0(?:\.0+)?(?:px)?$/.test(value.trim()));
+const isSilentBorderSide = (styles, side) =>
+  isZeroBorderWidth(styles[`border-${side}-width`]) || styles[`border-${side}-style`] === "none";
 
 /** Property differences between the two captures, part by part. */
 export function compareValues(v138, kit, { skip = [] } = {}) {
@@ -810,6 +816,8 @@ export function compareValues(v138, kit, { skip = [] } = {}) {
     const quiet = a["outline-style"] === "none" && b["outline-style"] === "none";
     for (const property of Object.keys(a)) {
       if (quiet && silentOutline.includes(property)) continue;
+      const borderSide = BORDER_COLOR_SIDE.exec(property)?.[1];
+      if (borderSide && isSilentBorderSide(a, borderSide) && isSilentBorderSide(b, borderSide)) continue;
       // A part drawn in a host face proves nothing about fonts/fonts.css, so it differs even when both sides use one.
       const system = property === "font-face" && [a[property], b[property]].some(value => String(value).startsWith("system font"));
       if (system || a[property] !== b[property]) differences.push({ part, property, v138: a[property], kit: b[property] });
