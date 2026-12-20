@@ -41,6 +41,7 @@ const CASES = [
   ["row-pin", "rest", look(C.rose, C.none, C.none, C.rose)],
   ["row-pin", "hover", look(C.heading, C.hover, C.none, C.heading)],
   ["row-busy", "rest", look(C.rose, C.none, C.none, null, { arc: C.rose, cursor: "progress" })],
+  ["row-busy", "hover", look(C.heading, C.hover, C.none, null, { arc: C.heading, cursor: "progress" })],
   ["row-disabled", "rest", look(C.rose, C.none, C.disabledBorder, C.rose, { opacity: "0.38", cursor: "not-allowed" })],
   ["row-disabled", "hover", look(C.rose, C.none, C.disabledBorder, C.rose, { opacity: "0.38", cursor: "not-allowed" })],
 ];
@@ -75,7 +76,8 @@ const lookOf = locator => locator.evaluate(el => {
   const visible = el.matches(":focus-visible");
   return {
     color: s.color, bg: s.backgroundColor, border: s.borderTopColor,
-    icon: icon && getComputedStyle(icon).visibility === "visible" ? getComputedStyle(icon).color : null,
+    // A busy button hides its content (opacity 0, keeping the accessible name); the arc shows instead.
+    icon: icon && getComputedStyle(icon).visibility === "visible" && getComputedStyle(icon).opacity !== "0" ? getComputedStyle(icon).color : null,
     opacity: s.opacity,
     ring: visible && s.outlineStyle !== "none" ? { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset } : null,
     ...(arc ? { arc: getComputedStyle(arc).color } : {}),
@@ -124,20 +126,6 @@ test("J3IconButton draws every inventory state with v1.38's computed values, sta
     });
     expect(box, id).toEqual({ width: 32, height: 32, icon: 18, left: 7, top: 7 });
   }
-});
-
-// v1.38's busy tertiary icon button in a row takes the row look under the pointer (heading label and arc). J3Button
-// leaves busy buttons out of its row look until j3w1/theme#200's review fix; J3IconButton builds on J3Button as it is,
-// so this is an expected failure that turns into a pass (and then fails here) when #200 lands.
-test("J3IconButton busy in a row takes the row look under the pointer, as v1.38 (depends on #200)", verification({
-  component: "j3iconbutton", category: "appearance", states: ["busy", "hover"], variants: ["tertiary", "row"],
-  note: "Chromium (hover: hover) with a real pointer: v1.38's busy tertiary icon button in a row turns its label and 12 px arc heading over the v5 hover lift. Expected to fail until J3Button's busy row-look fix (j3w1/theme#200) merges. Not Firefox or WebKit.",
-}), async ({ page }) => {
-  test.fail(true, "J3Button leaves busy buttons out of its row look until j3w1/theme#200's fix");
-  const root = await fixture(page);
-  const button = root.locator("#row-busy");
-  await drive(page, button, "hover");
-  expect(await lookOf(button)).toEqual(look(C.heading, C.hover, C.none, null, { arc: C.heading, cursor: "progress" }));
 });
 
 test("J3IconButton keyboard journey: Tab reaches every enabled and busy button in order, skips disabled ones, and Enter, Space and aria-pressed act as v1.38", verification({
