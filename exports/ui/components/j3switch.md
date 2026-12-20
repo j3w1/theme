@@ -1,0 +1,83 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Switch
+
+Theme 4.0.0 · Forms > Choices
+
+[Documentation](https://j3w1.github.io/theme/components/j3switch/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Cluster, J3Switch } from "@j3w1/ui";
+
+// Settings that persist at once: the switch is busy until the save answers, and ignores presses meanwhile.
+const strict = ref(true);
+const verbose = ref(false);
+const saving = ref(false);
+async function save(value: boolean): Promise<void> {
+  saving.value = true;
+  await new Promise(done => setTimeout(done, 600));
+  verbose.value = value;
+  saving.value = false;
+}
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Switch v-model="strict" label="Strict dark-only check" />
+    <J3Switch :model-value="verbose" :busy="saving" label="Verbose token log" @update:model-value="save" />
+    <J3Switch :model-value="true" disabled label="Locked" />
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+The switch is one tab stop. Space or Enter toggles it, emitting update:modelValue with the opposite of modelValue, except while busy. A disabled switch is skipped.
+
+## Accessibility
+
+A button with role switch: aria-checked is true or false and it is named by its label; there is no On or Off word, the switch alone shows its state. busy sets aria-busy and ignores presses until the parent clears it. Inside a J3Field the switch takes the field's id (so the field label names it), its help or error line as the description, and its invalid, required and disabled state; with its own label too, it is named by the field label and then its own. Inside a disabled J3Fieldset it is disabled. The look is v1.38's final computed cascade, measured in Chromium: a 24 px row with 2 px side padding; a 30 x 16 px pill in a 1 px v5 control frame with 2 px padding, the v5 canvas with a 10 px v5 text thumb when off, v5 primary with a v5 bright thumb moved 14 px when on, both over v5.motion-regular; the label 8 px after it in v5 text at 11.5 / 18 px. Busy keeps the state and turns the thumb into a ring, v5 track with a v5 heading top, that turns every v5.motion.busy-turn and stands still under reduced motion (v1.38 draws the ring in a colour with no v5 role). Disabled fades the row to v5.state.disabled-opacity with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 2 px outside the row, never after a mouse press. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The switch row: the track and its label: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-primary`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-busy-turn`
+- `--v5-motion-motion-ease`
+- `--v5-motion-quick`
+- `--v5-motion-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-2`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-ui`
+- `--v5-type-mono`

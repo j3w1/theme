@@ -56,6 +56,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
@@ -721,6 +724,173 @@
   }
   .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
   .j3-fieldset:disabled > .j3-fieldset-legend { opacity: var(--v5-state-disabled-opacity); }
+}
+
+/* J3Checkbox: one independent choice on a 24 px row (the field look and choices rules). A 16 px square box in a 1 px
+   control-red frame on the canvas, 8 px before the 12 px label; checked and mixed fill it primary with a 2 px bright
+   tick or bar that grows in; invalid turns the label danger and the box active-framed on the track fill with a 2 px
+   soft active halo that pulses once to 4 px accent as it appears (the submit pulse; never under reduced motion); the
+   × error line sits 4 px under the row. Disabled fades the row to 38 % with a disabled-border frame and no fill, and
+   keeps that look under the pointer. Keyboard focus draws the 1 px focus ring 1 px around the row, never after a mouse
+   press. Values are v1.38's final computed cascade (the v1.38 fields source, J3Checkbox), measured in Chromium. */
+@layer j3.components {
+  .j3-checkbox {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    width: fit-content;
+    min-width: 0;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+  }
+  .j3-checkbox > .j3-checkbox-control {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-4) 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-checkbox > .j3-checkbox-control:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 1px;
+  }
+  .j3-checkbox .j3-checkbox-box {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-bright);
+  }
+  .j3-checkbox .j3-checkbox-box > svg {
+    display: block;
+    vertical-align: middle;
+    animation: j3-checkbox-mark var(--v5-motion-quick) var(--v5-motion-motion-ease);
+  }
+  .j3-checkbox [aria-checked="true"] > .j3-checkbox-box,
+  .j3-checkbox [aria-checked="mixed"] > .j3-checkbox-box { background: var(--color-v5-primary); }
+  .j3-checkbox > .j3-checkbox-control[aria-invalid="true"] { color: var(--color-v5-danger); }
+  .j3-checkbox [aria-invalid="true"] > .j3-checkbox-box {
+    border-color: var(--color-v5-active);
+    background: var(--color-v5-track);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-v5-active) 25%, transparent);
+    animation: j3-checkbox-halo var(--v5-motion-slow) ease-out;
+  }
+  .j3-checkbox > .j3-checkbox-control:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-checkbox > .j3-checkbox-control:disabled > .j3-checkbox-box {
+    border-color: var(--color-v5-disabled-border);
+    background: transparent;
+  }
+  .j3-checkbox > .j3-checkbox-error { display: block; margin: 0; color: var(--color-v5-danger); }
+  @keyframes j3-checkbox-mark { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+  @keyframes j3-checkbox-halo { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-v5-accent) 40%, transparent); } }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-checkbox .j3-checkbox-box,
+    .j3-checkbox .j3-checkbox-box > svg { animation: none; }
+  }
+  [data-j3-motion="reduce"] .j3-checkbox .j3-checkbox-box,
+  [data-j3-motion="reduce"] .j3-checkbox .j3-checkbox-box > svg { animation: none; }
+}
+
+/* J3Switch: a setting that applies at once, on a 24 px row with 2 px side padding (the field look and choices rules).
+   A 30 x 16 px pill in a 1 px control-red frame with 2 px padding: off is the canvas with a 10 px text-coloured thumb at
+   the start, on fills it primary and slides a bright thumb 14 px over the v5 regular motion; no On or Off word, the label
+   sits 8 px after it at 11.5 px. Busy keeps the state, turns the thumb into a ring with a heading-coloured top that
+   turns (it stands still under reduced motion) and ignores presses. Disabled fades it to 38 % and keeps that look under the pointer.
+   Keyboard focus draws the 1 px focus ring 2 px outside, never after a mouse press. Values are v1.38's final computed
+   cascade (the v1.38 ui source, J3Switch), measured in Chromium. v1.38 rings the busy thumb in a dark red that has no v5 role; the
+   kit uses v5 track, the nearest dark track role, reported for a ruling. */
+@layer j3.components {
+  .j3-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: start;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 0;
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-2);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+    white-space: nowrap;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-switch:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  .j3-switch .j3-switch-track {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: 30px;
+    height: 16px;
+    padding: var(--v5-size-space-2);
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 999px;
+    background: var(--color-v5-canvas);
+    /* v1.38's track and thumb compute 12 px text (html:724); they draw none. */
+    font-size: 0.75rem;
+    transition: background-color var(--v5-motion-regular) var(--v5-motion-motion-ease), border-color var(--v5-motion-regular) var(--v5-motion-motion-ease);
+  }
+  .j3-switch .j3-switch-thumb {
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-v5-text);
+    transition: translate var(--v5-motion-regular) var(--v5-motion-motion-ease), background-color var(--v5-motion-regular) var(--v5-motion-motion-ease);
+  }
+  .j3-switch[aria-checked="true"] .j3-switch-track { background: var(--color-v5-primary); }
+  .j3-switch[aria-checked="true"] .j3-switch-thumb { background: var(--color-v5-bright); translate: 14px 0; }
+  .j3-switch[aria-busy="true"] .j3-switch-thumb {
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-top-color: var(--color-v5-heading);
+    background: transparent;
+    animation: j3-switch-turn var(--v5-motion-busy-turn) linear infinite;
+  }
+  .j3-switch:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  @keyframes j3-switch-turn { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-switch .j3-switch-thumb { animation: none; }
+  }
+  [data-j3-motion="reduce"] .j3-switch .j3-switch-thumb { animation: none; }
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */

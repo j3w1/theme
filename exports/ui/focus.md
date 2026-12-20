@@ -23,3 +23,5 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3VirtualList | Its scroll area's viewport, when the list scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Field | none | no focusable element of its own |
 | J3Fieldset | none | no focusable element of its own |
+| J3Checkbox | The row's button: the box and its label | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |

@@ -49,6 +49,14 @@ export const focusRings = {
   // C1 components (C1 coordinator).
   J3Field: [],
   J3Fieldset: [],
+  // v1.38 html:1006 (.j3-check [role=checkbox]:focus-visible), measured on the real J3Checkbox under Tab.
+  J3Checkbox: [
+    { part: "The row's button: the box and its label", selector: "button.j3-checkbox-control", ring: { offset: 1 } },
+  ],
+  // v1.38 html:3453 (.toggle[role=switch]:focus-visible, outline-offset 2px !important), measured on the real J3Switch.
+  J3Switch: [
+    { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

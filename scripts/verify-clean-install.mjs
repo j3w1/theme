@@ -51,6 +51,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C1 components (C1 coordinator).
   J3Field: 3 * 1024, // measured 2503 B
   J3Fieldset: 3 * 1024, // measured 2043 B
+  J3Checkbox: 3 * 1024, // measured 2741 B
+  J3Switch: 3 * 1024, // measured 2399 B
   // C2 components (C2 coordinator).
 };
 
@@ -277,6 +279,10 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
+      <J3Checkbox :model-value="true" label="Wrap long lines" @update:model-value="(value: boolean) => value" />
+      <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
+      <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
+      <J3Switch :model-value="false" label="Auto-save" busy @update:model-value="(value: boolean) => value" />
       <!-- C2 components (C2 coordinator). -->
     </J3Stack>
   </J3Provider>
@@ -325,6 +331,8 @@ createApp(App).use(J3w1UI).mount("#app");
 // C1 components: one import type statement each (C1 coordinator).
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
+import type { J3CheckboxProps } from "@j3w1/ui";
+import type { J3SwitchProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 
 declare module "@j3w1/ui" {
@@ -363,6 +371,12 @@ export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
 export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
+export const checkboxProps: J3CheckboxProps = { modelValue: true, indeterminate: false, label: "Wrap long lines", disabled: false, readonly: false, required: true, error: "" };
+// @ts-expect-error J3Checkbox's v-model is a boolean.
+export const checkedText: J3CheckboxProps = { modelValue: "yes" };
+export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, busy: true };
+// @ts-expect-error J3Switch has no loading prop; busy is its name.
+export const loadingSwitch: J3SwitchProps = { loading: true };
 // C2 components: props checks (C2 coordinator).
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
