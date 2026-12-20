@@ -1,5 +1,5 @@
 {
-  "source": "local-ui-harness",
+  "source": "packages/ui/tests/browser/harness.html",
   "placeholder": true,
   "captures": [
     {
@@ -10,7 +10,7 @@
         "width": 1280,
         "height": 720
       },
-      "alt": "j3w1/ui desktop showcase showing buttons, status chips, fields, switches and typography on the true-black canvas with crimson accent controls",
+      "alt": "j3w1/ui desktop placeholder showcase showing J3Button variants (primary, secondary, tertiary, danger, disabled) and selection-rule text on the true-black canvas",
       "bytes": 18691,
       "sha256": "sha256-UgPaUwu6Pj24dSgbhdK/KF2s0Le0kMHIRSlGBbeWOLc="
     },
@@ -22,9 +22,9 @@
         "width": 390,
         "height": 844
       },
-      "alt": "j3w1/ui mobile showcase at 390 px width showing compact dark controls, labels and status indicators",
-      "bytes": 16369,
-      "sha256": "sha256-ClzJzAiG8WxhwGupJtl7DaZgtmIKV8vK/BEKZFhUcX0="
+      "alt": "j3w1/ui mobile placeholder showcase at 390 px width showing wrapped J3Button variants and selection-rule text on the true-black canvas",
+      "bytes": 16598,
+      "sha256": "sha256-gdoVGvmTdm9nGqLMMhbsEcTPke2HeqHmSy0kC7dYVeM="
     }
   ]
 }

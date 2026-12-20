@@ -19,10 +19,10 @@
 <table>
   <tr>
     <td width="72%">
-      <img src="docs/assets/readme/showcase-desktop.png" alt="j3w1/ui desktop showcase showing buttons, status chips, fields, switches and typography on the true-black canvas with crimson accent controls" />
+      <img src="docs/assets/readme/showcase-desktop.png" alt="j3w1/ui desktop placeholder showcase showing J3Button variants (primary, secondary, tertiary, danger, disabled) and selection-rule text on the true-black canvas" />
     </td>
     <td width="28%">
-      <img src="docs/assets/readme/showcase-mobile.png" alt="j3w1/ui mobile showcase at 390 px width showing compact dark controls, labels and status indicators" />
+      <img src="docs/assets/readme/showcase-mobile.png" alt="j3w1/ui mobile placeholder showcase at 390 px width showing wrapped J3Button variants and selection-rule text on the true-black canvas" />
     </td>
   </tr>
 </table>

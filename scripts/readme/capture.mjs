@@ -22,14 +22,14 @@ export const CAPTURES = [
     file: "showcase-desktop.png",
     route: "/tests/browser/harness.html",
     viewport: { width: 1280, height: 720 },
-    alt: "j3w1/ui desktop showcase showing buttons, status chips, fields, switches and typography on the true-black canvas with crimson accent controls",
+    alt: "j3w1/ui desktop placeholder showcase showing J3Button variants (primary, secondary, tertiary, danger, disabled) and selection-rule text on the true-black canvas",
   },
   {
     id: "showcase-mobile",
     file: "showcase-mobile.png",
     route: "/tests/browser/harness.html",
     viewport: { width: 390, height: 844 },
-    alt: "j3w1/ui mobile showcase at 390 px width showing compact dark controls, labels and status indicators",
+    alt: "j3w1/ui mobile placeholder showcase at 390 px width showing wrapped J3Button variants and selection-rule text on the true-black canvas",
   },
 ];
 
@@ -98,8 +98,25 @@ async function captureAll(baseUrl, sourceLabel) {
           document.body.style.background = "var(--color-v5-canvas, #000)";
           document.body.style.margin = "0";
         }
+        // Wrap single-row flex button strips so narrow mobile viewports do not clip controls.
+        for (const el of document.querySelectorAll("#app div")) {
+          if (getComputedStyle(el).display === "flex") {
+            el.style.flexWrap = "wrap";
+          }
+        }
       });
       await page.evaluate(() => document.fonts?.ready);
+      const clipped = await page.evaluate((vw) => {
+        const issues = [];
+        for (const el of document.querySelectorAll("[data-j3-cmp]")) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && (r.left < 0 || r.right > vw + 0.5)) {
+            issues.push({ cmp: el.getAttribute("data-j3-cmp"), text: el.textContent?.trim(), left: r.left, right: r.right, vw });
+          }
+        }
+        return issues;
+      }, spec.viewport.width);
+      assert.equal(clipped.length, 0, `${spec.file} clipped controls at ${spec.viewport.width}px: ${JSON.stringify(clipped)}`);
       const pngPath = path.join(outDir, spec.file);
       await page.screenshot({ path: pngPath, fullPage: false });
       await context.close();
