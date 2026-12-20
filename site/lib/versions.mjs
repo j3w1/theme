@@ -24,11 +24,14 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "parse5";
 import { SITE_BASE, SITE_URL } from "./routes.mjs";
 
 const SITE_ORIGIN = new URL(SITE_URL).origin;
 const TOKENS_CSS_SOURCE_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../exports/tokens.css");
 const STORE_MARKER_FILE = ".j3w1-versions-store.json";
+const PENDING_COMMIT_FILE = ".j3w1-versions-pending.json";
+const INIT_STAGE_OWNER_FILE = ".j3w1-versions-init-owner.json";
 const RELEASES_DIR = "releases";
 const GENERATIONS_DIR = "generations";
 const CURRENT_LINK = "current";
@@ -393,25 +396,92 @@ async function writeFile644(filePath, data, encoding) {
   await fs.chmod(filePath, FILE_MODE);
 }
 
-function validateFileMountUrls(text, ext, relPath, version) {
-  const check = (url) => {
+const HTML_URL_ATTRS = new Set(["href", "src", "action", "poster", "xlink:href"]);
+
+function lineNumberAtIndex(text, index, baseLine = 1) {
+  let line = baseLine;
+  for (let i = 0; i < index && i < text.length; i += 1) {
+    if (text.charCodeAt(i) === 10) line += 1;
+  }
+  return line;
+}
+
+function walkHtmlTree(node, visit) {
+  visit(node);
+  for (const child of node.childNodes ?? []) {
+    walkHtmlTree(child, visit);
+  }
+  if (node.tagName === "template" && node.content) {
+    walkHtmlTree(node.content, visit);
+  }
+}
+
+function attrFullName(attr) {
+  return attr.prefix ? `${attr.prefix}:${attr.name}` : attr.name;
+}
+
+function scanCssMountUrls(cssText, baseLine, check) {
+  for (const m of cssText.matchAll(/\burl\(\s*(["']?)([^)"']*)\1\s*\)/gi)) {
+    check(m[2].trim(), lineNumberAtIndex(cssText, m.index ?? 0, baseLine));
+  }
+  for (const m of cssText.matchAll(/(?<!\\)@import\s*(["'])([^"'\r\n]*)\1/gi)) {
+    check(m[2].trim(), lineNumberAtIndex(cssText, m.index ?? 0, baseLine));
+  }
+}
+
+function validateFileMountUrls(text, ext, relPath, version, diagnostics) {
+  const check = (url, line) => {
     if (url && url.startsWith("/") && !url.startsWith("//") && !url.startsWith(SITE_BASE)) {
-      throw new Error(`Release ${version} mount mismatch in ${relPath}: URL ${JSON.stringify(url)} must start with ${JSON.stringify(SITE_BASE)}`);
+      diagnostics.push({
+        file: relPath,
+        line,
+        rule: "mount-mismatch",
+        message: `Release ${version} mount mismatch in ${relPath}:${line}: URL ${JSON.stringify(url)} must start with ${JSON.stringify(SITE_BASE)}`,
+      });
     }
   };
+
   if (ext === ".html" || ext === ".htm") {
-    for (const m of text.matchAll(/(?<![A-Za-z0-9_-])(?:href|src|action|poster|xlink:href)\s*=\s*(["'])([^"']*)\1/gi)) check(m[2]);
-    for (const m of text.matchAll(/(?<![A-Za-z0-9_-])srcset\s*=\s*(["'])([^"']*)\1/gi)) {
-      for (const part of m[2].split(",")) check(part.trim().split(/\s+/, 1)[0]);
-    }
-    for (const m of text.matchAll(/\burl\(\s*(["']?)([^)"']*)\1\s*\)/gi)) check(m[2].trim());
-    for (const m of text.matchAll(/(?<!\\)@import\s*(["'])([^"'\r\n]*)\1/gi)) check(m[2].trim());
+    const doc = parse(text, { sourceCodeLocationInfo: true });
+    walkHtmlTree(doc, (node) => {
+      if (!node.tagName) return;
+      const attrsLoc = node.sourceCodeLocation?.attrs;
+      const fallbackLine = node.sourceCodeLocation?.startLine ?? node.sourceCodeLocation?.startTag?.startLine ?? 1;
+      for (const attr of node.attrs ?? []) {
+        const fullName = attrFullName(attr).toLowerCase();
+        const attrLine = attrsLoc?.[fullName]?.startLine ?? fallbackLine;
+        if (HTML_URL_ATTRS.has(fullName)) {
+          check(attr.value, attrLine);
+        } else if (fullName === "srcset") {
+          for (const part of attr.value.split(",")) {
+            check(part.trim().split(/\s+/, 1)[0], attrLine);
+          }
+        } else if (fullName === "style") {
+          scanCssMountUrls(attr.value, attrLine, check);
+        }
+      }
+      if (node.tagName === "style") {
+        for (const child of node.childNodes ?? []) {
+          if (child.nodeName === "#text" && child.value) {
+            const childLine = child.sourceCodeLocation?.startLine ?? fallbackLine;
+            scanCssMountUrls(child.value, childLine, check);
+          }
+        }
+      }
+    });
   } else if (ext === ".css") {
-    for (const m of text.matchAll(/\burl\(\s*(["']?)([^)"']*)\1\s*\)/gi)) check(m[2].trim());
-    for (const m of text.matchAll(/(?<!\\)@import\s*(["'])([^"'\r\n]*)\1/gi)) check(m[2].trim());
+    scanCssMountUrls(text, 1, check);
   } else if ((ext === ".js" || ext === ".mjs") && /^metadata\..+\.js$/i.test(path.basename(relPath))) {
     for (const m of text.matchAll(/\\"base\\"\s*:\s*\\"([^"\\]+)\\"/g)) {
-      if (m[1] !== SITE_BASE) throw new Error(`Release ${version} mount mismatch in ${relPath}: base ${JSON.stringify(m[1])} must equal ${JSON.stringify(SITE_BASE)}`);
+      if (m[1] !== SITE_BASE) {
+        const line = lineNumberAtIndex(text, m.index ?? 0, 1);
+        diagnostics.push({
+          file: relPath,
+          line,
+          rule: "mount-mismatch",
+          message: `Release ${version} mount mismatch in ${relPath}:${line}: base ${JSON.stringify(m[1])} must equal ${JSON.stringify(SITE_BASE)}`,
+        });
+      }
     }
   }
 }
@@ -422,41 +492,129 @@ function rewriteArchiveUrl(url, versionBase) {
   return /^(?:v|versions\.json)(?:$|[/?#])/.test(suffix) ? url : `${versionBase}${suffix}`;
 }
 
+function rewriteCssText(s, versionBase) {
+  return s
+    .replace(/(\burl\(\s*)(["']?)([^)"']*)\2(\s*\))/gi, (f, o, q, u, c) => {
+      const trimmed = u.trim();
+      const n = rewriteArchiveUrl(trimmed, versionBase);
+      return n === trimmed ? f : `${o}${q}${n}${q}${c}`;
+    })
+    .replace(/(?<!\\)(@import\s*)(["'])([^"'\r\n]*)\2/gi, (f, o, q, u) => {
+      const trimmed = u.trim();
+      const n = rewriteArchiveUrl(trimmed, versionBase);
+      return n === trimmed ? f : `${o}${q}${n}${q}`;
+    });
+}
+
+function buildAttrValueReplacement(text, attrLoc, transformInner) {
+  if (!attrLoc || typeof attrLoc.startOffset !== "number" || typeof attrLoc.endOffset !== "number") return null;
+  const rawAttr = text.slice(attrLoc.startOffset, attrLoc.endOffset);
+  const eqIdx = rawAttr.indexOf("=");
+  if (eqIdx === -1) return null;
+  let valStart = eqIdx + 1;
+  while (valStart < rawAttr.length && /\s/.test(rawAttr[valStart])) valStart += 1;
+  if (valStart >= rawAttr.length) return null;
+
+  const first = rawAttr[valStart];
+  let innerStart = valStart;
+  let innerEnd = rawAttr.length;
+  let quote = "";
+  if (first === '"' || first === "'") {
+    const closeIdx = rawAttr.lastIndexOf(first);
+    if (closeIdx <= valStart) return null;
+    quote = first;
+    innerStart = valStart + 1;
+    innerEnd = closeIdx;
+  }
+
+  const rawInner = rawAttr.slice(innerStart, innerEnd);
+  const nextInner = transformInner(rawInner, quote);
+  if (nextInner === rawInner) return null;
+  return {
+    start: attrLoc.startOffset + innerStart,
+    end: attrLoc.startOffset + innerEnd,
+    replacement: nextInner,
+  };
+}
+
+function escapeStyleAttrValue(value, quote) {
+  const escapedAmp = value.replaceAll("&", "&amp;");
+  if (quote === '"') return escapedAmp.replaceAll('"', "&quot;");
+  if (quote === "'") return escapedAmp.replaceAll("'", "&#39;");
+  return escapedAmp;
+}
+
 function rewriteArchiveText(text, ext, versionBase) {
-  const rewriteCss = (s) =>
-    s
-      .replace(/(\burl\(\s*)(["']?)([^)"']*)\2(\s*\))/gi, (f, o, q, u, c) => {
-        const trimmed = u.trim();
-        const n = rewriteArchiveUrl(trimmed, versionBase);
-        return n === trimmed ? f : `${o}${q}${n}${q}${c}`;
-      })
-      .replace(/(?<!\\)(@import\s*)(["'])([^"'\r\n]*)\2/gi, (f, o, q, u) => {
-        const trimmed = u.trim();
-        const n = rewriteArchiveUrl(trimmed, versionBase);
-        return n === trimmed ? f : `${o}${q}${n}${q}`;
-      });
-  if (ext === ".css") return rewriteCss(text);
+  if (ext === ".css") return rewriteCssText(text, versionBase);
   if (ext === ".html" || ext === ".htm") {
-    const out = text
-      .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(["'])([^"']*)\2/gi, (f, p, q, u) => {
-        const n = rewriteArchiveUrl(u, versionBase);
-        return n === u ? f : `${p}${q}${n}${q}`;
-      })
-      .replace(/(?<![A-Za-z0-9_-])(srcset\s*=\s*)(["'])([^"']*)\2/gi, (f, p, q, v) => {
-        let changed = false;
-        const next = v
-          .split(",")
-          .map((part) =>
-            part.replace(/^(\s*)(\S+)/, (_m, ws, u) => {
-              const n = rewriteArchiveUrl(u, versionBase);
-              if (n !== u) changed = true;
-              return `${ws}${n}`;
-            }),
-          )
-          .join(",");
-        return changed ? `${p}${q}${next}${q}` : f;
-      });
-    return rewriteCss(out);
+    const doc = parse(text, { sourceCodeLocationInfo: true });
+    /** @type {Array<{ start: number, end: number, replacement: string }>} */
+    const edits = [];
+
+    walkHtmlTree(doc, (node) => {
+      if (!node.tagName) return;
+      const attrsLoc = node.sourceCodeLocation?.attrs;
+      if (attrsLoc) {
+        for (const attr of node.attrs ?? []) {
+          const fullName = attrFullName(attr).toLowerCase();
+          const attrLoc = attrsLoc[fullName];
+          if (!attrLoc) continue;
+          if (HTML_URL_ATTRS.has(fullName)) {
+            const edit = buildAttrValueReplacement(text, attrLoc, (rawInner) => rewriteArchiveUrl(rawInner, versionBase));
+            if (edit) edits.push(edit);
+          } else if (fullName === "srcset") {
+            const edit = buildAttrValueReplacement(text, attrLoc, (rawInner) => {
+              let changed = false;
+              const next = rawInner
+                .split(",")
+                .map((part) =>
+                  part.replace(/^(\s*)(\S+)/, (_m, ws, u) => {
+                    const n = rewriteArchiveUrl(u, versionBase);
+                    if (n !== u) changed = true;
+                    return `${ws}${n}`;
+                  }),
+                )
+                .join(",");
+              return changed ? next : rawInner;
+            });
+            if (edit) edits.push(edit);
+          } else if (fullName === "style") {
+            const edit = buildAttrValueReplacement(text, attrLoc, (rawInner, quote) => {
+              if (rawInner === attr.value) {
+                return rewriteCssText(rawInner, versionBase);
+              }
+              const rewrittenDecoded = rewriteCssText(attr.value, versionBase);
+              return rewrittenDecoded === attr.value ? rawInner : escapeStyleAttrValue(rewrittenDecoded, quote);
+            });
+            if (edit) edits.push(edit);
+          }
+        }
+      }
+
+      if (node.tagName === "style") {
+        for (const child of node.childNodes ?? []) {
+          if (child.nodeName !== "#text" || !child.value) continue;
+          const loc = child.sourceCodeLocation;
+          if (!loc || typeof loc.startOffset !== "number" || typeof loc.endOffset !== "number") continue;
+          const rawCss = text.slice(loc.startOffset, loc.endOffset);
+          const nextCss = rewriteCssText(rawCss, versionBase);
+          if (nextCss !== rawCss) {
+            edits.push({ start: loc.startOffset, end: loc.endOffset, replacement: nextCss });
+          }
+        }
+      }
+    });
+
+    if (edits.length === 0) return text;
+    edits.sort((a, b) => b.start - a.start);
+    let out = text;
+    let lastStart = Infinity;
+    for (const edit of edits) {
+      if (edit.end > lastStart) continue;
+      out = `${out.slice(0, edit.start)}${edit.replacement}${out.slice(edit.end)}`;
+      lastStart = edit.start;
+    }
+    return out;
   }
   if (ext === ".js" || ext === ".mjs") {
     const esc = escapeRegExp(SITE_BASE);
@@ -464,23 +622,21 @@ function rewriteArchiveText(text, ext, versionBase) {
       const n = rewriteArchiveUrl(u, versionBase);
       return n === u ? f : `${o}${n}${c}`;
     };
-    return rewriteCss(
-      text
-        .replace(new RegExp(`(\\\\"base\\\\"\\s*:\\s*\\\\")${esc}(\\\\")`, "g"), (_m, o, c) => `${o}${versionBase}${c}`)
-        .replace(new RegExp(`((?:["']base["']|\\bbase)\\s*:\\s*)(["'\`])${esc}\\2`, "g"), (_m, p, q) => `${p}${q}${versionBase}${q}`)
-        .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(["'])([^"'`\\]*)\2/gi, (f, p, q, u) => {
-          const n = rewriteArchiveUrl(u, versionBase);
-          return n === u ? f : `${p}${q}${n}${q}`;
-        })
-        .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(\\")([^"\\]*)(\\")/gi, (f, p, o, u, c) => {
-          const n = rewriteArchiveUrl(u, versionBase);
-          return n === u ? f : `${p}${o}${n}${c}`;
-        })
-        .replace(new RegExp(`(?<!\\\\)(\\\\")(${esc}[^"\\\\\\r\\n]*)(\\\\")`, "g"), rewriteQuoted)
-        .replace(new RegExp(`(?<!\\\\)(")(${esc}[^"\\\\\\r\\n]*)(")`, "g"), rewriteQuoted)
-        .replace(new RegExp(`(?<!\\\\)(')(${esc}[^'\\\\\\r\\n]*)(')`, "g"), rewriteQuoted)
-        .replace(new RegExp(`(?<!\\\\)(\`)(${esc}[^\`\\\\\\r\\n]*)(\`)`, "g"), rewriteQuoted),
-    );
+    return text
+      .replace(new RegExp(`(\\\\"base\\\\"\\s*:\\s*\\\\")${esc}(\\\\")`, "g"), (_m, o, c) => `${o}${versionBase}${c}`)
+      .replace(new RegExp(`((?:["']base["']|\\bbase)\\s*:\\s*)(["'\`])${esc}\\2`, "g"), (_m, p, q) => `${p}${q}${versionBase}${q}`)
+      .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(["'])([^"'`\\]*)\2/gi, (f, p, q, u) => {
+        const n = rewriteArchiveUrl(u, versionBase);
+        return n === u ? f : `${p}${q}${n}${q}`;
+      })
+      .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(\\")([^"\\]*)(\\")/gi, (f, p, o, u, c) => {
+        const n = rewriteArchiveUrl(u, versionBase);
+        return n === u ? f : `${p}${o}${n}${c}`;
+      })
+      .replace(new RegExp(`(?<!\\\\)(\\\\")(${esc}[^"\\\\\\r\\n]*)(\\\\")`, "g"), rewriteQuoted)
+      .replace(new RegExp(`(?<!\\\\)(")(${esc}[^"\\\\\\r\\n]*)(")`, "g"), rewriteQuoted)
+      .replace(new RegExp(`(?<!\\\\)(')(${esc}[^'\\\\\\r\\n]*)(')`, "g"), rewriteQuoted)
+      .replace(new RegExp(`(?<!\\\\)(\`)(${esc}[^\`\\\\\\r\\n]*)(\`)`, "g"), rewriteQuoted);
   }
   return text;
 }
@@ -551,6 +707,7 @@ async function inspectRelease(releaseDir, version) {
 
   const hash = crypto.createHash("sha256");
   const discovered = [];
+  const diagnostics = [];
   async function walk(dir, segs, skipRoutes) {
     for (const e of (await fs.readdir(dir, { withFileTypes: true })).sort((a, b) => cmp(a.name, b.name))) {
       const full = path.join(dir, e.name);
@@ -571,7 +728,7 @@ async function inspectRelease(releaseDir, version) {
         if (!skipRoutes) {
           const ext = path.extname(e.name).toLowerCase();
           if (ext === ".html" || ext === ".htm" || ext === ".css" || ext === ".js" || ext === ".mjs") {
-            validateFileMountUrls(buf.toString("utf8"), ext, rel, version);
+            validateFileMountUrls(buf.toString("utf8"), ext, rel, version, diagnostics);
           }
           if (e.name === "index.html") {
             const routePath = segs.length ? normalizeRoutePath(`/${segs.join("/")}/`) : "/";
@@ -589,7 +746,19 @@ async function inspectRelease(releaseDir, version) {
 
   await walk(releaseDir, [], false);
   discovered.sort((a, b) => (a.path === "/" ? -1 : b.path === "/" ? 1 : cmp(a.path, b.path)));
-  if (!discovered.some((e) => e.path === "/")) throw new Error(`Release ${version} is missing root index.html in ${releaseDir}`);
+  if (!discovered.some((e) => e.path === "/")) {
+    diagnostics.push({
+      file: "index.html",
+      line: 1,
+      rule: "missing-index",
+      message: `Release ${version} is missing root index.html in ${releaseDir}`,
+    });
+  }
+  if (diagnostics.length > 0) {
+    const err = new Error(diagnostics.map((d) => d.message).join("\n"));
+    err.diagnostics = diagnostics;
+    throw err;
+  }
   return {
     digest: hash.digest("hex"),
     routesManifest: {
@@ -732,6 +901,53 @@ export async function readVersionsManifest(targetDir) {
   return readManifestFileStrict(resolved);
 }
 
+async function readPendingCommit(storeDir) {
+  const pendingPath = path.join(storeDir, PENDING_COMMIT_FILE);
+  if (!(await statOrNull(pendingPath))) return null;
+  await assertRegularFile(pendingPath, PENDING_COMMIT_FILE);
+  const raw = JSON.parse(await fs.readFile(pendingPath, "utf8"));
+  if (
+    !raw ||
+    typeof raw !== "object" ||
+    raw.schemaVersion !== 1 ||
+    !Array.isArray(raw.releases) ||
+    !Array.isArray(raw.generations) ||
+    raw.releases.some((v) => !isValidVersion(v)) ||
+    raw.generations.some((g) => {
+      const m = typeof g === "string" ? GENERATION_NAME_RE.exec(g) : null;
+      return !m || !isValidVersion(m[2]);
+    })
+  ) {
+    throw new Error(`Corrupted ${PENDING_COMMIT_FILE} in ${storeDir}`);
+  }
+  return raw;
+}
+
+async function cleanAbandonedInitStages(storeDir) {
+  const parentDir = path.dirname(storeDir);
+  const storeName = path.basename(storeDir);
+  const prefix = `.${storeName}.init-`;
+  const parentStat = await statOrNull(parentDir);
+  if (!parentStat || parentStat.isSymbolicLink() || !parentStat.isDirectory()) return;
+
+  for (const e of await fs.readdir(parentDir, { withFileTypes: true })) {
+    if (!e.name.startsWith(prefix) || e.isSymbolicLink() || !e.isDirectory()) continue;
+    const stageDir = path.join(parentDir, e.name);
+    const ownerPath = path.join(stageDir, INIT_STAGE_OWNER_FILE);
+    const ownerStat = await statOrNull(ownerPath);
+    if (!ownerStat || ownerStat.isSymbolicLink() || !ownerStat.isFile()) continue;
+    let raw;
+    try {
+      raw = JSON.parse(await fs.readFile(ownerPath, "utf8"));
+    } catch {
+      continue;
+    }
+    if (raw && typeof raw === "object" && raw.schemaVersion === 1 && raw.kind === "init-stage" && raw.storeName === storeName) {
+      await fs.rm(stageDir, { recursive: true, force: true });
+    }
+  }
+}
+
 async function inspectStore(storeDir, { requireManaged = false, pruneUncommitted = false, allowUncommitted = false } = {}) {
   const dirStat = await statOrNull(storeDir);
   if (!dirStat) {
@@ -747,11 +963,25 @@ async function inspectStore(storeDir, { requireManaged = false, pruneUncommitted
   const marker = await readStoreMarker(storeDir);
   if (!marker) throw new Error(`Refusing to modify non-empty unmanaged directory ${storeDir}: missing ${STORE_MARKER_FILE}`);
 
-  const allowedRoot = new Set([STORE_MARKER_FILE, RELEASES_DIR, GENERATIONS_DIR, CURRENT_LINK, STAGING_DIR]);
+  const allowedRoot = new Set([STORE_MARKER_FILE, PENDING_COMMIT_FILE, INIT_STAGE_OWNER_FILE, RELEASES_DIR, GENERATIONS_DIR, CURRENT_LINK, STAGING_DIR]);
+  let hasInitOwnerResidue = false;
   for (const e of rootEntries) {
     if (!allowedRoot.has(e.name)) throw new Error(`Refusing to modify store with unmanaged entry ${JSON.stringify(e.name)} in ${storeDir}`);
     if (e.name === STAGING_DIR && (e.isSymbolicLink() || !e.isDirectory())) throw new Error(`Invalid ${STAGING_DIR} in ${storeDir}`);
+    if (e.name === INIT_STAGE_OWNER_FILE) {
+      if (e.isSymbolicLink() || !e.isFile()) throw new Error(`Invalid ${INIT_STAGE_OWNER_FILE} in ${storeDir}`);
+      hasInitOwnerResidue = true;
+    }
   }
+  if (pruneUncommitted && hasInitOwnerResidue) {
+    await fs.unlink(path.join(storeDir, INIT_STAGE_OWNER_FILE)).catch((err) => {
+      if (!err || typeof err !== "object" || !("code" in err) || err.code !== "ENOENT") throw err;
+    });
+  }
+
+  const pending = await readPendingCommit(storeDir);
+  const ownedPendingReleases = new Set(pending?.releases ?? []);
+  const ownedPendingGenerations = new Set(pending?.generations ?? []);
 
   const [releasesRoot, generationsRoot] = [path.join(storeDir, RELEASES_DIR), path.join(storeDir, GENERATIONS_DIR)];
   await assertRealDir(releasesRoot, `${RELEASES_DIR}/`);
@@ -770,7 +1000,7 @@ async function inspectStore(storeDir, { requireManaged = false, pruneUncommitted
       releases.set(e.name, { dir: relDir, digest, routesManifest });
       continue;
     }
-    if ((pruneUncommitted || allowUncommitted) && isValidVersion(e.name)) {
+    if ((pruneUncommitted || allowUncommitted) && ownedPendingReleases.has(e.name)) {
       if (pruneUncommitted) await fs.rm(relDir, { recursive: true, force: true });
       continue;
     }
@@ -792,14 +1022,19 @@ async function inspectStore(storeDir, { requireManaged = false, pruneUncommitted
       committedGenCount += 1;
       continue;
     }
-    const gm = GENERATION_NAME_RE.exec(e.name);
-    if ((pruneUncommitted || allowUncommitted) && gm && isValidVersion(gm[2]) && Number(gm[1]) >= marker.nextSeq && e.name !== active.genName) {
+    if ((pruneUncommitted || allowUncommitted) && ownedPendingGenerations.has(e.name) && e.name !== active.genName) {
       if (pruneUncommitted) await fs.rm(genDir, { recursive: true, force: true });
       continue;
     }
     throw new Error(`Unmanaged or invalid entry ${JSON.stringify(e.name)} in ${generationsRoot}`);
   }
   if (committedGenCount !== Object.keys(marker.generations).length) throw new Error(`Missing registered generation directories in ${generationsRoot}`);
+
+  if (pruneUncommitted && pending !== null) {
+    await fs.unlink(path.join(storeDir, PENDING_COMMIT_FILE)).catch((err) => {
+      if (!err || typeof err !== "object" || !("code" in err) || err.code !== "ENOENT") throw err;
+    });
+  }
 
   return { exists: true, isManaged: true, marker, releases, active };
 }
@@ -1022,24 +1257,24 @@ async function stageExportTree(sourceGenDir, resolvedExport, storeDir) {
   }
 }
 
-async function publishGeneration({ storeDir, existing, incomingPaths, currentVersion, tokensCssBytes, resolvedExport = null }) {
+async function publishGeneration({ storeDir, existing, incomingPaths, currentVersion, tokensCssBytes }) {
   const nextSeq = existing.isManaged ? existing.marker.nextSeq : 1;
   const genName = `gen-${String(nextSeq).padStart(6, "0")}-${currentVersion}`;
-  const isFresh = !existing.exists;
+  // Both absent storeDir and existing empty storeDir initialize atomically via a sibling init stage.
+  const isFresh = !existing.isManaged;
   const workRoot = isFresh
     ? await fs.mkdtemp(path.join(path.dirname(storeDir), `.${path.basename(storeDir)}.init-`))
     : path.join(storeDir, STAGING_DIR);
   let committed = false;
-  let stagedExport = null;
-  let exportCommitted = false;
 
   try {
-    if (resolvedExport !== null) {
-      await inspectExportTarget(resolvedExport, storeDir);
-    }
-
     if (isFresh) {
       await fs.chmod(workRoot, DIR_MODE);
+      await writeFile644(
+        path.join(workRoot, INIT_STAGE_OWNER_FILE),
+        `${JSON.stringify({ schemaVersion: 1, kind: "init-stage", storeName: path.basename(storeDir) }, null, 2)}\n`,
+        "utf8",
+      );
     } else {
       await fs.chmod(storeDir, DIR_MODE);
       await fs.rm(workRoot, { recursive: true, force: true });
@@ -1080,10 +1315,6 @@ async function publishGeneration({ storeDir, existing, incomingPaths, currentVer
       : path.join(workRoot, `${genName}-${randHex()}`);
     const { manifest, digest: genDigest } = await buildGeneration({ genDir: stagedGenDir, releaseInfos, currentVersion, tokensCssBytes });
 
-    if (resolvedExport !== null) {
-      stagedExport = await stageExportTree(stagedGenDir, resolvedExport, storeDir);
-    }
-
     const markerReleases = existing.isManaged ? { ...existing.marker.releases } : {};
     for (const item of stagedReleases) markerReleases[item.ver] = { digest: item.digest };
     const markerGenerations = existing.isManaged ? { ...existing.marker.generations } : {};
@@ -1093,10 +1324,30 @@ async function publishGeneration({ storeDir, existing, incomingPaths, currentVer
     if (isFresh) {
       await writeFile644(path.join(workRoot, STORE_MARKER_FILE), markerJson, "utf8");
       await fs.symlink(`${GENERATIONS_DIR}/${genName}`, path.join(workRoot, CURRENT_LINK));
+      // Atomically create storeDir (if absent) or replace empty storeDir (POSIX rename over empty dir).
       await fs.rename(workRoot, storeDir);
+      committed = true;
+      await fs.unlink(path.join(storeDir, INIT_STAGE_OWNER_FILE)).catch((err) => {
+        if (!err || typeof err !== "object" || !("code" in err) || err.code !== "ENOENT") throw err;
+      });
     } else {
       await mkdir755(releasesRoot);
       await mkdir755(generationsRoot);
+      // Record publisher ownership BEFORE moving staged releases/generation into the store
+      // so interrupted-commit recovery prunes only publisher-owned entries and preserves untracked dirs.
+      const pendingJson = `${JSON.stringify(
+        {
+          schemaVersion: 1,
+          releases: stagedReleases.map((item) => item.ver),
+          generations: [genName],
+        },
+        null,
+        2,
+      )}\n`;
+      const tmpPending = path.join(workRoot, `pending-${randHex()}.json`);
+      await writeFile644(tmpPending, pendingJson, "utf8");
+      await fs.rename(tmpPending, path.join(storeDir, PENDING_COMMIT_FILE));
+
       for (const item of stagedReleases) await fs.rename(item.stagedDir, assertWithinDir(releasesRoot, path.join(releasesRoot, item.ver), releasesRoot));
       await fs.rename(stagedGenDir, assertWithinDir(generationsRoot, path.join(generationsRoot, genName), generationsRoot));
       const tmpMarker = path.join(workRoot, `store-${randHex()}.json`);
@@ -1105,18 +1356,14 @@ async function publishGeneration({ storeDir, existing, incomingPaths, currentVer
       const tmpLink = path.join(workRoot, `current-${randHex()}`);
       await fs.symlink(`${GENERATIONS_DIR}/${genName}`, tmpLink);
       await fs.rename(tmpLink, path.join(storeDir, CURRENT_LINK));
-    }
-    committed = true;
-
-    if (stagedExport !== null) {
-      if (stagedExport.removeEmptyDir) await fs.rmdir(resolvedExport);
-      await fs.rename(stagedExport.tempDir, resolvedExport);
-      exportCommitted = true;
+      committed = true;
+      await fs.unlink(path.join(storeDir, PENDING_COMMIT_FILE)).catch((err) => {
+        if (!err || typeof err !== "object" || !("code" in err) || err.code !== "ENOENT") throw err;
+      });
     }
 
     return manifest;
   } finally {
-    if (stagedExport && !exportCommitted) await fs.rm(stagedExport.tempDir, { recursive: true, force: true }).catch(() => {});
     if (!isFresh || !committed) await fs.rm(workRoot, { recursive: true, force: true }).catch(() => {});
   }
 }
@@ -1127,6 +1374,9 @@ export async function assembleVersionedSite(options) {
   if (options && Object.hasOwn(options, "overwriteExisting") && options.overwriteExisting !== undefined) {
     throw new Error("overwriteExisting is not supported: published releases are immutable");
   }
+  if (exportDir !== null && exportDir !== undefined) {
+    throw new Error("exportDir is not supported on assembleVersionedSite; call exportVersionedSite separately");
+  }
   const lockTimeoutMs = resolveLockTimeoutMs(options);
   const storeDir = resolveStoreDirOption(options);
   assertValidVersion(currentVersion, "currentVersion");
@@ -1134,14 +1384,10 @@ export async function assembleVersionedSite(options) {
   return withInProcessStoreQueue(storeDir, async () => {
     if (releasesDir !== null && releasesDir !== undefined) await assertDirectoriesDisjoint(releasesDir, storeDir, "releasesDir", "outDir");
     const incomingPaths = await collectIncomingReleases({ releases, releasesDir });
-    const otherDirs = [];
-    if (releasesDir !== null && releasesDir !== undefined) otherDirs.push(["releasesDir", releasesDir]);
     for (const [ver, relDir] of incomingPaths.entries()) {
       await assertDirectoriesDisjoint(relDir, storeDir, `release ${ver}`, "outDir");
       await assertRealDir(relDir, `release directory for ${ver}`);
-      otherDirs.push([`release ${ver}`, relDir]);
     }
-    const resolvedExport = exportDir !== null && exportDir !== undefined ? await validateExportDirOption(exportDir, storeDir, otherDirs) : null;
 
     await assertRegularFile(tokensCssPath, "notice tokens stylesheet");
     const tokensCssBytes = await fs.readFile(tokensCssPath);
@@ -1157,13 +1403,14 @@ export async function assembleVersionedSite(options) {
     return withFileStoreLock(
       storeDir,
       async () => {
+        await cleanAbandonedInitStages(storeDir);
         const existing = await inspectStore(storeDir, { requireManaged: false, pruneUncommitted: true });
         if (!incomingPaths.size && !existing.releases.size) throw new Error("No releases found to assemble");
         const allVersions = new Set([...existing.releases.keys(), ...incomingPaths.keys()]);
         if (!allVersions.has(currentVersion)) {
           throw new Error(`Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...allVersions].sort(compareVersionsDesc).join(", ")}`);
         }
-        return publishGeneration({ storeDir, existing, incomingPaths, currentVersion, tokensCssBytes, resolvedExport });
+        return publishGeneration({ storeDir, existing, incomingPaths, currentVersion, tokensCssBytes });
       },
       { lockTimeoutMs },
     );
@@ -1173,12 +1420,14 @@ export async function assembleVersionedSite(options) {
 export async function switchCurrentVersion(options) {
   assertNoBaseOverride(options);
   const { targetVersion, tokensCssPath = TOKENS_CSS_SOURCE_PATH, exportDir = null } = options ?? {};
+  if (exportDir !== null && exportDir !== undefined) {
+    throw new Error("exportDir is not supported on switchCurrentVersion; call exportVersionedSite separately");
+  }
   const lockTimeoutMs = resolveLockTimeoutMs(options);
   const storeDir = resolveStoreDirOption(options);
   assertValidVersion(targetVersion, "targetVersion");
 
   return withInProcessStoreQueue(storeDir, async () => {
-    const resolvedExport = exportDir !== null && exportDir !== undefined ? await validateExportDirOption(exportDir, storeDir) : null;
     await assertRealDir(storeDir, "versioned site store");
     await assertRegularFile(tokensCssPath, "notice tokens stylesheet");
     const tokensCssBytes = await fs.readFile(tokensCssPath);
@@ -1186,11 +1435,12 @@ export async function switchCurrentVersion(options) {
     return withFileStoreLock(
       storeDir,
       async () => {
+        await cleanAbandonedInitStages(storeDir);
         const existing = await inspectStore(storeDir, { requireManaged: true, pruneUncommitted: true });
         if (!existing.releases.has(targetVersion)) {
           throw new Error(`Unknown target version ${JSON.stringify(targetVersion)}; available: ${[...existing.releases.keys()].sort(compareVersionsDesc).join(", ") || "none"}`);
         }
-        return publishGeneration({ storeDir, existing, incomingPaths: new Map(), currentVersion: targetVersion, tokensCssBytes, resolvedExport });
+        return publishGeneration({ storeDir, existing, incomingPaths: new Map(), currentVersion: targetVersion, tokensCssBytes });
       },
       { lockTimeoutMs },
     );

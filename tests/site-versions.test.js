@@ -1019,25 +1019,40 @@ test("CLI scripts/site-versions.mjs validates flags strictly (no --base) and sup
     { args: ["--out", storeDir, "--switch", "5.0.0", "--base", "/theme/"], expected: /Unknown argument: --base/ },
     { args: ["--out", storeDir, "--switch", "5.0.0", "--unknown"], expected: /Unknown argument: --unknown/ },
     { args: ["--out", storeDir, "--switch", "5.0.0", "extra"], expected: /Unknown argument: extra/ },
+    { args: ["--out", storeDir, "--switch", "5.0.0", "--export", exportDir], expected: /Cannot combine --export/ },
+    { args: ["--releases-dir", releasesDir, "--out", storeDir, "--current", "5.0.0", "--export", exportDir], expected: /Cannot combine --export/ },
     { args: ["--out", storeDir, "--switch", "../5.0.0"], expected: /Invalid version/ },
+    { args: ["--out", storeDir, "--switch", "../5.0.0", "--json"], expected: /Invalid version/ },
   ];
   for (const { args, expected } of cases) {
     const res = spawnSync(process.execPath, [scriptPath, ...args], { cwd: scratch, encoding: "utf8" });
     assert.notEqual(res.status, 0, `expected failure for ${args.join(" ")}`);
-    assert.equal(res.stdout, "");
-    assert.match(res.stderr, expected);
+    if (args.includes("--json")) {
+      const parsed = JSON.parse(res.stdout);
+      assert.equal(parsed.ok, false, `expected ok:false JSON error for ${args.join(" ")}`);
+      assert.match(parsed.error, expected);
+    } else {
+      assert.equal(res.stdout, "");
+      assert.match(res.stderr, expected);
+    }
   }
   assert.equal(await fs.readlink(path.join(storeDir, "current")), beforeLink);
   assert.equal(await fs.readFile(path.join(storeDir, "current/versions.json"), "utf8"), beforeManifest);
 
-  // Roll back via CLI --switch and export standalone tree via --export
+  // Roll back via CLI --switch, then export standalone tree via --export (separate atomic commands per a8.3)
   const rollback500 = spawnSync(
     process.execPath,
-    [scriptPath, "--out", storeDir, "--switch", "5.0.0", "--export", exportDir, "--json"],
+    [scriptPath, "--out", storeDir, "--switch", "5.0.0", "--json"],
     { cwd: scratch, encoding: "utf8" },
   );
   assert.equal(rollback500.status, 0, rollback500.stderr);
   assert.equal(await fs.readFile(path.join(storeDir, "current/versions.json"), "utf8"), rollback500.stdout);
+  const exported500 = spawnSync(
+    process.execPath,
+    [scriptPath, "--out", storeDir, "--export", exportDir, "--json"],
+    { cwd: scratch, encoding: "utf8" },
+  );
+  assert.equal(exported500.status, 0, exported500.stderr);
   assert.equal(await fs.readFile(path.join(exportDir, "versions.json"), "utf8"), rollback500.stdout);
   assert.equal(await pathExists(path.join(storeDir, "current/legacy/index.html")), true);
   assert.equal(await pathExists(path.join(storeDir, "current/components/j3future/index.html")), false);
@@ -1113,45 +1128,124 @@ function runInlineNoticeScript(html, search, defaultHref) {
   return { detail, recommended };
 }
 
-test("a6.2: interrupted publication leaving uncommitted generation or release directory recovers cleanly under lock", async (t) => {
+test("a6.2, a8.1 & a8.2: real interrupted publication recovers cleanly for absent, empty, and managed stores while preserving untracked directories", async (t) => {
   const { assembleVersionedSite, switchCurrentVersion, readVersionsManifest } = await import("../site/lib/versions.mjs");
 
-  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-2-"));
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a8-1-2-"));
   t.after(() => fs.rm(scratch, { recursive: true, force: true }));
 
   const releasesDir = path.join(scratch, "releases");
   await createSimulatedRelease(path.join(releasesDir, "5.0.0"), "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.0.0" }]);
   await createSimulatedRelease(path.join(releasesDir, "5.1.0"), "5.1.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.1.0" }]);
+  const rel520 = path.join(scratch, "incoming-5.2.0");
+  await createSimulatedRelease(rel520, "5.2.0", [{ path: "/", outputHtml: "index.html", title: "Home 5.2.0" }]);
 
-  const storeDir = path.join(scratch, "store");
-  await assembleVersionedSite({ releasesDir, outDir: storeDir, currentVersion: "5.0.0" });
-  const gen1Path = path.join(storeDir, "generations/gen-000001-5.0.0");
+  // Helper: run real assembleVersionedSite in a child process that hard-exits right before a specific rename target.
+  const runInterruptedPublish = ({ outDir, releasesOpt, currentVersion, haltOnRenameDestSuffix }) => {
+    const helperCode = `
+      import fs from "node:fs/promises";
+      import path from "node:path";
+      import { assembleVersionedSite } from ${JSON.stringify(path.join(repoRoot, "site/lib/versions.mjs"))};
+      const origRename = fs.rename;
+      fs.rename = async function interceptedRename(src, dest) {
+        if (String(dest).endsWith(${JSON.stringify(haltOnRenameDestSuffix)})) {
+          process.exit(99);
+        }
+        return origRename.call(this, src, dest);
+      };
+      await assembleVersionedSite({
+        ${releasesOpt},
+        outDir: ${JSON.stringify(outDir)},
+        currentVersion: ${JSON.stringify(currentVersion)},
+      });
+    `;
+    const res = spawnSync(process.execPath, ["--input-type=module", "-e", helperCode], { cwd: repoRoot, encoding: "utf8" });
+    assert.equal(res.status, 99, `expected simulated crash exit 99, got ${res.status}:\n${res.stderr}`);
+  };
+
+  // 1. Existing EMPTY output directory interrupted before initial store rename (a8.1):
+  //    storeDir must remain empty (never left half-populated unmanaged), abandoned .init-* cleaned under lock on retry.
+  const emptyStoreDir = path.join(scratch, "store-empty");
+  await fs.mkdir(emptyStoreDir, { recursive: true });
+  // Place an unowned sibling .init-* directory to prove recovery never touches unowned siblings.
+  const unownedInitSibling = path.join(scratch, ".store-empty.init-unowned");
+  await fs.mkdir(unownedInitSibling, { recursive: true });
+  await fs.writeFile(path.join(unownedInitSibling, "keep.txt"), "keep-sibling\n", "utf8");
+
+  runInterruptedPublish({
+    outDir: emptyStoreDir,
+    releasesOpt: `releasesDir: ${JSON.stringify(releasesDir)}`,
+    currentVersion: "5.0.0",
+    haltOnRenameDestSuffix: path.sep + "store-empty",
+  });
+  assert.deepEqual(await fs.readdir(emptyStoreDir), [], "empty storeDir must remain empty after interrupted initial publish");
+  const emptyInitStagesBefore = (await fs.readdir(scratch)).filter((n) => n.startsWith(".store-empty.init-") && n !== ".store-empty.init-unowned");
+  assert.equal(emptyInitStagesBefore.length, 1, "expected 1 abandoned owned .init-* stage before retry");
+
+  const recoveredEmpty = await assembleVersionedSite({ releasesDir, outDir: emptyStoreDir, currentVersion: "5.0.0" });
+  assert.equal(recoveredEmpty.current, "5.0.0");
+  const emptyInitStagesAfter = (await fs.readdir(scratch)).filter((n) => n.startsWith(".store-empty.init-") && n !== ".store-empty.init-unowned");
+  assert.deepEqual(emptyInitStagesAfter, [], "abandoned owned .init-* stage must be cleaned under lock on retry");
+  assert.equal(await fs.readFile(path.join(unownedInitSibling, "keep.txt"), "utf8"), "keep-sibling\n");
+
+  // 2. ABSENT output directory interrupted before initial store rename (a8.1):
+  const absentStoreDir = path.join(scratch, "store-absent");
+  runInterruptedPublish({
+    outDir: absentStoreDir,
+    releasesOpt: `releasesDir: ${JSON.stringify(releasesDir)}`,
+    currentVersion: "5.0.0",
+    haltOnRenameDestSuffix: path.sep + "store-absent",
+  });
+  assert.equal(await pathExists(absentStoreDir), false, "absent storeDir must remain absent after interrupted initial publish");
+  const absentStagesBefore = (await fs.readdir(scratch)).filter((n) => n.startsWith(".store-absent.init-"));
+  assert.equal(absentStagesBefore.length, 1, "expected 1 abandoned owned .init-* stage for absent storeDir");
+
+  const recoveredAbsent = await assembleVersionedSite({ releasesDir, outDir: absentStoreDir, currentVersion: "5.0.0" });
+  assert.equal(recoveredAbsent.current, "5.0.0");
+  assert.deepEqual((await fs.readdir(scratch)).filter((n) => n.startsWith(".store-absent.init-")), []);
+
+  // 3. Managed store interrupted AFTER renaming releases/5.2.0 and generations/gen-000002-5.2.0,
+  //    right BEFORE committing .j3w1-versions-store.json (real writer + .j3w1-versions-pending.json) (a6.2, a8.2):
+  const gen1Path = path.join(absentStoreDir, "generations/gen-000001-5.0.0");
   const gen1IndexBefore = await fs.readFile(path.join(gen1Path, "index.html"), "utf8");
+  runInterruptedPublish({
+    outDir: absentStoreDir,
+    releasesOpt: `releases: { "5.2.0": ${JSON.stringify(rel520)} }`,
+    currentVersion: "5.2.0",
+    haltOnRenameDestSuffix: ".j3w1-versions-store.json",
+  });
+  assert.equal(await pathExists(path.join(absentStoreDir, ".j3w1-versions-pending.json")), true, "expected pending commit journal after crash");
+  assert.equal(await pathExists(path.join(absentStoreDir, "releases/5.2.0")), true, "expected uncommitted release 5.2.0 on disk after crash");
+  assert.equal(await pathExists(path.join(absentStoreDir, "generations/gen-000002-5.2.0")), true, "expected uncommitted generation on disk after crash");
 
-  // Simulate crash after renaming gen-000002-5.1.0 and releases/5.2.0 before committing .j3w1-versions-store.json
-  const partialGen = path.join(storeDir, "generations/gen-000002-5.1.0");
-  await fs.mkdir(partialGen, { recursive: true });
-  await fs.writeFile(path.join(partialGen, "partial.html"), "interrupted\n", "utf8");
-
-  const partialRel = path.join(storeDir, "releases/5.2.0");
-  await fs.mkdir(partialRel, { recursive: true });
-  await fs.writeFile(path.join(partialRel, "partial.html"), "interrupted-release\n", "utf8");
-
-  // Next switch must recover cleanly, prune uncommitted directories, preserve committed gen-000001-5.0.0, and switch to 5.1.0
-  const switched = await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.1.0" });
+  const switched = await switchCurrentVersion({ outDir: absentStoreDir, targetVersion: "5.1.0" });
   assert.equal(switched.current, "5.1.0");
-  assert.equal(await fs.readlink(path.join(storeDir, "current")), "generations/gen-000002-5.1.0");
-  assert.equal(await pathExists(path.join(storeDir, "generations/gen-000002-5.1.0/partial.html")), false);
-  assert.equal(await pathExists(partialRel), false);
+  assert.equal(await fs.readlink(path.join(absentStoreDir, "current")), "generations/gen-000002-5.1.0");
+  assert.equal(await pathExists(path.join(absentStoreDir, "releases/5.2.0")), false, "publisher-owned uncommitted release must be pruned on recovery");
+  assert.equal(await pathExists(path.join(absentStoreDir, "generations/gen-000002-5.2.0")), false, "publisher-owned uncommitted generation must be pruned on recovery");
+  assert.equal(await pathExists(path.join(absentStoreDir, ".j3w1-versions-pending.json")), false, "pending commit journal must be removed after recovery");
   assert.equal(await fs.readFile(path.join(gen1Path, "index.html"), "utf8"), gen1IndexBefore);
-  assert.deepEqual(await readVersionsManifest(storeDir), switched);
+  assert.deepEqual(await readVersionsManifest(absentStoreDir), switched);
 
-  // Truly unmanaged entries (non-SemVer in releases/, non-gen name in generations/) must still fail closed without deletion
-  const unmanagedRel = path.join(storeDir, "releases/not-a-semver");
-  await fs.mkdir(unmanagedRel, { recursive: true });
-  await fs.writeFile(path.join(unmanagedRel, "keep.txt"), "keep\n", "utf8");
-  await assert.rejects(switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0" }), /Unmanaged/i);
-  assert.equal(await fs.readFile(path.join(unmanagedRel, "keep.txt"), "utf8"), "keep\n");
+  // 4. Untracked SemVer-named directory copied by hand into releases/5.2.0 (a8.2) MUST fail closed AND preserve all user files!
+  const copiedByHand = path.join(absentStoreDir, "releases/5.2.0");
+  await fs.mkdir(copiedByHand, { recursive: true });
+  await fs.writeFile(path.join(copiedByHand, "user-build.html"), "USER_DATA_DO_NOT_DELETE\n", "utf8");
+  await assert.rejects(switchCurrentVersion({ outDir: absentStoreDir, targetVersion: "5.2.0" }), /Unmanaged/i);
+  assert.equal(
+    await fs.readFile(path.join(copiedByHand, "user-build.html"), "utf8"),
+    "USER_DATA_DO_NOT_DELETE\n",
+    "untracked SemVer directory in releases/ must NEVER be deleted during recovery",
+  );
+  await fs.rm(copiedByHand, { recursive: true, force: true });
+
+  // 5. Untracked generation-named directory placed by hand into generations/ (a8.2) MUST also fail closed AND be preserved!
+  const untrackedGen = path.join(absentStoreDir, "generations/gen-000099-5.1.0");
+  await fs.mkdir(untrackedGen, { recursive: true });
+  await fs.writeFile(path.join(untrackedGen, "keep-gen.txt"), "KEEP_GEN\n", "utf8");
+  await assert.rejects(switchCurrentVersion({ outDir: absentStoreDir, targetVersion: "5.0.0" }), /Unmanaged/i);
+  assert.equal(await fs.readFile(path.join(untrackedGen, "keep-gen.txt"), "utf8"), "KEEP_GEN\n");
+  await fs.rm(untrackedGen, { recursive: true, force: true });
 });
 
 test("a6.3: ownership-safe directory-rename lock preserves live holder on timeout, recovers dead PID, and serializes concurrent processes", async (t) => {
@@ -1386,8 +1480,8 @@ test("a6.5: readVersionsManifest reads current symlink coherently during concurr
   assert.ok(totalReads > 20, "expected concurrent readVersionsManifest completions");
 });
 
-test("a6.6: combined --switch/--current and --export validates export target upfront under a single lock so failing export never mutates current", async (t) => {
-  const { assembleVersionedSite, readVersionsManifest, switchCurrentVersion } = await import("../site/lib/versions.mjs");
+test("a6.6 & a8.3: combined publish/switch with --export is rejected during argument validation while standalone export stays atomic", async (t) => {
+  const { assembleVersionedSite, exportVersionedSite, readVersionsManifest, switchCurrentVersion } = await import("../site/lib/versions.mjs");
 
   const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-6-"));
   t.after(() => fs.rm(scratch, { recursive: true, force: true }));
@@ -1400,45 +1494,56 @@ test("a6.6: combined --switch/--current and --export validates export target upf
 
   await assembleVersionedSite({ releasesDir, outDir: storeDir, currentVersion: "5.1.0" });
   const linkBefore = await fs.readlink(path.join(storeDir, "current"));
+  const okExport = path.join(scratch, "ok-export");
 
-  const nonEmptyExport = path.join(scratch, "non-empty-export");
-  await fs.mkdir(nonEmptyExport, { recursive: true });
-  await fs.writeFile(path.join(nonEmptyExport, "keep.txt"), "keep-export\n", "utf8");
-
-  // CLI --switch + failing --export must NOT mutate current
+  // CLI --switch + --export must fail upfront with valid JSON on --json and leave current untouched
   const failSwitchExport = spawnSync(
     process.execPath,
-    [scriptPath, "--out", storeDir, "--switch", "5.0.0", "--export", nonEmptyExport, "--json"],
+    [scriptPath, "--out", storeDir, "--switch", "5.0.0", "--export", okExport, "--json"],
     { cwd: scratch, encoding: "utf8" },
   );
   assert.notEqual(failSwitchExport.status, 0);
-  assert.match(failSwitchExport.stderr, /non-empty/i);
-  assert.equal(await fs.readlink(path.join(storeDir, "current")), linkBefore, "failing --export must leave current symlink untouched");
-  assert.equal((await readVersionsManifest(storeDir)).current, "5.1.0");
-  assert.equal(await fs.readFile(path.join(nonEmptyExport, "keep.txt"), "utf8"), "keep-export\n");
+  const parsedSwitchErr = JSON.parse(failSwitchExport.stdout);
+  assert.equal(parsedSwitchErr.ok, false);
+  assert.match(parsedSwitchErr.error, /Cannot combine --export/);
+  assert.equal(await fs.readlink(path.join(storeDir, "current")), linkBefore);
+  assert.equal(await pathExists(okExport), false);
 
-  // CLI --releases-dir + --current + failing --export must NOT mutate current
+  // CLI --releases-dir + --current + --export must also fail upfront with valid JSON on --json
   const failAssembleExport = spawnSync(
     process.execPath,
-    [scriptPath, "--releases-dir", releasesDir, "--out", storeDir, "--current", "5.0.0", "--export", nonEmptyExport, "--json"],
+    [scriptPath, "--releases-dir", releasesDir, "--out", storeDir, "--current", "5.0.0", "--export", okExport, "--json"],
     { cwd: scratch, encoding: "utf8" },
   );
   assert.notEqual(failAssembleExport.status, 0);
-  assert.match(failAssembleExport.stderr, /non-empty/i);
-  assert.equal(await fs.readlink(path.join(storeDir, "current")), linkBefore, "failing assemble+--export must leave current untouched");
+  const parsedAssembleErr = JSON.parse(failAssembleExport.stdout);
+  assert.equal(parsedAssembleErr.ok, false);
+  assert.match(parsedAssembleErr.error, /Cannot combine --export/);
+  assert.equal(await fs.readlink(path.join(storeDir, "current")), linkBefore);
 
-  // JS API switchCurrentVersion with failing exportDir leaves current untouched, valid exportDir succeeds atomically
+  // JS API rejects exportDir on assembleVersionedSite and switchCurrentVersion
   await assert.rejects(
-    switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0", exportDir: nonEmptyExport }),
-    /non-empty/i,
+    assembleVersionedSite({ releasesDir, outDir: storeDir, currentVersion: "5.0.0", exportDir: okExport }),
+    /exportDir is not supported/i,
+  );
+  await assert.rejects(
+    switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0", exportDir: okExport }),
+    /exportDir is not supported/i,
   );
   assert.equal(await fs.readlink(path.join(storeDir, "current")), linkBefore);
 
-  const okExport = path.join(scratch, "ok-export");
-  const okManifest = await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0", exportDir: okExport });
-  assert.equal(okManifest.current, "5.0.0");
-  assert.deepEqual(await readVersionsManifest(okExport), okManifest);
-  assert.deepEqual(await readVersionsManifest(storeDir), okManifest);
+  // Separate switch then standalone export succeeds cleanly; standalone export to non-empty dir fails closed
+  const nonEmptyExport = path.join(scratch, "non-empty-export");
+  await fs.mkdir(nonEmptyExport, { recursive: true });
+  await fs.writeFile(path.join(nonEmptyExport, "keep.txt"), "keep-export\n", "utf8");
+  const switched = await switchCurrentVersion({ outDir: storeDir, targetVersion: "5.0.0" });
+  assert.equal(switched.current, "5.0.0");
+  await assert.rejects(exportVersionedSite({ outDir: storeDir, exportDir: nonEmptyExport }), /non-empty/i);
+  assert.equal(await fs.readFile(path.join(nonEmptyExport, "keep.txt"), "utf8"), "keep-export\n");
+
+  const exportedManifest = await exportVersionedSite({ outDir: storeDir, exportDir: okExport });
+  assert.deepEqual(exportedManifest, switched);
+  assert.deepEqual(await readVersionsManifest(okExport), switched);
 });
 
 test("a6.7: disjointness check rejects <store>/..export and symlink aliases pointing into <store>", async (t) => {
@@ -1769,4 +1874,134 @@ test("a6.11: real VitePress 5.0.0-alpha.0 -> 5.1.0 -> 5.0.0-alpha.0 rollback mat
   assert.equal(scriptRes.detail.hidden, false);
   assert.equal(scriptRes.detail.textContent, "Requested route: /components/j3future/");
   assert.equal(scriptRes.recommended.href, "/theme/components/");
+});
+
+test("a8.4, a8.5 & a8.6: multi-file mount diagnostics with exact lines, valid --json error output, and VitePress inline code url(...) preservation", async (t) => {
+  const { assembleVersionedSite, discoverReleaseRoutes } = await import("../site/lib/versions.mjs");
+  const { createMarkdownRenderer } = await import("vitepress");
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a8-4-6-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const scriptPath = path.join(repoRoot, "scripts/site-versions.mjs");
+
+  // a8.4 + a8.5: Multi-file off-mount release collects diagnostics across BOTH guide.html and index.html with exact 1-based lines
+  const badReleasesDir = path.join(scratch, "bad-releases");
+  const bad500 = path.join(badReleasesDir, "5.0.0");
+  await fs.mkdir(bad500, { recursive: true });
+  await fs.writeFile(
+    path.join(bad500, "guide.html"),
+    [
+      "<!doctype html>",
+      "<html>",
+      "<body>",
+      '<a href="/other/off-guide/">Bad Guide Link</a>',
+      "</body>",
+      "</html>",
+    ].join("\n"),
+    "utf8",
+  );
+  await fs.writeFile(
+    path.join(bad500, "index.html"),
+    [
+      "<!doctype html>",
+      "<html>",
+      "<head>",
+      "<style>",
+      ".hero {",
+      "  background: url(/other/off-bg.svg);",
+      "}",
+      "</style>",
+      "</head>",
+      "<body>",
+      '<div style="background: url(/other/off-inline.svg)">x</div>',
+      "</body>",
+      "</html>",
+    ].join("\n"),
+    "utf8",
+  );
+
+  const badStoreDir = path.join(scratch, "bad-store");
+  const cliBad = spawnSync(
+    process.execPath,
+    [scriptPath, "--releases-dir", badReleasesDir, "--out", badStoreDir, "--current", "5.0.0", "--json"],
+    { cwd: scratch, encoding: "utf8" },
+  );
+  assert.notEqual(cliBad.status, 0, "off-mount release must fail CLI");
+  const cliJson = JSON.parse(cliBad.stdout);
+  assert.equal(cliJson.ok, false);
+  assert.ok(Array.isArray(cliJson.diagnostics), "expected diagnostics array in --json failure output");
+  assert.ok(
+    cliJson.diagnostics.some((d) => d.file === "guide.html" && d.line === 4 && d.rule === "mount-mismatch"),
+    `expected guide.html:4 diagnostic, got:\n${JSON.stringify(cliJson.diagnostics, null, 2)}`,
+  );
+  assert.ok(
+    cliJson.diagnostics.some((d) => d.file === "index.html" && d.line === 6 && d.rule === "mount-mismatch"),
+    `expected index.html:6 <style> diagnostic, got:\n${JSON.stringify(cliJson.diagnostics, null, 2)}`,
+  );
+  assert.ok(
+    cliJson.diagnostics.some((d) => d.file === "index.html" && d.line === 11 && d.rule === "mount-mismatch"),
+    `expected index.html:11 style attribute diagnostic, got:\n${JSON.stringify(cliJson.diagnostics, null, 2)}`,
+  );
+  assert.equal(await pathExists(badStoreDir), false, "failed validation must not create store");
+
+  // a8.6: Real VitePress Markdown renderer inline code `url(/assets/example.svg)` does NOT block assembly,
+  // and `url(/theme/assets/example.svg)` in prose/code is NOT mutated in pinned copies, while real <style> / style="" ARE rewritten.
+  const md = await createMarkdownRenderer(path.join(repoRoot, "site"));
+  const renderedProse = md.render(
+    [
+      "# CSS Examples",
+      "",
+      "External example: `url(/assets/example.svg)` and `@import \"/other/example.css\";`.",
+      "",
+      "Mounted example: `url(/theme/assets/example.svg)`.",
+      "",
+    ].join("\n"),
+    {},
+  );
+  const proseRelease = path.join(scratch, "prose-5.0.0");
+  await fs.mkdir(path.join(proseRelease, "assets"), { recursive: true });
+  await fs.writeFile(path.join(proseRelease, "assets/bg.svg"), "<svg/>", "utf8");
+  await fs.writeFile(path.join(proseRelease, "assets/inline.svg"), "<svg/>", "utf8");
+  await fs.writeFile(
+    path.join(proseRelease, "index.html"),
+    [
+      "<!doctype html>",
+      "<html>",
+      "<head>",
+      "<style>",
+      ".hero { background: url(/theme/assets/bg.svg); }",
+      "</style>",
+      "</head>",
+      "<body>",
+      `<main>${renderedProse}<div style="background: url('/theme/assets/inline.svg')">Box</div></main>`,
+      "</body>",
+      "</html>",
+    ].join("\n"),
+    "utf8",
+  );
+
+  // Must pass mount discovery cleanly despite `url(/assets/example.svg)` in generated <code>
+  const discovered = await discoverReleaseRoutes(proseRelease, { version: "5.0.0" });
+  assert.equal(discovered.routesCount, 1);
+
+  const proseStore = path.join(scratch, "prose-store");
+  await assembleVersionedSite({ releases: { "5.0.0": proseRelease }, outDir: proseStore, currentVersion: "5.0.0" });
+  const pinnedHtml = await fs.readFile(path.join(proseStore, "current/v/5.0.0/index.html"), "utf8");
+  assert.ok(
+    pinnedHtml.includes("<code>url(/assets/example.svg)</code>"),
+    "inline code url(/assets/example.svg) must remain untouched in pinned HTML",
+  );
+  assert.ok(
+    pinnedHtml.includes("<code>url(/theme/assets/example.svg)</code>"),
+    "inline code url(/theme/assets/example.svg) must NOT be rewritten in pinned prose",
+  );
+  assert.ok(
+    pinnedHtml.includes("url(/theme/v/5.0.0/assets/bg.svg)"),
+    "real <style> url() must still be rewritten in pinned HTML",
+  );
+  assert.ok(
+    pinnedHtml.includes("url('/theme/v/5.0.0/assets/inline.svg')"),
+    "real style attribute url() must still be rewritten in pinned HTML",
+  );
 });

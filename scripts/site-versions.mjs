@@ -66,6 +66,9 @@ export function parseArgs(argv) {
   if (releasesDir !== null && currentVersion === null) {
     throw new Error("Missing required --current option");
   }
+  if (exportDir !== null && (releasesDir !== null || currentVersion !== null || switchVersion !== null)) {
+    throw new Error("Cannot combine --export with --releases-dir, --current, or --switch; run --export separately");
+  }
   if (currentVersion === null && switchVersion === null && exportDir === null) {
     throw new Error("Missing required --current or --switch option");
   }
@@ -86,13 +89,30 @@ export function parseArgs(argv) {
   };
 }
 
+function emitCliError(error, wantsJson) {
+  if (wantsJson) {
+    const payload = {
+      ok: false,
+      error: error.message,
+      ...(Array.isArray(error.diagnostics) && error.diagnostics.length > 0
+        ? { diagnostics: error.diagnostics }
+        : {}),
+    };
+    process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+  } else {
+    console.error(error.message);
+  }
+  process.exitCode = 1;
+}
+
 async function main(argv) {
+  const wantsJson = argv.includes("--json");
   let options;
   try {
     options = parseArgs(argv);
   } catch (error) {
-    console.error(error.message);
-    process.exit(1);
+    emitCliError(error, wantsJson);
+    return;
   }
 
   let manifest;
@@ -105,13 +125,11 @@ async function main(argv) {
         releasesDir: resolvedReleasesDir,
         outDir: resolvedOutDir,
         currentVersion: options.currentVersion,
-        exportDir: resolvedExportDir,
       });
     } else if (options.switchVersion !== null || options.currentVersion !== null) {
       manifest = await switchCurrentVersion({
         outDir: resolvedOutDir,
         targetVersion: options.switchVersion ?? options.currentVersion,
-        exportDir: resolvedExportDir,
       });
     } else if (resolvedExportDir !== null) {
       manifest = await exportVersionedSite({
@@ -120,8 +138,8 @@ async function main(argv) {
       });
     }
   } catch (error) {
-    console.error(error.message);
-    process.exit(1);
+    emitCliError(error, options.asJson);
+    return;
   }
 
   const jsonText = `${JSON.stringify(manifest, null, 2)}\n`;
