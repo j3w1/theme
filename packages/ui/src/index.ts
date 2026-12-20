@@ -66,6 +66,9 @@ import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
+import J3Stat from "./components/J3Stat.vue";
+import J3StatList from "./components/J3StatList.vue";
+import J3DescriptionList from "./components/J3DescriptionList.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
 // C5 components: imports (C5 coordinator).
@@ -164,6 +167,18 @@ export { J3ErrorState };
 export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
+export { J3Stat };
+export type { J3StatProps, J3StatResolvedTone, J3StatSlots, J3StatTone } from "./components/J3Stat.vue";
+export { J3StatList };
+export type { J3StatListItem, J3StatListProps, J3StatListTone } from "./components/J3StatList.vue";
+export { J3DescriptionList };
+export type {
+  J3DescriptionListItem,
+  J3DescriptionListItems,
+  J3DescriptionListNormalizedItem,
+  J3DescriptionListProps,
+  J3DescriptionListSlots,
+} from "./components/J3DescriptionList.vue";
 export { J3ListRow };
 export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "./components/J3ListRow.vue";
 export { J3ActivityRow };
@@ -305,6 +320,9 @@ export const components: {
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
+  readonly J3Stat: typeof J3Stat;
+  readonly J3StatList: typeof J3StatList;
+  readonly J3DescriptionList: typeof J3DescriptionList;
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
   // C5 components (C5 coordinator).
@@ -376,6 +394,9 @@ export const components: {
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
+  J3Stat,
+  J3StatList,
+  J3DescriptionList,
   J3ListRow,
   J3ActivityRow,
   // C5 components (C5 coordinator).
@@ -472,6 +493,9 @@ declare module "vue" {
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
+    J3Stat: typeof J3Stat;
+    J3StatList: typeof J3StatList;
+    J3DescriptionList: typeof J3DescriptionList;
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
     // C5 components (C5 coordinator).
