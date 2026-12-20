@@ -220,3 +220,15 @@ it("writes every J3RadioGroup text size and line height in rem (D-056, D-061, A1
   expect(css.match(/\n  \.j3-radio-group > \.j3-radio-group-legend \{[^}]*font-size: ([^;]+);[^}]*line-height: ([^;]+);/)?.slice(1)).toEqual(label);
   expect(css.match(/\n  \.j3-radio-group > \.j3-radio-group-help \{[^}]*font-size: ([^;]+);[^}]*line-height: ([^;]+);/)?.slice(1)).toEqual(["var(--v5-type-font-caption)", "calc(1.230769rem * 0.8125)"]);
 });
+
+it("keeps single-line J3RadioGroup rows 24 px at every text scale while allowing wrapped labels to grow (A68, A69)", () => {
+  const wrapper = mount(J3RadioGroup, { props: { legend: "Sort order", items: sortOrder, modelValue: "Oldest first" } });
+  expect(wrapper.findAll("button.j3-radio > .j3-radio-label").map(label => label.text())).toEqual(["Newest first", "Oldest first", "Manual order (locked)"]);
+  const css = readUiStyles();
+  const row = css.match(/\n  \.j3-radio-group \.j3-radio \{([^}]*)\}/)?.[1] ?? "";
+  expect(row).toMatch(/\n    min-height: var\(--v5-size-control-height\);/);
+  expect(row).not.toMatch(/\n    height:/);
+  const label = css.match(/\n  \.j3-radio-group \.j3-radio-label \{([^}]*)\}/)?.[1] ?? "";
+  expect(label).toMatch(/\n    min-width: 0;/);
+  expect(label).toMatch(/\n    margin-block: min\(0px, round\(down, \(var\(--v5-size-control-height\) - 1lh\) \/ 2, 0\.125px\)\);/);
+});

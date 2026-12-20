@@ -69,6 +69,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
+  J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -514,6 +515,9 @@ export default defineConfig({
         <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
         <J3Button loading>Save</J3Button>
       </J3ButtonGroup>
+      <J3Select label="Supplier" :options="['Lin', { label: 'Chen', disabled: true }]" model-value="Lin" searchable :open="false" @update:open="(open: boolean) => open" @select="(item: unknown) => item">
+        <template #option="{ option, selected }">{{ selected ? '✓ ' : '' }}{{ typeof option === 'object' ? option.label : option }}</template>
+      </J3Select>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -612,6 +616,7 @@ import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
 import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
+import type { J3SelectProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -718,6 +723,9 @@ export const groupProps: J3ButtonGroupProps = { label: "History", selectable: "a
 export const toggleText: J3ToggleButtonProps = { modelValue: "true" };
 // @ts-expect-error Groups take a text label.
 export const groupNumber: J3ButtonGroupProps = { label: 1 };
+export const selectProps: J3SelectProps<number> = { label: "Supplier", options: [{ label: "Lin", value: 1 }], modelValue: 1, searchable: true, open: false };
+// @ts-expect-error A numeric selection cannot be a string.
+export const selectText: J3SelectProps<number> = { modelValue: "Lin" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
