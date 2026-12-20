@@ -317,7 +317,8 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }, state.v138);
     await centre();
     const placement = await wholePixel(page, state.v138, profile.dpr);
-    // The width of the specimen's parent content box and of the specimen's own margin box, for kit.width (A15).
+    // The width of the specimen's parent content box, which kit.width "container" gives the kit (A15), and the
+    // specimen's own margin box, recorded only: it is never given to the kit (#214 review a2.1).
     const widths = component.kit.width ? await page.evaluate(selector => {
       const node = document.querySelector(selector);
       const parent = node.parentElement;

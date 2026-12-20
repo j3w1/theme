@@ -159,18 +159,24 @@ A description may also use these options; without them a run is the same as befo
 
 - a state's `props`, a plain object merged over `kit.props` for that state only (for example J3Field's Invalid
   `{ error: "…" }` or a Disabled `{ disabled: true }`). Values in `kit.copy` still come from v1.38 and win; a state
-  prop that is also a copy name is refused.
-- `kit.width`, `container` or `specimen`: the kit holder takes, per capture, the measured width of the v1.38
-  specimen's parent content box or of the specimen's own margin box (where it stretches), and lays the component out
-  as the States card does (one `minmax(0, 1fr)` grid column, items at the start). By A15 the container width is
-  page layout, so the kit takes the same width. `values.json` records both v1.38 widths (`v138.widths`) and the
+  prop that is also a copy name is refused, as are `style`, `class` and `on…` handlers: props set the component's
+  API, never its look.
+- `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
+  content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
+  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);
+  one that the States card sets to `justify-self: start` (a button, a kbd, a thumbnail) keeps the default holder, and
+  under `container` it fails rather than pass. The specimen's own width is never given to the kit, because the kit's
+  width would then be compared with v1.38's own. `values.json` records both v1.38 widths (`v138.widths`) and the
   holder's given and measured width (`kit.holder`).
 - a state's `target`, a listed part name or `{ v138, kit }`: the pointer, Tab or held button drives that part
   instead of the root, and the part must reach the driven state.
 
+`input` is not a part name: each side's input facts are recorded under it.
+
 Every run also does three things on its own. The kit fixture reads reduced motion (`prefers-reduced-motion: reduce`,
 the `visual.mjs` environment) with near-zero transitions (0.01 ms, no delay), so a capture never catches a
-mid-transition frame; `kit.holder` records both. The v1.38 specimen is moved to the nearest whole device pixel by a
+mid-transition frame; `kit.holder` records both. The v1.38 specimen is moved to the nearest point that is a whole number of device pixels and that layout holds
+exactly, in steps of 1 CSS px at DPR 1, 4 at 1.25, 2 at 1.5 and 0.5 at 2 (so a move can reach 2 CSS px), by a
 relative offset on its nearest ancestor that is already `position: relative` (the States card is), which moves only
 paint, and the kit root is placed at the same point, so the same content cannot rasterise differently by sub-pixel
 position; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
@@ -190,8 +196,10 @@ description is refused otherwise:
   `dpr`, `scale` or `touch`;
 - a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
-  needs; the exact `changed` count and `maxChannelDelta` are optional extra pins. Its `width`, `dpr`, `scale` or
-  `touch` scope may not contradict its own pin names.
+  needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on
+  `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
+  rects, so a real difference is never accepted as noise. Its `width`, `dpr`, `scale` or `touch` scope may not
+  contradict its own pin names.
 
 Any other value, crop size, kit image, count or channel delta, or a profile the entry does not pin, fails. A stale allowance
 (including a pinned profile that ran without a difference), a missing specimen or zero captures fail; a pin for a

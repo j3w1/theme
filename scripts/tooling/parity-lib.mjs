@@ -18,9 +18,12 @@ export const TEXT_SCALES = [0.8, 1, 1.15, 1.3, 2];
 export const TOUCH_WIDTH = 412;
 export const DRIVES = ["rest", "hover", "focus", "pressed"];
 export const MARGIN = 4;
-// What a description's kit.width gives the kit holder: the v1.38 specimen's parent content box, or the specimen's own
-// margin box (A15: the container width is page layout, so the kit takes the same width).
-export const WIDTH_MODES = ["container", "specimen"];
+// What a description's kit.width gives the kit holder: the v1.38 specimen's parent content box (A15: the container width
+// is page layout, so the kit takes the same width). The specimen's own width is never given to the kit: the kit would
+// then be compared with v1.38's width instead of its own (#214 review a2.1).
+export const WIDTH_MODES = ["container"];
+// The tool records each side's input facts under this part name, so a description may not list a part by it.
+export const RESERVED_PARTS = ["input"];
 // The kit holder honours the tool's reduced motion (visualOptions.reducedMotion): every transition under the fixture is
 // near zero, so a capture never catches a mid-transition frame, and transitionend still fires.
 export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after { " +
@@ -129,6 +132,8 @@ export function validateComponent(spec, id) {
   if (typeof spec.kit?.fixture !== "string" || !spec.kit.fixture.startsWith("/tests/browser/")) fail("kit.fixture must be in /tests/browser/");
   if (!/^J3[A-Za-z0-9]+$/.test(spec.kit.component ?? "")) fail("kit.component must be a J3 component");
   if (!spec.parts?.root) fail("parts.root is required");
+  const reserved = Object.keys(spec.parts).filter(name => RESERVED_PARTS.includes(name));
+  if (reserved.length) fail(`part name ${reserved.join(", ")} is reserved for the tool's input facts; rename the part`);
   if (spec.kit.width !== undefined && !WIDTH_MODES.includes(spec.kit.width)) fail(`kit.width must be one of ${WIDTH_MODES.join(", ")}`);
   for (const [name, copy] of Object.entries(spec.kit.copy ?? {})) {
     if (!spec.parts[copy.part] || (typeof copy.attribute !== "string" && copy.text !== true)) {
@@ -147,6 +152,9 @@ export function validateComponent(spec, id) {
     // Per-state kit props, merged over kit.props for this state only; a copied v1.38 value keeps its own name.
     if ("props" in state) {
       if (!plain(state.props)) fail(`state ${name} props must be a plain object`);
+      // Props set the component's API; they never restyle it or attach handlers.
+      const restyling = Object.keys(state.props).filter(key => ["style", "class"].includes(key) || /^on[A-Z]/.test(key));
+      if (restyling.length) fail(`state ${name} props ${restyling.join(", ")} would restyle the kit or attach handlers`);
       const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
       if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
     }
@@ -194,7 +202,7 @@ export function validateComponent(spec, id) {
 }
 
 const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels"];
-const PIN_KEYS = ["v138Size", "kitSize", "kitSha256", "changed", "maxChannelDelta"];
+const PIN_KEYS = ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "maxChannelDelta"];
 
 /** A profile name's width, touch, DPR and scale, or null when it is not one. */
 function parseProfileName(name) {
@@ -219,6 +227,7 @@ function pixelPinProblem(name, pin) {
   if (pin.kitSha256 === undefined) return "needs kitSha256";
   if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
   if (pin.changed !== undefined && !(Number.isInteger(pin.changed) && pin.changed > 0)) return "changed must be a positive whole number";
+  if (pin.v138Sha256 !== undefined && !/^[0-9a-f]{64}$/.test(pin.v138Sha256)) return "v138Sha256 must be 64 hex digits";
   if (pin.maxChannelDelta !== undefined && !(Number.isInteger(pin.maxChannelDelta) && pin.maxChannelDelta > 0 && pin.maxChannelDelta <= 255)) {
     return "maxChannelDelta must be a whole number from 1 to 255";
   }
@@ -311,15 +320,19 @@ const applies = (entry, capture) =>
 const valueMatches = (entry, difference) => entry.part === difference.part && entry.property === difference.property &&
   ["v138", "kit"].every(side => !(side in entry) || entry[side] === difference[side]);
 
-// A pixel entry with profile pins matches only the exact crop sizes and kit SHA-256 or changed count of that profile.
+// A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin
+// on maxChannelDelta is ruling B6's raster noise: it matches only where the tool found the computed values and every
+// part's rect equal on both sides, so it can never stand in for a real difference (#214 review a2.2).
 function pixelMatches(entry, capture) {
   if (typeof entry.pixels !== "object") return true;
   const pin = entry.pixels[profileName(capture.profile)];
   if (!pin) return false;
-  const { v138Size, kitSize, kitSha256, changed, maxChannelDelta } = capture.pixels;
+  const { v138Size, kitSize, v138Sha256, kitSha256, changed, maxChannelDelta } = capture.pixels;
+  const noise = pin.maxChannelDelta === undefined ||
+    (pin.maxChannelDelta === maxChannelDelta && capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true);
   return pin.v138Size === v138Size && pin.kitSize === kitSize &&
-    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) &&
-    (pin.maxChannelDelta === undefined || pin.maxChannelDelta === maxChannelDelta);
+    (pin.v138Sha256 === undefined || pin.v138Sha256 === v138Sha256) &&
+    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) && noise;
 }
 
 /**

@@ -271,20 +271,36 @@ test("a state's own kit props merge over kit.props for that state only; copied v
   assert.throws(() => validateComponent(clash, "j3field"), /state help props hint are copied from v1.38 too/);
 });
 
-test("kit.width gives the kit holder the v1.38 container or specimen width measured in that capture (#214)", () => {
+test("kit.width gives the kit holder the v1.38 container width measured in that capture, never the specimen's own (#214)", () => {
   const widths = { container: 234, specimen: 227.328125 };
   assert.equal(holderWidth(field(), widths), null);
-  for (const mode of ["container", "specimen"]) {
-    const spec = field();
-    spec.kit.width = mode;
-    validateComponent(spec, "j3field");
-    assert.equal(holderWidth(spec, widths), widths[mode]);
+  const spec = field();
+  spec.kit.width = "container";
+  validateComponent(spec, "j3field");
+  assert.equal(holderWidth(spec, widths), widths.container);
+  // The specimen's own width would compare the kit's width with v1.38's own (#214 review a2.1).
+  for (const width of ["specimen", "auto", "fit-content", 234, null, true]) {
+    const refused = field();
+    refused.kit.width = width;
+    assert.throws(() => validateComponent(refused, "j3field"), /kit.width must be one of container$/, String(width));
   }
-  for (const width of ["auto", "fit-content", 234, null, true]) {
+});
+
+test("a description may not name a part input, which holds the tool's input facts (#214 review a2.4)", () => {
+  const spec = field();
+  spec.parts.input = ":scope input";
+  assert.throws(() => validateComponent(spec, "j3field"), /part name input is reserved for the tool's input facts/);
+});
+
+test("per-state props set the component's API, never its style, class or handlers (#214 review a2.6)", () => {
+  for (const key of ["style", "class", "onClick", "onUpdate:modelValue"]) {
     const spec = field();
-    spec.kit.width = width;
-    assert.throws(() => validateComponent(spec, "j3field"), /kit.width must be one of container, specimen/, String(width));
+    spec.states.invalid.props = { error: "Name is required", [key]: key === "style" ? "width: 999px" : "x" };
+    assert.throws(() => validateComponent(spec, "j3field"), new RegExp(`props ${key.replace(/[:]/g, "\\$&")} would restyle the kit or attach handlers`), key);
   }
+  const spec = field();
+  spec.states.invalid.props = { error: "Name is required", once: true, open: false };
+  validateComponent(spec, "j3field");
 });
 
 test("pixel pins are strict: no null or empty pixels, no scope that contradicts a pin, kitSha256 in every pin (#214, #193 a4)", async () => {
@@ -376,13 +392,38 @@ test("every capture records B6's facts, and a pixel pin may pin the largest chan
   assert.deepEqual(captureFacts([width(160, 72)], { root: rect(10, 20), image: rect(11, 21) }, { root: rect(10, 20.5) }, { changed: 9, maxChannelDelta: 3 }),
     { valuesEqual: false, rectsEqual: false, rectDifferences: ["root", "image"], maxChannelDelta: 3 });
   const noise = sha => ({ ...shot("rest", 148, { sha, v138Size: "168x128", kitSize: "168x128", scale: 2 }) });
-  const at = delta => { const c = noise("f".repeat(64)); c.pixels.maxChannelDelta = delta; return c; };
+  const at = (delta, facts = { valuesEqual: true, rectsEqual: true }) => {
+    const c = noise("f".repeat(64));
+    c.pixels.maxChannelDelta = delta;
+    c.facts = { ...facts, rectDifferences: [], maxChannelDelta: delta };
+    return c;
+  };
   const allow = [{ ruling: "B6", state: "rest", pixels: { "w1440-dpr1-s2": pin({ kitSha256: "f".repeat(64), maxChannelDelta: 3 }) } }];
   validateComponent({ ...structuredClone(await loadComponent("j3thumbnail")), allow }, "j3thumbnail");
   assert.equal(judge([at(3)], allow, ["rest"]).pass, true);
   const louder = at(4);
   assert.equal(judge([louder], allow, ["rest"]).pass, false);
   assert.equal(louder.unexpected[0].maxChannelDelta, 4);
+  // B6 is noise only where the tool found equal values and rects (#214 review a2.2): the same pixels with any value or
+  // rect difference, or with no facts recorded, fail.
+  assert.equal(judge([at(3, { valuesEqual: true, rectsEqual: false })], allow, ["rest"]).pass, false);
+  assert.equal(judge([at(3, { valuesEqual: false, rectsEqual: true })], allow, ["rest"]).pass, false);
+  const unrecorded = at(3);
+  delete unrecorded.facts;
+  assert.equal(judge([unrecorded], allow, ["rest"]).pass, false);
+  // The Analyst's B6 pin names v1.38's crop too: v138Sha256 pins it exactly.
+  const both = [{ ruling: "B6", state: "rest", pixels: { "w1440-dpr1-s2": pin({ v138Sha256: "a".repeat(64), kitSha256: "f".repeat(64), changed: 148, maxChannelDelta: 3 }) } }];
+  validateComponent({ ...structuredClone(await loadComponent("j3thumbnail")), allow: both }, "j3thumbnail");
+  const stable = at(3);
+  stable.pixels.v138Sha256 = "a".repeat(64);
+  assert.equal(judge([stable], both, ["rest"]).pass, true);
+  const moved = at(3);
+  moved.pixels.v138Sha256 = "b".repeat(64);
+  assert.equal(judge([moved], both, ["rest"]).pass, false);
+  for (const v138Sha256 of ["abc", "A".repeat(64)]) {
+    const spec = { ...structuredClone(await loadComponent("j3thumbnail")), allow: [{ ruling: "B6", pixels: { "w1440-dpr1-s2": pin({ v138Sha256 }) } }] };
+    assert.throws(() => validateComponent(spec, "j3thumbnail"), /v138Sha256 must be 64 hex digits/, v138Sha256);
+  }
   assert.match(summaryMarkdown({ component: { kit: { component: "J3Thumbnail" }, route: "/r/", v138: { hash: "h" }, states: {} },
     options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3thumbnail"]), states: ["rest"], captures: [louder],
     verdict: { pass: false, problems: [] } }), /max channel delta 4\)/);
