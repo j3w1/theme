@@ -1,8 +1,15 @@
 <script lang="ts">
 // Reference-count route-owned aria-busy per main element. Only claims elements
-// that did not already have a host-owned aria-busy attribute, and on release
-// only removes aria-busy if it still holds the "true" mark set by the route.
-const busyMains = new WeakMap<Element, Set<symbol>>();
+// that did not already have a host-owned aria-busy attribute, observes external
+// writes to aria-busy to yield ownership if the host takes over mid-route, and
+// on release only removes aria-busy if the route still owns it.
+interface BusyEntry {
+  owners: Set<symbol>;
+  hostOwned: boolean;
+  observer: MutationObserver | null;
+}
+
+const busyMains = new WeakMap<Element, BusyEntry>();
 </script>
 
 <script setup lang="ts">
@@ -66,12 +73,16 @@ function releaseMainBusy() {
   if (!activeMain) return;
   const main = activeMain;
   activeMain = null;
-  const owners = busyMains.get(main);
-  if (!owners) return;
-  owners.delete(owner);
-  if (owners.size === 0) {
+  const entry = busyMains.get(main);
+  if (!entry) return;
+  if (entry.observer && entry.observer.takeRecords().length > 0) {
+    entry.hostOwned = true;
+  }
+  entry.owners.delete(owner);
+  if (entry.owners.size === 0) {
+    entry.observer?.disconnect();
     busyMains.delete(main);
-    if (main.getAttribute("aria-busy") === "true") {
+    if (!entry.hostOwned && main.getAttribute("aria-busy") === "true") {
       main.removeAttribute("aria-busy");
     }
   }
@@ -86,15 +97,29 @@ function setMainBusy(busy: boolean) {
   const main = root.value?.closest("main") ?? document.querySelector("main[data-page]");
   if (activeMain && activeMain !== main) releaseMainBusy();
   if (!main) return;
-  let owners = busyMains.get(main);
-  if (!owners) {
+  let entry = busyMains.get(main);
+  if (entry) {
+    if (entry.observer && entry.observer.takeRecords().length > 0) {
+      entry.hostOwned = true;
+    }
+    if (entry.hostOwned) return;
+  } else {
     // Preserve host-owned aria-busy (whether "true" or "false"); do not overwrite or claim it.
     if (main.hasAttribute("aria-busy")) return;
-    owners = new Set<symbol>();
-    busyMains.set(main, owners);
     main.setAttribute("aria-busy", "true");
+    entry = { owners: new Set<symbol>(), hostOwned: false, observer: null };
+    if (typeof MutationObserver === "function") {
+      const targetEntry = entry;
+      const observer = new MutationObserver(() => {
+        targetEntry.hostOwned = true;
+        observer.disconnect();
+      });
+      observer.observe(main, { attributes: true, attributeFilter: ["aria-busy"] });
+      targetEntry.observer = observer;
+    }
+    busyMains.set(main, entry);
   }
-  owners.add(owner);
+  entry.owners.add(owner);
   activeMain = main;
 }
 
@@ -215,7 +240,7 @@ watch(
       } else if (mounted.value) {
         setMainBusy(!inline);
       }
-    } else if (prevSt === "loading" || isPositiveProgress(prevProg)) {
+    } else if (phase.value === "loading" && (prevSt === "loading" || isPositiveProgress(prevProg))) {
       reset();
     } else {
       setMainBusy(false);

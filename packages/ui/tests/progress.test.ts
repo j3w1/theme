@@ -704,4 +704,73 @@ it("J3Progress normalizes default % readout for non-100 max and avoids huge-valu
   const huge = mount(J3Progress, { props: { value: Number.MAX_VALUE / 2, max: Number.MAX_VALUE } });
   expect(huge.get(".j3-progress-fill").attributes("style")).toBe("width: 50%;");
   expect(huge.get(".j3-progress-readout").text()).toBe("50%");
+
+  // Advisory a5.3: whitespace-padded "%" unit normalizes identically to "%".
+  const paddedUnit = mount(J3Progress, { props: { value: 50, max: 200, unit: " % " } });
+  expect(paddedUnit.get(".j3-progress-fill").attributes("style")).toBe("width: 25%;");
+  expect(paddedUnit.get(".j3-progress-readout").text()).toBe("25%");
+});
+
+it("J3RouteProgress yields aria-busy ownership when host writes false then true mid-route (a5.1)", async () => {
+  const main = document.body.appendChild(document.createElement("main"));
+  main.dataset.page = "host-takeover";
+
+  const route = mount(J3RouteProgress, { props: { loading: true }, attachTo: document.body });
+  await nextTick();
+  expect(main.getAttribute("aria-busy")).toBe("true");
+
+  // Host takes over aria-busy: writes false then true for its own work before route completes.
+  main.setAttribute("aria-busy", "false");
+  main.setAttribute("aria-busy", "true");
+  await route.setProps({ loading: false });
+  await nextTick();
+  expect(main.getAttribute("aria-busy")).toBe("true");
+
+  route.unmount();
+  expect(main.getAttribute("aria-busy")).toBe("true");
+  main.remove();
+});
+
+it("J3RouteProgress preserves finishing phase, fade timer and Loaded status across inline or progress cleanup (a5.2)", async () => {
+  vi.useFakeTimers();
+  const main = document.body.appendChild(document.createElement("main"));
+  main.dataset.page = "finishing-followup";
+
+  // Clearing progress to undefined after loading=false must not abort finishing/fade/Loaded.
+  const w1 = mount(J3RouteProgress, { props: { loading: true, progress: 50 }, attachTo: document.body });
+  await nextTick();
+  await w1.setProps({ loading: false });
+  await nextTick();
+  expect(w1.attributes("data-state")).toBe("finishing");
+  expect(w1.get(".j3-route-progress-sr").text()).toBe("Loaded");
+
+  await w1.setProps({ progress: undefined });
+  await nextTick();
+  expect(w1.attributes("data-state")).toBe("finishing");
+  expect(w1.get(".j3-route-progress-sr").text()).toBe("Loaded");
+
+  await w1.setProps({ inline: true });
+  await nextTick();
+  expect(w1.attributes("data-state")).toBe("finishing");
+  expect(w1.get(".j3-route-progress-sr").text()).toBe("Loaded");
+
+  vi.advanceTimersByTime(80);
+  await nextTick();
+  expect(w1.attributes("data-state")).toBe("fading");
+  vi.advanceTimersByTime(200);
+  await nextTick();
+  expect(w1.attributes("data-state")).toBe("idle");
+  w1.unmount();
+
+  // Setting progress=0 during finishing must also preserve finishing/fade/Loaded.
+  const w2 = mount(J3RouteProgress, { props: { loading: true, progress: 50 }, attachTo: document.body });
+  await nextTick();
+  await w2.setProps({ loading: false });
+  await nextTick();
+  await w2.setProps({ progress: 0 });
+  await nextTick();
+  expect(w2.attributes("data-state")).toBe("finishing");
+  expect(w2.get(".j3-route-progress-sr").text()).toBe("Loaded");
+  w2.unmount();
+  main.remove();
 });

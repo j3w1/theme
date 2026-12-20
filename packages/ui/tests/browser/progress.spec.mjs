@@ -28,7 +28,7 @@ const fixture = async (page, { clock = false, reduced = false } = {}) => {
   await page.evaluate(() => import("/tests/browser/progress.ts").then(() => undefined));
   const root = page.locator("#progress-fixture");
   await expect(root.locator("#skel-lines")).toBeVisible();
-  if (clock) await page.clock.pauseAt(await page.evaluate(() => Date.now()));
+  if (clock) await page.clock.pauseAt(Date.UTC(2026, 0, 1) + 60_000);
   return root;
 };
 

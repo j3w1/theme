@@ -60,7 +60,7 @@ const readout = computed(() => {
   if (useItems.value) {
     return `${textOf(val, config.value.locale)}/${textOf(effectiveMax.value, config.value.locale)} ${props.label || "sent"}`;
   }
-  const displayValue = props.unit === "%" ? Math.round(ratio.value * 100) : val;
+  const displayValue = (props.unit ?? "").trim() === "%" ? Math.round(ratio.value * 100) : val;
   return progressWithUnit(displayValue, props.unit, config.value.locale);
 });
 
