@@ -52,4 +52,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3WaitState | The Dismiss button | J3Button's ring |
 | J3Chart | The interactive chart surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | The View as table toggle button | J3Button's ring |
+| J3Chart | The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Chart | A horizontal bar row (hbar) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Chart | The interactive donut surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Chart | A donut legend item button (donut) | J3Button's ring |
 | J3Sparkline | The interactive sparkline surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |

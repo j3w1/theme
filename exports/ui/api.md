@@ -592,7 +592,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `items` | `readonly J3ChartItem[]` | No | — |
 | `label` | `string` | No | — |
-| `type` | `"line" \| "bar" \| "area" \| "forecast" \| "sparkline" \| "scatter" \| "grouped" \| "grouped-bar" \| "donut" \| "treemap" \| "hbar" \| "gauge" \| "multi-line" \| "combo" \| "waterfall" \| "stacked" \| "histogram" \| "candlestick" \| "heatmap" \| "gantt"` | No | `"line"` |
+| `type` | `"line" \| "bar" \| "area" \| "forecast" \| "sparkline" \| "scatter" \| "grouped" \| "grouped-bar" \| "donut" \| "treemap" \| "hbar" \| "gauge" \| "multi-line" \| "combo" \| "waterfall" \| "stacked" \| "histogram" \| "candlestick"` | No | `"line"` |
 | `max` | `number` | No | — |
 | `forecastFrom` | `number` | No | — |
 | `unit` | `string` | No | — |

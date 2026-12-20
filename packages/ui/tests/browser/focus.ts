@@ -66,6 +66,12 @@ createApp(() => [
     h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
-  box("J3Chart", h(J3Chart, { label: "Daily orders", type: "bar", height: 130, items: [{ label: "Mon", value: 14 }, { label: "Tue", value: 27 }, { label: "Wed", value: 33 }] })),
+  box("J3Chart", [
+    h(J3Chart, { label: "Daily orders", type: "bar", height: 130, items: [{ label: "Mon", value: 14 }, { label: "Tue", value: 27 }, { label: "Wed", value: 33 }] }),
+    h(J3Chart, { label: "Cash bridge", type: "waterfall", compact: true, items: [{ label: "Open", value: 42 }, { label: "Fee", value: -7 }] }),
+    h(J3Chart, { label: "Aging", type: "hbar", compact: true, items: [{ label: "Current", value: 31480 }] }),
+    h(J3Chart, { label: "Storage", type: "treemap", compact: true, items: [{ label: "Photos", value: 48 }] }),
+    h(J3Chart, { label: "Split", type: "donut", compact: true, items: [{ label: "Photos", value: 60 }] }),
+  ]),
   box("J3Sparkline", h(J3Sparkline, { label: "Latency", items: [7, 11, 10, 6, 9, 8] })),
 ]).use(UI).mount(target);

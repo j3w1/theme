@@ -76,8 +76,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
-  J3Chart: 19 * 1024, // measured 17566 B (+10 % = 19323 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
-  J3Sparkline: 20 * 1024, // measured 17715 B (+10 % = 19487 B, next KiB; delegates to J3Chart)
+  J3Chart: 22 * 1024, // measured 20154 B (+10 % = 22170 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus a2 normalized plot/table/pattern/transaction fixes)
+  J3Sparkline: 22 * 1024, // measured 20326 B (+10 % = 22359 B, next KiB; delegates to J3Chart)
 };
 
 const COMPACT_DENSITY = {

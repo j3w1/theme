@@ -26,13 +26,13 @@ const styleOf = (locator, properties) =>
   }, properties);
 
 test(
-  "J3Chart populated, loading, empty, error and J3Sparkline states match v1.38 final computed cascade (A15)",
+  "J3Chart populated, loading, empty, error, reduced-motion, and J3Sparkline states match v1.38 final computed cascade (A15)",
   verification({
     component: "j3chart",
     category: "appearance",
-    states: ["populated", "loading", "empty", "error", "up", "down", "flat", "bar"],
-    variants: ["bar", "grouped", "line", "donut", "treemap", "hbar", "gauge", "waterfall", "sparkline"],
-    note: "Chromium computed style on J3Chart populated bar plot (v1.38 final cascade: 1 px track/data-rule border, 10/12 px padding, 13/18 px bold heading title, 11/16 px bright axis labels), loading J3Skeleton, empty J3EmptyState, error J3ErrorState, and J3Sparkline compact 170x66 figure (up, down, flat, bar, empty); inventory C3 rows 15-16. Pixel parity runs via parity/j3chart.mjs and parity/j3sparkline.mjs.",
+    states: ["populated", "loading", "empty", "error", "reduced-motion", "up", "down", "flat", "bar"],
+    variants: ["bar", "sparkline"],
+    note: "Chromium computed style on J3Chart populated bar plot (v1.38 final cascade: 1 px track/data-rule border, 10/12 px padding, 13/18 px bold heading title, 11/16 px bright axis labels), loading J3Skeleton, empty J3EmptyState, error J3ErrorState, reduced-motion suppression (provider motion='reduce' and prefers-reduced-motion: reduce), and J3Sparkline compact 170x66 figure (up, down, flat, bar, empty); inventory C3 rows 15-16. Pixel parity runs via parity/j3chart.mjs and parity/j3sparkline.mjs.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -91,6 +91,15 @@ test(
     await expect(root.locator("#chart-error")).toHaveAttribute("data-j3-cmp", "J3ErrorState");
     await root.locator("#chart-error button.j3-error-state-retry").click();
     expect(await page.evaluate(() => window.chartEvents.retries)).toEqual(["chart-error"]);
+
+    // Reduced motion via provider motion="reduce" and system prefers-reduced-motion: reduce
+    const reducedChart = root.locator("#chart-reduced-motion");
+    await expect(reducedChart).toHaveCSS("animation-name", "none");
+    await expect(reducedChart).toHaveCSS("transition-property", "none");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(populated).toHaveCSS("animation-name", "none");
+    await expect(populated).toHaveCSS("transition-property", "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
 
     // J3Sparkline states (up, down, flat, bar, empty)
     for (const id of ["#spark-up", "#spark-down", "#spark-flat", "#spark-bar"]) {
@@ -173,8 +182,8 @@ test(
     component: "j3chart",
     category: "axe",
     states: ["populated", "loading", "empty", "error", "table-view", "sparkline"],
-    variants: ["all"],
-    note: "Automated Chromium axe-core WCAG scan across #charts covering all J3Chart types, View as table open, and all J3Sparkline states; does not prove manual screen-reader conformance.",
+    variants: ["bar", "grouped", "line", "donut", "donut-compact", "treemap", "hbar", "gauge", "waterfall", "stacked", "multi-line", "sparkline"],
+    note: "Automated Chromium axe-core WCAG scan across #charts covering all rendered J3Chart types, View as table open, and all J3Sparkline states; does not prove manual screen-reader conformance.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -189,19 +198,21 @@ test(
 );
 
 test(
-  "J3Chart and J3Sparkline have zero horizontal overflow at 1440 px, 412 px, and 200% text scale",
+  "J3Chart and J3Sparkline have zero horizontal overflow at 1440 px, 412 px, 320 px, and 200% text scale including compact donut and SVG labels",
   verification({
     component: "j3chart",
     category: "reflow",
-    states: ["1440", "412", "scale-200"],
-    variants: ["bar", "grouped", "donut", "treemap", "hbar", "gauge", "waterfall", "sparkline"],
-    note: "Chromium layout overflow check across 1440 px, 412 px, and 412 px at 200% root text size (WCAG 1.4.4 / 1.4.10) verifying zero horizontal document scroll.",
+    states: ["1440", "412", "320", "scale-200"],
+    variants: ["bar", "grouped", "line", "donut", "donut-compact", "treemap", "hbar", "gauge", "waterfall", "stacked", "multi-line", "sparkline"],
+    note: "Chromium layout overflow check across 1440 px, 412 px, 320 px, and 412/320 px at 200% root text size (WCAG 1.4.4 / 1.4.10) verifying zero horizontal document scroll, zero compact donut container overflow, and SVG labels remaining within the viewport.",
   }),
   async ({ page }) => {
     for (const [width, scale] of [
       [1440, 1],
       [412, 1],
       [412, 2],
+      [320, 1],
+      [320, 2],
     ]) {
       await page.setViewportSize({ width, height: 900 });
       await fixture(page);
@@ -211,34 +222,62 @@ test(
         }, scale);
       }
       await page.waitForTimeout(100);
-      const overflow = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-      }));
-      expect(overflow.scrollWidth, `width=${width} scale=${scale}`).toBeLessThanOrEqual(overflow.clientWidth);
+      const metrics = await page.evaluate(() => {
+        const doc = document.documentElement;
+        const compactDonut = document.getElementById("chart-donut-compact");
+        const donutRect = compactDonut?.getBoundingClientRect();
+        const donutParentRect = compactDonut?.parentElement?.getBoundingClientRect();
+        const donutKeyRect = compactDonut?.querySelector(".j3-donut-key")?.getBoundingClientRect();
+        const overflowLabels = [];
+        for (const textEl of document.querySelectorAll("#charts svg text")) {
+          const r = textEl.getBoundingClientRect();
+          if (r.width > 0 && (r.left < -1 || r.right > doc.clientWidth + 1)) {
+            overflowLabels.push({
+              text: textEl.textContent,
+              left: Math.round(r.left),
+              right: Math.round(r.right),
+              clientWidth: doc.clientWidth,
+            });
+          }
+        }
+        return {
+          scrollWidth: doc.scrollWidth,
+          clientWidth: doc.clientWidth,
+          donutOverflowsParent: Boolean(donutRect && donutParentRect && donutRect.right > donutParentRect.right + 1),
+          donutKeyOverflowsFigure: Boolean(donutKeyRect && donutRect && donutKeyRect.right > donutRect.right + 1),
+          overflowLabels,
+        };
+      });
+      expect(metrics.scrollWidth, `width=${width} scale=${scale}`).toBeLessThanOrEqual(metrics.clientWidth);
+      expect(metrics.donutOverflowsParent, `compact donut parent overflow width=${width} scale=${scale}`).toBe(false);
+      expect(metrics.donutKeyOverflowsFigure, `compact donut key overflow width=${width} scale=${scale}`).toBe(false);
+      expect(metrics.overflowLabels, `SVG labels width=${width} scale=${scale}`).toEqual([]);
     }
   },
 );
 
 test(
-  "J3Chart and J3Sparkline show forced-colors Highlight focus rings on .j3-point and table toggle",
+  "J3Chart and J3Sparkline show forced-colors Highlight focus rings and non-colour multi-series distinction",
   verification({
     component: "j3chart",
     category: "appearance",
-    states: ["focus-visible"],
-    variants: ["chart", "sparkline", "table-toggle"],
-    note: "Chromium forcedColors: active emulation verifying Highlight outline color on svg.j3-point (offset -2 px) and View as table J3Button toggle (offset 2 px) under real keyboard focus.",
+    states: ["focus-visible", "forced-colors"],
+    variants: ["bar", "grouped", "stacked", "multi-line", "sparkline", "table-toggle"],
+    note: "Chromium forcedColors: active emulation verifying Highlight outline color on svg.j3-point (offset -2 px) and View as table J3Button toggle (offset 2 px) under real keyboard focus, plus non-colour SVG patterns on grouped/stacked bars and distinct stroke-dasharray styles on multi-line series surviving forced colours.",
   }),
   async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     const root = await fixture(page);
-    const highlight = await page.evaluate(() => {
-      const probe = document.createElement("span");
-      probe.style.color = "Highlight";
-      document.body.appendChild(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
+    const colors = await page.evaluate(() => {
+      const probe = (val) => {
+        const el = document.createElement("span");
+        el.style.color = val;
+        document.body.appendChild(el);
+        const c = getComputedStyle(el).color;
+        el.remove();
+        return c;
+      };
+      return { highlight: probe("Highlight"), canvas: probe("Canvas"), canvasText: probe("CanvasText") };
     });
 
     const toggle = root.locator("#chart-populated button.j3-plot-toggle");
@@ -249,14 +288,61 @@ test(
       const s = getComputedStyle(el);
       return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset };
     });
-    expect(toggleRing).toEqual({ style: "solid", width: "1px", color: highlight, offset: "2px" });
+    expect(toggleRing).toEqual({ style: "solid", width: "1px", color: colors.highlight, offset: "2px" });
 
     await page.keyboard.press("Tab");
     const svgRing = await root.locator("#chart-populated svg.j3-point").evaluate((el) => {
       const s = getComputedStyle(el);
       return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset };
     });
-    expect(svgRing).toEqual({ style: "solid", width: "1px", color: highlight, offset: "-2px" });
+    expect(svgRing).toEqual({ style: "solid", width: "1px", color: colors.highlight, offset: "-2px" });
+
+    // Multi-series non-colour distinction under forced-colors: active
+    const groupedCheck = await root.locator("#chart-grouped").evaluate(() => {
+      const s0 = document.querySelector('#chart-grouped rect.j3-chart-bar[data-series="0"]');
+      const s1 = document.querySelector('#chart-grouped rect.j3-chart-bar[data-series="1"]');
+      const pat = document.querySelector('#chart-grouped rect.j3-chart-pattern[data-series="1"]');
+      const patLine = document.querySelector("#chart-grouped .j3-chart-pattern-line");
+      return {
+        s0Fill: s0 ? getComputedStyle(s0).fill : null,
+        s1Fill: s1 ? getComputedStyle(s1).fill : null,
+        patFill: pat?.getAttribute("fill") ?? null,
+        patStroke: patLine ? getComputedStyle(patLine).stroke : null,
+      };
+    });
+    expect(groupedCheck.s0Fill).toBe(colors.canvasText);
+    expect(groupedCheck.s1Fill).toBe(colors.canvas);
+    expect(groupedCheck.patFill).toMatch(/^url\(#.+\)$/);
+    expect(groupedCheck.patStroke).toBe(colors.canvasText);
+
+    const stackedCheck = await root.locator("#chart-stacked").evaluate(() => {
+      const s0 = document.querySelector('#chart-stacked rect.j3-plot-bar[data-series="0"]');
+      const s1 = document.querySelector('#chart-stacked rect.j3-plot-bar[data-series="1"]');
+      const pat = document.querySelector('#chart-stacked rect.j3-chart-pattern[data-series="1"]');
+      return {
+        s0Fill: s0 ? getComputedStyle(s0).fill : null,
+        s1Fill: s1 ? getComputedStyle(s1).fill : null,
+        patFill: pat?.getAttribute("fill") ?? null,
+      };
+    });
+    expect(stackedCheck.s0Fill).toBe(colors.canvasText);
+    expect(stackedCheck.s1Fill).toBe(colors.canvas);
+    expect(stackedCheck.patFill).toMatch(/^url\(#.+\)$/);
+
+    const multiLineDashes = await root.locator("#chart-multiline svg.j3-plot-svg polyline.j3-plot-line").evaluateAll((els) =>
+      els.map((el) => ({
+        dash: getComputedStyle(el).strokeDasharray,
+        stroke: getComputedStyle(el).stroke,
+      })),
+    );
+    expect(multiLineDashes).toHaveLength(3);
+    expect(multiLineDashes[0].dash).toBe("none");
+    expect(multiLineDashes[1].dash).not.toBe("none");
+    expect(multiLineDashes[2].dash).not.toBe("none");
+    expect(multiLineDashes[1].dash).not.toBe(multiLineDashes[2].dash);
+    for (const line of multiLineDashes) {
+      expect(line.stroke).toBe(colors.canvasText);
+    }
   },
 );
 

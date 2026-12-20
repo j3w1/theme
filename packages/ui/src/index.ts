@@ -79,6 +79,7 @@ export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
 export { J3Chart };
 export type {
+  J3ChartColorRole,
   J3ChartDetailSlotProps,
   J3ChartEvents,
   J3ChartItem,

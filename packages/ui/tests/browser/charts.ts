@@ -134,6 +134,39 @@ createApp(() =>
         items: BRIDGE,
         onSelect: record("waterfall"),
       }),
+      h(J3Chart, {
+        id: "chart-stacked",
+        label: "Mixed stack",
+        type: "stacked",
+        series: ["Inflow", "Outflow"],
+        items: [
+          { label: "Q1", bars: [18, -6] },
+          { label: "Q2", bars: [24, -10] },
+          { label: "Q3", bars: [15, -4] },
+        ],
+        onSelect: record("stacked"),
+      }),
+      h(J3Chart, {
+        id: "chart-multiline",
+        label: "Multi-series trend",
+        type: "multi-line",
+        series: ["Primary", "Baseline", "Target"],
+        items: [
+          { label: "Jan", bars: [10, 14, 18] },
+          { label: "Feb", bars: [16, 12, 20] },
+          { label: "Mar", bars: [22, 15, 24] },
+        ],
+        onSelect: record("multiline"),
+      }),
+      h(J3Chart, {
+        id: "chart-donut-compact",
+        label: "Compact split",
+        type: "donut",
+        compact: true,
+        items: CAPACITY.slice(0, 2),
+        unit: "%",
+        onSelect: record("donut-compact"),
+      }),
       h(J3Provider, { motion: "reduce" }, () =>
         h(J3Chart, {
           id: "chart-reduced-motion",

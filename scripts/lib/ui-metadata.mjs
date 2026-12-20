@@ -25,7 +25,12 @@ import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/s
 import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
 import { currencyCoinMetadata, moneyMetadata } from "../../packages/ui/src/metadata/money.ts";
 import { emptyStateMetadata, errorStateMetadata, waitStateMetadata } from "../../packages/ui/src/metadata/states.ts";
-import { chartMetadata, sparklineMetadata } from "../../packages/ui/src/metadata/charts.ts";
+import {
+  CHART_RUNTIME_TOKENS,
+  SPARKLINE_RUNTIME_TOKENS,
+  chartMetadata,
+  sparklineMetadata,
+} from "../../packages/ui/src/metadata/charts.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -195,8 +200,8 @@ const records = [
   },
   {
     name: "J3Chart", ...chartMetadata,
-    keyboard: "Tab reaches the View as table toggle button (a tertiary J3Button) and the chart surface (role slider). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks, announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark. On keyboard focus the chart surface draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
-    accessibility: "Renders one shared chart foundation with a warm-only series palette (no blue in chart series), tabular figures, missing-value dashes, optional forecast caps and utilization tracks, and a View as table toggle exposing the plotted series in an accessible data table with column headers and right-aligned numeric cells. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle. On touch, tapping or dragging inspects marks with pointer capture and Escape cancels a drag. Selection follows the provider and defaults to on for content.",
+    keyboard: "Tab reaches the View as table toggle button (a tertiary J3Button) and the chart surface (role slider), or horizontal bar rows, treemap tiles, and donut legend buttons on those variants; when the accessible data table overflows, its scroll region takes tabindex 0. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks, announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
+    accessibility: "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked bars and dash patterns on multi-line series surviving forced colours, tabular figures, missing-value dashes, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick and Increase/Decrease/Total columns for waterfall) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, and replacing items mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Sparkline", ...sparklineMetadata,
@@ -207,11 +212,22 @@ const records = [
 
 const twinPath = (id) => `exports/ui/components/${id}.md`;
 
+const EXTRA_CSS_SELECTORS = {
+  J3Chart: /\.(?:j3-plot(?:-[\w-]+)?|j3-axis|j3-donut-key|j3-treemap|j3-hbar(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
+  J3Sparkline: /\.j3-chart--compact|\.j3-chart\s+\.j3-point(?=--|[^\w-]|$)/,
+};
+
+const RUNTIME_TOKENS = {
+  J3Chart: CHART_RUNTIME_TOKENS,
+  J3Sparkline: SPARKLINE_RUNTIME_TOKENS,
+};
+
 const tokensUsed = (css, name) => {
   const selector = new RegExp(`\\.j3-${name.slice(2).replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()}(?=--|[^\\w-]|$)`);
-  const tokens = new Set();
+  const extraSelector = EXTRA_CSS_SELECTORS[name];
+  const tokens = new Set(RUNTIME_TOKENS[name] ?? []);
   css.walkRules((rule) => {
-    if (!selector.test(rule.selector)) return;
+    if (!selector.test(rule.selector) && !(extraSelector && extraSelector.test(rule.selector))) return;
     rule.walkDecls(({ value }) => {
       valueParser(value).walk((node) => {
         if (node.type !== "function" || node.value !== "var") return;

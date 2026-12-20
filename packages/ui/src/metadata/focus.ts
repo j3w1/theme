@@ -104,8 +104,13 @@ export const focusRings = {
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
   J3Chart: [
-    { part: "The interactive chart surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },
+    { part: "The interactive chart surface (role slider)", selector: "figure.j3-chart:not(.j3-chart--donut) > svg.j3-point", ring: { offset: -2 } },
     { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+    { part: "The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "A horizontal bar row (hbar)", selector: "button.j3-hbar", ring: { offset: -1 } },
+    { part: "A treemap tile (treemap)", selector: ".j3-treemap button", ring: { offset: -1 } },
+    { part: "The interactive donut surface (role slider)", selector: "figure.j3-chart--donut > svg.j3-point", ring: { offset: -2 } },
+    { part: "A donut legend item button (donut)", selector: ".j3-donut-key > .j3-button", ring: "J3Button" },
   ],
   J3Sparkline: [
     { part: "The interactive sparkline surface (role slider)", selector: "svg.j3-point", ring: { offset: -2 } },

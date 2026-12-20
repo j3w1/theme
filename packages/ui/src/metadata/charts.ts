@@ -27,6 +27,61 @@ export const HBAR_SERIES_PALETTE = [
   "var(--color-v5-green)",
 ] as const;
 
+/** Approved v5 series colour roles (warm/neutral only; raw CSS colour literals are ignored). */
+export const CHART_COLOR_ROLES = {
+  accent: "var(--color-v5-accent)",
+  gold: "var(--color-v5-gold)",
+  green: "var(--color-v5-green)",
+  violet: "var(--color-v5-violet)",
+  bright: "var(--color-v5-bright)",
+  text: "var(--color-v5-text)",
+  muted: "var(--color-v5-muted)",
+  rose: "var(--color-v5-rose)",
+  heading: "var(--color-v5-heading)",
+  "money-in": "var(--color-v5-money-in)",
+  "money-out": "var(--color-v5-money-out)",
+} as const;
+
+export type J3ChartColorRole = keyof typeof CHART_COLOR_ROLES;
+
+/** Direct runtime v5 token dependencies referenced in SVG/inline styles (consumed by machine-export generation). */
+export const CHART_RUNTIME_TOKENS = [
+  "--color-v5-accent",
+  "--color-v5-gold",
+  "--color-v5-green",
+  "--color-v5-violet",
+  "--color-v5-bright",
+  "--color-v5-text",
+  "--color-v5-muted",
+  "--color-v5-subtle",
+  "--color-v5-rose",
+  "--color-v5-heading",
+  "--color-v5-edge",
+  "--color-v5-line",
+  "--color-v5-track",
+  "--color-v5-canvas",
+  "--color-v5-money-in",
+  "--color-v5-money-out",
+  "--color-v5-money-out-fill",
+  "--color-v5-money-label",
+] as const;
+
+export const SPARKLINE_RUNTIME_TOKENS = [
+  "--color-v5-accent",
+  "--color-v5-gold",
+  "--color-v5-green",
+  "--color-v5-violet",
+  "--color-v5-bright",
+  "--color-v5-heading",
+  "--color-v5-muted",
+  "--color-v5-edge",
+  "--color-v5-canvas",
+  "--color-v5-money-in",
+  "--color-v5-money-out",
+  "--color-v5-money-out-fill",
+  "--color-v5-money-label",
+] as const;
+
 export type J3ChartType =
   | "line"
   | "bar"
@@ -45,9 +100,7 @@ export type J3ChartType =
   | "waterfall"
   | "stacked"
   | "histogram"
-  | "candlestick"
-  | "heatmap"
-  | "gantt";
+  | "candlestick";
 
 export type J3ChartValuesMode = "all" | "none";
 
@@ -57,7 +110,7 @@ export interface J3ChartValueObject {
   readonly title?: string;
   readonly name?: string;
   readonly forecast?: number;
-  readonly color?: string;
+  readonly color?: J3ChartColorRole;
   readonly series?: number;
   readonly money?: string;
   readonly direction?: string;
@@ -83,7 +136,7 @@ export type J3ChartSeries =
   | string
   | {
       readonly label?: string;
-      readonly color?: string;
+      readonly color?: J3ChartColorRole;
       readonly money?: string;
       readonly direction?: string;
     };
@@ -99,7 +152,7 @@ export interface J3ChartProps {
   items?: readonly J3ChartItem[];
   /** Chart title and accessible slider/meter name. */
   label?: string;
-  /** Chart structure: line, bar, area, forecast, sparkline, scatter, grouped, grouped-bar, donut, treemap, hbar, gauge, multi-line, combo, waterfall, stacked, histogram, candlestick, heatmap, or gantt. */
+  /** Chart structure: line, bar, area, forecast, sparkline, scatter, grouped, grouped-bar, donut, treemap, hbar, gauge, multi-line, combo, waterfall, stacked, histogram, or candlestick. */
   type?: J3ChartType;
   /** Explicit upper axis bound; defaults to the highest plotted value. */
   max?: number;
@@ -185,7 +238,7 @@ export const sparklineDefaults = {
 } as const;
 
 const CHART_TYPE_UNION =
-  '"line" | "bar" | "area" | "forecast" | "sparkline" | "scatter" | "grouped" | "grouped-bar" | "donut" | "treemap" | "hbar" | "gauge" | "multi-line" | "combo" | "waterfall" | "stacked" | "histogram" | "candlestick" | "heatmap" | "gantt"';
+  '"line" | "bar" | "area" | "forecast" | "sparkline" | "scatter" | "grouped" | "grouped-bar" | "donut" | "treemap" | "hbar" | "gauge" | "multi-line" | "combo" | "waterfall" | "stacked" | "histogram" | "candlestick"';
 
 export const chartMetadata = {
   props: {
