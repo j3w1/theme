@@ -67,7 +67,6 @@ Import from `@j3w1/ui`.
 - `--font-weight-regular`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
-- `--v5-size-icon-size`
 - `--v5-size-space-6`
 - `--v5-type-font-panel`
 - `--v5-type-mono`

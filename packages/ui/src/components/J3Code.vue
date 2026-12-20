@@ -45,11 +45,12 @@ const rail = ref<{ measure?: () => void } | null>(null);
 const popupEl = ref<HTMLElement | null>(null);
 
 const activeTab = ref(0);
+const clampedTab = computed(() => (props.tabs?.length ? Math.min(activeTab.value, props.tabs.length - 1) : 0));
 const expanded = ref(false);
 const wrapped = ref(props.wrap);
 const full = ref(false);
 
-const current = computed(() => props.tabs?.[activeTab.value]);
+const current = computed(() => props.tabs?.[clampedTab.value]);
 const source = computed(() => current.value?.text ?? props.text ?? "");
 const displayLanguage = computed(() => current.value?.language ?? props.language);
 const grammar = computed(() =>
@@ -282,28 +283,36 @@ function toggleFold(): void {
 async function screen(value: boolean): Promise<void> {
   if (!value) {
     const dialog = surface.value as HTMLDialogElement | null;
-    if (dialog && typeof dialog.close === "function") dialog.close();
+    if (dialog && typeof dialog.close === "function" && dialog.open) dialog.close();
     else dialog?.removeAttribute("open");
   }
   full.value = value;
   await nextTick();
   const el = surface.value;
-  if (!el) return;
+  if (!el || !el.isConnected || full.value !== value) return;
   if (value) {
     const dialog = el as HTMLDialogElement;
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
   }
-  el.querySelector<HTMLElement>(".j3-code-screen")?.focus({ preventScroll: true });
+  const focusTarget =
+    el.querySelector<HTMLElement>(".j3-code-screen") ??
+    el.querySelector<HTMLElement>(".j3-code-expand") ??
+    el.querySelector<HTMLElement>(".j3-code-wrap");
+  focusTarget?.focus({ preventScroll: true });
   rail.value?.measure?.();
 }
 
 function moveTab(event: KeyboardEvent): void {
   const count = props.tabs?.length ?? 0;
   if (!count) return;
+  const idx = clampedTab.value;
   const map: Record<string, number> = {
-    ArrowLeft: (activeTab.value + count - 1) % count,
-    ArrowRight: (activeTab.value + 1) % count,
+    ArrowLeft: (idx + count - 1) % count,
+    ArrowRight: (idx + 1) % count,
     Home: 0,
     End: count - 1,
   };
@@ -338,8 +347,12 @@ watch([source, grammar, getCodeHighlighterLoader], () => {
 });
 watch(
   () => props.inline,
-  async () => {
+  async (isInline) => {
     if (!mounted) return;
+    if (!isInline) {
+      activeCopyRequest?.abort();
+      dismissPopup();
+    }
     await nextTick();
     updateInlineBlocked();
     attachParentObserver();
@@ -356,6 +369,9 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  if (full.value && surface.value && typeof (surface.value as HTMLDialogElement).close === "function" && (surface.value as HTMLDialogElement).open) {
+    (surface.value as HTMLDialogElement).close();
+  }
   parentObserver?.disconnect();
   parentObserver = null;
   activeCopyRequest?.abort();
@@ -443,8 +459,8 @@ onBeforeUnmount(() => {
           type="button"
           class="j3-code-tab"
           role="tab"
-          :aria-selected="activeTab === i"
-          :tabindex="activeTab === i ? 0 : -1"
+          :aria-selected="clampedTab === i"
+          :tabindex="clampedTab === i ? 0 : -1"
           @click="activeTab = i"
         >{{ item.label }}</button>
       </div>
@@ -476,7 +492,7 @@ onBeforeUnmount(() => {
               height="14"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.6"
+              stroke-width="1.35"
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"

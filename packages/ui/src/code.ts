@@ -215,6 +215,7 @@ const defaultLoadShiki = async (): Promise<ShikiLike | null> => {
 let cachedShiki: Promise<ShikiLike | null> | null = null;
 let cachedHighlighter: Promise<ShikiHighlighterLike | null> | null = null;
 const loadingLangs = new Map<string, Promise<void>>();
+const loadedLangAliases = new Set<string>();
 
 async function getDefaultHighlighter(): Promise<{ shiki: ShikiLike; highlighter: ShikiHighlighterLike } | null> {
   cachedShiki ??= defaultLoadShiki();
@@ -254,12 +255,17 @@ export async function highlightCode(
     }
     try {
       const loaded = highlighter.getLoadedLanguages?.() ?? [];
-      if (!loaded.includes(normalized) && highlighter.loadLanguage) {
+      if (!loadedLangAliases.has(normalized) && !loaded.includes(normalized) && highlighter.loadLanguage) {
         let pending = loadingLangs.get(normalized);
         if (!pending) {
-          pending = highlighter.loadLanguage(normalized).finally(() => {
-            loadingLangs.delete(normalized);
-          });
+          pending = highlighter
+            .loadLanguage(normalized)
+            .then(() => {
+              loadedLangAliases.add(normalized);
+            })
+            .finally(() => {
+              loadingLangs.delete(normalized);
+            });
           loadingLangs.set(normalized, pending);
         }
         await pending;

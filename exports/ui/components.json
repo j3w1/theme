@@ -480,7 +480,6 @@
         "--v5-size-control-icon-gap",
         "--v5-size-control-padding",
         "--v5-size-hair",
-        "--v5-size-icon-size",
         "--v5-state-disabled-opacity",
         "--v5-type-font-ui"
       ],
@@ -815,7 +814,6 @@
         "--font-weight-regular",
         "--v5-motion-motion-fast",
         "--v5-size-hair",
-        "--v5-size-icon-size",
         "--v5-size-space-6",
         "--v5-type-font-panel",
         "--v5-type-mono"
@@ -2588,13 +2586,13 @@
         "--color-v5-syntax-string",
         "--color-v5-syntax-tag",
         "--color-v5-syntax-type",
+        "--color-v5-terminal-text",
         "--color-v5-text",
         "--color-v5-title-line",
         "--font-weight-regular",
         "--v5-motion-copy-hold",
         "--v5-motion-motion-fast",
         "--v5-size-hair",
-        "--v5-size-icon-size",
         "--v5-size-space-12",
         "--v5-size-space-16",
         "--v5-size-space-4",
@@ -2603,6 +2601,7 @@
         "--v5-type-font-caption",
         "--v5-type-font-inline",
         "--v5-type-font-lead",
+        "--v5-type-font-ui",
         "--v5-type-leading-reading",
         "--v5-type-mono"
       ],

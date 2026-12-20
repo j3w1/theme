@@ -1,5 +1,6 @@
 import { createApp, h, nextTick } from "vue";
 import UI, { J3Code, J3Provider, type J3CodeTab } from "../../src/index";
+import { highlightCode } from "../../src/code";
 
 // The kit side of the C6-01 v1.38 parity description (tests/parity/j3code.mjs); no spec imports it.
 // Rebuilds the v1.38 J3Code specimens in their own context (A15) and declares no custom parityInputs for P5 (#221).
@@ -76,7 +77,15 @@ if (input) {
     ]),
   ).use(UI).mount(target);
 
-  void nextTick(() => {
+  void (async () => {
+    await Promise.all([highlightCode("const x = 1", "ts"), highlightCode('{"a":1}', "json")]);
+    await nextTick();
+    for (let i = 0; i < 40; i += 1) {
+      const highlighted = target.querySelectorAll(".j3-code .j3-code-line span[style]").length;
+      if (highlighted > 0) break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    await nextTick();
     const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };
     const scroller = document.getElementById("parity-scroller")!;
     scroller.style.cssText = "position: absolute; overflow: auto; scrollbar-width: none";
@@ -95,5 +104,5 @@ if (input) {
     scroller.scrollTop = box.top;
     scroller.scrollLeft = box.left;
     target.dataset.parityReady = "true";
-  });
+  })();
 }

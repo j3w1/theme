@@ -112,7 +112,10 @@
     border-radius: 0;
     background-color: transparent;
     color: var(--color-v5-muted);
-    font: inherit;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
     cursor: pointer;
     outline: 0;
     transition: color var(--v5-motion-motion-fast), background-color var(--v5-motion-motion-fast);
@@ -149,10 +152,9 @@
     background-color: transparent;
   }
 
-  .j3-code .j3-code-actions .j3-button--icon-only svg,
-  .j3-code .j3-code-actions .j3-copy-button--icon svg {
-    width: var(--v5-size-icon-size);
-    height: var(--v5-size-icon-size);
+  .j3-code .j3-code-actions :is(.j3-icon, .j3-button--icon-only svg, .j3-copy-button--icon svg) {
+    width: 14px !important;
+    height: 14px !important;
   }
 
   .j3-code .j3-code-actions > .j3-button:not(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]),
@@ -236,7 +238,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--color-v5-syntax-plain);
+    color: var(--color-v5-terminal-text);
     font: inherit;
     white-space: pre;
     overflow-wrap: normal;
@@ -303,6 +305,11 @@
 
   .j3-code .j3-code-fold {
     position: relative;
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.692308rem * 0.8125);
+    color: var(--color-v5-bright);
   }
 
   /* Fullscreen native <dialog>. */

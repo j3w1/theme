@@ -12,6 +12,7 @@ import UI, {
   type J3CodeTab,
 } from "../src/index";
 import { registerCodeHighlighter, registerCodeHighlighterLoader } from "../src/primitives/code-registry";
+import { parseShikiHtmlLines } from "../src/primitives/code-highlight";
 
 const flushAsync = async () => {
   for (let i = 0; i < 6; i += 1) await Promise.resolve();
@@ -506,5 +507,92 @@ describe("J3Code inline mode", () => {
       expect(bundle).not.toMatch(/shiki/i);
       expect(bundle).toContain("J3Code");
     }
+  });
+
+  it("handles shrinking tabs, fullscreen unmount/folded-exit fallback, inline toggle dismissal, and out-of-range entities", async () => {
+    // 1. Malformed numeric HTML entities in Shiki output never throw RangeError.
+    const parsed = parseShikiHtmlLines(
+      '<pre><code><span class="line"><span>&#x110000; &#9999999; &#65;</span></span></code></pre>',
+      ["&#x110000; &#9999999; A"],
+    );
+    expect(parsed).not.toBeNull();
+    expect(parsed?.[0]?.[0]?.text).toBe("&#x110000; &#9999999; A");
+
+    // 2. Shrinking tabs while a later tab is selected clamps safely without blanking code.
+    const tabsWrapper = mount(J3Code, {
+      props: {
+        label: "tabs.ts",
+        tabs: [
+          { label: "One", lang: "ts", text: "const a = 1;" },
+          { label: "Two", lang: "ts", text: "const b = 2;" },
+          { label: "Three", lang: "ts", text: "const c = 3;" },
+        ],
+      },
+    });
+    await tabsWrapper.findAll('[role="tab"]')[2].trigger("click");
+    expect(tabsWrapper.find(".j3-code-line").text()).toBe("const c = 3;");
+    await tabsWrapper.setProps({
+      tabs: [{ label: "One", lang: "ts", text: "const a = 1;" }],
+    });
+    expect(tabsWrapper.findAll('[role="tab"]')).toHaveLength(1);
+    expect(tabsWrapper.find('[role="tab"]').attributes("aria-selected")).toBe("true");
+    expect(tabsWrapper.find(".j3-code-line").text()).toBe("const a = 1;");
+    tabsWrapper.unmount();
+
+    // 3. Unmounting while fullscreen <dialog> is open closes the dialog.
+    const showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    });
+    const closeDialog = vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    });
+    const proto = HTMLDialogElement.prototype;
+    const origShow = proto.showModal;
+    const origClose = proto.close;
+    proto.showModal = showModal;
+    proto.close = closeDialog;
+    try {
+      const fullWrapper = mount(J3Code, {
+        props: { label: "wide.ts", lang: "ts", text: "const wide = true;" },
+        attachTo: document.body,
+      });
+      await fullWrapper.find(".j3-code-screen").trigger("click");
+      await flushAsync();
+      expect(showModal).toHaveBeenCalledTimes(1);
+      fullWrapper.unmount();
+      expect(closeDialog).toHaveBeenCalledTimes(1);
+
+      // 4. Exiting fullscreen when long code was folded focuses a visible fallback control.
+      const longText = Array.from({ length: 24 }, (_, i) => `const line${i + 1} = ${i + 1};`).join("\n");
+      const foldWrapper = mount(J3Code, {
+        props: { label: "long.ts", lang: "ts", text: longText },
+        attachTo: document.body,
+      });
+      // Expand first so fullscreen button appears, enter fullscreen, then collapse & exit.
+      await foldWrapper.find(".j3-code-expand").trigger("click");
+      await foldWrapper.find(".j3-code-screen").trigger("click");
+      await flushAsync();
+      await foldWrapper.find(".j3-code-screen").trigger("click");
+      await flushAsync();
+      expect(document.activeElement).toBe(foldWrapper.find(".j3-code-screen").element);
+      foldWrapper.unmount();
+    } finally {
+      proto.showModal = origShow;
+      proto.close = origClose;
+    }
+
+    // 5. Switching inline from true to false dismisses an active inline copy popup.
+    mockClipboard(async () => {});
+    const modeWrapper = mount(J3Code, {
+      props: { inline: true, text: "npm test" },
+      attachTo: document.body,
+    });
+    await modeWrapper.trigger("click");
+    await flushAsync();
+    expect(document.body.querySelector(".j3-code--copy-result")).not.toBeNull();
+    await modeWrapper.setProps({ inline: false, label: "cmd.sh" });
+    await flushAsync();
+    expect(document.body.querySelector(".j3-code--copy-result")).toBeNull();
+    modeWrapper.unmount();
   });
 });
