@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3ErrorState brief
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 Import `J3ErrorState` from `@j3w1/ui`.
 

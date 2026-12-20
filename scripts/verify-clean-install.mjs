@@ -29,8 +29,11 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const CORE_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/core-size-last.json");
 // Last recorded whole-entry dist/index.js gzip size on v5 (5f8ea23e), used as fallback on clean CI checkouts.
 export const BASELINE_CORE_GZIP_BYTES = 33119;
-// styles.css, gzip level 9. A placeholder until Job E sets the final budget from the whole package (lead, #181).
-const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
+const STYLES_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/styles-size-last.json");
+// Last recorded whole-file dist/styles.css gzip size on v5 (6f1c82a0), used as fallback on clean CI checkouts.
+export const BASELINE_STYLES_GZIP_BYTES = 19633;
+// Star-16 target for dist/styles.css (report flag only, never a gate — A51; Job F sets final RC budgets).
+export const STYLES_STAR16_TARGET_BYTES = 60 * 1024;
 // What a single named import of each component in the focus table costs a consumer: the component re-exported alone from
 // @j3w1/ui, built by Vite as a library with Vue external, fully minified (whitespace removed) with no comments, so
 // the size does not depend on where the tarball sits, then gzip level 9. Each budget is the size
@@ -132,6 +135,56 @@ export function reportCoreGzipSize(
   return line;
 }
 
+export function formatStylesSizeReport(bytes, previousBytes = null) {
+  const flag = bytes > STYLES_STAR16_TARGET_BYTES
+    ? ` [FLAG: exceeds star-16 target ${STYLES_STAR16_TARGET_BYTES} B (60 KiB) gzip — notify lead]`
+    : "";
+  if (typeof previousBytes === "number" && Number.isFinite(previousBytes)) {
+    const diff = bytes - previousBytes;
+    const sign = diff >= 0 ? "+" : "";
+    return `Styles dist/styles.css size (report-only, A51): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)${flag}`;
+  }
+  return `Styles dist/styles.css size (report-only, A51): ${bytes} B gzip (delta n/a, first run)${flag}`;
+}
+
+export function reportStylesGzipSize(
+  bytes,
+  statePath = STYLES_SIZE_REPORT_FILE,
+  log = console.log,
+  fallbackPrevious = BASELINE_STYLES_GZIP_BYTES,
+) {
+  let previous = fallbackPrevious;
+  if (statePath && existsSync(statePath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(statePath, "utf8"));
+      if (typeof parsed?.gzipBytes === "number" && Number.isFinite(parsed.gzipBytes)) {
+        previous = parsed.gzipBytes;
+      }
+    } catch {
+      // Fall back to committed baseline if state file is unreadable or corrupt.
+    }
+  }
+  const line = formatStylesSizeReport(bytes, previous);
+  log(line);
+  if (statePath) {
+    try {
+      mkdirSync(path.dirname(statePath), { recursive: true });
+      writeFileSync(statePath, JSON.stringify({ gzipBytes: bytes }, null, 2) + "\n");
+    } catch {
+      // Reporting-state persistence is best-effort and must never abort the proof.
+    }
+  }
+  return line;
+}
+
+export function formatSingleImportTotalReport(stylesGzipBytes, componentSizes) {
+  const totals = {};
+  for (const [name, jsBytes] of Object.entries(componentSizes)) {
+    totals[name] = stylesGzipBytes + jsBytes;
+  }
+  return `Component single-import totals (styles.css + JS, report-only, A51): ${JSON.stringify(totals)}`;
+}
+
 export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET_BYTES[name]) {
   assert.ok(typeof budget === "number" && budget > 0, `Missing budget for ${name}`);
   assert.ok(size <= budget, `${name} single-import size ${size} B gzip exceeds its ${budget} B budget`);
@@ -214,15 +267,14 @@ export function verifyTarballContract(tarball) {
   const stylesCss = readTarEntry(tarball, "package/dist/styles.css").toString("utf8");
   assert.match(stylesCss, /\.j3-button/, "packed dist/styles.css must include J3Button styles");
   const stylesGzip = gzipSync(Buffer.from(stylesCss), { level: 9 }).length;
-  assert.ok(
-    stylesGzip <= STYLES_GZIP_BUDGET_BYTES,
-    `dist/styles.css gzipped size ${stylesGzip} exceeds ${STYLES_GZIP_BUDGET_BYTES} bytes`,
-  );
+  // A51: whole-file dist/styles.css size is reported only (never gated) until Job F sets the 5.0 RC budget.
+  reportStylesGzipSize(stylesGzip);
 
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B)`);
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, report-only A51)`);
+  return { stylesGzip };
 }
 
 function writeApp(dir, tarball) {
@@ -698,7 +750,7 @@ async function verifyRealBrowserMount(distDir) {
 }
 
 // Builds each component in the focus table alone from the installed tarball and checks its gzipped size against its budget.
-function verifyComponentBudgets(dir) {
+function verifyComponentBudgets(dir, stylesGzip = null) {
   assert.deepEqual(Object.keys(COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
     "every component in the focus table needs a size budget, and only those");
   const exported = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.d.ts"), "utf8");
@@ -735,11 +787,14 @@ function verifyComponentBudgets(dir) {
     assertComponentBudget(name, sizes[name], budget);
   }
   console.log(`Component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
+  if (typeof stylesGzip === "number" && Number.isFinite(stylesGzip)) {
+    console.log(formatSingleImportTotalReport(stylesGzip, sizes));
+  }
 }
 
 async function main(argv) {
   const tarball = resolveTarball(argv);
-  verifyTarballContract(tarball);
+  const { stylesGzip } = verifyTarballContract(tarball);
 
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-clean-install-proof-"));
   try {
@@ -771,7 +826,7 @@ async function main(argv) {
     assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
-    verifyComponentBudgets(tmpDir);
+    verifyComponentBudgets(tmpDir, stylesGzip);
 
     execFileSync(process.execPath, ["src/verify-code-fallback.mjs"], {
       cwd: tmpDir,
