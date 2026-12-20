@@ -106,6 +106,12 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
   ]) {
     assert.ok(css.includes(shortVar), `tokens.css includes ${shortVar}`);
   }
-  assert.match(css, /@media \(min-resolution: 2dppx\) \{\s*:root \{\s*--hair: 0\.5px;\s*\}\s*\}/);
-  assert.match(css, /@media \(min-resolution: 3dppx\) \{\s*:root \{\s*--hair: 0\.334px;\s*\}\s*\}/);
+  const hairBlocks = [
+    "  @media (min-resolution: 1.25dppx) {\n    :root {\n      --hair: 0.8px;\n    }\n  }",
+    "  @media (min-resolution: 1.5dppx) {\n    :root {\n      --hair: 0.666667px;\n    }\n  }",
+    "  @media (min-resolution: 1.75dppx) {\n    :root {\n      --hair: 0.571429px;\n    }\n  }",
+    "  @media (min-resolution: 2dppx) {\n    :root {\n      --hair: 0.5px;\n    }\n  }",
+    "  @media (min-resolution: 3dppx) {\n    :root {\n      --hair: 0.334px;\n    }\n  }",
+  ];
+  assert.ok(css.includes(hairBlocks.join("\n\n")), "tokens.css emits all five --hair resolution steps in ascending order");
 });
