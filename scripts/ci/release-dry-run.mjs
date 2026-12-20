@@ -177,16 +177,69 @@ export function verifyReleasePack({ pkgDir, tag = null, dryRun = false, mainRef 
   return { release, tarballPath, releasePath, actualSha256 };
 }
 
+/**
+ * Parse and validate CLI arguments upfront before any file I/O or external command (gh/npm/git/tar).
+ * Mode flags (--dry-run, --check-npm-state, --sync-github-release) are mutually exclusive; any pair
+ * or triple, missing option value, or unknown argument fails closed with code "CLI_USAGE" (exit 2).
+ */
+export function parseCliArgs(argv, env = process.env) {
+  let dryRun = false;
+  let checkNpm = false;
+  let syncGh = false;
+  let pkgDir = path.join(repoRoot, ".cache/packages");
+  let tag = env.GITHUB_REF_NAME || null;
+
+  const usageError = (message) => Object.assign(new Error(message), { code: "CLI_USAGE" });
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--dry-run") {
+      dryRun = true;
+    } else if (arg === "--check-npm-state") {
+      checkNpm = true;
+    } else if (arg === "--sync-github-release") {
+      syncGh = true;
+    } else if (arg === "--dir") {
+      const value = argv[i + 1];
+      if (!value || value.startsWith("-")) throw usageError("--dir requires a directory path.");
+      pkgDir = path.resolve(value);
+      i += 1;
+    } else if (arg === "--tag") {
+      const value = argv[i + 1];
+      if (!value || value.startsWith("-")) throw usageError("--tag requires a tag name.");
+      tag = value;
+      i += 1;
+    } else {
+      throw usageError(`Unknown argument: ${arg}`);
+    }
+  }
+
+  const activeModes = [
+    dryRun ? "--dry-run" : null,
+    checkNpm ? "--check-npm-state" : null,
+    syncGh ? "--sync-github-release" : null,
+  ].filter(Boolean);
+  if (activeModes.length > 1) {
+    throw usageError(`Conflicting mode flags cannot be combined: ${activeModes.join(", ")}.`);
+  }
+
+  const mode = checkNpm ? "check-npm-state" : syncGh ? "sync-github-release" : dryRun ? "dry-run" : "verify";
+  return { mode, dryRun, checkNpm, syncGh, pkgDir, tag };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const args = process.argv.slice(2);
-  const dryRun = args.includes("--dry-run");
-  const checkNpm = args.includes("--check-npm-state");
-  const syncGh = args.includes("--sync-github-release");
-  const dirIdx = args.indexOf("--dir");
-  const pkgDir = dirIdx >= 0 ? path.resolve(args[dirIdx + 1]) : path.join(repoRoot, ".cache/packages");
-  const tagIdx = args.indexOf("--tag");
-  const tag = tagIdx >= 0 ? args[tagIdx + 1] : process.env.GITHUB_REF_NAME || null;
+  let cli;
+  try {
+    cli = parseCliArgs(process.argv.slice(2), process.env);
+  } catch (err) {
+    if (err?.code === "CLI_USAGE") {
+      console.error(err.message);
+      process.exit(2);
+    }
+    throw err;
+  }
+  const { dryRun, checkNpm, syncGh, pkgDir, tag } = cli;
 
   if (checkNpm) {
     const release = JSON.parse(readFileSync(path.join(pkgDir, "release.json"), "utf8"));
@@ -197,11 +250,6 @@ if (isMain) {
     });
     console.log(state);
     process.exit(0);
-  }
-
-  if (syncGh && dryRun) {
-    console.error("Cannot combine --sync-github-release with --dry-run (dry-run is read-only).");
-    process.exit(2);
   }
 
   if (syncGh) {

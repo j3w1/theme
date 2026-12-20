@@ -213,13 +213,68 @@ test("syncGitHubRelease verifies existing asset digests, uploads only missing as
   }
 });
 
-test("release-dry-run CLI rejects --sync-github-release combined with --dry-run before any GitHub call (a3.2)", async () => {
+test("release-dry-run CLI rejects every conflicting mode combination and bad argument with exit 2 before any external call (a4.1, a4.2)", async () => {
   const { spawnSync } = await import("node:child_process");
-  const res = spawnSync(
-    process.execPath,
-    ["scripts/ci/release-dry-run.mjs", "--sync-github-release", "--dry-run", "--tag", "v5.0.0"],
-    { encoding: "utf8" },
-  );
-  assert.notEqual(res.status, 0, "Expected non-zero exit for conflicting --sync-github-release and --dry-run");
-  assert.match(res.stderr, /Cannot combine --sync-github-release with --dry-run/);
+  const { chmodSync, existsSync, mkdirSync } = await import("node:fs");
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-cli-flags-"));
+  const binDir = path.join(tmpDir, "bin");
+  const logFile = path.join(tmpDir, "external-calls.log");
+  try {
+    mkdirSync(binDir, { recursive: true });
+    for (const cmd of ["gh", "npm", "git", "tar"]) {
+      const shim = path.join(binDir, cmd);
+      writeFileSync(shim, `#!/bin/sh\necho "${cmd} $*" >> "${logFile}"\nexit 99\n`);
+      chmodSync(shim, 0o755);
+    }
+    const env = { ...process.env, PATH: `${binDir}:${process.env.PATH || ""}` };
+    const cases = [
+      {
+        label: "--sync-github-release + --dry-run",
+        args: ["--sync-github-release", "--dry-run", "--tag", "v5.0.0"],
+        pattern: /Conflicting mode flags cannot be combined: --dry-run, --sync-github-release/,
+      },
+      {
+        label: "--check-npm-state + --dry-run",
+        args: ["--check-npm-state", "--dry-run"],
+        pattern: /Conflicting mode flags cannot be combined: --dry-run, --check-npm-state/,
+      },
+      {
+        label: "--check-npm-state + --sync-github-release",
+        args: ["--check-npm-state", "--sync-github-release", "--tag", "v5.0.0"],
+        pattern: /Conflicting mode flags cannot be combined: --check-npm-state, --sync-github-release/,
+      },
+      {
+        label: "--check-npm-state + --sync-github-release + --dry-run",
+        args: ["--check-npm-state", "--sync-github-release", "--dry-run", "--tag", "v5.0.0"],
+        pattern: /Conflicting mode flags cannot be combined: --dry-run, --check-npm-state, --sync-github-release/,
+      },
+      {
+        label: "--dir without value",
+        args: ["--dir"],
+        pattern: /--dir requires a directory path/,
+      },
+      {
+        label: "--tag without value",
+        args: ["--tag", "--dry-run"],
+        pattern: /--tag requires a tag name/,
+      },
+      {
+        label: "unknown flag",
+        args: ["--unknown-flag"],
+        pattern: /Unknown argument: --unknown-flag/,
+      },
+    ];
+    for (const { label, args, pattern } of cases) {
+      const res = spawnSync(
+        process.execPath,
+        ["scripts/ci/release-dry-run.mjs", ...args],
+        { encoding: "utf8", env },
+      );
+      assert.equal(res.status, 2, `${label}: expected exact exit code 2, got ${res.status} (stderr=${res.stderr})`);
+      assert.match(res.stderr, pattern, `${label}: unexpected stderr`);
+      assert.equal(existsSync(logFile), false, `${label}: external command was invoked before flag validation`);
+    }
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
