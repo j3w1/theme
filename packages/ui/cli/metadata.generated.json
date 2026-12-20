@@ -126,6 +126,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3NumberField",
+      "id": "j3numberfield",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Page",
       "id": "j3page",
       "import": "@j3w1/ui"
@@ -176,8 +181,18 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3SearchField",
+      "id": "j3searchfield",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Segmented",
       "id": "j3segmented",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Select",
+      "id": "j3select",
       "import": "@j3w1/ui"
     },
     {
@@ -285,7 +300,7 @@
     {
       "tag": "select",
       "type": null,
-      "kit": null
+      "kit": "J3Select"
     },
     {
       "tag": "textarea",
@@ -1373,6 +1388,16 @@
     "j3-money-sym",
     "j3-money-val",
     "j3-money-val--masked",
+    "j3-number-field",
+    "j3-number-field-addon",
+    "j3-number-field-box",
+    "j3-number-field-box--disabled",
+    "j3-number-field-box--invalid",
+    "j3-number-field-error",
+    "j3-number-field-glyph",
+    "j3-number-field-input",
+    "j3-number-field-label",
+    "j3-number-field-step",
     "j3-page",
     "j3-page-footer",
     "j3-page-header",
@@ -1447,6 +1472,11 @@
     "j3-scroll-area-thumb",
     "j3-scroll-area-viewport",
     "j3-scroll-overlay",
+    "j3-search-field",
+    "j3-search-field-count",
+    "j3-search-field-glyph",
+    "j3-search-field-hidden",
+    "j3-search-field-label",
     "j3-segmented",
     "j3-segmented--ready",
     "j3-segmented--thumb",
@@ -1456,6 +1486,24 @@
     "j3-segmented-rail",
     "j3-segmented-text",
     "j3-segmented-thumb",
+    "j3-select",
+    "j3-select-content",
+    "j3-select-divider",
+    "j3-select-end",
+    "j3-select-error",
+    "j3-select-filter",
+    "j3-select-icon",
+    "j3-select-keys",
+    "j3-select-label",
+    "j3-select-option",
+    "j3-select-placeholder",
+    "j3-select-popup",
+    "j3-select-search",
+    "j3-select-text",
+    "j3-select-tick",
+    "j3-select-trigger",
+    "j3-select-trigger--ghost",
+    "j3-select-value",
     "j3-selectable",
     "j3-skeleton",
     "j3-skeleton--avatar",

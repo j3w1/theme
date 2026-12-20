@@ -30,6 +30,12 @@ test("published Vue examples type-check against UI source and reject invalid pro
   for (const [index, [, source]] of examples.entries()) {
     await writeFile(join(root, `Example${index}.vue`), source);
   }
+  await writeFile(join(root, "SelectKeys.vue"), [
+    '<script setup lang="ts">',
+    'import { J3Select } from "@j3w1/ui";',
+    '</script>',
+    `<template><J3Select model-value="Lin" :options="['Lin', { label: 'Chen', disabled: true }]" /></template>`,
+  ].join("\n"));
   const valid = check();
   assert.equal(valid.status, 0, valid.stdout + valid.stderr);
   await writeFile(join(root, "Invalid.vue"), [
@@ -50,9 +56,18 @@ test("published Vue examples type-check against UI source and reject invalid pro
     '</script>',
     '<template><J3Cluster justify="between" /></template>',
   ].join("\n"));
+  await writeFile(join(root, "InvalidSelect.vue"), [
+    '<script setup lang="ts">',
+    'import { ref } from "vue";',
+    'import { J3Select } from "@j3w1/ui";',
+    'const supplier = ref(1);',
+    '</script>',
+    `<template><J3Select v-model="supplier" :options="[{ label: 'Chen' }]" /></template>`,
+  ].join("\n"));
   const invalid = check();
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stdout, /InvalidLayout\.vue.*TS2322.*between/);
   assert.match(invalid.stdout, /UnknownMarker\.vue.*TS2353.*dataJ3Unknown/);
   assert.match(invalid.stdout, /Invalid\.vue.*TS2322.*unknown/);
+  assert.match(invalid.stdout, /InvalidSelect\.vue.*TS2322.*label/);
 });
