@@ -53,7 +53,7 @@ test("CLI metadata is derived from generated components.json, approved tokens, c
   assert.ok(meta.palette.hex.includes("#000000"));
   assert.equal(meta.palette.hex.includes("#d6a24b"), false, "proposed amber.600 must be excluded");
   assert.equal(meta.nativeControls.find((r) => r.tag === "fieldset")?.kit, "J3Fieldset");
-  assert.equal(meta.nativeControls.find((r) => r.tag === "select")?.kit, null);
+  assert.equal(meta.nativeControls.find((r) => r.tag === "select")?.kit, "J3Select");
   assert.ok(meta.coreClasses.includes("j3-button"));
   assert.ok(meta.durations.tokens.includes("--motion-fast"));
   // a1.2: duration aliases resolved from typed time values; colour tokens like --time-rule excluded.
@@ -180,7 +180,7 @@ test("j3w1-ui check catches native controls, off-palette/named/custom-prop colou
   assert.ok(find("src/BadView.vue", 5, "native-control")?.message.includes("J3Checkbox"));
   assert.ok(find("src/BadView.vue", 6, "native-control")?.message.includes("J3Fieldset"));
   const sel = find("src/BadView.vue", 7, "native-control");
-  assert.ok(sel && !sel.message.includes("J3Select"));
+  assert.ok(sel && sel.message.includes("J3Select"));
   assert.ok(find("src/BadView.vue", 8, "palette-color"));
   assert.ok(find("src/BadView.vue", 9, "native-control"));
   assert.ok(find("src/BadView.vue", 14, "core-style-copy"));
