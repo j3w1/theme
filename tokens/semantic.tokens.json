@@ -2647,6 +2647,30 @@
           }
         }
       },
+      "data-rule": {
+        "$value": "{color.primitive.ramp.wine-300}",
+        "$description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-073"
+            }
+          }
+        }
+      },
+      "toggle-rest": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role toggle-rest aliasing ramp step wine-100 (#0d0707): resting fill of an unchosen toggle chip (J3TimePicker circular day chips first); its own role, separate from color.v5.hover and color.v5.strip at the same hex; label color.v5.text 8.72:1 on it passes (D-074).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-074"
+            }
+          }
+        }
+      },
       "tool-frame": {
         "$value": {
           "colorSpace": "srgb",

@@ -44,6 +44,10 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3ToggleButton](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3togglebutton.md)
 - [J3ButtonGroup](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3buttongroup.md)
 - [J3Select](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3select.md)
+- [J3TimePicker](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3timepicker.md)
+- [J3Range](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3range.md)
+- [J3RangeSlider](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3rangeslider.md)
+- [J3Multiselect](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3multiselect.md)
 - [J3VirtualList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3virtuallist.md)
 - [J3Status](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3status.md)
 - [J3Thumbnail](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3thumbnail.md)
@@ -75,6 +79,10 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Terminal](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3terminal.md)
 - [J3CodeEditor](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3codeeditor.md)
 - [J3EditorSearch](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3editorsearch.md)
+- [J3LogViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3logviewer.md)
+- [J3JsonViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3jsonviewer.md)
+- [J3Diagnostics](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3diagnostics.md)
+- [J3ExampleFrame](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3exampleframe.md)
 
 ## Data
 

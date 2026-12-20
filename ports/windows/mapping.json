@@ -2781,6 +2781,8 @@
     "color.v5.diff-word-add": "color.v5.diff-word-add: Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.diff-word-remove": "color.v5.diff-word-remove: Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.terminal-text": "color.v5.terminal-text: Outside Windows visual adapter scope; preserve host semantics.",
+    "color.v5.data-rule": "color.v5.data-rule: Outside Windows visual adapter scope; preserve host semantics.",
+    "color.v5.toggle-rest": "color.v5.toggle-rest: Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.tool-frame": "color.v5.tool-frame: Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.sky": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.sky-line": "Outside Windows visual adapter scope; preserve host semantics.",

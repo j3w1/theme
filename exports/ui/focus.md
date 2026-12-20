@@ -46,6 +46,11 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ToggleButton | The standalone toggle | 1 px solid v5 focus red, 1 px outside its edge |
 | J3ButtonGroup | Each enabled button, including a busy button or toggle | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Select | The listbox trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3TimePicker | The time trigger button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Range | The slider handle (whose border clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3RangeSlider | The lower handle (whose border clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3RangeSlider | The upper handle (whose border clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Multiselect | The multiple selection trigger | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
@@ -105,3 +110,11 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3EditorSearch | The Replace button | J3Button's ring |
 | J3EditorSearch | The Replace all button | J3Button's ring |
 | J3EditorSearch | The Replace disclosure toggle | 1 px solid v5 focus red, 1 px inside its edge |
+| J3LogViewer | The filter search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3LogViewer | The Follow tail switch | 1 px solid v5 focus red, 2 px outside its edge |
+| J3LogViewer | The log window viewport, when the list scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3JsonViewer | The active tree row (roving tabindex 0) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3JsonViewer | The Copy button (when copyable) | J3Button's ring |
+| J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3ExampleFrame | The Show code / Hide code toggle button | J3Button's ring |
+| J3ExampleFrame | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |

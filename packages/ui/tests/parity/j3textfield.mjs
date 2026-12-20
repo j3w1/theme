@@ -1,14 +1,10 @@
 // J3TextField against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory row 8 draws Default, Hover (border only), Focus, Read-only, Invalid, Busy (inline ring) and Disabled (38%)
-// in the page's States card. Ruling A15: rules scoped to docs-page containers never define the component, and no such
-// rule reaches the text field's parts, so the Default specimen is compared in place with real input on both sides; the
-// held copies (.hold-hover, .hold-focus) are not compared. This description covers what the tool can drive today
-// (rest and hover). It cannot yet express, and text-field.spec.mjs measures against v1.38 instead (Dec 19, run c106):
-// - Read-only, Invalid, Busy and Disabled: every state gets the same kit props;
-// - Focus: the tool focuses the state's root, which for a field is not focusable, and parts are shared by all states;
-// - the width: the v1.38 specimen stretches to its .state-render cell (234, 227.33, 358 or 362 px) and the fixture
-//   holder sizes the kit to its content.
-const specimen = "#states .state-unit:nth-child(1) > .state-render > .field";
+// in the page's States card. Ruling A15: rules scoped to docs-page containers never define the component; A73.3 gives
+// the kit holder each .state-render cell's content width (kit.width: "container"). Held copies (.hold-hover,
+// .hold-focus) are never compared: Hover and Focus are driven by real pointer and keyboard input on the Default
+// specimen, and Disabled hover checks A18 B2 under a real pointer.
+const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .field`;
 const kit = '[data-j3-cmp="J3TextField"]:has(#parity-textfield)';
 
 export default {
@@ -18,14 +14,19 @@ export default {
   kit: {
     fixture: "/tests/browser/parity.ts",
     component: "J3TextField",
-    props: { id: "parity-textfield" },
-    // The label and value of the v1.38 specimen.
-    copy: { label: { part: "label", text: true }, modelValue: { part: "control", attribute: "value" } },
+    props: { id: "parity-textfield", label: "Repository", modelValue: "theme" },
+    width: "container",
   },
   parts: { root: ":scope", label: ":scope > label", box: ":scope > div", control: ":scope > div > input" },
   states: {
-    rest: { inventory: "Default", drive: "rest", v138: specimen, kit },
-    hover: { inventory: "Hover (border only)", drive: "hover", v138: specimen, kit },
+    rest: { inventory: "Default", drive: "rest", v138: unit(1), kit },
+    hover: { inventory: "Hover (border only)", drive: "hover", v138: unit(1), kit },
+    focus: { inventory: "Focus", drive: "focus", target: "control", v138: unit(1), kit },
+    readonly: { inventory: "Read-only", drive: "rest", v138: unit(4), kit, props: { readonly: true } },
+    invalid: { inventory: "Invalid", drive: "rest", v138: unit(5), kit, props: { error: "Lowercase letters only." } },
+    busy: { inventory: "Busy (inline ring)", drive: "rest", v138: unit(6), kit, props: { loading: true } },
+    disabled: { inventory: "Disabled (38%)", drive: "rest", v138: unit(7), kit, props: { disabled: true } },
+    "disabled-hover": { inventory: "Disabled (38%)", drive: "hover", v138: unit(7), kit, props: { disabled: true } },
   },
   // Each expected difference names its ruling and pins exactly what it rules on (docs/ci.md#v138-parity-tool); an
   // entry that matches nothing fails the run.
