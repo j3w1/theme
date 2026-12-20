@@ -349,6 +349,31 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `focus` | — | `void` |
 
+## J3Wizard
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `steps` | `readonly J3WizardStep[]` | Yes | — |
+| `modelValue` | `number` | No | `0` |
+| `disabled` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `backLabel` | `string` | No | `"Back"` |
+| `nextLabel` | `string` | No | `"Next"` |
+| `finishLabel` | `string` | No | `"Finish"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | `scope: { index: number; step: J3WizardStep \| undefined }` |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `index: number` |
+| `finish` | — |
+
 ## J3RadioGroup
 
 Import from `@j3w1/ui`.

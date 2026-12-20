@@ -8,6 +8,7 @@ import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
 import { J3Textarea, J3TextField } from "../../src/index";
 import { J3NumberField, J3SearchField } from "../../src/index";
+import { J3Wizard } from "../../src/index";
 import { J3RadioGroup, J3Segmented } from "../../src/index";
 import { J3FileInput } from "../../src/index";
 import { J3CopyButton } from "../../src/index";
@@ -79,6 +80,7 @@ createApp(() => [
   // The number field's steppers sit outside the tab order; the search field's bound query keeps its clear × after a press.
   box("J3NumberField", h(J3NumberField, { label: "Workers", modelValue: 5, min: 0, max: 10 })),
   box("J3SearchField", h(J3SearchField, { label: "Search tokens", modelValue: "red", "onUpdate:modelValue": () => undefined })),
+  box("J3Wizard", h(J3Wizard, { steps: ["Prepare", "Verify", "Send"], modelValue: 1 })),
   // Each group is one tab stop: the chosen option; the disabled option and the others are skipped.
   box("J3RadioGroup", h(J3RadioGroup, { legend: "Sort order", modelValue: "Oldest first", items: ["Newest first", "Oldest first", { label: "Manual order (locked)", disabled: true }] })),
   box("J3Segmented", h(J3Segmented, { label: "View", modelValue: "New", items: ["All", "New", { label: "Changed", disabled: true }] })),

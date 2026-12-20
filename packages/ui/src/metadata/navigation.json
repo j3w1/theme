@@ -16,6 +16,7 @@
   { "id": "j3textarea", "group": "Forms > Text entry", "route": "/components/j3textarea/" },
   { "id": "j3numberfield", "group": "Forms > Text entry", "route": "/components/j3numberfield/" },
   { "id": "j3searchfield", "group": "Forms > Text entry", "route": "/components/j3searchfield/" },
+  { "id": "j3wizard", "group": "Forms > Form structure", "route": "/components/j3wizard/" },
   { "id": "j3radiogroup", "group": "Forms > Choices", "route": "/components/j3radiogroup/" },
   { "id": "j3segmented", "group": "Forms > Choices", "route": "/components/j3segmented/" },
   { "id": "j3fileinput", "group": "Forms > Pickers and ranges", "route": "/components/j3fileinput/" },
