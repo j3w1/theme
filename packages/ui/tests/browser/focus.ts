@@ -16,6 +16,7 @@ import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../
 import { J3CurrencyCoin, J3Money } from "../../src/index";
 import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
+import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3DiffView, J3Terminal } from "../../src/index";
@@ -78,6 +79,7 @@ createApp(() => [
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
   // C5 components (C5 coordinator).
+  box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
   // C6 components (C5/C6 coordinator).
   box("J3DiffView", h(J3DiffView, {
