@@ -91,8 +91,7 @@ const RETAINED_TOP_LEVEL_STYLES = new Set([
   "site/src/styles/tokens.generated.css",
 ]);
 
-const LEGACY_STYLE_IMPORT_RE =
-  /(?:(?:from\s+|import\s*\(\s*|import\s+|require\s*\(\s*|@import\s+(?:url\s*\(\s*)?)[`'"]?|(?:href|src)\s*=\s*[`'"])[^`'"\n)]*src\/styles\//;
+const LEGACY_STYLE_REF_RE = /src[\\/]styles[\\/]/i;
 
 const BINARY_ASSET_RE = /\.(?:png|jpe?g|webp|gif|ico|woff2?|ttf|otf|eot|pdf|tgz)$/i;
 const isVitePressTextSource = (file) =>
@@ -128,26 +127,30 @@ test("VitePress site never imports from site/src/styles and retired 4.x Astro le
     const text = await readText(file);
     assert.doesNotMatch(
       text,
-      LEGACY_STYLE_IMPORT_RE,
-      `${file} must not import from legacy site/src/styles/`,
+      LEGACY_STYLE_REF_RE,
+      `${file} must not reference legacy site/src/styles/`,
     );
   }
 
-  // Self-check that the guard catches CSS @import (quoted and unquoted url()), Vue <style src>,
-  // <link href>, static/dynamic ES imports (including template literals), require(), and every
-  // Vite-supported text source extension (.css, .sass, .styl, .vue, .cts).
+  // Self-check that the guard catches every CSS/Sass/Stylus/Vue/HTML/JS/TS import or path form
+  // (with or without whitespace, case-insensitive, quoted or unquoted) and every Vite-supported
+  // text source extension (.css, .sass, .styl, .vue, .cts).
   for (const sample of [
     '@import "../src/styles/themed-controls.css";',
+    '@import"../src/styles/themed-controls.css";',
     '@import url("../src/styles/tokens.generated.css");',
     "@import url(../src/styles/themed-controls.css);",
+    "@IMPORT url(../src/styles/themed-controls.css);",
+    '@use "../src/styles/themed-controls.css";',
     '<style src="../../src/styles/themed-controls.css"></style>',
     'import "../src/styles/base.css";',
+    'import"../src/styles/themed-controls.css";',
     'import { x } from "../../src/styles/site.css";',
     'const s = await import(`../src/styles/base.css`);',
     'require("../src/styles/site.css");',
     '<link rel="stylesheet" href="../src/styles/chrome.css">',
   ]) {
-    assert.match(sample, LEGACY_STYLE_IMPORT_RE, `Guard must match ${sample}`);
+    assert.match(sample, LEGACY_STYLE_REF_RE, `Guard must match ${sample}`);
   }
   for (const samplePath of [
     "site/pages/local.css",
