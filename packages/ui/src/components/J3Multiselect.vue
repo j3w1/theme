@@ -13,7 +13,7 @@ import J3Icon from "./J3Icon.vue";
 import J3Popover from "./J3Popover.vue";
 
 defineOptions({ inheritAttrs: false });
-const props = withDefaults(defineProps<J3MultiselectProps<T>>(), { ...selectDefaults, modelValue: () => [] });
+const props = withDefaults(defineProps<J3MultiselectProps<T>>(), selectDefaults);
 const emit = defineEmits<J3MultiselectEvents<T>>();
 defineSlots<J3MultiselectSlots>();
 const wiring = useFieldControl(props, "J3Multiselect");
@@ -21,7 +21,8 @@ const attrs = useControlAttrs();
 const fieldset = useFieldsetDisabled();
 const disabled = computed(() => wiring.value.disabled || fieldset.value);
 const selectable = useSelectable("chrome", () => props.selectable);
-const selected = computed(() => new Set<J3SelectValue>(props.modelValue.map(value => toRaw(value))));
+const model = computed(() => props.modelValue ?? []);
+const selected = computed(() => new Set<J3SelectValue>(model.value.map(value => toRaw(value))));
 const chooser = useChooser(props, () => disabled.value, value => selected.value.has(value), value => emit("update:open", value));
 const { open, setOpen, options, chosen, rowKey, triggerKey, leave } = chooser;
 const choices = computed(() => options.value.filter(row => !row.divider && chosen(row)));
@@ -35,11 +36,11 @@ const trigger = useTemplateRef<HTMLButtonElement>("trigger");
 type Row = typeof options.value[number];
 
 function without(row: Row) {
-  return props.modelValue.filter(value => toRaw(value) !== toRaw(row.value));
+  return model.value.filter(value => toRaw(value) !== toRaw(row.value));
 }
 function pick(row: Row) {
   if (disabled.value || row.disabled || row.divider) return;
-  emit("update:modelValue", chosen(row) ? without(row) : [...props.modelValue, row.value as T]);
+  emit("update:modelValue", chosen(row) ? without(row) : [...model.value, row.value as T]);
   emit("select", row.item);
 }
 function remove(row: Row) {
@@ -48,7 +49,7 @@ function remove(row: Row) {
   void nextTick(() => trigger.value?.focus({ preventScroll: true }));
 }
 function clear() {
-  if (disabled.value || !props.modelValue.length) return;
+  if (disabled.value || !model.value.length) return;
   emit("update:modelValue", []);
   chooser.filter.value?.focus({ preventScroll: true });
 }
@@ -97,7 +98,7 @@ function clear() {
       </template>
       <ChooserPanel
         :chooser="chooser" :wiring="wiring" :list-id="listId" :label="label" :label-id="labelId"
-        :selectable="selectable" :pick="pick" multiple :can-clear="!!modelValue.length" :clear="clear"
+        :selectable="selectable" :pick="pick" multiple :can-clear="!!model.length" :clear="clear"
       >
         <template v-if="$slots.option" #option="scope"><slot name="option" v-bind="scope" /></template>
       </ChooserPanel>
