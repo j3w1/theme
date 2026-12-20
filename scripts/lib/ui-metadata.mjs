@@ -31,6 +31,8 @@ import { selectMetadata } from "../../packages/ui/src/metadata/select.ts";
 import { timePickerMetadata } from "../../packages/ui/src/metadata/time-picker.ts";
 import { rangeMetadata, rangeSliderMetadata } from "../../packages/ui/src/metadata/range.ts";
 import { multiselectMetadata } from "../../packages/ui/src/metadata/multiselect.ts";
+import { tagInputMetadata } from "../../packages/ui/src/metadata/tag-input.ts";
+import { inlineEditMetadata } from "../../packages/ui/src/metadata/inline-edit.ts";
 // C2 components: metadata imports (C2 coordinator).
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
 import { skipLinkMetadata } from "../../packages/ui/src/metadata/skip-link.ts";
@@ -50,6 +52,9 @@ import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { codeMetadata } from "../../packages/ui/src/metadata/code.ts";
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
+import { logViewerMetadata } from "../../packages/ui/src/metadata/log-viewer.ts";
+import { jsonViewerMetadata } from "../../packages/ui/src/metadata/json-viewer.ts";
+import { diagnosticsMetadata } from "../../packages/ui/src/metadata/diagnostics.ts";
 import { exampleFrameMetadata } from "../../packages/ui/src/metadata/example-frame.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 import { buildPagesExport, getComponentPageText, loadPageText, renderComponentTwinText } from "./ui-page-text.mjs";
@@ -228,6 +233,16 @@ const records = [
     keyboard: "Tab reaches the trigger and the remove buttons. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. Enter and Space toggle the focused row and leave the list open. Without search, type-ahead moves focus by prefix. Repeat an initial to cycle through matches. With search, other printable keys move to the filter and edit it. In the filter, Down focuses the first enabled match and Enter toggles it. Escape returns focus to the trigger.",
     accessibility: "Use label or a J3Field. Bind v-model to an array of keys. Each option is a string, number or object with a unique value, id or key and a label, title or name. Text is the fallback key. The trigger announces the selected count and exposes aria-expanded and aria-controls. The listbox has aria-multiselectable and each option exposes aria-selected and a 16 px checkbox. Only divider entries separate groups. A toggle emits the new array before select emits the original option. Each J3Chip removes one value. Clear removes all values, including hidden matches. Neither action emits select. Set searchable for a filter and Clear. On phones the bottom sheet adds search for five or more options. Rows remain 24 px tall. Hover brightens the field border and leaves the fill unchanged. Disabled controls fade to 38%. Bind v-model:open for a controlled list. A trigger slot receives open and toggle and supplies its own accessible name and state. The option slot receives option, selected, query and highlight.",
   },
+  {
+    name: "J3TagInput", ...tagInputMetadata,
+    keyboard: "Tab moves through each removable tag's Remove button and then to the typing input; disabled and read-only fields hide remove buttons, and a disabled input is skipped. Enter or comma adds the trimmed draft (or the highlighted suggestion) when unique, clearing the draft. Backspace on an empty draft removes the last tag. When suggestions are provided, Arrow Down and Arrow Up open and cycle the listbox while keeping focus in the input, Enter picks the highlighted suggestion, and Escape closes the popup without clearing the draft. Composition events are ignored.",
+    accessibility: "Inside a J3Field the field's label names the input through its for and id, its help or error line describes it, and its invalid, required and disabled states reach the control while J3TagInput drops its own label. Alone, label names it; without a label, aria-label or aria-labelledby, development builds warn. Each tag renders as a J3Chip whose remove button is named Remove followed by the tag text and draws its 1 px solid v5 focus ring at 0 px offset on keyboard focus. When suggestions are supplied, the input acts as a combobox with aria-autocomplete list, aria-expanded, aria-controls and aria-activedescendant pointing to the active option in the attached Tag suggestions listbox. The box follows v1.38's field look: a 1 px v5 edge frame on v5 canvas with 2 by 6 px padding, 4 px row gap and 8 px column gap, turning v5 active red on focus or invalid with no outline; disabled dims the box to 38% with cursor not-allowed and hides remove buttons; read-only mutes input text and prevents edits. Errors appear under the box in v5 danger with role alert. Selection defaults to on for content.",
+  },
+  {
+    name: "J3InlineEdit", ...inlineEditMetadata,
+    keyboard: "In read mode, Tab reaches the edit trigger button and Enter or Space opens edit mode, focusing the input. In edit mode, Tab moves from the input to Save and Cancel; blurring the input keeps edit mode open so Save and Cancel stay reachable. Enter commits a valid change and returns focus to the trigger; Escape discards the draft, emits cancel and returns focus to the trigger. Invalid drafts (empty when required, or exceeding maxLength) stay in edit mode on Enter and disable Save. Composition events are ignored.",
+    accessibility: "Inside a J3Field the control takes the field's id, description, invalid, required and disabled state in both read and edit modes and drops its own edit-mode label. Alone, label names the edit input; optional origin renders a J3Chip wrapped in a J3Tooltip showing the full origin text. Read mode renders a 24 px tertiary J3Button with an edit icon (subtle v5 line border on hover, 38% fade when disabled or read-only). Edit mode composes J3TextField with primary Save and secondary Cancel J3Buttons on a 24 px grid row with 8 px gaps, wrapping Save and Cancel below the input below 380 px. Bind v-model:editing to control edit mode externally. Selection defaults to on for content.",
+  },
   // C2 components (C2 coordinator).
   {
     name: "J3Text", ...textMetadata,
@@ -361,6 +376,21 @@ const records = [
     name: "J3Terminal", ...terminalMetadata,
     keyboard: "Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.",
     accessibility: "Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default \"Terminal\"). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3LogViewer", ...logViewerMetadata,
+    keyboard: "Tab moves from the filter J3SearchField (and its clear × while a query is present) to the Follow tail J3Switch, then to the virtualized J3VirtualList viewport when rows overflow height (default 240 px). Inside the viewport, arrow keys, Page Up, Page Down, Home, End and Space scroll natively.",
+    accessibility: "Combines a J3SearchField filter bar and a Follow tail J3Switch above a virtualized J3VirtualList window named \"Log\" on v5 canvas in a 1 px v5 line frame. Each 26 px tabular-nums line renders its 1-based index in v5 muted, its 5 ch bold severity badge (WARN, ERR, OK, INFO) in approved v5 semantic roles, and message text with J3Match highlighting (or custom #line slot content). Turning Follow tail off or scrolling upward pauses tailing and preserves the current reading position without snapping back. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3JsonViewer", ...jsonViewerMetadata,
+    keyboard: "Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus the visible Copy $ or Copy path button when copyable is true). ArrowDown and ArrowUp move between visible tree rows; Home and End jump to the first and last rows; ArrowRight expands a collapsed branch or moves to its first child; ArrowLeft collapses an expanded branch or moves to its parent; Enter and Space select the row and toggle branches.",
+    accessibility: "Exposes role tree named by label (default \"JSON\") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as \"[Circular]\". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Diagnostics", ...diagnosticsMetadata,
+    keyboard: "Each diagnostic row is a native button inside a role listitem wrapper in document order. Tab moves between rows and Enter or Space emits select with the row's diagnostic item. A clean list (0 problems) adds no tab stop.",
+    accessibility: "Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each listitem wraps a native button (preserving button role and severity in its accessible name) using a 16 px / 1fr / bounded location grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a wrapping tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and \"0 problems\". Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3ExampleFrame", ...exampleFrameMetadata,

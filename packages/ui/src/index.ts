@@ -43,6 +43,8 @@ import J3TimePicker, {
 import J3Range, { type J3RangeProps } from "./components/J3Range.vue";
 import J3RangeSlider, { type J3RangeSliderProps } from "./components/J3RangeSlider.vue";
 import Multiselect from "./components/J3Multiselect.vue";
+import J3TagInput, { type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps } from "./components/J3TagInput.vue";
+import J3InlineEdit, { type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps } from "./components/J3InlineEdit.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -75,6 +77,9 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3Code from "./components/J3Code.vue";
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
+import J3LogViewer from "./components/J3LogViewer.vue";
+import J3JsonViewer from "./components/J3JsonViewer.vue";
+import J3Diagnostics from "./components/J3Diagnostics.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -110,6 +115,8 @@ export { J3RangeSlider, type J3RangeSliderProps };
 export type { J3RangeTuple } from "./metadata/range";
 export const J3Multiselect = Multiselect as typeof Multiselect & Pick<import("vue").ComponentOptions, "props" | "emits">;
 export type { J3MultiselectEvents, J3MultiselectProps, J3MultiselectSlots } from "./metadata/multiselect";
+export { J3TagInput, type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps };
+export { J3InlineEdit, type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -191,6 +198,31 @@ export type {
   J3TerminalSlots,
   J3TerminalTone,
 } from "./components/J3Terminal.vue";
+export { J3LogViewer };
+export type {
+  J3LogLevel,
+  J3LogViewerEvents,
+  J3LogViewerItem,
+  J3LogViewerItemObject,
+  J3LogViewerProps,
+  J3LogViewerSlots,
+} from "./components/J3LogViewer.vue";
+export { J3JsonViewer };
+export type {
+  J3JsonLiteralKind,
+  J3JsonSelectPayload,
+  J3JsonTreeRow,
+  J3JsonViewerEvents,
+  J3JsonViewerProps,
+} from "./components/J3JsonViewer.vue";
+export { J3Diagnostics };
+export type {
+  J3DiagnosticItem,
+  J3DiagnosticsEvents,
+  J3DiagnosticsProps,
+  J3DiagnosticsSlots,
+  J3DiagnosticState,
+} from "./components/J3Diagnostics.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -248,6 +280,8 @@ export const components: {
   readonly J3Range: typeof J3Range;
   readonly J3RangeSlider: typeof J3RangeSlider;
   readonly J3Multiselect: typeof J3Multiselect;
+  readonly J3TagInput: typeof J3TagInput;
+  readonly J3InlineEdit: typeof J3InlineEdit;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -278,6 +312,9 @@ export const components: {
   readonly J3Code: typeof J3Code;
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
+  readonly J3LogViewer: typeof J3LogViewer;
+  readonly J3JsonViewer: typeof J3JsonViewer;
+  readonly J3Diagnostics: typeof J3Diagnostics;
 } = {
   J3Button,
   J3Cluster,
@@ -314,6 +351,8 @@ export const components: {
   J3Range,
   J3RangeSlider,
   J3Multiselect,
+  J3TagInput,
+  J3InlineEdit,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -344,6 +383,9 @@ export const components: {
   J3Code,
   J3DiffView,
   J3Terminal,
+  J3LogViewer,
+  J3JsonViewer,
+  J3Diagnostics,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -405,6 +447,8 @@ declare module "vue" {
     J3Range: typeof J3Range;
     J3RangeSlider: typeof J3RangeSlider;
     J3Multiselect: typeof J3Multiselect;
+    J3TagInput: typeof J3TagInput;
+    J3InlineEdit: typeof J3InlineEdit;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
@@ -435,5 +479,8 @@ declare module "vue" {
     J3Code: typeof J3Code;
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;
+    J3LogViewer: typeof J3LogViewer;
+    J3JsonViewer: typeof J3JsonViewer;
+    J3Diagnostics: typeof J3Diagnostics;
   }
 }

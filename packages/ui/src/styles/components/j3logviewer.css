@@ -1,0 +1,119 @@
+/* J3LogViewer (C6 row 16): filter bar with J3SearchField and Follow-tail J3Switch above a virtualized
+   J3VirtualList window on v5 canvas in a 1 px v5 line frame, with 26 px tabular-nums terminal-style lines
+   (D-061 rem products) and severity badges in v5 green, gold, danger, sky and muted. */
+@layer j3.base {
+  :where(.j3-log-viewer[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-log-viewer[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-log-viewer[data-j3-selectable="all"]) { user-select: all; }
+}
+
+@layer j3.components {
+  .j3-log-viewer {
+    display: grid;
+    align-content: start;
+    align-items: start;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    gap: normal;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+
+  .j3-log-viewer > .j3-log-viewer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    gap: var(--v5-size-gap);
+    border: 0;
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-caption);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+
+  .j3-log-viewer > .j3-log-viewer-window {
+    min-width: 0;
+    border: 0;
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-log-viewer > .j3-log-viewer-window .j3-scroll-area-viewport {
+    padding: 0 var(--v5-size-gutter) 0 var(--v5-size-space-8);
+  }
+
+  .j3-log-viewer > .j3-log-viewer-window .j3-virtual-list-row {
+    display: block;
+    padding-inline: var(--v5-size-space-8) 0;
+  }
+
+  .j3-log-viewer > .j3-log-viewer-window .j3-virtual-list-rows--zebra > .j3-virtual-list-row--even {
+    background-color: transparent;
+  }
+
+  .j3-log-viewer > .j3-log-viewer-window .j3-virtual-list-rows--lined > .j3-virtual-list-row:not(.j3-virtual-list-row--last) {
+    border-block-end: 0;
+  }
+
+  .j3-log-viewer .j3-log-viewer-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--v5-size-gap);
+    width: 100%;
+    min-width: 0;
+    height: 26px;
+    color: var(--color-v5-terminal-text);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.538462rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .j3-log-viewer .j3-log-viewer-index {
+    flex: none;
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-log-viewer .j3-log-viewer-level {
+    flex: none;
+    min-width: 5ch;
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+  }
+
+  .j3-log-viewer .j3-log-viewer-level--ok { color: var(--color-v5-green); }
+  .j3-log-viewer .j3-log-viewer-level--warning { color: var(--color-v5-gold); }
+  .j3-log-viewer .j3-log-viewer-level--error { color: var(--color-v5-danger); }
+  .j3-log-viewer .j3-log-viewer-level--info { color: var(--color-v5-sky); }
+  .j3-log-viewer .j3-log-viewer-level--muted { color: var(--color-v5-muted); }
+
+  .j3-log-viewer .j3-log-viewer-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

@@ -76,6 +76,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Diagnostics",
+      "id": "j3diagnostics",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3DiffView",
       "id": "j3diffview",
       "import": "@j3w1/ui"
@@ -121,6 +126,16 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3InlineEdit",
+      "id": "j3inlineedit",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3JsonViewer",
+      "id": "j3jsonviewer",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Kbd",
       "id": "j3kbd",
       "import": "@j3w1/ui"
@@ -128,6 +143,11 @@
     {
       "name": "J3LoadingIndicator",
       "id": "j3loadingindicator",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3LogViewer",
+      "id": "j3logviewer",
       "import": "@j3w1/ui"
     },
     {
@@ -258,6 +278,11 @@
     {
       "name": "J3Tabs",
       "id": "j3tabs",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3TagInput",
+      "id": "j3taginput",
       "import": "@j3w1/ui"
     },
     {
@@ -1370,6 +1395,20 @@
     "j3-day-chip",
     "j3-day-chip--readonly",
     "j3-day-chips",
+    "j3-diagnostics",
+    "j3-diagnostics-clean",
+    "j3-diagnostics-file",
+    "j3-diagnostics-glyph",
+    "j3-diagnostics-glyph--ok",
+    "j3-diagnostics-header",
+    "j3-diagnostics-item",
+    "j3-diagnostics-msg",
+    "j3-diagnostics-row",
+    "j3-diagnostics-row--error",
+    "j3-diagnostics-row--warning",
+    "j3-diagnostics-rows",
+    "j3-diagnostics-sr",
+    "j3-diagnostics-summary",
     "j3-diff-line",
     "j3-diff-line--add",
     "j3-diff-line--change",
@@ -1460,6 +1499,34 @@
     "j3-icon--mark",
     "j3-icon-brand",
     "j3-icon-glyph",
+    "j3-inline-edit",
+    "j3-inline-edit--editing",
+    "j3-inline-edit--invalid",
+    "j3-inline-edit-actions",
+    "j3-inline-edit-cancel",
+    "j3-inline-edit-error",
+    "j3-inline-edit-field",
+    "j3-inline-edit-origin",
+    "j3-inline-edit-origin-text",
+    "j3-inline-edit-origin-tip",
+    "j3-inline-edit-save",
+    "j3-inline-edit-trigger",
+    "j3-inline-edit-value",
+    "j3-json-actions",
+    "j3-json-brace",
+    "j3-json-colon",
+    "j3-json-count",
+    "j3-json-gap",
+    "j3-json-key",
+    "j3-json-line",
+    "j3-json-line--picked",
+    "j3-json-sr",
+    "j3-json-toggle",
+    "j3-json-value",
+    "j3-json-value--keyword",
+    "j3-json-value--number",
+    "j3-json-value--string",
+    "j3-json-viewer",
     "j3-kbd",
     "j3-kbd--lit",
     "j3-kbd--pressed",
@@ -1467,6 +1534,18 @@
     "j3-loading-indicator--lg",
     "j3-loading-indicator--sm",
     "j3-loading-indicator-ring",
+    "j3-log-viewer",
+    "j3-log-viewer-bar",
+    "j3-log-viewer-index",
+    "j3-log-viewer-level",
+    "j3-log-viewer-level--error",
+    "j3-log-viewer-level--info",
+    "j3-log-viewer-level--muted",
+    "j3-log-viewer-level--ok",
+    "j3-log-viewer-level--warning",
+    "j3-log-viewer-line",
+    "j3-log-viewer-text",
+    "j3-log-viewer-window",
     "j3-match",
     "j3-match-text",
     "j3-mini-spark",
@@ -1689,6 +1768,22 @@
     "j3-tabs-list",
     "j3-tabs-list--ink",
     "j3-tabs-tab",
+    "j3-tag-input",
+    "j3-tag-input-box",
+    "j3-tag-input-box--disabled",
+    "j3-tag-input-box--invalid",
+    "j3-tag-input-error",
+    "j3-tag-input-fly-leave-active",
+    "j3-tag-input-fly-leave-to",
+    "j3-tag-input-input",
+    "j3-tag-input-label",
+    "j3-tag-input-option",
+    "j3-tag-input-option-text",
+    "j3-tag-input-scrim",
+    "j3-tag-input-scroll",
+    "j3-tag-input-suggestions",
+    "j3-tag-input-tag-text",
+    "j3-tag-input-tick",
     "j3-terminal",
     "j3-terminal--wrap",
     "j3-terminal-bar",
