@@ -1291,3 +1291,79 @@ test("j3w1-ui init regression tests for D3-02 a9.1-a9.4 (HTML div boundary for C
   assert.equal(existsSync(path.join(rawDir, "src/fake2.ts")), false);
   assert.ok(readFileSync(path.join(rawDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 });
+
+test("j3w1-ui init regression tests for D3-02 a10.1-a10.4 (template unwind, implicit p close by hr/xmp, void image, unquoted apostrophe attrs)", (t) => {
+  // a10.1: `</template>` unwinds `<p>` inside `<svg><foreignObject><template><p>Label</template>` so CDATA is skipped
+  const tplDir = makeTmpDir(t, "j3w1-d302-a10tpl-");
+  writeFiles(tplDir, {
+    "package.json": JSON.stringify({ name: "a10tpl", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><svg><foreignObject><template><p>Label</template><![CDATA[x><script type="module" src="/src/wrong.ts"></script>]]></foreignObject></svg><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'console.log("main");\n',
+  });
+  const tplRes = runCli(["init", "--dir", tplDir, "--apply", "--json"]);
+  assert.equal(tplRes.status, 0, tplRes.stderr);
+  assert.equal(existsSync(path.join(tplDir, "src/wrong.ts")), false);
+  assert.ok(readFileSync(path.join(tplDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a10.2: `<hr>` and `<xmp>` implicitly close `<p>` inside `<math><mtext>`, restoring mathText for `<mglyph>`
+  const pCloseDir = makeTmpDir(t, "j3w1-d302-a10pclose-");
+  writeFiles(pCloseDir, {
+    "package.json": JSON.stringify({ name: "a10pclose", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": [
+      "<!doctype html><html><body>",
+      '<math><mtext><p>Label<hr><mglyph><script type="module" src="/src/wrong1.ts"></script></mglyph></mtext></math>',
+      '<math><mtext><p>Label<xmp>raw</xmp><mglyph><script type="module" src="/src/wrong2.ts"></script></mglyph></mtext></math>',
+      '<script type="module" src="/src/main.ts"></script>',
+      "</body></html>",
+      "",
+    ].join("\n"),
+    "src/main.ts": 'console.log("main");\n',
+  });
+  const pCloseRes = runCli(["init", "--dir", pCloseDir, "--apply", "--json"]);
+  assert.equal(pCloseRes.status, 0, pCloseRes.stderr);
+  assert.equal(existsSync(path.join(pCloseDir, "src/wrong1.ts")), false);
+  assert.equal(existsSync(path.join(pCloseDir, "src/wrong2.ts")), false);
+  assert.ok(readFileSync(path.join(pCloseDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a10.3: HTML `<image>` is void (reprocessed as `<img>`), so `<math><mtext><image><mglyph>` stays in mathText
+  const imgDir = makeTmpDir(t, "j3w1-d302-a10img-");
+  writeFiles(imgDir, {
+    "package.json": JSON.stringify({ name: "a10img", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><math><mtext><image src="icon.png"><mglyph><script type="module" src="/src/wrong.ts"></script></mglyph></mtext></math><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'console.log("main");\n',
+  });
+  const imgRes = runCli(["init", "--dir", imgDir, "--apply", "--json"]);
+  assert.equal(imgRes.status, 0, imgRes.stderr);
+  assert.equal(existsSync(path.join(imgDir, "src/wrong.ts")), false);
+  assert.ok(readFileSync(path.join(imgDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a10.4: unquoted attribute values preserve apostrophes (`type=module'oops` is not module; `src=/src/wrong.ts'actual.ts` is not truncated)
+  const attrDir = makeTmpDir(t, "j3w1-d302-a10attr-");
+  writeFiles(attrDir, {
+    "package.json": JSON.stringify({ name: "a10attr", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": [
+      "<!doctype html><html><body>",
+      "<script type=module'oops src=/src/wrong.ts></script>",
+      '<script type="module" src="/src/main.ts"></script>',
+      "</body></html>",
+      "",
+    ].join("\n"),
+    "src/main.ts": 'console.log("main");\n',
+  });
+  const attrRes = runCli(["init", "--dir", attrDir, "--apply", "--json"]);
+  assert.equal(attrRes.status, 0, attrRes.stderr);
+  assert.equal(existsSync(path.join(attrDir, "src/wrong.ts")), false);
+  assert.ok(readFileSync(path.join(attrDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  const srcAttrDir = makeTmpDir(t, "j3w1-d302-a10srcattr-");
+  writeFiles(srcAttrDir, {
+    "package.json": JSON.stringify({ name: "a10srcattr", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": "<!doctype html><html><body><script type=module src=/src/wrong.ts'actual.ts></script></body></html>\n",
+    "src/wrong.ts": 'console.log("wrong");\n',
+    "src/wrong.ts'actual.ts": 'console.log("actual");\n',
+  });
+  const srcAttrRes = runCli(["init", "--dir", srcAttrDir, "--apply", "--json"]);
+  assert.equal(srcAttrRes.status, 0, srcAttrRes.stderr);
+  assert.equal(readFileSync(path.join(srcAttrDir, "src/wrong.ts"), "utf8"), 'console.log("wrong");\n');
+  assert.ok(readFileSync(path.join(srcAttrDir, "src/wrong.ts'actual.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+});

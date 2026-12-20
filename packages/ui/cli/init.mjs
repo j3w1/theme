@@ -425,7 +425,7 @@ function parseHtmlAttributes(attrText) {
         if (attrText[i] === quote) i += 1;
       } else {
         const valStart = i;
-        while (i < n && !/[\s"'=<>`]/.test(attrText[i])) i += 1;
+        while (i < n && !/[\s>]/.test(attrText[i])) i += 1;
         value = decodeHtmlEntities(attrText.slice(valStart, i));
       }
     }
@@ -466,10 +466,16 @@ function resolveModuleSrcFromHtml(rawSrc) {
   return decoded;
 }
 
-const HTML_RAW_SKIP_TAGS = new Set(["style", "textarea", "title", "iframe", "noscript", "noembed", "xmp"]);
+const HTML_RAW_SKIP_TAGS = new Set(["style", "textarea", "title", "iframe", "noscript", "noembed", "noframes", "xmp"]);
 const HTML_VOID_TAGS = new Set([
-  "area", "base", "br", "col", "embed", "hr", "img", "input",
-  "link", "meta", "param", "source", "track", "wbr",
+  "area", "base", "basefont", "bgsound", "br", "col", "embed", "frame", "hr",
+  "image", "img", "input", "keygen", "link", "meta", "param", "source", "track", "wbr",
+]);
+const HTML_CLOSES_P_TAGS = new Set([
+  "address", "article", "aside", "blockquote", "details", "dialog", "div",
+  "dl", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2",
+  "h3", "h4", "h5", "h6", "header", "hgroup", "hr", "main", "menu", "nav",
+  "ol", "p", "pre", "search", "section", "table", "ul", "xmp",
 ]);
 
 const SVG_HTML_INTEGRATION_TAGS = new Set(["foreignobject", "desc", "title"]);
@@ -507,7 +513,15 @@ function findModuleScriptInHtml(html) {
     if (html[i] === "<" && html[i + 1] === "/") {
       const closeTemplate = !inForeignChildren ? matchClosingTagAt(lower, i, "template") : -1;
       if (closeTemplate !== -1) {
-        if (templateDepth > 0) templateDepth -= 1;
+        if (templateDepth > 0) {
+          templateDepth -= 1;
+          for (let k = nsStack.length - 1; k >= 1; k -= 1) {
+            if (nsStack[k].elemNs === "html" && nsStack[k].tag === "template") {
+              nsStack.length = k;
+              break;
+            }
+          }
+        }
         i = closeTemplate;
         continue;
       }
@@ -529,9 +543,9 @@ function findModuleScriptInHtml(html) {
           if (top.elemNs !== "html") {
             if (top.tag === closeTag) nsStack.pop();
           } else {
-            // Unwind HTML descendants within the current integration point without crossing the foreign boundary.
+            // Unwind HTML descendants within the current integration point without crossing the foreign or template boundary.
             for (let k = nsStack.length - 1; k >= 1; k -= 1) {
-              if (nsStack[k].elemNs !== "html") break;
+              if (nsStack[k].elemNs !== "html" || nsStack[k].tag === "template") break;
               if (nsStack[k].tag === closeTag) {
                 nsStack.length = k;
                 break;
@@ -607,8 +621,19 @@ function findModuleScriptInHtml(html) {
       }
       if (tag === "template" && !selfClosing && !inForeignChildren) {
         templateDepth += 1;
+        nsStack.push({ childNs: "html", elemNs: "html", tag: "template", mathText: false });
         i = tagEnd + 1;
         continue;
+      }
+
+      if (!inForeignChildren && HTML_CLOSES_P_TAGS.has(tag)) {
+        for (let k = nsStack.length - 1; k >= 1; k -= 1) {
+          if (nsStack[k].elemNs !== "html" || nsStack[k].tag === "template" || nsStack[k].tag === "button") break;
+          if (nsStack[k].tag === "p") {
+            nsStack.length = k;
+            break;
+          }
+        }
       }
 
       if (tag === "script") {
