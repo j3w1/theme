@@ -361,3 +361,56 @@ test("J3Segmented skips the overflowing viewport on Tab even when disabled", ver
   expect(await page.evaluate(() => window.errors)).toEqual([]);
   await context.close();
 });
+
+test("J3Segmented unwrapped stays 24/22 px nowrap at text scale 0.8, 1 and 2 while wrapped stays auto (A69)", verification({
+  component: "j3segmented", category: "appearance",
+  states: ["default", "disabled-option", "disabled-group", "wrapped"], variants: ["text-scale-0.8", "text-scale-1", "text-scale-2"],
+  note: "Chromium computed height and bounding-box height at root font-size 12.8 px (0.8x), 16 px (1x) and 32 px (2x), matching v1.38 unwrapped .segments fixed 24 px / 22 px nowrap (html:336, :338, :728-730; A69(2)) and wrapped .segments.wrapped auto height (html:337, :342, :873-874). No manual zoom or screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const scale of [0.8, 1, 2]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    for (const id of ["default", "disabled-option", "disabled-group"]) {
+      const group = at(root, id);
+      await expect(group).not.toHaveClass(/j3-segmented--wrapped/);
+      const measured = await group.evaluate(el => {
+        const frame = el.getBoundingClientRect();
+        const frameStyle = getComputedStyle(el);
+        const options = [...el.querySelectorAll("button")].map(button => {
+          const box = button.getBoundingClientRect();
+          const style = getComputedStyle(button);
+          return {
+            boxHeight: box.height,
+            computedHeight: style.height,
+            whiteSpace: style.whiteSpace,
+          };
+        });
+        return {
+          frameBoxHeight: frame.height,
+          frameComputedHeight: frameStyle.height,
+          options,
+        };
+      });
+      expect(measured.frameBoxHeight, `${id} root boxHeight at scale ${scale}`).toBe(24);
+      expect(measured.frameComputedHeight, `${id} root computedHeight at scale ${scale}`).toBe("24px");
+      expect(measured.options.length, `${id} option count at scale ${scale}`).toBe(3);
+      for (const option of measured.options) {
+        expect(option.boxHeight, `${id} option boxHeight at scale ${scale}`).toBe(22);
+        expect(option.computedHeight, `${id} option computedHeight at scale ${scale}`).toBe("22px");
+        expect(option.whiteSpace, `${id} option whiteSpace at scale ${scale}`).toBe("nowrap");
+      }
+    }
+    if (scale >= 1) {
+      const wrapped = at(root, "wrapped");
+      await expect(wrapped).toHaveClass(/j3-segmented--wrapped/);
+      const wrappedHeight = await wrapped.evaluate(el => ({
+        frameHeight: el.getBoundingClientRect().height,
+        optionHeights: [...el.querySelectorAll("button")].map(button => button.getBoundingClientRect().height),
+      }));
+      expect(wrappedHeight.frameHeight, `wrapped root grows at scale ${scale}`).toBeGreaterThan(24);
+      if (scale === 2) {
+        expect(wrappedHeight.optionHeights.every(h => h > 22), "wrapped options keep auto height at scale 2").toBe(true);
+      }
+    }
+  }
+});

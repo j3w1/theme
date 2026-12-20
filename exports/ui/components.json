@@ -1701,7 +1701,7 @@
       },
       "methods": {},
       "keyboard": "The group is one tab stop: the chosen segment, else the first enabled one. The arrow keys choose the next or previous enabled segment and move focus to it, wrapping at either end; Home and End choose the first and last. Disabled segments are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses a segment. Focus follows the segment value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled segment or the first enabled one. Recovery leaves selection and any new focus outside the group alone.",
-      "accessibility": "A radiogroup named by label, aria-label or aria-labelledby. Each button has role radio, aria-checked true or false and a name from its text and count. Inside a J3Field it takes the field's id, its label as the name (aria-labelledby), its help or error line as the description, and its invalid (aria-invalid), required (aria-required) and disabled state. Clicking the field label focuses the group’s Tab stop. An invalid field turns the frame v5 active. A disabled group exposes aria-disabled and disables every segment, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value. The look is v1.38's final computed cascade, measured in Chromium: a row at least 24 px high in a 1 px v5 structure frame on the v5 canvas. Segments grow with the text from a minimum height of 22 px, with 8 px side padding and the label centred at 11.5 / 22 px in v5 muted, each reserving its bold width; the chosen segment on one v5 select thumb that slides between segments over v5.motion-regular (not under reduced motion), in v5 heading at 700. A slight v5 structure hairline, inset to 60 % of the height with a 12 % to 88 % gradient, divides resting neighbours and hides beside a chosen, hovered or pressed segment. Hover on another segment fills it v5 selected with v5 bright text (hover pointers only), and a press fills it v5 select; hover and press deepen the thumb (v1.38's wine-425 and wine-375, drawn with the v5 roles that hold those values). Disabled fades a segment to v5.state.disabled-opacity with the not-allowed cursor and no hover change; a disabled chosen segment fades the thumb too. Keyboard focus draws the 1 px solid v5 focus ring 1 px inside the segment, above its neighbours, never after a mouse press. When the segments do not fit they wrap into balanced rows (3 as 1 + 1 + 1, 4 as 2 + 2, 5 as 3 + 2, 6 as 3 + 3); on a coarse pointer the intact group scrolls sideways in a J3ScrollArea named by the label, else Choices. Known limits in #277 (Segmented layout updates) include pointer changes and automatic direction changes. The group reads (pointer: coarse) once at mount and keeps that layout until remounted. Changing text under an inherited dir=auto can leave the thumb out of place. The thumb and rows are measured after mount, so server and client renders match; until then the chosen segment fills itself. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "A radiogroup named by label, aria-label or aria-labelledby. Each button has role radio, aria-checked true or false and a name from its text and count. Inside a J3Field it takes the field's id, its label as the name (aria-labelledby), its help or error line as the description, and its invalid (aria-invalid), required (aria-required) and disabled state. Clicking the field label focuses the group’s Tab stop. An invalid field turns the frame v5 active. A disabled group exposes aria-disabled and disables every segment, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value. The look is v1.38's final computed cascade, measured in Chromium: a fixed 24 px row in a 1 px v5 structure frame on the v5 canvas with 22 px nowrap segments at every text scale (auto height from a 22 px minimum only when wrapped), with 8 px side padding and the label centred at 11.5 / 22 px in v5 muted, each reserving its bold width; the chosen segment on one v5 select thumb that slides between segments over v5.motion-regular (not under reduced motion), in v5 heading at 700. A slight v5 structure hairline, inset to 60 % of the height with a 12 % to 88 % gradient, divides resting neighbours and hides beside a chosen, hovered or pressed segment. Hover on another segment fills it v5 selected with v5 bright text (hover pointers only), and a press fills it v5 select; hover and press deepen the thumb (v1.38's wine-425 and wine-375, drawn with the v5 roles that hold those values). Disabled fades a segment to v5.state.disabled-opacity with the not-allowed cursor and no hover change; a disabled chosen segment fades the thumb too. Keyboard focus draws the 1 px solid v5 focus ring 1 px inside the segment, above its neighbours, never after a mouse press. When the segments do not fit they wrap into balanced rows (3 as 1 + 1 + 1, 4 as 2 + 2, 5 as 3 + 2, 6 as 3 + 3); on a coarse pointer the intact group scrolls sideways in a J3ScrollArea named by the label, else Choices. Known limits in #277 (Segmented layout updates) include pointer changes and automatic direction changes. The group reads (pointer: coarse) once at mount and keeps that layout until remounted. Changing text under an inherited dir=auto can leave the thumb out of place. The thumb and rows are measured after mount, so server and client renders match; until then the chosen segment fills itself. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Switch between a small set of mutually exclusive views.",
       "usage": "Use the arrow keys to change views. Keep each label short.",
       "onPhones": "Keep options together and wrap between choices when space runs out.",
@@ -2170,6 +2170,141 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3buttongroup/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3buttongroup.md"
+    },
+    {
+      "name": "J3Select",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "options": {
+          "required": false,
+          "type": "readonly J3SelectItem[]"
+        },
+        "modelValue": {
+          "required": false,
+          "type": "string | number | object"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "placeholder": {
+          "required": false,
+          "type": "string"
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "searchable": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "icon": {
+          "required": false,
+          "type": "string"
+        },
+        "variant": {
+          "required": false,
+          "type": "string"
+        },
+        "open": {
+          "required": false,
+          "type": "boolean"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "trigger": {
+          "props": [
+            "scope: { open: boolean; toggle: () => void }"
+          ]
+        },
+        "option": {
+          "props": [
+            "scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string | number) => VNodeChild }"
+          ]
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string | number | object"
+          ]
+        },
+        "select": {
+          "payload": [
+            "option: J3SelectItem"
+          ]
+        },
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the trigger. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. In a list without search, type-ahead moves focus by prefix without choosing. Repeat an initial to cycle through matches. Enter chooses the focused option. In a list without search, Space also chooses it. In a searchable list, printable keys, Space included, move to the filter and edit it. Down moves from the filter to the first enabled match. Enter chooses the focused option or the first enabled match from the filter. With no enabled match, Enter in the filter leaves the form unsubmitted. Choosing or pressing Escape returns focus to the trigger.",
+      "accessibility": "Use label or place the select in a J3Field. The trigger names the current choice and exposes aria-expanded and aria-controls for the open listbox or empty status. One enabled option takes Tab focus. Every option has a 16 px leading slot. The chosen option has aria-selected and a check. Only divider entries separate groups. Options can be strings, numbers or objects. For objects, supply a unique value, id or key and a label, title or name. You can omit the key when the display text is a valid model value. The model receives the key before select emits the original item. Bind v-model:open to control the popup. A custom trigger gets open and toggle and must provide its own accessible name and expanded state. The option slot gets option, selected, query and highlight. Hover brightens the trigger border and leaves the fill unchanged. The default trigger has a 2 px outside focus offset and options draw the ring 1 px inside. Disabled controls fade to 38%. Errors appear below the trigger and describe it. On phones the popover opens a bottom sheet with search for five or more options. Set searchable to show the filter for any list. The trigger and rows stay 24 px tall.",
+      "purpose": "Choose one option from a named list.",
+      "usage": "Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.",
+      "onPhones": "Choose from a bottom sheet. Longer lists include a search field.",
+      "doAndDont": {
+        "do": [
+          "Use J3Select searchable with scoped swatch slots."
+        ],
+        "dont": [
+          "Never emit a native HTML `<select>` (OS blue popup breaks theme)."
+        ]
+      },
+      "states": [
+        "Default",
+        "Invalid",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3checkbox",
+        "j3radiogroup",
+        "j3switch"
+      ],
+      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "id": "j3select",
+      "group": "Forms > Choices",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-disabled-border",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-text",
+        "--v5-size-control-height",
+        "--v5-size-hair",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3select/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3select.md"
     },
     {
       "name": "J3VirtualList",
