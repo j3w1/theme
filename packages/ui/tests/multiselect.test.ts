@@ -207,11 +207,28 @@ it("uses scalable text for the multi trigger, chips and list", () => {
   const blocks = readUiStyles().match(/[^{}]*\.j3-multiselect[^{}]*\{[^{}]*\}/g) ?? [];
   const text = blocks.flatMap(rule => rule.match(/\b(?:font(?:-size)?|line-height)\s*:[^;}]+/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
-  // A81: a px value in line-height is allowed only as the fixed content-box cap inside min(),
-  // and that min() must sit inside max() with an em; every other line-height is unitless, em or rem.
-  const capped = /^line-height:\s*max\(\s*[\d.]+em\s*,\s*min\(\s*[\d.]+r?em\s*,\s*\d+px\s*\)\s*\)$/;
-  for (const declaration of text) {
-    if (capped.test(declaration.trim())) continue;
-    expect(declaration).not.toMatch(/\dpx/);
-  }
+  for (const declaration of text) expect(scalableText(declaration), declaration).toBe(true);
+});
+
+// A81: a px value in line-height is allowed only as the fixed content-box cap inside min(), and that min()
+// must sit inside max() with an em; every other line-height is unitless, em or rem. The only cap is the
+// chip's 16 px content box (18 px less two hairlines). Font sizes never use px. Units are case-insensitive.
+function scalableText(declaration: string) {
+  const [property, value = ""] = declaration.split(/:(.*)/s).map(part => part.trim().toLowerCase());
+  const scalable = /^(?:\d*\.?\d+(?:r?em)?|normal|inherit|var\([^)]*\))$/;
+  if (property !== "line-height") return !/\d(?:px|pt|pc|cm|mm|in|q)\b/.test(value);
+  if (scalable.test(value)) return true;
+  return /^max\(\s*\d*\.?\d+em\s*,\s*min\(\s*\d*\.?\d+r?em\s*,\s*16px\s*\)\s*\)$/.test(value);
+}
+
+it("allows a px line height only as the chip's 16 px content-box cap (A81)", () => {
+  expect(scalableText("line-height: max(1em, min(0.9999998125rem, 16px))")).toBe(true);
+  expect(scalableText("line-height: 1")).toBe(true);
+  expect(scalableText("line-height: 1.230769rem")).toBe(true);
+  expect(scalableText("line-height: max(1em, min(1rem, 99px))")).toBe(false);
+  expect(scalableText("line-height: 20PX")).toBe(false);
+  expect(scalableText("line-height: 16px")).toBe(false);
+  expect(scalableText("line-height: max(1em, 16px)")).toBe(false);
+  expect(scalableText("font-size: 13PX")).toBe(false);
+  expect(scalableText("font-size: 0.846154rem")).toBe(true);
 });

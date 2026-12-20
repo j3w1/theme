@@ -3,7 +3,8 @@ const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-mul
 const kit = ".j3-multiselect:has(#parity-multiselect)";
 // Analyst A81 (star156, WCAG 1.4.4): at text scale 2 the chip grows past v1.38's fixed 18 px, whose text
 // would cross the chip frame there. Selected and Disabled are pinned at scale 2 only; every other state,
-// scale and part stays exact. Pins from hosted parity 50660299303 (CSS identical to this head).
+// scale and part stays exact. Pins from hosted parity 50660299303, whose chip declarations render
+// identically to this head (only a comment differs).
 const A81 = {
   ruling: "Analyst A81: chips grow only where v1.38's 18 px chip text would cross its frame",
   cause: "A81: star156 / WCAG 1.4.4; v1.38's chip text overflows its frame there",
