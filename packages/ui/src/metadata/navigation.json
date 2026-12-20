@@ -27,6 +27,7 @@
   { "id": "j3timepicker", "group": "Forms > Pickers and ranges", "route": "/components/j3timepicker/" },
   { "id": "j3range", "group": "Forms > Pickers and ranges", "route": "/components/j3range/" },
   { "id": "j3rangeslider", "group": "Forms > Pickers and ranges", "route": "/components/j3rangeslider/" },
+  { "id": "j3multiselect", "group": "Forms > Choices", "route": "/components/j3multiselect/" },
   { "id": "j3taginput", "group": "Forms > Text entry", "route": "/components/j3taginput/" },
   { "id": "j3inlineedit", "group": "Forms > Text entry", "route": "/components/j3inlineedit/" },
   { "id": "j3virtuallist", "group": "Data display > Lists", "route": "/components/j3virtuallist/" },

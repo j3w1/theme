@@ -136,6 +136,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Multiselect",
+      "id": "j3multiselect",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3NumberField",
       "id": "j3numberfield",
       "import": "@j3w1/ui"
@@ -1478,6 +1483,14 @@
     "j3-money-sym",
     "j3-money-val",
     "j3-money-val--masked",
+    "j3-multiselect",
+    "j3-multiselect-box",
+    "j3-multiselect-chevron",
+    "j3-multiselect-chips",
+    "j3-multiselect-clear",
+    "j3-multiselect-filled",
+    "j3-multiselect-frame",
+    "j3-multiselect-trigger",
     "j3-next-day",
     "j3-number-field",
     "j3-number-field-addon",
