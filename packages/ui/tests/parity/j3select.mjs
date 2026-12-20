@@ -16,6 +16,8 @@ export default {
     fixture: "/tests/browser/parity.ts",
     component: "J3Select",
     props: { id: "parity-select", options: ["1: main", "2: editor", "3: docs"], modelValue: "2: editor" },
+    // A15, A73.3: the kit fills the same States cell as v1.38, so the invalid error wraps as it does there.
+    width: "container",
   },
   parts: {
     root: ":scope",
