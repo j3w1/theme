@@ -34,8 +34,8 @@ const showImage = computed(() => Boolean(props.src) && !failed.value);
 const initials = computed(() => avatarInitials(props.name));
 const label = computed(() => avatarLabel(props.name, props.presence));
 const hasCallerName = computed(() => {
-  const al = attrs["aria-label"] ?? attrs["ariaLabel"];
-  const alb = attrs["aria-labelledby"] ?? attrs["ariaLabelledby"];
+  const al = attrs["aria-label"];
+  const alb = attrs["aria-labelledby"];
   return Boolean(
     (typeof al === "string" ? al.trim() : al)
     || (typeof alb === "string" ? alb.trim() : alb),

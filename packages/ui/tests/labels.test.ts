@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Avatar, J3Badge, J3Chip, J3Icon, J3Provider } from "../src/index";
 
@@ -297,4 +297,43 @@ it("a2.10: verify-clean-install keeps pre-C1 popoverProps untouched and isolates
   expect(source).toContain('export const popoverProps: J3PopoverProps = { label: "Details", open: undefined, disabled: false };');
   const c3Section = source.split("// C3 components: props checks (C3 coordinator).")[1] ?? "";
   expect(c3Section).toContain('export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };');
+});
+
+it("a4.1 & a4.2: removable J3Badge and J3Chip update remove button aria-label when parent replaces slot function", async () => {
+  const current = ref("Peru");
+  const Host = defineComponent({
+    setup() {
+      return () => {
+        const snapshot = current.value;
+        return h("div", [
+          h(J3Badge, { removable: true }, { default: () => snapshot }),
+          h(J3Chip, { removable: true }, { default: () => snapshot }),
+        ]);
+      };
+    },
+  });
+  const w = mount(Host);
+  expect(w.find(".j3-badge-remove").attributes("aria-label")).toBe("Remove Peru");
+  expect(w.find(".j3-chip-remove").attributes("aria-label")).toBe("Remove Peru");
+
+  current.value = "Chile";
+  await nextTick();
+  expect(w.find(".j3-badge").text()).toContain("Chile");
+  expect(w.find(".j3-badge-remove").attributes("aria-label")).toBe("Remove Chile");
+  expect(w.find(".j3-chip").text()).toContain("Chile");
+  expect(w.find(".j3-chip-remove").attributes("aria-label")).toBe("Remove Chile");
+});
+
+it("a4.3: J3Avatar ignores non-standard camel-case ariaLabel/ariaLabelledby in SSR so it never emits unnamed role=img", async () => {
+  const ssrCamel = await renderToString(
+    createSSRApp(() => h(J3Avatar, { src: "/ada.png", ariaLabel: "Ada portrait" } as Record<string, unknown>)).use(UI),
+  );
+  expect(ssrCamel).toContain('aria-hidden="true"');
+  expect(ssrCamel).not.toContain('role="img"');
+
+  const ssrCamelBy = await renderToString(
+    createSSRApp(() => h(J3Avatar, { src: "/ada.png", ariaLabelledby: "user-heading" } as Record<string, unknown>)).use(UI),
+  );
+  expect(ssrCamelBy).toContain('aria-hidden="true"');
+  expect(ssrCamelBy).not.toContain('role="img"');
 });

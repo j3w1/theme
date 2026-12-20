@@ -24,10 +24,10 @@ const selectable = useSelectable("chrome", () => props.selectable);
 const tone = computed(() => resolveBadgeTone(props.tone));
 const interactive = computed(() => props.pressed !== undefined);
 const text = computed(() => (props.label === undefined ? "" : textOf(props.label, config.value.locale)));
-const removeLabel = computed(() => {
+function removeLabel(): string {
   const targetName = slotText(slots.default?.(), Comment) || text.value.trim();
   return targetName ? `Remove ${targetName}` : "Remove";
-});
+}
 
 function onClick(event: MouseEvent): void {
   if (props.disabled) return;
@@ -57,7 +57,7 @@ function onRemove(event: MouseEvent): void {
       class="j3-badge-remove"
       variant="tertiary"
       icon="close"
-      :aria-label="removeLabel"
+      :aria-label="removeLabel()"
       :disabled="disabled"
       @click.stop="onRemove"
     /></component>

@@ -26,10 +26,10 @@ const tone = computed(() => resolveChipTone(props.tone));
 const interactive = computed(() => !isUnit.value && props.pressed !== undefined);
 const showRemove = computed(() => !isUnit.value && props.removable && !interactive.value);
 const text = computed(() => (props.label === undefined ? "" : textOf(props.label, config.value.locale)));
-const removeLabel = computed(() => {
+function removeLabel(): string {
   const targetName = slotText(slots.default?.(), Comment) || text.value.trim();
   return targetName ? `Remove ${targetName}` : "Remove";
-});
+}
 
 function onClick(event: MouseEvent): void {
   if (props.disabled || isUnit.value) return;
@@ -65,7 +65,7 @@ function onRemove(event: MouseEvent): void {
       v-if="showRemove"
       type="button"
       class="j3-chip-remove"
-      :aria-label="removeLabel"
+      :aria-label="removeLabel()"
       :disabled="disabled"
       @click="onRemove"
     ><svg width="7" height="7" viewBox="0 0 7 7" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path :d="CHIP_REMOVE_PATH" /></svg></button></component>
