@@ -367,7 +367,11 @@ test("forced colours keep the visible Browse ring", verification({
     return color;
   });
   await expect(browse).toHaveCSS("outline-color", highlight);
-  await expect(root.getByLabel("Artwork")).toHaveCSS("outline-color", highlight);
+  const input = root.getByLabel("Artwork");
+  await expect(input).toHaveCSS("outline-color", highlight);
+  await expect(input).toHaveCSS("outline-style", "solid");
+  await expect(input).toHaveCSS("outline-width", "1px");
+  await expect(input).toHaveCSS("outline-offset", "2px");
 });
 
 test("reduced motion stops the drag lift", verification({

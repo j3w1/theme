@@ -1168,7 +1168,7 @@
   .j3-file-input-line .j3-file-input-size { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .j3-file-input .j3-file-input-done { color: var(--color-v5-green); }
   .j3-file-input .j3-file-input-bar {
-    height: 3px;
+    height: var(--v5-size-progress-height);
     background: var(--color-v5-track);
     margin: 0 var(--v5-size-space-4) var(--v5-size-space-4) 0;
     border-radius: 2px;
@@ -1176,7 +1176,10 @@
   }
   .j3-file-input .j3-file-input-bar i { display: block; height: 100%; background: var(--color-v5-accent); border-radius: inherit; }
   .j3-file-input .j3-file-input-error { color: var(--color-v5-danger); overflow-wrap: anywhere; }
-  .j3-file-input-row .j3-file-input-error { padding: 0 0 var(--v5-size-space-4) 44px; }
+  /* The error starts under the file name: the 16 px file icon of each row, its 8 px margins and the 12 px line gap. */
+  .j3-file-input-row .j3-file-input-error {
+    padding: 0 0 var(--v5-size-space-4) calc(2 * var(--v5-size-space-8) + var(--v5-size-space-16) + var(--v5-size-space-12));
+  }
 }
 
 

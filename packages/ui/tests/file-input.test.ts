@@ -212,3 +212,25 @@ it("uses no px text sizes or line heights in file input rules (A16, D-061)", () 
   expect(text.length).toBeGreaterThan(0);
   for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
 });
+
+// a2.8: J3FileInput's styles live in their own block and take every spacing length and the progress track height from
+// size tokens. Equal literals would render the same today, so this reads the source rather than the computed style.
+it("keeps every J3FileInput rule in its block and its spacing on size tokens", () => {
+  const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const start = css.indexOf("/* J3FileInput (C1 row 25)");
+  const end = css.indexOf("\n/* ", start + 1);
+  expect(start).toBeGreaterThan(-1);
+  expect(end).toBeGreaterThan(start);
+  const outside = [...css.matchAll(/j3-file-input/g)].map(m => m.index!).filter(at => at < start || at > end);
+  expect(outside.map(at => css.slice(0, at).split("\n").length), "J3FileInput selectors outside its block").toEqual([]);
+
+  const block = css.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, "");
+  const literal = (value: string) => value.replace(/var\([^()]*\)/g, "").match(/-?\d*\.?\d+px/g) ?? [];
+  const spacing = [...block.matchAll(/(?:^|[;{\s])((?:padding|margin|gap|row-gap|column-gap|inset)(?:-[a-z-]+)?)\s*:\s*([^;{}]+)/g)]
+    .map(([, property, value]) => ({ property, value: value.trim(), literals: literal(value) }))
+    .filter(({ literals }) => literals.length);
+  expect(spacing, "spacing lengths that bypass the size tokens").toEqual([]);
+
+  const bar = block.match(/\.j3-file-input-bar\s*\{([^}]*)\}/)?.[1] ?? "";
+  expect(bar).toMatch(/(?:^|;|\s)height:\s*var\(--v5-size-progress-height\)/);
+});
