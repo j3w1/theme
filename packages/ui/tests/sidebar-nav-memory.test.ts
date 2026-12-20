@@ -1,7 +1,26 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { J3SidebarNavGroup } from "../src/index";
+
+const distIndexPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/index.js");
+async function loadBuiltSidebarNav(tag: string) {
+  if (!existsSync(distIndexPath)) {
+    if (process.env.REQUIRE_UI_DIST === "1") {
+      throw new Error(`Expected built @j3w1/ui bundle at ${distIndexPath}`);
+    }
+    return null;
+  }
+  const url = `${pathToFileURL(distIndexPath).href}?${tag}`;
+  const mod = (await import(/* @vite-ignore */ url)) as typeof import("../src/index");
+  return mod.J3SidebarNav;
+}
+
+// Capture the native History.prototype.pushState before any component mounts.
+const nativePushState = Object.getPrototypeOf(history).pushState as typeof history.pushState;
 
 // The history write budget is module state, so each test imports a fresh copy of the module.
 let J3SidebarNav: (typeof import("../src/index"))["J3SidebarNav"];
@@ -460,7 +479,8 @@ it("preserves deferred disclosure intent for late-arriving groups when the reade
 });
 
 it("keeps the previous entry scroll offset intact when a retained pane is pushed and traverses Back before its first scroll event", async () => {
-  // Case 1a: History API alone, unmount in popstate registered AFTER mount.
+  // Case 1a: History API alone with route-driven prop update on B (detected on Vue update flush,
+  // without patching History.prototype.pushState), unmount in popstate registered AFTER mount.
   history.pushState({ page: "A" }, "", "#a9-2-hist-a");
   const nav1 = mount(J3SidebarNav, {
     props: { groups, modelValue: "overview", scrollKey: "a9-2/history-after" },
@@ -474,6 +494,7 @@ it("keeps the previous entry scroll offset intact when a retained pane is pushed
   expect(history.state["j3:scroll:a9-2/history-after"]).toEqual({ top: 80, left: 0 });
 
   history.pushState({ page: "B" }, "", "#a9-2-hist-b");
+  await nav1.setProps({ modelValue: "profile" });
   await nextTick();
   await nextTick();
   nav1.get("nav").element.scrollTop = 150;
@@ -504,7 +525,7 @@ it("keeps the previous entry scroll offset intact when a retained pane is pushed
   expect(history.state["j3:scroll:a9-2/history-after"]).toEqual({ top: 150, left: 0 });
   verify1.unmount();
 
-  // Case 1b: History API alone, unmount in popstate registered BEFORE mount.
+  // Case 1b: History API alone with route-driven prop update on B, unmount in popstate registered BEFORE mount.
   history.pushState({ page: "A2" }, "", "#a9-2-hist-a2");
   let unmountEarly: (() => void) | null = null;
   const backed2 = new Promise<void>((resolve) => {
@@ -528,6 +549,7 @@ it("keeps the previous entry scroll offset intact when a retained pane is pushed
   expect(history.state["j3:scroll:a9-2/history-before"]).toEqual({ top: 80, left: 0 });
 
   history.pushState({ page: "B2" }, "", "#a9-2-hist-b2");
+  await nav2.setProps({ modelValue: "profile" });
   await nextTick();
   await nextTick();
   nav2.get("nav").element.scrollTop = 150;
@@ -552,6 +574,40 @@ it("keeps the previous entry scroll offset intact when a retained pane is pushed
   expect(verify2.get("nav").element.scrollTop).toBe(150);
   expect(history.state["j3:scroll:a9-2/history-before"]).toEqual({ top: 150, left: 0 });
   verify2.unmount();
+
+  // Case 1c: History API alone with NO component update on B (no push observer): A stays intact at 80.
+  history.pushState({ page: "A3" }, "", "#a9-2-hist-a3");
+  const navSilent = mount(J3SidebarNav, {
+    props: { groups, modelValue: "overview", scrollKey: "a9-2/history-silent" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await nextTick();
+  navSilent.get("nav").element.scrollTop = 80;
+  await navSilent.get("nav").trigger("scroll");
+  await nextTick();
+  history.pushState({ page: "B3" }, "", "#a9-2-hist-b3");
+  await nextTick();
+  await nextTick();
+  navSilent.get("nav").element.scrollTop = 150;
+  const backedSilent = new Promise<void>((resolve) => {
+    window.addEventListener("popstate", () => {
+      navSilent.unmount();
+      resolve();
+    }, { once: true });
+  });
+  history.back();
+  await backedSilent;
+  await nextTick();
+  expect(history.state["j3:scroll:a9-2/history-silent"]).toEqual({ top: 80, left: 0 });
+  const verifySilent = mount(J3SidebarNav, {
+    props: { groups, modelValue: "overview", scrollKey: "a9-2/history-silent" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await nextTick();
+  expect(verifySilent.get("nav").element.scrollTop).toBe(80);
+  verifySilent.unmount();
 
   // Case 2: With Navigation API currententrychange events.
   const entryA = { key: "a9-2-nav-a" };
@@ -809,4 +865,188 @@ it("does not overwrite a valid saved scroll position with a clamped DOM position
   await nextTick();
   expect(history.state["j3:scroll:a9-3/axis"]).toEqual({ top: 45, left: 400 });
   shortAxis.unmount();
+});
+
+it("never replaces, wraps or marks history.pushState or emits j3:history-push for keyed or unkeyed sidebars", async () => {
+  const proto = Object.getPrototypeOf(history) as History;
+  let syntheticPushEvents = 0;
+  const onSyntheticPush = () => { syntheticPushEvents += 1; };
+  window.addEventListener("j3:history-push", onSyntheticPush);
+  try {
+    const verifyClean = async (Comp: typeof J3SidebarNav, label: string, scrollKey?: string) => {
+      expect(history.pushState, `${label} before mount`).toBe(nativePushState);
+      expect(proto.pushState, `${label} proto before mount`).toBe(nativePushState);
+      const nav = mount(Comp, {
+        props: scrollKey ? { groups, modelValue: "overview", scrollKey } : { groups, modelValue: "overview" },
+        attachTo: document.body,
+      });
+      await nextTick();
+      expect(history.pushState, `${label} after mount`).toBe(nativePushState);
+      expect(proto.pushState, `${label} proto after mount`).toBe(nativePushState);
+      nav.unmount();
+      await nextTick();
+      expect(history.pushState, `${label} after unmount`).toBe(nativePushState);
+      expect(proto.pushState, `${label} proto after unmount`).toBe(nativePushState);
+      history.pushState({ hostOnly: label }, "", `#no-patch-${label}`);
+      expect(syntheticPushEvents, `${label} synthetic events`).toBe(0);
+    };
+
+    await verifyClean(J3SidebarNav, "src-unkeyed");
+    await verifyClean(J3SidebarNav, "src-keyed", "a12/no-patch-src");
+
+    const BuiltSingle = await loadBuiltSidebarNav("a12-single");
+    if (BuiltSingle) {
+      await verifyClean(BuiltSingle, "dist-unkeyed");
+      await verifyClean(BuiltSingle, "dist-keyed", "a12/no-patch-dist-1");
+    }
+    expect(Object.getOwnPropertySymbols(proto)).not.toContain(Symbol.for("j3:history-push-patched"));
+  } finally {
+    window.removeEventListener("j3:history-push", onSyntheticPush);
+  }
+});
+
+it("never wraps history.pushState or stacks synthetic events across two bundle copies even with a non-extensible History prototype", async () => {
+  const proto = Object.getPrototypeOf(history) as History;
+  Object.preventExtensions(proto);
+  let syntheticPushEvents = 0;
+  const onSyntheticPush = () => { syntheticPushEvents += 1; };
+  window.addEventListener("j3:history-push", onSyntheticPush);
+  try {
+    const BuiltCopy1 = await loadBuiltSidebarNav("a12-copy-1");
+    const BuiltCopy2 = await loadBuiltSidebarNav("a12-copy-2");
+    const Comp1 = BuiltCopy1 ?? J3SidebarNav;
+    const Comp2 = BuiltCopy2 ?? J3SidebarNav;
+    expect(history.pushState).toBe(nativePushState);
+    expect(proto.pushState).toBe(nativePushState);
+    const m1 = mount(Comp1, { props: { groups, modelValue: "overview", scrollKey: "a12/copy-1" }, attachTo: document.body });
+    const m2 = mount(Comp2, { props: { groups, modelValue: "overview", scrollKey: "a12/copy-2" }, attachTo: document.body });
+    await nextTick();
+    expect(history.pushState).toBe(nativePushState);
+    expect(proto.pushState).toBe(nativePushState);
+    m1.unmount();
+    m2.unmount();
+    await nextTick();
+    expect(history.pushState).toBe(nativePushState);
+    expect(proto.pushState).toBe(nativePushState);
+    history.pushState({ hostOnly: "two-copies" }, "", "#no-patch-two-copies");
+    expect(syntheticPushEvents).toBe(0);
+    expect(Object.getOwnPropertySymbols(proto)).not.toContain(Symbol.for("j3:history-push-patched"));
+  } finally {
+    window.removeEventListener("j3:history-push", onSyntheticPush);
+  }
+});
+
+it("keeps entry A at 80 when a History-only app pushes B through a cached native pushState, sets 150 without scroll, goes Back and unmounts in popstate", async () => {
+  const runCase = async (Comp: typeof J3SidebarNav, tag: string, registerPopBeforeMount: boolean) => {
+    const savedPush = nativePushState.bind(history);
+    savedPush({ page: "A" }, "", `#a12-f3-${tag}-a`);
+    let unmountOnPop: (() => void) | null = null;
+    let backed!: Promise<void>;
+    if (registerPopBeforeMount) {
+      backed = new Promise<void>((resolve) => {
+        const onPop = () => {
+          if (!unmountOnPop) return;
+          window.removeEventListener("popstate", onPop);
+          unmountOnPop();
+          resolve();
+        };
+        window.addEventListener("popstate", onPop);
+      });
+    }
+
+    const nav = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: `a12/f3-${tag}` },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    nav.get("nav").element.scrollTop = 80;
+    await nav.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state[`j3:scroll:a12/f3-${tag}`]).toEqual({ top: 80, left: 0 });
+
+    savedPush({ page: "B" }, "", `#a12-f3-${tag}-b`);
+    await nextTick();
+    await nextTick();
+    nav.get("nav").element.scrollTop = 150;
+
+    if (registerPopBeforeMount) {
+      unmountOnPop = () => nav.unmount();
+    } else {
+      backed = new Promise<void>((resolve) => {
+        window.addEventListener("popstate", () => {
+          nav.unmount();
+          resolve();
+        }, { once: true });
+      });
+    }
+    history.back();
+    await backed;
+    await nextTick();
+    expect(history.state[`j3:scroll:a12/f3-${tag}`]).toEqual({ top: 80, left: 0 });
+
+    const verify = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: `a12/f3-${tag}` },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    expect(verify.get("nav").element.scrollTop).toBe(80);
+    verify.unmount();
+  };
+
+  await runCase(J3SidebarNav, "src-after", false);
+  await runCase(J3SidebarNav, "src-before", true);
+  const BuiltNav = await loadBuiltSidebarNav("a12-f3");
+  if (BuiltNav) {
+    await runCase(BuiltNav, "dist-after", false);
+    await runCase(BuiltNav, "dist-before", true);
+  }
+});
+
+it("saves the next real scroll after an app-owned replaceState on the same entry", async () => {
+  const runCase = async (Comp: typeof J3SidebarNav, tag: string) => {
+    history.pushState({ page: "A" }, "", `#a12-f4-${tag}`);
+    const nav = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: `a12/f4-${tag}` },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    nav.get("nav").element.scrollTop = 80;
+    await nav.get("nav").trigger("scroll");
+    await nextTick();
+    expect(history.state[`j3:scroll:a12/f4-${tag}`]).toEqual({ top: 80, left: 0 });
+
+    history.replaceState({ ...history.state, appTracking: true }, "");
+    nav.get("nav").element.scrollTop = 150;
+    await nav.get("nav").trigger("scroll");
+    await nextTick();
+    nav.unmount();
+    expect(history.state[`j3:scroll:a12/f4-${tag}`]).toEqual({ top: 150, left: 0 });
+    expect(history.state.appTracking).toBe(true);
+
+    // Also confirm a release snapshot without a scroll event after app-owned replaceState updates the same entry.
+    history.pushState({ page: "A-release" }, "", `#a12-f4-rel-${tag}`);
+    const navRel = mount(Comp, {
+      props: { groups, modelValue: "overview", scrollKey: `a12/f4-rel-${tag}` },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    navRel.get("nav").element.scrollTop = 80;
+    await navRel.get("nav").trigger("scroll");
+    await nextTick();
+    history.replaceState({ ...history.state, appTracking: true }, "");
+    navRel.get("nav").element.scrollTop = 150;
+    navRel.unmount();
+    expect(history.state[`j3:scroll:a12/f4-rel-${tag}`]).toEqual({ top: 150, left: 0 });
+    expect(history.state.appTracking).toBe(true);
+  };
+
+  await runCase(J3SidebarNav, "src");
+  const BuiltNav = await loadBuiltSidebarNav("a12-f4");
+  if (BuiltNav) {
+    await runCase(BuiltNav, "dist");
+  }
 });

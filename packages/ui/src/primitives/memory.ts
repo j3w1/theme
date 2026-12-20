@@ -8,31 +8,12 @@ interface Sidebar {
 interface Position { top: number; left: number }
 
 const changed = "j3:entry-change";
-const pushed = "j3:history-push";
-const pushPatched = Symbol.for("j3:history-push-patched");
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 
 type Navigation = EventTarget & { currentEntry?: { key: string } };
 const navigationApi = () => (window as Window & { navigation?: Navigation }).navigation;
-
-function observePush() {
-  if (typeof window === "undefined") return;
-  const proto = Object.getPrototypeOf(window.history) as (History & { [pushPatched]?: boolean }) | null;
-  if (!proto || proto[pushPatched] || typeof proto.pushState !== "function") return;
-  const original = proto.pushState;
-  try {
-    proto.pushState = function pushState(...args) {
-      const result = original.apply(this, args);
-      if (this === window.history) window.dispatchEvent(new CustomEvent(pushed));
-      return result;
-    };
-    proto[pushPatched] = true;
-  } catch {
-    // Read-only History prototype; rely on entry-identity checks at flush and release.
-  }
-}
 
 // Opaque router state cannot be extended. Prefer navigation or router keys.
 // Without either key, browsers that clone opaque objects get per-clone memory.
@@ -63,7 +44,7 @@ let tokens = CAPACITY;
 let refilled = -Infinity;
 interface Pending { value: unknown; owner: object; field: string }
 const pending = new Map<string, Pending>();
-let pendingEntry: unknown;
+let pendingEntry: EntryIdentity | undefined;
 let pendingUrgent = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let listening = false;
@@ -77,8 +58,9 @@ const entryId = (): unknown => {
   return primitiveTag(state);
 };
 
-// Our own replaceState writes produce a new history.state object for the same entry.
-// Track those transitions so entry identity, canonical roots, and fallback owners follow the current object.
+// Our own replaceState writes (and app-owned replaceState spreads on the same entry) produce a new
+// history.state object for the same entry. Track those transitions so entry identity, canonical roots,
+// and fallback owners follow the current object.
 const aliases = new WeakMap<object, object>();
 const roots = new WeakMap<object, object>();
 function latestState(entry: unknown): unknown {
@@ -89,6 +71,18 @@ function latestState(entry: unknown): unknown {
 function canonicalState(entry: unknown): unknown {
   return entry !== null && typeof entry === "object" ? (roots.get(entry) ?? entry) : entry;
 }
+function linkAliasState(from: object, to: object) {
+  if (from === to || latestState(to) === from) return;
+  aliases.set(from, to);
+  roots.set(to, roots.get(from) ?? from);
+  const carry = fallback.get(from);
+  if (carry) {
+    const dest = fallback.get(to) ?? new Map<string, unknown>();
+    for (const [k, v] of carry) if (!dest.has(k)) dest.set(k, v);
+    fallback.set(to, dest);
+    fallback.delete(from);
+  }
+}
 
 let inPopstate = false;
 if (typeof window !== "undefined") {
@@ -98,14 +92,74 @@ if (typeof window !== "undefined") {
   });
 }
 
+interface EntryIdentity {
+  navKey: string | undefined;
+  state: unknown;
+  href: string;
+  length: number;
+  key: string;
+  hasKey: boolean;
+  valueJson: string | undefined;
+}
+
 interface EntryTarget {
-  entry: unknown;
+  entry: EntryIdentity;
   owner: object;
   field: string;
 }
 
+function snapshotEntry(key: string): EntryIdentity {
+  const navKey = navigationApi()?.currentEntry?.key;
+  const state = window.history.state;
+  const hasKey = !!key && record(state) && key in state;
+  return {
+    navKey,
+    state: navKey ? navKey : (state !== null && typeof state === "object" ? state : primitiveTag(state)),
+    href: window.location.href,
+    length: window.history.length,
+    key,
+    hasKey,
+    valueJson: hasKey ? JSON.stringify(state[key]) : undefined,
+  };
+}
+
+function sameEntry(target: EntryIdentity, link = false): boolean {
+  const navKey = navigationApi()?.currentEntry?.key;
+  if (target.navKey || navKey) return !!target.navKey && target.navKey === navKey;
+  const state = window.history.state;
+  const current = state !== null && typeof state === "object" ? state : primitiveTag(state);
+  const tracked = latestState(target.state);
+  const sameHref = window.location.href === target.href;
+  const sameLength = window.history.length === target.length;
+  if (tracked === current) return sameHref && sameLength;
+  // An app-owned replaceState on the same entry (e.g. history.replaceState({ ...history.state, flag: true }, ""))
+  // creates a new plain state object at the same URL and history length while keeping our stored key intact.
+  if (sameHref && sameLength && record(state)) {
+    const preserved = target.hasKey
+      ? target.key in state && JSON.stringify(state[target.key]) === target.valueJson
+      : !(target.key && target.key in state);
+    if (preserved) {
+      if (link && tracked !== null && typeof tracked === "object") {
+        linkAliasState(tracked, state);
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+function refersToCurrentEntry(target: EntryIdentity): boolean {
+  const navKey = navigationApi()?.currentEntry?.key;
+  if (target.navKey || navKey) return !!target.navKey && target.navKey === navKey;
+  if (window.location.href !== target.href) return false;
+  const state = window.history.state;
+  const current = state !== null && typeof state === "object" ? state : primitiveTag(state);
+  if (latestState(target.state) === current) return true;
+  return target.hasKey && record(state) && target.key in state && JSON.stringify(state[target.key]) === target.valueJson;
+}
+
 function currentOwner(target: EntryTarget): object {
-  return target.owner === target.entry ? (latestState(target.owner) as object) : target.owner;
+  return target.owner === target.entry.state ? (latestState(target.owner) as object) : target.owner;
 }
 
 function remember(owner: object, field: string, value: unknown) {
@@ -130,13 +184,15 @@ function flush() {
   pendingUrgent = false;
   if (!pending.size) return;
   const writes = [...pending];
+  const entry = pendingEntry;
   pending.clear();
+  pendingEntry = undefined;
   const state = window.history.state;
   // The entry changed before the write went out: keep the values for that entry
   // in the document cache instead of writing them onto the new one.
-  if (latestState(pendingEntry) !== entryId() || !(state == null || record(state))) {
+  if (!entry || !sameEntry(entry, true) || !(state == null || record(state))) {
     for (const [, { owner, field, value }] of writes) {
-      const liveOwner = owner === pendingEntry ? (latestState(owner) as object) : owner;
+      const liveOwner = entry && owner === entry.state ? (latestState(owner) as object) : owner;
       remember(liveOwner, field, value);
     }
     return;
@@ -149,16 +205,8 @@ function flush() {
     // Handled below like a dropped write.
   }
   const stored = window.history.state;
-  if (state !== null && typeof state === "object" && stored !== null && typeof stored === "object" && state !== stored && latestState(stored) !== state) {
-    aliases.set(state, stored);
-    roots.set(stored, roots.get(state) ?? state);
-    const carry = fallback.get(state);
-    if (carry) {
-      const dest = fallback.get(stored) ?? new Map<string, unknown>();
-      for (const [k, v] of carry) if (!dest.has(k)) dest.set(k, v);
-      fallback.set(stored, dest);
-      fallback.delete(state);
-    }
+  if (state !== null && typeof state === "object" && stored !== null && typeof stored === "object") {
+    linkAliasState(state, stored);
   }
   for (const [key, { owner, field, value }] of writes) {
     const liveOwner = owner === state && stored !== null && typeof stored === "object" ? stored : owner;
@@ -207,7 +255,7 @@ interface EntryOptions<T> {
   /** What the caller shows now, kept for an entry it leaves without writing there. */
   current?: (hasStored: boolean) => T | undefined;
   /** Called when a non-traversal entry change (e.g. push) moves the active entry forward. */
-  onPush?: () => void;
+  onPush?: (atPushTime: boolean) => void;
 }
 
 // name may be a function: the key is resolved on every read and write, and an
@@ -243,10 +291,10 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const state = window.history.state;
     const { owner, field } = cacheAddress(key, state, routerKey);
     const currentEntry = entryId();
-    seen = { entry: currentEntry, owner, field };
+    seen = { entry: snapshotEntry(key), owner, field };
     markVisited(currentEntry);
     const waiting = pending.get(key);
-    if (waiting && currentEntry === latestState(pendingEntry)) {
+    if (waiting && pendingEntry && sameEntry(pendingEntry)) {
       stored.value = true;
       value.value = parse(waiting.value);
       return;
@@ -261,14 +309,14 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     if (cached !== undefined && (state == null || record(state))) {
       const clean = value.value;
       if (JSON.stringify(persisted) !== JSON.stringify(clean)) {
-        if (pending.size && latestState(pendingEntry) !== entryId()) flush();
-        if (!pending.size) pendingEntry = entryId();
+        if (pending.size && pendingEntry && !sameEntry(pendingEntry)) flush();
+        if (!pending.size) pendingEntry = snapshotEntry(key);
         pending.set(key, { value: clean, owner, field });
         schedule(!!options.urgent);
         const afterState = window.history.state;
         const afterAddr = cacheAddress(key, afterState, routerKey);
         const afterEntry = entryId();
-        seen = { entry: afterEntry, owner: afterAddr.owner, field: afterAddr.field };
+        seen = { entry: snapshotEntry(key), owner: afterAddr.owner, field: afterAddr.field };
         markVisited(afterEntry);
       } else {
         fallback.get(owner)?.delete(field);
@@ -279,28 +327,28 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const key = keyOf();
     if (!mounted || !key) return;
     const clean = parse(next);
-    if (pending.size && latestState(pendingEntry) !== entryId()) flush();
-    if (!pending.size) pendingEntry = entryId();
+    if (pending.size && pendingEntry && !sameEntry(pendingEntry)) flush();
+    if (!pending.size) pendingEntry = snapshotEntry(key);
     const { owner, field } = cacheAddress(key, window.history.state, routerKey);
-    seen = { entry: entryId(), owner, field };
-    markVisited(seen.entry);
+    seen = { entry: snapshotEntry(key), owner, field };
+    markVisited(entryId());
     pending.set(key, { value: clean, owner, field });
     stored.value = true;
     value.value = clean;
     schedule(!!options.urgent);
     const afterState = window.history.state;
     const afterAddr = cacheAddress(key, afterState, routerKey);
-    seen = { entry: entryId(), owner: afterAddr.owner, field: afterAddr.field };
-    markVisited(seen.entry);
+    seen = { entry: snapshotEntry(key), owner: afterAddr.owner, field: afterAddr.field };
+    markVisited(entryId());
     window.dispatchEvent(new CustomEvent(changed, { detail: key }));
   }
   function target(): EntryTarget | null {
     return seen ? { ...seen } : null;
   }
   function isPushedFrom(dest: EntryTarget): boolean {
-    const current = entryId();
-    if (latestState(dest.entry) === current || inPopstate || navigationApi()) return false;
-    return !hasVisited(current);
+    if (inPopstate || navigationApi()) return false;
+    if (sameEntry(dest.entry)) return false;
+    return !hasVisited(entryId());
   }
   // Bind a snapshot to the specific entry whose state the DOM still shows, so a
   // release right after traversal never overwrites the destination entry.
@@ -308,11 +356,14 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const key = keyOf();
     if (!mounted || !key) return;
     const clean = parse(next);
-    if (latestState(dest.entry) === entryId()) {
+    if (!inPopstate && sameEntry(dest.entry, true)) {
       save(clean);
       return;
     }
-    if (pending.size && latestState(pendingEntry) !== entryId()) flush();
+    // If dest refers to the active entry (e.g. an unobserved push followed by Back to dest),
+    // the DOM offset cannot be confirmed as belonging to dest, so do not overwrite it.
+    if (refersToCurrentEntry(dest.entry)) return;
+    if (pending.size && pendingEntry && !sameEntry(pendingEntry)) flush();
     remember(currentOwner(dest), dest.field, clean);
   }
   // Leaving an entry, even one this caller never wrote (a push it stayed on),
@@ -330,54 +381,52 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     keep(window, JSON.stringify([key, from.key]));
     const isNonTraverse = navEvent.navigationType ? navEvent.navigationType !== "traverse" : !hasVisited(currentKey);
     if (isNonTraverse) {
-      if (pending.size && latestState(pendingEntry) !== entryId()) flush();
+      if (pending.size && pendingEntry && !sameEntry(pendingEntry)) flush();
       const state = window.history.state;
       const { owner, field } = cacheAddress(key, state, routerKey);
       const currentEntry = entryId();
-      seen = { entry: currentEntry, owner, field };
+      seen = { entry: snapshotEntry(key), owner, field };
       markVisited(currentEntry);
       stored.value = record(state) && record(state[key]);
-      options.onPush?.();
+      options.onPush?.(true);
     }
   };
-  const handlePush = () => {
-    if (navigationApi()) return;
+  function syncPush() {
+    if (navigationApi() || inPopstate || !mounted) return;
     const key = keyOf();
-    if (!mounted || !key) return;
+    if (!key || !seen) return;
+    if (sameEntry(seen.entry, true)) return;
     const currentEntry = entryId();
-    if (seen && latestState(seen.entry) === currentEntry) return;
-    if (seen) keep(currentOwner(seen), seen.field);
-    if (pending.size && latestState(pendingEntry) !== currentEntry) flush();
+    if (hasVisited(currentEntry)) return;
+    keep(currentOwner(seen), seen.field);
+    if (pending.size && pendingEntry && !sameEntry(pendingEntry)) flush();
     const state = window.history.state;
     const { owner, field } = cacheAddress(key, state, routerKey);
-    seen = { entry: currentEntry, owner, field };
+    seen = { entry: snapshotEntry(key), owner, field };
     markVisited(currentEntry);
     stored.value = record(state) && record(state[key]);
-    options.onPush?.();
-  };
-  function syncPush() {
-    if (navigationApi() || inPopstate) return;
-    const currentEntry = entryId();
-    if (seen && latestState(seen.entry) !== currentEntry && !hasVisited(currentEntry)) handlePush();
+    options.onPush?.(false);
   }
   // Without the Navigation API only an entry this caller last read or wrote is known.
   const traverse = () => {
-    if (!navigationApi() && seen && latestState(seen.entry) !== entryId()) keep(currentOwner(seen), seen.field);
+    if (!navigationApi() && seen && !sameEntry(seen.entry) && !refersToCurrentEntry(seen.entry)) {
+      keep(currentOwner(seen), seen.field);
+    }
     read();
   };
   const sync = (event: Event) => {
     if ((event as CustomEvent).detail === keyOf()) read();
   };
+  let navTarget: Navigation | undefined;
   onMounted(() => {
     mounted = true;
-    if (options.current) observePush();
     read();
     window.addEventListener(changed, sync);
     window.addEventListener("popstate", traverse);
     window.addEventListener("pageshow", read);
     if (options.current) {
-      window.addEventListener(pushed, handlePush);
-      navigationApi()?.addEventListener("currententrychange", left);
+      navTarget = navigationApi();
+      navTarget?.addEventListener("currententrychange", left);
     }
   });
   onBeforeUnmount(() => {
@@ -385,8 +434,8 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     window.removeEventListener(changed, sync);
     window.removeEventListener("popstate", traverse);
     window.removeEventListener("pageshow", read);
-    window.removeEventListener(pushed, handlePush);
-    navigationApi()?.removeEventListener("currententrychange", left);
+    navTarget?.removeEventListener("currententrychange", left);
+    navTarget = undefined;
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
@@ -423,15 +472,15 @@ export function useScrollMemory(
   onApply?: () => void,
 ) {
   let snapshot = () => {};
-  let retarget = () => {};
+  let retarget: (atPushTime: boolean) => void = () => {};
   let capture: (hasStored: boolean) => Position | undefined = () => undefined;
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
-  }), routerKey, { current: (hasStored) => capture(hasStored), onPush: () => retarget() });
+  }), routerKey, { current: (hasStored) => capture(hasStored), onPush: (atPushTime) => retarget(atPushTime) });
   // A kept-alive element is detached while inactive; show its position again on return.
   onActivated(() => entry.read());
-  // Fallback push detection on Vue flush when History.prototype.pushState cannot be observed.
+  // Detect history pushes at Vue update flush without patching History.prototype.pushState.
   onUpdated(() => entry.syncPush());
   onMounted(() => watch(target, (next, _, cleanup) => {
     if (!next) return;
@@ -467,17 +516,19 @@ export function useScrollMemory(
       apply();
     }, { immediate: true, flush: "post" });
     const onScroll = () => {
-      entry.syncPush();
       if (!applied || !appliedState) return;
       // Do not save a departing DOM offset onto the destination while a post-flush restore is queued.
       if (appliedRef !== entry.state.value) return;
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
       cancel();
-      const next = {
-        top: top === applied.top ? appliedState.top : top,
-        left: left === applied.left ? appliedState.left : left,
-      };
+      const pushed = !!appliedTarget && entry.isPushedFrom(appliedTarget);
+      const next = pushed
+        ? { top, left }
+        : {
+            top: top === applied.top ? appliedState.top : top,
+            left: left === applied.left ? appliedState.left : left,
+          };
       entry.save(next);
       applied = { top, left };
       appliedState = entry.state.value;
@@ -489,7 +540,7 @@ export function useScrollMemory(
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
       cancel();
-      const pushed = appliedRef === entry.state.value && entry.isPushedFrom(appliedTarget);
+      const pushed = !inPopstate && appliedRef === entry.state.value && entry.isPushedFrom(appliedTarget);
       const next = pushed
         ? { top, left }
         : {
@@ -521,18 +572,21 @@ export function useScrollMemory(
       return undefined;
     };
     snapshot = releaseSnapshot;
-    retarget = () => {
+    retarget = (atPushTime: boolean) => {
       cancel();
       appliedTarget = entry.target();
       if (applied && appliedState && appliedRef === entry.state.value) {
-        const { scrollTop: top, scrollLeft: left } = el;
-        if (top !== applied.top || left !== applied.left) {
+        if (atPushTime) {
+          const { scrollTop: top, scrollLeft: left } = el;
           const logical = {
             top: top === applied.top ? appliedState.top : top,
             left: left === applied.left ? appliedState.left : left,
           };
           applied = { top, left };
           appliedState = logical;
+        } else {
+          // Drop any clamped logical offset from the departed entry without swallowing a pending real scroll.
+          appliedState = { ...applied };
         }
       }
     };
