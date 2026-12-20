@@ -48,7 +48,7 @@ test(
     category: "appearance",
     states: ["rest", "hover", "open", "invalid", "disabled"],
     variants: ["time", "duration"],
-    note: "Chromium computed styles for J3TimePicker trigger across rest, hover, open (joined #c81a1a frame and 180 deg red chevron), invalid (red border + × alert line), and disabled (38% opacity, not-allowed cursor, no hover lift per A26). No manual screen reader claim.",
+    note: "Chromium computed styles for J3TimePicker trigger across rest, hover, open (joined #c81a1a frame and 180 deg red chevron), invalid (edge border + × danger alert line per v1.38 cascade), and disabled (38% opacity, not-allowed cursor, no hover lift per A26). No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -92,9 +92,10 @@ test(
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
-    // Invalid: active red border + × danger alert line, no fill tint.
+    // Invalid: trigger keeps v1.38 edge border + aria-invalid + × danger alert line, no fill tint.
     const invalidTrigger = root.locator("#tp-invalid button.j3-time-picker-trigger");
-    await expect(invalidTrigger).toHaveCSS("border-top-color", V138.active);
+    await expect(invalidTrigger).toHaveAttribute("aria-invalid", "true");
+    await expect(invalidTrigger).toHaveCSS("border-top-color", V138.edge);
     await expect(invalidTrigger).toHaveCSS("background-color", V138.canvas);
     const err = root.locator("#tp-invalid .j3-time-picker-error");
     await expect(err).toHaveText("× Choose a time after 09:30.");
@@ -248,7 +249,8 @@ test(
     await page.keyboard.press("Tab");
     const trigger = root.locator("#tp-focus button.j3-time-picker-trigger");
     await expect(trigger).toBeFocused();
-    expect(await styleOf(trigger, ["outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
+    expect(await styleOf(trigger, ["border-top-color", "outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
+      "border-top-color": V138.clear,
       "outline-width": "1px",
       "outline-style": "solid",
       "outline-color": V138.focus,
