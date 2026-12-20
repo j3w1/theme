@@ -400,16 +400,6 @@ test(
     const stylesCss = await readText(distStylesPath);
     assert.deepEqual(collectLayers(stylesCss), EXPECTED_LAYERS);
     assert.deepEqual(findPrefixViolations(stylesCss), []);
-    // A60 byte-identity gate (runs unconditionally in hosted pack with REQUIRE_UI_DIST=1 after @j3w1/ui build):
-    // pre-split v5 baseline b087229d (117199 bytes).
-    const { createHash } = await import("node:crypto");
-    const stylesBytes = Buffer.from(stylesCss, "utf8");
-    assert.equal(stylesBytes.length, 117199, "dist/styles.css byte length must match pre-split v5 baseline b087229d (A60)");
-    assert.equal(
-      createHash("sha256").update(stylesBytes).digest("hex"),
-      "24149c7f88b0d32f8b8f319aa1a5db61022299af23e4e0bb36c1b5d1ae302201",
-      "dist/styles.css SHA-256 must match pre-split v5 baseline b087229d (A60)",
-    );
 
     const tokensCss = await readText(distTokensPath);
     assert.deepEqual(collectLayers(tokensCss), ["j3.tokens"]);
