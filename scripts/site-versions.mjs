@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import {
   assembleVersionedSite,
   assertValidVersion,
-  normalizeBase,
+  exportVersionedSite,
   switchCurrentVersion,
 } from "../site/lib/versions.mjs";
 
@@ -20,39 +20,34 @@ export function parseArgs(argv) {
   let releasesDir = null;
   let outDir = null;
   let currentVersion = null;
-  let base = null;
+  let switchVersion = null;
+  let exportDir = null;
   let asJson = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--json") {
-      if (asJson) {
-        throw new Error("Duplicate --json option");
-      }
+      if (asJson) throw new Error("Duplicate --json option");
       asJson = true;
     } else if (arg === "--releases-dir") {
-      if (releasesDir !== null) {
-        throw new Error("Duplicate --releases-dir option");
-      }
+      if (releasesDir !== null) throw new Error("Duplicate --releases-dir option");
       releasesDir = takeOptionValue(argv, i, "--releases-dir");
       i += 1;
     } else if (arg === "--out") {
-      if (outDir !== null) {
-        throw new Error("Duplicate --out option");
-      }
+      if (outDir !== null) throw new Error("Duplicate --out option");
       outDir = takeOptionValue(argv, i, "--out");
       i += 1;
     } else if (arg === "--current") {
-      if (currentVersion !== null) {
-        throw new Error("Duplicate --current option");
-      }
+      if (currentVersion !== null) throw new Error("Duplicate --current option");
       currentVersion = takeOptionValue(argv, i, "--current");
       i += 1;
-    } else if (arg === "--base") {
-      if (base !== null) {
-        throw new Error("Duplicate --base option");
-      }
-      base = takeOptionValue(argv, i, "--base");
+    } else if (arg === "--switch") {
+      if (switchVersion !== null) throw new Error("Duplicate --switch option");
+      switchVersion = takeOptionValue(argv, i, "--switch");
+      i += 1;
+    } else if (arg === "--export") {
+      if (exportDir !== null) throw new Error("Duplicate --export option");
+      exportDir = takeOptionValue(argv, i, "--export");
       i += 1;
     } else {
       throw new Error(`Unknown argument: ${arg}`);
@@ -62,17 +57,31 @@ export function parseArgs(argv) {
   if (outDir === null) {
     throw new Error("Missing required --out option");
   }
-  if (currentVersion === null) {
+  if (currentVersion !== null && switchVersion !== null) {
+    throw new Error("Cannot combine --current and --switch");
+  }
+  if (releasesDir !== null && switchVersion !== null) {
+    throw new Error("Cannot combine --releases-dir and --switch");
+  }
+  if (releasesDir !== null && currentVersion === null) {
     throw new Error("Missing required --current option");
   }
-  assertValidVersion(currentVersion, "--current");
-  const normalizedBase = base !== null ? normalizeBase(base) : null;
+  if (currentVersion === null && switchVersion === null && exportDir === null) {
+    throw new Error("Missing required --current or --switch option");
+  }
+  if (currentVersion !== null) {
+    assertValidVersion(currentVersion, "--current");
+  }
+  if (switchVersion !== null) {
+    assertValidVersion(switchVersion, "--switch");
+  }
 
   return {
     releasesDir,
     outDir,
     currentVersion,
-    base: normalizedBase,
+    switchVersion,
+    exportDir,
     asJson,
   };
 }
@@ -95,13 +104,18 @@ async function main(argv) {
         releasesDir: resolvedReleasesDir,
         outDir: resolvedOutDir,
         currentVersion: options.currentVersion,
-        ...(options.base !== null ? { base: options.base } : {}),
       });
-    } else {
+    } else if (options.switchVersion !== null || options.currentVersion !== null) {
       manifest = await switchCurrentVersion({
         outDir: resolvedOutDir,
-        targetVersion: options.currentVersion,
-        ...(options.base !== null ? { base: options.base } : {}),
+        targetVersion: options.switchVersion ?? options.currentVersion,
+      });
+    }
+    if (options.exportDir !== null) {
+      const resolvedExportDir = path.resolve(process.cwd(), options.exportDir);
+      manifest = await exportVersionedSite({
+        outDir: resolvedOutDir,
+        exportDir: resolvedExportDir,
       });
     }
   } catch (error) {
@@ -116,7 +130,7 @@ async function main(argv) {
   }
 
   const lines = [
-    `Versioned site assembled at ${options.outDir} (base: ${manifest.base}, current: ${manifest.current})`,
+    `Versioned site published at ${options.outDir} (base: ${manifest.base}, current: ${manifest.current})`,
     ...manifest.versions.map(
       (entry) =>
         `${entry.isCurrent ? "*" : " "} ${entry.version} -> ${entry.path} (${entry.routesCount} routes)`,

@@ -1,14 +1,25 @@
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE_BASE, SITE_URL } from "./routes.mjs";
 
-const DEFAULT_SITE_ORIGIN = new URL(SITE_URL).origin;
-const TOKENS_CSS_FILE = "tokens.css";
-const TOKENS_CSS_SOURCE_PATH = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../exports/tokens.css",
-);
+const SITE_ORIGIN = new URL(SITE_URL).origin;
+const TOKENS_CSS_SOURCE_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../exports/tokens.css");
+const STORE_MARKER_FILE = ".j3w1-versions-store.json";
+const RELEASES_DIR = "releases";
+const GENERATIONS_DIR = "generations";
+const CURRENT_LINK = "current";
+const STAGING_DIR = ".staging";
+const VERSIONS_DIR = "v";
+const VERSIONS_MANIFEST_FILE = "versions.json";
+const ROUTES_MANIFEST_FILE = "routes.json";
+const MISSING_PAGE_DIR = "missing-page";
+const NOTICE_TOKENS_CSS_FILE = "notice-tokens.css";
+const DIR_MODE = 0o755;
+const FILE_MODE = 0o644;
+const LOCK_RETRY_DELAY_MS = 25;
+const LOCK_TIMEOUT_MS = 10_000;
 
 /**
  * Release-tag SemVer subset enforced by this repository's versioned site layout:
@@ -19,40 +30,25 @@ const TOKENS_CSS_SOURCE_PATH = path.resolve(
 export const SEMVER_RE =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?$/;
 
-const PREFERRED_FALLBACK_SECTIONS = Object.freeze([
-  "/introduction/",
-  "/components/",
-  "/tokens/",
-  "/icons/",
-  "/app-themes/",
-  "/playground/",
-]);
+const SAFE_ROUTE_SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
+const GENERATION_NAME_RE = /^gen-(\d{6})-(.+)$/;
+const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
+const PREFERRED_SECTIONS = Object.freeze(["/introduction/", "/components/", "/tokens/", "/icons/", "/app-themes/", "/playground/"]);
+const EXCLUDE_GENERATED = new Set([VERSIONS_DIR, VERSIONS_MANIFEST_FILE, MISSING_PAGE_DIR, ROUTES_MANIFEST_FILE]);
+const inProcessStoreLocks = new Map();
 
-const MISSING_PAGE_DIR = "missing-page";
-const VERSIONS_DIR = "v";
-const VERSIONS_MANIFEST_FILE = "versions.json";
-const ROUTES_MANIFEST_FILE = "routes.json";
-const UNSAFE_SEGMENT_CHAR_RE = /[\x00-\x1f\x7f\\/?#]/;
-const MAX_PERCENT_DECODE_PASSES = 5;
-const LOCK_RETRY_DELAY_MS = 25;
-const LOCK_TIMEOUT_MS = 10_000;
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeHtml = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const toJsonScript = (v) => JSON.stringify(v).replaceAll("<", "\\u003c");
+const randHex = () => crypto.randomBytes(6).toString("hex");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isSafeRouteSegment = (s) => typeof s === "string" && s.length > 0 && s !== "." && s !== ".." && SAFE_ROUTE_SEGMENT_RE.test(s);
 
-const inProcessOutDirLocks = new Map();
-
-function compareCodePoints(a, b) {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
-function compareBigIntAsc(a, b) {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
-function escapeRegExp(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function assertNoBaseOverride(options) {
+  if (options && typeof options === "object" && Object.hasOwn(options, "base") && options.base !== undefined) {
+    throw new Error(`Custom base override is not supported; canonical base ${JSON.stringify(SITE_BASE)} from theme.json is always used`);
+  }
 }
 
 /**
@@ -68,270 +64,102 @@ export function isValidVersion(version) {
  * (`MAJOR.MINOR.PATCH` with optional `-prerelease`, no `+build`).
  */
 export function assertValidVersion(version, label = "version") {
-  if (!isValidVersion(version)) {
-    throw new Error(`Invalid version for ${label}: ${JSON.stringify(version)}`);
-  }
+  if (!isValidVersion(version)) throw new Error(`Invalid version for ${label}: ${JSON.stringify(version)}`);
   return version;
 }
 
 function parseSemVer(version) {
-  const match = SEMVER_RE.exec(assertValidVersion(version));
-  if (!match) {
-    throw new Error(`Invalid version: ${JSON.stringify(version)}`);
-  }
-  return {
-    major: BigInt(match[1]),
-    minor: BigInt(match[2]),
-    patch: BigInt(match[3]),
-    prerelease: match[4] ? match[4].split(".") : [],
-  };
+  const m = SEMVER_RE.exec(assertValidVersion(version));
+  return { major: BigInt(m[1]), minor: BigInt(m[2]), patch: BigInt(m[3]), pre: m[4] ? m[4].split(".") : [] };
 }
 
 function comparePrereleaseAsc(aIds, bIds) {
-  if (aIds.length === 0 && bIds.length === 0) return 0;
-  if (aIds.length === 0) return 1;
-  if (bIds.length === 0) return -1;
-  const len = Math.max(aIds.length, bIds.length);
-  for (let i = 0; i < len; i += 1) {
+  if (!aIds.length && !bIds.length) return 0;
+  if (!aIds.length) return 1;
+  if (!bIds.length) return -1;
+  for (let i = 0; i < Math.max(aIds.length, bIds.length); i += 1) {
     if (i >= aIds.length) return -1;
     if (i >= bIds.length) return 1;
-    const a = aIds[i];
-    const b = bIds[i];
+    const [a, b] = [aIds[i], bIds[i]];
     if (a === b) continue;
-    const aNum = /^\d+$/.test(a);
-    const bNum = /^\d+$/.test(b);
-    if (aNum && bNum) return compareBigIntAsc(BigInt(a), BigInt(b));
-    if (aNum) return -1;
-    if (bNum) return 1;
-    return compareCodePoints(a, b);
+    const [aNum, bNum] = [/^\d+$/.test(a), /^\d+$/.test(b)];
+    if (aNum && bNum) return cmp(BigInt(a), BigInt(b));
+    return aNum ? -1 : bNum ? 1 : cmp(a, b);
   }
   return 0;
 }
 
 export function compareVersionsDesc(a, b) {
-  const pa = parseSemVer(a);
-  const pb = parseSemVer(b);
-  if (pa.major !== pb.major) return compareBigIntAsc(pb.major, pa.major);
-  if (pa.minor !== pb.minor) return compareBigIntAsc(pb.minor, pa.minor);
-  if (pa.patch !== pb.patch) return compareBigIntAsc(pb.patch, pa.patch);
-  return comparePrereleaseAsc(pb.prerelease, pa.prerelease);
-}
-
-function isSafeRouteSegment(segment) {
-  if (typeof segment !== "string" || !segment) return false;
-  if (segment === "." || segment === ".." || UNSAFE_SEGMENT_CHAR_RE.test(segment)) {
-    return false;
-  }
-  let current = segment;
-  for (let pass = 0; pass < MAX_PERCENT_DECODE_PASSES; pass += 1) {
-    let decoded;
-    try {
-      decoded = decodeURIComponent(current);
-    } catch {
-      return false;
-    }
-    if (decoded === "." || decoded === ".." || UNSAFE_SEGMENT_CHAR_RE.test(decoded)) {
-      return false;
-    }
-    if (decoded === current) {
-      return true;
-    }
-    current = decoded;
-  }
-  return false;
-}
-
-export function normalizeBase(base = SITE_BASE) {
-  if (typeof base !== "string" || !base.trim()) {
-    throw new Error(`Invalid site base: ${JSON.stringify(base)}`);
-  }
-  if (/[\x00-\x1f\x7f?#\\\s]/.test(base)) {
-    throw new Error(`Invalid site base: ${JSON.stringify(base)}`);
-  }
-  const trimmed = base.replace(/^\/+|\/+$/g, "");
-  if (!trimmed) {
-    return "/";
-  }
-  const segments = trimmed.split("/");
-  for (const segment of segments) {
-    if (!isSafeRouteSegment(segment)) {
-      throw new Error(`Invalid site base: ${JSON.stringify(base)}`);
-    }
-  }
-  return `/${segments.join("/")}/`;
-}
-
-function normalizeOrigin(siteOrigin = DEFAULT_SITE_ORIGIN) {
-  if (typeof siteOrigin !== "string" || !siteOrigin.trim()) {
-    throw new Error(`Invalid site origin: ${JSON.stringify(siteOrigin)}`);
-  }
-  let parsed;
-  try {
-    parsed = new URL(siteOrigin);
-  } catch {
-    throw new Error(`Invalid site origin: ${JSON.stringify(siteOrigin)}`);
-  }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    throw new Error(`Invalid site origin protocol: ${JSON.stringify(siteOrigin)}`);
-  }
-  return parsed.origin;
+  const [pa, pb] = [parseSemVer(a), parseSemVer(b)];
+  return cmp(pb.major, pa.major) || cmp(pb.minor, pa.minor) || cmp(pb.patch, pa.patch) || comparePrereleaseAsc(pb.pre, pa.pre);
 }
 
 export function normalizeRoutePath(routePath) {
-  if (typeof routePath !== "string") {
-    throw new Error(`Invalid route path: ${JSON.stringify(routePath)}`);
-  }
+  if (typeof routePath !== "string") throw new Error(`Invalid route path: ${JSON.stringify(routePath)}`);
   const raw = routePath.split(/[?#]/, 1)[0];
-  if (/[\x00-\x1f\x7f\\]/.test(raw)) {
-    throw new Error(`Invalid route path: ${JSON.stringify(routePath)}`);
-  }
+  if (/[\x00-\x1f\x7f\\]/.test(raw)) throw new Error(`Invalid route path: ${JSON.stringify(routePath)}`);
   const segments = raw.split("/").filter(Boolean);
-  for (const segment of segments) {
-    if (!isSafeRouteSegment(segment)) {
-      throw new Error(`Invalid route path (unsafe segment ${JSON.stringify(segment)}): ${JSON.stringify(routePath)}`);
-    }
+  for (const seg of segments) {
+    if (!isSafeRouteSegment(seg)) throw new Error(`Invalid route path (unsafe segment ${JSON.stringify(seg)}): ${JSON.stringify(routePath)}`);
   }
   return segments.length ? `/${segments.join("/")}/` : "/";
 }
 
-function stripBaseAndVersionPrefix(routePath, normalizedBase) {
-  const normalized = normalizeRoutePath(routePath);
-  let rest = normalized;
-  if (normalizedBase !== "/" && rest.startsWith(normalizedBase)) {
-    rest = `/${rest.slice(normalizedBase.length)}`;
-  }
-  const versionMatch = /^\/v\/([^/]+)(\/.*)$/.exec(rest);
-  if (versionMatch && isValidVersion(versionMatch[1])) {
-    rest = versionMatch[2];
-  }
-  return normalizeRoutePath(rest);
-}
-
-function assertWithinDir(parentDir, childPath, label) {
-  const resolvedParent = path.resolve(parentDir);
-  const resolvedChild = path.resolve(childPath);
-  const rel = path.relative(resolvedParent, resolvedChild);
-  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) {
-    throw new Error(`Path escapes ${label}: ${childPath}`);
-  }
-  return resolvedChild;
-}
-
-function assertDirectoriesDisjoint(dirA, dirB, labelA, labelB) {
-  const resA = path.resolve(dirA);
-  const resB = path.resolve(dirB);
-  const relAB = path.relative(resA, resB);
-  const relBA = path.relative(resB, resA);
-  if (
-    resA === resB ||
-    (!relAB.startsWith("..") && !path.isAbsolute(relAB)) ||
-    (!relBA.startsWith("..") && !path.isAbsolute(relBA))
-  ) {
-    throw new Error(`${labelA} (${resA}) and ${labelB} (${resB}) must not overlap`);
-  }
-}
-
-async function statOrNull(targetPath) {
-  try {
-    return await fs.lstat(targetPath);
-  } catch (error) {
-    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
-      return null;
-    }
-    throw error;
-  }
-}
-
-function escapeHtml(text) {
-  return String(text)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function toJsonScript(value) {
-  return JSON.stringify(value).replaceAll("<", "\\u003c");
-}
-
 function extractRoutePaths(targetRoutes) {
-  const rawList =
+  const list =
     targetRoutes && typeof targetRoutes === "object" && !Array.isArray(targetRoutes) && !(targetRoutes instanceof Set)
       ? targetRoutes.routes
       : targetRoutes;
-  if (!rawList || typeof rawList[Symbol.iterator] !== "function") {
+  if (!list || typeof list[Symbol.iterator] !== "function") {
     throw new Error("Invalid targetRoutes: expected iterable of routes or routes manifest");
   }
-  const normalized = new Set();
-  for (const item of rawList) {
-    if (typeof item === "string") {
-      normalized.add(normalizeRoutePath(item));
-    } else if (item && typeof item === "object" && typeof item.path === "string") {
-      normalized.add(normalizeRoutePath(item.path));
-    } else {
-      throw new Error(`Invalid route entry in targetRoutes: ${JSON.stringify(item)}`);
-    }
+  const out = new Set();
+  for (const item of list) {
+    if (typeof item === "string") out.add(normalizeRoutePath(item));
+    else if (item && typeof item === "object" && typeof item.path === "string") out.add(normalizeRoutePath(item.path));
+    else throw new Error(`Invalid route entry in targetRoutes: ${JSON.stringify(item)}`);
   }
-  return normalized;
+  return out;
 }
 
-export function resolveVersionSwitchTarget({
-  fromRoute,
-  targetVersion,
-  targetRoutes,
-  currentVersion = null,
-  base = SITE_BASE,
-  useCurrentAlias = true,
-}) {
+export function resolveVersionSwitchTarget(options) {
+  assertNoBaseOverride(options);
+  const { fromRoute, targetVersion, targetRoutes, currentVersion = null, useCurrentAlias = true } = options ?? {};
   assertValidVersion(targetVersion, "targetVersion");
-  if (currentVersion !== null && currentVersion !== undefined) {
-    assertValidVersion(currentVersion, "currentVersion");
-  }
-  const normalizedBase = normalizeBase(base);
-  const normalizedFrom = stripBaseAndVersionPrefix(fromRoute, normalizedBase);
+  if (currentVersion !== null && currentVersion !== undefined) assertValidVersion(currentVersion, "currentVersion");
+
+  let rest = normalizeRoutePath(fromRoute);
+  if (SITE_BASE !== "/" && rest.startsWith(SITE_BASE)) rest = `/${rest.slice(SITE_BASE.length)}`;
+  const vm = /^\/v\/([^/]+)(\/.*)$/.exec(rest);
+  if (vm && isValidVersion(vm[1])) rest = vm[2];
+  const normalizedFrom = normalizeRoutePath(rest);
+
   const targetRouteSet = extractRoutePaths(targetRoutes);
   const isCurrentTarget = Boolean(useCurrentAlias && currentVersion && targetVersion === currentVersion);
-  const targetPrefix = isCurrentTarget ? normalizedBase : `${normalizedBase}${VERSIONS_DIR}/${targetVersion}/`;
-
-  const toTargetUrl = (routePath) => {
-    const url = routePath === "/" ? targetPrefix : `${targetPrefix}${routePath.slice(1)}`;
-    const normalizedPathname = new URL(url, "https://example.invalid").pathname;
-    if (!normalizedPathname.startsWith(targetPrefix)) {
-      throw new Error(`Resolved target URL escapes mount ${targetPrefix}: ${url}`);
-    }
+  const targetPrefix = isCurrentTarget ? SITE_BASE : `${SITE_BASE}${VERSIONS_DIR}/${targetVersion}/`;
+  const toUrl = (rp) => {
+    const url = rp === "/" ? targetPrefix : `${targetPrefix}${rp.slice(1)}`;
+    if (!new URL(url, "https://example.invalid").pathname.startsWith(targetPrefix)) throw new Error(`Resolved URL escapes ${targetPrefix}: ${url}`);
     return url;
   };
 
   if (targetRouteSet.has(normalizedFrom)) {
-    const targetUrl = toTargetUrl(normalizedFrom);
-    return {
-      found: true,
-      fallbackKind: "exact",
-      fromRoute: normalizedFrom,
-      targetVersion,
-      isCurrentTarget,
-      resolvedRoute: normalizedFrom,
-      targetUrl,
-      fallbackUrl: targetUrl,
-      noticeUrl: null,
-    };
+    const targetUrl = toUrl(normalizedFrom);
+    return { found: true, fallbackKind: "exact", fromRoute: normalizedFrom, targetVersion, isCurrentTarget, resolvedRoute: normalizedFrom, targetUrl, fallbackUrl: targetUrl, noticeUrl: null };
   }
 
   const segments = normalizedFrom.split("/").filter(Boolean);
   let resolvedRoute = "/";
   let fallbackKind = "version-root";
-  for (let depth = segments.length - 1; depth >= 1; depth -= 1) {
-    const candidate = `/${segments.slice(0, depth).join("/")}/`;
+  for (let d = segments.length - 1; d >= 1; d -= 1) {
+    const candidate = `/${segments.slice(0, d).join("/")}/`;
     if (targetRouteSet.has(candidate)) {
       resolvedRoute = candidate;
       fallbackKind = "parent-section";
       break;
     }
   }
-
-  const fallbackUrl = toTargetUrl(resolvedRoute);
-  const noticeUrl = `${targetPrefix}${MISSING_PAGE_DIR}/?from=${encodeURIComponent(normalizedFrom)}&target=${encodeURIComponent(targetVersion)}`;
-
+  const fallbackUrl = toUrl(resolvedRoute);
   return {
     found: false,
     fallbackKind,
@@ -341,1201 +169,755 @@ export function resolveVersionSwitchTarget({
     resolvedRoute,
     targetUrl: fallbackUrl,
     fallbackUrl,
-    noticeUrl,
+    noticeUrl: `${targetPrefix}${MISSING_PAGE_DIR}/?from=${encodeURIComponent(normalizedFrom)}&target=${encodeURIComponent(targetVersion)}`,
   };
 }
 
-function collectFallbackSections(routePaths) {
-  const routeSet = new Set(routePaths);
-  const parentSections = new Set();
-  for (const routePath of routePaths) {
-    const segments = routePath.split("/").filter(Boolean);
-    for (let depth = 1; depth < segments.length; depth += 1) {
-      const parent = `/${segments.slice(0, depth).join("/")}/`;
-      if (routeSet.has(parent)) {
-        parentSections.add(parent);
-      }
-    }
-  }
-
-  const ordered = [];
-  for (const preferred of PREFERRED_FALLBACK_SECTIONS) {
-    if (routeSet.has(preferred)) ordered.push(preferred);
-  }
-  const extraParents = [...parentSections]
-    .filter((section) => !ordered.includes(section))
-    .sort(compareCodePoints);
-  ordered.push(...extraParents);
-  return ordered;
-}
-
-export function renderMissingPageHtml({
-  version,
-  routes,
-  base = SITE_BASE,
-  isCurrent = false,
-}) {
+export function renderMissingPageHtml(options) {
+  assertNoBaseOverride(options);
+  const { version, routes, isCurrent = false } = options ?? {};
   assertValidVersion(version, "version");
-  const normalizedBase = normalizeBase(base);
-  const routePaths = [...extractRoutePaths(routes)].sort((a, b) => {
-    if (a === "/") return -1;
-    if (b === "/") return 1;
-    return compareCodePoints(a, b);
-  });
-  const versionPrefix = isCurrent ? normalizedBase : `${normalizedBase}${VERSIONS_DIR}/${version}/`;
-  const sections = collectFallbackSections(routePaths);
-  const sectionLabels = new Map(
-    (Array.isArray(routes) ? routes : routes && Array.isArray(routes.routes) ? routes.routes : [])
-      .filter((entry) => entry && typeof entry === "object" && typeof entry.path === "string" && typeof entry.title === "string")
-      .map((entry) => [normalizeRoutePath(entry.path), entry.title]),
-  );
-
-  const toHref = (routePath) =>
-    routePath === "/" ? versionPrefix : `${versionPrefix}${routePath.slice(1)}`;
-
-  const sectionItems = sections
-    .map((routePath) => {
-      const label = sectionLabels.get(routePath) || routePath.slice(1, -1);
-      return `          <li><a href="${escapeHtml(toHref(routePath))}">${escapeHtml(label)}</a></li>`;
-    })
-    .join("\n");
-
-  const routeAllowlist = routePaths.filter((p) => p !== "/");
-  const escapedVersion = escapeHtml(version);
-  const escapedVersionHome = escapeHtml(versionPrefix);
-  const escapedCurrentHome = escapeHtml(normalizedBase);
-  const escapedTokensHref = escapeHtml(`${versionPrefix}${TOKENS_CSS_FILE}`);
-
-  return [
-    "<!doctype html>",
-    '<html lang="en">',
-    "<head>",
-    '<meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<meta name="color-scheme" content="dark">',
-    `<title>Page not in version ${escapedVersion} | j3w1/theme</title>`,
-    `<link rel="stylesheet" href="${escapedTokensHref}">`,
-    "<style>",
-    "  html, body {",
-    "    margin: 0;",
-    "    padding: 0;",
-    "    background: var(--color-surface-canvas);",
-    "    color: var(--color-text-default);",
-    "    font-family: var(--font-family-mono);",
-    "  }",
-    "  .j3-missing-skip {",
-    "    position: absolute;",
-    "    top: -9999px;",
-    "    left: 0;",
-    "    color: var(--color-text-heading);",
-    "  }",
-    "  .j3-missing-skip:focus,",
-    "  .j3-missing-skip:focus-visible {",
-    "    position: static;",
-    "    display: inline-block;",
-    "    padding: var(--space-4) var(--space-8);",
-    "    outline: 1px solid var(--color-interaction-focus-ring);",
-    "  }",
-    "  .j3-missing-main {",
-    "    max-width: 72ch;",
-    "    margin: 0 auto;",
-    "    padding: var(--space-16);",
-    "  }",
-    "  .j3-missing-panel {",
-    "    background: var(--color-surface-default);",
-    "    border: 1px solid var(--color-border-default);",
-    "    padding: var(--space-16);",
-    "  }",
-    "  .j3-missing-main h1,",
-    "  .j3-missing-main h2 {",
-    "    color: var(--color-text-heading);",
-    "    font-weight: var(--font-weight-bold);",
-    "  }",
-    "  .j3-missing-meta {",
-    "    color: var(--color-text-muted);",
-    "  }",
-    "  .j3-missing-main a {",
-    "    color: var(--color-text-link);",
-    "  }",
-    "  .j3-missing-main a:hover {",
-    "    color: var(--color-text-link-hover);",
-    "  }",
-    "  .j3-missing-main a:focus-visible {",
-    "    outline: 1px solid var(--color-interaction-focus-ring);",
-    "    outline-offset: var(--space-2);",
-    "  }",
-    "  .j3-missing-actions {",
-    "    display: flex;",
-    "    flex-wrap: wrap;",
-    "    gap: var(--space-12);",
-    "    margin-top: var(--space-12);",
-    "  }",
-    "</style>",
-    "</head>",
-    "<body>",
-    '  <a class="j3-missing-skip" href="#main">Skip to content</a>',
-    `  <main id="main" tabindex="-1" class="j3-missing-main" data-version="${escapedVersion}" data-missing-page="true">`,
-    '    <section class="j3-missing-panel" aria-labelledby="missing-heading">',
-    `      <h1 id="missing-heading">Page not available in version ${escapedVersion}</h1>`,
-    '      <p id="missing-summary">The requested page does not exist in this documentation version. Choose a section below or return to the version home.</p>',
-    '      <p id="missing-detail" class="j3-missing-meta" hidden></p>',
-    '      <div class="j3-missing-actions">',
-    `        <a id="missing-recommended" href="${escapedVersionHome}">Open version ${escapedVersion} home</a>`,
-    `        <a href="${escapedCurrentHome}">Open current documentation</a>`,
-    "      </div>",
-    "    </section>",
-    ...(sectionItems
-      ? [
-          '    <nav id="missing-sections" aria-label="Available sections">',
-          `      <h2>Sections in ${escapedVersion}</h2>`,
-          "      <ul>",
-          sectionItems,
-          "      </ul>",
-          "    </nav>",
-        ]
-      : []),
-    "  </main>",
-    "  <script>",
-    "    (function () {",
-    `      var versionPrefix = ${toJsonScript(versionPrefix)};`,
-    `      var knownRoutes = new Set(${toJsonScript(routeAllowlist)});`,
-    "      var unsafeSegmentRe = /[\\x00-\\x1f\\x7f\\\\/?#]/;",
-    "      function isSafeSegment(segment) {",
-    '        if (!segment || segment === "." || segment === ".." || unsafeSegmentRe.test(segment)) return false;',
-    "        var current = segment;",
-    `        for (var i = 0; i < ${MAX_PERCENT_DECODE_PASSES}; i += 1) {`,
-    "          var decoded;",
-    "          try {",
-    "            decoded = decodeURIComponent(current);",
-    "          } catch (err) {",
-    "            return false;",
-    "          }",
-    '          if (decoded === "." || decoded === ".." || unsafeSegmentRe.test(decoded)) return false;',
-    "          if (decoded === current) return true;",
-    "          current = decoded;",
-    "        }",
-    "        return false;",
-    "      }",
-    "      var params = new URLSearchParams(window.location.search);",
-    '      var from = params.get("from");',
-    "      if (!from) return;",
-    '      var raw = from.split(/[?#]/)[0];',
-    "      if (/[\\x00-\\x1f\\x7f\\\\]/.test(raw)) return;",
-    '      var segments = raw.split("/").filter(Boolean);',
-    "      if (segments.some(function (s) { return !isSafeSegment(s); })) return;",
-    '      var normalized = segments.length ? "/" + segments.join("/") + "/" : "/";',
-    '      var detail = document.getElementById("missing-detail");',
-    "      if (detail) {",
-    '        detail.textContent = "Requested route: " + normalized;',
-    "        detail.hidden = false;",
-    "      }",
-    '      var resolved = "/";',
-    "      for (var d = segments.length - 1; d >= 1; d -= 1) {",
-    '        var candidate = "/" + segments.slice(0, d).join("/") + "/";',
-    "        if (knownRoutes.has(candidate)) {",
-    "          resolved = candidate;",
-    "          break;",
-    "        }",
-    "      }",
-    '      var recommended = document.getElementById("missing-recommended");',
-    '      if (recommended && resolved !== "/") {',
-    '        recommended.setAttribute("href", versionPrefix + resolved.slice(1));',
-    '        recommended.textContent = "Continue to " + resolved;',
-    "      }",
-    "    })();",
-    "  </script>",
-    "</body>",
-    "</html>",
-    "",
-  ].join("\n");
-}
-
-function rewriteMountUrlValue(url, { fromPrefix, toPrefix, isExpandingFromRoot }) {
-  if (!url.startsWith(fromPrefix)) return url;
-  const suffix = url.slice(fromPrefix.length);
-  if (fromPrefix === "/" && suffix.startsWith("/")) return url;
-  if (isExpandingFromRoot) {
-    if (
-      suffix === VERSIONS_DIR ||
-      suffix.startsWith(`${VERSIONS_DIR}/`) ||
-      suffix.startsWith(`${VERSIONS_DIR}?`) ||
-      suffix.startsWith(`${VERSIONS_DIR}#`) ||
-      suffix === VERSIONS_MANIFEST_FILE ||
-      suffix.startsWith(`${VERSIONS_MANIFEST_FILE}?`) ||
-      suffix.startsWith(`${VERSIONS_MANIFEST_FILE}#`)
-    ) {
-      return url;
+  const routePaths = [...extractRoutePaths(routes)].sort((a, b) => (a === "/" ? -1 : b === "/" ? 1 : cmp(a, b)));
+  const routeSet = new Set(routePaths);
+  const versionPrefix = isCurrent ? SITE_BASE : `${SITE_BASE}${VERSIONS_DIR}/${version}/`;
+  const parents = new Set();
+  for (const rp of routePaths) {
+    const segs = rp.split("/").filter(Boolean);
+    for (let d = 1; d < segs.length; d += 1) {
+      const parent = `/${segs.slice(0, d).join("/")}/`;
+      if (routeSet.has(parent)) parents.add(parent);
     }
   }
-  return `${toPrefix}${suffix}`;
+  const sections = [...PREFERRED_SECTIONS.filter((p) => routeSet.has(p)), ...[...parents].filter((s) => !PREFERRED_SECTIONS.includes(s)).sort(cmp)];
+  const rawEntries = Array.isArray(routes) ? routes : routes && Array.isArray(routes.routes) ? routes.routes : [];
+  const labels = new Map(
+    rawEntries.filter((e) => e && typeof e === "object" && typeof e.path === "string" && typeof e.title === "string").map((e) => [normalizeRoutePath(e.path), e.title]),
+  );
+  const items = sections.map((rp) => `          <li><a href="${escapeHtml(`${versionPrefix}${rp.slice(1)}`)}">${escapeHtml(labels.get(rp) || rp.slice(1, -1))}</a></li>`).join("\n");
+  const ev = escapeHtml(version);
+  const nav = items ? `\n    <nav id="missing-sections" aria-label="Available sections">\n      <h2>Sections in ${ev}</h2>\n      <ul>\n${items}\n      </ul>\n    </nav>` : "";
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Page not in version ${ev} | j3w1/theme</title>
+<link rel="stylesheet" href="./${NOTICE_TOKENS_CSS_FILE}">
+<style>
+  html, body { margin: 0; padding: 0; background: var(--color-surface-canvas); color: var(--color-text-default); font-family: var(--font-family-mono); }
+  .j3-missing-skip { position: absolute; top: -9999px; left: 0; color: var(--color-text-heading); }
+  .j3-missing-skip:focus, .j3-missing-skip:focus-visible { position: static; display: inline-block; padding: var(--space-4) var(--space-8); outline: 1px solid var(--color-interaction-focus-ring); }
+  .j3-missing-main { max-width: 72ch; margin: 0 auto; padding: var(--space-16); }
+  .j3-missing-panel { background: var(--color-surface-default); border: 1px solid var(--color-border-default); padding: var(--space-16); }
+  .j3-missing-main h1, .j3-missing-main h2 { color: var(--color-text-heading); font-weight: var(--font-weight-bold); }
+  .j3-missing-meta { color: var(--color-text-muted); }
+  .j3-missing-main a { color: var(--color-text-link); }
+  .j3-missing-main a:hover { color: var(--color-text-link-hover); }
+  .j3-missing-main a:focus-visible { outline: 1px solid var(--color-interaction-focus-ring); outline-offset: var(--space-2); }
+  .j3-missing-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-top: var(--space-12); }
+</style>
+</head>
+<body>
+  <a class="j3-missing-skip" href="#main">Skip to content</a>
+  <main id="main" tabindex="-1" class="j3-missing-main" data-version="${ev}" data-missing-page="true">
+    <section class="j3-missing-panel" aria-labelledby="missing-heading">
+      <h1 id="missing-heading">Page not available in version ${ev}</h1>
+      <p id="missing-summary">The requested page does not exist in this documentation version. Choose a section below or return to the version home.</p>
+      <p id="missing-detail" class="j3-missing-meta" hidden></p>
+      <div class="j3-missing-actions">
+        <a id="missing-recommended" href="${escapeHtml(versionPrefix)}">Open version ${ev} home</a>
+        <a href="${escapeHtml(SITE_BASE)}">Open current documentation</a>
+      </div>
+    </section>${nav}
+  </main>
+  <script>
+    (function () {
+      var versionPrefix = ${toJsonScript(versionPrefix)};
+      var knownRoutes = new Set(${toJsonScript(routePaths.filter((p) => p !== "/"))});
+      var safeSegmentRe = /^[A-Za-z0-9._-]+$/;
+      function isSafeSegment(seg) { return Boolean(seg) && seg !== "." && seg !== ".." && safeSegmentRe.test(seg); }
+      var from = new URLSearchParams(window.location.search).get("from");
+      if (!from) return;
+      var raw = from.split(/[?#]/)[0];
+      if (/[\\x00-\\x1f\\x7f\\\\]/.test(raw)) return;
+      var segments = raw.split("/").filter(Boolean);
+      if (segments.some(function (s) { return !isSafeSegment(s); })) return;
+      var normalized = segments.length ? "/" + segments.join("/") + "/" : "/";
+      var detail = document.getElementById("missing-detail");
+      if (detail) { detail.textContent = "Requested route: " + normalized; detail.hidden = false; }
+      var resolved = "/";
+      for (var d = segments.length - 1; d >= 1; d -= 1) {
+        var candidate = "/" + segments.slice(0, d).join("/") + "/";
+        if (knownRoutes.has(candidate)) { resolved = candidate; break; }
+      }
+      var recommended = document.getElementById("missing-recommended");
+      if (recommended && resolved !== "/") {
+        recommended.setAttribute("href", versionPrefix + resolved.slice(1));
+        recommended.textContent = "Continue to " + resolved;
+      }
+    })();
+  </script>
+</body>
+</html>
+`;
 }
 
-function rewriteCssUrls(text, opts) {
-  return text.replace(/(\burl\(\s*)(["']?)([^)"']*)\2(\s*\))/gi, (full, open, quote, url, close) => {
-    const next = rewriteMountUrlValue(url, opts);
-    return next === url ? full : `${open}${quote}${next}${quote}${close}`;
-  });
+function assertWithinDir(parentDir, childPath, label) {
+  const rel = path.relative(path.resolve(parentDir), path.resolve(childPath));
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) throw new Error(`Path escapes ${label}: ${childPath}`);
+  return path.resolve(childPath);
 }
 
-function rewriteMountTextContent(text, ext, { fromPrefix, toPrefix, rootBase }) {
-  if (fromPrefix === toPrefix) return text;
-  const opts = {
-    fromPrefix,
-    toPrefix,
-    isExpandingFromRoot: fromPrefix === rootBase,
+function assertDirectoriesDisjoint(dirA, dirB, labelA, labelB) {
+  const [a, b] = [path.resolve(dirA), path.resolve(dirB)];
+  const [ab, ba] = [path.relative(a, b), path.relative(b, a)];
+  if (a === b || (!ab.startsWith("..") && !path.isAbsolute(ab)) || (!ba.startsWith("..") && !path.isAbsolute(ba))) {
+    throw new Error(`${labelA} (${a}) and ${labelB} (${b}) must not overlap`);
+  }
+}
+
+async function statOrNull(p) {
+  try {
+    return await fs.lstat(p);
+  } catch (e) {
+    if (e && typeof e === "object" && "code" in e && e.code === "ENOENT") return null;
+    throw e;
+  }
+}
+
+async function assertRealDir(p, label) {
+  const st = await statOrNull(p);
+  if (!st || st.isSymbolicLink() || !st.isDirectory()) throw new Error(`Invalid ${label} (expected a non-symlink directory): ${p}`);
+}
+
+async function assertRegularFile(p, label) {
+  const st = await statOrNull(p);
+  if (!st) throw new Error(`Missing ${label}: ${p}`);
+  if (st.isSymbolicLink()) throw new Error(`Refusing to use symlink ${label}: ${p}`);
+  if (!st.isFile()) throw new Error(`Invalid ${label} (expected a regular file): ${p}`);
+}
+
+async function mkdir755(dirPath) {
+  await fs.mkdir(dirPath, { recursive: true, mode: DIR_MODE });
+  await fs.chmod(dirPath, DIR_MODE);
+}
+
+async function writeFile644(filePath, data, encoding) {
+  await fs.writeFile(filePath, data, encoding ? { encoding, mode: FILE_MODE } : { mode: FILE_MODE });
+  await fs.chmod(filePath, FILE_MODE);
+}
+
+function validateFileMountUrls(text, ext, relPath, version) {
+  const check = (url) => {
+    if (url && url.startsWith("/") && !url.startsWith("//") && !url.startsWith(SITE_BASE)) {
+      throw new Error(`Release ${version} mount mismatch in ${relPath}: URL ${JSON.stringify(url)} must start with ${JSON.stringify(SITE_BASE)}`);
+    }
   };
-
   if (ext === ".html" || ext === ".htm") {
-    let out = text.replace(
-      /(\b(?:href|src|action|poster|xlink:href)\s*=\s*)(["'])([^"']*)\2/gi,
-      (full, prefix, quote, url) => {
-        const next = rewriteMountUrlValue(url, opts);
-        return next === url ? full : `${prefix}${quote}${next}${quote}`;
-      },
-    );
-    out = out.replace(/(\bsrcset\s*=\s*)(["'])([^"']*)\2/gi, (full, prefix, quote, value) => {
-      let changed = false;
-      const rewritten = value
-        .split(",")
-        .map((part) =>
-          part.replace(/^(\s*)(\S+)/, (m, ws, url) => {
-            const next = rewriteMountUrlValue(url, opts);
-            if (next !== url) changed = true;
-            return `${ws}${next}`;
-          }),
-        )
-        .join(",");
-      return changed ? `${prefix}${quote}${rewritten}${quote}` : full;
+    for (const m of text.matchAll(/(?<![A-Za-z0-9_-])(?:href|src|action|poster|xlink:href)\s*=\s*(["'])([^"']*)\1/gi)) check(m[2]);
+    for (const m of text.matchAll(/(?<![A-Za-z0-9_-])srcset\s*=\s*(["'])([^"']*)\1/gi)) {
+      for (const part of m[2].split(",")) check(part.trim().split(/\s+/, 1)[0]);
+    }
+    for (const m of text.matchAll(/\burl\(\s*(["']?)([^)"']*)\1\s*\)/gi)) check(m[2].trim());
+  } else if (ext === ".css") {
+    for (const m of text.matchAll(/\burl\(\s*(["']?)([^)"']*)\1\s*\)/gi)) check(m[2].trim());
+  } else if ((ext === ".js" || ext === ".mjs") && /^metadata\..+\.js$/i.test(path.basename(relPath))) {
+    for (const m of text.matchAll(/\\"base\\"\s*:\s*\\"([^"\\]+)\\"/g)) {
+      if (m[1] !== SITE_BASE) throw new Error(`Release ${version} mount mismatch in ${relPath}: base ${JSON.stringify(m[1])} must equal ${JSON.stringify(SITE_BASE)}`);
+    }
+  }
+}
+
+function rewriteArchiveUrl(url, versionBase) {
+  if (!url.startsWith(SITE_BASE)) return url;
+  const suffix = url.slice(SITE_BASE.length);
+  return /^(?:v|versions\.json)(?:$|[/?#])/.test(suffix) ? url : `${versionBase}${suffix}`;
+}
+
+function rewriteArchiveText(text, ext, versionBase) {
+  const rewriteCss = (s) =>
+    s.replace(/(\burl\(\s*)(["']?)([^)"']*)\2(\s*\))/gi, (f, o, q, u, c) => {
+      const n = rewriteArchiveUrl(u, versionBase);
+      return n === u ? f : `${o}${q}${n}${q}${c}`;
     });
-    return rewriteCssUrls(out, opts);
+  if (ext === ".css") return rewriteCss(text);
+  if (ext === ".html" || ext === ".htm") {
+    const out = text
+      .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(["'])([^"']*)\2/gi, (f, p, q, u) => {
+        const n = rewriteArchiveUrl(u, versionBase);
+        return n === u ? f : `${p}${q}${n}${q}`;
+      })
+      .replace(/(?<![A-Za-z0-9_-])(srcset\s*=\s*)(["'])([^"']*)\2/gi, (f, p, q, v) => {
+        let changed = false;
+        const next = v
+          .split(",")
+          .map((part) =>
+            part.replace(/^(\s*)(\S+)/, (_m, ws, u) => {
+              const n = rewriteArchiveUrl(u, versionBase);
+              if (n !== u) changed = true;
+              return `${ws}${n}`;
+            }),
+          )
+          .join(",");
+        return changed ? `${p}${q}${next}${q}` : f;
+      });
+    return rewriteCss(out);
   }
-
-  if (ext === ".css") {
-    return rewriteCssUrls(text, opts);
-  }
-
   if (ext === ".js" || ext === ".mjs") {
-    const escapedFrom = escapeRegExp(fromPrefix);
-    let out = text.replace(
-      new RegExp(`(\\\\"base\\\\"\\s*:\\s*\\\\")${escapedFrom}(\\\\")`, "g"),
-      (_, open, close) => `${open}${toPrefix}${close}`,
+    const esc = escapeRegExp(SITE_BASE);
+    return rewriteCss(
+      text
+        .replace(new RegExp(`(\\\\"base\\\\"\\s*:\\s*\\\\")${esc}(\\\\")`, "g"), (_m, o, c) => `${o}${versionBase}${c}`)
+        .replace(new RegExp(`((?:["']base["']|\\bbase)\\s*:\\s*)(["'\`])${esc}\\2`, "g"), (_m, p, q) => `${p}${q}${versionBase}${q}`)
+        .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(["'])([^"'`\\]*)\2/gi, (f, p, q, u) => {
+          const n = rewriteArchiveUrl(u, versionBase);
+          return n === u ? f : `${p}${q}${n}${q}`;
+        })
+        .replace(/(?<![A-Za-z0-9_-])((?:href|src|action|poster|xlink:href)\s*=\s*)(\\")([^"\\]*)(\\")/gi, (f, p, o, u, c) => {
+          const n = rewriteArchiveUrl(u, versionBase);
+          return n === u ? f : `${p}${o}${n}${c}`;
+        }),
     );
-    out = out.replace(
-      new RegExp(`((?:["']base["']|\\bbase)\\s*:\\s*)(["'\`])${escapedFrom}\\2`, "g"),
-      (_, prefix, quote) => `${prefix}${quote}${toPrefix}${quote}`,
-    );
-    out = out.replace(
-      /(\b(?:href|src|action|poster|xlink:href)\s*=\s*)(["'])([^"'`\\]*)\2/gi,
-      (full, prefix, quote, url) => {
-        const next = rewriteMountUrlValue(url, opts);
-        return next === url ? full : `${prefix}${quote}${next}${quote}`;
-      },
-    );
-    out = out.replace(
-      /(\b(?:href|src|action|poster|xlink:href)\s*=\s*)(\\")([^"\\]*)(\\")/gi,
-      (full, prefix, openQuote, url, closeQuote) => {
-        const next = rewriteMountUrlValue(url, opts);
-        return next === url ? full : `${prefix}${openQuote}${next}${closeQuote}`;
-      },
-    );
-    return rewriteCssUrls(out, opts);
   }
-
   return text;
 }
 
-async function copyDirectoryContents(srcDir, destDir, { excludeTopLevel = new Set(), rewriteMount = null } = {}) {
-  await fs.mkdir(destDir, { recursive: true });
-  const entries = await fs.readdir(srcDir, { withFileTypes: true });
-  entries.sort((a, b) => compareCodePoints(a.name, b.name));
-  for (const entry of entries) {
-    if (excludeTopLevel.has(entry.name)) continue;
-    if (entry.isSymbolicLink()) {
-      throw new Error(`Refusing to copy symlink: ${path.join(srcDir, entry.name)}`);
+async function computeTreeDigest(rootDir) {
+  const hash = crypto.createHash("sha256");
+  async function walk(dir, prefix) {
+    for (const e of (await fs.readdir(dir, { withFileTypes: true })).sort((a, b) => cmp(a.name, b.name))) {
+      const [rel, full] = [prefix ? `${prefix}/${e.name}` : e.name, path.join(dir, e.name)];
+      if (e.isSymbolicLink()) throw new Error(`Unexpected symlink in tree: ${full}`);
+      if (e.isDirectory()) {
+        hash.update(`D\0${rel}\0`);
+        await walk(full, rel);
+      } else if (e.isFile()) {
+        const buf = await fs.readFile(full);
+        hash.update(`F\0${rel}\0${buf.length}\0`);
+        hash.update(buf);
+        hash.update("\0");
+      } else {
+        throw new Error(`Unsupported file type in tree: ${full}`);
+      }
     }
-    const srcPath = path.join(srcDir, entry.name);
-    const destPath = path.join(destDir, entry.name);
-    if (entry.isDirectory()) {
-      await copyDirectoryContents(srcPath, destPath, { rewriteMount });
-    } else if (entry.isFile()) {
-      const ext = path.extname(entry.name).toLowerCase();
-      if (rewriteMount && (ext === ".html" || ext === ".htm" || ext === ".css" || ext === ".js" || ext === ".mjs")) {
-        const raw = await fs.readFile(srcPath, "utf8");
-        const rewritten = rewriteMountTextContent(raw, ext, rewriteMount);
-        await fs.writeFile(destPath, rewritten, "utf8");
+  }
+  await walk(rootDir, "");
+  return hash.digest("hex");
+}
+
+async function copyTree(srcDir, destDir, { excludeTopLevel = new Set(), rewriteVersionBase = null } = {}) {
+  await mkdir755(destDir);
+  for (const e of (await fs.readdir(srcDir, { withFileTypes: true })).sort((a, b) => cmp(a.name, b.name))) {
+    if (excludeTopLevel.has(e.name)) continue;
+    const [srcPath, destPath] = [path.join(srcDir, e.name), path.join(destDir, e.name)];
+    if (e.isSymbolicLink()) throw new Error(`Refusing to copy symlink: ${srcPath}`);
+    if (e.isDirectory()) {
+      await copyTree(srcPath, destPath, { rewriteVersionBase });
+    } else if (e.isFile()) {
+      const ext = path.extname(e.name).toLowerCase();
+      if (rewriteVersionBase && (ext === ".html" || ext === ".htm" || ext === ".css" || ext === ".js" || ext === ".mjs")) {
+        await writeFile644(destPath, rewriteArchiveText(await fs.readFile(srcPath, "utf8"), ext, rewriteVersionBase), "utf8");
       } else {
         await fs.copyFile(srcPath, destPath);
+        await fs.chmod(destPath, FILE_MODE);
       }
-    }
-  }
-}
-
-async function listTreeEntries(rootDir, relPrefix = "") {
-  const entries = await fs.readdir(rootDir, { withFileTypes: true });
-  entries.sort((a, b) => compareCodePoints(a.name, b.name));
-  const result = [];
-  for (const entry of entries) {
-    const relPath = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
-    if (entry.isSymbolicLink()) {
-      throw new Error(`Unexpected symlink while comparing snapshot: ${path.join(rootDir, entry.name)}`);
-    }
-    if (entry.isDirectory()) {
-      result.push({ relPath, kind: "dir" });
-      result.push(...(await listTreeEntries(path.join(rootDir, entry.name), relPath)));
-    } else if (entry.isFile()) {
-      result.push({ relPath, kind: "file" });
     } else {
-      throw new Error(`Unsupported file type while comparing snapshot: ${path.join(rootDir, entry.name)}`);
+      throw new Error(`Unsupported file type while copying: ${srcPath}`);
     }
   }
-  return result;
 }
 
-async function directoriesMatchByteForByte(dirA, dirB) {
-  const [entriesA, entriesB] = await Promise.all([listTreeEntries(dirA), listTreeEntries(dirB)]);
-  if (entriesA.length !== entriesB.length) return false;
-  for (let i = 0; i < entriesA.length; i += 1) {
-    const a = entriesA[i];
-    const b = entriesB[i];
-    if (a.relPath !== b.relPath || a.kind !== b.kind) return false;
-    if (a.kind === "file") {
-      const [bufA, bufB] = await Promise.all([
-        fs.readFile(path.join(dirA, a.relPath)),
-        fs.readFile(path.join(dirB, b.relPath)),
-      ]);
-      if (!bufA.equals(bufB)) return false;
-    }
-  }
-  return true;
-}
-
-async function readOptionalRouteMetadata(releaseDir) {
-  const manifestPath = path.join(releaseDir, ROUTES_MANIFEST_FILE);
-  const stat = await statOrNull(manifestPath);
-  if (!stat) return new Map();
-  if (stat.isSymbolicLink() || !stat.isFile()) {
-    throw new Error(`Invalid ${ROUTES_MANIFEST_FILE} in ${releaseDir}: expected a regular file`);
-  }
-  const raw = JSON.parse(await fs.readFile(manifestPath, "utf8"));
-  if (!raw || typeof raw !== "object" || !Array.isArray(raw.routes)) {
-    throw new Error(`Invalid ${ROUTES_MANIFEST_FILE} in ${releaseDir}: expected routes array`);
-  }
-  const byPath = new Map();
-  for (const entry of raw.routes) {
-    if (!entry || typeof entry !== "object" || typeof entry.path !== "string") {
-      throw new Error(`Invalid route entry in ${manifestPath}`);
-    }
-    const routePath = normalizeRoutePath(entry.path);
-    const meta = {};
-    if (typeof entry.id === "string" && entry.id) meta.id = entry.id;
-    if (typeof entry.kind === "string" && entry.kind) meta.kind = entry.kind;
-    if (typeof entry.title === "string" && entry.title) meta.title = entry.title;
-    byPath.set(routePath, meta);
-  }
-  return byPath;
-}
-
-export async function discoverReleaseRoutes(
-  releaseDir,
-  { version, base = SITE_BASE, siteOrigin = DEFAULT_SITE_ORIGIN } = {},
-) {
+async function inspectRelease(releaseDir, version) {
   assertValidVersion(version, "version");
-  const normalizedBase = normalizeBase(base);
-  normalizeOrigin(siteOrigin);
-
-  const rootStat = await statOrNull(releaseDir);
-  if (!rootStat || !rootStat.isDirectory() || rootStat.isSymbolicLink()) {
-    throw new Error(`Release directory for ${version} does not exist or is not a directory: ${releaseDir}`);
+  await assertRealDir(releaseDir, `release directory for ${version}`);
+  const metaByPath = new Map();
+  const routesPath = path.join(releaseDir, ROUTES_MANIFEST_FILE);
+  if (await statOrNull(routesPath)) {
+    await assertRegularFile(routesPath, ROUTES_MANIFEST_FILE);
+    const raw = JSON.parse(await fs.readFile(routesPath, "utf8"));
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.routes)) throw new Error(`Invalid ${ROUTES_MANIFEST_FILE} in ${releaseDir}`);
+    for (const e of raw.routes) {
+      if (!e || typeof e !== "object" || typeof e.path !== "string") throw new Error(`Invalid route entry in ${routesPath}`);
+      const meta = {};
+      if (typeof e.id === "string" && e.id) meta.id = e.id;
+      if (typeof e.kind === "string" && e.kind) meta.kind = e.kind;
+      if (typeof e.title === "string" && e.title) meta.title = e.title;
+      metaByPath.set(normalizeRoutePath(e.path), meta);
+    }
   }
 
-  const metadataByPath = await readOptionalRouteMetadata(releaseDir);
+  const hash = crypto.createHash("sha256");
   const discovered = [];
-
-  async function walk(currentDir, relSegments) {
-    const entries = await fs.readdir(currentDir, { withFileTypes: true });
-    entries.sort((a, b) => compareCodePoints(a.name, b.name));
-    for (const entry of entries) {
-      if (entry.isSymbolicLink()) {
-        throw new Error(`Symlink not allowed in release ${version}: ${path.join(currentDir, entry.name)}`);
+  async function walk(dir, segs, skipRoutes) {
+    for (const e of (await fs.readdir(dir, { withFileTypes: true })).sort((a, b) => cmp(a.name, b.name))) {
+      const full = path.join(dir, e.name);
+      const rel = segs.length ? `${segs.join("/")}/${e.name}` : e.name;
+      if (e.isSymbolicLink()) throw new Error(`Symlink not allowed in release ${version}: ${full}`);
+      if (!segs.length && (e.name === VERSIONS_DIR || e.name === VERSIONS_MANIFEST_FILE)) {
+        throw new Error(`Release ${version} contains reserved top-level entry ${JSON.stringify(e.name)}`);
       }
-      if (relSegments.length === 0 && (entry.name === VERSIONS_DIR || entry.name === VERSIONS_MANIFEST_FILE)) {
-        throw new Error(
-          `Release ${version} contains reserved top-level entry ${JSON.stringify(entry.name)} in ${releaseDir}`,
-        );
-      }
-      if (relSegments.length === 0 && entry.name === MISSING_PAGE_DIR) {
-        continue;
-      }
-      const nextPath = path.join(currentDir, entry.name);
-      if (entry.isDirectory()) {
-        if (!isSafeRouteSegment(entry.name)) {
-          throw new Error(
-            `Invalid route path segment ${JSON.stringify(entry.name)} in release ${version}: ${nextPath}`,
-          );
+      if (e.isDirectory()) {
+        if (!isSafeRouteSegment(e.name)) throw new Error(`Invalid route path segment ${JSON.stringify(e.name)} in release ${version}: ${full}`);
+        hash.update(`D\0${rel}\0`);
+        await walk(full, [...segs, e.name], skipRoutes || (!segs.length && e.name === MISSING_PAGE_DIR));
+      } else if (e.isFile()) {
+        const buf = await fs.readFile(full);
+        hash.update(`F\0${rel}\0${buf.length}\0`);
+        hash.update(buf);
+        hash.update("\0");
+        if (!skipRoutes) {
+          const ext = path.extname(e.name).toLowerCase();
+          if (ext === ".html" || ext === ".htm" || ext === ".css" || ext === ".js" || ext === ".mjs") {
+            validateFileMountUrls(buf.toString("utf8"), ext, rel, version);
+          }
+          if (e.name === "index.html") {
+            const routePath = segs.length ? normalizeRoutePath(`/${segs.join("/")}/`) : "/";
+            discovered.push({ path: routePath, outputHtml: rel, ...(metaByPath.get(routePath) || {}) });
+          }
         }
-        await walk(nextPath, [...relSegments, entry.name]);
-      } else if (entry.isFile() && entry.name === "index.html") {
-        const routePath = relSegments.length ? normalizeRoutePath(`/${relSegments.join("/")}/`) : "/";
-        const outputHtml = relSegments.length ? `${relSegments.join("/")}/index.html` : "index.html";
-        const meta = metadataByPath.get(routePath) || {};
-        discovered.push({
-          path: routePath,
-          outputHtml,
-          ...meta,
-        });
+      } else {
+        throw new Error(`Unsupported file type in release ${version}: ${full}`);
       }
     }
   }
 
-  await walk(releaseDir, []);
-
-  discovered.sort((a, b) => {
-    if (a.path === "/") return -1;
-    if (b.path === "/") return 1;
-    return compareCodePoints(a.path, b.path);
-  });
-
-  if (!discovered.some((entry) => entry.path === "/")) {
-    throw new Error(`Release ${version} is missing root index.html in ${releaseDir}`);
-  }
-
+  await walk(releaseDir, [], false);
+  discovered.sort((a, b) => (a.path === "/" ? -1 : b.path === "/" ? 1 : cmp(a.path, b.path)));
+  if (!discovered.some((e) => e.path === "/")) throw new Error(`Release ${version} is missing root index.html in ${releaseDir}`);
   return {
-    schemaVersion: 1,
-    version,
-    base: normalizedBase,
-    versionBase: `${normalizedBase}${VERSIONS_DIR}/${version}/`,
-    missingPagePath: `/${MISSING_PAGE_DIR}/`,
-    routesCount: discovered.length,
-    routes: discovered,
+    digest: hash.digest("hex"),
+    routesManifest: {
+      schemaVersion: 1,
+      version,
+      base: SITE_BASE,
+      versionBase: `${SITE_BASE}${VERSIONS_DIR}/${version}/`,
+      missingPagePath: `/${MISSING_PAGE_DIR}/`,
+      routesCount: discovered.length,
+      routes: discovered,
+    },
   };
+}
+
+export async function discoverReleaseRoutes(releaseDir, options = {}) {
+  assertNoBaseOverride(options);
+  return (await inspectRelease(releaseDir, options.version)).routesManifest;
 }
 
 async function collectIncomingReleases({ releases, releasesDir }) {
   const result = new Map();
-
   if (releasesDir !== undefined && releasesDir !== null) {
-    const dirStat = await statOrNull(releasesDir);
-    if (!dirStat || !dirStat.isDirectory() || dirStat.isSymbolicLink()) {
-      throw new Error(`Releases directory does not exist or is not a directory: ${releasesDir}`);
-    }
-    const entries = await fs.readdir(releasesDir, { withFileTypes: true });
-    entries.sort((a, b) => compareCodePoints(a.name, b.name));
-    for (const entry of entries) {
-      if (entry.isSymbolicLink() || !entry.isDirectory()) {
-        throw new Error(`Invalid entry in releasesDir (expected version directory): ${entry.name}`);
-      }
-      assertValidVersion(entry.name, "releasesDir entry");
-      const resolved = assertWithinDir(releasesDir, path.join(releasesDir, entry.name), "releasesDir");
-      result.set(entry.name, resolved);
+    await assertRealDir(releasesDir, "releasesDir");
+    for (const e of (await fs.readdir(releasesDir, { withFileTypes: true })).sort((a, b) => cmp(a.name, b.name))) {
+      if (e.isSymbolicLink() || !e.isDirectory()) throw new Error(`Invalid entry in releasesDir (expected version directory): ${e.name}`);
+      assertValidVersion(e.name, "releasesDir entry");
+      result.set(e.name, assertWithinDir(releasesDir, path.join(releasesDir, e.name), "releasesDir"));
     }
   }
-
   if (releases !== undefined && releases !== null) {
     const pairs = Array.isArray(releases)
-      ? releases.map((item) => {
-          if (!item || typeof item !== "object") {
-            throw new Error("Invalid release specification entry");
-          }
-          return [item.version, item.dir];
+      ? releases.map((i) => {
+          if (!i || typeof i !== "object") throw new Error("Invalid release specification entry");
+          return [i.version, i.dir];
         })
       : releases instanceof Map
         ? [...releases.entries()]
         : typeof releases === "object"
           ? Object.entries(releases)
           : null;
-    if (!pairs) {
-      throw new Error("Invalid releases option: expected object, Map, or array");
-    }
-    for (const [version, dir] of pairs) {
-      assertValidVersion(version, "releases key");
-      if (typeof dir !== "string" || !dir.trim()) {
-        throw new Error(`Invalid release directory for ${version}: ${JSON.stringify(dir)}`);
-      }
-      if (result.has(version)) {
-        throw new Error(`Duplicate release version: ${version}`);
-      }
-      result.set(version, path.resolve(dir));
+    if (!pairs) throw new Error("Invalid releases option: expected object, Map, or array");
+    for (const [ver, dir] of pairs) {
+      assertValidVersion(ver, "releases key");
+      if (typeof dir !== "string" || !dir.trim()) throw new Error(`Invalid release directory for ${ver}: ${JSON.stringify(dir)}`);
+      if (result.has(ver)) throw new Error(`Duplicate release version: ${ver}`);
+      result.set(ver, path.resolve(dir));
     }
   }
-
   return result;
 }
 
-async function inspectExistingSnapshots(outDir) {
-  const existing = new Map();
-  const versionsRoot = path.join(outDir, VERSIONS_DIR);
-  const stat = await statOrNull(versionsRoot);
-  if (!stat) return existing;
-  if (!stat.isDirectory() || stat.isSymbolicLink()) {
-    throw new Error(`Invalid ${VERSIONS_DIR}/ path in ${outDir}: expected a non-symlink directory`);
+async function readStoreMarker(storeDir) {
+  const markerPath = path.join(storeDir, STORE_MARKER_FILE);
+  if (!(await statOrNull(markerPath))) return null;
+  await assertRegularFile(markerPath, STORE_MARKER_FILE);
+  const raw = JSON.parse(await fs.readFile(markerPath, "utf8"));
+  if (
+    !raw || typeof raw !== "object" || raw.schemaVersion !== 1 || raw.base !== SITE_BASE ||
+    !Number.isInteger(raw.nextSeq) || raw.nextSeq < 1 ||
+    !raw.releases || typeof raw.releases !== "object" || Array.isArray(raw.releases) ||
+    !raw.generations || typeof raw.generations !== "object" || Array.isArray(raw.generations)
+  ) {
+    throw new Error(`Corrupted ${STORE_MARKER_FILE} in ${storeDir}`);
   }
-  const entries = await fs.readdir(versionsRoot, { withFileTypes: true });
-  entries.sort((a, b) => compareCodePoints(a.name, b.name));
-  for (const entry of entries) {
-    if (entry.isSymbolicLink() || !entry.isDirectory()) {
-      throw new Error(`Invalid entry in ${versionsRoot}: ${entry.name}`);
+  for (const [ver, info] of Object.entries(raw.releases)) {
+    if (!isValidVersion(ver) || !info || typeof info.digest !== "string" || !SHA256_HEX_RE.test(info.digest)) {
+      throw new Error(`Corrupted release record ${JSON.stringify(ver)} in ${STORE_MARKER_FILE}`);
     }
-    assertValidVersion(entry.name, "existing snapshot");
-    const snapDir = assertWithinDir(versionsRoot, path.join(versionsRoot, entry.name), versionsRoot);
-    const indexStat = await statOrNull(path.join(snapDir, "index.html"));
-    const routesStat = await statOrNull(path.join(snapDir, ROUTES_MANIFEST_FILE));
-    if (
-      !indexStat ||
-      indexStat.isSymbolicLink() ||
-      !indexStat.isFile() ||
-      !routesStat ||
-      routesStat.isSymbolicLink() ||
-      !routesStat.isFile()
-    ) {
-      throw new Error(`Incomplete existing snapshot for ${entry.name} in ${snapDir}`);
-    }
-    const routesManifest = JSON.parse(await fs.readFile(path.join(snapDir, ROUTES_MANIFEST_FILE), "utf8"));
-    if (
-      !routesManifest ||
-      typeof routesManifest !== "object" ||
-      routesManifest.version !== entry.name ||
-      !Array.isArray(routesManifest.routes)
-    ) {
-      throw new Error(`Corrupted ${ROUTES_MANIFEST_FILE} in snapshot ${entry.name}`);
-    }
-    if (routesManifest.base !== undefined) {
-      normalizeBase(routesManifest.base);
-    }
-    for (const routeEntry of routesManifest.routes) {
-      if (!routeEntry || typeof routeEntry !== "object" || typeof routeEntry.path !== "string") {
-        throw new Error(`Corrupted route entry in ${ROUTES_MANIFEST_FILE} for snapshot ${entry.name}`);
-      }
-      normalizeRoutePath(routeEntry.path);
-    }
-    if (
-      routesManifest.routesCount !== undefined &&
-      routesManifest.routesCount !== routesManifest.routes.length
-    ) {
-      throw new Error(`Mismatched routesCount in ${ROUTES_MANIFEST_FILE} for snapshot ${entry.name}`);
-    }
-    const normalizedManifest = {
-      ...routesManifest,
-      routesCount: routesManifest.routes.length,
-    };
-    existing.set(entry.name, { dir: snapDir, routesManifest: normalizedManifest });
   }
-  return existing;
-}
-
-export async function readVersionsManifest(outDir) {
-  const manifestPath = path.join(outDir, VERSIONS_MANIFEST_FILE);
-  const stat = await statOrNull(manifestPath);
-  if (!stat) {
-    throw new Error(`Missing ${VERSIONS_MANIFEST_FILE} in ${outDir}`);
+  for (const [gen, info] of Object.entries(raw.generations)) {
+    const gm = GENERATION_NAME_RE.exec(gen);
+    if (!gm || !isValidVersion(gm[2]) || !info || typeof info.digest !== "string" || !SHA256_HEX_RE.test(info.digest)) {
+      throw new Error(`Corrupted generation record ${JSON.stringify(gen)} in ${STORE_MARKER_FILE}`);
+    }
   }
-  if (stat.isSymbolicLink()) {
-    throw new Error(`Refusing to read symlink ${VERSIONS_MANIFEST_FILE} in ${outDir}`);
-  }
-  if (!stat.isFile()) {
-    throw new Error(`Invalid ${VERSIONS_MANIFEST_FILE} in ${outDir}: expected a regular file`);
-  }
-  const raw = JSON.parse(await fs.readFile(manifestPath, "utf8"));
-  if (!raw || typeof raw !== "object" || raw.schemaVersion !== 1 || !Array.isArray(raw.versions)) {
-    throw new Error(`Invalid ${VERSIONS_MANIFEST_FILE} in ${outDir}`);
-  }
-  assertValidVersion(raw.current, "versions.json current");
-  normalizeBase(raw.base);
   return raw;
 }
 
-async function inspectExistingDestination(resolvedOutDir, { requireManaged = false } = {}) {
-  const outStat = await statOrNull(resolvedOutDir);
-  if (!outStat) {
-    if (requireManaged) {
-      throw new Error(`Versioned site directory does not exist: ${resolvedOutDir}`);
-    }
-    return { exists: false, isManaged: false, manifest: null, snapshots: new Map() };
+async function resolveCurrentLink(storeDir, marker) {
+  const currentPath = path.join(storeDir, CURRENT_LINK);
+  const st = await statOrNull(currentPath);
+  if (!st || !st.isSymbolicLink()) throw new Error(`Invalid ${CURRENT_LINK} in ${storeDir}: expected a relative symlink`);
+  const target = await fs.readlink(currentPath);
+  const match = !path.isAbsolute(target) && !target.includes("\\") ? /^generations\/(gen-\d{6}-[^/]+)$/.exec(target) : null;
+  if (!match || !Object.hasOwn(marker.generations, match[1])) {
+    throw new Error(`Invalid ${CURRENT_LINK} symlink target in ${storeDir}: ${JSON.stringify(target)}`);
   }
-  if (outStat.isSymbolicLink() || !outStat.isDirectory()) {
-    throw new Error(`Invalid outDir (must be a non-symlink directory): ${resolvedOutDir}`);
-  }
-
-  const rootEntries = await fs.readdir(resolvedOutDir, { withFileTypes: true });
-  if (rootEntries.length === 0) {
-    if (requireManaged) {
-      throw new Error(`Versioned site directory is empty and missing ${VERSIONS_MANIFEST_FILE}: ${resolvedOutDir}`);
-    }
-    return { exists: true, isManaged: false, manifest: null, snapshots: new Map() };
-  }
-
-  const manifestPath = path.join(resolvedOutDir, VERSIONS_MANIFEST_FILE);
-  const manifestStat = await statOrNull(manifestPath);
-  if (!manifestStat) {
-    throw new Error(
-      `Refusing to modify non-empty unmanaged directory ${resolvedOutDir}: missing ${VERSIONS_MANIFEST_FILE}`,
-    );
-  }
-  if (manifestStat.isSymbolicLink()) {
-    throw new Error(`Refusing to write through symlink ${VERSIONS_MANIFEST_FILE} in ${resolvedOutDir}`);
-  }
-  if (!manifestStat.isFile()) {
-    throw new Error(`Invalid ${VERSIONS_MANIFEST_FILE} in ${resolvedOutDir}: expected a regular file`);
-  }
-
-  const versionsRoot = path.join(resolvedOutDir, VERSIONS_DIR);
-  const versionsStat = await statOrNull(versionsRoot);
-  if (!versionsStat) {
-    throw new Error(
-      `Refusing to modify non-empty unmanaged directory ${resolvedOutDir}: missing ${VERSIONS_DIR}/ snapshots directory`,
-    );
-  }
-  if (versionsStat.isSymbolicLink() || !versionsStat.isDirectory()) {
-    throw new Error(`Invalid ${VERSIONS_DIR}/ in ${resolvedOutDir}: expected a non-symlink directory`);
-  }
-
-  const manifest = await readVersionsManifest(resolvedOutDir);
-  const manifestBase = normalizeBase(manifest.base);
-  const snapshots = await inspectExistingSnapshots(resolvedOutDir);
-  if (snapshots.size === 0 || !snapshots.has(manifest.current)) {
-    throw new Error(
-      `Invalid managed deployment in ${resolvedOutDir}: missing snapshot for current version ${JSON.stringify(manifest.current)}`,
-    );
-  }
-  for (const entry of manifest.versions) {
-    if (!entry || typeof entry !== "object" || !isValidVersion(entry.version) || !snapshots.has(entry.version)) {
-      throw new Error(`Corrupted ${VERSIONS_MANIFEST_FILE} in ${resolvedOutDir}: invalid version entry`);
-    }
-  }
-  for (const [ver, info] of snapshots.entries()) {
-    if (info.routesManifest.base !== undefined && normalizeBase(info.routesManifest.base) !== manifestBase) {
-      throw new Error(
-        `Inconsistent base in snapshot ${ver} (${info.routesManifest.base}) vs ${VERSIONS_MANIFEST_FILE} (${manifestBase})`,
-      );
-    }
-  }
-
-  const currentSnapEntries = await fs.readdir(snapshots.get(manifest.current).dir, { withFileTypes: true });
-  const allowedTopLevel = new Set([
-    VERSIONS_DIR,
-    VERSIONS_MANIFEST_FILE,
-    ROUTES_MANIFEST_FILE,
-    MISSING_PAGE_DIR,
-    TOKENS_CSS_FILE,
-    ...currentSnapEntries.map((entry) => entry.name),
-  ]);
-  for (const entry of rootEntries) {
-    if (entry.isSymbolicLink()) {
-      throw new Error(`Refusing to modify directory with symlink entry ${JSON.stringify(entry.name)} in ${resolvedOutDir}`);
-    }
-    if (!allowedTopLevel.has(entry.name)) {
-      throw new Error(`Refusing to delete unmanaged entry ${JSON.stringify(entry.name)} in ${resolvedOutDir}`);
-    }
-  }
-
-  return { exists: true, isManaged: true, manifest, snapshots };
+  const genDir = assertWithinDir(path.join(storeDir, GENERATIONS_DIR), path.join(storeDir, GENERATIONS_DIR, match[1]), GENERATIONS_DIR);
+  await assertRealDir(genDir, `active generation ${match[1]}`);
+  return { genName: match[1], genDir, version: GENERATION_NAME_RE.exec(match[1])[2] };
 }
 
-async function withFilesystemLock(resolvedOutDir, fn) {
-  const parentDir = path.dirname(resolvedOutDir);
-  const lockPath = path.join(parentDir, `.${path.basename(resolvedOutDir)}.site-versions.lock`);
-  const deadline = Date.now() + LOCK_TIMEOUT_MS;
-  let handle = null;
+async function readManifestFileStrict(dirPath) {
+  const manifestPath = path.join(dirPath, VERSIONS_MANIFEST_FILE);
+  await assertRegularFile(manifestPath, VERSIONS_MANIFEST_FILE);
+  const raw = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  if (!raw || typeof raw !== "object" || raw.schemaVersion !== 1 || raw.base !== SITE_BASE || !Array.isArray(raw.versions)) {
+    throw new Error(`Invalid ${VERSIONS_MANIFEST_FILE} in ${dirPath}`);
+  }
+  assertValidVersion(raw.current, "versions.json current");
+  return raw;
+}
 
-  while (!handle) {
-    try {
-      handle = await fs.open(lockPath, "wx");
-    } catch (error) {
-      if (error && typeof error === "object" && "code" in error && error.code === "EEXIST") {
-        const lockStat = await statOrNull(lockPath);
-        if (lockStat && lockStat.isSymbolicLink()) {
-          throw new Error(`Refusing to use symlink lockfile: ${lockPath}`);
-        }
-        if (Date.now() >= deadline) {
-          throw new Error(`Timed out waiting for publication lock on ${resolvedOutDir}`);
-        }
-        await sleep(LOCK_RETRY_DELAY_MS);
-        continue;
-      }
-      throw error;
+export async function readVersionsManifest(targetDir) {
+  const resolved = path.resolve(targetDir);
+  const st = await statOrNull(resolved);
+  if (!st) throw new Error(`Directory does not exist: ${resolved}`);
+  if (st.isSymbolicLink()) {
+    const parent = path.dirname(resolved);
+    if (path.basename(resolved) === CURRENT_LINK && (await statOrNull(path.join(parent, STORE_MARKER_FILE)))) {
+      return readManifestFileStrict((await resolveCurrentLink(parent, await readStoreMarker(parent))).genDir);
     }
+    throw new Error(`Refusing to follow symlink directory: ${resolved}`);
+  }
+  if (!st.isDirectory()) throw new Error(`Expected directory: ${resolved}`);
+  if (await statOrNull(path.join(resolved, STORE_MARKER_FILE))) {
+    return readManifestFileStrict((await resolveCurrentLink(resolved, await readStoreMarker(resolved))).genDir);
+  }
+  return readManifestFileStrict(resolved);
+}
+
+async function inspectStore(storeDir, { requireManaged = false } = {}) {
+  const dirStat = await statOrNull(storeDir);
+  if (!dirStat) {
+    if (requireManaged) throw new Error(`Versioned site store does not exist: ${storeDir}`);
+    return { exists: false, isManaged: false, marker: null, releases: new Map(), active: null };
+  }
+  if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) throw new Error(`Invalid store directory (must be a non-symlink directory): ${storeDir}`);
+  const rootEntries = await fs.readdir(storeDir, { withFileTypes: true });
+  if (!rootEntries.length) {
+    if (requireManaged) throw new Error(`Versioned site store is empty and missing ${STORE_MARKER_FILE}: ${storeDir}`);
+    return { exists: true, isManaged: false, marker: null, releases: new Map(), active: null };
+  }
+  const marker = await readStoreMarker(storeDir);
+  if (!marker) throw new Error(`Refusing to modify non-empty unmanaged directory ${storeDir}: missing ${STORE_MARKER_FILE}`);
+
+  const allowedRoot = new Set([STORE_MARKER_FILE, RELEASES_DIR, GENERATIONS_DIR, CURRENT_LINK, STAGING_DIR]);
+  for (const e of rootEntries) {
+    if (!allowedRoot.has(e.name)) throw new Error(`Refusing to modify store with unmanaged entry ${JSON.stringify(e.name)} in ${storeDir}`);
+    if (e.name === STAGING_DIR && (e.isSymbolicLink() || !e.isDirectory())) throw new Error(`Invalid ${STAGING_DIR} in ${storeDir}`);
   }
 
+  const [releasesRoot, generationsRoot] = [path.join(storeDir, RELEASES_DIR), path.join(storeDir, GENERATIONS_DIR)];
+  await assertRealDir(releasesRoot, `${RELEASES_DIR}/`);
+  await assertRealDir(generationsRoot, `${GENERATIONS_DIR}/`);
+
+  const releases = new Map();
+  for (const e of await fs.readdir(releasesRoot, { withFileTypes: true })) {
+    if (e.isSymbolicLink() || !e.isDirectory() || !Object.hasOwn(marker.releases, e.name)) {
+      throw new Error(`Unmanaged or invalid entry ${JSON.stringify(e.name)} in ${releasesRoot}`);
+    }
+    const relDir = assertWithinDir(releasesRoot, path.join(releasesRoot, e.name), releasesRoot);
+    const { digest, routesManifest } = await inspectRelease(relDir, e.name);
+    if (digest !== marker.releases[e.name].digest) throw new Error(`Integrity check failed for stored release ${e.name} (unexpected modification or unmanaged file)`);
+    releases.set(e.name, { dir: relDir, digest, routesManifest });
+  }
+  if (releases.size !== Object.keys(marker.releases).length) throw new Error(`Missing registered release directories in ${releasesRoot}`);
+
+  const genEntries = await fs.readdir(generationsRoot, { withFileTypes: true });
+  for (const e of genEntries) {
+    if (e.isSymbolicLink() || !e.isDirectory() || !Object.hasOwn(marker.generations, e.name)) {
+      throw new Error(`Unmanaged or invalid entry ${JSON.stringify(e.name)} in ${generationsRoot}`);
+    }
+    const genDir = assertWithinDir(generationsRoot, path.join(generationsRoot, e.name), generationsRoot);
+    await readManifestFileStrict(genDir);
+    if ((await computeTreeDigest(genDir)) !== marker.generations[e.name].digest) {
+      throw new Error(`Integrity check failed for generation ${e.name} (unexpected modification or unmanaged file)`);
+    }
+  }
+  if (genEntries.length !== Object.keys(marker.generations).length) throw new Error(`Missing registered generation directories in ${generationsRoot}`);
+
+  return { exists: true, isManaged: true, marker, releases, active: await resolveCurrentLink(storeDir, marker) };
+}
+
+async function withStoreLock(storeDir, fn) {
+  const prev = inProcessStoreLocks.get(storeDir) ?? Promise.resolve();
+  let release;
+  const tail = prev.then(() => new Promise((r) => { release = r; }));
+  inProcessStoreLocks.set(storeDir, tail);
+  await prev;
+  const lockPath = path.join(path.dirname(storeDir), `.${path.basename(storeDir)}.site-versions.lock`);
+  const deadline = Date.now() + LOCK_TIMEOUT_MS;
+  let handle = null;
   try {
+    while (!handle) {
+      try {
+        handle = await fs.open(lockPath, "wx");
+      } catch (err) {
+        if (err && typeof err === "object" && "code" in err && err.code === "EEXIST") {
+          const st = await statOrNull(lockPath);
+          if (st && st.isSymbolicLink()) throw new Error(`Refusing to use symlink lockfile: ${lockPath}`);
+          if (Date.now() >= deadline) throw new Error(`Timed out waiting for publication lock on ${storeDir}`);
+          await sleep(LOCK_RETRY_DELAY_MS);
+          continue;
+        }
+        throw err;
+      }
+    }
     await handle.writeFile(`${process.pid}\n`, "utf8");
     await handle.close();
     handle = null;
     return await fn();
   } finally {
-    if (handle) {
-      await handle.close().catch(() => {});
-    }
+    if (handle) await handle.close().catch(() => {});
     await fs.unlink(lockPath).catch(() => {});
+    release();
+    if (inProcessStoreLocks.get(storeDir) === tail) inProcessStoreLocks.delete(storeDir);
   }
 }
 
-async function withOutDirLock(resolvedOutDir, fn) {
-  const prev = inProcessOutDirLocks.get(resolvedOutDir) ?? Promise.resolve();
-  let releaseQueue;
-  const current = new Promise((resolve) => {
-    releaseQueue = resolve;
-  });
-  const tail = prev.then(() => current);
-  inProcessOutDirLocks.set(resolvedOutDir, tail);
-  await prev;
-  try {
-    return await withFilesystemLock(resolvedOutDir, fn);
-  } finally {
-    releaseQueue();
-    if (inProcessOutDirLocks.get(resolvedOutDir) === tail) {
-      inProcessOutDirLocks.delete(resolvedOutDir);
-    }
-  }
-}
-
-async function materializeVersionSnapshot({
-  sourceDir,
-  destSnapDir,
-  version,
-  routesManifest,
-  normalizedBase,
-  tokensCssBytes,
-}) {
-  const versionBase = `${normalizedBase}${VERSIONS_DIR}/${version}/`;
-  await copyDirectoryContents(sourceDir, destSnapDir, {
-    excludeTopLevel: new Set([
-      VERSIONS_DIR,
-      VERSIONS_MANIFEST_FILE,
-      MISSING_PAGE_DIR,
-      ROUTES_MANIFEST_FILE,
-      TOKENS_CSS_FILE,
-    ]),
-    rewriteMount: {
-      fromPrefix: normalizedBase,
-      toPrefix: versionBase,
-      rootBase: normalizedBase,
-    },
-  });
-  await fs.writeFile(path.join(destSnapDir, TOKENS_CSS_FILE), tokensCssBytes);
-  await fs.writeFile(
-    path.join(destSnapDir, ROUTES_MANIFEST_FILE),
-    `${JSON.stringify(routesManifest, null, 2)}\n`,
-    "utf8",
-  );
-  const missingDir = path.join(destSnapDir, MISSING_PAGE_DIR);
-  await fs.mkdir(missingDir, { recursive: true });
-  await fs.writeFile(
-    path.join(missingDir, "index.html"),
-    renderMissingPageHtml({
-      version,
-      routes: routesManifest.routes,
-      base: normalizedBase,
-      isCurrent: false,
-    }),
-    "utf8",
-  );
-}
-
-async function populateCurrentAliasInStage({
-  stageDir,
-  currentVersion,
-  currentRoutesManifest,
-  normalizedBase,
-  tokensCssBytes,
-}) {
-  const versionsRoot = path.join(stageDir, VERSIONS_DIR);
-  const sourceSnapshotDir = assertWithinDir(versionsRoot, path.join(versionsRoot, currentVersion), versionsRoot);
-  const versionBase = `${normalizedBase}${VERSIONS_DIR}/${currentVersion}/`;
-
-  await copyDirectoryContents(sourceSnapshotDir, stageDir, {
-    excludeTopLevel: new Set([
-      VERSIONS_DIR,
-      VERSIONS_MANIFEST_FILE,
-      MISSING_PAGE_DIR,
-      ROUTES_MANIFEST_FILE,
-      TOKENS_CSS_FILE,
-    ]),
-    rewriteMount: {
-      fromPrefix: versionBase,
-      toPrefix: normalizedBase,
-      rootBase: normalizedBase,
-    },
-  });
-
-  await fs.writeFile(path.join(stageDir, TOKENS_CSS_FILE), tokensCssBytes);
-
-  const currentRoutesPayload = {
-    ...currentRoutesManifest,
-    base: normalizedBase,
+async function buildGeneration({ genDir, releaseInfos, currentVersion, tokensCssBytes }) {
+  const writeNotice = async (dir, version, routes, isCurrent) => {
+    const noticeDir = path.join(dir, MISSING_PAGE_DIR);
+    await mkdir755(noticeDir);
+    await writeFile644(path.join(noticeDir, NOTICE_TOKENS_CSS_FILE), tokensCssBytes);
+    await writeFile644(path.join(noticeDir, "index.html"), renderMissingPageHtml({ version, routes, isCurrent }), "utf8");
   };
-  await fs.writeFile(
-    path.join(stageDir, ROUTES_MANIFEST_FILE),
-    `${JSON.stringify(currentRoutesPayload, null, 2)}\n`,
-    "utf8",
-  );
 
-  const currentMissingDir = path.join(stageDir, MISSING_PAGE_DIR);
-  await fs.mkdir(currentMissingDir, { recursive: true });
-  await fs.writeFile(
-    path.join(currentMissingDir, "index.html"),
-    renderMissingPageHtml({
-      version: currentVersion,
-      routes: currentRoutesManifest.routes,
-      base: normalizedBase,
-      isCurrent: true,
-    }),
-    "utf8",
-  );
-}
+  const cur = releaseInfos.get(currentVersion);
+  await copyTree(cur.dir, genDir, { excludeTopLevel: EXCLUDE_GENERATED });
+  await writeFile644(path.join(genDir, ROUTES_MANIFEST_FILE), `${JSON.stringify(cur.routesManifest, null, 2)}\n`, "utf8");
+  await writeNotice(genDir, currentVersion, cur.routesManifest.routes, true);
 
-function buildVersionsManifest({ versionsByKey, currentVersion, normalizedBase, normalizedOrigin }) {
-  const orderedVersions = [...versionsByKey.keys()].sort(compareVersionsDesc);
-  return {
+  const versionsRoot = path.join(genDir, VERSIONS_DIR);
+  await mkdir755(versionsRoot);
+  const ordered = [...releaseInfos.keys()].sort(compareVersionsDesc);
+  for (const version of ordered) {
+    const info = releaseInfos.get(version);
+    const archiveDir = assertWithinDir(versionsRoot, path.join(versionsRoot, version), versionsRoot);
+    await copyTree(info.dir, archiveDir, { excludeTopLevel: EXCLUDE_GENERATED, rewriteVersionBase: `${SITE_BASE}${VERSIONS_DIR}/${version}/` });
+    await writeFile644(path.join(archiveDir, ROUTES_MANIFEST_FILE), `${JSON.stringify(info.routesManifest, null, 2)}\n`, "utf8");
+    await writeNotice(archiveDir, version, info.routesManifest.routes, false);
+  }
+
+  const manifest = {
     schemaVersion: 1,
     current: currentVersion,
-    base: normalizedBase,
-    versions: orderedVersions.map((version) => {
-      const info = versionsByKey.get(version);
-      const versionPath = `${normalizedBase}${VERSIONS_DIR}/${version}/`;
-      return {
-        version,
-        path: versionPath,
-        url: `${normalizedOrigin}${versionPath}`,
-        routesCount: info.routesManifest.routesCount,
-        isCurrent: version === currentVersion,
-      };
-    }),
+    base: SITE_BASE,
+    versions: ordered.map((v) => ({
+      version: v,
+      path: `${SITE_BASE}${VERSIONS_DIR}/${v}/`,
+      url: `${SITE_ORIGIN}${SITE_BASE}${VERSIONS_DIR}/${v}/`,
+      routesCount: releaseInfos.get(v).routesManifest.routesCount,
+      isCurrent: v === currentVersion,
+    })),
   };
+  await writeFile644(path.join(genDir, VERSIONS_MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  return { manifest, digest: await computeTreeDigest(genDir) };
 }
 
-async function assertRegularFile(targetPath, label) {
-  const stat = await statOrNull(targetPath);
-  if (!stat || stat.isSymbolicLink() || !stat.isFile()) {
-    throw new Error(`Staged publication validation failed for ${label}: ${targetPath}`);
+function resolveStoreDirOption(options) {
+  const { outDir, storeDir } = options ?? {};
+  if (outDir !== undefined && storeDir !== undefined && path.resolve(outDir) !== path.resolve(storeDir)) {
+    throw new Error("Conflicting outDir and storeDir options");
   }
+  const dir = storeDir ?? outDir;
+  if (typeof dir !== "string" || !dir.trim()) throw new Error(`Invalid outDir: ${JSON.stringify(dir)}`);
+  const resolved = path.resolve(dir);
+  if (resolved === path.dirname(resolved)) throw new Error(`Invalid outDir (refusing filesystem root): ${resolved}`);
+  return resolved;
 }
 
-async function validateStagedSite(stageDir, { currentVersion, normalizedBase, expectedVersions }) {
-  await assertRegularFile(path.join(stageDir, "index.html"), "root index.html");
-  await assertRegularFile(path.join(stageDir, ROUTES_MANIFEST_FILE), `root ${ROUTES_MANIFEST_FILE}`);
-  await assertRegularFile(path.join(stageDir, TOKENS_CSS_FILE), `root ${TOKENS_CSS_FILE}`);
-  await assertRegularFile(path.join(stageDir, MISSING_PAGE_DIR, "index.html"), "root missing-page/index.html");
-  const stagedManifest = await readVersionsManifest(stageDir);
-  if (stagedManifest.current !== currentVersion || stagedManifest.base !== normalizedBase) {
-    throw new Error(`Staged ${VERSIONS_MANIFEST_FILE} does not match requested publication state`);
-  }
-  const manifestVersions = new Set(stagedManifest.versions.map((entry) => entry.version));
-  for (const version of expectedVersions) {
-    if (!manifestVersions.has(version)) {
-      throw new Error(`Staged ${VERSIONS_MANIFEST_FILE} is missing version ${version}`);
-    }
-    const snapDir = assertWithinDir(
-      path.join(stageDir, VERSIONS_DIR),
-      path.join(stageDir, VERSIONS_DIR, version),
-      path.join(stageDir, VERSIONS_DIR),
-    );
-    await assertRegularFile(path.join(snapDir, "index.html"), `v/${version}/index.html`);
-    await assertRegularFile(path.join(snapDir, ROUTES_MANIFEST_FILE), `v/${version}/${ROUTES_MANIFEST_FILE}`);
-    await assertRegularFile(path.join(snapDir, TOKENS_CSS_FILE), `v/${version}/${TOKENS_CSS_FILE}`);
-    await assertRegularFile(path.join(snapDir, MISSING_PAGE_DIR, "index.html"), `v/${version}/missing-page/index.html`);
-  }
-}
+async function publishGeneration({ storeDir, existing, newReleases, currentVersion, tokensCssBytes }) {
+  const nextSeq = existing.isManaged ? existing.marker.nextSeq : 1;
+  const genName = `gen-${String(nextSeq).padStart(6, "0")}-${currentVersion}`;
+  const isFresh = !existing.exists;
+  const workRoot = isFresh
+    ? await fs.mkdtemp(path.join(path.dirname(storeDir), `.${path.basename(storeDir)}.init-`))
+    : path.join(storeDir, STAGING_DIR);
+  let committed = false;
 
-async function commitStagedDirectory({ stageDir, resolvedOutDir, outExists }) {
-  if (!outExists) {
-    await fs.rename(stageDir, resolvedOutDir);
-    return;
-  }
-  const parentDir = path.dirname(resolvedOutDir);
-  const backupDir = path.join(
-    parentDir,
-    `.${path.basename(resolvedOutDir)}.backup-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-  );
-  await fs.rename(resolvedOutDir, backupDir);
   try {
-    await fs.rename(stageDir, resolvedOutDir);
-  } catch (commitError) {
-    try {
-      await fs.rename(backupDir, resolvedOutDir);
-    } catch (rollbackError) {
-      throw new Error(
-        `Failed to commit staged site (${commitError instanceof Error ? commitError.message : String(commitError)}) and failed to restore backup (${rollbackError instanceof Error ? rollbackError.message : String(rollbackError)})`,
-      );
+    if (isFresh) {
+      await fs.chmod(workRoot, DIR_MODE);
+    } else {
+      await fs.chmod(storeDir, DIR_MODE);
+      await fs.rm(workRoot, { recursive: true, force: true });
+      await mkdir755(workRoot);
     }
-    throw commitError;
+
+    const releasesRoot = path.join(isFresh ? workRoot : storeDir, RELEASES_DIR);
+    const generationsRoot = path.join(isFresh ? workRoot : storeDir, GENERATIONS_DIR);
+    if (isFresh) {
+      await mkdir755(releasesRoot);
+      await mkdir755(generationsRoot);
+    }
+
+    const releaseInfos = new Map(existing.releases);
+    const stagedReleases = [];
+    for (const [ver, incoming] of newReleases.entries()) {
+      const destDir = isFresh
+        ? assertWithinDir(releasesRoot, path.join(releasesRoot, ver), releasesRoot)
+        : path.join(workRoot, `release-${ver}-${randHex()}`);
+      await copyTree(incoming.dir, destDir);
+      stagedReleases.push({ ver, stagedDir: destDir, digest: incoming.digest });
+      releaseInfos.set(ver, { dir: destDir, digest: incoming.digest, routesManifest: incoming.routesManifest });
+    }
+
+    const stagedGenDir = isFresh
+      ? assertWithinDir(generationsRoot, path.join(generationsRoot, genName), generationsRoot)
+      : path.join(workRoot, `${genName}-${randHex()}`);
+    const { manifest, digest: genDigest } = await buildGeneration({ genDir: stagedGenDir, releaseInfos, currentVersion, tokensCssBytes });
+
+    const markerReleases = existing.isManaged ? { ...existing.marker.releases } : {};
+    for (const item of stagedReleases) markerReleases[item.ver] = { digest: item.digest };
+    const markerGenerations = existing.isManaged ? { ...existing.marker.generations } : {};
+    markerGenerations[genName] = { version: currentVersion, digest: genDigest };
+    const markerJson = `${JSON.stringify({ schemaVersion: 1, base: SITE_BASE, nextSeq: nextSeq + 1, releases: markerReleases, generations: markerGenerations }, null, 2)}\n`;
+
+    if (isFresh) {
+      await writeFile644(path.join(workRoot, STORE_MARKER_FILE), markerJson, "utf8");
+      await fs.symlink(`${GENERATIONS_DIR}/${genName}`, path.join(workRoot, CURRENT_LINK));
+      await fs.rename(workRoot, storeDir);
+    } else {
+      await mkdir755(releasesRoot);
+      await mkdir755(generationsRoot);
+      for (const item of stagedReleases) await fs.rename(item.stagedDir, assertWithinDir(releasesRoot, path.join(releasesRoot, item.ver), releasesRoot));
+      await fs.rename(stagedGenDir, assertWithinDir(generationsRoot, path.join(generationsRoot, genName), generationsRoot));
+      const tmpMarker = path.join(workRoot, `store-${randHex()}.json`);
+      await writeFile644(tmpMarker, markerJson, "utf8");
+      await fs.rename(tmpMarker, path.join(storeDir, STORE_MARKER_FILE));
+      const tmpLink = path.join(workRoot, `current-${randHex()}`);
+      await fs.symlink(`${GENERATIONS_DIR}/${genName}`, tmpLink);
+      await fs.rename(tmpLink, path.join(storeDir, CURRENT_LINK));
+    }
+    committed = true;
+    return manifest;
+  } finally {
+    if (!isFresh || !committed) await fs.rm(workRoot, { recursive: true, force: true });
   }
-  await fs.rm(backupDir, { recursive: true, force: true });
 }
 
 export async function assembleVersionedSite(options) {
-  const {
-    releases = null,
-    releasesDir = null,
-    outDir,
-    currentVersion,
-    base = SITE_BASE,
-    siteOrigin = DEFAULT_SITE_ORIGIN,
-  } = options ?? {};
-
-  if (
-    options &&
-    Object.prototype.hasOwnProperty.call(options, "overwriteExisting") &&
-    options.overwriteExisting !== undefined
-  ) {
-    throw new Error("overwriteExisting is not supported: published versions under v/ are immutable");
+  assertNoBaseOverride(options);
+  const { releases = null, releasesDir = null, currentVersion, tokensCssPath = TOKENS_CSS_SOURCE_PATH } = options ?? {};
+  if (options && Object.hasOwn(options, "overwriteExisting") && options.overwriteExisting !== undefined) {
+    throw new Error("overwriteExisting is not supported: published releases are immutable");
   }
-  if (typeof outDir !== "string" || !outDir.trim()) {
-    throw new Error(`Invalid outDir: ${JSON.stringify(outDir)}`);
-  }
+  const storeDir = resolveStoreDirOption(options);
   assertValidVersion(currentVersion, "currentVersion");
-  const normalizedBase = normalizeBase(base);
-  const normalizedOrigin = normalizeOrigin(siteOrigin);
-  const resolvedOutDir = path.resolve(outDir);
-  if (resolvedOutDir === path.dirname(resolvedOutDir)) {
-    throw new Error(`Invalid outDir (refusing filesystem root): ${resolvedOutDir}`);
+
+  if (releasesDir !== null && releasesDir !== undefined) assertDirectoriesDisjoint(releasesDir, storeDir, "releasesDir", "outDir");
+  const incomingPaths = await collectIncomingReleases({ releases, releasesDir });
+  for (const [ver, relDir] of incomingPaths.entries()) assertDirectoriesDisjoint(relDir, storeDir, `release ${ver}`, "outDir");
+
+  const incomingInfos = new Map();
+  for (const [ver, relDir] of incomingPaths.entries()) {
+    incomingInfos.set(ver, { dir: relDir, ...(await inspectRelease(relDir, ver)) });
   }
 
-  if (releasesDir !== null && releasesDir !== undefined) {
-    assertDirectoriesDisjoint(releasesDir, resolvedOutDir, "releasesDir", "outDir");
+  await assertRegularFile(tokensCssPath, "notice tokens stylesheet");
+  const tokensCssBytes = await fs.readFile(tokensCssPath);
+  const parentDir = path.dirname(storeDir);
+  if (!(await statOrNull(parentDir))) {
+    if (!incomingInfos.size) throw new Error("No releases found to assemble");
+    if (!incomingInfos.has(currentVersion)) {
+      throw new Error(`Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...incomingInfos.keys()].sort(compareVersionsDesc).join(", ")}`);
+    }
+    await mkdir755(parentDir);
   }
 
-  // Phase 1: Validate all incoming releases before touching the destination or creating parent dirs.
-  const incomingReleases = await collectIncomingReleases({ releases, releasesDir });
-  for (const [version, releaseDir] of incomingReleases.entries()) {
-    assertDirectoriesDisjoint(releaseDir, resolvedOutDir, `release ${version}`, "outDir");
-  }
-
-  const incomingManifests = new Map();
-  for (const [version, releaseDir] of incomingReleases.entries()) {
-    const routesManifest = await discoverReleaseRoutes(releaseDir, {
-      version,
-      base: normalizedBase,
-      siteOrigin: normalizedOrigin,
-    });
-    incomingManifests.set(version, { dir: releaseDir, routesManifest });
-  }
-
-  const tokensCssBytes = await fs.readFile(TOKENS_CSS_SOURCE_PATH);
-  const parentDir = path.dirname(resolvedOutDir);
-  const parentStat = await statOrNull(parentDir);
-  if (!parentStat) {
-    if (incomingManifests.size === 0) {
-      throw new Error("No releases found to assemble");
-    }
-    if (!incomingManifests.has(currentVersion)) {
-      throw new Error(
-        `Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...incomingManifests.keys()].sort(compareVersionsDesc).join(", ")}`,
-      );
-    }
-    await fs.mkdir(parentDir, { recursive: true });
-  }
-
-  return await withOutDirLock(resolvedOutDir, async () => {
-    const existing = await inspectExistingDestination(resolvedOutDir, { requireManaged: false });
-    if (existing.isManaged) {
-      const existingBase = normalizeBase(existing.manifest.base);
-      if (normalizedBase !== existingBase) {
-        throw new Error(
-          `Base mismatch for existing deployment in ${resolvedOutDir}: existing base is ${JSON.stringify(existingBase)}, requested ${JSON.stringify(normalizedBase)}`,
-        );
-      }
-    }
-
-    if (incomingReleases.size === 0 && existing.snapshots.size === 0) {
-      throw new Error("No releases found to assemble");
-    }
-
-    const allVersions = new Set([...existing.snapshots.keys(), ...incomingManifests.keys()]);
-    if (!allVersions.has(currentVersion)) {
-      throw new Error(
-        `Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...allVersions].sort(compareVersionsDesc).join(", ")}`,
-      );
-    }
-
-    // Phase 2: Build complete publication tree in a sibling staging directory.
-    const stageDir = await fs.mkdtemp(path.join(parentDir, `.${path.basename(resolvedOutDir)}.stage-`));
-    let committed = false;
-    try {
-      const stagedVersionsRoot = path.join(stageDir, VERSIONS_DIR);
-      await fs.mkdir(stagedVersionsRoot, { recursive: true });
-
-      const finalSnapshots = new Map();
-
-      // Copy existing immutable snapshots verbatim into staging.
-      for (const [version, info] of existing.snapshots.entries()) {
-        const destSnapDir = assertWithinDir(stagedVersionsRoot, path.join(stagedVersionsRoot, version), stagedVersionsRoot);
-        await copyDirectoryContents(info.dir, destSnapDir);
-        finalSnapshots.set(version, { dir: destSnapDir, routesManifest: info.routesManifest });
-      }
-
-      // Materialize new incoming versions; reject any attempt to mutate an existing published version.
-      const sortedIncoming = [...incomingManifests.keys()].sort(compareVersionsDesc);
-      for (const version of sortedIncoming) {
-        const { dir: sourceDir, routesManifest } = incomingManifests.get(version);
-        if (existing.snapshots.has(version)) {
-          const checkDir = await fs.mkdtemp(path.join(parentDir, `.${path.basename(resolvedOutDir)}.verify-`));
-          try {
-            await materializeVersionSnapshot({
-              sourceDir,
-              destSnapDir: checkDir,
-              version,
-              routesManifest,
-              normalizedBase,
-              tokensCssBytes,
-            });
-            const identical = await directoriesMatchByteForByte(checkDir, existing.snapshots.get(version).dir);
-            if (!identical) {
-              throw new Error(
-                `Cannot overwrite already-published version ${JSON.stringify(version)}: snapshots under ${VERSIONS_DIR}/ are immutable`,
-              );
-            }
-          } finally {
-            await fs.rm(checkDir, { recursive: true, force: true });
-          }
-          continue;
+  return withStoreLock(storeDir, async () => {
+    const existing = await inspectStore(storeDir, { requireManaged: false });
+    if (!incomingInfos.size && !existing.releases.size) throw new Error("No releases found to assemble");
+    const newReleases = new Map();
+    for (const [ver, incoming] of incomingInfos.entries()) {
+      if (existing.releases.has(ver)) {
+        if (existing.releases.get(ver).digest !== incoming.digest) {
+          throw new Error(`Cannot overwrite already-published version ${JSON.stringify(ver)}: releases under ${RELEASES_DIR}/ are immutable`);
         }
-
-        const destSnapDir = assertWithinDir(stagedVersionsRoot, path.join(stagedVersionsRoot, version), stagedVersionsRoot);
-        await materializeVersionSnapshot({
-          sourceDir,
-          destSnapDir,
-          version,
-          routesManifest,
-          normalizedBase,
-          tokensCssBytes,
-        });
-        finalSnapshots.set(version, { dir: destSnapDir, routesManifest });
+        continue;
       }
-
-      // Phase 3: Populate current alias root in stageDir with mount-correct root URLs.
-      const currentEntry = finalSnapshots.get(currentVersion);
-      await populateCurrentAliasInStage({
-        stageDir,
-        currentVersion,
-        currentRoutesManifest: currentEntry.routesManifest,
-        normalizedBase,
-        tokensCssBytes,
-      });
-
-      // Phase 4: Emit deterministic versions.json as a fresh regular file and validate stage.
-      const manifest = buildVersionsManifest({
-        versionsByKey: finalSnapshots,
-        currentVersion,
-        normalizedBase,
-        normalizedOrigin,
-      });
-      await fs.writeFile(
-        path.join(stageDir, VERSIONS_MANIFEST_FILE),
-        `${JSON.stringify(manifest, null, 2)}\n`,
-        "utf8",
-      );
-
-      await validateStagedSite(stageDir, {
-        currentVersion,
-        normalizedBase,
-        expectedVersions: [...finalSnapshots.keys()],
-      });
-
-      // Phase 5: Atomic swap into resolvedOutDir with rollback recovery on commit failure.
-      await commitStagedDirectory({ stageDir, resolvedOutDir, outExists: existing.exists });
-      committed = true;
-      return manifest;
-    } finally {
-      if (!committed) {
-        await fs.rm(stageDir, { recursive: true, force: true });
-      }
+      newReleases.set(ver, incoming);
     }
+    const allVersions = new Set([...existing.releases.keys(), ...newReleases.keys()]);
+    if (!allVersions.has(currentVersion)) {
+      throw new Error(`Unknown current version ${JSON.stringify(currentVersion)}; available: ${[...allVersions].sort(compareVersionsDesc).join(", ")}`);
+    }
+    return publishGeneration({ storeDir, existing, newReleases, currentVersion, tokensCssBytes });
   });
 }
 
-export async function switchCurrentVersion({
-  outDir,
-  targetVersion,
-  base = null,
-  siteOrigin = null,
-}) {
-  if (typeof outDir !== "string" || !outDir.trim()) {
-    throw new Error(`Invalid outDir: ${JSON.stringify(outDir)}`);
-  }
+export async function switchCurrentVersion(options) {
+  assertNoBaseOverride(options);
+  const { targetVersion, tokensCssPath = TOKENS_CSS_SOURCE_PATH } = options ?? {};
+  const storeDir = resolveStoreDirOption(options);
   assertValidVersion(targetVersion, "targetVersion");
-  const requestedBase = base !== null && base !== undefined ? normalizeBase(base) : null;
-  const requestedOrigin = siteOrigin !== null && siteOrigin !== undefined ? normalizeOrigin(siteOrigin) : null;
-  const resolvedOutDir = path.resolve(outDir);
-  if (resolvedOutDir === path.dirname(resolvedOutDir)) {
-    throw new Error(`Invalid outDir (refusing filesystem root): ${resolvedOutDir}`);
-  }
+  await assertRealDir(storeDir, "versioned site store");
+  await assertRegularFile(tokensCssPath, "notice tokens stylesheet");
+  const tokensCssBytes = await fs.readFile(tokensCssPath);
 
-  const preStat = await statOrNull(resolvedOutDir);
-  if (!preStat || !preStat.isDirectory() || preStat.isSymbolicLink()) {
-    throw new Error(`Versioned site directory does not exist: ${resolvedOutDir}`);
-  }
-
-  const tokensCssBytes = await fs.readFile(TOKENS_CSS_SOURCE_PATH);
-  const parentDir = path.dirname(resolvedOutDir);
-
-  return await withOutDirLock(resolvedOutDir, async () => {
-    const existing = await inspectExistingDestination(resolvedOutDir, { requireManaged: true });
-    const existingBase = normalizeBase(existing.manifest.base);
-    if (requestedBase !== null && requestedBase !== existingBase) {
-      throw new Error(
-        `Base mismatch for existing deployment in ${resolvedOutDir}: existing base is ${JSON.stringify(existingBase)}, requested ${JSON.stringify(requestedBase)}`,
-      );
+  return withStoreLock(storeDir, async () => {
+    const existing = await inspectStore(storeDir, { requireManaged: true });
+    if (!existing.releases.has(targetVersion)) {
+      throw new Error(`Unknown target version ${JSON.stringify(targetVersion)}; available: ${[...existing.releases.keys()].sort(compareVersionsDesc).join(", ") || "none"}`);
     }
+    return publishGeneration({ storeDir, existing, newReleases: new Map(), currentVersion: targetVersion, tokensCssBytes });
+  });
+}
 
-    const normalizedBase = existingBase;
-    let inferredOrigin = DEFAULT_SITE_ORIGIN;
-    if (existing.manifest.versions?.[0]?.url) {
-      inferredOrigin = new URL(existing.manifest.versions[0].url).origin;
+export async function exportVersionedSite(options) {
+  assertNoBaseOverride(options);
+  const { exportDir } = options ?? {};
+  const storeDir = resolveStoreDirOption(options);
+  if (typeof exportDir !== "string" || !exportDir.trim()) throw new Error(`Invalid exportDir: ${JSON.stringify(exportDir)}`);
+  const resolvedExport = path.resolve(exportDir);
+  if (resolvedExport === path.dirname(resolvedExport)) throw new Error(`Invalid exportDir (refusing filesystem root): ${resolvedExport}`);
+  assertDirectoriesDisjoint(storeDir, resolvedExport, "outDir", "exportDir");
+  await assertRealDir(storeDir, "versioned site store");
+
+  return withStoreLock(storeDir, async () => {
+    const existing = await inspectStore(storeDir, { requireManaged: true });
+    const exportStat = await statOrNull(resolvedExport);
+    let removeEmptyDir = false;
+    if (exportStat) {
+      if (exportStat.isSymbolicLink() || !exportStat.isDirectory()) throw new Error(`Refusing to export into non-directory or symlink: ${resolvedExport}`);
+      if ((await fs.readdir(resolvedExport)).length > 0) throw new Error(`Refusing to export into non-empty directory: ${resolvedExport}`);
+      removeEmptyDir = true;
     }
-    const normalizedOrigin = requestedOrigin ?? normalizeOrigin(inferredOrigin);
-
-    if (!existing.snapshots.has(targetVersion)) {
-      throw new Error(
-        `Unknown target version ${JSON.stringify(targetVersion)}; available: ${[...existing.snapshots.keys()].sort(compareVersionsDesc).join(", ") || "none"}`,
-      );
-    }
-
-    const stageDir = await fs.mkdtemp(path.join(parentDir, `.${path.basename(resolvedOutDir)}.stage-`));
+    const parentDir = path.dirname(resolvedExport);
+    if (!(await statOrNull(parentDir))) await mkdir755(parentDir);
+    const tempDir = await fs.mkdtemp(path.join(parentDir, `.${path.basename(resolvedExport)}.export-`));
     let committed = false;
     try {
-      const stagedVersionsRoot = path.join(stageDir, VERSIONS_DIR);
-      await fs.mkdir(stagedVersionsRoot, { recursive: true });
-
-      const finalSnapshots = new Map();
-      for (const [version, info] of existing.snapshots.entries()) {
-        const destSnapDir = assertWithinDir(stagedVersionsRoot, path.join(stagedVersionsRoot, version), stagedVersionsRoot);
-        await copyDirectoryContents(info.dir, destSnapDir);
-        finalSnapshots.set(version, { dir: destSnapDir, routesManifest: info.routesManifest });
-      }
-
-      const targetEntry = finalSnapshots.get(targetVersion);
-      await populateCurrentAliasInStage({
-        stageDir,
-        currentVersion: targetVersion,
-        currentRoutesManifest: targetEntry.routesManifest,
-        normalizedBase,
-        tokensCssBytes,
-      });
-
-      const manifest = buildVersionsManifest({
-        versionsByKey: finalSnapshots,
-        currentVersion: targetVersion,
-        normalizedBase,
-        normalizedOrigin,
-      });
-      await fs.writeFile(
-        path.join(stageDir, VERSIONS_MANIFEST_FILE),
-        `${JSON.stringify(manifest, null, 2)}\n`,
-        "utf8",
-      );
-
-      await validateStagedSite(stageDir, {
-        currentVersion: targetVersion,
-        normalizedBase,
-        expectedVersions: [...finalSnapshots.keys()],
-      });
-
-      await commitStagedDirectory({ stageDir, resolvedOutDir, outExists: true });
+      await copyTree(existing.active.genDir, tempDir);
+      const manifest = await readManifestFileStrict(tempDir);
+      if (removeEmptyDir) await fs.rmdir(resolvedExport);
+      await fs.rename(tempDir, resolvedExport);
       committed = true;
       return manifest;
     } finally {
-      if (!committed) {
-        await fs.rm(stageDir, { recursive: true, force: true });
-      }
+      if (!committed) await fs.rm(tempDir, { recursive: true, force: true });
     }
   });
 }
