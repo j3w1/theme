@@ -1,0 +1,61 @@
+/* J3Splitter: two panes beside a divider (layout splitter). The divider is a 10 px column holding a 1 px active-red line
+   and a grip of three 4 px dots 7 px apart; on hover and while dragging both turn accent red and the line grows to 2 px.
+   The splitter draws a 1 px track frame on the canvas, and each pane keeps an 8 / 12 px inset so text never touches
+   it. These follow the final v1.38 cascade for the splitter in its own context. */
+@layer j3.components {
+  .j3-splitter {
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--_j3-splitter-ratio, 42%) - 5px)) 10px minmax(0, 1fr);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    /* v1.38's line height, 1.384615rem on its 13 px root kept as that product (D-061): 18 px at the default text size. */
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-splitter > .j3-splitter-pane { min-width: 0; padding: 8px 12px; }
+  .j3-splitter > .j3-splitter-handle {
+    display: grid;
+    justify-items: center;
+    min-height: 60px;
+    background: linear-gradient(var(--color-v5-active), var(--color-v5-active)) center / 1px 100% no-repeat;
+    cursor: col-resize;
+    /* Every touch drag on the divider moves it, on touch screens too: v1.38's final cascade keeps none there (its
+       pan-y pinch-zoom rule for coarse pointers loses to a more specific one). */
+    touch-action: none;
+    user-select: none;
+    transition: background-size var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-splitter > .j3-splitter-handle::before {
+    content: "";
+    align-self: center;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-v5-active);
+    box-shadow: 0 -7px var(--color-v5-active), 0 7px var(--color-v5-active);
+  }
+  @media (hover: hover) {
+    .j3-splitter > .j3-splitter-handle:hover { background-image: linear-gradient(var(--color-v5-accent), var(--color-v5-accent)); background-size: 2px 100%; }
+    .j3-splitter > .j3-splitter-handle:hover::before { background: var(--color-v5-accent); box-shadow: 0 -7px var(--color-v5-accent), 0 7px var(--color-v5-accent); }
+  }
+  .j3-splitter > .j3-splitter-handle:is(:active, .j3-splitter-handle--dragging) { background-image: linear-gradient(var(--color-v5-accent), var(--color-v5-accent)); background-size: 2px 100%; }
+  .j3-splitter > .j3-splitter-handle:is(:active, .j3-splitter-handle--dragging)::before { background: var(--color-v5-accent); box-shadow: 0 -7px var(--color-v5-accent), 0 7px var(--color-v5-accent); }
+  /* The one keyboard ring: 1 px solid, 2 px outside the divider, never after a pointer press. A pointer press draws no
+     ring and keeps the default outline width, as v1.38 computes it (style none, width medium). */
+  .j3-splitter > .j3-splitter-handle:focus:not(:focus-visible) { outline-style: none; }
+  .j3-splitter > .j3-splitter-handle:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+  /* stack: one column on a phone-width screen, with no divider. */
+  @media (max-width: 600px) {
+    .j3-splitter.j3-splitter--stack { display: flex; flex-direction: column; gap: 12px; }
+    .j3-splitter.j3-splitter--stack > .j3-splitter-handle { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-splitter > .j3-splitter-handle { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-splitter > .j3-splitter-handle { transition: none; }
+}

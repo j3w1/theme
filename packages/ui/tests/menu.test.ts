@@ -314,10 +314,7 @@ describe("J3Menu", () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain('role="menu"');
 
-    const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
-    const start = css.indexOf("/* J3Menu:");
-    const end = css.indexOf("/* C3 components", start);
-    const block = end > start ? css.slice(start, end) : css.slice(start);
+    const block = readFileSync(path.join(pkgRoot, "src/styles/components/j3menu.css"), "utf8");
     expect(block).toContain("calc(1.230769rem * 0.8125)");
     expect(block).toContain("calc(1.076923rem * 0.8125)");
     expect(block).toContain("var(--v5-size-hair)");

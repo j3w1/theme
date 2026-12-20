@@ -4,7 +4,7 @@
     "name": "@j3w1/ui",
     "version": "5.0.0-alpha.0"
   },
-  "version": "4.0.0",
+  "version": "5.0.0-alpha.0",
   "component": {
     "id": "j3icon",
     "name": "J3Icon",
@@ -36,6 +36,20 @@
       "--density-icon",
       "--icon-stroke"
     ],
+    "purpose": "Use a familiar symbol at a consistent optical size.",
+    "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
+    "onPhones": "Keep the icon next to its label when a group wraps.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "The component has one state; the examples above show it."
+    ],
+    "related": [
+      "j3platformmark"
+    ],
+    "change": null,
     "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
     "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3icon/",

@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Checkbox
 
-Theme 4.0.0 · Forms > Choices
+Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3checkbox/)
+
+Record one independent choice, or indicate a partial group selection.
 
 ## Example
 
@@ -34,6 +36,27 @@ const submitted = ref(false);
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Space toggles the choice. Set indeterminate when only some children are checked. Explain a required correction in text.
+
+### Do and don't
+
+- Do: Use checkboxes for independent yes/no options and pair invalid state with a short ✕ message.
+- Don't: Don’t use checkboxes for mutually exclusive choices (use J3RadioGroup) or instant system toggles (use J3Switch).
+
+### On phones
+
+Tap the whole labelled row to change its value.
+
+## States
+
+- States (disabled 38% & invalid with submit halo pulse)
+- Focus around row
+- Disabled off (38%)
+- Disabled on (38%)
+- Accept release checklist
 
 ## Keyboard
 
@@ -92,3 +115,9 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
+- [J3Segmented](https://j3w1.github.io/theme/components/j3segmented/)

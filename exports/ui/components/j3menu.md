@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Menu
 
-Theme 4.0.0 · Navigation > Commands
+Theme 5.0.0-alpha.0 · Navigation > Commands
 
 [Documentation](https://j3w1.github.io/theme/components/j3menu/)
+
+Offer commands from a trigger that has a clear action name.
 
 ## Example
 
@@ -32,6 +34,24 @@ function onSelect(item: J3MenuItem) {
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Use arrows and Home or End to browse enabled items. Enter chooses one item and Escape restores trigger focus.
+
+### Do and don't
+
+- Do: Put destructive items last after a 1 px divider.
+- Don't: Don’t use J3Menu for form selection; use J3Select.
+
+### On phones
+
+Commands appear in a bottom sheet, with related rows together.
+
+## States
+
+- Hover (#0d0707 lift)
+- Disabled (38%)
 
 ## Keyboard
 
@@ -97,3 +117,7 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3CommandPalette](https://j3w1.github.io/theme/components/j3commandpalette/)

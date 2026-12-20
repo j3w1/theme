@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — focus rings
 
-Theme 4.0.0
+Theme 5.0.0-alpha.0
 
 A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
 
@@ -27,8 +27,36 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Fieldset | none | no focusable element of its own |
 | J3Checkbox | The row's button: the box and its label | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Wizard | Back | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Wizard | Next or Finish | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Wizard | The step body, focused when all actions become disabled (tabindex -1, out of Tab order) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3TextField | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3TextField | The clear ×, while there is a value to clear | 1 px solid v5 focus red, 1 px inside its edge |
+| J3Textarea | The textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3NumberField | The input (the − and + buttons sit outside the tab order) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3SearchField | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3SearchField | The clear ×, while there is a query to clear | 1 px solid v5 focus red, 1 px inside its edge |
+| J3RadioGroup | The group's one tab stop: the chosen row, else the first enabled row | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Segmented | The group's one tab stop: the chosen segment, else the first enabled segment | 1 px solid v5 focus red, 1 px inside its edge |
+| J3FileInput | The native file input, with the ring drawn on Browse or Choose file | J3Button's ring |
+| J3FileInput | A shortened file name | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FileInput | Remove file | J3Button's ring |
+| J3CopyButton | The copy button, icon-only or labelled | 1 px solid v5 focus red, 2 px outside its edge |
+| J3CopyButton | The value viewport when it scrolls | J3ScrollArea's ring |
+| J3ToggleButton | The standalone toggle | 1 px solid v5 focus red, 1 px outside its edge |
+| J3ButtonGroup | Each enabled button, including a busy button or toggle | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Select | The listbox trigger | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3PageHeader | none | no focusable element of its own |
+| J3CommandPalette | The close button (when open) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3CommandPalette | The search combobox (when open) | 1 px solid v5 active red border on the search box (no outline on the input) |
+| J3CommandPalette | The clear button (when open with a query) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3CommandPalette | The body scroll area viewport, when the modal is shorter than its content (tabindex 0) | J3ScrollArea's ring |
+| J3CommandPalette | The results scroll area viewport, when results overflow (tabindex 0) | J3ScrollArea's ring |
+| J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Menu | The default trigger | J3Button's ring |
 | J3Menu | A menu item (roving tabindex) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -52,3 +80,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3WaitState | The Retry button | J3Button's ring |
 | J3WaitState | The Dismiss button | J3Button's ring |
+| J3PlatformMark | none | no focusable element of its own |
+| J3BarcodeLabel | none | no focusable element of its own |
+| J3DiffView | Its scroll area's viewport, when the diff scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Terminal | Its scroll area's viewport, when the terminal scrolls (tabindex 0) | J3ScrollArea's ring |

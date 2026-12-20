@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3ErrorState
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3errorstate/)
+
+Keep a failure, its cause and the next action in one compact block.
 
 ## Example
 
@@ -31,6 +33,24 @@ function onRetry(): void {}
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Retry the failed operation without losing the draft. Place technical detail behind the disclosure.
+
+### Do and don't
+
+- Do: Use the bare warning triangle with a clear Retry action and collapsible mono details.
+- Don't: Don’t enclose the warning icon inside a circle or square badge, or dump raw stack traces inline by default.
+
+### On phones
+
+Read the reason first and tap Retry without expanding technical details.
+
+## States
+
+- Block (details closed)
+- Inline one-line
 
 ## Keyboard
 
@@ -104,3 +124,8 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-8`
 - `--v5-type-font-panel`
 - `--v5-type-mono`
+
+## Related
+
+- [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
+- [J3WaitState](https://j3w1.github.io/theme/components/j3waitstate/)
