@@ -20,6 +20,7 @@ export default {
   kit: {
     fixture: "/tests/browser/parity.ts",
     component: "J3Segmented",
+    width: "container",
     props: { id: "parity-segmented", items: ["All", "New", "Changed"], modelValue: "All" },
     // The group's name and the disabled group of each v1.38 specimen.
     copy: { label: { part: "root", attribute: "aria-label" }, disabled: { part: "first", attribute: "disabled" } },

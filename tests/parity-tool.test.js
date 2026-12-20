@@ -1653,3 +1653,10 @@ test("A59(b): scrollerContentSize preserves v1.38 scrollWidth/scrollHeight at sc
     { width: 412, height: 860 },
   );
 });
+
+// Issue #423: J3Segmented parity fixture must propagate v1.38 state-card width so w1024-s2 wraps identically.
+test("j3segmented parity fixture sets kit.width container without adding allowances (#423)", async () => {
+  const segmented = await loadComponent("j3segmented");
+  assert.equal(segmented.kit.width, "container");
+  assert.deepEqual(segmented.allow, []);
+});
