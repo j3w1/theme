@@ -92,9 +92,11 @@ const RETAINED_TOP_LEVEL_STYLES = new Set([
 ]);
 
 const LEGACY_STYLE_IMPORT_RE =
-  /(?:(?:from\s+|import\s*\(\s*|import\s+|require\s*\(\s*|@import\s+(?:url\s*\(\s*)?)[`'"]|href\s*=\s*[`'"])[^`'"\n)]*src\/styles\//;
+  /(?:(?:from\s+|import\s*\(\s*|import\s+|require\s*\(\s*|@import\s+(?:url\s*\(\s*)?)[`'"]?|(?:href|src)\s*=\s*[`'"])[^`'"\n)]*src\/styles\//;
 
-const VITEPRESS_SOURCE_RE = /\.(?:m?[jt]sx?|cjs|vue|css|scss|less|md|html)$/;
+const BINARY_ASSET_RE = /\.(?:png|jpe?g|webp|gif|ico|woff2?|ttf|otf|eot|pdf|tgz)$/i;
+const isVitePressTextSource = (file) =>
+  !file.includes("/cache/") && !file.includes("/dist/") && !BINARY_ASSET_RE.test(file);
 
 test("VitePress site never imports from site/src/styles and retired 4.x Astro leftovers are absent (D2-08)", async () => {
   const { existsSync } = await import("node:fs");
@@ -116,11 +118,9 @@ test("VitePress site never imports from site/src/styles and retired 4.x Astro le
   }
 
   const vitepressFiles = [
-    ...(await listFiles("site/.vitepress", {
-      filter: (f) => !f.includes("/cache/") && !f.includes("/dist/") && VITEPRESS_SOURCE_RE.test(f),
-    })),
-    ...(await listFiles("site/lib", { filter: (f) => VITEPRESS_SOURCE_RE.test(f) })),
-    ...(await listFiles("site/pages", { filter: (f) => VITEPRESS_SOURCE_RE.test(f) })),
+    ...(await listFiles("site/.vitepress", { filter: isVitePressTextSource })),
+    ...(await listFiles("site/lib", { filter: isVitePressTextSource })),
+    ...(await listFiles("site/pages", { filter: isVitePressTextSource })),
   ];
   assert.ok(vitepressFiles.length > 0, "expected VitePress source files under site/");
 
@@ -133,17 +133,29 @@ test("VitePress site never imports from site/src/styles and retired 4.x Astro le
     );
   }
 
-  // Self-check that the guard catches CSS @import, static/dynamic ES imports, and template-literal imports.
+  // Self-check that the guard catches CSS @import (quoted and unquoted url()), Vue <style src>,
+  // <link href>, static/dynamic ES imports (including template literals), require(), and every
+  // Vite-supported text source extension (.css, .sass, .styl, .vue, .cts).
   for (const sample of [
     '@import "../src/styles/themed-controls.css";',
     '@import url("../src/styles/tokens.generated.css");',
+    "@import url(../src/styles/themed-controls.css);",
+    '<style src="../../src/styles/themed-controls.css"></style>',
     'import "../src/styles/base.css";',
     'import { x } from "../../src/styles/site.css";',
     'const s = await import(`../src/styles/base.css`);',
+    'require("../src/styles/site.css");',
     '<link rel="stylesheet" href="../src/styles/chrome.css">',
   ]) {
     assert.match(sample, LEGACY_STYLE_IMPORT_RE, `Guard must match ${sample}`);
   }
-  assert.ok(VITEPRESS_SOURCE_RE.test("site/pages/local.css"));
-  assert.ok(VITEPRESS_SOURCE_RE.test("site/lib/Widget.vue"));
+  for (const samplePath of [
+    "site/pages/local.css",
+    "site/pages/local.sass",
+    "site/pages/local.styl",
+    "site/lib/Widget.vue",
+    "site/lib/helper.cts",
+  ]) {
+    assert.ok(isVitePressTextSource(samplePath), `Filter must include ${samplePath}`);
+  }
 });
