@@ -156,12 +156,12 @@
         var(--color-v5-canvas)
       );
     }
-    .j3-tabs > .j3-scroll-area-gutter--across {
+    .j3-tabs.j3-scroll-area > .j3-scroll-area-gutter.j3-scroll-area-gutter--across {
       visibility: visible;
       opacity: 1;
       pointer-events: none;
     }
-    .j3-tabs > .j3-scroll-area-gutter--across .j3-scroll-area-thumb::before {
+    .j3-tabs.j3-scroll-area > .j3-scroll-area-gutter.j3-scroll-area-gutter--across .j3-scroll-area-thumb::before {
       opacity: 1;
     }
   }

@@ -176,6 +176,21 @@ test("J3Tabs hover, roving keyboard navigation, focus ring (-3px keyboard-only),
   expect(events.some(e => e.kind === "model" && e.payload === "Overview")).toBe(true);
   expect(events.some(e => e.kind === "select" && e.payload === "Overview")).toBe(true);
 
+  // Home and End jump to the first and last enabled tabs across a 3-tab strip
+  const usage = root.locator('[data-id="usage-icons-counts"]');
+  const usageTab0 = usage.locator('[role="tab"]').nth(0);
+  const usageTab2 = usage.locator('[role="tab"]').nth(2);
+  await usageTab0.focus();
+  await expect(usageTab0).toBeFocused();
+  await page.keyboard.press("End");
+  await settle(root);
+  await expect(usageTab2).toBeFocused();
+  await expect(usageTab2).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await settle(root);
+  await expect(usageTab0).toBeFocused();
+  await expect(usageTab0).toHaveAttribute("aria-selected", "true");
+
   // Reduced-motion provider disables ink transition
   const reducedInk = root.locator('[data-id="reduced-motion"] .j3-tabs-ink');
   expect(await reducedInk.evaluate(el => getComputedStyle(el).transitionProperty)).toBe("none");
@@ -199,7 +214,7 @@ test.describe("J3Tabs phone horizontal scroll and edge fade", () => {
     const ys = await tabs.evaluateAll(list => list.map(el => Math.round(el.getBoundingClientRect().y)));
     expect(new Set(ys).size).toBe(1);
 
-    // Strip overflows horizontally, shows horizontal gutter, and draws ::after edge fade
+    // Strip overflows horizontally, shows horizontal gutter (visible & opaque when idle), and draws ::after edge fade
     const metrics = await strip.evaluate(el => {
       const vp = el.querySelector(":scope > .j3-scroll-area-viewport");
       const gutter = el.querySelector(":scope > .j3-scroll-area-gutter--across");
@@ -208,6 +223,7 @@ test.describe("J3Tabs phone horizontal scroll and edge fade", () => {
         scrollWidth: vp.scrollWidth,
         clientWidth: vp.clientWidth,
         hasGutter: Boolean(gutter),
+        gutterVisibility: gutter ? getComputedStyle(gutter).visibility : null,
         gutterOpacity: gutter ? getComputedStyle(gutter).opacity : null,
         afterContent: after.content,
         afterBg: after.backgroundImage,
@@ -215,9 +231,14 @@ test.describe("J3Tabs phone horizontal scroll and edge fade", () => {
     });
     expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
     expect(metrics.hasGutter).toBe(true);
+    expect(metrics.gutterVisibility).toBe("visible");
     expect(metrics.gutterOpacity).toBe("1");
     expect(metrics.afterContent).toBe('""');
     expect(metrics.afterBg).toContain("linear-gradient");
+
+    // Non-overflowing strip does not render a horizontal gutter
+    const nonOverflowGutter = await root.locator('[data-id="active-idle"] .j3-tabs > .j3-scroll-area-gutter--across').count();
+    expect(nonOverflowGutter).toBe(0);
 
     // Selecting the last tab scrolls the strip so the active tab is inside the viewport
     await page.evaluate(() => window.setTabValue("Settings"));
@@ -231,6 +252,57 @@ test.describe("J3Tabs phone horizontal scroll and edge fade", () => {
     expect(revealCheck.scrollLeft).toBeGreaterThan(0);
     expect(revealCheck.rightDelta).toBeLessThanOrEqual(1);
     expect(revealCheck.leftDelta).toBeGreaterThanOrEqual(-1);
+  });
+
+  test("ink bar tracks a later selected tab when an earlier tab gains an icon or grows its #item slot in a full-width strip", verification({
+    component: "j3tabs", category: "reflow",
+    states: ["active"], variants: ["phone-touch", "icons-counts", "slot"],
+    note: "Chromium 412x915 touch (pointer: coarse): in a full-width strip with spare space, adding an icon to an earlier tab or growing its #item slot moves the later selected tab without resizing the list or viewport, and the sliding ink bar updates to match the new offsetLeft and offsetWidth.",
+  }), async ({ page }) => {
+    const root = await openFixture(page);
+
+    const readGeometry = loc =>
+      loc.evaluate(el => {
+        const list = el.querySelector(".j3-tabs-list");
+        const active = el.querySelector('[role="tab"][aria-selected="true"]');
+        const ink = el.querySelector(".j3-tabs-ink");
+        const cs = getComputedStyle(ink);
+        return {
+          listWidth: list.clientWidth,
+          tabLeft: active.offsetLeft,
+          tabWidth: active.offsetWidth,
+          inkWidth: cs.width,
+          inkTransform: cs.transform,
+        };
+      });
+
+    // Case 1: earlier tab gains an icon while later tab stays selected
+    const iconStrip = root.locator('[data-id="dynamic-ink-icon"]');
+    const beforeIcon = await readGeometry(iconStrip);
+    expect(beforeIcon.inkWidth).toBe(`${beforeIcon.tabWidth}px`);
+    expect(beforeIcon.inkTransform).toBe(`matrix(1, 0, 0, 1, ${beforeIcon.tabLeft}, 0)`);
+
+    await page.evaluate(() => window.addEarlierTabIcon());
+    await settle(root);
+    const afterIcon = await readGeometry(iconStrip);
+    expect(afterIcon.listWidth).toBe(beforeIcon.listWidth);
+    expect(afterIcon.tabLeft).toBeGreaterThan(beforeIcon.tabLeft);
+    expect(afterIcon.inkWidth).toBe(`${afterIcon.tabWidth}px`);
+    expect(afterIcon.inkTransform).toBe(`matrix(1, 0, 0, 1, ${afterIcon.tabLeft}, 0)`);
+
+    // Case 2: earlier tab's #item slot grows while later tab stays selected
+    const slotStrip = root.locator('[data-id="dynamic-ink-slot"]');
+    const beforeSlot = await readGeometry(slotStrip);
+    expect(beforeSlot.inkWidth).toBe(`${beforeSlot.tabWidth}px`);
+    expect(beforeSlot.inkTransform).toBe(`matrix(1, 0, 0, 1, ${beforeSlot.tabLeft}, 0)`);
+
+    await page.evaluate(() => window.growEarlierTabSlot());
+    await settle(root);
+    const afterSlot = await readGeometry(slotStrip);
+    expect(afterSlot.listWidth).toBe(beforeSlot.listWidth);
+    expect(afterSlot.tabLeft).toBeGreaterThan(beforeSlot.tabLeft);
+    expect(afterSlot.inkWidth).toBe(`${afterSlot.tabWidth}px`);
+    expect(afterSlot.inkTransform).toBe(`matrix(1, 0, 0, 1, ${afterSlot.tabLeft}, 0)`);
   });
 });
 
@@ -250,9 +322,30 @@ test("J3Tabs hydrates SSR markup with zero hydration warnings and interactive ta
   expect(ssrHtml).toContain('aria-selected="true"');
 
   await page.evaluate(() => window.hydrate());
-  await expect(page.locator("#ssr-tabs .j3-tabs-ink")).toHaveClass(/j3-tabs-ink--ready/);
-  await page.locator("#ssr-tabs [role='tab']").nth(2).click();
+  const ssrTabs = page.locator("#ssr-tabs");
+  const ssrTab0 = ssrTabs.locator('[role="tab"]').nth(0);
+  const ssrTab2 = ssrTabs.locator('[role="tab"]').nth(2);
+  const ssrInk = ssrTabs.locator(".j3-tabs-ink");
+  await expect(ssrInk).toHaveClass(/j3-tabs-ink--ready/);
+  await settle(ssrTabs);
+
+  // Ink bar matches initial active tab after mount
+  const initialTab0 = await ssrTab0.evaluate(el => ({ left: el.offsetLeft, width: el.offsetWidth }));
+  expect(await ssrInk.evaluate(el => ({ width: getComputedStyle(el).width, transform: getComputedStyle(el).transform }))).toEqual({
+    width: `${initialTab0.width}px`,
+    transform: `matrix(1, 0, 0, 1, ${initialTab0.left}, 0)`,
+  });
+
+  // Click switches to Logs
+  await ssrTab2.click();
   await expect(page.locator("#ssr-selected")).toHaveText("Logs");
-  await expect(page.locator("#ssr-tabs [role='tab']").nth(2)).toHaveAttribute("aria-selected", "true");
+  await expect(ssrTab2).toHaveAttribute("aria-selected", "true");
+
+  // Keyboard ArrowLeft skips disabled Review and switches back to Overview
+  await ssrTab2.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#ssr-selected")).toHaveText("Overview");
+  await expect(ssrTab0).toHaveAttribute("aria-selected", "true");
+  await expect(ssrTab0).toBeFocused();
   expect(warnings).toEqual([]);
 });

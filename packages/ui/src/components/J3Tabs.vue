@@ -5,6 +5,7 @@ import {
   nextTick,
   onBeforeUnmount,
   onMounted,
+  onUpdated,
   provide,
   ref,
   useAttrs,
@@ -97,6 +98,7 @@ const ink = ref<{ x: number; w: number } | null>(null);
 const inkReady = ref(false);
 const hasInk = ref(false);
 let observer: ResizeObserver | undefined;
+const observedTabs = new Set<Element>();
 let readyFrame: number | undefined;
 let unmounted = false;
 
@@ -143,16 +145,38 @@ function settle(): void {
   });
 }
 
+function syncObservedTabs(): void {
+  if (!observer || !list.value) return;
+  const current = new Set<Element>(list.value.querySelectorAll(':scope > [role="tab"]'));
+  for (const el of observedTabs) {
+    if (!current.has(el)) {
+      observer.unobserve(el);
+      observedTabs.delete(el);
+    }
+  }
+  for (const el of current) {
+    if (!observedTabs.has(el)) {
+      observer.observe(el);
+      observedTabs.add(el);
+    }
+  }
+}
+
 onMounted(() => {
   reveal();
   settle();
   if (typeof ResizeObserver === "function") {
-    observer = new ResizeObserver(() => {
+    observer = new ResizeObserver(entries => {
       reveal();
-      settle();
+      const containerResized = entries.some(
+        entry => entry.target === list.value || entry.target === area.value?.view,
+      );
+      if (containerResized) settle();
+      else slide();
     });
     if (list.value) observer.observe(list.value);
     if (area.value?.view) observer.observe(area.value.view);
+    syncObservedTabs();
   }
   void document.fonts?.ready.then(() => {
     if (!unmounted) {
@@ -162,15 +186,25 @@ onMounted(() => {
   });
 });
 
+onUpdated(() => {
+  syncObservedTabs();
+  reveal();
+  slide();
+});
+
 onBeforeUnmount(() => {
   unmounted = true;
   observer?.disconnect();
+  observedTabs.clear();
   if (readyFrame !== undefined) cancelAnimationFrame(readyFrame);
 });
 
 const itemsSignature = computed(() =>
   items.value
-    .map(item => `${optionValue(item)}:${optionText(item)}:${countOf(item) ?? ""}:${isOff(item) ? 1 : 0}`)
+    .map(
+      item =>
+        `${optionValue(item)}:${optionText(item)}:${iconOf(item) ?? ""}:${platformOf(item) ?? ""}:${countOf(item) ?? ""}:${isOff(item) ? 1 : 0}`,
+    )
     .join("|"),
 );
 

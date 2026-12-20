@@ -4,6 +4,8 @@ import UI, { J3Provider, J3Tabs } from "../../src/index";
 const host = window as unknown as {
   tabsEvents: Array<{ kind: "model" | "select"; payload: unknown }>;
   setTabValue: (val: string | number) => void;
+  addEarlierTabIcon: () => void;
+  growEarlierTabSlot: () => void;
 };
 host.tabsEvents = [];
 
@@ -17,6 +19,13 @@ const disabledModel = ref<string | number>("Overview");
 const usageModel = ref<string | number>("General");
 const overflowModel = ref<string | number>("Overview");
 const reduceModel = ref<string | number>("Overview");
+const dynamicIconModel = ref<string | number>("Keys");
+const dynamicIconItems = ref<Array<{ label: string; icon?: string }>>([
+  { label: "General" },
+  { label: "Keys" },
+]);
+const dynamicSlotModel = ref<string | number>("Keys");
+const dynamicSlotExtra = ref("");
 const longItems = [
   "Overview",
   "Shipments",
@@ -29,6 +38,12 @@ const longItems = [
 ];
 host.setTabValue = (val: string | number) => {
   overflowModel.value = val;
+};
+host.addEarlierTabIcon = () => {
+  dynamicIconItems.value = [{ label: "General", icon: "forms" }, { label: "Keys" }];
+};
+host.growEarlierTabSlot = () => {
+  dynamicSlotExtra.value = " Extended";
 };
 
 createApp(() =>
@@ -89,6 +104,33 @@ createApp(() =>
           overflowModel.value = value;
         },
       }),
+    ]),
+    h("div", { "data-id": "dynamic-ink-icon", style: "width: 100%" }, [
+      h(J3Tabs, {
+        label: "Dynamic Icon",
+        items: dynamicIconItems.value,
+        modelValue: dynamicIconModel.value,
+        "onUpdate:modelValue": (value: string | number) => {
+          dynamicIconModel.value = value;
+        },
+      }),
+    ]),
+    h("div", { "data-id": "dynamic-ink-slot", style: "width: 100%" }, [
+      h(
+        J3Tabs,
+        {
+          label: "Dynamic Slot",
+          items: [{ label: "General" }, { label: "Keys" }],
+          modelValue: dynamicSlotModel.value,
+          "onUpdate:modelValue": (value: string | number) => {
+            dynamicSlotModel.value = value;
+          },
+        },
+        {
+          item: ({ item }: { item: { label: string } }) =>
+            h("span", { class: "slot-tab-label" }, item.label === "General" ? `${item.label}${dynamicSlotExtra.value}` : item.label),
+        },
+      ),
     ]),
     h(J3Provider, { motion: "reduce" }, () =>
       h("div", { "data-id": "reduced-motion" }, [

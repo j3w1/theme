@@ -170,8 +170,8 @@ it("ignores clicks and keys on disabled tabs and when the entire strip is disabl
   expect(oneOff.emitted("update:modelValue")).toBeUndefined();
 });
 
-it("preserves selection and recovers focus when live counts update or items reorder/disable", async () => {
-  const items = ref([
+it("preserves selection and recovers focus when live counts update or items reorder/disable/remove", async () => {
+  const items = ref<Array<{ label: string; value: string; count: number; disabled?: boolean }>>([
     { label: "General", value: "gen", count: 3 },
     { label: "Appearance", value: "app", count: 12 },
     { label: "Keys", value: "keys", count: 8 },
@@ -190,7 +190,7 @@ it("preserves selection and recovers focus when live counts update or items reor
   (tabs()[1].element as HTMLElement).focus();
   expect(document.activeElement).toBe(tabs()[1].element);
 
-  // Updating live counts keeps selection and key intact.
+  // Updating live counts keeps selection, focus, and key intact.
   items.value = [
     { label: "General", value: "gen", count: 99 },
     { label: "Appearance", value: "app", count: 42 },
@@ -200,16 +200,126 @@ it("preserves selection and recovers focus when live counts update or items reor
   expect(current.value).toBe("app");
   expect(selected(wrapper)).toEqual(["false", "true", "false"]);
   expect(tabs()[1].find("small.j3-tabs-count").text()).toBe("42");
+  expect(document.activeElement).toBe(tabs()[1].element);
 
-  // Removing the focused tab falls back cleanly to the first enabled tab stop.
+  // Reordering items preserves selection and keeps focus on the moved tab.
   items.value = [
-    { label: "General", value: "gen", count: 99 },
     { label: "Keys", value: "keys", count: 8 },
+    { label: "General", value: "gen", count: 99 },
+    { label: "Appearance", value: "app", count: 42 },
+  ];
+  await nextTick();
+  await nextTick();
+  expect(current.value).toBe("app");
+  expect(selected(wrapper)).toEqual(["false", "false", "true"]);
+  expect(stops(wrapper)).toEqual(["-1", "-1", "0"]);
+  expect(document.activeElement).toBe(tabs()[2].element);
+
+  // Disabling the focused/active tab moves the tab stop and recovers focus to the first enabled tab.
+  items.value = [
+    { label: "Keys", value: "keys", count: 8 },
+    { label: "General", value: "gen", count: 99 },
+    { label: "Appearance", value: "app", count: 42, disabled: true },
+  ];
+  await nextTick();
+  await nextTick();
+  expect(stops(wrapper)).toEqual(["0", "-1", "-1"]);
+  expect(document.activeElement).toBe(tabs()[0].element);
+
+  // Focus the second tab, then remove it: tab stop and focus fall back to the first enabled tab.
+  // In real browsers, fallback focus on document.body does not match :focus unless body has tabindex;
+  // happy-dom returns true for body.matches(":focus") whenever activeElement === body.
+  const origMatches = document.body.matches.bind(document.body);
+  vi.spyOn(document.body, "matches").mockImplementation(selector =>
+    selector === ":focus" && !document.body.hasAttribute("tabindex") ? false : origMatches(selector),
+  );
+  (tabs()[1].element as HTMLElement).focus();
+  expect(document.activeElement).toBe(tabs()[1].element);
+  items.value = [
+    { label: "Keys", value: "keys", count: 8 },
+    { label: "Appearance", value: "app", count: 42, disabled: true },
   ];
   await nextTick();
   await nextTick();
   expect(stops(wrapper)).toEqual(["0", "-1"]);
+  expect(document.activeElement).toBe(tabs()[0].element);
   wrapper.unmount();
+});
+
+it("updates the ink bar when an earlier tab gains an icon, grows its #item slot, or resizes while a later tab stays selected", async () => {
+  const observed = new Set<Element>();
+  let triggerResize: ((targets: Element[]) => void) | undefined;
+  class FakeResizeObserver {
+    private cb: ResizeObserverCallback;
+    constructor(cb: ResizeObserverCallback) {
+      this.cb = cb;
+      triggerResize = targets => {
+        this.cb(
+          targets.map(target => ({ target }) as ResizeObserverEntry),
+          this as unknown as ResizeObserver,
+        );
+      };
+    }
+    observe(el: Element) { observed.add(el); }
+    unobserve(el: Element) { observed.delete(el); }
+    disconnect() { observed.clear(); }
+  }
+  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+
+  const items = ref<Array<{ label: string; icon?: string }>>([
+    { label: "General" },
+    { label: "Keys" },
+  ]);
+  const slotExtra = ref("");
+  let tab1Left = 72;
+  let tab1Width = 54;
+
+  const wrapper = mount(() =>
+    h(
+      J3Tabs,
+      { label: "Settings", items: items.value, modelValue: "Keys" },
+      {
+        item: ({ item }: { item: { label: string } }) =>
+          h("span", { class: "slot-label" }, item.label === "General" ? `${item.label}${slotExtra.value}` : item.label),
+      },
+    ),
+  );
+
+  const tabs = () => wrapper.findAll('[role="tab"]');
+  Object.defineProperty(tabs()[1].element, "offsetLeft", { configurable: true, get: () => tab1Left });
+  Object.defineProperty(tabs()[1].element, "offsetWidth", { configurable: true, get: () => tab1Width });
+
+  // Both tab buttons are observed by ResizeObserver
+  expect(observed.has(tabs()[0].element)).toBe(true);
+  expect(observed.has(tabs()[1].element)).toBe(true);
+
+  // Trigger initial layout observation on tab 0 so ink measures our mocked tab1 geometry
+  triggerResize?.([tabs()[0].element]);
+  await nextTick();
+  expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("width: 54px");
+  expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("translateX(72px)");
+
+  // Adding an icon to the earlier tab shifts the selected later tab right
+  tab1Left = 90;
+  items.value = [{ label: "General", icon: "forms" }, { label: "Keys" }];
+  await nextTick();
+  expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("width: 54px");
+  expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("translateX(90px)");
+
+  // Growing the earlier tab's #item slot shifts the selected later tab further right
+  tab1Left = 148;
+  slotExtra.value = " Extended";
+  await nextTick();
+  expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("width: 54px");
+  expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("translateX(148px)");
+
+  // Independent ResizeObserver notification on an earlier tab updates the ink bar too
+  tab1Left = 172;
+  tab1Width = 60;
+  triggerResize?.([tabs()[0].element]);
+  await nextTick();
+  expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("width: 60px");
+  expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("translateX(172px)");
 });
 
 it("forwards caller aria-label/aria-labelledby to the tablist and root attributes to the strip", () => {
