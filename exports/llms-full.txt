@@ -473,21 +473,33 @@ Theme 4.0.0 · Actions > Buttons
 <script setup lang="ts">
 import { J3Button } from "@j3w1/ui";
 
-const emit = defineEmits<{ save: [] }>();
+// The parent sets saving while the save runs; the busy button keeps its width and ignores further clicks.
+defineProps<{ saving?: boolean }>();
+const emit = defineEmits<{ save: []; preview: []; cancel: []; remove: [] }>();
 </script>
 
 <template>
-  <J3Button variant="primary" @click="emit('save')">Save changes</J3Button>
+  <J3Button variant="primary" icon="save" :loading="saving" @click="emit('save')">Save changes</J3Button>
+  <J3Button variant="secondary" @click="emit('preview')">Preview</J3Button>
+  <J3Button variant="tertiary" @click="emit('cancel')">Cancel</J3Button>
+  <J3Button variant="danger" icon="trash" @click="emit('remove')">Delete workspace</J3Button>
+  <J3Button icon="download" aria-label="Download" />
+  <J3Button disabled>Publish</J3Button>
 </template>
 ```
 
 ## Keyboard
 
-Tab to the button. Press Enter or Space to activate it. Disabled buttons are skipped.
+Tab to the button. Enter activates it on press and Space on release. A disabled button is skipped. A busy (loading) button keeps its tab stop and its focus, but Enter, Space and clicks do nothing, and a busy submit button does not submit its form. The ring shows on keyboard focus only, never after a mouse press: 1 px solid v5 focus red 2 px outside the button, or 1 px outside a primary button, whose frame turns transparent while the ring shows; under forced colours it is Highlight.
 
 ## Accessibility
 
-Use a visible action label in the default slot. The native button exposes its disabled state.
+A native button: name the action with a verb in the default slot. An icon-only button (an icon and no default slot) needs aria-label, aria-labelledby or title; development builds warn when it has none. Levels follow v1.38: primary is a deep red fill (#7d1310) in a 1 px v5 active frame (#e53935) with a bright label in bold; secondary is a black fill in a 1 px v5 line frame with a bright label; tertiary has no fill or frame and a bright label; danger has no fill, a 1 px v5 active frame and a v5 danger label in bold. Every level is 24 px tall with 8 px sides, 11.5 px mono labels and square corners; colours change over v5.motion-fast. Under a hovering pointer, primary takes the v5 primary-hover fill and the others the v5 hover fill, and danger's label turns heading; a mouse press keeps that look, while Space held with the pointer away fills tertiary and danger with the v5 select fill. icon draws a 16 px J3Icon 8 px before the label in the v5 icon colour (danger and disabled buttons keep the label colour); the icon slot takes its place. Without a label the button is an 18 px icon in a 32 px square, or 20 px in 36 px for primary. disabled uses the native disabled state and aria-disabled: 38 % opacity, a 1 px v5 disabled border, no fill and a not-allowed cursor, unchanged under the pointer. loading sets aria-busy and aria-disabled, hides the label at the same width (the button keeps its label colour, primary's turns transparent, as v1.38; an element in the label is hidden by opacity, so a text or element label still names the button) and turns one 12 px arc in its middle once every v5.busy-turn (650 ms), in heading on primary, v5 active on secondary, the label colour on tertiary and v5 danger on danger; the arc stops under reduced motion. A busy button keeps its level's look under the pointer, on keyboard focus and when pressed, including the row look below and the v5 select fill of a tertiary or danger button held with Space. Announce the busy action's result yourself; the button does not speak. A button that shares a line with other controls (in a J3Cluster, a button group, a split button or a toolbar even when it wraps, or beside another control in any other parent) takes v1.38's row look once mounted: secondary and tertiary labels turn v5 text rose, heading on hover, keyboard focus and when pressed, selected, expanded or current (a touch press keeps the rose label, as v1.38), and icons on every level take the label colour; a standalone button keeps its bright label and heading icon. Each row container shares one ResizeObserver and one MutationObserver among its buttons, released with the last; server-rendered markup shows the standalone look until it hydrates, with no layout change. Not ported from v1.38: its mark slot (drawn before the icon), which no v1.38 specimen or rule draws, so it has no look to match. Selection follows the provider.
+
+## Focus ring
+
+- The button (secondary, tertiary and danger): 1 px solid v5 focus red, 2 px outside its edge.
+- A primary button, whose frame clears while the ring shows: 1 px solid v5 focus red, 1 px outside its edge.
 
 ## API
 
@@ -498,55 +510,56 @@ Import from `@j3w1/ui`.
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
 | `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
 
 | Slot | Props |
 | --- | --- |
 | `default` | — |
+| `icon` | — |
 
 | Event | Payload |
 | --- | --- |
 | `click` | `event: MouseEvent` |
 
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
 ## Tokens
 
-- `--border-width-default`
-- `--color-action-destructive-border`
-- `--color-action-destructive-hover-bg`
-- `--color-action-destructive-hover-text`
-- `--color-action-destructive-pressed-bg`
-- `--color-action-destructive-text`
 - `--color-action-primary-bg`
-- `--color-action-primary-border`
-- `--color-action-primary-hover-bg`
-- `--color-action-primary-pressed-bg`
-- `--color-action-primary-text`
-- `--color-action-secondary-bg`
-- `--color-action-secondary-border`
-- `--color-action-secondary-hover-bg`
-- `--color-action-secondary-pressed-bg`
-- `--color-action-secondary-text`
-- `--color-action-tertiary-hover-bg`
-- `--color-action-tertiary-text`
-- `--color-border-active`
-- `--color-border-disabled`
-- `--color-interaction-disabled-bg`
-- `--color-interaction-focus-ring`
-- `--color-interaction-focus-ring-container`
-- `--color-interaction-pressed-bg`
-- `--color-surface-default`
-- `--color-text-disabled`
-- `--control-height`
-- `--control-icon-gap`
-- `--control-padding`
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hint`
+- `--color-v5-hover`
+- `--color-v5-icon`
+- `--color-v5-line`
+- `--color-v5-primary-hover`
+- `--color-v5-select`
+- `--color-v5-text`
 - `--density-control-height`
 - `--density-control-padding-x`
-- `--focus-offset`
-- `--font-ui`
+- `--font-weight-bold`
 - `--font-weight-regular`
-- `--leading-ui`
 - `--mono`
 - `--radius-none`
+- `--v5-motion-busy-turn`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-arc-size`
+- `--v5-size-control-height`
+- `--v5-size-control-icon-gap`
+- `--v5-size-control-padding`
+- `--v5-size-hair`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-ui`
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Field
 
