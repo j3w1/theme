@@ -31,6 +31,7 @@ createApp(() => h(J3Provider, { style: "display:grid; justify-items:start; gap:1
   h(J3ButtonGroup, { label: "Files" }, () => [
     h(J3ToggleButton, { icon: "save", "aria-label": "Keep file", modelValue: saved.value,
       "onUpdate:modelValue": (v: boolean) => { saved.value = v; } }),
+    h(J3ToggleButton, { icon: "save", "aria-label": "Keep locked file", modelValue: true, disabled: true }),
     h(J3ToggleButton, { label: "Publish", variant: "primary", modelValue: true }),
   ]),
   h(J3ToggleButton, { label: "Share", variant: "primary", modelValue: true }),
@@ -59,5 +60,14 @@ createApp(() => [
     h(J3ToggleButton, { label: "Pin draft", modelValue: pinned.value, "onUpdate:modelValue": (v: boolean) => { pinned.value = v; } }),
     h(J3ToggleButton, { modelValue: pinned.value }, () => h("span", "Pin message")),
     h(J3Button, null, () => "Move"),
+  ]),
+  h(J3ButtonGroup, { label: "Approvals" }, () => [
+    h(J3Button, null, () => "First"),
+    h(J3ToggleButton, { label: "Review pending approvals assigned to the publishing team" }),
+    h(J3Button, null, () => "Last"),
+  ]),
+  h(J3ButtonGroup, { label: "References" }, () => [
+    h(J3Button, null, () => "Previous"),
+    h(J3Button, { icon: "save" }, () => "SavePublishingTeamApprovalReferenceWithoutWordBreaks"),
   ]),
 ]).use(UI).mount(bare);

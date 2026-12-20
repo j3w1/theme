@@ -68,6 +68,11 @@ test("the toggle contract asks the caller to announce the busy action outside th
   assert.match(component.accessibility, /announce.*action.*polite.*status.*outside.*button/i);
 });
 
+test("the toggle contract flags the width limit for child-owned slot text", async () => {
+  const { component } = await readJson("exports/ui/contracts/j3togglebutton.json");
+  assert.match(component.accessibility, /slotted child.*text.*width.*#306/i);
+});
+
 test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
   const { components } = await readJson("exports/ui/components.json");
   assert.deepEqual(components.map((item) => item.name), names);

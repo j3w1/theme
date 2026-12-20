@@ -190,6 +190,32 @@ test("forced colours distinguish pressed icons and keep both keyboard rings visi
   }
 });
 
+test("forced colours give disabled pressed toggles a distinct system fill and legible content", verification({
+  component: "j3togglebutton", category: "appearance", variants: ["icon-only", "grouped", "forced-colors"],
+  states: ["on", "disabled"],
+  note: "Chromium emulation of system colours on disabled pressed icons and labels. No native Windows check.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const button = await fixture(page);
+  const [gray, paper] = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.cssText = "forced-color-adjust:none; background:GrayText; color:Canvas";
+    const style = getComputedStyle(probe);
+    const pair = [style.backgroundColor, style.color];
+    probe.remove();
+    return pair;
+  });
+  for (const name of ["Keep locked file", "Fixed"]) {
+    const toggle = button(name);
+    await expect(toggle).toBeDisabled();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveCSS("background-color", gray);
+    await expect(toggle).toHaveCSS("color", paper);
+    await expect(toggle.locator(":scope > *")).toHaveCSS("opacity", "1");
+  }
+  await expect(button("Keep locked file").locator("svg")).toHaveCSS("stroke", paper);
+});
+
 test("system and provider reduced motion cover toggle faces and generated dividers", verification({
   component: "j3buttongroup", category: "motion", variants: ["no-provider", "provider"],
   states: ["reduced-motion"],
@@ -233,6 +259,52 @@ test("a long row scrolls locally at 320 px and Tab reveals each whole action", v
       return box.left >= row.left && box.right <= row.right;
     })).toBe(true);
   }
+});
+
+test("oversized group members show their full label and inset ring on keyboard focus", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["toggle", "button", "long", "no-provider"],
+  states: ["default", "focus-visible"],
+  note: "Chromium at 320 CSS px, including an unbroken label with an icon. No manual screen reader check.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const button = await fixture(page);
+  for (const [group, name, selector] of [
+    ["Approvals", "Review pending approvals assigned to the publishing team", ".j3-toggle-label"],
+    ["References", "SavePublishingTeamApprovalReferenceWithoutWordBreaks", ".j3-button-label"],
+  ]) {
+    const row = page.getByRole("group", { name: group });
+    const member = button(name);
+    const label = member.locator(selector);
+    await row.getByRole("button").first().focus();
+    await page.keyboard.press("Tab");
+    await ring(member, "-3px");
+    await expect(member).toHaveAccessibleName(name);
+    const geometry = await member.evaluate((el, selector) => {
+      const group = el.parentElement;
+      const frame = group.getBoundingClientRect(), box = el.getBoundingClientRect();
+      const left = frame.left + group.clientLeft, top = frame.top + group.clientTop;
+      const range = document.createRange();
+      range.selectNodeContents(el.querySelector(selector));
+      const lines = [...range.getClientRects()];
+      return {
+        width: box.width, available: group.clientWidth,
+        ringVisible: box.left + 2 >= left && box.right - 2 <= left + group.clientWidth &&
+          box.top + 2 >= top && box.bottom - 2 <= top + group.clientHeight,
+        lines: lines.length,
+        textInsideRing: lines.every(line => line.left >= box.left + 3 && line.right <= box.right - 3 &&
+          line.top >= box.top + 3 && line.bottom <= box.bottom - 3),
+      };
+    }, selector);
+    expect(geometry.width).toBeLessThanOrEqual(geometry.available);
+    expect(geometry.ringVisible).toBe(true);
+    expect(geometry.lines).toBeGreaterThan(1);
+    expect(geometry.textInsideRing).toBe(true);
+    await page.keyboard.press("Shift+Tab");
+    await expect(label).toHaveCSS("text-overflow", "ellipsis");
+    await expect(label).toHaveCSS("overflow", "hidden");
+    expect(await label.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 test.describe("narrow touch viewport", () => {

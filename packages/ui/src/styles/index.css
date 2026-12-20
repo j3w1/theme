@@ -1066,6 +1066,13 @@
       color: HighlightText !important;
     }
     .j3-toggle-button[aria-pressed="true"] > :is(.j3-icon, .j3-button-arc) { color: inherit !important; }
+    .j3-toggle-button[aria-pressed="true"]:disabled {
+      background-color: GrayText !important;
+      border-color: GrayText !important;
+      color: Canvas !important;
+      opacity: 1;
+    }
+    .j3-button.j3-toggle-button[aria-pressed="true"]:disabled > * { opacity: 1; }
     /* The standalone Highlight ring sits outside the fill. The inset ring sits on Highlight itself. */
     .j3-button-group > .j3-toggle-button[aria-pressed="true"]:focus-visible { outline-color: HighlightText; }
   }
@@ -1088,15 +1095,26 @@
     font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--mono);
   }
 
-  .j3-button-group > .j3-button { border: 0; min-width: 0; max-width: none; white-space: nowrap; }
+  .j3-button-group > .j3-button { border: 0; min-width: 0; white-space: nowrap; }
   .j3-button-group > .j3-button.j3-toggle-button[aria-pressed="false"] { border-color: currentColor; }
   .j3-button-group > .j3-button:not(.j3-button--icon-only) {
-    height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
+    height: auto;
+    min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
+    padding-block: 3px;
   }
 
   /* A15, D-061: group labels use v1.38's 16 px line at the default root.
      A18 B2: fade the content only, keeping the join intact even under the pointer. */
   .j3-button-group > .j3-button > .j3-button-label { line-height: calc(1.230769rem * 0.8125); }
+  /* Keep J3Button's 100% cap and v1.38's ellipsis. On Tab, show the full text inside the inset ring. */
+  .j3-button-group :is(.j3-button-label, .j3-toggle-label) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .j3-button-group > .j3-button:focus-visible > .j3-button-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   /* v1.38's bold-width reserve. Only the visible label contributes height or an accessible name. */
   .j3-button-group .j3-toggle-label { display: block; text-align: center; }
   .j3-button-group .j3-toggle-label::after {
