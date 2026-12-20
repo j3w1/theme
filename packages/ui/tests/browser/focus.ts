@@ -15,6 +15,9 @@ import { J3CopyButton } from "../../src/index";
 import { J3ToggleButton } from "../../src/index";
 import { J3ButtonGroup } from "../../src/index";
 import { J3Select } from "../../src/index";
+import { J3TimePicker } from "../../src/index";
+import { J3Range, J3RangeSlider } from "../../src/index";
+import { J3Multiselect } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Splitter } from "../../src/index";
@@ -31,7 +34,8 @@ import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
-import { J3DiffView, J3Terminal } from "../../src/index";
+import { J3Code, J3Diagnostics, J3DiffView, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
+import { J3ExampleFrame } from "../../src/docs";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -103,6 +107,10 @@ createApp(() => [
     h(J3Button, null, () => "Back"), h(J3Button, { disabled: true }, () => "Next"),
   ])),
   box("J3Select", h(J3Select, { label: "Supplier", options: ["Lin", "Chen", "Yu"], modelValue: "Lin" })),
+  box("J3TimePicker", h(J3TimePicker, { label: "Start", modelValue: "09:00" })),
+  box("J3Range", h(J3Range, { label: "Preview volume", modelValue: 40 })),
+  box("J3RangeSlider", h(J3RangeSlider, { label: "Reply delay", modelValue: [20, 70], unit: "s" })),
+  box("J3Multiselect", h(J3Multiselect, { label: "Topics", options: ["Releases", "Guides"] })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -147,6 +155,25 @@ createApp(() => [
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
   // C6 components (C5/C6 coordinator).
+  box("J3Code", [
+    h(J3Code, {
+      label: "routes.ts",
+      language: "TypeScript",
+      lineNumbers: true,
+      tabs: [
+        {
+          label: "Script",
+          lang: "ts",
+          text: Array.from(
+            { length: 24 },
+            (_, index) => `export const shipmentRouteNumber${index + 1} = "https://example.invalid/routes/shipment-${index + 1}";`,
+          ).join("\n"),
+        },
+        { label: "Style", lang: "css", text: ".route { display: flex; }" },
+      ],
+    }),
+    h("p", { style: "margin: 8px 0 0" }, [h(J3Code, { inline: true, text: "count" })]),
+  ]),
   box("J3DiffView", h(J3DiffView, {
     label: "Release diff",
     style: "max-height: 120px",
@@ -161,4 +188,29 @@ createApp(() => [
     height: 120,
     lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
   })),
+  box("J3LogViewer", h(J3LogViewer, {
+    height: 120,
+    items: Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      level: ["info", "ok", "warning", "error"][index % 4],
+      text: `19:01:${String(12 + index).padStart(2, "0")}  Log line ${index + 1}`,
+    })),
+  })),
+  box("J3JsonViewer", h(J3JsonViewer, {
+    label: "Order",
+    value: { file: "draft", count: 2 },
+    expandDepth: 2,
+    copyable: true,
+  })),
+  box("J3Diagnostics", h(J3Diagnostics, {
+    items: [{ file: "App.vue", line: 12, state: "error", message: "Missing label" }],
+  })),
+  box("J3ExampleFrame", h(J3ExampleFrame, {
+    code: '<J3Status state="ok" label="Delivered" />',
+    playground: "playground-j3status",
+  }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
 ]).use(UI).mount(target);
+
+// Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
+// controls are mounted together on one block without duplicating wrap, copy or viewport stops.
+(target.querySelector('[data-c0="J3Code"] button.j3-code-expand') as HTMLButtonElement | null)?.click();

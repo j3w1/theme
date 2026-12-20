@@ -73,6 +73,10 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
   J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
+  J3TimePicker: 24 * 1024, // measured 21443 B in hosted clean-install-proof (+10 % = 23588 B, next KiB; composes J3Popover and J3ScrollArea)
+  J3Range: 5 * 1024, // measured 3930 B (+10 % = 4323 B, next KiB)
+  J3RangeSlider: 5 * 1024, // measured 4442 B (+10 % = 4887 B, next KiB)
+  J3Multiselect: 25 * 1024, // measured 22599 B including J3Chip and the shared chooser
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -100,8 +104,18 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
   // C6 components (C5/C6 coordinator).
+  J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
+  J3LogViewer: 19 * 1024, // measured 16867 B local / 17064 B hosted CI 50674392011 (17080 B baseline 50670373425; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
+  J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
+  J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
+  J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
+};
+
+// Components exported from an optional subpath instead of the main @j3w1/ui entry (e.g. docs kit).
+export const SUBPATH_EXPORTS = {
+  J3ExampleFrame: "docs",
 };
 
 const COMPACT_DENSITY = {
@@ -361,6 +375,9 @@ export function verifyTarballContract(tarball) {
   // A46: whole-entry dist/index.js size is reported only (never gated) until Job F sets the 5.0 RC budget.
   reportCoreGzipSize(gzipped.length);
   assert.doesNotMatch(coreJs.toString("utf8"), /shiki/i, "core dist/index.js must not reference shiki");
+  for (const name of Object.keys(SUBPATH_EXPORTS)) {
+    assert.doesNotMatch(coreJs.toString("utf8"), new RegExp(`\\b${name}\\b`), `core dist/index.js must not bundle subpath component ${name}`);
+  }
 
   const indexDts = readTarEntry(tarball, "package/dist/index.d.ts").toString("utf8");
   assert.doesNotMatch(indexDts, /\.css["']/, "published index.d.ts must not contain CSS side-effect imports");
@@ -530,6 +547,14 @@ export default defineConfig({
       <J3Select label="Supplier" :options="['Lin', { label: 'Chen', disabled: true }]" model-value="Lin" searchable :open="false" @update:open="(open: boolean) => open" @select="(item: unknown) => item">
         <template #option="{ option, selected }">{{ selected ? '✓ ' : '' }}{{ typeof option === 'object' ? option.label : option }}</template>
       </J3Select>
+      <J3TimePicker model-value="09:30" label="Start time" :minute-step="30" @update:model-value="(value: string) => value" />
+      <J3TimePicker mode="duration" model-value="1 h" label="Break reminder" />
+      <J3TimePicker mode="range" label="Quiet hours" start="22:00" end="07:00" :days="[1, 2, 3, 4, 5]" @update:days="(days: number[]) => days.length" />
+      <J3Range :model-value="40" label="Preview volume" :min="0" :max="100" :step="5" unit="%" @update:model-value="(value: number) => value" />
+      <J3Field label="Reply delay" hint="Bounds in seconds."><J3RangeSlider :model-value="[20, 45]" :min="0" :max="100" :step="5" unit="s" @update:model-value="(value: [number, number]) => value[0] + value[1]" /></J3Field>
+      <J3Multiselect label="Topics" :options="['Releases', 'Guides']" :model-value="['Guides']" searchable>
+        <template #option="{ selected, option }">{{ selected }} {{ option }}</template>
+      </J3Multiselect>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -578,8 +603,13 @@ export default defineConfig({
       <J3PlatformMark platform="github" :brand="false" />
       <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
       <!-- C6 components (C5/C6 coordinator). -->
+      <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
+      <J3Code inline lang="ts" text="packages/ui/src/index.ts" />
       <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
       <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
+      <J3LogViewer :height="120" :follow="false" :items="[{ id: 1, level: 'info', text: '19:01:12  Read design tokens' }, { id: 2, level: 'error', text: '19:01:13  Missing metadata' }]" @update:follow="(follow: boolean) => follow" />
+      <J3JsonViewer label="order" :value="{ file: 'draft', count: 2 }" :expand-depth="2" copyable @select="(payload) => payload.path" />
+      <J3Diagnostics :items="[{ state: 'error', message: 'Missing label', file: 'App.vue', line: 12 }]" @select="(item) => item.file" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -590,7 +620,8 @@ export default defineConfig({
     "src/App.vue",
     `<script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Provider } from "@j3w1/ui";
+import { J3Button, J3Provider, J3Status } from "@j3w1/ui";
+import { J3ExampleFrame } from "@j3w1/ui/docs";
 import GlobalUsage from "./GlobalUsage.vue";
 
 const count = ref(0);
@@ -602,6 +633,12 @@ function onSave(): void {
 <template>
   <J3Provider locale="en" motion="reduce">
     <J3Button variant="primary" @click="onSave">Save proof ({{ count }})</J3Button>
+    <J3ExampleFrame
+      code='<J3Status state="ok" label="Delivered" />'
+      playground="playground-j3status"
+    >
+      <J3Status state="ok" label="Delivered" />
+    </J3ExampleFrame>
     <div data-density="comfortable" data-test="comfortable-zone">
       <GlobalUsage />
     </div>
@@ -642,6 +679,9 @@ import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
 import type { J3SelectProps } from "@j3w1/ui";
+import type { J3TimePickerMode, J3TimePickerOption, J3TimePickerProps } from "@j3w1/ui";
+import type { J3RangeProps, J3RangeSliderProps, J3RangeTuple } from "@j3w1/ui";
+import type { J3MultiselectProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -670,8 +710,13 @@ import type { J3WaitStateProps } from "@j3w1/ui";
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
+import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
 import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
+import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
+import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
+import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
+import { J3ExampleFrame, type J3ExampleFrameEvents, type J3ExampleFrameProps, type J3ExampleFrameSlots } from "@j3w1/ui/docs";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -768,6 +813,36 @@ export const groupNumber: J3ButtonGroupProps = { label: 1 };
 export const selectProps: J3SelectProps<number> = { label: "Supplier", options: [{ label: "Lin", value: 1 }], modelValue: 1, searchable: true, open: false };
 // @ts-expect-error A numeric selection cannot be a string.
 export const selectText: J3SelectProps<number> = { modelValue: "Lin" };
+export const timePickerMode: J3TimePickerMode = "range";
+export const timePickerOption: J3TimePickerOption = { value: "30m", label: "30 min" };
+export const timePickerProps: J3TimePickerProps = {
+  modelValue: "14:15",
+  mode: timePickerMode,
+  use24h: true,
+  minuteStep: 30,
+  options: [timePickerOption],
+  start: "22:00",
+  end: "07:00",
+  days: [1, 2, 3, 4, 5],
+  showDays: true,
+  label: "Quiet hours",
+  disabled: false,
+  readonly: false,
+  required: false,
+  error: "",
+};
+// @ts-expect-error J3TimePicker mode is a closed list.
+export const badTimePickerMode: J3TimePickerProps = { mode: "clock" };
+export const rangeProps: J3RangeProps = { modelValue: 40, label: "Preview volume", min: 0, max: 100, step: 5, unit: "%", readonly: false, disabled: false, required: false, error: "" };
+// @ts-expect-error J3Range's v-model is a number.
+export const rangeText: J3RangeProps = { modelValue: "40" };
+export const rangeTuple: J3RangeTuple = [20, 45];
+export const rangeSliderProps: J3RangeSliderProps = { modelValue: rangeTuple, label: "Reply delay", min: 0, max: 100, step: 5, unit: "s", readonly: false, disabled: false, required: false, error: "" };
+// @ts-expect-error J3RangeSlider's v-model is a two-number tuple.
+export const rangeSliderScalar: J3RangeSliderProps = { modelValue: 40 };
+export const multiProps: J3MultiselectProps<number> = { options: [{ label: "Lin", value: 1 }], modelValue: [1] };
+// @ts-expect-error The multiple chooser requires an array.
+export const multiScalar: J3MultiselectProps<number> = { modelValue: 1 };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -878,6 +953,12 @@ export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
 // @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
 export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
 // C6 components: props checks (C5/C6 coordinator).
+export const codeTab: J3CodeTab = { label: "Script", text: "const x = 1;", lang: "ts", highlights: [1] };
+export const codeProps: J3CodeProps = { text: "const x = 1;", lang: "ts", language: "TypeScript", label: "app.ts", lineNumbers: true, highlights: [1], tabs: [codeTab], inline: false, copyable: true, wrap: false, selectable: "all" };
+export type CodeEvents = J3CodeEvents;
+export type CodeSlots = J3CodeSlots;
+// @ts-expect-error J3Code lineNumbers is a boolean.
+export const invalidCodeLineNumbers: J3CodeProps = { lineNumbers: "yes" };
 export const diffKind: J3DiffLineKind = "change";
 export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
 export const diffViewProps: J3DiffViewProps = { lines: [diffLine], label: "Patch", language: "ts", split: true, selectable: "all" };
@@ -888,6 +969,26 @@ export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
 export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
 // @ts-expect-error J3Terminal height is a number.
 export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
+export const logLevel: J3LogLevel = "warning";
+export const logItem: J3LogViewerItem = { id: 1, level: logLevel, text: "Check pending" };
+export const logViewerProps: J3LogViewerProps = { items: [logItem], height: 180, follow: true, selectable: "all" };
+// @ts-expect-error J3LogViewer follow is a boolean.
+export const invalidLogFollow: J3LogViewerProps = { follow: "yes" };
+export const jsonSelect: J3JsonSelectPayload = { path: '$["count"]', value: 2 };
+export const jsonViewerProps: J3JsonViewerProps = { value: { count: 2 }, label: "Order", expandDepth: 2, copyable: true, selectable: false };
+// @ts-expect-error J3JsonViewer expandDepth is a number.
+export const invalidJsonDepth: J3JsonViewerProps = { expandDepth: "2" };
+export const diagState: J3DiagnosticState = "warning";
+export const diagItem: J3DiagnosticItem = { state: diagState, message: "Unused role", file: "App.vue", line: 12, column: 4 };
+export const diagnosticsProps: J3DiagnosticsProps = { items: [diagItem], selectable: true };
+// @ts-expect-error J3DiagnosticItem state values are a closed list.
+export const invalidDiagState: J3DiagnosticItem = { state: "fatal", file: "App.vue", line: 12 };
+export const exampleFrameComponent = J3ExampleFrame;
+export const exampleFrameProps: J3ExampleFrameProps = { playground: "playground-j3status", code: "<J3Status />", expanded: true, selectable: "all" };
+export type ExampleFrameEvents = J3ExampleFrameEvents;
+export type ExampleFrameSlots = J3ExampleFrameSlots;
+// @ts-expect-error J3ExampleFrame expanded is a boolean.
+export const invalidExampleFrameExpanded: J3ExampleFrameProps = { expanded: "yes" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
@@ -1023,6 +1124,13 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
   assert.deepEqual(Object.keys(COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
     "every component in the focus table needs a size budget, and only those");
   const exported = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.d.ts"), "utf8");
+  const coreBundle = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.js"), "utf8");
+  const subpathExportsDts = Object.fromEntries(
+    [...new Set(Object.values(SUBPATH_EXPORTS))].map((subpath) => [
+      subpath,
+      readFileSync(path.join(dir, `node_modules/@j3w1/ui/dist/${subpath}.d.ts`), "utf8"),
+    ]),
+  );
   writeFileSync(path.join(dir, "budget.config.mjs"), [
     'import { defineConfig } from "vite";',
     "const name = process.env.J3_BUDGET_COMPONENT;",
@@ -1039,8 +1147,15 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
   mkdirSync(path.join(dir, "budget"), { recursive: true });
   const sizes = {};
   for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
-    assert.match(exported, new RegExp(`\\b${name}\\b`), `${name} must be exported by @j3w1/ui`);
-    writeFileSync(path.join(dir, `budget/${name}.js`), `export { ${name} } from "@j3w1/ui";\n`);
+    const subpath = SUBPATH_EXPORTS[name];
+    const specifier = subpath ? `@j3w1/ui/${subpath}` : "@j3w1/ui";
+    if (subpath) {
+      assert.match(subpathExportsDts[subpath], new RegExp(`\\b${name}\\b`), `${name} must be exported by ${specifier}`);
+      assert.doesNotMatch(coreBundle, new RegExp(`\\b${name}\\b`), `${name} must not appear in dist/index.js`);
+    } else {
+      assert.match(exported, new RegExp(`\\b${name}\\b`), `${name} must be exported by @j3w1/ui`);
+    }
+    writeFileSync(path.join(dir, `budget/${name}.js`), `export { ${name} } from "${specifier}";\n`);
     await execPnpmAsync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
       cwd: dir,
       stdio: "inherit",

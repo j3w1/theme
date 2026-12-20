@@ -1,0 +1,146 @@
+/* J3ExampleFrame: live example frame paired with a Show/Hide code toggle, optional Playground link,
+   and collapsible source panel (RULEBOOK §18, v1.38 docs kit and reading rules). */
+@layer j3.components {
+  .j3-example-frame {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    line-height: var(--v5-type-leading-reading);
+    overflow-wrap: anywhere;
+  }
+
+  /* v1.38 docs stage rule: pad a block div stage child by 12 px while bare inline fallback keeps 0 padding. */
+  .j3-example-frame > div:first-child:not(.j3-example-frame-bar, .j3-example-frame-code) {
+    padding: var(--v5-size-panel-padding);
+  }
+
+  .j3-example-frame > .j3-example-frame-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
+    min-height: 32px;
+    padding: 0 var(--v5-size-space-12);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    user-select: none;
+  }
+
+  /* Toggle button overrides inside the example bar (v1.38 reading rules). */
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle {
+    gap: var(--v5-size-link-icon-gap);
+    padding-inline: 0;
+    border: 0;
+    color: var(--color-v5-rose);
+    /* v1.38 button line-height 1.384615rem at 13 px root = 18 px at 16 px root (D-061). */
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle[aria-expanded="true"] {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > .j3-example-frame-toggle-label,
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    color: var(--color-v5-rose);
+  }
+
+  @media (hover: hover) {
+    .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled),
+    .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled) > .j3-example-frame-toggle-label,
+    .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:hover:not(:disabled) > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled),
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled) > .j3-example-frame-toggle-label,
+  .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle:is(:focus-visible, :active):not(:disabled) > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4) var(--v5-size-link-icon-gap);
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    font-size: var(--v5-type-font-caption);
+    /* v1.38 reading rule: 1.846154rem at 13 px root = 24 px at 16 px root (D-061). */
+    line-height: calc(1.846154rem * 0.8125);
+    text-decoration: none;
+    outline: 0;
+    transition: color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  @media (hover: hover) {
+    .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link:hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link:focus-visible,
+  .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link:active {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link > .j3-example-frame-arrow {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    color: inherit;
+    transition: transform var(--v5-motion-motion-fast);
+  }
+
+  @media (hover: hover) {
+    .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link:hover > .j3-example-frame-arrow {
+      transform: translateX(2px);
+    }
+  }
+
+  .j3-example-frame > .j3-example-frame-code {
+    display: grid;
+    gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-8);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link > .j3-example-frame-arrow {
+      transition: none;
+    }
+
+    .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link:hover > .j3-example-frame-arrow {
+      transform: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link > .j3-example-frame-arrow {
+    transition: none;
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link:hover > .j3-example-frame-arrow {
+    transform: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-example-frame > .j3-example-frame-bar > .j3-example-frame-link:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

@@ -24,6 +24,10 @@
   { "id": "j3togglebutton", "group": "Actions > Buttons", "route": "/components/j3togglebutton/" },
   { "id": "j3buttongroup", "group": "Actions > Buttons", "route": "/components/j3buttongroup/" },
   { "id": "j3select", "group": "Forms > Choices", "route": "/components/j3select/" },
+  { "id": "j3timepicker", "group": "Forms > Pickers and ranges", "route": "/components/j3timepicker/" },
+  { "id": "j3range", "group": "Forms > Pickers and ranges", "route": "/components/j3range/" },
+  { "id": "j3rangeslider", "group": "Forms > Pickers and ranges", "route": "/components/j3rangeslider/" },
+  { "id": "j3multiselect", "group": "Forms > Choices", "route": "/components/j3multiselect/" },
   { "id": "j3virtuallist", "group": "Data display > Lists", "route": "/components/j3virtuallist/" },
   { "id": "j3status", "group": "Data display > Labels and status", "route": "/components/j3status/" },
   { "id": "j3thumbnail", "group": "Documents and media > Files", "route": "/components/j3thumbnail/" },
@@ -52,6 +56,11 @@
   { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" },
   { "id": "j3platformmark", "group": "Text and content > Icons and marks", "route": "/components/j3platformmark/" },
   { "id": "j3barcodelabel", "group": "Documents and media > Media", "route": "/components/j3barcodelabel/" },
+  { "id": "j3code", "group": "Developer tools > Code", "route": "/components/j3code/" },
   { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
-  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" }
+  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" },
+  { "id": "j3logviewer", "group": "Developer tools > Runtime", "route": "/components/j3logviewer/" },
+  { "id": "j3jsonviewer", "group": "Developer tools > Runtime", "route": "/components/j3jsonviewer/" },
+  { "id": "j3diagnostics", "group": "Developer tools > Runtime", "route": "/components/j3diagnostics/" },
+  { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" }
 ]

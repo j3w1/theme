@@ -1379,6 +1379,20 @@
     },
     {
       "source": "spec/contrast.json",
+      "label": "v5 unchosen toggle chip label: text on toggle-rest (D-074)",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.text",
+      "bg": "color.v5.toggle-rest",
+      "fgHex": "#e99499",
+      "bgHex": "#0d0707",
+      "ratio": 8.72,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "state": null,
       "kind": "text",

@@ -3,6 +3,10 @@
    imports this module, and callers without Shiki (or with lang="text" / unknown
    languages) receive deterministic plain-text output. */
 
+import { registerCodeHighlighter } from "./primitives/code-registry";
+
+export { registerCodeHighlighter } from "./primitives/code-registry";
+
 export interface CodeHighlightOptions {
   /** Override loader for tests or custom bundlers. */
   loadShiki?: () => Promise<ShikiLike | null>;
@@ -15,16 +19,188 @@ export interface CodeHighlightResult {
   fallback: boolean;
 }
 
+export interface ShikiHighlighterLike {
+  codeToHtml: (code: string, options: { lang: string; theme: string }) => string;
+  loadLanguage?: (...langs: string[]) => Promise<void>;
+  getLoadedLanguages?: () => string[];
+  dispose?: () => void;
+}
+
 export interface ShikiLike {
   createCssVariablesTheme?: (options: { name: string; variablePrefix: string }) => unknown;
-  createHighlighter: (options: { themes: unknown[]; langs: string[] }) => Promise<{
-    codeToHtml: (code: string, options: { lang: string; theme: string }) => string;
-    dispose?: () => void;
-  }>;
+  createHighlighter: (options: { themes: unknown[]; langs: string[] }) => Promise<ShikiHighlighterLike>;
   bundledLanguages?: Record<string, unknown>;
 }
 
 const PLAIN_LANGS = new Set(["", "text", "txt", "plain", "plaintext"]);
+const THEME_NAME = "j3w1-css-vars";
+
+/**
+ * Role-mapped TextMate CSS-variables theme for the j3w1 syntax palette.
+ * Emits only `--j3-code-*` CSS custom properties bound to approved `--color-v5-syntax-*` roles
+ * in component stylesheets; zero literal colours live here.
+ */
+const J3W1_CSS_VARIABLES_THEME = {
+  name: THEME_NAME,
+  type: "dark",
+  fg: "var(--j3-code-foreground)",
+  bg: "var(--j3-code-background)",
+  settings: [
+    {
+      settings: {
+        foreground: "var(--j3-code-foreground)",
+        background: "var(--j3-code-background)",
+      },
+    },
+    {
+      scope: ["comment", "punctuation.definition.comment"],
+      settings: { foreground: "var(--j3-code-token-comment)", fontStyle: "italic" },
+    },
+    {
+      scope: [
+        "keyword",
+        "storage.type",
+        "storage.modifier",
+        "storage.control",
+        "keyword.control",
+        "punctuation.definition.template-expression",
+      ],
+      settings: { foreground: "var(--j3-code-token-keyword)" },
+    },
+    {
+      scope: [
+        "keyword.operator",
+        "punctuation.separator",
+        "punctuation.terminator",
+        "punctuation.accessor",
+        "punctuation.definition.markdown",
+      ],
+      settings: { foreground: "var(--j3-code-token-operator)" },
+    },
+    {
+      scope: [
+        "meta.brace",
+        "punctuation.definition.block",
+        "punctuation.definition.parameters",
+        "punctuation.definition.arguments",
+        "punctuation.definition.dictionary",
+        "punctuation.definition.array",
+        "punctuation.section.brackets",
+        "punctuation.section.embedded",
+        "punctuation.definition.tag",
+      ],
+      settings: { foreground: "var(--j3-code-token-bracket)" },
+    },
+    {
+      scope: ["punctuation"],
+      settings: { foreground: "var(--j3-code-token-punctuation)" },
+    },
+    {
+      scope: [
+        "string",
+        "string.quoted",
+        "string.regexp",
+        "string.interpolated",
+        "string.template",
+        "string.unquoted.plain.out.yaml",
+        "punctuation.definition.string",
+        "punctuation.definition.string.begin",
+        "punctuation.definition.string.end",
+        "markup.fenced_code",
+        "markup.inline.raw",
+        "markup.raw",
+      ],
+      settings: { foreground: "var(--j3-code-token-string)" },
+    },
+    {
+      scope: [
+        "string.quoted.docstring.multi",
+        "string.quoted.docstring.multi punctuation.definition.string",
+        "string.quoted.docstring.multi punctuation.definition.string.begin",
+        "string.quoted.docstring.multi punctuation.definition.string.end",
+      ],
+      settings: { foreground: "var(--j3-code-token-comment)", fontStyle: "italic" },
+    },
+    {
+      scope: [
+        "constant.numeric",
+        "constant.language",
+        "constant.other.placeholder",
+        "constant.character.format.placeholder",
+      ],
+      settings: { foreground: "var(--j3-code-token-constant)" },
+    },
+    {
+      scope: [
+        "entity.name.function",
+        "support.function",
+        "meta.function-call",
+        "meta.instance.constructor",
+      ],
+      settings: { foreground: "var(--j3-code-token-function)" },
+    },
+    {
+      scope: [
+        "entity.name.type",
+        "entity.name.class",
+        "entity.other.inherited-class",
+        "support.type",
+        "support.class",
+      ],
+      settings: { foreground: "var(--j3-code-token-type)" },
+    },
+    {
+      scope: ["entity.name.tag", "entity.name.tag.yaml"],
+      settings: { foreground: "var(--j3-code-token-tag)" },
+    },
+    {
+      scope: [
+        "entity.other.attribute-name",
+        "support.type.property-name",
+        "support.type.property-name.json",
+        "punctuation.support.type.property-name",
+        "punctuation.support.type.property-name.begin",
+        "punctuation.support.type.property-name.end",
+        "variable.other.property",
+        "meta.object-literal.key",
+        "meta.property-name",
+      ],
+      settings: { foreground: "var(--j3-code-token-property)" },
+    },
+    {
+      scope: ["markup.heading", "markup.heading.markdown", "entity.name.section.markdown"],
+      settings: { foreground: "var(--j3-code-token-type)", fontStyle: "bold" },
+    },
+    {
+      scope: ["markup.bold", "markup.bold.markdown", "strong"],
+      settings: { foreground: "var(--j3-code-token-property)", fontStyle: "bold" },
+    },
+    {
+      scope: ["markup.italic", "markup.italic.markdown", "emphasis"],
+      settings: { foreground: "var(--j3-code-foreground)", fontStyle: "italic" },
+    },
+    {
+      scope: ["markup.underline.link", "meta.link.inline.markdown"],
+      settings: { foreground: "var(--j3-code-token-link)" },
+    },
+    {
+      scope: ["beginning.punctuation.definition.list.markdown"],
+      settings: { foreground: "var(--j3-code-token-keyword)" },
+    },
+    {
+      scope: ["markup.inserted", "meta.diff.header.to-file", "punctuation.definition.inserted"],
+      settings: { foreground: "var(--j3-code-token-inserted)" },
+    },
+    {
+      scope: ["markup.deleted", "meta.diff.header.from-file", "punctuation.definition.deleted"],
+      settings: { foreground: "var(--j3-code-token-deleted)" },
+    },
+    {
+      scope: ["markup.changed", "punctuation.definition.changed"],
+      settings: { foreground: "var(--j3-code-token-changed)" },
+    },
+  ],
+};
 
 const escapeHtml = (input: string): string =>
   input
@@ -49,6 +225,25 @@ const defaultLoadShiki = async (): Promise<ShikiLike | null> => {
   }
 };
 
+let cachedShiki: Promise<ShikiLike | null> | null = null;
+let cachedHighlighter: Promise<ShikiHighlighterLike | null> | null = null;
+const loadingLangs = new Map<string, Promise<void>>();
+const loadedLangAliases = new Set<string>();
+
+async function getDefaultHighlighter(): Promise<{ shiki: ShikiLike; highlighter: ShikiHighlighterLike } | null> {
+  cachedShiki ??= defaultLoadShiki();
+  const shiki = await cachedShiki;
+  if (!shiki) return null;
+  cachedHighlighter ??= shiki
+    .createHighlighter({ themes: [J3W1_CSS_VARIABLES_THEME], langs: [] })
+    .catch(() => {
+      cachedHighlighter = null;
+      return null;
+    });
+  const highlighter = await cachedHighlighter;
+  return highlighter ? { shiki, highlighter } : null;
+}
+
 export async function isShikiAvailable(options?: CodeHighlightOptions): Promise<boolean> {
   const loader = options?.loadShiki ?? defaultLoadShiki;
   return (await loader()) !== null;
@@ -64,7 +259,43 @@ export async function highlightCode(
     return plainResult(code, "text");
   }
 
-  const shiki = await (options?.loadShiki ?? defaultLoadShiki)();
+  if (!options?.loadShiki) {
+    const ready = await getDefaultHighlighter();
+    if (!ready) return plainResult(code, normalized);
+    const { shiki, highlighter } = ready;
+    if (shiki.bundledLanguages && !(normalized in shiki.bundledLanguages)) {
+      return plainResult(code, normalized);
+    }
+    try {
+      const loaded = highlighter.getLoadedLanguages?.() ?? [];
+      if (!loadedLangAliases.has(normalized) && !loaded.includes(normalized) && highlighter.loadLanguage) {
+        let pending = loadingLangs.get(normalized);
+        if (!pending) {
+          pending = highlighter
+            .loadLanguage(normalized)
+            .then(() => {
+              loadedLangAliases.add(normalized);
+            })
+            .finally(() => {
+              loadingLangs.delete(normalized);
+            });
+          loadingLangs.set(normalized, pending);
+        }
+        await pending;
+      }
+      const html = highlighter.codeToHtml(code, { lang: normalized, theme: THEME_NAME });
+      return {
+        html,
+        lang: normalized,
+        usedShiki: true,
+        fallback: false,
+      };
+    } catch {
+      return plainResult(code, normalized);
+    }
+  }
+
+  const shiki = await options.loadShiki();
   if (!shiki) {
     return plainResult(code, normalized);
   }
@@ -73,16 +304,16 @@ export async function highlightCode(
     return plainResult(code, normalized);
   }
 
-  let highlighter: { codeToHtml: (c: string, o: { lang: string; theme: string }) => string; dispose?: () => void } | undefined;
+  let highlighter: ShikiHighlighterLike | undefined;
   try {
     const theme = shiki.createCssVariablesTheme
-      ? shiki.createCssVariablesTheme({ name: "j3w1-css-vars", variablePrefix: "--j3-code-" })
-      : "j3w1-css-vars";
+      ? J3W1_CSS_VARIABLES_THEME
+      : THEME_NAME;
     highlighter = await shiki.createHighlighter({
       themes: [theme],
       langs: [normalized],
     });
-    const html = highlighter.codeToHtml(code, { lang: normalized, theme: "j3w1-css-vars" });
+    const html = highlighter.codeToHtml(code, { lang: normalized, theme: THEME_NAME });
     return {
       html,
       lang: normalized,
@@ -95,3 +326,7 @@ export async function highlightCode(
     highlighter?.dispose?.();
   }
 }
+
+// Register lazily with the shared code-registry so J3Code and J3DiffView
+// highlight automatically once @j3w1/ui/code is loaded.
+registerCodeHighlighter(highlightCode);
