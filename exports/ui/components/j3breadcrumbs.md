@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Navigation > In the page
 
 [Documentation](https://j3w1.github.io/theme/components/j3breadcrumbs/)
 
+Show the path to the current page and let people return to a parent.
+
 ## Example
 
 ```vue
@@ -25,6 +27,24 @@ const picked = ref("");
   <p>{{ picked ? `Opened ${picked}` : "Press a level to open it" }}</p>
 </template>
 ```
+
+## Usage
+
+Give ancestors an href. Leave the current item without a link and expose it as the current page.
+
+### Do and don't
+
+- Do: Collapse middle crumbs cleanly on deep paths.
+- Don't: Don’t turn breadcrumbs into a primary app navigation bar.
+
+### On phones
+
+The parent link replaces the full trail on narrow screens.
+
+## States
+
+- Default trail
+- Focused link
 
 ## Keyboard
 
@@ -73,3 +93,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-caption`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- J3Pagination
+- J3Toolbar

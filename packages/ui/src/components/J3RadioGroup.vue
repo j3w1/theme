@@ -104,7 +104,7 @@ const { focused, stop, onKeydown } = useChoiceFocus(list, items, isOff, () => pr
         @keydown="onKeydown($event, item)"
       >
         <i class="j3-radio-mark" aria-hidden="true"></i>
-        <slot name="item" :item="item" :active="optionValue(item) === modelValue">{{ optionText(item) }}</slot>
+        <span class="j3-radio-label"><slot name="item" :item="item" :active="optionValue(item) === modelValue">{{ optionText(item) }}</slot></span>
       </button>
     </div>
     <span v-if="error" :id="wiring.errorId" class="j3-radio-group-help" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>

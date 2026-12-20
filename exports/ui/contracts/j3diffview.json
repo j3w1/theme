@@ -78,6 +78,28 @@
       "--v5-type-font-caption",
       "--v5-type-mono"
     ],
+    "purpose": "Make additions, removals and changes distinguishable on a black canvas.",
+    "usage": "The left marker and line sign carry meaning alongside colour. Keep line numbers stable when hiding context.",
+    "onPhones": "The comparison stacks on narrow screens and preserves the line markers.",
+    "doAndDont": {
+      "do": [
+        "Use the stronger 5.0 diff tints (#0f2a17 / #3a1110 / #2a2210) with word highlights enabled."
+      ],
+      "dont": [
+        "Don’t collapse split panes into cramped < 200 px columns on mobile (switch to unified)."
+      ]
+    },
+    "states": [
+      "Added (#0f2a17)",
+      "Removed (#3a1110)",
+      "Changed (#2a2210)"
+    ],
+    "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3editorsearch"
+    ],
+    "change": null,
     "keyboard": "Scrolls inside J3ScrollArea: when lines overflow, the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Rows add no tab stops of their own.",
     "accessibility": "Renders unified or side-by-side Before and After diffs on v5 canvas in a 1 px v5 track frame with tabular 12 / 20 px mono rows (D-061 rem products). Each row shows its gutter line number in 11 px v5 muted separated by a 1 px v5 line border, a bold sign (+ for added, − for removed, ~ for changed, space for context) so state never relies on colour alone, and the line text (highlighting line.mark inside a mark element on v5 diff-word-add or v5 diff-word-remove with v5 heading text). Added rows use v5 diff-add fill and v5 green text, removed rows use v5 diff-remove fill and v5 diff-remove-text, and changed rows use v5 diff-change fill and v5 bright text. Split mode lays out Before and After sections in two columns separated by 12 px and collapses to one column at 540 px or narrower. Syntax highlighting is loaded lazily through @j3w1/ui/code when language is set (never bundling Shiki into the main entry); server renders and environments without the optional highlighter render plain text immediately with word marks preserved. The scrolling region is named by label (default \"Difference\"). Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3diffview/",

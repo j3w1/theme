@@ -206,3 +206,18 @@ it("coalesces resize deliveries and cancels the pending frame on unmount", async
   expect(schedule).toHaveBeenCalledTimes(1);
   expect(cancel).toHaveBeenCalledWith(42);
 });
+
+it("fixes unwrapped J3Segmented root to 24 px and options to 22 px nowrap while wrapped stays auto (A69)", () => {
+  const css = readUiStyles();
+  const root = css.match(/\n  \.j3-segmented \{([^}]*)\}/)?.[1] ?? "";
+  expect(root).toMatch(/\n    height: var\(--v5-size-control-height\);/);
+  expect(root).toMatch(/\n    min-height: var\(--v5-size-control-height\);/);
+  const option = css.match(/\n  \.j3-segmented > \.j3-segmented-option \{([^}]*)\}/)?.[1] ?? "";
+  expect(option).toMatch(/\n    height: 22px;/);
+  expect(option).toMatch(/\n    min-height: 22px;/);
+  expect(option).toMatch(/\n    white-space: nowrap;/);
+  const wrappedRoot = css.match(/\n  \.j3-segmented--wrapped \{([^}]*)\}/)?.[1] ?? "";
+  expect(wrappedRoot).toMatch(/height: auto;/);
+  const wrappedOption = css.match(/\n  \.j3-segmented--wrapped > \.j3-segmented-option \{([^}]*)\}/)?.[1] ?? "";
+  expect(wrappedOption).toMatch(/height: auto;/);
+});

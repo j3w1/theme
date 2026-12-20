@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Navigation > App shell
 
 [Documentation](https://j3w1.github.io/theme/components/j3skiplink/)
 
+Let keyboard users bypass repeated navigation.
+
 ## Example
 
 ```vue
@@ -20,6 +22,28 @@ import { J3SkipLink } from "@j3w1/ui";
   </main>
 </template>
 ```
+
+## Usage
+
+Tab to reveal the link. Activate it to reach the Components index. Keep the first skip link early in the page.
+
+### Do and don't
+
+- Do: Place J3SkipLink as the very first child of your app shell before the top bar.
+- Don't: Don’t hide J3SkipLink with
+- Don't: display: none
+- Don't: or
+- Don't: visibility: hidden
+- Don't: (keyboard users could never focus it).
+
+### On phones
+
+The shortcut stays available for hardware keyboards and switch navigation.
+
+## States
+
+- At rest
+- Focused (first Tab)
 
 ## Keyboard
 
@@ -62,3 +86,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-10`
 - `--v5-size-space-4`
 - `--v5-type-mono`
+
+## Related
+
+- J3AppBar
+- J3WorkspaceSwitcher
+- J3SidebarNav

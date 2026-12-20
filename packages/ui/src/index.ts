@@ -21,16 +21,28 @@ import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
 import J3Checkbox, { type J3CheckboxProps } from "./components/J3Checkbox.vue";
 import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
+import J3TextField, { type J3TextFieldProps, type J3TextFieldType, type J3TextInputMode, type J3TextModelModifiers } from "./components/J3TextField.vue";
+import J3Textarea, { type J3TextareaProps } from "./components/J3Textarea.vue";
+import J3NumberField, { type J3NumberFieldProps } from "./components/J3NumberField.vue";
+import J3SearchField, { type J3SearchFieldProps } from "./components/J3SearchField.vue";
+import J3Wizard, { type J3WizardProps, type J3WizardStep } from "./components/J3Wizard.vue";
 import J3RadioGroup, { type J3RadioGroupOrientation, type J3RadioGroupProps } from "./components/J3RadioGroup.vue";
 import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps } from "./components/J3Segmented.vue";
 import J3FileInput, { type J3FileInputFile, type J3FileInputProps } from "./components/J3FileInput.vue";
+import J3CopyButton, { type J3CopyButtonProps, type J3CopyButtonState } from "./components/J3CopyButton.vue";
+import J3ToggleButton, { type J3ToggleButtonProps } from "./components/J3ToggleButton.vue";
+import J3ButtonGroup, { type J3ButtonGroupProps } from "./components/J3ButtonGroup.vue";
+import Select from "./components/J3Select.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3SkipLink, { type J3SkipLinkProps } from "./components/J3SkipLink.vue";
 import J3Breadcrumbs, { type J3BreadcrumbItem, type J3BreadcrumbsProps } from "./components/J3Breadcrumbs.vue";
+import J3Splitter from "./components/J3Splitter.vue";
 import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
+import J3CommandPalette from "./components/J3CommandPalette.vue";
+import J3Tabs from "./components/J3Tabs.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -59,10 +71,21 @@ export { J3Field, type J3FieldControl, type J3FieldProps };
 export { J3Fieldset, type J3FieldsetProps };
 export { J3Checkbox, type J3CheckboxProps };
 export { J3Switch, type J3SwitchProps };
+export { J3TextField, type J3TextFieldProps, type J3TextFieldType, type J3TextInputMode, type J3TextModelModifiers };
+export { J3Textarea, type J3TextareaProps };
+export { J3NumberField, type J3NumberFieldProps };
+export { J3SearchField, type J3SearchFieldProps };
+export { J3Wizard, type J3WizardProps, type J3WizardStep };
 export { J3RadioGroup, type J3RadioGroupOrientation, type J3RadioGroupProps };
 export type { J3ChoiceItem, J3ChoiceOption, J3ChoiceValue } from "./primitives/options";
 export { J3Segmented, type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps };
 export { J3FileInput, type J3FileInputFile, type J3FileInputProps };
+export { J3CopyButton, type J3CopyButtonProps, type J3CopyButtonState };
+export { J3ToggleButton, type J3ToggleButtonProps };
+export { J3ButtonGroup, type J3ButtonGroupProps };
+// Vue types generic SFCs as call signatures. Keep the runtime options visible to catalogue readers.
+export const J3Select = Select as typeof Select & Pick<import("vue").ComponentOptions, "props" | "emits">;
+export type { J3SelectItem, J3SelectOption, J3SelectProps, J3SelectValue } from "./metadata/select";
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -70,10 +93,22 @@ export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 export { J3SkipLink, type J3SkipLinkProps };
 export { J3Breadcrumbs, type J3BreadcrumbItem, type J3BreadcrumbsProps };
+export { J3Splitter };
+export type { J3SplitterProps } from "./components/J3Splitter.vue";
 export { J3Page };
 export type { J3PageProps } from "./components/J3Page.vue";
 export { J3PageHeader };
 export type { J3PageHeaderLevel, J3PageHeaderProps } from "./components/J3PageHeader.vue";
+export { J3CommandPalette };
+export type {
+  J3CommandPaletteEvents,
+  J3CommandPaletteItem,
+  J3CommandPaletteOption,
+  J3CommandPaletteProps,
+  J3CommandPaletteSlots,
+} from "./components/J3CommandPalette.vue";
+export { J3Tabs };
+export type { J3TabsEvents, J3TabsItem, J3TabsOption, J3TabsProps, J3TabsSlots } from "./components/J3Tabs.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -171,16 +206,28 @@ export const components: {
   readonly J3Fieldset: typeof J3Fieldset;
   readonly J3Checkbox: typeof J3Checkbox;
   readonly J3Switch: typeof J3Switch;
+  readonly J3TextField: typeof J3TextField;
+  readonly J3Textarea: typeof J3Textarea;
+  readonly J3NumberField: typeof J3NumberField;
+  readonly J3SearchField: typeof J3SearchField;
+  readonly J3Wizard: typeof J3Wizard;
   readonly J3RadioGroup: typeof J3RadioGroup;
   readonly J3Segmented: typeof J3Segmented;
   readonly J3FileInput: typeof J3FileInput;
+  readonly J3CopyButton: typeof J3CopyButton;
+  readonly J3ToggleButton: typeof J3ToggleButton;
+  readonly J3ButtonGroup: typeof J3ButtonGroup;
+  readonly J3Select: typeof J3Select;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
   readonly J3SkipLink: typeof J3SkipLink;
   readonly J3Breadcrumbs: typeof J3Breadcrumbs;
+  readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
   readonly J3PageHeader: typeof J3PageHeader;
+  readonly J3CommandPalette: typeof J3CommandPalette;
+  readonly J3Tabs: typeof J3Tabs;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -220,16 +267,28 @@ export const components: {
   J3Fieldset,
   J3Checkbox,
   J3Switch,
+  J3TextField,
+  J3Textarea,
+  J3NumberField,
+  J3SearchField,
+  J3Wizard,
   J3RadioGroup,
   J3Segmented,
   J3FileInput,
+  J3CopyButton,
+  J3ToggleButton,
+  J3ButtonGroup,
+  J3Select,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
   J3SkipLink,
   J3Breadcrumbs,
+  J3Splitter,
   J3Page,
   J3PageHeader,
+  J3CommandPalette,
+  J3Tabs,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -294,16 +353,28 @@ declare module "vue" {
     J3Fieldset: typeof J3Fieldset;
     J3Checkbox: typeof J3Checkbox;
     J3Switch: typeof J3Switch;
+    J3TextField: typeof J3TextField;
+    J3Textarea: typeof J3Textarea;
+    J3NumberField: typeof J3NumberField;
+    J3SearchField: typeof J3SearchField;
+    J3Wizard: typeof J3Wizard;
     J3RadioGroup: typeof J3RadioGroup;
     J3Segmented: typeof J3Segmented;
     J3FileInput: typeof J3FileInput;
+    J3CopyButton: typeof J3CopyButton;
+    J3ToggleButton: typeof J3ToggleButton;
+    J3ButtonGroup: typeof J3ButtonGroup;
+    J3Select: typeof J3Select;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
     J3SkipLink: typeof J3SkipLink;
     J3Breadcrumbs: typeof J3Breadcrumbs;
+    J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
     J3PageHeader: typeof J3PageHeader;
+    J3CommandPalette: typeof J3CommandPalette;
+    J3Tabs: typeof J3Tabs;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
