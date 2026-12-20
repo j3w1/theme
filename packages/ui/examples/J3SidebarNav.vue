@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3SidebarNav, type J3SidebarNavGroup } from "@j3w1/ui";
+import { J3SidebarNav, type J3SidebarNavGroup, type J3SidebarNavValue } from "@j3w1/ui";
 
-const page = ref("overview");
-const view = ref("Labels");
+const page = ref<J3SidebarNavValue>("overview");
+const view = ref<J3SidebarNavValue>("Labels");
 const sections: J3SidebarNavGroup[] = [
   {
     id: "workspace", label: "Workspace", icon: "folder", items: [
