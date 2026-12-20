@@ -109,15 +109,19 @@ Warp-only selection on `linux-ports`. Empty shards and shards with zero
 passes fail. The file partition test compares full coverage to the root glob.
 `pnpm test` still runs the complete root suite.
 
-Run `pnpm run test:all` for the active Linux suites. The four native runner
-jobs require `windows-latest`. Local runs can skip platform-specific tests
+`pnpm run test:all` remains the defined whole-suite command in `package.json`
+for the active Linux suites, while hosted CI (PR selection and
+`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
+or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
+jobs require `windows-latest`. Local unit runs can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
 `node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
-comparison in [visual.mjs](../scripts/ci/visual.mjs). To render the synthetic
-fixtures, run `pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs`
+comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
+fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
+run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
 with the same Playwright Chromium installed by `ui-browser`. This exercises
 only the harness. Activate each ported check with its batch.
 
