@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import {
+import * as parityLib from "../scripts/tooling/parity-lib.mjs";
+const {
   captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
   profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
   wholePixelStep,
-} from "../scripts/tooling/parity-lib.mjs";
+} = parityLib;
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 const tool = path.join(repo, "scripts/tooling/parity.mjs");
@@ -567,5 +568,218 @@ test("every capture records B6's facts, and a pixel pin may pin the largest chan
   for (const maxChannelDelta of [0, 256, 1.5, "3"]) {
     const spec = { ...structuredClone(await loadComponent("j3thumbnail")), allow: [{ ruling: "B6", pixels: { "w1440-dpr1-s2": pin({ maxChannelDelta }) } }] };
     assert.throws(() => validateComponent(spec, "j3thumbnail"), /maxChannelDelta must be a whole number from 1 to 255/, String(maxChannelDelta));
+  }
+});
+
+// Issue #267: mount-boundary prop guard (R1), iterative depth bound (R2), four advisories, A32.4 overflow, A48 raster-only.
+test("deep acyclic data is refused with a depth diagnostic instead of overflowing the stack, and array keys above 2^32-2 are refused (#267 R2, A2)", () => {
+  assert.equal(typeof parityLib.MAX_DATA_DEPTH, "number");
+  let deep = { leaf: "ok" };
+  for (let i = 0; i < 10_000; i++) deep = { next: deep };
+  const found = notData(deep, "kit.props.label");
+  assert.match(String(found), /kit\.props\.label.*maximum data depth/);
+  const spec = field();
+  spec.kit.props = { id: "parity-field", label: deep };
+  assert.throws(() => validateComponent(spec, "j3field"), error => error instanceof Refusal && /maximum data depth/.test(error.message));
+  // Valid array indices pass; 2^32 - 1 (4294967295) is outside JS array-index range and is refused.
+  assert.equal(notData({ items: ["a", "b"] }, "kit.props"), null);
+  for (const badIndex of ["4294967295", "4294967296"]) {
+    const arr = ["a"];
+    arr[badIndex] = "extra";
+    assert.equal(notData({ items: arr }, "kit.props"), `kit.props.items[${badIndex}] is not plain data`);
+  }
+});
+
+test("reserved input names are compared case-insensitively and unsupported named parityInputs exports are refused (#267 A1)", t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "parity-a1-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const fixture = (name, source) => { writeFileSync(path.join(root, name), source); return `/${name}`; };
+  for (const mixed of ["sTyle", "cLass", "classNAME", "innerHtml", "outerHTML", "innerTEXT", "textcontent", "kEy", "rEf", "iD", "sLot", "iS"]) {
+    assert.throws(() => fixtureInputs(fixture("mixed.ts", `export const parityInputs = [${JSON.stringify(mixed)}];\n`), root),
+      /reserved or not plain names/, mixed);
+  }
+  for (const unsupported of [
+    'export function parityInputs() { return ["x"]; }\n',
+    'export class parityInputs {}\n',
+    'export const { parityInputs } = { parityInputs: ["x"] };\n',
+    'export const [parityInputs] = [["x"]];\n',
+    'export * as parityInputs from "./other";\n',
+  ]) {
+    assert.throws(() => fixtureInputs(fixture("unsupported.ts", unsupported), root),
+      /must declare parityInputs as export const/, unsupported);
+  }
+});
+
+test("prop/input collision, J3Text input read and CLI-to-fixture split routing are covered (#267 A3)", t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "parity-a3-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const badFixture = path.join(repo, "packages/ui/tests/browser", `__scratch-collision-${process.pid}.ts`);
+  t.after(() => rmSync(badFixture, { force: true }));
+  writeFileSync(badFixture, 'export const parityInputs = ["label"];\n');
+  const spec = field();
+  spec.kit.fixture = `/tests/browser/${path.basename(badFixture)}`;
+  assert.throws(() => validateComponent(spec, "j3field"), /parityInputs label are also J3Field props/);
+  // J3Text adapter reads input.inputs.v138Class rather than input.props.
+  const textFixture = readFileSync(path.join(repo, "packages/ui/tests/browser/parity-text.ts"), "utf8");
+  assert.match(textFixture, /\binput\.inputs\b/);
+  assert.doesNotMatch(textFixture, /\binput\.props\.v138Class\b/);
+  // The CLI hands split props and inputs separately to the fixture.
+  const cliSource = readFileSync(tool, "utf8");
+  assert.match(cliSource, /const\s*\{\s*props,\s*inputs\s*\}\s*=\s*splitInputs\(/);
+  assert.match(cliSource, /__parityDeclaredProps/);
+});
+
+test("mount-boundary guard refuses undeclared keys and non-plain data, and all committed parity descriptions validate (#267 R1)", async () => {
+  const guardPath = path.join(repo, "packages/ui/tests/browser/parity-guard.ts");
+  assert.equal(existsSync(guardPath), true, "parity-guard.ts must exist");
+  const { validateMountProps } = await import(new URL("../packages/ui/tests/browser/parity-guard.ts", import.meta.url));
+  const declared = new Set(["label", "error", "disabled"]);
+  assert.equal(validateMountProps("J3Field", { id: "parity-field", label: "Name" }, declared), null);
+  assert.match(String(validateMountProps("J3Field", { id: "parity-field", style: "padding: 0 5px" }, declared)), /style.*not J3Field props/);
+  assert.match(String(validateMountProps("J3Field", { id: "parity-field", class: "hack" }, declared)), /class.*not J3Field props/);
+  assert.match(String(validateMountProps("J3Field", { id: "parity-field", label: { __v_isVNode: true } }, declared)), /__v_isVNode is not plain data/);
+  const parityDir = path.join(repo, "packages/ui/tests/parity");
+  const files = readdirSync(parityDir).filter(f => f.endsWith(".mjs")).sort();
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const id = file.replace(/\.mjs$/, "");
+    const loaded = await loadComponent(id);
+    assert.equal(loaded.id, id);
+  }
+});
+
+test("A32.4: crops exceeding the viewport are reported as not comparable, never pass, and cannot be pinned (#267 c5)", () => {
+  assert.equal(typeof parityLib.cropBox, "function");
+  const overflow = parityLib.cropBox({ x: 10, y: 10, width: 400, height: 920 }, { width: 412, height: 900 });
+  assert.equal(overflow.overflow, true);
+  assert.equal(overflow.reason, "not comparable (crop exceeds viewport)");
+  const fits = parityLib.cropBox({ x: 10, y: 10, width: 100, height: 50 }, { width: 412, height: 900 });
+  assert.deepEqual(fits.clip, { x: 6, y: 6, width: 108, height: 58 });
+  const offscreen = parityLib.cropBox({ x: -10, y: 10, width: 100, height: 50 }, { width: 412, height: 900 });
+  assert.equal(offscreen.overflow, undefined);
+  assert.equal(offscreen.outOfBounds, true);
+
+  const nc = {
+    state: "rest",
+    profile: profile({ width: 412, dpr: 1, scale: 2 }),
+    differences: [],
+    pixels: { changed: 0 },
+    notComparable: { reason: "not comparable (crop exceeds viewport)", side: "v138", clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } },
+  };
+  const ok = capture("rest", []);
+  const mixed = judge([ok, nc], [], ["rest"]);
+  assert.equal(mixed.pass, true);
+  assert.equal(nc.pass, false);
+  assert.equal(nc.status, "not comparable (crop exceeds viewport)");
+  // All captures not comparable cannot pass.
+  const onlyNc = judge([{ ...nc }], [], ["rest"]);
+  assert.equal(onlyNc.pass, false);
+  assert.match(onlyNc.problems.join("\n"), /Zero comparable/);
+  // Attempting to pin a not-comparable capture fails.
+  const pinnedNc = judge([{ ...nc }], [{ ruling: "bad pin", state: "rest", pixels: { "w412-dpr1-s2": pin() } }], ["rest"]);
+  assert.equal(pinnedNc.pass, false);
+  assert.match(pinnedNc.problems.join("\n"), /Cannot pin a not-comparable capture/);
+  const md = summaryMarkdown({
+    component: { kit: { component: "J3Prose" }, route: "/components/j3prose/", v138: { hash: "j3prose" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3prose"]),
+    states: ["rest"],
+    captures: [ok, nc],
+    verdict: mixed,
+  });
+  assert.match(md, /1 of 2 captures pass, 1 not comparable \(crop exceeds viewport\)/);
+  assert.match(md, /\| not comparable \(crop exceeds viewport\) \|/);
+  assert.match(md, /## Not comparable \(crop exceeds viewport\)/);
+});
+
+test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality, 1%/2000 caps, report and same-Chromium delta (#267)", () => {
+  const mk = ({ dpr = 1.5, changed = 40, v138Size = "200x100", kitSize = "200x100", maxChannelDelta = 255, valuesEqual = true, rectsEqual = true, differences = [], state = "rest", width: w = 1440 } = {}) => ({
+    state,
+    profile: profile({ width: w, dpr }),
+    differences,
+    pixels: { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual, rectsEqual, rectDifferences: rectsEqual ? [] : ["root"], maxChannelDelta },
+  });
+  // (1) Non-integer DPR 1.25 and 1.5 pass as raster-only (delta up to 255); DPR 1 and 2 stay exact and FAIL.
+  for (const dpr of [1.25, 1.5]) {
+    const c = mk({ dpr, changed: 200, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 255 }); // 200 / 20000 = 1.0%
+    const v = judge([c], [], ["rest"]);
+    assert.equal(v.pass, true, `dpr ${dpr}`);
+    assert.equal(c.pass, true);
+    assert.equal(c.status, "raster-only");
+  }
+  for (const dpr of [1, 2]) {
+    const c = mk({ dpr, changed: 1, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 });
+    const v = judge([c], [], ["rest"]);
+    assert.equal(v.pass, false, `integer dpr ${dpr} must fail`);
+    assert.equal(c.status, "FAIL");
+  }
+  // (2) Differing value or rect fails even at fractional DPR (even if value diff is allow-listed).
+  const badVal = mk({ dpr: 1.5, changed: 5, valuesEqual: false, differences: [width(100, 102)] });
+  assert.equal(judge([badVal], [{ ruling: "test", state: "rest", part: "root", property: "width", v138: 100, kit: 102 }], ["rest"]).pass, false);
+  const badRect = mk({ dpr: 1.5, changed: 5, rectsEqual: false });
+  assert.equal(judge([badRect], [], ["rest"]).pass, false);
+  // (3) 1 % and 2,000 px caps: 201/20000 (1.005%) fails; 2000/1000000 passes; 2001/1000000 fails.
+  assert.equal(judge([mk({ dpr: 1.5, changed: 201, v138Size: "200x100", kitSize: "200x100" })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ dpr: 1.25, changed: 2000, v138Size: "1000x1000", kitSize: "1000x1000" })], [], ["rest"]).pass, true);
+  assert.equal(judge([mk({ dpr: 1.25, changed: 2001, v138Size: "1000x1000", kitSize: "1000x1000" })], [], ["rest"]).pass, false);
+  // Existing explicit pixel pin at non-integer DPR still matches and is not stale.
+  const pinnedCap = mk({ dpr: 1.5, changed: 40, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 3 });
+  const pinnedVerdict = judge([pinnedCap], [{ ruling: "existing pin", state: "rest", pixels: { "w1440-dpr1.5-s1": { v138Size: "200x100", kitSize: "200x100", kitSha256: "2".repeat(64), changed: 40, maxChannelDelta: 3 } } }], ["rest"]);
+  assert.equal(pinnedVerdict.pass, true);
+  assert.equal(pinnedVerdict.problems.length, 0);
+  // (4) Per-capture report and summary counts per component and state + count change on same Chromium.
+  const r1 = mk({ state: "rest", dpr: 1.5, width: 1440, changed: 64, maxChannelDelta: 180 });
+  const r2 = mk({ state: "hover", dpr: 1.25, width: 1280, changed: 30, maxChannelDelta: 90 });
+  const verdict = judge([r1, r2], [], ["rest", "hover"]);
+  assert.equal(verdict.pass, true);
+  const previousSame = {
+    component: "j3button",
+    environment: { browser: "136.0.7103.25" },
+    captures: [
+      { state: "rest", profile: profile({ width: 1440, dpr: 1.5 }), status: "raster-only", pixels: { changed: 50 } },
+    ],
+  };
+  const md = summaryMarkdown({
+    component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {}, hover: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3button", "--previous", "/tmp/prev.json"]),
+    states: ["rest", "hover"],
+    captures: [r1, r2],
+    verdict,
+    browser: "136.0.7103.25",
+    previous: previousSame,
+  });
+  assert.match(md, /\| raster-only \|/);
+  assert.match(md, new RegExp(`64 changed.*max channel delta 180.*v1\\.38 sha256 ${"1".repeat(64)}.*kit sha256 ${"2".repeat(64)}`));
+  assert.match(md, /## Raster-only captures \(A48\)/);
+  assert.match(md, /j3button: 2 raster-only captures \(94 changed px\); vs previous Chromium 136\.0\.7103\.25: \+1 capture, \+44 changed px/);
+  assert.match(md, /state rest: 1 capture, 64 changed px \(vs previous: 0 captures, \+14 changed px\)/);
+  assert.match(md, /state hover: 1 capture, 30 changed px \(vs previous: \+1 capture, \+30 changed px\)/);
+  // Different Chromium version does not compare counts across versions.
+  const mdDiffBrowser = summaryMarkdown({
+    component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3button"]),
+    states: ["rest"],
+    captures: [r1],
+    verdict: judge([r1], [], ["rest"]),
+    browser: "137.0.0.1",
+    previous: previousSame,
+  });
+  assert.match(mdDiffBrowser, /previous run used Chromium 136\.0\.7103\.25, not 137\.0\.0\.1/);
+  // --previous refuses absent, invalid or non-object JSON files; sibling auto-discovery finds newest matching Chromium.
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-prev-"));
+  try {
+    assert.throws(() => parityLib.loadPreviousSummary(path.join(prevRoot, "missing.json")), Refusal);
+    const badJson = path.join(prevRoot, "bad.json");
+    writeFileSync(badJson, "[]\n");
+    assert.throws(() => parityLib.loadPreviousSummary(badJson), Refusal);
+    const run1 = path.join(prevRoot, "run1");
+    const run2 = path.join(prevRoot, "run2");
+    mkdirSync(run1, { recursive: true });
+    writeFileSync(path.join(run1, "summary.json"), JSON.stringify(previousSame));
+    const discovered = parityLib.loadPreviousSummary(null, { outDir: run2, componentId: "j3button", browser: "136.0.7103.25" });
+    assert.equal(discovered?.environment?.browser, "136.0.7103.25");
+    assert.equal(parityLib.loadPreviousSummary(null, { outDir: run2, componentId: "j3button", browser: "137.0.0.1" }), null);
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
   }
 });

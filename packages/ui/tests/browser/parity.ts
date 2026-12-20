@@ -1,5 +1,6 @@
 import { createApp, h, nextTick, type Component } from "vue";
 import UI, * as kit from "../../src/index";
+import { assertParityProps } from "./parity-guard";
 
 // The kit side of the v1.38 parity tool (scripts/tooling/parity.mjs); no spec imports it. It mounts one shipped
 // component, unstyled by the fixture, with the props the tool passes, on the provider canvas. Its root sits at the
@@ -16,6 +17,7 @@ type ParityInput = {
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 const component = (kit as unknown as Record<string, Component | undefined>)[input.component];
 if (!component || !input.component.startsWith("J3")) throw new Error(`No shipped component ${input.component}`);
+assertParityProps(input.component, input.props);
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));

@@ -1,5 +1,6 @@
 import { createApp, h, nextTick } from "vue";
 import UI, { J3Button, J3Cluster, J3Provider } from "../../src/index";
+import { assertParityProps } from "./parity-guard";
 
 // The kit side of J3Button's v1.38 parity description (tests/parity/j3button.mjs); no spec imports it. It rebuilds
 // the v1.38 page's own button specimens in their own contexts (A15): the Variants, Busy and Disabled rows of
@@ -10,9 +11,10 @@ import UI, { J3Button, J3Cluster, J3Provider } from "../../src/index";
 // enough apart that no other button enters its crop, and they never wrap, so moving the holder moves every button
 // with it. Geometry follows tests/browser/parity.ts.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
-type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
+type ParityInput = { component: string; props?: Record<string, unknown>; at: { x: number; y: number }; scroller: Box | null };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3Button") throw new Error(`parity-button.ts renders J3Button, not ${input.component}`);
+assertParityProps(input.component, input.props ?? {});
 
 const refresh = () => h("svg", {
   viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round",

@@ -1,15 +1,17 @@
 import { createApp, h, nextTick } from "vue";
 import UI, { J3Avatar, J3Badge, J3Chip, J3Provider } from "../../src/index";
+import { assertParityProps } from "./parity-guard";
 
 // The kit side of the C3-01 v1.38 parity descriptions (tests/parity/{j3badge,j3chip,j3avatar}.mjs); no spec imports it.
 // Rebuilds each v1.38 specimen in its own context (A15) and declares no custom parityInputs for P5 (#221).
 export const parityInputs: readonly string[] = [];
 
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
-type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
+type ParityInput = { component: string; props?: Record<string, unknown>; at: { x: number; y: number }; scroller: Box | null };
 const input = (window as unknown as { parityInput?: ParityInput }).parityInput;
 
 if (input) {
+  assertParityProps(input.component, input.props ?? {});
   const nodes = () => {
     if (input.component === "J3Badge") {
       return [

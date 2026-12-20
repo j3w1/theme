@@ -1,5 +1,6 @@
 import { createApp, h, nextTick } from "vue";
 import UI, { J3Provider, J3RouteProgress } from "../../src/index";
+import { assertParityProps } from "./parity-guard";
 
 // Kit side of the J3RouteProgress v1.38 parity description (tests/parity/j3routeprogress.mjs); no spec imports it.
 // Mounts one J3RouteProgress inside a position: relative host matching the v1.38 .route-bar-host width so inline mode
@@ -19,6 +20,7 @@ const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3RouteProgress") {
   throw new Error(`parity-progress.ts renders J3RouteProgress, not ${input.component}`);
 }
+assertParityProps(input.component, input.props);
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
