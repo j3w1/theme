@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3barcodelabel",
+    "name": "J3BarcodeLabel",
+    "import": "@j3w1/ui",
+    "group": "Documents and media > Media",
+    "props": {
+      "kind": {
+        "type": "\"barcode\" | \"mark\"",
+        "required": false,
+        "default": "barcode"
+      },
+      "code": {
+        "type": "string",
+        "required": false,
+        "default": "NP00012345"
+      },
+      "pattern": {
+        "type": "string | RegExp",
+        "required": false
+      },
+      "name": {
+        "type": "string",
+        "required": false
+      },
+      "category": {
+        "type": "string",
+        "required": false
+      },
+      "website": {
+        "type": "string",
+        "required": false,
+        "default": "northpier.example"
+      },
+      "destination": {
+        "type": "string",
+        "required": false,
+        "default": "LIM, PE"
+      },
+      "symbology": {
+        "type": "\"CODE128\"",
+        "required": false,
+        "default": "CODE128"
+      },
+      "widthMm": {
+        "type": "number",
+        "required": false
+      },
+      "heightMm": {
+        "type": "number",
+        "required": false
+      },
+      "textScale": {
+        "type": "number",
+        "required": false,
+        "default": 1
+      },
+      "language": {
+        "type": "\"zh\" | \"es\" | \"en\"",
+        "required": false,
+        "default": "zh"
+      },
+      "dpi": {
+        "type": "number",
+        "required": false,
+        "default": 300
+      },
+      "logo": {
+        "type": "string | Blob | ImageBitmap",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "displayWidth": {
+        "type": "number",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      },
+      "src": {
+        "type": "string",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "error": {
+        "payload": [
+          "message: string"
+        ]
+      },
+      "render": {
+        "payload": [
+          "result: J3BarcodeRenderResult"
+        ]
+      }
+    },
+    "methods": {
+      "render": {
+        "parameters": [],
+        "returns": "Promise<void>"
+      },
+      "toBlob": {
+        "parameters": [],
+        "returns": "Promise<Blob | null>"
+      },
+      "toSVG": {
+        "parameters": [],
+        "returns": "string"
+      }
+    },
+    "tokens": [
+      "--color-v5-danger",
+      "--color-v5-line",
+      "--color-v5-print-surface",
+      "--color-v5-rose",
+      "--print-h",
+      "--print-w",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-leading-reading",
+      "--v5-type-mono"
+    ],
+    "purpose": "Print a product barcode or carton mark with the carton label layout.",
+    "usage": "Use any CODE128 text that fits the label. Pass pattern to restrict the code format. The printer uses the fixed exporter geometry and label fonts.",
+    "onPhones": "The preview scales to the column while print dimensions remain unchanged.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Product barcode · Chinese category",
+      "Product barcode · Spanish",
+      "Carton mark (base code)",
+      "Pattern mismatch · restricted to digits"
+    ],
+    "related": [
+      "j3remoteframe"
+    ],
+    "change": null,
+    "keyboard": "The barcode label adds no tab stop. Put print, download or export controls in the surrounding view.",
+    "accessibility": "Renders a figure holding a print-resolution canvas with role img and an accessible name from label (else \"Barcode label <code>\" or \"Carton mark <code>\"). The white printed artefact uses D-064 color.v5.print-surface inside a 1 px v5 line outline at a 3 px offset, and prints at exact widthMm by heightMm while hiding the on-screen 11 px v5 rose metadata caption. Encodes real CODE128 bars with a zero-dependency auto-mode encoder (JsBarcode 3.12.3 MIT); label canvas typography keeps Arial and Microsoft YaHei per the carton-label font exception. Generic ASCII CODE128 validation accepts an optional pattern RegExp or anchored pattern string; invalid input or a dpi outside 1 to 1,200 draws nothing, emits error with the message, and announces it in a 12 px v5 danger figcaption with role alert. Exposed methods toBlob() (writes a PNG pHYs chunk, e.g. 300 dpi = 11,811 px/m, and returns null when no label is drawn) and toSVG() (self-contained SVG with mm dimensions, bars, text and cropped logo data URL) reject or throw J3BarcodeError (code invalid-dpi) on out-of-range dpi. logo accepts only local data (a data:image/... URL, an image Blob or File, or an ImageBitmap) and never fetches remote URLs. When src is set, renders an img.j3-print-label with alt from label (else \"Barcode\"). Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3barcodelabel/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3barcodelabel.md"
+  }
+}

@@ -1,8 +1,8 @@
-import { buildDetailedRoutes, renderPlaceholderMarkdown } from "../lib/routes.mjs";
+import { buildDetailedRoutes, renderRouteMarkdown } from "../lib/routes.mjs";
 
 export default {
   async paths() {
-    const { orderedRoutes, portEntries } = await buildDetailedRoutes();
+    const { orderedRoutes, portEntries, pageText, shippedIds } = await buildDetailedRoutes();
     return orderedRoutes.map((entry) => ({
       params: {
         route: entry.routeParam,
@@ -15,7 +15,7 @@ export default {
         `description: ${JSON.stringify(entry.description)}`,
         "---",
         "",
-        renderPlaceholderMarkdown(entry, { portEntries }),
+        renderRouteMarkdown(entry, { pageText, portEntries, shippedIds }),
       ].join("\n"),
     }));
   },

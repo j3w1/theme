@@ -1,5 +1,8 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 
+// Joined buttons have a separate label box even during SSR, before row measurement.
+export const buttonGroupKey = Symbol("j3-button-group");
+
 // v1.38's row look (ui.js useButtonRow, A18 B1): a button that shares a line with other controls quiets its label.
 // Each row container has one ResizeObserver and one MutationObserver, shared by its buttons and released with the last.
 // A line break inside a row container does not make one of its buttons standalone.

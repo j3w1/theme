@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3badge/)
+
+Emphasise a short count or state in a header.
 
 ## Example
 
@@ -22,6 +24,18 @@ import { J3Badge, J3Cluster } from "@j3w1/ui";
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Pair a count with a noun. Use J3Status for routine state in a row.
+
+### On phones
+
+Keep the count beside its label. The parent control owns the touch target.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -77,3 +91,9 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)

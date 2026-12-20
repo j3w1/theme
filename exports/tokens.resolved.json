@@ -10481,6 +10481,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.data-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#241414"
+          },
+          "css": "#241414",
+          "aliasOf": "color.primitive.ramp.wine-300",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-073",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.toggle-rest": {
           "type": "color",
           "value": {
@@ -25646,6 +25670,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-069",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.data-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#241414"
+          },
+          "css": "#241414",
+          "aliasOf": "color.primitive.ramp.wine-300",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-073",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -40893,6 +40941,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-069",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.data-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#241414"
+          },
+          "css": "#241414",
+          "aliasOf": "color.primitive.ramp.wine-300",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-073",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

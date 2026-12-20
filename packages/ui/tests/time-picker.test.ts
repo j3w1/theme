@@ -402,7 +402,7 @@ it("renders deterministically on the server and hydrates without mismatch warnin
 });
 
 it("uses D-061 rem text sizes, D-074 toggle-rest, D-073 data-rule, D-062 on-hover/on-press and zero literal colours", () => {
-  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/components/j3timepicker.css"), "utf8");
   const rules = [...css.matchAll(/\n  ([^{}\n@]*\.j3-time-picker(?![\w-])[^{]*)\{([^}]*)\}/g)].map((m) => m[2]);
   expect(rules.length).toBeGreaterThan(5);
   const joined = rules.join("\n");

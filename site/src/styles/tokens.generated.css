@@ -440,6 +440,7 @@
     --color-v5-diff-word-add: #1f5a32;
     --color-v5-diff-word-remove: #7a1f1c;
     --color-v5-terminal-text: #f6c1c3;
+    --color-v5-data-rule: #241414;
     --color-v5-toggle-rest: #0d0707;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
@@ -785,6 +786,7 @@
     --diff-word-add: #1f5a32;
     --diff-word-remove: #7a1f1c;
     --terminal-text: #f6c1c3;
+    --data-rule: var(--wine-300);
     --toggle-rest: var(--wine-100);
     --sky: var(--sky-200);
     --gold: var(--gold-200);

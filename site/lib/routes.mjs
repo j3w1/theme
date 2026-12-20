@@ -4,6 +4,12 @@ import { fileURLToPath } from "node:url";
 import manifestJson from "../../theme.json" with { type: "json" };
 import { PORTS } from "../../scripts/ci/shards.mjs";
 import { anchorFor, SITE_COMPONENT_SECTIONS } from "../../scripts/lib/anchors.mjs";
+import {
+  getComponentPageText,
+  getDocPageText,
+  loadPageText,
+  renderRouteMarkdown as renderPageTextMarkdown,
+} from "../../scripts/lib/ui-page-text.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -71,251 +77,30 @@ export const COMPONENT_TREE = Object.freeze(
   ].map((cat) => ({ ...cat, slug: anchorFor.siteCategory(cat.name) })),
 );
 
+// Route topology only; page titles, descriptions and prose live exclusively in
+// packages/ui/src/metadata/page-text.json (D2-07, #373).
 const DOC_PAGES = Object.freeze([
-  {
-    id: "home",
-    kind: "home",
-    path: "/",
-    title: "j3w1/theme",
-    description: "Compact, dark Vue 3.5 components, design tokens and app themes.",
-    group: "Introduction",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("overview", "Overview"),
-      section("start", "Start here"),
-    ],
-  },
-  {
-    id: "introduction",
-    kind: "doc",
-    path: "/introduction/",
-    title: "Introduction",
-    description: "Explore the principles and identity screen built from @j3w1/ui components.",
-    group: "Introduction",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("principles-at-a-glance", "Principles at a glance"),
-      section("identity-in-one-screen", "Identity in one screen"),
-    ],
-  },
-  {
-    id: "principles",
-    kind: "doc",
-    path: "/principles/",
-    title: "Principles",
-    description: "Design principles for compact, dark j3w1 interfaces.",
-    group: "Introduction",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("design-principles", "Design principles"),
-    ],
-  },
-  {
-    id: "install",
-    kind: "doc",
-    path: "/install/",
-    title: "Installation",
-    description: "Install @j3w1/ui, import styles once and render your first component.",
-    group: "Getting started",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("install-the-package", "Install the package"),
-      section("import-styles", "Import styles"),
-    ],
-  },
-  {
-    id: "use-in-vue",
-    kind: "doc",
-    path: "/use-in-vue/",
-    title: "Usage with Vue",
-    description: "Set up J3Provider, components and composables in a Vue 3.5 application.",
-    group: "Getting started",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("provider-setup", "Provider setup"),
-      section("using-components", "Using components"),
-    ],
-  },
-  {
-    id: "use-with-agents",
-    kind: "doc",
-    path: "/use-with-agents/",
-    title: "Use with agents",
-    description: "Give coding agents the pinned package contract, Markdown twins and reuse rules.",
-    group: "Getting started",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("agent-prompt", "Copy-ready prompt"),
-      section("machine-readable-files", "Machine-readable files"),
-    ],
-  },
-  {
-    id: "build-docs",
-    kind: "doc",
-    path: "/build-docs/",
-    title: "Build a docs site",
-    description: "Build documentation with @j3w1/ui/docs templates for Getting started, Guides, Reference and Changelog.",
-    group: "Getting started",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("templates", "Templates"),
-      section("setup", "VitePress setup"),
-    ],
-  },
-  {
-    id: "colour",
-    kind: "doc",
-    path: "/colour/",
-    title: "Colour",
-    description: "Semantic colour roles across canvas, surfaces, text, borders and status.",
-    group: "Foundations",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("canvas-and-text", "Canvas and text"),
-      section("red-for-interaction", "Red for interaction"),
-      section("status-colours", "Status colours"),
-    ],
-  },
-  {
-    id: "type",
-    kind: "doc",
-    path: "/type/",
-    title: "Typography and fonts",
-    description: "Font families, fallback stacks, type scale and tabular numerals.",
-    group: "Foundations",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("type-scale", "Type scale"),
-      section("numerals", "Numerals"),
-      section("fonts", "Fonts"),
-    ],
-  },
-  {
-    id: "spacing-and-density",
-    kind: "doc",
-    path: "/spacing-and-density/",
-    title: "Spacing and density",
-    description: "Compact visual scale, spacing tokens, square shapes and touch hit areas.",
-    group: "Foundations",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("scale", "Spacing scale"),
-      section("shapes", "Shapes"),
-    ],
-  },
-  {
-    id: "motion",
-    kind: "doc",
-    path: "/motion/",
-    title: "Motion",
-    description: "Duration tokens, easing curves and reduced-motion rules.",
-    group: "Foundations",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("durations", "Durations"),
-      section("reduced-motion", "Reduced motion"),
-    ],
-  },
-  {
-    id: "icons",
-    kind: "doc",
-    path: "/icons/",
-    title: "Icons",
-    description: "Icon symbols, strokes, sizing and accessible labelling.",
-    group: "Foundations",
-    subgroup: null,
-    tab: "Icons",
-    sections: [
-      section("icon-set", "Icon set"),
-      section("sizing-and-stroke", "Sizing and stroke"),
-    ],
-  },
-  {
-    id: "scrollbar",
-    kind: "doc",
-    path: "/scrollbar/",
-    title: "Scrollbars",
-    description: "Scroll area indicators, expanded thumbs, scroll memory and reduced motion.",
-    group: "Foundations",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("indicator-behaviour", "Indicator behaviour"),
-      section("scroll-memory", "Scroll memory"),
-    ],
-  },
-  {
-    id: "checklist",
-    kind: "doc",
-    path: "/checklist/",
-    title: "Checklist",
-    description: "Accessibility checklist for keyboard navigation, narrow viewports and reduced motion.",
-    group: "Foundations",
-    subgroup: "Accessibility",
-    tab: "Docs",
-    sections: [
-      section("keyboard", "Keyboard"),
-      section("visual-and-motion", "Visual and motion"),
-    ],
-  },
-  {
-    id: "contrast",
-    kind: "doc",
-    path: "/contrast/",
-    title: "Contrast",
-    description: "Computed foreground and background luminance ratios for approved token pairs.",
-    group: "Foundations",
-    subgroup: "Accessibility",
-    tab: "Docs",
-    sections: [
-      section("contrast-targets", "Contrast targets"),
-      section("approved-exceptions", "Approved exceptions"),
-    ],
-  },
-  {
-    id: "focus-and-selection",
-    kind: "doc",
-    path: "/focus-and-selection/",
-    title: "Focus and selection",
-    description: "Focus ring placement, keyboard visibility and content selection defaults.",
-    group: "Foundations",
-    subgroup: "Accessibility",
-    tab: "Docs",
-    sections: [
-      section("focus-rings", "Focus rings"),
-      section("selection-rules", "Selection rules"),
-    ],
-  },
-  {
-    id: "tokens",
-    kind: "doc",
-    path: "/tokens/",
-    title: "Token reference",
-    description: "Browse canonical design token names, CSS custom properties and values.",
-    group: "Tokens",
-    subgroup: null,
-    tab: "Tokens",
-    sections: [
-      section("token-groups", "Token groups"),
-    ],
-  },
+  { id: "home", kind: "home", path: "/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("overview", "Overview"), section("start", "Start here")] },
+  { id: "introduction", kind: "doc", path: "/introduction/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("principles-at-a-glance", "Principles at a glance"), section("identity-in-one-screen", "Identity in one screen")] },
+  { id: "principles", kind: "doc", path: "/principles/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("design-principles", "Design principles")] },
+  { id: "install", kind: "doc", path: "/install/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("install-the-package", "Install the package"), section("import-styles", "Import styles")] },
+  { id: "use-in-vue", kind: "doc", path: "/use-in-vue/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("provider-setup", "Provider setup"), section("using-components", "Using components")] },
+  { id: "use-with-agents", kind: "doc", path: "/use-with-agents/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("agent-prompt", "Copy-ready prompt"), section("machine-readable-files", "Machine-readable files")] },
+  { id: "build-docs", kind: "doc", path: "/build-docs/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("templates", "Templates"), section("setup", "VitePress setup")] },
+  { id: "colour", kind: "doc", path: "/colour/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("canvas-and-text", "Canvas and text"), section("red-for-interaction", "Red for interaction"), section("status-colours", "Status colours")] },
+  { id: "type", kind: "doc", path: "/type/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("type-scale", "Type scale"), section("numerals", "Numerals"), section("fonts", "Fonts")] },
+  { id: "spacing-and-density", kind: "doc", path: "/spacing-and-density/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("scale", "Spacing scale"), section("shapes", "Shapes")] },
+  { id: "motion", kind: "doc", path: "/motion/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("durations", "Durations"), section("reduced-motion", "Reduced motion")] },
+  { id: "icons", kind: "doc", path: "/icons/", group: "Foundations", subgroup: null, tab: "Icons", sections: [section("icon-set", "Icon set"), section("sizing-and-stroke", "Sizing and stroke")] },
+  { id: "scrollbar", kind: "doc", path: "/scrollbar/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("indicator-behaviour", "Indicator behaviour"), section("scroll-memory", "Scroll memory")] },
+  { id: "checklist", kind: "doc", path: "/checklist/", group: "Foundations", subgroup: "Accessibility", tab: "Docs", sections: [section("keyboard", "Keyboard"), section("visual-and-motion", "Visual and motion")] },
+  { id: "contrast", kind: "doc", path: "/contrast/", group: "Foundations", subgroup: "Accessibility", tab: "Docs", sections: [section("contrast-targets", "Contrast targets"), section("approved-exceptions", "Approved exceptions")] },
+  { id: "focus-and-selection", kind: "doc", path: "/focus-and-selection/", group: "Foundations", subgroup: "Accessibility", tab: "Docs", sections: [section("focus-rings", "Focus rings"), section("selection-rules", "Selection rules")] },
+  { id: "tokens", kind: "doc", path: "/tokens/", group: "Tokens", subgroup: null, tab: "Tokens", sections: [section("token-groups", "Token groups")] },
   {
     id: "components",
     kind: "components-index",
     path: "/components/",
-    title: "Components",
-    description: "Vue 3.5 components grouped by job and domain kit.",
     group: "Components",
     subgroup: null,
     tab: "Components",
@@ -324,229 +109,21 @@ const DOC_PAGES = Object.freeze([
       ...COMPONENT_TREE.map((cat) => ({ id: cat.slug, title: cat.name })),
     ],
   },
-  {
-    id: "forms",
-    kind: "doc",
-    path: "/forms/",
-    title: "Forms",
-    description: "Validate fields, handle failed submissions and recover without losing edits.",
-    group: "Patterns",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("validation-and-recovery", "Validation and recovery"),
-    ],
-  },
-  {
-    id: "tables-and-filters",
-    kind: "doc",
-    path: "/tables-and-filters/",
-    title: "Tables and filters",
-    description: "Filter rows, preserve selection across pages and recover from empty queries.",
-    group: "Patterns",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("filtering-and-selection", "Filtering and selection"),
-    ],
-  },
-  {
-    id: "chat",
-    kind: "doc",
-    path: "/chat/",
-    title: "Chat",
-    description: "Compose bilingual message threads with stable chronology and retry recovery.",
-    group: "Patterns",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("conversation-flow", "Conversation flow"),
-    ],
-  },
-  {
-    id: "dashboards",
-    kind: "doc",
-    path: "/dashboards/",
-    title: "Dashboards",
-    description: "Keep unrelated metrics readable while individual panels update or retry.",
-    group: "Patterns",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("panel-isolation", "Panel isolation"),
-    ],
-  },
-  {
-    id: "finance-patterns",
-    kind: "doc",
-    path: "/finance-patterns/",
-    title: "Finance patterns",
-    description: "Balance heroes, privacy masking, watchlists, ledgers, budgets and P&L calendars.",
-    group: "Patterns",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("finance-composition", "Finance composition"),
-    ],
-  },
-  {
-    id: "editor-colour-scheme",
-    kind: "doc",
-    path: "/editor-colour-scheme/",
-    title: "Ember colour scheme",
-    description: "Syntax colour roles that stay distinct from red error states.",
-    group: "Patterns",
-    subgroup: "Editor and terminal",
-    tab: "Docs",
-    sections: [
-      section("syntax-roles", "Syntax roles"),
-    ],
-  },
-  {
-    id: "editor-syntax",
-    kind: "doc",
-    path: "/editor-syntax/",
-    title: "Syntax samples",
-    description: "Highlighted code samples across supported languages on true black.",
-    group: "Patterns",
-    subgroup: "Editor and terminal",
-    tab: "Docs",
-    sections: [
-      section("language-samples", "Language samples"),
-    ],
-  },
-  {
-    id: "editor-chrome",
-    kind: "doc",
-    path: "/editor-chrome/",
-    title: "Editor chrome",
-    description: "Filename headers, inline find controls and read-only code alignment.",
-    group: "Patterns",
-    subgroup: "Editor and terminal",
-    tab: "Docs",
-    sections: [
-      section("chrome-layout", "Chrome layout"),
-    ],
-  },
-  {
-    id: "editor-diff",
-    kind: "doc",
-    path: "/editor-diff/",
-    title: "Diff",
-    description: "Line signs, markers and subtle tints for readable keyboard patch review.",
-    group: "Patterns",
-    subgroup: "Editor and terminal",
-    tab: "Docs",
-    sections: [
-      section("diff-markers", "Diff markers"),
-    ],
-  },
-  {
-    id: "editor-terminal",
-    kind: "doc",
-    path: "/editor-terminal/",
-    title: "Terminal",
-    description: "Prompt markers, selectable output and severity emphasis in terminal transcripts.",
-    group: "Patterns",
-    subgroup: "Editor and terminal",
-    tab: "Docs",
-    sections: [
-      section("terminal-output", "Terminal output"),
-    ],
-  },
-  {
-    id: "editor-exports",
-    kind: "doc",
-    path: "/editor-exports/",
-    title: "Editor exports",
-    description: "Token role mappings shared with terminal and editor app themes.",
-    group: "Patterns",
-    subgroup: "Editor and terminal",
-    tab: "Docs",
-    sections: [
-      section("role-mapping", "Role mapping"),
-    ],
-  },
-  {
-    id: "app-themes",
-    kind: "app-themes-index",
-    path: "/app-themes/",
-    title: "App themes",
-    description: "Nine permanent app themes generated from the same canonical design tokens.",
-    group: "App themes",
-    subgroup: null,
-    tab: "App themes",
-    sections: [
-      section("overview", "Overview"),
-      section("supported-apps", "Supported apps"),
-    ],
-  },
-  {
-    id: "changelog",
-    kind: "doc",
-    path: "/changelog/",
-    title: "Changelog",
-    description: "Release notes for @j3w1/ui, design tokens and app themes.",
-    group: "Resources",
-    subgroup: null,
-    tab: "Docs",
-    sections: [
-      section("releases", "Releases"),
-    ],
-  },
-  {
-    id: "playground",
-    kind: "doc",
-    path: "/playground/",
-    title: "Playground",
-    description: "Inspect component props and copy generated Vue markup.",
-    group: "Playground",
-    subgroup: null,
-    tab: "Playground",
-    sections: [
-      section("interactive-playground", "Interactive playground"),
-    ],
-  },
+  { id: "forms", kind: "doc", path: "/forms/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("validation-and-recovery", "Validation and recovery")] },
+  { id: "tables-and-filters", kind: "doc", path: "/tables-and-filters/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("filtering-and-selection", "Filtering and selection")] },
+  { id: "chat", kind: "doc", path: "/chat/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("conversation-flow", "Conversation flow")] },
+  { id: "dashboards", kind: "doc", path: "/dashboards/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("panel-isolation", "Panel isolation")] },
+  { id: "finance-patterns", kind: "doc", path: "/finance-patterns/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("finance-composition", "Finance composition")] },
+  { id: "editor-colour-scheme", kind: "doc", path: "/editor-colour-scheme/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("syntax-roles", "Syntax roles")] },
+  { id: "editor-syntax", kind: "doc", path: "/editor-syntax/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("language-samples", "Language samples")] },
+  { id: "editor-chrome", kind: "doc", path: "/editor-chrome/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("chrome-layout", "Chrome layout")] },
+  { id: "editor-diff", kind: "doc", path: "/editor-diff/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("diff-markers", "Diff markers")] },
+  { id: "editor-terminal", kind: "doc", path: "/editor-terminal/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("terminal-output", "Terminal output")] },
+  { id: "editor-exports", kind: "doc", path: "/editor-exports/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("role-mapping", "Role mapping")] },
+  { id: "app-themes", kind: "app-themes-index", path: "/app-themes/", group: "App themes", subgroup: null, tab: "App themes", sections: [section("overview", "Overview"), section("supported-apps", "Supported apps")] },
+  { id: "changelog", kind: "doc", path: "/changelog/", group: "Resources", subgroup: null, tab: "Docs", sections: [section("releases", "Releases")] },
+  { id: "playground", kind: "doc", path: "/playground/", group: "Playground", subgroup: null, tab: "Playground", sections: [section("interactive-playground", "Interactive playground")] },
 ]);
-
-const PORT_META = Object.freeze({
-  windows: {
-    title: "Windows",
-    description: "Windows 11 native, Windhawk and Windows Terminal colour scheme.",
-  },
-  telegram: {
-    title: "Telegram",
-    description: "Telegram Android and Desktop themes built from the canonical palette.",
-  },
-  orca: {
-    title: "Orca",
-    description: "Orca app, editor and terminal theme.",
-  },
-  obsidian: {
-    title: "Obsidian",
-    description: "Obsidian theme stylesheet for notes, reading mode and fenced code.",
-  },
-  ghostty: {
-    title: "Ghostty",
-    description: "Ghostty terminal palette, cursor and selection colours.",
-  },
-  warp: {
-    title: "Warp",
-    description: "Warp terminal theme YAML (also compatible with Orca Import from YAML).",
-  },
-  "claude-code": {
-    title: "Claude Code",
-    description: "Claude Code custom terminal palette for tool output and diffs.",
-  },
-  codex: {
-    title: "Codex",
-    description: "Codex CLI tmTheme palette for streamed output and code blocks.",
-  },
-  chatgpt: {
-    title: "ChatGPT",
-    description: "ChatGPT desktop Appearance dark-theme presets imported via Settings > Appearance preset strings or manual values.",
-  },
-});
 
 const PORT_ORDER = Object.freeze([
   "windows",
@@ -639,10 +216,11 @@ function componentSortKey(component) {
 }
 
 export async function buildDetailedRoutes(inputs = {}) {
-  const [manifest, uiPkg, componentsExport] = await Promise.all([
+  const [manifest, uiPkg, componentsExport, pageText] = await Promise.all([
     inputs.manifest ? Promise.resolve(inputs.manifest) : readJson("theme.json"),
     inputs.uiPkg ? Promise.resolve(inputs.uiPkg) : readJson("packages/ui/package.json"),
     inputs.componentsExport ? Promise.resolve(inputs.componentsExport) : readJson("exports/ui/components.json"),
+    inputs.pageText ? Promise.resolve(inputs.pageText) : loadPageText(),
   ]);
 
   const siteUrlObj = new URL(manifest.site.url);
@@ -652,24 +230,25 @@ export async function buildDetailedRoutes(inputs = {}) {
   const version = uiPkg.version;
 
   for (const port of PORTS) {
-    if (!PORT_META[port]) {
-      throw new Error(`Missing route metadata for permanent port: ${port}`);
-    }
+    getDocPageText(pageText, `app-${port}`);
   }
   const orderedPorts = [
     ...PORT_ORDER.filter((port) => PORTS.includes(port)),
     ...PORTS.filter((port) => !PORT_ORDER.includes(port)).sort(),
   ];
 
-  const docEntries = DOC_PAGES.map((doc) =>
-    makeRouteEntry({
+  const docEntries = DOC_PAGES.map((doc) => {
+    const text = getDocPageText(pageText, doc.id);
+    return makeRouteEntry({
       ...doc,
+      title: text.title,
+      description: text.description,
       version,
       siteBase,
       siteOrigin,
       routePath: doc.path,
-    }),
-  );
+    });
+  });
 
   const componentEntries = [...componentsExport.components]
     .sort((a, b) => {
@@ -684,12 +263,18 @@ export async function buildDetailedRoutes(inputs = {}) {
         throw new Error(`Invalid component route id in exports/ui/components.json: ${comp.id}`);
       }
       const { group, subgroup } = parseComponentGroup(comp.group);
+      const description =
+        typeof comp.purpose === "string" && comp.purpose
+          ? comp.purpose
+          : Object.hasOwn(pageText.components, comp.id)
+            ? getComponentPageText(pageText, comp.id).purpose
+            : `${comp.name} (${uiPkg.name}).`;
       const entry = {
         ...makeRouteEntry({
           id: comp.id,
           kind: "component",
           title: comp.name,
-          description: `${comp.name} component documentation and API reference for ${uiPkg.name}.`,
+          description,
           group,
           subgroup,
           tab: "Components",
@@ -710,23 +295,26 @@ export async function buildDetailedRoutes(inputs = {}) {
       return entry;
     });
 
-  const portEntries = orderedPorts.map((port) => ({
-    ...makeRouteEntry({
-      id: `app-${port}`,
-      kind: "app-theme",
-      title: PORT_META[port].title,
-      description: PORT_META[port].description,
-      group: "App themes",
-      subgroup: null,
-      tab: "App themes",
-      version,
-      siteBase,
-      siteOrigin,
-      routePath: `/app-themes/${port}/`,
-      sections: PORT_SECTIONS,
-    }),
-    port,
-  }));
+  const portEntries = orderedPorts.map((port) => {
+    const text = getDocPageText(pageText, `app-${port}`);
+    return {
+      ...makeRouteEntry({
+        id: `app-${port}`,
+        kind: "app-theme",
+        title: text.title,
+        description: text.description,
+        group: "App themes",
+        subgroup: null,
+        tab: "App themes",
+        version,
+        siteBase,
+        siteOrigin,
+        routePath: `/app-themes/${port}/`,
+        sections: PORT_SECTIONS,
+      }),
+      port,
+    };
+  });
 
   // Assemble routes in canonical sidebar reading order.
   const orderedRoutes = [];
@@ -739,12 +327,16 @@ export async function buildDetailedRoutes(inputs = {}) {
     }
   }
 
+  const shippedIds = new Set(componentEntries.map((entry) => entry.id));
+
   return {
     version,
     packageName: uiPkg.name,
     siteBase,
     siteOrigin,
     siteUrl,
+    pageText,
+    shippedIds,
     docEntries,
     componentEntries,
     portEntries,
@@ -787,31 +379,6 @@ export async function buildRouteTable(inputs = {}) {
   };
 }
 
-export function renderPlaceholderMarkdown(route, { portEntries = [] } = {}) {
-  const lines = [
-    `# ${route.title}`,
-    "",
-    route.description,
-    "",
-  ];
-  for (const entry of route.sections) {
-    lines.push(`## ${entry.title} {#${entry.id}}`, "");
-    if (route.id === "home" && entry.id === anchorFor.siteSection("start")) {
-      lines.push(
-        "- [Introduction](/introduction/)",
-        "- [Components](/components/)",
-        "- [Token reference](/tokens/)",
-        "- [App themes](/app-themes/)",
-        "",
-      );
-    } else if (route.id === "app-themes" && entry.id === anchorFor.siteSection("supported-apps")) {
-      for (const portRoute of portEntries) {
-        lines.push(`- [${portRoute.title}](${portRoute.path})`);
-      }
-      lines.push("");
-    } else {
-      lines.push(`Placeholder section for \`${route.path}\`.`, "");
-    }
-  }
-  return `${lines.join("\n").trimEnd()}\n`;
+export function renderRouteMarkdown(route, options = {}) {
+  return renderPageTextMarkdown(route, options);
 }

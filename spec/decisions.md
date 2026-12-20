@@ -72,6 +72,7 @@ ordered by topic.
 | D-067 | color.v5.diff-word-add | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-068 | color.v5.diff-word-remove | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-069 | color.v5.terminal-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A41) |
+| D-073 | color.v5.data-rule | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49) |
 | D-074 | color.v5.toggle-rest | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A49) |
 
 ### Typography and density
@@ -1561,6 +1562,14 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 `e94a5c9d49a06e0a03600cd47868d0127480b12bbae4e8a63028b9588d2410ea`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A41).
+
+## D-073 color.v5.data-rule
+
+**Decision.** `color.v5.data-rule` = ramp step `wine-300` (`#241414`), the quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as `.j3-time-filter-wrap` at `design/docs-site-v1.38.html:4616`). Its own role, separate from `color.v5.track` (progress/slider/skeleton rail) at the same hex, so each can change independently.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Analyst A45 established `color.v5.data-rule` for quiet `#241414` 1 px rules inside data displays, finance and viewers, and Analyst A49 widened it to picker popup separators including `.j3-time-filter-wrap`. Rejected: borrowing `color.v5.track` for borders or changing `#241414` to hairline (`#1a1010`), divider (`#2a1a1a`) or line (`#482b2b`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49).
 
 ## D-074 color.v5.toggle-rest
 

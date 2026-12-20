@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3TimePicker
 
-Theme 4.0.0 · Forms > Pickers and ranges
+Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
 
 [Documentation](https://j3w1.github.io/theme/components/j3timepicker/)
+
+Choose a 24-hour time, duration, or quiet-hours range with day chips.
 
 ## Example
 
@@ -32,6 +34,25 @@ const quietDays = ref([1, 2, 3, 4, 5]);
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.
+
+### Do and don't
+
+- Do: Let J3TimePicker hug its natural ~128 px width rather than stretching full width.
+- Don't: Don’t use browser native time pickers or mix AM/PM ambiguity in ops logs.
+
+### On phones
+
+The time list opens in a sheet at the selected time. Type to filter.
+
+## States
+
+- Default (~128 px)
+- Invalid
+- Disabled (38%)
 
 ## Keyboard
 
@@ -116,3 +137,9 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3DatePicker
+- J3ColorField
+- J3Range

@@ -1,23 +1,27 @@
 import { createApp, h, nextTick } from "vue";
 import UI, { J3Provider, J3TimePicker } from "../../src/index";
+import { assertParityProps } from "./parity-guard";
 
 // The kit side of tests/parity/j3timepicker.mjs; no spec imports it.
 export const parityInputs: readonly string[] = [];
 
-type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
-type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
+type Box = { x: number; y: number; width: number; height: number; top: number; left: number; scrollWidth?: number; scrollHeight?: number };
+type ParityInput = { component: string; props?: Record<string, unknown>; at: { x: number; y: number }; scroller: Box | null };
 const input = (window as unknown as { parityInput?: ParityInput }).parityInput;
 
 if (input) {
   if (input.component !== "J3TimePicker") {
     throw new Error(`parity-time-picker.ts renders J3TimePicker, not ${input.component}`);
   }
+  const baseProps = assertParityProps("J3TimePicker", input.props ?? {});
+  const item = (specimenProps: Record<string, unknown>) =>
+    h(J3TimePicker, assertParityProps("J3TimePicker", { ...baseProps, ...specimenProps }));
   const nodes = () => [
-    h(J3TimePicker, { id: "ptp-usage", label: "Start time", modelValue: "09:30", minuteStep: 30 }),
-    h(J3TimePicker, { id: "ptp-default", label: "Start", modelValue: "14:15", use24h: true }),
-    h(J3TimePicker, { id: "ptp-invalid", label: "Start", modelValue: "14:15", use24h: true, error: "Choose a time after 09:30." }),
-    h(J3TimePicker, { id: "ptp-disabled", label: "Start", modelValue: "14:15", use24h: true, disabled: true }),
-    h(J3TimePicker, {
+    item({ id: "ptp-usage", label: "Start time", modelValue: "09:30", minuteStep: 30 }),
+    item({ id: "ptp-default", label: "Start", modelValue: "14:15", use24h: true }),
+    item({ id: "ptp-invalid", label: "Start", modelValue: "14:15", use24h: true, error: "Choose a time after 09:30." }),
+    item({ id: "ptp-disabled", label: "Start", modelValue: "14:15", use24h: true, disabled: true }),
+    item({
       id: "ptp-range",
       mode: "range",
       label: "Quiet hours",
@@ -25,7 +29,7 @@ if (input) {
       end: "07:00",
       days: [1, 2, 3, 4, 5],
     }),
-    h(J3TimePicker, { id: "ptp-duration", mode: "duration", label: "Break reminder", modelValue: "1 h" }),
+    item({ id: "ptp-duration", mode: "duration", label: "Break reminder", modelValue: "1 h" }),
   ];
 
   document.getElementById("app")?.setAttribute("hidden", "");
@@ -53,7 +57,10 @@ if (input) {
     Object.assign(scroller.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
     const content = document.getElementById("parity-content")!;
     content.style.cssText = "position: relative";
-    Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
+    Object.assign(content.style, {
+      width: `${Math.max(0, box.left + box.width, Number.isFinite(box.scrollWidth) ? box.scrollWidth! : 0)}px`,
+      height: `${Math.max(0, box.top + box.height, Number.isFinite(box.scrollHeight) ? box.scrollHeight! : 0)}px`,
+    });
     const holder = document.getElementById("parity-at")!;
     holder.style.cssText = "position: absolute; display: flex; align-items: flex-start; transition-property: none";
     holder.dataset.x = String(input.at.x - box.x + box.left);

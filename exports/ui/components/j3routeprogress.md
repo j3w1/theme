@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3RouteProgress
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3routeprogress/)
+
+Signal that a page transition is pending with a solid line at the top.
 
 ## Example
 
@@ -49,6 +51,25 @@ onBeforeUnmount(() => {
 </template>
 ```
 
+## Usage
+
+Drive loading from the actual navigation lifecycle and always clear it on failure or cancellation.
+
+### Do and don't
+
+- Do: Mount once at the top of J3AppBar and delay 120 ms so cached routes stay calm.
+- Don't: Don’t add white leading-edge glows or drop shadows to the 2 px route bar.
+
+### On phones
+
+The indicator stays on the edge of the application bar without shifting content.
+
+## States
+
+- In progress (2 px solid #f73f35)
+- Indeterminate (30% red)
+- Idle (hidden)
+
 ## Keyboard
 
 The progress bar adds no tab stop and takes no pointer events.
@@ -82,3 +103,9 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
+
+## Related
+
+- [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
+- [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)
+- [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)

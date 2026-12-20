@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { describe, expect, it, vi } from "vitest";
@@ -246,7 +244,7 @@ describe("J3Button row look (A18 B1)", () => {
   });
 
   it("pins J3Button's line-height to v1.38's 1.692308rem * 0.8125 (D-061)", () => {
-    const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+    const css = readUiStyles();
     const start = css.indexOf("\n  .j3-button {");
     expect(start).toBeGreaterThan(-1);
     const block = css.slice(start, css.indexOf("}", start));

@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Popover brief
 
-Theme 4.0.0 · Overlays > Floating
+Theme 5.0.0-alpha.0 · Overlays > Floating
 
 Import `J3Popover` from `@j3w1/ui`.
 

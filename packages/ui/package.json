@@ -9,11 +9,16 @@
     "url": "https://github.com/j3w1/theme.git",
     "directory": "packages/ui"
   },
+  "bin": {
+    "j3w1-ui": "./cli/j3w1-ui.mjs"
+  },
   "files": [
+    "cli",
     "dist",
     "skills/j3w1-ui/SKILL.md",
     "README.md",
-    "LICENSE.md"
+    "LICENSE.md",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": [
     "**/*.css"

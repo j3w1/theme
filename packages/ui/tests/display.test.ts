@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
@@ -25,7 +23,7 @@ it("renders J3Kbd as one kbd element, quiet by default, chrome for selection, wi
 });
 
 it("pins J3Kbd quiet and lit text sizes and line heights to v1.38 rem * 0.8125 (D-061)", () => {
-  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   expect(css.match(/\n  \.j3-kbd \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("0.9999998125");
   expect(css.match(/\n  \.j3-kbd--lit \{[^}]*font-size: ([\d.]+)rem;[^}]*line-height: ([\d.]+)rem;/)?.slice(1)).toEqual(["0.7500000625", "1.1249996875"]);
 });
@@ -173,4 +171,13 @@ it("renders the display parts on the server and hydrates without mismatch warnin
   expect(warn.mock.calls.filter(args => String(args[0]).includes("Hydration"))).toEqual([]);
   app.unmount();
   host.remove();
+});
+
+it("sizes .j3-status-glyph width from the SVG aspect ratio without aspect-ratio: 1 (A47)", () => {
+  const css = readUiStyles();
+  const match = css.match(/\.j3-status-glyph\s*\{([^}]*)\}/);
+  expect(match, ".j3-status-glyph rule must exist in styles/index.css").not.toBeNull();
+  const body = match![1];
+  expect(body).toMatch(/\bwidth\s*:\s*auto\b/);
+  expect(body).not.toMatch(/\baspect-ratio\s*:/);
 });
