@@ -930,7 +930,7 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     }
   });
 
-  it("a10.1 & a10.2: bounds continuations for a persistently resetting control without starving macrotasks and invalidates stale tokens on re-enable/re-disable", async () => {
+  it("a10.1 & a11.2: quarantines a synchronously resetting control with inert while disabled and restores on re-enable or detachment", async () => {
     const disabled = ref(true);
     const Host = defineComponent({
       setup() {
@@ -944,6 +944,7 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     });
     const wrapper = mount(Host, { attachTo: document.body });
     try {
+      const rowRoot = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
       const host = wrapper.get("#rogue-host").element as HTMLElement;
       const rogue = document.createElement("div");
       rogue.id = "rogue-control";
@@ -969,22 +970,447 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         }, 10);
       });
       expect(macrotaskRan).toBe(true);
-      // Bounded retries: must stop attempting after finite microtask + macrotask budget rather than spinning forever.
+      // Bounded retries: must stop attempting promptly and quarantine the offending control with inert.
       const countAfterYield = resets;
       await new Promise((r) => setTimeout(r, 25));
       expect(resets).toBe(countAfterYield);
-      expect(countAfterYield).toBeGreaterThan(8);
-      expect(countAfterYield).toBeLessThan(80);
+      expect(countAfterYield).toBeGreaterThan(0);
+      expect(countAfterYield).toBeLessThan(25);
+      // Offending control is quarantined with inert while disabled, while row root stays non-inert.
+      expect(rogue.hasAttribute("inert")).toBe(true);
+      expect(rogue.inert).toBe(true);
+      expect(rowRoot.hasAttribute("inert")).toBe(false);
+      expect(rowRoot.inert).toBe(false);
 
-      // Re-enabling and re-disabling synchronously invalidates any stale continuation token (a10.2).
+      // Re-enabling removes RowCore-added inert and restores owner's tabindex="0".
       disabled.value = false;
       await nextTick();
+      expect(rogue.hasAttribute("inert")).toBe(false);
+      expect(rogue.inert).toBe(false);
+      expect(rogue.getAttribute("tabindex")).toBe("0");
+
+      // Re-disabling quarantines it again, and detaching it from the disabled row removes RowCore-added inert.
       disabled.value = true;
       await nextTick();
-      await new Promise((r) => setTimeout(r, 20));
+      await new Promise((r) => setTimeout(r, 10));
+      expect(rogue.hasAttribute("inert")).toBe(true);
+      expect(rogue.inert).toBe(true);
+      rogue.remove();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(rogue.hasAttribute("inert")).toBe(false);
+      expect(rogue.inert).toBe(false);
       expect(rogue.getAttribute("tabindex")).toBe("0");
     } finally {
       wrapper.unmount();
+    }
+  });
+
+  it("a11.1 & a11.2: bounds microtask-restoring controls without starving macrotasks, quarantines with inert, and restores on re-enable", async () => {
+    const disabled = ref(true);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            { leading: () => h("div", { id: "micro-rogue-host" }) },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const rowRoot = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
+      const host = wrapper.get("#micro-rogue-host").element as HTMLElement;
+      const rogue = document.createElement("div");
+      rogue.id = "micro-rogue-control";
+      rogue.setAttribute("tabindex", "0");
+      let resets = 0;
+      const origSetAttr = rogue.setAttribute.bind(rogue);
+      rogue.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1" && resets < 150) {
+          resets += 1;
+          // Restores tabindex="0" in a microtask after observing tabindex="-1".
+          queueMicrotask(() => {
+            origSetAttr("tabindex", "0");
+          });
+        }
+      };
+
+      let macrotaskRan = false;
+      let resetsWhenMacrotaskRan = -1;
+      const macrotaskDone = new Promise<void>((resolve) => {
+        setTimeout(() => {
+          macrotaskRan = true;
+          resetsWhenMacrotaskRan = resets;
+          resolve();
+        }, 0);
+      });
+      host.appendChild(rogue);
+
+      await macrotaskDone;
+      expect(macrotaskRan).toBe(true);
+      expect(resetsWhenMacrotaskRan).toBeGreaterThan(0);
+      expect(resetsWhenMacrotaskRan).toBeLessThan(25);
+
+      await new Promise((r) => setTimeout(r, 10));
+      expect(resets).toBe(resetsWhenMacrotaskRan);
+      // Quarantined with inert while disabled; row root remains non-inert.
+      expect(rogue.hasAttribute("inert")).toBe(true);
+      expect(rogue.inert).toBe(true);
+      expect(rowRoot.hasAttribute("inert")).toBe(false);
+      expect(rowRoot.inert).toBe(false);
+
+      // Re-enabling removes RowCore-added inert and restores owner's tabindex="0".
+      disabled.value = false;
+      await nextTick();
+      expect(rogue.hasAttribute("inert")).toBe(false);
+      expect(rogue.inert).toBe(false);
+      expect(rogue.getAttribute("tabindex")).toBe("0");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a11.1: observer carries microtask budget across distinct microtask insertions and yields to a macrotask", async () => {
+    const wrapper = mount(J3ListRow, {
+      props: { title: "Row", disabled: true },
+      slots: { leading: () => h("div", { id: "burst-host" }) },
+      attachTo: document.body,
+    });
+    try {
+      const host = wrapper.get("#burst-host").element as HTMLElement;
+      const created: HTMLElement[] = [];
+      let macrotaskRan = false;
+      let suppressedBeforeMacrotask = 0;
+
+      const appendNode = (idx: number) => {
+        const el = document.createElement("div");
+        el.id = `burst-node-${idx}`;
+        el.setAttribute("tabindex", "0");
+        const origSetAttr = el.setAttribute.bind(el);
+        el.setAttribute = (name: string, value: string) => {
+          origSetAttr(name, value);
+          if (name === "tabindex" && value === "-1") {
+            if (!macrotaskRan) suppressedBeforeMacrotask += 1;
+            if (idx < 5) {
+              queueMicrotask(() => appendNode(idx + 1));
+            }
+          }
+        };
+        created.push(el);
+        host.appendChild(el);
+      };
+
+      const macrotaskDone = new Promise<void>((resolve) => {
+        setTimeout(() => {
+          macrotaskRan = true;
+          resolve();
+        }, 0);
+      });
+      appendNode(0);
+
+      await macrotaskDone;
+      expect(macrotaskRan).toBe(true);
+      // Observer must yield after 4 microtask scans before the 5th distinct node is processed.
+      expect(suppressedBeforeMacrotask).toBeLessThanOrEqual(4);
+
+      // After macrotask continuations settle, all 6 ordinary controls are suppressed without inert.
+      await new Promise((r) => setTimeout(r, 20));
+      expect(created).toHaveLength(6);
+      for (const el of created) {
+        expect(el.getAttribute("tabindex")).toBe("-1");
+        expect(el.hasAttribute("inert")).toBe(false);
+      }
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a11.2 & a5.3: preserves owner-applied inert on a quarantined control across re-enable", async () => {
+    const disabled = ref(true);
+    const ownerInert = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            {
+              leading: () =>
+                h("div", { id: "inert-owner-host" }, [
+                  h("button", { id: "ordinary-btn", type: "button" }, "Normal"),
+                  h("div", { id: "owner-inert-rogue", tabindex: "0", inert: ownerInert.value || undefined }, "Rogue"),
+                ]),
+            },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const ordinary = wrapper.get("#ordinary-btn").element as HTMLElement;
+      const rogue = wrapper.get("#owner-inert-rogue").element as HTMLElement;
+      // Ordinary controls never have inert touched.
+      expect(ordinary.getAttribute("tabindex")).toBe("-1");
+      expect(ordinary.hasAttribute("inert")).toBe(false);
+
+      // Make rogue persistently restore tabindex="0" and trigger suppression so RowCore quarantines it.
+      const origSetAttr = rogue.setAttribute.bind(rogue);
+      rogue.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      origSetAttr("tabindex", "0");
+      await new Promise((r) => setTimeout(r, 10));
+      expect(rogue.hasAttribute("inert")).toBe(true);
+      expect(rogue.inert).toBe(true);
+
+      // Sequence 1: owner explicitly sets inert while row stays disabled, then row re-enables.
+      ownerInert.value = true;
+      await nextTick();
+      disabled.value = false;
+      await nextTick();
+      expect(rogue.hasAttribute("inert")).toBe(true);
+      expect(rogue.inert).toBe(true);
+
+      // Sequence 2: clear owner inert, disable again (quarantined by RowCore), then owner sets inert
+      // in the SAME render that re-enables the row.
+      ownerInert.value = false;
+      await nextTick();
+      expect(rogue.hasAttribute("inert")).toBe(false);
+      disabled.value = true;
+      await nextTick();
+      await new Promise((r) => setTimeout(r, 10));
+      expect(rogue.hasAttribute("inert")).toBe(true);
+
+      ownerInert.value = true;
+      disabled.value = false;
+      await nextTick();
+      expect(rogue.hasAttribute("inert")).toBe(true);
+      expect(rogue.inert).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a11.3: stale queued continuation callbacks cannot suppress controls or clear a newer pending continuation after re-enable or unmount", async () => {
+    const origQueueMicrotask = globalThis.queueMicrotask;
+    const captureNextMicrotask = (): { get: () => (() => void) | null } => {
+      let captured: (() => void) | null = null;
+      globalThis.queueMicrotask = (cb: VoidFunction) => {
+        globalThis.queueMicrotask = origQueueMicrotask;
+        captured = cb;
+      };
+      return { get: () => captured };
+    };
+
+    const buildChain = (host: HTMLElement, prefix: string, chainLen: number) => {
+      const nodes: HTMLElement[] = [];
+      let captureHandle: { get: () => (() => void) | null } | null = null;
+      const attachStep = (idx: number) => {
+        const el = document.createElement("div");
+        el.id = `${prefix}-${idx}`;
+        el.setAttribute("tabindex", "0");
+        const origSetAttr = el.setAttribute.bind(el);
+        el.setAttribute = (name: string, value: string) => {
+          origSetAttr(name, value);
+          if (name === "tabindex" && value === "-1" && idx < chainLen && !document.getElementById(`${prefix}-${idx + 1}`)) {
+            attachStep(idx + 1);
+            // Pass 7 (idx === 7) is the final synchronous pass before RowCore queues a microtask continuation.
+            if (idx === 7 && captureHandle === null) {
+              captureHandle = captureNextMicrotask();
+            }
+          }
+        };
+        nodes.push(el);
+        host.appendChild(el);
+      };
+      attachStep(0);
+      return {
+        nodes,
+        getCaptured: () => captureHandle?.get() ?? null,
+      };
+    };
+
+    const disabled = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            { leading: () => h("div", { id: "stale-cb-host" }) },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    let isUnmounted = false;
+    try {
+      const host = wrapper.get("#stale-cb-host").element as HTMLElement;
+
+      // Case 1: re-enable while a continuation callback is still queued -> stale callback must be a no-op.
+      const chain1 = buildChain(host, "stale1", 9);
+      disabled.value = true;
+      await nextTick();
+      const staleCb1 = chain1.getCaptured();
+      expect(staleCb1).not.toBeNull();
+      expect(chain1.nodes[8].getAttribute("tabindex")).toBe("0");
+
+      disabled.value = false;
+      await nextTick();
+      expect(chain1.nodes[0].getAttribute("tabindex")).toBe("0");
+      expect(chain1.nodes[8].getAttribute("tabindex")).toBe("0");
+
+      // Flushing staleCb1 after re-enable must not suppress any control.
+      staleCb1!();
+      for (const n of chain1.nodes) {
+        expect(n.getAttribute("tabindex")).toBe("0");
+      }
+
+      // Case 2: re-enable + re-disable + queue a newer continuation while staleCb2 is still queued.
+      // Running staleCb2 first must neither run suppression nor clear the newer continuation's token.
+      host.replaceChildren();
+      const chain2 = buildChain(host, "stale2", 9);
+      disabled.value = true;
+      await nextTick();
+      const staleCb2 = chain2.getCaptured();
+      expect(staleCb2).not.toBeNull();
+      expect(chain2.nodes[8].getAttribute("tabindex")).toBe("0");
+
+      disabled.value = false;
+      await nextTick();
+      host.replaceChildren();
+      const chain3 = buildChain(host, "newer3", 9);
+      disabled.value = true;
+      await nextTick();
+      const newerCb = chain3.getCaptured();
+      expect(newerCb).not.toBeNull();
+      expect(chain3.nodes[8].getAttribute("tabindex")).toBe("0");
+
+      // Stale callback fires BEFORE newer continuation: must NOT suppress chain3.nodes[8] or invalidate newerCb.
+      staleCb2!();
+      expect(chain3.nodes[8].getAttribute("tabindex")).toBe("0");
+
+      // Newer continuation fires next: must still own pendingToken and suppress remaining chain3 nodes.
+      newerCb!();
+      expect(chain3.nodes[8].getAttribute("tabindex")).toBe("-1");
+      expect(chain3.nodes[9].getAttribute("tabindex")).toBe("-1");
+
+      // Case 3: stale macrotask continuation callback cannot suppress controls or clobber a newer pending macrotask timer.
+      const origSetTimeout = globalThis.setTimeout;
+      const origClearTimeout = globalThis.clearTimeout;
+      const clearedTimers: unknown[] = [];
+      let fakeTimerId = 9000;
+      const triggerMacroContinuation = async (
+        prefix: string,
+      ): Promise<{ nodes: HTMLElement[]; capturedCb: (() => void) | null; capturedId: unknown }> => {
+        let capturedCb: (() => void) | null = null;
+        let capturedId: unknown = null;
+        const nodes: HTMLElement[] = [];
+        const appendStep = (idx: number) => {
+          const el = document.createElement("div");
+          el.id = `${prefix}-${idx}`;
+          el.setAttribute("tabindex", "0");
+          const origSetAttr = el.setAttribute.bind(el);
+          el.setAttribute = (name: string, value: string) => {
+            origSetAttr(name, value);
+            if (name === "tabindex" && value === "-1" && idx < 4) {
+              queueMicrotask(() => {
+                if (idx === 3) {
+                  // Intercept the macrotask continuation scheduled by observer when microtaskStreak reaches 4.
+                  globalThis.setTimeout = ((cb: (...args: unknown[]) => void) => {
+                    globalThis.setTimeout = origSetTimeout;
+                    capturedCb = () => cb();
+                    capturedId = ++fakeTimerId;
+                    return capturedId as ReturnType<typeof setTimeout>;
+                  }) as typeof setTimeout;
+                }
+                appendStep(idx + 1);
+              });
+            }
+          };
+          nodes.push(el);
+          host.appendChild(el);
+        };
+        appendStep(0);
+        // Drain microtasks so observer schedules the intercepted macrotask continuation.
+        for (let i = 0; i < 20; i += 1) await Promise.resolve();
+        globalThis.setTimeout = origSetTimeout;
+        return { nodes, capturedCb, capturedId };
+      };
+
+      globalThis.clearTimeout = ((id: unknown) => {
+        clearedTimers.push(id);
+        return origClearTimeout(id as ReturnType<typeof setTimeout>);
+      }) as typeof clearTimeout;
+      try {
+        disabled.value = false;
+        await nextTick();
+        host.replaceChildren();
+        disabled.value = true;
+        await nextTick();
+        const macro1 = await triggerMacroContinuation("macro1");
+        expect(macro1.capturedCb).not.toBeNull();
+        expect(macro1.nodes[4].getAttribute("tabindex")).toBe("0");
+
+        // Re-enable and re-disable while macro1's timer callback is still held, then queue macro2.
+        disabled.value = false;
+        await nextTick();
+        expect(clearedTimers).toContain(macro1.capturedId);
+        host.replaceChildren();
+        disabled.value = true;
+        await nextTick();
+        const macro2 = await triggerMacroContinuation("macro2");
+        expect(macro2.capturedCb).not.toBeNull();
+        expect(macro2.nodes[4].getAttribute("tabindex")).toBe("0");
+
+        // Stale macro1 callback runs while macro2 is pending: must NOT suppress macro2.nodes[4]
+        // and must NOT clear pendingToken or pendingTimer.
+        macro1.capturedCb!();
+        expect(macro2.nodes[4].getAttribute("tabindex")).toBe("0");
+
+        // Newer macro2 callback still owns pendingToken and suppresses macro2.nodes[4].
+        macro2.capturedCb!();
+        expect(macro2.nodes[4].getAttribute("tabindex")).toBe("-1");
+
+        // Also verify stale macro1 callback does not clobber a newer pendingTimer handle before re-enable.
+        disabled.value = false;
+        await nextTick();
+        host.replaceChildren();
+        disabled.value = true;
+        await nextTick();
+        const macro3 = await triggerMacroContinuation("macro3");
+        expect(macro3.capturedCb).not.toBeNull();
+        macro1.capturedCb!();
+        disabled.value = false;
+        await nextTick();
+        expect(clearedTimers).toContain(macro3.capturedId);
+      } finally {
+        globalThis.setTimeout = origSetTimeout;
+        globalThis.clearTimeout = origClearTimeout;
+      }
+
+      // Case 4: unmount while a continuation callback is still queued -> stale callback must be a no-op.
+      disabled.value = false;
+      await nextTick();
+      host.replaceChildren();
+      const chain4 = buildChain(host, "unmount4", 9);
+      disabled.value = true;
+      await nextTick();
+      const staleUnmountCb = chain4.getCaptured();
+      expect(staleUnmountCb).not.toBeNull();
+      expect(chain4.nodes[8].getAttribute("tabindex")).toBe("0");
+
+      wrapper.unmount();
+      isUnmounted = true;
+      expect(chain4.nodes[8].getAttribute("tabindex")).toBe("0");
+      staleUnmountCb!();
+      expect(chain4.nodes[8].getAttribute("tabindex")).toBe("0");
+    } finally {
+      globalThis.queueMicrotask = origQueueMicrotask;
+      if (!isUnmounted) wrapper.unmount();
     }
   });
 });

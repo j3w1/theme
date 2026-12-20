@@ -89,14 +89,43 @@ export default /* @__PURE__ */ defineComponent({
     const rowActions = useRowActions();
     const rootRef = ref<HTMLElement | null>(null);
     const savedTabindex = new Map<Element, string | null>();
+    const elementRetries = new Map<Element, number>();
+    const quarantinedInert = new Map<Element, boolean>();
     let observer: MutationObserver | null = null;
     let syncing = false;
     let continuationToken = 0;
     let pendingToken: number | null = null;
     let pendingTimer: ReturnType<typeof setTimeout> | null = null;
+    let settleTimer: ReturnType<typeof setTimeout> | null = null;
+    let burstActivityId = 0;
     let microtaskStreak = 0;
     let macrotaskStreak = 0;
     let unmounted = false;
+
+    const MAX_SYNC_PASSES = 8;
+    const MAX_MICROTASK_STREAK = 4;
+    const MAX_MACROTASK_STREAK = 2;
+    const MAX_ELEMENT_RETRIES = 4;
+
+    function cancelBurstReset(): void {
+      if (settleTimer !== null) {
+        clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+    }
+
+    function scheduleBurstReset(): void {
+      cancelBurstReset();
+      const activity = burstActivityId;
+      const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
+        if (settleTimer === timer) settleTimer = null;
+        if (unmounted || !props.disabled || pendingToken !== null || burstActivityId !== activity) return;
+        microtaskStreak = 0;
+        macrotaskStreak = 0;
+        elementRetries.clear();
+      }, 0);
+      settleTimer = timer;
+    }
 
     function cancelContinuation(): void {
       continuationToken += 1;
@@ -105,8 +134,11 @@ export default /* @__PURE__ */ defineComponent({
         clearTimeout(pendingTimer);
         pendingTimer = null;
       }
+      cancelBurstReset();
+      burstActivityId += 1;
       microtaskStreak = 0;
       macrotaskStreak = 0;
+      elementRetries.clear();
     }
     let hadActions = false;
 
@@ -123,30 +155,31 @@ export default /* @__PURE__ */ defineComponent({
       observer = null;
     }
 
-    function recordOwnerTabindexMutations(records: readonly MutationRecord[]): void {
-      for (const rec of records) {
-        if (rec.type === "attributes" && rec.attributeName === "tabindex" && rec.target instanceof Element) {
-          savedTabindex.set(rec.target, rec.target.getAttribute("tabindex"));
+    function recordOwnerMutation(rec: MutationRecord): void {
+      if (rec.type !== "attributes" || !(rec.target instanceof Element)) return;
+      if (rec.attributeName === "tabindex") {
+        savedTabindex.set(rec.target, rec.target.getAttribute("tabindex"));
+      } else if (rec.attributeName === "inert") {
+        if (rec.target.hasAttribute("inert")) {
+          if (quarantinedInert.has(rec.target)) {
+            quarantinedInert.set(rec.target, false);
+          }
+        } else if (quarantinedInert.has(rec.target)) {
+          quarantinedInert.delete(rec.target);
         }
       }
     }
 
-    function ensureObserving(root: HTMLElement): void {
-      if (observer || typeof MutationObserver !== "function") return;
-      observer = new MutationObserver((records) => {
-        if (syncing || !props.disabled) return;
-        recordOwnerTabindexMutations(records);
-        syncDisabledControls();
-      });
-      observer.observe(root, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["tabindex", "href", "contenteditable", "controls"],
-      });
+    function recordOwnerMutations(records: readonly MutationRecord[]): void {
+      for (const rec of records) {
+        recordOwnerMutation(rec);
+      }
     }
 
-    function drainConsumerMutations(skipSelfTarget?: Element): boolean {
+    function drainConsumerMutations(
+      skipSelfTarget?: Element,
+      skipSelfAttr: "tabindex" | "inert" = "tabindex",
+    ): boolean {
       if (!observer) return false;
       const records = observer.takeRecords();
       let skipped = false;
@@ -156,36 +189,200 @@ export default /* @__PURE__ */ defineComponent({
           skipSelfTarget &&
           !skipped &&
           rec.type === "attributes" &&
-          rec.attributeName === "tabindex" &&
+          rec.attributeName === skipSelfAttr &&
           rec.target === skipSelfTarget
         ) {
           skipped = true;
           continue;
         }
         hasConsumerMutation = true;
-        if (rec.type === "attributes" && rec.attributeName === "tabindex" && rec.target instanceof Element) {
-          savedTabindex.set(rec.target, rec.target.getAttribute("tabindex"));
-        }
+        recordOwnerMutation(rec);
       }
       return hasConsumerMutation;
     }
 
-    function syncDisabledControls(fromContinuationToken?: number): void {
+    function quarantineElement(el: Element, root: HTMLElement): boolean {
+      if (el === root || quarantinedInert.has(el)) return false;
+      if (el.hasAttribute("inert") || (el as HTMLElement).inert === true) {
+        quarantinedInert.set(el, false);
+        return false;
+      }
+      const preMut = drainConsumerMutations();
+      el.setAttribute("inert", "");
+      quarantinedInert.set(el, true);
+      const postMut = drainConsumerMutations(el, "inert");
+      return preMut || postMut;
+    }
+
+    function quarantineRemainingControls(root: HTMLElement): void {
+      const current = root.querySelectorAll<Element>(CONTROL_SELECTOR);
+      for (const el of current) {
+        if (el === root || quarantinedInert.has(el)) continue;
+        const attr = el.getAttribute("tabindex");
+        if (!savedTabindex.has(el) || attr !== "-1") {
+          savedTabindex.set(el, attr);
+        }
+        if (attr !== "-1") {
+          quarantineElement(el, root);
+        }
+      }
+    }
+
+    function blurActiveInside(root: HTMLElement): boolean {
+      const activeEl = typeof document !== "undefined" ? document.activeElement : null;
+      if (
+        activeEl instanceof Element &&
+        activeEl !== root &&
+        root.contains(activeEl) &&
+        typeof (activeEl as HTMLElement).blur === "function"
+      ) {
+        const preMut = drainConsumerMutations();
+        (activeEl as HTMLElement).blur();
+        const postMut = drainConsumerMutations();
+        return preMut || postMut;
+      }
+      return false;
+    }
+
+    function cleanupDetached(root: HTMLElement): void {
+      for (const [el, addedByRowCore] of quarantinedInert) {
+        if (!root.contains(el)) {
+          if (addedByRowCore) el.removeAttribute("inert");
+          quarantinedInert.delete(el);
+        }
+      }
+      for (const [el, prev] of savedTabindex) {
+        if (!root.contains(el)) {
+          if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
+          savedTabindex.delete(el);
+        }
+      }
+      for (const el of elementRetries.keys()) {
+        if (!root.contains(el)) {
+          elementRetries.delete(el);
+        }
+      }
+    }
+
+    function scheduleMicrotaskContinuation(): void {
+      if (pendingToken !== null || microtaskStreak >= MAX_MICROTASK_STREAK) return;
+      cancelBurstReset();
+      microtaskStreak += 1;
+      const token = ++continuationToken;
+      pendingToken = token;
+      queueMicrotask(() => {
+        if (pendingToken !== token) return;
+        pendingToken = null;
+        if (!unmounted && props.disabled && rootRef.value) {
+          syncDisabledControls(token);
+        }
+      });
+    }
+
+    function scheduleMacrotaskContinuation(): void {
+      if (pendingToken !== null || macrotaskStreak >= MAX_MACROTASK_STREAK) return;
+      cancelBurstReset();
+      macrotaskStreak += 1;
+      const token = ++continuationToken;
+      pendingToken = token;
+      const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
+        if (pendingToken !== token) return;
+        if (pendingTimer === timer) pendingTimer = null;
+        pendingToken = null;
+        if (!unmounted && props.disabled && rootRef.value) {
+          syncDisabledControls(token);
+        }
+      }, 0);
+      pendingTimer = timer;
+    }
+
+    function ensureObserving(root: HTMLElement): void {
+      if (observer || typeof MutationObserver !== "function") return;
+      observer = new MutationObserver((records) => {
+        if (syncing || !props.disabled) return;
+        burstActivityId += 1;
+        cancelBurstReset();
+        recordOwnerMutations(records);
+        if (microtaskStreak >= MAX_MICROTASK_STREAK) {
+          let hasNonQuarantinedWork = false;
+          syncing = true;
+          try {
+            cleanupDetached(root);
+            for (const rec of records) {
+              if (
+                rec.type === "attributes" &&
+                rec.attributeName === "tabindex" &&
+                rec.target instanceof Element &&
+                rec.target !== root &&
+                root.contains(rec.target) &&
+                rec.target.getAttribute("tabindex") !== "-1" &&
+                rec.target.matches(CONTROL_SELECTOR) &&
+                (elementRetries.get(rec.target) ?? 0) >= MAX_ELEMENT_RETRIES
+              ) {
+                if (quarantineElement(rec.target, root)) hasNonQuarantinedWork = true;
+              } else if (
+                !(
+                  rec.type === "attributes" &&
+                  (rec.attributeName === "inert" || rec.attributeName === "tabindex") &&
+                  rec.target instanceof Element &&
+                  quarantinedInert.has(rec.target)
+                )
+              ) {
+                hasNonQuarantinedWork = true;
+              }
+            }
+            if (blurActiveInside(root)) hasNonQuarantinedWork = true;
+          } finally {
+            syncing = false;
+          }
+          if (!hasNonQuarantinedWork) {
+            if (pendingToken === null) scheduleBurstReset();
+            return;
+          }
+          if (pendingToken !== null) return;
+          if (macrotaskStreak < MAX_MACROTASK_STREAK) {
+            // Yield to a single macrotask rather than running another synchronous/microtask scan.
+            scheduleMacrotaskContinuation();
+          } else {
+            syncing = true;
+            try {
+              quarantineRemainingControls(root);
+              blurActiveInside(root);
+            } finally {
+              syncing = false;
+            }
+            scheduleBurstReset();
+          }
+          return;
+        }
+        microtaskStreak += 1;
+        syncDisabledControls();
+      });
+      observer.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["tabindex", "href", "contenteditable", "controls", "inert"],
+      });
+    }
+
+    function syncDisabledControls(_fromContinuationToken?: number): void {
       const root = rootRef.value;
       if (!root) return;
-      if (fromContinuationToken === undefined) {
-        // Fresh trigger (mount, update, observer callback): reset retry budgets.
-        microtaskStreak = 0;
-        macrotaskStreak = 0;
-      }
+      burstActivityId += 1;
+      cancelBurstReset();
       if (observer) {
-        recordOwnerTabindexMutations(observer.takeRecords());
+        recordOwnerMutations(observer.takeRecords());
       }
       syncing = true;
       try {
         if (!props.disabled) {
           cancelContinuation();
           stopObserving();
+          for (const [el, addedByRowCore] of quarantinedInert) {
+            if (addedByRowCore) el.removeAttribute("inert");
+          }
+          quarantinedInert.clear();
           for (const [el, prev] of savedTabindex) {
             // Only restore when our "-1" suppression is still in place; if the owner wrote
             // a new value during the same render that enabled the row, preserve that value.
@@ -200,74 +397,52 @@ export default /* @__PURE__ */ defineComponent({
         // blur handlers or custom-element attributeChangedCallbacks are preserved and re-scanned.
         ensureObserving(root);
         let morePending = false;
-        for (let pass = 0; pass < 8; pass += 1) {
+        for (let pass = 0; pass < MAX_SYNC_PASSES; pass += 1) {
           let needsRescan = false;
-          const current = new Set(root.querySelectorAll<Element>(CONTROL_SELECTOR));
-          for (const [el, prev] of savedTabindex) {
-            if (!current.has(el) && !root.contains(el)) {
-              if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
-              savedTabindex.delete(el);
-            }
-          }
+          cleanupDetached(root);
+          const current: Set<Element> = new Set(root.querySelectorAll<Element>(CONTROL_SELECTOR));
           for (const el of current) {
+            if (el === root) continue;
             const attr = el.getAttribute("tabindex");
-            if (!savedTabindex.has(el)) {
-              savedTabindex.set(el, attr);
-            } else if (attr !== "-1") {
+            if (!savedTabindex.has(el) || attr !== "-1") {
               savedTabindex.set(el, attr);
             }
+            if (quarantinedInert.has(el)) continue;
             if (attr !== "-1") {
+              const retries = elementRetries.get(el) ?? 0;
+              if (retries >= MAX_ELEMENT_RETRIES) {
+                if (quarantineElement(el, root)) needsRescan = true;
+                continue;
+              }
+              elementRetries.set(el, retries + 1);
               if (drainConsumerMutations()) needsRescan = true;
               el.setAttribute("tabindex", "-1");
-              if (drainConsumerMutations(el)) needsRescan = true;
+              if (drainConsumerMutations(el, "tabindex")) needsRescan = true;
             }
           }
-          const activeEl = typeof document !== "undefined" ? document.activeElement : null;
-          if (
-            activeEl instanceof Element &&
-            activeEl !== root &&
-            root.contains(activeEl) &&
-            typeof (activeEl as HTMLElement).blur === "function"
-          ) {
-            if (drainConsumerMutations()) needsRescan = true;
-            (activeEl as HTMLElement).blur();
-            if (drainConsumerMutations()) needsRescan = true;
-          }
+          if (blurActiveInside(root)) needsRescan = true;
           if (!needsRescan) {
             morePending = false;
-            microtaskStreak = 0;
-            macrotaskStreak = 0;
             break;
           }
           morePending = true;
         }
-        if (morePending && pendingToken === null) {
-          if (microtaskStreak < 4) {
-            microtaskStreak += 1;
-            const token = ++continuationToken;
-            pendingToken = token;
-            queueMicrotask(() => {
-              if (pendingToken !== token) return;
-              pendingToken = null;
-              if (!unmounted && props.disabled && rootRef.value) {
-                syncDisabledControls(token);
-              }
-            });
-          } else if (macrotaskStreak < 2) {
-            // Yield to the browser event loop so rendering, input, re-enable, or unmount can run,
-            // and bound retries if a slotted control persistently resets tabindex.
-            macrotaskStreak += 1;
-            const token = ++continuationToken;
-            pendingToken = token;
-            pendingTimer = setTimeout(() => {
-              pendingTimer = null;
-              if (pendingToken !== token) return;
-              pendingToken = null;
-              if (!unmounted && props.disabled && rootRef.value) {
-                syncDisabledControls(token);
-              }
-            }, 0);
+        if (morePending) {
+          if (pendingToken === null) {
+            if (microtaskStreak < MAX_MICROTASK_STREAK) {
+              scheduleMicrotaskContinuation();
+            } else if (macrotaskStreak < MAX_MACROTASK_STREAK) {
+              // Yield to the browser event loop so rendering, input, re-enable, or unmount can run,
+              // and bound retries if a slotted control persistently resets tabindex.
+              scheduleMacrotaskContinuation();
+            } else {
+              quarantineRemainingControls(root);
+              blurActiveInside(root);
+              scheduleBurstReset();
+            }
           }
+        } else if (pendingToken === null) {
+          scheduleBurstReset();
         }
       } finally {
         syncing = false;
@@ -297,9 +472,18 @@ export default /* @__PURE__ */ defineComponent({
     onBeforeUnmount(() => {
       unmounted = true;
       cancelContinuation();
+      if (observer) {
+        recordOwnerMutations(observer.takeRecords());
+      }
       stopObserving();
       syncing = true;
-      for (const [el, prev] of savedTabindex) restoreTabindex(el, prev);
+      for (const [el, addedByRowCore] of quarantinedInert) {
+        if (addedByRowCore) el.removeAttribute("inert");
+      }
+      quarantinedInert.clear();
+      for (const [el, prev] of savedTabindex) {
+        if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
+      }
       savedTabindex.clear();
       syncing = false;
     });
