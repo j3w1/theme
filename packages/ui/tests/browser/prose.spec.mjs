@@ -66,7 +66,7 @@ test("J3Prose keeps the v1.38 text fractions in compact prose and fenced code (D
   note: "Chromium CSS Typed OM preserves fractions that getComputedStyle rounds to 12, 18 and 20 px. Compare the compact root, code and language bar with v1.38 at its default 13 px root.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  for (const [selector, leading] of [["#compact", 1.384615], ["#sample .j3-code", 1.538462], ["#sample .j3-code-bar", 1.384615]]) {
+  for (const [selector, leading] of [["#compact", 1.384615], ["#sample > .j3-code", 1.538462], ["#sample > .j3-code > .j3-code-bar", 1.384615]]) {
     const metrics = await root.locator(selector).evaluate(el =>
       ["font-size", "line-height"].map(name => el.computedStyleMap().get(name).value));
     expect.soft(metrics, selector).toEqual([Math.fround(0.923077 * 13), Math.fround(leading * 13)]);
@@ -361,8 +361,11 @@ test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hov
   await expect(out).toHaveCSS("color", link);
   const inkEnd = await external.locator(".j3-prose-ink").evaluate(el => [...el.getClientRects()].at(-1).right);
   expect((await box(out)).x - inkEnd).toBeCloseTo(3.25, 1);
-  // Pressed: 0.8 opacity while the pointer is down.
-  const at = await box(internal);
+  // Pressed: 0.8 opacity while the pointer is down (use the first client rect so wrapped links on 412 px hit the ink).
+  const at = await internal.evaluate(el => {
+    const r = el.getClientRects()[0] ?? el.getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, height: r.height };
+  });
   await page.mouse.move(at.x + 4, at.y + at.height / 2);
   await page.mouse.down();
   await expect(internal).toHaveCSS("opacity", "0.8");
@@ -410,7 +413,7 @@ test("J3Prose code blocks, tables and callouts: the v1.38 frames, lines and tint
 }), async ({ page }) => {
   const root = await fixture(page);
   const sample = root.locator("#sample");
-  const code = sample.locator(".j3-code");
+  const code = sample.locator(":scope > .j3-code");
   await expect(code).toHaveAttribute("data-j3-cmp", "J3Code");
   await expect(code).toHaveAttribute("data-lang", "shell");
   for (const [property, value] of [["background-color", await colour(root, "--color-v5-code-surface")], ["border-top-width", "1px"],
@@ -534,7 +537,9 @@ test.describe("J3Prose phone table", () => {
     const first = table.locator("th").first();
     await expect(first).toHaveCSS("white-space", "normal");
     await expect(first).toHaveCSS("overflow-wrap", "break-word");
-    expect((await box(first)).width).toBe(193.25);
+    expect((await box(table)).width).toBe(362);
+    // System monospace metrics vary by ~0.3 px between local hosts and the Playwright container (193.25 vs 192.92 px).
+    expect((await box(first)).width).toBeCloseTo(193.1, 0);
   });
   test("J3Prose paragraph and list links drop padding and shift the underline on touch", verification({
     component: "j3prose", category: "reflow",

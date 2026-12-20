@@ -20,7 +20,7 @@ interface J3ProseSlots {
   default?(): unknown;
 }
 
-export const PROSE_ELEMENTS: readonly J3ProseElement[] = Object.freeze(["article", "section", "div", "aside", "main"]);
+export const PROSE_ELEMENTS: readonly J3ProseElement[] = /*#__PURE__*/ Object.freeze(["article", "section", "div", "aside", "main"]);
 
 export const proseDefaults = {
   compact: false,
