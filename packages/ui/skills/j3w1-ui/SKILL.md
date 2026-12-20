@@ -24,6 +24,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3fieldset brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fieldset.md)
 - [j3textfield brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3textfield.md)
 - [j3textarea brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3textarea.md)
+- [j3numberfield brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3numberfield.md)
+- [j3searchfield brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3searchfield.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)

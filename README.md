@@ -275,7 +275,6 @@ the sources.
 | `loading-indicator` | feedback | R1 | yes | yes | — |
 | `menu` | navigation | R1 | yes | yes | yes |
 | `multiselect` | forms-advanced | R2 | yes | yes | — |
-| `number-field` | forms-basic | R1 | yes | yes | — |
 | `pagination` | navigation | R1 | yes | yes | — |
 | `popover` | feedback | R2 | yes | yes | — |
 | `progress` | feedback | R1 | yes | yes | — |

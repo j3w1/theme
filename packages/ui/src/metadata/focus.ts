@@ -61,6 +61,15 @@ export const focusRings = {
   J3Textarea: [
     { part: "The textarea", selector: ".j3-textarea-input", ring: { frame: ".j3-textarea-box" } },
   ],
+  // Measured on v1.38 like the entries above: the stepper and the search box turn their frame v5 active on any focus
+  // inside them (.stepper:focus-within, .input-box:focus-within); the search clear × (.input-box > .btn.icon-only) is -1 px.
+  J3NumberField: [
+    { part: "The input (the − and + buttons sit outside the tab order)", selector: ".j3-number-field-input", ring: { frame: ".j3-number-field-box" } },
+  ],
+  J3SearchField: [
+    { part: "The input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while there is a query to clear", selector: ".j3-search-field .j3-text-field-clear", ring: { offset: -1 } },
+  ],
   // C2 components (C2 coordinator).
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

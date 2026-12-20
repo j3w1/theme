@@ -1,0 +1,96 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3NumberField
+
+Theme 4.0.0 · Forms > Text entry
+
+[Documentation](https://j3w1.github.io/theme/components/j3numberfield/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Field, J3NumberField } from "@j3w1/ui";
+
+const workers = ref(5);
+const retries = ref(10);
+const valid = ref(true);
+</script>
+
+<template>
+  <!-- Alone, the number field draws its own label; the − fades at min and the + at max. -->
+  <J3NumberField v-model="workers" label="Workers" :min="0" :max="10" />
+  <!-- Inside a J3Field the field's label and help name and describe the input; a bad draft shows the range message. -->
+  <J3Field label="Retries" hint="Steps of 5; Shift steps by 50." required>
+    <J3NumberField v-model="retries" :min="0" :max="100" :step="5" @validity="(ok: boolean) => (valid = ok)" />
+  </J3Field>
+</template>
+```
+
+## Keyboard
+
+Tab reaches the input; the − and + buttons sit outside the tab order, and a disabled field is skipped. Up and Down Arrow move one step, with Shift ten; Page Up and Page Down move ten steps; Home goes to min and End to the highest step within max. Each key clamps to the bounds and emits update:modelValue. Typing edits a local draft, grouped with commas as it is typed; only a whole number in range on a step is emitted. Enter or leaving the field checks the draft: a bad one keeps its text and shows the range message. Read-only takes focus and blocks the keys and the buttons. The wheel never changes the value (v1.38).
+
+## Accessibility
+
+The input is a text input with inputmode numeric and role spinbutton, with aria-valuemin, aria-valuemax and aria-valuenow, and aria-valuetext set to the draft while it is not a valid value. Inside a J3Field the field's label names it through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach it; the number field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. The buttons are named Decrease and Increase with the label (inside a J3Field the field's label, through aria-labelledby), and are disabled at their limit and while the field is read-only or disabled. A draft out of range or off a step shows "Enter min to max" (with "in steps of" when step is above 1) under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby, with aria-invalid; error shows its own message the same way. validity reports whether the draft is valid whenever that changes. Holding a button repeats after 400 ms every 80 ms. The look is v1.38's final computed cascade measured in Chromium (field.look, field.number): a grid as wide as its parts with 4 px between the label and the box, the label in v5 muted at 12 / 18 px; one 24 px row, a 1 px v5 edge frame on the v5 canvas holding a 24 x 22 px − cell, the value and a 24 x 22 px + cell with no divider; the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus 8 px either side; the 18 px glyphs in v5 text, the v5 hover fill under the pointer and the v5 select fill while pressed. At a limit a button fades to v5.state.disabled-opacity with its glyph at 80 %. Hover and any focus inside the box, keyboard or pointer, turn the frame v5 active and draw no outline; a mouse press on a button focuses it without a ring. Invalid keeps the frame v5 active. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. Prefix and suffix sit outside the numeric value, 8 px either side. Not in v1.38 and not here: decimals and the wheel. Selection follows the provider and defaults to on for content; the value stays selectable.
+
+## Focus ring
+
+- The input (the − and + buttons sit outside the tab order): no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `number` | No | — |
+| `label` | `string` | No | — |
+| `min` | `number` | Yes | — |
+| `max` | `number` | Yes | — |
+| `step` | `number` | No | `1` |
+| `readonly` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `prefix` | — |
+| `suffix` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: number` |
+| `validity` | `valid: boolean` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+| `increment` | — | `void` |
+| `decrement` | — | `void` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-disabled-border`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-muted`
+- `--color-v5-select`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-ui`
+- `--v5-type-mono`

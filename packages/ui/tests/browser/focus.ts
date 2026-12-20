@@ -6,6 +6,7 @@ import UI, {
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Textarea, J3TextField } from "../../src/index";
+import { J3NumberField, J3SearchField } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
@@ -41,5 +42,8 @@ createApp(() => [
   // A field draws no ring: its frame turns red on any focus. The bound value stays, so the clear × stays after a press.
   box("J3TextField", h(J3TextField, { label: "Tag", modelValue: "v5.0.0", "onUpdate:modelValue": () => undefined, clearable: true })),
   box("J3Textarea", h(J3Textarea, { label: "Notes", modelValue: "Plain notes." })),
+  // The number field's steppers sit outside the tab order; the search field's bound query keeps its clear × after a press.
+  box("J3NumberField", h(J3NumberField, { label: "Workers", modelValue: 5, min: 0, max: 10 })),
+  box("J3SearchField", h(J3SearchField, { label: "Search tokens", modelValue: "red", "onUpdate:modelValue": () => undefined })),
   // C2 components (C2 coordinator).
 ]).use(UI).mount(target);

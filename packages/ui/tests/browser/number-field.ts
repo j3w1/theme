@@ -1,0 +1,43 @@
+import { createApp, h, ref } from "vue";
+import UI, { J3Field, J3Fieldset, J3NumberField, J3Provider } from "../../src/index";
+
+// The J3NumberField states from the C1 inventory (row 10) with v1.38's States card specimen: "Workers", 0 to 10, at 5
+// (Default), at 0 (At min, − faded) and disabled, plus read-only, at max and a field to drive. Each sits in a 234 px
+// cell like the v1.38 state cells at 1440 px; the number field sizes itself to its parts there too.
+const cell = (child: unknown) => h("div", { class: "cell", style: "width: 234px" }, [child as never]);
+const field = (id: string, props: Record<string, unknown>) => cell(h(J3NumberField, { class: id, label: "Workers", min: 0, max: 10, modelValue: 5, ...props }));
+
+// The keyboard journey's value is live, so each step shows in the model.
+const workers = ref(5);
+const retries = ref(50);
+const validity = ref<boolean[]>([]);
+
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "number-fields";
+document.getElementById("app")?.setAttribute("hidden", "");
+createApp(() => h(J3Provider, null, () => [
+  h("div", { id: "states", style: "display: grid; gap: 24px; padding: 8px; justify-items: start" }, [
+    field("nf-default", {}),
+    field("nf-min", { modelValue: 0 }),
+    field("nf-max", { modelValue: 10 }),
+    field("nf-disabled", { disabled: true }),
+    field("nf-readonly", { readonly: true }),
+    field("nf-error", { error: "Too many for this plan." }),
+  ]),
+  h("div", { id: "journey", style: "width: 260px; display: grid; gap: 12px; padding: 8px" }, [
+    h("button", { id: "before", type: "button" }, "Before"),
+    h(J3NumberField, {
+      class: "j-workers", label: "Workers", min: 0, max: 10, modelValue: workers.value, "onUpdate:modelValue": (value: number) => { workers.value = value; },
+      onValidity: (valid: boolean) => { validity.value = [...validity.value, valid]; },
+    }),
+    h("output", { id: "workers-value" }, String(workers.value)),
+    h("output", { id: "validity" }, validity.value.join("|")),
+    h(J3NumberField, { class: "j-disabled", label: "Locked", min: 0, max: 10, modelValue: 5, disabled: true }),
+    h(J3Field, { label: "Retries", hint: "Steps of 5.", required: true }, () => h(J3NumberField, {
+      class: "j-retries", min: 0, max: 100, step: 5, modelValue: retries.value, "onUpdate:modelValue": (value: number) => { retries.value = value; },
+    })),
+    h("output", { id: "retries-value" }, String(retries.value)),
+    h(J3Fieldset, { legend: "Archived", disabled: true }, () => h(J3Field, { label: "Old" }, () => h(J3NumberField, { class: "j-archived", min: 0, max: 10, modelValue: 1 }))),
+    h("button", { id: "after", type: "button" }, "After"),
+  ]),
+])).use(UI).mount(target);

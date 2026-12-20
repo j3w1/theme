@@ -1,0 +1,260 @@
+import { mount } from "@vue/test-utils";
+import { renderToString } from "@vue/server-renderer";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { afterEach, expect, it, vi } from "vitest";
+import UI, { J3Field, J3Fieldset, J3NumberField } from "../src/index";
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
+
+const field = (props: Record<string, unknown> = {}) => mount(J3NumberField, {
+  props: { label: "Workers", min: 0, max: 10, modelValue: 5, ...props }, attachTo: document.body,
+});
+const key = (wrapper: ReturnType<typeof field>, name: string, options: Record<string, unknown> = {}) =>
+  wrapper.get("input").trigger("keydown", { key: name, ...options });
+const emitted = (wrapper: ReturnType<typeof field>) => (wrapper.emitted("update:modelValue") ?? []).map(([value]) => value);
+
+it("J3NumberField: v-model reads a number, follows a bound value and keeps its own value without a binding", async () => {
+  const value = ref(5);
+  const Host = defineComponent(() => () => h(J3NumberField, { label: "Workers", min: 0, max: 10, modelValue: value.value, "onUpdate:modelValue": (next: number) => { value.value = next; } }));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const input = wrapper.get("input");
+  expect(input.element.value).toBe("5");
+  await input.trigger("keydown", { key: "ArrowUp" });
+  expect(value.value).toBe(6);
+  expect(input.element.value).toBe("6");
+  await input.setValue("8");
+  expect(value.value).toBe(8);
+  value.value = 2;
+  await nextTick();
+  expect(input.element.value).toBe("2");
+
+  const alone = mount(J3NumberField, { props: { label: "Workers", min: 3, max: 10 }, attachTo: document.body });
+  expect(alone.get("input").element.value).toBe("3");
+  await alone.get("input").trigger("keydown", { key: "ArrowUp" });
+  expect(alone.emitted("update:modelValue")).toEqual([[4]]);
+  expect(alone.get("input").element.value).toBe("4");
+});
+
+it("J3NumberField: arrow keys step, Shift and Page keys step ten, Home and End go to the limits, and every key clamps (v1.38)", async () => {
+  const wrapper = field({ min: 0, max: 10, step: 3, modelValue: 3 });
+  for (const [name, options] of [["ArrowUp", {}], ["ArrowDown", {}], ["End", {}], ["Home", {}], ["PageUp", {}], ["PageDown", {}], ["ArrowUp", { shiftKey: true }]] as const) {
+    await key(wrapper, name, options);
+  }
+  // 3 → 6 → 3 → 9 (the highest step within 10) → 0 → 9 (clamped) → 0 (clamped) → 9 (Shift, clamped)
+  expect(emitted(wrapper)).toEqual([6, 3, 9, 0, 9, 0, 9]);
+  await key(wrapper, "a");
+  expect(emitted(wrapper)).toHaveLength(7);
+  const keydown = new KeyboardEvent("keydown", { key: "ArrowDown", cancelable: true });
+  wrapper.get("input").element.dispatchEvent(keydown);
+  expect(keydown.defaultPrevented).toBe(true);
+});
+
+it("J3NumberField: the steppers step, are named, sit outside the tab order and turn disabled at their limit", async () => {
+  const wrapper = field({ modelValue: 9 });
+  const [decrease, increase] = wrapper.findAll("button");
+  expect(decrease.attributes()).toMatchObject({ type: "button", tabindex: "-1", "aria-label": "Decrease Workers" });
+  expect(increase.attributes()).toMatchObject({ type: "button", tabindex: "-1", "aria-label": "Increase Workers" });
+  expect(decrease.find("svg path").attributes("d")).toBe("M4 12h16");
+  expect(increase.find("svg path").attributes("d")).toBe("M4 12h16 M12 4v16");
+  await increase.trigger("click");
+  expect(emitted(wrapper)).toEqual([10]);
+  expect(increase.attributes("disabled")).toBeDefined();
+  expect(decrease.attributes("disabled")).toBeUndefined();
+  await wrapper.setProps({ modelValue: 0 });
+  expect(decrease.attributes("disabled")).toBeDefined();
+  expect(increase.attributes("disabled")).toBeUndefined();
+  await increase.trigger("click", { shiftKey: true });
+  expect(emitted(wrapper)).toEqual([10, 10]);
+  expect(wrapper.get("input").element.value).toBe("10");
+  const order = [...wrapper.get(".j3-number-field-box").element.children].map(el => el.className.split(" ")[0]);
+  expect(order).toEqual(["j3-number-field-step", "j3-number-field-input", "j3-number-field-step"]);
+});
+
+it("J3NumberField: holding a stepper repeats after 400 ms every 80 ms and stops at the limit (field.number)", async () => {
+  vi.useFakeTimers();
+  const wrapper = field({ modelValue: 5 });
+  const increase = wrapper.findAll("button")[1];
+  await increase.trigger("pointerdown", { button: 0, pointerId: 1 });
+  vi.advanceTimersByTime(399);
+  expect(emitted(wrapper)).toEqual([]);
+  vi.advanceTimersByTime(1);
+  expect(emitted(wrapper)).toEqual([6]);
+  vi.advanceTimersByTime(80 * 10);
+  expect(emitted(wrapper)).toEqual([6, 7, 8, 9, 10]);
+  await increase.trigger("pointerup");
+  // A press that repeated adds no extra click step.
+  await increase.trigger("click");
+  expect(emitted(wrapper)).toEqual([6, 7, 8, 9, 10]);
+});
+
+it("J3NumberField: a draft out of range keeps its text, emits nothing and shows the range message on blur and Enter", async () => {
+  const wrapper = field({ min: 0, max: 100, step: 5, modelValue: 50 });
+  const input = wrapper.get("input");
+  await input.setValue("99");
+  expect(emitted(wrapper)).toEqual([]);
+  expect(wrapper.emitted("validity")).toEqual([[false]]);
+  expect(input.attributes("aria-valuetext")).toBe("99");
+  expect(input.attributes("aria-valuenow")).toBe("50");
+  expect(wrapper.find("[role='alert']").exists()).toBe(false);
+  await input.trigger("keydown", { key: "Enter" });
+  const id = input.attributes("id")!;
+  const error = wrapper.get(".j3-number-field-error");
+  expect(error.attributes()).toMatchObject({ id: `${id}-error`, role: "alert" });
+  expect(error.text()).toBe("× Enter 0 to 100 in steps of 5.");
+  expect(input.element.value).toBe("99");
+  expect(input.attributes("aria-invalid")).toBe("true");
+  expect(input.attributes("aria-describedby")).toBe(`${id}-error`);
+  expect(wrapper.get(".j3-number-field-box").classes()).toContain("j3-number-field-box--invalid");
+  await input.setValue("55");
+  expect(emitted(wrapper)).toEqual([55]);
+  expect(wrapper.emitted("validity")).toEqual([[false], [true]]);
+  expect(wrapper.find("[role='alert']").exists()).toBe(false);
+  await input.setValue("abc");
+  await input.trigger("blur");
+  expect(wrapper.get(".j3-number-field-error").text()).toBe("× Enter 0 to 100 in steps of 5.");
+  // A key step from a bad draft starts from the value and clears the message.
+  await input.trigger("keydown", { key: "ArrowUp" });
+  expect(emitted(wrapper)).toEqual([55, 60]);
+  expect(input.element.value).toBe("60");
+  expect(wrapper.find("[role='alert']").exists()).toBe(false);
+});
+
+it("J3NumberField: groups thousands with commas and draws negatives with a minus sign, as v1.38's numberText", async () => {
+  const wrapper = field({ min: -5000, max: 50000, modelValue: 12345 });
+  const input = wrapper.get("input");
+  expect(input.element.value).toBe("12,345");
+  expect(input.attributes("style")).toContain("width: calc(6ch + 16px)");
+  await input.setValue("1234");
+  expect(input.element.value).toBe("1,234");
+  expect(emitted(wrapper)).toEqual([1234]);
+  await wrapper.setProps({ modelValue: -5 });
+  expect(input.element.value).toBe("−5");
+  await input.setValue("−42");
+  expect(emitted(wrapper).at(-1)).toBe(-42);
+});
+
+it("J3NumberField read-only stays focusable but blocks keys and both steppers; disabled is skipped", async () => {
+  const readonly = field({ readonly: true });
+  const input = readonly.get("input");
+  expect(input.attributes("readonly")).toBeDefined();
+  expect(readonly.findAll("button").every(button => button.attributes("disabled") !== undefined)).toBe(true);
+  await key(readonly, "ArrowUp");
+  expect(emitted(readonly)).toEqual([]);
+  input.element.focus();
+  expect(document.activeElement).toBe(input.element);
+  const disabled = field({ disabled: true });
+  expect(disabled.get("input").element.disabled).toBe(true);
+  expect(disabled.get(".j3-number-field-box").classes()).toContain("j3-number-field-box--disabled");
+  expect(disabled.findAll("button").every(button => button.attributes("disabled") !== undefined)).toBe(true);
+  (disabled.vm as unknown as { increment(): void }).increment();
+  expect(emitted(disabled)).toEqual([]);
+});
+
+it("J3NumberField alone: role spinbutton with its range, its label, its error, and other attributes on the input", () => {
+  const wrapper = mount(J3NumberField, {
+    props: { label: "Workers", min: 1, max: 20, modelValue: 10, error: "Too many for this plan.", required: true },
+    attrs: { class: "narrow", style: "margin: 4px", name: "workers", "aria-describedby": "extra" },
+  });
+  const input = wrapper.get("input");
+  const id = input.attributes("id")!;
+  expect(wrapper.get("label").attributes("for")).toBe(id);
+  expect(input.attributes()).toMatchObject({
+    type: "text", inputmode: "numeric", enterkeyhint: "done", role: "spinbutton", "aria-valuemin": "1", "aria-valuemax": "20",
+    "aria-valuenow": "10", name: "workers", "aria-invalid": "true",
+  });
+  expect(input.attributes("aria-valuetext")).toBeUndefined();
+  expect(input.attributes("required")).toBeDefined();
+  expect(input.attributes("aria-describedby")).toBe(`${id}-error extra`);
+  expect(wrapper.get(".j3-number-field-error").text()).toBe("× Too many for this plan.");
+  expect(wrapper.get(".j3-number-field").classes()).toContain("narrow");
+  expect(wrapper.get(".j3-number-field").attributes("name")).toBeUndefined();
+  expect(wrapper.get(".j3-number-field").attributes("data-j3-cmp")).toBe("J3NumberField");
+});
+
+it("J3NumberField exposes focus, increment and decrement; increment and decrement clamp", async () => {
+  const wrapper = field({ modelValue: 10 });
+  const vm = wrapper.vm as unknown as { focus(): void; increment(): void; decrement(): void };
+  vm.focus();
+  expect(document.activeElement).toBe(wrapper.get("input").element);
+  // At max, increment clamps to the same value, which v-model does not emit again (as v1.38's defineModel).
+  vm.increment();
+  expect(emitted(wrapper)).toEqual([]);
+  vm.decrement();
+  expect(emitted(wrapper)).toEqual([9]);
+});
+
+it("J3NumberField inside a J3Field and a disabled J3Fieldset takes the field's wiring; its steppers are named by the field's label", async () => {
+  const error = ref("Pick fewer.");
+  const wrapper = mount(defineComponent(() => () => h(J3Field, { label: "Workers", hint: "Per shard.", error: error.value, required: true }, () =>
+    h(J3NumberField, { min: 0, max: 10, modelValue: 5, label: "Ignored" }))), { attachTo: document.body });
+  const input = wrapper.get("input");
+  const id = input.attributes("id")!;
+  const label = wrapper.get(".j3-field-head label");
+  expect(label.attributes("for")).toBe(id);
+  expect(wrapper.findAll("label")).toHaveLength(1);
+  expect(input.attributes("aria-describedby")).toBe(`${id}-message`);
+  expect(input.attributes("aria-invalid")).toBe("true");
+  expect(input.attributes("required")).toBeDefined();
+  const [decrease] = wrapper.findAll("button");
+  expect(decrease.attributes("aria-label")).toBe("Decrease");
+  expect(decrease.attributes("aria-labelledby")).toBe(`${decrease.attributes("id")} ${label.attributes("id")}`);
+  error.value = "";
+  await nextTick();
+  expect(input.attributes("aria-invalid")).toBeUndefined();
+
+  const locked = mount(defineComponent(() => () => h(J3Fieldset, { legend: "Archived", disabled: true }, () =>
+    h(J3Field, { label: "Workers" }, () => h(J3NumberField, { min: 0, max: 10, modelValue: 5 })))));
+  expect(locked.get("input").element.disabled).toBe(true);
+  expect(locked.get(".j3-number-field-box").classes()).toContain("j3-number-field-box--disabled");
+});
+
+it("J3NumberField alone with no label, aria-label or aria-labelledby warns in development", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const named = () => warn.mock.calls.map(args => String(args[0])).filter(message => message.includes("accessible name"));
+  mount(J3NumberField, { props: { min: 0, max: 10 } });
+  expect(named()).toHaveLength(1);
+  mount(J3NumberField, { props: { min: 0, max: 10, label: "Workers" } });
+  mount(J3Field, { props: { label: "Workers" }, slots: { default: () => h(J3NumberField, { min: 0, max: 10 }) } });
+  expect(named()).toHaveLength(1);
+});
+
+it("J3NumberField renders the same ids on the server and hydrates without mismatch warnings", async () => {
+  const tree = () => h("div", [
+    h(J3NumberField, { label: "Workers", min: 0, max: 10, modelValue: 0 }),
+    h(J3Field, { label: "Retries", hint: "Steps of 5." }, () => h(J3NumberField, { min: 0, max: 100, step: 5, modelValue: 1000 })),
+  ]);
+  vi.stubGlobal("window", undefined);
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  expect(await renderToString(createSSRApp(tree).use(UI))).toBe(html);
+  vi.unstubAllGlobals();
+  const ids = Array.from(html.matchAll(/<input[^>]* id="([^"]+)"/g), match => match[1]);
+  expect(ids).toHaveLength(2);
+  for (const id of ids) expect(html).toContain(`for="${id}"`);
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await nextTick();
+  expect(warn.mock.calls.map(args => String(args[0])).filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
+  expect([...host.querySelectorAll("input")].map(input => [input.id, input.value])).toEqual([[ids[0], "0"], [ids[1], "1,000"]]);
+  app.unmount();
+  host.remove();
+});
+
+it("writes every J3NumberField and J3SearchField text size and line height in rem (D-056, A16)", () => {
+  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+  const rules = [...css.matchAll(/\n  ([^{\n]*\.j3-(?:number|search)-field[^{]*)\{([^}]*)\}/g)].map(match => match[2]);
+  expect(rules.length).toBeGreaterThan(10);
+  const text = rules.flatMap(body => body.match(/(?:^|[\s;])(?:font|font-size|line-height):[^;]+;/g) ?? []);
+  expect(text.length).toBeGreaterThanOrEqual(6);
+  for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
+});
