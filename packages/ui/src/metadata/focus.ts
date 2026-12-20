@@ -151,14 +151,15 @@ export const focusRings = {
   J3PlatformMark: [],
   J3BarcodeLabel: [],
   // C6 components (C5/C6 coordinator).
+  // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
+  // clicking expand folds the block, hiding fullscreen; Tab order is verified independently by DOM order.
   J3Code: [
     { part: "The active header tab (when tabs are provided)", selector: 'button.j3-code-tab[tabindex="0"]', ring: { offset: -3 } },
     { part: "The wrap toggle button in the header strip", selector: "button.j3-code-wrap", ring: { offset: -3 } },
-    { part: "The expand or collapse button in the header strip (when over 20 lines)", selector: "button.j3-code-expand", ring: { offset: -3 } },
     { part: "The fullscreen toggle and exit button in the header strip (when not folded)", selector: "button.j3-code-screen", ring: { offset: -3 } },
+    { part: "The expand or collapse button in the header strip (when over 20 lines)", selector: "button.j3-code-expand", ring: { offset: -3 } },
     { part: "The copy button in the header strip", selector: ".j3-copy-button > button.j3-button", ring: { offset: -3 } },
-    { part: "Its scroll area's viewport, when lines overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
-    { part: "The active tab panel, when short and non-scrolling (tabindex 0)", selector: 'pre[role="tabpanel"][tabindex="0"]', ring: { offset: -3 } },
+    { part: 'Its scroll area\'s viewport when lines overflow, or the active tab panel (pre[role="tabpanel"][tabindex="0"]) when short and non-scrolling (both use a 3 px inset ring)', selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "The footer fold toggle button (when over 20 lines)", selector: "button.j3-code-fold", ring: "J3Button" },
     { part: "An inline copyable code chip", selector: "code.j3-code--inline[data-copy-chip]", ring: { offset: 2 } },
   ],

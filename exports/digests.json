@@ -129,7 +129,7 @@
     "exports/contrast.json": "sha256-H//3mL+RKxyNbwzUVLwV92/eCciudlvndtlzw8M1kws=",
     "exports/contrast.md": "sha256-IZBCPDsDMk6XsTA8/ULfDum2/GYHDnMd3tyHZTmlTpA=",
     "exports/coverage.json": "sha256-FlBXxTfKXEKxD034SLmbdOS6Q3FDec81fL7qmlzH38s=",
-    "exports/llms-full.txt": "sha256-SZ0LyaojOs7x8+dSE3fLpvbwCuyXHzG62W8WOgeSIvc=",
+    "exports/llms-full.txt": "sha256-PWwEzQxE9vZCGHqVjK7y6xu8uA+yVb5b5PVQpuF8vwc=",
     "exports/llms.txt": "sha256-7tuAgWL9tjlZrFvD6vYkrMopBCdOGbOUsHm7rwLwmVk=",
     "exports/parity/permanent-differences.md": "sha256-4fHj5kM4/J03OOvUt87rmcHzP4Pp/MuC9Xsa4gEwSYg=",
     "exports/port-capabilities.json": "sha256-9gB/UTkbLaXK3P4duzJknlljFMAs8rsTgmuvf3autqs=",
@@ -228,7 +228,7 @@
     "exports/ui/components/j3checkbox.md": "sha256-J7hHBXhLH47iRQq+fRCalNL5WDPOhgmfnv84DDHx58c=",
     "exports/ui/components/j3chip.md": "sha256-gsMX6WagzGffohn90KpyIpiqach3xZhmNDkxMlOgWb8=",
     "exports/ui/components/j3cluster.md": "sha256-IPflWK4tnAqT7Um2/7PPms5Pe31RkNGVRqWXeyFNGsQ=",
-    "exports/ui/components/j3code.md": "sha256-6iJXTPD0jBGCHeOspDxcTNh9b4Or/jadDiE+1MWLeuA=",
+    "exports/ui/components/j3code.md": "sha256-gpf2hwr2N5msZavtIDGOFke/eS+wrSCm5moay2n2bE8=",
     "exports/ui/components/j3copybutton.md": "sha256-gn/hj7opP3bZycGsRee7V7SPsO/S6ryLLMQPCHjMkmY=",
     "exports/ui/components/j3currencycoin.md": "sha256-FuQMgqEllITxvDCg3tDL/ez3nAYLGIcWNmohW+GkdnQ=",
     "exports/ui/components/j3diffview.md": "sha256-N7thmtn8Yihn4Ityt66RkYSiyPg/4UJ2YhYr/V0Sk7I=",
@@ -316,7 +316,7 @@
     "exports/ui/contracts/j3tooltip.json": "sha256-p4Gnmu7b/bFQXHtL7vRVpKMkTtfvyg2LDew2grsCYdA=",
     "exports/ui/contracts/j3virtuallist.json": "sha256-aQPn49eEgHU7gRw1UmWOD1Kq5ZohRqh94MhIRiGHJJI=",
     "exports/ui/contracts/j3waitstate.json": "sha256-HSgeMXHiSMCSEA88qAj2glNVJ6W1Cdewiq0+ptVXflk=",
-    "exports/ui/focus.md": "sha256-joab/t7FbQLP3Y3icjDop309E7OXJj5n813Ut0TQe3c=",
+    "exports/ui/focus.md": "sha256-L/62VHMBWWwyGPq3mtYehfwsC3bJwRsVPklYXY9YMIQ=",
     "exports/ui/pages.json": "sha256-J7Pd4AXcX76tQPXL7RZEPYDH3bNX6pqt0mGuIV1xmTc="
   }
 }
