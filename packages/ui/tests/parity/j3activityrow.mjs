@@ -8,11 +8,14 @@
 //   clipping to one line (scales 0.8 and 1 stay exact).
 // - A56 (2b, temporary, removal trigger j3w1/theme#357): inherited shipped C1 J3Button fixed 24 px height on slotted
 //   Retry button vs v1.38 .btn 34.5 px height at s2. C3-07 does not restyle J3Button.
-// - A56 (1, A48 #267): remaining 22 equal-value / equal-rect s0.8/s1 raster-only captures (<= 42 px) are left unpinned.
+// - A59 (b, interim, removal trigger j3w1/theme#354): 8 integer-DPR (dpr=2 s0.8) captures carry interim exact pins
+//   until #354 snaps both sides to the whole-device-pixel grid.
+// - A56 (1, A48 #267): remaining 14 fractional-DPR (1.25/1.5) equal-value/equal-rect captures (<= 9 px) stay unpinned.
 const v138Row = "#example .usage-spec[data-example=J3ActivityRow] > .j3-data-row";
 const kitRow = "#pl-activity-failed";
 const narrowWrapRuling = "Analyst A56 (permanent, WCAG 1.4.4 / A44): narrow s2 title wraps instead of clipping at 1 line";
 const retryHeightRuling = "Analyst A56 (temporary, removal trigger j3w1/theme#357): inherited C1 J3Button fixed 24 px height on slotted Retry at s2";
+const placementRuling = "Analyst A59(b) (interim, removal trigger j3w1/theme#354): v1.38 specimen lands off device-pixel grid (dy 0.09375 at DPR 2 s0.8) with bit-identical values and rects";
 
 export default {
   id: "j3activityrow",
@@ -116,6 +119,30 @@ export default {
         "w1600-dpr1.25-s2": {"v138Size":"928x106","kitSize":"928x106","v138Sha256":"516cbaa4ee26dc48af8a6eba2ba7f9301a29d51673c6d89500cbe6eca518c6c4","kitSha256":"e410b08db516bcdfcf402f9b68fb5a37098b927d01c9cd19475643f1b517c48b","changed":1583},
         "w1600-dpr1.5-s2": {"v138Size":"1113x128","kitSize":"1113x128","v138Sha256":"bc75ad54f01d209aa7e3d75a90e5cfbc0a86c61b1ab629a3181aee123c5fb14f","kitSha256":"448dc24ee9e7301a2bc806f74b7456615433fa94c0aed13eff0792fa5f2e7b32","changed":6302},
         "w1600-dpr2-s2": {"v138Size":"1484x170","kitSize":"1484x170","v138Sha256":"cd797216a47a4972e00048c451bfcad90d79ccc1df88756b4a763d1fb68af5cd","kitSha256":"3caa734d4f0b9cefeec4dc1cae43da05f5ad78e54daaf424d1b65bc21f9e1456","changed":2567},
+      },
+    },
+    {
+      ruling: placementRuling,
+      state: "rest",
+      dpr: 2,
+      scale: 0.8,
+      pixels: {
+        "w1440-dpr2-s0.8": {"v138Size":"1484x90","kitSize":"1484x90","v138Sha256":"9cff0a43f10a370ae7fea1e7ef3a7d9363e69683f9b14ae32583351afb55dafd","kitSha256":"2d024b67b4025d2c1aa80e0e12eed9d0818bc9768b8cda1186b73b41c685af67","changed":2},
+        "w1280-dpr2-s0.8": {"v138Size":"1484x90","kitSize":"1484x90","v138Sha256":"9cff0a43f10a370ae7fea1e7ef3a7d9363e69683f9b14ae32583351afb55dafd","kitSha256":"2d024b67b4025d2c1aa80e0e12eed9d0818bc9768b8cda1186b73b41c685af67","changed":2},
+        "w1024-dpr2-s0.8": {"v138Size":"1444x90","kitSize":"1444x90","v138Sha256":"81096dbb9e5f282029dcf2c160ce775f708a5061eef5ec77dc77386d3c96005c","kitSha256":"2b2cefd2fb5038a3d75eac807ff45bb38572325f06990b1cf8e3168c8cb225c1","changed":42},
+        "w1600-dpr2-s0.8": {"v138Size":"1484x90","kitSize":"1484x90","v138Sha256":"9cff0a43f10a370ae7fea1e7ef3a7d9363e69683f9b14ae32583351afb55dafd","kitSha256":"2d024b67b4025d2c1aa80e0e12eed9d0818bc9768b8cda1186b73b41c685af67","changed":2},
+      },
+    },
+    {
+      ruling: placementRuling,
+      state: "hover",
+      dpr: 2,
+      scale: 0.8,
+      pixels: {
+        "w1440-dpr2-s0.8": {"v138Size":"1484x90","kitSize":"1484x90","v138Sha256":"9cff0a43f10a370ae7fea1e7ef3a7d9363e69683f9b14ae32583351afb55dafd","kitSha256":"2d024b67b4025d2c1aa80e0e12eed9d0818bc9768b8cda1186b73b41c685af67","changed":2},
+        "w1280-dpr2-s0.8": {"v138Size":"1484x90","kitSize":"1484x90","v138Sha256":"9cff0a43f10a370ae7fea1e7ef3a7d9363e69683f9b14ae32583351afb55dafd","kitSha256":"2d024b67b4025d2c1aa80e0e12eed9d0818bc9768b8cda1186b73b41c685af67","changed":2},
+        "w1024-dpr2-s0.8": {"v138Size":"1444x90","kitSize":"1444x90","v138Sha256":"81096dbb9e5f282029dcf2c160ce775f708a5061eef5ec77dc77386d3c96005c","kitSha256":"2b2cefd2fb5038a3d75eac807ff45bb38572325f06990b1cf8e3168c8cb225c1","changed":42},
+        "w1600-dpr2-s0.8": {"v138Size":"1484x90","kitSize":"1484x90","v138Sha256":"9cff0a43f10a370ae7fea1e7ef3a7d9363e69683f9b14ae32583351afb55dafd","kitSha256":"2d024b67b4025d2c1aa80e0e12eed9d0818bc9768b8cda1186b73b41c685af67","changed":2},
       },
     },
   ],
