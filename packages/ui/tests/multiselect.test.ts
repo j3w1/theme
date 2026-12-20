@@ -125,7 +125,7 @@ it("uses the compact chip height as a minimum so scaled lines can grow", () => {
 it("keeps v1.38's chip line box, capped at the 16 px content box, and grows it with the font (A81)", () => {
   // jsdom cannot compute max(), so read the chip rule itself.
   const chip = readUiStyles().match(/\.j3-multiselect \.j3-multiselect-chips > \.j3-chip \{[^}]*\}/)?.[0] ?? "";
-  expect(chip).toMatch(/line-height:\s*max\(1em,\s*min\(0\.9999998125rem,\s*16px\)\);/);
+  expect(chip).toMatch(/line-height:\s*max\(1\.2em,\s*min\(0\.9999998125rem,\s*16px\)\);/);
   expect(chip).toMatch(/min-height:\s*18px;/);
 });
 
@@ -214,7 +214,7 @@ it("uses scalable text for the multi trigger, chips and list", () => {
 // chip's own approved value on the chip's own rule. Font sizes are em, rem or %; the font shorthand is
 // only inherit. Properties and units are case-insensitive, !important is ignored, nested rules count.
 const chipRule = ".j3-multiselect .j3-multiselect-chips > .j3-chip";
-const chipLineHeight = "max(1em, min(0.9999998125rem, 16px))";
+const chipLineHeight = "max(1.2em, min(0.9999998125rem, 16px))";
 const number = String.raw`[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?`;
 const lineHeight = new RegExp(`^${number}(?:em|rem)?$`, "i");
 const fontSize = new RegExp(`^${number}(?:em|rem|%)$`, "i");
