@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { computed, onUpdated, ref, useId, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   disclosureDefaults,
@@ -22,6 +22,8 @@ defineSlots<J3DisclosureSlots>();
 
 const selectable = useSelectable("content", () => props.selectable);
 const bodyId = useId();
+const triggerEl = ref<HTMLButtonElement>();
+const bodyEl = ref<HTMLElement>();
 const isOpen = ref(Boolean(props.open));
 
 watch(
@@ -30,6 +32,34 @@ watch(
     isOpen.value = Boolean(value);
   },
 );
+
+let pendingRestoreBody: HTMLElement | undefined;
+
+watch(isOpen, (next, prev) => {
+  if (!prev || next) {
+    pendingRestoreBody = undefined;
+    return;
+  }
+  const body = bodyEl.value;
+  const doc = body?.ownerDocument ?? triggerEl.value?.ownerDocument;
+  const active = doc?.activeElement ?? null;
+  pendingRestoreBody = body && active && body.contains(active) ? body : undefined;
+});
+
+onUpdated(() => {
+  if (!pendingRestoreBody) return;
+  const body = pendingRestoreBody;
+  pendingRestoreBody = undefined;
+  if (isOpen.value) return;
+  const trigger = triggerEl.value;
+  if (!trigger || trigger.disabled) return;
+  const { activeElement, body: docBody } = trigger.ownerDocument;
+  const detached = activeElement instanceof Node && !activeElement.isConnected;
+  const lost = !activeElement || activeElement === docBody || detached || body.contains(activeElement);
+  if (!lost) return;
+  if (activeElement === docBody && docBody?.hasAttribute("tabindex") && docBody.matches(":focus")) return;
+  trigger.focus();
+});
 
 const items = computed(() => props.summaryItems ?? []);
 const isSummary = computed(() => props.variant === "summary" || items.value.length > 0);
@@ -58,6 +88,7 @@ function toggle(): void {
     :data-j3-selectable="String(selectable)"
   >
     <button
+      ref="triggerEl"
       type="button"
       :class="['j3-disclosure-trigger', { 'j3-disclosure-trigger--summary': isSummary }]"
       :aria-expanded="isOpen ? 'true' : 'false'"
@@ -77,6 +108,7 @@ function toggle(): void {
     <div
       v-if="isOpen"
       :id="bodyId"
+      ref="bodyEl"
       :class="['j3-disclosure-body', { 'j3-disclosure-body--summary': isSummary }]"
     >
       <slot>

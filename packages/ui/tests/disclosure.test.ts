@@ -1,7 +1,7 @@
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, ref } from "vue";
+import { createSSRApp, h, nextTick, ref } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Disclosure, J3Provider } from "../src/index";
 
@@ -178,6 +178,85 @@ it("renders live SSR markup in closed, open, and summary states", async () => {
   );
   expect(summaryHtml).toContain("Included: a, b, c and 1 more");
   expect(summaryHtml).toContain("j3-disclosure-list");
+});
+
+it("restores focus to the enabled trigger when a button inside the body closes the disclosure, without stealing external focus", async () => {
+  const open = ref(true);
+  const disabled = ref(false);
+  let moveOutside = false;
+  let outsideBtn: HTMLButtonElement | null = null;
+
+  const wrapper = mount(() =>
+    h("div", [
+      h(
+        J3Disclosure,
+        {
+          label: "Details",
+          open: open.value,
+          disabled: disabled.value,
+          "onUpdate:open": (next: boolean) => { open.value = next; },
+        },
+        {
+          default: () =>
+            h(
+              "button",
+              {
+                type: "button",
+                class: "close-inside",
+                onClick: () => {
+                  open.value = false;
+                  if (moveOutside) outsideBtn?.focus();
+                },
+              },
+              "Close",
+            ),
+        },
+      ),
+      h("button", {
+        type: "button",
+        class: "outside-target",
+        ref: el => { outsideBtn = el as HTMLButtonElement | null; },
+      }, "Outside"),
+    ]),
+    { attachTo: document.body },
+  );
+
+  const trigger = wrapper.find("button.j3-disclosure-trigger").element as HTMLButtonElement;
+  const closeInside = wrapper.find("button.close-inside");
+  (closeInside.element as HTMLButtonElement).focus();
+  expect(document.activeElement).toBe(closeInside.element);
+
+  // Activating Close inside the body unmounts it and restores focus to the trigger
+  await closeInside.trigger("click");
+  await nextTick();
+  expect(open.value).toBe(false);
+  expect(wrapper.find(".j3-disclosure-body").exists()).toBe(false);
+  expect(document.activeElement).toBe(trigger);
+
+  // Reopen, focus Close inside, and move focus explicitly outside when closing: external focus is preserved
+  open.value = true;
+  await nextTick();
+  moveOutside = true;
+  const closeInside2 = wrapper.find("button.close-inside");
+  (closeInside2.element as HTMLButtonElement).focus();
+  await closeInside2.trigger("click");
+  await nextTick();
+  expect(open.value).toBe(false);
+  expect(document.activeElement).toBe(outsideBtn);
+
+  // Reopen, disable trigger, focus Close inside, then close: disabled trigger is not focused
+  moveOutside = false;
+  open.value = true;
+  disabled.value = true;
+  await nextTick();
+  const closeInside3 = wrapper.find("button.close-inside");
+  (closeInside3.element as HTMLButtonElement).focus();
+  await closeInside3.trigger("click");
+  await nextTick();
+  expect(open.value).toBe(false);
+  expect(document.activeElement).not.toBe(trigger);
+
+  wrapper.unmount();
 });
 
 it("ships layered, prefixed, zero-literal disclosure CSS with forced-colors and reduced-motion rules", () => {

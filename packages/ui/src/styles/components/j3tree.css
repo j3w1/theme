@@ -28,14 +28,16 @@
     min-height: 26px;
     min-width: 0;
     margin: 0;
-    padding: 0 var(--v5-size-space-12) 0 var(--v5-size-space-8);
+    padding-block: 0;
+    padding-inline-start: var(--v5-size-space-8);
+    padding-inline-end: var(--v5-size-space-12);
     border: 0;
     border-radius: var(--radius-none);
     background-color: transparent;
     color: var(--color-v5-text);
     font: 400 var(--v5-type-font-ui) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
     letter-spacing: normal;
-    text-align: left;
+    text-align: start;
     white-space: normal;
     overflow-wrap: anywhere;
     box-shadow: none;
@@ -142,6 +144,11 @@
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
+    }
+
+    /* The inset ring sits on the Highlight fill, so switch it to HighlightText to stay visible. */
+    .j3-tree .j3-tree-option[aria-selected="true"]:focus-visible {
+      outline-color: HighlightText;
     }
 
     .j3-tree .j3-tree-triangle {

@@ -226,6 +226,13 @@ test("J3Tree roving focus, arrow/Home/End/Enter/Space keyboard journey, and quer
   await expect(rows.nth(5)).toHaveAttribute("aria-expanded", "false");
   await expect(rows).toHaveCount(7);
 
+  // End -> package.json; Space selects it (in addition to Enter tested above)
+  await page.keyboard.press("End");
+  await expect(rows.nth(6)).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(rows.nth(6)).toHaveAttribute("aria-selected", "true");
+  await expect(rows.nth(6)).toHaveCSS("background-color", V138.hover);
+
   // Home returns to packages
   await page.keyboard.press("Home");
   await expect(rows.nth(0)).toBeFocused();
@@ -243,19 +250,65 @@ test("J3Tree roving focus, arrow/Home/End/Enter/Space keyboard journey, and quer
 test("J3Disclosure and J3Tree respect forced-colors mode", verification({
   component: "j3tree", category: "appearance",
   states: ["forced-colors", "focus-visible", "expanded", "selected"], variants: ["default"],
-  note: "Chromium forced-colors emulation verifies Highlight focus outlines on both J3Disclosure and J3Tree, Highlight/HighlightText on selected tree rows, and visible branch triangles.",
+  note: "Chromium forced-colors emulation verifies Highlight focus outlines on J3Disclosure and unselected J3Tree rows, Highlight/HighlightText fill and ink on selected tree rows, HighlightText inset focus outline on selected + focus-visible tree rows, and visible Highlight open branch triangles.",
 }), async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   const root = await openFixture(page);
 
+  const system = await root.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.forcedColorAdjust = "none";
+    probe.style.backgroundColor = "Highlight";
+    probe.style.color = "HighlightText";
+    const style = getComputedStyle(probe);
+    const colors = { highlight: style.backgroundColor, highlightText: style.color };
+    probe.remove();
+    return colors;
+  });
+  expect(system.highlight).not.toBe(system.highlightText);
+
+  // J3Disclosure keyboard focus ring uses Highlight at -1px inset
   const discBtn = root.locator('[data-id="disclosure-closed"] .j3-disclosure-trigger');
   await page.locator("#before-dt").focus();
   await page.keyboard.press("Tab");
   await expect(discBtn).toBeFocused();
   await expect(discBtn).toHaveCSS("outline-style", "solid");
+  await expect(discBtn).toHaveCSS("outline-width", "1px");
+  await expect(discBtn).toHaveCSS("outline-offset", "-1px");
+  await expect(discBtn).toHaveCSS("outline-color", system.highlight);
 
-  const treeTri = root.locator('[data-id="tree-interactive"] .j3-tree-triangle').first();
+  // J3Tree unselected keyboard focus ring uses Highlight at -3px inset, and open triangle uses Highlight
+  const treeRows = root.locator('[data-id="tree-interactive"] [role="treeitem"]');
+  await root.locator('[data-id="disclosure-summary"] .j3-disclosure-trigger').focus();
+  await page.keyboard.press("Tab");
+  const packagesRow = treeRows.nth(0);
+  await expect(packagesRow).toBeFocused();
+  await expect(packagesRow).toHaveCSS("outline-style", "solid");
+  await expect(packagesRow).toHaveCSS("outline-width", "1px");
+  await expect(packagesRow).toHaveCSS("outline-offset", "-3px");
+  await expect(packagesRow).toHaveCSS("outline-color", system.highlight);
+
+  const treeTri = packagesRow.locator(".j3-tree-triangle");
   await expect(treeTri).toBeVisible();
+  await expect(treeTri).toHaveCSS("background-color", system.highlight);
+
+  // Selected row (tokens.css) uses Highlight fill and HighlightText ink
+  const selectedRow = treeRows.nth(4);
+  await expect(selectedRow).toHaveAttribute("aria-selected", "true");
+  await expect(selectedRow).toHaveCSS("background-color", system.highlight);
+  await expect(selectedRow).toHaveCSS("color", system.highlightText);
+
+  // Navigating to the selected row via keyboard draws HighlightText inset outline so focus stays visible over Highlight fill
+  await page.keyboard.press("ArrowDown"); // ui
+  await page.keyboard.press("ArrowDown"); // J3Button.vue
+  await page.keyboard.press("ArrowDown"); // skips locked.css -> tokens.css (selected)
+  await expect(selectedRow).toBeFocused();
+  await expect(selectedRow).toHaveCSS("background-color", system.highlight);
+  await expect(selectedRow).toHaveCSS("color", system.highlightText);
+  await expect(selectedRow).toHaveCSS("outline-style", "solid");
+  await expect(selectedRow).toHaveCSS("outline-width", "1px");
+  await expect(selectedRow).toHaveCSS("outline-offset", "-3px");
+  await expect(selectedRow).toHaveCSS("outline-color", system.highlightText);
 });
 
 test("J3Disclosure and J3Tree hydrate live SSR open and closed states with zero warnings", verification({

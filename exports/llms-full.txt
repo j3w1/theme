@@ -3988,7 +3988,7 @@ Right expands a branch or enters its first child. Left collapses it or returns t
 
 ### Do and don't
 
-- Do: Keep nesting to 3–4 levels and pair folders with the rotating 16 px triangle.
+- Do: Keep nesting to 3–4 levels and pair folders with the rotating 8 x 10 px triangle.
 - Don't: Don’t use J3Tree for flat one-level lists (use J3List or J3SidebarNav).
 
 ### On phones
@@ -3997,7 +3997,7 @@ Tap a folder to expand it. Indentation keeps children associated with their pare
 
 ## States
 
-- Selected row (checked, #0d0707 lift)
+- Selected row (file icon, bold text, #0d0707 lift, aria-selected)
 - Hover row (#0d0707 lift)
 - Disabled node (38%)
 
@@ -4007,7 +4007,7 @@ The tree is one tab stop: the focused or first enabled row. ArrowDown and ArrowU
 
 ## Accessibility
 
-Renders role="tree" (named by label or aria-labelledby, defaulting to "Folders") containing native button role="treeitem" rows with aria-level, aria-selected, aria-expanded on branches only, and 14 px per-level indentation from an 8 px base. Branch nodes show an 8 x 10 px solid triangle (aria-hidden) in v5 muted when closed that rotates 90 deg and turns v5 active red when open (decision 108); leaf nodes show a 14 px file J3Icon inheriting row ink. Selected rows draw bold v5 heading text on the #0d0707 v5 hover lift; hovering enabled rows lifts to v5 hover and v5 heading ink on hover-capable pointers. Disabled nodes fade to 38 % with cursor not-allowed, no hover lift, and cannot be activated or reached by arrow navigation. Passing query filters branches using accent- and case-folded matching, auto-expands matching ancestors, and highlights matched characters in bold v5 heading ink. Keyboard focus draws a 1 px solid v5 focus ring 3 px inside the row, never after a mouse press; under forced colours, focus rings and open triangles use Highlight and selected rows use Highlight and HighlightText. Selection follows the provider and defaults to off for chrome.
+Renders role="tree" (named by label or aria-labelledby, defaulting to "Folders") containing native button role="treeitem" rows with aria-level, aria-selected, aria-expanded on branches only, and 14 px per-level logical inline-start indentation from an 8 px base. Branch nodes show an 8 x 10 px solid triangle (aria-hidden) in v5 muted when closed that rotates 90 deg and turns v5 active red when open (decision 108); leaf nodes show a 14 px file J3Icon inheriting row ink. Selected rows expose aria-selected="true" and draw bold v5 heading text on the #0d0707 v5 hover lift (keeping the file icon on leaves, never a checkmark); hovering enabled rows lifts to v5 hover and v5 heading ink on hover-capable pointers. Disabled nodes fade to 38 % with cursor not-allowed, no hover lift, and cannot be activated or reached by arrow navigation. Passing query filters branches using accent- and case-folded matching, auto-expands matching ancestors, and highlights matched characters in bold v5 heading ink. Keyboard focus draws a 1 px solid v5 focus ring 3 px inside the row, never after a mouse press; under forced colours, focus rings and open triangles use Highlight, and selected rows use Highlight with HighlightText ink, triangle and inset focus ring. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 

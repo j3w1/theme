@@ -43,7 +43,7 @@ it("renders a named role=tree with treeitem buttons, level indentation, branch t
   expect(rows[0].attributes("aria-level")).toBe("1");
   expect(rows[0].attributes("aria-expanded")).toBe("true");
   expect(rows[0].attributes("aria-selected")).toBe("false");
-  expect(rows[0].attributes("style")).toContain("padding-left: 8px");
+  expect(rows[0].attributes("style")).toContain("padding-inline-start: 8px");
   expect(rows[0].find("i.j3-tree-triangle").exists()).toBe(true);
   expect(rows[0].find("i.j3-tree-triangle").attributes("aria-hidden")).toBe("true");
   expect(rows[0].find(".j3-icon").exists()).toBe(false);
@@ -51,7 +51,7 @@ it("renders a named role=tree with treeitem buttons, level indentation, branch t
   expect(rows[1].attributes("aria-level")).toBe("2");
   expect(rows[1].attributes("aria-expanded")).toBeUndefined();
   expect(rows[1].attributes("aria-selected")).toBe("true");
-  expect(rows[1].attributes("style")).toContain("padding-left: 22px");
+  expect(rows[1].attributes("style")).toContain("padding-inline-start: 22px");
   expect(rows[1].find("i.j3-tree-triangle").exists()).toBe(false);
   expect(rows[1].find(".j3-icon").exists()).toBe(true);
 
@@ -256,7 +256,194 @@ it("renders live SSR markup for collapsed and expanded trees with selected and d
   expect(expandedHtml).toContain("disabled");
 });
 
-it("ships layered, prefixed, zero-literal tree CSS with red open triangle and no .j3-match selectors", () => {
+it("keeps roving focus, arrow navigation, and selection unambiguous across duplicate string leaves", async () => {
+  const dupItems: J3TreeItem[] = [
+    { id: "alpha", label: "alpha", children: ["README.md", "a.ts"] },
+    { id: "beta", label: "beta", children: ["README.md", "b.ts"] },
+  ];
+  const model = ref<string | number | undefined>(undefined);
+  const expanded = ref<Array<string | number>>(["alpha", "beta"]);
+  const wrapper = mount(() =>
+    h(J3Tree, {
+      label: "Repos",
+      items: dupItems,
+      modelValue: model.value,
+      expanded: expanded.value,
+      "onUpdate:modelValue": (v: string | number) => { model.value = v; },
+      "onUpdate:expanded": (next: Array<string | number>) => { expanded.value = next; },
+    }),
+    { attachTo: document.body },
+  );
+
+  const rows = () => wrapper.findAll('[role="treeitem"]');
+  expect(labels(wrapper)).toEqual(["alpha", "README.md", "a.ts", "beta", "README.md", "b.ts"]);
+  expect(stops(wrapper)).toEqual(["0", "-1", "-1", "-1", "-1", "-1"]);
+
+  // Navigate through both duplicate README.md rows without getting stuck on the first one
+  (rows()[0].element as HTMLElement).focus();
+  await rows()[0].trigger("keydown", { key: "ArrowDown" });
+  await nextTick();
+  expect(document.activeElement).toBe(rows()[1].element);
+  expect(stops(wrapper).filter(s => s === "0")).toHaveLength(1);
+  expect(stops(wrapper)).toEqual(["-1", "0", "-1", "-1", "-1", "-1"]);
+
+  await rows()[1].trigger("keydown", { key: "ArrowDown" });
+  await nextTick();
+  expect(document.activeElement).toBe(rows()[2].element);
+
+  await rows()[2].trigger("keydown", { key: "ArrowDown" });
+  await nextTick();
+  expect(document.activeElement).toBe(rows()[3].element);
+
+  await rows()[3].trigger("keydown", { key: "ArrowDown" });
+  await nextTick();
+  expect(document.activeElement).toBe(rows()[4].element);
+  expect(stops(wrapper)).toEqual(["-1", "-1", "-1", "-1", "0", "-1"]);
+
+  // ArrowDown from second README.md advances to b.ts (not back to a.ts)
+  await rows()[4].trigger("keydown", { key: "ArrowDown" });
+  await nextTick();
+  expect(document.activeElement).toBe(rows()[5].element);
+
+  // ArrowUp returns to second README.md, ArrowLeft jumps to its parent beta
+  await rows()[5].trigger("keydown", { key: "ArrowUp" });
+  await nextTick();
+  expect(document.activeElement).toBe(rows()[4].element);
+  await rows()[4].trigger("keydown", { key: "ArrowLeft" });
+  await nextTick();
+  expect(document.activeElement).toBe(rows()[3].element);
+
+  // Selecting the second README.md marks only that row aria-selected="true"
+  await rows()[4].trigger("click");
+  await nextTick();
+  expect(model.value).toBe("beta/README.md");
+  expect(rows().map(r => r.attributes("aria-selected"))).toEqual(["false", "false", "false", "false", "true", "false"]);
+
+  // Selecting the first README.md switches selection cleanly to alpha/README.md
+  await rows()[1].trigger("click");
+  await nextTick();
+  expect(model.value).toBe("alpha/README.md");
+  expect(rows().map(r => r.attributes("aria-selected"))).toEqual(["false", "true", "false", "false", "false", "false"]);
+
+  // Even a bare duplicate modelValue selects at most one row
+  model.value = "README.md";
+  await nextTick();
+  expect(rows().filter(r => r.attributes("aria-selected") === "true")).toHaveLength(1);
+
+  wrapper.unmount();
+});
+
+it("restores focus and tabindex=0 to the nearest visible enabled ancestor when a branch collapses", async () => {
+  const branches: J3TreeItem[] = [
+    { id: "first", label: "First", children: [{ id: "f1", label: "f1.md" }] },
+    { id: "second", label: "Second", children: [{ id: "s1", label: "s1.md" }, { id: "s2", label: "s2.md" }] },
+  ];
+  const expanded = ref<Array<string | number>>(["first", "second"]);
+  const wrapper = mount(() =>
+    h(J3Tree, {
+      label: "Branches",
+      items: branches,
+      expanded: expanded.value,
+      "onUpdate:expanded": (next: Array<string | number>) => { expanded.value = next; },
+    }),
+    { attachTo: document.body },
+  );
+
+  const rows = () => wrapper.findAll('[role="treeitem"]');
+  expect(labels(wrapper)).toEqual(["First", "f1.md", "Second", "s1.md", "s2.md"]);
+
+  // Focus child inside the second branch
+  (rows()[3].element as HTMLElement).focus();
+  await nextTick();
+  expect(document.activeElement).toBe(rows()[3].element);
+  expect(stops(wrapper)).toEqual(["-1", "-1", "-1", "0", "-1"]);
+
+  // Collapse the second branch while its child is focused
+  expanded.value = ["first"];
+  await nextTick();
+  expect(labels(wrapper)).toEqual(["First", "f1.md", "Second"]);
+  expect(document.activeElement).toBe(rows()[2].element);
+  expect(stops(wrapper)).toEqual(["-1", "-1", "0"]);
+
+  wrapper.unmount();
+});
+
+it("ignores keydown events during IME composition without preventing default or expanding", async () => {
+  const expanded = ref<Array<string | number>>([]);
+  const wrapper = mount(() =>
+    h(J3Tree, {
+      label: "Evidence",
+      items: sampleTree,
+      expanded: expanded.value,
+      "onUpdate:expanded": (next: Array<string | number>) => { expanded.value = next; },
+    }),
+    { attachTo: document.body },
+  );
+  const firstRow = wrapper.findAll('[role="treeitem"]')[0].element as HTMLElement;
+  firstRow.focus();
+  const composingEvent = new KeyboardEvent("keydown", {
+    key: "ArrowRight",
+    isComposing: true,
+    cancelable: true,
+    bubbles: true,
+  });
+  firstRow.dispatchEvent(composingEvent);
+  await nextTick();
+  expect(composingEvent.defaultPrevented).toBe(false);
+  expect(expanded.value).toEqual([]);
+  expect(wrapper.findAll('[role="treeitem"]')).toHaveLength(2);
+  wrapper.unmount();
+});
+
+it("synchronizes expanded state when a ref-backed expanded array is mutated in place with push or splice", async () => {
+  const expanded = ref<Array<string | number>>([]);
+  const wrapper = mount(() =>
+    h(J3Tree, {
+      label: "Evidence",
+      items: sampleTree,
+      expanded: expanded.value,
+    }),
+  );
+  expect(labels(wrapper)).toEqual(["Release notes", "checks.json"]);
+
+  expanded.value.push("release");
+  await nextTick();
+  expect(labels(wrapper)).toEqual(["Release notes", "draft.md", "locked.md", "signed.md", "checks.json"]);
+  expect(wrapper.findAll('[role="treeitem"]')[0].attributes("aria-expanded")).toBe("true");
+
+  expanded.value.splice(0, 1);
+  await nextTick();
+  expect(labels(wrapper)).toEqual(["Release notes", "checks.json"]);
+  expect(wrapper.findAll('[role="treeitem"]')[0].attributes("aria-expanded")).toBe("false");
+});
+
+it("uses logical inline-start indentation and start alignment so dir=rtl indents from the inline-start edge", () => {
+  const wrapper = mount(() =>
+    h("div", { dir: "rtl" }, [
+      h(J3Tree, {
+        label: "Evidence",
+        items: [
+          {
+            id: "root",
+            label: "Root",
+            children: [{ id: "branch", label: "Branch", children: ["leaf.md"] }],
+          },
+        ],
+        expanded: ["root", "branch"],
+      }),
+    ]),
+  );
+  const rows = wrapper.findAll('[role="treeitem"]');
+  expect(rows).toHaveLength(3);
+  expect(rows[0].attributes("style")).toContain("padding-inline-start: 8px");
+  expect(rows[1].attributes("style")).toContain("padding-inline-start: 22px");
+  expect(rows[2].attributes("style")).toContain("padding-inline-start: 36px");
+  for (const row of rows) {
+    expect(row.attributes("style")).not.toContain("padding-left:");
+  }
+});
+
+it("ships layered, prefixed, zero-literal tree CSS with red open triangle, logical padding, forced-colors selected focus ring, and no .j3-match selectors", () => {
   const css = readUiStyles();
   expect(css).toContain(".j3-tree");
   expect(css).toContain(".j3-tree-triangle");
@@ -265,7 +452,12 @@ it("ships layered, prefixed, zero-literal tree CSS with red open triangle and no
   expect(css).toContain("var(--color-v5-hover)");
   expect(css).toContain("var(--color-v5-heading)");
   expect(css).toContain("var(--color-v5-focus)");
+  expect(css).toContain("padding-inline-start: var(--v5-size-space-8)");
+  expect(css).toContain("padding-inline-end: var(--v5-size-space-12)");
+  expect(css).toContain("text-align: start");
   expect(css).toContain("outline-offset: -3px");
   expect(css).toContain("Highlight");
+  expect(css).toContain('[aria-selected="true"]:focus-visible');
+  expect(css).toContain("HighlightText");
   expect(css).not.toMatch(/j3-tree[^}]*\.j3-match\b/);
 });
