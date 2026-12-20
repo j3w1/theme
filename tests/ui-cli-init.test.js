@@ -1022,38 +1022,70 @@ test("j3w1-ui init regression tests for D3-02 a3.4-a3.9 (package.json BOM, <svg>
   assert.equal(svgRes.status, 0, svgRes.stderr);
   assert.ok(readFileSync(path.join(svgDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 
-  // a3.6 + a3.7 + a3.8: ASI `export { ready }`, `const n = async function() {} / 2`, and binary `./hero.png` import
+  // a3.6 + a4.8: ASI-separated `export { ready }` followed directly by side-effect stylesheet import and `from` import (no semicolons)
+  const asiExportDir = makeTmpDir(t, "j3w1-d302-asiexp-");
+  writeFiles(asiExportDir, {
+    "package.json": JSON.stringify({ name: "asiexp", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/other.ts": "export const x = 1\n",
+    "src/main.ts": [
+      "const ready = true",
+      "export { ready }",
+      'import "@j3w1/ui/styles.css"',
+      'import { x } from "./other"',
+      "console.log(x)",
+      "",
+    ].join("\n"),
+  });
+  const asiExportRes = runCli(["init", "--dir", asiExportDir, "--apply", "--json"]);
+  assert.equal(asiExportRes.status, 0, asiExportRes.stderr);
+  assert.equal(readFileSync(path.join(asiExportDir, "src/main.ts"), "utf8").match(/@j3w1\/ui\/styles\.css/g)?.length, 1);
+
+  // a3.7 + a3.8 + a4.5 + a4.6: `const setup = {}\nasync function start() {}\n/\(/;` + binary `./hero.png` with sibling `./hero.png.ts`
   const asiDir = makeTmpDir(t, "j3w1-d302-asi-");
   writeFiles(asiDir, {
     "package.json": JSON.stringify({ name: "asi", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
     "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/hero.png.ts": 'import "@j3w1/ui/styles.css";\n',
     "src/main.ts": [
       'import hero from "./hero.png";',
-      "const ready = true;",
-      "export { ready }",
-      'const n = async function() {} / 2; import "@j3w1/ui/styles.css";',
-      "console.log(hero, n);",
+      "const setup = {}",
+      "async function start() {}",
+      "/\\(/;",
+      "const n = async function() {} / 2;",
+      "console.log(hero, setup, start, n);",
       "",
     ].join("\n"),
   });
-  // Write real non-UTF-8 PNG magic bytes
+  // Write real non-UTF-8 PNG magic bytes: ./hero.png wins over ./hero.png.ts and is NOT scanned, so init adds the styles import
   writeFileSync(path.join(asiDir, "src/hero.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0xfe]));
   const asiRes = runCli(["init", "--dir", asiDir, "--apply", "--json"]);
   assert.equal(asiRes.status, 0, asiRes.stderr);
-  assert.equal(readFileSync(path.join(asiDir, "src/main.ts"), "utf8").match(/@j3w1\/ui\/styles\.css/g)?.length, 1);
+  assert.ok(readFileSync(path.join(asiDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 
-  // a3.9: Nuxt `async css() {}` and `*css() {}` overrides are rejected
-  const nuxtAsyncDir = makeTmpDir(t, "j3w1-d302-nuxtasync-");
-  writeFiles(nuxtAsyncDir, {
-    "package.json": JSON.stringify({ name: "nuxtasync", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
-    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: [],\n  async css() { return []; },\n});\n',
+  // a4.4: SVG <foreignObject> HTML integration point contains an HTML module script that IS found
+  const foDir = makeTmpDir(t, "j3w1-d302-fo-");
+  writeFiles(foDir, {
+    "package.json": JSON.stringify({ name: "fo", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><svg><foreignObject><script type="module" src="/src/fo.ts"></script></foreignObject></svg></body></html>\n',
+    "src/fo.ts": 'console.log("fo");\n',
   });
-  assert.equal(runCli(["init", "--dir", nuxtAsyncDir, "--apply"]).status, 2);
+  const foRes = runCli(["init", "--dir", foDir, "--apply", "--json"]);
+  assert.equal(foRes.status, 0, foRes.stderr);
+  assert.ok(readFileSync(path.join(foDir, "src/fo.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 
-  const nuxtGenDir = makeTmpDir(t, "j3w1-d302-nuxtgen-");
-  writeFiles(nuxtGenDir, {
-    "package.json": JSON.stringify({ name: "nuxtgen", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
-    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: [],\n  *css() { yield "x"; },\n});\n',
-  });
-  assert.equal(runCli(["init", "--dir", nuxtGenDir, "--apply"]).status, 2);
+  // a3.9 + a4.7: Nuxt `async css() {}`, `*css() {}`, `async css<T>() {}`, and `*css<T>() {}` overrides are rejected
+  for (const snippet of [
+    "async css() { return []; }",
+    '*css() { yield "x"; }',
+    "async css<T>() { return []; }",
+    '*css<T>() { yield "x"; }',
+  ]) {
+    const nuxtMethDir = makeTmpDir(t, "j3w1-d302-nuxtmeth-");
+    writeFiles(nuxtMethDir, {
+      "package.json": JSON.stringify({ name: "nuxtmeth", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+      "nuxt.config.ts": `export default defineNuxtConfig({\n  css: [],\n  ${snippet},\n});\n`,
+    });
+    assert.equal(runCli(["init", "--dir", nuxtMethDir, "--apply"]).status, 2, `expected rejection for ${snippet}`);
+  }
 });

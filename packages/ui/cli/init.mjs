@@ -429,12 +429,15 @@ function resolveModuleSrcFromHtml(rawSrc) {
 
 const HTML_RAW_SKIP_TAGS = new Set(["style", "textarea", "title", "iframe", "noscript"]);
 
-// Real HTML opening-tag scanner: skips comments, inert <template> content, foreign (<svg>/<math>) self-closing tags, and raw bodies.
+const HTML_INTEGRATION_TAGS = new Set(["foreignobject", "desc", "title", "annotation-xml"]);
+
+// Real HTML opening-tag scanner: skips comments, inert <template> content, tracks HTML/foreign namespaces
+// (including SVG/MathML HTML integration points like <foreignObject>), and skips raw bodies.
 function findModuleScriptInHtml(html) {
   const lower = asciiLower(html);
   let i = 0;
   let templateDepth = 0;
-  let foreignDepth = 0;
+  const nsStack = ["html"];
   let hasInlineModule = false;
   while (i < html.length) {
     if (lower.startsWith("<!--", i)) {
@@ -449,16 +452,17 @@ function findModuleScriptInHtml(html) {
         i = closeTemplate;
         continue;
       }
-      const closeSvg = matchClosingTagAt(lower, i, "svg");
-      if (closeSvg !== -1) {
-        if (foreignDepth > 0) foreignDepth -= 1;
-        i = closeSvg;
-        continue;
+      let closedNs = -1;
+      for (const nsTag of ["svg", "math", "foreignobject", "desc", "title", "annotation-xml"]) {
+        const after = matchClosingTagAt(lower, i, nsTag);
+        if (after !== -1) {
+          closedNs = after;
+          if (nsStack.length > 1) nsStack.pop();
+          break;
+        }
       }
-      const closeMath = matchClosingTagAt(lower, i, "math");
-      if (closeMath !== -1) {
-        if (foreignDepth > 0) foreignDepth -= 1;
-        i = closeMath;
+      if (closedNs !== -1) {
+        i = closedNs;
         continue;
       }
       i += 2;
@@ -472,20 +476,26 @@ function findModuleScriptInHtml(html) {
       const tag = lower.slice(i + 1, nameEnd);
       const attrText = html.slice(nameEnd, tagEnd);
       const selfClosing = html[tagEnd - 1] === "/";
+      const inForeign = nsStack[nsStack.length - 1] === "foreign";
 
       if ((tag === "svg" || tag === "math") && !selfClosing) {
-        foreignDepth += 1;
+        nsStack.push("foreign");
         i = tagEnd + 1;
         continue;
       }
-      if (tag === "template" && !selfClosing && foreignDepth === 0) {
+      if (inForeign && HTML_INTEGRATION_TAGS.has(tag) && !selfClosing) {
+        nsStack.push("html");
+        i = tagEnd + 1;
+        continue;
+      }
+      if (tag === "template" && !selfClosing && !inForeign) {
         templateDepth += 1;
         i = tagEnd + 1;
         continue;
       }
 
       if (tag === "script") {
-        if (templateDepth === 0 && foreignDepth === 0) {
+        if (templateDepth === 0 && !inForeign) {
           const attrs = parseHtmlAttributes(attrText);
           if ((attrs.get("type") ?? "").trim().toLowerCase() === "module") {
             if (attrs.has("src")) {
@@ -494,7 +504,7 @@ function findModuleScriptInHtml(html) {
             hasInlineModule = true;
           }
         }
-        if (foreignDepth > 0 && selfClosing) {
+        if (inForeign && selfClosing) {
           i = tagEnd + 1;
           continue;
         }
@@ -508,7 +518,7 @@ function findModuleScriptInHtml(html) {
         i = cursor;
         continue;
       } else if (HTML_RAW_SKIP_TAGS.has(tag)) {
-        if (foreignDepth > 0 && selfClosing) {
+        if (inForeign && selfClosing) {
           i = tagEnd + 1;
           continue;
         }
@@ -554,6 +564,10 @@ async function resolveViteEntry(realRoot, rootIdentity, inputSnapshots) {
   for (const rel of VITE_ENTRIES) {
     const probeSnap = await readSnapshotIfExists(realRoot, path.join(realRoot, rel), rootIdentity);
     if (probeSnap.existed) {
+      // Preserve higher-priority absent src/main.ts probe when a lower-priority entry (e.g. src/main.js) wins.
+      if (fallbackSnap && !inputSnapshots.has(fallbackSnap.fullPath)) {
+        inputSnapshots.set(fallbackSnap.fullPath, fallbackSnap);
+      }
       return { relPath: rel, htmlSnap, entrySnap: probeSnap, shouldScaffoldHtml: false };
     }
     if (rel === "src/main.ts") {
@@ -593,7 +607,7 @@ function tokenizeJs(source) {
     if (!tok) return true;
     if (tok.type === "punct") {
       if (tok.value === ";" || tok.value === "{") return true;
-      if (tok.value === "}") return Boolean(tok.isBlock);
+      if (tok.value === "}") return Boolean(tok.isBlock) || nextTokenHasNewline;
       if (nextTokenHasNewline && (tok.value === ")" || tok.value === "]")) return true;
       return false;
     }
@@ -1047,10 +1061,12 @@ async function resolveLocalImport(realRoot, fromFile, specifier) {
   for (const ext of LOCAL_RESOLVE_EXTS) {
     const candidate = base + ext;
     if (!isInsideRoot(realRoot, candidate)) continue;
-    if (!SUPPORTED_SCAN_EXTS.has(path.extname(candidate).toLowerCase())) continue;
     try {
       const stat = await fs.lstat(candidate);
-      if (stat.isFile()) return candidate;
+      if (stat.isFile()) {
+        // Resolve the winning file first (matching Vite precedence), then decide whether to scan it.
+        return SUPPORTED_SCAN_EXTS.has(path.extname(candidate).toLowerCase()) ? candidate : null;
+      }
     } catch {
       // try next extension
     }
@@ -1251,7 +1267,8 @@ function findTopLevelProperty(tokens, openIdx, closeIdx, propName) {
             i = closeBracket + 1;
             continue;
           }
-          if (afterBracket?.type === "punct" && afterBracket.value === "(") {
+          if (afterBracket && ((afterBracket.type === "punct" && afterBracket.value === "(")
+            || (afterBracket.type === "other" && afterBracket.value === "<"))) {
             matched = { keyIdx: i, accessor: true };
             atPropStart = false;
             i = closeBracket;
@@ -1267,8 +1284,12 @@ function findTopLevelProperty(tokens, openIdx, closeIdx, propName) {
         atPropStart = false;
         if (modIdx > i) { i = modIdx - 1; continue; }
       }
+      const afterKeyTok = tokens[modIdx + 1];
+      const startsMethodOrGeneric = afterKeyTok
+        && ((afterKeyTok.type === "punct" && afterKeyTok.value === "(")
+          || (afterKeyTok.type === "other" && afterKeyTok.value === "<"));
       if (hasMethodMod && keyTok && (keyTok.type === "ident" || keyTok.type === "string") && keyTok.value === propName
-        && tokens[modIdx + 1]?.type === "punct" && tokens[modIdx + 1].value === "(") {
+        && startsMethodOrGeneric) {
         matched = { keyIdx: i, accessor: true };
         atPropStart = false;
         i = modIdx;
@@ -1279,7 +1300,8 @@ function findTopLevelProperty(tokens, openIdx, closeIdx, propName) {
         const next = tokens[i + 1];
         if (next?.type === "punct" && next.value === ":") {
           matched = { keyIdx: i, colonIdx: i + 1, valueIdx: i + 2, shorthand: false };
-        } else if (next?.type === "punct" && next.value === "(") {
+        } else if (next && ((next.type === "punct" && next.value === "(")
+          || (next.type === "other" && next.value === "<"))) {
           matched = { keyIdx: i, accessor: true };
         } else if (t.type === "ident" && (!next || (next.type === "punct" && (next.value === "," || next.value === "}")))) {
           matched = { keyIdx: i, shorthand: true };
@@ -1335,6 +1357,9 @@ async function resolveNuxtConfig(realRoot, rootIdentity, inputSnapshots) {
     const existing = inputSnapshots?.get(fullPath);
     const probeSnap = existing ?? await readSnapshotIfExists(realRoot, fullPath, rootIdentity);
     if (probeSnap.existed) {
+      if (defaultSnap && !inputSnapshots?.has(defaultSnap.fullPath)) {
+        inputSnapshots?.set(defaultSnap.fullPath, defaultSnap);
+      }
       return { rel: file, cfgSnap: probeSnap };
     }
     if (file === "nuxt.config.ts") {
@@ -1726,10 +1751,20 @@ async function ensureDirTracked(realRoot, dirPath, createdDirs, rootIdentity = n
   for (const d of missing.reverse()) {
     await assertSafePath(realRoot, path.dirname(d), rootIdentity);
     await fs.mkdir(d);
-    const dHandle = await fs.open(d, "r");
-    const dStat = await dHandle.stat();
-    // Keep handle open until runInit completes/rolls back so the OS cannot reuse this directory's inode.
-    createdDirs.push({ dirPath: d, dev: dStat.dev, ino: dStat.ino, handle: dHandle });
+    let dHandle = null;
+    try {
+      // Pin the created directory's inode until runInit finishes/rolls back so the OS cannot reuse it.
+      // Residual platform limit: Node's `node:fs` has no POSIX `mkdirat` returning a directory fd.
+      dHandle = await fs.open(d, "r");
+      const dStat = await dHandle.stat();
+      if (!dStat.isDirectory()) {
+        throw new Error(`Created path is no longer a directory: ${d}`);
+      }
+      createdDirs.push({ dirPath: d, dev: dStat.dev, ino: dStat.ino, handle: dHandle });
+    } catch (err) {
+      await dHandle?.close().catch(() => {});
+      throw err;
+    }
   }
 }
 
@@ -1788,6 +1823,9 @@ async function assertMatchesExpected(fullPath, expected, realRoot = null, rootId
   }
   if (typeof expected.mode === "number" && (postStat.mode & 0o7777) !== expected.mode) {
     throw new Error(`concurrent permission change detected on ${fullPath}`);
+  }
+  if (postStat.size !== stat.size || postStat.mtimeMs !== stat.mtimeMs || postStat.ctimeMs !== stat.ctimeMs) {
+    throw new Error(`concurrent edit detected on ${fullPath}`);
   }
   if (!current.equals(expected.bytes)) {
     throw new Error(`concurrent edit detected on ${fullPath}`);
@@ -1936,12 +1974,16 @@ export async function runInit(options = {}) {
       try {
         await assertSafePath(plan.dir, entry.dirPath, plan.rootIdentity);
         const dirStat = await fs.lstat(entry.dirPath);
-        if (!dirStat.isSymbolicLink() && dirStat.isDirectory()
-          && dirStat.dev === entry.dev && dirStat.ino === entry.ino) {
-          await fs.rmdir(entry.dirPath);
+        if (dirStat.isSymbolicLink() || !dirStat.isDirectory()
+          || dirStat.dev !== entry.dev || dirStat.ino !== entry.ino) {
+          rollbackErrors.push(`${entry.dirPath}: skipped directory cleanup because directory was replaced concurrently`);
+          continue;
         }
-      } catch {
-        // leave non-empty or concurrently replaced directories intact
+        await fs.rmdir(entry.dirPath);
+      } catch (dirErr) {
+        if (dirErr.code !== "ENOENT" && dirErr.code !== "ENOTEMPTY") {
+          rollbackErrors.push(`${entry.dirPath}: ${dirErr.message}`);
+        }
       } finally {
         await entry.handle?.close().catch(() => {});
       }
