@@ -71,6 +71,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-syntax-number`
 - `--color-v5-syntax-property`
 - `--color-v5-syntax-string`
+- `--color-v5-terminal-text`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--v5-motion-progress-slide`

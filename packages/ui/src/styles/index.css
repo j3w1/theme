@@ -1460,7 +1460,7 @@
     border: var(--v5-size-hair) solid var(--color-v5-track);
     border-radius: 0;
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-text);
+    color: var(--color-v5-terminal-text);
     font: 400 calc(0.923077rem * 0.8125) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
     letter-spacing: normal;
     box-shadow: none;
@@ -1478,7 +1478,7 @@
     display: block;
     min-width: 0;
     min-height: 18px;
-    color: var(--color-v5-text);
+    color: var(--color-v5-terminal-text);
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.384615rem * 0.8125);
     font-variant-numeric: tabular-nums;
