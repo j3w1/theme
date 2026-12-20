@@ -92,4 +92,4 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
-- J3Wizard
+- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)
