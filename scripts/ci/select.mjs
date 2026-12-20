@@ -154,10 +154,10 @@ const corePaths = [
   /^exports\/(?:components\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|token-usage|contrast)\.json|contrast\.md)$)/,
   /^schemas\/(?:component|doc|playground|recipe|release-comparison)\.mjs$/,
   /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|recipe-dependencies|release-(?:catalogue|comparison|migration))\.schema\.json$/,
-  /^scripts\/tooling\/(?:cli|static-server)\.mjs$/,
+  /^scripts\/tooling\/(?:cli|page-check|static-server)\.mjs$/,
   /^tests\/browser\/components\/[^/]+\.spec\.js$/,
   /^tests\/browser\/site-(?:links|speed)\.spec\.js$/,
-  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-agent-files|site-links|site-seo|site-source|site-versions|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
+  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-agent-files|site-links|site-page-map|site-seo|site-source|site-versions|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
 ];
 
 function portsFor(file, controls, reasons) {
