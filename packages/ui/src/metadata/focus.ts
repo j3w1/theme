@@ -125,6 +125,22 @@ export const focusRings = {
   J3Select: [
     { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
   ],
+  // v1.38 html:1451+late focus rule (.btn.j3-clock:focus-visible, outline-offset 2px), measured on the real J3TimePicker.
+  J3TimePicker: [
+    { part: "The time trigger button", selector: "button.j3-time-picker-trigger", ring: { offset: 2 } },
+  ],
+  // v1.38 html:1521 (.j3-track button[role=slider]:focus-visible, outline-offset 1px !important, border-color transparent)
+  // with html:3434 (outline 1px solid var(--focus) !important).
+  J3Range: [
+    { part: "The slider handle (whose border clears while the ring shows)", selector: "button.j3-range-thumb", ring: { offset: 1 } },
+  ],
+  J3RangeSlider: [
+    { part: "The lower handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--min", ring: { offset: 1 } },
+    { part: "The upper handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--max", ring: { offset: 1 } },
+  ],
+  J3Multiselect: [
+    { part: "The multiple selection trigger", selector: ".j3-multiselect-trigger", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -210,11 +226,39 @@ export const focusRings = {
   J3PlatformMark: [],
   J3BarcodeLabel: [],
   // C6 components (C5/C6 coordinator).
+  // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
+  // clicking expand folds the block, hiding fullscreen; Tab order is verified independently by DOM order.
+  J3Code: [
+    { part: "The active header tab (when tabs are provided)", selector: 'button.j3-code-tab[tabindex="0"]', ring: { offset: -3 } },
+    { part: "The wrap toggle button in the header strip", selector: "button.j3-code-wrap", ring: { offset: -3 } },
+    { part: "The fullscreen toggle and exit button in the header strip (when not folded)", selector: "button.j3-code-screen", ring: { offset: -3 } },
+    { part: "The expand or collapse button in the header strip (when over 20 lines)", selector: "button.j3-code-expand", ring: { offset: -3 } },
+    { part: "The copy button in the header strip", selector: ".j3-copy-button > button.j3-button", ring: { offset: -3 } },
+    { part: 'Its scroll area\'s viewport when lines overflow, or the active tab panel (pre[role="tabpanel"][tabindex="0"]) when short and non-scrolling (both use a 3 px inset ring)', selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The footer fold toggle button (when over 20 lines)", selector: "button.j3-code-fold", ring: "J3Button" },
+    { part: "An inline copyable code chip", selector: "code.j3-code--inline[data-copy-chip]", ring: { offset: 2 } },
+  ],
   J3DiffView: [
     { part: "Its scroll area's viewport, when the diff scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   J3Terminal: [
     { part: "Its scroll area's viewport, when the terminal scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3LogViewer: [
+    { part: "The filter search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Follow tail switch", selector: "button.j3-switch", ring: { offset: 2 } },
+    { part: "The log window viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3JsonViewer: [
+    { part: "The active tree row (roving tabindex 0)", selector: '.j3-json-line[role="treeitem"][tabindex="0"]', ring: { offset: -1 } },
+    { part: "The Copy button (when copyable)", selector: ".j3-json-actions .j3-button", ring: "J3Button" },
+  ],
+  J3Diagnostics: [
+    { part: "Each diagnostic row button", selector: "button.j3-diagnostics-row", ring: { offset: -1 } },
+  ],
+  J3ExampleFrame: [
+    { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
