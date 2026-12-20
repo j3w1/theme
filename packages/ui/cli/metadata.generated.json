@@ -121,6 +121,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3InlineEdit",
+      "id": "j3inlineedit",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3JsonViewer",
       "id": "j3jsonviewer",
       "import": "@j3w1/ui"
@@ -263,6 +268,11 @@
     {
       "name": "J3Tabs",
       "id": "j3tabs",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3TagInput",
+      "id": "j3taginput",
       "import": "@j3w1/ui"
     },
     {
@@ -1468,6 +1478,19 @@
     "j3-icon--mark",
     "j3-icon-brand",
     "j3-icon-glyph",
+    "j3-inline-edit",
+    "j3-inline-edit--editing",
+    "j3-inline-edit--invalid",
+    "j3-inline-edit-actions",
+    "j3-inline-edit-cancel",
+    "j3-inline-edit-error",
+    "j3-inline-edit-field",
+    "j3-inline-edit-origin",
+    "j3-inline-edit-origin-text",
+    "j3-inline-edit-origin-tip",
+    "j3-inline-edit-save",
+    "j3-inline-edit-trigger",
+    "j3-inline-edit-value",
     "j3-json-actions",
     "j3-json-brace",
     "j3-json-colon",
@@ -1719,6 +1742,22 @@
     "j3-tabs-list",
     "j3-tabs-list--ink",
     "j3-tabs-tab",
+    "j3-tag-input",
+    "j3-tag-input-box",
+    "j3-tag-input-box--disabled",
+    "j3-tag-input-box--invalid",
+    "j3-tag-input-error",
+    "j3-tag-input-fly-leave-active",
+    "j3-tag-input-fly-leave-to",
+    "j3-tag-input-input",
+    "j3-tag-input-label",
+    "j3-tag-input-option",
+    "j3-tag-input-option-text",
+    "j3-tag-input-scrim",
+    "j3-tag-input-scroll",
+    "j3-tag-input-suggestions",
+    "j3-tag-input-tag-text",
+    "j3-tag-input-tick",
     "j3-terminal",
     "j3-terminal--wrap",
     "j3-terminal-bar",

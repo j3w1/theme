@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 62,
+    "shippedComponents": 64,
     "pages": 41,
     "total": 194
   },
@@ -1931,9 +1931,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3inlineedit/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3inlineedit.md"
     },
     {
       "id": "j3jsonviewer",
@@ -3648,9 +3648,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3taginput/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3taginput.md"
     },
     {
       "id": "j3terminal",
