@@ -5,7 +5,7 @@ import { provideField } from "../primitives/field";
 
 // Renderless boundary that isolates the companion J3TimePicker from any enclosing J3Field so
 // J3TextField alone owns field.id / labelId / describedBy in both DOM and SSR, with zero extra DOM nodes.
-const DatePickerTimeFieldBoundary = defineComponent({
+const DatePickerTimeFieldBoundary = /* @__PURE__ */ defineComponent({
   name: "J3DatePickerTimeFieldBoundary",
   setup(_, { slots }) {
     provideField(computed(() => undefined as unknown as J3FieldControl));
@@ -179,8 +179,11 @@ const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MES
 const todayIso = vueComputed(() => formatIso(todayDate()));
 
 let fromNativeInput = false;
-function onNativeInput(): void {
-  fromNativeInput = true;
+function onNativeInput(event: Event): void {
+  const target = event.target as Element | null;
+  if (target?.classList?.contains("j3-text-field-input")) {
+    fromNativeInput = true;
+  }
 }
 
 function commit(keepEditing = false): void {

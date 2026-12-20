@@ -24,7 +24,7 @@
     color: var(--color-v5-text);
     line-height: calc(1.384615rem * 0.8125);
   }
-  .j3-date-picker > .j3-text-field > .j3-text-field-box:not(.j3-text-field-box--disabled):is(:focus-within, :has(.j3-date-picker-trigger[aria-expanded="true"])) {
+  .j3-date-picker > .j3-text-field > .j3-text-field-box:not(.j3-text-field-box--disabled):has(.j3-date-picker-trigger[aria-expanded="true"]) {
     border-color: var(--color-v5-active);
   }
   .j3-date-picker .j3-text-field-input {
@@ -55,10 +55,12 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-none);
-    background: none;
+    background-color: var(--color-v5-canvas);
     box-shadow: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-bright);
     font: inherit;
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.692308rem * 0.8125);
     cursor: pointer;
     appearance: none;
     outline: none;
@@ -97,6 +99,7 @@
     width: 8px;
     height: 5px;
     color: var(--color-v5-rose);
+    line-height: calc(1.384615rem * 0.8125);
   }
   .j3-date-picker .j3-date-picker-chevron {
     display: block;

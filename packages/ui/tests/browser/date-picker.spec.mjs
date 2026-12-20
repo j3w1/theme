@@ -238,10 +238,12 @@ test(
     await expect(trigger).toHaveCSS("outline-style", "solid");
     await expect(trigger).toHaveCSS("outline-color", V138.focus);
     await expect(trigger).toHaveCSS("outline-offset", "-1px");
-    await expect(box).toHaveCSS("border-top-color", V138.active);
+    // Focusing the trailing trigger draws its -1 px ring while keeping the outer box border at rest (v1.38 edge).
+    await expect(box).toHaveCSS("border-top-color", V138.edge);
 
-    // Open calendar via Enter and Tab into roving day button -> 1 px solid focus ring at -1 px offset.
+    // Open calendar via Enter -> box border turns active red; Tab into roving day button -> 1 px solid focus ring at -1 px offset.
     await page.keyboard.press("Enter");
+    await expect(box).toHaveCSS("border-top-color", V138.active);
     const panel = root.locator("#dp-focus .j3-popover-panel");
     await expect(panel).toBeVisible();
     // Popup opens on ‹; Tab -> › -> roving day button.

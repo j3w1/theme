@@ -1701,6 +1701,7 @@
     "j3-time-picker",
     "j3-time-picker--range",
     "j3-time-picker-chevron",
+    "j3-time-picker-content",
     "j3-time-picker-end",
     "j3-time-picker-error",
     "j3-time-picker-label",

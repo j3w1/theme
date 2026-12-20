@@ -504,3 +504,33 @@ it("uses D-061 rem text sizes and zero literal colours in j3datepicker.css", () 
   expect(textDecls.length).toBeGreaterThanOrEqual(5);
   for (const decl of textDecls) expect(decl, decl).not.toMatch(/\d(?:\.\d+)?px/);
 });
+
+it("commits immediate clear after typing in companion J3TimePicker filter input", async () => {
+  const date = ref("2026-12-10");
+  const time = ref("08:30");
+  const wrapper = mount(
+    () =>
+      h(J3DatePicker, {
+        label: "Release window",
+        modelValue: date.value,
+        time: time.value,
+        "onUpdate:modelValue": (v: string) => {
+          date.value = v;
+        },
+        "onUpdate:time": (v: string) => {
+          time.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+  // Open companion J3TimePicker and type into its filter input.
+  await wrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  await wrapper.get("input.j3-time-filter").setValue("10");
+  await nextTick();
+  // Clicking J3DatePicker's clear × must still commit "" immediately.
+  await wrapper.get("button.j3-text-field-clear").trigger("click");
+  await nextTick();
+  expect(date.value).toBe("");
+  wrapper.unmount();
+});
