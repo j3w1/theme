@@ -98,6 +98,10 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 chosen item label: heading on on-press (D-062) | — | text | `color.v5.heading` #f4eeee | `color.v5.on-press` #3a1110 | 14.44 | 4.5 | pass |
 | v5 chosen item label: bright on on-press (D-062) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.on-press` #3a1110 | 8.66 | 4.5 | pass |
 | v5 chosen item label: text on on-press (D-062) | — | text | `color.v5.text` #e99499 | `color.v5.on-press` #3a1110 | 7.23 | 4.5 | pass |
+| v5 diff removed line: diff-remove-text on diff-remove (D-066) | — | text | `color.v5.diff-remove-text` #ff9d99 | `color.v5.diff-remove` #3a1110 | 8.31 | 4.5 | pass |
+| v5 diff added word mark: heading on diff-word-add (D-067) | — | text | `color.v5.heading` #f4eeee | `color.v5.diff-word-add` #1f5a32 | 7.13 | 4.5 | pass |
+| v5 diff removed word mark: heading on diff-word-remove (D-068) | — | text | `color.v5.heading` #f4eeee | `color.v5.diff-word-remove` #7a1f1c | 8.97 | 4.5 | pass |
+| v5 terminal output text: terminal-text on canvas (D-069) | — | text | `color.v5.terminal-text` #f6c1c3 | `color.v5.canvas` #000000 | 13.34 | 4.5 | pass |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 popover text: text on the canvas surface (J3Popover, overlay look) | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 4.5 | pass |
