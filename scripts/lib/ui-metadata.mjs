@@ -18,6 +18,7 @@ import { focusRings } from "../../packages/ui/src/metadata/focus.ts";
 // C1 components: metadata imports (C1 coordinator).
 import { fieldMetadata, fieldsetMetadata } from "../../packages/ui/src/metadata/field.ts";
 import { checkboxMetadata, switchMetadata } from "../../packages/ui/src/metadata/choice.ts";
+import { textareaMetadata, textFieldMetadata } from "../../packages/ui/src/metadata/text-field.ts";
 import { radioGroupMetadata } from "../../packages/ui/src/metadata/radio-group.ts";
 import { segmentedMetadata } from "../../packages/ui/src/metadata/segmented.ts";
 import { fileInputMetadata } from "../../packages/ui/src/metadata/file-input.ts";
@@ -42,6 +43,7 @@ import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs
 import { buildPagesExport, getComponentPageText, loadPageText, renderComponentTwinText } from "./ui-page-text.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
+const textModelKeyboard = 'By default, the control emits update:modelValue on input. Use v-model.lazy to wait for change, v-model.trim to remove surrounding whitespace, or v-model.trim.lazy for both. For reactive modifiers, use v-model with :model-modifiers="{ trim: true, lazy: defer }". The model is a string, so omit .number. With either modifier, blur shows the committed model value, even if the parent declined the edit.';
 const records = [
   {
     name: "J3ScrollArea", ...scrollAreaMetadata,
@@ -128,6 +130,16 @@ const records = [
     name: "J3CopyButton", ...copyButtonMetadata,
     keyboard: "Tab reaches the button unless disabled. Enter copies on press and Space on release. Focus stays on the button. The 1 px solid v5 focus ring sits 2 px outside the button and appears only on keyboard focus. A long visible value scrolls horizontally and has its own tab stop.",
     accessibility: "The label names the native button and showLabel also displays it. The icon-only button has an 18 px icon in a 32 px square with a v5 edge frame. The labelled button is 24 px tall with a 16 px icon, an 8 px gap and an 11.5 px rose label. Both use an 18 px line. A pointer hover fills the button and removes the icon-only frame. Disabled buttons stay at 38% opacity and keep their frame. The Clipboard API writes text, or the visible selectable value when supplied. Success emits copy with the copied string and shows a green check. Failure emits error with the original reason and shows a danger cross. The label stays in place. A shared polite status announces Copied or Copy failed. After 1.2 seconds the copy icon returns. Reduced motion skips the icon animation. Set state to preview a result.",
+  },
+  {
+    name: "J3TextField", ...textFieldMetadata,
+    keyboard: `Tab reaches the input unless it is disabled. A read-only input still takes focus. ${textModelKeyboard} With clearable and editable text, the next Tab stop is the clear ×. Enter, Space or a press clears the draft and model immediately and returns focus to the input. Escape leaves the draft intact so an enclosing dialog can still close.`,
+    accessibility: "Inside a J3Field the field's label names the input through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach the input; the text field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props go to the native input, along with attributes such as maxlength and a standalone id. The input keeps native typing, selection and autofill. Its type is text, email, url, tel, password or search. loading sets aria-busy on the box and shows the 12 px arc, a status named Checking; under reduced motion it stops turning. The clear × is named Clear and the label: alone its own label, inside a J3Field the field's label (aria-labelledby). One control per J3Field is the supported use; every field control inside a J3Field takes its wiring. The look is v1.38's final computed cascade measured in Chromium (field.look): a grid with 4 px between the label and the box, the label in v5 muted at 11.5 px (v5.type.font-ui) / 18 px; the box 24 px tall (v5.size.control-height), a 1 px v5 edge frame on the v5 canvas, 8 px before the value and 6 px after, the value in v5 heading at 11.5 px in tabular figures, the placeholder in v5 muted. Hover turns the frame v5 control red, never a fill, except while read-only, invalid or disabled; any focus, keyboard or pointer, turns it v5 active red and draws no outline; invalid keeps it v5 active. Read-only shows the value in v5 muted. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. With clearable the box is at least 34 px and the clear × fills the 32 px trailing cell, a v5 icon glyph of 18 px with the v5 hover fill on hover, the v5 select fill while pressed, and a 1 px v5 focus ring 1 px inside on keyboard focus. Prefix and suffix sit outside the editable text, 8 px either side. Not ported here: v1.38's search and count props, which belong to J3SearchField. Selection follows the provider and defaults to on for content; the value stays selectable.",
+  },
+  {
+    name: "J3Textarea", ...textareaMetadata,
+    keyboard: `Tab reaches the textarea unless it is disabled. A read-only textarea still takes focus. Enter inserts a line. Control or Command plus Enter emits submit with the current text, trimmed if requested, without committing a lazy draft. The shortcut is ignored during composition. ${textModelKeyboard}`,
+    accessibility: "Inside a J3Field the field's label names the textarea, its help or error line describes it, and its invalid, required and disabled reach the textarea, which then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props and other attributes go to the native textarea. The look is v1.38's final computed cascade measured in Chromium (field.look): a grid with 4 px between the label and the box, the label in v5 bright at 11.5 px (v5.type.font-ui) with v5.type.leading-ui; a 1 px v5 edge frame on the v5 canvas around exactly rows lines (rows × 18 px + 8 px, default 3, so 62 px) of 12 / 18 px text in v5 heading, 4 px above and below, 8 px before and 16 px after. Text wraps; longer text scrolls inside under the kit's own bar (v-j3-scroll), never a native bar or a resize grip, and the textarea stays the only tab stop. There is no hover change; any focus turns the frame v5 active red with no outline; invalid keeps it v5 active. Read-only shows the text in v5 muted on no fill. Disabled fades the box to v5.state.disabled-opacity, keeps its frame and shows the not-allowed cursor. The placeholder is v5 muted. maxLength limits the characters natively; lang sets the text's language. Not in v1.38 and not here: auto-grow. Selection follows the provider and defaults to on for content; the text stays selectable.",
   },
   {
     name: "J3Checkbox", ...checkboxMetadata,
@@ -408,6 +420,7 @@ const buildLlms = (manifest, components) => {
 
 const ringText = (ring) => ring === null ? "no ring, as a programmatic focus target"
   : typeof ring === "string" ? `${ring}'s ring`
+  : "frame" in ring ? "no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer"
   : `1 px solid v5 focus red, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`;
 
 // The focus-ring table (spec focus.ring), from packages/ui/src/metadata/focus.ts.

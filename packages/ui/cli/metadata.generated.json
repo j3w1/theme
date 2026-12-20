@@ -216,6 +216,16 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Textarea",
+      "id": "j3textarea",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3TextField",
+      "id": "j3textfield",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Thumbnail",
       "id": "j3thumbnail",
       "import": "@j3w1/ui"
@@ -280,7 +290,7 @@
     {
       "tag": "textarea",
       "type": null,
-      "kit": null
+      "kit": "J3Textarea"
     },
     {
       "tag": "dialog",
@@ -1527,6 +1537,25 @@
     "j3-text--truncate",
     "j3-text--violet",
     "j3-text--warn",
+    "j3-text-field",
+    "j3-text-field-addon",
+    "j3-text-field-box",
+    "j3-text-field-box--action",
+    "j3-text-field-box--disabled",
+    "j3-text-field-box--invalid",
+    "j3-text-field-box--readonly",
+    "j3-text-field-busy",
+    "j3-text-field-clear",
+    "j3-text-field-error",
+    "j3-text-field-input",
+    "j3-text-field-label",
+    "j3-textarea",
+    "j3-textarea-box",
+    "j3-textarea-box--disabled",
+    "j3-textarea-box--invalid",
+    "j3-textarea-error",
+    "j3-textarea-input",
+    "j3-textarea-label",
     "j3-thumbnail",
     "j3-thumbnail--contain",
     "j3-thumbnail--fallback",
