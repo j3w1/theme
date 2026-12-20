@@ -1419,17 +1419,26 @@ test("A54 + A59(b): declared 1-device-pixel shift passes at 0 changed px, 2-px s
 
   const failSize = parityLib.diffShiftedImages(basePng, widerPng, { dx: 0, dy: 1 });
   assert.equal(failSize.sizeMismatch, true);
-  assert.equal(failSize.changed > 0, true);
+  assert.equal(failSize.comparedPixels, 0);
+  assert.equal(failSize.changed, null);
+  assert.equal(failSize.maxChannelDelta, null);
 
-  // Invalid shifts (2 px, diagonal, zero, float) are refused by diffShiftedImages.
-  for (const badShift of [{ dx: 0, dy: 2 }, { dx: -2, dy: 0 }, { dx: 1, dy: 1 }, { dx: 0, dy: 0 }, { dx: 0.5, dy: 0 }]) {
-    assert.throws(() => parityLib.diffShiftedImages(basePng, shift1Down, badShift), Refusal, JSON.stringify(badShift));
+  // Invalid shifts (2 px, diagonal, zero, float, symbol/non-enumerable keys, getters) are refused by diffShiftedImages.
+  const getterShift = { dx: 0 };
+  let reads = 0;
+  Object.defineProperty(getterShift, "dy", { enumerable: true, get: () => (++reads <= 2 ? 1 : 2) });
+  const symShift = { dx: 0, dy: 1, [Symbol("extra")]: true };
+  const hiddenShift = { dx: 0, dy: 1 };
+  Object.defineProperty(hiddenShift, "extra", { enumerable: false, value: 1 });
+  for (const badShift of [{ dx: 0, dy: 2 }, { dx: -2, dy: 0 }, { dx: 1, dy: 1 }, { dx: 0, dy: 0 }, { dx: 0.5, dy: 0 }, getterShift, symShift, hiddenShift]) {
+    assert.throws(() => parityLib.diffShiftedImages(basePng, shift1Down, badShift), Refusal, "bad shift refused");
   }
+  assert.equal(reads, 0);
 
   // Judge + summaryMarkdown: 1-px shift passes and report lists it; 2-px shift fails with both unshifted and shifted counts.
-  const mkShiftCap = ({ state = "examples", dpr = 1.5, scale = 2, changed = 8, valuesEqual = true, rectsEqual = true, v138Size = "16x16", kitSize = "16x16" } = {}) => ({
+  const mkShiftCap = ({ state = "examples", width = 1440, dpr = 1.5, scale = 2, changed = 8, valuesEqual = true, rectsEqual = true, v138Size = "16x16", kitSize = "16x16" } = {}) => ({
     state,
-    profile: profile({ width: 1440, dpr, scale }),
+    profile: profile({ width, dpr, scale }),
     differences: valuesEqual ? [] : [{ part: "root", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" }],
     pixels: { changed, maxChannelDelta: 237, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
     facts: { valuesEqual, rectsEqual, rectDifferences: rectsEqual ? [] : ["root"], maxChannelDelta: 237 },
@@ -1484,16 +1493,53 @@ test("A54 + A59(b): declared 1-device-pixel shift passes at 0 changed px, 2-px s
     { ruling: "color", state: "examples", part: "root", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" },
   ], ["examples"], { images: new Map([[failValCap, { v138: basePng, kit: shift1Down }]]) }).pass, false);
 
-  // Stale shift entry fails when matching capture ran with 0 changed pixels, but is not stale when out of scope (e.g. DPR 1 run).
-  const zeroCap = { ...mkShiftCap({ changed: 0 }), pixels: { changed: 0, maxChannelDelta: 0, v138Size: "16x16", kitSize: "16x16" } };
+  // Stale shift entry fails when matching capture ran with 0 changed pixels, even when another in-scope capture passed (#354 a1.1).
+  const zeroCap = { ...mkShiftCap({ width: 1280, changed: 0 }), pixels: { changed: 0, maxChannelDelta: 0, v138Size: "16x16", kitSize: "16x16" } };
   assert.equal(judge([zeroCap], allowDown, ["examples"]).pass, false);
+  const pass1440 = mkShiftCap({ width: 1440 });
+  const mixedZeroVerdict = judge([pass1440, zeroCap], allowDown, ["examples"], { images: new Map([[pass1440, { v138: basePng, kit: shift1Down }]]) });
+  assert.equal(mixedZeroVerdict.pass, false);
+  assert.equal(mixedZeroVerdict.problems.some(p => p.includes("w1280-dpr1.5-s2")), true);
   const dpr1Cap = { ...mkShiftCap({ dpr: 1, scale: 1, changed: 0 }), pixels: { changed: 0, maxChannelDelta: 0, v138Size: "16x16", kitSize: "16x16" } };
   assert.equal(judge([dpr1Cap], allowDown, ["examples"]).pass, true);
 
-  // validateComponent validates shift entries strictly.
+  // A matching pixel pin cannot bypass a declared shift entry in the same scope (#354 a1.1).
+  const p1440 = mkShiftCap({ width: 1440 });
+  const p1280 = mkShiftCap({ width: 1280, changed: 16 });
+  const bypassVerdict = judge([p1440, p1280], [
+    ...allowDown,
+    { ruling: "exact pin", state: "examples", pixels: { "w1280-dpr1.5-s2": { v138Size: "16x16", kitSize: "16x16", kitSha256: "2".repeat(64), changed: 16 } } },
+  ], ["examples"], { images: new Map([[p1440, { v138: basePng, kit: shift1Down }], [p1280, { v138: basePng, kit: shift2Down }]]) });
+  assert.equal(bypassVerdict.pass, false);
+  assert.equal(p1280.status, "FAIL");
+  assert.equal(p1280.shiftAttempts.length, 1);
+
+  // Re-judging a reused capture with updated PNGs never reuses stale shiftResults (#354 a1.2).
+  const reusedCap = mkShiftCap();
+  assert.equal(judge([reusedCap], allowDown, ["examples"], { images: new Map([[reusedCap, { v138: basePng, kit: shift1Down }]]) }).pass, true);
+  reusedCap.pixels = { ...reusedCap.pixels, changed: 16, kitSha256: "3".repeat(64) };
+  assert.equal(judge([reusedCap], allowDown, ["examples"], { images: new Map([[reusedCap, { v138: basePng, kit: shift2Down }]]) }).pass, false);
+
+  // Not-comparable crop inside a shift scope is always refused, even when another state in scope passed (#354 a1.4).
+  const scopeAll = [{ ruling: "A54 all states", width: 412, dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
+  const ok412 = mkShiftCap({ state: "a", width: 412 });
+  const overflow412 = {
+    state: "b",
+    profile: profile({ width: 412, dpr: 1.5, scale: 2 }),
+    notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138", clip: { x: 0, y: 0, width: 412, height: 1200 }, viewport: { width: 412, height: 900 } },
+    differences: [],
+    pixels: { changed: 0 },
+  };
+  const notCompVerdict = judge([ok412, overflow412], scopeAll, ["a", "b"], { images: new Map([[ok412, { v138: basePng, kit: shift1Down }]]) });
+  assert.equal(notCompVerdict.pass, false);
+  assert.equal(notCompVerdict.problems.some(p => p.includes("Cannot shift-compare a not-comparable capture") && p.includes("b w412-dpr1.5-s2")), true);
+
+  // validateComponent validates shift entries strictly (including symbols, non-enumerable keys, getters).
   const okSpec = field();
   okSpec.allow = [{ ruling: "A54 shift", state: "help", dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
   validateComponent(okSpec, "j3field");
+  const entryGetter = { ruling: "entry getter" };
+  Object.defineProperty(entryGetter, "shift", { enumerable: true, get: () => ({ dx: 0, dy: 1 }) });
   for (const badAllow of [
     [{ ruling: "2px y", shift: { dx: 0, dy: 2 } }],
     [{ ruling: "2px x", shift: { dx: -2, dy: 0 } }],
@@ -1501,6 +1547,10 @@ test("A54 + A59(b): declared 1-device-pixel shift passes at 0 changed px, 2-px s
     [{ ruling: "zero", shift: { dx: 0, dy: 0 } }],
     [{ ruling: "float", shift: { dx: 0, dy: 0.5 } }],
     [{ ruling: "extra key", shift: { dx: 0, dy: 1, dz: 0 } }],
+    [{ ruling: "sym key", shift: symShift }],
+    [{ ruling: "hidden key", shift: hiddenShift }],
+    [{ ruling: "getter dy", shift: getterShift }],
+    [entryGetter],
     [{ ruling: "null", shift: null }],
     [{ ruling: "mix pix", shift: { dx: 0, dy: 1 }, pixels: { "w1440-dpr1-s1": pin() } }],
     [{ ruling: "mix part", part: "label", property: "width", shift: { dx: 0, dy: 1 } }],
@@ -1511,6 +1561,6 @@ test("A54 + A59(b): declared 1-device-pixel shift passes at 0 changed px, 2-px s
   ]) {
     const broken = field();
     broken.allow = badAllow;
-    assert.throws(() => validateComponent(broken, "j3field"), Refusal, JSON.stringify(badAllow));
+    assert.throws(() => validateComponent(broken, "j3field"), Refusal, "bad allow refused");
   }
 });

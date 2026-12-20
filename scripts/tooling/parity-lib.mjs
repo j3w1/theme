@@ -391,8 +391,12 @@ export function validateComponent(spec, id) {
       if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry) {
         fail(`allow entry "${entry.ruling}" mixes shift with a value`);
       }
-      const why = shiftProblem(entry.shift);
-      if (why) fail(`allow entry "${entry.ruling}" shift ${why}`);
+      const shiftDesc = Object.getOwnPropertyDescriptor(entry, "shift");
+      if (!shiftDesc || !("value" in shiftDesc)) {
+        fail(`allow entry "${entry.ruling}" shift must be a plain data property`);
+      }
+      const parsedShift = parseShift(shiftDesc.value);
+      if (parsedShift.error) fail(`allow entry "${entry.ruling}" shift ${parsedShift.error}`);
       if (entry.dpr !== undefined && !DPRS.includes(entry.dpr)) {
         fail(`allow entry "${entry.ruling}" shift dpr must be one of ${DPRS.join(", ")}`);
       }
@@ -420,14 +424,23 @@ const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part",
 const RECT_PROPERTIES = ["x", "y", "width", "height"];
 const PIN_KEYS = ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "maxChannelDelta"];
 
-/** Why a shift declaration is invalid, or null: exactly one device pixel horizontally or vertically (A54). */
-function shiftProblem(shift) {
-  if (!plain(shift)) return "must be a plain object { dx, dy }";
-  const keys = Object.keys(shift);
-  if (keys.length !== 2 || !Object.hasOwn(shift, "dx") || !Object.hasOwn(shift, "dy")) return "must have only dx and dy";
-  if (!Number.isInteger(shift.dx) || !Number.isInteger(shift.dy)) return "dx and dy must be whole device pixels";
-  if (Math.abs(shift.dx) + Math.abs(shift.dy) !== 1) return "must shift by exactly one device pixel horizontally or vertically";
-  return null;
+/** Validates and extracts a two-field plain-data one-device-pixel shift { dx, dy } in a single read (A54). */
+function parseShift(shift) {
+  if (!plain(shift)) return { error: "must be a plain object { dx, dy }" };
+  const keys = Reflect.ownKeys(shift);
+  if (keys.length !== 2 || !keys.includes("dx") || !keys.includes("dy")) {
+    return { error: "must have only own data properties dx and dy" };
+  }
+  const dxDesc = Object.getOwnPropertyDescriptor(shift, "dx");
+  const dyDesc = Object.getOwnPropertyDescriptor(shift, "dy");
+  if (!dxDesc || !("value" in dxDesc) || !dxDesc.enumerable || !dyDesc || !("value" in dyDesc) || !dyDesc.enumerable) {
+    return { error: "dx and dy must be enumerable plain data properties" };
+  }
+  const rawDx = dxDesc.value;
+  const rawDy = dyDesc.value;
+  if (!Number.isInteger(rawDx) || !Number.isInteger(rawDy)) return { error: "dx and dy must be whole device pixels" };
+  if (Math.abs(rawDx) + Math.abs(rawDy) !== 1) return { error: "must shift by exactly one device pixel horizontally or vertically" };
+  return { dx: rawDx === 0 ? 0 : rawDx, dy: rawDy === 0 ? 0 : rawDy };
 }
 
 /** A profile name's width, touch, DPR and scale, or null when it is not one. */
@@ -580,25 +593,22 @@ const isShiftEntry = entry => "shift" in entry;
  * region with zero per-channel tolerance: v1.38(x - dx, y - dy) vs kit(x, y).
  */
 export function diffShiftedImages(v138Png, kitPng, shift) {
-  const why = shiftProblem(shift);
-  if (why) throw new Refusal(`Invalid shift: ${why}`);
-  const dx = shift.dx === 0 ? 0 : shift.dx;
-  const dy = shift.dy === 0 ? 0 : shift.dy;
+  const parsed = parseShift(shift);
+  if (parsed.error) throw new Refusal(`Invalid shift: ${parsed.error}`);
+  const { dx, dy } = parsed;
   const a = PNG.sync.read(v138Png);
   const b = PNG.sync.read(kitPng);
   const v138Size = `${a.width}x${a.height}`;
   const kitSize = `${b.width}x${b.height}`;
   if (a.width !== b.width || a.height !== b.height) {
-    const union = Math.max(a.width, b.width) * Math.max(a.height, b.height);
-    const inter = Math.min(a.width, b.width) * Math.min(a.height, b.height);
-    return { dx, dy, v138Size, kitSize, comparedPixels: 0, changed: union - inter || 1, maxChannelDelta: 255, sizeMismatch: true };
+    return { dx, dy, v138Size, kitSize, comparedPixels: 0, changed: null, maxChannelDelta: null, sizeMismatch: true };
   }
   const x0 = Math.max(0, dx);
   const x1 = Math.min(a.width, a.width + dx);
   const y0 = Math.max(0, dy);
   const y1 = Math.min(a.height, a.height + dy);
   if (x1 <= x0 || y1 <= y0) {
-    return { dx, dy, v138Size, kitSize, comparedPixels: 0, changed: a.width * a.height, maxChannelDelta: 255, sizeMismatch: false };
+    return { dx, dy, v138Size, kitSize, comparedPixels: 0, changed: null, maxChannelDelta: null, sizeMismatch: false };
   }
   let changed = 0;
   let maxChannelDelta = 0;
@@ -837,6 +847,7 @@ export function judge(captures, allow, statesRun, options = {}) {
     capture.rectsAllowed = false;
     capture.shifted = null;
     capture.shiftAttempts = [];
+    capture.shiftResults = {};
     if (capture.notComparable) {
       capture.status = NOT_COMPARABLE_OVERFLOW;
       capture.pass = false;
@@ -864,24 +875,24 @@ export function judge(captures, allow, statesRun, options = {}) {
       for (let i = 0; i < allow.length; i++) {
         if (isShiftEntry(allow[i]) && applies(allow[i], capture)) shiftIndices.push(i);
       }
-      if (index >= 0) {
-        used.add(index);
-        usedPins.add(`${index} ${profileName(capture.profile)}`);
-        capture.allowed.push({ ...difference, ruling: allow[index].ruling });
-      } else if (shiftIndices.length > 0) {
-        // A54: declared 1-device-pixel shift compare. 0 changed pixels passes; any other result fails with counts (never falls through to A48).
+      if (shiftIndices.length > 0) {
+        // A54: declared 1-device-pixel shift compare runs before pixel pins (a pin cannot bypass a shift declaration)
+        // and never falls through to A48. Always computes from this call's PNG pair.
         let shiftMatched = false;
         const pair = images?.get(capture);
+        const callShiftCache = new Map();
         for (const sIdx of shiftIndices) {
           const entry = allow[sIdx];
-          if (shiftProblem(entry.shift)) continue;
-          const dx = entry.shift.dx === 0 ? 0 : entry.shift.dx;
-          const dy = entry.shift.dy === 0 ? 0 : entry.shift.dy;
+          const shiftDesc = Object.getOwnPropertyDescriptor(entry, "shift");
+          const parsedShift = shiftDesc && "value" in shiftDesc ? parseShift(shiftDesc.value) : { error: "invalid shift" };
+          if (parsedShift.error) continue;
+          const { dx, dy } = parsedShift;
           const key = `${dx},${dy}`;
-          let res = capture.shiftResults?.[key] ?? null;
+          let res = callShiftCache.get(key) ?? null;
           if (!res && pair?.v138 && pair?.kit) {
             res = diffShiftedImages(pair.v138, pair.kit, { dx, dy });
-            capture.shiftResults = { ...(capture.shiftResults ?? {}), [key]: res };
+            callShiftCache.set(key, res);
+            capture.shiftResults[key] = res;
           }
           const parsedSize = parseCropSize(capture.pixels.v138Size);
           const expectedOverlap = parsedSize ? Math.max(0, parsedSize[0] - Math.abs(dx)) * Math.max(0, parsedSize[1] - Math.abs(dy)) : 0;
@@ -924,6 +935,10 @@ export function judge(captures, allow, statesRun, options = {}) {
           capture.shiftAttempts.push(attempt);
         }
         if (!shiftMatched) capture.unexpected.push({ ...difference, shiftAttempts: capture.shiftAttempts });
+      } else if (index >= 0) {
+        used.add(index);
+        usedPins.add(`${index} ${profileName(capture.profile)}`);
+        capture.allowed.push({ ...difference, ruling: allow[index].ruling });
       } else if (capture.unexpected.length === 0 && isRasterOnly(capture)) {
         capture.rasterOnly = true;
         const total = cropTotalPixels(capture.pixels);
@@ -992,16 +1007,30 @@ export function judge(captures, allow, statesRun, options = {}) {
     return true;
   };
   const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
-  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry));
+  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry) && !isShiftEntry(entry));
   if (!captures.length) problems.push("Zero specimens were captured");
   else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
   allow.forEach((entry, index) => {
-    if (isShiftEntry(entry) && (!entry.state || entry.state === "*" || statesRun.includes(entry.state))) {
-      const notComp = captures.some(capture => Boolean(capture.notComparable) && applies(entry, capture));
-      if (notComp && !used.has(index) && !exercised(entry)) {
-        problems.push(`Cannot shift-compare a not-comparable capture: "${entry.ruling}"`);
+    if (isShiftEntry(entry)) {
+      let reportedStale = false;
+      for (const capture of captures) {
+        if (!applies(entry, capture)) continue;
+        if (capture.notComparable) {
+          problems.push(`Cannot shift-compare a not-comparable capture: "${entry.ruling}" at ${capture.state} ${profileName(capture.profile)}`);
+          continue;
+        }
+        if (!capture.error && capture.pixels.changed === 0) {
+          stale.push(entry);
+          reportedStale = true;
+          problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${capture.state} ${profileName(capture.profile)}`);
+        }
       }
+      if (!used.has(index) && exercised(entry) && !reportedStale) {
+        stale.push(entry);
+        problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
+      }
+      return;
     }
     if (!pinned(entry) || !exercised(entry)) return;
     for (const name of Object.keys(entry.pixels)) {
@@ -1323,6 +1352,7 @@ export function summarizeShiftCompares(captures) {
         maxChannelDelta: attempt.maxChannelDelta,
         comparedPixels: attempt.comparedPixels,
         sizeMismatch: attempt.sizeMismatch,
+        missingImages: attempt.missingImages,
         ruling: attempt.ruling,
         pass: attempt.pass,
       });
@@ -1367,7 +1397,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
           `${d.maxChannelDelta !== undefined ? `, max channel delta ${d.maxChannelDelta}` : ""})` +
           (d.shiftAttempts?.length ? `; ${d.shiftAttempts.map(a =>
             `after shift (dx=${signed(a.dx)}, dy=${signed(a.dy)}): ` +
-              (a.missingImages ? "missing image data" : a.sizeMismatch ? "size mismatch" : `${a.shiftedChanged} changed`)).join("; ")}` : "") :
+              (a.missingImages ? "missing image data" : a.sizeMismatch ? "size mismatch" : a.shiftedChanged === null ? "no overlap" : `${a.shiftedChanged} changed`)).join("; ")}` : "") :
         `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
     const allowed = (c.allowed ?? []).map(d => d.property === "shift" ?
       `crop shift (dx=${signed(d.dx)}, dy=${signed(d.dy)}) (${d.ruling})` :
@@ -1428,7 +1458,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       "|---|---|---|---|---|---|---|",
     );
     for (const row of shiftSummary.captures) {
-      const shiftedLabel = row.shiftedChanged === null ? "missing" : row.sizeMismatch ? "size mismatch" : String(row.shiftedChanged);
+      const shiftedLabel = row.missingImages ? "missing" : row.sizeMismatch ? "size mismatch" : row.shiftedChanged === null ? "no overlap" : String(row.shiftedChanged);
       lines.push(`| ${cell(row.state)} | ${cell(row.profile)} | (${signed(row.dx)}, ${signed(row.dy)}) | ${row.unshiftedChanged} | ${shiftedLabel} | ${cell(row.ruling)} | ${row.pass ? "pass" : "FAIL"} |`);
     }
   }
