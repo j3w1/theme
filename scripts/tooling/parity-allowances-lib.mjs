@@ -201,13 +201,19 @@ function entryKind(entry) {
   return "value";
 }
 
+function intersectList(arrayValues, scalarValue, fallbackValues, sortFn = null) {
+  let list = arrayValues ? [...arrayValues] : [...fallbackValues];
+  if (scalarValue !== undefined) {
+    list = list.filter(v => v === scalarValue);
+  }
+  if (sortFn) list.sort(sortFn);
+  return list;
+}
+
 function deriveScope(spec, entry, kind) {
   const allStates = Object.keys(spec.states ?? {});
-  const states = entry.scope?.states
-    ? [...entry.scope.states]
-    : entry.state && entry.state !== "*"
-      ? [entry.state]
-      : allStates;
+  const scalarState = entry.state && entry.state !== "*" ? entry.state : undefined;
+  const states = intersectList(entry.scope?.states, scalarState, allStates);
 
   if (kind === "pixels") {
     const widths = new Set();
@@ -233,28 +239,11 @@ function deriveScope(spec, entry, kind) {
   }
 
   const defaultDprs = kind === "rectDelta" ? DPRS.filter(d => !Number.isInteger(d)) : DPRS;
-  const widths = entry.scope?.widths
-    ? [...entry.scope.widths].sort(numAsc)
-    : entry.width !== undefined
-      ? [entry.width]
-      : [...WIDTHS].sort(numAsc);
-  const dprs = entry.scope?.dprs
-    ? [...entry.scope.dprs].sort(numAsc)
-    : entry.dpr !== undefined
-      ? [entry.dpr]
-      : [...defaultDprs].sort(numAsc);
-  const scales = entry.scope?.scales
-    ? [...entry.scope.scales].sort(numAsc)
-    : entry.scale !== undefined
-      ? [entry.scale]
-      : [...TEXT_SCALES].sort(numAsc);
-  const touch = entry.scope?.touch
-    ? [...entry.scope.touch].sort((a, b) => Number(a) - Number(b))
-    : entry.touch !== undefined
-      ? [entry.touch]
-      : widths.includes(TOUCH_WIDTH)
-        ? [false, true]
-        : [false];
+  const widths = intersectList(entry.scope?.widths, entry.width, WIDTHS, numAsc);
+  const dprs = intersectList(entry.scope?.dprs, entry.dpr, defaultDprs, numAsc);
+  const scales = intersectList(entry.scope?.scales, entry.scale, TEXT_SCALES, numAsc);
+  const defaultTouch = widths.includes(TOUCH_WIDTH) ? [false, true] : [false];
+  const touch = intersectList(entry.scope?.touch, entry.touch, defaultTouch, (a, b) => Number(a) - Number(b));
   return { component: spec.id, states, widths, dprs, scales, touch };
 }
 
@@ -658,8 +647,9 @@ export async function runAllowances({
     problems.push(...evidenceErrors);
   }
 
+  const canWrite = write && out && schemaErrors.length === 0 && commentOnlyErrors.length === 0 && evidenceErrors.length === 0;
   const markdown = renderPermanentDifferencesMarkdown({ entries, version, imagesByEntryId });
-  if (write && out && evidenceErrors.length === 0) {
+  if (canWrite) {
     mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     writeFileSync(path.resolve(out), markdown, "utf8");
   }
@@ -687,7 +677,7 @@ export async function runAllowances({
     commentOnlyErrors,
     evidenceErrors,
     problems,
-    outPath: write && out && evidenceErrors.length === 0 ? path.resolve(out) : null,
+    outPath: canWrite ? path.resolve(out) : null,
     markdown,
   };
 }

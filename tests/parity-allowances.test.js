@@ -487,36 +487,6 @@ test("A61.1 review a1 regressions: mixed comment-only scan, nested symlink guard
     rmSync(symlinkTmp, { recursive: true, force: true });
   }
 
-  // a1.4: judge() must enforce entry.scope (e.g. scope.widths: [412] passes at 412 and fails at 1440).
-  const scopedAllow = [{
-    id: "a44-narrow-only",
-    ruling: "Analyst A44: narrow width only",
-    cause: "Applies only at 412 px.",
-    removalTrigger: "permanent",
-    scope: { states: ["rest"], widths: [412] },
-    part: "root",
-    property: "height",
-    v138: 16,
-    kit: 23,
-  }];
-  const diff = [{ part: "root", property: "height", v138: 16, kit: 23 }];
-  const cap412 = {
-    state: "rest",
-    profile: { width: 412, touch: false, dpr: 1, scale: 1 },
-    differences: diff,
-    pixels: { changed: 0 },
-    facts: { valuesEqual: false, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
-  };
-  const cap1440 = {
-    state: "rest",
-    profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
-    differences: diff,
-    pixels: { changed: 0 },
-    facts: { valuesEqual: false, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
-  };
-  assert.equal(judge([cap412], scopedAllow, ["rest"]).pass, true, "scoped allow must match width 412");
-  assert.equal(judge([cap1440], scopedAllow, ["rest"]).pass, false, "scoped allow must NOT match width 1440");
-
   // a1.5: getter/accessor on removalTrigger (TOCTOU) must be refused by both validateComponent and collectAllowances.
   const getterDir = makeFixtureDir({
     "j3money.mjs": `let reads = 0;
@@ -549,5 +519,131 @@ export default {
     assert.throws(() => validateComponent(liveSpec, "j3money", { strictAllowances: true }), Refusal);
   } finally {
     rmSync(getterDir, { recursive: true, force: true });
+  }
+
+  // a2.1: getter on spec.allow itself (returning [] on first reads, unvalidated entry later) must be refused by
+  // validateComponent and loadComponent, and loadComponent returns a frozen immutable snapshot.
+  const specAllowGetterDir = makeFixtureDir({
+    "j3money.mjs": `let reads = 0;
+export default {
+  id: "j3money",
+  route: "/components/j3money/",
+  v138: { hash: "j3money" },
+  kit: { fixture: "/tests/browser/parity.ts", component: "J3Money", props: { id: "parity-fixture" } },
+  parts: { root: ":scope" },
+  states: { rest: { inventory: "Rest", drive: "rest", v138: "#states .a", kit: "#parity-fixture" } },
+  get allow() { return ++reads <= 2 ? [] : [{ ruling: "sneaky", part: "root", property: "color", v138: "a", kit: "b" }]; },
+};
+`,
+  });
+  try {
+    const { loadComponent } = await import(parityLibPath);
+    const liveGetterSpec = (await import(path.join(specAllowGetterDir, "j3money.mjs"))).default;
+    assert.throws(() => validateComponent(liveGetterSpec, "j3money"), Refusal);
+    await assert.rejects(() => loadComponent("j3money", specAllowGetterDir), Refusal);
+    const loadedMoney = await loadComponent("j3money");
+    assert.equal(Object.isFrozen(loadedMoney), true);
+    assert.equal(Object.isFrozen(loadedMoney.allow), true);
+  } finally {
+    rmSync(specAllowGetterDir, { recursive: true, force: true });
+  }
+
+  // a2.2: scope object is restricted to kind="named" (no overlapping dual scope on value/rectDelta/shift/pixels),
+  // and normalizeEntry intersects any scalar + scope dimensions defensively.
+  const dualScopeSpec = {
+    id: "j3money",
+    route: "/components/j3money/",
+    v138: { hash: "j3money" },
+    kit: { fixture: "/tests/browser/parity.ts", component: "J3Money", props: { id: "parity-fixture" } },
+    parts: { root: ":scope" },
+    states: { rest: { inventory: "Rest", drive: "rest", v138: "#states .a", kit: "#parity-fixture" } },
+    allow: [{
+      id: "a44-dual-scope",
+      ruling: "Analyst A44: dual scope rejected",
+      cause: "Narrow width only.",
+      removalTrigger: "permanent",
+      width: 412,
+      scope: { widths: [412, 1440] },
+      part: "root",
+      property: "height",
+      v138: 16,
+      kit: 23,
+    }],
+  };
+  assert.throws(() => validateComponent(dualScopeSpec, "j3money", { strictAllowances: true }), /scope is supported only on kind "named"/);
+  const mixedNamedSpec = {
+    ...dualScopeSpec,
+    allow: [{
+      id: "a50-mixed-named",
+      kind: "named",
+      ruling: "Analyst A50: mixed scalar and scope rejected",
+      cause: "Cannot mix scalar width with scope.",
+      removalTrigger: 296,
+      width: 412,
+      scope: { states: ["rest"], widths: [412, 1440] },
+    }],
+  };
+  assert.throws(() => validateComponent(mixedNamedSpec, "j3money", { strictAllowances: true }), /mixes scope with scalar/);
+  const { normalizeEntry } = await import(libPath);
+  const intersected = normalizeEntry(dualScopeSpec, {
+    id: "a44-intersect",
+    ruling: "Analyst A44: intersection check",
+    cause: "Test intersection.",
+    removalTrigger: "permanent",
+    state: "rest",
+    width: 412,
+    scope: { states: ["rest"], widths: [412, 1440] },
+    part: "root",
+    property: "height",
+    v138: 16,
+    kit: 23,
+  }, "packages/ui/tests/parity/j3money.mjs");
+  assert.deepEqual(intersected.scope.widths, [412]);
+  assert.equal(intersected.count, 40);
+
+  // a2.3: when any file has schemaErrors or commentOnlyErrors, runAllowances must NOT overwrite an existing --out file.
+  const partialDir = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a42-valid",
+        ruling: "Analyst A42: valid permanent",
+        cause: "Valid entry.",
+        removalTrigger: "permanent",
+        state: "rest",
+        part: "root",
+        property: "color",
+        v138: "rgb(1, 2, 3)",
+        kit: "rgb(4, 5, 6)",
+      }],
+    }),
+    "parity/j3badge.mjs": parityFileSource({
+      id: "j3badge",
+      component: "J3Badge",
+      allow: [{
+        id: "a42-invalid-trigger",
+        ruling: "Analyst A42: broken entry",
+        cause: "Broken trigger.",
+        removalTrigger: "not-a-number",
+        state: "rest",
+        part: "root",
+        property: "color",
+        v138: "rgb(1, 2, 3)",
+        kit: "rgb(4, 5, 6)",
+      }],
+    }),
+    "existing-out/permanent-differences.md": "# Sentinel existing content — must not be overwritten\n",
+  });
+  try {
+    const outFile = path.join(partialDir, "existing-out/permanent-differences.md");
+    const res = await runAllowances({
+      dir: path.join(partialDir, "parity"),
+      out: outFile,
+      checkIssueState: () => ({ state: "CLOSED" }),
+    });
+    assert.equal(res.pass, false);
+    assert.equal(res.outPath, null);
+    assert.equal(readFileSync(outFile, "utf8"), "# Sentinel existing content — must not be overwritten\n");
+  } finally {
+    rmSync(partialDir, { recursive: true, force: true });
   }
 });

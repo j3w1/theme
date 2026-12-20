@@ -235,7 +235,8 @@ description is refused otherwise:
   shifted counts and never falls through to A48). Every attempted shift compare is listed in `summary.md` (`## Shifted
   compares (A54)`) and `summary.json` (`shiftedCompares`);
 - a named non-pin entry (`kind: "named"`, A61.1) declares a ruled difference that is not pixel-pinned (for example
-  `j3diffview`'s A50.2 syntax pixels until `#296`) with `cause`, `removalTrigger`, and optional `scope`/`count` and no
+  `j3diffview`'s A50.2 syntax pixels until `#296`) with `cause`, `removalTrigger`, and optional `scope` (only on
+  `kind: "named"` entries, never mixed with scalar `state`/`width`/`dpr`/`scale`/`touch`) / `count` and no
   `part`/`property`/`v138`/`kit`/`pixels`/`rectDelta`/`shift`. In `judge()`, a `kind: "named"` entry never auto-passes
   unexpected differences and never reports a false stale error.
 

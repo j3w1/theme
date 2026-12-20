@@ -278,13 +278,18 @@ export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
         }
         return Object.freeze(out);
       }
-      const out = Object.create(null);
+      const out = {};
       for (const key of keys) {
         const at = `${where}.${String(key)}`;
         if (typeof key !== "string" || key.startsWith("__v")) throw new Refusal(`${at} is not plain data`);
         const desc = Object.getOwnPropertyDescriptor(value, key);
         if (!desc || !("value" in desc) || !desc.enumerable) throw new Refusal(`${at} must be an enumerable plain data property`);
-        out[key] = clone(desc.value, at, depth + 1);
+        Object.defineProperty(out, key, {
+          value: clone(desc.value, at, depth + 1),
+          enumerable: true,
+          writable: false,
+          configurable: false,
+        });
       }
       return Object.freeze(out);
     } finally {
@@ -295,11 +300,12 @@ export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
 }
 export const undeclaredKeys = (props, declared, extra = ["id"]) => Object.keys(props).filter(key => !extra.includes(key) && !declared.has(key));
 
-/** One component's description from packages/ui/tests/parity/<id>.mjs, checked. */
+/** One component's description from packages/ui/tests/parity/<id>.mjs, snapshotted and checked. */
 export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/tests/parity")) {
   const file = path.join(dir, `${id}.mjs`);
   if (!existsSync(file)) throw new Refusal(`No parity description ${path.relative(repoRoot, file)}`);
-  const spec = (await import(pathToFileURL(file).href)).default;
+  const raw = (await import(pathToFileURL(file).href)).default;
+  const spec = snapshotPlainData(raw, id);
   validateComponent(spec, id);
   return spec;
 }
@@ -376,23 +382,36 @@ export function validateComponent(spec, id, options = {}) {
       fail(`state ${name} scrollLayer must be a boolean`);
     }
   }
-  if (!Array.isArray(spec.allow)) fail("allow must be a list");
+  const allowDesc = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "allow") : null;
+  if (!allowDesc) fail("allow must be a list");
+  if (!("value" in allowDesc) || !allowDesc.enumerable) fail("allow must be an enumerable plain data property");
+  const rawAllow = allowDesc.value;
+  if (!Array.isArray(rawAllow) || Object.getPrototypeOf(rawAllow) !== Array.prototype) fail("allow must be a list");
+  for (const key of Reflect.ownKeys(rawAllow)) {
+    if (key === "length") continue;
+    if (typeof key !== "string" || !isArrayIndex(key)) fail(`allow.${String(key)} is not plain data`);
+  }
   const allowSnapshot = [];
-  for (let i = 0; i < spec.allow.length; i++) {
-    const rawDesc = Object.getOwnPropertyDescriptor(spec.allow, String(i));
+  for (let i = 0; i < rawAllow.length; i++) {
+    const rawDesc = Object.getOwnPropertyDescriptor(rawAllow, String(i));
     if (!rawDesc || !("value" in rawDesc) || !rawDesc.enumerable) {
       fail(`allow[${i}] must be an enumerable plain data entry`);
     }
     const rawEntry = rawDesc.value;
     if (!plain(rawEntry)) fail("every allow-list entry names its ruling");
-    const entryObj = Object.create(null);
+    const entryObj = {};
     for (const key of Reflect.ownKeys(rawEntry)) {
       if (typeof key !== "string" || key.startsWith("__v")) fail(`allow[${i}].${String(key)} is not plain data`);
       const desc = Object.getOwnPropertyDescriptor(rawEntry, key);
       if (!desc || !("value" in desc) || !desc.enumerable) {
         fail(`allow[${i}].${key} must be an enumerable plain data property`);
       }
-      entryObj[key] = desc.value;
+      Object.defineProperty(entryObj, key, {
+        value: desc.value,
+        enumerable: true,
+        writable: false,
+        configurable: false,
+      });
     }
     allowSnapshot.push(Object.freeze(entryObj));
   }
@@ -430,8 +449,14 @@ export function validateComponent(spec, id, options = {}) {
     if ("count" in entry && (typeof entry.count !== "number" || !Number.isSafeInteger(entry.count) || entry.count <= 0)) {
       fail(`allow entry "${entry.ruling}" count must be a positive whole number`);
     }
-    let scopeSnap = null;
     if ("scope" in entry) {
+      if (!isNamedEntry(entry)) {
+        fail(`allow entry "${entry.ruling}" scope is supported only on kind "named" entries; use state/width/dpr/scale/touch or pixels keys`);
+      }
+      if ("state" in entry || "width" in entry || "dpr" in entry || "scale" in entry || "touch" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes scope with scalar state/width/dpr/scale/touch`);
+      }
+      let scopeSnap;
       try {
         scopeSnap = snapshotPlainData(entry.scope, "scope");
       } catch (error) {
@@ -496,12 +521,6 @@ export function validateComponent(spec, id, options = {}) {
         for (const key of ["width", "dpr", "scale", "touch"]) {
           if (entry[key] !== undefined && entry[key] !== pinned[key]) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts its ${key} ${entry[key]}`);
         }
-        if (scopeSnap) {
-          if (scopeSnap.widths && !scopeSnap.widths.includes(pinned.width)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.widths`);
-          if (scopeSnap.dprs && !scopeSnap.dprs.includes(pinned.dpr)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.dprs`);
-          if (scopeSnap.scales && !scopeSnap.scales.includes(pinned.scale)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.scales`);
-          if (scopeSnap.touch && !scopeSnap.touch.includes(pinned.touch)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.touch`);
-        }
       }
     } else if ("rectDelta" in entry) {
       if ("v138" in entry || "kit" in entry || "shift" in entry) {
@@ -515,9 +534,6 @@ export function validateComponent(spec, id, options = {}) {
       }
       if (entry.dpr !== undefined && !isFractionalMatrixDpr(entry.dpr)) {
         fail(`allow entry "${entry.ruling}" rectDelta applies only to fractional matrix DPRs (${DPRS.filter(d => !Number.isInteger(d)).join(", ")})`);
-      }
-      if (scopeSnap?.dprs && !scopeSnap.dprs.every(isFractionalMatrixDpr)) {
-        fail(`allow entry "${entry.ruling}" rectDelta scope.dprs applies only to fractional matrix DPRs (${DPRS.filter(d => !Number.isInteger(d)).join(", ")})`);
       }
       if (entry.width !== undefined && !WIDTHS.includes(entry.width)) {
         fail(`allow entry "${entry.ruling}" rectDelta width must be one of ${WIDTHS.join(", ")}`);
