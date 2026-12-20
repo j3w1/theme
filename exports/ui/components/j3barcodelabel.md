@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Documents and media > Media
 
 [Documentation](https://j3w1.github.io/theme/components/j3barcodelabel/)
 
+Print a product barcode or carton mark with the carton label layout.
+
 ## Example
 
 ```vue
@@ -30,6 +32,21 @@ import { J3BarcodeLabel, J3Cluster } from "@j3w1/ui";
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Use any CODE128 text that fits the label. Pass pattern to restrict the code format. The printer uses the fixed exporter geometry and label fonts.
+
+### On phones
+
+The preview scales to the column while print dimensions remain unchanged.
+
+## States
+
+- Product barcode · Chinese category
+- Product barcode · Spanish
+- Carton mark (base code)
+- Pattern mismatch · restricted to digits
 
 ## Keyboard
 
@@ -95,3 +112,7 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-leading-reading`
 - `--v5-type-mono`
+
+## Related
+
+- J3RemoteFrame

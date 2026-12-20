@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3skeleton/)
 
+Reserve space for content while its first data arrives.
+
 ## Example
 
 ```vue
@@ -19,6 +21,24 @@ import { J3Skeleton, J3Stack } from "@j3w1/ui";
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Vary line lengths to match the eventual rows. Use a named loading region and remove it when the result is ready.
+
+### Do and don't
+
+- Do: Match skeleton height closely to the real loaded layout to avoid cumulative layout shift.
+- Don't: Don’t stack a spinner on top of a skeleton in the same panel.
+
+### On phones
+
+Placeholder lines scale with the container. Reduced motion keeps them still.
+
+## States
+
+- Text lines
+- Avatar + pill
 
 ## Keyboard
 
@@ -48,3 +68,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-skeleton`
 - `--color-v5-track`
 - `--v5-size-gap`
+
+## Related
+
+- [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
+- [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
+- [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)

@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3togglebutton/)
 
+Latch a two-state action such as checking an order.
+
 ## Example
 
 ```vue
@@ -22,6 +24,18 @@ const checked = ref(false);
   <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
 </template>
 ```
+
+## Usage
+
+Keep the label stable. The aria-pressed value changes each time the action is toggled.
+
+### On phones
+
+Tap once to toggle. The selected fill remains visible after release.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -77,3 +91,9 @@ Import from `@j3w1/ui`.
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-hair`
+
+## Related
+
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- J3IconButton
+- J3SplitButton

@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3textarea/)
 
+Collect a multi-line note with a bounded reading area.
+
 ## Example
 
 ```vue
@@ -24,6 +26,27 @@ const sent = ref("");
   </J3Field>
 </template>
 ```
+
+## Usage
+
+Enter inserts a line. Control or Command plus Enter emits submit. A read-only note still permits copying.
+
+### Do and don't
+
+- Do: Enable auto-grow with a sensible maxRows cap and compact overlay scroll.
+- Don't: Don’t render a thick native scrollbar inside a compact textarea.
+
+### On phones
+
+Use the return key for line breaks and swipe inside longer drafts.
+
+## States
+
+- Default
+- Focus
+- Read-only
+- Invalid
+- Disabled (38%)
 
 ## Keyboard
 
@@ -88,3 +111,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- J3NumberField
+- J3SearchField

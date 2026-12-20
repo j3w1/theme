@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3loadingindicator/)
 
+Explain a short wait when a percentage would be misleading.
+
 ## Example
 
 ```vue
@@ -19,6 +21,25 @@ import { J3Cluster, J3LoadingIndicator } from "@j3w1/ui";
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Name the operation and replace the indicator with the result. Reduced motion leaves a static arc.
+
+### Do and don't
+
+- Do: Match ring size to context (12 px inline, 16 px default, 24 px block) and omit ellipses.
+- Don't: Don’t append ellipsis characters to loading labels or put a second spinner inside a busy J3Button.
+
+### On phones
+
+The compact indicator keeps its text label and honours reduced motion.
+
+## States
+
+- 12 px inline
+- 16 px default
+- 24 px block
 
 ## Keyboard
 
@@ -51,3 +72,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-gap`
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
+
+## Related
+
+- [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
+- [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
+- [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)

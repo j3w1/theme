@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3textfield/)
 
+Use a text field for a single line. Keep leading zeros in identifiers and use a number field for quantities.
+
 ## Example
 
 ```vue
@@ -25,6 +27,29 @@ const error = computed(() => (/^[a-z0-9-]+$/.test(repository.value) ? "" : "Lowe
   </J3Field>
 </template>
 ```
+
+## Usage
+
+Pair every text field with a visible label and pass external validation messages through error. Enable clearable when the user is likely to replace the value.
+
+### Do and don't
+
+- Do: Keep hover border-only and show actionable error text.
+- Don't: Never fill text inputs on hover or rely on placeholder alone.
+
+### On phones
+
+The label stays above the field and the keyboard action follows the field type.
+
+## States
+
+- Default
+- Hover (border only)
+- Focus
+- Read-only
+- Invalid
+- Busy (inline ring)
+- Disabled (38%)
 
 ## Keyboard
 
@@ -101,3 +126,12 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3NumberField
+- [Forms](https://j3w1.github.io/theme/forms/)
+
+## Change note
+
+Use one labelled input. Pass external validation through error.
