@@ -156,7 +156,11 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   const closed = [];
   const open = [];
   for (const [name, parts] of Object.entries(focusRings)) {
-    for (const { selector, ring, tabStop } of parts) {
+    for (const { selector, ring, tabStop, coarse } of parts) {
+      if (coarse) {
+        await expect(partOf(root, name, selector), `${name}: ${selector} is hidden on fine pointer`).toBeHidden();
+        continue;
+      }
       (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring, tabStop });
     }
   }
@@ -290,4 +294,35 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
     "J3CommandPalette .j3-command-palette-body > .j3-scroll-area-viewport",
     "J3CommandPalette .j3-command-palette-scroll > .j3-scroll-area-viewport",
   ]);
+});
+
+test("Coarse-pointer focus table parts draw their listed ring on keyboard focus only", verification({
+  component: "c0", category: "keyboard",
+  states: ["focus-visible"], variants: ["coarse-pointer"],
+  note: "Chromium coarse-pointer context (hasTouch: true): verifies every coarse-only focus part (e.g. .j3-row-more on J3ListRow and J3ActivityRow) is rendered, draws its listed J3Button focus ring on Tab, and draws no ring after pointer click.",
+}), async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 412, height: 900 } });
+  const page = await context.newPage();
+  try {
+    const root = await fixture(page);
+    const maxSteps = Math.max(120, (await expectedStops(page)).length + 16);
+    const reference = page.locator(REFERENCES.J3Button).first();
+    await tabTo(page, reference, maxSteps);
+    const references = { J3Button: await ringOf(reference) };
+
+    const coarseParts = Object.entries(focusRings).flatMap(([name, parts]) =>
+      parts.filter(part => part.coarse).map(part => ({ name, ...part })),
+    );
+    expect(coarseParts.length).toBeGreaterThan(0);
+
+    for (const { name, selector, ring } of coarseParts) {
+      const part = partOf(root, name, selector);
+      await expect(part, `${name}: ${selector} visible on coarse pointer`).toBeVisible();
+      await tabTo(page, part, maxSteps);
+      await expectRing(part, ring, references, `${name}: ${selector}`);
+      await expectNoMouseRing(page, part, name);
+    }
+  } finally {
+    await context.close();
+  }
 });
