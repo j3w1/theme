@@ -157,7 +157,7 @@ it("lets nothing executable through: raw HTML, unsafe links and controls stay te
   const el = wrapper.element;
   assertInert(el);
   expect(el.querySelectorAll("script, iframe, img, object, embed, style, link, form, math, use")).toHaveLength(0);
-  expect(el.querySelectorAll("svg:not(.j3-prose-out):not(.j3-code-actions svg)")).toHaveLength(0);
+  expect([...el.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("j3-prose-out") && !svg.closest(".j3-code-actions"))).toHaveLength(0);
   // Raw markup reads as its own text.
   for (const raw of ["<script>window.__pwned = 1</script>", "<img src=x onerror=\"window.__pwned = 1\">", "<svg onload=\"window.__pwned = 1\">"]) {
     expect(el.textContent).toContain(raw);

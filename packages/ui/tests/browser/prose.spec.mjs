@@ -600,7 +600,7 @@ test("J3Prose hostile Markdown: nothing executable reaches the DOM and refused l
     const all = [el, ...el.querySelectorAll("*")];
     return {
       dangerous: el.querySelectorAll("script, iframe, img, object, embed, style, link, form, math, use, frame, frameset, base, meta").length,
-      foreignSvg: el.querySelectorAll("svg:not(.j3-prose-out):not(.j3-code-actions svg)").length,
+      foreignSvg: [...el.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("j3-prose-out") && !svg.closest(".j3-code-actions")).length,
       handlers: all.flatMap(node => [...node.attributes].filter(({ name }) => /^on/i.test(name) || ["src", "srcdoc", "formaction", "xlink:href", "autofocus"].includes(name)).map(({ name }) => `${node.tagName} ${name}`)),
       protocols: [...el.querySelectorAll("a[href]")].map(a => a.protocol),
       origins: [...el.querySelectorAll("a[href]")].map(a => a.protocol.startsWith("http") && a.target !== "_blank" ? a.origin === location.origin : true),
