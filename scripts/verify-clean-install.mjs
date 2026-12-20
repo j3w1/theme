@@ -52,8 +52,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Field: 3 * 1024, // measured 2503 B
   J3Fieldset: 3 * 1024, // measured 2043 B
   // C2 components (C2 coordinator).
-  J3Text: 3 * 1024, // measured 2443 B
-  J3RelativeTime: 5 * 1024, // measured 4269 B
+  J3Text: 3 * 1024, // measured 2556 B
+  J3RelativeTime: 6 * 1024, // measured 4838 B
 };
 
 const COMPACT_DENSITY = {

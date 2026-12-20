@@ -1,5 +1,5 @@
 <script lang="ts">
-// One development warning per unknown zone, however many times show it.
+// One development warning per unknown zone or locale, however many times show it.
 const warned = new Set<string>();
 </script>
 
@@ -8,7 +8,7 @@ import { computed, onBeforeUnmount, onMounted, ref, warn, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import J3Tooltip from "./J3Tooltip.vue";
 import {
-  RELATIVE_TIME_REFRESH, knownZone, relativeAbsolute, relativeInstant, relativeLabel, relativeTimeDefaults, relativeTip, relativeZone,
+  RELATIVE_TIME_REFRESH, knownLocale, knownZone, relativeAbsolute, relativeInstant, relativeLabel, relativeTimeDefaults, relativeTip, relativeZone,
   relativeZoneFree, type J3RelativeTimeProps,
 } from "../metadata/text";
 
@@ -24,6 +24,11 @@ watch(() => config.value.timeZone, given => {
   if (!given || knownZone(given) || warned.has(given)) return;
   warned.add(given);
   warn(`J3RelativeTime: the provider timeZone "${given}" is not a time zone Intl knows, so times are shown in the reader's own zone.`);
+}, { immediate: true });
+watch(locale, given => {
+  if (!given || knownLocale(given) || warned.has(`locale:${given}`)) return;
+  warned.add(`locale:${given}`);
+  warn(`J3RelativeTime: the provider locale "${given}" is not a language tag Intl accepts, so times are shown in English.`);
 }, { immediate: true });
 const date = computed(() => relativeInstant(props.time));
 // The clock and the reader's zone are read only once mounted. The server and the hydrating client both render the

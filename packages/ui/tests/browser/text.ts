@@ -44,3 +44,8 @@ createApp(() => h(J3Provider, null, () => h("div", { id: "body", style: "font-si
     ]),
   ]) : null,
 ]))).use(UI).mount(target);
+
+// A provider with nothing between it and the text: the provider alone gives the line height (v1.38's 13 / 18 px body).
+const bare = document.body.appendChild(document.createElement("section"));
+bare.id = "bare";
+createApp(() => h(J3Provider, { id: "bare-provider" }, () => h(J3Text, { id: "bare-text", text: "Packed 4471" }))).use(UI).mount(bare);

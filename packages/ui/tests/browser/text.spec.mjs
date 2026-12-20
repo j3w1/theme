@@ -114,6 +114,18 @@ test("J3Text draws each kind at its v1.38 size, weight and margin on the approve
   expect((await box(root.locator("#kind-h1"))).height).toBeCloseTo(28.6, 0);
 });
 
+test("J3Provider gives its content v1.38's 13 / 18 px body text, so J3Text inherits the 18 px line height", verification({
+  component: "j3text", category: "appearance",
+  states: ["rest"], variants: ["span", "provider"],
+  note: "Chromium computed style with no block between the provider and the text: v1.38's body is 13 px on 18 px (1.384615rem on its 13 px root, kept as calc(1.384615rem * 0.8125) under A25). The provider sets it at zero specificity, so a component that sets its own line height keeps it.",
+}), async ({ page }) => {
+  await fixture(page);
+  const provider = page.locator("#bare-provider");
+  await expect(provider).toHaveCSS("font-size", "13px");
+  await expect(provider).toHaveCSS("line-height", "18px");
+  await expect(page.locator("#bare-text")).toHaveCSS("line-height", "18px");
+});
+
 test("J3Text tones colour any kind with the v1.38 inks; a status state takes its tone", verification({
   component: "j3text", category: "appearance",
   states: ["default"], variants: ["normal", "bright", "violet", "ok", "warn", "danger", "info", "quiet", "failed", "waiting"],
@@ -205,6 +217,8 @@ test("J3RelativeTime Tooltip (short local time): focus shows the weekday and tim
     color: V138.heading, "background-color": V138.black, "border-top-width": "1px", "border-top-style": "solid", "border-top-color": V138.control,
     "padding-top": "4px", "padding-left": "8px", "font-size": "12px", "line-height": "16px",
   });
+  // The tip slides in (j3-tooltip-in); its resting place is read once the animation has finished.
+  await tip.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   const anchor = await box(time);
   const shown = await box(tip);
   expect(shown.height).toBe(26);

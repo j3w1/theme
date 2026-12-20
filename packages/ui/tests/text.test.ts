@@ -364,3 +364,25 @@ it("J3RelativeTime draws its underline with the D-059 time-rule role, never the 
   expect(block).toContain("border-bottom: var(--v5-size-hair) solid var(--color-v5-time-rule);");
   expect(block).not.toContain("--color-v5-thumb-expanded");
 });
+
+it("an invalid provider locale tag never breaks J3Text or J3RelativeTime, on the server or in the browser: they fall back to English", async () => {
+  const time = NOW - 3 * MIN;
+  vi.useFakeTimers({ now: NOW });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  for (const locale of ["en_US", "not a locale"]) {
+    expect(textOf(-1234.5, locale), locale).toBe(textOf(-1234.5, "en"));
+    expect(relativeLabel(new Date(time), NOW, SHANGHAI, locale), locale).toBe("3 min ago");
+    expect(relativeAbsolute(new Date(time), SHANGHAI, locale), locale).toBe(relativeAbsolute(new Date(time), SHANGHAI));
+    const tree = () => h(J3Provider, { locale, timeZone: SHANGHAI }, () => [h(J3Text, { text: 1234 }), h(J3RelativeTime, { time })]);
+    const html = await renderToString(createSSRApp(tree).use(UI));
+    expect(html, locale).toContain(">1,234<");
+    expect(html, locale).toContain(">Jan 1, 07:57</time>");
+    const wrapper = mount({ render: tree }, { attachTo: document.body });
+    await nextTick();
+    expect(wrapper.get("time").text(), locale).toBe("3 min ago");
+    expect(wrapper.get(".j3-text").text(), locale).toBe("1,234");
+    wrapper.unmount();
+  }
+  const warnings = warn.mock.calls.map(String).filter(text => text.includes("en_US"));
+  expect(warnings).toHaveLength(1);
+});

@@ -29,6 +29,9 @@
     background-color: var(--color-surface-canvas);
     font-family: var(--mono);
     font-size: var(--v5-type-font-panel);
+    /* v1.38's body line height, 1.384615rem on its 13 px root kept as that product (A25): 18 px on its 13 px text at
+       the default text size, inherited by text that sets none. */
+    line-height: calc(1.384615rem * 0.8125);
     font-synthesis: none;
   }
 

@@ -65,12 +65,28 @@ export function textTone(tone: string | undefined): J3TextTone {
 }
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
+const locales = new Map<string, boolean>();
+
+/** Whether Intl accepts a locale tag; a malformed one (such as "en_US") would throw in every Intl constructor. */
+export function knownLocale(locale: string): boolean {
+  let known = locales.get(locale);
+  if (known === undefined) {
+    try {
+      known = Intl.getCanonicalLocales(locale).length > 0;
+    } catch {
+      known = false;
+    }
+    locales.set(locale, known);
+  }
+  return known;
+}
 
 /** v1.38 numberText: a finite number with grouped digits and a true minus (never "−0"); anything else as text, a dash when unset. */
 export function textOf(value: string | number | null | undefined, locale: string): string {
   if (typeof value !== "number" || !Number.isFinite(value)) return String(value ?? "—");
-  let format = numberFormats.get(locale);
-  if (!format) numberFormats.set(locale, format = new Intl.NumberFormat(locale, { maximumFractionDigits: 15 }));
+  const tag = knownLocale(locale) ? locale : "en";
+  let format = numberFormats.get(tag);
+  if (!format) numberFormats.set(tag, format = new Intl.NumberFormat(tag, { maximumFractionDigits: 15 }));
   return format.format(value || 0).replace(/^-(?=0(?:\.0+)?$)/, "").replace(/^-/, "−");
 }
 
@@ -124,10 +140,11 @@ export function relativeZone(timeZone: string | undefined): string | undefined {
 
 /**
  * The language of the texts (ruling A22): undefined, v1.38's own English ladder, for an English or unset locale (the
- * kit resolves an unset provider locale to "en"); any other locale, whose texts come from Intl in that locale.
+ * kit resolves an unset provider locale to "en") or a tag Intl does not accept; any other locale, whose texts come
+ * from Intl in that locale.
  */
 export function relativeLanguage(locale: string | undefined): string | undefined {
-  return !locale || /^en(?:-|$)/i.test(locale) ? undefined : locale;
+  return !locale || /^en(?:-|$)/i.test(locale) || !knownLocale(locale) ? undefined : locale;
 }
 
 const formats = new Map<string, Intl.DateTimeFormat>();
