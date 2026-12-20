@@ -66,7 +66,7 @@ const read = (locator, pseudo = null) => locator.evaluate((el, pseudo) => {
 }, pseudo);
 
 /** The underline strip v1.38 paints under a reading link: a hairline of the ink, then transparent. */
-const strip = ink => `linear-gradient(${ink} 0px, ${ink} 1px, rgba(0, 0, 0, 0) 1px)`;
+const strip = (ink, width = "1px") => `linear-gradient(${ink} 0px, ${ink} ${width}, rgba(0, 0, 0, 0) ${width})`;
 
 test("J3SkipLink At rest: clipped out of sight and out of the pointer's way until it has focus", verification({
   component: "j3skiplink", category: "appearance",
@@ -197,6 +197,42 @@ test("J3Breadcrumbs link under the pointer: the underline strip goes to full v5 
   const link = root.locator("#crumbs a");
   await link.hover();
   expect(await read(link)).toMatchObject({ color: V138.link, decoration: "none", image: strip(V138.link), outlineStyle: "none" });
+});
+
+test("J3Breadcrumbs link underline strip follows --hair at DPR 1, 1.25, 1.5, 1.75 and 2", verification({
+  component: "j3breadcrumbs", category: "appearance",
+  states: ["default-trail"], variants: ["default"],
+  note: "Chromium deviceScaleFactor emulation at DPR 1, 1.25, 1.5, 1.75 and 2 against A29's --hair steps (1px, 0.8px, 0.666667px, 0.571429px, 0.5px): verifies the breadcrumb link underline strip's linear-gradient stops match --hair at every DPR and track a local --hair override directly. No manual screen reader claim.",
+}), async ({ browser, baseURL }) => {
+  const steps = [
+    [1, "1px"],
+    [1.25, "0.8px"],
+    [1.5, "0.666667px"],
+    [1.75, "0.571429px"],
+    [2, "0.5px"],
+  ];
+  for (const [dpr, hair] of steps) {
+    const context = await browser.newContext({ baseURL, deviceScaleFactor: dpr, viewport: { width: 1280, height: 800 } });
+    try {
+      const page = await context.newPage();
+      const root = await fixture(page);
+      const link = root.locator("#crumbs a");
+      const resolvedHair = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--hair").trim());
+      expect(resolvedHair, `DPR ${dpr} --hair`).toBe(hair);
+      expect((await read(link)).image, `DPR ${dpr} strip`).toBe(strip(V138.linkInk, hair));
+    } finally {
+      await context.close();
+    }
+  }
+  const context = await browser.newContext({ baseURL, deviceScaleFactor: 1, viewport: { width: 1280, height: 800 } });
+  try {
+    const page = await context.newPage();
+    const root = await fixture(page);
+    await root.locator("#crumbs").evaluate(el => el.style.setProperty("--hair", "0.75px"));
+    expect((await read(root.locator("#crumbs a"))).image, "local --hair override").toBe(strip(V138.linkInk, "0.75px"));
+  } finally {
+    await context.close();
+  }
 });
 
 test("J3Breadcrumbs Focused link: Tab draws the C0 link ring and the full underline", verification({

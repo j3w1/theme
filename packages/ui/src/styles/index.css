@@ -958,9 +958,8 @@
     width: 10px;
     height: 10px;
   }
-  /* A link's underline is v1.38's reading-link strip (html:3226-3232): one screen pixel (--link-underline-width) in v5
-     link at 60 %, full on hover and focus, drawn as a background so it sits clear of the text; LinkText in forced
-     colours. */
+  /* A link's underline is v1.38's reading-link strip (html:3226-3232): one device pixel (--hair, A29) in v5 link at
+     60 %, full on hover and focus, drawn as a background so it sits clear of the text; LinkText in forced colours. */
   .j3-breadcrumbs .j3-breadcrumbs-link {
     --_j3-breadcrumbs-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
     display: inline-flex;
@@ -970,7 +969,7 @@
     outline: 0;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    background-image: linear-gradient(var(--_j3-breadcrumbs-ink) 0 var(--link-underline-width), transparent var(--link-underline-width));
+    background-image: linear-gradient(var(--_j3-breadcrumbs-ink) 0 var(--hair), transparent var(--hair));
     background-size: calc(100% - 0.25em) 8px;
     background-position: 0.125em calc(50% + 0.36em + 0.24em + 4px);
     background-repeat: no-repeat;
