@@ -118,7 +118,7 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   // Expanded bare-span fallback frame shows J3Code directly.
   const expanded = root.locator("#ef-expanded");
   await expect(expanded.locator("> .j3-example-frame-code")).toBeVisible();
-  await expect(expanded.locator("> .j3-example-frame-code [data-j3-cmp='J3Code']")).toBeVisible();
+  await expect(expanded.locator("> .j3-example-frame-code > div[data-j3-cmp='J3Code']")).toBeVisible();
 
   // Custom source override and absent playground link.
   const custom = root.locator("#ef-custom-source");
