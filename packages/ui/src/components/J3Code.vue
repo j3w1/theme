@@ -531,24 +531,48 @@ onBeforeUnmount(() => {
   activeCopyRequest?.abort();
   dismissPopup();
 });
+
+// Vue strictTemplates + DOM types predate popover and custom data-* attributes; bind them via objects.
+const inlineAttrs = computed<Record<string, unknown>>(() => ({
+  ...attrs,
+  "data-lang": grammar.value,
+  "data-inline": String(props.copyable),
+  "data-value": props.text ?? "",
+  "data-path": hasBreak.value || undefined,
+  "data-copy-chip": inlineInteractive.value ? "" : undefined,
+  "data-pointer-focus": pointerFocus.value ? "" : undefined,
+}));
+
+const popupAttrs = computed<Record<string, unknown>>(() => ({
+  popover: "manual",
+  "data-result": popup.value?.state,
+  "data-reduced": popup.value?.reduced ? "true" : undefined,
+}));
+
+const blockAttrs = computed<Record<string, unknown>>(() => ({
+  ...(full.value ? {} : attrs),
+  "data-lang": grammar.value,
+}));
+
+const dialogAttrs = computed<Record<string, unknown>>(() => ({
+  ...(full.value ? attrs : {}),
+  "data-lang": grammar.value,
+}));
+
+const lineNumberAttr = (index: number): Record<string, number> | undefined =>
+  props.lineNumbers ? { "data-number": index + 1 } : undefined;
 </script>
 
 <template>
   <code
     v-if="inline"
-    v-bind="attrs"
+    v-bind="inlineAttrs"
     ref="host"
     class="j3-code j3-code--inline"
     data-j3-cmp="J3Code"
-    :data-lang="grammar"
     :data-j3-selectable="String(resolvedSelectable)"
-    :data-inline="String(copyable)"
-    :data-value="text ?? ''"
-    :data-path="hasBreak || undefined"
     :tabindex="inlineInteractive ? 0 : undefined"
     :role="inlineInteractive ? 'button' : undefined"
-    :data-copy-chip="inlineInteractive ? '' : undefined"
-    :data-pointer-focus="pointerFocus ? '' : undefined"
     @pointerdown="onInlinePointerDown"
     @focusout="pointerFocus = false"
     @click="onInlineActivate"
@@ -566,10 +590,8 @@ onBeforeUnmount(() => {
     :key="popup.key"
     ref="popupEl"
     class="j3-code--copy-result"
-    popover="manual"
+    v-bind="popupAttrs"
     aria-hidden="true"
-    :data-result="popup.state"
-    :data-reduced="popup.reduced ? 'true' : undefined"
   >{{ popup.text }}<svg
     viewBox="0 0 16 16"
     width="12"
@@ -585,23 +607,21 @@ onBeforeUnmount(() => {
   <div
     v-else
     ref="surface"
-    v-bind="full ? undefined : attrs"
+    v-bind="blockAttrs"
     class="j3-code"
     :class="{
       'j3-code--folded': folded,
       'j3-code--wrapped': wrapped,
     }"
     data-j3-cmp="J3Code"
-    :data-lang="grammar"
     :data-j3-selectable="String(resolvedSelectable)"
   >
     <dialog
       ref="dialogEl"
-      v-bind="full ? attrs : undefined"
+      v-bind="dialogAttrs"
       class="j3-code j3-code--wide"
       :class="{ 'j3-code--wrapped': wrapped }"
       data-j3-cmp="J3Code"
-      :data-lang="grammar"
       :aria-label="label"
       :data-j3-selectable="String(resolvedSelectable)"
       @cancel.prevent="screen(false)"
@@ -707,7 +727,7 @@ onBeforeUnmount(() => {
         :key="i"
         class="j3-code-line"
         :class="{ 'j3-code-line--highlighted': activeHighlights?.includes(i + 1) }"
-        :data-number="lineNumbers ? i + 1 : undefined"
+        v-bind="lineNumberAttr(i)"
       ><span><template v-for="(t, j) in tokens" :key="j"><span
         v-if="t.color || t.italic || t.bold"
         :style="{ color: t.color, fontStyle: t.italic ? 'italic' : undefined, fontWeight: t.bold ? '700' : undefined }"

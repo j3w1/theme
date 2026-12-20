@@ -120,7 +120,7 @@ test("J3Code matches v5 token styles for block rest, tabs, folding, wrap, fullsc
 
 test("J3Code block and inline copy, top-layer popup, drag selection, reduced motion and lazy Shiki highlighting", verification({
   component: "j3code",
-  category: "interaction",
+  category: "keyboard",
   states: ["copy-ok", "copy-failed", "inline-popup", "shiki-highlighted"],
   variants: ["block", "inline"],
   note: "Chromium with clipboard permission: verifies block J3CopyButton, inline chip click/keyboard copy popup, scroll dismissal, reduced-motion fade flag, suppressed copy inside links/paired controls, and lazy @j3w1/ui/code Shiki highlighting.",
