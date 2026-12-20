@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3wizard/)
 
+Break a sequential task into a small number of named steps.
+
 ## Example
 
 ```vue
@@ -34,6 +36,25 @@ const published = ref("");
   <p role="status">{{ published ? 'Published ' + published : '' }}</p>
 </template>
 ```
+
+## Usage
+
+The model is a zero-based step index. Next advances one step. The final action emits finish so the parent can validate and save.
+
+### Do and don't
+
+- Do: Keep wizards to 3–6 clear steps and preserve inputs with KeepAlive.
+- Don't: Don’t drop user inputs when clicking Back.
+
+### On phones
+
+Complete one step at a time. Navigation controls stay within the current column.
+
+## States
+
+- Step 1 (Back disabled)
+- Busy Next (12 px arc)
+- Final step
 
 ## Keyboard
 
@@ -93,3 +114,8 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Field](https://j3w1.github.io/theme/components/j3field/)
+- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)

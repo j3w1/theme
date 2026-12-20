@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3grid/)
 
+Lay out equally important summaries in columns.
+
 ## Example
 
 ```vue
@@ -20,6 +22,18 @@ import { J3Grid } from "@j3w1/ui";
   </J3Grid>
 </template>
 ```
+
+## Usage
+
+Use a minimum width to allow columns to wrap automatically. A fixed count works when every cell is short.
+
+### On phones
+
+Columns fall back to one when their minimum width no longer fits.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -54,3 +68,8 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--v5-size-gap`
+
+## Related
+
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)

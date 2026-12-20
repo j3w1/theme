@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3pageheader/)
 
+Align a title, count and action without adding a panel.
+
 ## Example
 
 ```vue
@@ -22,6 +24,18 @@ import { J3Button, J3PageHeader } from "@j3w1/ui";
   </section>
 </template>
 ```
+
+## Usage
+
+Choose the heading level from the surrounding document. Keep actions short so the row can wrap.
+
+### On phones
+
+Actions wrap below the title so the heading stays readable.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -71,3 +85,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-ui`
 - `--v5-type-leading-heading`
 - `--v5-type-leading-ui`
+
+## Related
+
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- J3Panel

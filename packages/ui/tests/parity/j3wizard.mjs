@@ -1,16 +1,15 @@
 // C1 row 28, the three real #j3wizard States specimens. P5 gives the kit the same parent content width and
 // the step and busy props from each specimen. No held states. The arc only exists while busy, so the crop
 // compares its paint and wizard.spec.mjs measures the SVG. A14 and A18 B2 are covered by real input there.
-// A63(b) + A65 (permanent): Back keeps J3Button tertiary (22 px line height at scale 1 vs v1.38's inherited 18 px;
-// 0 changed pixels at scales 1 and 2, and a 1 px vertical glyph shift inside Back at scale 0.8 pinned per capture
-// with both image SHAs and exact changed count; #367 id a65-back-label-shift-s0-8, removalTrigger "permanent").
-// A58.2 (permanent): keep the component's 8 px step row gap (html:1899) where the docs prose removes row-gap
-// (html:6533), producing +8 px height at scale 1 and +16 px at scale 2 pinned per capture (#367 id
-// a58-2-step-gap-pixels, removalTrigger "permanent"). At scale 0.8 the steps fit on one row.
 const back = "Analyst A63(b) / A65, permanent. J3Button tertiary uses a 22 px line height at scale 1 (17.6 px at 0.8, 44 px at 2) while v1.38 ghost inherits 18 px (14.4 px at 0.8, 36 px at 2). Both stay 24 px tall at every scale.";
-const backPixels = "Analyst A65 (extends A63(b), permanent; #367 removalTrigger permanent). At scale 0.8, 17.6 px vs 14.4 px line-height shifts Back's label 1 px vertically inside the 24 px button (0 changed px at scales 1 and 2).";
+const backCause = "J3Button tertiary uses a 22 px line height at scale 1 (17.6 px at 0.8, 44 px at 2) while v1.38's ghost Back button inherits 18 px (A63(b)/A65).";
+const backPixels = "Analyst A65 (extends A63(b), permanent). At scale 0.8, 17.6 px vs 14.4 px line-height shifts Back's label 1 px vertically inside the 24 px button (0 changed px at scales 1 and 2).";
+const backPixelsCause = "At scale 0.8, J3Button tertiary's 17.6 px line height vs v1.38 ghost's 14.4 px shifts Back's label 1 px vertically inside the 24 px button (A63(b)/A65).";
 const rows = "Analyst A58.2, permanent. Keep the component's 8 px row gap (html:1899). The docs prose sets row-gap: 0 (html:6533).";
-const rowsPixels = "Analyst A58.2, permanent (#367 removalTrigger permanent). Keeping the 8 px step row gap adds +8 px height at scale 1 and +16 px at scale 2 to the whole crop.";
+const rowsCause = "v1.38's docs prose removes the wizard's 8 px step row gap (row-gap: 0 at html:6533) whereas the component defines 8 px (A58.2).";
+const rowsPixels = "Analyst A58.2, permanent. Keeping the 8 px step row gap adds +8 px height at scale 1 and +16 px at scale 2 to the whole crop.";
+const rowsPixelsCause = "Keeping the component's 8 px step row gap against v1.38 docs prose row-gap: 0 adds +8 px height at scale 1 and +16 px at scale 2 (A58.2).";
+const PERMANENT = "permanent";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-wizard`;
 const kit = "#parity-wizard";
 export default {
@@ -37,15 +36,14 @@ export default {
     final: { inventory: "Final step", drive: "rest", v138: unit(3), kit, props: { modelValue: 2 } },
   },
   allow: [
-    { ruling: back, scale: 0.8, part: "back", property: "line-height", v138: "14.4px", kit: "17.6px" },
-    { ruling: back, scale: 1, part: "back", property: "line-height", v138: "18px", kit: "22px" },
-    { ruling: back, scale: 2, part: "back", property: "line-height", v138: "36px", kit: "44px" },
-    { ruling: rows, scale: 1, part: "steps", property: "height", v138: 57, kit: 65 },
-    { ruling: rows, scale: 1, part: "root", property: "height", v138: 124, kit: 132 },
-    { ruling: rows, scale: 2, part: "steps", property: "height", v138: 129, kit: 145 },
-    { ruling: rows, scale: 2, part: "root", property: "height", v138: 196, kit: 212 },
-    // #367 machine-data metadata: id="a65-back-label-shift-s0-8-first", removalTrigger="permanent"
-    { ruling: backPixels, state: "first", scale: 0.8, pixels: {
+    { id: "a63b-back-line-height-s0-8", ruling: back, cause: backCause, removalTrigger: PERMANENT, scale: 0.8, part: "back", property: "line-height", v138: "14.4px", kit: "17.6px" },
+    { id: "a63b-back-line-height-s1", ruling: back, cause: backCause, removalTrigger: PERMANENT, scale: 1, part: "back", property: "line-height", v138: "18px", kit: "22px" },
+    { id: "a63b-back-line-height-s2", ruling: back, cause: backCause, removalTrigger: PERMANENT, scale: 2, part: "back", property: "line-height", v138: "36px", kit: "44px" },
+    { id: "a58-2-steps-height-s1", ruling: rows, cause: rowsCause, removalTrigger: PERMANENT, scale: 1, part: "steps", property: "height", v138: 57, kit: 65 },
+    { id: "a58-2-root-height-s1", ruling: rows, cause: rowsCause, removalTrigger: PERMANENT, scale: 1, part: "root", property: "height", v138: 124, kit: 132 },
+    { id: "a58-2-steps-height-s2", ruling: rows, cause: rowsCause, removalTrigger: PERMANENT, scale: 2, part: "steps", property: "height", v138: 129, kit: 145 },
+    { id: "a58-2-root-height-s2", ruling: rows, cause: rowsCause, removalTrigger: PERMANENT, scale: 2, part: "root", property: "height", v138: 196, kit: 212 },
+    { id: "a65-back-label-shift-s0-8-first", ruling: backPixels, cause: backPixelsCause, removalTrigger: PERMANENT, state: "first", scale: 0.8, pixels: {
       "w1024-dpr1-s0.8": { v138Size: "357x110", kitSize: "357x110", v138Sha256: "0c04e978e67c400a4baf7378b0508f45331e13e93fb5d3896b66b6a67a30415b", kitSha256: "cef18f5d0a8df9c4cf0af0a66fbf288969d92a590058e260f49dceb9a0584c72", changed: 106 },
       "w1024-dpr1.25-s0.8": { v138Size: "446x138", kitSize: "446x138", v138Sha256: "05a31eaff82595eb68f4ff3e454298f8baf0e4f2db2e2503ebd7833b2566f829", kitSha256: "ed24787dccf03e60e5aeb0ae1b3d8e1e715c3ba3ca7298ad9bc735f0afa04a25", changed: 156 },
       "w1024-dpr1.5-s0.8": { v138Size: "536x165", kitSize: "536x165", v138Sha256: "0a2063e386562da401bc973d68375bbe20caac20b0a6fc3bac8615ec7bb707ee", kitSha256: "8787a93b039da0a0011d6d7e91dbdd3261da3797c55c14b105384de0d3ca3c1a", changed: 241 },
@@ -64,8 +62,7 @@ export default {
       "w412-touch-dpr1.5-s0.8": { v138Size: "555x165", kitSize: "555x165", v138Sha256: "9b3d343ded1be0315cf241ed909fca1d59f073da2406c1334a599fb3f6bdd8f8", kitSha256: "4126f7334028d53e86bb8439e29d4521297b2cf2740bf6615e16ec3e167d8829", changed: 241 },
       "w412-touch-dpr2-s0.8": { v138Size: "740x220", kitSize: "740x220", v138Sha256: "2845920e2ec299baaca61493d72f4a2437ee8023617d0bdb714d4368663fef67", kitSha256: "c7342c08bcd7cc64e979039e3e2745181c32ec62e1dd00f3e9f6f4328ce51ce4", changed: 353 },
     } },
-    // #367 machine-data metadata: id="a65-back-label-shift-s0-8-busy", removalTrigger="permanent"
-    { ruling: backPixels, state: "busy", scale: 0.8, pixels: {
+    { id: "a65-back-label-shift-s0-8-busy", ruling: backPixels, cause: backPixelsCause, removalTrigger: PERMANENT, state: "busy", scale: 0.8, pixels: {
       "w1024-dpr1-s0.8": { v138Size: "357x110", kitSize: "357x110", v138Sha256: "07ce0dd99ac3f4eb1ebf38203d831888def5b71bc0b520877d3dde1a499c2f5e", kitSha256: "3e83f81db48eb8f3d6ecc5acc17eddfdf3bec1a2dd81dbc2e92647dedff79e8e", changed: 106 },
       "w1024-dpr1.25-s0.8": { v138Size: "446x138", kitSize: "446x138", v138Sha256: "e271cd2be3b0e08a3d5693d084a56db5116ccfc82beafc99e2489d5820bea2c4", kitSha256: "e6bc1f8c644dc35014477965f70fcf35f9dc1881a9df4dac9d98c5ad6b6e72af", changed: 156 },
       "w1024-dpr1.5-s0.8": { v138Size: "536x165", kitSize: "536x165", v138Sha256: "4979b7d15fa6cc4fee0a072a8098f87704105b1da9c837e4857ffc4483b37ee8", kitSha256: "4a87a8aa6defff431899e2ef1fcea6312f7db849998baee043f2a6272a8b3f37", changed: 241 },
@@ -84,8 +81,7 @@ export default {
       "w412-touch-dpr1.5-s0.8": { v138Size: "555x165", kitSize: "555x165", v138Sha256: "796f40016561f3a5bca4299eefde97899fc5a623341350e54d955c8ba3a91a26", kitSha256: "a353462eb15377e7e778cd44c08d6c9e74b3fc99cab950b0c8385a9be9832966", changed: 241 },
       "w412-touch-dpr2-s0.8": { v138Size: "740x220", kitSize: "740x220", v138Sha256: "25fade11f22b96dfa1e2385ec2855fa941391bfb7874d1abf2f7e987988afc53", kitSha256: "0b18b86a419652ee957169d728e2a4a98a77f48d9f9bf7ee1acc6f5dd08a5d62", changed: 353 },
     } },
-    // #367 machine-data metadata: id="a65-back-label-shift-s0-8-final", removalTrigger="permanent"
-    { ruling: backPixels, state: "final", scale: 0.8, pixels: {
+    { id: "a65-back-label-shift-s0-8-final", ruling: backPixels, cause: backPixelsCause, removalTrigger: PERMANENT, state: "final", scale: 0.8, pixels: {
       "w1024-dpr1-s0.8": { v138Size: "357x110", kitSize: "357x110", v138Sha256: "d3b1b65bca817ce1507c35130a46779dfbfa246cf63cf81e39089eb67d80807c", kitSha256: "8dc0db927f2d0a700c8a7bc633cd01b2ac522ce1f99c3d5458fba3aa6e4f66b0", changed: 111 },
       "w1024-dpr1.25-s0.8": { v138Size: "446x138", kitSize: "446x138", v138Sha256: "0238dbea6c885980b6f13f5978125380acae231dca07cd534a71b133c2c3c7e3", kitSha256: "fc181c9d205866bf66b0565e79eea53cbfaaf2c8c9eae4d5d2d92295c67cbb0a", changed: 161 },
       "w1024-dpr1.5-s0.8": { v138Size: "536x165", kitSize: "536x165", v138Sha256: "65781f5a82ac7717c8498f6e7f84aada9b49083b4781e41d4fd58daa331eee89", kitSha256: "4a3acc43ba1ce795e64ba2f1ddae6e4f79b0e44928b5bb8af022eb56ff636d78", changed: 241 },
@@ -105,8 +101,7 @@ export default {
       "w412-touch-dpr1.25-s0.8": { v138Size: "463x138", kitSize: "463x138", v138Sha256: "04e4fe369790766c8b4416f923cc523528140fc5e5418e12fa201c9869c35082", kitSha256: "9dbd03be26641efe529f3a4fa03a31008a1e66094eb56cd1cbfac677285d6bfb", changed: 161 },
       "w412-touch-dpr1.5-s0.8": { v138Size: "555x165", kitSize: "555x165", v138Sha256: "449f4391319613aa41d5429c125250a9557a617a13b50fc925e0687ab301c376", kitSha256: "977354bf1f273b4243222060549b218f72929cce9c82fbd9f119cc8176a080f7", changed: 241 },
     } },
-    // #367 machine-data metadata: id="a58-2-step-gap-pixels-s1-first", removalTrigger="permanent"
-    { ruling: rowsPixels, state: "first", scale: 1, pixels: {
+    { id: "a58-2-step-gap-pixels-s1-first", ruling: rowsPixels, cause: rowsPixelsCause, removalTrigger: PERMANENT, state: "first", scale: 1, pixels: {
       "w1024-dpr1-s1": { v138Size: "357x132", kitSize: "357x140", v138Sha256: "1b0b5923c02e8205c5c16e0bbee7e77d164bda39d8dfb8f07e87e835e6216189", kitSha256: "d7182c597952dfd3b24d2f70ae6bfd78db21b085acd77ffa28291d6f0d734b37", changed: 6665 },
       "w1024-dpr1.25-s1": { v138Size: "446x165", kitSize: "446x175", v138Sha256: "53c745756c36a67ad196c815cefe3ee5defebd249b7a3e7af1009ce54b79e286", kitSha256: "cb72704e7d3c676033409a0477f7ff6e2a59a6585e402662dd00dd1515ce7f35", changed: 11884 },
       "w1024-dpr1.5-s1": { v138Size: "536x198", kitSize: "536x210", v138Sha256: "e303585277ec3ffbd46eda8883df9ef92f1a516ed51b2d04f3e23a5939b6bf6b", kitSha256: "3f39a18fb847095c87e9af8cf006537c2c7261a80f4298c40c22f3105be75fbd", changed: 15849 },
@@ -128,8 +123,7 @@ export default {
       "w412-touch-dpr1.5-s1": { v138Size: "555x198", kitSize: "555x210", v138Sha256: "66d5eca2b3e7149c164b75d1aba7bccada8be6ff25eec58e5454cf0f545fdd9f", kitSha256: "ecdb6ff5d6efa8e7f799d70c5bb7e31e034133c947d05f6bfc22961479ca0b35", changed: 16299 },
       "w412-touch-dpr2-s1": { v138Size: "740x264", kitSize: "740x280", v138Sha256: "a483dc3a629eb73ff5dc9424bc5fe0661df31b351105db9ebb228f53d9c421f1", kitSha256: "0eb893487c399af7738b103be0b83baa874fe1cea00e7e2008dc0d050d1af010", changed: 26380 },
     } },
-    // #367 machine-data metadata: id="a58-2-step-gap-pixels-s1-busy", removalTrigger="permanent"
-    { ruling: rowsPixels, state: "busy", scale: 1, pixels: {
+    { id: "a58-2-step-gap-pixels-s1-busy", ruling: rowsPixels, cause: rowsPixelsCause, removalTrigger: PERMANENT, state: "busy", scale: 1, pixels: {
       "w1024-dpr1-s1": { v138Size: "357x132", kitSize: "357x140", v138Sha256: "69c76271b6a53db55098e8299b053322892622cdef504f689635b4f78d21841c", kitSha256: "fae2ea6990c1c17b5724246196fac900ebbd0e62beb7d1e9a6a0f3e6747c193c", changed: 6449 },
       "w1024-dpr1.25-s1": { v138Size: "446x165", kitSize: "446x175", v138Sha256: "0f7df65a23fab3fe3eaf9ee1e235d266f7a350e536ddae6c89f110af30ed6f28", kitSha256: "07091a06aeed32162f359a668fa80c7c2fd73edc18551abe8bdda46498647fdd", changed: 11607 },
       "w1024-dpr1.5-s1": { v138Size: "536x198", kitSize: "536x210", v138Sha256: "d8021f473d58d06461d3bbf7dcf6ef2c81f2740a2a81c2911fd152d932c24b4f", kitSha256: "9246e7ad661d0018fb57c8706b8fc911693bffb701b0bbfb52e65aef0351724f", changed: 15460 },
@@ -151,8 +145,7 @@ export default {
       "w412-touch-dpr1.5-s1": { v138Size: "555x198", kitSize: "555x210", v138Sha256: "31974e81baefb6d2c045955b2fbe62ba4031028957eb89fa6d3f882af2eed7a2", kitSha256: "00bf503cd007dcfe09539c3a405f9ea3653a52771e11fb63021fc5fe8dfff03a", changed: 15909 },
       "w412-touch-dpr2-s1": { v138Size: "740x264", kitSize: "740x280", v138Sha256: "591233c667550c57403c0f80fdef511f576b99a3c8123b2ddbdd1a48a78ce3da", kitSha256: "99394f775cda670a1edd3e0cb887c49e7e62f2f73a17534e6042bc7e35fd81ee", changed: 25717 },
     } },
-    // #367 machine-data metadata: id="a58-2-step-gap-pixels-s1-final", removalTrigger="permanent"
-    { ruling: rowsPixels, state: "final", scale: 1, pixels: {
+    { id: "a58-2-step-gap-pixels-s1-final", ruling: rowsPixels, cause: rowsPixelsCause, removalTrigger: PERMANENT, state: "final", scale: 1, pixels: {
       "w1024-dpr1-s1": { v138Size: "357x132", kitSize: "357x140", v138Sha256: "b15c24fbfba1565012476735567ff802b5f6862c30faf21d0196a13547eb02ca", kitSha256: "66219a8cafff47afabc811e50ef8faf0df9aa608256a31345a1ef683b31a080d", changed: 6885 },
       "w1024-dpr1.25-s1": { v138Size: "446x165", kitSize: "446x175", v138Sha256: "770a6da16d61b3287d0b44c0909a7edff59890527681500b5e59189e0c2ab2de", kitSha256: "31aa7fb4532b739514d770fcbf4bf6eb50cbf659cba56a5e0f913c3baf532412", changed: 12154 },
       "w1024-dpr1.5-s1": { v138Size: "536x198", kitSize: "536x210", v138Sha256: "390c10e8b672abc3d2167efb973cbfec24d1dd69ff3162af224090297d93f7a8", kitSha256: "56ff0afaa1295669498a1cefb8c5fa4d4b11fa0c5843befec5c091b0734d7be8", changed: 16460 },
@@ -174,8 +167,7 @@ export default {
       "w412-touch-dpr1.5-s1": { v138Size: "555x198", kitSize: "555x210", v138Sha256: "f6247e895ef6ece059cf28a44925cd6958db1e5352c85c8b4e66e9dadac748bb", kitSha256: "ab1e40df095175f206c211f4add1797a8e0ff2cbdd19bac4344e6f68e9180c6e", changed: 16910 },
       "w412-touch-dpr2-s1": { v138Size: "740x264", kitSize: "740x280", v138Sha256: "45d9af9784ec7d16c6eb126ecd8f90d5109fcaed2869c71c6c719aa1d5fe0683", kitSha256: "bf480c78ed17a1f9a12ec5cdda1e0e9118fcd52d89b7a13dddf35401fc13ba8d", changed: 27381 },
     } },
-    // #367 machine-data metadata: id="a58-2-step-gap-pixels-s2-first", removalTrigger="permanent"
-    { ruling: rowsPixels, state: "first", scale: 2, pixels: {
+    { id: "a58-2-step-gap-pixels-s2-first", ruling: rowsPixels, cause: rowsPixelsCause, removalTrigger: PERMANENT, state: "first", scale: 2, pixels: {
       "w1024-dpr1-s2": { v138Size: "357x204", kitSize: "357x220", v138Sha256: "607d9f8a6ab8be8b18a5558d548845b2ea5eb64821ea1bd687cd8505c6b09797", kitSha256: "21cc196c586c3395192759281672e61a9d92e03ab8e50d15d961680c1b36ce2c", changed: 13867 },
       "w1024-dpr1.25-s2": { v138Size: "446x255", kitSize: "446x275", v138Sha256: "8035da1cb4e0a967f7b92fb41de5061abd95aa41c5c61d45301123388969b537", kitSha256: "ec19d2819d3f5d62138f4a6d3eeeec2e1f490c74ec9fff6c53587bfeea592834", changed: 23035 },
       "w1024-dpr1.5-s2": { v138Size: "536x306", kitSize: "536x330", v138Sha256: "ab719836dd3fb1e748a2e704808a867f6498f3cc45864cdb65ee1f7d96a0667e", kitSha256: "d2435acda9b48ba394b627717e2d03141a6ce676daa2f2c82dd9cc33b25133d1", changed: 31714 },
@@ -197,8 +189,7 @@ export default {
       "w412-touch-dpr1.5-s2": { v138Size: "555x306", kitSize: "555x330", v138Sha256: "badaf3d2c07aa176005ed5707a4a5752eb20464f7b7bf979ced1362d45f10b6b", kitSha256: "b71ea59a74a5a158aa2426868b9032dfe1ccfe7da9a3327512c30514589084ad", changed: 32362 },
       "w412-touch-dpr2-s2": { v138Size: "740x408", kitSize: "740x440", v138Sha256: "27ba6286cd3caeafbc8502e3fe1ecca19fec1c17c8632b34e0642af219d26ed8", kitSha256: "327d2dd9f4ba84dfa6dc3dbdc716b1515385e5d5bfe465bad2d4dc909db47de7", changed: 53758 },
     } },
-    // #367 machine-data metadata: id="a58-2-step-gap-pixels-s2-busy", removalTrigger="permanent"
-    { ruling: rowsPixels, state: "busy", scale: 2, pixels: {
+    { id: "a58-2-step-gap-pixels-s2-busy", ruling: rowsPixels, cause: rowsPixelsCause, removalTrigger: PERMANENT, state: "busy", scale: 2, pixels: {
       "w1024-dpr1-s2": { v138Size: "357x204", kitSize: "357x220", v138Sha256: "955c6ab4b67451518d9d63476ddd844c7f5fc5dfbd00d7d992249487bb5f098c", kitSha256: "7482f19ba419cda66040fc7eb8fb7877d51962c468efd503cc85bc7e393afc3c", changed: 14047 },
       "w1024-dpr1.25-s2": { v138Size: "446x255", kitSize: "446x275", v138Sha256: "a1186541ba2de003c70bd04b7c4d045182484cf80e611a5240a9402312b799b4", kitSha256: "b74880e3cde7beb24fc9815802f70ce11f1a1dc30956dadb51eaf1c715de937c", changed: 23315 },
       "w1024-dpr1.5-s2": { v138Size: "536x306", kitSize: "536x330", v138Sha256: "4e023f3f3865f92d69dfcde50daa62f29832c08c3de3fd343dd6ee7e026d748e", kitSha256: "c074074fdc38fcef880ca1b15fca5ab329629a83228016ba0b80119eefb07545", changed: 32273 },
@@ -220,8 +211,7 @@ export default {
       "w412-touch-dpr1.5-s2": { v138Size: "555x306", kitSize: "555x330", v138Sha256: "27d2a75211dab8fc57c4dfc7630555e14064acfcd6044f2caa16a141894103f0", kitSha256: "8f028aaab0de8ad995c1909d2a50de55f67e165f610b02eef06ef1f6a578576b", changed: 32877 },
       "w412-touch-dpr2-s2": { v138Size: "740x408", kitSize: "740x440", v138Sha256: "52214dadfcd1bbea3128fb33723e462ea6dbecdecaa4ca2ecc6d965b9accb7b7", kitSha256: "718afb7f371f25070adeb0fa46f0244a4e9bd50692bf970c8c369a9db11d59b7", changed: 54606 },
     } },
-    // #367 machine-data metadata: id="a58-2-step-gap-pixels-s2-final", removalTrigger="permanent"
-    { ruling: rowsPixels, state: "final", scale: 2, pixels: {
+    { id: "a58-2-step-gap-pixels-s2-final", ruling: rowsPixels, cause: rowsPixelsCause, removalTrigger: PERMANENT, state: "final", scale: 2, pixels: {
       "w1024-dpr1-s2": { v138Size: "357x204", kitSize: "357x220", v138Sha256: "c8765dcc514c042ee422de4e644944ce33fda18c6a8787f77c6798f31c9ff435", kitSha256: "b33a7d8ac1e7feae5b2614a0303f1a5a9bbc3d87c2952337ccc3f505988c6a2a", changed: 14992 },
       "w1024-dpr1.25-s2": { v138Size: "446x255", kitSize: "446x275", v138Sha256: "3a110aa05a55da0d72d4b19fc84ae69c51f1fa4d503a2c77ff68d5ec449ef868", kitSha256: "6ff26b81cc42b29e0aab7abc4f633ec021b08ab76310512066aeab1085dea331", changed: 24632 },
       "w1024-dpr1.5-s2": { v138Size: "536x306", kitSize: "536x330", v138Sha256: "497846efcd270404df9aa2751cd65ad75c9c236296441f56b073e6a773fa3d0e", kitSha256: "f35fe69845fe0546b18fceb013ba9387ab6b0b305a82f7223fb54f8851a839b6", changed: 34180 },
