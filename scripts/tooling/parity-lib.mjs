@@ -554,7 +554,7 @@ const isFractionalMatrixDpr = dpr => typeof dpr === "number" && Number.isFinite(
 export function isRasterOnly(capture) {
   if (capture.error || capture.notComparable) return false;
   if (!isFractionalMatrixDpr(capture.profile?.dpr)) return false;
-  const diffs = capture.differences ?? [];
+  const diffs = capture.differences === undefined ? [] : capture.differences;
   if (!Array.isArray(diffs) || diffs.length > 0) return false;
   if (capture.facts?.valuesEqual !== true || capture.facts?.rectsEqual !== true) return false;
   const changed = capture.pixels?.changed ?? 0;
@@ -719,10 +719,10 @@ function previousSummaryProblem(parsed) {
       if (bounds.nonOverlap > 0 && item.pixels.maxChannelDelta !== 255) {
         return `captures[${i}].pixels.maxChannelDelta must be 255 when crop sizes differ`;
       }
-      const diffs = item.differences ?? [];
-      if (!Array.isArray(diffs) || diffs.length > 0) {
+      if (item.differences !== undefined && (!Array.isArray(item.differences) || item.differences.length > 0)) {
         return `captures[${i}].differences must be empty on a raster-only capture`;
       }
+      const diffs = item.differences === undefined ? [] : item.differences;
       if (!plain(item.facts)) return `captures[${i}].facts is missing or invalid`;
       if (!Number.isInteger(item.facts.maxChannelDelta) || item.facts.maxChannelDelta !== item.pixels.maxChannelDelta) {
         return `captures[${i}].facts.maxChannelDelta must match pixels.maxChannelDelta`;
@@ -733,7 +733,7 @@ function previousSummaryProblem(parsed) {
       if (item.facts.rectDifferences !== undefined && (!Array.isArray(item.facts.rectDifferences) || item.facts.rectDifferences.length > 0)) {
         return `captures[${i}].facts.rectDifferences must be empty when rectsEqual is true`;
       }
-      if (item.pass === false) return `captures[${i}] is marked pass: false`;
+      if (item.pass !== undefined && item.pass !== true) return `captures[${i}].pass must be true`;
       if (item.unexpected !== undefined && (!Array.isArray(item.unexpected) || item.unexpected.length > 0)) {
         return `captures[${i}].unexpected must be empty`;
       }

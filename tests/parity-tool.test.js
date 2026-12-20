@@ -1105,6 +1105,8 @@ test("saved A48 baselines reject impossible crop sizes, channel delta > 255, con
       ["rasterOnly-false", validRow({ rasterOnly: false })],
       ["matched-pixel-pin", validRow({ allowed: [{ part: "crop", property: "pixels", ruling: "B6" }] })],
       ["null-diff-entry", validRow({ differences: [null] })],
+      ["null-differences", validRow({ differences: null })],
+      ["null-pass", validRow({ pass: null })],
     ]) {
       const f = path.join(prevRoot, `${tag}.json`);
       writeFileSync(f, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
