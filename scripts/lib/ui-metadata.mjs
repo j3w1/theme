@@ -245,9 +245,24 @@ const tokensUsed = (css, name) => {
   return [...tokens].sort();
 };
 
+const readUiStylesheet = async (rel = "packages/ui/src/styles/index.css") => {
+  const text = await readText(rel);
+  const dir = rel.slice(0, rel.lastIndexOf("/") + 1);
+  const parts = [];
+  for (const line of text.split("\n")) {
+    const match = line.match(/^@import\s+["'](\.\/[^"']+)["'];\s*$/);
+    if (match) {
+      parts.push(await readUiStylesheet(`${dir}${match[1].slice(2)}`));
+    } else {
+      parts.push(line);
+    }
+  }
+  return parts.join("\n");
+};
+
 const loadComponents = async (manifest) => {
   const navigation = await readJson("packages/ui/src/metadata/navigation.json");
-  const css = postcss.parse(await readText("packages/ui/src/styles/index.css"));
+  const css = postcss.parse(await readUiStylesheet("packages/ui/src/styles/index.css"));
   const remaining = new Map(records.map((record) => [record.name.toLowerCase(), record]));
   if (remaining.size !== records.length) throw new Error("Duplicate UI metadata in navigation registry");
   const components = navigation.map(({ id, group, route }) => {
