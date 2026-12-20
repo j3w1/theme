@@ -2511,7 +2511,7 @@
       },
       "on-press": {
         "$value": "{color.primitive.ramp.wine-375}",
-        "$description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.45:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
+        "$description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.44:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",

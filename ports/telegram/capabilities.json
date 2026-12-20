@@ -2408,12 +2408,12 @@
     "color.v5.on-hover": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.on-hover: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
     },
     "color.v5.on-press": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.on-press: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
     },
     "color.v5.sky": {
       "state": "out-of-scope",

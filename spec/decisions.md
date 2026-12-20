@@ -1481,7 +1481,7 @@ and toolbar toggles. Source: `design/docs-site-v1.38.html:3680`
 `:3698` (the chosen item under the pointer and pressed), `:3695` and `:3699`
 (segmented thumb). Not `color.v5.divider-start` or `color.v5.diff-remove`:
 same hex, different meaning. Labels pass on both: `#f4eeee` 12.93:1 and
-14.45:1, `#ffa2a7` 7.75:1 and 8.66:1, `#e99499` 6.47:1 and 7.23:1. Census v9
+14.44:1, `#ffa2a7` 7.75:1 and 8.66:1, `#e99499` 6.47:1 and 7.23:1. Census v9
 rows 95–96 (`VALUE-CENSUS-v9.md`, sha256
 `3b17a4dcac2e900f45cab9731c4d9e50e8b20f4ec5bab82bb3bd7178c3f5fe76`).
 

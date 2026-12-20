@@ -28783,15 +28783,15 @@
           ],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":502}},
-            {"port":"claude-code","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":585}},
-            {"port":"codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":523}},
-            {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":523}},
+            {"port":"chatgpt","reason":"color.v5.on-hover: ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":502}},
+            {"port":"claude-code","reason":"color.v5.on-hover: accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":585}},
+            {"port":"codex","reason":"color.v5.on-hover: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":523}},
+            {"port":"ghostty","reason":"color.v5.on-hover: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":523}},
             {"port":"obsidian","reason":"color.v5.on-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":843}},
-            {"port":"orca","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":716}},
-            {"port":"telegram","reason":"Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":1724}},
-            {"port":"warp","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":518}},
-            {"port":"windows","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":2776}}
+            {"port":"orca","reason":"color.v5.on-hover: accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":716}},
+            {"port":"telegram","reason":"color.v5.on-hover: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":1724}},
+            {"port":"warp","reason":"color.v5.on-hover: accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":518}},
+            {"port":"windows","reason":"color.v5.on-hover: Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.on-hover","line":2776}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.on-hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/88","line":498}},
@@ -28809,7 +28809,7 @@
           "group": "v5",
           "css": "#3a1110",
           "variable": "--color-v5-on-press",
-          "description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.45:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
+          "description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.44:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -28833,15 +28833,15 @@
           ],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.on-press","line":503}},
-            {"port":"claude-code","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.on-press","line":586}},
-            {"port":"codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.on-press","line":524}},
-            {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.on-press","line":524}},
+            {"port":"chatgpt","reason":"color.v5.on-press: ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.on-press","line":503}},
+            {"port":"claude-code","reason":"color.v5.on-press: accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.on-press","line":586}},
+            {"port":"codex","reason":"color.v5.on-press: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.on-press","line":524}},
+            {"port":"ghostty","reason":"color.v5.on-press: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.on-press","line":524}},
             {"port":"obsidian","reason":"color.v5.on-press: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.on-press","line":844}},
-            {"port":"orca","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.on-press","line":717}},
-            {"port":"telegram","reason":"Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.on-press","line":1725}},
-            {"port":"warp","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.on-press","line":519}},
-            {"port":"windows","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.on-press","line":2777}}
+            {"port":"orca","reason":"color.v5.on-press: accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.on-press","line":717}},
+            {"port":"telegram","reason":"color.v5.on-press: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.on-press","line":1725}},
+            {"port":"warp","reason":"color.v5.on-press: accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.on-press","line":519}},
+            {"port":"windows","reason":"color.v5.on-press: Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.on-press","line":2777}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.on-press","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/91","line":513}},
@@ -58353,7 +58353,7 @@
           "group": "v5",
           "css": "#3a1110",
           "variable": "--color-v5-on-press",
-          "description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.45:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
+          "description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.44:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -85845,7 +85845,7 @@
           "group": "v5",
           "css": "#3a1110",
           "variable": "--color-v5-on-press",
-          "description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.45:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
+          "description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.44:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
