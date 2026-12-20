@@ -17,6 +17,7 @@ import { J3ButtonGroup } from "../../src/index";
 import { J3Select } from "../../src/index";
 import { J3TimePicker } from "../../src/index";
 import { J3Range, J3RangeSlider } from "../../src/index";
+import { J3Multiselect } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Splitter } from "../../src/index";
@@ -33,6 +34,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3Diagnostics, J3DiffView, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
+import { J3ExampleFrame } from "../../src/docs";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -95,6 +97,7 @@ createApp(() => [
   box("J3TimePicker", h(J3TimePicker, { label: "Start", modelValue: "09:00" })),
   box("J3Range", h(J3Range, { label: "Preview volume", modelValue: 40 })),
   box("J3RangeSlider", h(J3RangeSlider, { label: "Reply delay", modelValue: [20, 70], unit: "s" })),
+  box("J3Multiselect", h(J3Multiselect, { label: "Topics", options: ["Releases", "Guides"] })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -179,6 +182,10 @@ createApp(() => [
   box("J3Diagnostics", h(J3Diagnostics, {
     items: [{ file: "App.vue", line: 12, state: "error", message: "Missing label" }],
   })),
+  box("J3ExampleFrame", h(J3ExampleFrame, {
+    code: '<J3Status state="ok" label="Delivered" />',
+    playground: "playground-j3status",
+  }, () => h(J3Status, { state: "ok", label: "Delivered" }))),
 ]).use(UI).mount(target);
 
 // Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)

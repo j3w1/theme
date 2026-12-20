@@ -30,6 +30,7 @@ import { buttonGroupMetadata, toggleButtonMetadata } from "../../packages/ui/src
 import { selectMetadata } from "../../packages/ui/src/metadata/select.ts";
 import { timePickerMetadata } from "../../packages/ui/src/metadata/time-picker.ts";
 import { rangeMetadata, rangeSliderMetadata } from "../../packages/ui/src/metadata/range.ts";
+import { multiselectMetadata } from "../../packages/ui/src/metadata/multiselect.ts";
 // C2 components: metadata imports (C2 coordinator).
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
 import { splitterMetadata } from "../../packages/ui/src/metadata/splitter.ts";
@@ -50,6 +51,7 @@ import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metada
 import { logViewerMetadata } from "../../packages/ui/src/metadata/log-viewer.ts";
 import { jsonViewerMetadata } from "../../packages/ui/src/metadata/json-viewer.ts";
 import { diagnosticsMetadata } from "../../packages/ui/src/metadata/diagnostics.ts";
+import { exampleFrameMetadata } from "../../packages/ui/src/metadata/example-frame.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 import { buildPagesExport, getComponentPageText, loadPageText, renderComponentTwinText } from "./ui-page-text.mjs";
 
@@ -222,6 +224,11 @@ const records = [
     keyboard: "Tab reaches the lower handle and then the upper handle; disabled handles are skipped and read-only handles keep their tab stops while blocking edits. ArrowRight and ArrowUp increase by one step, ArrowLeft and ArrowDown decrease by one step, Shift with any arrow or PageUp and PageDown move ten steps, and Home and End jump directly to each handle's exact reachable limit (min or high for the lower handle, low or max for the upper handle) without crossing the other handle. Pressing Escape during a pointer drag cancels the drag and restores the raw bound interval from before it.",
     accessibility: "Two native buttons with role slider exposing dynamic aria-valuemin and aria-valuemax so handles may meet at the same value without crossing, along with aria-valuenow and aria-valuetext (formatted with en-US grouping, a true minus sign and the optional unit). Bind v-model to a [low, high] number tuple (sync the interval through v-model because the buttons do not participate in native form submission). Each handle is named \"<label> minimum\" and \"<label> maximum\", either from label/aria-label or via aria-labelledby inside a J3Field whose label focuses the lower handle on click; without a name, development builds warn. Because WAI-ARIA 1.2 does not support aria-required on role slider, required (from the prop or an enclosing J3Field) exposes a visually hidden \"Required\" description through aria-describedby on both handles instead. The last moved handle stacks on top, while a focused handle rises above its sibling until blur without overwriting the last-moved order. Pressing the track moves the nearer handle and updates the \"low–high\" readout live while dragging. Its own error shows under the row in v5 danger with a hidden × glyph, role alert, aria-invalid and aria-describedby; inside a disabled J3Field, J3Fieldset or native disabled fieldset both handles are disabled. The look follows v1.38's final cascade (field.range): a 24 px inline-flex row with 8 px gaps, v5 text label at 12 / 18 px mono, a 148 px track (shrinking to 64 px) with 6 px side margins, a 6 px black rail framed in 1 px v5 control red (3 px radius), a 4 px v5 control fill spanning from low to high, two 14 px round v5 bright handles framed in 1 px v5 active red, and a tabular-nums v5 heading readout; on narrow viewports (400 px and below) or inside a J3Field the row and readout wrap to prevent horizontal overflow. Keyboard focus draws a 1 px solid v5 focus ring 1 px outside the focused handle and clears its border, never after a mouse press. Disabled dims the whole row once to 38 % with a not-allowed cursor, v5 accent fill and v5 heading handle borders, unchanged under the pointer. The track and handles allow vertical page scrolling and pinch-zoom on touchscreens (touch-action pan-y pinch-zoom). Forced colours draw the rail, fill, handles, focus ring and disabled state in system colours. Selection follows the provider and defaults to on for content while the track stays non-selectable.",
   },
+  {
+    name: "J3Multiselect", ...multiselectMetadata,
+    keyboard: "Tab reaches the trigger and the remove buttons. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. Enter and Space toggle the focused row and leave the list open. Without search, type-ahead moves focus by prefix. Repeat an initial to cycle through matches. With search, other printable keys move to the filter and edit it. In the filter, Down focuses the first enabled match and Enter toggles it. Escape returns focus to the trigger.",
+    accessibility: "Use label or a J3Field. Bind v-model to an array of keys. Each option is a string, number or object with a unique value, id or key and a label, title or name. Text is the fallback key. The trigger announces the selected count and exposes aria-expanded and aria-controls. The listbox has aria-multiselectable and each option exposes aria-selected and a 16 px checkbox. Only divider entries separate groups. A toggle emits the new array before select emits the original option. Each J3Chip removes one value. Clear removes all values, including hidden matches. Neither action emits select. Set searchable for a filter and Clear. On phones the bottom sheet adds search for five or more options. Rows remain 24 px tall. Hover brightens the field border and leaves the fill unchanged. Disabled controls fade to 38%. Bind v-model:open for a controlled list. A trigger slot receives open and toggle and supplies its own accessible name and state. The option slot receives option, selected, query and highlight.",
+  },
   // C2 components (C2 coordinator).
   {
     name: "J3Text", ...textMetadata,
@@ -361,6 +368,12 @@ const records = [
     keyboard: "Each diagnostic row is a native button inside a role listitem wrapper in document order. Tab moves between rows and Enter or Space emits select with the row's diagnostic item. A clean list (0 problems) adds no tab stop.",
     accessibility: "Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each listitem wraps a native button (preserving button role and severity in its accessible name) using a 16 px / 1fr / bounded location grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a wrapping tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and \"0 problems\". Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3ExampleFrame", ...exampleFrameMetadata,
+    subpath: "docs",
+    keyboard: "Tab reaches the Show code / Hide code toggle button and, when playground is set, the Open in Playground anchor in source order. Enter and Space toggle the collapsible source panel and update aria-expanded; while expanded, Tab continues into the source panel's J3Code controls. The toggle draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and the Playground link draws a 1 px solid v5 focus ring 2 px outside its edge, on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components (shared styles.css remains a single stylesheet). Pairs a live example in the default slot (falling back to a \"Live example\" span; a block div stage child takes 12 px padding) on the v5 canvas inside a 1 px v5 line frame with an action bar (32 px minimum height that grows cleanly when wrapped at large text sizes, 0 12 px padding, 8 px gap, top 1 px v5 line border) and a collapsible source panel (8 px padding, 8 px grid gap, top 1 px v5 line border, hidden via display: none when collapsed so server and client DOM match). The tertiary J3Button with code icon toggles Show code / Hide code, exposes aria-expanded and aria-controls linked to the panel id, and emits toggle with the next boolean state while syncing reactively with the expanded prop (closing any open fullscreen J3Code modal and restoring focus to the toggle button when collapse hides the focused control). When playground is set, an anchor links to a local # hash/slug, root-relative (/…), dot-relative (./…, ../…), or http(s):// destination (rejecting unsafe non-HTTP(S) schemes) with 11 / 24 px caption typography (D-061 rem products) in v5 rose (v5 heading on hover, focus-visible and active) and an arrow J3Icon that shifts 2 px right on hover over v5.motion-fast (still under prefers-reduced-motion or provider motion reduce). The source slot overrides the default J3Code (lang=\"vue\") block. Content selection follows the provider, defaults to on, and forwards the frame's resolved preference to the default J3Code source; action bar chrome stays non-selectable.",
+  },
 ];
 
 const twinPath = (id) => `exports/ui/components/${id}.md`;
@@ -406,8 +419,10 @@ const loadComponents = async (manifest, pageText) => {
     if (!record || route !== `/components/${id}/` || !group) throw new Error(`Invalid UI navigation entry: ${id}`);
     remaining.delete(id);
     const docsUrl = new URL(route.slice(1), manifest.site.url).href;
+    const { subpath, ...rest } = record;
     const text = getComponentPageText(pageText, id);
-    return { ...record, ...text, id, group, import: ui.name, tokens: tokensUsed(css, record.name),
+    const importPath = subpath ? `${ui.name}/${subpath}` : ui.name;
+    return { ...rest, ...text, id, group, import: importPath, tokens: tokensUsed(css, record.name),
       docsUrl, markdownUrl: docsUrl.slice(0, -1) + ".md" };
   });
   if (remaining.size) throw new Error(`Missing UI navigation: ${[...remaining.keys()].join(", ")}`);

@@ -138,6 +138,9 @@ export const focusRings = {
     { part: "The lower handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--min", ring: { offset: 1 } },
     { part: "The upper handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--max", ring: { offset: 1 } },
   ],
+  J3Multiselect: [
+    { part: "The multiple selection trigger", selector: ".j3-multiselect-trigger", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -248,6 +251,10 @@ export const focusRings = {
   ],
   J3Diagnostics: [
     { part: "Each diagnostic row button", selector: "button.j3-diagnostics-row", ring: { offset: -1 } },
+  ],
+  J3ExampleFrame: [
+    { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
