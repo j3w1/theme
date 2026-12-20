@@ -26,10 +26,16 @@ For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version
      npm (each GitHub release also carries the same `.tgz` digest and
      `release.json` provenance metadata).
    - Before `5.0.0` is published, build and pack `@j3w1/ui` locally
-     (`pnpm run ui:pack`) and install the resulting `.tgz` tarball.
-   Import `@j3w1/ui/styles.css` once in your app entry (Vite `src/main.ts` or
-   Nuxt `nuxt.config.ts` `css`).
-3. Check consumer code for native controls, off-palette colours, core style
+     (`pnpm --filter @j3w1/ui build && pnpm run ui:pack`) and install the
+     resulting `.tgz` tarball.
+3. Preview and apply Vite or Nuxt wiring (`package.json`, `@j3w1/ui/styles.css`
+   import, and the `AGENTS.md` reuse-rules marker block):
+
+   ```sh
+   j3w1-ui init          # dry run (no files written)
+   j3w1-ui init --apply  # write changes idempotently
+   ```
+4. Check consumer code for native controls, off-palette colours, core style
    copies and hard-coded durations before finishing:
 
    ```sh
