@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,18 +20,19 @@ const ALLOWED_NON_COMPONENT_IMPORTS = new Set([
 
 describe("per-component CSS split (A60)", () => {
   it("imports every component stylesheet exactly once from src/styles/index.css with no orphans or alternate @import forms", () => {
-    const indexCss = readFileSync(path.join(stylesDir, "index.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    const rawImports = [...indexCss.matchAll(/@import\s+([^;]+);/gi)].map((m) => m[1].trim());
+    const root = postcss.parse(readFileSync(path.join(stylesDir, "index.css"), "utf8"));
     const importedComponents: string[] = [];
-    for (const raw of rawImports) {
-      const quoted = raw.match(/^["']([^"']+)["']$/);
-      expect(quoted, `Unsupported @import syntax in index.css: @import ${raw};`).not.toBeNull();
+    root.walkAtRules((rule) => {
+      if (rule.name.toLowerCase() !== "import") return;
+      const params = rule.params.trim();
+      const quoted = params.match(/^["']([^"']+)["']$/);
+      expect(quoted, `Unsupported @import syntax in index.css: @import ${params};`).not.toBeNull();
       const target = quoted![1];
-      if (ALLOWED_NON_COMPONENT_IMPORTS.has(target)) continue;
+      if (ALLOWED_NON_COMPONENT_IMPORTS.has(target)) return;
       const cmp = target.match(/^\.\/components\/([a-z0-9-]+\.css)$/);
       expect(cmp, `Unexpected @import target in index.css: ${target}`).not.toBeNull();
       importedComponents.push(cmp![1]);
-    }
+    });
     const onDisk = readdirSync(componentsDir).filter((f) => f.endsWith(".css")).sort();
     expect(new Set(importedComponents).size).toBe(importedComponents.length);
     expect([...importedComponents].sort()).toEqual(onDisk);

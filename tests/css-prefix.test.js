@@ -400,7 +400,7 @@ test(
     const stylesCss = await readText(distStylesPath);
     assert.deepEqual(collectLayers(stylesCss), EXPECTED_LAYERS);
     assert.deepEqual(findPrefixViolations(stylesCss), []);
-    // A60 byte-identity gate (runs in hosted linux-core with REQUIRE_UI_DIST=1 after @j3w1/ui build):
+    // A60 byte-identity gate (runs unconditionally in hosted pack with REQUIRE_UI_DIST=1 after @j3w1/ui build):
     // pre-split v5 baseline b087229d (117199 bytes).
     const { createHash } = await import("node:crypto");
     const stylesBytes = Buffer.from(stylesCss, "utf8");
