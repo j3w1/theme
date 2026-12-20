@@ -362,6 +362,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `title` | `string` | No | — |
 | `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
 | `compact` | `boolean` | No | `false` |
 | `height` | `number \| string` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
@@ -381,6 +382,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `title` | `string` | No | — |
 | `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
 | `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` |
 | `selectable` | `boolean \| "all"` | No | — |
 

@@ -13,8 +13,8 @@ createApp(() => h(J3Provider, null, () => [
   // J3Page's docs example: title, description and one status line.
   h(J3Page, { id: "page", title: "Batch review", description: "5 orders awaiting sign-off" },
     () => h(J3Status, { state: "review", label: "Review in progress" })),
-  // J3PageHeader's docs example (level 2 with a Refresh action) in a section of its own.
-  h("section", { id: "header" }, [h(J3PageHeader, { title: "Shipments", level: 2 }, { actions: () => h(J3Button, null, () => "Refresh") })]),
+  // J3PageHeader's docs example (level 2 with count 8 and a Refresh action) in a section of its own.
+  h("section", { id: "header" }, [h(J3PageHeader, { title: "Shipments", level: 2, count: 8 }, { actions: () => h(J3Button, null, () => "Refresh") })]),
   ...levels,
   // A page embedded as a named region (no title, so no second level 1 heading), with a footer row.
   h(J3Page, { id: "page-footer", role: "region", "aria-label": "Sign-off" }, {

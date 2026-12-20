@@ -5,7 +5,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Button, J3Page, J3PageHeader, J3Provider, J3ScrollArea } from "../src/index";
+import UI, { J3Badge, J3Button, J3Page, J3PageHeader, J3Provider, J3ScrollArea } from "../src/index";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -111,8 +111,49 @@ it("renders the page header as a header row with a heading, its description, lea
 
   const plain = mount(J3PageHeader, { props: { title: "Shipments" } });
   expect(plain.find("small").exists()).toBe(false);
+  expect(plain.find(".j3-badge").exists()).toBe(false);
   expect(plain.get(".j3-page-header-actions").element.childElementCount).toBe(0);
   plain.unmount();
+});
+
+it("renders J3PageHeader count through J3Badge between the title and actions, formats numbers in the provider locale, and forwards it from J3Page", async () => {
+  const header = mount(J3PageHeader, {
+    props: { title: "Shipments", level: 2, count: 8 },
+    slots: { actions: () => h(J3Button, null, () => "Refresh") },
+  });
+  const children = [...header.element.children].map(node => `${node.tagName.toLowerCase()}.${node.className}`);
+  expect(children).toEqual(["div.j3-page-header-text", "span.j3-badge j3-badge--quiet", "div.j3-page-header-actions"]);
+  const badge = header.getComponent(J3Badge);
+  expect(badge.props("label")).toBe(8);
+  expect(badge.text()).toBe("8");
+  expect(badge.attributes("data-j3-selectable")).toBe("false");
+
+  await header.setProps({ count: 0 });
+  expect(header.getComponent(J3Badge).text()).toBe("0");
+  await header.setProps({ count: "8 open" });
+  expect(header.getComponent(J3Badge).text()).toBe("8 open");
+  for (const empty of [undefined, null, ""]) {
+    await header.setProps({ count: empty as never });
+    expect(header.findComponent(J3Badge).exists()).toBe(false);
+  }
+  header.unmount();
+
+  const localized = mount(J3Provider, {
+    props: { locale: "de-DE" },
+    slots: { default: () => h(J3PageHeader, { title: "Shipments", count: 1200 }) },
+  });
+  expect(localized.getComponent(J3Badge).text()).toBe("1.200");
+  localized.unmount();
+
+  const pageWithCount = mount(J3Page, { props: { title: "Batch review", count: 5 } });
+  expect(pageWithCount.getComponent(J3PageHeader).props("count")).toBe(5);
+  expect(pageWithCount.getComponent(J3Badge).text()).toBe("5");
+  pageWithCount.unmount();
+
+  const pageCountOnly = mount(J3Page, { props: { count: 5 }, slots: { default: () => "Body" } });
+  expect(pageCountOnly.find("header").exists()).toBe(false);
+  expect(pageCountOnly.findComponent(J3Badge).exists()).toBe(false);
+  pageCountOnly.unmount();
 });
 
 it("draws heading levels 1 to 6 from a number or its numeric string, falls back to 1 otherwise, and lets the default slot replace the title", async () => {
@@ -153,12 +194,13 @@ it("hydrates a page with its header, scroll area and footer without mismatches",
       default: () => [h("p", "Order 4471")],
       footer: () => h(J3Button, { variant: "primary" }, () => "Sign off"),
     }),
-    h("section", [h(J3PageHeader, { title: "Shipments", level: 2 }, { leading: () => h("span", "◆") })]),
+    h("section", [h(J3PageHeader, { title: "Shipments", level: 2, count: 8 }, { leading: () => h("span", "◆") })]),
   ]);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(html).toContain('<main class="j3-page" data-j3-cmp="J3Page" data-j3-selectable="true">');
   expect(html).toContain('<h1 class="j3-page-header-title"><!--[-->Batch review<!--]--></h1>');
   expect(html).toContain('<h2 class="j3-page-header-title"><!--[-->Shipments<!--]--></h2>');
+  expect(html).toContain('<span class="j3-badge j3-badge--quiet" data-j3-cmp="J3Badge" data-j3-selectable="false"><!--[-->8<!--]--><!--v-if--></span>');
   const host = document.body.appendChild(document.createElement("div"));
   host.innerHTML = html;
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

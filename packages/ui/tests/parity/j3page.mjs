@@ -20,7 +20,7 @@ export default {
     fixture: "/tests/browser/parity-page.ts",
     component: "J3Page",
     props: {
-      id: "parity-page", role: "region", statusState: "review",
+      id: "parity-page", statusState: "review",
       // The v1.38 Example frame's content width in CSS px at each viewport of the Job C matrix ("412-touch": 412 px with
       // touch). Page layout, applied by the fixture.
       cell: { 1600: 734, 1440: 734, 1280: 734, 1024: 714, 412: 366, "412-touch": 362 },

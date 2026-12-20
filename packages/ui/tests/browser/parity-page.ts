@@ -12,7 +12,12 @@ import UI, { J3Button, J3Page, J3PageHeader, J3Provider, J3Status, type J3Status
 // own scroller, so both crops rasterise in the same kind of layer at the same sub-pixel phase.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
-  component: string; props: Record<string, unknown>; slot?: string; at: { x: number; y: number }; scroller: Box | null;
+  component: string;
+  props: Record<string, unknown>;
+  inputs: { status?: string; statusState?: string; action?: string; cell?: Record<string, number> };
+  slot?: string;
+  at: { x: number; y: number };
+  scroller: Box | null;
 };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3Page" && input.component !== "J3PageHeader") {
@@ -22,10 +27,9 @@ if (input.component !== "J3Page" && input.component !== "J3PageHeader") {
 // Chromium expands the layout viewport to fit visible content wider than 412 px.
 document.getElementById("app")?.setAttribute("hidden", "");
 // status and statusState make J3Page's status line; action is J3PageHeader's action label; cell is the v1.38 content
-// width by viewport ("412-touch" on a touch screen).
-const { status, statusState, action, cell, ...props } = input.props as {
-  status?: string; statusState?: string; action?: string; cell?: Record<string, number>;
-} & Record<string, unknown>;
+// width by viewport ("412-touch" on a touch screen). Declared below in parityInputs and passed apart from component props.
+const { status, statusState, action, cell } = input.inputs;
+const props = input.props;
 const shape = `${innerWidth}${matchMedia("(pointer: coarse)").matches ? "-touch" : ""}`;
 const width = cell?.[shape];
 if (typeof width !== "number") throw new Error(`parity-page.ts has no v1.38 content width for ${shape}`);
@@ -69,3 +73,6 @@ void nextTick(() => {
   scroller.scrollLeft = box.left;
   target.dataset.parityReady = "true";
 });
+
+// The inputs this fixture consumes apart from component props (scripts/tooling/parity-lib.mjs reads it).
+export const parityInputs = ["status", "statusState", "action", "cell"];

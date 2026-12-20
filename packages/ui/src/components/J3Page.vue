@@ -22,7 +22,7 @@ const height = computed(() => pageHeight(props.height));
     :data-j3-selectable="String(selectable)"
   >
     <slot name="header">
-      <J3PageHeader v-if="title || slots.actions" :title="title" :description="description" :level="1">
+      <J3PageHeader v-if="title || slots.actions" :title="title" :description="description" :count="count" :level="1">
         <template v-if="slots.actions" #actions><slot name="actions" /></template>
       </J3PageHeader>
     </slot>
