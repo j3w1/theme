@@ -81,7 +81,8 @@ if (input) {
     style.id = "parity-es-state-grid";
     style.textContent =
       "#pc-es-zero .j3-editor-search-row > .j3-editor-search-field { min-width: 0; width: 72px; flex: none; }\n" +
-      "#pc-es-zero .j3-editor-search-row > .j3-editor-search-field > .j3-text-field-box { width: 100%; min-width: 0; }";
+      "#pc-es-zero .j3-editor-search-row > .j3-editor-search-field > .j3-text-field-box { width: 100%; min-width: 0; }\n" +
+      "#pc-es-zero .j3-editor-search-row > .j3-editor-search-field .j3-text-field-input { width: 100%; flex: 1 1 0; }";
     document.head.appendChild(style);
   }
   const target = document.body.appendChild(document.createElement("section"));

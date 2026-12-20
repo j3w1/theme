@@ -18,8 +18,8 @@ export default {
     root: ":scope",
     toggle: ":is(.j3-find-toggle, .j3-editor-search-toggle)",
     rows: ":is(.j3-find-rows, .j3-editor-search-rows)",
-    row: ":is(.j3-find-row, .j3-editor-search-row)",
-    field: ":is(.j3-find-field, .j3-editor-search-field input)",
+    row: ":is(.j3-find-row, .j3-editor-search-row):first-child",
+    field: ":is(.j3-find-row, .j3-editor-search-row):first-child :is(.j3-find-field, .j3-editor-search-field input)",
     count: ":is(.j3-find-count, .j3-editor-search-count)",
   },
   states: {

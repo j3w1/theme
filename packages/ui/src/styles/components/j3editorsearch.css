@@ -80,9 +80,13 @@
 
   .j3-editor-search .j3-editor-search-field {
     flex: none;
-    width: 150px;
     min-width: 0;
     max-width: 100%;
+  }
+
+  .j3-editor-search .j3-editor-search-field .j3-text-field-input {
+    width: 150px;
+    flex: 0 1 150px;
   }
 
   .j3-editor-search .j3-editor-search-field > .j3-text-field-label {
@@ -98,7 +102,6 @@
   }
 
   .j3-editor-search .j3-editor-search-row > .j3-button:not(.j3-editor-search-close) {
-    padding-inline: 5px;
     margin: 0;
   }
 
