@@ -18,6 +18,7 @@ import {
   readFileSync,
   realpathSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -565,20 +566,53 @@ export async function runHostedParity({
   const allowancesEntry = path.join(repoDir, "scripts/tooling/parity-allowances.mjs");
   let allowances = { ok: true, skipped: true, reason: "scripts/tooling/parity-allowances.mjs not present on target ref" };
   if (existsSync(allowancesEntry)) {
-    const child = spawnSyncImpl(process.execPath, [allowancesEntry, "--no-write", "--json"], {
-      cwd: repoDir,
-      env: allowancesEnv,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    // Redirect stdout to a temporary file under outDir when spawning directly so large JSON reports (>1 MiB)
+    // never truncate on Node's default execFile/spawnSync maxBuffer, while remaining compatible with older
+    // target refs and injected test stubs.
+    const rawStdoutPath = path.join(outDir, ".allowances-stdout.json");
+    let child;
+    let rawStdout = "";
+    if (spawnSyncImpl === spawnSync) {
+      const fd = openSync(
+        rawStdoutPath,
+        fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | (fsConstants.O_NOFOLLOW ?? 0),
+        0o600,
+      );
+      try {
+        child = spawnSyncImpl(process.execPath, [allowancesEntry, "--no-write", "--json"], {
+          cwd: repoDir,
+          env: allowancesEnv,
+          encoding: "utf8",
+          maxBuffer: 64 * 1024 * 1024,
+          stdio: ["ignore", fd, "pipe"],
+        });
+      } finally {
+        closeSync(fd);
+      }
+      try {
+        rawStdout = existsSync(rawStdoutPath) ? readFileSync(rawStdoutPath, "utf8") : "";
+      } finally {
+        try { unlinkSync(rawStdoutPath); } catch { /* ignore cleanup errors */ }
+      }
+    } else {
+      child = spawnSyncImpl(process.execPath, [allowancesEntry, "--no-write", "--json"], {
+        cwd: repoDir,
+        env: allowancesEnv,
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      rawStdout = child.stdout || "";
+    }
     const exitCode = child.status ?? 1;
     let parsed = null;
-    try { parsed = JSON.parse(child.stdout || ""); } catch { parsed = null; }
+    try { parsed = JSON.parse(rawStdout); } catch { parsed = null; }
     if (parsed) {
       writeFileSync(path.join(outDir, "allowances.json"), `${JSON.stringify(parsed, null, 2)}\n`);
       allowances = evaluateAllowancesReport(exitCode, parsed);
     } else {
-      const fallback = { skipped: false, exitCode, error: (child.stderr || child.stdout || "unparseable JSON").trim() };
+      const errText = child.error?.message || child.stderr || rawStdout || "unparseable JSON";
+      const fallback = { skipped: false, exitCode, error: String(errText).trim() };
       writeFileSync(path.join(outDir, "allowances.json"), `${JSON.stringify(fallback, null, 2)}\n`);
       allowances = evaluateAllowancesReport(exitCode, null);
     }
