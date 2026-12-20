@@ -16,7 +16,7 @@ import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualCl
 import {
   captureFacts, checkOutput, compareValues, cropBox, declaredProps, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, matrixName, NOT_COMPARABLE_OVERFLOW, parseArgs, profileName, profiles, readReference,
-  Refusal, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly, summaryMarkdown, targetOf, wholePixelShift,
+  rectDeltas, Refusal, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -548,6 +548,7 @@ async function run(argv) {
             v138Sha256: sha(v138.png), kitSha256: sha(kit.png),
           };
           capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
+          capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
           const side = ({ png, copy, ...rest }) => { void png; void copy; return rest; };
           capture.record = { environment, v138: side(v138), kit: side(kit) };
         } catch (error) {

@@ -115,6 +115,7 @@ export const focusRings = {
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
+  J3BarcodeLabel: [],
   // C6 components (C5/C6 coordinator).
   J3DiffView: [
     { part: "Its scroll area's viewport, when the diff scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
