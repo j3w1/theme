@@ -2,8 +2,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfigWithTheme } from "vitepress";
 import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
-import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
 import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
+import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
+import { buildHeadForPage, emitSeoArtifacts } from "../lib/seo.mjs";
 
 interface SiteRouteIndex {
   base: string;
@@ -47,12 +48,17 @@ export default defineConfigWithTheme<SiteThemeConfig>({
       return code.replace('<div id="app"></div>', `<div id="app">${ctx.content}</div>`);
     }
   },
-  transformHead(context) {
-    return agentFilesTransformHead(context);
+  async transformHead(context) {
+    const [agentHead, seoHead] = await Promise.all([
+      agentFilesTransformHead(context),
+      buildHeadForPage(context),
+    ]);
+    return [...agentHead, ...seoHead];
   },
   async buildEnd(siteConfig) {
     await writeRedirectPages(siteConfig.outDir);
     await emitAgentFiles({ distDir: siteConfig.outDir });
+    await emitSeoArtifacts(siteConfig.outDir);
   },
   vite: {
     publicDir: path.join(siteDir, "public"),
