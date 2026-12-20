@@ -1,4 +1,4 @@
-import { createApp, h } from "vue";
+import { createApp, h, ref } from "vue";
 import UI, {
   J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
   J3Thumbnail, J3Tooltip, J3VirtualList,
@@ -8,6 +8,7 @@ import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
 import { J3Textarea, J3TextField } from "../../src/index";
 import { J3NumberField, J3SearchField } from "../../src/index";
+import { J3Wizard } from "../../src/index";
 import { J3RadioGroup, J3Segmented } from "../../src/index";
 import { J3FileInput } from "../../src/index";
 import { J3CopyButton } from "../../src/index";
@@ -18,6 +19,8 @@ import { J3Select } from "../../src/index";
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
+import { J3CommandPalette } from "../../src/index";
+import { J3Tabs } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -33,6 +36,15 @@ import { J3Code, J3DiffView, J3Terminal } from "../../src/index";
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
 const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQCAAAAAC7NiHoAAAATklEQVR42u3OMQEAAAwCIPsnM5YlduyABKTPRVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUPDSAEmsEkp0Z+95AAAAAElFTkSuQmCC";
 const lines = Array.from({ length: 40 }, (_, index) => h("p", { style: "margin: 0" }, `Line ${index + 1}`));
+const paletteItems = Array.from({ length: 24 }, (_, index) => ({
+  label: `Command item ${index + 1}`,
+  group: "Commands",
+  details: `Action ${index + 1}`,
+}));
+const paletteOpen = ref(false);
+(window as unknown as { __setFocusPaletteOpen?: (value: boolean) => void }).__setFocusPaletteOpen = (value) => {
+  paletteOpen.value = value;
+};
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
 const target = document.body.appendChild(document.createElement("section"));
@@ -67,6 +79,7 @@ createApp(() => [
   // The number field's steppers sit outside the tab order; the search field's bound query keeps its clear × after a press.
   box("J3NumberField", h(J3NumberField, { label: "Workers", modelValue: 5, min: 0, max: 10 })),
   box("J3SearchField", h(J3SearchField, { label: "Search tokens", modelValue: "red", "onUpdate:modelValue": () => undefined })),
+  box("J3Wizard", h(J3Wizard, { steps: ["Prepare", "Verify", "Send"], modelValue: 1 })),
   // Each group is one tab stop: the chosen option; the disabled option and the others are skipped.
   box("J3RadioGroup", h(J3RadioGroup, { legend: "Sort order", modelValue: "Oldest first", items: ["Newest first", "Oldest first", { label: "Manual order (locked)", disabled: true }] })),
   box("J3Segmented", h(J3Segmented, { label: "View", modelValue: "New", items: ["All", "New", { label: "Changed", disabled: true }] })),
@@ -84,6 +97,13 @@ createApp(() => [
   // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
   box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
   box("J3PageHeader", h(J3PageHeader, { title: "Shipments", level: 2 })),
+  box("J3CommandPalette", h(J3CommandPalette, {
+    open: paletteOpen.value,
+    title: "Commands",
+    items: paletteItems,
+    "onUpdate:open": (value: boolean) => { paletteOpen.value = value; },
+  })),
+  box("J3Tabs", h(J3Tabs, { label: "Views", modelValue: "Overview", items: ["Overview", { label: "Review", disabled: true }, "Logs"] })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),

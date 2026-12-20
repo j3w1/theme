@@ -870,7 +870,7 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
-- J3Wizard
+- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Fieldset
 
@@ -965,7 +965,7 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Field](https://j3w1.github.io/theme/components/j3field/)
-- J3Wizard
+- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Checkbox
 
@@ -1698,6 +1698,128 @@ Import from `@j3w1/ui`.
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Wizard
+
+Theme 5.0.0-alpha.0 · Forms > Form structure
+
+[Documentation](https://j3w1.github.io/theme/components/j3wizard/)
+
+Break a sequential task into a small number of named steps.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Field, J3Wizard } from "@j3w1/ui";
+
+const index = ref(0);
+const tag = ref("");
+const published = ref("");
+</script>
+
+<template>
+  <J3Wizard v-model="index" aria-label="Publish release" :steps="['Choose tag', 'Review']"
+    :disabled="!tag.trim()" finish-label="Publish" @finish="published = tag">
+    <template #default="{ index: active }">
+      <J3Field v-if="active === 0" label="Release tag" required>
+        <template #default="{ id, required }">
+          <input :id="id" v-model="tag" :required="required" />
+        </template>
+      </J3Field>
+      <strong v-else>Publish {{ tag }}?</strong>
+    </template>
+    <template #actions>
+      <J3Button variant="secondary" @click="index = 0; tag = ''">Reset</J3Button>
+    </template>
+  </J3Wizard>
+  <p role="status">{{ published ? 'Published ' + published : '' }}</p>
+</template>
+```
+
+## Usage
+
+The model is a zero-based step index. Next advances one step. The final action emits finish so the parent can validate and save.
+
+### Do and don't
+
+- Do: Keep wizards to 3–6 clear steps and preserve inputs with KeepAlive.
+- Don't: Don’t drop user inputs when clicking Back.
+
+### On phones
+
+Complete one step at a time. Navigation controls stay within the current column.
+
+## States
+
+- Step 1 (Back disabled)
+- Busy Next (12 px arc)
+- Final step
+
+## Keyboard
+
+Tab moves through the step content, Back when enabled, any extra actions and Next or Finish. Enter and Space activate the focused button. Focus stays on the button while it remains enabled. If it becomes disabled, focus moves to an available action or, if none is available, to the step content. Back has a 2 px focus offset, the primary action 1 px, and the step body fallback 1 px inside its edge (tabindex -1, out of Tab order), all with a 1 px solid v5 focus ring on keyboard focus only (Highlight under forced colours).
+
+## Accessibility
+
+Name the section with aria-label or aria-labelledby. The ordered list marks the current step with aria-current=step and a solid dot, completed steps with a check and hidden done text, and future steps with an open circle. Separate polite live regions announce the step number, total and name, and the busy action. Supply the required steps prop as an array of strings, numbers or objects with label, title or name. Bind the zero-based index with v-model. The default slot receives the index and original step. An empty list or invalid index leaves no current step and disables both navigation buttons. The slot then receives index -1 and step undefined. Use the actions slot before the primary button. Back is disabled on the first step. disabled blocks only the forward action. busy disables Back and keeps the primary action focused with aria-busy, aria-disabled and a 12 px arc. Finish emits finish without changing the index. The 520 px maximum width frame has a 1 px v5 line on canvas, 13 px text on an 18 px line, 10 by 12 px list padding, 8 px gaps, 12 px body padding and 8 by 12 px action padding. Selection defaults to on for content.
+
+## Focus ring
+
+- Back: 1 px solid v5 focus red, 2 px outside its edge.
+- Next or Finish: 1 px solid v5 focus red, 1 px outside its edge.
+- The step body, focused when all actions become disabled (tabindex -1, out of Tab order): 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `steps` | `readonly J3WizardStep[]` | Yes | — |
+| `modelValue` | `number` | No | `0` |
+| `disabled` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `backLabel` | `string` | No | `"Back"` |
+| `nextLabel` | `string` | No | `"Next"` |
+| `finishLabel` | `string` | No | `"Finish"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | `scope: { index: number; step: J3WizardStep \| undefined }` |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `index: number` |
+| `finish` | — |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-24`
+- `--v5-size-space-8`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Field](https://j3w1.github.io/theme/components/j3field/)
+- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3RadioGroup
 
@@ -3448,6 +3570,260 @@ Import from `@j3w1/ui`.
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
 - J3Panel
+
+# @j3w1/ui 5.0.0-alpha.0 — J3CommandPalette
+
+Theme 5.0.0-alpha.0 · Navigation > Commands
+
+[Documentation](https://j3w1.github.io/theme/components/j3commandpalette/)
+
+Search a command list from a single keyboard entry point.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3CommandPalette, type J3CommandPaletteItem } from "@j3w1/ui";
+
+const visible = ref(false);
+const lastSelected = ref("");
+
+const commands: J3CommandPaletteItem[] = [
+  { label: "Colour roles", group: "Foundations", icon: "arrow", details: "Tokens › Colour", shortcut: ["G", "C"] },
+  { label: "Scrollbar spec", group: "Foundations", icon: "arrow", details: "Tokens › Scroll", shortcut: ["G", "S"] },
+  { label: "Copy link", group: "Actions", icon: "copy", shortcut: ["Ctrl", "C"] },
+];
+
+function runCommand(item: J3CommandPaletteItem): void {
+  lastSelected.value = typeof item === "object" ? (item.label ?? "") : String(item);
+}
+</script>
+
+<template>
+  <J3Button @click="visible = true">Open commands</J3Button>
+  <J3CommandPalette
+    v-model:open="visible"
+    title="Commands"
+    :items="commands"
+    @select="runCommand"
+  />
+  <span v-if="lastSelected">Selected: {{ lastSelected }}</span>
+</template>
+```
+
+## Usage
+
+Search by name or purpose. Use the arrow keys to move, Enter to select and Escape to close. Pass a shortcut as a short list of key names.
+
+### Do and don't
+
+- Do: Keep command labels verb-first (“Toggle terminal”, “Copy tokens”) and show shortcut keycaps.
+- Don't: Don’t use command palette for long multi-field forms (use J3Dialog or J3Drawer).
+
+### On phones
+
+Search takes the full screen. Results scroll beneath the query.
+
+## States
+
+- Active match
+- Empty results
+
+## Keyboard
+
+While closed, the palette adds no tab stop; open it from your own trigger or shortcut via v-model:open. Opening opens a modal dialog and moves focus to the search combobox. Type to filter; ArrowDown and ArrowUp move through enabled results with wrapping while Home, End, ArrowLeft and ArrowRight edit the query; Enter selects the active option and closes; Escape, clicking the backdrop or activating Close closes the dialog and returns focus to the element that was focused before opening. Tab cycles within the dialog: the Close button draws a 1 px solid v5 focus ring 2 px outside its edge, the Clear button draws a 1 px solid v5 focus ring 1 px inside its edge, the search box highlights its border in v5 active red while the input shows no outline, and an overflowing results list draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport.
+
+## Accessibility
+
+Renders a native modal dialog opened in the top layer via showModal() (aria-modal true, named by its heading, defaulting to "Commands") inside the provider tree so reduced motion and language inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055), opening 12 dvh from the top on desktop and taking the full viewport with zero border and a sticky footer on coarse-pointer phones. The search input exposes role combobox with aria-expanded true, aria-autocomplete list, aria-controls pointing to the results listbox and aria-activedescendant pointing to the active option (omitted when empty), plus a formatted match count and an optional Clear button when the query is non-empty. Results scroll inside J3ScrollArea (named "Search results") with role listbox (named "Results"), omitting disabled items, matching across label, tags, details and group with accent-folded direct matches and fuzzy fallback, highlighting matched characters in bold v5 heading ink, grouping adjacent items under uppercase v5 subtle headings with counts, showing leading 14 px icons (or a check on the active option when no icon is set), truncating details with an ellipsis while keeping command names visible, and rendering validated item.shortcut arrays (up to four individual key names, or deprecated item.keys strings) as compact 16 px keycaps. Empty results announce "No matches. Try a shorter search." in a role status paragraph. A footer legend shows quiet J3Kbd hints for Move, Open and Close. Under forced colours, the focused search box border and focus rings use Highlight and the active option uses Highlight and HighlightText. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The close button (when open): 1 px solid v5 focus red, 2 px outside its edge.
+- The search combobox (when open): 1 px solid v5 active red border on the search box (no outline on the input).
+- The clear button (when open with a query): 1 px solid v5 focus red, 1 px inside its edge.
+- The body scroll area viewport, when the modal is shorter than its content (tabindex 0): J3ScrollArea's ring.
+- The results scroll area viewport, when results overflow (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `select` | `item: J3CommandPaletteItem` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-backdrop`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-icon`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-select`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-title-line`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-motion-quick`
+- `--v5-size-check-slot`
+- `--v5-size-control-height`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-key-radius`
+- `--v5-size-option-height`
+- `--v5-size-option-inset`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-reading`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- J3Menu
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Tabs
+
+Theme 5.0.0-alpha.0 · Navigation > In the page
+
+[Documentation](https://j3w1.github.io/theme/components/j3tabs/)
+
+Switch between sibling views and keep live counts visible.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Provider, J3Tabs } from "@j3w1/ui";
+
+const tab = ref<string | number>("General");
+const items = [
+  { label: "General", icon: "forms", count: 3 },
+  { label: "Appearance", icon: "grid", count: 12 },
+  { label: "Keys", icon: "keyboard", count: 8 },
+];
+</script>
+
+<template>
+  <J3Provider>
+    <J3Tabs v-model="tab" label="Settings" :items="items" />
+  </J3Provider>
+</template>
+```
+
+## Usage
+
+Arrow keys move between enabled tabs. Preserve the selected key when counts change.
+
+### Do and don't
+
+- Do: Keep tab labels to 1–2 words and keep the active tab scrolled in view.
+- Don't: Don’t wrap tabs onto 3 rows; scroll horizontally in one compact strip.
+
+### On phones
+
+Swipe the tab strip sideways. The edge cue indicates more destinations.
+
+## States
+
+- Active & idle
+- Disabled tab (38%)
+
+## Keyboard
+
+The tablist is one tab stop: the active tab, else the first enabled one. Left, Right, Up and Down arrows move selection and focus together to the next or previous enabled tab, wrapping at either end; Home and End choose the first and last enabled tab. Disabled tabs are skipped; a disabled strip has no tab stop. Tab leaves the tablist. Focus follows the tab key through reordering and falls back cleanly when the focused tab disappears or becomes disabled.
+
+## Accessibility
+
+A horizontal single-row tablist inside an embedded J3ScrollArea (named by label, else "Tabs"; its viewport adds no extra tab stop). Each tab is a native button with role tab and aria-selected true or false, emitting update:modelValue with the key and select with the raw item. Items accept strings, numbers or objects with label, value, disabled, icon (14 px J3Icon), platform (resolved from registered J3PlatformMark or brand-registered J3Icon) and count (formatted in the provider locale in tabular 11 / 18 px v5 caption); the item slot replaces the icon and label while keeping live counts visible. Inactive tabs draw 12 / 18 px (D-061 rem products) in v5 muted on transparent; the active tab draws bold v5 heading on v5 canvas with a 2 px sliding v5 accent underline (140 ms ease-out, instant on first paint, resize and under reduced motion; SSR draws a static 2 px accent fallback before hydration). Hover lifts idle tabs to v5 text on v5 ghost-hover and active tabs to v5 hover (hover pointers only). Disabled tabs fade to 38 % with a 1 px v5 disabled border and not-allowed cursor. Keyboard focus draws the 1 px solid v5 focus ring 3 px inside the tab (v1.38 html:3428), never after a mouse press. Tabs never wrap: overflowing strips scroll sideways, keep the active tab in view with 24 px edge-fade clearance, and on coarse pointers span full width with a visible horizontal indicator and a static canvas edge fade. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The tablist's one tab stop: the selected tab, else the first enabled tab: 1 px solid v5 focus red, 3 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3TabsItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3TabsItem; active: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3TabsItem` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-ghost-hover`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--v5-motion-motion`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-control-height`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- J3Breadcrumbs
+- J3Pagination
+- J3Toolbar
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
