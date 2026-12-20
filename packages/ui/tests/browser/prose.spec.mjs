@@ -196,8 +196,8 @@ test("J3Prose compact: only the root's own text is 12 / 18 px; paragraphs, items
 
 test("J3Prose title lines: H2, rule and code bar draw one device pixel of v5 title line, full width as v1.38 measures", verification({
   component: "j3prose", category: "appearance",
-  states: ["standard"], variants: ["markdown", "code", "dpr-1", "dpr-2", "dpr-3"],
-  note: "Chromium computed style of each ::after against v1.38's #7d1310 lines (line.title, D-058): the H2 line at its bottom across the whole H2 (576 px at 1440), the rule across the column, the code bar's line inset 12 px each side; 1 px tall, scaled from the bottom to one device pixel at 2 dppx (0.5) and 3 dppx (0.3334), as J3PageHeader draws its level 2 line.",
+  states: ["standard"], variants: ["markdown", "code", "dpr-1", "dpr-1.25", "dpr-1.5", "dpr-1.75", "dpr-2", "dpr-3"],
+  note: "Chromium computed style of each ::after against v1.38's #7d1310 lines (line.title, D-058): the H2 line at its bottom across the whole H2 (576 px at 1440), the rule across the column, the code bar's line inset 12 px each side; 1 px tall, scaled from the bottom to one device pixel at every A29 step: 1.25 (0.8), 1.5 (0.666667), 1.75 (0.571429), 2 (0.5) and 3 dppx (0.3334, v1.38's value). Computed transform only; the raster at a fractional DPR depends on where the line falls on the device grid.",
 }), async ({ page, browser }, testInfo) => {
   const lines = async (page, scale) => {
     const root = page.locator("#prose");
@@ -225,7 +225,8 @@ test("J3Prose title lines: H2, rule and code bar draw one device pixel of v5 tit
   // Full width: the H2 spans the whole prose column (576 px at 1440 with v1.38's font; this harness's ch differs).
   expect((await box(root.locator("#sample h2"))).width).toBe((await box(root.locator("#sample"))).width);
   await lines(page, 1);
-  for (const [dpr, scale] of [[2, 0.5], [3, 0.3334]]) {
+  // A29: title lines follow the hairline steps, so 1.25, 1.5 and 1.75 dppx scale too (1 / dppx, written as exact calc values).
+  for (const [dpr, scale] of [[1.25, 0.8], [1.5, 0.666667], [1.75, 0.571429], [2, 0.5], [3, 0.3334]]) {
     const context = await browser.newContext({ ...testInfo.project.use, deviceScaleFactor: dpr });
     const dense = await context.newPage();
     await fixture(dense);

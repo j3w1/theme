@@ -975,6 +975,17 @@
       background: var(--_j3-prose-title-line);
       pointer-events: none;
     }
+    /* A29: title lines follow the hairline steps, one device pixel at 1.25, 1.5 and 1.75 dppx too (v1.38 draws them
+       only at 2 and 3). */
+    @media (min-resolution: 1.25dppx) {
+      :scope.j3-prose :is(h2, hr)::after { transform: scaleY(calc(1 / 1.25)); transform-origin: center bottom; }
+    }
+    @media (min-resolution: 1.5dppx) {
+      :scope.j3-prose :is(h2, hr)::after { transform: scaleY(calc(1 / 1.5)); transform-origin: center bottom; }
+    }
+    @media (min-resolution: 1.75dppx) {
+      :scope.j3-prose :is(h2, hr)::after { transform: scaleY(calc(1 / 1.75)); transform-origin: center bottom; }
+    }
     @media (min-resolution: 2dppx) {
       :scope.j3-prose :is(h2, hr)::after { transform: scaleY(0.5); transform-origin: center bottom; }
     }
@@ -1162,6 +1173,15 @@
     height: 1px;
     background: var(--color-v5-title-line);
     pointer-events: none;
+  }
+  @media (min-resolution: 1.25dppx) {
+    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.25)); transform-origin: center bottom; }
+  }
+  @media (min-resolution: 1.5dppx) {
+    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.5)); transform-origin: center bottom; }
+  }
+  @media (min-resolution: 1.75dppx) {
+    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.75)); transform-origin: center bottom; }
   }
   @media (min-resolution: 2dppx) {
     .j3-prose .j3-prose-code-bar::after { transform: scaleY(0.5); transform-origin: center bottom; }
