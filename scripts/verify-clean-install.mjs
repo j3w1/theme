@@ -97,6 +97,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C6 components (C5/C6 coordinator).
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
+  J3LogViewer: 19 * 1024, // measured 16804 B (+10 % = 18485 B, next KiB; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
+  J3JsonViewer: 19 * 1024, // measured 17318 B (+10 % = 19050 B, next KiB; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
+  J3Diagnostics: 3 * 1024, // measured 2340 B (+10 % = 2574 B, next KiB)
 };
 
 const COMPACT_DENSITY = {
@@ -560,6 +563,9 @@ export default defineConfig({
       <!-- C6 components (C5/C6 coordinator). -->
       <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
       <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
+      <J3LogViewer :height="120" :follow="false" :items="[{ id: 1, level: 'info', text: '19:01:12  Read design tokens' }, { id: 2, level: 'error', text: '19:01:13  Missing metadata' }]" @update:follow="(follow: boolean) => follow" />
+      <J3JsonViewer label="order" :value="{ file: 'draft', count: 2 }" :expand-depth="2" copyable @select="(payload) => payload.path" />
+      <J3Diagnostics :items="[{ state: 'error', message: 'Missing label', file: 'App.vue', line: 12 }]" @select="(item) => item.file" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -647,6 +653,9 @@ import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3Barco
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
 import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
+import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
+import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
+import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -837,6 +846,20 @@ export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
 export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
 // @ts-expect-error J3Terminal height is a number.
 export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
+export const logLevel: J3LogLevel = "warning";
+export const logItem: J3LogViewerItem = { id: 1, level: logLevel, text: "Check pending" };
+export const logViewerProps: J3LogViewerProps = { items: [logItem], height: 180, follow: true, selectable: "all" };
+// @ts-expect-error J3LogViewer follow is a boolean.
+export const invalidLogFollow: J3LogViewerProps = { follow: "yes" };
+export const jsonSelect: J3JsonSelectPayload = { path: '$["count"]', value: 2 };
+export const jsonViewerProps: J3JsonViewerProps = { value: { count: 2 }, label: "Order", expandDepth: 2, copyable: true, selectable: false };
+// @ts-expect-error J3JsonViewer expandDepth is a number.
+export const invalidJsonDepth: J3JsonViewerProps = { expandDepth: "2" };
+export const diagState: J3DiagnosticState = "warning";
+export const diagItem: J3DiagnosticItem = { state: diagState, message: "Unused role", file: "App.vue", line: 12, column: 4 };
+export const diagnosticsProps: J3DiagnosticsProps = { items: [diagItem], selectable: true };
+// @ts-expect-error J3DiagnosticItem state values are a closed list.
+export const invalidDiagState: J3DiagnosticItem = { state: "fatal", file: "App.vue", line: 12 };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3diagnostics",
+    "name": "J3Diagnostics",
+    "import": "@j3w1/ui",
+    "group": "Developer tools > Runtime",
+    "props": {
+      "items": {
+        "type": "readonly J3DiagnosticItem[]",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "item": {
+        "props": [
+          "scope: { item: J3DiagnosticItem; index: number }"
+        ]
+      }
+    },
+    "events": {
+      "select": {
+        "payload": [
+          "item: J3DiagnosticItem"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-focus",
+      "--color-v5-gold",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-money-in",
+      "--color-v5-money-out",
+      "--color-v5-muted",
+      "--color-v5-rose",
+      "--color-v5-sky",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--font-weight-bold",
+      "--font-weight-regular",
+      "--v5-motion-motion-ease",
+      "--v5-motion-quick",
+      "--v5-size-control-height",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-10",
+      "--v5-size-space-16",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Collect actionable issues and jump to a location when selected.",
+    "usage": "Include a filename and line number. The list announces an empty result when checks have no findings.",
+    "onPhones": "The message wraps beside its location. Tap the row to select the issue.",
+    "doAndDont": {
+      "do": [
+        "Show file, line and column in tabular numerals and jump straight to the source line on Enter."
+      ],
+      "dont": [
+        "Don’t colour-code diagnostics without glyphs or wrap rows into multi-line paragraphs."
+      ]
+    },
+    "states": [
+      "Error row",
+      "Warning row",
+      "Clean (0 problems)"
+    ],
+    "related": [
+      "j3terminal",
+      "j3logviewer",
+      "j3jsonviewer"
+    ],
+    "change": null,
+    "keyboard": "Each diagnostic row is a native button in document order. Tab moves between rows and Enter or Space emits select with the row's diagnostic item. A clean list (0 problems) adds no tab stop.",
+    "accessibility": "Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each row uses a 16 px / 1fr / max-content grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and \"0 problems\". Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3diagnostics/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3diagnostics.md"
+  }
+}

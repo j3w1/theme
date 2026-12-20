@@ -45,6 +45,7 @@ const names = [
   "J3BarcodeLabel",
   // C6 components (C5/C6 coordinator).
   "J3DiffView", "J3Terminal",
+  "J3LogViewer", "J3JsonViewer", "J3Diagnostics",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -102,6 +103,9 @@ const requiredTokens = {
   // C6 components (C5/C6 coordinator).
   J3DiffView: ["--color-v5-canvas", "--color-v5-track", "--color-v5-text", "--color-v5-muted", "--color-v5-line", "--color-v5-heading", "--color-v5-green", "--color-v5-bright", "--color-v5-diff-add", "--color-v5-diff-remove", "--color-v5-diff-change", "--color-v5-diff-remove-text", "--color-v5-diff-word-add", "--color-v5-diff-word-remove", "--v5-size-hair", "--v5-size-gap", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 14
   J3Terminal: ["--color-v5-canvas", "--color-v5-track", "--color-v5-terminal-text", "--color-v5-text", "--color-v5-muted", "--color-v5-heading", "--color-v5-accent", "--color-v5-active", "--color-v5-bright", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-gold", "--color-v5-danger", "--color-v5-green", "--color-v5-sky", "--color-v5-select", "--color-v5-syntax-property", "--color-v5-syntax-string", "--color-v5-syntax-number", "--v5-size-hair", "--v5-size-gutter", "--v5-size-progress-height", "--v5-motion-progress-slide", "--v5-type-mono"], // C6 row 15
+  J3LogViewer: ["--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--color-v5-terminal-text", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--v5-size-hair", "--v5-size-gap", "--v5-size-gutter", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 16
+  J3JsonViewer: ["--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--color-v5-hover", "--color-v5-focus", "--color-v5-muted", "--color-v5-syntax-property", "--color-v5-syntax-string", "--color-v5-syntax-number", "--color-v5-syntax-bracket", "--color-v5-syntax-operator", "--color-v5-sky", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-16", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 17
+  J3Diagnostics: ["--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-muted", "--color-v5-subtle", "--color-v5-hover", "--color-v5-focus", "--color-v5-sky", "--color-v5-money-out", "--color-v5-gold", "--color-v5-money-in", "--v5-size-hair", "--v5-size-gap", "--v5-size-control-height", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 18
 };
 
 function assertTokens(name, tokens) {
@@ -242,6 +246,7 @@ test("the focus table covers every shipped component in it and only them", async
   const c6 = [
     // C6 components (C5/C6 coordinator).
     "J3DiffView", "J3Terminal",
+    "J3LogViewer", "J3JsonViewer", "J3Diagnostics",
   ];
   const listed = [...c0, ...c1, ...c2, ...c3, ...c5, ...c6].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);

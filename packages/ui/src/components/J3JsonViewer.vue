@@ -1,0 +1,210 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, type ComponentPublicInstance } from "vue";
+import { useSelectable } from "../config";
+import {
+  flattenJsonTree,
+  jsonViewerDefaults,
+  resolveExpandDepth,
+  safeJsonStringify,
+  type J3JsonTreeRow,
+  type J3JsonViewerEvents,
+  type J3JsonViewerProps,
+} from "../metadata/json-viewer";
+import J3CopyButton from "./J3CopyButton.vue";
+
+defineOptions({ name: "J3JsonViewer" });
+
+export type {
+  J3JsonLiteralKind,
+  J3JsonSelectPayload,
+  J3JsonTreeRow,
+  J3JsonViewerEvents,
+  J3JsonViewerProps,
+} from "../metadata/json-viewer";
+
+const props = withDefaults(defineProps<J3JsonViewerProps>(), jsonViewerDefaults);
+const emit = defineEmits<J3JsonViewerEvents>();
+defineSlots<Record<never, never>>();
+
+const resolvedSelectable = useSelectable("content", () => props.selectable);
+const closed = ref<Set<string>>(new Set());
+const opened = ref<Set<string>>(new Set());
+const picked = ref<string>("");
+const activePath = ref<string>("$");
+const rowElements = new Map<string, HTMLElement>();
+
+const depthLimit = computed(() => resolveExpandDepth(props.expandDepth));
+
+function isOpen(path: string, depth: number): boolean {
+  return opened.value.has(path) || (depth < depthLimit.value && !closed.value.has(path));
+}
+
+function flip(path: string, depth: number): void {
+  const currentlyOpen = isOpen(path, depth);
+  const nextClosed = new Set(closed.value);
+  const nextOpened = new Set(opened.value);
+  if (currentlyOpen) {
+    nextClosed.add(path);
+    nextOpened.delete(path);
+  } else {
+    nextOpened.add(path);
+    nextClosed.delete(path);
+  }
+  closed.value = nextClosed;
+  opened.value = nextOpened;
+}
+
+const rows = computed(() => flattenJsonTree(props.value, isOpen));
+const interactiveRows = computed(() => rows.value.filter((row) => row.kind !== "close"));
+const resolvedActivePath = computed(() => {
+  const list = interactiveRows.value;
+  if (list.some((row) => row.path === activePath.value)) return activePath.value;
+  return list[0]?.path ?? "$";
+});
+const serializedRoot = computed(() => safeJsonStringify(props.value === undefined ? {} : props.value));
+
+function rowPathAttr(path: string): Record<string, string> {
+  return { "data-j3-json-path": path };
+}
+
+function setRowRef(path: string, el: Element | ComponentPublicInstance | null): void {
+  if (el instanceof HTMLElement) {
+    rowElements.set(path, el);
+  } else {
+    rowElements.delete(path);
+  }
+}
+
+function focusRow(path: string): void {
+  activePath.value = path;
+  void nextTick(() => {
+    rowElements.get(path)?.focus();
+  });
+}
+
+function selectRow(row: J3JsonTreeRow): void {
+  picked.value = row.path;
+  activePath.value = row.path;
+  emit("select", { path: row.path, value: row.value });
+}
+
+function onToggleClick(row: J3JsonTreeRow): void {
+  activePath.value = row.path;
+  flip(row.path, row.depth);
+}
+
+function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
+  const target = event.target as HTMLElement | null;
+  if (target?.closest(".j3-json-actions")) return;
+
+  const list = interactiveRows.value;
+  const index = list.findIndex((item) => item.path === row.path);
+  if (index < 0) return;
+
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    const next = list[Math.min(list.length - 1, index + 1)];
+    if (next) focusRow(next.path);
+    return;
+  }
+  if (event.key === "ArrowUp") {
+    event.preventDefault();
+    const prev = list[Math.max(0, index - 1)];
+    if (prev) focusRow(prev.path);
+    return;
+  }
+  if (event.key === "Home") {
+    event.preventDefault();
+    const first = list[0];
+    if (first) focusRow(first.path);
+    return;
+  }
+  if (event.key === "End") {
+    event.preventDefault();
+    const last = list[list.length - 1];
+    if (last) focusRow(last.path);
+    return;
+  }
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    if (row.kind === "branch" && !row.open) {
+      flip(row.path, row.depth);
+    } else if (row.kind === "branch" && row.open) {
+      const firstChild = list[index + 1];
+      if (firstChild && firstChild.parentPath === row.path) {
+        focusRow(firstChild.path);
+      }
+    }
+    return;
+  }
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    if (row.kind === "branch" && row.open) {
+      flip(row.path, row.depth);
+    } else if (row.parentPath) {
+      focusRow(row.parentPath);
+    }
+    return;
+  }
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    selectRow(row);
+    if (row.kind === "branch") {
+      flip(row.path, row.depth);
+    }
+  }
+}
+</script>
+
+<template>
+  <div
+    class="j3-json-viewer"
+    role="tree"
+    :aria-label="label || 'JSON'"
+    data-j3-cmp="J3JsonViewer"
+    :data-j3-selectable="String(resolvedSelectable)"
+  >
+    <template v-for="row in rows" :key="row.rowKey">
+      <div
+        v-if="row.kind === 'close'"
+        class="j3-json-line"
+        role="presentation"
+        :style="{ paddingInlineStart: `${row.depth * 16}px` }"
+      >
+        <i class="j3-json-gap" aria-hidden="true" /><span class="j3-json-brace">{{ row.isArray ? "]" : "}" }}</span><span v-if="!row.last" class="j3-json-colon">,</span>
+      </div>
+      <div
+        v-else
+        :ref="(el) => setRowRef(row.path, el)"
+        :class="['j3-json-line', { 'j3-json-line--picked': picked === row.path }]"
+        role="treeitem"
+        :tabindex="resolvedActivePath === row.path ? 0 : -1"
+        :aria-level="row.depth + 1"
+        :aria-expanded="row.kind === 'branch' ? row.open : undefined"
+        :aria-selected="picked === row.path ? 'true' : 'false'"
+        v-bind="rowPathAttr(row.path)"
+        :style="{ paddingInlineStart: `${row.depth * 16}px` }"
+        @click="selectRow(row)"
+        @keydown="onRowKeydown($event, row)"
+      >
+        <button
+          v-if="row.kind === 'branch'"
+          type="button"
+          tabindex="-1"
+          class="j3-json-toggle"
+          :aria-expanded="row.open"
+          :aria-label="`${row.open ? 'Collapse' : 'Expand'} ${row.propKey ?? 'root'}`"
+          @click.stop="onToggleClick(row)"
+        >{{ row.open ? "▾" : "▸" }}</button><i v-else class="j3-json-gap" aria-hidden="true" /><template v-if="row.propKey != null"><span class="j3-json-key">{{ JSON.stringify(row.propKey) }}</span><span class="j3-json-colon"> : </span></template><template v-if="row.kind === 'leaf'"><code :class="['j3-json-value', `j3-json-value--${row.literalKind}`]">{{ row.literalText }}</code><span v-if="!row.last" class="j3-json-colon">,</span></template><template v-else-if="!row.open"><span class="j3-json-brace">{{ row.isArray ? "[" : "{" }}</span><small class="j3-json-count">{{ ` ${row.countLabel} ` }}</small><span class="j3-json-brace">{{ row.isArray ? "]" : "}" }}</span><span v-if="!row.last" class="j3-json-colon">,</span></template><template v-else><span class="j3-json-brace">{{ row.isArray ? "[" : "{" }}</span><small v-if="row.depth === 0" class="j3-json-count">{{ ` ${row.countLabel}` }}</small></template><span
+          v-if="copyable && row.depth > 0 && picked === row.path"
+          class="j3-json-actions"
+          @click.stop
+        ><J3CopyButton :text="row.path" label="Copy path" show-label /></span><span
+          v-if="copyable && row.depth === 0 && (row.kind === 'leaf' || row.open)"
+          class="j3-json-actions j3-json-all"
+          @click.stop
+        ><J3CopyButton :text="serializedRoot" label="Copy $" show-label /></span>
+      </div>
+    </template>
+  </div>
+</template>

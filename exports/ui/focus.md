@@ -73,3 +73,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3DiffView | Its scroll area's viewport, when the diff scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Terminal | Its scroll area's viewport, when the terminal scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3LogViewer | The filter search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3LogViewer | The Follow tail switch | 1 px solid v5 focus red, 2 px outside its edge |
+| J3LogViewer | The log window viewport, when the list scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3JsonViewer | The active tree row (roving tabindex 0) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3JsonViewer | The Copy button (when copyable) | J3Button's ring |
+| J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |

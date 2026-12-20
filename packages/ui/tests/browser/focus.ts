@@ -27,7 +27,7 @@ import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
-import { J3DiffView, J3Terminal } from "../../src/index";
+import { J3Diagnostics, J3DiffView, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -117,5 +117,22 @@ createApp(() => [
     label: "Build log",
     height: 120,
     lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
+  })),
+  box("J3LogViewer", h(J3LogViewer, {
+    height: 120,
+    items: Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      level: ["info", "ok", "warning", "error"][index % 4],
+      text: `19:01:${String(12 + index).padStart(2, "0")}  Log line ${index + 1}`,
+    })),
+  })),
+  box("J3JsonViewer", h(J3JsonViewer, {
+    label: "Order",
+    value: { file: "draft", count: 2 },
+    expandDepth: 2,
+    copyable: true,
+  })),
+  box("J3Diagnostics", h(J3Diagnostics, {
+    items: [{ file: "App.vue", line: 12, state: "error", message: "Missing label" }],
   })),
 ]).use(UI).mount(target);
