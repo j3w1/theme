@@ -91,4 +91,4 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Field](https://j3w1.github.io/theme/components/j3field/)
-- J3Wizard
+- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)
