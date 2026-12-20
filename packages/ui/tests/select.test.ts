@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, ref } from "vue";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { components, J3Field, J3Fieldset, J3Select } from "../src/index";
+import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from "vitest";
+import { components, J3Field, J3Fieldset, J3Select, type J3SelectProps } from "../src/index";
 import { readUiStyles } from "./helpers/styles";
 
 // Happy DOM has no layout. Give the real popover an anchor inside a non-empty viewport.
@@ -19,6 +21,115 @@ afterEach(() => {
 
 const options = ["Lin", { title: "Chen", id: 0, disabled: true }, { name: "Yu", key: 2 }];
 const props = { label: "Supplier", options };
+
+it("accepts implicit keys only when the label can be a model value", async () => {
+  const numeric: J3SelectProps<number> = { label: "Supplier", modelValue: 1, options: [{ label: "Chen", id: 0 }] };
+  const implicit = { options: [{ label: "Chen" }] } as const;
+  expectTypeOf(implicit).not.toMatchTypeOf<J3SelectProps<number>>();
+  expectTypeOf(implicit).not.toMatchTypeOf<J3SelectProps<"Lin" | "Yu">>();
+  const named: J3SelectProps<"Chen"> = { label: "Supplier", options: [{ label: "Chen" }] };
+  for (const [input, expected] of [[numeric, 0], [named, "Chen"]] as const) {
+    const wrapper = mount(J3Select, { props: { ...input } });
+    await wrapper.get("button").trigger("click");
+    await wrapper.get("[role=option]").trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toEqual([[expected]]);
+    wrapper.unmount();
+  }
+});
+
+it.each(["zzz", "Chen"])("cancels filter Enter with no enabled match for %s, except during composition", async query => {
+  const wrapper = mount(J3Select, { props: { ...props, searchable: true, open: true } });
+  const input = wrapper.get("input");
+  await input.setValue(query);
+  const enter = (isComposing: boolean) => input.element.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", cancelable: true, bubbles: true, isComposing }),
+  );
+  expect(enter(true)).toBe(true);
+  expect(enter(false)).toBe(false);
+  expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  expect(wrapper.emitted("update:open")).toBeUndefined();
+  wrapper.unmount();
+});
+
+it("announces empty results outside the listbox and restores the list when matches return", async () => {
+  const wrapper = mount(J3Select, { props: { ...props, searchable: true, open: true } });
+  const input = wrapper.get("input");
+  const id = input.attributes("aria-controls");
+  await input.setValue("zzz");
+  expect(wrapper.findAll("[role=status]").map(status => status.text())).toContain("No matches");
+  expect(wrapper.find("[role=listbox]").exists()).toBe(false);
+  expect(wrapper.get(`[id="${id}"]`).text()).toBe("No matches");
+  await input.setValue("Yu");
+  expect(wrapper.get("[role=listbox]").attributes("id")).toBe(id);
+  expect(wrapper.get("[role=option]").text()).toBe("Yu");
+  wrapper.unmount();
+});
+
+it.each([
+  { remaining: ["Yu"], searchable: true, target: '[role=option][tabindex="0"]' },
+  { remaining: [], searchable: true, target: "input" },
+  { remaining: [], searchable: false, target: ".j3-select-trigger" },
+])("recovers displaced option focus on $target", async ({ remaining, searchable, target }) => {
+  const wrapper = mount(J3Select, { attachTo: document.body, props: { ...props, searchable } });
+  await wrapper.get("button").trigger("click");
+  const first = wrapper.get<HTMLButtonElement>("[role=option]").element;
+  first.focus();
+  expect(document.activeElement).toBe(first);
+  await wrapper.setProps({ options: remaining });
+  await nextTick();
+  expect(document.activeElement === wrapper.get(target).element).toBe(true);
+  wrapper.unmount();
+});
+
+it("leaves focus assigned elsewhere during an option patch alone", async () => {
+  const wrapper = mount(J3Select, { attachTo: document.body, props: { ...props, open: true } });
+  const outside = document.body.appendChild(document.createElement("button"));
+  wrapper.get<HTMLButtonElement>("[role=option]").element.focus();
+  await wrapper.setProps({ options: ["Yu"] });
+  outside.focus();
+  await nextTick();
+  expect(document.activeElement === outside).toBe(true);
+  wrapper.unmount();
+});
+
+it("sends printable option keys to the search field without choosing", async () => {
+  const wrapper = mount(J3Select, { attachTo: document.body, props: { ...props, searchable: true } });
+  await wrapper.get("button").trigger("click");
+  const input = wrapper.get("input");
+  await input.setValue("Y");
+  const option = wrapper.get<HTMLButtonElement>("[role=option]");
+  option.element.focus();
+  await option.trigger("keydown", { key: "u" });
+  expect(input.element.value).toBe("Yu");
+  expect(document.activeElement === input.element).toBe(true);
+  expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  wrapper.unmount();
+});
+
+it("groups option counts and keeps a leading slot on each option with data-only separators", async () => {
+  const items = [{ label: "Lin", count: 1234, checked: true }, { label: "Chen", icon: "search" }, "-", "Yu"];
+  const wrapper = mount(J3Select, { props: { label: "Supplier", options: items, open: true } });
+  expect(wrapper.findAll(".j3-select-tick")).toHaveLength(3);
+  expect(wrapper.findAll(".j3-select-tick .j3-icon")).toHaveLength(2);
+  expect(wrapper.findAll("[role=separator]")).toHaveLength(1);
+  expect(wrapper.get("small").text()).toBe("1,234");
+  wrapper.unmount();
+});
+
+it("keeps the select's selection rules in its own stylesheet in the base layer", () => {
+  const css = readFileSync(path.join(import.meta.dirname, "../src/styles/components/j3select.css"), "utf8");
+  const base = readFileSync(path.join(import.meta.dirname, "../src/styles/base.css"), "utf8");
+  expect(base.includes(".j3-select[")).toBe(false);
+  const layer = css.split("@layer j3.components")[0];
+  expect(layer).toContain("@layer j3.base");
+  for (const value of ["true", "false", "all"]) expect(layer).toContain(`.j3-select[data-j3-selectable="${value}"]`);
+});
+
+it("brightens only the trigger border on hover", () => {
+  const rule = readUiStyles().match(/\.j3-select-trigger:not\(:disabled\):hover\s*\{([^}]+)\}/)?.[1];
+  expect(rule).toContain("border-color: var(--color-v5-active)");
+  expect(rule).not.toContain("background");
+});
 
 it("registers a named listbox trigger with a placeholder and an optional icon", () => {
   const wrapper = mount(J3Select, { props: { ...props, placeholder: "Pick", icon: "search", variant: "ghost" } });

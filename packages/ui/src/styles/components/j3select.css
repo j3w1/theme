@@ -1,3 +1,9 @@
+@layer j3.base {
+  :where(.j3-select[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-select[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-select[data-j3-selectable="all"]) { user-select: all; }
+}
+
 @layer j3.components {
   .j3-select {
     display: grid;
@@ -61,7 +67,7 @@
   }
   .j3-select .j3-select-trigger--ghost { min-width: 0; border-color: transparent; background: none; }
   @media (hover: hover) {
-    .j3-select .j3-select-trigger:not(:disabled):hover { background: var(--color-v5-hover); }
+    .j3-select .j3-select-trigger:not(:disabled):hover { border-color: var(--color-v5-active); }
     .j3-select .j3-select-trigger:not(:disabled):hover .j3-select-end { color: var(--color-v5-bright); }
     .j3-select .j3-select-option:not(:disabled):hover, .j3-select .j3-select-filter button:hover {
       color: var(--color-v5-heading);

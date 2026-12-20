@@ -4,7 +4,7 @@ import type { ComponentMetadata } from "./component";
 import type { J3ChoiceOption } from "../primitives/options";
 
 export type J3SelectValue = string | number | object;
-export interface J3SelectOption<T extends J3SelectValue = J3SelectValue> extends Omit<J3ChoiceOption, "value" | "id" | "key"> {
+interface SelectFields<T> extends Omit<J3ChoiceOption, "value" | "id" | "key"> {
   value?: T;
   id?: T;
   key?: T;
@@ -15,6 +15,18 @@ export interface J3SelectOption<T extends J3SelectValue = J3SelectValue> extends
   keys?: readonly string[];
   keycap?: string;
 }
+
+// Without an explicit key the first of label, title and name becomes the model value.
+// Dividers and permanently disabled entries cannot emit. A string model also accepts the String(item) fallback.
+type SelectKey<T> = string extends T ? unknown :
+  | { value: T } | { id: T } | { key: T }
+  | { divider: true } | { disabled: true }
+  | { label: T & string }
+  | { label?: undefined; title: T & string }
+  | { label?: undefined; title?: undefined; name: T & string };
+
+// Infer the model from keys and v-model before checking the label fallback.
+export type J3SelectOption<T extends J3SelectValue = J3SelectValue> = SelectFields<T> & NoInfer<SelectKey<T>>;
 
 export type J3SelectItem<T extends J3SelectValue = J3SelectValue> = Extract<T, string | number> | J3SelectOption<T>;
 

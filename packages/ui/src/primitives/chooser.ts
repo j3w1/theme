@@ -2,6 +2,7 @@ import { computed, h, nextTick, onMounted, onUnmounted, ref, toRaw, useTemplateR
 import { matches, matchRuns } from "../metadata/display";
 import type { J3SelectItem, J3SelectProps, J3SelectValue } from "../metadata/select";
 import { rovingTarget } from "./options";
+import { headOf } from "./popup";
 
 function describe(item: J3SelectItem) {
   const option = typeof item === "object" ? item : undefined;
@@ -9,7 +10,7 @@ function describe(item: J3SelectItem) {
   return {
     item, text, value: option?.value ?? option?.id ?? option?.key ?? (typeof item === "number" ? item : text),
     divider: item === "-" || option?.divider, disabled: option?.disabled,
-    icon: option?.icon, checked: option?.checked, count: option?.count,
+    count: option?.count,
     keys: option?.keys ?? option?.keycap?.split(" "),
   };
 }
@@ -43,6 +44,7 @@ export function useChooser(
   });
   const searchable = computed(() => props.searchable || (coarse.value && (props.options?.length ?? 0) >= 5));
   const query = ref("");
+  const filter = useTemplateRef<HTMLInputElement>("filter");
   const list = useTemplateRef<HTMLElement>("list");
   const cursor = ref(0);
   const options = computed(() => (props.options ?? []).map(describe));
@@ -69,15 +71,35 @@ export function useChooser(
     cursor.value = Math.max(0, enabled.value.findIndex(chosen));
   }, { immediate: true });
 
+  const rovingStop = () => list.value?.querySelector<HTMLElement>('[role="option"][tabindex="0"]');
   // Popover moves focus without scrolling the page. Reveal an initially selected row in a long list.
-  watch(list, root => {
-    const stop = root?.querySelector<HTMLElement>('[role="option"][tabindex="0"]');
-    if (stop && stop === root?.ownerDocument.activeElement) stop.scrollIntoView({ block: "nearest" });
+  watch(list, () => {
+    const stop = rovingStop();
+    if (stop && stop === stop.ownerDocument.activeElement) stop.scrollIntoView({ block: "nearest" });
   }, { flush: "post" });
+
+  // Read focus before Vue patches the keyed rows. A removal or move can leave focus on the document.
+  watch(enabled, (items, previous) => {
+    const root = list.value;
+    if (!open.value || !root) return;
+    const doc = root.ownerDocument;
+    const active = doc.activeElement;
+    if (!active || !root.contains(active) || !active.matches('[role="option"]')) return;
+    const index = Array.from(root.querySelectorAll('[role="option"]:not(:disabled)')).indexOf(active);
+    const key = previous[index]?.value;
+    const surviving = items.findIndex(row => row.value === key);
+    if (surviving >= 0) cursor.value = surviving;
+    const popup = root.closest(".j3-popover");
+    void nextTick(() => {
+      if (!open.value || !popup?.isConnected || !doc.body || doc.body.matches("[tabindex]:focus, [contenteditable]:focus")) return;
+      if (doc.activeElement && doc.activeElement !== doc.body) return;
+      (rovingStop() ?? filter.value ?? headOf(popup.querySelector<HTMLElement>(".j3-popover-trigger")))?.focus();
+    });
+  });
 
   function focus(index: number) {
     cursor.value = index;
-    void nextTick(() => list.value?.querySelector<HTMLElement>('[role="option"][tabindex="0"]')?.focus());
+    void nextTick(() => rovingStop()?.focus());
   }
   // Like an outside press, leaving the chooser by Tab must not pull focus back.
   function leave(event: FocusEvent) {
@@ -96,8 +118,18 @@ export function useChooser(
     let target = rovingTarget(event.key, index, items.length);
     if (target !== null) prefix = "";
     else {
-      // Printable keys move the cursor only. Repeated initials cycle through matching choices.
-      if (event.key.length !== 1 || event.key === " " || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      const input = filter.value;
+      if (input) {
+        event.preventDefault();
+        event.stopPropagation();
+        input.focus();
+        input.setRangeText(event.key, input.selectionStart!, input.selectionEnd!, "end");
+        query.value = input.value;
+        return;
+      }
+      // Space activates the button. Repeated initials cycle through matching choices.
+      if (event.key === " ") return;
       const letter = event.key.toLowerCase();
       if (event.timeStamp - lastKey > 500 || prefix === letter) prefix = "";
       lastKey = event.timeStamp;
@@ -114,11 +146,15 @@ export function useChooser(
     focus(target);
   }
   function filterKey(event: KeyboardEvent, pick: (row: Row) => void) {
-    if (event.isComposing || !enabled.value.length) return;
-    if (event.key === "ArrowDown") focus(0);
-    else if (event.key === "Enter") pick(enabled.value[0]);
-    else return;
-    event.preventDefault();
+    if (event.isComposing) return;
+    const first = enabled.value[0];
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (first) pick(first);
+    } else if (event.key === "ArrowDown" && first) {
+      event.preventDefault();
+      focus(0);
+    }
   }
-  return { open, setOpen, searchable, query, options, rows, current, chosen, highlight, triggerKey, optionKey, filterKey, leave };
+  return { open, setOpen, searchable, query, filter, options, rows, current, chosen, highlight, triggerKey, optionKey, filterKey, leave };
 }

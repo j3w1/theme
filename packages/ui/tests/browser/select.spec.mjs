@@ -8,7 +8,7 @@ async function fixture(page) {
 }
 
 test("select field states and mouse focus", verification({
-  component: "j3select", category: "appearance", states: ["default", "invalid", "disabled", "open"], variants: ["secondary"],
+  component: "j3select", category: "appearance", states: ["default", "hover", "invalid", "disabled", "open"], variants: ["secondary"],
   note: "Chromium computed values for the v1.38 field and mouse press. No manual checks.",
 }), async ({ page }) => {
   const trigger = await fixture(page);
@@ -29,12 +29,16 @@ test("select field states and mouse focus", verification({
   await expect(disabled).toBeDisabled();
   await expect(disabled).toHaveCSS("opacity", "0.38");
   await expect(disabled).toHaveCSS("border-top-color", "rgb(42, 26, 26)");
+  await trigger.hover();
+  await expect(trigger).toHaveCSS("border-top-color", "rgb(229, 57, 53)");
+  await expect(trigger).toHaveCSS("background-color", "rgb(0, 0, 0)");
   await trigger.click();
   await expect(trigger).toHaveCSS("outline-style", "none");
   await expect(trigger).toHaveCSS("border-top-color", "rgb(200, 26, 26)");
   await expect(trigger.locator("svg")).toHaveCSS("color", "rgb(229, 57, 53)");
   const row = page.getByRole("option", { selected: true });
   await expect(row).toHaveCSS("height", "24px");
+  await expect(row.locator(".j3-select-tick")).toHaveCSS("width", "16px");
   await expect(row).toHaveCSS("font-weight", "700");
   await expect(row).toHaveCSS("background-color", "rgb(13, 7, 7)");
   await expect(row).toHaveCSS("outline-style", "none");
@@ -89,6 +93,22 @@ test("arrows, Home, End and type-ahead rove independently of selection", verific
   await expect(trigger).toBeFocused();
 });
 
+test("removing a focused option keeps keyboard focus in the chooser", verification({
+  component: "j3select", category: "keyboard", states: ["open", "disabled", "empty"], variants: ["secondary"],
+  note: "Chromium focus after in-place changes to the bound options. No manual checks.",
+}), async ({ page }) => {
+  const trigger = await fixture(page);
+  await trigger.press("ArrowDown");
+  await expect(page.getByRole("option", { name: "Lin" })).toBeFocused();
+  await page.evaluate(async () => { (await import("/tests/browser/select.ts")).options.shift(); });
+  const next = page.getByRole("option", { name: "Yu" });
+  await expect(next).toBeFocused();
+  await expect(next).toHaveAttribute("tabindex", "0");
+  await page.evaluate(async () => { (await import("/tests/browser/select.ts")).options.splice(0); });
+  await expect(trigger).toBeFocused();
+  await expect(page.getByText("No matches")).toBeVisible();
+});
+
 test("the field names the searchable list and Enter chooses its first enabled match", verification({
   component: "j3select", category: "keyboard", states: ["open", "filtered", "empty", "selected"], variants: ["searchable"],
   note: "Desktop Chromium input, filtering and focus return. No manual checks.",
@@ -103,10 +123,22 @@ test("the field names the searchable list and Enter chooses its first enabled ma
   await expect(page.getByRole("listbox", { name: "City" })).toHaveAttribute("aria-required", "true");
   await input.fill("zzz");
   await expect(page.getByText("No matches")).toBeVisible();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await input.press("Enter");
+  await expect(page.locator("form")).not.toHaveAttribute("data-submitted");
+  await expect(input).toBeFocused();
+  await input.fill("Chen");
+  await input.press("Enter");
+  await expect(page.locator("form")).not.toHaveAttribute("data-submitted");
+  await expect(input).toBeFocused();
   await input.fill("cafe");
   await expect(page.locator("mark")).toHaveText("Café");
   await input.press("ArrowDown");
   await expect(page.getByRole("option")).toBeFocused();
+  await page.keyboard.press("s");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("cafes");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await trigger.press("Enter");
   await expect(input).toHaveValue("");

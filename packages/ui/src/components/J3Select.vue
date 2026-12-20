@@ -1,10 +1,11 @@
 <script setup lang="ts" generic="T extends J3SelectValue = J3SelectValue">
-import { computed, ref, toRaw } from "vue";
+import { computed, toRaw } from "vue";
 import { useSelectable } from "../config";
 import { selectDefaults, type J3SelectEvents, type J3SelectProps, type J3SelectSlots, type J3SelectValue } from "../metadata/select";
 import { useChooser } from "../primitives/chooser";
 import { useFieldsetDisabled } from "../primitives/field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
+import { numberText } from "../primitives/money";
 import J3Icon from "./J3Icon.vue";
 import J3Kbd from "./J3Kbd.vue";
 import J3Match from "./J3Match.vue";
@@ -19,10 +20,10 @@ const attrs = useControlAttrs();
 const fieldset = useFieldsetDisabled();
 const disabled = computed(() => wiring.value.disabled || fieldset.value);
 const selectable = useSelectable("chrome", () => props.selectable);
-const filter = ref<HTMLInputElement>();
-const { open, setOpen, searchable, query, options, rows, current, chosen, highlight, triggerKey, optionKey, filterKey, leave } =
+const { open, setOpen, searchable, query, filter, options, rows, current, chosen, highlight, triggerKey, optionKey, filterKey, leave } =
   useChooser(props, () => disabled.value, value => value === toRaw(props.modelValue), value => emit("update:open", value));
 const choice = computed(() => options.value.find(chosen));
+const hasOptions = computed(() => rows.value.some(row => !row.divider));
 const text = computed(() => choice.value?.text ?? (props.placeholder || "Choose"));
 const listId = computed(() => wiring.value.id + "-options");
 const labelId = computed(() => wiring.value.labelId ?? (attrs.control.value["aria-labelledby"] as string | undefined));
@@ -80,7 +81,7 @@ function pick(row: typeof rows.value[number], close: () => void) {
           </div>
         </div>
         <div
-          :id="listId" ref="list" role="listbox" :aria-label="label || 'Options'" :aria-labelledby="labelId"
+          v-if="hasOptions" :id="listId" ref="list" role="listbox" :aria-label="label || 'Options'" :aria-labelledby="labelId"
           :aria-required="wiring.required || undefined" :aria-invalid="wiring.invalid || undefined"
         >
           <template v-for="(row, index) in rows" :key="typeof row.value === 'object' || row.divider ? index : typeof row.value + row.value">
@@ -91,18 +92,18 @@ function pick(row: typeof rows.value[number], close: () => void) {
               :tabindex="row === current ? 0 : -1" @click="pick(row, close)" @keydown="optionKey($event, row)"
             >
               <span class="j3-select-tick" aria-hidden="true">
-                <J3Icon v-if="chosen(row) || row.checked" name="check" :size="14" />
-                <J3Icon v-else-if="row.icon" :name="row.icon" :size="14" />
+                <J3Icon v-if="chosen(row) || (typeof row.item === 'object' && row.item.checked)" name="check" :size="14" />
+                <J3Icon v-else-if="typeof row.item === 'object' && row.item.icon" :name="row.item.icon" :size="14" />
               </span>
               <slot name="option" :option="row.item" :selected="chosen(row)" :query="query" :highlight="highlight">
                 <J3Match class="j3-select-text" :text="row.text" :query="query" :selectable="selectable" />
               </slot>
-              <small v-if="row.count != null">{{ row.count }}</small>
+              <small v-if="row.count != null">{{ numberText(row.count) }}</small>
               <span v-if="row.keys" class="j3-select-keys"><J3Kbd v-for="key in row.keys" :key="key">{{ key }}</J3Kbd></span>
             </button>
           </template>
-          <span v-if="!rows.length" role="status">No matches</span>
         </div>
+        <span v-else :id="listId" role="status">No matches</span>
       </template>
     </J3Popover>
     <span v-if="error" :id="wiring.errorId" class="j3-select-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>

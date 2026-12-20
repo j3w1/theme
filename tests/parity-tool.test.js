@@ -110,6 +110,17 @@ test("values compare part by property, and silent outlines are not compared", ()
   assert.deepEqual(compareValues({ input: { hover: "false" } }, { input: { hover: "true" } }, { skip: ["input"] }), []);
 });
 
+test("J3Select A70.1 allows only the hover fill on a pointing device", async () => {
+  const spec = await loadComponent("j3select");
+  assert.equal(spec.states.hover?.drive, "hover");
+  const fill = { part: "trigger", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgb(0, 0, 0)" };
+  const result = (state, difference) => judge([capture(state, [difference])], spec.allow, [state]).pass;
+  assert.equal(result("hover", fill), true);
+  assert.equal(result("default", fill), false);
+  assert.equal(result("hover", { ...fill, property: "border-top-color" }), false);
+  assert.equal(result("hover", { ...fill, kit: "rgb(13, 7, 7)" }), false);
+});
+
 test("every committed parity description is valid, and an allowance must name its ruling", async () => {
   const thumbnail = await loadComponent("j3thumbnail");
   assert.deepEqual(Object.keys(thumbnail.states), ["rest", "hover", "focus"]);

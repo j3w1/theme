@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **35** across **7** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **37** across **8** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
@@ -27,6 +27,8 @@ Permanent entries: **35** across **7** components. Temporary issue-triggered all
 | `j3pageheader/a23-1-title-height-s1` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 1; pointer+touch | 24 | value pin (`title.height`: `31.390625` -> `23.390625`) |
 | `j3pageheader/a23-1-title-height-s2` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 2; pointer+touch | 24 | value pin (`title.height`: `54.796875` -> `46.796875`) |
 | `j3pageheader/a23-1-title-padding-bottom` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`title.padding-bottom`: `8px` -> `0px`) |
+| `j3select/a70-1-trigger-hover-fill` | J3Select | A70.1 | The v1.38 picker inherits a row hover fill. The select keeps its canvas fill and the same active border. | states: hover; all widths; all DPRs; all scales; pointer | 100 | value pin (`trigger.background-color`: `rgb(13, 7, 7)` -> `rgb(0, 0, 0)`) |
+| `j3select/a70-1-trigger-hover-fill-pixels` | J3Select | A70.1 | The v1.38 picker inherits a row hover fill. The select keeps its canvas fill and the same active border. | states: hover; all widths; all DPRs; all scales; pointer | 100 | named allowance (no pinned crops) |
 | `j3terminal/a41-exit-0-root-color` | J3Terminal | A41, A50 | Terminal root uses color.v5.terminal-text (#f6c1c3) matching every rendered line instead of v1.38's unused #f2d6d8 root colour (0 changed pixels). | states: exit-0; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`root.color`: `rgb(242, 214, 216)` -> `rgb(246, 193, 195)`) |
 | `j3terminal/a41-exit-1-root-color` | J3Terminal | A41, A50 | Terminal root uses color.v5.terminal-text (#f6c1c3) matching every rendered line instead of v1.38's unused #f2d6d8 root colour (0 changed pixels). | states: exit-1; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`root.color`: `rgb(242, 214, 216)` -> `rgb(246, 193, 195)`) |
 | `j3terminal/a50-running-wrap-line-height-s0-8` | J3Terminal | A50, A15, A25 | Running terminal wrapper inherits J3Provider body line-height instead of v1.38's docs article .j3-prose 1.6 line-height; wrapper holds no direct text (0 changed pixels). | states: running; all widths; all DPRs; s 0.8; pointer+touch | 24 | value pin (`root.line-height`: `16.64px` -> `14.4px`) |
