@@ -34,7 +34,7 @@ export const THUMBNAIL = Object.freeze({
   ratio: "4 / 3",
   /** Width of the fallback box (empty, failed or loading), in pixels. */
   emptyWidth: 100,
-  /** Line height of the fallback text, in pixels at the 16 px default (CSS writes 1rem, D-056); its size is v5.type.font-caption. */
+  /** Line height of the fallback text, in pixels at the 16 px default (CSS writes 0.9999998125rem, 1.230769rem * 0.8125 per D-061); its size is v5.type.font-caption. */
   emptyLine: 16,
   /** Keyboard focus ring offset, in pixels: the default 2 px outside the edge (focus ring rule; v1.38 .j3-thumb). */
   focusOffset: 2,
