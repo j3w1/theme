@@ -21,7 +21,6 @@
     { "id": "file-input", "family": "forms-advanced", "priority": "R1" },
     { "id": "repeater", "family": "forms-advanced", "priority": "R2" },
     { "id": "wizard", "family": "forms-advanced", "priority": "R1" },
-    { "id": "form-builder", "family": "forms-advanced", "priority": "L" },
     { "id": "tabs", "family": "navigation", "priority": "R1" },
     { "id": "breadcrumbs", "family": "navigation", "priority": "R1" },
     { "id": "pagination", "family": "navigation", "priority": "R1" },
