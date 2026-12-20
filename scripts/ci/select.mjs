@@ -154,7 +154,8 @@ const corePaths = [
   /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|recipe-dependencies|release-(?:catalogue|comparison|migration))\.schema\.json$/,
   /^scripts\/tooling\/(?:cli|static-server)\.mjs$/,
   /^tests\/browser\/components\/[^/]+\.spec\.js$/,
-  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-agent-files|site-source|site-versions|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
+  /^tests\/browser\/site-links\.spec\.js$/,
+  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-agent-files|site-links|site-source|site-versions|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
 ];
 
 function portsFor(file, controls, reasons) {
