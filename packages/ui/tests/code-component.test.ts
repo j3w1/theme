@@ -654,6 +654,12 @@ describe("J3Code inline mode", () => {
       expect(dialogNode.find<HTMLElement>(".j3-scroll-area-viewport").element.scrollLeft).toBe(17);
 
       // Native dialog close event (e.g. form method="dialog") restores block mode without remounting slot input.
+      // First verify a stale close event while dialog.open is still true (same-tick close->reopen) is ignored.
+      dialogNode.element.dispatchEvent(new Event("close"));
+      await flushAsync();
+      expect(dialogNode.attributes("open")).toBe("");
+      expect(dialogNode.find<HTMLInputElement>(".slot-filter").element).toBe(slotInputBefore);
+
       dialogNode.element.removeAttribute("open");
       dialogNode.element.dispatchEvent(new Event("close"));
       await flushAsync();

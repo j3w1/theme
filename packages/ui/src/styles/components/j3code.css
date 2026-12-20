@@ -542,6 +542,7 @@
   @media (forced-colors: active) {
     .j3-code .j3-code-tab:focus-visible,
     .j3-code .j3-code-actions .j3-button:focus-visible,
+    .j3-code pre[tabindex="0"]:focus-visible,
     code.j3-code.j3-code--inline[data-copy-chip]:focus-visible {
       outline-color: Highlight;
     }

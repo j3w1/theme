@@ -137,7 +137,7 @@ interface InlinePopupState {
 }
 
 const popup = shallowRef<InlinePopupState | null>(null);
-const popupTarget = shallowRef<Element | null>(null);
+const popupTarget = shallowRef<Element | ShadowRoot | null>(null);
 let popupSerial = 0;
 let popupTimer: ReturnType<typeof setTimeout> | undefined;
 let activeCopyRequest: AbortController | undefined;
@@ -229,9 +229,12 @@ async function onInlineActivate(event: MouseEvent | KeyboardEvent): Promise<void
 
   const dialog = chip.closest("dialog[open]");
   const popover = chip.closest("[popover]");
+  const rootNode = chip.getRootNode();
+  const shadowRoot = typeof ShadowRoot !== "undefined" && rootNode instanceof ShadowRoot ? rootNode : null;
   popupTarget.value =
     (popover?.matches(":popover-open") && popover) ||
     (dialog?.matches(":modal") && dialog) ||
+    shadowRoot ||
     chip.ownerDocument.body;
 
   const reduced =
@@ -266,11 +269,12 @@ async function onInlineActivate(event: MouseEvent | KeyboardEvent): Promise<void
     return;
   }
 
-  if (typeof MutationObserver !== "undefined" && chip.ownerDocument.body) {
+  const observeRoot = shadowRoot ?? chip.ownerDocument.body;
+  if (typeof MutationObserver !== "undefined" && observeRoot) {
     disconnectObserver = new MutationObserver(() => {
       if (!chip.isConnected) request.abort();
     });
-    disconnectObserver.observe(chip.ownerDocument.body, { subtree: true, childList: true });
+    disconnectObserver.observe(observeRoot, { subtree: true, childList: true });
   }
 
   const totalMs = copyHold(el) + 2 * readMotionMs(el, "--v5-motion-motion-fast", 100);
@@ -355,7 +359,7 @@ async function screen(value: boolean): Promise<void> {
 }
 
 function onDialogClose(): void {
-  if (!full.value) return;
+  if (!full.value || dialogEl.value?.open) return;
   const savedScroll = readViewportScroll();
   full.value = false;
   void nextTick(() => {
@@ -392,7 +396,11 @@ watch(
     const len = newLabels.length;
     const root = activeBlockRoot();
     const tablist = root?.querySelector<HTMLElement>(".j3-code-tabs");
-    const activeEl = tablist?.ownerDocument.activeElement ?? null;
+    const rootNode = tablist?.getRootNode();
+    const activeEl =
+      (rootNode && "activeElement" in rootNode
+        ? (rootNode as Document | ShadowRoot).activeElement
+        : tablist?.ownerDocument.activeElement) ?? null;
     const focusedTabEl = tablist && activeEl && tablist.contains(activeEl) ? (activeEl as HTMLElement) : null;
     const focusedIndex = focusedTabEl ? Array.from(tablist!.querySelectorAll<HTMLElement>(".j3-code-tab")).indexOf(focusedTabEl) : -1;
     const focusedOldLabel = focusedIndex >= 0 ? oldLabels?.[focusedIndex] : undefined;
@@ -458,6 +466,7 @@ watch(
       dismissPopup();
     }
     await nextTick();
+    if (unmounted || props.inline !== isInline) return;
     updateInlineBlocked();
     attachParentObserver();
     if (!isInline) attachViewportObserver();
