@@ -4,7 +4,7 @@
 // leaving the v1.38 specimen left-aligned. All 80 captures at scales 0.8, 1, 1.15 and 1.3 have equal computed values
 // and differ only in layout/pixels from A35 centring, pinned below. The 20 scale-2 captures additionally differ in
 // status.height (16 vs 23) and root.height (+7 px) because a2.5 sets height: auto; min-height: 16px on .j3-status
-// inside state titles so wrapped and 200%-scaled titles do not clip or overlap; permanent allowed diff at scale 2 only per Analyst A44 (WCAG 1.4.4 / star 343). All 100/100 captures pass.
+// inside state titles so wrapped and 200%-scaled titles do not clip or overlap (declared in allow[] below under Analyst A44 / WCAG 1.4.4 / star 343). All 100/100 captures pass.
 const A35 = "Analyst A35 / decision 287: J3WaitState is centred both ways (32 ch measure); v1.38 html:4491 missed .j3-notice.wait";
 const A35_CAUSE = "J3WaitState is centred both ways with a 32 ch measure per decision 287; v1.38's .j3-wait selector missed its own .j3-notice.wait demo.";
 const A44 = "Analyst A44 (WCAG 1.4.4 / star 343) + A35: J3Status inside J3WaitState grows from 16 px to 23 px at scale 2 (+7 px root height) so 200%-scaled text never clips; scales 0.8-1.3 stay exact 16 px";

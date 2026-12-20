@@ -133,49 +133,22 @@ function extractComments(source) {
 }
 
 const COMMENT_ALLOWANCE_RE =
-  /\b(?:allow(?:ance|ed\s+(?:parity\s+)?diff(?:erence)?|ed\s+exception)|removal\s+trigger|interim\s+pin|temporary\s+pin|waiv(?:ed|er))\b/i;
+  /\b(?:allow(?:ance|ed)|removal\s+trigger|interim\s+pin|temporary\s+pin|waiv(?:ed|er))\b/i;
 const NOT_ALLOW_LISTED_RE =
-  /\b(?:not\s+allow-?listed|without\s+allow-?listing|no\s+difference\s+is\s+allow-?listed|no\s+allowance\s+(?:is\s+)?needed|needs?\s+no\s+allow(?:\s+entry|ance))\b/i;
-const COMMENT_ISSUE_RE = /#(\d+)\b/g;
+  /\b(?:no\s+allowance\s+(?:is\s+)?needed|needs?\s+no\s+allow(?:ance|\s+entry)|not\s+allow-?listed|without\s+allow-?listing|no\s+difference\s+is\s+allow-?listed)\b/gi;
 
 /**
- * Flags comment-only allowances left behind in parity descriptions (A61.1), even when allow[] already holds
- * other entries: every comment naming an allowance or removal trigger must correspond to declared machine data.
+ * Flags any affirmative comment-only allowance, removal trigger, interim pin, or waiver in parity descriptions
+ * (A61.1). Negation phrases strip only themselves so an earlier negation in a block comment never hides an
+ * affirmative allowance later in the same comment, and populated allow[] entries never excuse comment-only ones.
  */
 export function scanCommentOnlyAllowances(source, spec, fileLabel = spec?.id ?? "unknown") {
-  const allow = Array.isArray(spec?.allow) ? spec.allow : [];
-  const declaredTriggers = new Set(allow.filter(e => typeof e?.removalTrigger === "number").map(e => e.removalTrigger));
-  const declaredRulings = new Set(allow.flatMap(e => extractRulings(e?.ruling)));
-  const hasPermanent = allow.some(e => e?.removalTrigger === "permanent");
   const hits = [];
   for (const comment of extractComments(source)) {
-    const trimmed = comment.trim();
-    if (!trimmed || NOT_ALLOW_LISTED_RE.test(trimmed)) continue;
-    if (!COMMENT_ALLOWANCE_RE.test(trimmed)) continue;
-    if (allow.length === 0) {
-      hits.push(`${fileLabel}: comment-only allowance found with empty allow[] ("${trimmed.slice(0, 120)}")`);
-      continue;
-    }
-    const commentIssues = [...trimmed.matchAll(COMMENT_ISSUE_RE)].map(m => Number(m[1]));
-    const commentRulings = extractRulings(trimmed);
-    const uncoveredIssues = commentIssues.filter(n => !declaredTriggers.has(n));
-    const uncoveredRulings = commentRulings.filter(r => !declaredRulings.has(r));
-    if (uncoveredIssues.length || uncoveredRulings.length) {
-      const missing = [
-        ...uncoveredRulings,
-        ...uncoveredIssues.map(n => `#${n}`),
-      ].join(", ");
-      hits.push(`${fileLabel}: comment-only allowance mentions undeclared ${missing} ("${trimmed.slice(0, 120)}")`);
-      continue;
-    }
-    const mentionsPermanent = /permanent\s+allow/i.test(trimmed);
-    const mentionsTemporary = /(?:temporary\s+allow|removal\s+trigger)/i.test(trimmed);
-    if (!commentIssues.length && !commentRulings.length) {
-      hits.push(`${fileLabel}: comment-only allowance has no matching declared ruling or trigger ("${trimmed.slice(0, 120)}")`);
-    } else if (mentionsPermanent && !hasPermanent) {
-      hits.push(`${fileLabel}: comment mentions permanent allowance with no permanent entry in allow[] ("${trimmed.slice(0, 120)}")`);
-    } else if (mentionsTemporary && declaredTriggers.size === 0) {
-      hits.push(`${fileLabel}: comment mentions temporary allowance or removal trigger with no issue-triggered entry in allow[] ("${trimmed.slice(0, 120)}")`);
+    const cleaned = comment.replace(NOT_ALLOW_LISTED_RE, " ").trim();
+    if (!cleaned) continue;
+    if (COMMENT_ALLOWANCE_RE.test(cleaned)) {
+      hits.push(`${fileLabel}: comment-only allowance text must live in allow[] ("${cleaned.replace(/\s+/g, " ").slice(0, 120)}")`);
     }
   }
   return hits;

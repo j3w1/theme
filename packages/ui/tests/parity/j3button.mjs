@@ -100,7 +100,6 @@ export default {
     // The same rose label in the crop, pinned at every profile where the label colour differs (no touch profile:
     // v1.38's rule needs a hovering pointer). With D-061 the labels measure the same, so labelled crops are pinned
     // like the icon-only one. Raster-only differences at non-integer DPR are A48's, not pins.
-    // Removal trigger #337 tracks backfilling v138Sha256 and changed counts on the 144 B2 pixel pins.
     {
       id: "a18-b2-disabled-icon-only-hover-pixels",
       ruling: B2,

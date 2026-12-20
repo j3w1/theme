@@ -413,7 +413,7 @@ test("A61.1 review a1 regressions: mixed comment-only scan, nested symlink guard
   try {
     const res = await runAllowances({ dir: mixedCommentDir, write: false, checkIssueState: () => ({ state: "CLOSED" }) });
     assert.equal(res.pass, false);
-    assert.ok(res.commentOnlyErrors.some(e => /A50\.2|#296/.test(e)), `expected mixed comment-only error, got: ${res.commentOnlyErrors.join("; ")}`);
+    assert.ok(res.commentOnlyErrors.some(e => /comment-only/i.test(e)), `expected mixed comment-only error, got: ${res.commentOnlyErrors.join("; ")}`);
   } finally {
     rmSync(mixedCommentDir, { recursive: true, force: true });
   }
@@ -678,5 +678,26 @@ export default {
   assert.deepEqual(
     scanCommentOnlyAllowances("// pixels decide, so no allowance is needed for it.\n", { id: "j3splitter", allow: [] }, "j3splitter.mjs"),
     [],
+  );
+
+  // a4.1: a comment-only allowance sharing the same Analyst A-number as an existing allow[] entry MUST still fail.
+  const sameRulingSpec = {
+    id: "j3button",
+    allow: [{
+      id: "a18-b2-color",
+      ruling: "A18 B2: disabled hover colour",
+      cause: "Disabled hover keeps rest colour.",
+      removalTrigger: "permanent",
+    }],
+  };
+  assert.ok(
+    scanCommentOnlyAllowances("// A18 allowance for unrelated icon size difference\n", sameRulingSpec, "j3button.mjs").length > 0,
+    "shared ruling A18 must not excuse a comment-only allowance",
+  );
+
+  // a4.2: a negation phrase in a block comment must NOT suppress an affirmative allowance later in the same comment.
+  assert.ok(
+    scanCommentOnlyAllowances("/* No allowance is needed for color.\n A19 allowance for icon size. */\n", { id: "demo", allow: [] }, "demo.mjs").length > 0,
+    "negation in block comment must not suppress later affirmative allowance",
   );
 });

@@ -6,7 +6,7 @@
 // Full matrix (200 captures): Standard passes 100/100 (0 changed px). Compact inline passes 80/100 (0 changed px
 // across scales 0.8, 1, 1.15, 1.3); the 20 scale-2 captures differ only in title.height (16 vs 23) because a2.5 sets
 // height: auto; min-height: 16px on .j3-status inside state titles so wrapped and 200%-scaled titles do not clip or
-// overlap; permanent allowed diff at scale 2 only per Analyst A44 (WCAG 1.4.4 / star 343). All 200/200 captures pass.
+// overlap (declared in allow[] below under Analyst A44 / WCAG 1.4.4 / star 343). All 200/200 captures pass.
 const A44 = "Analyst A44 (WCAG 1.4.4 / star 343): J3Status inside inline J3EmptyState grows from 16 px to 23 px at scale 2 so 200%-scaled text never clips; scales 0.8-1.3 stay exact 16 px";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-notice.empty`;
 const kit = "#parity-emptystate";
