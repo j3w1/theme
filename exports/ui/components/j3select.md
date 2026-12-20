@@ -48,7 +48,7 @@ Choose from a bottom sheet. Longer lists include a search field.
 
 ## Keyboard
 
-Tab reaches the trigger. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. In a list without search, type-ahead moves focus by prefix without choosing. Repeat an initial to cycle through matches. Enter or Space chooses the focused option. In a searchable list, printable keys move to the filter and edit it. Down moves from the filter to the first enabled match. Enter chooses the focused option or the first enabled match from the filter. With no enabled match, Enter in the filter leaves the form unsubmitted. Choosing or pressing Escape returns focus to the trigger.
+Tab reaches the trigger. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. In a list without search, type-ahead moves focus by prefix without choosing. Repeat an initial to cycle through matches. Enter chooses the focused option. In a list without search, Space also chooses it. In a searchable list, printable keys, Space included, move to the filter and edit it. Down moves from the filter to the first enabled match. Enter chooses the focused option or the first enabled match from the filter. With no enabled match, Enter in the filter leaves the form unsubmitted. Choosing or pressing Escape returns focus to the trigger.
 
 ## Accessibility
 

@@ -81,6 +81,26 @@ it.each([
   wrapper.unmount();
 });
 
+it.each([
+  { change: "an insertion", before: ["lin", "yu"], after: ["cafe", "lin", "yu"] },
+  { change: "a removal", before: ["cafe", "lin", "yu"], after: ["lin", "yu"] },
+])("keeps focus and choice on a surviving object-valued option after $change before it", async ({ before, after }) => {
+  const values = { cafe: { id: "cafe" }, lin: { id: "lin" }, yu: { id: "yu" } };
+  const names = { cafe: "Café", lin: "Lin", yu: "Yu" };
+  const list = (keys: string[]) => keys.map(key => ({ label: names[key as keyof typeof names], value: values[key as keyof typeof values] }));
+  const wrapper = mount(J3Select, { attachTo: document.body, props: { label: "Supplier", options: list(before), open: true } });
+  const yu = wrapper.findAll<HTMLButtonElement>("[role=option]").find(option => option.text() === "Yu")!.element;
+  yu.focus();
+  await wrapper.setProps({ options: list(after) });
+  await nextTick();
+  const active = document.activeElement as HTMLButtonElement;
+  expect(active.textContent).toBe("Yu");
+  expect(active.getAttribute("tabindex")).toBe("0");
+  active.click();
+  expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([values.yu]);
+  wrapper.unmount();
+});
+
 it("leaves focus assigned elsewhere during an option patch alone", async () => {
   const wrapper = mount(J3Select, { attachTo: document.body, props: { ...props, open: true } });
   const outside = document.body.appendChild(document.createElement("button"));

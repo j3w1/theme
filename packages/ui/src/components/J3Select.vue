@@ -28,6 +28,19 @@ const text = computed(() => choice.value?.text ?? (props.placeholder || "Choose"
 const listId = computed(() => wiring.value.id + "-options");
 const labelId = computed(() => wiring.value.labelId ?? (attrs.control.value["aria-labelledby"] as string | undefined));
 
+// Object-valued options keep one DOM row per value object, so an insertion or removal before a
+// focused option never hands that option's button to another value.
+const objectKeys = new WeakMap<object, number>();
+let nextObjectKey = 0;
+function rowKey(row: typeof rows.value[number], index: number) {
+  if (row.divider) return index;
+  if (typeof row.value !== "object" || row.value === null) return typeof row.value + row.value;
+  const value = toRaw(row.value) as object;
+  let key = objectKeys.get(value);
+  if (key === undefined) objectKeys.set(value, key = ++nextObjectKey);
+  return "object" + key;
+}
+
 function pick(row: typeof rows.value[number], close: () => void) {
   if (disabled.value || row.disabled || row.divider) return;
   emit("update:modelValue", row.value as T);
@@ -84,7 +97,7 @@ function pick(row: typeof rows.value[number], close: () => void) {
           v-if="hasOptions" :id="listId" ref="list" role="listbox" :aria-label="label || 'Options'" :aria-labelledby="labelId"
           :aria-required="wiring.required || undefined" :aria-invalid="wiring.invalid || undefined"
         >
-          <template v-for="(row, index) in rows" :key="typeof row.value === 'object' || row.divider ? index : typeof row.value + row.value">
+          <template v-for="(row, index) in rows" :key="rowKey(row, index)">
             <div v-if="row.divider" role="separator" class="j3-select-divider"></div>
             <button
               v-else type="button" role="option" class="j3-select-option" :disabled="row.disabled"
