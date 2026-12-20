@@ -150,6 +150,7 @@ test("J3Range keyboard focus ring vs mouse focus, keyboard steps, pointer drag w
   await root.locator(".tab-anchor").focus();
   await page.keyboard.press("Tab");
   await expect(slider).toBeFocused();
+  await expect(slider).toHaveCSS("border-top-color", V138.none);
   const focused = await measureRange(root.locator(".rg-default"));
   expect(focused.thumb).toMatchObject({
     focusVisible: true,

@@ -85,6 +85,7 @@
     background-color: var(--color-v5-bright);
     color: inherit;
     font: inherit;
+    font-size: var(--v5-type-font-ui);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);

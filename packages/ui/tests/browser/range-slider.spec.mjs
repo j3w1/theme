@@ -151,6 +151,7 @@ test("J3RangeSlider dual-handle Tab ring, non-crossing bounds, pointer drag with
   await root.locator(".tab-anchor").focus();
   await page.keyboard.press("Tab");
   await expect(low).toBeFocused();
+  await expect(low).toHaveCSS("border-top-color", V138.none);
   let state = await measureSlider(root.locator(".rs-default"));
   expect(state.minThumb).toMatchObject({
     focusVisible: true,
