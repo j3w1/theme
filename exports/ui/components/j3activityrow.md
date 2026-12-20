@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3ActivityRow
 
-Theme 4.0.0 · Data display > Lists
+Theme 5.0.0-alpha.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3activityrow/)
+
+Explain what changed, when it happened and how to recover.
 
 ## Example
 
@@ -27,6 +29,18 @@ const state = ref<"failed" | "ok">("failed");
   </J3ActivityRow>
 </template>
 ```
+
+## Usage
+
+A failed row should offer a relevant retry action. Keep the time short and preserve the original record.
+
+### On phones
+
+Open row actions from the visible control when swiping is inconvenient.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -96,3 +110,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3List
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)

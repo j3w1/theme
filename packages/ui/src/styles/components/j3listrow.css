@@ -1,0 +1,207 @@
+/* J3ListRow (C3 row 7): compact record row from the frozen v1.38 cascade (A15) with D-061 rem text sizes,
+   v5 hover lift on clickable rows, and A31 disabled guard (disabled rows never lift). */
+@layer j3.components {
+  .j3-list-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 5px var(--v5-size-space-10);
+    border: 0;
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: var(--v5-type-leading-ui);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-list-row > [data-j3-cmp="J3Icon"] {
+    width: calc(1.076923rem * 0.8125);
+    height: calc(1.076923rem * 0.8125);
+    align-self: center;
+    flex: none;
+  }
+  .j3-list-row > .j3-row-content {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 0;
+    align-content: start;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .j3-list-row > .j3-row-content > strong {
+    display: block;
+    min-width: 0;
+    font-weight: 700;
+    color: var(--color-v5-bright);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .j3-list-row:not(.j3-list-row--unread):not([aria-disabled="true"]) > .j3-row-content > strong {
+    color: var(--color-v5-heading);
+  }
+  .j3-list-row:not(.j3-list-row--unread):not([aria-disabled="true"]) > .j3-row-content > strong:only-child {
+    color: var(--color-v5-text);
+  }
+  .j3-list-row--unread > .j3-row-content > strong {
+    font-weight: 700;
+    color: var(--color-v5-heading);
+  }
+  .j3-list-row > .j3-row-content > small,
+  .j3-list-row > .j3-end > small {
+    display: block;
+    min-width: 0;
+    font-size: var(--v5-type-font-caption);
+    font-weight: 400;
+    line-height: calc(1.230769rem * 0.8125);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .j3-list-row > .j3-row-content > span {
+    display: block;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .j3-list-row > .j3-row-content > small { color: var(--color-v5-muted); }
+  .j3-list-row > .j3-end {
+    display: grid;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    gap: var(--v5-size-space-4);
+    justify-items: end;
+    align-content: start;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+
+  .j3-list-row--active {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+    box-shadow: none;
+  }
+  .j3-list-row--active > .j3-row-content > small {
+    font-weight: 400;
+    color: var(--color-v5-text);
+  }
+  .j3-list-row--active > :is([data-j3-cmp="J3Icon"], svg) { color: var(--color-v5-bright); }
+
+  .j3-list-row.j3-row-has-action {
+    position: relative;
+    isolation: isolate;
+  }
+  .j3-list-row > .j3-row-action {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--v5-type-font-ui);
+    font-weight: inherit;
+    line-height: calc(1.384615rem * 0.8125);
+    cursor: pointer;
+    appearance: none;
+    text-decoration: none;
+    z-index: 1;
+    outline: 0;
+  }
+  .j3-list-row > .j3-row-action:focus:not(:focus-visible) { outline: 0; }
+  .j3-list-row > .j3-row-action:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: var(--v5-size-space-2);
+    box-shadow: none;
+  }
+  .j3-list-row > .j3-row-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+  }
+  .j3-list-row.j3-row-has-action :is(button, a, input, select, textarea, label, summary, [tabindex]):not(.j3-row-action) {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (hover: hover) and (forced-colors: none) {
+    .j3-list-row.j3-row-has-action:not([aria-disabled="true"]):has(> .j3-row-action:hover) {
+      background-color: var(--color-v5-hover);
+    }
+  }
+
+  .j3-list-row[aria-disabled="true"] {
+    opacity: var(--v5-state-disabled-opacity);
+    background-color: transparent;
+    border: var(--v5-size-hair) solid var(--color-v5-disabled-border);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .j3-list-row[aria-disabled="true"] > * { pointer-events: none; }
+  .j3-list-row[aria-disabled="true"] > .j3-row-content > strong { color: inherit; }
+  .j3-list-row[aria-disabled="true"] > .j3-row-action { cursor: not-allowed; }
+
+  @media (pointer: coarse) {
+    .j3-list-row,
+    .j3-list-row > .j3-row-action { touch-action: pan-y pinch-zoom; }
+    .j3-list-row > .j3-row-more {
+      position: relative;
+      z-index: 2;
+      justify-self: end;
+    }
+    .j3-list-row:not([aria-disabled="true"]) > .j3-row-more > svg { color: var(--color-v5-icon); }
+    .j3-list-row.j3-row-has-action:has(> .j3-row-more) > .j3-row-action {
+      right: 60px;
+      max-width: calc(100% - 60px);
+    }
+    .j3-list-row > .j3-row-actions { justify-content: flex-end; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-data-row,
+    .j3-list-row { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) :is(.j3-data-row, .j3-list-row) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-list-row > .j3-row-action:focus-visible { outline-color: Highlight; }
+    .j3-list-row--active:not([aria-disabled="true"]) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .j3-data-row.j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > strong:is(*, :only-child),
+    .j3-data-row.j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > small,
+    .j3-data-row.j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > span,
+    .j3-data-row.j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-end,
+    .j3-data-row.j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > .j3-end > small,
+    .j3-data-row.j3-list-row.j3-list-row--active:not([aria-disabled="true"]) > :is([data-j3-cmp="J3Icon"], svg) {
+      color: HighlightText;
+    }
+  }
+}

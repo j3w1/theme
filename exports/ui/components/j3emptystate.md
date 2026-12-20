@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3EmptyState
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3emptystate/)
+
+Explain what belongs in a collection that has no records.
 
 ## Example
 
@@ -22,6 +24,24 @@ import { J3Button, J3EmptyState, J3Stack } from "@j3w1/ui";
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+An empty result is a successful response. Give the reader a way to change the filter or add the first item.
+
+### Do and don't
+
+- Do: Say what will appear and give one immediate next action.
+- Don't: Don’t leave an empty table blank with no message or reset button.
+
+### On phones
+
+On narrow screens the recovery action moves below the message.
+
+## States
+
+- Standard (28 / 16 px)
+- Compact inline
 
 ## Keyboard
 
@@ -89,3 +109,8 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)
+- [J3WaitState](https://j3w1.github.io/theme/components/j3waitstate/)

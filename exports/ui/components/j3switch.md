@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Switch
 
-Theme 4.0.0 · Forms > Choices
+Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3switch/)
+
+Apply a binary setting as soon as it changes.
 
 ## Example
 
@@ -31,6 +33,26 @@ async function save(value: boolean): Promise<void> {
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it.
+
+### Do and don't
+
+- Do: Use J3Switch for settings that apply immediately without clicking Save.
+- Don't: Don’t put switches inside forms that wait for a Submit button (use J3Checkbox instead).
+
+### On phones
+
+Keep the label next to the switch on the same row.
+
+## States
+
+- On
+- Off
+- Disabled (38%)
+- Busy
 
 ## Keyboard
 
@@ -81,3 +103,9 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Segmented](https://j3w1.github.io/theme/components/j3segmented/)

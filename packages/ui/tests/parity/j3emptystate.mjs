@@ -6,7 +6,7 @@
 // Full matrix (200 captures): Standard passes 100/100 (0 changed px). Compact inline passes 80/100 (0 changed px
 // across scales 0.8, 1, 1.15, 1.3); the 20 scale-2 captures differ only in title.height (16 vs 23) because a2.5 sets
 // height: auto; min-height: 16px on .j3-status inside state titles so wrapped and 200%-scaled titles do not clip or
-// overlap; permanent allowed diff at scale 2 only per Analyst A44 (WCAG 1.4.4 / star 343). All 200/200 captures pass.
+// overlap (declared in allow[] below under Analyst A44 / WCAG 1.4.4 / star 343). All 200/200 captures pass.
 const A44 = "Analyst A44 (WCAG 1.4.4 / star 343): J3Status inside inline J3EmptyState grows from 16 px to 23 px at scale 2 so 200%-scaled text never clips; scales 0.8-1.3 stay exact 16 px";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-notice.empty`;
 const kit = "#parity-emptystate";
@@ -42,9 +42,23 @@ export default {
     },
   },
   allow: [
-    { ruling: A44, state: "inline", scale: 2, part: "title", property: "height", v138: 16, kit: 23 },
     {
+      id: "a44-inline-title-height-s2",
       ruling: A44,
+      cause: "At 200% text scale, inline J3EmptyState lets its J3Status title grow from 16 px to 23 px so the label never clips (WCAG 1.4.4).",
+      removalTrigger: "permanent",
+      state: "inline",
+      scale: 2,
+      part: "title",
+      property: "height",
+      v138: 16,
+      kit: 23,
+    },
+    {
+      id: "a44-inline-pixels-s2",
+      ruling: A44,
+      cause: "At 200% text scale, inline J3EmptyState renders an unclipped 23 px J3Status title instead of v1.38's clipped 16 px height (WCAG 1.4.4).",
+      removalTrigger: "permanent",
       state: "inline",
       scale: 2,
       pixels: {

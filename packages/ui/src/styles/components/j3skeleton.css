@@ -1,0 +1,70 @@
+@property --_j3-skel-p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* J3Skeleton (C3 row 33): synchronized block-level skeleton sweep (A17 D-057, A25 G). Base v5 skeleton
+   role, sweep band peak v5 track role, 40% soft band sweeping in 1.6 s (0% to 80%) then resting 0.4 s
+   (2 s linear cycle). Container inline-size query locks every line and avatar to one x coordinate regardless of width;
+   stops under prefers-reduced-motion and provider motion="reduce". */
+@layer j3.components {
+  @keyframes j3-skeleton-sweep {
+    0% { --_j3-skel-p: -0.4; }
+    80% { --_j3-skel-p: 1; }
+    100% { --_j3-skel-p: 1; }
+  }
+  .j3-skeleton {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    direction: ltr;
+    width: 100%;
+    min-width: 96px;
+    container-type: inline-size;
+    --_j3-skel-p: -0.4;
+    animation: j3-skeleton-sweep 2s linear infinite;
+  }
+  .j3-skeleton > .j3-skeleton-lines {
+    flex: 1 1 auto;
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+  }
+  .j3-skeleton > .j3-skeleton-avatar,
+  .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
+    display: block;
+    border-radius: 999px;
+    background-color: var(--color-v5-skeleton);
+    background-image: linear-gradient(90deg, var(--color-v5-skeleton) 0%, var(--color-v5-track) 50%, var(--color-v5-skeleton) 100%);
+    background-size: 40cqi 100%;
+    background-repeat: no-repeat;
+    background-position-x: calc(var(--_j3-skel-p) * 100cqi - var(--_j3-skel-off, 0px));
+    background-position-y: 0;
+  }
+  .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
+    height: 10px;
+  }
+  .j3-skeleton > .j3-skeleton-avatar {
+    --_j3-skel-off: 0px;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 50%;
+  }
+  .j3-skeleton--avatar > .j3-skeleton-lines > .j3-skeleton-line {
+    --_j3-skel-off: 36px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-skeleton { animation: none !important; }
+    .j3-skeleton > .j3-skeleton-avatar,
+    .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
+      background-image: none;
+    }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton { animation: none !important; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton > .j3-skeleton-avatar,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
+    background-image: none;
+  }
+}

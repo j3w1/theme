@@ -1,0 +1,22 @@
+/* The golden crop crosses the left edge of the example frame and its lower rule. */
+.example-frame {
+  position: absolute;
+  left: 48.666667px;
+  top: 50.875px;
+  width: 500px;
+  height: 280px;
+  border: var(--v5-size-hair) solid var(--color-v5-line);
+}
+.example-frame > .usage {
+  height: 213.333333px;
+  padding: 12px;
+  border: var(--v5-size-hair) solid var(--color-v5-primary);
+}
+.example-frame > .usage::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 213.333333px;
+  inset-inline: 0;
+  border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+}

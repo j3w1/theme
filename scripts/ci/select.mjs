@@ -21,7 +21,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const registryPath = path.join(root, "scripts/ci/proofs.json");
 const SHA = /^[0-9a-f]{40}$/;
 
-const CORE = ["select", "check", "pack", "clean-install-proof", "ui-browser"];
+const CORE = ["select", "check", "pack", "clean-install-proof", "release-dry-run", "ui-browser"];
 const DOC_GENERATORS = new Set([
   "scripts/generate.mjs",
   "scripts/lib/exports.mjs",
@@ -57,6 +57,7 @@ const ACTIVE_BROWSER_SPECS = [
   "packages/ui/tests/browser/ui.spec.mjs",
   "tests/browser/windows-markdown.spec.js",
   "tests/browser/windows-search.spec.js",
+  "tests/browser/site-speed.spec.js",
 ];
 
 // Which active v5 browser specs import each file, directly or transitively.
@@ -147,14 +148,16 @@ const corePaths = [
   /^packages\/ui\/(?:src\/|tests\/|README\.md$|LICENSE\.md$)/,
   /^site\/(?:\.vitepress|lib|pages)\//,
   /^site\/src\/(?:components|pages|layouts|styles\/components)\//,
-  /^scripts\/site-routes\.mjs$/,
-  /^exports\/(?:token-tables|ui)\//,
+  /^lighthouserc\.json$/,
+  /^scripts\/site-(?:check|routes|speed|versions)\.mjs$/,
+  /^exports\/(?:token-tables|ui|parity)\//,
   /^exports\/(?:components\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|token-usage|contrast)\.json|contrast\.md)$)/,
   /^schemas\/(?:component|doc|playground|recipe|release-comparison)\.mjs$/,
   /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|recipe-dependencies|release-(?:catalogue|comparison|migration))\.schema\.json$/,
-  /^scripts\/tooling\/(?:cli|static-server)\.mjs$/,
+  /^scripts\/tooling\/(?:cli|page-check|static-server)\.mjs$/,
   /^tests\/browser\/components\/[^/]+\.spec\.js$/,
-  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-source|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
+  /^tests\/browser\/site-(?:links|speed)\.spec\.js$/,
+  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-agent-files|site-links|site-page-map|site-seo|site-source|site-versions|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
 ];
 
 function portsFor(file, controls, reasons) {

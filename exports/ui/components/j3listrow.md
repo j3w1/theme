@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3ListRow
 
-Theme 4.0.0 · Data display > Lists
+Theme 5.0.0-alpha.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3listrow/)
+
+Align a record name with metadata and a trailing value.
 
 ## Example
 
@@ -25,6 +27,18 @@ const active = ref(false);
   />
 </template>
 ```
+
+## Usage
+
+Enable interactive only when selecting the row does something. Keep independent actions in the actions slot.
+
+### On phones
+
+Swipe to reveal row actions or use the visible actions button.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -95,3 +109,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3List
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
+- [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)

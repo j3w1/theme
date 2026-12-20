@@ -91,8 +91,23 @@ export default /* @__PURE__ */ defineComponent({
     const savedTabindex = new Map<Element, string | null>();
     let observer: MutationObserver | null = null;
     let syncing = false;
-    let pendingRescan = false;
+    let continuationToken = 0;
+    let pendingToken: number | null = null;
+    let pendingTimer: ReturnType<typeof setTimeout> | null = null;
+    let microtaskStreak = 0;
+    let macrotaskStreak = 0;
     let unmounted = false;
+
+    function cancelContinuation(): void {
+      continuationToken += 1;
+      pendingToken = null;
+      if (pendingTimer !== null) {
+        clearTimeout(pendingTimer);
+        pendingTimer = null;
+      }
+      microtaskStreak = 0;
+      macrotaskStreak = 0;
+    }
     let hadActions = false;
 
     const CONTROL_SELECTOR =
@@ -155,16 +170,21 @@ export default /* @__PURE__ */ defineComponent({
       return hasConsumerMutation;
     }
 
-    function syncDisabledControls(): void {
+    function syncDisabledControls(fromContinuationToken?: number): void {
       const root = rootRef.value;
       if (!root) return;
+      if (fromContinuationToken === undefined) {
+        // Fresh trigger (mount, update, observer callback): reset retry budgets.
+        microtaskStreak = 0;
+        macrotaskStreak = 0;
+      }
       if (observer) {
         recordOwnerTabindexMutations(observer.takeRecords());
       }
       syncing = true;
       try {
         if (!props.disabled) {
-          pendingRescan = false;
+          cancelContinuation();
           stopObserving();
           for (const [el, prev] of savedTabindex) {
             // Only restore when our "-1" suppression is still in place; if the owner wrote
@@ -215,18 +235,39 @@ export default /* @__PURE__ */ defineComponent({
           }
           if (!needsRescan) {
             morePending = false;
+            microtaskStreak = 0;
+            macrotaskStreak = 0;
             break;
           }
           morePending = true;
         }
-        if (morePending && !pendingRescan) {
-          pendingRescan = true;
-          queueMicrotask(() => {
-            pendingRescan = false;
-            if (!unmounted && props.disabled && rootRef.value) {
-              syncDisabledControls();
-            }
-          });
+        if (morePending && pendingToken === null) {
+          if (microtaskStreak < 4) {
+            microtaskStreak += 1;
+            const token = ++continuationToken;
+            pendingToken = token;
+            queueMicrotask(() => {
+              if (pendingToken !== token) return;
+              pendingToken = null;
+              if (!unmounted && props.disabled && rootRef.value) {
+                syncDisabledControls(token);
+              }
+            });
+          } else if (macrotaskStreak < 2) {
+            // Yield to the browser event loop so rendering, input, re-enable, or unmount can run,
+            // and bound retries if a slotted control persistently resets tabindex.
+            macrotaskStreak += 1;
+            const token = ++continuationToken;
+            pendingToken = token;
+            pendingTimer = setTimeout(() => {
+              pendingTimer = null;
+              if (pendingToken !== token) return;
+              pendingToken = null;
+              if (!unmounted && props.disabled && rootRef.value) {
+                syncDisabledControls(token);
+              }
+            }, 0);
+          }
         }
       } finally {
         syncing = false;
@@ -248,14 +289,14 @@ export default /* @__PURE__ */ defineComponent({
       event.stopPropagation();
     }
 
-    onMounted(syncDisabledControls);
+    onMounted(() => syncDisabledControls());
     onUpdated(() => {
       if (!hadActions && rowActions.expanded.value) rowActions.collapse();
       syncDisabledControls();
     });
     onBeforeUnmount(() => {
       unmounted = true;
-      pendingRescan = false;
+      cancelContinuation();
       stopObserving();
       syncing = true;
       for (const [el, prev] of savedTabindex) restoreTabindex(el, prev);

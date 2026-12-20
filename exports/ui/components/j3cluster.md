@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Cluster
 
-Theme 4.0.0 · Layout > Arrange
+Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3cluster/)
+
+Group short labels or actions in a row that can wrap.
 
 ## Example
 
@@ -19,6 +21,18 @@ import { J3Button, J3Cluster } from "@j3w1/ui";
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Use a cluster for independent controls. Choose a toolbar when one arrow-key group is required.
+
+### On phones
+
+Actions wrap as a group and leave space between tap targets.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -51,3 +65,8 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--v5-size-gap`
+
+## Related
+
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

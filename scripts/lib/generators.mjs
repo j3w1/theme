@@ -32,6 +32,7 @@ import { recipeGenerator } from "./recipe-generator.mjs";
 import { recipeDependenciesSchema } from "../../schemas/recipe.mjs";
 import { uiContractSchema } from "../../schemas/ui-contract.mjs";
 import { uiSkillGenerator } from "./ui-skill.mjs";
+import { uiCliMetadataGenerator } from "./ui-cli-metadata.mjs";
 import { applyUiRules } from "./ui-rules.mjs";
 import { uiMetadataGenerator } from "./ui-metadata.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, portCatalogueSchema } from "../../schemas/port-capabilities.mjs";
@@ -42,6 +43,7 @@ import { buildChatgptPresets, chatgptReadmeBlock, CHATGPT_SOURCE } from "./chatg
 import { releaseComparisonSchema, releaseCatalogueSchema, releaseMigrationSchema } from "../../schemas/release-comparison.mjs";
 import { telegramReadmeBlock, telegramCoverageBlock, telegramPublishingBlock } from "./telegram-port.mjs";
 import { readCloudConfig } from "../../ports/telegram/src/contract.mjs";
+import { collectAllowances, readUiVersion, renderPermanentDifferencesMarkdown } from "../tooling/parity-allowances-lib.mjs";
 
 const write = async (relative, content, { check, changed, files }) => {
   files.push(relative);
@@ -393,6 +395,24 @@ export const readmeGenerator = {
   },
 };
 
+export const parityPermanentDifferencesGenerator = {
+  name: "parity-permanent-differences",
+  async run({ check }) {
+    const changed = [];
+    const files = [];
+    const collected = await collectAllowances();
+    const errors = [...collected.schemaErrors, ...collected.commentOnlyErrors];
+    if (errors.length) {
+      throw new Error(`invalid parity allowances:\n  ${errors.join("\n  ")}`);
+    }
+    const version = readUiVersion();
+    const md = renderPermanentDifferencesMarkdown({ entries: collected.entries, version });
+    await write("exports/parity/permanent-differences.md", md, { check, changed, files });
+    const permanentCount = collected.entries.filter((e) => e.removalTrigger === "permanent").length;
+    return { files, changed, note: `${permanentCount} permanent` };
+  },
+};
+
 export const digestsGenerator = {
   name: "digests",
   async run({ manifest, check }) {
@@ -404,4 +424,4 @@ export const digestsGenerator = {
   },
 };
 
-export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, uiMetadataGenerator, uiSkillGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, uiMetadataGenerator, uiSkillGenerator, uiCliMetadataGenerator, parityPermanentDifferencesGenerator, digestsGenerator];

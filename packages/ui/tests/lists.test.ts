@@ -428,11 +428,12 @@ describe("SSR, hydration, and CSS token contract", () => {
 
   it("keeps list CSS free of literal colours, px font sizes, and disabled hover lifts (A31)", () => {
     const dir = path.dirname(fileURLToPath(import.meta.url));
-    const css = readFileSync(path.join(dir, "../src/styles/index.css"), "utf8");
-    const marker = "/* J3ListRow, J3ActivityRow";
-    const start = css.indexOf(marker);
-    expect(start).toBeGreaterThan(-1);
-    const slice = css.slice(start);
+    const slice =
+      readFileSync(path.join(dir, "../src/styles/components/j3listrow.css"), "utf8") +
+      "\n" +
+      readFileSync(path.join(dir, "../src/styles/components/j3activityrow.css"), "utf8");
+    expect(slice).toContain("/* J3ListRow");
+    expect(slice).toContain("/* J3ActivityRow");
     expect(slice).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     expect(slice).not.toMatch(/font-size\s*:\s*[^;]*\dpx/i);
     expect(slice).not.toMatch(/line-height\s*:\s*[^;]*\dpx/i);
@@ -521,12 +522,12 @@ describe("Review a4 regressions (a4.1-a4.2, a4.5-a4.6, a4.10-a4.11)", () => {
 
   it("a4.6: forced-colors active rule scopes HighlightText away from active+disabled rows", () => {
     const dir = path.dirname(fileURLToPath(import.meta.url));
-    const css = readFileSync(path.join(dir, "../src/styles/index.css"), "utf8");
-    const fcStart = css.indexOf("@media (forced-colors: active)", css.indexOf("/* J3ListRow, J3ActivityRow"));
-    expect(fcStart).toBeGreaterThan(-1);
-    const fcBlock = css.slice(fcStart, css.indexOf("}\n}", fcStart) + 3);
-    expect(fcBlock).toContain('.j3-list-row--active:not([aria-disabled="true"])');
-    expect(fcBlock).toContain('.j3-activity-row--active:not([aria-disabled="true"])');
+    const listCss = readFileSync(path.join(dir, "../src/styles/components/j3listrow.css"), "utf8");
+    const actCss = readFileSync(path.join(dir, "../src/styles/components/j3activityrow.css"), "utf8");
+    const listFc = listCss.slice(listCss.indexOf("@media (forced-colors: active)"));
+    const actFc = actCss.slice(actCss.indexOf("@media (forced-colors: active)"));
+    expect(listFc).toContain('.j3-list-row--active:not([aria-disabled="true"])');
+    expect(actFc).toContain('.j3-activity-row--active:not([aria-disabled="true"])');
   });
 
   it("a4.10: RowCore forwards explicit selectable override to built-in J3Status and J3Badge while keeping defaults when omitted", () => {
@@ -924,6 +925,64 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
         expect(nodes[i].getAttribute("tabindex")).toBe("0");
       }
       expect(finalBtn.getAttribute("tabindex")).toBeNull();
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a10.1 & a10.2: bounds continuations for a persistently resetting control without starving macrotasks and invalidates stale tokens on re-enable/re-disable", async () => {
+    const disabled = ref(true);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            { leading: () => h("div", { id: "rogue-host" }) },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const host = wrapper.get("#rogue-host").element as HTMLElement;
+      const rogue = document.createElement("div");
+      rogue.id = "rogue-control";
+      rogue.setAttribute("tabindex", "0");
+      let resets = 0;
+      const origSetAttr = rogue.setAttribute.bind(rogue);
+      rogue.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          resets += 1;
+          // Persistently restores tabindex="0" synchronously on every suppression attempt.
+          origSetAttr("tabindex", "0");
+        }
+      };
+      host.appendChild(rogue);
+
+      // Must yield to macrotask queue (setTimeout must resolve promptly, proving microtask queue is not starved).
+      let macrotaskRan = false;
+      await new Promise<void>((resolve) => {
+        setTimeout(() => {
+          macrotaskRan = true;
+          resolve();
+        }, 10);
+      });
+      expect(macrotaskRan).toBe(true);
+      // Bounded retries: must stop attempting after finite microtask + macrotask budget rather than spinning forever.
+      const countAfterYield = resets;
+      await new Promise((r) => setTimeout(r, 25));
+      expect(resets).toBe(countAfterYield);
+      expect(countAfterYield).toBeGreaterThan(8);
+      expect(countAfterYield).toBeLessThan(80);
+
+      // Re-enabling and re-disabling synchronously invalidates any stale continuation token (a10.2).
+      disabled.value = false;
+      await nextTick();
+      disabled.value = true;
+      await nextTick();
+      await new Promise((r) => setTimeout(r, 20));
+      expect(rogue.getAttribute("tabindex")).toBe("0");
     } finally {
       wrapper.unmount();
     }
