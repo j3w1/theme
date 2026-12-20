@@ -224,14 +224,15 @@ test("a2.1/a4.1: SSR + client hydration with exported J3_PRIVACY_KEY (masked and
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 });
 
-test("a2.2: J3Money and J3CurrencyCoin pass axe-core with zero violations and exact screen-reader text", verification({
+test("a2.2/a7.3: J3Money (including outflow per A42) and J3CurrencyCoin pass axe-core with zero violations and exact screen-reader text", verification({
   component: "j3money", category: "axe",
   states: ["inflow", "outflow", "zero", "disabled", "masked", "hero"], variants: ["axe", "change-pill"],
-  note: "Automated Chromium axe-core scan covering unmasked (#m-inflow, #m-zero), masked (#m-masked), disabled (#m-disabled), hero up/down change pills (#m-hero, #m-hero-down), and J3CurrencyCoin (#coin-states) with all rules enabled, plus all non-contrast ARIA/HTML rules across the entire #money fixture (outflow decimals use v1.38's 75% color-mix on canvas = 4.39:1, preserved for v1.38 parity). Asserts exact .j3-money-sr accessible text and no prohibited aria-label on span.",
+  note: "Automated Chromium axe-core scan covering unmasked (#m-inflow, #m-outflow, #m-zero), masked (#m-masked), disabled (#m-disabled), hero up/down change pills (#m-hero, #m-hero-down), and J3CurrencyCoin (#coin-states) with all rules enabled (including color-contrast on #m-outflow with Analyst A42 77% outflow decimals = 4.58:1 >= 4.5:1), plus all non-contrast ARIA/HTML rules across the entire #money fixture. Asserts exact .j3-money-sr accessible text and no prohibited aria-label on span.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const fullAxe = await new AxeBuilder({ page })
     .include("#m-inflow")
+    .include("#m-outflow")
     .include("#m-zero")
     .include("#m-disabled")
     .include("#m-masked")
@@ -365,4 +366,27 @@ test("a2.9/a4.2/a4.4: ancestor [aria-disabled=true] dims inflow, code chip hover
   await page.evaluate(() => window.setLiveDisabled(true));
   await expect(live).toHaveCSS("transition-property", "none");
   await expect(live).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  // a7.2: switching a live-flashing amount to NaN suppresses fade transition and tint immediately.
+  await page.evaluate(() => { window.setLiveDisabled(false); });
+  await page.evaluate(() => window.setLiveAmount(300));
+  await expect(live).toHaveClass(/j3-money--flash-up/);
+  await page.evaluate(() => window.setLiveAmount(Number.NaN));
+  await expect(live).toHaveClass(/j3-money--no-flash/);
+  await expect(live).toHaveCSS("transition-property", "none");
+  await expect(live).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  // a7.1: .j3-currency-coin selection rules work even on a bare root outside J3Provider.
+  const bareCoinUserSelect = await page.evaluate(() => {
+    const el = document.createElement("span");
+    el.className = "j3-currency-coin";
+    el.dataset.j3Selectable = "all";
+    document.body.appendChild(el);
+    const allVal = getComputedStyle(el).userSelect;
+    el.dataset.j3Selectable = "false";
+    const noneVal = getComputedStyle(el).userSelect;
+    el.remove();
+    return { allVal, noneVal };
+  });
+  expect(bareCoinUserSelect).toEqual({ allVal: "all", noneVal: "none" });
 });

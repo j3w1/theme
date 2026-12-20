@@ -67,9 +67,9 @@
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="all"]) { user-select: all; }
   /* C3 selectable roots (C3 coordinator): the same three rules for C3 root classes. */
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-coin)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-coin)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-coin)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -1353,6 +1353,7 @@
   .j3-money--flash-up { background: color-mix(in srgb, var(--color-v5-money-in) 22%, transparent); transition: none; }
   .j3-money--flash-down { background: color-mix(in srgb, var(--color-v5-money-out) 22%, transparent); transition: none; }
   .j3-money--masked,
+  .j3-money--no-flash,
   .j3-money[aria-disabled="true"] { background-color: transparent; transition: none; }
   @media (prefers-reduced-motion: reduce) {
     .j3-money--flash-up,
@@ -1401,6 +1402,10 @@
     font-weight: 700;
     white-space: nowrap;
     color: color-mix(in srgb, currentColor 75%, var(--color-v5-canvas));
+  }
+  /* Analyst A42 / D-048: 77% mix on outflow decimals (4.58:1 on canvas) clears the 4.5:1 text contrast floor. */
+  .j3-money[data-money="out"] .j3-money-dec {
+    color: color-mix(in srgb, currentColor 77%, var(--color-v5-canvas));
   }
   .j3-money:is(.j3-money--card, .j3-money--hero) > .j3-money-val > .j3-money-num { align-items: flex-start; }
   .j3-money:is(.j3-money--card, .j3-money--hero) .j3-money-dec { margin-top: 0.12em; }

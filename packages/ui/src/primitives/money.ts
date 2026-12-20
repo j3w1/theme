@@ -192,8 +192,13 @@ export function miniSparkline(points: readonly number[] = [], { width = 76, heig
   if (!Array.isArray(points)) return null;
   const finite = points.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
   if (finite.length < 2) return null;
-  const min = Math.min(...finite);
-  const max = Math.max(...finite);
+  let min = finite[0]!;
+  let max = finite[0]!;
+  for (let i = 1; i < finite.length; i++) {
+    const v = finite[i]!;
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
   const rawSpan = max - min;
   const normalize = (v: number): number => {
     if (max === min) return 0;

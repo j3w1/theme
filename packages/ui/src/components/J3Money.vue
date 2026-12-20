@@ -16,7 +16,8 @@ const injectedPrivacy = inject<Ref<boolean> | null>(J3_PRIVACY_KEY, null) ?? inj
 
 const SIZES: ReadonlySet<string> = new Set<J3MoneySize>(["row", "list", "card", "hero"]);
 const resolvedSize = computed<J3MoneySize>(() => SIZES.has(props.size) ? props.size : "list");
-const numericAmount = computed(() => (typeof props.amount === "number" && Number.isFinite(props.amount) ? props.amount : 0));
+const isFiniteAmount = computed(() => typeof props.amount === "number" && Number.isFinite(props.amount));
+const numericAmount = computed(() => (isFiniteAmount.value ? props.amount! : 0));
 const currencyCode = computed(() => String(props.currency || "USD").toUpperCase());
 const locale = computed(() => props.locale || config.value.locale || "en");
 
@@ -99,6 +100,7 @@ const moneyClasses = computed(() => [
   {
     "j3-money--tint": props.tint,
     "j3-money--masked": isMasked.value,
+    "j3-money--no-flash": !isFiniteAmount.value,
     "j3-money--flash-up": flashDir.value === "up",
     "j3-money--flash-down": flashDir.value === "down",
   },

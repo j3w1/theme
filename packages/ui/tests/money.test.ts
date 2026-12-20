@@ -575,12 +575,41 @@ it("a4.1: exports J3_PRIVACY_KEY from package root and keeps SSR/hydration deter
   host.remove();
 });
 
-it("a4.2 & a4.4: masked/disabled CSS suppresses flash tint and transition immediately, and disabled code chip keeps v1.38 hover", () => {
+it("a4.2 & a4.4: masked/disabled/non-finite CSS suppresses flash tint and transition immediately, and disabled code chip keeps v1.38 hover", () => {
   const css = repoFile("packages/ui/src/styles/index.css");
   const block = css.slice(css.indexOf("/* J3Money:"));
-  expect(block).toMatch(/\.j3-money--masked,\s*\.j3-money\[aria-disabled="true"\]\s*\{[^}]*background(?:-color)?:\s*transparent;[^}]*transition:\s*none;/);
+  expect(block).toMatch(/\.j3-money--masked,\s*\.j3-money--no-flash,\s*\.j3-money\[aria-disabled="true"\]\s*\{[^}]*background(?:-color)?:\s*transparent;[^}]*transition:\s*none;/);
   expect(block).not.toContain('.j3-money:not([aria-disabled="true"]) > .j3-money-code:hover');
   expect(block).toContain(".j3-money > .j3-money-code:hover");
+  // a7.1: selection rule targets rendered .j3-currency-coin class (not .j3-coin).
+  expect(css).toContain('.j3-currency-coin)[data-j3-selectable="true"]');
+  expect(css).toContain('.j3-currency-coin)[data-j3-selectable="false"]');
+  expect(css).toContain('.j3-currency-coin)[data-j3-selectable="all"]');
+  expect(css).not.toContain(".j3-coin)");
+});
+
+it("a7.2 & a7.4: mid-flash transition to NaN/Infinity suppresses fade immediately, and large sparklines avoid spread limit", async () => {
+  vi.useFakeTimers();
+  const w = mount(J3Money, { props: { amount: 100 } });
+  await w.setProps({ amount: 250 });
+  expect(w.classes()).toContain("j3-money--flash-up");
+  expect(w.classes()).not.toContain("j3-money--no-flash");
+  await w.setProps({ amount: Number.NaN });
+  expect(w.classes()).not.toContain("j3-money--flash-up");
+  expect(w.classes()).toContain("j3-money--no-flash");
+  await w.setProps({ amount: 300 });
+  expect(w.classes()).not.toContain("j3-money--no-flash");
+  await w.setProps({ amount: 400 });
+  expect(w.classes()).toContain("j3-money--flash-up");
+  await w.setProps({ amount: Number.POSITIVE_INFINITY });
+  expect(w.classes()).not.toContain("j3-money--flash-up");
+  expect(w.classes()).toContain("j3-money--no-flash");
+  w.unmount();
+
+  // a7.4: 200,000 finite points compute min/max iteratively without hitting Math.min/max spread stack limits.
+  const large = Array.from({ length: 200_000 }, (_, i) => i % 100);
+  const spark = miniSparkline(large);
+  expect(spark).not.toBeNull();
 });
 
 it("a4.3: miniSparkline emits only finite SVG coordinates for extreme finite endpoints with NaN", async () => {
