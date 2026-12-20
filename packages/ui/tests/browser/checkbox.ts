@@ -3,7 +3,9 @@ import UI, { J3Checkbox, J3Field, J3Fieldset, J3Provider, type J3CheckboxProps }
 
 // The J3Checkbox states from the C1 inventory (row 14) with v1.38's specimen labels, each bound with v-model so real
 // presses and keys change them; every update is recorded in window.checkboxEvents. Also J3Checkbox inside a J3Field,
-// inside a disabled J3Fieldset, under a reduced-motion provider, and a keyboard journey.
+// inside a disabled J3Fieldset, under a reduced-motion provider, and a keyboard journey. #named holds two boxes with no
+// label, named by an aria-label and an aria-labelledby attribute; #bare-checkboxes holds an invalid box mounted with
+// no J3Provider at all.
 const events: string[] = [];
 (window as unknown as { checkboxEvents: string[] }).checkboxEvents = events;
 const values = reactive<Record<string, boolean>>({
@@ -28,6 +30,11 @@ createApp(() => h(J3Provider, null, () => [
     box("invalid", { label: "Accept release checklist", error: "Confirm the checklist before publishing." }),
     box("readonly", { label: "Signed by CI", readonly: true }),
   ]),
+  h("div", { id: "named", style: "display: grid; justify-items: start; gap: 16px; padding: 8px" }, [
+    h("span", { id: "row-2-name" }, "Select row 2"),
+    h(J3Checkbox, { "data-id": "aria-label", "aria-label": "Select row 1", class: "row-box", style: "margin: 2px" }),
+    h(J3Checkbox, { "data-id": "aria-labelledby", "aria-labelledby": "row-2-name" }),
+  ]),
   h("div", { id: "wired", style: "width: 320px; display: grid; gap: 16px; padding: 8px" }, [
     h(J3Field, { id: "field-own-wrap", label: "Terms", hint: "Required before publishing.", required: true }, () => box("field-own", { label: "I accept" })),
     h(J3Field, { id: "field-bare-wrap", label: "Notify the team", error: "Pick one." }, () => box("field-bare")),
@@ -46,3 +53,9 @@ createApp(() => h(J3Provider, null, () => [
     h("button", { id: "after", type: "button" }, "After"),
   ]),
 ])).use(UI).mount(target);
+
+const bare = document.body.appendChild(document.createElement("section"));
+bare.id = "bare-checkboxes";
+createApp(() => h("div", { style: "padding: 8px" }, [
+  h(J3Checkbox, { "data-id": "bare-invalid", label: "Accept release checklist", error: "Confirm the checklist before publishing." }),
+])).use(UI).mount(bare);

@@ -3,14 +3,19 @@ import UI, { J3Field, J3Fieldset, J3Provider, J3Switch, type J3SwitchProps } fro
 
 // The J3Switch states from the C1 inventory (row 16) with v1.38's specimen labels, each bound with v-model so real
 // presses and keys change them; every update is recorded in window.switchEvents. Also J3Switch inside a J3Field, inside
-// a disabled J3Fieldset, under a reduced-motion provider, and a keyboard journey.
+// a disabled J3Fieldset, under a reduced-motion provider, and a keyboard journey. window.setSwitchLoading turns a busy
+// switch's loading on or off. #bare-switches holds a busy switch mounted with no J3Provider at all.
 const events: string[] = [];
 (window as unknown as { switchEvents: string[] }).switchEvents = events;
 const values = reactive<Record<string, boolean>>({
   on: true, off: false, disabled: true, busy: true, field: false, fieldset: true, reduced: true, "journey-a": false, "journey-b": true,
 });
+const loading = reactive<Record<string, boolean>>({ busy: true });
+(window as unknown as { setSwitchLoading: (id: string, value: boolean) => void }).setSwitchLoading = (id, value) => {
+  loading[id] = value;
+};
 const toggle = (id: string, props: J3SwitchProps = {}) => h(J3Switch, {
-  "data-id": id, ...props, modelValue: values[id],
+  "data-id": id, ...props, ...(id in loading ? { loading: loading[id] } : {}), modelValue: values[id],
   "onUpdate:modelValue": (value: boolean) => { events.push(`${id}:${value}`); values[id] = value; },
 });
 
@@ -37,3 +42,9 @@ createApp(() => h(J3Provider, null, () => [
     h("button", { id: "after", type: "button" }, "After"),
   ]),
 ])).use(UI).mount(target);
+
+const bare = document.body.appendChild(document.createElement("section"));
+bare.id = "bare-switches";
+createApp(() => h("div", { style: "padding: 8px" }, [
+  h(J3Switch, { "data-id": "bare-busy", label: "Syncing", loading: true, modelValue: true }),
+])).use(UI).mount(bare);

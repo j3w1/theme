@@ -154,3 +154,37 @@ it("writes every J3Checkbox text size and line height in rem (D-056, A16)", () =
   expect(css.match(/\n  \.j3-checkbox \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.125");
   expect(css.match(/\n  \.j3-checkbox > \.j3-checkbox-control \{[^}]*font-size: ([\d.]+)rem;[^}]*line-height: ([\d.]+)rem;/)?.slice(1)).toEqual(["0.75", "1.125"]);
 });
+
+it("keeps its own state when unbound and follows the parent when bound, as defineModel does (A3)", async () => {
+  const alone = mount(J3Checkbox, { props: { label: "Wrap" } });
+  await alone.get("button").trigger("click");
+  expect(alone.get("button").attributes("aria-checked")).toBe("true");
+  expect(alone.find(".j3-checkbox-box svg").exists()).toBe(true);
+  await alone.get("button").trigger("click");
+  expect(alone.get("button").attributes("aria-checked")).toBe("false");
+  expect(alone.emitted("update:modelValue")).toEqual([[true], [false]]);
+  // Bound: the parent decides. One that refuses the change keeps the box as it was; its own change shows.
+  const held = ref(false);
+  const updates: boolean[] = [];
+  const bound = mount(() => h(J3Checkbox, { label: "Held", modelValue: held.value, "onUpdate:modelValue": (value: boolean) => updates.push(value) }));
+  await bound.get("button").trigger("click");
+  expect(updates).toEqual([true]);
+  expect(bound.get("button").attributes("aria-checked")).toBe("false");
+  held.value = true;
+  await nextTick();
+  expect(bound.get("button").attributes("aria-checked")).toBe("true");
+});
+
+it("keeps class and style on the root and gives every other attribute to the checkbox, so an aria-label names it (A4)", () => {
+  const wrapper = mount(J3Checkbox, { attrs: { class: "row-box", style: "margin: 2px", "aria-label": "Select row 1", "data-row": "1", id: "row-1" } });
+  expect(wrapper.classes()).toEqual(expect.arrayContaining(["j3-checkbox", "row-box"]));
+  expect(wrapper.attributes("style")).toBe("margin: 2px;");
+  expect(wrapper.attributes("aria-label")).toBeUndefined();
+  expect(wrapper.attributes("data-row")).toBeUndefined();
+  const button = wrapper.get("button");
+  expect(button.attributes()).toMatchObject({ "aria-label": "Select row 1", "data-row": "1", id: "row-1", role: "checkbox" });
+  expect(button.classes()).toEqual(["j3-checkbox-control"]);
+  const labelled = mount(J3Checkbox, { attrs: { "aria-labelledby": "name", "aria-describedby": "more" }, props: { error: "Pick one." } });
+  expect(labelled.get("button").attributes("aria-labelledby")).toBe("name");
+  expect(labelled.get("button").attributes("aria-describedby")).toBe(`${labelled.get(".j3-checkbox-error").attributes("id")} more`);
+});

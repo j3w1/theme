@@ -189,3 +189,104 @@ test("J3Switch name and state: role switch, aria-checked, aria-busy and J3Field 
   await expect(field).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("group", { name: "Locked" }).getByRole("switch", { name: "Strict dark-only check" })).toBeDisabled();
 });
+
+/** A CSS system colour resolved the way the browser computes a colour. */
+const system = (root, name) => root.evaluate((el, name) => {
+  const probe = el.appendChild(document.createElement("i"));
+  probe.style.color = name;
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}, name);
+
+/** The element's node in Chromium's own accessibility tree (CDP), by a CSS selector. */
+const axNode = async (page, selector) => {
+  const cdp = await page.context().newCDPSession(page);
+  const { root } = await cdp.send("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  const { nodes } = await cdp.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+  await cdp.detach();
+  const [node] = nodes;
+  const property = name => node.properties?.find(entry => entry.name === name)?.value.value;
+  return { role: node.role?.value, name: node.name?.value, ignored: node.ignored, live: property("live"), busy: Boolean(property("busy")) };
+};
+
+/** Every unignored node of Chromium's accessibility tree with the given role and name. */
+const axCount = async (page, role, name) => {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+  await cdp.detach();
+  return nodes.filter(node => !node.ignored && node.role?.value === role && node.name?.value === name).length;
+};
+
+/** The busy thumb's animations and its transform over several frames: a ring that stands still reads the same each time. */
+const stillness = thumb => thumb.evaluate(async el => {
+  const frame = () => new Promise(resolve => requestAnimationFrame(() => resolve(getComputedStyle(el).transform)));
+  const transforms = [];
+  for (let step = 0; step < 6; step += 1) transforms.push(await frame());
+  return { animations: el.getAnimations().length, name: getComputedStyle(el).animationName, transforms: [...new Set(transforms)] };
+});
+
+test("J3Switch busy under the system reduced-motion setting: the ring stands still, with the default provider and with none", verification({
+  component: "j3switch", category: "motion",
+  states: ["busy"], variants: ["reduced-motion", "no-provider"],
+  note: "Chromium with Playwright's emulated prefers-reduced-motion: reduce (review R1 and A6): the busy thumb inside the default J3Provider and one mounted with no provider have no animation (getAnimations) and the same transform over six frames. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const root = await fixture(page);
+  for (const thumb of [at(root, "busy").locator(".j3-switch-thumb"), page.locator("#bare-switches [data-id='bare-busy'] .j3-switch-thumb")]) {
+    expect(await stillness(thumb)).toEqual({ animations: 0, name: "none", transforms: ["none"] });
+  }
+});
+
+test("J3Switch under forced colours: on and off differ in the thumb's place and in system colours, busy and disabled stay visible", verification({
+  component: "j3switch", category: "appearance",
+  states: ["on", "off", "disabled", "busy"], variants: ["forced-colors"],
+  note: "Chromium with Playwright's emulated forced-colors: active (review R2): the thumb and the on track use system colours only, so the thumb never sinks into its track; on and off differ in the thumb's place and colours; a disabled switch draws in GrayText at full strength and a busy ring keeps a visible side. No manual Windows high-contrast pass.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const root = await fixture(page);
+  await root.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).filter(animation => animation.effect.getTiming().iterations !== Infinity).map(animation => animation.finished)));
+  const [canvas, canvasText, highlight, highlightText, grayText] = await Promise.all(["Canvas", "CanvasText", "Highlight", "HighlightText", "GrayText"].map(name => system(root, name)));
+  const off = await measure(at(root, "off"), PARTS);
+  const on = await measure(at(root, "on"), PARTS);
+  expect(on.thumb.x - off.thumb.x).toBe(14);
+  expect(off.track).toMatchObject({ background: canvas, border: `1px solid ${canvasText}` });
+  expect(off.thumb).toMatchObject({ background: canvasText });
+  expect(on.track).toMatchObject({ background: highlight, border: `1px solid ${highlight}` });
+  expect(on.thumb).toMatchObject({ background: highlightText });
+  expect(on.track.background).not.toBe(off.track.background);
+  expect(on.thumb.background).not.toBe(off.thumb.background);
+  for (const id of ["disabled", "journey-off"]) {
+    const disabled = await measure(at(root, id), PARTS);
+    expect(disabled.root.opacity).toBe("1");
+    expect(disabled.track.border).toBe(`1px solid ${grayText}`);
+    expect(disabled.thumb.background).not.toBe(disabled.track.background);
+  }
+  const disabledOn = await measure(at(root, "disabled"), PARTS);
+  expect(disabledOn.track.background).toBe(grayText);
+  expect(disabledOn.thumb.background).toBe(canvas);
+  const busy = await measure(at(root, "busy"), PARTS);
+  expect(busy.thumb.borders.slice(1)).toEqual(Array(3).fill(highlightText));
+  expect(busy.thumb.borders[1]).not.toBe(busy.track.background);
+});
+
+test("J3Switch loading announces a polite status named Saving beside the switch, which leaves when loading ends", verification({
+  component: "j3switch", category: "structure",
+  states: ["busy", "on"], variants: ["default"],
+  note: "Chromium's own accessibility tree through CDP (ruling R-b3): while loading, a status (live polite) named Saving sits beside the switch, outside its aria-busy subtree, as J3TextField's busy arc is a status named Checking; the switch keeps aria-busy and its own name. When loading ends the status leaves the tree. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await expect(root.locator("#states .j3-switch-status")).toHaveCount(1);
+  expect(await axNode(page, "#states .j3-switch-status")).toMatchObject({ role: "status", name: "Saving", ignored: false, live: "polite" });
+  expect(await axNode(page, "[data-id='busy']")).toMatchObject({ role: "switch", name: "Syncing", busy: true });
+  await expect(root.locator("[data-id='busy'] .j3-switch-status")).toHaveCount(0);
+  const saving = await axCount(page, "status", "Saving");
+  await page.evaluate(() => window.setSwitchLoading("busy", false));
+  await expect(root.locator("#states .j3-switch-status")).toHaveCount(0);
+  await expect(at(root, "busy")).not.toHaveAttribute("aria-busy", /./);
+  expect(await axCount(page, "status", "Saving")).toBe(saving - 1);
+  expect(await axNode(page, "[data-id='busy']")).toMatchObject({ role: "switch", name: "Syncing", busy: false });
+  await page.evaluate(() => window.setSwitchLoading("busy", true));
+  await expect(root.locator("#states .j3-switch-status")).toHaveCount(1);
+});

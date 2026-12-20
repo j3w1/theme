@@ -33,13 +33,14 @@ const fixture = async page => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/checkbox.ts").then(() => undefined));
   const root = page.locator("#checkboxes");
-  await expect(root.locator("[data-id='rest'] button")).toBeVisible();
+  await expect(at(root, "rest").locator("button")).toBeVisible();
   // The tick grows in and the invalid halo pulses once on mount; the resting values are read after both end.
   await root.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
   return root;
 };
 
-const at = (root, id) => root.locator(`[data-id='${id}']`);
+// The component's root by the data-id it was given: every attribute but class and style lands on the checkbox button.
+const at = (root, id) => root.locator(`.j3-checkbox:has(> [data-id='${id}'])`);
 const events = page => page.evaluate(() => [...window.checkboxEvents]);
 
 /** A colour token resolved the way the browser computes a colour. */
@@ -255,4 +256,80 @@ test("J3Checkbox name and state: role checkbox, aria-checked true, false or mixe
   await expect(bare).toBeFocused();
   await expect(at(root, "fieldset").locator("button")).toBeDisabled();
   await expect(page.getByRole("group", { name: "Locked" }).getByRole("checkbox", { name: "Deploy docs" })).toBeDisabled();
+});
+
+/** A CSS system colour resolved the way the browser computes a colour. */
+const system = (root, name) => root.evaluate((el, name) => {
+  const probe = el.appendChild(document.createElement("i"));
+  probe.style.color = name;
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}, name);
+
+/** The element's node in Chromium's own accessibility tree (CDP), by a CSS selector. */
+const axNode = async (page, selector) => {
+  const cdp = await page.context().newCDPSession(page);
+  const { root } = await cdp.send("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  const { nodes } = await cdp.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+  await cdp.detach();
+  const [node] = nodes;
+  return { role: node.role?.value, name: node.name?.value, ignored: node.ignored };
+};
+
+/** The invalid box's animations and its halo over several frames: a halo that stands still reads the same each time. */
+const stillness = box => box.evaluate(async el => {
+  const frame = () => new Promise(resolve => requestAnimationFrame(() => resolve(getComputedStyle(el).boxShadow)));
+  const shadows = [];
+  for (let step = 0; step < 6; step += 1) shadows.push(await frame());
+  return { animations: el.getAnimations().length, name: getComputedStyle(el).animationName, shadows: new Set(shadows).size };
+});
+
+test("J3Checkbox invalid under the system reduced-motion setting: the halo stands still, with the default provider and with none", verification({
+  component: "j3checkbox", category: "motion",
+  states: ["invalid"], variants: ["reduced-motion", "no-provider"],
+  note: "Chromium with Playwright's emulated prefers-reduced-motion: reduce (review R1 and A6): the invalid box inside the default J3Provider and one mounted with no provider carry no halo animation (animation-name none, getAnimations empty) and the same 2 px halo over six frames, read straight after mount. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/checkbox.ts").then(() => undefined));
+  const root = page.locator("#checkboxes");
+  for (const box of [at(root, "invalid").locator(".j3-checkbox-box"), at(page.locator("#bare-checkboxes"), "bare-invalid").locator(".j3-checkbox-box")]) {
+    expect(await stillness(box)).toEqual({ animations: 0, name: "none", shadows: 1 });
+    expect(rgba(await box.evaluate(el => getComputedStyle(el).boxShadow))).toBe(V138.halo);
+  }
+});
+
+test("J3Checkbox under forced colours: the box frame, the tick and the mixed bar stay visible, disabled too", verification({
+  component: "j3checkbox", category: "appearance",
+  states: ["rest", "checked", "mixed", "disabled-off", "disabled-on"], variants: ["forced-colors"],
+  note: "Chromium with Playwright's emulated forced-colors: active (review R2): the box frame differs from the box fill, and the tick and the mixed bar differ from it, so on, off and mixed stay apart; disabled boxes keep a visible frame. No manual Windows high-contrast pass.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const root = await fixture(page);
+  const canvas = await system(root, "Canvas");
+  for (const id of ["rest", "on", "mixed", "disabled-off", "disabled-on"]) {
+    const m = await measure(at(root, id), PARTS);
+    expect(m.box.borders.every(border => border !== m.box.background && border !== canvas), id).toBe(true);
+    if (id !== "rest" && id !== "disabled-off") {
+      const stroke = await at(root, id).locator("path").evaluate(path => getComputedStyle(path).stroke);
+      expect(stroke, id).not.toBe(m.box.background);
+    }
+  }
+  expect((await measure(at(root, "rest"), PARTS)).mark).toBeNull();
+});
+
+test("J3Checkbox with no label is named by an aria-label or aria-labelledby attribute on the checkbox itself", verification({
+  component: "j3checkbox", category: "structure",
+  states: ["rest"], variants: ["aria-label", "aria-labelledby"],
+  note: "Chromium's own accessibility tree through CDP (review A4): the attributes reach the checkbox button, not the wrapping div, so the checkbox is named; class and style stay on the root. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  expect(await axNode(page, "#named [aria-label='Select row 1']")).toMatchObject({ role: "checkbox", name: "Select row 1", ignored: false });
+  expect(await axNode(page, "#named [aria-labelledby='row-2-name']")).toMatchObject({ role: "checkbox", name: "Select row 2", ignored: false });
+  await expect(root.locator("#named .j3-checkbox[aria-label], #named .j3-checkbox[aria-labelledby], #named .j3-checkbox[data-id]")).toHaveCount(0);
+  await expect(root.getByRole("checkbox", { name: "Select row 1" })).toHaveAttribute("data-id", "aria-label");
+  await expect(at(root, "aria-label")).toHaveClass(/\brow-box\b/);
+  await expect(at(root, "aria-label")).toHaveAttribute("style", "margin: 2px;");
 });

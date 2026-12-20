@@ -805,8 +805,9 @@
   .j3-checkbox > .j3-checkbox-error { display: block; margin: 0; color: var(--color-v5-danger); }
   @keyframes j3-checkbox-mark { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
   @keyframes j3-checkbox-halo { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-v5-accent) 40%, transparent); } }
+  /* The same selectors as the rules they cancel, so they win on specificity as well as order. */
   @media (prefers-reduced-motion: reduce) {
-    .j3-checkbox .j3-checkbox-box,
+    .j3-checkbox [aria-invalid="true"] > .j3-checkbox-box,
     .j3-checkbox .j3-checkbox-box > svg { animation: none; }
   }
   [data-j3-motion="reduce"] .j3-checkbox .j3-checkbox-box,
@@ -886,9 +887,41 @@
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
   }
+  /* While loading, the polite status named Saving beside the switch: announced, never drawn or laid out. */
+  .j3-switch-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
   @keyframes j3-switch-turn { to { transform: rotate(1turn); } }
+  /* The same selector as the busy rule it cancels, so it wins on specificity as well as order. */
   @media (prefers-reduced-motion: reduce) {
-    .j3-switch .j3-switch-thumb { animation: none; }
+    .j3-switch[aria-busy="true"] .j3-switch-thumb { animation: none; }
+  }
+  /* Forced colours would turn the thumb and the on track into the canvas, so on and off would look the same. The track
+     and the thumb draw in system colours instead: off is a CanvasText thumb at the start of a Canvas track in a
+     CanvasText frame, on a HighlightText thumb at the end of a Highlight track. Disabled draws in GrayText at full
+     strength; busy rings the thumb in its own colour with a gap in the track's. */
+  @media (forced-colors: active) {
+    .j3-switch .j3-switch-track,
+    .j3-switch .j3-switch-thumb { forced-color-adjust: none; }
+    .j3-switch .j3-switch-track { border-color: CanvasText; background: Canvas; }
+    .j3-switch .j3-switch-thumb { background: CanvasText; }
+    .j3-switch[aria-checked="true"] .j3-switch-track { border-color: Highlight; background: Highlight; }
+    .j3-switch[aria-checked="true"] .j3-switch-thumb { background: HighlightText; }
+    .j3-switch[aria-busy="true"] .j3-switch-thumb { border-color: CanvasText; border-top-color: Canvas; background: transparent; }
+    .j3-switch[aria-busy="true"][aria-checked="true"] .j3-switch-thumb { border-color: HighlightText; border-top-color: Highlight; }
+    .j3-switch:disabled { opacity: 1; color: GrayText; }
+    .j3-switch:disabled .j3-switch-track { border-color: GrayText; }
+    .j3-switch:disabled .j3-switch-thumb { background: GrayText; }
+    .j3-switch:disabled[aria-checked="true"] .j3-switch-track { background: GrayText; }
+    .j3-switch:disabled[aria-checked="true"] .j3-switch-thumb { background: Canvas; }
   }
   [data-j3-motion="reduce"] .j3-switch .j3-switch-thumb { animation: none; }
 }

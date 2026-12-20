@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed, useAttrs, useId, useModel } from "vue";
 import { useSelectable } from "../config";
 import { checkboxDefaults, type J3CheckboxEvents, type J3CheckboxProps, type J3CheckboxSlots } from "../metadata/choice";
 import { useField, useFieldsetDisabled } from "../primitives/field";
 
 export type { J3CheckboxProps } from "../metadata/choice";
 
+// Class and style stay on the root; every other attribute goes to the checkbox button, so an aria-label or
+// aria-labelledby names the checkbox itself.
+defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<J3CheckboxProps>(), checkboxDefaults);
-const emit = defineEmits<J3CheckboxEvents>();
+defineEmits<J3CheckboxEvents>();
 defineSlots<J3CheckboxSlots>();
+const attrs = useAttrs();
 const selectable = useSelectable("chrome", () => props.selectable);
 // useId is the same on the server and the client, so the error and label ids hydrate unchanged.
 const own = useId();
@@ -21,26 +25,42 @@ const disabled = computed(() => props.disabled || fieldsetDisabled.value || Bool
 const invalid = computed(() => Boolean(props.error) || Boolean(field?.value.invalid));
 const describedBy = computed(() => (props.error ? ids.error : field?.value.describedBy));
 const required = computed(() => props.required || Boolean(field?.value.required));
-const on = computed(() => props.indeterminate || props.modelValue);
+// v-model as defineModel does it: a bound value follows the parent, an unbound box keeps its own.
+const model = useModel(props, "modelValue");
+const on = computed(() => props.indeterminate || model.value);
+
+/** The attributes the button takes: all but class and style, with id, aria-labelledby and aria-describedby merged below. */
+function buttonAttrs(): Record<string, unknown> {
+  const { class: _class, style: _style, id: _id, "aria-labelledby": _labelledBy, "aria-describedby": _describedBy, ...rest } = attrs;
+  void _class; void _style; void _id; void _labelledBy; void _describedBy;
+  return rest;
+}
 
 function toggle(): void {
-  if (!props.readonly && !disabled.value) emit("update:modelValue", !props.modelValue);
+  if (!props.readonly && !disabled.value) model.value = !model.value;
 }
 </script>
 
 <template>
-  <div class="j3-checkbox" data-j3-cmp="J3Checkbox" :data-j3-selectable="String(selectable)">
+  <div
+    class="j3-checkbox"
+    :class="attrs.class"
+    :style="attrs.style as string | undefined"
+    data-j3-cmp="J3Checkbox"
+    :data-j3-selectable="String(selectable)"
+  >
     <button
-      :id="field?.id"
+      v-bind="buttonAttrs()"
+      :id="field?.id ?? (attrs.id as string | undefined)"
       type="button"
       class="j3-checkbox-control"
       role="checkbox"
-      :aria-checked="indeterminate ? 'mixed' : modelValue"
+      :aria-checked="indeterminate ? 'mixed' : model"
       :aria-invalid="invalid ? 'true' : undefined"
-      :aria-describedby="describedBy"
+      :aria-describedby="[describedBy, attrs['aria-describedby']].filter(Boolean).join(' ') || undefined"
       :aria-required="required ? 'true' : undefined"
       :aria-readonly="readonly ? 'true' : undefined"
-      :aria-labelledby="field && ($slots.default || label) ? `${field.labelId} ${ids.label}` : undefined"
+      :aria-labelledby="field && ($slots.default || label) ? `${field.labelId} ${ids.label}` : (attrs['aria-labelledby'] as string | undefined)"
       :disabled="disabled"
       @click="toggle"
     >

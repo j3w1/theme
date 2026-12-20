@@ -5,7 +5,7 @@ import type { ComponentMetadata } from "./component";
 // Inside a J3Field each takes the field's control wiring (primitives/field.ts useField).
 
 export interface J3CheckboxProps {
-  /** Checked (v-model). */
+  /** Checked (v-model). Bound, the parent's value decides; unbound, the box keeps its own state. */
   modelValue?: boolean;
   /** Draws the partial mark and announces mixed, whatever modelValue is; a press still emits !modelValue. */
   indeterminate?: boolean;
@@ -58,13 +58,13 @@ export const checkboxMetadata = {
 } satisfies ComponentMetadata<J3CheckboxProps, J3CheckboxSlots, J3CheckboxEvents>;
 
 export interface J3SwitchProps {
-  /** On (v-model). */
+  /** On (v-model). Bound, the parent's value decides; unbound, the switch keeps its own state. */
   modelValue?: boolean;
   /** The text beside the switch; the switch alone shows its state, with no On or Off word. */
   label?: string;
   /** Keeps the switch visible, out of the tab order and unchangeable, faded to 38 %. */
   disabled?: boolean;
-  /** Turns the thumb into a turning ring and ignores presses until the change is saved; sets aria-busy. */
+  /** Turns the thumb into a turning ring and ignores presses until the change is saved; sets aria-busy and announces a polite status named Saving. */
   loading?: boolean;
   selectable?: J3Selectable;
 }

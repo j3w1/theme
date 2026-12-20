@@ -14,15 +14,16 @@ afterEach(() => {
 
 it("renders a switch button with the track, the thumb and the label, and no On or Off word", async () => {
   const wrapper = mount(J3Switch, { props: { label: "Auto-save" } });
-  expect(wrapper.element.tagName).toBe("BUTTON");
-  expect(wrapper.classes()).toContain("j3-switch");
-  expect(wrapper.attributes()).toMatchObject({ type: "button", role: "switch", "aria-checked": "false" });
-  expect(wrapper.attributes("aria-busy")).toBeUndefined();
+  const button = wrapper.get("button");
+  expect(button.element.tagName).toBe("BUTTON");
+  expect(button.classes()).toContain("j3-switch");
+  expect(button.attributes()).toMatchObject({ type: "button", role: "switch", "aria-checked": "false" });
+  expect(button.attributes("aria-busy")).toBeUndefined();
   expect(wrapper.get(".j3-switch-track").attributes("aria-hidden")).toBe("true");
   expect(wrapper.find(".j3-switch-track > .j3-switch-thumb").exists()).toBe(true);
   expect(wrapper.text()).toBe("Auto-save");
   await wrapper.setProps({ modelValue: true });
-  expect(wrapper.attributes("aria-checked")).toBe("true");
+  expect(button.attributes("aria-checked")).toBe("true");
   expect(wrapper.text()).toBe("Auto-save");
   expect(mount(J3Switch).find(".j3-switch-label").exists()).toBe(false);
 });
@@ -39,16 +40,16 @@ it("emits update:modelValue with the opposite value on a press, and works with v
 
 it("ignores presses while busy or disabled, and marks them", async () => {
   const busy = mount(J3Switch, { props: { label: "Syncing", loading: true, modelValue: true } });
-  expect(busy.attributes("aria-busy")).toBe("true");
-  expect(busy.attributes("disabled")).toBeUndefined();
-  await busy.trigger("click");
+  expect(busy.get("button").attributes("aria-busy")).toBe("true");
+  expect(busy.get("button").attributes("disabled")).toBeUndefined();
+  await busy.get("button").trigger("click");
   expect(busy.emitted("update:modelValue")).toBeUndefined();
   await busy.setProps({ loading: false });
-  await busy.trigger("click");
+  await busy.get("button").trigger("click");
   expect(busy.emitted("update:modelValue")).toEqual([[false]]);
   const disabled = mount(J3Switch, { props: { label: "Locked", disabled: true } });
-  expect(disabled.attributes("disabled")).toBeDefined();
-  await disabled.trigger("click");
+  expect(disabled.get("button").attributes("disabled")).toBeDefined();
+  await disabled.get("button").trigger("click");
   expect(disabled.emitted("update:modelValue")).toBeUndefined();
 });
 
@@ -75,7 +76,7 @@ it("takes the J3Field's id, description, invalid, required and disabled state, a
 });
 
 it("is chrome for selection unless the provider or the prop says otherwise", () => {
-  expect(mount(J3Switch).attributes("data-j3-selectable")).toBe("false");
+  expect(mount(J3Switch).get("button").attributes("data-j3-selectable")).toBe("false");
   const wrapper = mount(() => h(J3Provider, { selectable: true }, () => [h(J3Switch), h(J3Switch, { selectable: "all" })]));
   expect(wrapper.findAll(".j3-switch").map(toggle => toggle.attributes("data-j3-selectable"))).toEqual(["true", "all"]);
 });
@@ -118,4 +119,36 @@ it("writes every J3Switch text size and line height in rem (D-056, A16)", () => 
   for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
   // v1.38's 11.5 px label on an 18 px line.
   expect(css.match(/\n  \.j3-switch \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.125");
+});
+
+it("keeps its own state when unbound and follows the parent when bound, as defineModel does (A3)", async () => {
+  const alone = mount(J3Switch, { props: { label: "Auto-save" } });
+  await alone.get("button").trigger("click");
+  expect(alone.get("button").attributes("aria-checked")).toBe("true");
+  await alone.get("button").trigger("click");
+  expect(alone.get("button").attributes("aria-checked")).toBe("false");
+  expect(alone.emitted("update:modelValue")).toEqual([[true], [false]]);
+  const held = ref(false);
+  const updates: boolean[] = [];
+  const bound = mount(() => h(J3Switch, { label: "Held", modelValue: held.value, "onUpdate:modelValue": (value: boolean) => updates.push(value) }));
+  await bound.get("button").trigger("click");
+  expect(updates).toEqual([true]);
+  expect(bound.get("button").attributes("aria-checked")).toBe("false");
+  held.value = true;
+  await nextTick();
+  expect(bound.get("button").attributes("aria-checked")).toBe("true");
+});
+
+it("announces loading through a polite status named Saving beside the switch, outside its busy subtree (R-b3)", async () => {
+  const wrapper = mount(J3Switch, { props: { label: "Syncing", loading: true, modelValue: true }, attrs: { class: "extra", "data-row": "1" } });
+  const button = wrapper.get("button");
+  expect(button.attributes()).toMatchObject({ "aria-busy": "true", "data-row": "1" });
+  expect(button.classes()).toEqual(expect.arrayContaining(["j3-switch", "extra"]));
+  const status = wrapper.get(".j3-switch-status");
+  expect(status.attributes()).toMatchObject({ role: "status", "aria-label": "Saving" });
+  expect(status.attributes("data-row")).toBeUndefined();
+  expect(button.find(".j3-switch-status").exists()).toBe(false);
+  await wrapper.setProps({ loading: false });
+  expect(wrapper.find(".j3-switch-status").exists()).toBe(false);
+  expect(button.attributes("aria-busy")).toBeUndefined();
 });
