@@ -359,7 +359,7 @@ it("remeasures fit when a slotted child changes width via an attribute mutation 
   wrapper.unmount();
 });
 
-it("re-attaches ResizeObserver and MutationObserver when bottomTabs toggles with #tabs present", async () => {
+it("keeps the same row and live ResizeObserver / MutationObserver when bottomTabs toggles with #tabs present", async () => {
   const makeRect = (left: number, right: number, h = 24): DOMRect =>
     ({ left, right, top: 0, bottom: h, width: right - left, height: h, x: left, y: 0, toJSON() {} }) as DOMRect;
 
@@ -480,46 +480,46 @@ it("re-attaches ResizeObserver and MutationObserver when bottomTabs toggles with
   await nextTick();
   expect(row1.getAttribute("data-fit")).toBe("full");
 
-  // Toggle bottomTabs false -> true with #tabs present: replaces .j3-app-bar-row inside .j3-app-bar-chrome
+  // Toggle bottomTabs false -> true with #tabs present: keeps the same .j3-app-bar-row and observers mounted
+  const action1 = wrapper.find(".dynamic-action").element as HTMLElement;
   bottomTabs.value = true;
   await nextTick();
   const row2 = wrapper.find(".j3-app-bar-row").element;
-  expect(row2).not.toBe(row1);
-  expect(disconnectedResize.has(row1)).toBe(true);
-  expect(observedResize.has(row1)).toBe(false);
-  expect(observedResize.has(row2)).toBe(true);
-  expect(disconnectedMutations.has(row1)).toBe(true);
-  expect(observedMutations.has(row1)).toBe(false);
-  expect(observedMutations.has(row2)).toBe(true);
+  expect(row2).toBe(row1);
+  expect(disconnectedResize.has(row1)).toBe(false);
+  expect(observedResize.has(row1)).toBe(true);
+  expect(disconnectedMutations.has(row1)).toBe(false);
+  expect(observedMutations.has(row1)).toBe(true);
   expect(row2.getAttribute("data-fit")).toBe("full");
 
-  // Narrow 640 -> 240 after toggle: new row must reach compact
+  // Narrow 640 -> 240 after toggle: same row must reach compact
   rowWidth = 240;
   triggerResize(row2);
   await nextTick();
   expect(row2.getAttribute("data-fit")).toBe("compact");
 
-  // Widen back to 640 and verify MutationObserver re-attached to row2
+  // Widen back to 640 and verify MutationObserver stays active on the same row
   rowWidth = 640;
   triggerResize(row2);
   await nextTick();
   expect(row2.getAttribute("data-fit")).toBe("full");
   const action2 = wrapper.find(".dynamic-action").element as HTMLElement;
+  expect(action2).toBe(action1);
   action2.style.width = "500px";
   await nextTick();
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(row2.getAttribute("data-fit")).toBe("compact");
 
-  // Reset action width and toggle bottomTabs true -> false: re-attaches again
+  // Reset action width and toggle bottomTabs true -> false: same row and observers stay mounted
   action2.style.width = "40px";
   bottomTabs.value = false;
   await nextTick();
   const row3 = wrapper.find(".j3-app-bar-row").element;
-  expect(row3).not.toBe(row2);
-  expect(observedResize.has(row2)).toBe(false);
-  expect(observedResize.has(row3)).toBe(true);
-  expect(observedMutations.has(row2)).toBe(false);
-  expect(observedMutations.has(row3)).toBe(true);
+  expect(row3).toBe(row1);
+  expect(disconnectedResize.has(row1)).toBe(false);
+  expect(observedResize.has(row1)).toBe(true);
+  expect(disconnectedMutations.has(row1)).toBe(false);
+  expect(observedMutations.has(row1)).toBe(true);
   rowWidth = 240;
   triggerResize(row3);
   await nextTick();
@@ -528,6 +528,72 @@ it("re-attaches ResizeObserver and MutationObserver when bottomTabs toggles with
   wrapper.unmount();
   expect(observedResize.size).toBe(0);
   expect(observedMutations.size).toBe(0);
+});
+
+it("keeps top row, focused uncontrolled #actions input (element, focus, unsaved value), #route, and #tabs mounted across bottomTabs toggles", async () => {
+  const bottomTabs = ref(false);
+  const Host = defineComponent({
+    setup() {
+      return () =>
+        h(J3Provider, null, () =>
+          h(
+            J3AppBar,
+            { brand: "app", bottomTabs: bottomTabs.value },
+            {
+              actions: () => h("input", { type: "text", class: "unsaved-action-input", "aria-label": "Filter" }),
+              tabs: () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs"], modelValue: "Work" }),
+              route: () => h(J3RouteProgress, { inline: true, progress: 58, label: "Route" }),
+            },
+          ),
+        );
+    },
+  });
+
+  const wrapper = mount(Host, { attachTo: document.body });
+  try {
+    const rowBefore = wrapper.find(".j3-app-bar-row").element;
+    const inputBefore = wrapper.find("input.unsaved-action-input").element as HTMLInputElement;
+    const tablistBefore = wrapper.find('[role="tablist"]').element;
+    const routeBefore = wrapper.find(".j3-app-bar-route").element;
+
+    inputBefore.focus();
+    inputBefore.value = "unsaved draft";
+    expect(document.activeElement).toBe(inputBefore);
+    expect(wrapper.find("nav.j3-bottom-tabs").exists()).toBe(false);
+
+    // Toggle false -> true: top row, input (element, focus, value), #route, and #tabs stay mounted
+    bottomTabs.value = true;
+    await nextTick();
+    expect(wrapper.find(".j3-app-bar-row").element).toBe(rowBefore);
+    const inputAfterTrue = wrapper.find("input.unsaved-action-input").element as HTMLInputElement;
+    expect(inputAfterTrue).toBe(inputBefore);
+    expect(document.activeElement).toBe(inputBefore);
+    expect(inputAfterTrue.value).toBe("unsaved draft");
+    expect(wrapper.find('[role="tablist"]').element).toBe(tablistBefore);
+    expect(wrapper.find(".j3-app-bar-route").element).toBe(routeBefore);
+    const nav = wrapper.find("nav.j3-bottom-tabs");
+    expect(nav.exists()).toBe(true);
+    expect(nav.attributes("aria-label")).toBe("Main destinations");
+    expect(nav.attributes("role")).toBeUndefined();
+
+    // Toggle true -> false: top row, input (element, focus, value), #route, and #tabs still stay mounted
+    bottomTabs.value = false;
+    await nextTick();
+    expect(wrapper.find(".j3-app-bar-row").element).toBe(rowBefore);
+    const inputAfterFalse = wrapper.find("input.unsaved-action-input").element as HTMLInputElement;
+    expect(inputAfterFalse).toBe(inputBefore);
+    expect(document.activeElement).toBe(inputBefore);
+    expect(inputAfterFalse.value).toBe("unsaved draft");
+    expect(wrapper.find('[role="tablist"]').element).toBe(tablistBefore);
+    expect(wrapper.find(".j3-app-bar-route").element).toBe(routeBefore);
+    expect(wrapper.find("nav.j3-bottom-tabs").exists()).toBe(false);
+    const inertTabs = wrapper.find("nav.j3-app-bar-tabs");
+    expect(inertTabs.exists()).toBe(true);
+    expect(inertTabs.attributes("role")).toBe("none");
+    expect(inertTabs.attributes("aria-label")).toBeUndefined();
+  } finally {
+    wrapper.unmount();
+  }
 });
 
 it("keeps data-fit=full and wraps on coarse pointers when overflowing", () => {
@@ -864,6 +930,82 @@ it("fails A84.1 parity self-check when package version loses prerelease and buil
     { id: "a84-1-idle-stamp-pixels", state: "idle", count: 80 },
     { id: "a84-1-focus-stamp-pixels", state: "focus", count: 80 },
   ]);
+});
+
+it("ties A84.1 stamp pixels in route-navigating and s0.8 combined captures to removalTrigger 319 in the machine record", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const repoRoot = path.resolve(here, "../../..");
+  const parityUrl = pathToFileURL(path.resolve(here, "parity/j3appbar.mjs")).href;
+  const parityLibUrl = pathToFileURL(path.resolve(repoRoot, "scripts/tooling/parity-lib.mjs")).href;
+  const allowancesLibUrl = pathToFileURL(path.resolve(repoRoot, "scripts/tooling/parity-allowances-lib.mjs")).href;
+
+  const probe = `
+const parityMod = await import(${JSON.stringify(parityUrl)});
+const { snapshotPlainData, validateComponent } = await import(${JSON.stringify(parityLibUrl)});
+const { normalizeEntry } = await import(${JSON.stringify(allowancesLibUrl)});
+const spec = snapshotPlainData(parityMod.default, "j3appbar");
+validateComponent(spec, "j3appbar", { strictAllowances: true });
+const normalized = spec.allow.map((entry) => normalizeEntry(spec, entry, "packages/ui/tests/parity/j3appbar.mjs"));
+const permanent = normalized.filter((e) => e.removalTrigger === "permanent");
+const named319 = normalized.filter((e) => e.kind === "named" && e.removalTrigger === 319);
+const pixels319 = normalized.filter((e) => e.kind === "pixels" && e.removalTrigger === 319);
+process.stdout.write(JSON.stringify({
+  permanent: permanent.map((e) => ({ entryId: e.entryId, kind: e.kind, scope: e.scope, count: e.count })),
+  named319: named319.map((e) => ({ entryId: e.entryId, rulings: e.rulings, scope: e.scope, count: e.count, cause: e.cause })),
+  pixels319: pixels319.map((e) => ({ entryId: e.entryId, rulings: e.rulings, scope: e.scope, count: e.count })),
+}));
+`;
+
+  const raw = execFileSync(process.execPath, ["--input-type=module", "-e", probe], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  const result = JSON.parse(raw) as {
+    permanent: Array<{
+      entryId: string;
+      kind: string;
+      scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
+      count: number;
+    }>;
+    named319: Array<{
+      entryId: string;
+      rulings: string[];
+      scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
+      count: number;
+      cause: string | null;
+    }>;
+    pixels319: Array<{
+      entryId: string;
+      rulings: string[];
+      scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
+      count: number;
+    }>;
+  };
+
+  expect(result.named319.map((e) => ({ entryId: e.entryId, states: e.scope.states, scales: e.scope.scales, count: e.count }))).toEqual([
+    { entryId: "a84-1-route-navigating-stamp-pixels", states: ["route-navigating"], scales: [1, 1.15, 1.3, 2], count: 80 },
+    { entryId: "a84-1-route-navigating-s0-8-stamp-pixels", states: ["route-navigating"], scales: [0.8], count: 20 },
+    { entryId: "a84-1-idle-s0-8-stamp-pixels", states: ["idle"], scales: [0.8], count: 20 },
+    { entryId: "a84-1-focus-s0-8-stamp-pixels", states: ["focus"], scales: [0.8], count: 20 },
+  ]);
+  for (const entry of result.named319) {
+    expect(entry.rulings).toContain("A84.1");
+    expect(entry.cause).toContain("#319");
+  }
+  // Every permanent pixel entry scope is matched 1-to-1 by a #319 named entry
+  for (const perm of result.permanent) {
+    const match = result.named319.find(
+      (n) =>
+        JSON.stringify(n.scope) === JSON.stringify(perm.scope) &&
+        n.count === perm.count,
+    );
+    expect(match).toBeDefined();
+  }
+  // Total #319 crop-stamp coverage across idle (100), route-navigating (100), and focus (100) = 300 captures
+  const total319CropCount =
+    result.pixels319.reduce((sum, e) => sum + e.count, 0) +
+    result.named319.reduce((sum, e) => sum + e.count, 0);
+  expect(total319CropCount).toBe(300);
 });
 
 it("returns durable crop pins and paired images for both A84.2 and A86.1 permanent entries without double-counting captures", () => {

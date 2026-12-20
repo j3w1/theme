@@ -40,8 +40,8 @@ defineSlots<J3AppBarSlots>();
 
 const selectable = useSelectable("chrome", () => props.selectable);
 
-// Wraps the top-bar chrome only when bottomTabs splits #tabs into a sticky phone nav, so coarse pointers
-// keep a positioned top-bar box for #route even when <header> uses display: contents.
+// Wraps the top-bar chrome whenever #tabs is present so toggling bottomTabs never replaces the top row,
+// slotted controls, or #route, while coarse pointers keep a positioned top-bar box when <header> uses display: contents.
 const TopChrome: FunctionalComponent<{ wrap: boolean }> = (p, { slots }) =>
   p.wrap ? h("div", { class: "j3-app-bar-chrome" }, slots.default?.()) : slots.default?.();
 TopChrome.props = ["wrap"];
@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="j3-app-bar" data-j3-cmp="J3AppBar" :data-j3-selectable="String(selectable)">
-    <TopChrome :wrap="Boolean(bottomTabs && $slots.tabs)">
+    <TopChrome :wrap="Boolean($slots.tabs)">
       <div ref="bar" class="j3-app-bar-row" v-bind="rowAttrs">
         <slot v-if="$slots.brand" name="brand" />
         <strong v-else-if="brand" class="j3-app-bar-brand">{{ brand }}</strong>
@@ -275,12 +275,15 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div v-if="$slots.place" class="j3-app-bar-place"><slot name="place" /></div>
-      <div v-if="bottomTabs && $slots.tabs && $slots.route" class="j3-app-bar-route"><slot name="route" /></div>
+      <div v-if="$slots.route" class="j3-app-bar-route"><slot name="route" /></div>
     </TopChrome>
-    <nav v-if="bottomTabs && $slots.tabs" class="j3-bottom-tabs" aria-label="Main destinations">
+    <nav
+      v-if="$slots.tabs"
+      :class="bottomTabs ? 'j3-bottom-tabs' : 'j3-app-bar-tabs'"
+      :role="bottomTabs ? undefined : 'none'"
+      :aria-label="bottomTabs ? 'Main destinations' : undefined"
+    >
       <slot name="tabs" />
     </nav>
-    <slot v-else name="tabs" />
-    <div v-if="!(bottomTabs && $slots.tabs) && $slots.route" class="j3-app-bar-route"><slot name="route" /></div>
   </header>
 </template>

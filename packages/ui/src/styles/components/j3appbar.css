@@ -41,6 +41,10 @@
     display: contents;
   }
 
+  .j3-app-bar > .j3-app-bar-tabs {
+    display: contents;
+  }
+
   .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row,
   .j3-app-bar > .j3-app-bar-row {
     position: relative;
