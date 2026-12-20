@@ -22,6 +22,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3button brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3button.md)
 - [j3field brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3field.md)
 - [j3fieldset brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fieldset.md)
+- [j3checkbox brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3checkbox.md)
+- [j3switch brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3switch.md)
 - [j3textfield brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3textfield.md)
 - [j3textarea brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3textarea.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
@@ -31,5 +33,12 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3popover brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3popover.md)
 - [j3text brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3text.md)
 - [j3relativetime brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3relativetime.md)
+- [j3badge brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3badge.md)
+- [j3chip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chip.md)
+- [j3avatar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3avatar.md)
+- [j3skeleton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3skeleton.md)
+- [j3loadingindicator brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3loadingindicator.md)
+- [j3progress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3progress.md)
+- [j3routeprogress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3routeprogress.md)
 
 Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).

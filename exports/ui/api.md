@@ -185,6 +185,45 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `default` | — |
 
+## J3Checkbox
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `indeterminate` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+
+## J3Switch
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+
 ## J3TextField
 
 Import from `@j3w1/ui`.
@@ -343,6 +382,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — |
 | `open` | `boolean` | No | — |
 | `disabled` | `boolean` | No | `false` |
+| `count` | `string \| number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -378,4 +418,119 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
 | `time` | `string \| number \| Date` | Yes | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Badge
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string \| number` | No | — |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "action" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
+| `variant` | `"default" \| "count"` | No | — |
+| `removable` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `pressed` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `remove` | — |
+
+## J3Chip
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string \| number` | No | — |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "violet" \| "bright" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
+| `variant` | `"code" \| "version" \| "unit"` | No | — |
+| `removable` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `pressed` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `remove` | — |
+
+## J3Avatar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `name` | `string` | No | — |
+| `src` | `string` | No | — |
+| `size` | `number` | No | `28` |
+| `presence` | `"online" \| "away" \| "busy" \| "offline"` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Skeleton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `number` | No | `3` |
+| `avatar` | `boolean` | No | `false` |
+| `label` | `string` | No | `"Loading"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3LoadingIndicator
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Loading"` |
+| `size` | `"sm" \| "md" \| "lg"` | No | `"md"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Progress
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `value` | `number` | No | — |
+| `max` | `number` | No | `100` |
+| `unit` | `string` | No | `"%"` |
+| `items` | `readonly J3ProgressItem[]` | No | — |
+| `caption` | `string` | No | — |
+| `loadingText` | `string` | No | `"Loading"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ProgressItem; index: number }` |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | `item: J3ProgressItem` |
+
+## J3RouteProgress
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `loading` | `boolean` | No | `false` |
+| `state` | `"idle" \| "loading" \| "finish" \| "error"` | No | — |
+| `label` | `string` | No | `"Page loading"` |
+| `inline` | `boolean` | No | `false` |
+| `progress` | `number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |

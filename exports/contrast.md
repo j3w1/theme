@@ -98,6 +98,10 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 chosen item label: heading on on-press (D-062) | — | text | `color.v5.heading` #f4eeee | `color.v5.on-press` #3a1110 | 14.44 | 4.5 | pass |
 | v5 chosen item label: bright on on-press (D-062) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.on-press` #3a1110 | 8.66 | 4.5 | pass |
 | v5 chosen item label: text on on-press (D-062) | — | text | `color.v5.text` #e99499 | `color.v5.on-press` #3a1110 | 7.23 | 4.5 | pass |
+| v5 diff removed line: diff-remove-text on diff-remove (D-066) | — | text | `color.v5.diff-remove-text` #ff9d99 | `color.v5.diff-remove` #3a1110 | 8.31 | 4.5 | pass |
+| v5 diff added word mark: heading on diff-word-add (D-067) | — | text | `color.v5.heading` #f4eeee | `color.v5.diff-word-add` #1f5a32 | 7.13 | 4.5 | pass |
+| v5 diff removed word mark: heading on diff-word-remove (D-068) | — | text | `color.v5.heading` #f4eeee | `color.v5.diff-word-remove` #7a1f1c | 8.97 | 4.5 | pass |
+| v5 terminal output text: terminal-text on canvas (D-069) | — | text | `color.v5.terminal-text` #f6c1c3 | `color.v5.canvas` #000000 | 13.34 | 4.5 | pass |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 popover text: text on the canvas surface (J3Popover, overlay look) | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 4.5 | pass |
@@ -754,12 +758,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | metadata column on the hover fill | hover | text | `color.text.muted` #d4868b | `color.interaction.hover.bg` #1c1010 | 6.70 | 4.5 | pass |
 | disabled option text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
 | row divider (decorative) | — | ui | `color.border.divider` #482b2b | `color.surface.default` #0d0707 | 1.58 | 1 | pass |
-| loading-indicator default text | default | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
-| loading-indicator reduced-motion text | reduced-motion | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
-| glyph on the canvas | — | text | `color.text.muted` #d4868b | `color.surface.canvas` #000000 | 7.58 | 4.5 | pass |
-| block label on the panel surface | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| block glyph on the panel surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| block edge (decorative) | — | ui | `color.border.divider` #482b2b | `color.surface.canvas` #000000 | 1.66 | 1 | pass |
 | menu default text | default | text | `color.text.default` #e99499 | `color.surface.raised` #140b0b | 8.46 | 4.5 | pass |
 | menu default border | default | ui | `color.border.overlay` #c81a1a | `color.surface.raised` #140b0b | 3.34 | 3 | pass |
 | menu hover text | hover | text | `color.text.link-hover` #f4eeee | `color.interaction.hover.bg-strong` #1c1010 | 16.19 | 4.5 | pass |
@@ -957,22 +955,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | skip-link focus-visible border | focus-visible | ui | `color.border.overlay` #c81a1a | `color.surface.raised` #140b0b | 3.34 | 3 | pass |
 | skip-link focus-visible outline | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.surface.raised` #140b0b | 4.59 | 3 | pass |
 | ring on the raised surface | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.surface.raised` #140b0b | 4.59 | 3 | pass |
-| switch default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
-| switch hover border | hover | ui | `color.border.control` #c81a1a | `color.interaction.hover.bg` #1c1010 | 3.20 | 3 | pass |
-| switch focus-visible border | focus-visible | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
-| switch focus-visible outline | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.surface.input` #000000 | 4.97 | 3 | pass |
-| switch checked text | checked | text | `color.action.primary.text` #ffa2a7 | `color.action.primary.bg` #7d1310 | 5.57 | 4.5 | pass |
-| switch checked+focus-visible text | checked+focus-visible | text | `color.action.primary.text` #ffa2a7 | `color.action.primary.bg` #7d1310 | 5.57 | 4.5 | pass |
-| switch checked+focus-visible outline | checked+focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.action.primary.bg` #7d1310 | 5.57 | 3 | pass |
-| thumb on the off track | — | ui | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 3 | pass |
-| thumb on the hovered off track | hover | ui | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 3 | pass |
-| thumb on the hovered on track | hover | ui | `color.action.primary.text` #ffa2a7 | `color.action.primary.hover-bg` #911410 | 4.75 | 3 | pass |
-| on track edge against the panel (the border stays border.control) | checked | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
-| visible name on the panel surface | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| Off / On word on the panel surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| disabled thumb (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
-| disabled name (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
-| disabled border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
 | table default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
 | table hover text | hover | text | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 4.5 | pass |
 | table selected text | selected | text | `color.interaction.selection.text` #f4eeee | `color.interaction.selection.bg` #531310 | 12.47 | 4.5 | pass |

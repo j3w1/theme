@@ -10,6 +10,8 @@
   { "id": "j3button", "group": "Actions > Buttons", "route": "/components/j3button/" },
   { "id": "j3field", "group": "Forms > Form structure", "route": "/components/j3field/" },
   { "id": "j3fieldset", "group": "Forms > Form structure", "route": "/components/j3fieldset/" },
+  { "id": "j3checkbox", "group": "Forms > Choices", "route": "/components/j3checkbox/" },
+  { "id": "j3switch", "group": "Forms > Choices", "route": "/components/j3switch/" },
   { "id": "j3textfield", "group": "Forms > Text entry", "route": "/components/j3textfield/" },
   { "id": "j3textarea", "group": "Forms > Text entry", "route": "/components/j3textarea/" },
   { "id": "j3virtuallist", "group": "Data display > Lists", "route": "/components/j3virtuallist/" },
@@ -18,5 +20,12 @@
   { "id": "j3tooltip", "group": "Overlays > Floating", "route": "/components/j3tooltip/" },
   { "id": "j3popover", "group": "Overlays > Floating", "route": "/components/j3popover/" },
   { "id": "j3text", "group": "Text and content > Text", "route": "/components/j3text/" },
-  { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" }
+  { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" },
+  { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
+  { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
+  { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
+  { "id": "j3skeleton", "group": "Feedback > Progress", "route": "/components/j3skeleton/" },
+  { "id": "j3loadingindicator", "group": "Feedback > Progress", "route": "/components/j3loadingindicator/" },
+  { "id": "j3progress", "group": "Feedback > Progress", "route": "/components/j3progress/" },
+  { "id": "j3routeprogress", "group": "Feedback > Progress", "route": "/components/j3routeprogress/" }
 ]

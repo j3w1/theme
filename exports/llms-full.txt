@@ -701,6 +701,185 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-mono`
 
+# @j3w1/ui 5.0.0-alpha.0 — J3Checkbox
+
+Theme 4.0.0 · Forms > Choices
+
+[Documentation](https://j3w1.github.io/theme/components/j3checkbox/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3Button, J3Checkbox, J3Stack } from "@j3w1/ui";
+
+// A group with an indeterminate parent: the parent is mixed while some, not all, children are checked.
+const files = ["tokens.css", "tokens.resolved.json", "digests.json"];
+const picked = ref([true, true, false]);
+const count = computed(() => picked.value.filter(Boolean).length);
+const all = computed(() => count.value === files.length);
+const some = computed(() => count.value > 0 && !all.value);
+function setAll(value: boolean): void {
+  picked.value = files.map(() => value || some.value);
+}
+const accepted = ref(false);
+const submitted = ref(false);
+</script>
+
+<template>
+  <J3Stack>
+    <J3Checkbox :model-value="all" :indeterminate="some" :label="`All exports (${count} of ${files.length})`" @update:model-value="setAll" />
+    <J3Checkbox v-for="(file, index) in files" :key="file" v-model="picked[index]" :label="file" style="margin-inline-start: 20px" />
+    <!-- The error appears after a submit and pulses the box once. -->
+    <J3Checkbox v-model="accepted" label="Accept release checklist" :error="submitted && !accepted ? 'Confirm the checklist before publishing.' : ''" />
+    <J3Button variant="primary" @click="submitted = true">Publish</J3Button>
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The checkbox is one tab stop. Space or Enter toggles it, emitting update:modelValue with the opposite of its value; bound with v-model the parent's value decides, and unbound the box keeps its own state, as defineModel does. A mixed box becomes checked when the parent sets modelValue true and clears indeterminate. A disabled checkbox is skipped. A readonly checkbox stays a tab stop and ignores the keys.
+
+## Accessibility
+
+A button with role checkbox: aria-checked is true, false or mixed (indeterminate), named by its label or default slot. Class and style stay on the root; every other attribute goes to the checkbox button, so a box with no label is named by an aria-label or aria-labelledby attribute. error adds a × line under the row, announced (role alert), that describes the box, and sets aria-invalid; its × is hidden. readonly sets aria-readonly and required sets aria-required. Inside a J3Field the box takes the field's id (so the field label names it), its help or error line as the description, and its invalid, required and disabled state; with its own label too, it is named by the field label and then its own. Inside a disabled J3Fieldset it is disabled. The look is v1.38's final computed cascade, measured in Chromium: a 24 px row with 4 px right padding, a 16 px square box in a 1 px v5 control frame on the v5 canvas, 8 px before the label in v5 text at 12 / 18 px; checked and mixed fill the box v5 primary with a 2 px v5 bright tick or bar in a 14 px mark that grows in over v5.motion-fast; invalid turns the label v5 danger and the box v5 active on the v5 track fill with a 2 px v5 active halo at 25 %, which pulses once to 4 px v5 accent at 40 % over v5.motion-slow as the state appears (the submit pulse) and never under reduced motion; the error line in v5 danger at 11.5 / 18 px, 4 px under the row. Disabled fades the row to v5.state.disabled-opacity with a v5 disabled-border frame and no fill, with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 1 px around the whole row, never after a mouse press. Under forced colours the frame, the tick and the bar take the system colours, so on, off and mixed stay apart. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The row's button: the box and its label: 1 px solid v5 focus red, 1 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `indeterminate` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-primary`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-motion-ease`
+- `--v5-motion-quick`
+- `--v5-motion-slow`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Switch
+
+Theme 4.0.0 · Forms > Choices
+
+[Documentation](https://j3w1.github.io/theme/components/j3switch/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Cluster, J3Switch } from "@j3w1/ui";
+
+// Settings that persist at once: the switch is busy until the save answers, and ignores presses meanwhile.
+const strict = ref(true);
+const verbose = ref(false);
+const saving = ref(false);
+async function save(value: boolean): Promise<void> {
+  saving.value = true;
+  await new Promise(done => setTimeout(done, 600));
+  verbose.value = value;
+  saving.value = false;
+}
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Switch v-model="strict" label="Strict dark-only check" />
+    <J3Switch :model-value="verbose" :loading="saving" label="Verbose token log" @update:model-value="save" />
+    <J3Switch :model-value="true" disabled label="Locked" />
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+The switch is one tab stop. Space or Enter toggles it, emitting update:modelValue with the opposite of its value, except while busy; bound with v-model the parent's value decides, and unbound the switch keeps its own state, as defineModel does. A disabled switch is skipped.
+
+## Accessibility
+
+A button with role switch: aria-checked is true or false and it is named by its label; there is no On or Off word, the switch alone shows its state. loading (v1.38's name, as on J3Button and J3TextField) sets aria-busy and ignores presses until the parent clears it; it speaks no busy word yet (#236). Every attribute goes to the switch button. Inside a J3Field the switch takes the field's id (so the field label names it), its help or error line as the description, and its invalid, required and disabled state; with its own label too, it is named by the field label and then its own. Inside a disabled J3Fieldset it is disabled. The look is v1.38's final computed cascade, measured in Chromium: a 24 px row with 2 px side padding; a 30 x 16 px pill in a 1 px v5 control frame with 2 px padding, the v5 canvas with a 10 px v5 text thumb when off, v5 primary with a v5 bright thumb moved 14 px when on, both over v5.motion-regular; the label 8 px after it in v5 text at 11.5 / 18 px. Busy keeps the state and turns the thumb into a ring, v5 track with a v5 heading top, that turns every v5.motion.busy-turn and stands still under the system reduced-motion setting or a provider's motion reduce (v1.38 draws the ring in a colour with no v5 role). Disabled fades the row to v5.state.disabled-opacity with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 2 px outside the row, never after a mouse press. Under forced colours the track and the thumb draw in system colours: off a CanvasText thumb at the start of a Canvas track in a CanvasText frame, on a HighlightText thumb at the end of a Highlight track; disabled draws in GrayText at full strength, and busy rings the thumb in its own colour. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The switch row: the track and its label: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-primary`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-busy-turn`
+- `--v5-motion-motion-ease`
+- `--v5-motion-quick`
+- `--v5-motion-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-2`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
 # @j3w1/ui 5.0.0-alpha.0 — J3TextField
 
 Theme 4.0.0 · Forms > Text entry
@@ -1225,7 +1404,7 @@ The default trigger is a button: Tab to it and press Enter or Space to open or c
 
 ## Accessibility
 
-The default trigger is a J3Button showing the label and a chevron, with aria-expanded and aria-controls naming the panel; a trigger slot receives toggle and open and must set aria-expanded on its own control. The default trigger needs a label to have an accessible name; development builds warn when it has none. A trigger slot with no button, link, input or tabindex element anchors the panel to its first element. The panel has role group and is named by the label; its content scrolls inside a J3ScrollArea named by the label, else "Details". It opens in the top layer, so no clipping ancestor cuts it off. It is a black v5 canvas surface in one 1 px v5 control-red frame on all four sides, with v5 text, 8 px padding, square corners and no shadow, at least the trigger's width and at most 320 px less 6 px viewport margins. A trigger with a visible top border joins the panel: the panel overlaps its border by 1 px and the trigger takes the v5 control border while open; a frameless trigger opens 2 px clear. The panel aligns to the trigger's left edge, shifts to stay inside the visible viewport, opens below or flips above when below is too short and above has more room, and is never taller than the room on its side. It follows the trigger on scroll, resize, zoom and size changes and, while anchored, closes when the trigger leaves the screen or when the browser reports it wholly hidden by a scrolling or clipping ancestor, including a scroller inside an open shadow root, which it follows too; as a sheet it stays open when the page scrolls or an on-screen keyboard shrinks the viewport. Popovers nest: Escape and a press outside close only the top one. On a coarse pointer it is a bottom sheet over the v5 backdrop dim; a tap on the dim only closes the sheet and returns focus to its trigger: nothing on the page underneath gets the press, focus or click, however long the press is held, nor does a press that starts while the sheet fades out, even one held until the sheet has gone, or the second tap of a double tap, while presses on the sheet's own frame and padding stay in the sheet and a nested sheet's dim closes only that sheet. Known limit (#190): a mouse or pen double-click that lands within one frame of a finger lifting off a just-closed sheet loses its dblclick; it needs two pointers within one frame. Only a tap closes it: a drag, a cancelled touch or a long press that ends without a click leaves the sheet open, and a drag may scroll the page. An input in it is not focused on opening, so the on-screen keyboard does not cover it. Anchored, it rises 2 px as it fades in over v5.motion-fast and fades out with a 4 px move over v5.motion-regular; as a sheet it fades without moving; under reduced motion, or in a provider with motion reduce, it appears and goes at once. open (v-model:open) controls it; left unset, the popover keeps its own state. disabled disables the default trigger and closes the popover, emitting update:open false; an uncontrolled popover stays closed when re-enabled, while a bound open that its parent leaves true opens it again. A popover kept alive by KeepAlive closes when its page is hidden. The chevron is v5 rose at rest and when disabled, v5 bright on hover and v5 active while open, and under reduced motion it turns without a transition. Not yet ported from v1.38: the icon and count props, which wait for a J3Button icon and for J3Badge. Selection follows the provider.
+The default trigger is a J3Button showing the label and a chevron, with aria-expanded and aria-controls naming the panel; a trigger slot receives toggle and open and must set aria-expanded on its own control. The default trigger needs a label to have an accessible name; development builds warn when it has none. A trigger slot with no button, link, input or tabindex element anchors the panel to its first element. The panel has role group and is named by the label; its content scrolls inside a J3ScrollArea named by the label, else "Details". It opens in the top layer, so no clipping ancestor cuts it off. It is a black v5 canvas surface in one 1 px v5 control-red frame on all four sides, with v5 text, 8 px padding, square corners and no shadow, at least the trigger's width and at most 320 px less 6 px viewport margins. A trigger with a visible top border joins the panel: the panel overlaps its border by 1 px and the trigger takes the v5 control border while open; a frameless trigger opens 2 px clear. The panel aligns to the trigger's left edge, shifts to stay inside the visible viewport, opens below or flips above when below is too short and above has more room, and is never taller than the room on its side. It follows the trigger on scroll, resize, zoom and size changes and, while anchored, closes when the trigger leaves the screen or when the browser reports it wholly hidden by a scrolling or clipping ancestor, including a scroller inside an open shadow root, which it follows too; as a sheet it stays open when the page scrolls or an on-screen keyboard shrinks the viewport. Popovers nest: Escape and a press outside close only the top one. On a coarse pointer it is a bottom sheet over the v5 backdrop dim; a tap on the dim only closes the sheet and returns focus to its trigger: nothing on the page underneath gets the press, focus or click, however long the press is held, nor does a press that starts while the sheet fades out, even one held until the sheet has gone, or the second tap of a double tap, while presses on the sheet's own frame and padding stay in the sheet and a nested sheet's dim closes only that sheet. Known limit (#190): a mouse or pen double-click that lands within one frame of a finger lifting off a just-closed sheet loses its dblclick; it needs two pointers within one frame. Only a tap closes it: a drag, a cancelled touch or a long press that ends without a click leaves the sheet open, and a drag may scroll the page. An input in it is not focused on opening, so the on-screen keyboard does not cover it. Anchored, it rises 2 px as it fades in over v5.motion-fast and fades out with a 4 px move over v5.motion-regular; as a sheet it fades without moving; under reduced motion, or in a provider with motion reduce, it appears and goes at once. open (v-model:open) controls it; left unset, the popover keeps its own state. disabled disables the default trigger and closes the popover, emitting update:open false; an uncontrolled popover stays closed when re-enabled, while a bound open that its parent leaves true opens it again. A popover kept alive by KeepAlive closes when its page is hidden. The chevron is v5 rose at rest and when disabled, v5 bright on hover and v5 active while open, and under reduced motion it turns without a transition. count renders a J3Badge inside the default trigger beside the label, formatting finite numbers in the provider locale. Not yet ported from v1.38: the icon prop, which waits for C1-02. Selection follows the provider.
 
 ## Focus ring
 
@@ -1242,6 +1421,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — |
 | `open` | `boolean` | No | — |
 | `disabled` | `boolean` | No | `false` |
+| `count` | `string \| number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -1391,3 +1571,538 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-time-rule`
 - `--v5-size-hair`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Badge
+
+Theme 4.0.0 · Data display > Labels and status
+
+[Documentation](https://j3w1.github.io/theme/components/j3badge/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Badge, J3Cluster } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Badge label="ok" tone="ok" />
+    <J3Badge label="warning" tone="warn" />
+    <J3Badge label="error" tone="danger" />
+    <J3Badge label="info" tone="info" />
+    <J3Badge :label="24" />
+    <J3Badge :label="3" tone="action" />
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+A static badge adds no tab stop. When pressed is boolean, the badge is one button tab stop (Enter and Space activate it, drawing a 1 px solid v5 focus ring 2 px outside its edge). When removable is set on a non-toggle badge, its remove button is a tertiary icon-only J3Button tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge. Disabled badges are skipped.
+
+## Accessibility
+
+Renders a compact square label or count at 16 px min-height with 0 4 px padding, a 1 px v5 line frame on v5 canvas, and 11 / 14 px mono text (v5.type.font-caption). Finite number labels format in the provider locale; the default slot replaces label. quiet draws in v5 muted, ok in v5 green, warn in v5 gold, danger in v5 danger, info in v5 sky, and action in v5 accent with a matching v5 accent border; J3Status states resolve to their tones. Placed as a direct child of J3Chip, it renders as a 16 px rounded count pill (999 px radius, 10 / 16 px bold v5 heading on v5 track, switching to v5 canvas on a pressed chip, while tone action keeps v5 accent ink). When removable on a non-toggle badge, it renders a 32 px square tertiary icon-only J3Button with an 18 px close icon, labelled Remove plus the badge text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- A toggle badge (when pressed is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The remove button (when removable): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string \| number` | No | — |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "action" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
+| `variant` | `"default" \| "count"` | No | — |
+| `removable` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `pressed` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `remove` | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-focus`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-sky`
+- `--color-v5-track`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Chip
+
+Theme 4.0.0 · Data display > Labels and status
+
+[Documentation](https://j3w1.github.io/theme/components/j3chip/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Badge, J3Chip, J3Cluster, J3Stack } from "@j3w1/ui";
+
+const selected = ref<"All" | "New" | "Changed">("All");
+const filters = ref(["Ready", "Peru", "In stock"]);
+</script>
+
+<template>
+  <J3Stack>
+    <J3Cluster>
+      <J3Chip :pressed="selected === 'All'" @click="selected = 'All'">
+        <span>All</span>
+        <J3Badge :label="70" />
+      </J3Chip>
+      <J3Chip :pressed="selected === 'New'" @click="selected = 'New'">
+        <span>New</span>
+        <J3Badge :label="10" />
+      </J3Chip>
+      <J3Chip label="Changed" :pressed="selected === 'Changed'" @click="selected = 'Changed'" />
+      <J3Chip label="Archived" :pressed="false" disabled />
+    </J3Cluster>
+    <J3Cluster>
+      <J3Chip
+        v-for="item in filters"
+        :key="item"
+        :label="item"
+        removable
+        @remove="filters = filters.filter((entry) => entry !== item)"
+      />
+      <J3Chip label="Violet" tone="violet" />
+      <J3Chip label="R14" variant="code" />
+      <J3Chip label="v5.0.0" variant="version" />
+      <J3Chip label="USD" variant="unit" />
+    </J3Cluster>
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+Static and unit chips add no tab stop. When pressed is boolean (on non-unit chips), the chip is a native button with aria-pressed (Tab reaches it, Enter and Space toggle it, drawing a 1 px solid v5 focus ring 2 px outside its edge). When removable is set on a non-toggle chip, its remove button is one tab stop (Enter or Space emits remove, drawing a 1 px solid v5 focus ring at 0 px offset). Disabled chips are skipped.
+
+## Accessibility
+
+Renders a 22 px tall square tag, filter button, removable chip, or non-interactive currency unit at 11 / 20 px mono text (v5.type.font-caption) with 0 7 px padding. Static chips use a 1 px v5 line frame on v5 canvas with v5 hover under pointer and v5 text rose (or ok v5 green, warn v5 gold, danger v5 danger, info v5 sky, violet v5 violet, bright v5 heading); variant code uses v5 raised with v5 heading, variant version uses v5 raised with v5 text, and variant unit renders a non-interactive span sized with clamp(v5.type.font-caption, 0.7em, v5.type.font-h3) at 1.1 line-height so it scales beside monetary amounts. Toggle chips (pressed boolean) rest on v5 canvas with a 1 px v5 edge frame, take v5 ghost-hover under pointer when unpressed, and when aria-pressed is true fill with v5 select (with a v5 select border when enabled and a transparent border when disabled), v5 on-hover under pointer and v5 on-press while held (D-062), with bold v5 heading text. Removable chips draw a 7 px 1 px-stroke cross inside a 14 px square with an invisible 24 px hit target (v5 chip-remove at rest, v5 selected fill and v5 accent ink on hover and keyboard focus), labelled Remove plus the chip text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Disabled chips fade to 38 % with cursor not-allowed and no hover lift. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- A toggle chip (when pressed is set): 1 px solid v5 focus red, 2 px outside its edge.
+- The remove button (when removable is set): 1 px solid v5 focus red, 0 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string \| number` | No | — |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "violet" \| "bright" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
+| `variant` | `"code" \| "version" \| "unit"` | No | — |
+| `removable` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `pressed` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+| `remove` | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-canvas`
+- `--color-v5-chip-remove`
+- `--color-v5-danger`
+- `--color-v5-disabled-border`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-ghost-hover`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-raised`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-sky`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--color-v5-violet`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-chip-height`
+- `--v5-size-control-icon-gap`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-h3`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Avatar
+
+Theme 4.0.0 · Data display > Labels and status
+
+[Documentation](https://j3w1.github.io/theme/components/j3avatar/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Avatar, J3Cluster } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Avatar name="Ana" :size="24" presence="online" />
+    <J3Avatar name="J3" :size="32" presence="away" />
+    <J3Avatar name="Ming" :size="32" presence="busy" />
+    <J3Avatar name="Rafael" :size="40" presence="offline" />
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+The avatar adds no tab stop.
+
+## Accessibility
+
+Renders a circular span sized in rem from size (default 28 px) so it scales with root text size; draws a 1 px v5 line frame on v5 canvas with bold 12 / 12 px v5 heading initials (first two characters of name, or ? when unset). An informative portrait requires name (or an explicit aria-label or aria-labelledby): with name or presence it exposes role img and aria-label combining them with a middot (e.g. Ana · online), with only caller aria-label or aria-labelledby it exposes role img with that caller name, and without any name it is hidden from assistive technology as decorative (aria-hidden true, no role img). When src is provided it renders a covering image with empty alt and falls back to initials if the image fails to load (including a server-rendered image that already failed before hydration), resetting when src changes. Optional presence renders an 8 px bottom-right dot framed by a 1 px v5 canvas cutout ring, distinguished by both colour and shape: online filled v5 green, away half v5 gold, busy v5 danger with a horizontal v5 canvas bar, and offline a hollow v5 muted ring. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `name` | `string` | No | — |
+| `src` | `string` | No | — |
+| `size` | `number` | No | `28` |
+| `presence` | `"online" \| "away" \| "busy" \| "offline"` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--v5-size-hair`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Skeleton
+
+Theme 4.0.0 · Feedback > Progress
+
+[Documentation](https://j3w1.github.io/theme/components/j3skeleton/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Skeleton, J3Stack } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Stack :gap="12">
+    <J3Skeleton :lines="5" label="Loading release notes" />
+    <J3Skeleton avatar label="Loading author card" />
+    <J3Skeleton :lines="4" label="Loading table rows" />
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The placeholder adds no tab stop.
+
+## Accessibility
+
+Exposes role status with aria-label (default "Loading") to name the loading region while reserving the height of upcoming content. Draws 10 px pill lines in v1.38's repeating widths (86 %, 100 %, 67 %, 73 %) separated by 7 px gaps, and an optional 28 px circular avatar placeholder hidden from assistive technology with an 8 px gap. Uses color.v5.skeleton (#160b0b, D-057) as the base with one synchronized color.v5.track (#241414) sweep band locked to the block's inline-size container over a 2 s linear cycle (1.6 s sweep from 0 % to 80 %, then 0.4 s rest); under prefers-reduced-motion or a provider with motion reduce the sweep stops and leaves a static base. Empty data is never shown as a skeleton. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `number` | No | `3` |
+| `avatar` | `boolean` | No | `false` |
+| `label` | `string` | No | `"Loading"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-skeleton`
+- `--color-v5-track`
+- `--v5-size-gap`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3LoadingIndicator
+
+Theme 4.0.0 · Feedback > Progress
+
+[Documentation](https://j3w1.github.io/theme/components/j3loadingindicator/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Cluster, J3LoadingIndicator } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Cluster :gap="16">
+    <J3LoadingIndicator size="sm" label="Inline 12 px" />
+    <J3LoadingIndicator label="Checking status" />
+    <J3LoadingIndicator size="lg" label="Block 24 px" />
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+The indicator adds no tab stop.
+
+## Accessibility
+
+Exposes role status with a decorative spinning ring (aria-hidden) and a visible text label (default "Loading"); pass an empty string for icon-only placement inside a busy toast or control that supplies its own name. The ring draws a solid color.v5.accent top arc on color.v5.track sides, turning once every v5.motion-busy-turn (650 ms), at 16 px (default md), 12 px inline (sm, 1.5 px stroke) or 24 px block (lg), paired with v5.type.font-ui (11.5 px) text on 1.5 leading in v5 text rose with an 8 px gap. Under prefers-reduced-motion or a provider with motion reduce the ring stops turning and stays static. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Loading"` |
+| `size` | `"sm" \| "md" \| "lg"` | No | `"md"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-busy-turn`
+- `--v5-size-gap`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Progress
+
+Theme 4.0.0 · Feedback > Progress
+
+[Documentation](https://j3w1.github.io/theme/components/j3progress/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Progress, J3Stack, type J3ProgressItem } from "@j3w1/ui";
+
+const items = ref<J3ProgressItem[]>([
+  { id: "a", label: "index.js", state: "sent" },
+  { id: "b", label: "styles.css", state: "sending" },
+  { id: "c", label: "tokens.css", state: "failed" },
+]);
+
+function retryItem(target: J3ProgressItem) {
+  items.value = items.value.map(item => (item.id === target.id ? { ...item, state: "sending" } : item));
+}
+</script>
+
+<template>
+  <J3Stack :gap="16">
+    <J3Progress caption="Packing @j3w1/ui tarball" label="Packing release" :value="68" />
+    <J3Progress caption="Indeterminate" label="Working" />
+    <J3Progress label="uploaded" :items="items" @retry="retryItem" />
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The progress bar adds no tab stop. When items includes a failed entry, its Retry J3Button is one tab stop and activates with Enter or Space.
+
+## Accessibility
+
+Renders a native progressbar role with aria-label (label, else caption, else "Progress"), aria-valuemin 0 and aria-valuemax (normalized positive max defaulting to 100, or item count when items are given). When a finite value or items array (including an empty array as 0/0) is provided, aria-valuenow reports the clamped value and the 3 px pill fill in color.v5.accent on color.v5.track clamps to 0–100 % with tabular readout text; without value or items, it runs an indeterminate 30 % bar sliding over v5.motion-progress-slide (1.1 s) and exposes loadingText (default "Loading") via aria-valuetext and the visible readout. Under prefers-reduced-motion or a provider with motion reduce, the indeterminate bar stops centred and determinate transitions stop. caption switches to a 416 px grid with a 12 / 18 px heading row and 12 / 16 px tabular readout (aria-hidden so screen readers read the progressbar values once). Passing items renders per-item status rows with a Retry J3Button on failed items that emits retry(item), or the #item slot. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The retry button on a failed item: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `value` | `number` | No | — |
+| `max` | `number` | No | `100` |
+| `unit` | `string` | No | `"%"` |
+| `items` | `readonly J3ProgressItem[]` | No | — |
+| `caption` | `string` | No | — |
+| `loadingText` | `string` | No | `"Loading"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ProgressItem; index: number }` |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | `item: J3ProgressItem` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-motion-fast`
+- `--v5-motion-progress-slide`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-progress-height`
+- `--v5-size-space-10`
+- `--v5-size-space-16`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3RouteProgress
+
+Theme 4.0.0 · Feedback > Progress
+
+[Documentation](https://j3w1.github.io/theme/components/j3routeprogress/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+import { J3Button, J3Cluster, J3RouteProgress, J3Stack, type J3RouteProgressState } from "@j3w1/ui";
+
+const loading = ref(false);
+const routeState = ref<J3RouteProgressState | undefined>("idle");
+
+// Wire into router navigation hooks (for example vue-router beforeEach / afterEach / onError):
+function onBeforeNavigate() {
+  routeState.value = "loading";
+  loading.value = true;
+}
+function onAfterNavigate(aborted = false) {
+  loading.value = false;
+  routeState.value = aborted ? "idle" : "finish";
+}
+function onNavigateError() {
+  loading.value = false;
+  routeState.value = "error";
+}
+
+onBeforeUnmount(() => {
+  loading.value = false;
+  routeState.value = "idle";
+});
+</script>
+
+<template>
+  <J3Stack :gap="12">
+    <div style="position: relative; height: 36px; border-bottom: 1px solid var(--color-v5-line)">
+      <J3RouteProgress inline :loading="loading" :state="routeState" label="Opening route" />
+    </div>
+    <J3Cluster :gap="8">
+      <J3Button @click="onBeforeNavigate">Start (beforeEach)</J3Button>
+      <J3Button @click="onAfterNavigate(false)">Finish (afterEach)</J3Button>
+      <J3Button variant="danger" @click="onNavigateError">Error (onError)</J3Button>
+      <J3Button variant="tertiary" @click="onAfterNavigate(true)">Cancel (aborted)</J3Button>
+    </J3Cluster>
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The progress bar adds no tab stop and takes no pointer events.
+
+## Accessibility
+
+Draws a 2 px line in color.v5.accent pinned at top 40 px under the app bar (or inline at bottom 0 of a positioned host) with zero layout shift. The inner bar exposes role progressbar with aria-label (default "Page loading"), aria-valuemin 0 and aria-valuemax 100, setting aria-hidden true on the bar alone and omitting aria-valuenow while idle; a sibling role status polite live region stays outside the progressbar and remains exposed to assistive technology in every phase. Starting via loading, state "loading" or positive progress trickles from 14 % to 90 % every 180 ms (or holds explicit progress) and acquires reference-counted aria-busy true on the containing main or main[data-page] when not inline only if the host has not already set aria-busy, releasing only its own mark. Finishing fills to 100 %, releases aria-busy, announces "Loaded" in the live region, and fades in place over 200 ms; state "error" turns the fill color.v5.danger through the fade, releases aria-busy, and announces "Navigation failed". Under prefers-reduced-motion or a provider with motion reduce (including mid-route changes), trickle stops at a static 48 % and transitions disable. All timers, media listeners and aria-busy clean up on unmount and no timers start on the server. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `loading` | `boolean` | No | `false` |
+| `state` | `"idle" \| "loading" \| "finish" \| "error"` | No | — |
+| `label` | `string` | No | `"Page loading"` |
+| `inline` | `boolean` | No | `false` |
+| `progress` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-danger`
+- `--v5-motion-collapse-time`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
