@@ -23,9 +23,11 @@ const A36B = "A36(b): hover fill edge rows 1 device px apart plus folder/caret e
 // Ruling A36(c) / A32: 20 captures total (groups 10: 9 delta-4 + 1 delta-17 at w1280 DPR 1.5 s0.8; groups-title-hover
 // 10: delta-4): folder/caret glyph edges only under A32's round-mark edge exception as extended by A36.
 const A36C = detail => `A36(c) / A32: folder/caret glyph edges only (${detail}; removal trigger: P5 or later scroll-container fractional-DPR raster fix)`;
-// Ruling A36(a): examples at DPR 1.5 scale 2 (w1440, w1280, w1024; maxChannelDelta 233; 3 captures) are NOT pinned here
-// because A36(a) requires the pin to assert 0 changed pixels on a 1-device-px vertical shifted compare and the P5 tool
-// (scripts/tooling/parity-lib.mjs / parity.mjs) has no shifted-compare assertion.
+// Ruling A36(a) / A54: examples at DPR 1.5 scale 2 (w1440, w1280, w1024; 5,324 of 37,224 px changed, maxChannelDelta 233;
+// 3 captures). The kit's image is v1.38's moved exactly one device pixel down: shifting it back gives 0 changed pixels
+// (a4's shift proof, /home/j3w1/evidence/theme/c2-07-sidebar-nav/a4/report.md). P5 cannot assert a shifted compare yet,
+// so A54 allows interim exact pins until it can (issue #354).
+const A36A = "A36(a) / A54: the kit image is v1.38's shifted one device px down, 0 changed pixels when shifted back (a4 shift proof); interim exact pins (3 captures; removal trigger: P5 shift-compare assertion, issue #354)";
 
 export default {
   id: "j3sidebarnav",
@@ -182,6 +184,19 @@ export default {
         "w412-touch-dpr1.5-s1": { v138Size: "203x54", kitSize: "203x54", v138Sha256: "8bf854982fe8750e01b35822434cb7297e4e93299e8c779f73525166407d041b", kitSha256: "667e0c8b86cf401fdfc4be3c16f63af271674bf0e9d06df83d179ac1d6a87975", changed: 6, maxChannelDelta: 3 },
       },
     },
+    // A36(a) / A54: examples at DPR 1.5 scale 2 (w1440, w1280, w1024; 3 captures; 5,324 changed, maxChannelDelta 233).
+    {
+      ruling: A36A,
+      state: "examples",
+      dpr: 1.5,
+      scale: 2,
+      touch: false,
+      pixels: {
+        "w1440-dpr1.5-s2": { v138Size: "264x141", kitSize: "264x141", v138Sha256: "e1e803ac2de56c80a2f32b12ec739edf80bc9db22c360ef0011be7d194bfc8a6", kitSha256: "6387746dbdb33d5a03bd9619286d6d8e31748f009c96f2107abeab8cb35fc759", changed: 5324 },
+        "w1280-dpr1.5-s2": { v138Size: "264x141", kitSize: "264x141", v138Sha256: "e1e803ac2de56c80a2f32b12ec739edf80bc9db22c360ef0011be7d194bfc8a6", kitSha256: "6387746dbdb33d5a03bd9619286d6d8e31748f009c96f2107abeab8cb35fc759", changed: 5324 },
+        "w1024-dpr1.5-s2": { v138Size: "264x141", kitSize: "264x141", v138Sha256: "e1e803ac2de56c80a2f32b12ec739edf80bc9db22c360ef0011be7d194bfc8a6", kitSha256: "6387746dbdb33d5a03bd9619286d6d8e31748f009c96f2107abeab8cb35fc759", changed: 5324 },
+      },
+    },
     // A36(b): groups-title-hover at DPR 1.5 scale 2 (w1440, w1280; 2 captures; maxChannelDelta 162).
     {
       ruling: A36B,
@@ -212,9 +227,10 @@ export default {
         "w412-touch-dpr1.5-s1": { v138Size: "203x303", kitSize: "203x303", v138Sha256: "38369dfc0b6af5f4500ec6da4d666d8ec7e4c35ba94901a6a115ea58229f0b4e", kitSha256: "0bceb448f02de47082378daf80d3d4857ca9068f178bb4aa30cd4dc59926d675", changed: 67, maxChannelDelta: 4 },
       },
     },
-    // A36(c) / A32: groups-title-hover at DPR 1.5 (10 captures, delta-4).
+    // A36(c) / A32: groups-title-hover at DPR 1.5 (9 captures, delta-4). w412-dpr1.5-s1 is not pinned: its raster varies
+    // between runs (74 or 61 changed, delta 4, equal values), so under A54 it passes only under A48 raster-only (#347).
     {
-      ruling: A36C("10 captures, delta-4"),
+      ruling: A36C("9 captures, delta-4"),
       state: "groups-title-hover",
       dpr: 1.5,
       pixels: {
@@ -225,7 +241,6 @@ export default {
         "w1024-dpr1.5-s0.8": { v138Size: "189x54", kitSize: "189x54", v138Sha256: "20235d280fea35e87d3e95ec9d2f68c9192e732f45411649b8711de83ee329e0", kitSha256: "9b123138f586b549fe2abdafc2143d4b85bca95a6e39bad7db89b2ae51dbe5a1", changed: 32, maxChannelDelta: 4 },
         "w1024-dpr1.5-s1": { v138Size: "203x54", kitSize: "203x54", v138Sha256: "057d71b7a9ba3a636fb7a4cf2dd544b65440190c4a9aae01bc57f9e881dfc646", kitSha256: "205fa25d9cbecff9efe71626c2636cacd631e1b602e5c687efdf876cc2e09261", changed: 74, maxChannelDelta: 4 },
         "w412-dpr1.5-s0.8": { v138Size: "189x54", kitSize: "189x54", v138Sha256: "20235d280fea35e87d3e95ec9d2f68c9192e732f45411649b8711de83ee329e0", kitSha256: "9b123138f586b549fe2abdafc2143d4b85bca95a6e39bad7db89b2ae51dbe5a1", changed: 32, maxChannelDelta: 4 },
-        "w412-dpr1.5-s1": { v138Size: "203x54", kitSize: "203x54", v138Sha256: "057d71b7a9ba3a636fb7a4cf2dd544b65440190c4a9aae01bc57f9e881dfc646", kitSha256: "205fa25d9cbecff9efe71626c2636cacd631e1b602e5c687efdf876cc2e09261", changed: 74, maxChannelDelta: 4 },
         "w412-touch-dpr1.5-s0.8": { v138Size: "189x54", kitSize: "189x54", v138Sha256: "c0b2046ac442aea4ae23443d68011ff418cd4ff6830ca6cd052247fe85174b17", kitSha256: "a9ea7c8479f99f03f94cb0e6abe297fd104f907277233c24234f95b8a64b798e", changed: 25, maxChannelDelta: 4 },
         "w412-touch-dpr1.5-s1": { v138Size: "203x54", kitSize: "203x54", v138Sha256: "f160a332bec9736f08536b5c1f2999f9ea50620f927c984802206c1ce4356144", kitSha256: "0fa7c8992e5fdeea16c4cafa2427427ea0035ae6939e869f0ee3f88d5bcfe2fb", changed: 15, maxChannelDelta: 4 },
       },
