@@ -1235,3 +1235,192 @@ test("A48.4 rejects equal-length disagreeing capture arrays; A52 resolves exact 
     process.off("unhandledRejection", onUnhandled);
   }
 });
+
+test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller geometries, catches 1-row gaps, and captures 901px documents; A48.4 rejects bare page stubs and malformed captures fields (a5.1, a5.2, a5.3)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const { PNG } = await import("pngjs");
+  const { captureFullScrollablePng } = await import("../scripts/tooling/page-check.mjs");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-a5-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  const makePng = (w, h, rgba = [10, 20, 30, 255]) => {
+    const img = new PNG({ width: w, height: h });
+    for (let i = 0; i < img.data.length; i += 4) img.data.set(rgba, i);
+    return PNG.sync.write(img);
+  };
+
+  const makeMockScrollPage = ({
+    isDocument = false,
+    viewportWidth = 1440,
+    viewportHeight = 900,
+    clipX = 240,
+    clipY = 43,
+    clipWidth = 1200,
+    clipHeight = 857,
+    scrollHeight = 2702,
+    dpr = 1.25,
+    jumpOffset = 0,
+  }) => {
+    let currentScroll = 0;
+    const maxScroll = Math.max(0, scrollHeight - clipHeight);
+    let fullPageCalled = false;
+    return {
+      get fullPageCalled() {
+        return fullPageCalled;
+      },
+      async evaluate(_fn, arg) {
+        if (arg && typeof arg === "object" && "maxCssHeight" in arg) {
+          return {
+            isDocument,
+            viewportWidth,
+            viewportHeight,
+            clipX,
+            clipY,
+            clipWidth,
+            clipHeight,
+            clientHeight: clipHeight,
+            scrollHeight,
+            clampedHeight: Math.min(scrollHeight, arg.maxCssHeight),
+            truncated: scrollHeight > arg.maxCssHeight,
+            fillRgba: [0, 0, 0, 255],
+          };
+        }
+        if (arg && typeof arg === "object" && "y" in arg) {
+          const requested = arg.y > 0 && jumpOffset ? arg.y + jumpOffset : arg.y;
+          currentScroll = Math.max(0, Math.min(maxScroll, requested));
+          return currentScroll;
+        }
+        if (typeof arg === "string") {
+          return currentScroll;
+        }
+        return undefined; // settle()
+      },
+      async screenshot(opts = {}) {
+        if (opts.fullPage) {
+          fullPageCalled = true;
+          return makePng(Math.round(viewportWidth * dpr), Math.round(scrollHeight * dpr));
+        }
+        if (opts.clip) {
+          return makePng(Math.floor(opts.clip.width * dpr), Math.floor(opts.clip.height * dpr));
+        }
+        return makePng(Math.round(viewportWidth * dpr), Math.round(viewportHeight * dpr));
+      },
+    };
+  };
+
+  // a5.1 case 1: clipY=43, clipHeight=857, scrollHeight=2702, DPR=1.25 (1071-row tiles, maxScroll=1845 -> 3377 content rows, canvas 54+3377=3431).
+  const page43 = makeMockScrollPage({ clipY: 43, clipHeight: 857, scrollHeight: 2702, dpr: 1.25 });
+  const res43 = await captureFullScrollablePng(page43, {
+    rootSelector: "main",
+    dpr: 1.25,
+    remaining: () => 10_000,
+    withDeadline,
+    stitchVerticalPngs,
+    PNG,
+  });
+  assert.equal(res43.belowFoldCovered, true);
+  assert.equal(res43.coverageError, null);
+  const img43 = PNG.sync.read(res43.png);
+  assert.equal(img43.height, res43.scrollLayerRect.y + res43.scrollLayerRect.height);
+  assert.equal(img43.height, 3431);
+
+  // a5.1 case 2: clipY=42, clipHeight=858, scrollHeight=2702, DPR=1.25.
+  const page42 = makeMockScrollPage({ clipY: 42, clipHeight: 858, scrollHeight: 2702, dpr: 1.25 });
+  const res42 = await captureFullScrollablePng(page42, {
+    rootSelector: "main",
+    dpr: 1.25,
+    remaining: () => 10_000,
+    withDeadline,
+    stitchVerticalPngs,
+    PNG,
+  });
+  assert.equal(res42.belowFoldCovered, true);
+  assert.equal(res42.coverageError, null);
+  const img42 = PNG.sync.read(res42.png);
+  assert.equal(img42.height, res42.scrollLayerRect.y + res42.scrollLayerRect.height);
+
+  // a5.1 case 3: 1-CSS-pixel jump leaving a gap MUST fail belowFoldCovered.
+  const pageGap = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 2 });
+  const resGap = await captureFullScrollablePng(pageGap, {
+    rootSelector: "main",
+    dpr: 1,
+    remaining: () => 10_000,
+    withDeadline,
+    stitchVerticalPngs,
+    PNG,
+  });
+  assert.equal(resGap.belowFoldCovered, false);
+  assert.match(resGap.coverageError, /skipped/i);
+
+  // a5.1 case 4: 901 CSS px document in 900 px viewport MUST use fullPage screenshot, NOT single-viewport shortcut.
+  const page901 = makeMockScrollPage({
+    isDocument: true,
+    viewportHeight: 900,
+    clipX: 0,
+    clipY: 0,
+    clipWidth: 1440,
+    clipHeight: 900,
+    scrollHeight: 901,
+    dpr: 1,
+  });
+  const res901 = await captureFullScrollablePng(page901, {
+    rootSelector: "main",
+    dpr: 1,
+    remaining: () => 10_000,
+    withDeadline,
+    stitchVerticalPngs,
+    PNG,
+  });
+  assert.equal(page901.fullPageCalled, true);
+  assert.equal(res901.belowFoldCovered, true);
+  assert.equal(PNG.sync.read(res901.png).height, 901);
+
+  // a5.2: bare { state: "page" } without profile, facts, or pixel comparison MUST be refused.
+  const bareStubPath = path.join(dir, "bare-stub.json");
+  await fs.writeFile(
+    bareStubPath,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "introduction",
+      environment: { browser: "136.0.7103.25" },
+      captures: [{ state: "page" }],
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(bareStubPath), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /zero completed comparable page captures/i);
+    return true;
+  });
+
+  // a5.2: malformed top-level captures object MUST be refused even when pageCompare.captures is an array.
+  const badTopCapturesPath = path.join(dir, "bad-top-captures.json");
+  await fs.writeFile(
+    badTopCapturesPath,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "introduction",
+      environment: { browser: "136.0.7103.25" },
+      captures: { malformed: true },
+      pageCompare: {
+        pass: true,
+        captures: [
+          {
+            state: "page",
+            profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+            differences: [],
+            facts: { valuesEqual: true, rectsEqual: true },
+            pixels: { changed: 10, maxChannelDelta: 2, v138Size: "1800x1125", kitSize: "1800x1125" },
+          },
+        ],
+      },
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(badTopCapturesPath), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /top-level captures must be an array/i);
+    return true;
+  });
+});

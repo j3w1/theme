@@ -269,12 +269,19 @@ export function loadPreviousPageSummary(previousArg) {
   }
 
   const component = typeof parsed.component === "string" ? parsed.component : parsed.routeId;
-  const hasPageCompare = isPlainObject(parsed.pageCompare);
-  const pageCompareCaptures = hasPageCompare && Array.isArray(parsed.pageCompare.captures) ? parsed.pageCompare.captures : null;
-  const topLevelCaptures = Array.isArray(parsed.captures) ? parsed.captures : null;
-  if (hasPageCompare && !pageCompareCaptures) {
+  const hasPageCompareProp =
+    Object.hasOwn(parsed, "pageCompare") && parsed.pageCompare !== null && parsed.pageCompare !== undefined;
+  const hasTopLevelCapturesProp = Object.hasOwn(parsed, "captures") && parsed.captures !== undefined;
+
+  if (hasPageCompareProp && (!isPlainObject(parsed.pageCompare) || !Array.isArray(parsed.pageCompare.captures))) {
     throw fileRefusal(`Cannot read --previous ${file}: pageCompare.captures must be an array`, file, 1);
   }
+  if (hasTopLevelCapturesProp && !Array.isArray(parsed.captures)) {
+    throw fileRefusal(`Cannot read --previous ${file}: top-level captures must be an array`, file, 1);
+  }
+
+  const pageCompareCaptures = hasPageCompareProp ? parsed.pageCompare.captures : null;
+  const topLevelCaptures = hasTopLevelCapturesProp ? parsed.captures : null;
   if (pageCompareCaptures && topLevelCaptures && !isDeepStrictEqual(pageCompareCaptures, topLevelCaptures)) {
     throw fileRefusal(
       `Cannot read --previous ${file}: top-level captures and pageCompare.captures disagree`,
@@ -303,10 +310,10 @@ export function loadPreviousPageSummary(previousArg) {
       1,
     );
   }
-  const completedCount = captures.filter((item) => !item.error && !item.notComparable).length;
+  const completedCount = captures.filter(isCompletedComparablePageCapture).length;
   if (completedCount === 0) {
     throw fileRefusal(
-      `Cannot use --previous ${file}: summary has zero completed comparable page captures`,
+      `Cannot use --previous ${file}: summary has zero completed comparable page captures with profile, facts, and pixel comparison`,
       file,
       1,
     );
@@ -512,6 +519,49 @@ function parseProfileKey(name) {
     return null;
   }
   return parsed;
+}
+
+const POSITIVE_SIZE_RE = /^([1-9]\d*)x([1-9]\d*)$/;
+
+function isValidSavedProfile(profile) {
+  if (typeof profile === "string") return Boolean(parseProfileKey(profile));
+  if (!isPlainObject(profile)) return false;
+  return (
+    WIDTHS.includes(profile.width) &&
+    typeof profile.touch === "boolean" &&
+    (!profile.touch || profile.width === TOUCH_WIDTH) &&
+    DPRS.includes(profile.dpr) &&
+    TEXT_SCALES.includes(profile.scale)
+  );
+}
+
+/**
+ * Require real page-compare evidence on a baseline capture row (profile, facts, pixel comparison,
+ * and differences array) so bare `{ state: "page" }` stubs cannot pass as A48.4 baselines (a5.2).
+ */
+function isCompletedComparablePageCapture(item) {
+  if (!isPlainObject(item) || item.state !== "page" || item.error || item.notComparable) return false;
+  if (!isValidSavedProfile(item.profile)) return false;
+  if (
+    !isPlainObject(item.facts) ||
+    typeof item.facts.valuesEqual !== "boolean" ||
+    typeof item.facts.rectsEqual !== "boolean"
+  ) {
+    return false;
+  }
+  if (!isPlainObject(item.pixels) || !Number.isSafeInteger(item.pixels.changed) || item.pixels.changed < 0) {
+    return false;
+  }
+  if (
+    typeof item.pixels.v138Size !== "string" ||
+    !POSITIVE_SIZE_RE.test(item.pixels.v138Size) ||
+    typeof item.pixels.kitSize !== "string" ||
+    !POSITIVE_SIZE_RE.test(item.pixels.kitSize)
+  ) {
+    return false;
+  }
+  if (!Array.isArray(item.differences)) return false;
+  return true;
 }
 
 /**

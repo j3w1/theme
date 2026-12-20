@@ -65,12 +65,12 @@ export function findJsonKeyLine(text, key, fallbackLine = 1, fromIndex = 0) {
   return text.slice(0, idx).split("\n").length;
 }
 
-/** Find the 1-based line number of the Nth top-level element of a JSON array property. */
-export function findJsonArrayItemLine(text, arrayKey, targetIndex) {
-  const keyIdx = text.indexOf(`"${arrayKey}"`);
-  if (keyIdx === -1) return 1;
+/** Find the character offset of the Nth top-level element of a JSON array property starting at fromIndex. */
+function findJsonArrayItemOffset(text, arrayKey, targetIndex, fromIndex = 0) {
+  const keyIdx = text.indexOf(`"${arrayKey}"`, fromIndex);
+  if (keyIdx === -1) return -1;
   const openIdx = text.indexOf("[", keyIdx);
-  if (openIdx === -1) return findJsonKeyLine(text, arrayKey, 1);
+  if (openIdx === -1) return keyIdx;
 
   let depth = 0;
   let inString = false;
@@ -106,7 +106,7 @@ export function findJsonArrayItemLine(text, arrayKey, targetIndex) {
     }
     if (depth === 0 && ch === ",") {
       if (currentItem === targetIndex && itemStart !== -1) {
-        return text.slice(0, itemStart).split("\n").length;
+        return itemStart;
       }
       currentItem += 1;
       itemStart = -1;
@@ -117,9 +117,21 @@ export function findJsonArrayItemLine(text, arrayKey, targetIndex) {
     }
   }
   if (currentItem === targetIndex && itemStart !== -1) {
-    return text.slice(0, itemStart).split("\n").length;
+    return itemStart;
   }
-  return text.slice(0, openIdx).split("\n").length;
+  return openIdx;
+}
+
+/** Convert a 0-based character offset to a 1-based line number. */
+function lineOfOffset(text, offset, fallbackLine = 1) {
+  if (typeof offset !== "number" || offset < 0) return fallbackLine;
+  return text.slice(0, offset).split("\n").length;
+}
+
+/** Find the 1-based line number of the Nth top-level element of a JSON array property. */
+export function findJsonArrayItemLine(text, arrayKey, targetIndex, fromIndex = 0) {
+  const offset = findJsonArrayItemOffset(text, arrayKey, targetIndex, fromIndex);
+  return lineOfOffset(text, offset, 1);
 }
 
 /**
@@ -147,7 +159,7 @@ function readRepoJsonInput(relPath, deps) {
 /**
  * Validate a component contract JSON file before handing it to P5 loadComponent/declaredProps (a4.3).
  */
-function validateComponentContractJson(contractRel, expectedComponentName, { fileRefusal, jsonErrorLine }) {
+export function validateComponentContractJson(contractRel, expectedComponentName, { fileRefusal, jsonErrorLine }) {
   const { data, text } = readRepoJsonInputWithText(contractRel, { fileRefusal, jsonErrorLine });
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw fileRefusal(`Invalid ${contractRel}: expected a JSON object`, contractRel, 1);
@@ -175,8 +187,9 @@ function validateComponentContractJson(contractRel, expectedComponentName, { fil
     );
   }
   if (
-    data.component.props !== undefined &&
-    (typeof data.component.props !== "object" || data.component.props === null || Array.isArray(data.component.props))
+    !data.component.props ||
+    typeof data.component.props !== "object" ||
+    Array.isArray(data.component.props)
   ) {
     throw fileRefusal(
       `Invalid ${contractRel}: component.props must be an object`,
@@ -200,19 +213,29 @@ function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
   const files = new Map();
   for (let fi = 0; fi < manifest.families.length; fi += 1) {
     const family = manifest.families[fi];
+    const familyOffset = findJsonArrayItemOffset(manifestInput.text, "families", fi);
+    const familyLine = lineOfOffset(manifestInput.text, familyOffset, 1);
     if (!family || typeof family !== "object" || !Array.isArray(family.files)) {
       throw fileRefusal(
         `Invalid fonts/manifest.json: families[${fi}].files must be an array`,
         "fonts/manifest.json",
-        findJsonArrayItemLine(manifestInput.text, "families", fi),
+        familyLine,
       );
     }
-    for (const file of family.files) {
+    for (let fileIdx = 0; fileIdx < family.files.length; fileIdx += 1) {
+      const file = family.files[fileIdx];
+      const fileOffset = findJsonArrayItemOffset(
+        manifestInput.text,
+        "files",
+        fileIdx,
+        Math.max(0, familyOffset),
+      );
+      const fileLine = lineOfOffset(manifestInput.text, fileOffset, familyLine);
       if (!file || typeof file !== "object" || typeof file.path !== "string" || typeof file.sha256 !== "string") {
         throw fileRefusal(
-          `Invalid fonts/manifest.json: families[${fi}].files entry must define string path and sha256`,
+          `Invalid fonts/manifest.json: families[${fi}].files[${fileIdx}] must define string path and sha256`,
           "fonts/manifest.json",
-          findJsonArrayItemLine(manifestInput.text, "families", fi),
+          fileLine,
         );
       }
       const fontRel = `fonts/${file.path}`;
@@ -226,7 +249,7 @@ function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
         throw fileRefusal(
           `${file.path} differs from fonts/manifest.json`,
           "fonts/manifest.json",
-          findJsonKeyLine(manifestInput.text, file.path, 1),
+          findJsonKeyLine(manifestInput.text, "sha256", fileLine, Math.max(0, fileOffset)),
         );
       }
       files.set(file.path, { bytes, type: file.format === "woff2" ? "font/woff2" : "font/ttf" });
@@ -545,7 +568,7 @@ async function measurePageLandmarks(page, rootSelector, families, remaining, wit
  *   pixels for localized A55.1 checking (a2.2) and fails belowFoldCovered on any truncation
  *   or scroll gap.
  */
-async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, withDeadline, stitchVerticalPngs, PNG }) {
+export async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, withDeadline, stitchVerticalPngs, PNG }) {
   const scrollInfo = await withDeadline(
     page.evaluate(({ rootSelector: sel, maxCssHeight }) => {
       const root = document.querySelector(sel);
@@ -711,33 +734,32 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
   const firstImg = PNG.sync.read(firstPng);
   tiles.push({ png: firstPng, offsetX: 0, offsetY: 0, cropTop: 0 });
 
-  // Unified device-pixel coordinate system for coverage, output height, and scroll-layer bounds (a4.1).
+  // Common device-edge coordinate system for observed coverage, expected extent, canvas
+  // height, and scroll-layer bounds across all integer and fractional DPRs (a4.1, a5.1).
   const tileStepCss = scrollInfo.clipHeight;
   const viewportWidthDev = firstImg.width;
   const viewportHeightDev = firstImg.height;
   const clipXDev = Math.round(scrollInfo.clipX * dpr);
   const clipYDev = Math.round(scrollInfo.clipY * dpr);
   const clipWidthDev = Math.round(scrollInfo.clipWidth * dpr);
-  const clipHeightDev = Math.round(scrollInfo.clipHeight * dpr);
-  const targetScrollDeviceHeight = Math.round(scrollInfo.clampedHeight * dpr);
-  const fullScrollDeviceHeight = Math.round(scrollInfo.scrollHeight * dpr);
-  const outputDeviceHeight = Math.max(viewportHeightDev, clipYDev + targetScrollDeviceHeight);
+  const maxClampedScrollCss = Math.max(0, scrollInfo.clampedHeight - tileStepCss);
+  const maxFullScrollCss = Math.max(0, scrollInfo.scrollHeight - tileStepCss);
+  let observedClipDev = Math.max(0, Math.min(firstImg.height - clipYDev, Math.round(scrollInfo.clipHeight * dpr)));
+  const expectedTargetExtent = () => Math.round(maxClampedScrollCss * dpr) + observedClipDev;
+  const expectedFullExtent = () => Math.round(maxFullScrollCss * dpr) + observedClipDev;
 
   let prevActualScroll = actualStartScroll;
   let scrollGap = actualStartScroll > 0;
   let gapReason = scrollGap
     ? `Inner scroll container did not reset to 0 before tile 0 (scrollTop=${actualStartScroll}px)`
     : null;
-  let coveredRowsDevice = Math.min(
-    targetScrollDeviceHeight,
-    Math.max(0, Math.min(firstImg.height - clipYDev, clipHeightDev)),
-  );
+  let coveredRowsDevice = Math.min(expectedTargetExtent(), observedClipDev);
 
   const maxSteps = Math.ceil(scrollInfo.clampedHeight / Math.max(1, tileStepCss)) + 4;
   let stepIdx = 1;
-  while (!scrollGap && coveredRowsDevice < targetScrollDeviceHeight && stepIdx <= maxSteps) {
+  while (!scrollGap && coveredRowsDevice < expectedTargetExtent() && stepIdx <= maxSteps) {
     const nextCssTarget = Math.floor(coveredRowsDevice / dpr);
-    const targetScroll = Math.min(nextCssTarget, Math.max(0, scrollInfo.clampedHeight - tileStepCss));
+    const targetScroll = Math.min(nextCssTarget, maxClampedScrollCss);
     await setInnerScroll(targetScroll, `scroll-tile-${stepIdx}`);
     await settle(page, remaining, withDeadline);
     const actualScroll = await readInnerScroll(`read-scroll-tile-${stepIdx}`);
@@ -771,6 +793,7 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
       `screenshot-tile-${stepIdx}`,
     );
     const tileImg = PNG.sync.read(tilePng);
+    observedClipDev = tileImg.height;
 
     const cropTop = coveredRowsDevice - tileStartDev;
     const newRows = Math.max(0, tileImg.height - cropTop);
@@ -788,7 +811,7 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
     });
 
     prevActualScroll = actualScroll;
-    coveredRowsDevice = Math.min(targetScrollDeviceHeight, coveredRowsDevice + newRows);
+    coveredRowsDevice = Math.min(expectedTargetExtent(), coveredRowsDevice + newRows);
     stepIdx += 1;
   }
 
@@ -796,6 +819,9 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
   await setInnerScroll(0, "restore-scroll");
   await settle(page, remaining, withDeadline);
 
+  const targetScrollDeviceHeight = expectedTargetExtent();
+  const fullScrollDeviceHeight = expectedFullExtent();
+  const outputDeviceHeight = Math.max(viewportHeightDev, clipYDev + targetScrollDeviceHeight);
   const reachedEnd = coveredRowsDevice >= fullScrollDeviceHeight;
   const belowFoldCovered = !scrollInfo.truncated && !scrollGap && reachedEnd;
   let coverageError = null;
@@ -1737,9 +1763,13 @@ export async function run(argv) {
       findJsonKeyLine(componentsInput.text, "components", 1),
     );
   }
+  const normalizedSiteBase = manifest.site.base.replace(/^\/+|\/+$/g, "");
+  const expectedSitePrefix = `${new URL(manifest.site.url).origin}${normalizedSiteBase ? `/${normalizedSiteBase}/` : "/"}`;
+
   for (let i = 0; i < componentsExport.components.length; i += 1) {
     const comp = componentsExport.components[i];
-    const itemLine = findJsonArrayItemLine(componentsInput.text, "components", i);
+    const itemOffset = findJsonArrayItemOffset(componentsInput.text, "components", i);
+    const itemLine = lineOfOffset(componentsInput.text, itemOffset, 1);
     if (!comp || typeof comp !== "object" || Array.isArray(comp)) {
       throw fileRefusal(
         `Invalid exports/ui/components.json: components[${i}] must be an object`,
@@ -1751,28 +1781,37 @@ export async function run(argv) {
       throw fileRefusal(
         `Invalid exports/ui/components.json: components[${i}].id must match /^j3[a-z0-9]+$/`,
         "exports/ui/components.json",
-        itemLine,
+        findJsonKeyLine(componentsInput.text, "id", itemLine, Math.max(0, itemOffset)),
       );
     }
     if (typeof comp.name !== "string" || !comp.name) {
       throw fileRefusal(
         `Invalid exports/ui/components.json: components[${i}].name must be a non-empty string`,
         "exports/ui/components.json",
-        itemLine,
+        findJsonKeyLine(componentsInput.text, "name", itemLine, Math.max(0, itemOffset)),
       );
     }
     if (typeof comp.group !== "string" || !comp.group) {
       throw fileRefusal(
         `Invalid exports/ui/components.json: components[${i}].group must be a non-empty string`,
         "exports/ui/components.json",
-        itemLine,
+        findJsonKeyLine(componentsInput.text, "group", itemLine, Math.max(0, itemOffset)),
       );
     }
-    if (typeof comp.docsUrl !== "string" || typeof comp.markdownUrl !== "string") {
+    const expectedDocsUrl = `${expectedSitePrefix}components/${comp.id}/`;
+    const expectedMarkdownUrl = `${expectedSitePrefix}components/${comp.id}.md`;
+    if (typeof comp.docsUrl !== "string" || comp.docsUrl !== expectedDocsUrl) {
       throw fileRefusal(
-        `Invalid exports/ui/components.json: components[${i}] must define string docsUrl and markdownUrl`,
+        `Invalid exports/ui/components.json: components[${i}] (${comp.name}) docsUrl ${JSON.stringify(comp.docsUrl)} does not match ${expectedDocsUrl}`,
         "exports/ui/components.json",
-        itemLine,
+        findJsonKeyLine(componentsInput.text, "docsUrl", itemLine, Math.max(0, itemOffset)),
+      );
+    }
+    if (typeof comp.markdownUrl !== "string" || comp.markdownUrl !== expectedMarkdownUrl) {
+      throw fileRefusal(
+        `Invalid exports/ui/components.json: components[${i}] (${comp.name}) markdownUrl ${JSON.stringify(comp.markdownUrl)} does not match ${expectedMarkdownUrl}`,
+        "exports/ui/components.json",
+        findJsonKeyLine(componentsInput.text, "markdownUrl", itemLine, Math.max(0, itemOffset)),
       );
     }
   }
@@ -1816,13 +1855,17 @@ export async function run(argv) {
     pageMap = await buildPageMap({ manifest, uiPkg, componentsExport });
   } catch (error) {
     const msg = String(error?.message ?? error);
-    const file = msg.includes("components.json")
-      ? "exports/ui/components.json"
-      : msg.includes("theme.json") || msg.includes("site.url") || msg.includes("Invalid URL")
-        ? "theme.json"
-        : msg.includes("package.json")
-          ? "packages/ui/package.json"
-          : "site/lib/page-map.mjs";
+    const file =
+      msg.includes("components.json") ||
+      msg.includes("Route URL mismatch") ||
+      msg.includes("Markdown twin URL mismatch") ||
+      msg.includes("Invalid component route id")
+        ? "exports/ui/components.json"
+        : msg.includes("theme.json") || msg.includes("site.url") || msg.includes("Invalid URL")
+          ? "theme.json"
+          : msg.includes("package.json")
+            ? "packages/ui/package.json"
+            : "site/lib/page-map.mjs";
     throw fileRefusal(msg, file, 1);
   }
   const mapCheck = verifyPageMap(pageMap);
