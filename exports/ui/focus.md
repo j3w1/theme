@@ -25,5 +25,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Button | A primary button, whose frame clears while the ring shows | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Field | none | no focusable element of its own |
 | J3Fieldset | none | no focusable element of its own |
+| J3FileInput | The native file input, with the ring drawn on Browse or Choose file | J3Button's ring |
+| J3FileInput | A shortened file name | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FileInput | Remove file | J3Button's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |

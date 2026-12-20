@@ -17,6 +17,7 @@ import { virtualListMetadata } from "../../packages/ui/src/metadata/virtual-list
 import { focusRings } from "../../packages/ui/src/metadata/focus.ts";
 // C1 components: metadata imports (C1 coordinator).
 import { fieldMetadata, fieldsetMetadata } from "../../packages/ui/src/metadata/field.ts";
+import { fileInputMetadata } from "../../packages/ui/src/metadata/file-input.ts";
 // C2 components: metadata imports (C2 coordinator).
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
@@ -103,6 +104,11 @@ const records = [
     name: "J3Fieldset", ...fieldsetMetadata,
     keyboard: "The fieldset adds no tab stop; Tab moves through its controls in source order. While disabled every control inside is disabled natively and skipped.",
     accessibility: "A native fieldset named by its legend, so assistive technology announces the group with each control. disabled disables every form control inside natively and tells each J3Field inside, so its slot's disabled is true. The look is v1.38's final computed cascade, measured in Chromium: a grid with 12 px between children, 12 px top and bottom and 14 px side padding, a 1 px v5 line frame on the v5 canvas, square corners; the legend in the top border at 12 px bold in v5 heading with 4 px either side; disabled turns the frame to the v5 disabled border and fades the legend to v5.state.disabled-opacity, while each control draws its own disabled look. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3FileInput", ...fileInputMetadata,
+    keyboard: "Tab reaches the visually hidden native file input. Enter or Space opens the chooser. Its keyboard ring appears on Browse or, in compact mode, Choose file. Tab also reaches a shortened name to show the full name and each Remove button. Disabled controls are skipped. Paste files while the picker has focus.",
+    accessibility: "Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. Each rejected file emits reject and has an alert naming the format, size or count limit. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.",
   },
   // C2 components (C2 coordinator).
   {

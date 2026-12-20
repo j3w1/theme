@@ -55,6 +55,11 @@ export const focusRings = {
   ],
   J3Field: [],
   J3Fieldset: [],
+  J3FileInput: [
+    { part: "The native file input, with the ring drawn on Browse or Choose file", selector: ".j3-file-input-picker input", ring: "J3Button" },
+    { part: "A shortened file name", selector: ".j3-file-input-name > [tabindex]", ring: { offset: 2 } },
+    { part: "Remove file", selector: ".j3-file-input .j3-button[aria-label]", ring: "J3Button" },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [

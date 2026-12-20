@@ -5,6 +5,7 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
+import { J3FileInput } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 
@@ -38,6 +39,7 @@ createApp(() => [
   // Neither adds a tab stop of its own: the field holds a control that takes no focus, the fieldset only text.
   box("J3Field", h(J3Field, { label: "Branch", hint: "Protected default." }, { default: ({ id }: { id: string }) => h("output", { id }, "main") })),
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
+  box("J3FileInput", h(J3FileInput, { label: "Attachment", modelValue: [new File([], "release-notes-for-the-current-version.txt")], "onUpdate:modelValue": () => {} })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),

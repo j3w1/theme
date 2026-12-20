@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3fileinput",
+    "name": "J3FileInput",
+    "import": "@j3w1/ui",
+    "group": "Forms > Pickers and ranges",
+    "props": {
+      "modelValue": {
+        "type": "J3FileInputFile[]",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "readonly": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "required": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "accept": {
+        "type": "string",
+        "required": false
+      },
+      "maxBytes": {
+        "type": "number",
+        "required": false
+      },
+      "maxFiles": {
+        "type": "number",
+        "required": false
+      },
+      "hint": {
+        "type": "string",
+        "required": false
+      },
+      "dragging": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "multiple": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "progress": {
+        "type": "readonly number[]",
+        "required": false
+      },
+      "compact": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "files: J3FileInputFile[]"
+        ]
+      },
+      "reject": {
+        "payload": [
+          "file: File"
+        ]
+      },
+      "remove": {
+        "payload": [
+          "file: J3FileInputFile"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-active",
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-focus",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-rose",
+      "--color-v5-structure",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--v5-motion-motion-fast",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-leading-ui",
+      "--v5-type-mono"
+    ],
+    "keyboard": "Tab reaches the visually hidden native file input. Enter or Space opens the chooser. Its keyboard ring appears on Browse or, in compact mode, Choose file. Tab also reaches a shortened name to show the full name and each Remove button. Disabled controls are skipped. Paste files while the picker has focus.",
+    "accessibility": "Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. Each rejected file emits reject and has an alert naming the format, size or count limit. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3fileinput/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3fileinput.md"
+  }
+}
