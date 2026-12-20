@@ -1,12 +1,6 @@
-<script lang="ts">
-import mark from "../icons/j3w1-mark.svg?raw";
-
-// Preserve the pinned SVG bytes without depending on a public asset URL.
-const markUrl = "data:image/svg+xml," + encodeURIComponent(mark);
-</script>
-
 <script setup lang="ts">
 import { computed, useId, watchEffect } from "vue";
+import mark from "../icons/j3w1-mark.svg?raw";
 import { useSelectable } from "../config";
 import { useIcon } from "../primitives/interaction";
 import { iconDefaults, type J3IconProps } from "../metadata/icon";
@@ -22,6 +16,8 @@ const uid = useId();
 const path = computed(() => Object.hasOwn(paths, props.name) ? paths[props.name as keyof typeof paths] : undefined);
 const numericSize = computed(() => (props.size && props.size > 0 && Number.isFinite(props.size) ? props.size : 14));
 const size = computed(() => props.size && props.size > 0 && Number.isFinite(props.size) ? props.size + "px" : undefined);
+// Preserve the pinned SVG bytes without depending on a public asset URL.
+const markUrl = computed(() => "data:image/svg+xml," + encodeURIComponent(mark));
 const brandNode = computed(() => {
   if (props.name === "j3w1" || custom.value || path.value) return null;
   const renderer = getBrandRenderer();

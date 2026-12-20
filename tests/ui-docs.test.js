@@ -16,6 +16,7 @@ const names = [
   "J3Text", "J3RelativeTime",
   // C3 components (C3 coordinator).
   "J3Badge", "J3Chip", "J3Avatar",
+  "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
   // C5 components (C5 coordinator).
   "J3PlatformMark",
 ];
@@ -46,6 +47,10 @@ const requiredTokens = {
   J3Badge: ["--color-v5-canvas", "--color-v5-line", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-accent", "--color-v5-track", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-4", "--v5-type-font-caption", "--v5-type-mono"], // C3 row 1
   J3Chip: ["--color-v5-canvas", "--color-v5-line", "--color-v5-edge", "--color-v5-text", "--color-v5-heading", "--color-v5-raised", "--color-v5-hover", "--color-v5-ghost-hover", "--color-v5-select", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-selected", "--color-v5-chip-remove", "--color-v5-accent", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-chip-height", "--v5-size-hair", "--v5-type-font-caption", "--v5-type-font-h3", "--v5-type-mono"], // C3 row 2
   J3Avatar: ["--color-v5-canvas", "--color-v5-line", "--color-v5-heading", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--v5-size-hair", "--v5-type-mono"], // C3 row 3
+  J3Skeleton: ["--v5-size-gap", "--color-v5-skeleton", "--color-v5-track"], // C3 row 33
+  J3LoadingIndicator: ["--v5-size-gap", "--color-v5-text", "--v5-type-font-ui", "--v5-type-leading-ui", "--color-v5-track", "--color-v5-accent", "--v5-motion-busy-turn"], // C3 row 32
+  J3Progress: ["--color-v5-text", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-size-gap", "--v5-size-space-16", "--v5-type-font-caption", "--v5-size-progress-height", "--color-v5-track", "--color-v5-accent", "--v5-motion-progress-slide", "--v5-motion-motion-fast", "--v5-size-hair", "--color-v5-line", "--color-v5-heading", "--color-v5-muted"], // C3 row 30
+  J3RouteProgress: ["--v5-motion-collapse-time", "--v5-motion-motion-ease", "--color-v5-accent", "--v5-motion-motion-regular", "--v5-motion-motion-fast", "--color-v5-danger"], // C3 row 31
   // C5 components (C5 coordinator).
   J3PlatformMark: ["--v5-size-space-16", "--v5-type-mono", "--color-v5-1688-brand", "--color-v5-wechat", "--color-v5-whatsapp", "--color-v5-taobao", "--color-v5-active", "--color-v5-facebook", "--color-v5-instagram", "--color-v5-xiaohongshu", "--color-v5-pinduoduo", "--color-v5-jd", "--color-v5-telegram"], // C5 row 1
 };
@@ -118,6 +123,7 @@ test("the focus table covers every shipped component in it and only them", async
   const c3 = [
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
+    "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
   ];
   const c5 = [
     // C5 components (C5 coordinator).

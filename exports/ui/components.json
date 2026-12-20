@@ -1394,6 +1394,213 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3avatar.md"
     },
     {
+      "name": "J3Skeleton",
+      "props": {
+        "lines": {
+          "required": false,
+          "type": "number",
+          "default": 3
+        },
+        "avatar": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Loading"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "The placeholder adds no tab stop.",
+      "accessibility": "Exposes role status with aria-label (default \"Loading\") to name the loading region while reserving the height of upcoming content. Draws 10 px pill lines in v1.38's repeating widths (86 %, 100 %, 67 %, 73 %) separated by 7 px gaps, and an optional 28 px circular avatar placeholder hidden from assistive technology with an 8 px gap. Uses color.v5.skeleton (#160b0b, D-057) as the base with one synchronized color.v5.track (#241414) sweep band locked to the block's inline-size container over a 2 s linear cycle (1.6 s sweep from 0 % to 80 %, then 0.4 s rest); under prefers-reduced-motion or a provider with motion reduce the sweep stops and leaves a static base. Empty data is never shown as a skeleton. Selection follows the provider and defaults to on for content.",
+      "id": "j3skeleton",
+      "group": "Feedback > Progress",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-skeleton",
+        "--color-v5-track",
+        "--v5-size-gap"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3skeleton/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3skeleton.md"
+    },
+    {
+      "name": "J3LoadingIndicator",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Loading"
+        },
+        "size": {
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "md"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "The indicator adds no tab stop.",
+      "accessibility": "Exposes role status with a decorative spinning ring (aria-hidden) and a visible text label (default \"Loading\"); pass an empty string for icon-only placement inside a busy toast or control that supplies its own name. The ring draws a solid color.v5.accent top arc on color.v5.track sides, turning once every v5.motion-busy-turn (650 ms), at 16 px (default md), 12 px inline (sm, 1.5 px stroke) or 24 px block (lg), paired with v5.type.font-ui (11.5 px) text on 1.5 leading in v5 text rose with an 8 px gap. Under prefers-reduced-motion or a provider with motion reduce the ring stops turning and stays static. Selection follows the provider and defaults to on for content.",
+      "id": "j3loadingindicator",
+      "group": "Feedback > Progress",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-motion-busy-turn",
+        "--v5-size-gap",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3loadingindicator/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3loadingindicator.md"
+    },
+    {
+      "name": "J3Progress",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "value": {
+          "required": false,
+          "type": "number"
+        },
+        "max": {
+          "required": false,
+          "type": "number",
+          "default": 100
+        },
+        "unit": {
+          "required": false,
+          "type": "string",
+          "default": "%"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3ProgressItem[]"
+        },
+        "caption": {
+          "required": false,
+          "type": "string"
+        },
+        "loadingText": {
+          "required": false,
+          "type": "string",
+          "default": "Loading"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "item": {
+          "props": [
+            "scope: { item: J3ProgressItem; index: number }"
+          ]
+        }
+      },
+      "events": {
+        "retry": {
+          "payload": [
+            "item: J3ProgressItem"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "The progress bar adds no tab stop. When items includes a failed entry, its Retry J3Button is one tab stop and activates with Enter or Space.",
+      "accessibility": "Renders a native progressbar role with aria-label (label, else caption, else \"Progress\"), aria-valuemin 0 and aria-valuemax (normalized positive max defaulting to 100, or item count when items are given). When a finite value or items array (including an empty array as 0/0) is provided, aria-valuenow reports the clamped value and the 3 px pill fill in color.v5.accent on color.v5.track clamps to 0–100 % with tabular readout text; without value or items, it runs an indeterminate 30 % bar sliding over v5.motion-progress-slide (1.1 s) and exposes loadingText (default \"Loading\") via aria-valuetext and the visible readout. Under prefers-reduced-motion or a provider with motion reduce, the indeterminate bar stops centred and determinate transitions stop. caption switches to a 416 px grid with a 12 / 18 px heading row and 12 / 16 px tabular readout (aria-hidden so screen readers read the progressbar values once). Passing items renders per-item status rows with a Retry J3Button on failed items that emits retry(item), or the #item slot. Selection follows the provider and defaults to on for content.",
+      "id": "j3progress",
+      "group": "Feedback > Progress",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-motion-motion-fast",
+        "--v5-motion-progress-slide",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-progress-height",
+        "--v5-size-space-10",
+        "--v5-size-space-16",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3progress/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3progress.md"
+    },
+    {
+      "name": "J3RouteProgress",
+      "props": {
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "state": {
+          "required": false,
+          "type": "\"idle\" | \"loading\" | \"finish\" | \"error\""
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Page loading"
+        },
+        "inline": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "progress": {
+          "required": false,
+          "type": "number"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "The progress bar adds no tab stop and takes no pointer events.",
+      "accessibility": "Draws a 2 px line in color.v5.accent pinned at top 40 px under the app bar (or inline at bottom 0 of a positioned host) with zero layout shift. The inner bar exposes role progressbar with aria-label (default \"Page loading\"), aria-valuemin 0 and aria-valuemax 100, setting aria-hidden true on the bar alone and omitting aria-valuenow while idle; a sibling role status polite live region stays outside the progressbar and remains exposed to assistive technology in every phase. Starting via loading, state \"loading\" or positive progress trickles from 14 % to 90 % every 180 ms (or holds explicit progress) and acquires reference-counted aria-busy true on the containing main or main[data-page] when not inline only if the host has not already set aria-busy, releasing only its own mark. Finishing fills to 100 %, releases aria-busy, announces \"Loaded\" in the live region, and fades in place over 200 ms; state \"error\" turns the fill color.v5.danger through the fade, releases aria-busy, and announces \"Navigation failed\". Under prefers-reduced-motion or a provider with motion reduce (including mid-route changes), trickle stops at a static 48 % and transitions disable. All timers, media listeners and aria-busy clean up on unmount and no timers start on the server. Selection follows the provider and defaults to on for content.",
+      "id": "j3routeprogress",
+      "group": "Feedback > Progress",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-danger",
+        "--v5-motion-collapse-time",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3routeprogress/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3routeprogress.md"
+    },
+    {
       "name": "J3PlatformMark",
       "props": {
         "platform": {
