@@ -33,6 +33,8 @@ import J3Skeleton from "./components/J3Skeleton.vue";
 import J3LoadingIndicator from "./components/J3LoadingIndicator.vue";
 import J3Progress from "./components/J3Progress.vue";
 import J3RouteProgress from "./components/J3RouteProgress.vue";
+import J3Money from "./components/J3Money.vue";
+import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -61,6 +63,11 @@ export { J3Progress };
 export type { J3ProgressEvents, J3ProgressItem, J3ProgressProps, J3ProgressSlots } from "./components/J3Progress.vue";
 export { J3RouteProgress };
 export type { J3RouteProgressProps, J3RouteProgressState } from "./components/J3RouteProgress.vue";
+export { J3Money };
+export { J3_PRIVACY_KEY } from "./primitives/money";
+export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
+export { J3CurrencyCoin };
+export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -114,6 +121,8 @@ export const components: {
   readonly J3LoadingIndicator: typeof J3LoadingIndicator;
   readonly J3Progress: typeof J3Progress;
   readonly J3RouteProgress: typeof J3RouteProgress;
+  readonly J3Money: typeof J3Money;
+  readonly J3CurrencyCoin: typeof J3CurrencyCoin;
 } = {
   J3Button,
   J3Cluster,
@@ -146,6 +155,8 @@ export const components: {
   J3LoadingIndicator,
   J3Progress,
   J3RouteProgress,
+  J3Money,
+  J3CurrencyCoin,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -201,5 +212,7 @@ declare module "vue" {
     J3LoadingIndicator: typeof J3LoadingIndicator;
     J3Progress: typeof J3Progress;
     J3RouteProgress: typeof J3RouteProgress;
+    J3Money: typeof J3Money;
+    J3CurrencyCoin: typeof J3CurrencyCoin;
   }
 }

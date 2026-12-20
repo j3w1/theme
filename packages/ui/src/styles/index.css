@@ -67,9 +67,9 @@
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="all"]) { user-select: all; }
   /* C3 selectable roots (C3 coordinator): the same three rules for C3 root classes. */
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -1799,4 +1799,244 @@
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-route-progress,
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-route-progress .j3-route-progress-fill { transition: none !important; }
+}
+
+/* J3Money: stylized balance or movement in four sizes (row 12/16, list 14/18, card 20/24, hero 32/36 with -0.02em
+   tracking), weight 700, tabular figures, decimals at 0.72em in 75% of currentColor mixed with canvas, top-aligned on
+   card and hero, non-interactive unit code chip (VALUE-CENSUS rows 33-36), width-preserving mask, change flash held
+   for 600 ms then eased out over 600 ms once the flash class clears (matching v1.38; no --v5-motion-flash-hold token
+   exists yet, skipped under reduced motion), hero change pill and mini sparkline, plus shared circular finance icon
+   rules. Values match v1.38's final computed cascade (A15) with D-061 exact rem * 0.8125 text sizes and approved v5
+   roles. */
+@layer j3.components {
+  .j3-money {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--v5-size-space-4);
+    max-width: 100%;
+    border-radius: var(--v5-size-space-2);
+    color: var(--color-v5-money-neutral);
+    font-size: var(--v5-type-font-lead);
+    font-weight: 700;
+    line-height: calc(1.384615rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-wrap: wrap;
+    transition: background-color 600ms ease-out;
+  }
+  .j3-money--row { font-size: calc(0.923077rem * 0.8125); line-height: calc(1.230769rem * 0.8125); }
+  .j3-money--list { font-size: var(--v5-type-font-lead); line-height: calc(1.384615rem * 0.8125); }
+  .j3-money--card { font-size: calc(1.538462rem * 0.8125); line-height: calc(1.846154rem * 0.8125); }
+  .j3-money--hero { font-size: calc(2.461538rem * 0.8125); line-height: calc(2.769231rem * 0.8125); letter-spacing: -0.02em; }
+  .j3-money[data-money="in"] { color: var(--color-v5-money-in); }
+  .j3-money[data-money="out"] { color: var(--color-v5-money-out); }
+  .j3-money[data-money="label"] { color: var(--color-v5-money-label); }
+  .j3-money[data-money="note"],
+  .j3-money .j3-money-note { color: var(--color-v5-money-note); }
+  .j3-money[aria-disabled="true"] { color: var(--color-v5-money-note); opacity: var(--v5-state-disabled-opacity); }
+  [aria-disabled="true"] .j3-money,
+  [aria-disabled="true"] .j3-money[data-money] { color: var(--color-v5-money-note); }
+  .j3-money--tint { padding: 0 var(--v5-size-space-6); }
+  .j3-money--flash-up { background: color-mix(in srgb, var(--color-v5-money-in) 22%, transparent); transition: none; }
+  .j3-money--flash-down { background: color-mix(in srgb, var(--color-v5-money-out) 22%, transparent); transition: none; }
+  .j3-money--masked,
+  .j3-money--no-flash,
+  .j3-money[aria-disabled="true"] { background-color: transparent; transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-money--flash-up,
+    .j3-money--flash-down { background: transparent; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-money--flash-up,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-money--flash-down { background: transparent; }
+
+  .j3-money-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .j3-money > .j3-money-val { position: relative; display: inline-grid; align-items: baseline; min-width: 0; max-width: 100%; }
+  .j3-money > .j3-money-val > .j3-money-num {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: baseline;
+    min-width: 0;
+    max-width: 100%;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .j3-money > .j3-money-val--masked > .j3-money-num { visibility: hidden; }
+  .j3-money > .j3-money-val > .j3-money-mask {
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    letter-spacing: 0.08em;
+    color: var(--color-v5-money-neutral);
+  }
+  .j3-money .j3-money-sym { font: inherit; color: inherit; }
+  .j3-money .j3-money-int { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .j3-money .j3-money-dec {
+    font-size: 0.72em;
+    font-weight: 700;
+    white-space: nowrap;
+    color: color-mix(in srgb, currentColor 75%, var(--color-v5-canvas));
+  }
+  /* Analyst A42 / D-048: 77% mix on outflow decimals (4.58:1 on canvas) clears the 4.5:1 text contrast floor. */
+  .j3-money[data-money="out"] .j3-money-dec {
+    color: color-mix(in srgb, currentColor 77%, var(--color-v5-canvas));
+  }
+  .j3-money:is(.j3-money--card, .j3-money--hero) > .j3-money-val > .j3-money-num { align-items: flex-start; }
+  .j3-money:is(.j3-money--card, .j3-money--hero) .j3-money-dec { margin-top: 0.12em; }
+  .j3-money > .j3-money-note { margin-inline-start: var(--v5-size-space-2); }
+
+  /* Non-interactive currency unit chip (VALUE-CENSUS rows 33-34, v1.38 unit chip). */
+  .j3-money > .j3-money-code {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+    padding: 0.06em 0.32em;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: var(--color-v5-surface);
+    color: var(--color-v5-text);
+    box-shadow: none;
+    font-size: clamp(var(--v5-type-font-caption), 0.70em, calc(1.153846rem * 0.8125));
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .j3-money > .j3-money-code:hover {
+      background-color: var(--color-v5-hover);
+    }
+  }
+  .j3-money:has(> .j3-money-code) { flex-wrap: nowrap; align-items: center; }
+  .j3-money:has(> .j3-money-code) > .j3-money-val { flex: 0 1 auto; }
+  .j3-money:has(> .j3-money-code) .j3-money-dec { line-height: 1.2; }
+  .j3-money:has(> .j3-money-code) .j3-money-int,
+  .j3-money:has(> .j3-money-code) .j3-money-sym,
+  .j3-money:has(> .j3-money-code) .j3-money-sign { line-height: 1.25; }
+
+  .j3-money-hero {
+    max-width: 100%;
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-8);
+    align-items: flex-start;
+  }
+  .j3-money-hero > .j3-money-hero-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-10);
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Change arrow, change pill (built on J3Status), mini sparkline and circular finance icon helpers. */
+  .j3-change-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 0.62em;
+    height: 0.54em;
+    font-size: 1em;
+    line-height: 1;
+    margin: 0;
+    position: relative;
+    top: 0;
+    transform: translateY(calc(-0.06em - 0.6px));
+  }
+  .j3-change-arrow > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .j3-change-arrow--flat { color: var(--color-v5-money-label); }
+  .j3-change-pill { position: relative; }
+  .j3-change-pill.j3-change-pill--in { --_j3-status: var(--color-v5-money-in); }
+  .j3-change-pill.j3-change-pill--out { --_j3-status: var(--color-v5-money-out); }
+  .j3-change-pill.j3-change-pill--flat { --_j3-status: var(--color-v5-money-label); }
+  .j3-change-pill .j3-change-arrow { transform: none; }
+  .j3-money-hero .j3-change-pill {
+    width: auto;
+    max-width: 100%;
+    flex: 0 1 auto;
+    height: auto;
+    min-height: 16px;
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+  .j3-money-hero .j3-change-pill .j3-change-pill-text {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .j3-mini-spark { display: block; flex: none; overflow: visible; }
+
+  .j3-fin-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: var(--v5-size-hair) solid color-mix(in srgb, currentColor 60%, transparent);
+    background: color-mix(in srgb, currentColor 10%, var(--color-v5-canvas));
+  }
+  .j3-fin-icon--in { color: var(--color-v5-money-in); }
+  .j3-fin-icon--out { color: var(--color-v5-money-out); }
+  .j3-fin-icon--neutral { color: var(--color-v5-text); }
+  .j3-fin-icon--warn { color: var(--color-v5-status-warn); }
+  .j3-fin-icon--initials { font-size: var(--v5-type-font-caption); font-weight: 700; letter-spacing: 0.04em; color: var(--color-v5-heading); }
+  .j3-fin-icon > svg { display: block; flex: none; }
+}
+
+/* J3CurrencyCoin: circular 1:1 currency mark with 1 px hairline ring and 10 % tint on canvas; FX pairs overlap by
+   -4 px with a 2 px canvas cut ring on the front coin. Fixed-pixel sprite under text scaling per C3-04 slice ruling
+   and A16. Every ring and foreground derives from approved v5 colour roles with zero literal colours. */
+@layer j3.components {
+  .j3-currency-coin {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  .j3-currency-coin > .j3-currency-coin-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: var(--v5-size-hair) solid color-mix(in srgb, var(--_j3-coin-ring, var(--color-v5-line)) var(--_j3-coin-ring-alpha, 100%), transparent);
+    background-color: color-mix(in srgb, var(--_j3-coin-fg, var(--color-v5-rose)) 10%, var(--color-v5-canvas));
+    color: var(--_j3-coin-fg, var(--color-v5-rose));
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-currency-coin > .j3-currency-coin-mark--usd { --_j3-coin-ring: var(--color-v5-money-in); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-money-in); }
+  .j3-currency-coin > .j3-currency-coin-mark--cny { --_j3-coin-ring: var(--color-v5-accent); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-money-out); }
+  .j3-currency-coin > .j3-currency-coin-mark--pen { --_j3-coin-ring: var(--color-v5-rose); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-rose); }
+  .j3-currency-coin > .j3-currency-coin-mark--eur { --_j3-coin-ring: var(--color-v5-violet); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-violet); }
+  .j3-currency-coin > .j3-currency-coin-mark--gbp { --_j3-coin-ring: var(--color-v5-bright); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-rose); }
+  .j3-currency-coin > .j3-currency-coin-mark--jpy { --_j3-coin-ring: var(--color-v5-money-out); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-money-out); }
+  .j3-currency-coin > .j3-currency-coin-mark--hkd { --_j3-coin-ring: var(--color-v5-heading); --_j3-coin-ring-alpha: 55%; --_j3-coin-fg: var(--color-v5-heading); }
+  .j3-currency-coin > .j3-currency-coin-mark--sgd { --_j3-coin-ring: var(--color-v5-money-in); --_j3-coin-ring-alpha: 55%; --_j3-coin-fg: var(--color-v5-money-in); }
+  .j3-currency-coin > .j3-currency-coin-mark--chf { --_j3-coin-ring: var(--color-v5-money-out); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-money-out); }
+  .j3-currency-coin > .j3-currency-coin-mark--default { --_j3-coin-ring: var(--color-v5-bright); --_j3-coin-ring-alpha: 55%; --_j3-coin-fg: var(--color-v5-rose); }
+  .j3-currency-coin > .j3-currency-coin-mark--quote { margin-inline-start: -4px; }
+  .j3-currency-coin--pair > .j3-currency-coin-mark:first-child { z-index: 1; box-shadow: 0 0 0 2px var(--color-v5-canvas); }
 }
