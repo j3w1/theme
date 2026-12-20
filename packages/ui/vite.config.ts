@@ -92,6 +92,9 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ["vue", /^pdfjs-dist(?:\/|$)/, "shiki", /^shiki\//],
+      // Metadata modules define top-level *Metadata objects that read *Defaults.<prop>; without this,
+      // Rollup retains dead *Defaults objects and bare property reads in dist/index.js, bloating single-component imports.
+      treeshake: { propertyReadSideEffects: false },
     },
   },
 });

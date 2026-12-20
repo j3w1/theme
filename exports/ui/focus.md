@@ -25,7 +25,18 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Button | A primary button, whose frame clears while the ring shows | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Field | none | no focusable element of its own |
 | J3Fieldset | none | no focusable element of its own |
+| J3Checkbox | The row's button: the box and its label | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |
 | J3CopyButton | The copy button, icon-only or labelled | 1 px solid v5 focus red, 2 px outside its edge |
 | J3CopyButton | The value viewport when it scrolls | J3ScrollArea's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Badge | The remove button (when removable) | J3Button's ring |
+| J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Chip | The remove button (when removable is set) | 1 px solid v5 focus red, 0 px outside its edge |
+| J3Avatar | none | no focusable element of its own |
+| J3Skeleton | none | no focusable element of its own |
+| J3LoadingIndicator | none | no focusable element of its own |
+| J3Progress | The retry button on a failed item | J3Button's ring |
+| J3RouteProgress | none | no focusable element of its own |
