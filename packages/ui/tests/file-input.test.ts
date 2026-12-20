@@ -100,10 +100,61 @@ it("replaces the previous file in single mode and clears the compact row", async
   expect(w.emitted("update:modelValue")?.at(-1)).toEqual([[]]);
 });
 
+it("ignores text drags and keeps normal files from a mixed directory drop", async () => {
+  const w = mount(J3FileInput, { props: { label: "Files", multiple: true } });
+  const area = w.get(".j3-file-input-drop");
+  await area.trigger("dragover", { dataTransfer: { types: ["text/plain"] } });
+  expect.soft(w.get("strong").text()).toBe("Drop files or browse");
+  const folder = file("folder");
+  await area.trigger("drop", { dataTransfer: {
+    files: [folder, first], items: [
+      { kind: "string" },
+      { kind: "file", webkitGetAsEntry: () => ({ isDirectory: true }), getAsFile: () => folder },
+      { kind: "file", getAsFile: () => first },
+    ],
+  } });
+  expect(w.emitted("reject")).toEqual([[folder]]);
+  expect(w.emitted("update:modelValue")).toEqual([[[first]]]);
+  expect(w.get('[role="alert"]').text()).toMatch(/folder.*directory/i);
+});
+
+it("enforces and describes a zero file count", async () => {
+  const w = mount(J3FileInput, { props: { label: "Files", maxFiles: 0 } });
+  await drop(w, first);
+  expect(w.emitted("reject")).toEqual([[first]]);
+  expect(w.emitted("update:modelValue")).toBeUndefined();
+  expect(w.get("small").text()).toBe("0 files");
+  expect(w.get('[role="alert"]').text()).toContain("0 files");
+});
+
+it("accepts only empty files at a zero byte limit", async () => {
+  const w = mount(J3FileInput, { props: { label: "Files", maxBytes: 0, multiple: true } });
+  const empty = file("empty", "text/plain", 0);
+  await drop(w, first, empty);
+  expect(w.emitted("reject")).toEqual([[first]]);
+  expect(w.emitted("update:modelValue")).toEqual([[[empty]]]);
+  expect(w.get("small").text()).toBe("0 B each");
+  expect(w.get('[role="alert"]').text()).toContain("0 B");
+});
+
+it("announces accepted picks, drops and pastes in one persistent polite status", async () => {
+  const w = mount(J3FileInput, { props: { label: "Files" } });
+  const status = w.get('[role="status"]');
+  expect(status.attributes("aria-live")).toBe("polite");
+  expect(status.text()).toBe("");
+  await pick(w, first);
+  expect(status.text()).toContain(first.name);
+  await drop(w, second);
+  expect(status.text()).toContain(second.name);
+  await w.trigger("paste", { clipboardData: { files: [first] } });
+  expect(status.text()).toContain(first.name);
+  expect(w.get('[role="status"]').element).toBe(status.element);
+});
+
 it.each(["disabled", "readonly"])("ignores pick, drop, paste and held drag while %s", async key => {
   const w = mount(J3FileInput, { props: { label: "Files", [key]: true, dragging: true, modelValue: [first] } });
   expect(w.get("strong").text()).toBe("Uploads disabled");
-  expect(w.get("input").element.disabled).toBe(true);
+  expect(w.get("input").element.disabled).toBe(key === "disabled");
   expect(w.findAll("button").every(b => b.element.disabled)).toBe(true);
   await pick(w, second);
   await drop(w, second);
@@ -121,6 +172,12 @@ it("renders the file's progress before the parallel progress array, completion a
   expect(w.get('[role="progressbar"]').attributes()).toMatchObject({ "aria-valuenow": "33", "aria-label": "draft" });
   expect(w.get('[aria-label="Uploaded"]').text()).toBe("✓");
   expect(w.get('[role="alert"]').text()).toContain("Failed");
+  const rows = w.findAll('[role="listitem"]');
+  expect.soft(rows.map(row => row.attributes("aria-label"))).toEqual(["draft", second.name, "bad"]);
+  expect.soft(w.get('[aria-label="Uploaded"]').attributes("role")).toBe("img");
+  const errorId = rows[2].get('[role="alert"]').attributes("id");
+  expect(errorId).toBeTruthy();
+  expect(rows[2].attributes("aria-describedby")).toBe(errorId);
 });
 
 it("hydrates stable standalone and nested label associations without mismatch", async () => {
@@ -139,6 +196,13 @@ it("hydrates stable standalone and nested label associations without mismatch", 
     expect([...host.querySelectorAll("label")].map(el => el.htmlFor)).toEqual(before);
     expect([...warn.mock.calls, ...error.mock.calls].flat().join(" ")).not.toMatch(/hydration|mismatch/i);
   } finally { app.unmount(); warn.mockRestore(); error.mockRestore(); }
+});
+
+it("keeps file selection styles in the component block and uses the matching spacing tokens", () => {
+  const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const block = css.slice(css.indexOf("/* J3FileInput"), css.indexOf("/* C2 components"));
+  expect.soft(css.replace(block, "")).not.toContain(".j3-file-input");
+  expect(block).not.toMatch(/(?:padding|margin[\w-]*|gap):[^;]*\b(?:2|4|8|12)px/);
 });
 
 it("uses no px text sizes or line heights in file input rules (A16, D-061)", () => {

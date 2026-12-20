@@ -7,7 +7,7 @@ const text = useTemplateRef<HTMLElement>("text");
 const display = ref(props.name);
 let observer: ResizeObserver | undefined;
 
-// Like v1.38, shorten in the middle to preserve the extension. Never cut a combined character in half.
+// Like v1.38, shorten in the middle by grapheme (code point on older engines) to preserve the extension.
 function fit() {
   display.value = props.name;
   const el = text.value;
@@ -17,7 +17,9 @@ function fit() {
   context.font = getComputedStyle(el).font;
   const width = el.clientWidth;
   if (context.measureText(props.name).width <= width) return;
-  const parts = Array.from(new Intl.Segmenter().segment(props.name), item => item.segment);
+  const parts = typeof Intl.Segmenter === "function"
+    ? Array.from(new Intl.Segmenter().segment(props.name), item => item.segment)
+    : Array.from(props.name);
   const dot = parts.lastIndexOf(".");
   const extension = dot > 0 ? parts.length - dot : 0;
   let low = 1, high = parts.length - 1;

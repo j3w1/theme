@@ -25,12 +25,13 @@ const input = useTemplateRef<HTMLInputElement>("input");
 const browseAttrs: ButtonHTMLAttributes = { tabindex: -1 };
 const model = useModel(props, "modelValue");
 const files = computed(() => model.value ?? []);
+const status = computed(() => files.value.length ? "Selected " + files.value.map(file => file.name).join(", ") : "");
 const over = ref(false);
 watch(locked, () => { over.value = false; });
 const drag = computed(() => !locked.value && (over.value || props.dragging));
 const problems = ref<string[]>([]);
 const formats = computed(() => (props.accept ?? "").split(",").map(s => s.trim()).filter(Boolean));
-const count = computed(() => props.maxFiles ? `${props.maxFiles.toLocaleString("en-US")} file${props.maxFiles === 1 ? "" : "s"}` : "");
+const count = computed(() => props.maxFiles != null ? `${props.maxFiles.toLocaleString("en-US")} file${props.maxFiles === 1 ? "" : "s"}` : "");
 
 // v1.38 actionContent (A4/A5). Fit the artwork to the box with space for the 1.5 px non-scaling stroke.
 function vFitUpload(holder: HTMLElement) {
@@ -48,7 +49,7 @@ function size(bytes: number) {
 }
 const hintText = computed(() => props.hint || [
   formats.value.map(s => s.replace(/^\./, "").replace(/\/\*$/, "").toUpperCase()).join(" "),
-  count.value, props.maxBytes ? size(props.maxBytes) + (props.multiple ? " each" : " max") : "",
+  count.value, props.maxBytes != null ? size(props.maxBytes) + (props.multiple ? " each" : " max") : "",
 ].filter(Boolean).join(" · "));
 const describedBy = computed(() => [
   wiring.value.describedBy,
@@ -64,44 +65,78 @@ function accepts(file: File) {
   });
 }
 
-function add(incoming?: FileList | null) {
+function add(incoming?: FileList | null, items?: DataTransferItemList) {
   if (!incoming?.length || locked.value) return;
+  // FileList follows the file items in drag order, omitting strings. A directory can have a File facade.
+  const entries = items && Array.from(items).filter(item => item.kind === "file");
   const accepted = props.multiple ? [...files.value] : [];
   const before = accepted.length;
   problems.value = [];
-  for (const file of incoming) {
+  for (const [index, file] of Array.from(incoming).entries()) {
     // field.colour-file-tag requires a count limit and a reason for each rejection, including in a mixed drop.
-    const reason = props.maxBytes && file.size > props.maxBytes ? "exceeds the size limit of " + size(props.maxBytes)
+    const reason = entries?.[index]?.webkitGetAsEntry?.()?.isDirectory ? "is a directory"
+      : props.maxBytes != null && file.size > props.maxBytes ? "exceeds the size limit of " + size(props.maxBytes)
       : !accepts(file) ? "uses an unsupported format"
-      : props.maxFiles && accepted.length >= props.maxFiles ? "exceeds the limit of " + count.value : "";
+      : props.maxFiles != null && accepted.length >= props.maxFiles ? "exceeds the limit of " + count.value : "";
     if (reason) {
       problems.value.push(`${file.name} ${reason}.`);
       emit("reject", file);
     } else if (props.multiple || !accepted.length) accepted.push(file);
   }
-  if (accepted.length > before) model.value = accepted;
+  if (accepted.length > before) update(accepted);
+  else syncFiles(files.value);
 }
 
 // Native validation, form submission and the announced selection must also follow drops, removals and parent updates.
-function syncFiles() {
+function syncFiles(selection: File[]) {
   const el = input.value;
   if (!el || typeof DataTransfer === "undefined") return;
+  const current = el.files;
+  if (current?.length === selection.length && selection.every((file, i) => file === current[i])) return;
   const data = new DataTransfer();
-  for (const file of files.value) {
+  for (const file of selection) {
     // v1.38 examples may prefill the list with name/size records. Only real files can be submitted.
     if (file instanceof File) data.items.add(file);
   }
   el.files = data.files;
 }
-watchPostEffect(syncFiles);
+watchPostEffect(() => syncFiles(files.value));
+function update(selection: File[]) {
+  // A listener can submit immediately, then replace or decline the model update.
+  syncFiles(selection);
+  model.value = selection;
+  void nextTick(() => syncFiles(files.value));
+}
+
+// Resolve the owner at reset time, including a separate form named by the form attribute.
+watchPostEffect(onCleanup => {
+  const root = input.value?.getRootNode();
+  if (!root) return;
+  function reset(event: Event) {
+    if (event.target !== input.value?.form) return;
+    // Let later listeners cancel the reset and the browser clear the native selection first.
+    setTimeout(() => {
+      if (event.defaultPrevented || event.target !== input.value?.form || input.value.files?.length) return;
+      problems.value = [];
+      if (files.value.length) update([]);
+    });
+  }
+  root.addEventListener("reset", reset, true);
+  onCleanup(() => root.removeEventListener("reset", reset, true));
+});
+
 function pick() {
-  add(input.value?.files);
-  // A rejected pick or a controlled model that did not change still needs its old FileList restored.
-  void nextTick(syncFiles);
+  if (locked.value || !input.value?.files?.length) syncFiles(files.value);
+  else add(input.value.files);
+}
+function dragOver(event: DragEvent) {
+  const hasFiles = event.dataTransfer?.types.includes("Files");
+  if (hasFiles) event.preventDefault();
+  over.value = Boolean(hasFiles) && !locked.value;
 }
 function drop(event: DragEvent) {
   over.value = false;
-  add(event.dataTransfer?.files);
+  add(event.dataTransfer?.files, event.dataTransfer?.items);
 }
 function leave(event: DragEvent) {
   if (!(event.relatedTarget instanceof Node) || !(event.currentTarget as Element).contains(event.relatedTarget)) over.value = false;
@@ -109,7 +144,7 @@ function leave(event: DragEvent) {
 function remove(index: number) {
   if (locked.value) return;
   const removed = files.value[index];
-  model.value = props.compact ? [] : files.value.filter((_, i) => i !== index);
+  update(props.compact ? [] : files.value.filter((_, i) => i !== index));
   problems.value = [];
   emit("remove", removed);
   input.value?.focus();
@@ -123,8 +158,9 @@ const rows = computed(() => files.value.map((file, i) => {
 </script>
 
 <template>
+  <!-- v1.38's field root supplies selection and keeps picker actions out of the A18 B1 row scan. -->
   <div
-    :class="['j3-file-input', { 'j3-file-input--disabled': disabled }]"
+    :class="['j3-field', 'j3-file-input', { 'j3-file-input--disabled': disabled }]"
     data-j3-cmp="J3FileInput" :data-j3-selectable="String(selectable)" v-bind="attrs.root.value"
     @paste="add($event.clipboardData?.files)"
   >
@@ -135,7 +171,7 @@ const rows = computed(() => files.value.map((file, i) => {
         'j3-file-input-drop--dragging': drag,
         'j3-file-input-drop--invalid': wiring.invalid,
       }]"
-      @dragover.prevent="over = !locked" @dragleave="leave" @drop.prevent="drop"
+      @dragover="dragOver" @dragleave="leave" @drop.prevent="drop"
     >
       <template v-if="!compact">
         <J3Icon v-fit-upload class="j3-file-input-icon" name="upload" :size="32" />
@@ -146,9 +182,11 @@ const rows = computed(() => files.value.map((file, i) => {
       </template>
       <div class="j3-file-input-picker">
         <input
-          ref="input" v-bind="attrs.control.value" :id="wiring.id" type="file" :accept="accept" :multiple="multiple"
-          :disabled="locked" :required="wiring.required" :aria-invalid="wiring.invalid || undefined"
-          :aria-describedby="describedBy" @change="pick"
+          ref="input" v-bind="readonly ? { ...attrs.control.value, tabindex: -1 } : attrs.control.value"
+          :id="wiring.id" type="file" :accept="accept" :multiple="multiple"
+          :disabled="disabled" :required="wiring.required && !readonly" :aria-invalid="wiring.invalid || undefined"
+          :aria-describedby="describedBy" :aria-disabled="readonly || undefined"
+          @click="readonly && $event.preventDefault()" @change="pick"
         />
         <J3Button v-bind="browseAttrs" :icon="compact ? 'paperclip' : undefined" :disabled="locked" @click="input?.click()">
           {{ compact ? "Choose file" : "Browse" }}
@@ -161,18 +199,20 @@ const rows = computed(() => files.value.map((file, i) => {
       </template>
       <small v-else-if="compact && hintText" :id="wiring.id + '-hint'">{{ hintText }}</small>
     </div>
+    <span class="j3-file-input-status" role="status" aria-live="polite">{{ status }}</span>
     <div v-if="!compact && files.length" class="j3-file-input-list" role="list">
-      <div v-for="({ file, done, percent }, i) in rows" :key="i" :class="['j3-file-input-row', { 'j3-file-input-row--error': file.error }]" role="listitem">
+      <div v-for="({ file, done, percent }, i) in rows" :key="i" :class="['j3-file-input-row', { 'j3-file-input-row--error': file.error }]"
+        role="listitem" :aria-label="file.name" :aria-describedby="file.error ? wiring.id + '-file-error-' + i : undefined">
         <div class="j3-file-input-line">
           <J3Icon name="file" :size="16" />
           <FileName :name="file.name" :disabled="disabled" />
           <small class="j3-file-input-size">{{ percent != null ? percent + "% · " : "" }}{{ size(file.size ?? 0) }}</small>
-          <span v-if="done" class="j3-file-input-done" aria-label="Uploaded">✓</span>
+          <span v-if="done" class="j3-file-input-done" role="img" aria-label="Uploaded">✓</span>
           <J3Button variant="tertiary" icon="close" :disabled="locked" :aria-label="'Remove ' + file.name" @click="remove(i)" />
         </div>
         <div v-if="percent != null" class="j3-file-input-bar" role="progressbar" :aria-label="file.name"
           :aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: percent + '%' }" /></div>
-        <small v-if="file.error" class="j3-file-input-error" role="alert">× {{ file.error }}</small>
+        <small v-if="file.error" :id="wiring.id + '-file-error-' + i" class="j3-file-input-error" role="alert">× {{ file.error }}</small>
       </div>
     </div>
     <span v-if="error" :id="wiring.errorId" class="j3-file-input-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>

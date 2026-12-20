@@ -1,4 +1,5 @@
 import { on } from "node:events";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
@@ -118,4 +119,176 @@ test("a drop joins a native pick, keeps required file data and announces progres
   await expect(root.getByRole("alert").filter({ hasText: "extra.txt" })).toContainText("2 files");
   await root.getByRole("button", { name: "Remove first.txt" }).click();
   expect(await input.evaluate(el => Array.from(el.files, f => f.name))).toEqual(["next.txt"]);
+  await root.getByRole("button", { name: "Remove next.txt" }).press("Enter");
+  await expect(input).toBeFocused();
+});
+
+async function formFixture(page, external = false) {
+  await fixture(page);
+  await page.evaluate(async outside => (await import("/tests/browser/file-input.ts")).mountForm(outside), external);
+  const root = page.locator("#upload");
+  return { root, input: root.getByLabel("Documents"), form: root.locator("form"), area: root.locator(".j3-file-input-drop") };
+}
+
+const submittedFiles = form => form.evaluate(el => new FormData(el).getAll("docs").map(file => file.name));
+
+test("a real directory in a Chromium drop is rejected while a regular file submits", verification({
+  component: "j3fileinput", category: "structure", states: ["chosen", "rejected"],
+  variants: ["multiple"], note: "CDP delivers local paths to Chromium. No desktop file manager.",
+}), async ({ page }) => {
+  const { root, area, form } = await formFixture(page);
+  await area.scrollIntoViewIfNeeded();
+  const box = await area.boundingBox();
+  const session = await page.context().newCDPSession(page);
+  const files = [".", "./file-input.ts"].map(path => fileURLToPath(new URL(path, import.meta.url)));
+  for (const type of ["dragEnter", "dragOver", "drop"]) {
+    await session.send("Input.dispatchDragEvent", { type, x: box.x + 10, y: box.y + 10,
+      data: { items: [], files, dragOperationsMask: 1 } });
+  }
+  await session.detach();
+  await expect(root.getByRole("listitem").last()).toContainText("file-input.ts");
+  expect(await submittedFiles(form)).toEqual(["file-input.ts"]);
+  await expect(root.getByRole("alert")).toContainText(/browser.*directory/i);
+});
+
+test("required submit and FormData see drop, append and removal inside the update listener", verification({
+  component: "j3fileinput", category: "structure", states: ["required", "chosen", "removed"],
+  variants: ["controlled", "multiple"], note: "Chromium requestSubmit with validation and a prevented submit. No network.",
+}), async ({ page }) => {
+  const { root, input, form, area } = await formFixture(page);
+  const check = async names => {
+    expect.soft(await form.getAttribute("data-update")).toBe(names.join(","));
+    expect.soft(await form.getAttribute("data-submitted")).toBe(names.join(","));
+    expect(await submittedFiles(form)).toEqual(names);
+  };
+  await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "one.txt") });
+  await check(["one.txt"]);
+  await input.setInputFiles({ name: "two.txt", mimeType: "text/plain", buffer: Buffer.from("sample") });
+  await check(["one.txt", "two.txt"]);
+  await root.getByRole("button", { name: "Remove one.txt" }).click();
+  await check(["two.txt"]);
+  await root.evaluate(el => el.setAttribute("data-ignore", ""));
+  await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "ignored.txt") });
+  expect(await submittedFiles(form)).toEqual(["two.txt"]);
+});
+
+for (const external of [false, true]) {
+  test(`only a non-cancelled reset clears the selection (external form: ${external})`, verification({
+    component: "j3fileinput", category: "structure", states: ["chosen", "reset", "required"],
+    variants: [external ? "form attribute" : "nested"], note: "Chromium native reset button, validation and model.",
+  }), async ({ page }) => {
+    const { root, form, area, input } = await formFixture(page, external);
+    const reset = root.getByRole("button", { name: "Reset" });
+    await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "old.txt") });
+    await form.evaluate(el => el.addEventListener("reset", event => event.preventDefault(), { once: true }));
+    await reset.click();
+    expect(await submittedFiles(form)).toEqual(["old.txt"]);
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+    await reset.click();
+    await expect(root.getByRole("listitem")).toHaveCount(0);
+    expect(await input.evaluate(el => [el.files.length, el.validity.valueMissing])).toEqual([0, true]);
+    await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "new.txt") });
+    expect(await submittedFiles(form)).toEqual(["new.txt"]);
+  });
+}
+
+test("readonly keeps parent files in the form and blocks label, keyboard, drop and removal", verification({
+  component: "j3fileinput", category: "keyboard", states: ["readonly", "chosen"],
+  variants: ["controlled"], note: "Chromium chooser events and native FormData. No upload.",
+}), async ({ page }) => {
+  const { root, input, form, area } = await formFixture(page);
+  await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "frozen.txt") });
+  await root.getByText("Lock", { exact: true }).click();
+  expect(await submittedFiles(form)).toEqual(["frozen.txt"]);
+  await expect(root.getByRole("button", { name: "Browse" })).toBeDisabled();
+  await expect(root.getByRole("button", { name: "Remove frozen.txt" })).toBeDisabled();
+  let choices = 0;
+  page.on("filechooser", () => { choices++; });
+  // Playwright skips labels for aria-disabled inputs. Exercise native label activation anyway.
+  await root.locator("label").evaluate(label => label.click());
+  await input.press("Enter");
+  await input.press("Space");
+  await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "ignored.txt") });
+  expect(await submittedFiles(form)).toEqual(["frozen.txt"]);
+  expect(choices).toBe(0);
+  await root.getByText("Replace").click();
+  expect(await submittedFiles(form)).toEqual(["parent.txt"]);
+});
+
+test("completed rows keep the full name and shorten without Intl.Segmenter", verification({
+  component: "j3fileinput", category: "structure", states: ["complete", "truncated"],
+  variants: ["multiple"], note: "Chromium rendered roles and ResizeObserver. No screen reader.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.evaluate(() => { Intl.Segmenter = undefined; });
+  const name = "notes".repeat(20) + ".txt";
+  await root.getByLabel("Notes").setInputFiles(["short.txt", name].map(name => ({
+    name, mimeType: "text/plain", buffer: Buffer.from("notes"),
+  })));
+  const row = root.getByRole("listitem").last();
+  await expect(row.locator(".j3-file-input-name")).toContainText(/….*\.txt/);
+  expect(errors).toEqual([]);
+  await expect(row).toHaveAccessibleName(name);
+  await expect(row.getByRole("img", { name: "Uploaded" })).toBeVisible();
+});
+
+test("forced colours keep the visible Browse ring", verification({
+  component: "j3fileinput", category: "appearance", states: ["focus-visible"],
+  variants: ["forced-colors"], note: "Chromium forced colours emulation and computed styles.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const root = await fixture(page);
+  const area = root.locator(".j3-file-input-drop").first();
+  await root.locator("#before").press("Tab");
+  await expect(root.getByLabel("Artwork")).toBeFocused();
+  const browse = area.getByRole("button", { name: "Browse" });
+  await expect(browse).toHaveCSS("outline-style", "solid");
+  await expect(browse).toHaveCSS("outline-width", "1px");
+  await expect(browse).toHaveCSS("outline-offset", "2px");
+});
+
+test("reduced motion stops the drag lift", verification({
+  component: "j3fileinput", category: "appearance", states: ["drag-over"],
+  variants: ["reduced-motion"], note: "Chromium motion emulation and computed styles.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const root = await fixture(page);
+  const area = root.locator(".j3-file-input-drop").first();
+  await area.dispatchEvent("dragover", { dataTransfer: await transfer(page, "art.png") });
+  await expect(area.locator("strong")).toHaveText("Drop to upload");
+  await expect(area.locator(".j3-file-input-icon")).toHaveCSS("transform", "none");
+});
+
+test("compact Remove stays outside the action row scan alone and inside J3Field (A18 B1)", verification({
+  component: "j3fileinput", category: "appearance", states: ["hover", "focus-visible"],
+  variants: ["compact", "field"], note: "Chromium real pointer and Tab. v1.38 excludes .j3-field from action rows.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const [text, glyph] = await root.evaluate(el => {
+    const probe = el.appendChild(document.createElement("span"));
+    const values = ["--color-v5-text", "--color-v5-icon"].map(token => {
+      probe.style.color = `var(${token})`;
+      return getComputedStyle(probe).color;
+    });
+    probe.remove();
+    return values;
+  });
+  for (const label of ["Single", "Report"]) {
+    const input = root.getByRole("button", { name: label, exact: true });
+    await input.setInputFiles({ name: label, mimeType: "text/plain", buffer: Buffer.from("x") });
+    const remove = root.getByRole("button", { name: "Remove " + label });
+    await remove.hover();
+    const icon = remove.locator('[data-j3-cmp="J3Icon"]');
+    await expect(icon).toHaveCSS("color", glyph);
+    await expect(remove).toHaveCSS("color", text);
+    await page.mouse.move(0, 0);
+    await input.press("Tab");
+    await expect(remove).toBeFocused();
+    await expect(remove).toHaveCSS("outline-style", "solid");
+    await expect(remove).toHaveCSS("color", text);
+    await expect(icon).toHaveCSS("color", glyph);
+    await expect(remove).not.toHaveAttribute("data-j3-in-row");
+  }
 });

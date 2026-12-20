@@ -13,5 +13,36 @@ createApp(() => h(J3Provider, null, () => [
   h(J3FileInput, { ...types, label: "Locked", disabled: true }),
   h(J3Field, { label: "Report", required: true, error: "Attach a report" }, () => h(J3FileInput, { compact: true })),
   h("button", { id: "after" }, "After"),
+  h(J3FileInput, { label: "Single", compact: true }),
   h(J3FileInput, { label: "Notes", multiple: true, progress: [30, 100], maxFiles: 2, accept: ".txt" }),
 ])).use(UI).mount(target);
+
+// Exercise a controlled picker in its form and with an explicit, separate form owner.
+export function mountForm(external = false) {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "upload";
+  const selection = ref<File[]>([]);
+  const readonly = ref(false);
+  const names = (form: HTMLFormElement) => (new FormData(form).getAll("docs") as File[]).map(f => f.name).join(",");
+  const picker = () => h(J3FileInput, {
+    id: "documents", label: "Documents", name: "docs", form: external ? "owner" : undefined,
+    required: true, multiple: true, readonly: readonly.value, modelValue: selection.value,
+    "onUpdate:modelValue": (next: File[]) => {
+      const form = host.querySelector("form")!;
+      form.dataset.update = names(form);
+      delete form.dataset.submitted;
+      form.requestSubmit();
+      if (!host.hasAttribute("data-ignore")) selection.value = next;
+    },
+  });
+  createApp(() => h(J3Provider, null, () => [
+    h("form", { id: "owner", onSubmit(event: SubmitEvent) {
+      event.preventDefault();
+      const form = event.target as HTMLFormElement;
+      form.dataset.submitted = names(form);
+    } }, [external ? null : picker(), h("button", { type: "reset" }, "Reset")]),
+    external ? picker() : null,
+    h("button", { onClick: () => { readonly.value = true; } }, "Lock"),
+    h("button", { onClick: () => { selection.value = [new File([], "parent.txt")]; } }, "Replace"),
+  ])).use(UI).mount(host);
+}
