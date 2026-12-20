@@ -34,6 +34,7 @@
 @import "./components/j3timepicker.css";
 @import "./components/j3range.css";
 @import "./components/j3rangeslider.css";
+@import "./components/j3colorfield.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";

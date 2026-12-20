@@ -42,6 +42,11 @@ import J3TimePicker, {
 } from "./components/J3TimePicker.vue";
 import J3Range, { type J3RangeProps } from "./components/J3Range.vue";
 import J3RangeSlider, { type J3RangeSliderProps } from "./components/J3RangeSlider.vue";
+import J3ColorField, {
+  type J3ColorFieldEvents,
+  type J3ColorFieldMethods,
+  type J3ColorFieldProps,
+} from "./components/J3ColorField.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -105,6 +110,7 @@ export {
 export { J3Range, type J3RangeProps };
 export { J3RangeSlider, type J3RangeSliderProps };
 export type { J3RangeTuple } from "./metadata/range";
+export { J3ColorField, type J3ColorFieldEvents, type J3ColorFieldMethods, type J3ColorFieldProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -240,6 +246,7 @@ export const components: {
   readonly J3TimePicker: typeof J3TimePicker;
   readonly J3Range: typeof J3Range;
   readonly J3RangeSlider: typeof J3RangeSlider;
+  readonly J3ColorField: typeof J3ColorField;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -303,6 +310,7 @@ export const components: {
   J3TimePicker,
   J3Range,
   J3RangeSlider,
+  J3ColorField,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -391,6 +399,7 @@ declare module "vue" {
     J3TimePicker: typeof J3TimePicker;
     J3Range: typeof J3Range;
     J3RangeSlider: typeof J3RangeSlider;
+    J3ColorField: typeof J3ColorField;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;

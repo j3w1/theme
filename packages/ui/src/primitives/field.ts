@@ -22,8 +22,8 @@ export function useFieldsetDisabled(): ComputedRef<boolean> {
   return computed(() => Boolean(outer?.value));
 }
 
-export function provideField(control: ComputedRef<J3FieldControl>): void {
-  provide(fieldKey, control);
+export function provideField(control: ComputedRef<J3FieldControl> | null): void {
+  provide(fieldKey, control as ComputedRef<J3FieldControl>);
 }
 
 /** The enclosing J3Field's control wiring, or null outside a field. */

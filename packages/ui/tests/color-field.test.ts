@@ -1,0 +1,428 @@
+import { mount } from "@vue/test-utils";
+import { renderToString } from "@vue/server-renderer";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import UI, { components, J3ColorField, J3Field, J3Fieldset } from "../src/index";
+import {
+  DEFAULT_COLOR_SWATCHES,
+  hexToHsva,
+  hsvaToHex,
+  isValidHexColor,
+  relativeLuminance,
+  resolveSwatchName,
+} from "../src/metadata/color-field";
+import { readUiStyles } from "./helpers/styles";
+
+const rect = (top: number, left: number, height = 32, width = 32) => ({
+  top,
+  left,
+  height,
+  width,
+  bottom: top + height,
+  right: left + width,
+});
+
+let openPopovers: Set<Element>;
+
+beforeEach(() => {
+  openPopovers = new Set();
+  vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
+    if (selector === ":popover-open") return openPopovers.has(this);
+    return Element.prototype.matches.call(this, selector);
+  });
+  Object.assign(HTMLElement.prototype, {
+    showPopover(this: HTMLElement) {
+      openPopovers.add(this);
+    },
+    hidePopover(this: HTMLElement) {
+      openPopovers.delete(this);
+    },
+  });
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const r = this.classList.contains("j3-popover-panel") ? rect(0, 0, 266, 272) : rect(200, 300);
+    return { ...r, x: r.left, y: r.top, toJSON() {} } as DOMRect;
+  });
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
+
+const mountColorField = (props: Record<string, unknown> = {}, attrs: Record<string, unknown> = {}) =>
+  mount(J3ColorField, {
+    props: { label: "Accent", modelValue: "#f73f35", ...props },
+    attrs,
+    attachTo: document.body,
+  });
+
+const emitted = (wrapper: ReturnType<typeof mountColorField>) =>
+  (wrapper.emitted("update:modelValue") ?? []).map(([value]) => value);
+
+const mockRect = (el: HTMLElement, { left = 100, top = 50, width = 200, height = 120 } = {}) => {
+  vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+    x: left,
+    y: top,
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    width,
+    height,
+    toJSON: () => ({}),
+  } as DOMRect);
+  return el;
+};
+
+it("J3ColorField: exported and registered in plugin components", () => {
+  expect(J3ColorField).toBeDefined();
+  expect(components.J3ColorField).toBe(J3ColorField);
+});
+
+it("J3ColorField: pure colour helpers validate hex, compute luminance, names and HSVA round-trips", () => {
+  expect(isValidHexColor("#f73f35")).toBe(true);
+  expect(isValidHexColor("#F73F3580")).toBe(true);
+  expect(isValidHexColor("#00000000")).toBe(true);
+  expect(isValidHexColor("#f00")).toBe(false);
+  expect(isValidHexColor("f73f35")).toBe(false);
+  expect(isValidHexColor("#1234567")).toBe(false);
+  expect(isValidHexColor("")).toBe(false);
+
+  expect(relativeLuminance("#000000")).toBe(0);
+  expect(relativeLuminance("#ffffff")).toBeCloseTo(1, 5);
+  expect(relativeLuminance("#f73f35")).toBeGreaterThan(0.179);
+  expect(relativeLuminance("#000000")).toBeLessThan(0.1);
+  expect(relativeLuminance("#ffffff00")).toBe(0);
+
+  expect(resolveSwatchName("#f73f35")).toBe("Red #f73f35");
+  expect(resolveSwatchName("#000000")).toBe("Black #000000");
+  expect(resolveSwatchName("#123456")).toBe("Colour #123456");
+  expect(resolveSwatchName("#123456", { "#123456": "Slate" })).toBe("Slate #123456");
+  expect(resolveSwatchName("#ABCDEF", { "#abcdef": "Ice" })).toBe("Ice #ABCDEF");
+
+  const hsva = hexToHsva("#f73f35");
+  expect(hsva.h).toBe(3);
+  expect(hsva.a).toBe(100);
+  expect(hsvaToHex(hsva.h, hsva.s, hsva.v, hsva.a, false)).toBe("#f73f35");
+  expect(hsvaToHex(hsva.h, hsva.s, hsva.v, 100, true)).toBe("#f73f35ff");
+  expect(hsvaToHex(hsva.h, hsva.s, hsva.v, 50, false)).toBe("#f73f3580");
+  expect(hexToHsva("#000000", 210).h).toBe(210);
+});
+
+it("J3ColorField: renders 16 px preview chip, hex input, picker button and 6 default swatches with dark ring", () => {
+  const wrapper = mountColorField();
+  const input = wrapper.get(".j3-text-field-input");
+  expect((input.element as HTMLInputElement).value).toBe("#f73f35");
+  expect(input.attributes("placeholder")).toBe("#rrggbb");
+
+  const preview = wrapper.get(".j3-color-field-preview");
+  expect(preview.attributes("aria-hidden")).toBe("true");
+  expect(preview.classes()).not.toContain("j3-color-field-preview--dark");
+
+  const openBtn = wrapper.get("button.j3-color-field-open");
+  expect(openBtn.attributes("aria-label")).toBe("Open picker");
+  expect(openBtn.attributes("aria-expanded")).toBe("false");
+
+  const group = wrapper.get('[role="radiogroup"]');
+  expect(group.attributes("aria-label")).toBe("Accent swatches");
+
+  const swatches = wrapper.findAll('[role="radio"]');
+  expect(swatches).toHaveLength(DEFAULT_COLOR_SWATCHES.length);
+  expect(swatches[0].attributes("aria-label")).toBe("Red #f73f35");
+  expect(swatches[0].attributes("aria-checked")).toBe("true");
+  expect(swatches[0].attributes("tabindex")).toBe("0");
+  expect(swatches[0].find('[data-j3-cmp="J3Icon"]').exists()).toBe(true);
+
+  expect(swatches[5].attributes("aria-label")).toBe("Black #000000");
+  expect(swatches[5].attributes("aria-checked")).toBe("false");
+  expect(swatches[5].attributes("tabindex")).toBe("-1");
+  expect(swatches[5].classes()).toContain("j3-color-field-swatch--dark");
+});
+
+it("J3ColorField: invalid text stays in the field while model and preview keep the last valid colour", async () => {
+  const colour = ref("#f73f35");
+  const Host = defineComponent(() => () =>
+    h(J3ColorField, {
+      label: "Series colour",
+      modelValue: colour.value,
+      "onUpdate:modelValue": (next: string) => {
+        colour.value = next;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const input = wrapper.get(".j3-text-field-input");
+
+  await input.setValue("#F00");
+  await nextTick();
+  expect((input.element as HTMLInputElement).value).toBe("#F00");
+  expect(colour.value).toBe("#f73f35");
+  expect(wrapper.get('[role="alert"]').text()).toBe("× Enter #rrggbb or #rrggbbaa.");
+  expect(wrapper.get(".j3-color-field-preview").attributes("style")).toMatch(/#f73f35|rgb\(247,\s*63,\s*53\)/i);
+
+  await input.setValue("#82d9a0");
+  await nextTick();
+  expect(colour.value).toBe("#82d9a0");
+  expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  expect(wrapper.findAll('[role="radio"]')[2].attributes("aria-checked")).toBe("true");
+
+  // Initial invalid modelValue keeps #000000 as fallback preview with dark ring
+  const invalidInit = mountColorField({ modelValue: "#F00" });
+  expect((invalidInit.get(".j3-text-field-input").element as HTMLInputElement).value).toBe("#F00");
+  expect(invalidInit.get('[role="alert"]').text()).toBe("× Enter #rrggbb or #rrggbbaa.");
+  expect(invalidInit.get(".j3-color-field-preview").classes()).toContain("j3-color-field-preview--dark");
+  expect(invalidInit.findAll('[role="radio"]')[5].attributes("aria-checked")).toBe("true");
+});
+
+it("J3ColorField: hex typing honours IME isComposing guard and commits on compositionend", async () => {
+  const colour = ref("#f73f35");
+  const updates: string[] = [];
+  const Host = defineComponent(() => () =>
+    h(J3ColorField, {
+      label: "Accent",
+      modelValue: colour.value,
+      "onUpdate:modelValue": (next: string) => {
+        updates.push(next);
+        colour.value = next;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const inputEl = wrapper.get(".j3-text-field-input").element as HTMLInputElement;
+
+  inputEl.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  inputEl.value = "#82d";
+  inputEl.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+  await nextTick();
+  // During composition: no error flash and no model update
+  expect(inputEl.value).toBe("#82d");
+  expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  expect(updates).toEqual([]);
+
+  inputEl.value = "#82d9a0";
+  inputEl.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "#82d9a0" }));
+  await nextTick();
+  expect(colour.value).toBe("#82d9a0");
+  expect(updates).toEqual(["#82d9a0"]);
+  expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+
+  // Composition ending on an invalid string reports the validation error without changing the model
+  inputEl.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  inputEl.value = "红";
+  inputEl.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+  await nextTick();
+  expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  inputEl.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "红" }));
+  await nextTick();
+  expect(colour.value).toBe("#82d9a0");
+  expect(wrapper.get('[role="alert"]').text()).toBe("× Enter #rrggbb or #rrggbbaa.");
+});
+
+it("J3ColorField: swatch radiogroup supports click, arrow wrap, Home and End with focus movement", async () => {
+  const colour = ref("#f73f35");
+  const Host = defineComponent(() => () =>
+    h(J3ColorField, {
+      label: "Accent",
+      modelValue: colour.value,
+      "onUpdate:modelValue": (next: string) => {
+        colour.value = next;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const swatches = () => wrapper.findAll('[role="radio"]');
+
+  await swatches()[1].trigger("click");
+  expect(colour.value).toBe("#ffa2a7");
+  expect(swatches()[1].attributes("aria-checked")).toBe("true");
+  expect(swatches()[1].attributes("tabindex")).toBe("0");
+
+  await swatches()[1].trigger("keydown", { key: "ArrowRight" });
+  expect(colour.value).toBe("#82d9a0");
+  expect(document.activeElement).toBe(swatches()[2].element);
+
+  await swatches()[2].trigger("keydown", { key: "End" });
+  expect(colour.value).toBe("#000000");
+  expect(document.activeElement).toBe(swatches()[5].element);
+
+  // Wrap past end back to first
+  await swatches()[5].trigger("keydown", { key: "ArrowDown" });
+  expect(colour.value).toBe("#f73f35");
+  expect(document.activeElement).toBe(swatches()[0].element);
+
+  // Wrap before start back to last
+  await swatches()[0].trigger("keydown", { key: "ArrowLeft" });
+  expect(colour.value).toBe("#000000");
+  expect(document.activeElement).toBe(swatches()[5].element);
+
+  await swatches()[5].trigger("keydown", { key: "Home" });
+  expect(colour.value).toBe("#f73f35");
+  expect(document.activeElement).toBe(swatches()[0].element);
+});
+
+it("J3ColorField: swatchesOnly hides text field and picker while keeping swatches and focus()", async () => {
+  const wrapper = mountColorField({ swatchesOnly: true, modelValue: "#82b4ff", error: "Pick a brand swatch." });
+  expect(wrapper.find(".j3-text-field").exists()).toBe(false);
+  expect(wrapper.find("button.j3-color-field-open").exists()).toBe(false);
+  const swatches = wrapper.findAll('[role="radio"]');
+  expect(swatches).toHaveLength(6);
+  expect(swatches[3].attributes("aria-checked")).toBe("true");
+  expect(wrapper.get('[role="alert"]').text()).toBe("× Pick a brand swatch.");
+
+  (wrapper.vm as unknown as { focus: () => void }).focus();
+  expect(document.activeElement).toBe(swatches[3].element);
+});
+
+it("J3ColorField: disabled and readonly block edits while readonly keeps hex input focusable", async () => {
+  const disabled = mountColorField({ disabled: true, modelValue: "#f73f35" });
+  expect(disabled.get(".j3-text-field-input").attributes("disabled")).toBeDefined();
+  expect(disabled.get("button.j3-color-field-open").attributes("disabled")).toBeDefined();
+  for (const s of disabled.findAll('[role="radio"]')) {
+    expect(s.attributes("disabled")).toBeDefined();
+  }
+  await disabled.findAll('[role="radio"]')[1].trigger("click");
+  await disabled.findAll('[role="radio"]')[0].trigger("keydown", { key: "ArrowRight" });
+  expect(emitted(disabled)).toEqual([]);
+
+  const readonly = mountColorField({ readonly: true, modelValue: "#f73f35" });
+  expect(readonly.get(".j3-text-field-input").attributes("disabled")).toBeUndefined();
+  expect(readonly.get(".j3-text-field-input").attributes("readonly")).toBeDefined();
+  expect(readonly.get("button.j3-color-field-open").attributes("disabled")).toBeDefined();
+  await readonly.findAll('[role="radio"]')[1].trigger("click");
+  expect(emitted(readonly)).toEqual([]);
+});
+
+it("J3ColorField: popover SV pad keyboard + pointer drag with Escape restore, Hue/Opacity ranges, and opacity #rrggbbaa", async () => {
+  const colour = ref("#f73f35");
+  const Host = defineComponent(() => () =>
+    h(J3ColorField, {
+      label: "Accent",
+      opacity: true,
+      modelValue: colour.value,
+      "onUpdate:modelValue": (next: string) => {
+        colour.value = next;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+
+  await wrapper.get("button.j3-color-field-open").trigger("click");
+  await nextTick();
+  const sv = wrapper.get(".j3-color-field-sv");
+  expect(sv.attributes("role")).toBe("slider");
+  expect(sv.attributes("aria-label")).toBe("Saturation and value");
+
+  // Keyboard step on SV pad (1% and 10% with Shift) emits #rrggbbaa when opacity=true
+  const beforeKey = colour.value;
+  await sv.trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+  expect(colour.value).toMatch(/^#[0-9a-f]{8}$/);
+  expect(colour.value).not.toBe(beforeKey);
+
+  // Pointer drag + Escape restore on SV pad
+  const beforeDrag = colour.value;
+  const svEl = mockRect(sv.element as HTMLElement, { left: 100, top: 50, width: 200, height: 100 });
+  svEl.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 200, clientY: 100, bubbles: true }));
+  await nextTick();
+  expect(colour.value).not.toBe(beforeDrag);
+  expect(document.activeElement).toBe(svEl);
+
+  // Escape during drag restores pre-drag colour and keeps popover open
+  const esc = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+  window.dispatchEvent(esc);
+  await nextTick();
+  expect(esc.defaultPrevented).toBe(true);
+  expect(colour.value).toBe(beforeDrag);
+  expect(wrapper.find(".j3-color-field-picker").exists()).toBe(true);
+
+  // Hue and Opacity ranges update the hex value
+  const sliders = wrapper.findAll('.j3-color-field-picker .j3-range [role="slider"]');
+  expect(sliders).toHaveLength(2);
+  expect(sliders[0].attributes("aria-label")).toBe("Hue");
+  expect(sliders[1].attributes("aria-label")).toBe("Opacity (%)");
+
+  await sliders[1].trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+  expect(colour.value.endsWith("e6")).toBe(true);
+});
+
+it("J3ColorField: wires enclosing J3Field/J3Fieldset and isolates nested popover controls from J3Field context", async () => {
+  const colour = ref("#f73f35");
+  const Host = defineComponent(() => () =>
+    h(J3Field, { label: "Brand colour", hint: "Used for chart accents.", required: true, error: "Contrast too low." }, () =>
+      h(J3ColorField, {
+        modelValue: colour.value,
+        "onUpdate:modelValue": (next: string) => {
+          colour.value = next;
+        },
+      }),
+    ),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+
+  // Outer J3Field owns the label; outer J3TextField drops duplicate label and takes field.id
+  expect(wrapper.findAll(".j3-text-field-label")).toHaveLength(0);
+  const fieldLabel = wrapper.get("label.j3-field-label");
+  const outerInput = wrapper.get(".j3-color-field-field .j3-text-field-input");
+  const fieldId = fieldLabel.attributes("for")!;
+  expect(outerInput.attributes("id")).toBe(fieldId);
+  expect(outerInput.attributes("aria-invalid")).toBe("true");
+  expect(outerInput.attributes("required")).toBeDefined();
+
+  // Open popover: inner Hue, Opacity, and Hex controls MUST have unique IDs and visible labels (isolated from outer J3Field)
+  await wrapper.get("button.j3-color-field-open").trigger("click");
+  await nextTick();
+
+  const allWithFieldId = wrapper.element.querySelectorAll(`[id="${CSS.escape(fieldId)}"]`);
+  expect(allWithFieldId).toHaveLength(1);
+
+  const picker = wrapper.get(".j3-color-field-picker");
+  expect(picker.findAll(".j3-range-name").map((el) => el.text())).toEqual(["Hue", "Opacity (%)"]);
+  expect(picker.get(".j3-text-field-label").text()).toBe("Hex");
+  const innerInput = picker.get(".j3-text-field-input");
+  expect(innerInput.attributes("id")).not.toBe(fieldId);
+  expect(innerInput.attributes("required")).toBeUndefined();
+
+  // Disabled J3Fieldset disables input, picker button and swatches
+  const DisabledHost = defineComponent(() => () =>
+    h(J3Fieldset, { legend: "Palette", disabled: true }, () =>
+      h(J3Field, { label: "Brand colour" }, () => h(J3ColorField, { modelValue: "#f73f35" })),
+    ),
+  );
+  const disabledWrapper = mount(DisabledHost, { attachTo: document.body });
+  expect(disabledWrapper.get(".j3-text-field-input").attributes("disabled")).toBeDefined();
+  expect(disabledWrapper.get("button.j3-color-field-open").attributes("disabled")).toBeDefined();
+  expect(disabledWrapper.findAll('[role="radio"]')[0].attributes("disabled")).toBeDefined();
+});
+
+it("J3ColorField: hydrates SSR markup without mismatch warnings or duplicate IDs", async () => {
+  const tree = defineComponent(() => () =>
+    h(J3Field, { label: "Series colour", hint: "Hex or swatch." }, () =>
+      h(J3ColorField, { modelValue: "#ffa2a7" }),
+    ),
+  );
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await nextTick();
+  expect(warn.mock.calls.map((a) => String(a[0])).filter((t) => /hydration|mismatch/i.test(t))).toEqual([]);
+  expect((host.querySelector(".j3-text-field-input") as HTMLInputElement).value).toBe("#ffa2a7");
+  app.unmount();
+  host.remove();
+});
+
+it("J3ColorField: CSS contains zero literal colours and uses rem-only font sizes and line heights", () => {
+  const css = readUiStyles();
+  const rules = [...css.matchAll(/\n  ([^{\n]*\.j3-color-field[^{]*)\{([^}]*)\}/g)];
+  expect(rules.length).toBeGreaterThan(5);
+  for (const [, , body] of rules) {
+    expect(body).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+    const textDecls = body.match(/(?:^|[\s;])(?:font|font-size|line-height):[^;]+;/g) ?? [];
+    for (const decl of textDecls) {
+      expect(decl, decl).not.toMatch(/\d(?:\.\d+)?px/);
+    }
+  }
+});

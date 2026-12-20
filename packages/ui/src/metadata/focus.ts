@@ -138,6 +138,12 @@ export const focusRings = {
     { part: "The lower handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--min", ring: { offset: 1 } },
     { part: "The upper handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--max", ring: { offset: 1 } },
   ],
+  // v1.38 html:1447 (hex input frame), html:1451 (.j3-open-picker -1 px), html:3437 (.j3-swatch -3 px).
+  J3ColorField: [
+    { part: "The hex input", selector: ".j3-color-field-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The open-picker button", selector: "button.j3-color-field-open", ring: { offset: -1 } },
+    { part: "The swatches group's one tab stop: the selected swatch, else the first", selector: 'button.j3-color-field-swatch[tabindex="0"]', ring: { offset: -3 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [

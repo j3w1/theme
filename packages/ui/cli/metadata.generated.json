@@ -56,6 +56,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ColorField",
+      "id": "j3colorfield",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3CommandPalette",
       "id": "j3commandpalette",
       "import": "@j3w1/ui"
@@ -1284,6 +1289,20 @@
     "j3-code-scroll",
     "j3-code-tab",
     "j3-code-tabs",
+    "j3-color-field",
+    "j3-color-field-error",
+    "j3-color-field-field",
+    "j3-color-field-hint",
+    "j3-color-field-open",
+    "j3-color-field-picker",
+    "j3-color-field-popover-hex",
+    "j3-color-field-preview",
+    "j3-color-field-preview--dark",
+    "j3-color-field-sv",
+    "j3-color-field-sv-thumb",
+    "j3-color-field-swatch",
+    "j3-color-field-swatch--dark",
+    "j3-color-field-swatches",
     "j3-command-palette",
     "j3-command-palette--inline",
     "j3-command-palette-body",
@@ -1688,6 +1707,7 @@
     "j3-text--warn",
     "j3-text-field",
     "j3-text-field-addon",
+    "j3-text-field-addon--prefix",
     "j3-text-field-box",
     "j3-text-field-box--action",
     "j3-text-field-box--disabled",
