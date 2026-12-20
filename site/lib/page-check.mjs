@@ -301,17 +301,34 @@ export function loadPreviousPageSummary(previousArg) {
   if (captures.length === 0) {
     throw fileRefusal(`Cannot use --previous ${file}: summary has zero page-compare captures`, file, 1);
   }
-  const nonPageIdx = captures.findIndex((item) => !isPlainObject(item) || item.state !== "page");
-  if (nonPageIdx !== -1) {
-    const badState = captures[nonPageIdx]?.state;
-    throw fileRefusal(
-      `Cannot use --previous ${file}: captures[${nonPageIdx}] has state ${JSON.stringify(badState)}, expected "page" (component parity summaries are not page baselines)`,
-      file,
-      1,
-    );
+  const measuredCaptures = [];
+  const errorCaptures = [];
+  for (let i = 0; i < captures.length; i += 1) {
+    const item = captures[i];
+    if (!isPlainObject(item) || item.state !== "page") {
+      const badState = item?.state;
+      throw fileRefusal(
+        `Cannot use --previous ${file}: captures[${i}] has state ${JSON.stringify(badState)}, expected "page" (component parity summaries are not page baselines)`,
+        file,
+        1,
+      );
+    }
+    const isExplicitError =
+      (typeof item.error === "string" && item.error.length > 0) || item.notComparable === true;
+    if (isExplicitError) {
+      if (item.profile !== undefined && !isValidSavedProfile(item.profile)) {
+        throw fileRefusal(`Cannot use --previous ${file}: captures[${i}] has an invalid profile`, file, 1);
+      }
+      errorCaptures.push(item);
+      continue;
+    }
+    const problem = completedPageCaptureProblem(item);
+    if (problem) {
+      throw fileRefusal(`Cannot use --previous ${file}: captures[${i}] ${problem}`, file, 1);
+    }
+    measuredCaptures.push(item);
   }
-  const completedCount = captures.filter(isCompletedComparablePageCapture).length;
-  if (completedCount === 0) {
+  if (measuredCaptures.length === 0) {
     throw fileRefusal(
       `Cannot use --previous ${file}: summary has zero completed comparable page captures with profile, facts, and pixel comparison`,
       file,
@@ -319,13 +336,15 @@ export function loadPreviousPageSummary(previousArg) {
     );
   }
 
-  // Normalize and validate the ONE authoritative captures array directly through P5's
-  // summarizeRasterOnly() without rereading an alternate copy from disk (a4.2).
+  // Normalize and validate the ONE authoritative array of measured page captures directly through
+  // P5's summarizeRasterOnly(), preserving explicit error rows separately without counting them
+  // as measured coverage (a4.2, a6.2).
   const normalized = {
     component,
     environment: parsed.environment,
     matrix: parsed.matrix,
-    captures,
+    captures: measuredCaptures,
+    ...(errorCaptures.length > 0 ? { errorCaptures } : {}),
   };
   const probe = summarizeRasterOnly([], {
     componentId: component,
@@ -536,32 +555,41 @@ function isValidSavedProfile(profile) {
 }
 
 /**
- * Require real page-compare evidence on a baseline capture row (profile, facts, pixel comparison,
- * and differences array) so bare `{ state: "page" }` stubs cannot pass as A48.4 baselines (a5.2).
+ * Validate every field of a baseline capture row that claims a completed comparison:
+ * valid profile, boolean facts, differences array, valid positive WxH bounds, and
+ * changed count within [nonOverlap, totalArea] (a5.2, a6.2).
  */
-function isCompletedComparablePageCapture(item) {
-  if (!isPlainObject(item) || item.state !== "page" || item.error || item.notComparable) return false;
-  if (!isValidSavedProfile(item.profile)) return false;
+function completedPageCaptureProblem(item) {
+  if (!isValidSavedProfile(item.profile)) return "is missing a valid profile";
   if (
     !isPlainObject(item.facts) ||
     typeof item.facts.valuesEqual !== "boolean" ||
     typeof item.facts.rectsEqual !== "boolean"
   ) {
-    return false;
+    return "is missing boolean facts.valuesEqual and facts.rectsEqual";
   }
+  if (!Array.isArray(item.differences)) return "is missing a differences array";
   if (!isPlainObject(item.pixels) || !Number.isSafeInteger(item.pixels.changed) || item.pixels.changed < 0) {
-    return false;
+    return "is missing a non-negative integer pixels.changed";
   }
-  if (
-    typeof item.pixels.v138Size !== "string" ||
-    !POSITIVE_SIZE_RE.test(item.pixels.v138Size) ||
-    typeof item.pixels.kitSize !== "string" ||
-    !POSITIVE_SIZE_RE.test(item.pixels.kitSize)
-  ) {
-    return false;
+  const mA = typeof item.pixels.v138Size === "string" ? POSITIVE_SIZE_RE.exec(item.pixels.v138Size) : null;
+  const mB = typeof item.pixels.kitSize === "string" ? POSITIVE_SIZE_RE.exec(item.pixels.kitSize) : null;
+  if (!mA || !mB) return "is missing valid positive pixels.v138Size and pixels.kitSize";
+  const wA = Number(mA[1]);
+  const hA = Number(mA[2]);
+  const wB = Number(mB[1]);
+  const hB = Number(mB[2]);
+  const total = Math.max(wA, wB) * Math.max(hA, hB);
+  const overlap = Math.min(wA, wB) * Math.min(hA, hB);
+  const nonOverlap = total - overlap;
+  if (!Number.isSafeInteger(total) || total <= 0) return "has invalid image dimensions";
+  if (item.pixels.changed > total) {
+    return `claims pixels.changed=${item.pixels.changed} exceeding image area ${total}`;
   }
-  if (!Array.isArray(item.differences)) return false;
-  return true;
+  if (item.pixels.changed < nonOverlap) {
+    return `claims pixels.changed=${item.pixels.changed} below non-overlap area ${nonOverlap}`;
+  }
+  return null;
 }
 
 /**

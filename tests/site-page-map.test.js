@@ -1340,8 +1340,8 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   const img42 = PNG.sync.read(res42.png);
   assert.equal(img42.height, res42.scrollLayerRect.y + res42.scrollLayerRect.height);
 
-  // a5.1 case 3: 1-CSS-pixel jump leaving a gap MUST fail belowFoldCovered.
-  const pageGap = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 2 });
+  // a5.1 case 3 + a6.4: exact 1-device-row gap at DPR 1 MUST fail belowFoldCovered.
+  const pageGap = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 1 });
   const resGap = await captureFullScrollablePng(pageGap, {
     rootSelector: "main",
     dpr: 1,
@@ -1351,7 +1351,7 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
     PNG,
   });
   assert.equal(resGap.belowFoldCovered, false);
-  assert.match(resGap.coverageError, /skipped/i);
+  assert.match(resGap.coverageError, /skipped 1 device rows/i);
 
   // a5.1 case 4: 901 CSS px document in 900 px viewport MUST use fullPage screenshot, NOT single-viewport shortcut.
   const page901 = makeMockScrollPage({
@@ -1390,7 +1390,7 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   );
   assert.throws(() => loadPreviousPageSummary(bareStubPath), (err) => {
     assert.ok(err instanceof Refusal);
-    assert.match(err.message, /zero completed comparable page captures/i);
+    assert.match(err.message, /captures\[0\] is missing a valid profile/i);
     return true;
   });
 
@@ -1423,4 +1423,253 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
     assert.match(err.message, /top-level captures must be an array/i);
     return true;
   });
+});
+
+test("A61.3 verifies row-exact seam continuity at clipY=42/clipHeight=854/DPR=1.25; A48.4 validates every row and pixel bounds while separating error rows; A52 scopes direct JSON keys to offending object (a6.1, a6.2, a6.3, a6.4)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const { PNG } = await import("pngjs");
+  const {
+    captureFullScrollablePng,
+    validateComponentContractData,
+    validateComponentsExportData,
+  } = await import("../scripts/tooling/page-check.mjs");
+  const { fileRefusal } = await import("../site/lib/page-check.mjs");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-a6-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  // a6.1: clipY=42, clipHeight=854, scrollHeight=2702, DPR=1.25 (tile0Clip=1067 rows, seam at y=53+1067=1120).
+  // Encode every content row r as [r & 255, (r >> 8) & 255, 200, 255] and non-content rail as [255, 0, 255, 255].
+  const dpr = 1.25;
+  const clipX = 240;
+  const clipY = 42;
+  const clipWidth = 40;
+  const clipHeight = 854;
+  const scrollHeight = 2702;
+  const viewportWidth = 300;
+  const viewportHeight = 900;
+  let currentScroll = 0;
+  const maxScroll = scrollHeight - clipHeight;
+
+  const seamPage = {
+    async evaluate(_fn, arg) {
+      if (arg && typeof arg === "object" && "maxCssHeight" in arg) {
+        return {
+          isDocument: false,
+          viewportWidth,
+          viewportHeight,
+          clipX,
+          clipY,
+          clipWidth,
+          clipHeight,
+          clientHeight: clipHeight,
+          scrollHeight,
+          clampedHeight: Math.min(scrollHeight, arg.maxCssHeight),
+          truncated: scrollHeight > arg.maxCssHeight,
+          fillRgba: [255, 0, 255, 255],
+        };
+      }
+      if (arg && typeof arg === "object" && "y" in arg) {
+        currentScroll = Math.max(0, Math.min(maxScroll, arg.y));
+        return currentScroll;
+      }
+      if (typeof arg === "string") return currentScroll;
+      return undefined;
+    },
+    async screenshot(opts = {}) {
+      if (opts.clip) {
+        const w = Math.floor(opts.clip.width * dpr);
+        const h = Math.floor(opts.clip.height * dpr); // 1067 for 854 * 1.25
+        const startRow = Math.round(currentScroll * dpr);
+        const img = new PNG({ width: w, height: h });
+        for (let y = 0; y < h; y += 1) {
+          const contentRow = startRow + y;
+          const rgba = [contentRow & 255, (contentRow >> 8) & 255, 200, 255];
+          for (let x = 0; x < w; x += 1) img.data.set(rgba, (y * w + x) * 4);
+        }
+        return PNG.sync.write(img);
+      }
+      // Full viewport painted in rail magenta [255, 0, 255, 255] everywhere so any leaked rail row is caught!
+      const w = Math.round(viewportWidth * dpr);
+      const h = Math.round(viewportHeight * dpr);
+      const img = new PNG({ width: w, height: h });
+      for (let i = 0; i < img.data.length; i += 4) img.data.set([255, 0, 255, 255], i);
+      return PNG.sync.write(img);
+    },
+  };
+
+  const seamRes = await captureFullScrollablePng(seamPage, {
+    rootSelector: "main",
+    dpr,
+    remaining: () => 10_000,
+    withDeadline,
+    stitchVerticalPngs,
+    PNG,
+  });
+  assert.equal(seamRes.belowFoldCovered, true);
+  assert.equal(seamRes.coverageError, null);
+  const stitched = PNG.sync.read(seamRes.png);
+  const clipXDev = Math.round(clipX * dpr);
+  const clipYDev = Math.round(clipY * dpr); // 53
+  assert.equal(stitched.height, clipYDev + seamRes.scrollLayerRect.height);
+  const contentPx = (y) => {
+    const off = (y * stitched.width + clipXDev + 1) * 4;
+    return [...stitched.data.slice(off, off + 4)];
+  };
+  // Verify rows across the seam (y=1119 -> row 1066, y=1120 -> row 1067, y=1121 -> row 1068) and final row!
+  for (const r of [0, 1066, 1067, 1068, seamRes.scrollLayerRect.height - 1]) {
+    assert.deepEqual(
+      contentPx(clipYDev + r),
+      [r & 255, (r >> 8) & 255, 200, 255],
+      `Row y=${clipYDev + r} (content row ${r}) must match exact content signature, not rail magenta`,
+    );
+  }
+
+  // a6.2 case 1: one genuine row + one profiled stub MUST be refused on captures[1].
+  const genuine125 = {
+    state: "page",
+    status: "raster-only",
+    rasterOnly: true,
+    pass: true,
+    profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+    differences: [],
+    rectDeltas: [],
+    allowed: [],
+    unexpected: [],
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 2 },
+    pixels: { changed: 20, maxChannelDelta: 2, v138Size: "1800x1125", kitSize: "1800x1125" },
+  };
+  const mixedStubPath = path.join(dir, "mixed-stub.json");
+  await fs.writeFile(
+    mixedStubPath,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "introduction",
+      environment: { browser: "136.0.7103.25" },
+      captures: [genuine125, { state: "page", profile: { width: 1440, touch: false, dpr: 1.5, scale: 1 } }],
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(mixedStubPath), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /captures\[1\]/i);
+    return true;
+  });
+
+  // a6.2 case 2: 1x1 vs 1x1 claiming 100 changed pixels MUST be refused.
+  const impossiblePixelsPath = path.join(dir, "impossible-pixels.json");
+  await fs.writeFile(
+    impossiblePixelsPath,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "introduction",
+      environment: { browser: "136.0.7103.25" },
+      captures: [
+        {
+          state: "page",
+          profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+          differences: [],
+          facts: { valuesEqual: true, rectsEqual: true },
+          pixels: { changed: 100, v138Size: "1x1", kitSize: "1x1" },
+        },
+      ],
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(impossiblePixelsPath), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /exceeding image area 1/i);
+    return true;
+  });
+
+  // a6.2 case 3: genuine 1.25 row + explicit error 1.5 row is preserved separately and NOT counted as measured coverage!
+  const withErrorRowPath = path.join(dir, "with-error-row.json");
+  await fs.writeFile(
+    withErrorRowPath,
+    JSON.stringify({
+      ok: false,
+      mode: "page",
+      component: "introduction",
+      environment: { browser: "136.0.7103.25" },
+      captures: [
+        genuine125,
+        { state: "page", profile: { width: 1440, touch: false, dpr: 1.5, scale: 1 }, error: "navigation timeout" },
+      ],
+    }),
+  );
+  const loadedWithErr = loadPreviousPageSummary(withErrorRowPath);
+  assert.equal(loadedWithErr.captures.length, 1);
+  assert.equal(loadedWithErr.errorCaptures.length, 1);
+  const pageMap = await buildPageMap();
+  const covJudge = judgePageCaptures({
+    routeEntry: pageMap.byId.introduction,
+    captures: [
+      { ...genuine125, pixels: { ...genuine125.pixels, changed: 25 } },
+      { ...genuine125, profile: { width: 1440, touch: false, dpr: 1.5, scale: 1 }, pixels: { changed: 30, maxChannelDelta: 2, v138Size: "2160x1350", kitSize: "2160x1350" } },
+    ],
+    browser: "136.0.7103.25",
+    previous: loadedWithErr,
+    file: "dist/introduction/index.html",
+  });
+  assert.equal(covJudge.rasterOnly.compared, true);
+  assert.equal(covJudge.rasterOnly.coverageChanged, true);
+
+  // a6.3 case 1: removing J3Provider's docsUrl points to J3Provider's opening line, NOT J3ScrollArea's docsUrl!
+  const compsText = [
+    "{",
+    '  "components": [',
+    "    {", // line 3: J3Provider opening brace
+    '      "id": "j3provider",',
+    '      "name": "J3Provider",',
+    '      "group": "Layout / Page",',
+    '      "markdownUrl": "https://j3w1.github.io/theme/components/j3provider.md"',
+    "    },",
+    "    {", // line 9: J3ScrollArea opening brace
+    '      "id": "j3scrollarea",',
+    '      "name": "J3ScrollArea",',
+    '      "group": "Layout / Arrange",',
+    '      "docsUrl": "https://j3w1.github.io/theme/components/j3scrollarea/",', // line 13
+    '      "markdownUrl": "https://j3w1.github.io/theme/components/j3scrollarea.md"',
+    "    }",
+    "  ]",
+    "}",
+  ].join("\n");
+  assert.throws(
+    () =>
+      validateComponentsExportData(JSON.parse(compsText), compsText, "https://j3w1.github.io/theme/", {
+        fileRefusal,
+      }),
+    (err) => {
+      assert.equal(err.file, "exports/ui/components.json");
+      assert.equal(err.line, 3, "Missing docsUrl on J3Provider must point to J3Provider line 3, not J3ScrollArea line 13");
+      return true;
+    },
+  );
+
+  // a6.3 case 2: removing component.props when a nested "props" array exists points to "component" line, NOT nested "props"!
+  const contractText = [
+    "{",
+    '  "component": {', // line 2
+    '    "name": "J3Button",',
+    '    "examples": [',
+    '      { "props": ["nested-not-component-props"] }', // line 5
+    "    ]",
+    "  }",
+    "}",
+  ].join("\n");
+  assert.throws(
+    () =>
+      validateComponentContractData(
+        JSON.parse(contractText),
+        contractText,
+        "exports/ui/contracts/j3button.json",
+        "J3Button",
+        { fileRefusal },
+      ),
+    (err) => {
+      assert.equal(err.file, "exports/ui/contracts/j3button.json");
+      assert.equal(err.line, 2, "Missing component.props must point to component line 2, not nested props line 5");
+      return true;
+    },
+  );
 });

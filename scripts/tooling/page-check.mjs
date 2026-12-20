@@ -58,19 +58,93 @@ function displayPath(filePath) {
   return resolved.split(path.sep).join("/");
 }
 
-/** Find the 1-based line number of a JSON key in source text (fallback fallbackLine). */
-export function findJsonKeyLine(text, key, fallbackLine = 1, fromIndex = 0) {
-  const idx = text.indexOf(`"${key}"`, fromIndex);
-  if (idx === -1) return fallbackLine;
-  return text.slice(0, idx).split("\n").length;
+/** Convert a 0-based character offset to a 1-based line number. */
+function lineOfOffset(text, offset, fallbackLine = 1) {
+  if (typeof offset !== "number" || offset < 0) return fallbackLine;
+  return text.slice(0, offset).split("\n").length;
 }
 
-/** Find the character offset of the Nth top-level element of a JSON array property starting at fromIndex. */
-function findJsonArrayItemOffset(text, arrayKey, targetIndex, fromIndex = 0) {
-  const keyIdx = text.indexOf(`"${arrayKey}"`, fromIndex);
-  if (keyIdx === -1) return -1;
-  const openIdx = text.indexOf("[", keyIdx);
-  if (openIdx === -1) return keyIdx;
+/**
+ * Locate a DIRECT property key inside the JSON object beginning at or after objectStartOffset.
+ * Never descends into nested objects/arrays and stops at the closing `}` of this object so a
+ * missing key never bleeds into a sibling or nested object (a6.3).
+ * Returns `{ keyOffset, valueOffset }` or `null`.
+ */
+function findDirectObjectKeyEntry(text, objectStartOffset, targetKey) {
+  const openIdx = text.indexOf("{", Math.max(0, objectStartOffset));
+  if (openIdx === -1) return null;
+
+  let depth = 0;
+  let i = openIdx;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '"') {
+      const strStart = i;
+      i += 1;
+      let escaped = false;
+      while (i < text.length) {
+        const c = text[i];
+        if (escaped) {
+          escaped = false;
+        } else if (c === "\\") {
+          escaped = true;
+        } else if (c === '"') {
+          break;
+        }
+        i += 1;
+      }
+      const strEnd = i;
+      i += 1;
+      if (depth === 1) {
+        let j = i;
+        while (j < text.length && /\s/.test(text[j])) j += 1;
+        if (text[j] === ":") {
+          let parsedKey = null;
+          try {
+            parsedKey = JSON.parse(text.slice(strStart, strEnd + 1));
+          } catch {
+            parsedKey = null;
+          }
+          if (parsedKey === targetKey) {
+            j += 1;
+            while (j < text.length && /\s/.test(text[j])) j += 1;
+            return { keyOffset: strStart, valueOffset: j };
+          }
+        }
+      }
+      continue;
+    }
+    if (ch === "{" || ch === "[") {
+      depth += 1;
+    } else if (ch === "}" || ch === "]") {
+      depth -= 1;
+      if (depth === 0) break;
+    }
+    i += 1;
+  }
+  return null;
+}
+
+/**
+ * Find the 1-based line of a DIRECT property key inside the JSON object at objectStartOffset,
+ * falling back strictly to that object's opening line (or fallbackLine) when missing (a6.3).
+ */
+export function findDirectObjectKeyLine(text, objectStartOffset, targetKey, fallbackLine = null) {
+  const openIdx = text.indexOf("{", Math.max(0, objectStartOffset));
+  const objectLine = fallbackLine ?? lineOfOffset(text, openIdx, 1);
+  const entry = findDirectObjectKeyEntry(text, objectStartOffset, targetKey);
+  return entry ? lineOfOffset(text, entry.keyOffset, objectLine) : objectLine;
+}
+
+/** Backwards-compatible alias kept for tests; strictly scoped to the object at fromIndex (a6.3). */
+export function findJsonKeyLine(text, key, fallbackLine = 1, fromIndex = 0) {
+  return findDirectObjectKeyLine(text, fromIndex, key, fallbackLine);
+}
+
+/** Find the character offset of the Nth top-level element of a JSON array beginning at arrayStartOffset. */
+function findJsonArrayItemOffsetAt(text, arrayStartOffset, targetIndex) {
+  const openIdx = text.indexOf("[", Math.max(0, arrayStartOffset));
+  if (openIdx === -1) return -1;
 
   let depth = 0;
   let inString = false;
@@ -122,15 +196,16 @@ function findJsonArrayItemOffset(text, arrayKey, targetIndex, fromIndex = 0) {
   return openIdx;
 }
 
-/** Convert a 0-based character offset to a 1-based line number. */
-function lineOfOffset(text, offset, fallbackLine = 1) {
-  if (typeof offset !== "number" || offset < 0) return fallbackLine;
-  return text.slice(0, offset).split("\n").length;
+/** Find the character offset of the Nth top-level element of a DIRECT JSON array property of the object at objectStartOffset. */
+function findJsonArrayItemOffset(text, arrayKey, targetIndex, objectStartOffset = 0) {
+  const entry = findDirectObjectKeyEntry(text, objectStartOffset, arrayKey);
+  if (!entry) return -1;
+  return findJsonArrayItemOffsetAt(text, entry.valueOffset, targetIndex);
 }
 
-/** Find the 1-based line number of the Nth top-level element of a JSON array property. */
-export function findJsonArrayItemLine(text, arrayKey, targetIndex, fromIndex = 0) {
-  const offset = findJsonArrayItemOffset(text, arrayKey, targetIndex, fromIndex);
+/** Find the 1-based line number of the Nth top-level element of a DIRECT JSON array property. */
+export function findJsonArrayItemLine(text, arrayKey, targetIndex, objectStartOffset = 0) {
+  const offset = findJsonArrayItemOffset(text, arrayKey, targetIndex, objectStartOffset);
   return lineOfOffset(text, offset, 1);
 }
 
@@ -157,22 +232,18 @@ function readRepoJsonInput(relPath, deps) {
 }
 
 /**
- * Validate a component contract JSON file before handing it to P5 loadComponent/declaredProps (a4.3).
+ * Validate a parsed component contract JSON payload + text before handing it to P5 loadComponent/declaredProps (a4.3, a6.3).
  */
-export function validateComponentContractJson(contractRel, expectedComponentName, { fileRefusal, jsonErrorLine }) {
-  const { data, text } = readRepoJsonInputWithText(contractRel, { fileRefusal, jsonErrorLine });
+export function validateComponentContractData(data, text, contractRel, expectedComponentName, { fileRefusal }) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw fileRefusal(`Invalid ${contractRel}: expected a JSON object`, contractRel, 1);
   }
+  const compEntry = findDirectObjectKeyEntry(text, 0, "component");
+  const compLine = compEntry ? lineOfOffset(text, compEntry.keyOffset, 1) : 1;
   if (!data.component || typeof data.component !== "object" || Array.isArray(data.component)) {
-    throw fileRefusal(
-      `Invalid ${contractRel}: component must be an object`,
-      contractRel,
-      findJsonKeyLine(text, "component", 1),
-    );
+    throw fileRefusal(`Invalid ${contractRel}: component must be an object`, contractRel, compLine);
   }
-  const compLine = findJsonKeyLine(text, "component", 1);
-  const compIdx = Math.max(0, text.indexOf('"component"'));
+  const compObjOffset = compEntry ? compEntry.valueOffset : 0;
   if (
     typeof data.component.name !== "string" ||
     !data.component.name ||
@@ -183,7 +254,7 @@ export function validateComponentContractJson(contractRel, expectedComponentName
         ? `Invalid ${contractRel}: component.name is ${JSON.stringify(data.component.name)}, expected ${JSON.stringify(expectedComponentName)}`
         : `Invalid ${contractRel}: component.name must be a non-empty string`,
       contractRel,
-      findJsonKeyLine(text, "name", compLine, compIdx),
+      findDirectObjectKeyLine(text, compObjOffset, "name", compLine),
     );
   }
   if (
@@ -194,10 +265,76 @@ export function validateComponentContractJson(contractRel, expectedComponentName
     throw fileRefusal(
       `Invalid ${contractRel}: component.props must be an object`,
       contractRel,
-      findJsonKeyLine(text, "props", compLine, compIdx),
+      findDirectObjectKeyLine(text, compObjOffset, "props", compLine),
     );
   }
   return data;
+}
+
+export function validateComponentContractJson(contractRel, expectedComponentName, { fileRefusal, jsonErrorLine }) {
+  const { data, text } = readRepoJsonInputWithText(contractRel, { fileRefusal, jsonErrorLine });
+  return validateComponentContractData(data, text, contractRel, expectedComponentName, { fileRefusal });
+}
+
+/**
+ * Validate exports/ui/components.json entries against theme.json site prefix with direct-key
+ * line scoping per component object (a5.3, a6.3).
+ */
+export function validateComponentsExportData(componentsExport, text, expectedSitePrefix, { fileRefusal }) {
+  const rel = "exports/ui/components.json";
+  if (!componentsExport || typeof componentsExport !== "object" || !Array.isArray(componentsExport.components)) {
+    throw fileRefusal(
+      `Invalid ${rel}: components must be an array`,
+      rel,
+      findDirectObjectKeyLine(text, 0, "components", 1),
+    );
+  }
+  for (let i = 0; i < componentsExport.components.length; i += 1) {
+    const comp = componentsExport.components[i];
+    const itemOffset = findJsonArrayItemOffset(text, "components", i, 0);
+    const itemLine = lineOfOffset(text, itemOffset, 1);
+    if (!comp || typeof comp !== "object" || Array.isArray(comp)) {
+      throw fileRefusal(`Invalid ${rel}: components[${i}] must be an object`, rel, itemLine);
+    }
+    if (typeof comp.id !== "string" || !/^j3[a-z0-9]+$/.test(comp.id)) {
+      throw fileRefusal(
+        `Invalid ${rel}: components[${i}].id must match /^j3[a-z0-9]+$/`,
+        rel,
+        findDirectObjectKeyLine(text, itemOffset, "id", itemLine),
+      );
+    }
+    if (typeof comp.name !== "string" || !comp.name) {
+      throw fileRefusal(
+        `Invalid ${rel}: components[${i}].name must be a non-empty string`,
+        rel,
+        findDirectObjectKeyLine(text, itemOffset, "name", itemLine),
+      );
+    }
+    if (typeof comp.group !== "string" || !comp.group) {
+      throw fileRefusal(
+        `Invalid ${rel}: components[${i}].group must be a non-empty string`,
+        rel,
+        findDirectObjectKeyLine(text, itemOffset, "group", itemLine),
+      );
+    }
+    const expectedDocsUrl = `${expectedSitePrefix}components/${comp.id}/`;
+    const expectedMarkdownUrl = `${expectedSitePrefix}components/${comp.id}.md`;
+    if (typeof comp.docsUrl !== "string" || comp.docsUrl !== expectedDocsUrl) {
+      throw fileRefusal(
+        `Invalid ${rel}: components[${i}] (${comp.name}) docsUrl ${JSON.stringify(comp.docsUrl)} does not match ${expectedDocsUrl}`,
+        rel,
+        findDirectObjectKeyLine(text, itemOffset, "docsUrl", itemLine),
+      );
+    }
+    if (typeof comp.markdownUrl !== "string" || comp.markdownUrl !== expectedMarkdownUrl) {
+      throw fileRefusal(
+        `Invalid ${rel}: components[${i}] (${comp.name}) markdownUrl ${JSON.stringify(comp.markdownUrl)} does not match ${expectedMarkdownUrl}`,
+        rel,
+        findDirectObjectKeyLine(text, itemOffset, "markdownUrl", itemLine),
+      );
+    }
+  }
+  return componentsExport;
 }
 
 function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
@@ -207,19 +344,19 @@ function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
     throw fileRefusal(
       "Invalid fonts/manifest.json: families must be an array",
       "fonts/manifest.json",
-      findJsonKeyLine(manifestInput.text, "families", 1),
+      findDirectObjectKeyLine(manifestInput.text, 0, "families", 1),
     );
   }
   const files = new Map();
   for (let fi = 0; fi < manifest.families.length; fi += 1) {
     const family = manifest.families[fi];
-    const familyOffset = findJsonArrayItemOffset(manifestInput.text, "families", fi);
+    const familyOffset = findJsonArrayItemOffset(manifestInput.text, "families", fi, 0);
     const familyLine = lineOfOffset(manifestInput.text, familyOffset, 1);
     if (!family || typeof family !== "object" || !Array.isArray(family.files)) {
       throw fileRefusal(
         `Invalid fonts/manifest.json: families[${fi}].files must be an array`,
         "fonts/manifest.json",
-        familyLine,
+        findDirectObjectKeyLine(manifestInput.text, familyOffset, "files", familyLine),
       );
     }
     for (let fileIdx = 0; fileIdx < family.files.length; fileIdx += 1) {
@@ -249,7 +386,7 @@ function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
         throw fileRefusal(
           `${file.path} differs from fonts/manifest.json`,
           "fonts/manifest.json",
-          findJsonKeyLine(manifestInput.text, "sha256", fileLine, Math.max(0, fileOffset)),
+          findDirectObjectKeyLine(manifestInput.text, fileOffset, "sha256", fileLine),
         );
       }
       files.set(file.path, { bytes, type: file.format === "woff2" ? "font/woff2" : "font/ttf" });
@@ -732,21 +869,41 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
     "screenshot-tile-0",
   );
   const firstImg = PNG.sync.read(firstPng);
-  tiles.push({ png: firstPng, offsetX: 0, offsetY: 0, cropTop: 0 });
+  // Capture Tile 0's actual clipped scrollport raster so observedClipDev and coveredRowsDevice
+  // are measured directly from the decoded scrollport PNG rather than guessed from CSS rounding (a6.1).
+  const tile0ClipPng = await withDeadline(
+    page.screenshot({
+      clip: {
+        x: scrollInfo.clipX,
+        y: scrollInfo.clipY,
+        width: scrollInfo.clipWidth,
+        height: scrollInfo.clipHeight,
+      },
+      animations: "disabled",
+      caret: "hide",
+      scale: "device",
+    }),
+    remaining(),
+    "screenshot-tile-0-clip",
+  );
+  const tile0ClipImg = PNG.sync.read(tile0ClipPng);
 
   // Common device-edge coordinate system for observed coverage, expected extent, canvas
-  // height, and scroll-layer bounds across all integer and fractional DPRs (a4.1, a5.1).
+  // height, and scroll-layer bounds across all integer and fractional DPRs (a4.1, a5.1, a6.1).
   const tileStepCss = scrollInfo.clipHeight;
   const viewportWidthDev = firstImg.width;
   const viewportHeightDev = firstImg.height;
   const clipXDev = Math.round(scrollInfo.clipX * dpr);
   const clipYDev = Math.round(scrollInfo.clipY * dpr);
-  const clipWidthDev = Math.round(scrollInfo.clipWidth * dpr);
+  const clipWidthDev = tile0ClipImg.width;
   const maxClampedScrollCss = Math.max(0, scrollInfo.clampedHeight - tileStepCss);
   const maxFullScrollCss = Math.max(0, scrollInfo.scrollHeight - tileStepCss);
-  let observedClipDev = Math.max(0, Math.min(firstImg.height - clipYDev, Math.round(scrollInfo.clipHeight * dpr)));
+  let observedClipDev = tile0ClipImg.height;
   const expectedTargetExtent = () => Math.round(maxClampedScrollCss * dpr) + observedClipDev;
   const expectedFullExtent = () => Math.round(maxFullScrollCss * dpr) + observedClipDev;
+
+  tiles.push({ png: firstPng, offsetX: 0, offsetY: 0, cropTop: 0 });
+  tiles.push({ png: tile0ClipPng, offsetX: clipXDev, offsetY: clipYDev, cropTop: 0 });
 
   let prevActualScroll = actualStartScroll;
   let scrollGap = actualStartScroll > 0;
@@ -1712,16 +1869,17 @@ export async function run(argv) {
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
     throw fileRefusal("Invalid theme.json: expected a JSON object", "theme.json", 1);
   }
-  const siteLine = findJsonKeyLine(manifestInput.text, "site", 1);
-  const siteIdx = Math.max(0, manifestInput.text.indexOf('"site"'));
+  const siteEntry = findDirectObjectKeyEntry(manifestInput.text, 0, "site");
+  const siteLine = siteEntry ? lineOfOffset(manifestInput.text, siteEntry.keyOffset, 1) : 1;
   if (!manifest.site || typeof manifest.site !== "object" || Array.isArray(manifest.site)) {
     throw fileRefusal("Invalid theme.json: site must be an object", "theme.json", siteLine);
   }
+  const siteObjOffset = siteEntry ? siteEntry.valueOffset : 0;
   if (typeof manifest.site.url !== "string") {
     throw fileRefusal(
       "Invalid theme.json: site.url must be a valid URL string",
       "theme.json",
-      findJsonKeyLine(manifestInput.text, "url", siteLine, siteIdx),
+      findDirectObjectKeyLine(manifestInput.text, siteObjOffset, "url", siteLine),
     );
   }
   try {
@@ -1730,14 +1888,14 @@ export async function run(argv) {
     throw fileRefusal(
       `Invalid site.url in theme.json: ${error.message}`,
       "theme.json",
-      findJsonKeyLine(manifestInput.text, "url", siteLine, siteIdx),
+      findDirectObjectKeyLine(manifestInput.text, siteObjOffset, "url", siteLine),
     );
   }
   if (typeof manifest.site.base !== "string") {
     throw fileRefusal(
       "Invalid theme.json: site.base must be a string",
       "theme.json",
-      findJsonKeyLine(manifestInput.text, "base", siteLine, siteIdx),
+      findDirectObjectKeyLine(manifestInput.text, siteObjOffset, "base", siteLine),
     );
   }
 
@@ -1750,71 +1908,19 @@ export async function run(argv) {
     throw fileRefusal(
       "Invalid packages/ui/package.json: version must be a non-empty string",
       "packages/ui/package.json",
-      findJsonKeyLine(uiPkgInput.text, "version", 1),
+      findDirectObjectKeyLine(uiPkgInput.text, 0, "version", 1),
     );
   }
 
   const componentsInput = readRepoJsonInputWithText("exports/ui/components.json", { fileRefusal, jsonErrorLine });
-  const componentsExport = componentsInput.data;
-  if (!componentsExport || typeof componentsExport !== "object" || !Array.isArray(componentsExport.components)) {
-    throw fileRefusal(
-      "Invalid exports/ui/components.json: components must be an array",
-      "exports/ui/components.json",
-      findJsonKeyLine(componentsInput.text, "components", 1),
-    );
-  }
   const normalizedSiteBase = manifest.site.base.replace(/^\/+|\/+$/g, "");
   const expectedSitePrefix = `${new URL(manifest.site.url).origin}${normalizedSiteBase ? `/${normalizedSiteBase}/` : "/"}`;
-
-  for (let i = 0; i < componentsExport.components.length; i += 1) {
-    const comp = componentsExport.components[i];
-    const itemOffset = findJsonArrayItemOffset(componentsInput.text, "components", i);
-    const itemLine = lineOfOffset(componentsInput.text, itemOffset, 1);
-    if (!comp || typeof comp !== "object" || Array.isArray(comp)) {
-      throw fileRefusal(
-        `Invalid exports/ui/components.json: components[${i}] must be an object`,
-        "exports/ui/components.json",
-        itemLine,
-      );
-    }
-    if (typeof comp.id !== "string" || !/^j3[a-z0-9]+$/.test(comp.id)) {
-      throw fileRefusal(
-        `Invalid exports/ui/components.json: components[${i}].id must match /^j3[a-z0-9]+$/`,
-        "exports/ui/components.json",
-        findJsonKeyLine(componentsInput.text, "id", itemLine, Math.max(0, itemOffset)),
-      );
-    }
-    if (typeof comp.name !== "string" || !comp.name) {
-      throw fileRefusal(
-        `Invalid exports/ui/components.json: components[${i}].name must be a non-empty string`,
-        "exports/ui/components.json",
-        findJsonKeyLine(componentsInput.text, "name", itemLine, Math.max(0, itemOffset)),
-      );
-    }
-    if (typeof comp.group !== "string" || !comp.group) {
-      throw fileRefusal(
-        `Invalid exports/ui/components.json: components[${i}].group must be a non-empty string`,
-        "exports/ui/components.json",
-        findJsonKeyLine(componentsInput.text, "group", itemLine, Math.max(0, itemOffset)),
-      );
-    }
-    const expectedDocsUrl = `${expectedSitePrefix}components/${comp.id}/`;
-    const expectedMarkdownUrl = `${expectedSitePrefix}components/${comp.id}.md`;
-    if (typeof comp.docsUrl !== "string" || comp.docsUrl !== expectedDocsUrl) {
-      throw fileRefusal(
-        `Invalid exports/ui/components.json: components[${i}] (${comp.name}) docsUrl ${JSON.stringify(comp.docsUrl)} does not match ${expectedDocsUrl}`,
-        "exports/ui/components.json",
-        findJsonKeyLine(componentsInput.text, "docsUrl", itemLine, Math.max(0, itemOffset)),
-      );
-    }
-    if (typeof comp.markdownUrl !== "string" || comp.markdownUrl !== expectedMarkdownUrl) {
-      throw fileRefusal(
-        `Invalid exports/ui/components.json: components[${i}] (${comp.name}) markdownUrl ${JSON.stringify(comp.markdownUrl)} does not match ${expectedMarkdownUrl}`,
-        "exports/ui/components.json",
-        findJsonKeyLine(componentsInput.text, "markdownUrl", itemLine, Math.max(0, itemOffset)),
-      );
-    }
-  }
+  const componentsExport = validateComponentsExportData(
+    componentsInput.data,
+    componentsInput.text,
+    expectedSitePrefix,
+    { fileRefusal },
+  );
 
   const [parityLib, pageMapMod, routesMod, visualMod, parityMod, staticServerMod, pngjsMod] =
     await Promise.all([
