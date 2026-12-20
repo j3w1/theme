@@ -37,7 +37,7 @@ describe("J3Breadcrumbs", () => {
     const wrapper = mount(J3Breadcrumbs, { props: { items: trail } });
     const nav = wrapper.get("nav");
     expect(wrapper.element).toBe(nav.element);
-    expect(nav.attributes()).toEqual({ class: "j3-breadcrumbs", "aria-label": "Breadcrumb", "data-j3-selectable": "false" });
+    expect(nav.attributes()).toEqual({ class: "j3-breadcrumbs", "aria-label": "Breadcrumb", "data-j3-cmp": "J3Breadcrumbs", "data-j3-selectable": "false" });
     expect(nav.element.children).toHaveLength(1);
     const list = nav.get("ol");
     expect(list.classes()).toEqual(["j3-breadcrumbs-list"]);
@@ -218,7 +218,7 @@ describe("J3Breadcrumbs", () => {
     } finally {
       vi.unstubAllGlobals();
     }
-    expect(html).toMatch(/^<nav class="j3-breadcrumbs" aria-label="Breadcrumb" data-j3-selectable="false"><ol class="j3-breadcrumbs-list"><li class="j3-breadcrumbs-item"><a class="j3-breadcrumbs-link" href="#components">Theme<\/a><span class="j3-icon j3-breadcrumbs-separator" [^>]*aria-hidden="true"[^>]*>.*?<\/span><\/li><li class="j3-breadcrumbs-item"><a class="j3-breadcrumbs-link" href="#forms">Forms<\/a><span class="j3-icon j3-breadcrumbs-separator" [^>]*aria-hidden="true"[^>]*>.*?<\/span><\/li><li class="j3-breadcrumbs-item"><span class="j3-breadcrumbs-current" aria-current="page">J3TimePicker<\/span><\/li><\/ol><\/nav>$/);
+    expect(html).toMatch(/^<nav class="j3-breadcrumbs" aria-label="Breadcrumb" data-j3-cmp="J3Breadcrumbs" data-j3-selectable="false"><ol class="j3-breadcrumbs-list"><li class="j3-breadcrumbs-item"><a class="j3-breadcrumbs-link" href="#components">Theme<\/a><span class="j3-icon j3-breadcrumbs-separator" [^>]*aria-hidden="true"[^>]*>.*?<\/span><\/li><li class="j3-breadcrumbs-item"><a class="j3-breadcrumbs-link" href="#forms">Forms<\/a><span class="j3-icon j3-breadcrumbs-separator" [^>]*aria-hidden="true"[^>]*>.*?<\/span><\/li><li class="j3-breadcrumbs-item"><span class="j3-breadcrumbs-current" aria-current="page">J3TimePicker<\/span><\/li><\/ol><\/nav>$/);
     // No comment nodes in server-rendered markup.
     expect(html.match(/<!--.*?-->/g)).toBeNull();
     for (const coarse of [false, true]) {
@@ -455,5 +455,41 @@ describe("J3Breadcrumbs", () => {
     expect(html).toContain('class="j3-breadcrumbs-out"');
     expect(html).toContain('<span class="j3-breadcrumbs-sr-only"> (opens in new tab)</span>');
     expect(html.match(/<!--.*?-->/g)).toBeNull();
+  });
+
+  it("marks the nav root with data-j3-cmp=J3Breadcrumbs across desktop, coarse pointer and SSR", async () => {
+    const desktop = mount(J3Breadcrumbs, { props: { items: trail } });
+    expect(desktop.element.tagName).toBe("NAV");
+    expect(desktop.attributes("data-j3-cmp")).toBe("J3Breadcrumbs");
+
+    pointer(true);
+    const coarse = mount(J3Breadcrumbs, { props: { items: trail } });
+    await nextTick();
+    expect(coarse.attributes("data-j3-cmp")).toBe("J3Breadcrumbs");
+    vi.unstubAllGlobals();
+
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    let html: string;
+    try {
+      html = await renderToString(createSSRApp(() => h(J3Breadcrumbs, { items: trail })).use(UI));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(html).toContain('<nav class="j3-breadcrumbs" aria-label="Breadcrumb" data-j3-cmp="J3Breadcrumbs"');
+  });
+
+  it("types the item slot payload as { item: J3BreadcrumbItem } and rejects misspelled properties", () => {
+    type ItemSlot = NonNullable<InstanceType<typeof J3Breadcrumbs>["$slots"]["item"]>;
+    type Payload = Parameters<ItemSlot>[0];
+    const checkValid = (slot: ItemSlot) => slot({ item: trail[0]! });
+    const checkBad = (slot: ItemSlot) => {
+      // @ts-expect-error misspelled slot payload property must fail to compile
+      slot({ itme: trail[0]! });
+    };
+    const payload: Payload = { item: "Home" };
+    expect(typeof checkValid).toBe("function");
+    expect(typeof checkBad).toBe("function");
+    expect(payload.item).toBe("Home");
   });
 });

@@ -1,13 +1,16 @@
 <script lang="ts">
-import { defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType, type VNodeChild } from "vue";
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType, type SlotsType, type VNode, type VNodeChild } from "vue";
 import J3Icon from "./J3Icon.vue";
 import { useSelectable, type J3Selectable } from "../config";
+import { externalLinkChildren } from "../primitives/external-link";
 import { routeLink } from "../primitives/route-link";
 import {
-  BREADCRUMBS, breadcrumbLabel, breadcrumbsDefaults, type J3BreadcrumbItem,
+  BREADCRUMBS, breadcrumbLabel, breadcrumbsDefaults, type J3BreadcrumbItem, type J3BreadcrumbsSlots,
 } from "../metadata/breadcrumbs";
 
-export type { J3BreadcrumbItem, J3BreadcrumbsProps, J3RouteLocation } from "../metadata/breadcrumbs";
+export type { J3BreadcrumbItem, J3BreadcrumbsProps, J3BreadcrumbsSlots, J3RouteLocation } from "../metadata/breadcrumbs";
+
+const EXTERNAL_CLASSES = { arrow: "j3-breadcrumbs-out", srOnly: "j3-breadcrumbs-sr-only" };
 
 /** True on a coarse pointer once mounted (v1.38 mobile.js isPhone); false on the server, so hydration matches. */
 function useCoarsePointer() {
@@ -32,24 +35,17 @@ export default /* @__PURE__ */ defineComponent({
     selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: breadcrumbsDefaults.selectable },
   },
   emits: { select: (item: J3BreadcrumbItem) => item !== undefined },
+  slots: Object as SlotsType<J3BreadcrumbsSlots>,
   setup(props, { emit, slots }) {
     const selectable = useSelectable("chrome", () => props.selectable);
     const coarse = useCoarsePointer();
 
     const separator = () => h(J3Icon, { class: "j3-breadcrumbs-separator", name: BREADCRUMBS.separator, size: BREADCRUMBS.separatorSize });
-    /** External-link arrow matching v1.38's 12x12 glyph at 70 % in a 1em box (SPEC link.icons), plus sr-only suffix. */
-    const externalArrow = () => h("svg", {
-      class: "j3-breadcrumbs-out", "aria-hidden": "true", focusable: "false",
-      viewBox: "0 -2.5714 17.1429 17.1429", width: "1em", height: "1em",
-      fill: "none", stroke: "currentColor", "stroke-width": "1.6", "stroke-linejoin": "round",
-    }, [h("path", { d: "M1 11L11 1M2 1h9v9" })]);
-    const linkChildren = (content: VNodeChild, external: boolean) => external
-      ? [content, externalArrow(), h("span", { class: "j3-breadcrumbs-sr-only" }, " (opens in new tab)")]
-      : [content];
+    const linkChildren = (content: VNodeChild, external: boolean) => externalLinkChildren(content, external, EXTERNAL_CLASSES);
 
     /** A level: a link when its destination is allowed, else plain text; the current page is never a link. */
     const level = (item: J3BreadcrumbItem, current: boolean) => {
-      const content: VNodeChild = slots.item?.({ item }) ?? breadcrumbLabel(item);
+      const content = (slots.item?.({ item }) as VNode[] | undefined) ?? breadcrumbLabel(item);
       const entry = typeof item === "object" ? item : undefined;
       const link = current ? null : routeLink(entry?.to, entry?.href);
       const onClick = (event: MouseEvent) => {
@@ -76,7 +72,7 @@ export default /* @__PURE__ */ defineComponent({
       const current = items.at(-1)!;
       const entry = typeof item === "object" ? item : undefined;
       const link = routeLink(entry?.to, entry?.href);
-      const content: VNodeChild = slots.item?.({ item }) ?? breadcrumbLabel(item);
+      const content = (slots.item?.({ item }) as VNode[] | undefined) ?? breadcrumbLabel(item);
       const onClick = (event: MouseEvent) => {
         if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button)) return;
         link?.onClick?.(event);
@@ -106,7 +102,7 @@ export default /* @__PURE__ */ defineComponent({
         ].filter(child => child != null));
       });
       return h("nav", {
-        class: "j3-breadcrumbs", "aria-label": BREADCRUMBS.label, "data-j3-selectable": String(selectable.value),
+        class: "j3-breadcrumbs", "aria-label": BREADCRUMBS.label, "data-j3-cmp": "J3Breadcrumbs", "data-j3-selectable": String(selectable.value),
       }, [h("ol", { class: "j3-breadcrumbs-list" }, entries)]);
     };
   },

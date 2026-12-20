@@ -1,10 +1,13 @@
 <script lang="ts">
 import { defineComponent, h, type PropType } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
+import { externalLinkChildren } from "../primitives/external-link";
 import { linkAttrs } from "../primitives/url";
 import { skipLinkDefaults } from "../metadata/skip-link";
 
 export type { J3SkipLinkProps } from "../metadata/skip-link";
+
+const EXTERNAL_CLASSES = { arrow: "j3-skip-link-out", srOnly: "j3-skip-link-sr-only" };
 
 /** The element a same-page link points at, in the link's own document or shadow root, else null. */
 function destination(link: HTMLAnchorElement, href: string): HTMLElement | null {
@@ -50,15 +53,34 @@ export default /* @__PURE__ */ defineComponent({
       // A consumer's @click.prevent cancels navigation; a modified click opens the link elsewhere. In either case focus stays.
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.currentTarget as HTMLAnchorElement;
-      const target = destination(link, link.getAttribute("href") ?? "");
-      // The browser still follows the link: the address gets the fragment and the page scrolls to the target.
-      if (target) focusTarget(target);
+      const href = link.getAttribute("href") ?? "";
+      // Observe the event after bubbling propagation completes (so an ancestor's @click.prevent cancels focus too),
+      // with a microtask fallback for stopPropagation() or non-bubbling clicks.
+      const host: EventTarget | null = link.isConnected
+        ? (event.composed ? link.ownerDocument?.defaultView : null) ?? link.getRootNode()
+        : link.getRootNode();
+      const listenerTarget = host && host !== link ? host : null;
+      let settled = false;
+      const apply = () => {
+        if (settled) return;
+        settled = true;
+        listenerTarget?.removeEventListener("click", onBubble);
+        if (event.defaultPrevented) return;
+        const target = destination(link, href);
+        // The browser still follows the link: the address gets the fragment and the page scrolls to the target.
+        if (target) focusTarget(target);
+      };
+      const onBubble = (seen: Event) => {
+        if (seen === event) apply();
+      };
+      listenerTarget?.addEventListener("click", onBubble);
+      queueMicrotask(apply);
     }
 
     return () => {
       const text = props.label || skipLinkDefaults.label;
       const link = linkAttrs(props.href || skipLinkDefaults.href);
-      const common = { "data-j3-selectable": String(selectable.value) };
+      const common = { "data-j3-cmp": "J3SkipLink", "data-j3-selectable": String(selectable.value) };
       // A refused destination (javascript:, data: and the like) renders the text without a link, as v1.38 does.
       if (!link) return h("span", { class: ["j3-skip-link", "j3-skip-link--plain"], ...common }, text);
       return h("a", {
@@ -68,7 +90,7 @@ export default /* @__PURE__ */ defineComponent({
         rel: link.external ? "noopener noreferrer" : undefined,
         ...common,
         onClick,
-      }, text);
+      }, externalLinkChildren(text, link.external, EXTERNAL_CLASSES));
     };
   },
 });

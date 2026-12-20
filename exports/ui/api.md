@@ -659,37 +659,6 @@ Import from `@j3w1/ui`.
 | `time` | `string \| number \| Date` | Yes | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
-## J3SkipLink
-
-Import from `@j3w1/ui`.
-
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `href` | `string` | No | `"#main"` |
-| `label` | `string` | No | `"Skip to content"` |
-| `selectable` | `boolean \| "all"` | No | — |
-
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
-
-## J3Breadcrumbs
-
-Import from `@j3w1/ui`.
-
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3BreadcrumbItem[]` | Yes | — |
-| `selectable` | `boolean \| "all"` | No | — |
-
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3BreadcrumbItem }` |
-
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3BreadcrumbItem` |
-
 ## J3Splitter
 
 Import from `@j3w1/ui`.
@@ -1101,3 +1070,34 @@ Import from `@j3w1/ui`.
 | Slot | Props |
 | --- | --- |
 | `line` | `scope: { line: J3TerminalLine; index: number }` |
+
+## J3SkipLink
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `href` | `string` | No | `"#main"` |
+| `label` | `string` | No | `"Skip to content"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
+## J3Breadcrumbs
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3BreadcrumbItem[]` | Yes | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3BreadcrumbItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3BreadcrumbItem` |

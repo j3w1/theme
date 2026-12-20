@@ -20,7 +20,7 @@ describe("J3SkipLink", () => {
   it("renders one link to #main named Skip to content by default, as chrome that is not selectable", () => {
     const wrapper = mount(J3SkipLink);
     const link = wrapper.get("a");
-    expect(link.attributes()).toEqual({ class: "j3-skip-link", href: "#main", "data-j3-selectable": "false" });
+    expect(link.attributes()).toEqual({ class: "j3-skip-link", href: "#main", "data-j3-cmp": "J3SkipLink", "data-j3-selectable": "false" });
     expect(link.text()).toBe("Skip to content");
     expect(wrapper.element).toBe(link.element);
   });
@@ -120,6 +120,127 @@ describe("J3SkipLink", () => {
     unprevented.unmount();
   });
 
+  it("leaves focus unchanged when an ancestor cancels the bubbling click with @click.prevent", async () => {
+    document.body.innerHTML = '<div id="app"></div><main id="main">Main</main>';
+    const main = document.getElementById("main")!;
+    const events: MouseEvent[] = [];
+    const ancestorPrevent = vi.fn((event: MouseEvent) => events.push(event));
+    const wrapper = mount({
+      components: { J3SkipLink },
+      template: '<section @click.prevent="onSection"><J3SkipLink href="#main" /></section>',
+      methods: { onSection: ancestorPrevent },
+    }, { attachTo: "#app" });
+    const anchor = wrapper.get("a").element as HTMLAnchorElement;
+    anchor.focus();
+    expect(document.activeElement).toBe(anchor);
+    await wrapper.get("a").trigger("click");
+    expect(ancestorPrevent).toHaveBeenCalledTimes(1);
+    expect(events[0]!.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(anchor);
+    expect(main.hasAttribute("tabindex")).toBe(false);
+    wrapper.unmount();
+
+    // Also when an ancestor stops propagation AND cancels navigation (@click.stop.prevent).
+    const stopPreventEvents: MouseEvent[] = [];
+    const ancestorStopPrevent = vi.fn((event: MouseEvent) => stopPreventEvents.push(event));
+    const stoppedPrevented = mount({
+      components: { J3SkipLink },
+      template: '<section @click.stop.prevent="onSection"><J3SkipLink href="#main" /></section>',
+      methods: { onSection: ancestorStopPrevent },
+    }, { attachTo: "#app" });
+    const stoppedAnchor = stoppedPrevented.get("a").element as HTMLAnchorElement;
+    stoppedAnchor.focus();
+    await stoppedPrevented.get("a").trigger("click");
+    expect(ancestorStopPrevent).toHaveBeenCalledTimes(1);
+    expect(stopPreventEvents[0]!.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(stoppedAnchor);
+    expect(main.hasAttribute("tabindex")).toBe(false);
+    stoppedPrevented.unmount();
+
+    // Stopping propagation without preventDefault still moves focus to the target.
+    const stopOnlyEvents: MouseEvent[] = [];
+    const ancestorStopOnly = vi.fn((event: MouseEvent) => stopOnlyEvents.push(event));
+    const stoppedOnly = mount({
+      components: { J3SkipLink },
+      template: '<section @click.stop="onSection"><J3SkipLink href="#main" /></section>',
+      methods: { onSection: ancestorStopOnly },
+    }, { attachTo: "#app" });
+    const stopOnlyAnchor = stoppedOnly.get("a").element as HTMLAnchorElement;
+    stopOnlyAnchor.focus();
+    await stoppedOnly.get("a").trigger("click");
+    expect(ancestorStopOnly).toHaveBeenCalledTimes(1);
+    expect(stopOnlyEvents[0]!.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(main);
+    stoppedOnly.unmount();
+  });
+
+  it("draws the shared external-link arrow and accessible suffix on external hrefs only (client and SSR)", async () => {
+    const internal = mount(J3SkipLink, { props: { href: "#main" } });
+    expect(internal.find(".j3-skip-link-out").exists()).toBe(false);
+    expect(internal.find(".j3-skip-link-sr-only").exists()).toBe(false);
+
+    const external = mount(J3SkipLink, { props: { href: "https://example.com/docs", label: "Skip to docs" } });
+    const anchor = external.get("a");
+    expect(anchor.attributes()).toMatchObject({
+      href: "https://example.com/docs",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "j3-skip-link j3-skip-link--external",
+    });
+    const arrow = anchor.get("svg.j3-skip-link-out");
+    expect(arrow.attributes()).toMatchObject({
+      "aria-hidden": "true",
+      focusable: "false",
+      viewBox: "0 -2.5714 17.1429 17.1429",
+      width: "1em",
+      height: "1em",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.6",
+      "stroke-linejoin": "round",
+    });
+    expect(arrow.get("path").attributes("d")).toBe("M1 11L11 1M2 1h9v9");
+    expect(anchor.get("span.j3-skip-link-sr-only").element.textContent).toBe(" (opens in new tab)");
+    expect(anchor.text()).toBe("Skip to docs (opens in new tab)");
+
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    let html: string;
+    try {
+      html = await renderToString(createSSRApp(() => h(J3SkipLink, { href: "https://example.com/docs", label: "Skip to docs" })).use(UI));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('class="j3-skip-link-out"');
+    expect(html).toContain('<span class="j3-skip-link-sr-only"> (opens in new tab)</span>');
+    expect(html.match(/<!--.*?-->/g)).toBeNull();
+  });
+
+  it("marks both the anchor and fallback span root with data-j3-cmp=J3SkipLink (client and SSR)", async () => {
+    const anchor = mount(J3SkipLink);
+    expect(anchor.element.tagName).toBe("A");
+    expect(anchor.attributes("data-j3-cmp")).toBe("J3SkipLink");
+
+    const fallback = mount(J3SkipLink, { props: { href: "javascript:void(0)" } });
+    expect(fallback.element.tagName).toBe("SPAN");
+    expect(fallback.attributes("data-j3-cmp")).toBe("J3SkipLink");
+
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    let anchorHtml: string;
+    let fallbackHtml: string;
+    try {
+      anchorHtml = await renderToString(createSSRApp(() => h(J3SkipLink)).use(UI));
+      fallbackHtml = await renderToString(createSSRApp(() => h(J3SkipLink, { href: "javascript:x" })).use(UI));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(anchorHtml).toContain('data-j3-cmp="J3SkipLink"');
+    expect(fallbackHtml).toContain('data-j3-cmp="J3SkipLink"');
+  });
+
   it("keeps focus where it is on a modified click, a click with no target, and a link to another page", async () => {
     const before = document.body.appendChild(document.createElement("button"));
     const check = async (props: Record<string, unknown>, init: MouseEventInit = {}) => {
@@ -145,9 +266,9 @@ describe("J3SkipLink", () => {
     let html: string;
     try {
       html = await renderToString(createSSRApp(tree).use(UI));
-      expect(html).toBe('<a class="j3-skip-link" href="#main" data-j3-selectable="false">Skip to content</a>');
+      expect(html).toBe('<a class="j3-skip-link" href="#main" data-j3-cmp="J3SkipLink" data-j3-selectable="false">Skip to content</a>');
       expect(await renderToString(createSSRApp(() => h(J3SkipLink, { href: "javascript:x" })).use(UI)))
-        .toBe('<span class="j3-skip-link j3-skip-link--plain" data-j3-selectable="false">Skip to content</span>');
+        .toBe('<span class="j3-skip-link j3-skip-link--plain" data-j3-cmp="J3SkipLink" data-j3-selectable="false">Skip to content</span>');
     } finally {
       vi.unstubAllGlobals();
     }

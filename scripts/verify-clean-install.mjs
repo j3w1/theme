@@ -641,7 +641,7 @@ import type { J3SelectProps } from "@j3w1/ui";
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3SkipLinkProps } from "@j3w1/ui";
-import type { J3BreadcrumbItem, J3BreadcrumbsProps } from "@j3w1/ui";
+import type { J3BreadcrumbItem, J3Breadcrumbs, J3BreadcrumbsProps, J3BreadcrumbsSlots } from "@j3w1/ui";
 import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
@@ -781,6 +781,13 @@ export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects",
 export const breadcrumbsProps: J3BreadcrumbsProps = { items: breadcrumbItems, selectable: "all" };
 // @ts-expect-error J3Breadcrumbs needs its items.
 export const breadcrumbsEmpty: J3BreadcrumbsProps = {};
+export const breadcrumbsSlots: J3BreadcrumbsSlots = { item: ({ item }) => (typeof item === "string" ? item : item.label) };
+export function renderBreadcrumbsItemSlot(breadcrumbs: InstanceType<typeof J3Breadcrumbs>) {
+  const valid = breadcrumbs.$slots.item?.({ item: breadcrumbItems[0] });
+  // @ts-expect-error J3Breadcrumbs item slot payload only accepts { item: J3BreadcrumbItem }.
+  const misspelled = breadcrumbs.$slots.item?.({ itme: breadcrumbItems[0] });
+  return [valid, misspelled];
+}
 export const splitterProps: J3SplitterProps = { modelValue: 45, min: 25, max: 70, label: "Resize order list", stack: true };
 // @ts-expect-error J3Splitter takes its share as a number of percent.
 export const splitterText: J3SplitterProps = { modelValue: "45%" };
