@@ -1,0 +1,176 @@
+/* J3FileInput (C1 row 25). A15: v1.38's own 448 px cap always puts Browse under the text
+   (the action card breaks at 479 px). Its "glow" is a frame change and icon lift, without a shadow. */
+@layer j3.components {
+  .j3-file-input {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    max-width: 448px;
+    gap: var(--v5-size-space-4);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / calc(var(--v5-type-font-ui) * var(--v5-type-leading-ui)) var(--v5-type-mono);
+  }
+  .j3-file-input .j3-file-input-label { color: var(--color-v5-muted); }
+  .j3-file-input-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .j3-file-input .j3-file-input-drop {
+    box-sizing: border-box;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: var(--v5-size-space-12);
+    padding: var(--v5-size-space-12);
+    background: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    font-size: var(--v5-type-font-panel);
+    line-height: calc(1.384615rem * 0.8125);
+    transition: border-color var(--v5-motion-motion-fast) ease-out;
+  }
+  .j3-file-input .j3-file-input-icon {
+    align-self: start;
+    color: var(--color-v5-rose);
+    transition: transform var(--v5-motion-motion-fast) ease-out, color var(--v5-motion-motion-fast) ease-out;
+  }
+  .j3-file-input-icon svg :is(path, rect, line, circle) { vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
+  .j3-file-input-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+  .j3-file-input .j3-file-input-text strong {
+    color: var(--color-v5-heading);
+    font-weight: 700;
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-file-input small {
+    margin: 0;
+    max-width: 100%;
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+  .j3-file-input .j3-file-input-text small { color: var(--color-v5-rose); }
+  .j3-file-input-picker {
+    grid-column: 2;
+    position: relative;
+    display: flex;
+    max-width: 100%;
+  }
+  /* The native bridge is the one keyboard stop. Mirror its A14 ring on the visible action. */
+  .j3-file-input-picker input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    z-index: 1;
+  }
+  .j3-file-input .j3-file-input-picker input:focus-visible,
+  .j3-file-input .j3-file-input-picker input:focus-visible + button,
+  .j3-file-input .j3-file-input-name > [tabindex]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .j3-file-input .j3-file-input-picker input:focus-visible,
+    .j3-file-input .j3-file-input-picker input:focus-visible + button,
+    .j3-file-input .j3-file-input-name > [tabindex]:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+  .j3-file-input .j3-file-input-drop.j3-file-input-drop--compact {
+    display: inline-flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+    gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-4);
+    padding-inline-start: var(--v5-size-space-8);
+    font: inherit;
+  }
+  .j3-file-input-drop.j3-file-input-drop--compact .j3-file-input-picker { margin-inline-start: calc(-1 * var(--v5-size-space-4)); }
+  .j3-file-input .j3-file-input-drop--compact small, .j3-file-input .j3-file-input-size { color: var(--color-v5-muted); }
+  .j3-file-input .j3-file-input-drop--compact .j3-file-input-size { margin-inline: var(--v5-size-space-2); }
+  .j3-file-input .j3-file-input-drop--compact .j3-file-input-name { flex: 1 1 auto; min-width: min(10ch, 100%); }
+  .j3-file-input .j3-file-input-drop--compact .j3-file-input-name > [aria-label]::before {
+    content: attr(aria-label);
+    display: block;
+    height: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    visibility: hidden;
+  }
+  /* A18 B2: disabled never picks up the hover or drag treatment. */
+  .j3-file-input--disabled { opacity: var(--v5-state-disabled-opacity); }
+  .j3-file-input--disabled, .j3-file-input--disabled * { cursor: not-allowed; }
+  @media (hover: hover) {
+    .j3-file-input:not(.j3-file-input--disabled) .j3-file-input-drop:not(.j3-file-input-drop--compact, .j3-file-input-drop--invalid):hover {
+      border-color: var(--color-v5-structure);
+    }
+    .j3-file-input:not(.j3-file-input--disabled) .j3-file-input-drop:hover .j3-file-input-icon {
+      color: var(--color-v5-active);
+      transform: translateY(-2px);
+    }
+  }
+  .j3-file-input .j3-file-input-drop--dragging:not(.j3-file-input-drop--compact) { border-color: var(--color-v5-structure); }
+  .j3-file-input .j3-file-input-drop--dragging .j3-file-input-icon { color: var(--color-v5-active); transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-file-input .j3-file-input-icon { transform: none !important; }
+  }
+  [data-j3-motion="reduce"] .j3-file-input .j3-file-input-icon { transform: none !important; }
+  .j3-file-input .j3-file-input-drop.j3-file-input-drop--invalid { border-color: var(--color-v5-active); }
+
+  .j3-file-input .j3-file-input-list, .j3-file-input .j3-file-input-row {
+    min-width: 0;
+    display: grid;
+    gap: var(--v5-size-space-4);
+  }
+  .j3-file-input .j3-file-input-row {
+    padding: var(--v5-size-space-2) var(--v5-size-space-4);
+    padding-inline-start: var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+  .j3-file-input .j3-file-input-row.j3-file-input-row--error { border-color: var(--color-v5-accent); }
+  .j3-file-input .j3-file-input-line {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 24px;
+    gap: var(--v5-size-space-12);
+    margin-inline-end: calc(-1 * var(--v5-size-space-4));
+  }
+  .j3-file-input .j3-file-input-line > [data-j3-cmp="J3Icon"] { margin-inline: var(--v5-size-space-8); }
+  .j3-file-input-line > button { height: 28px; margin: calc(-1 * var(--v5-size-space-2)) 0 0 auto; align-self: flex-start; }
+  .j3-file-input .j3-file-input-name { display: block; flex: 1 1 0; min-width: 0; max-width: 100%; color: var(--color-v5-heading); }
+  .j3-file-input-name > :first-child { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .j3-file-input-name > [tabindex] { cursor: help; }
+  .j3-file-input-line .j3-file-input-size { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .j3-file-input .j3-file-input-done { color: var(--color-v5-green); }
+  .j3-file-input .j3-file-input-bar {
+    height: var(--v5-size-progress-height);
+    background: var(--color-v5-track);
+    margin-block: 0 var(--v5-size-space-4);
+    margin-inline: 0 var(--v5-size-space-4);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .j3-file-input .j3-file-input-bar i { display: block; height: 100%; background: var(--color-v5-accent); border-radius: inherit; }
+  .j3-file-input .j3-file-input-error { color: var(--color-v5-danger); overflow-wrap: anywhere; }
+  /* The error starts under the file name: the 16 px file icon of each row, its 8 px margins and the 12 px line gap. */
+  .j3-file-input-row .j3-file-input-error {
+    padding-block: 0 var(--v5-size-space-4);
+    padding-inline: calc(2 * var(--v5-size-space-8) + var(--v5-size-space-16) + var(--v5-size-space-12)) 0;
+  }
+}
