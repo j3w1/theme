@@ -27,7 +27,8 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `linux-windows` | Windows | Windows files except the long generated port suite |
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
-| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app. Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click and the optional code entry without Shiki |
+| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki |
+| `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
 | `ui-browser` | After `check` | Use the pinned Playwright image and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
@@ -79,9 +80,12 @@ consumer receives the tarball from the same run via artifact.
 
 None of these jobs contributes to the gate.
 
-- `release` creates a GitHub release on a `v*` tag push after `pack`,
-  `clean-install-proof` and `release-gate` succeed. It uploads the verified
-  tarball and release metadata. Only this job has write access to contents.
+- `release` runs only on `v*` tag pushes after `pack`, `clean-install-proof`
+  and `release-gate` succeed, in the `npm` GitHub environment. It verifies the
+  packed `.tgz` digest from `release.json`, publishes that exact tarball to npm
+  via trusted publishing (`id-token: write`, `--provenance --access public`),
+  and creates the GitHub release with the same `.tgz` and `release.json`. Only
+  this job has write access to `contents` and `id-token`. See `docs/release.md`.
 - `telegram-gate` runs on successful gated pushes to `main` with
   `vars.TELEGRAM_PUBLISH == 'enabled'`. It permits only the current tip and
   either a first deployment or changed `ports/telegram/dist` bytes relative to
@@ -109,15 +113,19 @@ Warp-only selection on `linux-ports`. Empty shards and shards with zero
 passes fail. The file partition test compares full coverage to the root glob.
 `pnpm test` still runs the complete root suite.
 
-Run `pnpm run test:all` for the active Linux suites. The four native runner
-jobs require `windows-latest`. Local runs can skip platform-specific tests
+`pnpm run test:all` remains the defined whole-suite command in `package.json`
+for the active Linux suites, while hosted CI (PR selection and
+`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
+or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
+jobs require `windows-latest`. Local unit runs can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
 `node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
-comparison in [visual.mjs](../scripts/ci/visual.mjs). To render the synthetic
-fixtures, run `pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs`
+comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
+fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
+run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
 with the same Playwright Chromium installed by `ui-browser`. This exercises
 only the harness. Activate each ported check with its batch.
 

@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3PlatformMark
 
-Theme 4.0.0 · Text and content > Icons and marks
+Theme 5.0.0-alpha.0 · Text and content > Icons and marks
 
 [Documentation](https://j3w1.github.io/theme/components/j3platformmark/)
 

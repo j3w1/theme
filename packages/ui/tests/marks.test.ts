@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref } from "vue";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import UI, { J3Icon, J3PlatformMark, J3Provider, registerMarks } from "../src/index";
 import { resetBrandWarningsForTest } from "../src/icons/brand-registry";
 import paths from "../src/icons/paths.json";
@@ -464,18 +464,21 @@ it("registerMarks isolates per-app registrations across SSR apps and hydrates un
 
   // Uninstalled appA.runWithContext and top-level 1-arg registerMarks must NEVER leak into unrelated SSR or installed apps.
   const UninstalledLeakApp = defineComponent({ render: () => h(J3PlatformMark, { platform: "no-leak-runwithcontext" }) });
-  const leakWarnings: string[] = [];
-  const uninstalledA = createSSRApp(UninstalledLeakApp);
-  uninstalledA.config.warnHandler = (msg) => leakWarnings.push(msg);
-  uninstalledA.runWithContext(() => {
-    registerMarks({
-      "no-leak-runwithcontext": {
-        svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>',
-        color: "#ffa2a7",
-      },
+  const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const uninstalledA = createSSRApp(UninstalledLeakApp);
+    uninstalledA.runWithContext(() => {
+      registerMarks({
+        "no-leak-runwithcontext": {
+          svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>',
+          color: "#ffa2a7",
+        },
+      });
     });
-  });
-  expect(leakWarnings.length).toBeGreaterThan(0);
+    expect(warnSpy).toHaveBeenCalled();
+  } finally {
+    warnSpy.mockRestore();
+  }
   const installedBHtml = await renderToString(createSSRApp(UninstalledLeakApp).use(UI));
   expect(installedBHtml).not.toContain("j3-platform-mark--masked");
 
