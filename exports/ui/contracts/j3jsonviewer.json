@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3jsonviewer",
+    "name": "J3JsonViewer",
+    "import": "@j3w1/ui",
+    "group": "Developer tools > Runtime",
+    "props": {
+      "value": {
+        "type": "unknown",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "expandDepth": {
+        "type": "number",
+        "required": false,
+        "default": 2
+      },
+      "copyable": {
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "select": {
+        "payload": [
+          "payload: J3JsonSelectPayload"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-focus",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-sky",
+      "--color-v5-syntax-bracket",
+      "--color-v5-syntax-number",
+      "--color-v5-syntax-operator",
+      "--color-v5-syntax-property",
+      "--color-v5-syntax-string",
+      "--color-v5-text",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-20",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Inspect a nested record and copy an exact property path or value.",
+    "usage": "Use disclosure controls to expand each branch. Selecting a property emits its path and raw value.",
+    "onPhones": "Tap a disclosure control to open a branch. The copy action stays visible.",
+    "doAndDont": {
+      "do": [
+        "Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately."
+      ],
+      "dont": [
+        "Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block."
+      ]
+    },
+    "states": [
+      "Expanded branch",
+      "Collapsed object"
+    ],
+    "related": [
+      "j3terminal",
+      "j3logviewer",
+      "j3diagnostics"
+    ],
+    "change": null,
+    "keyboard": "Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus the visible Copy $ or Copy path button when copyable is true). ArrowDown and ArrowUp move between visible tree rows; Home and End jump to the first and last rows; ArrowRight expands a collapsed branch or moves to its first child; ArrowLeft collapses an expanded branch or moves to its parent; Enter and Space select the row and toggle branches.",
+    "accessibility": "Exposes role tree named by label (default \"JSON\") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as \"[Circular]\". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3jsonviewer/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3jsonviewer.md"
+  }
+}

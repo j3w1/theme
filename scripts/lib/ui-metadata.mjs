@@ -49,6 +49,10 @@ import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { codeMetadata } from "../../packages/ui/src/metadata/code.ts";
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
+import { logViewerMetadata } from "../../packages/ui/src/metadata/log-viewer.ts";
+import { jsonViewerMetadata } from "../../packages/ui/src/metadata/json-viewer.ts";
+import { diagnosticsMetadata } from "../../packages/ui/src/metadata/diagnostics.ts";
+import { exampleFrameMetadata } from "../../packages/ui/src/metadata/example-frame.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 import { buildPagesExport, getComponentPageText, loadPageText, renderComponentTwinText } from "./ui-page-text.mjs";
 
@@ -355,6 +359,27 @@ const records = [
     keyboard: "Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.",
     accessibility: "Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default \"Terminal\"). Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3LogViewer", ...logViewerMetadata,
+    keyboard: "Tab moves from the filter J3SearchField (and its clear × while a query is present) to the Follow tail J3Switch, then to the virtualized J3VirtualList viewport when rows overflow height (default 240 px). Inside the viewport, arrow keys, Page Up, Page Down, Home, End and Space scroll natively.",
+    accessibility: "Combines a J3SearchField filter bar and a Follow tail J3Switch above a virtualized J3VirtualList window named \"Log\" on v5 canvas in a 1 px v5 line frame. Each 26 px tabular-nums line renders its 1-based index in v5 muted, its 5 ch bold severity badge (WARN, ERR, OK, INFO) in approved v5 semantic roles, and message text with J3Match highlighting (or custom #line slot content). Turning Follow tail off or scrolling upward pauses tailing and preserves the current reading position without snapping back. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3JsonViewer", ...jsonViewerMetadata,
+    keyboard: "Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus the visible Copy $ or Copy path button when copyable is true). ArrowDown and ArrowUp move between visible tree rows; Home and End jump to the first and last rows; ArrowRight expands a collapsed branch or moves to its first child; ArrowLeft collapses an expanded branch or moves to its parent; Enter and Space select the row and toggle branches.",
+    accessibility: "Exposes role tree named by label (default \"JSON\") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as \"[Circular]\". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Diagnostics", ...diagnosticsMetadata,
+    keyboard: "Each diagnostic row is a native button inside a role listitem wrapper in document order. Tab moves between rows and Enter or Space emits select with the row's diagnostic item. A clean list (0 problems) adds no tab stop.",
+    accessibility: "Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each listitem wraps a native button (preserving button role and severity in its accessible name) using a 16 px / 1fr / bounded location grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a wrapping tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and \"0 problems\". Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3ExampleFrame", ...exampleFrameMetadata,
+    subpath: "docs",
+    keyboard: "Tab reaches the Show code / Hide code toggle button and, when playground is set, the Open in Playground anchor in source order. Enter and Space toggle the collapsible source panel and update aria-expanded; while expanded, Tab continues into the source panel's J3Code controls. The toggle draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and the Playground link draws a 1 px solid v5 focus ring 2 px outside its edge, on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components (shared styles.css remains a single stylesheet). Pairs a live example in the default slot (falling back to a \"Live example\" span; a block div stage child takes 12 px padding) on the v5 canvas inside a 1 px v5 line frame with an action bar (32 px minimum height that grows cleanly when wrapped at large text sizes, 0 12 px padding, 8 px gap, top 1 px v5 line border) and a collapsible source panel (8 px padding, 8 px grid gap, top 1 px v5 line border, hidden via display: none when collapsed so server and client DOM match). The tertiary J3Button with code icon toggles Show code / Hide code, exposes aria-expanded and aria-controls linked to the panel id, and emits toggle with the next boolean state while syncing reactively with the expanded prop (closing any open fullscreen J3Code modal and restoring focus to the toggle button when collapse hides the focused control). When playground is set, an anchor links to a local # hash/slug, root-relative (/…), dot-relative (./…, ../…), or http(s):// destination (rejecting unsafe non-HTTP(S) schemes) with 11 / 24 px caption typography (D-061 rem products) in v5 rose (v5 heading on hover, focus-visible and active) and an arrow J3Icon that shifts 2 px right on hover over v5.motion-fast (still under prefers-reduced-motion or provider motion reduce). The source slot overrides the default J3Code (lang=\"vue\") block. Content selection follows the provider, defaults to on, and forwards the frame's resolved preference to the default J3Code source; action bar chrome stays non-selectable.",
+  },
 ];
 
 const twinPath = (id) => `exports/ui/components/${id}.md`;
@@ -400,8 +425,10 @@ const loadComponents = async (manifest, pageText) => {
     if (!record || route !== `/components/${id}/` || !group) throw new Error(`Invalid UI navigation entry: ${id}`);
     remaining.delete(id);
     const docsUrl = new URL(route.slice(1), manifest.site.url).href;
+    const { subpath, ...rest } = record;
     const text = getComponentPageText(pageText, id);
-    return { ...record, ...text, id, group, import: ui.name, tokens: tokensUsed(css, record.name),
+    const importPath = subpath ? `${ui.name}/${subpath}` : ui.name;
+    return { ...rest, ...text, id, group, import: importPath, tokens: tokensUsed(css, record.name),
       docsUrl, markdownUrl: docsUrl.slice(0, -1) + ".md" };
   });
   if (remaining.size) throw new Error(`Missing UI navigation: ${[...remaining.keys()].join(", ")}`);
