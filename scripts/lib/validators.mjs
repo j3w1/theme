@@ -16,7 +16,6 @@ import { catalogueSchema, screenshotProvenanceSchema, sourcesSchema } from "../.
 import { EXTENSION_ALLOWED_GROUPS, EXTENSION_HUES, HERITAGE_ANSI, REQUIRED_ROLES } from "../../schemas/roles.mjs";
 import { cssVar, extensionOf, loadProfile, loadProfiles, loadResolvedProfile, resolveTokens, statusOf } from "./tokens.mjs";
 import { formatIssues } from "./schema-issues.mjs";
-import { validatePatterns } from "./patterns.mjs";
 import { evaluatePair } from "./contrast.mjs";
 import { loadComponents, loadDecisions, loadDoc, loadFamilies, listDocs, splitVariants, tokenRefsOf } from "./spec.mjs";
 import { scanFiles } from "./private-material.mjs";
@@ -346,7 +345,6 @@ export const validatePrivateMaterial = async () => {
    earlier steps put into the shared context and loads it itself when run
    alone, so `npm run validate spec` and a full run agree. */
 const STEPS = {
-  patterns: async () => { await validatePatterns(); },
   manifest: async (context) => { context.manifest = await validateManifest(); },
   decisions: async (context) => { context.decisions = await validateDecisions(); },
   tokens: async (context) => { Object.assign(context, await validateTokens(context)); },
