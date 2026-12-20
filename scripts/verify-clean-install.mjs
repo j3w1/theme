@@ -294,7 +294,7 @@ function writeApp(dir, { version, registryUrl }) {
     writeFileSync(full, content);
   };
 
-  put(".npmrc", `@j3w1:registry=${registryUrl}/\n`);
+  put(".npmrc", `@j3w1:registry=${registryUrl}/\nverify-deps-before-run=false\n`);
 
   put(
     "package.json",
@@ -831,7 +831,10 @@ async function main(argv) {
     });
     console.log("Clean-install proof PASSED");
   } finally {
-    if (localRegistry) await new Promise((resolve) => localRegistry.server.close(resolve));
+    if (localRegistry) {
+      localRegistry.server.closeAllConnections?.();
+      await new Promise((resolve) => localRegistry.server.close(resolve));
+    }
     rmSync(tmpDir, { recursive: true, force: true });
   }
 }
