@@ -725,8 +725,9 @@ async function main(argv) {
     const installedSkill = path.join(tmpDir, "node_modules/@j3w1/ui", skill);
     assert.deepEqual(readFileSync(installedSkill), readFileSync(path.join(repoRoot, skill)), skill);
     console.log(`Installed ${skill} matches the generated skill`);
+    const installedPkg = JSON.parse(readFileSync(path.join(tmpDir, "node_modules/@j3w1/ui/package.json"), "utf8"));
     const cliVersion = execPnpmSync(["exec", "j3w1-ui", "--version"], { cwd: tmpDir, encoding: "utf8" }).trim();
-    assert.match(cliVersion, /^@j3w1\/ui /, `installed j3w1-ui --version output: ${cliVersion}`);
+    assert.equal(cliVersion, `@j3w1/ui ${installedPkg.version}`, `installed j3w1-ui --version output: ${cliVersion}`);
     writeFileSync(
       path.join(tmpDir, "src/CliCleanCheck.vue"),
       '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-text-default); transition: opacity var(--motion-fast); }</style>\n',
@@ -734,6 +735,7 @@ async function main(argv) {
     const cliCheckRaw = execPnpmSync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir, encoding: "utf8" });
     const cliCheck = JSON.parse(cliCheckRaw);
     assert.equal(cliCheck.ok, true, `installed j3w1-ui check failed on src/CliCleanCheck.vue: ${cliCheckRaw}`);
+    assert.equal(cliCheck.summary.files, 1, `installed j3w1-ui check must inspect 1 file: ${cliCheckRaw}`);
     console.log(`Installed j3w1-ui bin verified (${cliVersion})`);
     execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,

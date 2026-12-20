@@ -41,20 +41,35 @@ const extractCoreClasses = (cssText) => {
   return [...classes].sort();
 };
 
+const COLOR_VALUE_RE = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab|hwb|lab|lch|color)\()/i;
+const DURATION_VALUE_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?m?s$/i;
+
 const extractCssTokens = (cssText) => {
   const root = postcss.parse(cssText);
-  const colorTokens = new Set();
-  const durationTokens = new Set();
+  const rawValues = new Map();
   root.walkDecls((decl) => {
     if (!decl.prop.startsWith("--")) return;
-    const val = decl.value.trim();
-    if (/^#[0-9a-f]{3,8}$/i.test(val) || /^(?:rgb|hsl|oklch|oklab|color)\(/i.test(val) || decl.prop.includes("color")) {
-      colorTokens.add(decl.prop);
-    }
-    if (/^\d+(?:\.\d+)?m?s$/.test(val) || /(?:motion|duration|delay|time)/.test(decl.prop)) {
-      if (!decl.prop.includes("ease")) durationTokens.add(decl.prop);
-    }
+    rawValues.set(decl.prop, decl.value.trim());
   });
+
+  const resolveVar = (prop, seen = new Set()) => {
+    if (seen.has(prop)) return null;
+    seen.add(prop);
+    const val = rawValues.get(prop);
+    if (val === undefined) return null;
+    const alias = val.match(/^var\(\s*(--[a-z0-9_-]+)\s*\)$/i);
+    if (alias) return resolveVar(alias[1], seen);
+    return val;
+  };
+
+  const colorTokens = new Set();
+  const durationTokens = new Set();
+  for (const prop of rawValues.keys()) {
+    const resolved = resolveVar(prop);
+    if (!resolved) continue;
+    if (COLOR_VALUE_RE.test(resolved)) colorTokens.add(prop);
+    if (DURATION_VALUE_RE.test(resolved)) durationTokens.add(prop);
+  }
   return {
     colorTokens: [...colorTokens].sort(),
     durationTokens: [...durationTokens].sort(),

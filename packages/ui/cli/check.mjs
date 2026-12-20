@@ -23,8 +23,10 @@ const CHECKED_EXTENSIONS = new Set([
 
 const STYLE_EXTENSIONS = new Set([".css"]);
 const MARKUP_EXTENSIONS = new Set([".html"]);
+const RAW_TEXT_MASK_INNER_TAGS = new Set(["textarea", "title", "iframe", "noscript", "noembed", "noframes", "xmp"]);
 
 const COLOR_PROPERTY_RE = /^(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?(?:-color)?|outline(?:-color)?|fill|stroke|accent-color|caret-color|text-decoration(?:-color)?|text-emphasis(?:-color)?|column-rule(?:-color)?|box-shadow|text-shadow|stop-color|flood-color|lighting-color|scrollbar-color)$/;
+const COLOR_BEARING_FN_RE = /\b(?:drop-shadow|(?:repeating-)?(?:linear|radial|conic)-gradient|color-mix|light-dark)\s*\(([^)]*)\)/gi;
 const DURATION_PROPERTY_RE = /^(?:transition(?:-duration|-delay)?|animation(?:-duration|-delay)?)$/;
 
 const CSS_NAMED_COLORS = new Set([
@@ -61,7 +63,6 @@ export class CheckError extends Error {
 }
 
 function asciiLower(str) {
-  // ASCII-only lowercasing preserves exact UTF-16 length and offsets.
   return str.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32));
 }
 
@@ -71,27 +72,45 @@ function normalizeHex(raw) {
     return `#${lower[1]}${lower[1]}${lower[2]}${lower[2]}${lower[3]}${lower[3]}`;
   }
   if (/^#[0-9a-f]{4}$/.test(lower)) {
-    return `#${lower[1]}${lower[1]}${lower[2]}${lower[2]}${lower[3]}${lower[3]}${lower[4]}${lower[4]}`;
+    const rgb = `#${lower[1]}${lower[1]}${lower[2]}${lower[2]}${lower[3]}${lower[3]}`;
+    return lower[4] === "f" ? rgb : `${rgb}${lower[4]}${lower[4]}`;
+  }
+  if (/^#[0-9a-f]{8}$/.test(lower) && lower.endsWith("ff")) {
+    return lower.slice(0, 7);
   }
   return lower;
 }
 
-function maskPreserveNewlines(text, regex) {
-  return text.replace(regex, (match) => match.replace(/[^\n]/g, " "));
+// Build O(n) logical line-start index once per buffer (handles LF, CRLF, and standalone CR).
+function buildLineIndex(text) {
+  const starts = [0];
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code === 10) {
+      starts.push(i + 1);
+    } else if (code === 13) {
+      if (text.charCodeAt(i + 1) === 10) i += 1;
+      starts.push(i + 1);
+    }
+  }
+  return starts;
+}
+
+function lineAt(lineStarts, offset) {
+  let lo = 0;
+  let hi = lineStarts.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (lineStarts[mid] <= offset) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return hi + 1;
 }
 
 function maskUtf16Range(units, start, end) {
   for (let i = start; i < end; i += 1) {
-    if (units[i] !== "\n") units[i] = " ";
+    if (units[i] !== "\n" && units[i] !== "\r") units[i] = " ";
   }
-}
-
-function lineNumberAt(text, offset) {
-  let line = 1;
-  for (let i = 0; i < offset; i += 1) {
-    if (text.charCodeAt(i) === 10) line += 1;
-  }
-  return line;
 }
 
 function findTagEnd(source, startIdx) {
@@ -121,10 +140,31 @@ function isTagStartAt(source, idx) {
   return Boolean(next && /[a-zA-Z]/.test(next));
 }
 
-// Single-pass raw-text-aware scanner for HTML and Vue SFCs.
-// Tracks comments, <script>, <style>, and <template> together using exact UTF-16 offsets.
-function scanDocumentBlocks(source, isVue) {
+function decodeHtmlEntities(str) {
+  return str.replace(/&(?:#x([0-9a-fA-F]+)|#([0-9]+)|([a-zA-Z]+));/g, (match, hex, dec, named) => {
+    if (hex) {
+      const cp = Number.parseInt(hex, 16);
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
+    }
+    if (dec) {
+      const cp = Number.parseInt(dec, 10);
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
+    }
+    switch (named) {
+      case "amp": return "&";
+      case "lt": return "<";
+      case "gt": return ">";
+      case "quot": return '"';
+      case "apos": return "'";
+      default: return match;
+    }
+  });
+}
+
+// Single-pass raw-text-aware scanner for HTML and Vue SFCs using O(log n) line lookups.
+function scanDocumentBlocks(source, isVue, extractTopTemplates = isVue) {
   const lower = asciiLower(source);
+  const lineStarts = buildLineIndex(source);
   const templates = [];
   const styles = [];
   const markupUnits = source.split("");
@@ -138,7 +178,6 @@ function scanDocumentBlocks(source, isVue) {
       i = stop;
       continue;
     }
-    // Skip Vue mustache interpolations `{{ ... }}` so `{{ "<textarea>" }}` never starts a raw-text element.
     if (isVue && source[i] === "{" && source[i + 1] === "{") {
       const endMustache = source.indexOf("}}", i + 2);
       i = endMustache === -1 ? source.length : endMustache + 2;
@@ -174,7 +213,7 @@ function scanDocumentBlocks(source, isVue) {
         if (tag === "style") {
           styles.push({
             content: source.slice(contentStart, closeStart),
-            startLine: lineNumberAt(source, contentStart),
+            startLine: lineAt(lineStarts, contentStart),
           });
         }
         maskUtf16Range(markupUnits, i, closeEnd);
@@ -182,7 +221,7 @@ function scanDocumentBlocks(source, isVue) {
         continue;
       }
 
-      if (tag === "textarea" || tag === "title") {
+      if (RAW_TEXT_MASK_INNER_TAGS.has(tag)) {
         if (!selfClosing) {
           const contentStart = tagEnd + 1;
           let cursor = contentStart;
@@ -197,7 +236,6 @@ function scanDocumentBlocks(source, isVue) {
             }
             cursor += 1;
           }
-          // Mask only the raw text inside <textarea>/<title> so the <textarea> opening tag itself is still checked.
           maskUtf16Range(markupUnits, contentStart, closeStart);
           i = closeEnd;
           continue;
@@ -206,9 +244,9 @@ function scanDocumentBlocks(source, isVue) {
         continue;
       }
 
-      if (isVue && tag === "template" && !selfClosing) {
+      if (extractTopTemplates && tag === "template" && !selfClosing) {
         const contentStart = tagEnd + 1;
-        const startLine = lineNumberAt(source, contentStart);
+        const startLine = lineAt(lineStarts, contentStart);
         let depth = 1;
         let cursor = contentStart;
         while (cursor < source.length && depth > 0) {
@@ -217,7 +255,6 @@ function scanDocumentBlocks(source, isVue) {
             cursor = end === -1 ? source.length : end + 3;
             continue;
           }
-          // Skip Vue mustache interpolations `{{ ... }}` so `{{ a<b }}` never starts a fake tag.
           if (source[cursor] === "{" && source[cursor + 1] === "{") {
             const endMustache = source.indexOf("}}", cursor + 2);
             cursor = endMustache === -1 ? source.length : endMustache + 2;
@@ -243,8 +280,7 @@ function scanDocumentBlocks(source, isVue) {
               const nestedTag = lower.slice(cursor + 1, nestedNameEnd);
               if (nestedTag === "template" && source[nestedEnd - 1] !== "/") {
                 depth += 1;
-              } else if ((nestedTag === "textarea" || nestedTag === "title") && source[nestedEnd - 1] !== "/") {
-                // Skip raw-text element body so literal `</template>` inside `<textarea>` never ends the enclosing template.
+              } else if (RAW_TEXT_MASK_INNER_TAGS.has(nestedTag) && source[nestedEnd - 1] !== "/") {
                 let rawCursor = nestedEnd + 1;
                 while (rawCursor < source.length) {
                   const rawClose = matchClosingTagAt(lower, rawCursor, nestedTag);
@@ -289,7 +325,7 @@ function parseTagAttributes(attrText, attrBaseOffset) {
     const name = attrText.slice(nameStart, i).toLowerCase();
     if (!name) { i += 1; continue; }
     while (i < n && /\s/.test(attrText[i])) i += 1;
-    let value = "";
+    let rawValue = "";
     let valueOffset = attrBaseOffset + nameStart;
     if (attrText[i] === "=") {
       i += 1;
@@ -299,29 +335,31 @@ function parseTagAttributes(attrText, attrBaseOffset) {
         i += 1;
         const valStart = i;
         while (i < n && attrText[i] !== quote) i += 1;
-        value = attrText.slice(valStart, i);
+        rawValue = attrText.slice(valStart, i);
         valueOffset = attrBaseOffset + valStart;
         if (attrText[i] === quote) i += 1;
       } else {
         const valStart = i;
         while (i < n && !/[\s"'=<>`]/.test(attrText[i])) i += 1;
-        value = attrText.slice(valStart, i);
+        rawValue = attrText.slice(valStart, i);
         valueOffset = attrBaseOffset + valStart;
       }
     }
-    attrs.push({ name, value, valueOffset });
+    attrs.push({ name, value: decodeHtmlEntities(rawValue), valueOffset });
   }
   return attrs;
 }
 
 function maskTemplateCommentsAndRawText(markup, isVue = false) {
-  const { maskedHtmlMarkup } = scanDocumentBlocks(markup, isVue);
+  // Pass extractTopTemplates=false so nested <template> comments and raw text are masked at every depth.
+  const { maskedHtmlMarkup } = scanDocumentBlocks(markup, isVue, false);
   return maskedHtmlMarkup;
 }
 
 function scanMarkupElements(markup, baseLine, relFile, ctx, findings, options = {}) {
   const { alreadyMasked = false, isVue = false } = options;
   const cleaned = alreadyMasked ? markup : maskTemplateCommentsAndRawText(markup, isVue);
+  const lineStarts = buildLineIndex(cleaned);
   const allowedTags = new Set(ctx.nativeControls.map((r) => r.tag));
 
   let i = 0;
@@ -337,7 +375,9 @@ function scanMarkupElements(markup, baseLine, relFile, ctx, findings, options = 
 
     let nameEnd = i + 1;
     while (nameEnd < tagEnd && !/[\s/>]/.test(cleaned[nameEnd])) nameEnd += 1;
-    const tag = asciiLower(cleaned.slice(i + 1, nameEnd));
+    const rawTag = cleaned.slice(i + 1, nameEnd);
+    // Vue SFCs distinguish PascalCase components (<Button>) from lowercase native tags (<button>); HTML is case-insensitive.
+    const tag = isVue ? rawTag : asciiLower(rawTag);
     const attrSlice = cleaned.slice(nameEnd, tagEnd);
     const attrs = parseTagAttributes(attrSlice, nameEnd);
 
@@ -353,7 +393,7 @@ function scanMarkupElements(markup, baseLine, relFile, ctx, findings, options = 
             : `Avoid native <${tag}>; use a shipped @j3w1/ui component instead of a raw native control.`;
           findings.push({
             file: relFile,
-            line: baseLine + lineNumberAt(cleaned, i) - 1,
+            line: baseLine + lineAt(lineStarts, i) - 1,
             rule: "native-control",
             severity: "error",
             message,
@@ -364,7 +404,7 @@ function scanMarkupElements(markup, baseLine, relFile, ctx, findings, options = 
 
     for (const attr of attrs) {
       if (attr.name !== "style") continue;
-      const line = baseLine + lineNumberAt(cleaned, attr.valueOffset) - 1;
+      const line = baseLine + lineAt(lineStarts, attr.valueOffset) - 1;
       checkDeclarationsChunk(maskCssComments(attr.value), line, relFile, ctx, findings);
     }
 
@@ -372,7 +412,7 @@ function scanMarkupElements(markup, baseLine, relFile, ctx, findings, options = 
   }
 }
 
-// Quote-aware UTF-16 CSS comment masker: preserves exact UTF-16 offsets even with emojis.
+// Quote-aware UTF-16 CSS comment masker preserving both LF and CR line breaks.
 function maskCssComments(cssText) {
   const units = cssText.split("");
   let i = 0;
@@ -400,23 +440,99 @@ function maskCssComments(cssText) {
   return units.join("");
 }
 
+// Linear escape-aware CSS string & url(...) masker (handles `url(a\)#123456)` cleanly).
 function maskCssStringsAndUrls(text) {
-  let out = maskPreserveNewlines(text, /url\(\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^)]*)\s*\)/gi);
-  out = maskPreserveNewlines(out, /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g);
-  return out;
+  const lower = asciiLower(text);
+  const units = text.split("");
+  let i = 0;
+  const n = text.length;
+
+  while (i < n) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      const start = i;
+      const quote = ch;
+      i += 1;
+      while (i < n) {
+        if (text[i] === "\\" && i + 1 < n) {
+          if (text[i + 1] === "\r" && text[i + 2] === "\n") i += 3;
+          else i += 2;
+          continue;
+        }
+        if (text[i] === quote) { i += 1; break; }
+        i += 1;
+      }
+      maskUtf16Range(units, start, i);
+      continue;
+    }
+    if (lower.startsWith("url(", i) && (i === 0 || !/[a-z0-9_-]/i.test(text[i - 1]))) {
+      const start = i;
+      i += 4;
+      let quote = "";
+      while (i < n) {
+        const c = text[i];
+        if (quote) {
+          if (c === "\\" && i + 1 < n) { i += 2; continue; }
+          if (c === quote) quote = "";
+          i += 1;
+          continue;
+        }
+        if (c === "\\" && i + 1 < n) { i += 2; continue; }
+        if (c === '"' || c === "'") { quote = c; i += 1; continue; }
+        if (c === ")") { i += 1; break; }
+        i += 1;
+      }
+      maskUtf16Range(units, start, i);
+      continue;
+    }
+    i += 1;
+  }
+  return units.join("");
 }
 
 function stripVarTokenNamesPreserveFallbacks(value) {
-  return value.replace(/\bvar\(\s*--[a-z0-9_-]+/gi, (m) => m.replace(/[^\n]/g, " "));
+  return value.replace(/\bvar\(\s*--[a-z0-9_-]+/gi, (m) => m.replace(/[^\n\r]/g, " "));
+}
+
+function decodeCssIdent(raw) {
+  let out = "";
+  let i = 0;
+  while (i < raw.length) {
+    if (raw[i] === "\\" && i + 1 < raw.length) {
+      const hexMatch = raw.slice(i + 1).match(/^([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?/);
+      if (hexMatch) {
+        const cp = Number.parseInt(hexMatch[1], 16);
+        out += Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "\uFFFD";
+        i += 1 + hexMatch[0].length;
+        continue;
+      }
+      out += raw[i + 1];
+      i += 2;
+      continue;
+    }
+    out += raw[i];
+    i += 1;
+  }
+  return out;
+}
+
+function isCssIdentChar(code) {
+  return (code >= 48 && code <= 57) // 0-9
+    || (code >= 65 && code <= 90) // A-Z
+    || (code >= 97 && code <= 122) // a-z
+    || code === 45 // -
+    || code === 95 // _
+    || code >= 0x80; // non-ASCII
 }
 
 function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings) {
   const masked = maskCssStringsAndUrls(rawValue);
+  const lineStarts = buildLineIndex(masked);
 
   for (const match of masked.matchAll(/(?<![a-z0-9_-])#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})(?![a-z0-9_-])/gi)) {
     const rawHex = match[0];
     const normalized = normalizeHex(rawHex);
-    const line = baseLine + lineNumberAt(masked, match.index) - 1;
+    const line = baseLine + lineAt(lineStarts, match.index) - 1;
     if (!ctx.paletteHex.has(normalized)) {
       findings.push({
         file: relFile,
@@ -437,7 +553,7 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
   }
 
   for (const match of masked.matchAll(/\b(rgba?|hsla?|oklch|oklab|hwb|lab|lch|color)\s*\([^)]*\)/gi)) {
-    const line = baseLine + lineNumberAt(masked, match.index) - 1;
+    const line = baseLine + lineAt(lineStarts, match.index) - 1;
     findings.push({
       file: relFile,
       line,
@@ -447,12 +563,12 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
     });
   }
 
-  if (COLOR_PROPERTY_RE.test(prop)) {
-    const forNamed = stripVarTokenNamesPreserveFallbacks(masked);
+  const checkNamedInSpan = (spanText, spanOffset) => {
+    const forNamed = stripVarTokenNamesPreserveFallbacks(spanText);
     for (const match of forNamed.matchAll(/(?<![a-z0-9_-])([a-z]+)(?![a-z0-9_(-])/gi)) {
       const word = match[1].toLowerCase();
       if (!CSS_NAMED_COLORS.has(word)) continue;
-      const line = baseLine + lineNumberAt(forNamed, match.index) - 1;
+      const line = baseLine + lineAt(lineStarts, spanOffset + match.index) - 1;
       findings.push({
         file: relFile,
         line,
@@ -461,21 +577,45 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
         message: `Named colour "${match[1]}" is outside the approved j3w1 token palette; use a semantic CSS token var(--...).`,
       });
     }
+  };
+
+  if (COLOR_PROPERTY_RE.test(prop)) {
+    checkNamedInSpan(masked, 0);
+  } else if (prop.startsWith("--")) {
+    // Check standalone named colour values in custom properties (`--brand: rebeccapurple`).
+    const trimmed = masked.trim();
+    if (/^[a-z]+$/i.test(trimmed) && CSS_NAMED_COLORS.has(trimmed.toLowerCase())) {
+      const leadOffset = masked.indexOf(trimmed);
+      const line = baseLine + lineAt(lineStarts, leadOffset) - 1;
+      findings.push({
+        file: relFile,
+        line,
+        rule: "palette-color",
+        severity: "error",
+        message: `Named colour "${trimmed}" in ${prop} is outside the approved j3w1 token palette; use a semantic CSS token var(--...).`,
+      });
+    }
+  } else {
+    // Check colour-bearing functions on other properties (`filter: drop-shadow(0 0 2px red)`).
+    for (const fnMatch of masked.matchAll(COLOR_BEARING_FN_RE)) {
+      const innerStart = fnMatch.index + fnMatch[0].indexOf("(") + 1;
+      checkNamedInSpan(fnMatch[1], innerStart);
+    }
   }
 }
 
 function checkDurationDeclaration(prop, rawValue, baseLine, relFile, ctx, findings) {
-  if (!DURATION_PROPERTY_RE.test(prop)) return;
+  if (!DURATION_PROPERTY_RE.test(prop) && !prop.startsWith("--")) return;
   const masked = maskCssStringsAndUrls(rawValue);
   const inspectable = stripVarTokenNamesPreserveFallbacks(masked);
+  const lineStarts = buildLineIndex(inspectable);
 
-  // Match signed/unsigned CSS numbers including leading-dot and scientific notation (`-.5s`, `1e+2ms`).
   for (const match of inspectable.matchAll(/(?<![a-z0-9_.+-])([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(ms|s)(?![a-z0-9_-])/gi)) {
     const numeric = Number(match[1]);
     const unit = match[2].toLowerCase();
     if (numeric === 0) continue;
     if (unit === "ms" && numeric === 0.01) continue;
-    const line = baseLine + lineNumberAt(inspectable, match.index) - 1;
+    const line = baseLine + lineAt(lineStarts, match.index) - 1;
     const tokenHint = ctx.durationHint
       ? `use a generated motion token such as ${ctx.durationHint}`
       : "use a generated motion token";
@@ -490,6 +630,7 @@ function checkDurationDeclaration(prop, rawValue, baseLine, relFile, ctx, findin
 }
 
 function checkDeclarationsChunk(chunk, baseLine, relFile, ctx, findings) {
+  const lineStarts = buildLineIndex(chunk);
   let parenDepth = 0;
   let quote = "";
   let start = 0;
@@ -501,11 +642,9 @@ function checkDeclarationsChunk(chunk, baseLine, relFile, ctx, findings) {
     if (!prop || prop.startsWith("@")) return;
     const valOffset = start + colonIdx + 1;
     const rawVal = chunk.slice(valOffset, end);
-    const valBaseLine = baseLine + lineNumberAt(chunk, valOffset) - 1;
+    const valBaseLine = baseLine + lineAt(lineStarts, valOffset) - 1;
     checkColorDeclaration(prop, rawVal, valBaseLine, relFile, ctx, findings);
-    if (!prop.startsWith("--")) {
-      checkDurationDeclaration(prop, rawVal, valBaseLine, relFile, ctx, findings);
-    }
+    checkDurationDeclaration(prop, rawVal, valBaseLine, relFile, ctx, findings);
   };
 
   for (let i = 0; i < chunk.length; i += 1) {
@@ -526,23 +665,24 @@ function checkDeclarationsChunk(chunk, baseLine, relFile, ctx, findings) {
   if (start < chunk.length) flush(chunk.length);
 }
 
-function checkLayerNames(layerExpr, exprStart, css, baseLine, relFile, layerStack, findings) {
+function checkLayerNames(layerExpr, exprStart, lineStarts, baseLine, relFile, layerStack, findings) {
   const parts = layerExpr.split(",");
   let searchFrom = 0;
   const entered = [];
   const insideAnonymous = layerStack.includes("");
 
   for (const rawPart of parts) {
-    const name = rawPart.trim();
+    const rawName = rawPart.trim();
     const partStart = layerExpr.indexOf(rawPart, searchFrom);
     searchFrom = partStart + rawPart.length;
-    if (!name) continue;
-    entered.push(name);
+    if (!rawName) continue;
+    const decodedName = rawName.split(".").map((seg) => decodeCssIdent(seg.trim())).join(".");
+    entered.push(decodedName);
     if (insideAnonymous) continue;
-    const fullName = layerStack.length > 0 ? `${layerStack.join(".")}.${name}` : name;
+    const fullName = layerStack.length > 0 ? `${layerStack.join(".")}.${decodedName}` : decodedName;
     if (fullName === "j3" || fullName.startsWith("j3.")) {
-      const nameRelOffset = rawPart.indexOf(name);
-      const line = baseLine + lineNumberAt(css, exprStart + partStart + Math.max(0, nameRelOffset)) - 1;
+      const nameRelOffset = rawPart.indexOf(rawName);
+      const line = baseLine + lineAt(lineStarts, exprStart + partStart + Math.max(0, nameRelOffset)) - 1;
       findings.push({
         file: relFile,
         line,
@@ -582,7 +722,6 @@ function scanCssImportSourceEnd(text) {
   if (text[i] === '"' || text[i] === "'") {
     return scanQuoted(text[i]);
   }
-  // `url(...)` requires whitespace after `@import` (`@importurl(...)` is an unknown at-keyword).
   if (i === wsStart) return -1;
   if (asciiLower(text.slice(i, i + 4)) === "url(") {
     i += 4;
@@ -607,7 +746,7 @@ function scanCssImportSourceEnd(text) {
   return -1;
 }
 
-function checkImportLayerOption(trimmedImport, absStart, css, baseLine, relFile, layerStack, findings) {
+function checkImportLayerOption(trimmedImport, absStart, lineStarts, baseLine, relFile, layerStack, findings) {
   const afterSrcOffset = scanCssImportSourceEnd(trimmedImport);
   if (afterSrcOffset === -1) return;
   const rest = trimmedImport.slice(afterSrcOffset);
@@ -615,27 +754,53 @@ function checkImportLayerOption(trimmedImport, absStart, css, baseLine, relFile,
   if (!layerMatch) return;
   const innerRel = layerMatch[0].indexOf(layerMatch[1]);
   const innerStart = absStart + afterSrcOffset + innerRel;
-  checkLayerNames(layerMatch[1], innerStart, css, baseLine, relFile, layerStack, findings);
+  checkLayerNames(layerMatch[1], innerStart, lineStarts, baseLine, relFile, layerStack, findings);
 }
 
-function checkSelectorHeader(header, headerStart, css, baseLine, relFile, ctx, findings) {
+// Complete CSS class-identifier scanner with escape decoding (handles `.j3\-button`, `.j3-button\:custom`, `.j3-buttoné`).
+function checkSelectorHeader(header, headerStart, lineStarts, baseLine, relFile, ctx, findings) {
   const masked = maskCssStringsAndUrls(header);
-  for (const match of masked.matchAll(/\.(j3-[a-z0-9][a-z0-9_-]*)(?![a-z0-9_-])/g)) {
-    const cls = match[1];
-    if (!ctx.coreClasses.has(cls)) continue;
-    const line = baseLine + lineNumberAt(css, headerStart + match.index) - 1;
-    findings.push({
-      file: relFile,
-      line,
-      rule: "core-style-copy",
-      severity: "error",
-      message: `Do not copy or restyle core @j3w1/ui class ".${cls}"; extend via props, slots, tokens or scoped wrapper styles.`,
-    });
+  let i = 0;
+  const n = masked.length;
+  while (i < n) {
+    if (masked[i] === "." && i + 1 < n) {
+      const dotPos = i;
+      i += 1;
+      const identStart = i;
+      while (i < n) {
+        if (masked[i] === "\\" && i + 1 < n) {
+          const hex = masked.slice(i + 1).match(/^[0-9a-fA-F]{1,6}(?:\r\n|[ \t\r\n\f])?/);
+          i += 1 + (hex ? hex[0].length : 1);
+          continue;
+        }
+        if (isCssIdentChar(masked.charCodeAt(i))) {
+          i += 1;
+          continue;
+        }
+        break;
+      }
+      if (i > identStart) {
+        const decoded = decodeCssIdent(masked.slice(identStart, i));
+        if (ctx.coreClasses.has(decoded)) {
+          const line = baseLine + lineAt(lineStarts, headerStart + dotPos) - 1;
+          findings.push({
+            file: relFile,
+            line,
+            rule: "core-style-copy",
+            severity: "error",
+            message: `Do not copy or restyle core @j3w1/ui class ".${decoded}"; extend via props, slots, tokens or scoped wrapper styles.`,
+          });
+        }
+      }
+      continue;
+    }
+    i += 1;
   }
 }
 
 function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
   const css = maskCssComments(cssText);
+  const lineStarts = buildLineIndex(css);
   const n = css.length;
   const layerStack = [];
 
@@ -666,11 +831,11 @@ function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
           const absStart = stmtStart + leadingWs;
           if (/^@layer(?=\s|$)/i.test(trimmed)) {
             const expr = trimmed.slice(6);
-            checkLayerNames(expr, absStart + 6, css, baseLine, relFile, layerStack, findings);
+            checkLayerNames(expr, absStart + 6, lineStarts, baseLine, relFile, layerStack, findings);
           } else if (/^@import(?=\s|["'])/i.test(trimmed)) {
-            checkImportLayerOption(trimmed, absStart, css, baseLine, relFile, layerStack, findings);
+            checkImportLayerOption(trimmed, absStart, lineStarts, baseLine, relFile, layerStack, findings);
           } else if (!trimmed.startsWith("@")) {
-            const declLine = baseLine + lineNumberAt(css, absStart) - 1;
+            const declLine = baseLine + lineAt(lineStarts, absStart) - 1;
             checkDeclarationsChunk(stmt.trimStart(), declLine, relFile, ctx, findings);
           }
         }
@@ -697,6 +862,7 @@ function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
             continue;
           }
           if (c === '"' || c === "'") { innerQuote = c; j += 1; continue; }
+          if (c === "\\" && j + 1 < endIdx) { j += 2; continue; }
           if (c === "{") depth += 1;
           else if (c === "}") depth -= 1;
           j += 1;
@@ -707,7 +873,7 @@ function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
         let pushedLayer = false;
         if (/^@layer(?=\s|$)/i.test(header)) {
           const expr = header.slice(6);
-          const names = checkLayerNames(expr, headerStart + 6, css, baseLine, relFile, layerStack, findings);
+          const names = checkLayerNames(expr, headerStart + 6, lineStarts, baseLine, relFile, layerStack, findings);
           if (names.length === 0) {
             layerStack.push("");
             pushedLayer = true;
@@ -716,9 +882,9 @@ function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
             pushedLayer = true;
           }
         } else if (/^@scope(?=\s|\(|$)/i.test(header)) {
-          checkSelectorHeader(header.slice(6), headerStart + 6, css, baseLine, relFile, ctx, findings);
+          checkSelectorHeader(header.slice(6), headerStart + 6, lineStarts, baseLine, relFile, ctx, findings);
         } else if (!header.startsWith("@")) {
-          checkSelectorHeader(header, headerStart, css, baseLine, relFile, ctx, findings);
+          checkSelectorHeader(header, headerStart, lineStarts, baseLine, relFile, ctx, findings);
         }
 
         walkRange(bodyStart, bodyEnd);
@@ -739,11 +905,11 @@ function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
       const absStart = stmtStart + leadingWs;
       if (/^@layer(?=\s|$)/i.test(trimmed)) {
         const expr = trimmed.slice(6);
-        checkLayerNames(expr, absStart + 6, css, baseLine, relFile, layerStack, findings);
+        checkLayerNames(expr, absStart + 6, lineStarts, baseLine, relFile, layerStack, findings);
       } else if (/^@import(?=\s|["'])/i.test(trimmed)) {
-        checkImportLayerOption(trimmed, absStart, css, baseLine, relFile, layerStack, findings);
+        checkImportLayerOption(trimmed, absStart, lineStarts, baseLine, relFile, layerStack, findings);
       } else if (!trimmed.startsWith("@")) {
-        const declLine = baseLine + lineNumberAt(css, absStart) - 1;
+        const declLine = baseLine + lineAt(lineStarts, absStart) - 1;
         checkDeclarationsChunk(trailing.trimStart(), declLine, relFile, ctx, findings);
       }
     }
@@ -752,11 +918,12 @@ function checkCssBlock(cssText, baseLine, relFile, ctx, findings) {
   walkRange(0, n);
 }
 
-async function collectFiles(targetPath, files) {
-  const stat = await fs.lstat(targetPath).catch((error) => {
+async function collectFiles(targetPath, files, isExplicitTarget = false) {
+  const statFn = isExplicitTarget ? fs.stat : fs.lstat;
+  const stat = await statFn(targetPath).catch((error) => {
     throw new CheckError(`Cannot access ${targetPath}: ${error.message}`);
   });
-  if (stat.isSymbolicLink()) return;
+  if (!isExplicitTarget && stat.isSymbolicLink()) return;
   if (stat.isFile()) {
     const ext = path.extname(targetPath).toLowerCase();
     if (CHECKED_EXTENSIONS.has(ext)) {
@@ -769,7 +936,7 @@ async function collectFiles(targetPath, files) {
   entries.sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
     if (IGNORED_DIRS.has(entry.name)) continue;
-    await collectFiles(path.join(targetPath, entry.name), files);
+    await collectFiles(path.join(targetPath, entry.name), files, false);
   }
 }
 
@@ -783,7 +950,7 @@ export async function runCheck(options = {}) {
 
   const files = [];
   for (const target of targets) {
-    await collectFiles(target, files);
+    await collectFiles(target, files, true);
   }
   const uniqueFiles = [...new Set(files)].sort();
 

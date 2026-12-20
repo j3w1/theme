@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -56,6 +56,12 @@ test("CLI metadata is derived from generated components.json, approved tokens, c
   assert.equal(meta.nativeControls.find((r) => r.tag === "select")?.kit, null);
   assert.ok(meta.coreClasses.includes("j3-button"));
   assert.ok(meta.durations.tokens.includes("--motion-fast"));
+  // a1.2: duration aliases resolved from typed time values; colour tokens like --time-rule excluded.
+  assert.ok(meta.durations.tokens.includes("--quick"));
+  assert.ok(meta.durations.tokens.includes("--regular"));
+  assert.ok(meta.durations.tokens.includes("--slow"));
+  assert.equal(meta.durations.tokens.includes("--time-rule"), false);
+  assert.equal(meta.durations.tokens.includes("--color-v5-time-rule"), false);
 });
 
 test("CLI rejects removed copy mode / kit command and unknown commands with exit code 2", () => {
@@ -270,4 +276,71 @@ test("j3w1-ui check exit codes distinguish warnings from --strict and missing pa
   assert.equal(runCli(["check", "--dir", dir]).status, 0);
   assert.equal(runCli(["check", "--dir", dir, "--strict"]).status, 1);
   assert.equal(runCli(["check", "--dir", path.join(dir, "does-not-exist")]).status, 2);
+});
+
+test("j3w1-ui check regression tests for D3-01 a1.3-a1.14 (nested template comments, Vue PascalCase, iframe raw text, HTML entities, opaque alpha hex, named colors in custom props/drop-shadow, escaped url(), custom-prop durations, CSS ident escapes, symlink root, CR lines, 16k style blocks)", (t) => {
+  const dir = makeTmpDir(t, "j3w1-d301-a1-");
+  writeFiles(dir, {
+    "src/A1.vue": [
+      "<template>",
+      '  <template v-if="true"><!-- <button>commented</button> --><J3Button>OK</J3Button></template>',
+      "  <Button>PascalCase Vue component</Button>",
+      '  <iframe title="Examples"><button>Fallback text</button></iframe>',
+      '  <input type="hidd&#101;n" />',
+      '  <div style="color: &#35;123456">Entity hex</div>',
+      "</template>",
+      "<style scoped>",
+      ".ok-alpha { color: #000000ff; background: #000f; }",
+      ".custom-props { --brand: rebeccapurple; --app-fade: 250ms; color: var(--brand); transition: opacity var(--app-fade); }",
+      ".fn-color { filter: drop-shadow(0 0 2px red); }",
+      ".url-esc { background: url(a\\)#123456); }",
+      ".j3\\-button { opacity: 1; }",
+      ".j3-button\\:custom, .j3-buttoné { opacity: 1; }",
+      "@import 'theme.css' layer(j\\33.components);",
+      "</style>",
+      "",
+    ].join("\n"),
+    // a1.13: CR-delimited stylesheet
+    "src/cr.css": ".a { color: var(--color-text-default); }\r.b { color: #123456; }\r",
+  });
+
+  // a1.12: symlink root `--dir linked-app` must traverse the target app
+  const parent = makeTmpDir(t, "j3w1-d301-symparent-");
+  const linked = path.join(parent, "linked-app");
+  symlinkSync(dir, linked);
+
+  const res = runCli(["check", "--dir", linked, "--json"]);
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  const find = (file, line, rule) => report.findings.find((f) => f.file === file && f.line === line && f.rule === rule);
+
+  // a1.3, a1.4, a1.5, a1.6: zero native-control false positives on lines 2-5; entity hex on line 6 caught
+  assert.equal(report.findings.filter((f) => f.file === "src/A1.vue" && f.rule === "native-control").length, 0);
+  assert.ok(find("src/A1.vue", 6, "palette-color"));
+  // a1.7: opaque alpha hex `#000000ff` and `#000f` match approved `#000000` (warn, not error)
+  const alphaFindings = report.findings.filter((f) => f.file === "src/A1.vue" && f.line === 9 && f.rule === "palette-color");
+  assert.equal(alphaFindings.length, 2);
+  assert.ok(alphaFindings.every((f) => f.severity === "warn"));
+  // a1.8 + a1.10: `--brand: rebeccapurple` and `--app-fade: 250ms` and `drop-shadow(... red)` all caught
+  assert.ok(find("src/A1.vue", 10, "palette-color")?.message.includes("rebeccapurple"));
+  assert.ok(find("src/A1.vue", 10, "hardcoded-duration")?.message.includes("250ms"));
+  assert.ok(find("src/A1.vue", 11, "palette-color")?.message.includes("red"));
+  // a1.9: `url(a\)#123456)` must NOT produce a palette error
+  assert.equal(find("src/A1.vue", 12, "palette-color"), undefined);
+  // a1.11: `.j3\-button` and `layer(j\33.components)` caught; `.j3-button\:custom` and `.j3-buttoné` NOT flagged
+  assert.ok(find("src/A1.vue", 13, "core-style-copy"));
+  assert.equal(find("src/A1.vue", 14, "core-style-copy"), undefined);
+  assert.ok(find("src/A1.vue", 15, "core-style-copy"));
+  // a1.13: CR-delimited file reports line 2 (not line 1)
+  assert.ok(find("src/cr.css", 2, "palette-color"));
+
+  // a1.14: 16,000 style blocks scan in linear time (< 3s)
+  const perfDir = makeTmpDir(t, "j3w1-d301-perf-");
+  writeFiles(perfDir, {
+    "public/many.html": `<!doctype html><html><head>${"<style>.a{opacity:1}</style>\n".repeat(16000)}</head><body></body></html>\n`,
+  });
+  const t0 = Date.now();
+  const perfRes = runCli(["check", "--dir", perfDir, "--json"]);
+  assert.equal(perfRes.status, 0);
+  assert.ok(Date.now() - t0 < 3000, `16,000 style blocks took ${Date.now() - t0}ms (expected < 3000ms)`);
 });

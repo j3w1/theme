@@ -21,13 +21,8 @@ pinned version (copy mode was removed in 5.0).
 
 1. At your pinned revision, read `exports/ui/components.json` and the briefs in
    `exports/ui/briefs/`.
-2. Initialize a Vite or Nuxt consumer app (dry run first, then `--apply`):
-
-   ```sh
-   j3w1-ui init
-   j3w1-ui init --apply
-   ```
-
+2. Install `@j3w1/ui` at its exact pinned version and import `@j3w1/ui/styles.css`
+   once in your app entry (Vite `src/main.ts` or Nuxt `nuxt.config.ts` `css`).
 3. Check consumer code for native controls, off-palette colours, core style
    copies and hard-coded durations before finishing:
 
