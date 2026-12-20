@@ -1,0 +1,30 @@
+{
+  "source": "local-ui-showcase",
+  "placeholder": true,
+  "captures": [
+    {
+      "id": "showcase-desktop",
+      "file": "showcase-desktop.png",
+      "route": "/tests/browser/button.html",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "alt": "j3w1/ui desktop showcase showing buttons, status chips, fields, switches and typography on the true-black canvas with crimson accent controls",
+      "bytes": 4254,
+      "sha256": "sha256-OHhXD0pioNZfV88XVOAmnlbseX9ONuJrRMFy626ABAE="
+    },
+    {
+      "id": "showcase-mobile",
+      "file": "showcase-mobile.png",
+      "route": "/tests/browser/display.html",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "alt": "j3w1/ui mobile showcase at 390 px width showing compact dark controls, labels and status indicators",
+      "bytes": 2740,
+      "sha256": "sha256-+zIxPhG8j/vVMQoWYOYwtkzttGIvhGKl6uLVRkrIJ54="
+    }
+  ]
+}

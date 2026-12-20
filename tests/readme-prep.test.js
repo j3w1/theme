@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CAPTURES } from "../scripts/readme/capture.mjs";
+import { CAPTURES, verifyManifest } from "../scripts/readme/capture.mjs";
 
 test("README follows readme.style, A13, and A37 requirements", () => {
   const readme = readFileSync("README.md", "utf8");
@@ -24,4 +24,9 @@ test("README follows readme.style, A13, and A37 requirements", () => {
     assert.ok(readme.includes(`docs/assets/readme/${capture.file}`), `README embeds ${capture.file}`);
   }
   assert.ok(CAPTURES.some((c) => c.viewport.width <= 430), "Capture list includes a phone-width viewport");
+});
+
+test("committed README screenshots match docs/assets/readme/manifest.json SHA-256 hashes", () => {
+  const manifest = verifyManifest();
+  assert.equal(manifest.captures.length, CAPTURES.length);
 });
