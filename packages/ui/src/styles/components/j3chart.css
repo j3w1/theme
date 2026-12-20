@@ -339,18 +339,22 @@
 
   .j3-hbars {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto;
     gap: var(--v5-size-space-8);
+    min-width: 0;
   }
 
   .j3-hbar {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: var(--v5-size-space-8);
+    column-gap: var(--v5-size-space-8);
+    min-width: 0;
     min-height: 24px;
     padding: 0;
     border: 0;
+    appearance: none;
     background-color: transparent;
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-ui);
@@ -363,6 +367,7 @@
   .j3-hbar-track {
     position: relative;
     height: 16px;
+    min-width: 0;
     display: block;
     background-color: var(--color-v5-track);
   }
@@ -400,6 +405,7 @@
   .j3-hbar-value {
     color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 
   .j3-chart-gauge > svg {

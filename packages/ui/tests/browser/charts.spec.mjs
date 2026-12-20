@@ -116,7 +116,7 @@ test(
     await expect(populated).toHaveCSS("transition-property", "none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
 
-    // J3Sparkline states (up, down, flat, bar, empty)
+    // Compact J3Chart sparkline states (up, down, flat, bar, empty)
     for (const id of ["#spark-up", "#spark-down", "#spark-flat", "#spark-bar"]) {
       const sp = root.locator(id);
       await expect(sp).toBeVisible();
@@ -312,7 +312,7 @@ test(
     });
     expect(svgRing).toEqual({ style: "solid", width: "1px", color: colors.highlight, offset: "-2px" });
 
-    // J3Sparkline forced-colors Highlight focus ring (a4.11 alignment with variants annotation)
+    // Compact J3Chart sparkline forced-colors Highlight focus ring (a4.11 alignment with variants annotation)
     const sparkSvg = root.locator("#spark-up svg.j3-point");
     await sparkSvg.focus();
     await page.keyboard.press("Shift+Tab");

@@ -1201,4 +1201,449 @@ describe("J3Chart (C3-05)", () => {
       vi.stubGlobal("ResizeObserver", origRO);
     }
   });
+
+  // --- Red-first regression tests for review a6 (a6.1 – a6.9) ---
+
+  it("a6.1: restricts grouped/multi-series normalization to multi-series chart types so hbar, treemap, and histogram agree across geometry, detail, legend, and table", async () => {
+    const mixedItems: J3ChartItem[] = [
+      { label: "Alpha", value: 7, bars: [99, 20] },
+      { label: "Beta", value: 14, bars: [10, 5] },
+    ];
+
+    // hbar + grouped must use scalar value (7, 14) everywhere
+    const hbar = mount(J3Chart, {
+      props: { items: mixedItems, type: "hbar", grouped: true, series: ["S1", "S2"], label: "Grouped hbar" },
+    });
+    expect(hbar.find(".j3-plot-key").exists()).toBe(false);
+    expect(hbar.findAll(".j3-hbar-value").map((el) => el.text())).toEqual(["7", "14"]);
+    const hbarWidths = hbar.findAll(".j3-hbar-track > i").map((el) => {
+      const m = el.attributes("style")?.match(/width:\s*([\d.]+)%/);
+      return m ? Number(m[1]) : 0;
+    });
+    expect(hbarWidths[0]).toBeCloseTo(50, 1);
+    expect(hbarWidths[1]).toBeCloseTo(100, 1);
+    await hbar.findAll("button.j3-hbar")[0]!.trigger("focus");
+    expect(hbar.find("figcaption output").text()).toBe("Alpha · 7");
+    await hbar.find("button.j3-plot-toggle").trigger("click");
+    expect(hbar.findAll("table.j3-plot-table thead th").map((th) => th.text())).toEqual(["Period", "Value"]);
+    expect(hbar.findAll("table.j3-plot-table tbody tr").map((tr) => tr.findAll("td").map((td) => td.text()))).toEqual([
+      ["Alpha", "7"],
+      ["Beta", "14"],
+    ]);
+    hbar.unmount();
+
+    // treemap + grouped must use scalar value (7, 14) everywhere
+    const treemap = mount(J3Chart, {
+      props: { items: mixedItems, type: "treemap", grouped: true, series: ["S1", "S2"], label: "Grouped treemap" },
+    });
+    expect(treemap.find(".j3-plot-key").exists()).toBe(false);
+    expect(treemap.findAll(".j3-treemap button").map((el) => el.text())).toEqual(["Alpha · 7", "Beta · 14"]);
+    await treemap.findAll(".j3-treemap button")[0]!.trigger("focus");
+    expect(treemap.find("figcaption output").text()).toBe("Alpha · 7");
+    await treemap.find("button.j3-plot-toggle").trigger("click");
+    expect(treemap.findAll("table.j3-plot-table thead th").map((th) => th.text())).toEqual(["Period", "Value"]);
+    expect(treemap.findAll("table.j3-plot-table tbody tr").map((tr) => tr.findAll("td").map((td) => td.text()))).toEqual([
+      ["Alpha", "7"],
+      ["Beta", "14"],
+    ]);
+    treemap.unmount();
+
+    // histogram + grouped must remain single-series (no extra series in legend, readout, or table)
+    const histItems: J3ChartItem[] = [
+      { label: "Bin 1", value: 7, bars: [99, 20] },
+      { label: "Bin 2", bars: [14, 5] },
+    ];
+    const hist = mount(J3Chart, {
+      props: { items: histItems, type: "histogram", grouped: true, series: ["S1", "S2"], label: "Grouped histogram" },
+    });
+    expect(hist.find(".j3-plot-key").exists()).toBe(false);
+    const histSlider = hist.find('.j3-plot-body[role="slider"]');
+    expect(histSlider.attributes("aria-valuetext")).toBe("Bin 1 · Value 7");
+    await histSlider.trigger("focus");
+    await histSlider.trigger("keydown", { key: "ArrowRight" });
+    expect(histSlider.attributes("aria-valuetext")).toBe("Bin 2 · Value 14");
+    await hist.find("button.j3-plot-toggle").trigger("click");
+    expect(hist.findAll("table.j3-plot-table thead th").map((th) => th.text())).toEqual(["Period", "Value"]);
+    expect(hist.findAll("table.j3-plot-table tbody tr").map((tr) => tr.findAll("td").map((td) => td.text()))).toEqual([
+      ["Bin 1", "7"],
+      ["Bin 2", "14"],
+    ]);
+    hist.unmount();
+
+    // type="bar" + grouped: true remains a valid grouped bar chart across all surfaces
+    const groupedBar = mount(J3Chart, {
+      props: { items: mixedItems, type: "bar", grouped: true, series: ["S1", "S2"], label: "Bar grouped" },
+    });
+    expect(groupedBar.findAll(".j3-plot-key > span").map((s) => s.text())).toEqual(["S1", "S2"]);
+    expect(groupedBar.findAll("svg.j3-point rect[data-bar]")).toHaveLength(4);
+    await groupedBar.find("svg.j3-point").trigger("focus");
+    expect(groupedBar.find("figcaption output").text()).toBe("Alpha · S1 · 99");
+    await groupedBar.find("button.j3-plot-toggle").trigger("click");
+    expect(groupedBar.findAll("table.j3-plot-table tbody tr").map((tr) => tr.findAll("td").map((td) => td.text()))).toEqual([
+      ["Alpha", "99", "20"],
+      ["Beta", "10", "5"],
+    ]);
+    groupedBar.unmount();
+  });
+
+  it("a6.2: exposes a named missing state for null gauges without fabricating aria-valuenow=0 and clamps over-range aria-valuenow while preserving source reading", async () => {
+    const missing = mount(J3Chart, {
+      props: { items: [[null]] as unknown as J3ChartItem[], type: "gauge", max: 100, label: "Quota" },
+    });
+    const missingSvg = missing.find(".j3-chart-gauge svg");
+    expect(missingSvg.exists()).toBe(true);
+    expect(missingSvg.attributes("aria-valuenow")).toBeUndefined();
+    expect(missingSvg.attributes("role")).toBe("img");
+    expect(missingSvg.attributes("aria-label")).toContain("Quota");
+    expect(missingSvg.attributes("aria-label")).toContain("No data");
+    expect(missingSvg.attributes("data-gauge-state")).toBe("missing");
+    expect(missingSvg.text()).toContain("—");
+    await missing.find("button.j3-plot-toggle").trigger("click");
+    expect(missing.findAll("table.j3-plot-table tbody tr td").map((td) => td.text())).toEqual(["1", "—"]);
+    missing.unmount();
+
+    const over = mount(J3Chart, {
+      props: { items: [{ label: "Quota", value: 120 }], type: "gauge", max: 100, label: "Quota" },
+    });
+    const meter = over.find('[role="meter"]');
+    expect(meter.exists()).toBe(true);
+    expect(meter.attributes("aria-valuemin")).toBe("0");
+    expect(meter.attributes("aria-valuemax")).toBe("100");
+    expect(meter.attributes("aria-valuenow")).toBe("100");
+    expect(meter.attributes("aria-valuetext")).toContain("120");
+    expect(meter.text()).toContain("120");
+    await over.find("button.j3-plot-toggle").trigger("click");
+    expect(over.findAll("table.j3-plot-table tbody tr td").map((td) => td.text())).toEqual(["Quota", "120"]);
+    over.unmount();
+  });
+
+  it("a6.3: formats stacked and waterfall overflow axis ticks in original scaled units rather than misleading 1 or 2", () => {
+    const stacked = mount(J3Chart, {
+      props: { items: [[Number.MAX_VALUE, Number.MAX_VALUE]], type: "stacked", label: "Overflow stacked" },
+    });
+    const stackedSvg = stacked.find("svg.j3-plot-svg");
+    expect(stackedSvg.html()).not.toMatch(/NaN|Infinity/);
+    const stackedTicks = stackedSvg.findAll('text[text-anchor="end"]').map((t) => t.text());
+    expect(stackedTicks).toHaveLength(3);
+    expect(stackedTicks).not.toContain("1");
+    expect(stackedTicks).not.toContain("2");
+    expect(stackedTicks[0]).toBe("0");
+    expect(stackedTicks[1]).toMatch(/e\+308$/);
+    expect(stackedTicks[2]).toMatch(/e\+308$/);
+    stacked.unmount();
+
+    const water = mount(J3Chart, {
+      props: { items: [Number.MAX_VALUE, Number.MAX_VALUE], type: "waterfall", label: "Overflow waterfall" },
+    });
+    const waterSvg = water.find("svg.j3-plot-svg");
+    expect(waterSvg.html()).not.toMatch(/NaN|Infinity/);
+    const waterTicks = waterSvg.findAll('text[text-anchor="end"]').map((t) => t.text());
+    expect(waterTicks).toHaveLength(3);
+    expect(waterTicks).not.toContain("1");
+    expect(waterTicks).not.toContain("2");
+    expect(waterTicks[0]).toBe("0");
+    expect(waterTicks[1]).toMatch(/e\+308$/);
+    expect(waterTicks[2]).toMatch(/e\+308$/);
+    water.unmount();
+  });
+
+  it("a6.4: shares aligned grid track columns across hbar rows with unequal labels and values so zero lines align", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/components/j3chart.css"), "utf8");
+    const hbarsRule = css.match(/\.j3-hbars\s*\{[^}]*\}/)?.[0] ?? "";
+    const hbarRule = css.match(/\.j3-hbar\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(hbarsRule).toContain("display: grid");
+    expect(hbarsRule).toContain("grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto");
+    expect(hbarRule).toContain("grid-column: 1 / -1");
+    expect(hbarRule).toContain("grid-template-columns: subgrid");
+
+    const w = mount(J3Chart, {
+      props: {
+        items: [
+          { label: "A", value: -50 },
+          { label: "Extremely Long Category Name", value: 50 },
+          { label: "Mid", value: -25 },
+        ],
+        type: "hbar",
+        label: "Signed aligned hbar",
+      },
+    });
+    const zeros = w.findAll(".j3-hbar-zero").map((el) => el.attributes("style"));
+    expect(zeros).toHaveLength(3);
+    expect(new Set(zeros).size).toBe(1);
+    const bars = w.findAll(".j3-hbar-track > i").map((el) => el.attributes("style") ?? "");
+    // Equal magnitudes (-50 and +50) must have equal percentage widths on opposite sides of the 50% zero axis
+    expect(bars[0]).toContain("width: 50%");
+    expect(bars[0]).toContain("margin-inline-start: 0%");
+    expect(bars[1]).toContain("width: 50%");
+    expect(bars[1]).toContain("margin-inline-start: 50%");
+    w.unmount();
+  });
+
+  it("a6.5: clamps extreme hbar values to domain before ratio multiplication so [ -1, 1e308 ] with max=1 renders on the positive side at 100% of positive span", () => {
+    const w = mount(J3Chart, {
+      props: { items: [-1, 1e308], type: "hbar", max: 1, label: "Clamped hbar" },
+    });
+    const fills = w.findAll(".j3-hbar-track > i");
+    expect(fills).toHaveLength(2);
+    expect(fills[0]!.attributes("data-negative")).toBe("true");
+    expect(fills[0]!.attributes("style")).toContain("width: 50%");
+    expect(fills[0]!.attributes("style")).toContain("margin-inline-start: 0%");
+    expect(fills[1]!.attributes("data-negative")).toBeUndefined();
+    expect(fills[1]!.attributes("style")).toContain("width: 50%");
+    expect(fills[1]!.attributes("style")).toContain("margin-inline-start: 50%");
+    w.unmount();
+
+    const pos = mount(J3Chart, {
+      props: { items: [1e308], type: "hbar", max: 1, label: "Clamped positive hbar" },
+    });
+    expect(pos.find(".j3-hbar-track > i").attributes("style")).toContain("width: 100%");
+    pos.unmount();
+  });
+
+  it("a6.6: disables non-drawable donut slices across SVG keyboard activation and legend buttons", async () => {
+    const emptyDonut = mount(J3Chart, {
+      props: { items: [-5, 0, Number.NaN], type: "donut", label: "No slices" },
+    });
+    const svg = emptyDonut.find("svg.j3-point");
+    await svg.trigger("focus");
+    await svg.trigger("keydown", { key: "Enter" });
+    await svg.trigger("keydown", { key: " " });
+    await svg.trigger("keydown", { key: "ArrowRight" });
+    await svg.trigger("keydown", { key: "Enter" });
+    expect(emptyDonut.emitted("select")).toBeUndefined();
+
+    const keyButtons = emptyDonut.findAll(".j3-donut-key button");
+    expect(keyButtons).toHaveLength(3);
+    for (const btn of keyButtons) {
+      expect(btn.attributes("disabled")).toBeDefined();
+      await btn.trigger("click");
+    }
+    expect(emptyDonut.emitted("select")).toBeUndefined();
+    emptyDonut.unmount();
+
+    const mixedDonut = mount(J3Chart, {
+      props: {
+        items: [
+          { label: "Neg", value: -5 },
+          { label: "Valid", value: 40 },
+          { label: "Zero", value: 0 },
+        ],
+        type: "donut",
+        label: "Mixed slices",
+      },
+    });
+    const mixedBtns = mixedDonut.findAll(".j3-donut-key button");
+    expect(mixedBtns[0]!.attributes("disabled")).toBeDefined();
+    expect(mixedBtns[1]!.attributes("disabled")).toBeUndefined();
+    expect(mixedBtns[2]!.attributes("disabled")).toBeDefined();
+    await mixedBtns[0]!.trigger("click");
+    await mixedBtns[2]!.trigger("click");
+    expect(mixedDonut.emitted("select")).toBeUndefined();
+    await mixedDonut.find("svg.j3-point").trigger("focus");
+    await mixedDonut.find("svg.j3-point").trigger("keydown", { key: "Enter" });
+    expect(mixedDonut.emitted("select")).toHaveLength(1);
+    expect(mixedDonut.emitted("select")![0]![1]).toBe(1);
+    mixedDonut.unmount();
+  });
+
+  it("a6.7: cancels active drag on sub-0.001 numeric mutations and on forecast/track geometry changes", async () => {
+    const { ref: vueRef, defineComponent } = await import("vue");
+
+    // 1. Mutating items[0].value from 1 to 1.0001 mid-drag must cancel
+    const items1 = vueRef<J3ChartItem[]>([{ label: "A", value: 1 }, { label: "B", value: 2 }]);
+    const selected1: unknown[] = [];
+    const w1 = mount(
+      defineComponent({
+        setup: () => () =>
+          h(J3Chart, {
+            items: items1.value,
+            type: "bar",
+            label: "Small delta",
+            onSelect: (it, i, s) => selected1.push([it, i, s]),
+          }),
+      }),
+    );
+    const svg1 = w1.find("svg.j3-point");
+    vi.spyOn(svg1.element, "getBoundingClientRect").mockReturnValue({
+      left: 0, top: 0, width: 200, height: 160, right: 200, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+    });
+    svg1.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 21, clientX: 40, clientY: 80, bubbles: true }));
+    (items1.value[0] as { value: number }).value = 1.0001;
+    await w1.vm.$nextTick();
+    svg1.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 21, clientX: 40, clientY: 80, bubbles: true }));
+    svg1.element.dispatchEvent(new MouseEvent("click", { clientX: 40, clientY: 80, bubbles: true }));
+    expect(selected1).toEqual([]);
+    w1.unmount();
+
+    // 2. Mutating item.forecast mid-drag must cancel
+    const items2 = vueRef<J3ChartItem[]>([{ label: "A", value: 10, forecast: 14 }, { label: "B", value: 20 }]);
+    const selected2: unknown[] = [];
+    const w2 = mount(
+      defineComponent({
+        setup: () => () =>
+          h(J3Chart, {
+            items: items2.value,
+            type: "bar",
+            label: "Forecast mutate",
+            onSelect: (it, i, s) => selected2.push([it, i, s]),
+          }),
+      }),
+    );
+    const svg2 = w2.find("svg.j3-point");
+    vi.spyOn(svg2.element, "getBoundingClientRect").mockReturnValue({
+      left: 0, top: 0, width: 200, height: 160, right: 200, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+    });
+    svg2.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 22, clientX: 40, clientY: 80, bubbles: true }));
+    (items2.value[0] as { forecast: number }).forecast = 18;
+    await w2.vm.$nextTick();
+    svg2.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 22, clientX: 40, clientY: 80, bubbles: true }));
+    svg2.element.dispatchEvent(new MouseEvent("click", { clientX: 40, clientY: 80, bubbles: true }));
+    expect(selected2).toEqual([]);
+    w2.unmount();
+
+    // 3. Mutating item.track AND toggling track prop mid-drag must cancel
+    const items3 = vueRef<J3ChartItem[]>([{ label: "A", value: 10, track: 50 }, { label: "B", value: 20, track: 80 }]);
+    const showTrack = vueRef(true);
+    const selected3: unknown[] = [];
+    const w3 = mount(
+      defineComponent({
+        setup: () => () =>
+          h(J3Chart, {
+            items: items3.value,
+            type: "bar",
+            track: showTrack.value,
+            label: "Track mutate",
+            onSelect: (it, i, s) => selected3.push([it, i, s]),
+          }),
+      }),
+    );
+    const svg3 = w3.find("svg.j3-point");
+    vi.spyOn(svg3.element, "getBoundingClientRect").mockReturnValue({
+      left: 0, top: 0, width: 200, height: 160, right: 200, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+    });
+    svg3.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 23, clientX: 40, clientY: 80, bubbles: true }));
+    (items3.value[0] as { track: number }).track = 75;
+    await w3.vm.$nextTick();
+    svg3.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 23, clientX: 40, clientY: 80, bubbles: true }));
+    svg3.element.dispatchEvent(new MouseEvent("click", { clientX: 40, clientY: 80, bubbles: true }));
+    expect(selected3).toEqual([]);
+
+    svg3.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 24, clientX: 40, clientY: 80, bubbles: true }));
+    showTrack.value = false;
+    await w3.vm.$nextTick();
+    svg3.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 24, clientX: 40, clientY: 80, bubbles: true }));
+    svg3.element.dispatchEvent(new MouseEvent("click", { clientX: 40, clientY: 80, bubbles: true }));
+    expect(selected3).toEqual([]);
+    w3.unmount();
+
+    // 4. Changing forecastFrom prop mid-drag must cancel
+    const w4 = mount(J3Chart, {
+      props: { items: [10, 14, 18, 22], type: "line", forecastFrom: 3, label: "ForecastFrom prop" },
+    });
+    const svg4 = w4.find("svg.j3-point");
+    vi.spyOn(svg4.element, "getBoundingClientRect").mockReturnValue({
+      left: 0, top: 0, width: 200, height: 160, right: 200, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+    });
+    svg4.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 25, clientX: 40, clientY: 80, bubbles: true }));
+    await w4.setProps({ forecastFrom: 2 });
+    svg4.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 25, clientX: 40, clientY: 80, bubbles: true }));
+    svg4.element.dispatchEvent(new MouseEvent("click", { clientX: 40, clientY: 80, bubbles: true }));
+    expect(w4.emitted("select")).toBeUndefined();
+    w4.unmount();
+  });
+
+  it("a6.8: gives 6-series grouped, stacked, and multi-line charts 6 unique non-colour encodings across plot and legend key", () => {
+    const sixSeries = ["S1", "S2", "S3", "S4", "S5", "S6"];
+    const sixItems: J3ChartItem[] = [
+      { label: "Jan", bars: [10, 12, 14, 16, 18, 20] },
+      { label: "Feb", bars: [11, 13, 15, 17, 19, 21] },
+    ];
+
+    // 1. 6-series grouped bar chart: 6 unique encodings (solid + 5 unique pattern defs with distinct geometry) in plot and key
+    const grouped = mount(J3Chart, {
+      props: { items: sixItems, type: "grouped", series: sixSeries, label: "Six grouped" },
+    });
+    const groupedPlotFills = Array.from({ length: 6 }, (_, s) => {
+      const overlay = grouped.find(`svg.j3-point rect.j3-chart-pattern[data-series="${s}"]`);
+      return overlay.exists() ? overlay.attributes("fill")! : "solid";
+    });
+    expect(new Set(groupedPlotFills).size).toBe(6);
+    const groupedDefGeometries = groupedPlotFills
+      .filter((fill) => fill.startsWith("url(#"))
+      .map((fill) => {
+        const id = fill.slice(5, -1);
+        const pat = grouped.element.querySelector(`pattern[id="${CSS.escape(id)}"]`);
+        expect(pat).toBeTruthy();
+        return pat!.innerHTML;
+      });
+    expect(new Set(groupedDefGeometries).size).toBe(5);
+    const groupedKeyPatterns = grouped.findAll(".j3-plot-key svg.j3-plot-swatch").map((sw) => sw.attributes("data-pattern"));
+    expect(groupedKeyPatterns).toHaveLength(6);
+    expect(new Set(groupedKeyPatterns).size).toBe(6);
+    grouped.unmount();
+
+    // 2. 6-series stacked bar chart: 6 unique encodings in plot and key
+    const stacked = mount(J3Chart, {
+      props: { items: sixItems, type: "stacked", series: sixSeries, label: "Six stacked" },
+    });
+    const stackedPlotFills = Array.from({ length: 6 }, (_, s) => {
+      const overlay = stacked.find(`svg.j3-plot-svg rect.j3-chart-pattern[data-series="${s}"]`);
+      return overlay.exists() ? overlay.attributes("fill")! : "solid";
+    });
+    expect(new Set(stackedPlotFills).size).toBe(6);
+    const stackedKeyPatterns = stacked.findAll(".j3-plot-key svg.j3-plot-swatch").map((sw) => sw.attributes("data-pattern"));
+    expect(stackedKeyPatterns).toHaveLength(6);
+    expect(new Set(stackedKeyPatterns).size).toBe(6);
+    stacked.unmount();
+
+    // 3. 6-series multi-line chart: 6 unique (marker, dash) pairs in plot and key
+    const multi = mount(J3Chart, {
+      props: { items: sixItems, type: "multi-line", series: sixSeries, label: "Six multi-line" },
+    });
+    const plotPairs = Array.from({ length: 6 }, (_, s) => {
+      const line = multi.find(`svg.j3-plot-svg polyline[data-series="${s}"]`);
+      const mark = multi.find(`svg.j3-plot-svg .j3-plot-mark[data-series="${s}"]`);
+      return `${mark.attributes("data-marker")}|${line.attributes("stroke-dasharray") ?? "solid"}`;
+    });
+    expect(new Set(plotPairs).size).toBe(6);
+    const keyPairs = multi.findAll(".j3-plot-key svg.j3-plot-swatch").map((sw) => {
+      const line = sw.find("line.j3-plot-line");
+      const mark = sw.find(".j3-plot-mark");
+      return `${mark.attributes("data-marker")}|${line.attributes("stroke-dasharray") ?? "solid"}`;
+    });
+    expect(keyPairs).toEqual(plotPairs);
+    expect(new Set(keyPairs).size).toBe(6);
+    multi.unmount();
+  });
+
+  it("a6.9: normalizes treemap weights so [MAX_VALUE, MAX_VALUE, MAX_VALUE] yields finite flex-grow styles", () => {
+    const tm = mount(J3Chart, {
+      props: {
+        items: [Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE],
+        type: "treemap",
+        label: "Extreme treemap",
+      },
+    });
+    const html = tm.find(".j3-treemap").html();
+    expect(html).not.toMatch(/Infinity|NaN/);
+    const rows = tm.findAll(".j3-treemap > div");
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      const m = row.attributes("style")?.match(/flex-grow:\s*([^;]+)/);
+      expect(m).toBeTruthy();
+      expect(Number.isFinite(Number(m![1]))).toBe(true);
+      expect(Number(m![1])).toBeGreaterThan(0);
+    }
+    const tiles = tm.findAll(".j3-treemap button");
+    expect(tiles).toHaveLength(3);
+    for (const tile of tiles) {
+      const m = tile.attributes("style")?.match(/flex-grow:\s*([^;]+)/);
+      expect(m).toBeTruthy();
+      expect(Number.isFinite(Number(m![1]))).toBe(true);
+      expect(Number(m![1])).toBeGreaterThan(0);
+    }
+    tm.unmount();
+  });
 });

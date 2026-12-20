@@ -66,22 +66,6 @@ export const CHART_RUNTIME_TOKENS = [
   "--color-v5-money-label",
 ] as const;
 
-export const SPARKLINE_RUNTIME_TOKENS = [
-  "--color-v5-accent",
-  "--color-v5-gold",
-  "--color-v5-green",
-  "--color-v5-violet",
-  "--color-v5-bright",
-  "--color-v5-heading",
-  "--color-v5-muted",
-  "--color-v5-edge",
-  "--color-v5-canvas",
-  "--color-v5-money-in",
-  "--color-v5-money-out",
-  "--color-v5-money-out-fill",
-  "--color-v5-money-label",
-] as const;
-
 export type J3ChartType =
   | "line"
   | "bar"

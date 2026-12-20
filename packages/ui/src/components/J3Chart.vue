@@ -20,6 +20,7 @@ import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 import { moneyFill, numberText } from "../primitives/money";
 import {
+  BAR_PATTERN_COUNT,
   EXTRA_CHART_TYPES,
   SPECIAL_CHART_TYPES,
   bounded,
@@ -29,6 +30,7 @@ import {
   drawSpecialSeries,
   finiteNumber,
   finiteValue,
+  isGroupedBarChart,
   isItemObject,
   isValueObject,
   itemLabel,
@@ -47,10 +49,12 @@ import {
   seriesName,
   seriesPatternId,
   seriesPatternNodes,
+  seriesValues,
   svgRect,
   svgText,
   useDrag,
   withUnit,
+  type NormalizedPlotData,
 } from "../primitives/charts";
 import {
   PLOT_SERIES_PALETTE,
@@ -80,79 +84,80 @@ export type {
 
 const LINE_TYPES: readonly J3ChartType[] = ["line", "area", "forecast", "sparkline", "scatter"];
 
-const objectIds = new WeakMap<object, number>();
+let objectIds: WeakMap<object, number> | undefined;
 let nextObjectId = 1;
 
 function objectIdentity(obj: object): number {
-  let id = objectIds.get(obj);
+  const map = (objectIds ??= new WeakMap<object, number>());
+  let id = map.get(obj);
   if (id === undefined) {
     id = nextObjectId++;
-    objectIds.set(obj, id);
+    map.set(obj, id);
   }
   return id;
 }
 
-function mixString(hash: number, text: string): number {
-  let h = hash;
-  for (let i = 0; i < text.length; i++) {
-    h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
+function appendExactValue(parts: string[], value: unknown, seen: Set<object>): void {
+  if (value === null) {
+    parts.push("null");
+    return;
   }
-  return h;
-}
-
-function mixUnknown(hash: number, value: unknown): number {
-  if (value === null) return (Math.imul(hash, 31) + 1) | 0;
-  if (value === undefined) return (Math.imul(hash, 31) + 2) | 0;
-  if (typeof value === "number") {
-    return (Math.imul(hash, 31) + (Number.isFinite(value) ? Math.round(value * 1000) : 7)) | 0;
+  if (value === undefined) {
+    parts.push("undef");
+    return;
   }
-  if (typeof value === "string") return mixString(hash, value);
-  if (typeof value === "boolean") return (Math.imul(hash, 31) + (value ? 3 : 4)) | 0;
-  if (typeof value === "object") {
-    let h = (Math.imul(hash, 31) + objectIdentity(value)) | 0;
-    if (isValueObject(value)) {
-      h = mixUnknown(h, value.value);
-      h = mixUnknown(h, value.label);
+  const kind = typeof value;
+  if (kind === "number") {
+    if (Number.isNaN(value)) parts.push("N:NaN");
+    else if (Object.is(value, -0)) parts.push("N:-0");
+    else parts.push(`N:${String(value)}`);
+    return;
+  }
+  if (kind === "string") {
+    const s = value as string;
+    parts.push(`S:${s.length}:${s}`);
+    return;
+  }
+  if (kind === "boolean") {
+    parts.push(value ? "B:1" : "B:0");
+    return;
+  }
+  if (kind === "object") {
+    const obj = value as object;
+    const id = objectIdentity(obj);
+    if (seen.has(obj)) {
+      parts.push(`C:${id}`);
+      return;
     }
-    return h;
-  }
-  return hash;
-}
-
-/** Order- and identity-sensitive reactive fingerprint so in-place array/item edits cancel active drags. */
-function itemsFingerprint(items: readonly J3ChartItem[] | undefined): number {
-  if (!items) return 0;
-  let hash = items.length | 0;
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i];
-    if (Array.isArray(it)) {
-      hash = (Math.imul(hash, 31) + objectIdentity(it)) | 0;
-      hash = (Math.imul(hash, 31) + it.length) | 0;
-      for (let j = 0; j < it.length; j++) {
-        hash = mixUnknown(hash, it[j]);
+    seen.add(obj);
+    if (Array.isArray(obj)) {
+      parts.push(`A:${id}:${obj.length}[`);
+      for (let i = 0; i < obj.length; i++) {
+        appendExactValue(parts, obj[i], seen);
       }
-    } else if (isItemObject(it)) {
-      hash = (Math.imul(hash, 31) + objectIdentity(it)) | 0;
-      hash = mixUnknown(hash, it.value);
-      hash = mixUnknown(hash, it.label);
-      hash = mixUnknown(hash, it.open);
-      hash = mixUnknown(hash, it.high);
-      hash = mixUnknown(hash, it.low);
-      hash = mixUnknown(hash, it.close);
-      hash = mixUnknown(hash, it.total);
-      if (it.bars) {
-        hash = (Math.imul(hash, 31) + it.bars.length) | 0;
-        for (let j = 0; j < it.bars.length; j++) hash = mixUnknown(hash, it.bars[j]);
-      }
-      if (it.values) {
-        hash = (Math.imul(hash, 31) + it.values.length) | 0;
-        for (let j = 0; j < it.values.length; j++) hash = mixUnknown(hash, it.values[j]);
-      }
+      parts.push("]");
     } else {
-      hash = mixUnknown(hash, it);
+      const rec = obj as Record<string, unknown>;
+      const keys = Object.keys(rec);
+      parts.push(`O:${id}:${keys.length}{`);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i]!;
+        parts.push(`K:${k.length}:${k}=`);
+        appendExactValue(parts, rec[k], seen);
+      }
+      parts.push("}");
     }
+    seen.delete(obj);
+    return;
   }
-  return hash;
+  parts.push(`X:${kind}`);
+}
+
+/** Lossless, order- and identity-sensitive reactive snapshot so ANY plotted input mutation cancels active drags. */
+function exactPlottedSnapshot(value: unknown): string {
+  const parts: string[] = [];
+  appendExactValue(parts, value, new Set<object>());
+  return parts.join("\x1f");
 }
 
 export default /* @__PURE__ */ defineComponent({
@@ -284,20 +289,28 @@ export default /* @__PURE__ */ defineComponent({
       { flush: "post" },
     );
 
-    // Cancel active pointer transactions whenever source data, in-place items, loading/error, or chart mode changes (a2.8, a4.7).
+    // Cancel active pointer transactions whenever any plotted data, geometry input, loading/error, or chart mode changes (a2.8, a4.7, a6.7).
     watch(
       () =>
-        [
+        exactPlottedSnapshot([
           props.items,
-          itemsFingerprint(props.items),
+          props.series,
           props.type,
+          props.max,
+          props.forecastFrom,
+          props.unit,
+          props.height,
           props.grouped,
           props.compact,
+          props.values,
+          props.showValues,
+          props.axis,
+          props.track,
           props.loading,
           Boolean(props.error),
           props.error,
           tableView.value,
-        ] as const,
+        ]),
       () => {
         if (coreDrag.cancel()) coreSuppressClick = true;
         if (plotDrag.cancel()) plotSuppressClick = true;
@@ -322,7 +335,7 @@ export default /* @__PURE__ */ defineComponent({
       emit("select", item, index, seriesIndex);
     }
 
-    function renderCoreChart(): VNode {
+    function renderCoreChart(preNormalized?: NormalizedPlotData): VNode {
       const data = props.items ?? [];
       const seriesList = props.series ?? [];
       const n = data.length;
@@ -334,13 +347,18 @@ export default /* @__PURE__ */ defineComponent({
       const compact = props.compact || props.type === "sparkline";
       const donut = props.type === "donut";
       const line = LINE_TYPES.includes(props.type);
-      const group = props.grouped || props.type === "grouped" || props.type === "grouped-bar";
+      const group = isGroupedBarChart(props.type, props.grouped);
+      const normalized =
+        preNormalized ??
+        normalizePlotData({
+          items: data,
+          type: props.type,
+          grouped: props.grouped,
+          series: seriesList,
+          unit,
+        });
       const bars: (readonly J3ChartValueEntry[])[] = group
-        ? data.map((v) => {
-            if (Array.isArray(v)) return v;
-            if (isItemObject(v)) return v.bars ?? v.values ?? [v];
-            return [v];
-          })
+        ? data.map((v) => seriesValues(v))
         : data.map((v) => [v as J3ChartValueEntry]);
 
       let count = 1;
@@ -354,7 +372,8 @@ export default /* @__PURE__ */ defineComponent({
         const row = bars[i]!;
         for (let j = 0; j < row.length; j++) {
           const v = row[j]!;
-          cells.push({ v, i, j, num: finiteValue(v) });
+          const normVal = normalized.bars[i]?.[j];
+          cells.push({ v, i, j, num: normVal !== undefined ? normVal : finiteValue(v) });
         }
       }
       if (!cells.length) {
@@ -385,9 +404,23 @@ export default /* @__PURE__ */ defineComponent({
       }
       const maximum = domainMax;
 
-      const activeIndex = bounded(cursor.value, cells.length - 1, 0);
+      const drawableDonutIndices: number[] =
+        donut && donutScaledTotal > 0
+          ? cells.reduce<number[]>((acc, entry, idx) => {
+              if (entry.num !== null && entry.num > 0) acc.push(idx);
+              return acc;
+            }, [])
+          : [];
+      const isDrawableDonutIndex = (k: number): boolean =>
+        !donut || (donutScaledTotal > 0 && k >= 0 && k < cells.length && (cells[k]!.num ?? 0) > 0);
+
+      const activeIndex = donut
+        ? drawableDonutIndices.includes(cursor.value)
+          ? cursor.value
+          : (drawableDonutIndices[0] ?? 0)
+        : bounded(cursor.value, cells.length - 1, 0);
       const cell = cells[activeIndex]!;
-      const selected = cursor.value >= 0;
+      const selected = donut ? cursor.value >= 0 && isDrawableDonutIndex(cursor.value) : cursor.value >= 0;
       const name = (i: number): string => {
         const item = data[i];
         return isItemObject(item) && item.label ? item.label : String(i + 1);
@@ -400,7 +433,7 @@ export default /* @__PURE__ */ defineComponent({
           .join(" · ");
       };
       const activate = (k: number) => {
-        if (k < 0) return;
+        if (k < 0 || !isDrawableDonutIndex(k)) return;
         const chosen = cells[k];
         if (chosen) {
           cursor.value = k;
@@ -418,8 +451,9 @@ export default /* @__PURE__ */ defineComponent({
       ]);
 
       if (EXTRA_CHART_TYPES.includes(props.type)) {
+        const extraValues = normalized.bars.map((row) => row[0] ?? null);
         const extra = renderExtraChart(
-          { items: data, type: props.type, label: props.label, max: props.max, unit, compact: props.compact },
+          { items: data, type: props.type, label: props.label, max: props.max, unit, compact: props.compact, values: extraValues },
           pick,
           selectableAttr.value,
           {
@@ -433,11 +467,17 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       if (props.type === "treemap") {
-        const indexed = data.map((v, idx) => ({
-          v,
-          idx,
-          num: finiteValue(v),
-          weight: Math.max(0, finiteValue(v) ?? 0),
+        let maxWeight = 0;
+        const rawIndexed = data.map((v, idx) => {
+          const num = normalized.bars[idx]?.[0] ?? finiteValue(v);
+          const rawWeight = Math.max(0, num ?? 0);
+          if (rawWeight > maxWeight) maxWeight = rawWeight;
+          return { v, idx, num, rawWeight };
+        });
+        const weightScale = maxWeight > 0 ? maxWeight : 1;
+        const indexed = rawIndexed.map((entry) => ({
+          ...entry,
+          weight: entry.rawWeight / weightScale,
         }));
         const mid = Math.ceil(n / 2);
         const rows = [indexed.slice(0, mid), indexed.slice(mid)].filter((r) => r.length);
@@ -523,8 +563,8 @@ export default /* @__PURE__ */ defineComponent({
       const stride = axis ? Math.max(1, Math.ceil((maxNameLen * 7 + 12) / Math.max(1, step))) : 1;
       const yNum = (num: number) =>
         hasNegative
-          ? bottom - (bottom - top) * bounded(domainRatio(num, domainMin, domainMax), 1, 0)
-          : bottom - (bottom - top) * bounded(num / maximum, 1, 0);
+          ? bottom - (bottom - top) * bounded(domainRatio(bounded(num, domainMax, domainMin), domainMin, domainMax), 1, 0)
+          : bottom - (bottom - top) * bounded(domainRatio(bounded(num, maximum, 0), 0, maximum), 1, 0);
       const baselineY = hasNegative ? yNum(bounded(0, domainMax, domainMin)) : bottom;
       const x = (i: number) => (line && n > 1 ? x0 + ((w - x0) * i) / (n - 1) : x0 + step * (i + 0.5));
 
@@ -838,19 +878,30 @@ export default /* @__PURE__ */ defineComponent({
         );
       }
 
+      const donutHasSlices = !donut || drawableDonutIndices.length > 0;
+      const donutActivePos = donut ? Math.max(0, drawableDonutIndices.indexOf(activeIndex)) : 0;
+      const surfaceAria = donutHasSlices
+        ? {
+            role: "slider",
+            tabindex: 0,
+            "aria-label": props.label || "Chart",
+            "aria-valuemin": 1,
+            "aria-valuemax": donut ? drawableDonutIndices.length : cells.length,
+            "aria-valuenow": donut ? donutActivePos + 1 : activeIndex + 1,
+            "aria-valuetext": description(cell),
+          }
+        : {
+            role: "img",
+            "aria-label": `${props.label || "Chart"} · No data`,
+          };
+
       const surface = h(
         "svg",
         {
           class: "j3-point",
           "data-columns": n,
           "data-marks": cells.length,
-          role: "slider",
-          tabindex: 0,
-          "aria-label": props.label || "Chart",
-          "aria-valuemin": 1,
-          "aria-valuemax": cells.length,
-          "aria-valuenow": activeIndex + 1,
-          "aria-valuetext": description(cell),
+          ...surfaceAria,
           viewBox: `0 0 ${w} ${ht}`,
           style: { height: `${ht}px` },
           onPointerdown: (e: PointerEvent) => {
@@ -909,12 +960,31 @@ export default /* @__PURE__ */ defineComponent({
               cursor.value = -1;
               return;
             }
+            if (donut) {
+              if (!drawableDonutIndices.length) return;
+              const pos = drawableDonutIndices.indexOf(cursor.value);
+              const safePos = pos >= 0 ? pos : 0;
+              const currentIdx = drawableDonutIndices[safePos]!;
+              press(e, () => activate(currentIdx));
+              navigation(e, safePos, drawableDonutIndices.length, (nextPos) => {
+                cursor.value = drawableDonutIndices[nextPos]!;
+              });
+              return;
+            }
             press(e, () => activate(activeIndex));
             navigation(e, activeIndex, cells.length, (k) => {
               cursor.value = k;
             });
           },
           onFocus: () => {
+            if (donut) {
+              if (!drawableDonutIndices.length) {
+                cursor.value = -1;
+              } else if (cursor.value < 0 || !isDrawableDonutIndex(cursor.value)) {
+                cursor.value = drawableDonutIndices[0]!;
+              }
+              return;
+            }
             if (cursor.value < 0) cursor.value = 0;
           },
           onBlur: () => {
@@ -941,24 +1011,34 @@ export default /* @__PURE__ */ defineComponent({
                 { class: "j3-donut-key" },
                 data.map((v, i) => {
                   const fv = finiteValue(v);
+                  const drawable = isDrawableDonutIndex(i);
                   return h(
                     J3Button,
                     {
                       variant: "tertiary",
                       selectable: false,
-                      onClick: () => activate(i),
-                      onPointerenter: () => {
-                        cursor.value = i;
-                      },
-                      onPointerleave: () => {
-                        cursor.value = -1;
-                      },
-                      onFocus: () => {
-                        cursor.value = i;
-                      },
-                      onBlur: () => {
-                        cursor.value = -1;
-                      },
+                      disabled: !drawable,
+                      onClick: drawable ? () => activate(i) : undefined,
+                      onPointerenter: drawable
+                        ? () => {
+                            cursor.value = i;
+                          }
+                        : undefined,
+                      onPointerleave: drawable
+                        ? () => {
+                            cursor.value = -1;
+                          }
+                        : undefined,
+                      onFocus: drawable
+                        ? () => {
+                            cursor.value = i;
+                          }
+                        : undefined,
+                      onBlur: drawable
+                        ? () => {
+                            cursor.value = -1;
+                          }
+                        : undefined,
                     },
                     () => [
                       h("i", { class: "j3-chart-dot", style: { background: paintSeries(v, i) }, "aria-hidden": "true" }),
@@ -1247,8 +1327,9 @@ export default /* @__PURE__ */ defineComponent({
                   ? h(
                       "div",
                       { class: "j3-plot-key" },
-                      legend.map((v, j) =>
-                        h("span", [
+                      legend.map((v, j) => {
+                        const showIndexBadge = v.kind === "bar" && legend.length > BAR_PATTERN_COUNT + 1;
+                        return h("span", [
                           renderLegendSwatch(
                             {
                               ...v,
@@ -1256,9 +1337,10 @@ export default /* @__PURE__ */ defineComponent({
                             },
                             patternId,
                           ),
+                          showIndexBadge ? h("small", { class: "j3-plot-series-index" }, `#${j + 1}`) : null,
                           v.label,
-                        ]),
-                      ),
+                        ]);
+                      }),
                     )
                   : null,
                 h("div", { class: "j3-plot-body", ...bodyAttrs }, [
@@ -1277,7 +1359,7 @@ export default /* @__PURE__ */ defineComponent({
                         resolvedPlotWidth,
                         plotActive.value >= 0 ? activeIdx : -1,
                       )
-                    : renderCoreChart(),
+                    : renderCoreChart(normalized),
                   specialTip,
                 ]),
               ],

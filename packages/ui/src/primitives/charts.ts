@@ -34,9 +34,45 @@ export const MULTI_CHART_TYPES: readonly J3ChartType[] = [
   "combo",
 ];
 
-export const SERIES_DASH_PATTERNS = [undefined, "6 3", "2 3", "8 3 2 3"] as const;
-export const SERIES_MARKER_SHAPES = ["circle", "square", "diamond", "triangle"] as const;
+/** Only bar, grouped, and grouped-bar render grouped bar clusters in CoreChart. */
+export function isGroupedBarChart(type: J3ChartType, grouped?: boolean): boolean {
+  return type === "grouped" || type === "grouped-bar" || (Boolean(grouped) && type === "bar");
+}
+
+/** True only for chart types whose geometry renders multiple series. */
+export function isMultiSeriesChart(type: J3ChartType, grouped?: boolean): boolean {
+  return MULTI_CHART_TYPES.includes(type) || isGroupedBarChart(type, grouped);
+}
+
+export const BAR_PATTERN_COUNT = 8;
+
+export const SERIES_DASH_PATTERNS = [
+  undefined,
+  "6 3",
+  "2 3",
+  "8 3 2 3",
+  "10 3 2 3 2 3",
+  "4 2 1 2",
+  "12 4",
+] as const;
+
+export const SERIES_MARKER_SHAPES = [
+  "circle",
+  "square",
+  "diamond",
+  "triangle",
+  "triangle-down",
+  "cross",
+] as const;
 export type SeriesMarkerShape = (typeof SERIES_MARKER_SHAPES)[number];
+
+export function seriesDashPattern(seriesIndex: number): string | undefined {
+  return SERIES_DASH_PATTERNS[seriesIndex % SERIES_DASH_PATTERNS.length];
+}
+
+export function seriesMarkerShape(seriesIndex: number): SeriesMarkerShape {
+  return SERIES_MARKER_SHAPES[seriesIndex % SERIES_MARKER_SHAPES.length]!;
+}
 
 export function finiteNumber(raw: unknown): number | null {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
@@ -60,12 +96,34 @@ export function domainRatio(value: number, low: number, high: number): number {
   if (Number.isFinite(rawSpan)) {
     if (rawSpan === 0) return 0;
     const diff = value - low;
-    if (Number.isFinite(diff)) return diff / rawSpan;
+    if (Number.isFinite(diff)) {
+      const ratio = diff / rawSpan;
+      if (Number.isFinite(ratio)) return ratio;
+    }
   }
   const halfSpan = high / 2 - low / 2;
   if (!Number.isFinite(halfSpan) || halfSpan === 0) return 0;
   const r = (value / 2 - low / 2) / halfSpan;
   return Number.isFinite(r) ? r : 0;
+}
+
+/** Formats a tick in original source units without overflowing IEEE-754 when coordinates are internally scaled. */
+export function formatScaledTick(v: number, scale = 1, digits?: number): string {
+  if (scale === 1) return numberText(v, digits);
+  if (!Number.isFinite(v) || !Number.isFinite(scale) || scale <= 0) return "—";
+  if (v === 0) return "0";
+  const sign = v < 0 ? "−" : "";
+  const log10Val = Math.log10(Math.abs(v)) + Math.log10(scale);
+  if (!Number.isFinite(log10Val)) return "—";
+  let exp = Math.floor(log10Val);
+  let rounded = Number(Math.pow(10, log10Val - exp).toFixed(2));
+  if (rounded >= 10) {
+    rounded /= 10;
+    exp += 1;
+  }
+  const mantissa = rounded.toFixed(2).replace(/\.?0+$/, "");
+  const expSign = exp >= 0 ? "+" : "";
+  return `${sign}${mantissa}e${expSign}${exp}`;
 }
 
 /** Overflow-safe linear interpolation between finite low and high for t in [0, 1]. */
@@ -173,20 +231,25 @@ export function paintSeries(x: unknown, i: number, series?: J3ChartSeries): stri
 }
 
 /** Non-colour SVG hatch/crosshatch patterns for multi-series bars (seriesIndex >= 1), surviving forced-colors. */
+export function seriesPatternVariant(seriesIndex: number): number {
+  if (seriesIndex < 1) return 0;
+  return ((seriesIndex - 1) % BAR_PATTERN_COUNT) + 1;
+}
+
 export function seriesPatternId(prefix: string, seriesIndex: number): string | null {
-  if (seriesIndex < 1) return null;
-  return `${prefix}-s${((seriesIndex - 1) % 4) + 1}`;
+  const variant = seriesPatternVariant(seriesIndex);
+  return variant > 0 ? `${prefix}-s${variant}` : null;
 }
 
 export function seriesPatternNode(id: string, seriesIndex: number): VNode | null {
-  if (seriesIndex < 1) return null;
+  const variant = seriesPatternVariant(seriesIndex);
+  if (variant < 1) return null;
   const strokeProps = {
     class: "j3-chart-pattern-line",
     stroke: "var(--color-v5-canvas)",
     "stroke-width": 1.25,
     "stroke-opacity": 0.65,
   };
-  const variant = ((seriesIndex - 1) % 4) + 1;
   if (variant === 1) {
     return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, h("path", { d: "M0 6 6 0", ...strokeProps }));
   }
@@ -199,14 +262,35 @@ export function seriesPatternNode(id: string, seriesIndex: number): VNode | null
       h("path", { d: "M0 0 6 6", ...strokeProps }),
     ]);
   }
-  return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, h("path", { d: "M0 3 H6", ...strokeProps }));
+  if (variant === 4) {
+    return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, h("path", { d: "M0 3 H6", ...strokeProps }));
+  }
+  if (variant === 5) {
+    return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, h("path", { d: "M3 0 V6", ...strokeProps }));
+  }
+  if (variant === 6) {
+    return h("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse" }, [
+      h("path", { d: "M0 3 H6", ...strokeProps }),
+      h("path", { d: "M3 0 V6", ...strokeProps }),
+    ]);
+  }
+  if (variant === 7) {
+    return h("pattern", { id, width: 8, height: 6, patternUnits: "userSpaceOnUse" }, h("path", { d: "M0 4.5 L4 1.5 L8 4.5", fill: "none", ...strokeProps }));
+  }
+  return h("pattern", { id, width: 8, height: 8, patternUnits: "userSpaceOnUse" }, [
+    h("path", { d: "M1 2 H4", ...strokeProps }),
+    h("path", { d: "M5 6 H8", ...strokeProps }),
+  ]);
 }
 
 export function seriesPatternNodes(prefix: string): VNode[] {
-  return [1, 2, 3, 4].map((variant) => seriesPatternNode(`${prefix}-s${variant}`, variant)!);
+  return Array.from({ length: BAR_PATTERN_COUNT }, (_, idx) => {
+    const variant = idx + 1;
+    return seriesPatternNode(`${prefix}-s${variant}`, variant)!;
+  });
 }
 
-/** Distinct marker geometry per series (circle, square, diamond, triangle) so isolated points stay distinguishable in forced colors. */
+/** Distinct marker geometry per series (circle, square, diamond, triangle, triangle-down, cross) so isolated points stay distinguishable in forced colors. */
 export function seriesMarkerNode(
   seriesIndex: number,
   cx: number,
@@ -215,7 +299,7 @@ export function seriesMarkerNode(
   color: string,
   extraProps: Record<string, unknown> = {},
 ): VNode {
-  const shape = SERIES_MARKER_SHAPES[seriesIndex % SERIES_MARKER_SHAPES.length]!;
+  const shape = seriesMarkerShape(seriesIndex);
   const common = {
     class: "j3-plot-mark",
     fill: seriesIndex === 0 ? color : "var(--color-v5-canvas)",
@@ -239,18 +323,36 @@ export function seriesMarkerNode(
       ...common,
     });
   }
-  const d = r * 1.15;
-  return h("polygon", {
-    points: `${cx},${cy - d} ${cx + d},${cy + d * 0.85} ${cx - d},${cy + d * 0.85}`,
+  if (shape === "triangle") {
+    const d = r * 1.15;
+    return h("polygon", {
+      points: `${cx},${cy - d} ${cx + d},${cy + d * 0.85} ${cx - d},${cy + d * 0.85}`,
+      ...common,
+    });
+  }
+  if (shape === "triangle-down") {
+    const d = r * 1.15;
+    return h("polygon", {
+      points: `${cx},${cy + d} ${cx + d},${cy - d * 0.85} ${cx - d},${cy - d * 0.85}`,
+      ...common,
+    });
+  }
+  const s = r * 0.95;
+  return h("path", {
+    d: `M${cx - s} ${cy - s} L${cx + s} ${cy + s} M${cx + s} ${cy - s} L${cx - s} ${cy + s}`,
     ...common,
+    fill: "none",
+    stroke: color,
+    "stroke-width": 1.75,
+    "stroke-linecap": "round",
   });
 }
 
 /** Inline mini SVG legend swatch matching exact bar pattern or line dash + marker geometry. */
 export function renderLegendSwatch(entry: PlotLegendEntry, patternPrefix: string): VNode {
   if (entry.kind === "line") {
-    const dash = SERIES_DASH_PATTERNS[entry.seriesIndex % SERIES_DASH_PATTERNS.length];
-    const shape = SERIES_MARKER_SHAPES[entry.seriesIndex % SERIES_MARKER_SHAPES.length]!;
+    const dash = seriesDashPattern(entry.seriesIndex);
+    const shape = seriesMarkerShape(entry.seriesIndex);
     return h(
       "svg",
       {
@@ -261,6 +363,7 @@ export function renderLegendSwatch(entry: PlotLegendEntry, patternPrefix: string
         "data-series": entry.seriesIndex,
         "data-swatch": "line",
         "data-marker": shape,
+        "data-dash": dash ?? "solid",
         "aria-hidden": "true",
       },
       [
@@ -279,7 +382,8 @@ export function renderLegendSwatch(entry: PlotLegendEntry, patternPrefix: string
       ],
     );
   }
-  const patId = entry.seriesIndex >= 1 ? `${patternPrefix}-key-s${entry.seriesIndex}` : null;
+  const variant = seriesPatternVariant(entry.seriesIndex);
+  const patId = variant > 0 ? `${patternPrefix}-key-s${entry.seriesIndex}` : null;
   const patNode = patId ? seriesPatternNode(patId, entry.seriesIndex) : null;
   return h(
     "svg",
@@ -290,7 +394,7 @@ export function renderLegendSwatch(entry: PlotLegendEntry, patternPrefix: string
       height: 12,
       "data-series": entry.seriesIndex,
       "data-swatch": "bar",
-      "data-pattern": entry.seriesIndex >= 1 ? `s${((entry.seriesIndex - 1) % 4) + 1}` : "solid",
+      "data-pattern": variant > 0 ? `s${variant}` : "solid",
       "aria-hidden": "true",
     },
     [
@@ -468,6 +572,7 @@ export function renderExtraChart(
     max?: number;
     unit?: string;
     compact?: boolean;
+    values?: readonly (number | null)[];
   },
   onSelect: (item: J3ChartItem, index: number, seriesIndex: number) => void,
   selectableAttr: string,
@@ -478,12 +583,14 @@ export function renderExtraChart(
 ): VNode | null {
   const data = p.items || [];
   const unit = p.unit || "";
+  const resolvedValue = (i: number): number | null =>
+    p.values ? (p.values[i] ?? null) : finiteValue(data[i]);
 
   if (p.type === "hbar") {
     let minVal = Infinity;
     let maxVal = -Infinity;
     for (let i = 0; i < data.length; i++) {
-      const fv = finiteValue(data[i]);
+      const fv = resolvedValue(i);
       if (fv !== null) {
         if (fv < minVal) minVal = fv;
         if (fv > maxVal) maxVal = fv;
@@ -512,7 +619,7 @@ export function renderExtraChart(
           data.map((x, i) => {
             const obj = isItemObject(x) ? x : null;
             const name = obj?.label ?? String(i + 1);
-            const fv = finiteValue(x);
+            const fv = resolvedValue(i);
             const fill = moneyFill(obj) || resolveChartColor(obj?.color) || HBAR_SERIES_PALETTE[Math.min(i, 2)];
             let barStyle: Record<string, string>;
             let isNeg = false;
@@ -520,14 +627,16 @@ export function renderExtraChart(
               if (fv === null) {
                 barStyle = { width: "0%", marginInlineStart: `${zeroPct}%`, background: fill };
               } else {
-                const valPct = bounded(domainRatio(fv, signedMin, signedMax) * 100, 100, 0);
+                const clamped = bounded(fv, signedMax, signedMin);
+                const valPct = bounded(domainRatio(clamped, signedMin, signedMax) * 100, 100, 0);
                 const leftPct = Math.min(zeroPct, valPct);
                 const widthPct = Math.abs(valPct - zeroPct);
                 isNeg = fv < 0;
                 barStyle = { width: `${widthPct}%`, marginInlineStart: `${leftPct}%`, background: fill };
               }
             } else {
-              const pct = fv !== null ? bounded((fv / positiveMax) * 100, 100, 0) : 0;
+              const clamped = fv !== null ? bounded(fv, positiveMax, 0) : 0;
+              const pct = fv !== null ? bounded(domainRatio(clamped, 0, positiveMax) * 100, 100, 0) : 0;
               barStyle = { width: `${pct}%`, background: fill };
             }
             return h(
@@ -581,11 +690,13 @@ export function renderExtraChart(
 
   if (p.type === "gauge") {
     const first = data[0];
-    const fv = finiteValue(first);
-    const v = fv ?? 0;
+    const fv = resolvedValue(0);
+    const hasValue = fv !== null;
     const validMax = finiteNumber(p.max);
     const maximum = validMax !== null && validMax > 0 ? validMax : 100;
-    const frac = fv === null ? 0 : Math.max(0, Math.min(1, v / maximum));
+    const min = 0;
+    const clampedValue = hasValue ? bounded(fv, maximum, min) : null;
+    const frac = hasValue ? bounded(domainRatio(clampedValue!, min, maximum), 1, 0) : 0;
     const r = 86;
     const cx = 110;
     const cy = 104;
@@ -597,9 +708,36 @@ export function renderExtraChart(
       const [x1, y1] = pt(a1);
       return `M${x0} ${y0}A${r} ${r} 0 ${a0 - a1 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
     };
-    const detail =
-      (isItemObject(first) && first.detail) ||
-      (fv === null ? "—" : `${numberText(v)} / ${withUnit(maximum, unit)}`);
+    const rawPct = hasValue ? (fv / maximum) * 100 : null;
+    const pctText = !hasValue
+      ? "—"
+      : rawPct !== null && Number.isFinite(rawPct) && Math.abs(rawPct) <= 9999
+        ? `${numberText(Math.floor(rawPct))}%`
+        : `${Math.floor(frac * 100)}%`;
+    const customDetail = isItemObject(first) && first.detail ? first.detail : null;
+    const detail = customDetail || (!hasValue ? "—" : `${numberText(fv)} / ${withUnit(maximum, unit)}`);
+    const valueText = !hasValue
+      ? undefined
+      : customDetail && !customDetail.includes(numberText(fv))
+        ? `${withUnit(fv, unit)} · ${customDetail}`
+        : detail;
+    const baseLabel = p.label || "Gauge";
+    const svgAttrs = hasValue
+      ? {
+          viewBox: "0 0 220 160",
+          role: "meter",
+          "aria-label": baseLabel,
+          "aria-valuenow": clampedValue,
+          "aria-valuemin": min,
+          "aria-valuemax": maximum,
+          "aria-valuetext": valueText,
+        }
+      : {
+          viewBox: "0 0 220 160",
+          role: "img",
+          "aria-label": `${baseLabel} · No data`,
+          "data-gauge-state": "missing",
+        };
     return h(
       "figure",
       {
@@ -608,37 +746,26 @@ export function renderExtraChart(
         "data-j3-selectable": selectableAttr,
       },
       [
-        h(
-          "svg",
-          {
-            viewBox: "0 0 220 160",
-            role: "meter",
-            "aria-label": p.label || "Gauge",
-            "aria-valuenow": v,
-            "aria-valuemin": 0,
-            "aria-valuemax": maximum,
-          },
-          [
-            h("path", {
-              d: arc(start, start - sweep),
-              stroke: "var(--color-v5-track)",
-              "stroke-width": 12,
-              fill: "none",
-              "stroke-linecap": "round",
-            }),
-            frac
-              ? h("path", {
-                  d: arc(start, start - sweep * frac),
-                  stroke: "var(--color-v5-accent)",
-                  "stroke-width": 12,
-                  fill: "none",
-                  "stroke-linecap": "round",
-                })
-              : null,
-            svgText(cx, cy + 4, fv === null ? "—" : `${Math.floor(frac * 100)}%`, "middle", "var(--color-v5-heading)", 24),
-            svgText(cx, cy + 26, detail, "middle", "var(--color-v5-text)", 12),
-          ],
-        ),
+        h("svg", svgAttrs, [
+          h("path", {
+            d: arc(start, start - sweep),
+            stroke: "var(--color-v5-track)",
+            "stroke-width": 12,
+            fill: "none",
+            "stroke-linecap": "round",
+          }),
+          frac
+            ? h("path", {
+                d: arc(start, start - sweep * frac),
+                stroke: "var(--color-v5-accent)",
+                "stroke-width": 12,
+                fill: "none",
+                "stroke-linecap": "round",
+              })
+            : null,
+          svgText(cx, cy + 4, pctText, "middle", "var(--color-v5-heading)", 24),
+          svgText(cx, cy + 26, detail, "middle", "var(--color-v5-text)", 12),
+        ]),
       ],
     );
   }
@@ -740,7 +867,7 @@ export function normalizePlotData(p: {
   const fmtVal = (v: number | null): string => (v === null ? "—" : unitSuffix ? withUnit(v, unitSuffix) : numeric(v));
   const colWithUnit = (name: string): string => (unitSuffix ? `${name} (${unitSuffix})` : name);
   const special = SPECIAL_CHART_TYPES.includes(type);
-  const multi = MULTI_CHART_TYPES.includes(type) || Boolean(grouped);
+  const multi = isMultiSeriesChart(type, grouped);
 
   if (type === "gauge") {
     const hasFirst = items.length > 0;
@@ -976,8 +1103,9 @@ export function plotAxes(
   high: number,
   labels: readonly string[],
   digits?: number,
+  scale = 1,
 ) {
-  const fmt = (v: number) => numberText(v, digits);
+  const fmt = (v: number) => formatScaledTick(v, scale, digits);
   const rawLeft = 10 + Math.max(fmt(low).length, fmt(high).length) * 7;
   const left = Math.min(Math.max(10, Math.floor(width * 0.4)), rawLeft);
   const right = width - 8;
@@ -1149,7 +1277,8 @@ export function drawSpecialSeries(
     if (high <= low) high = low + 0.0001;
   }
 
-  const { grid, x, y, step, left, right, cross } = plotAxes(width, hgt, low, high, labels, candle ? 4 : undefined);
+  const axisScale = stack ? stackScale : water ? waterfallScale : 1;
+  const { grid, x, y, step, left, right, cross } = plotAxes(width, hgt, low, high, labels, candle ? 4 : undefined, axisScale);
   const defs = stack || water ? h("defs", seriesPatternNodes(patternId)) : null;
   const marks: VNode[] = [];
 
@@ -1206,7 +1335,7 @@ export function drawSpecialSeries(
   };
 
   const drawLine = (j: number, color: string) => {
-    const dash = SERIES_DASH_PATTERNS[j % SERIES_DASH_PATTERNS.length];
+    const dash = seriesDashPattern(j);
     let segment: string[] = [];
     const flush = () => {
       if (segment.length >= 2) {
