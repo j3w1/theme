@@ -12,7 +12,7 @@
 const live = '#example .example-frame > .usage-spec > .j3-page-head';
 const kit = "#parity-page-header";
 const A23_1 = "A23.1: the docs page wraps the specimen in .j3-prose, whose h2 rule adds 8 px padding-bottom to its title (Chromium: h2 padding-bottom 8px, h2::after content none), so the title box is 8 px taller and the header taller with it (root 34.71875 vs 32 at scale 0.8, 39.390625 vs 32 at scale 1, 62.796875 vs 54.796875 at scale 2) (removal trigger: the parity tool renders the specimen outside the docs prose wrapper)";
-const A29_TITLE = "A29: at 1.25 and 1.5 dppx v1.38 draws the title line unscaled (it scales only at 2 and 3), so its 1 px line covers a second, tinted device row where the kit's scaled line covers one (removal trigger: none; A29 extends the scale steps to every hairline step, permanent)";
+const A29_TITLE = "A29: at 1.25 and 1.5 dppx v1.38 draws the title line unscaled, 1 CSS px thick (1.25 or 1.5 device px of coverage), so it covers two device rows in all 36 of these captures; the kit scales it to one device pixel of coverage (A29), which fills one device row in 25 captures and spreads over two lighter rows in 11 of the 12 at scale 2, where the line falls between device rows (removal trigger: none; A29 extends the scale steps to every hairline step, permanent)";
 
 export default {
   id: "j3pageheader",
