@@ -1,4 +1,4 @@
-import { createApp, h, reactive, type Component } from "vue";
+import { createApp, h, nextTick, reactive, type Component } from "vue";
 import UI, { J3Field, J3Fieldset, J3Provider, J3RadioGroup, J3Segmented, type J3ChoiceItem } from "../../src/index";
 
 export function mountChoices(segmented: boolean) {
@@ -7,7 +7,11 @@ export function mountChoices(segmented: boolean) {
     items: [{ label: "Locked", disabled: true }, "One", "Two", "Three"] as J3ChoiceItem[],
     modelValue: "Two", disabled: false, events: [] as string[],
   });
-  Object.assign(window, { choices: state });
+  Object.assign(window, { choices: state, async removeAndFocusBefore() {
+    state.items.pop();
+    await nextTick();
+    document.getElementById("before")!.focus();
+  } });
   const group = (attrs: Record<string, unknown>) => h(Group, {
     items: state.items, modelValue: state.modelValue, disabled: state.disabled, ...attrs,
     "onUpdate:modelValue": (value: string) => { state.events.push(value); state.modelValue = value; },

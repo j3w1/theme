@@ -43,7 +43,7 @@ const layout = ref<J3ChoiceValue>("compact");
 
 ## Keyboard
 
-The group is one tab stop: the chosen option, else the first enabled one. The arrow keys choose the next or previous enabled option and move focus to it, wrapping at either end (Down and Right go forward, Up and Left back); Home and End choose the first and last. Disabled options are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses an option. If the focused option disappears, focus moves to the chosen enabled option or the first enabled one without changing the value.
+The group is one tab stop: the chosen option, else the first enabled one. The arrow keys choose the next or previous enabled option and move focus to it, wrapping at either end (Down and Right go forward, Up and Left back); Home and End choose the first and last. Disabled options are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses an option. Focus follows the option value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled option or the first enabled one. Recovery leaves selection and any new focus outside the group alone.
 
 ## Accessibility
 

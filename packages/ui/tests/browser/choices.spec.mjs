@@ -48,6 +48,43 @@ for (const component of ["j3radiogroup", "j3segmented"]) {
     expect(await page.evaluate(() => window.choices.events)).toEqual([]);
   });
 
+  test(`${component} reordering keeps the focused key`, scope("keyboard", ["focused", "chosen"], ["in-field"],
+    "Move a focused, unselected button to the end of the reactive list in Chromium."), async ({ page }) => {
+    const field = await fixture(page);
+    const one = field.getByRole("radio", { name: "One" });
+    await one.focus();
+    await page.evaluate(() => {
+      const { items } = window.choices;
+      items.push(...items.splice(1, 1));
+    });
+    await expect(field.getByRole("radio").last()).toHaveAccessibleName("One");
+    await expect(one).toBeFocused();
+    await expect(field.locator('[tabindex="0"]')).toHaveAccessibleName("One");
+    await expect(field.locator('[aria-checked="true"]')).toHaveAccessibleName("Two");
+    expect(await page.evaluate(() => window.choices.events)).toEqual([]);
+  });
+
+  test(`${component} changing a focused value in place restores the selected stop`, scope("keyboard", ["focused", "chosen"], ["in-field"],
+    "Change the reactive object's key without replacing the list or its label."), async ({ page }) => {
+    const field = await fixture(page);
+    await page.evaluate(() => { window.choices.items[3] = { label: "Three", value: 3 }; });
+    await field.getByRole("radio", { name: "Three" }).focus();
+    await page.evaluate(() => { window.choices.items[3].value = 4; });
+    await expect(field.getByRole("radio", { name: "Two" })).toBeFocused();
+    await expect(field.locator('[tabindex="0"]')).toHaveAccessibleName("Two");
+    expect(await page.evaluate(() => window.choices.events)).toEqual([]);
+  });
+
+  test(`${component} removal respects external focus after nextTick`, scope("keyboard", ["focused", "removed"], ["in-field"],
+    "The parent moves focus to a sibling button after Vue patches the choices."), async ({ page }) => {
+    const field = await fixture(page);
+    await field.getByRole("radio", { name: "Three" }).focus();
+    await page.evaluate(() => window.removeAndFocusBefore());
+    await expect(page.locator("#before")).toBeFocused();
+    await expect(field.locator('[tabindex="0"]')).toHaveAccessibleName("Two");
+    expect(await page.evaluate(() => window.choices.events)).toEqual([]);
+  });
+
   test(`${component} an external model update keeps one stop until Tab leaves`, scope("keyboard", ["focused", "chosen"], ["in-field"],
     "Real Tab and Shift+Tab across a model update in Chromium."), async ({ page }) => {
     const field = await fixture(page);
@@ -76,20 +113,25 @@ for (const component of ["j3radiogroup", "j3segmented"]) {
       probe.style.forcedColorAdjust = "none";
       probe.style.color = "Highlight";
       probe.style.backgroundColor = "HighlightText";
+      probe.style.borderColor = "Canvas";
+      const canvas = getComputedStyle(probe).borderTopColor;
       const highlight = getComputedStyle(probe).color;
       const text = getComputedStyle(probe).backgroundColor;
       probe.remove();
       const mark = button.querySelector(".j3-radio-mark");
       const fill = segmented ? getComputedStyle(button.parentElement.querySelector(".j3-segmented-thumb")) : getComputedStyle(mark, "::after");
       const style = getComputedStyle(button);
-      return { highlight, text, fill: fill.backgroundColor, ink: style.color,
+      return { highlight, text, fill: fill.backgroundColor, ink: style.color, gap: fill.border, systemCanvas: canvas,
         canvas: getComputedStyle(mark ?? button.parentElement).backgroundColor,
         ring: [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor] };
     }, segmented);
     expect(paint.ring).toEqual(["solid", "1px", segmented ? "-1px" : "1px", paint.highlight]);
     expect(paint.fill).toBe(paint.highlight);
     expect(paint.fill).not.toBe(paint.canvas);
-    if (segmented) expect(paint.ink).toBe(paint.text);
+    if (segmented) {
+      expect(paint.ink).toBe(paint.text);
+      expect(paint.gap).toBe(`2px solid ${paint.systemCanvas}`);
+    }
   });
 
   test(`${component} long labels stay within their rows`, scope("reflow", ["wrapped"], ["long-label"],
@@ -110,6 +152,52 @@ for (const component of ["j3radiogroup", "j3segmented"]) {
     expect(rows.every(row => row.fits)).toBe(true);
     expect(rows[segmented ? 0 : 1].height).toBeGreaterThan(24);
     expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth)).toBe(true);
+  });
+}
+
+for (const hasTouch of [false, true]) {
+  test.describe(hasTouch ? "touch rail" : "desktop track", () => {
+    test.use({ hasTouch, viewport: { width: 320, height: 740 } });
+    test("J3Segmented contains short and long labels at 200% text", verification({
+      component: "j3segmented", category: "reflow", states: ["chosen"], variants: [hasTouch ? "coarse-pointer" : "desktop"],
+      note: "Chromium at 320 px. Check text, buttons, frame and the overflowing touch viewport after doubling the root font size.",
+    }), async ({ page }) => {
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(async () => {
+        document.documentElement.style.fontSize = "200%";
+        (await import("/tests/browser/choices.ts")).mountChoices(true);
+        window.choices.items = ["Yes", "No"];
+        window.choices.modelValue = "Yes";
+      });
+      for (const id of ["direct", "long"]) {
+        const group = page.locator(`[data-id="${id}"]`);
+        if (hasTouch) {
+          const viewport = page.locator(`.j3-scroll-area-viewport:has([data-id="${id}"])`);
+          await viewport.evaluate(el => { el.parentElement.style.width = "80px"; });
+          expect(await viewport.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+        }
+        if (!hasTouch && id === "long") await expect(group).toHaveClass(/j3-segmented--wrapped/);
+        else await expect(group).not.toHaveClass(/j3-segmented--wrapped/);
+        const bounds = await group.evaluate(el => {
+          const frame = el.getBoundingClientRect();
+          const viewport = el.closest(".j3-scroll-area-viewport")?.getBoundingClientRect();
+          return [...el.querySelectorAll("button")].map(button => {
+            const box = button.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(button.querySelector(".j3-segmented-text"));
+            const text = range.getBoundingClientRect();
+            return {
+              lineFits: box.height >= parseFloat(getComputedStyle(button).lineHeight),
+              textFits: text.top >= box.top && text.bottom <= box.bottom,
+              buttonFits: box.top >= frame.top && box.bottom <= frame.bottom,
+              frameFits: !viewport || (frame.top >= viewport.top && frame.bottom <= viewport.bottom),
+            };
+          });
+        });
+        expect.soft(bounds, id).toEqual(Array.from({ length: id === "long" ? 3 : 2 },
+          () => ({ lineFits: true, textFits: true, buttonFits: true, frameFits: true })));
+      }
+    });
   });
 }
 

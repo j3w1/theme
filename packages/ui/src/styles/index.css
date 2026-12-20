@@ -938,8 +938,8 @@
   [data-j3-motion="reduce"] .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after { animation: none; }
 }
 
-/* J3Segmented: one of a few short choices in a joined group (the group, selected and choices rules). A 24 px row in a
-   1 px v5 structure frame on the v5 canvas; each segment is 22 px with 8 px side padding, its label centred at 11.5 /
+/* J3Segmented: one of a few short choices in a joined group (the group, selected and choices rules). A 24 px minimum row in a
+   1 px v5 structure frame on the v5 canvas; each segment is at least 22 px with 8 px side padding, its label centred at 11.5 /
    22 px in v5 muted, reserving its bold width. The chosen segment sits on one v5 select thumb that slides between
    segments over the v5 regular motion and is drawn in v5 heading at 700; until the thumb is placed the chosen segment
    fills itself. A slight v5 structure hairline (a 12 % to 88 % gradient, 60 % of the height) divides resting
@@ -961,7 +961,7 @@
     width: fit-content;
     min-width: 0;
     max-width: 100%;
-    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
     margin: 0;
     padding: 0;
     border: var(--v5-size-hair) solid var(--color-v5-structure);
@@ -971,7 +971,7 @@
     font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
   }
   .j3-segmented[aria-invalid="true"] { border-color: var(--color-v5-active); }
-  .j3-segmented--wrapped { height: auto; flex-wrap: wrap; }
+  .j3-segmented--wrapped { flex-wrap: wrap; }
   .j3-segmented > .j3-segmented-thumb {
     position: absolute;
     top: 0;
@@ -1072,7 +1072,6 @@
     font-weight: 700;
     pointer-events: none;
   }
-  .j3-segmented--wrapped > .j3-segmented-option { height: auto; }
   .j3-segmented--wrapped .j3-segmented-label,
   .j3-segmented--wrapped .j3-segmented-text {
     min-width: 0;

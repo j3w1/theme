@@ -174,6 +174,17 @@ it("writes every J3Segmented text size and line height in rem (D-056, D-061, A16
   expect(css.match(/\n  \.j3-segmented > \.j3-segmented-option \{[^}]*font-size: var\(--v5-type-font-ui\);[^}]*line-height: ([^;]+);/)?.[1]).toBe("calc(1.692308rem * 0.8125)");
 });
 
+it("reads the pointer mode once at mount without subscribing to changes", async () => {
+  const addEventListener = vi.fn();
+  const matchMedia = vi.fn(() => ({ matches: false, addEventListener }));
+  vi.stubGlobal("matchMedia", matchMedia);
+  const wrapper = mount(J3Segmented, { props: { label: "View", items: view } });
+  await wrapper.setProps({ modelValue: "All" });
+  expect(matchMedia.mock.calls).toEqual([["(pointer: coarse)"]]);
+  expect(addEventListener).not.toHaveBeenCalled();
+  wrapper.unmount();
+});
+
 it("coalesces resize deliveries and cancels the pending frame on unmount", async () => {
   let deliver!: () => void;
   vi.stubGlobal("ResizeObserver", class {

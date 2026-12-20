@@ -68,11 +68,25 @@ export function useChoiceFocus<T extends J3ChoiceItem>(
   const stop = computed(() => enabled.value.find(item => optionValue(item) === focused.value)
     ?? enabled.value.find(item => optionValue(item) === model()) ?? enabled.value[0]);
 
-  // Detect removal before the DOM patch blurs the old button. Restore focus only, never selection.
-  watch(enabled, options => {
-    if (focused.value === undefined || options.some(item => optionValue(item) === focused.value)) return;
-    focused.value = undefined;
-    void nextTick(() => group.value?.querySelector<HTMLElement>(':scope > button[tabindex="0"]')?.focus());
+  function focusItem(item: T) {
+    group.value?.querySelectorAll<HTMLElement>(":scope > button")[items.value.indexOf(item)]?.focus();
+  }
+
+  // Vue can blur a keyed button when moving it as well as when replacing it.
+  // Read the keys before patching so in-place value changes are tracked too.
+  watch(() => enabled.value.map(optionValue), keys => {
+    const key = focused.value;
+    if (key === undefined) return;
+    if (!keys.includes(key)) focused.value = undefined;
+    void nextTick(() => {
+      const root = group.value;
+      if (!root) return;
+      const { activeElement, body } = root.ownerDocument;
+      // Respect focus the parent assigned after the patch.
+      if (activeElement !== body && !root.contains(activeElement)) return;
+      const target = enabled.value.find(item => optionValue(item) === key) ?? stop.value;
+      if (target !== undefined) focusItem(target);
+    });
   });
 
   function onKeydown(event: KeyboardEvent, item: T) {
@@ -82,7 +96,7 @@ export function useChoiceFocus<T extends J3ChoiceItem>(
     event.preventDefault();
     event.stopPropagation();
     choose(options[target]);
-    group.value?.querySelectorAll<HTMLElement>(":scope > button")[items.value.indexOf(options[target])]?.focus();
+    focusItem(options[target]);
   }
 
   return { focused, stop, onKeydown };

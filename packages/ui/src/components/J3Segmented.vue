@@ -66,8 +66,6 @@ let observer: ResizeObserver | undefined;
 let direction: MutationObserver | undefined;
 let frame: number | undefined;
 let readyFrame: number | undefined;
-let coarse: MediaQueryList | undefined;
-const onPointerChange = () => { phone.value = Boolean(coarse?.matches); };
 
 function place(): void {
   const on = track.value?.querySelector<HTMLElement>(':scope > button[aria-checked="true"]');
@@ -113,9 +111,8 @@ function scheduleMeasure() {
 }
 
 onMounted(() => {
-  coarse = window.matchMedia?.("(pointer: coarse)");
-  coarse?.addEventListener?.("change", onPointerChange);
-  onPointerChange();
+  // Keep the same track while mounted. Swapping it for a rail drops keyboard focus.
+  phone.value = Boolean(window.matchMedia?.("(pointer: coarse)").matches);
   observer = new ResizeObserver(scheduleMeasure);
   let lastDirection: string | undefined;
   direction = new MutationObserver(() => {
@@ -132,7 +129,6 @@ onBeforeUnmount(() => {
   direction?.disconnect();
   if (frame !== undefined) cancelAnimationFrame(frame);
   if (readyFrame !== undefined) cancelAnimationFrame(readyFrame);
-  coarse?.removeEventListener?.("change", onPointerChange);
 });
 
 // The rail swaps the track for a new element. Inherited direction can move buttons without resizing the track.
