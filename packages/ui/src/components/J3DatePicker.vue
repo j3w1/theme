@@ -201,7 +201,8 @@ function scheduleMidnightRefresh(): void {
   clearMidnightTimer();
   if (!popOpen.value) return;
   const now = todayDate();
-  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 50);
+  const nextMidnight = new Date(now.getTime());
+  nextMidnight.setHours(24, 0, 0, 50);
   const delay = Math.max(50, nextMidnight.getTime() - now.getTime());
   midnightTimer = setTimeout(() => {
     todayIso.value = formatIso(todayDate());
@@ -209,8 +210,18 @@ function scheduleMidnightRefresh(): void {
   }, delay);
 }
 
+function onWindowSubmit(event: Event): void {
+  const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
+  if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
+  if (isDisabled.value || props.readonly) return;
+  if (editing.value || draft.value !== undefined) {
+    commit(editing.value);
+  }
+}
+
 onBeforeUnmount(() => {
   clearMidnightTimer();
+  window.removeEventListener("submit", onWindowSubmit, true);
 });
 
 watch(
@@ -261,16 +272,20 @@ function syncNativeValidity(): void {
     return;
   }
   const normalized = normalizeInput(currentDraft.value);
-  const invalidDraft = normalized !== "" && parseIso(normalized) === null;
-  inputEl.setCustomValidity(bad.value || invalidDraft ? INVALID_MESSAGE : "");
+  if (normalized === "") {
+    inputEl.setCustomValidity(isRequired.value && inputEl.value !== "" ? INVALID_MESSAGE : "");
+    return;
+  }
+  inputEl.setCustomValidity(parseIso(normalized) === null ? INVALID_MESSAGE : "");
 }
 
 onMounted(() => {
   syncNativeValidity();
+  window.addEventListener("submit", onWindowSubmit, true);
 });
 
 watch(
-  [() => props.error, () => props.min, () => props.max, () => model.value, isDisabled, () => props.readonly, bad, draft],
+  [() => props.error, () => props.min, () => props.max, () => model.value, isDisabled, isRequired, () => props.readonly, bad, draft],
   () => {
     syncNativeValidity();
   },

@@ -669,6 +669,7 @@ it("handles padded civil years under 100 and refreshes Today across midnight (a2
   vi.setSystemTime(new Date("2026-12-12T23:59:00"));
 
   const early = ref("0096-02-29");
+  const earlyValidity: boolean[] = [];
   const earlyWrap = mount(
     () =>
       h(J3DatePicker, {
@@ -677,16 +678,22 @@ it("handles padded civil years under 100 and refreshes Today across midnight (a2
         "onUpdate:modelValue": (v: string) => {
           early.value = v;
         },
+        onValidity: (ok: boolean) => {
+          earlyValidity.push(ok);
+        },
       }),
     { attachTo: document.body },
   );
   expect((earlyWrap.get("input.j3-text-field-input").element as HTMLInputElement).value).toBe("Feb 29 0096");
-  // Padded 4-digit year short display round-trips cleanly through the month-name parser (a3.5).
+  // Padded 4-digit year short display round-trips cleanly from a different committed date (a3.5, a4.5).
+  early.value = "2026-12-12";
+  await nextTick();
   const earlyInput = earlyWrap.get("input.j3-text-field-input");
   await earlyInput.trigger("focus");
   await earlyInput.setValue("Feb 29 0096");
   await earlyInput.trigger("blur");
   expect(early.value).toBe("0096-02-29");
+  expect(earlyValidity.at(-1)).toBe(true);
   await earlyWrap.get("button.j3-date-picker-trigger").trigger("click");
   await nextTick();
   expect(earlyWrap.get('button.j3-date-picker-day[aria-label="0096-02-29"]').attributes("aria-pressed")).toBe("true");
@@ -815,13 +822,44 @@ it("wires form association and native custom validity onto the visible editor fo
   wrappedForm.requestSubmit();
   expect(wrappedSubmits).toEqual([]);
 
-  // Fixing the draft clears custom validity and submits the committed ISO.
+  // Fixing the draft clears custom validity and submits the committed ISO even before Enter/blur (a4.1, a4.2).
   await wrappedInput.setValue("2026-12-20");
   await wrappedInput.trigger("keydown", { key: "Enter" });
   await nextTick();
   expect((wrappedInput.element as HTMLInputElement).validity.valid).toBe(true);
   wrappedForm.requestSubmit();
   expect(wrappedSubmits).toEqual(["2026-12-20"]);
+
+  // Direct requestSubmit() while focused commits a new valid draft before consumer onSubmit reads FormData (a4.1).
+  await wrappedInput.setValue("2026-12-21");
+  wrappedForm.requestSubmit();
+  expect(wrappedVal.value).toBe("2026-12-21");
+  expect(wrappedSubmits).toEqual(["2026-12-20", "2026-12-21"]);
+
+  // After Enter commits an error, typing a valid date while focused immediately clears native validity and submits (a4.2).
+  await wrappedInput.setValue("2026-02-30");
+  await wrappedInput.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect((wrappedInput.element as HTMLInputElement).validity.valid).toBe(false);
+  await wrappedInput.setValue("2026-12-25");
+  expect((wrappedInput.element as HTMLInputElement).validity.valid).toBe(true);
+  wrappedForm.requestSubmit();
+  expect(wrappedVal.value).toBe("2026-12-25");
+  expect(wrappedSubmits).toEqual(["2026-12-20", "2026-12-21", "2026-12-25"]);
+
+  // Whitespace in a required editor is rejected by native validity both before Enter and on same-stack Enter + requestSubmit (a4.2).
+  await wrappedInput.setValue("   ");
+  expect((wrappedInput.element as HTMLInputElement).validity.valid).toBe(false);
+  wrappedForm.requestSubmit();
+  expect(wrappedSubmits).toHaveLength(3);
+  wrappedInput.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  expect((wrappedInput.element as HTMLInputElement).validity.valid).toBe(false);
+  wrappedForm.requestSubmit();
+  expect(wrappedSubmits).toHaveLength(3);
+  await nextTick();
+  expect((wrappedInput.element as HTMLInputElement).validity.valid).toBe(false);
+  wrappedForm.requestSubmit();
+  expect(wrappedSubmits).toHaveLength(3);
   wrapped.unmount();
 
   // External form via form="ext-form": both hidden input and visible required editor associate with ext-form.
@@ -864,16 +902,40 @@ it("wires form association and native custom validity onto the visible editor fo
   expect((extInput.element as HTMLInputElement).validity.valid).toBe(false);
   extForm.requestSubmit();
   expect(extSubmits).toEqual([]);
-  // Valid date submits committed ISO through ext-form.
-  await extInput.setValue("2026-12-25");
-  await extInput.trigger("blur");
+  // Valid date commits and submits through ext-form on direct requestSubmit() while focused (a4.1, a4.2).
+  await extInput.setValue("2026-02-30");
+  await extInput.trigger("keydown", { key: "Enter" });
   await nextTick();
+  expect((extInput.element as HTMLInputElement).validity.valid).toBe(false);
+  await extInput.setValue("2026-12-25");
+  expect((extInput.element as HTMLInputElement).validity.valid).toBe(true);
   extForm.requestSubmit();
+  expect(extVal.value).toBe("2026-12-25");
   expect(extSubmits).toEqual(["2026-12-25"]);
+
+  // Direct requestSubmit() over committed date while focused commits the newly typed valid draft (a4.1).
+  await extInput.setValue("2026-12-26");
+  extForm.requestSubmit();
+  expect(extVal.value).toBe("2026-12-26");
+  expect(extSubmits).toEqual(["2026-12-25", "2026-12-26"]);
+
+  // Whitespace in required external editor blocks both immediate and same-stack Enter + requestSubmit (a4.2).
+  await extInput.setValue("   ");
+  expect((extInput.element as HTMLInputElement).validity.valid).toBe(false);
+  extForm.requestSubmit();
+  expect(extSubmits).toHaveLength(2);
+  extInput.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  expect((extInput.element as HTMLInputElement).validity.valid).toBe(false);
+  extForm.requestSubmit();
+  expect(extSubmits).toHaveLength(2);
+  await nextTick();
+  expect((extInput.element as HTMLInputElement).validity.valid).toBe(false);
+  extForm.requestSubmit();
+  expect(extSubmits).toHaveLength(2);
   ext.unmount();
 });
 
-it("constrains month stepping and PageUp/PageDown to the 4-digit year domain 0001..9999 (a3.4)", async () => {
+it("constrains month stepping, PageUp/PageDown focus retention, and typed year 0000 to 0001..9999 (a3.4, a4.5)", async () => {
   const maxWrap = mount(J3DatePicker, {
     props: { label: "Far future", modelValue: "9999-12-31" },
     attachTo: document.body,
@@ -886,6 +948,7 @@ it("constrains month stepping and PageUp/PageDown to the 4-digit year domain 000
   await dec31.trigger("keydown", { key: "PageDown" });
   await nextTick();
   expect(maxWrap.get(".j3-date-picker-month").text()).toBe("December 9999");
+  expect(document.activeElement).toBe(dec31.element);
   maxWrap.unmount();
 
   const minWrap = mount(J3DatePicker, {
@@ -900,5 +963,15 @@ it("constrains month stepping and PageUp/PageDown to the 4-digit year domain 000
   await jan1.trigger("keydown", { key: "PageUp" });
   await nextTick();
   expect(minWrap.get(".j3-date-picker-month").text()).toBe("January 1");
+  expect(document.activeElement).toBe(jan1.element);
+
+  // Typed year 0000 is rejected as invalid and leaves model unchanged.
+  const minInput = minWrap.get("input.j3-text-field-input");
+  await minInput.trigger("focus");
+  await minInput.setValue("0000-01-01");
+  await minInput.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect(minWrap.get('[role="alert"]').text()).toContain("Enter a valid date within range.");
+  expect((minInput.element as HTMLInputElement).validity.valid).toBe(false);
   minWrap.unmount();
 });

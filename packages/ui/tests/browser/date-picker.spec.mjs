@@ -176,9 +176,9 @@ test(
   verification({
     component: "j3datepicker",
     category: "keyboard",
-    states: ["a date chosen", "calendar open", "invalid"],
-    variants: ["default", "with-time"],
-    note: "Chromium real Tab + keyboard journey (zero focus() shortcuts inside the component): Tab into input, typing ISO and month names, Enter commit, invalid input recovery, ArrowDown opening calendar dialog, Tab to roving day, ArrowLeft/Right/Up/Down/Home/End/PageDown boundary retention, Enter selection, Space reopen + Escape focus return, and real Tab into companion J3TimePicker to pick a time while leaving the date untouched. No manual screen reader claim.",
+    states: ["a date chosen", "empty", "calendar open", "invalid"],
+    variants: ["default", "with-time", "wrapped-form", "external-form"],
+    note: "Chromium real Tab + keyboard journey (zero focus() shortcuts inside the component): Tab into input, typing ISO and month names, Enter commit, invalid input recovery, ArrowDown opening calendar dialog (including from a month-name draft on an empty picker), Tab to roving day, ArrowLeft/Right/Up/Down/Home/End/PageDown boundary retention, Enter selection, Space reopen + Escape focus return, real Tab into companion J3TimePicker, and wrapped/external form constraint validation + direct focused requestSubmit() + implicit Enter submission. No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -319,22 +319,42 @@ test(
 
     await page.keyboard.press("Control+a");
     await page.keyboard.type("2026-12-20");
-    await page.keyboard.press("Enter");
+    // Direct requestSubmit() while focused after an invalid Enter commit clears native validity and commits the new ISO (a4.1, a4.2).
+    await page.evaluate(() => document.getElementById("dp-wrapped-form").requestSubmit());
     await expect.poll(() => page.evaluate(() => window.datePickerFormSubmits.at(-1))).toEqual({
       layout: "wrapped",
       value: "2026-12-20",
     });
 
+    // Implicit Enter submission on a new valid draft commits and submits wrapped form.
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type("2026-12-22");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => window.datePickerFormSubmits.at(-1))).toEqual({
+      layout: "wrapped",
+      value: "2026-12-22",
+    });
+
     const extInput = root.locator("#dp-ext-host input.j3-text-field-input");
     // Required empty external picker blocks requestSubmit.
     await page.evaluate(() => document.getElementById("dp-ext-form").requestSubmit());
-    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(1);
-    // Invalid draft blocks implicit Enter and requestSubmit on external form.
+    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(2);
+    // Invalid draft blocks both implicit Enter and direct requestSubmit on external form (a4.6).
     await extInput.click();
     await page.keyboard.type("2026-02-30");
     await page.keyboard.press("Enter");
-    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(1);
-    // Valid draft commits ISO and submits external form via implicit Enter.
+    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(2);
+    await page.evaluate(() => document.getElementById("dp-ext-form").requestSubmit());
+    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(2);
+    // Typing a valid draft while focused clears native validity and submits ISO on direct requestSubmit() (a4.1, a4.2).
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type("2026-12-24");
+    await page.evaluate(() => document.getElementById("dp-ext-form").requestSubmit());
+    await expect.poll(() => page.evaluate(() => window.datePickerFormSubmits.at(-1))).toEqual({
+      layout: "external",
+      value: "2026-12-24",
+    });
+    // Valid draft also commits ISO and submits external form via implicit Enter.
     await page.keyboard.press("Control+a");
     await page.keyboard.type("2026-12-25");
     await page.keyboard.press("Enter");
