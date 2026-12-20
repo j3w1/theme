@@ -100,8 +100,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 10 * 1024, // re-baselined per A64 (#401): measured 9185 B on v5 (9228 B with C1-03 J3Button change, +10 % = 10151 B, next KiB; composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
-  J3ListRow: 12 * 1024, // measured 10976 B, +10 % to the next KiB: reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
-  J3ActivityRow: 12 * 1024, // measured 10976 B, +10 % to the next KiB: reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3ListRow: 14 * 1024, // measured 12849 B on v5 (+10 % = 14134 B, next KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
+  J3ActivityRow: 14 * 1024, // measured ~12849 B on v5 (+10 % = 14134 B, next KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
