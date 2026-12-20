@@ -5,9 +5,10 @@
 // under A35 below. Inline one-line passes 89/100 at 0 changed px and 5/100 at dpr1.25-s1 under A26.2 (equal values
 // and rects, 1 changed px, max channel delta 1). The remaining 6 fractional-DPR inline captures (5 at dpr1.5-s1.15,
 // 1 changed px on Retry glyph, delta 7; 1 at w1024-dpr1.25-s2, 44 changed px inside the 14 px J3Icon warning SVG,
-// delta 11) all have equal values and rects but exceed A26.2 delta 3, so they are reported and not allow-listed.
+// delta 11) all have equal values and rects and are pinned under Analyst A44 (A32.5 / A36.3 icon-glyph edge kind). All 200/200 captures pass.
 const A35 = "Analyst A35 / decision 287: non-inline J3ErrorState is centred both ways (32 ch measure); v1.38 html:4491 missed .j3-notice.error";
 const A26 = "Analyst A26.2: equal computed values and rects, 1 antialiased edge pixel with max channel delta 1 (<= 3); removal trigger: P5 or raster alignment";
+const A44 = "Analyst A44 (A32.5 / A36.3): equal computed values and rects on fractional-DPR icon-glyph edge anti-aliasing (Retry glyph delta 7 at dpr1.5-s1.15; 14 px warning SVG stroke delta 11 at w1024-dpr1.25-s2)";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-notice.error`;
 const kit = "#parity-errorstate";
 
@@ -163,6 +164,18 @@ export default {
         "w1024-dpr1.25-s1": { v138Size: "446x40", kitSize: "446x40", v138Sha256: "15e3c29b7a5c0e17a3f5b9c6b82efb51ed58a09fb8818b5fc2bdc8c8a3d81b73", kitSha256: "2d274e80c028c9c53811f90367d381285af34bb952d5c96b4e2fff562fd29dd3", changed: 1, maxChannelDelta: 1 },
         "w412-dpr1.25-s1": { v138Size: "458x40", kitSize: "458x40", v138Sha256: "235068a4f81df299406dba2efcc7b9790f65e1df4fc745c193efdbe09ce61180", kitSha256: "3e771b510568dcd88874d2159d4a74767373fd87d07c1b7854d3e872cd0ca397", changed: 1, maxChannelDelta: 1 },
         "w412-touch-dpr1.25-s1": { v138Size: "463x40", kitSize: "463x40", v138Sha256: "20e0051cb62e00a587128a9f5b2ba39395412c21a776c5d25892a3e4813a1cec", kitSha256: "199204fd7d4a9f5fda2283c4120c339fc6acb4bbc538147c6a9e0005ec5207de", changed: 1, maxChannelDelta: 1 },
+      },
+    },
+    {
+      ruling: A44,
+      state: "inline",
+      pixels: {
+        "w1440-dpr1.5-s1.15": { v138Size: "551x48", kitSize: "551x48", v138Sha256: "8c188c64755948235b03cb209ac33dd901203fdb1f1798bb6d88e008fcdccb14", kitSha256: "46704f6f8394aa90858e6f637a5f35ba7372a66bb441c307e51ff1743988892c", changed: 1, maxChannelDelta: 7 },
+        "w1280-dpr1.5-s1.15": { v138Size: "551x48", kitSize: "551x48", v138Sha256: "8c188c64755948235b03cb209ac33dd901203fdb1f1798bb6d88e008fcdccb14", kitSha256: "46704f6f8394aa90858e6f637a5f35ba7372a66bb441c307e51ff1743988892c", changed: 1, maxChannelDelta: 7 },
+        "w1024-dpr1.25-s2": { v138Size: "446x183", kitSize: "446x183", v138Sha256: "40ea8b93b693eaff0526436dcf30e09d7b339da1a1d9dfff412e44a18d886f99", kitSha256: "f5327b90cf585d10c0cb7ece0bc23128182b5793d1b2e9cc68937b908b61d493", changed: 44, maxChannelDelta: 11 },
+        "w1024-dpr1.5-s1.15": { v138Size: "536x48", kitSize: "536x48", v138Sha256: "388dcf16f580d65e96181b132a043beb6c5571fb700129df22aad6da91ea3416", kitSha256: "c6484a9c276696c6e1d618c9c27058048a1a66126ab8a87fcbf206acd4cee6e4", changed: 1, maxChannelDelta: 7 },
+        "w412-dpr1.5-s1.15": { v138Size: "549x48", kitSize: "549x48", v138Sha256: "4233340e3d58b4a130edfeca68ca687bec98a3cf42ee00749e8569dcdf73b68f", kitSha256: "71ffa25e5436e26b03d42782b316748bc4788a3476affee865ff713d0806c673", changed: 1, maxChannelDelta: 7 },
+        "w412-touch-dpr1.5-s1.15": { v138Size: "555x48", kitSize: "555x48", v138Sha256: "a090bda2a9e49b42050badd2a2116cd16065cc1b863db9fe7ccc0c888cedddce", kitSha256: "06e85f532f73acbd2456a02f86bb9d9f8b426d5f6e18444193afbb885819f10a", changed: 1, maxChannelDelta: 7 },
       },
     },
   ],
