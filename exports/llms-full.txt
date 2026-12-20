@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Provider
 
-Theme 4.0.0 · Layout > Page
+Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3provider/)
 
@@ -65,7 +65,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3ScrollArea
 
-Theme 4.0.0 · Layout > Page
+Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3scrollarea/)
 
@@ -136,7 +136,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Stack
 
-Theme 4.0.0 · Layout > Arrange
+Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3stack/)
 
@@ -190,7 +190,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Cluster
 
-Theme 4.0.0 · Layout > Arrange
+Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3cluster/)
 
@@ -244,7 +244,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Grid
 
-Theme 4.0.0 · Layout > Arrange
+Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3grid/)
 
@@ -301,7 +301,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Icon
 
-Theme 4.0.0 · Text and content > Icons and marks
+Theme 5.0.0-alpha.0 · Text and content > Icons and marks
 
 [Documentation](https://j3w1.github.io/theme/components/j3icon/)
 
@@ -352,7 +352,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Kbd
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3kbd/)
 
@@ -417,7 +417,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Match
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3match/)
 
@@ -463,7 +463,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Button
 
-Theme 4.0.0 · Actions > Buttons
+Theme 5.0.0-alpha.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3button/)
 
@@ -563,7 +563,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Field
 
-Theme 4.0.0 · Forms > Form structure
+Theme 5.0.0-alpha.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3field/)
 
@@ -633,7 +633,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Fieldset
 
-Theme 4.0.0 · Forms > Form structure
+Theme 5.0.0-alpha.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3fieldset/)
 
@@ -703,7 +703,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Checkbox
 
-Theme 4.0.0 · Forms > Choices
+Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3checkbox/)
 
@@ -798,7 +798,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Switch
 
-Theme 4.0.0 · Forms > Choices
+Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3switch/)
 
@@ -882,7 +882,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3TextField
 
-Theme 4.0.0 · Forms > Text entry
+Theme 5.0.0-alpha.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3textfield/)
 
@@ -986,7 +986,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Textarea
 
-Theme 4.0.0 · Forms > Text entry
+Theme 5.0.0-alpha.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3textarea/)
 
@@ -1075,9 +1075,295 @@ Import from `@j3w1/ui`.
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
 
+# @j3w1/ui 5.0.0-alpha.0 — J3RadioGroup
+
+Theme 5.0.0-alpha.0 · Forms > Choices
+
+[Documentation](https://j3w1.github.io/theme/components/j3radiogroup/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3Field, J3RadioGroup, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
+
+// The value is a J3ChoiceValue: an item's value, else its text.
+const sort = ref<J3ChoiceValue>("Newest first");
+// The error appears once a publish is attempted without a choice.
+const publish = ref<J3ChoiceValue>();
+const error = computed(() => (publish.value ? "" : "Choose when to publish."));
+const layout = ref<J3ChoiceValue>("compact");
+</script>
+
+<template>
+  <J3Stack>
+    <J3RadioGroup
+      v-model="sort"
+      label="Sort order"
+      :items="['Newest first', 'Oldest first', { label: 'Manual order (locked)', disabled: true }]"
+      hint="Arrow keys move and choose. Tab leaves the group."
+    />
+    <!-- Inside a J3Field the field's label names the group and its line describes it. -->
+    <J3Field label="Publish" :error="error" required>
+      <J3RadioGroup v-model="publish" :items="[{ label: 'Release now', value: 'now' }, { label: 'Schedule for later', value: 'later' }]" />
+    </J3Field>
+    <J3RadioGroup
+      v-model="layout"
+      legend="Diff layout"
+      orientation="horizontal"
+      :items="[{ label: 'Compact', value: 'compact' }, { label: 'Split', value: 'split' }, { label: 'Raw', value: 'raw' }]"
+    />
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The group is one tab stop: the chosen option, else the first enabled one. The arrow keys choose the next or previous enabled option and move focus to it, wrapping at either end (Down and Right go forward, Up and Left back); Home and End choose the first and last. Disabled options are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses an option. Focus follows the option value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled option or the first enabled one. Recovery leaves selection and any new focus outside the group alone.
+
+## Accessibility
+
+A fieldset named by its legend (legend, else label) around a radiogroup of buttons with role radio, each aria-checked true or false and named by its text or the item slot. The legend names the radiogroup. Without a legend, supply aria-label or aria-labelledby. The help or error line describes the group. An error adds a × line under the options, announced (role alert), and sets aria-invalid; its × is hidden. required sets aria-required. Inside a J3Field the group drops its legend and takes the field's id, its label as the name, its help or error line as the description, and its invalid, required and disabled state. Clicking the field label focuses the group’s Tab stop. A disabled group exposes aria-disabled and disables every option, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value and select with the item. The look is v1.38's final computed cascade, measured in Chromium: v5 text at 13 / 18 px; the legend in v5 muted at 12 / 18 px, 4 px above the rows; rows at least 24 px high with 4 px right padding (horizontal: one wrapping row with 16 px between options), each a 16 px round mark in a 1 px v5 control frame on the v5 canvas, 8 px before the label at 12 / 18 px; the chosen mark has a 2 px frame and an 8 px v5 control dot that grows in over v5.motion-fast (not under reduced motion); the help in v5 subtle at 11 / 16 px, 4 px under the rows. Invalid turns the legend and the line v5 danger and every mark's frame v5 active. Disabled fades a row to v5.state.disabled-opacity with a v5 disabled-border frame and no fill, with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 1 px around the whole row, never after a mouse press. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The group's one tab stop: the chosen row, else the first enabled row: 1 px solid v5 focus red, 1 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — |
+| `items` | `readonly J3ChoiceItem[]` | No | — |
+| `options` | `readonly J3ChoiceItem[]` | No | — |
+| `label` | `string` | No | — |
+| `legend` | `string` | No | — |
+| `hint` | `string` | No | — |
+| `error` | `string` | No | — |
+| `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` |
+| `disabled` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ChoiceItem; active: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3ChoiceItem` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-muted`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-quick`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Segmented
+
+Theme 5.0.0-alpha.0 · Forms > Choices
+
+[Documentation](https://j3w1.github.io/theme/components/j3segmented/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Field, J3Segmented, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
+
+// The value is a J3ChoiceValue: an item's value, else its text.
+const view = ref<J3ChoiceValue>("Compact");
+const filter = ref<J3ChoiceValue>("open");
+</script>
+
+<template>
+  <J3Stack>
+    <J3Segmented v-model="view" label="View" :items="['Compact', 'Wide', 'List']" />
+    <!-- Counts follow the label; a disabled segment is skipped by the arrow keys. Inside a J3Field the field's label names it. -->
+    <J3Field label="Issues" hint="Archived issues are read-only.">
+      <J3Segmented
+        v-model="filter"
+        :items="[{ label: 'Open', value: 'open', count: 12 }, { label: 'Closed', value: 'closed', count: 1480 }, { label: 'Archived', value: 'archived', disabled: true }]"
+      />
+    </J3Field>
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The group is one tab stop: the chosen segment, else the first enabled one. The arrow keys choose the next or previous enabled segment and move focus to it, wrapping at either end; Home and End choose the first and last. Disabled segments are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses a segment. Focus follows the segment value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled segment or the first enabled one. Recovery leaves selection and any new focus outside the group alone.
+
+## Accessibility
+
+A radiogroup named by label, aria-label or aria-labelledby. Each button has role radio, aria-checked true or false and a name from its text and count. Inside a J3Field it takes the field's id, its label as the name (aria-labelledby), its help or error line as the description, and its invalid (aria-invalid), required (aria-required) and disabled state. Clicking the field label focuses the group’s Tab stop. An invalid field turns the frame v5 active. A disabled group exposes aria-disabled and disables every segment, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value. The look is v1.38's final computed cascade, measured in Chromium: a row at least 24 px high in a 1 px v5 structure frame on the v5 canvas. Segments grow with the text from a minimum height of 22 px, with 8 px side padding and the label centred at 11.5 / 22 px in v5 muted, each reserving its bold width; the chosen segment on one v5 select thumb that slides between segments over v5.motion-regular (not under reduced motion), in v5 heading at 700. A slight v5 structure hairline, inset to 60 % of the height with a 12 % to 88 % gradient, divides resting neighbours and hides beside a chosen, hovered or pressed segment. Hover on another segment fills it v5 selected with v5 bright text (hover pointers only), and a press fills it v5 select; hover and press deepen the thumb (v1.38's wine-425 and wine-375, drawn with the v5 roles that hold those values). Disabled fades a segment to v5.state.disabled-opacity with the not-allowed cursor and no hover change; a disabled chosen segment fades the thumb too. Keyboard focus draws the 1 px solid v5 focus ring 1 px inside the segment, above its neighbours, never after a mouse press. When the segments do not fit they wrap into balanced rows (3 as 1 + 1 + 1, 4 as 2 + 2, 5 as 3 + 2, 6 as 3 + 3); on a coarse pointer the intact group scrolls sideways in a J3ScrollArea named by the label, else Choices. Known limits in #277 (Segmented layout updates) include pointer changes and automatic direction changes. The group reads (pointer: coarse) once at mount and keeps that layout until remounted. Changing text under an inherited dir=auto can leave the thumb out of place. The thumb and rows are measured after mount, so server and client renders match; until then the chosen segment fills itself. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The group's one tab stop: the chosen segment, else the first enabled segment: 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — |
+| `label` | `string` | No | — |
+| `items` | `readonly J3SegmentedItem[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-quick`
+- `--v5-motion-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3FileInput
+
+Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
+
+[Documentation](https://j3w1.github.io/theme/components/j3fileinput/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Field, J3FileInput, type J3FileInputFile } from "@j3w1/ui";
+
+const files = ref<J3FileInputFile[]>([]);
+</script>
+
+<template>
+  <J3Field label="Attachments" required>
+    <J3FileInput v-model="files" accept=".png,.svg,.json" multiple :max-files="5" :max-bytes="10485760" />
+  </J3Field>
+</template>
+```
+
+## Keyboard
+
+Tab reaches the visually hidden native file input. Enter or Space opens the chooser. Its keyboard ring appears on Browse or, in compact mode, Choose file. Tab also reaches a shortened name to show the full name and each Remove button. Disabled and readonly pickers are skipped. Paste files while the picker has focus.
+
+## Accessibility
+
+Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. A polite status announces each accepted selection, including replacements with the same filename. Each row has its full filename and describes any upload error. Each rejected file emits reject and has an alert explaining the directory, format, size or count restriction. A zero maxFiles allows no files. A zero maxBytes allows only empty files. The native selection is ready for submission when update:modelValue fires. Readonly keeps selected files in form data while disabled excludes them. An uncancelled reset of the owning form clears the selection and rejection messages, including when the form attribute names the owner. One known limit affects native resets in the same task as a pending FileList update (#315). Cleared files can reappear or join the next selection. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.
+
+## Focus ring
+
+- The native file input, with the ring drawn on Browse or Choose file: J3Button's ring.
+- A shortened file name: 1 px solid v5 focus red, 2 px outside its edge.
+- Remove file: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `J3FileInputFile[]` | No | — |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `accept` | `string` | No | — |
+| `maxBytes` | `number` | No | — |
+| `maxFiles` | `number` | No | — |
+| `hint` | `string` | No | — |
+| `dragging` | `boolean` | No | `false` |
+| `multiple` | `boolean` | No | `false` |
+| `progress` | `readonly number[]` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `files: J3FileInputFile[]` |
+| `reject` | `file: File` |
+| `remove` | `file: J3FileInputFile` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-focus`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-motion-fast`
+- `--v5-size-hair`
+- `--v5-size-progress-height`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
 # @j3w1/ui 5.0.0-alpha.0 — J3VirtualList
 
-Theme 4.0.0 · Data display > Lists
+Theme 5.0.0-alpha.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3virtuallist/)
 
@@ -1151,7 +1437,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Status
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3status/)
 
@@ -1224,7 +1510,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Thumbnail
 
-Theme 4.0.0 · Documents and media > Files
+Theme 5.0.0-alpha.0 · Documents and media > Files
 
 [Documentation](https://j3w1.github.io/theme/components/j3thumbnail/)
 
@@ -1298,7 +1584,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Tooltip
 
-Theme 4.0.0 · Overlays > Floating
+Theme 5.0.0-alpha.0 · Overlays > Floating
 
 [Documentation](https://j3w1.github.io/theme/components/j3tooltip/)
 
@@ -1366,7 +1652,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Popover
 
-Theme 4.0.0 · Overlays > Floating
+Theme 5.0.0-alpha.0 · Overlays > Floating
 
 [Documentation](https://j3w1.github.io/theme/components/j3popover/)
 
@@ -1450,7 +1736,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Text
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3text/)
 
@@ -1519,7 +1805,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3RelativeTime
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3relativetime/)
 
@@ -1572,9 +1858,150 @@ Import from `@j3w1/ui`.
 - `--color-v5-time-rule`
 - `--v5-size-hair`
 
+# @j3w1/ui 5.0.0-alpha.0 — J3Page
+
+Theme 5.0.0-alpha.0 · Layout > Page
+
+[Documentation](https://j3w1.github.io/theme/components/j3page/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3Page, J3Status } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Page title="Batch review" description="5 orders awaiting sign-off">
+    <template #actions>
+      <J3Button>Export</J3Button>
+    </template>
+    <J3Status state="review" label="Review in progress" />
+    <template #footer>
+      <J3Button variant="primary">Sign off</J3Button>
+    </template>
+  </J3Page>
+</template>
+```
+
+## Keyboard
+
+The page adds no tab stop. Its header, content and footer keep their own keyboard behavior and source order. With height set, the scroll area's viewport becomes one tab stop once its content scrolls.
+
+## Accessibility
+
+Renders a main landmark, so use one page per document; to show a page inside another page, pass role="region" with a name, or use a panel. A title, or an actions slot, draws a J3PageHeader with the page's one level 1 heading, the description under it and any count as a J3Badge beside it; the header slot replaces that header. v1.38 values: a one-column grid with 16 px padding and a 16 px gap between header, content and footer (v5.size.space-lg); text 13 px on 18 px at the 16 px default, in rem so it follows the reader's text size, in v5 text; long words wrap anywhere instead of widening the page. The footer slot is a row ending at the right edge, 8 px between items, with a 1 px v5 line above and 8 px padding over it. height (a positive number of pixels, or a CSS length as a string) fixes the content's height and scrolls it in a J3ScrollArea named by the title; 0 or an empty string leaves it unset, as in v1.38. The scroll viewport is a tab stop named only by the title, so a page with a height needs a title; with a custom header slot, pass the title too: it names the scroll region while the slot draws the visible heading. An aria-label or aria-labelledby on the page names the main landmark, not the viewport. It has no scrollKey, so it keeps no scroll position. compact is accepted as in v1.38 and changes nothing on a page. On touch the column may shrink to the page width. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Its scroll area's viewport, when height is set and the content scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `height` | `number \| string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header` | — |
+| `actions` | — |
+| `footer` | — |
+
+## Tokens
+
+- `--color-v5-line`
+- `--color-v5-text`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-lg`
+- `--v5-type-font-panel`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3PageHeader
+
+Theme 5.0.0-alpha.0 · Layout > Page
+
+[Documentation](https://j3w1.github.io/theme/components/j3pageheader/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3PageHeader } from "@j3w1/ui";
+</script>
+
+<template>
+  <section>
+    <J3PageHeader title="Shipments" description="8 in transit" :level="2">
+      <template #actions>
+        <J3Button>Refresh</J3Button>
+      </template>
+    </J3PageHeader>
+    <p>Carton 4471 cleared customs.</p>
+  </section>
+</template>
+```
+
+## Keyboard
+
+The header adds no tab stop. The leading slot, the title and the actions keep their own keyboard behavior in source order.
+
+## Accessibility
+
+A header element with the title as a heading, level 1 by default; choose the level from the surrounding document, 1 to 6 as a number or its numeric string, "1" to "6" (any other value falls back to 1). v1.38 styles levels 1 to 4; levels 5 and 6 keep the browser's heading look and inherit the row's colour and line height. Inside a page, section or article it is not a landmark; placed directly in the document body the browser exposes it as a banner. The default slot replaces the title text inside the heading; the description is a small line under it. count renders a default quiet J3Badge between the title and the actions (16 px tall with 0 4 px padding, a 1 px v5 line frame on v5 canvas, 11 / 14 px v5 muted text, centred on the row with 8 px gaps, non-selectable chrome), formatting finite numbers in the provider locale; 0 renders and undefined, null or an empty string draw none. v1.38 values: a wrapping row at least 28 px tall (the compact row height) with 8 px gaps; the title in v5 heading, bold, line height 1.3, 22, 18, 15 or 13 px for levels 1 to 4; the description 11 px on 16 px; the actions at the row's end, 11.5 px at 1.5, wrapping below the title on a narrow row. Text sizes are in rem, so they follow the reader's text size (13 px on 18 px at the 16 px default). A level 2 title takes the row's free width and the header adds 8 px below it, over the title line: one device pixel across the header's full width at its bottom edge, in v5 title-line (a 1 px bar scaled from the bottom at 1.25, 1.5, 1.75, 2 and 3 dppx), decorative only. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+| `leading` | — |
+
+## Tokens
+
+- `--color-v5-heading`
+- `--color-v5-text`
+- `--color-v5-title-line`
+- `--density-row-height`
+- `--font-weight-bold`
+- `--v5-size-gap`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-h1`
+- `--v5-type-font-h2`
+- `--v5-type-font-h3`
+- `--v5-type-font-h4`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-heading`
+- `--v5-type-leading-ui`
+
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3badge/)
 
@@ -1654,7 +2081,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Chip
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3chip/)
 
@@ -1773,7 +2200,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Avatar
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3avatar/)
 
@@ -1832,7 +2259,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Skeleton
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3skeleton/)
 
@@ -1883,7 +2310,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3LoadingIndicator
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3loadingindicator/)
 
@@ -1937,7 +2364,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Progress
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3progress/)
 
@@ -2024,7 +2451,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3RouteProgress
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3routeprogress/)
 
@@ -2109,7 +2536,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Money
 
-Theme 4.0.0 · Finance > Amounts
+Theme 5.0.0-alpha.0 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3money/)
 
@@ -2196,7 +2623,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3CurrencyCoin
 
-Theme 4.0.0 · Finance > Amounts
+Theme 5.0.0-alpha.0 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3currencycoin/)
 
@@ -2255,7 +2682,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3EmptyState
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3emptystate/)
 
@@ -2347,7 +2774,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3ErrorState
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3errorstate/)
 
@@ -2454,7 +2881,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3WaitState
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3waitstate/)
 
@@ -2543,4 +2970,366 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-8`
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3PlatformMark
+
+Theme 5.0.0-alpha.0 · Text and content > Icons and marks
+
+[Documentation](https://j3w1.github.io/theme/components/j3platformmark/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Chip, J3Cluster, J3PlatformMark, registerMarks } from "@j3w1/ui";
+
+registerMarks({
+  north: {
+    svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
+    color: "#ffa2a7",
+  },
+});
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Chip><J3PlatformMark platform="north" /> north</J3Chip>
+    <J3Chip><J3PlatformMark platform="aliwangwang" /> AliWangwang</J3Chip>
+    <J3Chip><J3PlatformMark platform="telegram" /> Telegram</J3Chip>
+    <J3Chip><J3PlatformMark platform="wechat" :brand="false" /> WeChat mono</J3Chip>
+    <J3Chip><J3PlatformMark platform="github" :brand="false" /> GitHub</J3Chip>
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+The platform mark adds no tab stop.
+
+## Accessibility
+
+Identifies a source platform or payment brand while preserving its approved brand colour. Pair the mark with a visible text name when several platforms share one list. Renders a 16 px square inline-grid (customisable via size) with isolation isolate, role img, and aria-label set to the non-empty caller aria-label or the platform/name prop (or aria-hidden true when unnamed and no caller aria-label or aria-labelledby is supplied). App-registered marks added via registerMarks({ name: { svg, color } }) validate complete well-formed SVG markup, inject the SVG namespace on the root element when absent, and render as centred contain CSS masks isolated from surrounding text tone; aliwangwang is pre-registered in color.v5.aliwangwang. Built-in brand marks render inline SVG with SSR-safe gradient and mask IDs scoped by mark key and useId(); when multiple independent Vue apps render the same mark into one document, configure a distinct app.config.idPrefix per app root. With brand true (default), built-in and registered marks render in their real brand colours; with brand false, marks switch to currentColor (monochrome variants where provided) while black-and-white marks (tiktok, apple, x, github, ios, apple-pay) stay white and j3w1 retains its active-red dots. Unknown or missing marks fall back to J3Icon grid. Artwork provenance, versions, licences and the Android CC BY 3.0 attribution are recorded in docs/brand-sources.md and packages/ui/README.md. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `platform` | `string` | No | — |
+| `name` | `string` | No | — |
+| `size` | `number` | No | `16` |
+| `brand` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-1688-brand`
+- `--color-v5-active`
+- `--color-v5-aliwangwang`
+- `--color-v5-facebook`
+- `--color-v5-instagram`
+- `--color-v5-jd`
+- `--color-v5-pinduoduo`
+- `--color-v5-taobao`
+- `--color-v5-telegram`
+- `--color-v5-wechat`
+- `--color-v5-whatsapp`
+- `--color-v5-xiaohongshu`
+- `--v5-size-space-16`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3BarcodeLabel
+
+Theme 5.0.0-alpha.0 · Documents and media > Media
+
+[Documentation](https://j3w1.github.io/theme/components/j3barcodelabel/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3BarcodeLabel, J3Cluster } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Cluster :gap="16" align="start">
+    <J3BarcodeLabel
+      kind="barcode"
+      code="NP00012345A"
+      name="Taza de cerámica roja 350 ml"
+      category="陶瓷杯"
+      language="zh"
+    />
+    <J3BarcodeLabel
+      kind="mark"
+      code="NP00012345"
+      name="Taza de cerámica roja 350 ml"
+      category="陶瓷杯"
+      language="es"
+    />
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+The barcode label adds no tab stop. Put print, download or export controls in the surrounding view.
+
+## Accessibility
+
+Renders a figure holding a print-resolution canvas with role img and an accessible name from label (else "Barcode label <code>" or "Carton mark <code>"). The white printed artefact uses D-064 color.v5.print-surface inside a 1 px v5 line outline at a 3 px offset, and prints at exact widthMm by heightMm while hiding the on-screen 11 px v5 rose metadata caption. Encodes real CODE128 bars with a zero-dependency auto-mode encoder (JsBarcode 3.12.3 MIT); label canvas typography keeps Arial and Microsoft YaHei per the carton-label font exception. Generic ASCII CODE128 validation accepts an optional pattern RegExp or anchored pattern string; invalid input or a dpi outside 1 to 1,200 draws nothing, emits error with the message, and announces it in a 12 px v5 danger figcaption with role alert. Exposed methods toBlob() (writes a PNG pHYs chunk, e.g. 300 dpi = 11,811 px/m, and returns null when no label is drawn) and toSVG() (self-contained SVG with mm dimensions, bars, text and cropped logo data URL) reject or throw J3BarcodeError (code invalid-dpi) on out-of-range dpi. logo accepts only local data (a data:image/... URL, an image Blob or File, or an ImageBitmap) and never fetches remote URLs. When src is set, renders an img.j3-print-label with alt from label (else "Barcode"). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `kind` | `"barcode" \| "mark"` | No | `"barcode"` |
+| `code` | `string` | No | `"NP00012345"` |
+| `pattern` | `string \| RegExp` | No | — |
+| `name` | `string` | No | — |
+| `category` | `string` | No | — |
+| `website` | `string` | No | `"northpier.example"` |
+| `destination` | `string` | No | `"LIM, PE"` |
+| `symbology` | `"CODE128"` | No | `"CODE128"` |
+| `widthMm` | `number` | No | — |
+| `heightMm` | `number` | No | — |
+| `textScale` | `number` | No | `1` |
+| `language` | `"zh" \| "es" \| "en"` | No | `"zh"` |
+| `dpi` | `number` | No | `300` |
+| `logo` | `string \| Blob \| ImageBitmap` | No | — |
+| `label` | `string` | No | — |
+| `displayWidth` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+| `src` | `string` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `error` | `message: string` |
+| `render` | `result: J3BarcodeRenderResult` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `render` | — | `Promise<void>` |
+| `toBlob` | — | `Promise<Blob \| null>` |
+| `toSVG` | — | `string` |
+
+## Tokens
+
+- `--color-v5-danger`
+- `--color-v5-line`
+- `--color-v5-print-surface`
+- `--color-v5-rose`
+- `--print-h`
+- `--print-w`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3DiffView
+
+Theme 5.0.0-alpha.0 · Developer tools > Code
+
+[Documentation](https://j3w1.github.io/theme/components/j3diffview/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3DiffView, type J3DiffLine } from "@j3w1/ui";
+
+const lines: J3DiffLine[] = [
+  { kind: "context", line: 12, text: "--tab-height: 24px;" },
+  { kind: "remove", line: 13, text: "--scrollbar-thumb: 6px;", mark: "6px" },
+  { kind: "add", line: 13, text: "--scrollbar-thumb: 4px;", mark: "4px" },
+  { kind: "change", line: 14, text: "--scrollbar-zone: 16px;" },
+];
+</script>
+
+<template>
+  <J3DiffView label="Token diff" language="css" :lines="lines" split />
+</template>
+```
+
+## Keyboard
+
+Scrolls inside J3ScrollArea: when lines overflow, the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Rows add no tab stops of their own.
+
+## Accessibility
+
+Renders unified or side-by-side Before and After diffs on v5 canvas in a 1 px v5 track frame with tabular 12 / 20 px mono rows (D-061 rem products). Each row shows its gutter line number in 11 px v5 muted separated by a 1 px v5 line border, a bold sign (+ for added, − for removed, ~ for changed, space for context) so state never relies on colour alone, and the line text (highlighting line.mark inside a mark element on v5 diff-word-add or v5 diff-word-remove with v5 heading text). Added rows use v5 diff-add fill and v5 green text, removed rows use v5 diff-remove fill and v5 diff-remove-text, and changed rows use v5 diff-change fill and v5 bright text. Split mode lays out Before and After sections in two columns separated by 12 px and collapses to one column at 540 px or narrower. Syntax highlighting is loaded lazily through @j3w1/ui/code when language is set (never bundling Shiki into the main entry); server renders and environments without the optional highlighter render plain text immediately with word marks preserved. The scrolling region is named by label (default "Difference"). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Its scroll area's viewport, when the diff scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `readonly J3DiffLine[]` | No | — |
+| `label` | `string` | No | `"Difference"` |
+| `language` | `string` | No | — |
+| `split` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { line: J3DiffLine }` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-diff-add`
+- `--color-v5-diff-change`
+- `--color-v5-diff-remove`
+- `--color-v5-diff-remove-text`
+- `--color-v5-diff-word-add`
+- `--color-v5-diff-word-remove`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-sky`
+- `--color-v5-syntax-comment`
+- `--color-v5-syntax-function`
+- `--color-v5-syntax-keyword`
+- `--color-v5-syntax-number`
+- `--color-v5-syntax-plain`
+- `--color-v5-syntax-property`
+- `--color-v5-syntax-punctuation`
+- `--color-v5-syntax-string`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Terminal
+
+Theme 5.0.0-alpha.0 · Developer tools > Runtime
+
+[Documentation](https://j3w1.github.io/theme/components/j3terminal/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Terminal, type J3TerminalLine } from "@j3w1/ui";
+
+const lines: J3TerminalLine[] = [
+  { prompt: { user: "j3w1@workstation", path: "~/dev/theme", branch: "v5" }, cmd: "pnpm run test:ui" },
+  {
+    parts: [
+      " ", ["✓", "ok"], " ", ["diff-terminal.test.ts", "hi"], " ", ["+12", "add"], " ", ["−2", "del"], " ", ["0 skipped", "skip"], " ", ["(140 ms)", "dim"],
+    ],
+  },
+  {
+    parts: [
+      " ", ["warn", "warn"], " ", ["fail", "fail"], " ", ["err", "err"], " ", ["error", "error"], " ",
+      ["target", "key"], "=", ['"v5"', "str"], " ", ["jobs", "key"], "=", ["4", "num"], " ", ["strict", "key"], "=", ["true", "bool"], " ",
+      ["https://j3w1.github.io/theme/", "link"],
+    ],
+  },
+  {
+    parts: [
+      " ", ["bold", "bold"], " · ", ["dim", "dim"], " · ", ["italic", "italic"], " · ",
+      ["underline", "underline"], " · ", ["inverse", "inverse"], " · ", ["select", "select"], " · ", ["strikethrough", "strikethrough"],
+    ],
+  },
+  { progress: 75, label: "Packing", detail: "1.4 s" },
+  { blank: true },
+  { level: "ok", text: "Ready for review" },
+];
+</script>
+
+<template>
+  <J3Terminal label="Build output" :lines="lines" :height="240" cursor />
+</template>
+```
+
+## Keyboard
+
+Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.
+
+## Accessibility
+
+Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default "Terminal"). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Its scroll area's viewport, when the terminal scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `readonly J3TerminalLine[]` | No | — |
+| `label` | `string` | No | `"Terminal"` |
+| `height` | `number` | No | `240` |
+| `cursor` | `boolean` | No | `false` |
+| `running` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { line: J3TerminalLine; index: number }` |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-money-in`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-select`
+- `--color-v5-sky`
+- `--color-v5-syntax-number`
+- `--color-v5-syntax-property`
+- `--color-v5-syntax-string`
+- `--color-v5-terminal-text`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-progress-slide`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-progress-height`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-8`
 - `--v5-type-mono`

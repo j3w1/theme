@@ -9,7 +9,7 @@
 // - the label: on the States card a page rule (.state-render .bare-label > label) takes v1.38's label out of the flow
 //   and clips it, so the specimen is 64 px tall without it; the kit fixture cannot apply that page layout.
 const specimen = "#states .state-unit:nth-child(1) > .state-render > .j3-field";
-const kit = ".parity-textarea";
+const kit = '[data-j3-cmp="J3Textarea"]:has(#parity-textarea)';
 
 export default {
   id: "j3textarea",
@@ -18,7 +18,7 @@ export default {
   kit: {
     fixture: "/tests/browser/parity.ts",
     component: "J3Textarea",
-    props: { class: "parity-textarea" },
+    props: { id: "parity-textarea" },
     // The label and value of the v1.38 specimen.
     copy: { label: { part: "label", text: true }, modelValue: { part: "control", attribute: "value" } },
   },

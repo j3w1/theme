@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Button brief
 
-Theme 4.0.0 · Actions > Buttons
+Theme 5.0.0-alpha.0 · Actions > Buttons
 
 Import `J3Button` from `@j3w1/ui`.
 

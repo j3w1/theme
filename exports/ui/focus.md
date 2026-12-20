@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — focus rings
 
-Theme 4.0.0
+Theme 5.0.0-alpha.0
 
 A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
 
@@ -30,8 +30,15 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3TextField | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3TextField | The clear ×, while there is a value to clear | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Textarea | The textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3RadioGroup | The group's one tab stop: the chosen row, else the first enabled row | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Segmented | The group's one tab stop: the chosen segment, else the first enabled segment | 1 px solid v5 focus red, 1 px inside its edge |
+| J3FileInput | The native file input, with the ring drawn on Browse or Choose file | J3Button's ring |
+| J3FileInput | A shortened file name | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FileInput | Remove file | J3Button's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3PageHeader | none | no focusable element of its own |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -53,3 +60,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3WaitState | The Retry button | J3Button's ring |
 | J3WaitState | The Dismiss button | J3Button's ring |
+| J3PlatformMark | none | no focusable element of its own |
+| J3BarcodeLabel | none | no focusable element of its own |
+| J3DiffView | Its scroll area's viewport, when the diff scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Terminal | Its scroll area's viewport, when the terminal scrolls (tabindex 0) | J3ScrollArea's ring |

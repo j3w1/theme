@@ -1,3 +1,4 @@
+import { readUiStyles } from "./helpers/styles";
 // @vitest-environment node
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -8,7 +9,7 @@ const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
 describe("@j3w1/ui CSS layers and .j3- prefix contract", () => {
   it("declares @layer j3.tokens, j3.base, j3.components and avoids raw colour literals in source CSS", () => {
-    const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+    const css = readUiStyles();
     expect(css).toContain("@layer j3.tokens, j3.base, j3.components;");
     expect(css).toContain("@layer j3.tokens {");
     expect(css).toContain("@layer j3.base {");

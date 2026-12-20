@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
+import { readUiStyles } from "./helpers/styles";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
@@ -477,7 +477,7 @@ it.each([
   [".j3-text-field .j3-text-field-clear", "font-size: var(--v5-type-font-ui)"],
   [".j3-textarea .j3-textarea-input", "font-size: calc(0.923077rem * 0.8125)", "line-height: calc(1.384615rem * 0.8125)"],
 ])("%s keeps v1.38 text metrics (D-061)", (selector, ...metrics) => {
-  const css = readFileSync(`${import.meta.dirname}/../src/styles/index.css`, "utf8");
+  const css = readUiStyles();
   const rule = css.split(`\n  ${selector} {`)[1]?.split("}")[0];
   for (const metric of metrics) expect(rule).toContain(metric);
 });

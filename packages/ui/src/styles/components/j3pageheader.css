@@ -1,0 +1,75 @@
+/* J3PageHeader, from v1.38's layout source: the title row. Headings 1 to 4 take the v5 heading sizes at 1.3; 5 and 6,
+   which v1.38 renders but does not style, keep the browser's heading look and inherit the rest; a level 2 header
+   (a section title) takes the row's free width and 8 px below, over a one-device-pixel title line scaled from the bottom
+   at every A29 step (D-058). Actions sit at the end and wrap below on a narrow row. */
+@layer j3.components {
+  .j3-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    min-height: var(--density-row-height);
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-page-header:has(> .j3-page-header-text > h2) { position: relative; padding-bottom: var(--v5-size-space-8); }
+  /* The level 2 title line (D-058): full width at the bottom, one device pixel. As v1.38 draws it (foundations lines 47-62),
+     a 1 px box scaled from the bottom, at every A29 step (v1.38 scales only at 2 and 3 dppx). A box of height --hair
+     instead paints two device rows when it falls between them. */
+  .j3-page-header:has(> .j3-page-header-text > h2)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: var(--color-v5-title-line);
+    pointer-events: none;
+    transform-origin: center bottom;
+  }
+  @media (min-resolution: 1.25dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(calc(1 / 1.25)); }
+  }
+  @media (min-resolution: 1.5dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(calc(1 / 1.5)); }
+  }
+  @media (min-resolution: 1.75dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(calc(1 / 1.75)); }
+  }
+  @media (min-resolution: 2dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(0.5); }
+  }
+  @media (min-resolution: 3dppx) {
+    .j3-page-header:has(> .j3-page-header-text > h2)::after { transform: scaleY(0.3334); }
+  }
+  .j3-page-header > .j3-page-header-text:has(> h2) { flex: 1 1 auto; min-width: 0; }
+  .j3-page-header :is(h1, h2, h3, h4).j3-page-header-title {
+    margin: 0;
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-h1);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--v5-type-leading-heading);
+  }
+  .j3-page-header h2.j3-page-header-title { font-size: var(--v5-type-font-h2); }
+  .j3-page-header h3.j3-page-header-title { font-size: var(--v5-type-font-h3); }
+  .j3-page-header h4.j3-page-header-title { font-size: var(--v5-type-font-h4); }
+  .j3-page-header .j3-page-header-description {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-page-header > .j3-page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    margin-inline-start: auto;
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
+  }
+  @media (pointer: coarse) {
+    .j3-page-header { max-width: 100%; }
+  }
+}

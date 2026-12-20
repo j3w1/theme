@@ -588,10 +588,31 @@ test("A provider's reduced motion drops the rise and the leave fade", verificati
   await expect.poll(() => isOpen(panel)).toBe(true);
   await expect(panel).toHaveCSS("animation-name", "none");
   await expect(triggerOf(root, "calm").locator("svg.j3-popover-chevron")).toHaveCSS("transition-property", "none");
-  const leaving = await leave(panel);
+  // The leave is instant: Vue removes a leaving element with no transition two frames after the leave starts. The
+  // page measures from the Escape that closes the panel to the panel's removal, observed as a DOM mutation, so the
+  // bound holds from the close however long the frames take. The bound is the regular fade itself, read from its
+  // token at run time: a panel held for that fade is removed at its transitionend, never before the fade's duration,
+  // so a regular fade left running under reduced motion always fails. A shorter leave than the regular fade is not a
+  // regular fade and is not what this test detects (#265).
+  const leaving = await panel.evaluate(el => new Promise(resolve => {
+    const token = getComputedStyle(document.documentElement).getPropertyValue("--v5-motion-motion-regular").trim();
+    const fade = token.endsWith("ms") ? parseFloat(token) : parseFloat(token) * 1000;
+    const start = performance.now();
+    let state;
+    const done = gone => { observer.disconnect(); clearTimeout(cap); resolve({ ...state, gone, fade, elapsed: performance.now() - start }); };
+    const observer = new MutationObserver(() => { if (!el.isConnected) done(true); });
+    observer.observe(document.body, { childList: true, subtree: true });
+    const cap = setTimeout(() => done(el.isConnected === false), 1000);
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    void Promise.resolve().then(() => {
+      state = { classes: [...el.classList], property: getComputedStyle(el).transitionProperty };
+    });
+  }));
   expect(leaving.classes).toContain("j3-popover-leave-active");
   expect(leaving.property).toBe("none");
-  expect(leaving.connected).toBe(false);
+  expect(leaving.gone).toBe(true);
+  expect(leaving.fade).toBeGreaterThan(0);
+  expect(leaving.elapsed).toBeLessThan(leaving.fade);
 });
 
 test.describe("reduced motion", () => {
