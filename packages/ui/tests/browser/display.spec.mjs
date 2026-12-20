@@ -36,6 +36,7 @@ test("J3Kbd at rest is one minimal black key: 20 px tall, 3 px corners, line fra
   await expect(key).toHaveCSS("color", await colour(root, "--color-v5-text"));
   await expect(key).toHaveCSS("border-top-left-radius", "3px");
   await expect(key).toHaveCSS("font-size", "11px");
+  await expect(key).toHaveCSS("line-height", "16px");
   await expect(key).toHaveCSS("font-weight", "400");
   await expect(key).toHaveCSS("text-shadow", "none");
   await expect(key).toHaveCSS("box-shadow", "none");
@@ -74,6 +75,8 @@ test("J3Kbd pressed lights the legend red with a glow and a 2 px glare, and sink
   await expect(lit).toHaveCSS("border-bottom-width", "2px");
   await expect(lit).toHaveCSS("border-bottom-color", await colour(root, "--color-v5-key-lit-edge"));
   await expect(lit).toHaveCSS("border-top-color", await colour(root, "--color-v5-accent", 60));
+  await expect(lit).toHaveCSS("font-size", "12px");
+  await expect(lit).toHaveCSS("line-height", "18px");
   const litPressed = root.locator("#kbd-lit-pressed");
   await expect(litPressed).toHaveCSS("color", await colour(root, "--color-v5-keyword"));
   await expect(litPressed).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 1)");

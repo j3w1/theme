@@ -458,13 +458,15 @@
     text-shadow: 0 0 4px color-mix(in srgb, var(--color-v5-accent) 70.2%, transparent), 0 0 1px var(--color-v5-danger);
     box-shadow: 0 0 2px 1px color-mix(in srgb, var(--color-v5-active) 25.1%, transparent);
   }
-  /* The opt-in showcase key. */
+  /* The opt-in showcase key (v1.38 lit key, html:798: 0.923077rem * 0.8125 and 1.384615rem * 0.8125, D-061). */
   .j3-kbd--lit {
     border-color: color-mix(in srgb, var(--color-v5-accent) 60%, transparent);
     border-bottom: 2px solid var(--_j3-key-lit-edge);
     background: var(--color-v5-cap);
     color: var(--color-v5-ember);
+    font-size: 0.7500000625rem;
     font-weight: inherit;
+    line-height: 1.1249996875rem;
     text-shadow: 0 0 5px color-mix(in srgb, var(--color-v5-accent) 40%, transparent);
     box-shadow: inset 0 0 5px color-mix(in srgb, var(--color-v5-accent) 16.9%, transparent),
       0 2px 4px color-mix(in srgb, var(--color-v5-accent) 26.7%, transparent);
@@ -828,7 +830,7 @@
     width: fit-content;
     min-width: 0;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-ui) / 1.1249996875rem var(--v5-type-mono);
   }
   .j3-checkbox > .j3-checkbox-control {
     display: inline-flex;
@@ -845,8 +847,8 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: 0.7500000625rem;
+    line-height: 1.1249996875rem;
     text-align: start;
     cursor: pointer;
     outline: 0;
@@ -926,7 +928,7 @@
     border-radius: 0;
     background: transparent;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-ui) / 1.1249996875rem var(--v5-type-mono);
     white-space: nowrap;
     cursor: pointer;
     outline: 0;
@@ -948,8 +950,8 @@
     border: var(--v5-size-hair) solid var(--color-v5-control);
     border-radius: 999px;
     background: var(--color-v5-canvas);
-    /* v1.38's track and thumb compute 12 px text (html:724); they draw none. */
-    font-size: 0.75rem;
+    /* v1.38's track and thumb compute 12 px text (html:724, 0.923077rem * 0.8125, D-061); they draw none. */
+    font-size: 0.7500000625rem;
     transition: background-color var(--v5-motion-regular) var(--v5-motion-motion-ease), border-color var(--v5-motion-regular) var(--v5-motion-motion-ease);
   }
   .j3-switch .j3-switch-thumb {

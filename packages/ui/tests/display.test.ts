@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
@@ -19,6 +22,12 @@ it("renders J3Kbd as one kbd element, quiet by default, chrome for selection, wi
   await wrapper.setProps({ variant: "lit", pressed: true, selectable: true });
   expect(wrapper.classes()).toEqual(["j3-kbd", "j3-kbd--lit", "j3-kbd--pressed"]);
   expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+});
+
+it("pins J3Kbd quiet and lit text sizes and line heights to v1.38 rem * 0.8125 (D-061)", () => {
+  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+  expect(css.match(/\n  \.j3-kbd \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("0.9999998125");
+  expect(css.match(/\n  \.j3-kbd--lit \{[^}]*font-size: ([\d.]+)rem;[^}]*line-height: ([\d.]+)rem;/)?.slice(1)).toEqual(["0.7500000625", "1.1249996875"]);
 });
 
 it("matches every query word across accents and case, in any order, exactly before fuzzily", () => {
