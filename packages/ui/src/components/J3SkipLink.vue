@@ -47,10 +47,10 @@ export default /* @__PURE__ */ defineComponent({
   emits: { click: (event: MouseEvent) => event instanceof Event },
   setup(props, { emit }) {
     const selectable = useSelectable("chrome", () => props.selectable);
-    const cleanups = new Set<() => void>();
+    const timers = new Set<ReturnType<typeof setTimeout>>();
     onBeforeUnmount(() => {
-      for (const cleanup of cleanups) cleanup();
-      cleanups.clear();
+      for (const timer of timers) clearTimeout(timer);
+      timers.clear();
     });
 
     function onClick(event: MouseEvent): void {
@@ -59,36 +59,16 @@ export default /* @__PURE__ */ defineComponent({
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.currentTarget as HTMLAnchorElement;
       const href = link.getAttribute("href") ?? "";
-      // Observe the event after bubbling propagation completes (so an ancestor's @click.prevent cancels focus too),
-      // with a macrotask fallback for stopPropagation() or non-bubbling clicks so a native microtask checkpoint
-      // between listeners cannot move focus before an ancestor runs.
-      const host: EventTarget | null = link.isConnected
-        ? (event.composed ? link.ownerDocument?.defaultView : null) ?? link.getRootNode()
-        : link.getRootNode();
-      const listenerTarget = event.bubbles && host && host !== link ? host : null;
-      let settled = false;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const cleanup = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        listenerTarget?.removeEventListener("click", onBubble);
-        cleanups.delete(cleanup);
-      };
-      const apply = () => {
-        if (settled) return;
-        cleanup();
+      // Decide in a task scheduled after click dispatch finishes so any ancestor or delegated Window listener
+      // that cancels the event (in any listener order, across microtask checkpoints) prevents focus from moving.
+      const timer = setTimeout(() => {
+        timers.delete(timer);
         if (event.defaultPrevented) return;
         const target = destination(link, href);
         // The browser still follows the link: the address gets the fragment and the page scrolls to the target.
         if (target) focusTarget(target);
-      };
-      const onBubble = (seen: Event) => {
-        if (seen === event) apply();
-      };
-      timer = setTimeout(apply, 0);
-      cleanups.add(cleanup);
-      listenerTarget?.addEventListener("click", onBubble);
+      }, 0);
+      timers.add(timer);
     }
 
     return () => {

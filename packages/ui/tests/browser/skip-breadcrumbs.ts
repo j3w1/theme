@@ -26,6 +26,9 @@ picked.id = "picked";
 const cancelledCount = document.body.appendChild(document.createElement("output"));
 cancelledCount.id = "cancelled-count";
 cancelledCount.value = "0";
+const delegatedCount = document.body.appendChild(document.createElement("output"));
+delegatedCount.id = "delegated-cancelled-count";
+delegatedCount.value = "0";
 createApp(() => h(J3Provider, null, () => [
   h("div", { id: "shell", style: "position: relative; width: 400px; padding: 32px 8px 8px" }, [
     h(J3SkipLink, { id: "skip", href: "#skip-target", label: "Skip to content" }),
@@ -51,5 +54,18 @@ createApp(() => h(J3Provider, null, () => [
     },
   }, [
     h(J3SkipLink, { id: "skip-cancelled", href: "#skip-target", label: "Skip cancelled link" }),
+  ]),
+  h("div", {
+    id: "delegated-cancelled-shell",
+    style: "position: relative; width: 400px; padding: 32px 8px 8px",
+    onClick: (seen: MouseEvent) => {
+      window.addEventListener("click", (event: MouseEvent) => {
+        if (event !== seen) return;
+        event.preventDefault();
+        delegatedCount.value = String(Number(delegatedCount.value || "0") + 1);
+      }, { once: true });
+    },
+  }, [
+    h(J3SkipLink, { id: "skip-delegated-cancelled", href: "#skip-target", label: "Skip delegated cancelled link" }),
   ]),
 ])).use(UI).mount(target);

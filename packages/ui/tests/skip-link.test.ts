@@ -16,6 +16,9 @@ function page(target: string, props: Record<string, unknown> = {}) {
   return mount(J3SkipLink, { props, attachTo: "#app" });
 }
 
+/** Flush the macrotask queue so J3SkipLink's post-dispatch focus decision settles. */
+const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 describe("J3SkipLink", () => {
   it("renders one link to #main named Skip to content by default, as chrome that is not selectable", () => {
     const wrapper = mount(J3SkipLink);
@@ -58,6 +61,7 @@ describe("J3SkipLink", () => {
     const wrapper = page('<main id="main"><h1>Workboard</h1></main><button id="after">After</button>');
     const main = document.getElementById("main")!;
     await wrapper.get("a").trigger("click");
+    await nextTask();
     expect(document.activeElement).toBe(main);
     expect(main.getAttribute("tabindex")).toBe("-1");
     document.getElementById("after")!.focus();
@@ -69,12 +73,14 @@ describe("J3SkipLink", () => {
     const wrapper = page('<section id="results" tabindex="0">Results</section>', { href: "#results" });
     const results = document.getElementById("results")!;
     await wrapper.get("a").trigger("click");
+    await nextTask();
     expect(document.activeElement).toBe(results);
     expect(results.getAttribute("tabindex")).toBe("0");
     results.blur();
     expect(results.getAttribute("tabindex")).toBe("0");
     const field = page('<input id="search" />', { href: "#search" });
     await field.get("a").trigger("click");
+    await nextTask();
     expect(document.activeElement).toBe(document.getElementById("search"));
     expect(document.getElementById("search")!.hasAttribute("tabindex")).toBe(false);
   });
@@ -82,6 +88,7 @@ describe("J3SkipLink", () => {
   it("finds a target whose id needs escaping in the fragment", async () => {
     const wrapper = page('<main id="main content">Main</main>', { href: "#main%20content" });
     await wrapper.get("a").trigger("click");
+    await nextTask();
     expect(document.activeElement).toBe(document.getElementById("main content"));
   });
 
@@ -96,6 +103,7 @@ describe("J3SkipLink", () => {
     });
     btn.focus();
     await wrapper.get("a").trigger("click");
+    await nextTask();
     expect(handler).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(btn);
     expect(main.hasAttribute("tabindex")).toBe(false);
@@ -106,6 +114,7 @@ describe("J3SkipLink", () => {
     const wrapped = mount({ render: () => h(J3SkipLink, { onClick: withModifiers(parentPrevent, ["prevent"]) }) }, { attachTo: "#app" });
     btn.focus();
     await wrapped.get("a").trigger("click");
+    await nextTask();
     expect(parentPrevent).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(btn);
     expect(main.hasAttribute("tabindex")).toBe(false);
@@ -115,6 +124,7 @@ describe("J3SkipLink", () => {
     const unprevented = mount(J3SkipLink, { attrs: { onClick: allowed }, attachTo: "#app" });
     btn.focus();
     await unprevented.get("a").trigger("click");
+    await nextTask();
     expect(allowed).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(main);
     unprevented.unmount();
@@ -134,6 +144,7 @@ describe("J3SkipLink", () => {
     anchor.focus();
     expect(document.activeElement).toBe(anchor);
     await wrapper.get("a").trigger("click");
+    await nextTask();
     expect(ancestorPrevent).toHaveBeenCalledTimes(1);
     expect(events[0]!.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(anchor);
@@ -151,6 +162,7 @@ describe("J3SkipLink", () => {
     const stoppedAnchor = stoppedPrevented.get("a").element as HTMLAnchorElement;
     stoppedAnchor.focus();
     await stoppedPrevented.get("a").trigger("click");
+    await nextTask();
     expect(ancestorStopPrevent).toHaveBeenCalledTimes(1);
     expect(stopPreventEvents[0]!.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(stoppedAnchor);
@@ -168,11 +180,90 @@ describe("J3SkipLink", () => {
     const stopOnlyAnchor = stoppedOnly.get("a").element as HTMLAnchorElement;
     stopOnlyAnchor.focus();
     await stoppedOnly.get("a").trigger("click");
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await nextTask();
     expect(ancestorStopOnly).toHaveBeenCalledTimes(1);
     expect(stopOnlyEvents[0]!.defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(main);
     stoppedOnly.unmount();
+  });
+
+  it("settles focus only after click dispatch completes, honouring a bubbling-installed Window delegate as well as ancestor @click.prevent", async () => {
+    document.body.innerHTML = '<div id="app"></div><main id="main">Main</main>';
+    const main = document.getElementById("main")!;
+
+    // Case 1: a Vue ancestor installs a one-shot Window click delegate during bubbling that cancels the event.
+    // Because J3SkipLink does not decide focus during dispatch (no Window listener), the later delegate cancels it.
+    let delegateSeen = 0;
+    let focusDuringDelegate: Element | null = null;
+    let tabindexDuringDelegate: string | null = null;
+    const delegatedEvents: MouseEvent[] = [];
+    const delegated = mount({
+      components: { J3SkipLink },
+      template: '<section @click="onSection"><J3SkipLink href="#main" /></section>',
+      methods: {
+        onSection(seen: MouseEvent) {
+          delegatedEvents.push(seen);
+          window.addEventListener("click", (event: Event) => {
+            if (event !== seen) return;
+            delegateSeen += 1;
+            focusDuringDelegate = document.activeElement;
+            tabindexDuringDelegate = main.getAttribute("tabindex");
+            event.preventDefault();
+          }, { once: true });
+        },
+      },
+    }, { attachTo: "#app" });
+    const delegatedAnchor = delegated.get("a").element as HTMLAnchorElement;
+    delegatedAnchor.focus();
+    const delegatedClick = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
+    delegatedAnchor.dispatchEvent(delegatedClick);
+    await nextTask();
+    expect(delegateSeen).toBe(1);
+    expect(delegatedEvents).toEqual([delegatedClick]);
+    expect(delegatedClick.defaultPrevented).toBe(true);
+    expect(focusDuringDelegate).toBe(delegatedAnchor);
+    expect(tabindexDuringDelegate).toBeNull();
+    expect(document.activeElement).toBe(delegatedAnchor);
+    expect(main.hasAttribute("tabindex")).toBe(false);
+    delegated.unmount();
+
+    // Case 2: a normal ancestor @click.prevent cancels the click and leaves focus on the anchor.
+    const preventEvents: MouseEvent[] = [];
+    const prevented = mount({
+      components: { J3SkipLink },
+      template: '<section @click.prevent="onSection"><J3SkipLink href="#main" /></section>',
+      methods: { onSection(event: MouseEvent) { preventEvents.push(event); } },
+    }, { attachTo: "#app" });
+    const preventedAnchor = prevented.get("a").element as HTMLAnchorElement;
+    preventedAnchor.focus();
+    const preventedClick = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
+    preventedAnchor.dispatchEvent(preventedClick);
+    await nextTask();
+    expect(preventEvents).toEqual([preventedClick]);
+    expect(preventedClick.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(preventedAnchor);
+    expect(main.hasAttribute("tabindex")).toBe(false);
+    prevented.unmount();
+
+    // Case 3: uncancelled control still focuses #main and applies temporary tabindex -1 once dispatch completes.
+    const allowedEvents: MouseEvent[] = [];
+    const allowed = mount({
+      components: { J3SkipLink },
+      template: '<section @click="onSection"><J3SkipLink href="#main" /></section>',
+      methods: { onSection(event: MouseEvent) { allowedEvents.push(event); } },
+    }, { attachTo: "#app" });
+    const allowedAnchor = allowed.get("a").element as HTMLAnchorElement;
+    allowedAnchor.focus();
+    const allowedClick = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
+    allowedAnchor.dispatchEvent(allowedClick);
+    // Before the post-dispatch task runs, focus has not moved yet.
+    expect(document.activeElement).toBe(allowedAnchor);
+    await nextTask();
+    expect(allowedEvents).toEqual([allowedClick]);
+    expect(allowedClick.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(main);
+    expect(main.getAttribute("tabindex")).toBe("-1");
+    allowed.unmount();
   });
 
   it("defers focus past native microtask checkpoints between listeners so an ancestor @click.prevent still cancels it", async () => {
@@ -384,6 +475,7 @@ describe("J3SkipLink", () => {
       document.body.appendChild(before);
       before.focus();
       wrapper.get("a").element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...init }));
+      await nextTask();
       expect(document.activeElement).toBe(before);
       expect(document.getElementById("main")!.hasAttribute("tabindex")).toBe(false);
       wrapper.unmount();
@@ -419,6 +511,7 @@ describe("J3SkipLink", () => {
     expect([...warn.mock.calls, ...error.mock.calls].map(String).filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
     // Hydrated, the link moves focus.
     (anchor as HTMLAnchorElement).click();
+    await nextTask();
     expect(document.activeElement).toBe(document.getElementById("main"));
   });
 });

@@ -159,6 +159,27 @@ test("J3SkipLink leaves focus alone on a real click cancelled by an ancestor @cl
   expect(await page.evaluate(() => location.hash)).toBe("");
 });
 
+test("J3SkipLink leaves focus alone on a real click cancelled by a bubbling-installed Window delegate", verification({
+  component: "j3skiplink", category: "keyboard",
+  states: ["focused"], variants: ["default"],
+  note: "Real trusted pointer click in Chromium on a focused J3SkipLink whose ancestor installs a one-shot Window click delegate during bubbling that calls event.preventDefault(): because focus settles only in a task after click dispatch completes, the later Window delegate still prevents focus transfer to #skip-target, leaves tabindex unset, and keeps location.hash empty. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const delegatedLink = root.locator("#skip-delegated-cancelled");
+  const target = root.locator("#skip-target");
+  await delegatedLink.focus();
+  await expect(delegatedLink).toBeFocused();
+  await expect(delegatedLink).toHaveCSS("clip-path", "none");
+  await expect(delegatedLink).toHaveCSS("pointer-events", "auto");
+  await delegatedLink.click();
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 20)));
+  await expect(page.locator("#delegated-cancelled-count")).toHaveText("1");
+  await expect(delegatedLink).toBeFocused();
+  await expect(target).not.toBeFocused();
+  await expect(target).not.toHaveAttribute("tabindex");
+  expect(await page.evaluate(() => location.hash)).toBe("");
+});
+
 test("J3Breadcrumbs Default trail: a labelled nav of an ordered list, muted 11 px mono, links in v5 link, the current page bold", verification({
   component: "j3breadcrumbs", category: "appearance",
   states: ["default-trail"], variants: ["default"],
