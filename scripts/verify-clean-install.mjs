@@ -27,6 +27,8 @@ import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CORE_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/core-size-last.json");
+// Last recorded whole-entry dist/index.js gzip size on v5 (5f8ea23e), used as fallback on clean CI checkouts.
+export const BASELINE_CORE_GZIP_BYTES = 33119;
 // styles.css, gzip level 9. A placeholder until Job E sets the final budget from the whole package (lead, #181).
 const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
 // What a single named import of each component in the focus table costs a consumer: the component re-exported alone from
@@ -93,8 +95,13 @@ export function formatCoreSizeReport(bytes, previousBytes = null) {
   return `Core dist/index.js size (report-only, A46): ${bytes} B gzip (delta n/a, first run)`;
 }
 
-export function reportCoreGzipSize(bytes, statePath = CORE_SIZE_REPORT_FILE, log = console.log) {
-  let previous = null;
+export function reportCoreGzipSize(
+  bytes,
+  statePath = CORE_SIZE_REPORT_FILE,
+  log = console.log,
+  fallbackPrevious = BASELINE_CORE_GZIP_BYTES,
+) {
+  let previous = fallbackPrevious;
   if (statePath && existsSync(statePath)) {
     try {
       const parsed = JSON.parse(readFileSync(statePath, "utf8"));
@@ -102,14 +109,18 @@ export function reportCoreGzipSize(bytes, statePath = CORE_SIZE_REPORT_FILE, log
         previous = parsed.gzipBytes;
       }
     } catch {
-      previous = null;
+      // Fall back to committed baseline if state file is unreadable or corrupt.
     }
   }
   const line = formatCoreSizeReport(bytes, previous);
   log(line);
   if (statePath) {
-    mkdirSync(path.dirname(statePath), { recursive: true });
-    writeFileSync(statePath, JSON.stringify({ gzipBytes: bytes }, null, 2) + "\n");
+    try {
+      mkdirSync(path.dirname(statePath), { recursive: true });
+      writeFileSync(statePath, JSON.stringify({ gzipBytes: bytes }, null, 2) + "\n");
+    } catch {
+      // Reporting-state persistence is best-effort and must never abort the proof.
+    }
   }
   return line;
 }
@@ -161,7 +172,7 @@ function assertDensityContract(tokensCss) {
 }
 
 const skill = "skills/j3w1-ui/SKILL.md";
-function verifyTarballContract(tarball) {
+export function verifyTarballContract(tarball) {
   assert.deepEqual(readTarEntry(tarball, `package/${skill}`), readFileSync(path.join(repoRoot, skill)), skill);
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
