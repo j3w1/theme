@@ -6350,6 +6350,456 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3LogViewer
-- J3JsonViewer
-- J3Diagnostics
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3LogViewer
+
+Theme 5.0.0-alpha.0 · Developer tools > Runtime
+
+[Documentation](https://j3w1.github.io/theme/components/j3logviewer/)
+
+Inspect a stream of timestamped events without mounting every line.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3LogViewer, J3Segmented, type J3ChoiceValue, type J3LogViewerItem } from "@j3w1/ui";
+
+const choice = ref<J3ChoiceValue>("All");
+const follow = ref(true);
+const logs: J3LogViewerItem[] = Array.from({ length: 18 }, (_, index) => ({
+  id: index + 1,
+  level: index % 5 === 0 ? "warning" : index % 7 === 0 ? "error" : "ok",
+  text: `19:01:${String(12 + index).padStart(2, "0")}  Batch ${index + 1}`,
+}));
+
+const visible = computed(() =>
+  logs.filter(
+    (entry) =>
+      typeof entry === "string" ||
+      choice.value === "All" ||
+      entry.level === "error" ||
+      (choice.value === "Warn+" && entry.level === "warning"),
+  ),
+);
+</script>
+
+<template>
+  <J3Segmented v-model="choice" :items="['All', 'Warn+', 'Error']" label="Severity" />
+  <J3LogViewer v-model:follow="follow" :height="180" :items="visible" />
+</template>
+```
+
+## Usage
+
+Filter the message text or follow the latest entries. Turning follow off keeps the current reading position.
+
+### Do and don't
+
+- Do: Pause follow-tail automatically when the user scrolls upward and offer one-click jump to bottom.
+- Don't: Don’t auto-snap scroll back to the bottom while someone is copying an error line.
+
+### On phones
+
+Filter with the search keyboard. Only the visible log window mounts.
+
+## States
+
+- Following tail
+- Paused (scrolled up)
+
+## Keyboard
+
+Tab moves from the filter J3SearchField (and its clear × while a query is present) to the Follow tail J3Switch, then to the virtualized J3VirtualList viewport when rows overflow height (default 240 px). Inside the viewport, arrow keys, Page Up, Page Down, Home, End and Space scroll natively.
+
+## Accessibility
+
+Combines a J3SearchField filter bar and a Follow tail J3Switch above a virtualized J3VirtualList window named "Log" on v5 canvas in a 1 px v5 line frame. Each 26 px tabular-nums line renders its 1-based index in v5 muted, its 5 ch bold severity badge (WARN, ERR, OK, INFO) in approved v5 semantic roles, and message text with J3Match highlighting (or custom #line slot content). Turning Follow tail off or scrolling upward pauses tailing and preserves the current reading position without snapping back. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The filter search input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The Follow tail switch: 1 px solid v5 focus red, 2 px outside its edge.
+- The log window viewport, when the list scrolls (tabindex 0): J3ScrollArea's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3LogViewerItem[]` | No | — |
+| `height` | `number` | No | `240` |
+| `follow` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { item: J3LogViewerItem; index: number }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:follow` | `follow: boolean` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-sky`
+- `--color-v5-terminal-text`
+- `--color-v5-text`
+- `--font-weight-bold`
+- `--v5-size-gap`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3JsonViewer
+
+Theme 5.0.0-alpha.0 · Developer tools > Runtime
+
+[Documentation](https://j3w1.github.io/theme/components/j3jsonviewer/)
+
+Inspect a nested record and copy an exact property path or value.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3JsonViewer, type J3JsonSelectPayload } from "@j3w1/ui";
+
+const order = {
+  id: "R14",
+  items: 18,
+  shipment: { origin: "Yiwu", verified: true },
+};
+const selected = ref<J3JsonSelectPayload | null>(null);
+</script>
+
+<template>
+  <J3JsonViewer
+    label="order"
+    :value="order"
+    :expand-depth="2"
+    selectable
+    @select="(payload) => { selected = payload; }"
+  />
+</template>
+```
+
+## Usage
+
+Use disclosure controls to expand each branch. Selecting a property emits its path and raw value.
+
+### Do and don't
+
+- Do: Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately.
+- Don't: Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block.
+
+### On phones
+
+Tap a disclosure control to open a branch. The copy action stays visible.
+
+## States
+
+- Expanded branch
+- Collapsed object
+
+## Keyboard
+
+Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus the visible Copy $ or Copy path button when copyable is true). ArrowDown and ArrowUp move between visible tree rows; Home and End jump to the first and last rows; ArrowRight expands a collapsed branch or moves to its first child; ArrowLeft collapses an expanded branch or moves to its parent; Enter and Space select the row and toggle branches.
+
+## Accessibility
+
+Exposes role tree named by label (default "JSON") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as "[Circular]". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The active tree row (roving tabindex 0): 1 px solid v5 focus red, 1 px inside its edge.
+- The Copy button (when copyable): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `value` | `unknown` | No | — |
+| `label` | `string` | No | — |
+| `expandDepth` | `number` | No | `2` |
+| `copyable` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `payload: J3JsonSelectPayload` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-sky`
+- `--color-v5-syntax-bracket`
+- `--color-v5-syntax-number`
+- `--color-v5-syntax-operator`
+- `--color-v5-syntax-property`
+- `--color-v5-syntax-string`
+- `--color-v5-text`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-20`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Diagnostics
+
+Theme 5.0.0-alpha.0 · Developer tools > Runtime
+
+[Documentation](https://j3w1.github.io/theme/components/j3diagnostics/)
+
+Collect actionable issues and jump to a location when selected.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Diagnostics, type J3DiagnosticItem } from "@j3w1/ui";
+
+const items: J3DiagnosticItem[] = [
+  { state: "warning", message: "Check worker limit", file: "queue.js", line: 8 },
+  { state: "error", message: "Missing label", file: "orders.js", line: 12 },
+];
+const last = ref("");
+</script>
+
+<template>
+  <J3Diagnostics
+    :items="items"
+    selectable
+    @select="(item) => { last = `${item.file} · ${item.line}`; }"
+  />
+</template>
+```
+
+## Usage
+
+Include a filename and line number. The list announces an empty result when checks have no findings.
+
+### Do and don't
+
+- Do: Show file, line and column in tabular numerals and jump straight to the source line on Enter.
+- Don't: Don’t colour-code diagnostics without glyphs or wrap rows into multi-line paragraphs.
+
+### On phones
+
+The message wraps beside its location. Tap the row to select the issue.
+
+## States
+
+- Error row
+- Warning row
+- Clean (0 problems)
+
+## Keyboard
+
+Each diagnostic row is a native button inside a role listitem wrapper in document order. Tab moves between rows and Enter or Space emits select with the row's diagnostic item. A clean list (0 problems) adds no tab stop.
+
+## Accessibility
+
+Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each listitem wraps a native button (preserving button role and severity in its accessible name) using a 16 px / 1fr / bounded location grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a wrapping tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and "0 problems". Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Each diagnostic row button: 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DiagnosticItem[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3DiagnosticItem; index: number }` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3DiagnosticItem` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-gold`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-sky`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--v5-motion-motion-ease`
+- `--v5-motion-quick`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ExampleFrame
+
+Theme 5.0.0-alpha.0 · Docs kit > Page content
+
+[Documentation](https://j3w1.github.io/theme/components/j3exampleframe/)
+
+Pair a live result with its source and a playground link.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Status } from "@j3w1/ui";
+import { J3ExampleFrame } from "@j3w1/ui/docs";
+
+const code = '<J3Status state="ok" label="Delivered" />';
+</script>
+
+<template>
+  <J3ExampleFrame :code="code" playground="playground-j3status">
+    <J3Status state="ok" label="Delivered" />
+  </J3ExampleFrame>
+</template>
+```
+
+## Usage
+
+Start with the working component. Keep its code close to the result.
+
+### On phones
+
+Toggle the code below the live preview. Long lines scroll in the code frame.
+
+## States
+
+- Source open
+
+## Keyboard
+
+Tab reaches the Show code / Hide code toggle button and, when playground is set, the Open in Playground anchor in source order. Enter and Space toggle the collapsible source panel and update aria-expanded; while expanded, Tab continues into the source panel's J3Code controls. The toggle draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and the Playground link draws a 1 px solid v5 focus ring 2 px outside its edge, on keyboard focus only.
+
+## Accessibility
+
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components (shared styles.css remains a single stylesheet). Pairs a live example in the default slot (falling back to a "Live example" span; a block div stage child takes 12 px padding) on the v5 canvas inside a 1 px v5 line frame with an action bar (32 px minimum height that grows cleanly when wrapped at large text sizes, 0 12 px padding, 8 px gap, top 1 px v5 line border) and a collapsible source panel (8 px padding, 8 px grid gap, top 1 px v5 line border, hidden via display: none when collapsed so server and client DOM match). The tertiary J3Button with code icon toggles Show code / Hide code, exposes aria-expanded and aria-controls linked to the panel id, and emits toggle with the next boolean state while syncing reactively with the expanded prop (closing any open fullscreen J3Code modal and restoring focus to the toggle button when collapse hides the focused control). When playground is set, an anchor links to a local # hash/slug, root-relative (/…), dot-relative (./…, ../…), or http(s):// destination (rejecting unsafe non-HTTP(S) schemes) with 11 / 24 px caption typography (D-061 rem products) in v5 rose (v5 heading on hover, focus-visible and active) and an arrow J3Icon that shifts 2 px right on hover over v5.motion-fast (still under prefers-reduced-motion or provider motion reduce). The source slot overrides the default J3Code (lang="vue") block. Content selection follows the provider, defaults to on, and forwards the frame's resolved preference to the default J3Code source; action bar chrome stays non-selectable.
+
+## Focus ring
+
+- The Show code / Hide code toggle button: J3Button's ring.
+- The Open in Playground link (when playground is set): 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `playground` | `string` | No | — |
+| `code` | `string` | No | — |
+| `lang` | `string` | No | `"vue"` |
+| `tabs` | `readonly J3CodeTab[]` | No | — |
+| `label` | `string` | No | — |
+| `lineNumbers` | `boolean` | No | `false` |
+| `highlights` | `readonly number[]` | No | — |
+| `copyable` | `boolean` | No | `true` |
+| `wrap` | `boolean` | No | `false` |
+| `expanded` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `source` | — |
+
+| Event | Payload |
+| --- | --- |
+| `toggle` | `shown: boolean` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-hair`
+- `--v5-size-link-icon-gap`
+- `--v5-size-panel-padding`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-leading-reading`
+- `--v5-type-mono`
+
+## Related
+
+- J3PageActions
+- J3ApiTable
+- J3DosAndDonts
