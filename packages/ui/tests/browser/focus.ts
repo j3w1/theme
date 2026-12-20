@@ -6,6 +6,7 @@ import UI, {
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
+import { J3Wizard } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
@@ -43,6 +44,7 @@ createApp(() => [
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
   box("J3Checkbox", h(J3Checkbox, { label: "Wrap long lines" })),
   box("J3Switch", h(J3Switch, { label: "Auto-save", modelValue: true })),
+  box("J3Wizard", h(J3Wizard, { steps: ["Prepare", "Verify", "Send"], modelValue: 1 })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),

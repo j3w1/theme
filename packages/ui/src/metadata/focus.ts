@@ -63,6 +63,10 @@ export const focusRings = {
   J3Switch: [
     { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
   ],
+  J3Wizard: [
+    { part: "Back", selector: ".j3-wizard-actions > button:first-child", ring: { offset: 2 } },
+    { part: "Next or Finish", selector: ".j3-wizard-actions > button:last-child", ring: { offset: 1 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
