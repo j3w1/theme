@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3splitter/)
 
+Let the reader resize a list beside its detail view.
+
 ## Example
 
 ```vue
@@ -22,6 +24,24 @@ const split = ref(45);
   </J3Splitter>
 </template>
 ```
+
+## Usage
+
+Use Left and Right on the separator. The model is a percentage. Enable stack when a phone needs a single column.
+
+### Do and don't
+
+- Do: Clamp min/max bounds so neither pane collapses unreadable controls.
+- Don't: Don’t build mouse-only drag dividers that cannot be resized by keyboard.
+
+### On phones
+
+Drag the divider horizontally. A vertical swipe still scrolls the page.
+
+## States
+
+- Rest handle (6 px)
+- Focused / active
 
 ## Keyboard
 
@@ -69,3 +89,9 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
 - `--v5-type-font-panel`
+
+## Related
+
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)

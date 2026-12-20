@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3money/)
 
+Show a balance or movement in four sizes with tabular digits and smaller decimals.
+
 ## Example
 
 ```vue
@@ -30,6 +32,26 @@ import { J3Cluster, J3Money, J3Stack } from "@j3w1/ui";
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Incoming funds use green and a plus sign. Outgoing funds use red and a minus sign. Zero, balances and masked amounts stay neutral.
+
+### Do and don't
+
+- Do: Put the sign before the symbol. Use an arrow and unsigned figures for a change over time.
+- Don't: Never add an arrow to a signed amount or use colour alone.
+
+### On phones
+
+The currency code stays with the amount. Long integers wrap within the available width.
+
+## States
+
+- Inflow (mint + sign)
+- Outflow (danger + sign)
+- Zero / neutral
+- Disabled (38%)
 
 ## Keyboard
 
@@ -84,3 +106,9 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
 - `--v5-type-font-lead`
+
+## Related
+
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- J3BalanceHero
+- J3AmountField
