@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Terminal brief
 
-Theme 4.0.0 · Developer tools > Runtime
+Theme 5.0.0-alpha.0 · Developer tools > Runtime
 
 Import `J3Terminal` from `@j3w1/ui`.
 

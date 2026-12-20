@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3VirtualList
 
-Theme 4.0.0 · Data display > Lists
+Theme 5.0.0-alpha.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3virtuallist/)
 

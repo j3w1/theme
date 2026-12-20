@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Terminal
 
-Theme 4.0.0 · Developer tools > Runtime
+Theme 5.0.0-alpha.0 · Developer tools > Runtime
 
 [Documentation](https://j3w1.github.io/theme/components/j3terminal/)
 
