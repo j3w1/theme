@@ -290,9 +290,26 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   await page.keyboard.press("Escape");
   await expect(paletteClose).toBeHidden();
 
+  // Open J3ColorField picker: Enter on the open-picker button focuses the SV plane with its -1 px focus ring,
+  // and clicking it with the mouse shows no ring.
+  const cfTrigger = partOf(root, "J3ColorField", "button.j3-color-field-open");
+  await tabTo(page, cfTrigger, maxSteps);
+  await page.keyboard.press("Enter");
+  const cfSv = partOf(root, "J3ColorField", ".j3-color-field-sv");
+  await expect(cfSv).toBeVisible();
+  await expect(cfSv).toBeFocused();
+  await expectRing(cfSv, { offset: -1 }, references, "J3ColorField: .j3-color-field-sv on keyboard open");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(cfSv).toBeFocused();
+  await expectRing(cfSv, { offset: -1 }, references, "J3ColorField: .j3-color-field-sv on Tab");
+  await page.keyboard.press("Escape");
+  await expect(cfSv).toBeHidden();
+
   expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
     "J3Popover .j3-popover-panel",
     "J3Popover .j3-popover-panel .j3-scroll-area-viewport",
+    "J3ColorField .j3-color-field-sv",
     "J3CommandPalette button.j3-command-palette-close",
     "J3CommandPalette input.j3-command-palette-input",
     "J3CommandPalette button.j3-command-palette-clear",

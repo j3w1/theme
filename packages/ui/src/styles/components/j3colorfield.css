@@ -3,6 +3,7 @@
    final computed cascade (A15) through v5 roles only. */
 @layer j3.components {
   .j3-color-field {
+    position: relative;
     display: grid;
     align-content: start;
     min-width: 0;
@@ -14,6 +15,17 @@
     font-size: var(--v5-type-font-ui);
     font-weight: 400;
     line-height: var(--v5-type-leading-ui);
+  }
+  .j3-color-field > .j3-color-field-validity {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
   }
   .j3-color-field > .j3-color-field-field {
     display: contents;
@@ -162,10 +174,18 @@
     outline: 2px solid var(--color-v5-heading);
     outline-offset: 2px;
   }
-  .j3-color-field .j3-color-field-swatch:focus-visible,
+  .j3-color-field .j3-color-field-swatch:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 4px var(--color-v5-canvas);
+  }
   .j3-color-field .j3-color-field-swatch[aria-checked="true"]:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -3px;
+    box-shadow:
+      inset 0 0 0 4px var(--color-v5-canvas),
+      0 0 0 2px var(--color-v5-canvas),
+      0 0 0 4px var(--color-v5-heading);
   }
   .j3-color-field .j3-color-field-swatch:disabled {
     opacity: var(--v5-state-disabled-opacity);
@@ -185,7 +205,8 @@
     }
     .j3-color-field .j3-color-field-open:focus-visible,
     .j3-color-field .j3-color-field-sv:focus-visible,
-    .j3-color-field .j3-color-field-swatch:focus-visible {
+    .j3-color-field .j3-color-field-swatch:focus-visible,
+    .j3-color-field .j3-color-field-swatch[aria-checked="true"]:focus-visible {
       outline-color: Highlight;
     }
   }

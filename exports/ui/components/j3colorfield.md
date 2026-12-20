@@ -52,6 +52,7 @@ Composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon without
 
 - The hex input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
 - The open-picker button: 1 px solid v5 focus red, 1 px inside its edge.
+- The saturation and value plane (while open): 1 px solid v5 focus red, 1 px inside its edge.
 - The swatches group's one tab stop: the selected swatch, else the first: 1 px solid v5 focus red, 3 px inside its edge.
 
 ## API

@@ -6,6 +6,13 @@
 // viewports and scale 2 wrap identically.
 // Ruling A94 (A67/A79 class): 21 desktop dpr=1 s=2 captures across the 7 checked-swatch states are
 // permanently pinned with both image SHAs (values and rects equal; w412-dpr1-s2 stays at 0 px).
+// Ruling A97 (A88/#451 + A47.2): on pinned docs-site-v1.38.html, #j3colorfield statically renders only
+// Default, Invalid hex and Disabled (38%) in #states and three default examples. The live open picker
+// popover (SV pad, hint, Hue, Opacity, picker Hex) is reported apart as "not compared yet: tool limit (#451)"
+// and verified against values measured directly in Chromium on the pinned v1.38 page in
+// packages/ui/tests/browser/color-field.spec.mjs (rerun by #451). swatchesOnly and the closed-field #rrggbbaa
+// alpha output are never rendered on pinned v1.38 (#j3colorfield) and are reported apart as
+// "no v1.38 reference" (A47.2), built only from the approved v5 roles and sizes the measured states use.
 const unit = (n) => `#states .state-unit:nth-child(${n}) > .state-render > .j3-color`;
 const kit = '[data-j3-cmp="J3ColorField"]:has(#parity-color-field)';
 

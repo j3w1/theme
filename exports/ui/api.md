@@ -1185,6 +1185,54 @@ Import from `@j3w1/ui`.
 | `close` | — |
 | `retry` | — |
 
+## J3Stat
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `detail` | `string` | No | — |
+| `tone` | `"normal" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — |
+| `status` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — |
+| `currency` | `string` | No | — |
+| `moneyKind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — |
+| `framed` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## J3StatList
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3StatListItem[]` | No | — |
+| `title` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `empty` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3DescriptionList
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DescriptionListItem[] \| Readonly<Record<string, unknown>>` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `value` | `item: J3DescriptionListNormalizedItem` |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.

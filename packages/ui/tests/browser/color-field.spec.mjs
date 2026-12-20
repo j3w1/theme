@@ -176,6 +176,11 @@ test(
       "outline-color": V138.focus,
       "outline-offset": "-3px",
     });
+    // Selected focused swatch keeps a high-contrast dark backing inside the swatch and preserves the outer heading ring
+    const focusedSwatchShadow = await swatches.nth(0).evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(focusedSwatchShadow).toContain("inset");
+    expect(focusedSwatchShadow).toContain(V138.canvas);
+    expect(focusedSwatchShadow).toContain(V138.heading);
 
     // Swatch radiogroup ArrowRight, End, Home
     await page.keyboard.press("ArrowRight");
@@ -197,41 +202,59 @@ test(
     await expect(root.locator("#cf-rest-out")).toHaveText("#82d9a0");
     await expect(root.locator('#cf-rest [role="alert"]')).toHaveCount(0);
 
-    // Open opacity colour picker popover via keyboard
+    // Open opacity colour picker popover via keyboard: focus lands on SV pad, then Tab walks SV -> Hue -> Opacity -> Hex
     const opOpen = root.locator("#cf-opacity button.j3-color-field-open");
     await opOpen.focus();
     await page.keyboard.press("Enter");
     const picker = root.locator("#cf-opacity .j3-color-field-picker");
     await expect(picker).toBeVisible();
-
-    // SV pad keyboard Shift+ArrowLeft emits #rrggbbaa
     const sv = picker.locator(".j3-color-field-sv");
+    const hueSlider = picker.locator('.j3-range [role="slider"]').nth(0);
+    const opSlider = picker.locator('.j3-range [role="slider"]').nth(1);
+    const popoverHex = picker.locator(".j3-color-field-popover-hex .j3-text-field-input");
+    await expect(sv).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(hueSlider).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(opSlider).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(popoverHex).toBeFocused();
+
+    // SV pad keyboard 1% (ArrowLeft) and 10% (Shift+ArrowLeft) emit #rrggbbaa and step saturation exactly
     await sv.focus();
+    const initialSat = Number(await sv.getAttribute("aria-valuenow"));
+    await page.keyboard.press("ArrowLeft");
+    expect(Number(await sv.getAttribute("aria-valuenow"))).toBe(initialSat - 1);
     await page.keyboard.press("Shift+ArrowLeft");
+    expect(Number(await sv.getAttribute("aria-valuenow"))).toBe(initialSat - 11);
     const afterKey = await root.locator("#cf-opacity-out").textContent();
     expect(afterKey).toMatch(/^#[0-9a-f]{8}$/);
 
-    // SV pad pointer drag + Escape restores pre-drag colour without closing popover
+    // SV pad pointer drag (down -> move -> Escape) tracks pointermove and restores pre-drag colour without closing popover
     const svBox = await sv.boundingBox();
     await page.mouse.move(svBox.x + svBox.width * 0.25, svBox.y + svBox.height * 0.75);
     await page.mouse.down();
-    const duringDrag = await root.locator("#cf-opacity-out").textContent();
-    expect(duringDrag).not.toBe(afterKey);
+    const afterDown = await root.locator("#cf-opacity-out").textContent();
+    expect(afterDown).not.toBe(afterKey);
+    await page.mouse.move(svBox.x + svBox.width * 0.85, svBox.y + svBox.height * 0.2);
+    const afterMove = await root.locator("#cf-opacity-out").textContent();
+    expect(afterMove).not.toBe(afterDown);
     await page.keyboard.press("Escape");
     await page.mouse.up();
     await expect(root.locator("#cf-opacity-out")).toHaveText(afterKey);
     await expect(picker).toBeVisible();
 
-    // Drag and commit on mouseup
-    await page.mouse.move(svBox.x + svBox.width * 0.5, svBox.y + svBox.height * 0.5);
+    // Drag (down -> move -> up) commits the moved position
+    await page.mouse.move(svBox.x + svBox.width * 0.3, svBox.y + svBox.height * 0.65);
     await page.mouse.down();
+    const afterDownCommit = await root.locator("#cf-opacity-out").textContent();
+    await page.mouse.move(svBox.x + svBox.width * 0.75, svBox.y + svBox.height * 0.25);
+    const afterMoveCommit = await root.locator("#cf-opacity-out").textContent();
+    expect(afterMoveCommit).not.toBe(afterDownCommit);
     await page.mouse.up();
-    const afterCommit = await root.locator("#cf-opacity-out").textContent();
-    expect(afterCommit).not.toBe(afterKey);
+    await expect(root.locator("#cf-opacity-out")).toHaveText(afterMoveCommit);
 
     // Hue and Opacity sliders inside popover adjust the colour
-    const hueSlider = picker.locator('.j3-range [role="slider"]').nth(0);
-    const opSlider = picker.locator('.j3-range [role="slider"]').nth(1);
     await hueSlider.focus();
     await page.keyboard.press("Shift+ArrowRight");
     await opSlider.focus();
@@ -243,6 +266,31 @@ test(
     await page.keyboard.press("Escape");
     await expect(picker).toBeHidden();
     await expect(opOpen).toBeFocused();
+
+    // Native form submission and constraint validation in normal mode and swatchesOnly mode
+    const formInput = root.locator("#cf-form .j3-text-field-input");
+    await formInput.fill("#123");
+    await root.locator("#cf-form-submit").click();
+    await expect(root.locator("#cf-form-out")).toHaveText("");
+    await formInput.fill("#82d9a0");
+    await root.locator("#cf-form-submit").click();
+    await expect(root.locator("#cf-form-out")).toHaveText("#82d9a0");
+
+    await root.locator("#cf-swatches-form-submit").click();
+    await expect(root.locator("#cf-swatches-form-out")).toHaveText("");
+    await root.locator('#cf-swatches-form [role="radio"]').nth(1).click();
+    await root.locator("#cf-swatches-form-submit").click();
+    await expect(root.locator("#cf-swatches-form-out")).toHaveText("#ffa2a7");
+
+    // Forced-colors mode: focused selected swatch outline resolves to system Highlight (not theme red)
+    await page.emulateMedia({ forcedColors: "active" });
+    await root.locator("#before-cf").focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    const forcedOutline = await swatches.nth(0).evaluate((el) => getComputedStyle(el).outlineColor);
+    expect(forcedOutline).not.toBe(V138.focus);
+    await page.emulateMedia({ forcedColors: "none" });
 
     // J3Field wiring: clicking J3Field label focuses outer hex input; opening popover keeps IDs unique
     await root.locator("#cf-field label.j3-field-label").click();
@@ -293,5 +341,153 @@ test(
     const swatchBox = await root.locator('#cf-rest [role="radio"]').first().boundingBox();
     expect(swatchBox.width).toBe(24);
     expect(swatchBox.height).toBe(24);
+  },
+);
+
+test(
+  "J3ColorField open picker (A97 tool limit #451) matches measured v1.38 computed styles; swatchesOnly uses measured roles only (A47.2)",
+  verification({
+    component: "j3colorfield",
+    category: "appearance",
+    states: ["open", "rest"],
+    variants: ["default", "opacity", "swatches-only"],
+    note: "Analyst A97: (1) Open picker popover (SV pad, thumb, hint, Hue, Opacity, picker Hex) is reported apart as 'not compared yet: tool limit (#451)' and verified against values measured in Chromium (1440x900, getComputedStyle + getBoundingClientRect) on pinned docs-site-v1.38.html (sha256 84219155..., #j3colorfield, lines 748, 1237, 1404-1407, 1555-1557, 4841) after clicking .j3-open-picker; #451 reruns it. (2) swatchesOnly and closed-field #rrggbbaa output have 'no v1.38 reference' (A47.2, spec/components/j3colorfield.md) and reuse only approved v5 roles and sizes measured on #j3colorfield. No manual screen reader claim.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+
+    // Open #cf-opacity (initial #f73f35, matching v1.38 Default state whose opened picker renders SV, hint, Hue, Opacity (%) and Hex).
+    await root.locator("#cf-opacity button.j3-color-field-open").click();
+    const panel = root.locator("#cf-opacity .j3-popover-panel");
+    const picker = panel.locator(".j3-color-field-picker");
+    await expect(picker).toBeVisible();
+
+    // v1.38 .j3-fly.j3-pop-body:has(.j3-color-picker) (line 1555; measured in Chromium on #j3colorfield)
+    expect((await panel.boundingBox()).width).toBe(272);
+    expect(
+      await styleOf(panel, [
+        "padding-top",
+        "padding-right",
+        "padding-bottom",
+        "padding-left",
+        "background-color",
+        "border-top-width",
+        "border-top-color",
+        "border-radius",
+        "box-shadow",
+      ]),
+    ).toEqual({
+      "padding-top": "12px",
+      "padding-right": "12px",
+      "padding-bottom": "12px",
+      "padding-left": "12px",
+      "background-color": V138.canvas,
+      "border-top-width": "1px",
+      "border-top-color": V138.control,
+      "border-radius": "0px",
+      "box-shadow": "none",
+    });
+
+    // v1.38 .j3-color-picker (lines 1404, 1556; measured in Chromium on #j3colorfield)
+    expect(await styleOf(picker, ["display", "row-gap", "padding-top", "font-size"])).toEqual({
+      display: "grid",
+      "row-gap": "8px",
+      "padding-top": "0px",
+      "font-size": "12px",
+    });
+
+    // v1.38 .j3-sv (lines 1405, 4841; measured in Chromium on #j3colorfield for #f73f35)
+    const sv = picker.locator(".j3-color-field-sv");
+    expect((await sv.boundingBox()).height).toBe(120);
+    expect(await styleOf(sv, ["height", "cursor", "touch-action", "background-image", "background-color"])).toEqual({
+      height: "120px",
+      cursor: "crosshair",
+      "touch-action": "none",
+      "background-image":
+        "linear-gradient(rgba(0, 0, 0, 0), rgb(0, 0, 0)), linear-gradient(90deg, rgb(255, 255, 255), rgba(0, 0, 0, 0))",
+      "background-color": "rgb(255, 13, 0)",
+    });
+
+    // v1.38 .j3-sv i thumb (lines 1406, 1557; measured in Chromium on #j3colorfield)
+    const thumb = sv.locator(".j3-color-field-sv-thumb");
+    const thumbRect = await thumb.boundingBox();
+    expect(thumbRect.width).toBe(10);
+    expect(thumbRect.height).toBe(10);
+    expect(
+      await styleOf(thumb, ["border-radius", "border-top-width", "border-top-color", "outline-width", "outline-color"]),
+    ).toEqual({
+      "border-radius": "50%",
+      "border-top-width": "2px",
+      "border-top-color": "rgb(255, 255, 255)",
+      "outline-width": "1px",
+      "outline-color": V138.canvas,
+    });
+
+    // v1.38 <small> SV hint (measured in Chromium on #j3colorfield open picker)
+    const hint = picker.locator(".j3-color-field-hint");
+    await expect(hint).toHaveText("← → Saturation · ↑ ↓ Value");
+    expect(await styleOf(hint, ["font-size", "line-height", "color"])).toEqual({
+      "font-size": "11px",
+      "line-height": "16px",
+      color: V138.text,
+    });
+
+    // v1.38 .j3-color-picker .j3-range (line 1407; both Hue and Opacity (%) rendered in v1.38 open picker)
+    const ranges = picker.locator(".j3-range");
+    await expect(ranges).toHaveCount(2);
+    for (let i = 0; i < 2; i++) {
+      expect((await ranges.nth(i).boundingBox()).height).toBe(24);
+      expect(await styleOf(ranges.nth(i), ["font-size", "line-height", "color"])).toEqual({
+        "font-size": "12px",
+        "line-height": "18px",
+        color: V138.text,
+      });
+    }
+
+    // v1.38 .j3-color .field .input-box inside open picker (lines 748, 1237; measured unfocused rest border)
+    const hexBox = picker.locator(".j3-color-field-popover-hex .j3-text-field-box");
+    expect((await hexBox.boundingBox()).height).toBe(22);
+    expect(
+      await styleOf(hexBox, [
+        "height",
+        "padding-left",
+        "padding-right",
+        "border-top-width",
+        "border-top-color",
+        "background-color",
+        "line-height",
+      ]),
+    ).toEqual({
+      height: "22px",
+      "padding-left": "6px",
+      "padding-right": "6px",
+      "border-top-width": "1px",
+      "border-top-color": V138.edge,
+      "background-color": V138.canvas,
+      "line-height": "18px",
+    });
+    await page.keyboard.press("Escape");
+
+    // swatchesOnly (A47.2: no v1.38 reference on #j3colorfield; spec/components/j3colorfield.md):
+    // reuses only the approved v5 roles and sizes measured on #j3colorfield (24 px swatches, 8 px gap, 2 px heading ring, 1 px line dark ring).
+    const swGroup = root.locator('#cf-swatches-only [role="radiogroup"]');
+    expect(await styleOf(swGroup, ["display", "flex-wrap", "row-gap", "column-gap"])).toEqual({
+      display: "flex",
+      "flex-wrap": "wrap",
+      "row-gap": "8px",
+      "column-gap": "8px",
+    });
+    const swChecked = root.locator('#cf-swatches-only [role="radio"]').nth(3);
+    const swDark = root.locator('#cf-swatches-only [role="radio"]').nth(5);
+    expect(await swChecked.boundingBox()).toMatchObject({ width: 24, height: 24 });
+    expect(await styleOf(swChecked, ["outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
+      "outline-width": "2px",
+      "outline-style": "solid",
+      "outline-color": V138.heading,
+      "outline-offset": "2px",
+    });
+    expect(await styleOf(swDark, ["box-shadow"])).toEqual({
+      "box-shadow": `${V138.line} 0px 0px 0px 1px`,
+    });
   },
 );

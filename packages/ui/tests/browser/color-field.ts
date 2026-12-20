@@ -10,6 +10,10 @@ const restColour = ref("#f73f35");
 const opacityColour = ref("#f73f35");
 const swatchesColour = ref("#82b4ff");
 const fieldColour = ref("#ffa2a7");
+const formColour = ref("#f73f35");
+const formSubmitted = ref("");
+const swatchesFormColour = ref<string | undefined>(undefined);
+const swatchesFormSubmitted = ref("");
 
 createApp(() =>
   h(J3Provider, null, () =>
@@ -71,6 +75,55 @@ createApp(() =>
           h(J3Field, { label: "Accent" }, () => h(J3ColorField, { modelValue: "#f73f35" })),
         ),
       ]),
+      h(
+        "form",
+        {
+          id: "cf-form",
+          onSubmit: (event: Event) => {
+            event.preventDefault();
+            const fd = new FormData(event.currentTarget as HTMLFormElement);
+            formSubmitted.value = String(fd.get("accent") ?? "");
+          },
+        },
+        [
+          h(J3ColorField, {
+            label: "Form accent",
+            name: "accent",
+            required: true,
+            modelValue: formColour.value,
+            "onUpdate:modelValue": (next: string) => {
+              formColour.value = next;
+            },
+          }),
+          h("button", { id: "cf-form-submit", type: "submit" }, "Submit"),
+          h("output", { id: "cf-form-out" }, formSubmitted.value),
+        ],
+      ),
+      h(
+        "form",
+        {
+          id: "cf-swatches-form",
+          onSubmit: (event: Event) => {
+            event.preventDefault();
+            const fd = new FormData(event.currentTarget as HTMLFormElement);
+            swatchesFormSubmitted.value = String(fd.get("sw") ?? "");
+          },
+        },
+        [
+          h(J3ColorField, {
+            label: "Form palette",
+            name: "sw",
+            swatchesOnly: true,
+            required: true,
+            modelValue: swatchesFormColour.value,
+            "onUpdate:modelValue": (next: string) => {
+              swatchesFormColour.value = next;
+            },
+          }),
+          h("button", { id: "cf-swatches-form-submit", type: "submit" }, "Submit swatches"),
+          h("output", { id: "cf-swatches-form-out" }, swatchesFormSubmitted.value),
+        ],
+      ),
     ]),
   ),
 )

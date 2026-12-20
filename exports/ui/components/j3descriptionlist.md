@@ -1,0 +1,88 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3DescriptionList
+
+Theme 5.0.0-alpha.0 · Data display > Lists
+
+[Documentation](https://j3w1.github.io/theme/components/j3descriptionlist/)
+
+Pair stable labels with facts about one record.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3DescriptionList } from "@j3w1/ui";
+
+const facts = {
+  Reference: "R14",
+  Commit: "cd721daf",
+  Supplier: "Lin",
+  Contents: "18 red labels",
+};
+</script>
+
+<template>
+  <J3DescriptionList :items="facts" selectable="all" />
+</template>
+```
+
+## Usage
+
+Use a table for comparisons across multiple records. Long values wrap within the second column.
+
+### Do and don't
+
+- Do: Set selectable="all" on hashes, commit SHAs and file paths.
+- Don't: Don’t use a multi-column table for a single record’s key-value fields.
+
+### On phones
+
+Keep values with their labels and let long descriptions wrap.
+
+## States
+
+- Default (selectable="all" on hashes)
+- Loading skeleton
+
+## Keyboard
+
+The description list adds no tab stop. Any interactive control placed inside the value slot keeps its own tab order.
+
+## Accessibility
+
+Renders a native semantic dl of dt terms and dd values on v5 canvas with a 1 px v5 line border, 10 px 12 px padding, 8 px 16 px gaps, baseline alignment, muted terms in a minmax(80 px, 32 %) column and wrapping text-rose values (overflow-wrap anywhere) on D-061 12 / 18 px text. Accepts either an array of objects or a plain record, formatting finite numbers with comma grouping and a true minus sign and exposing the value scoped slot with { item }. Set selectable to "all" on hashes, commit SHAs or identifiers for one-click copy-whole selection. loading sets aria-busy true and renders a three-line J3Skeleton placeholder. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DescriptionListItem[] \| Readonly<Record<string, unknown>>` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `value` | `item: J3DescriptionListNormalizedItem` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-8`
+
+## Related
+
+- J3List
+- J3ListRow
+- J3ActivityRow

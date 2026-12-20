@@ -152,6 +152,7 @@ export const focusRings = {
   J3ColorField: [
     { part: "The hex input", selector: ".j3-color-field-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
     { part: "The open-picker button", selector: "button.j3-color-field-open", ring: { offset: -1 } },
+    { part: "The saturation and value plane (while open)", selector: ".j3-color-field-sv", ring: { offset: -1 } },
     { part: "The swatches group's one tab stop: the selected swatch, else the first", selector: 'button.j3-color-field-swatch[tabindex="0"]', ring: { offset: -3 } },
   ],
   // C2 components (C2 coordinator).
@@ -231,6 +232,9 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
+  J3Stat: [],
+  J3StatList: [],
+  J3DescriptionList: [],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
   J3BarcodeLabel: [],
