@@ -44,6 +44,7 @@ import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/s
 import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
 import { currencyCoinMetadata, moneyMetadata } from "../../packages/ui/src/metadata/money.ts";
 import { emptyStateMetadata, errorStateMetadata, waitStateMetadata } from "../../packages/ui/src/metadata/states.ts";
+import { descriptionListMetadata, statListMetadata, statMetadata } from "../../packages/ui/src/metadata/stats.ts";
 import { timelineMetadata } from "../../packages/ui/src/metadata/timeline.ts";
 import { boardMetadata } from "../../packages/ui/src/metadata/board.ts";
 // C5 components: metadata imports (C5 coordinator).
@@ -339,6 +340,21 @@ const records = [
     name: "J3WaitState", ...waitStateMetadata,
     keyboard: "Adds no tab stop when rendered without actions or details. Optional details toggle, Retry and Dismiss buttons are reachable by Tab and activated with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
     accessibility: "Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the wrapping status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure (decision 287). Optional technical details currently render through a private internal inline toggle (not exported) that matches v1.38's disclosure layout (11.5 px / 1.6 mono inline code inside the indented disclosure body) and will be swapped for J3Disclosure when the C2-10 slice lands. Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Stat", ...statMetadata,
+    keyboard: "The stat block adds no tab stop. Interactive content placed in the default slot keeps its own keyboard order.",
+    accessibility: "Pairs one metric label with a bold tabular figure and an optional qualifier or trailing slot content. When status is set (warn maps to warning, fail maps to failed), the label renders a J3Status with both glyph and word and propagates the status tone to the figure; without status, tone tints the figure (ok v5 green, warn v5 gold, danger v5 danger, info v5 status-info, quiet v5 muted, default v5 heading). Passing currency with a finite numeric value delegates formatting and spoken text to J3Money (default kind neutral); otherwise finite numbers format with comma grouping and a true minus sign. detail highlights gain prefixes (+, ↑, ▲) in v5 money-in green and loss prefixes (−, ↓, ▼ or a leading hyphen) in v5 money-out red without relying on colour alone. error exposes role alert with a 14 px warning J3Icon beside the message in place of the figure (and an active-red border when framed), and loading sets aria-busy true with a two-line J3Skeleton placeholder. Framed cards sit on v5 canvas with a 1 px v5 line border and 12 px padding. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3StatList", ...statListMetadata,
+    keyboard: "The stat list adds no tab stop.",
+    accessibility: "Renders a framed section on v5 canvas with a 1 px v5 control border, container-type inline-size, an optional level-2 heading underlined by a one-device-pixel v5 title line (D-058), and a role list of role listitem key-value rows. Consecutive items whose group changes receive an inset 1 px top divider in v5 data-rule (D-073) rather than rules between every row. Rows with money true or a numeric amount render J3Money at size row; plain values format numbers with tabular figures and optional in, out or warn tone classes. Long labels and right-aligned values wrap cleanly at 412 px and 200 % text scale without horizontal overflow. loading sets aria-busy true and renders a three-line J3Skeleton inside the card; an empty items array renders the centred finance empty block with a 1 px v5 data-rule hairline, neutral 0 figure, title and caption. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3DescriptionList", ...descriptionListMetadata,
+    keyboard: "The description list adds no tab stop. Any interactive control placed inside the value slot keeps its own tab order.",
+    accessibility: "Renders a native semantic dl of dt terms and dd values on v5 canvas with a 1 px v5 line border, 10 px 12 px padding, 8 px 16 px gaps, baseline alignment, muted terms in a minmax(80 px, 32 %) column and wrapping text-rose values (overflow-wrap anywhere) on D-061 12 / 18 px text. Accepts either an array of objects or a plain record, formatting finite numbers with comma grouping and a true minus sign and exposing the value scoped slot with { item }. Set selectable to \"all\" on hashes, commit SHAs or identifiers for one-click copy-whole selection. loading sets aria-busy true and renders a three-line J3Skeleton placeholder. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Timeline", ...timelineMetadata,

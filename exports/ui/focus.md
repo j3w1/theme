@@ -86,6 +86,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3WaitState | The Retry button | J3Button's ring |
 | J3WaitState | The Dismiss button | J3Button's ring |
+| J3Stat | none | no focusable element of its own |
+| J3StatList | none | no focusable element of its own |
+| J3DescriptionList | none | no focusable element of its own |
 | J3Timeline | none | no focusable element of its own |
 | J3Board | Each enabled task button (and coarse-pointer move buttons on touch screens) | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |

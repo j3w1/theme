@@ -100,6 +100,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 10 * 1024, // re-baselined per A64 (#401): measured 9185 B on v5 (9228 B with C1-03 J3Button change, +10 % = 10151 B, next KiB; composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
+  J3Stat: 12 * 1024, // measured 10343 B (+10 % = 11378 B, next KiB; composes J3Icon, J3Status, J3Money, J3Skeleton)
+  J3StatList: 7 * 1024, // measured 6414 B (+10 % = 7056 B, next KiB; composes J3Money and J3Skeleton)
+  J3DescriptionList: 3 * 1024, // measured 2392 B (+10 % = 2632 B, next KiB; composes J3Skeleton)
   J3Timeline: 4 * 1024, // measured 3190 B (+10 % = 3510 B, next KiB; composes J3Status)
   J3Board: 18 * 1024, // measured 16255 B (+10 % = 17881 B, next KiB; composes J3Button, J3Icon, J3Status and J3ScrollArea)
   // C5 components (C5 coordinator).
@@ -609,6 +612,11 @@ export default defineConfig({
       <J3LogViewer :height="120" :follow="false" :items="[{ id: 1, level: 'info', text: '19:01:12  Read design tokens' }, { id: 2, level: 'error', text: '19:01:13  Missing metadata' }]" @update:follow="(follow: boolean) => follow" />
       <J3JsonViewer label="order" :value="{ file: 'draft', count: 2 }" :expand-depth="2" copyable @select="(payload) => payload.path" />
       <J3Diagnostics :items="[{ state: 'error', message: 'Missing label', file: 'App.vue', line: 12 }]" @select="(item) => item.file" />
+      <J3Stat framed label="Components" :value="70" detail="+12%" />
+      <J3StatList title="Treasury snapshot" :items="[{ label: 'Available cash', amount: 84240.5, currency: 'USD', kind: 'balance', code: true, group: 'liquidity' }, { label: 'Open items', value: '2 awaiting', tone: 'warn', group: 'ops' }]" />
+      <J3DescriptionList :items="{ Commit: 'cd721daf', Status: '✓ verified' }" selectable="all">
+        <template #value="{ item }">{{ item.value }}</template>
+      </J3DescriptionList>
     </J3Stack>
   </J3Provider>
 </template>
@@ -705,6 +713,9 @@ import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
 import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
+import type { J3StatProps, J3StatTone } from "@j3w1/ui";
+import type { J3StatListItem, J3StatListProps, J3StatListTone } from "@j3w1/ui";
+import type { J3DescriptionListItem, J3DescriptionListProps } from "@j3w1/ui";
 import type { J3TimelineItem, J3TimelineNodeState, J3TimelineProps, J3TimelineSlots } from "@j3w1/ui";
 import type { J3BoardColumn, J3BoardEvents, J3BoardMovePayload, J3BoardProps, J3BoardTask } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
@@ -935,6 +946,19 @@ export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
 export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
 // @ts-expect-error J3WaitState state is a closed list.
 export const badWaitState: J3WaitStateProps = { state: "sleeping" };
+export const statTone: J3StatTone = "warn";
+export const statProps: J3StatProps = { label: "Components", value: 70, detail: "+12%", tone: statTone, framed: true, loading: false };
+// @ts-expect-error J3Stat framed is a boolean.
+export const badStatFramed: J3StatProps = { label: "Components", framed: "yes" };
+export const statListTone: J3StatListTone = "warn";
+export const statListItem: J3StatListItem = { label: "Cash", amount: 84240.5, currency: "USD", kind: "balance", code: true, group: "liquidity", tone: statListTone };
+export const statListProps: J3StatListProps = { title: "Treasury snapshot", items: [statListItem], loading: false, empty: "No figures yet" };
+// @ts-expect-error J3StatList tone is a closed list.
+export const badStatListTone: J3StatListItem = { label: "Cash", value: "10", tone: "blue" };
+export const descriptionListItem: J3DescriptionListItem = { label: "Commit", value: "cd721daf" };
+export const descriptionListProps: J3DescriptionListProps = { items: [descriptionListItem], loading: false, selectable: "all" };
+// @ts-expect-error J3DescriptionList loading is a boolean.
+export const badDescriptionLoading: J3DescriptionListProps = { loading: "yes" };
 export const timelineNode: J3TimelineNodeState = "current";
 export const timelineItem: J3TimelineItem = { id: "verify", label: "Verifying", state: "info", stateLabel: "in review", meta: "Ana · 10:00", node: timelineNode, start: 8, end: 12 };
 export const timelineProps: J3TimelineProps = { items: [timelineItem], current: "verify", day: false, progress: true, stepper: false, selectable: true };

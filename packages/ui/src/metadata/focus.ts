@@ -225,6 +225,9 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
+  J3Stat: [],
+  J3StatList: [],
+  J3DescriptionList: [],
   J3Timeline: [],
   J3Board: [
     { part: "Each enabled task button (and coarse-pointer move buttons on touch screens)", selector: "button.j3-board-task", ring: "J3Button" },
