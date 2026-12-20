@@ -61,7 +61,7 @@ portability:
     - Qt a QLabel stack in the empty view; QListView placeholder text is not enough because it has no action.
     - "Terminal UI: the heading and sentence centred in the pane."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-STATE-MATRIX]
-related: [error-state, loading-indicator, list, table, data-table, button]
+related: [error-state, list, table, data-table, button]
 specimens: [filterable-table, settings-panel]
 keywords: [empty, no results, placeholder, zero state, nothing here, first run]
 sources: [j3w1-web]
