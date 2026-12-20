@@ -591,38 +591,46 @@ describe("J3Menu", () => {
     wrapper.unmount();
   });
 
-  it("finding 8: count label preserves v1.38 caption font-size and D-061 line-height over host small rules", async () => {
-    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3menu.css"), "utf8");
-    const root = postcss.parse(css);
-    let countFontSize: string | undefined;
-    let countLineHeight: string | undefined;
-    root.walkRules((rule) => {
-      if (rule.selector.includes(".j3-menu-count")) {
-        rule.walkDecls("font-size", (d) => { countFontSize = d.value; });
-        rule.walkDecls("line-height", (d) => { countLineHeight = d.value; });
+  it("finding 8: shipped layered CSS preserves v1.38 caption font-size and D-061 line-height on count label over base small rules", async () => {
+    const indexCss = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+    const tokensCss = readFileSync(path.join(pkgRoot, "../../exports/tokens.css"), "utf8");
+    const menuCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3menu.css"), "utf8");
+    expect(indexCss).toContain("@layer j3.tokens, j3.base, j3.components;");
+    expect(indexCss).toContain('@import "./components/j3menu.css";');
+
+    let tokenCaption: string | undefined;
+    postcss.parse(tokensCss).walkRules((rule) => {
+      if (rule.parent?.type === "atrule" && rule.parent.name === "layer" && rule.parent.params === "j3.tokens") {
+        rule.walkDecls("--v5-type-font-caption", (d) => { tokenCaption = d.value; });
       }
     });
+    expect(tokenCaption).toBe("0.687500125rem");
+
+    let countSelector: string | undefined;
+    let countFontSize: string | undefined;
+    let countLineHeight: string | undefined;
+    let countLayer: string | undefined;
+    postcss.parse(menuCss).walkRules((rule) => {
+      if (rule.selector.includes(".j3-menu-count")) {
+        countSelector = rule.selector;
+        rule.walkDecls("font-size", (d) => { countFontSize = d.value; });
+        rule.walkDecls("line-height", (d) => { countLineHeight = d.value; });
+        if (rule.parent?.type === "atrule" && rule.parent.name === "layer") {
+          countLayer = rule.parent.params;
+        }
+      }
+    });
+    expect(countLayer).toBe("j3.components");
     expect(countFontSize).toBe("var(--v5-type-font-caption)");
     expect(countLineHeight).toBe("calc(1.230769rem * 0.8125)");
 
-    const style = document.createElement("style");
-    style.textContent = `:root { --v5-type-font-caption: calc(0.846154rem * 0.8125); }\nsmall { font-size: 20px; line-height: 24px; }\n.j3-menu .j3-menu-count { font-size: ${countFontSize ?? ""}; line-height: ${countLineHeight ?? ""}; }`;
-    document.head.appendChild(style);
-    try {
-      const wrapper = mount(J3Menu, {
-        props: { label: "Actions", open: true, items: [{ label: "Compact", count: 1200 }] },
-        attachTo: document.body,
-      });
-      const countEl = wrapper.find("small.j3-menu-count").element as HTMLElement;
-      const computed = getComputedStyle(countEl);
-      expect(computed.fontSize).not.toBe("20px");
-      expect(computed.lineHeight).not.toBe("24px");
-      expect(computed.fontSize).toContain("0.8125");
-      expect(computed.lineHeight).toContain("0.8125");
-      wrapper.unmount();
-    } finally {
-      style.remove();
-    }
+    const wrapper = mount(J3Menu, {
+      props: { label: "Actions", open: true, items: [{ label: "Compact", count: 1200 }] },
+      attachTo: document.body,
+    });
+    const countEl = wrapper.find("small.j3-menu-count").element as HTMLElement;
+    expect(countEl.matches(countSelector!)).toBe(true);
+    wrapper.unmount();
   });
 
   it("advisory 9: initially controlled open=true focuses the checked item consistently with post-mount open", async () => {
@@ -640,5 +648,148 @@ describe("J3Menu", () => {
     expect(items[1].attributes("tabindex")).toBe("0");
     expect(document.activeElement).toBe(items[1].element);
     wrapper.unmount();
+  });
+
+  it("a6 finding 3: preserves roving focus inside an open ShadowRoot when the focused item is removed", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const shadow = host.attachShadow({ mode: "open" });
+    const mountEl = document.createElement("div");
+    shadow.appendChild(mountEl);
+
+    const wrapper = mount(J3Menu, {
+      props: { label: "Actions", items: ["One", "Two", "Three"] },
+      attachTo: mountEl,
+    });
+    const trigger = wrapper.find("button.j3-button");
+    await trigger.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    let items = wrapper.findAll('[role="menuitem"]');
+    expect(shadow.activeElement).toBe(items[0].element);
+
+    await items[0].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(shadow.activeElement).toBe(items[1].element);
+    expect(items[1].attributes("tabindex")).toBe("0");
+
+    // Removing focused row Two inside ShadowRoot must restore focus to Three (not fall to document.body).
+    await wrapper.setProps({ items: ["One", "Three", "Four"] });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+    expect(items[1].text()).toBe("Three");
+    expect(items[1].attributes("tabindex")).toBe("0");
+    expect(shadow.activeElement).toBe(items[1].element);
+
+    // ArrowDown continues from Three to Four.
+    await items[1].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    items = wrapper.findAll('[role="menuitem"]');
+    expect(shadow.activeElement).toBe(items[2].element);
+    expect(items[2].attributes("tabindex")).toBe("0");
+
+    // Focus moved outside the shadow root must not be stolen back when items change.
+    const outsideBtn = document.createElement("button");
+    outsideBtn.type = "button";
+    outsideBtn.textContent = "Outside";
+    document.body.appendChild(outsideBtn);
+    outsideBtn.focus();
+    await nextTick();
+    await wrapper.setProps({ items: ["One", "Four"] });
+    await nextTick();
+    expect(document.activeElement).toBe(outsideBtn);
+
+    wrapper.unmount();
+    outsideBtn.remove();
+    host.remove();
+  });
+
+  it("a6 finding 4: scopes trigger arrow keys to the menu trigger so neighbouring controls in the custom trigger slot keep their keys", async () => {
+    const wrapper = mount({
+      components: { J3Menu, J3Popover },
+      template: `
+        <J3Menu label="Actions" :items="['One', 'Two']">
+          <template #default="{ toggle, open, controls }">
+            <button type="button" class="slot-actions" aria-haspopup="menu" :aria-expanded="String(open)" :aria-controls="controls" @click="toggle">Actions</button>
+            <J3Popover label="Details">
+              <p>Independent details</p>
+            </J3Popover>
+          </template>
+        </J3Menu>
+      `,
+    }, { attachTo: document.body });
+    await nextTick();
+
+    const actionsBtn = wrapper.find("button.slot-actions").element as HTMLElement;
+    const detailsBtn = wrapper.findAll("button").find(b => b.text().includes("Details"))!.element as HTMLElement;
+
+    // Focusing independent closed J3Popover trigger Details and pressing ArrowDown / ArrowUp must not open Actions or preventDefault.
+    detailsBtn.focus();
+    const downEv = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
+    detailsBtn.dispatchEvent(downEv);
+    await nextTick();
+    expect(downEv.defaultPrevented).toBe(false);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(detailsBtn);
+
+    const upEv = new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true });
+    detailsBtn.dispatchEvent(upEv);
+    await nextTick();
+    expect(upEv.defaultPrevented).toBe(false);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+
+    // Pressing ArrowDown on the actual Actions menu trigger still opens Actions and focuses One.
+    actionsBtn.focus();
+    const openEv = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
+    actionsBtn.dispatchEvent(openEv);
+    await nextTick();
+    expect(openEv.defaultPrevented).toBe(true);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+    expect(document.activeElement).toBe(wrapper.find('[role="menuitem"]').element);
+    wrapper.unmount();
+  });
+
+  it("a6 advisory 5: moves focus into the list when an empty open menu fills while the fallback panel holds focus", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Actions", items: [] as J3MenuEntry[] },
+      attachTo: document.body,
+    });
+    await wrapper.find("button.j3-button").trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    const panel = wrapper.find(".j3-popover-panel");
+    expect(panel.exists()).toBe(true);
+    expect(document.activeElement).toBe(panel.element);
+
+    await wrapper.setProps({ items: ["One", "Two"] });
+    await nextTick();
+    const items = wrapper.findAll('[role="menuitem"]');
+    expect(items[0].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(items[0].element);
+    wrapper.unmount();
+  });
+
+  it("a6 advisory 7: focused danger menuitem keeps v5 danger ink in shipped CSS (matching v1.38 line 1762 > 3831)", () => {
+    const menuCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3menu.css"), "utf8");
+    const root = postcss.parse(menuCss);
+    let focusColorIndex = -1;
+    let dangerFocusIndex = -1;
+    let dangerFocusColor: string | undefined;
+    let ruleIndex = 0;
+    root.walkRules((rule) => {
+      const idx = ruleIndex++;
+      let ruleColor: string | undefined;
+      rule.walkDecls("color", (d) => { ruleColor = d.value; });
+      if (rule.selector.includes(".j3-menu-item:focus-visible") && ruleColor) {
+        focusColorIndex = idx;
+      }
+      if (rule.selector.includes(".j3-menu-item--danger:focus-visible") && ruleColor) {
+        dangerFocusIndex = idx;
+        dangerFocusColor = ruleColor;
+      }
+    });
+    expect(focusColorIndex).toBeGreaterThanOrEqual(0);
+    expect(dangerFocusIndex).toBeGreaterThan(focusColorIndex);
+    expect(dangerFocusColor).toBe("var(--color-v5-danger)");
   });
 });

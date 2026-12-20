@@ -92,6 +92,9 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
   }
+  .j3-menu .j3-menu-item--danger:focus-visible:not(:disabled, [aria-disabled="true"]) {
+    color: var(--color-v5-danger);
+  }
   .j3-menu .j3-menu-item:is(:disabled, [aria-disabled="true"]) {
     background-color: transparent;
     color: var(--color-v5-text);

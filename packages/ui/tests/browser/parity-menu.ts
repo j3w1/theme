@@ -31,7 +31,55 @@ const props = { ...input.props, items, open: true };
 // States cards set docs-only .open-sample.menu-state .j3-fly .j3-options { min-width: 150px } (156 px panel);
 // sizing the invisible anchor lets J3Popover's real min-width = anchor.width match that container floor without
 // adding docs-page min-width to J3Menu's component CSS (A15).
+// In the example state (A55.2), v1.38 places the closed trigger button flush above .open-sample .j3-fly (gap: 0),
+// so its bottom 4 px sit inside the crop's 4 px top margin; exampleTrigger renders that static page-layout trigger
+// flush above the kit panel (fixture-only layout, never in J3Menu).
 const anchorWidth = typeof input.inputs?.anchorWidth === "number" ? input.inputs.anchorWidth : 1;
+const exampleTrigger = input.inputs?.exampleTrigger === true;
+const triggerLabel = typeof input.props.label === "string" ? input.props.label : "";
+
+// Frameless 1 px anchor opens the panel 2 px below it, so panel.top === anchor.top + 3.
+const TRIGGER_OFFSET = 3;
+
+const staticTriggerNode = () =>
+  exampleTrigger
+    ? h("div", {
+        "aria-hidden": "true",
+        style: [
+          "position: absolute",
+          "left: 0",
+          `top: ${TRIGGER_OFFSET - 24}px`,
+          "box-sizing: border-box",
+          "display: inline-flex",
+          "align-items: center",
+          "justify-content: space-between",
+          "height: var(--v5-size-control-height)",
+          "padding: 0 var(--v5-size-control-padding)",
+          "gap: var(--v5-size-control-icon-gap)",
+          "border: var(--v5-size-hair) solid var(--color-v5-structure)",
+          "border-radius: 0",
+          "background-color: var(--color-v5-canvas)",
+          "color: var(--color-v5-text)",
+          "font-family: var(--v5-type-mono)",
+          "font-size: var(--v5-type-font-ui)",
+          "font-weight: var(--font-weight-regular)",
+          "line-height: calc(1.384615rem * 0.8125)",
+          "white-space: nowrap",
+          "pointer-events: none",
+        ].join("; "),
+      }, [
+        h("span", { style: "min-width: 0; line-height: calc(1.384615rem * 0.8125)" }, triggerLabel),
+        h("span", {
+          style: "width: 8px; height: 5px; display: grid; place-items: center; flex: none; color: var(--color-v5-rose)",
+        }, [
+          h("svg", {
+            width: 8, height: 5, viewBox: "0 0 8 5", fill: "none",
+            stroke: "currentColor", "stroke-width": "1.5",
+            "stroke-linecap": "round", "stroke-linejoin": "round",
+          }, [h("path", { d: "M.75 .75 4 4.25 7.25 .75" })]),
+        ]),
+      ])
+    : null;
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
@@ -41,6 +89,7 @@ createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
   h("div", { id: "parity-scroller" }, [
     h("div", { id: "parity-content" }, [
       h("div", { id: "parity-at" }, [
+        staticTriggerNode(),
         h(J3Menu, props as never, {
           default: () => h("span", { "aria-hidden": "true", style: `display: block; width: ${anchorWidth}px; height: 1px` }),
         }),
@@ -48,9 +97,6 @@ createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
     ]),
   ]),
 ])).use(UI, { icons: { layers } }).mount(target);
-
-// Frameless 1 px anchor opens the panel 2 px below it, so panel.top === anchor.top + 3.
-const TRIGGER_OFFSET = 3;
 
 void nextTick(() => {
   const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };
@@ -77,4 +123,4 @@ void nextTick(() => {
   }));
 });
 
-export const parityInputs = ["anchorWidth"];
+export const parityInputs = ["anchorWidth", "exampleTrigger"];

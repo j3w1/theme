@@ -2,6 +2,7 @@
 import { computed, defineComponent, inject, nextTick, onMounted, onUnmounted, provide, ref, useId, useSlots, useTemplateRef, warn, watch } from "vue";
 import { selectionKey, useJ3Config, useSelectable } from "../config";
 import { embeddedScroll } from "../primitives/scroll-bar";
+import { headOf } from "../primitives/popup";
 import { linkAttrs, type J3LinkAttrs } from "../primitives/url";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
@@ -93,6 +94,40 @@ function panelEl(): HTMLElement | null {
   return list.value?.closest<HTMLElement>(".j3-popover-panel") ?? null;
 }
 
+function activeElementOf(node: HTMLElement | null | undefined): Element | null {
+  if (!node) return typeof document !== "undefined" ? document.activeElement : null;
+  const rootNode = node.getRootNode() as Document | ShadowRoot;
+  return "activeElement" in rootNode ? rootNode.activeElement : node.ownerDocument.activeElement;
+}
+
+function isFocusLost(node: HTMLElement): boolean {
+  const rootNode = node.getRootNode() as Document | ShadowRoot;
+  const doc = node.ownerDocument;
+  if ("host" in rootNode && rootNode.activeElement) return false;
+  const docActive = doc.activeElement;
+  if (!docActive || docActive === doc.body || docActive === doc.documentElement) return true;
+  let current: Document | ShadowRoot = rootNode;
+  while ("host" in current) {
+    if (docActive === current.host) return true;
+    current = current.host.getRootNode() as Document | ShadowRoot;
+  }
+  return false;
+}
+
+function menuTriggerEl(): HTMLElement | null {
+  const popupEl = root.value?.querySelector<HTMLElement>(":scope > .j3-menu-popup");
+  const triggerBox = popupEl?.querySelector<HTMLElement>(":scope > .j3-popover-trigger");
+  if (!popupEl || !triggerBox) return null;
+  const own = (el: HTMLElement | null) => (el && el.closest(".j3-popover") === popupEl ? el : null);
+  for (const candidate of triggerBox.querySelectorAll<HTMLElement>('[aria-haspopup="menu"]')) {
+    if (own(candidate)) return candidate;
+  }
+  for (const candidate of triggerBox.querySelectorAll<HTMLElement>("button, input, a, [tabindex]")) {
+    if (own(candidate)) return candidate;
+  }
+  return own(headOf(triggerBox));
+}
+
 function enabledElements(): HTMLElement[] {
   return Array.from(list.value?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled, [aria-disabled="true"])') ?? []);
 }
@@ -157,8 +192,8 @@ watch(isOpen, (open) => {
 
 watch(rows, () => {
   const panel = panelEl();
-  const active = typeof document !== "undefined" ? document.activeElement : null;
-  const hadFocus = Boolean(isOpen.value && list.value && active && list.value.contains(active));
+  const active = activeElementOf(list.value ?? panel);
+  const hadFocus = Boolean(isOpen.value && active && (list.value?.contains(active) || (panel && active === panel)));
   const prevCursor = cursor.value;
   const enabled = enabledRows.value;
 
@@ -180,15 +215,15 @@ watch(rows, () => {
   void nextTick(() => {
     if (!isOpen.value) return;
     const currentPanel = panelEl() ?? panel;
-    const now = document.activeElement;
-    const lostOrInside = !now || now === document.body || now === document.documentElement
-      || Boolean(currentPanel?.contains(now));
+    if (!currentPanel) return;
+    const now = activeElementOf(list.value ?? currentPanel);
+    const lostOrInside = Boolean(now && currentPanel.contains(now)) || isFocusLost(currentPanel);
     if (!lostOrInside) return;
     const target = enabledElements()[cursor.value];
     if (target) {
       if (now !== target) target.focus({ preventScroll: true });
       revealItem(target);
-    } else if (currentPanel && now !== currentPanel) {
+    } else if (now !== currentPanel) {
       currentPanel.focus({ preventScroll: true });
     }
   });
@@ -205,8 +240,7 @@ onMounted(() => {
       const doc = panel.ownerDocument;
       const onDocEscape = (event: KeyboardEvent) => {
         if (event.key !== "Escape" || !isOpen.value || !lostFocusInPanel) return;
-        const active = doc.activeElement;
-        if (!active || active === doc.body || active === doc.documentElement) {
+        if (isFocusLost(panel)) {
           lostFocusInPanel = false;
           // Move focus onto the menu's own panel just before useOverlay's bubble-phase Escape listener runs,
           // so useOverlay's top-layer check still decides dismissal and restores focus to the trigger.
@@ -269,9 +303,10 @@ function onItemFocus(row: Extract<MenuRow, { kind: "item" }>) {
 }
 
 function onTriggerKeydown(event: KeyboardEvent) {
-  if (props.disabled || isOpen.value) return;
+  if (props.disabled || isOpen.value || event.defaultPrevented) return;
   const target = event.target as HTMLElement | null;
-  if (!target || list.value?.contains(target) || target.closest(".j3-popover-panel")) return;
+  const trigger = menuTriggerEl();
+  if (!target || !trigger || !trigger.contains(target)) return;
   if (event.key === "ArrowDown") {
     event.preventDefault();
     pendingCursor = 0;

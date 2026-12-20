@@ -39,7 +39,7 @@ const settle = page => page.evaluate(async () => {
 test("J3Menu matches v1.38 computed styles for panel, rest, hover, keyboard focus, disabled (A31), danger, keys and divider", verification({
   component: "j3menu", category: "appearance",
   states: ["rest", "hover", "focus-visible", "disabled", "danger"], variants: ["default", "with-icons", "plain"],
-  note: "Chromium desktop 1440 px: asserts exact v1.38 measured computed styles for the desktop panel (2 px padding, 1 px control border, black canvas, 11.5/16 px), menuitem rest, Hover #0d0707 lift, keyboard focus-visible (-1 px inset #e53935 ring, #140808 fill), Disabled 38 % with no hover lift (A31), danger item ink, 14 px icon in 16 px slot, 16 px J3Kbd caps, 12 px submenu mark, and 1 px hairline divider. Plain menus reserve no icon slot.",
+  note: "Chromium desktop 1440 px: asserts exact v1.38 measured computed styles for the desktop panel (2 px padding, 1 px control border, black canvas, 11.5/16 px), menuitem rest, Hover #0d0707 lift, keyboard focus-visible (-1 px inset #e53935 ring, #140808 fill, danger keeps danger ink per v1.38 line 1762 > 3831), Disabled 38 % with no hover lift (A31), danger item ink, 14 px icon in 16 px slot, 16 px J3Kbd caps, 12 px submenu mark, and 1 px hairline divider. Plain menus reserve no icon slot.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const trigger = root.locator("#menu-full button.j3-button");
@@ -146,6 +146,19 @@ test("J3Menu matches v1.38 computed styles for panel, rest, hover, keyboard focu
     "outline-offset": "-1px",
     "background-color": V138.selected,
     color: V138.heading,
+  });
+
+  // Focused danger item keeps danger ink while taking the selected fill and inset focus ring (v1.38 line 1762 > 3831)
+  await page.keyboard.press("End");
+  await expect(danger).toBeFocused();
+  await settle(page);
+  expect(await styleOf(danger, ["outline-style", "outline-width", "outline-color", "outline-offset", "background-color", "color"])).toEqual({
+    "outline-style": "solid",
+    "outline-width": "1px",
+    "outline-color": V138.focus,
+    "outline-offset": "-1px",
+    "background-color": V138.selected,
+    color: V138.danger,
   });
 
   // Leading icon slot (16 px slot, 14 px icon, heading/icon ink), J3Kbd (16 px tall, 14 px line), submenu chevron, divider
