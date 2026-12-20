@@ -46,8 +46,7 @@ export default {
     "groups-item-hover": { inventory: "Hover (#0d0707 lift), a grouped item", drive: "hover", v138: `${usage} > .navgroup:nth-child(1) > .group-rows > button:nth-of-type(2)`, kit: "#ps-groups > .j3-sidebar-nav-group:nth-child(1) > .j3-sidebar-nav-rows > button:nth-of-type(2)" },
   },
   allow: [
-    ...["color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color"].map(property => (
-      { id: `a31-disabled-hover-${property}`, ruling: A31, cause: A31_CAUSE, removalTrigger: "permanent", state: "disabled-row-hover", touch: false, part: "root", property, v138: "rgb(244, 238, 238)", kit: "rgb(233, 148, 153)" })),
+    { id: "a31-disabled-hover-color", ruling: A31, cause: A31_CAUSE, removalTrigger: "permanent", state: "disabled-row-hover", touch: false, part: "root", property: "color", v138: "rgb(244, 238, 238)", kit: "rgb(233, 148, 153)" },
     { id: "a31-disabled-hover-background-color", ruling: A31, cause: A31_CAUSE, removalTrigger: "permanent", state: "disabled-row-hover", touch: false, part: "root", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgba(0, 0, 0, 0)" },
     {
       id: "a31-disabled-hover-pixels",
