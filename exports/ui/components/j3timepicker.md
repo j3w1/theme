@@ -141,4 +141,4 @@ Import from `@j3w1/ui`.
 
 - [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
 - J3ColorField
-- J3Range
+- [J3Range](https://j3w1.github.io/theme/components/j3range/)

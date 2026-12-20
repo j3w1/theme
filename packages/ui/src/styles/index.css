@@ -32,6 +32,8 @@
 @import "./components/j3buttongroup.css";
 @import "./components/j3select.css";
 @import "./components/j3timepicker.css";
+@import "./components/j3range.css";
+@import "./components/j3rangeslider.css";
 @import "./components/j3datepicker.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";

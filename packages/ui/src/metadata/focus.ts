@@ -129,6 +129,15 @@ export const focusRings = {
   J3TimePicker: [
     { part: "The time trigger button", selector: "button.j3-time-picker-trigger", ring: { offset: 2 } },
   ],
+  // v1.38 html:1521 (.j3-track button[role=slider]:focus-visible, outline-offset 1px !important, border-color transparent)
+  // with html:3434 (outline 1px solid var(--focus) !important).
+  J3Range: [
+    { part: "The slider handle (whose border clears while the ring shows)", selector: "button.j3-range-thumb", ring: { offset: 1 } },
+  ],
+  J3RangeSlider: [
+    { part: "The lower handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--min", ring: { offset: 1 } },
+    { part: "The upper handle (whose border clears while the ring shows)", selector: "button.j3-range-slider-thumb--max", ring: { offset: 1 } },
+  ],
   // v1.38 html:1447 (.j3-date .field .input-box:has(>input:focus)), :1355/:1697 (.j3-date .input-box .j3-date-end:focus-visible, -1px).
   J3DatePicker: [
     { part: "The date input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
