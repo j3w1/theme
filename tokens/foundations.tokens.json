@@ -1166,10 +1166,10 @@
       "font-ui": {
         "$type": "dimension",
         "$value": {
-          "value": 0.71875,
+          "value": 0.7187496875,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-ui (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-ui (D-049; rem per D-056; v1.38 0.884615rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1182,10 +1182,10 @@
       "font-caption": {
         "$type": "dimension",
         "$value": {
-          "value": 0.6875,
+          "value": 0.687500125,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-caption (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-caption (D-049; rem per D-056; v1.38 0.846154rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1201,7 +1201,7 @@
           "value": 0.8125,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-panel (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-panel (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1217,7 +1217,7 @@
           "value": 0.8125,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-reading (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-reading (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1230,10 +1230,10 @@
       "font-h1": {
         "$type": "dimension",
         "$value": {
-          "value": 1.375,
+          "value": 1.37500025,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-h1 (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-h1 (D-049; rem per D-056; v1.38 1.692308rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1246,10 +1246,10 @@
       "font-h2": {
         "$type": "dimension",
         "$value": {
-          "value": 1.125,
+          "value": 1.1249996875,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-h2 (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-h2 (D-049; rem per D-056; v1.38 1.384615rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1301,10 +1301,10 @@
       "font-h3": {
         "$type": "dimension",
         "$value": {
-          "value": 0.9375,
+          "value": 0.937499875,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-h3 (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-h3 (D-049; rem per D-056; v1.38 1.153846rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1320,7 +1320,7 @@
           "value": 0.8125,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-h4 (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-h4 (D-049; rem per D-056; v1.38 1rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1412,10 +1412,10 @@
       "font-lead": {
         "$type": "dimension",
         "$value": {
-          "value": 0.875,
+          "value": 0.8749999375,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-lead (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1428,10 +1428,10 @@
       "font-inline": {
         "$type": "dimension",
         "$value": {
-          "value": 0.7875,
+          "value": 0.7875001875,
           "unit": "rem"
         },
-        "$description": "Theme 5.0 typography dimension font-inline (D-049, rem per D-056).",
+        "$description": "Theme 5.0 typography dimension font-inline (D-049; rem per D-056; v1.38 0.969231rem times 0.8125 per D-061).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
