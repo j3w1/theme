@@ -120,21 +120,31 @@ async function tryRecoverDeadLock(lockDir, orphanGraceMs, isPidAlive) {
     }
 
     if (removedAny) {
-      await fs.rmdir(lockDir).catch(() => {});
-      return true;
+      try {
+        await fs.rmdir(lockDir);
+        return true;
+      } catch (err) {
+        return /** @type {{ code?: string }} */ (err)?.code === "ENOENT";
+      }
     }
     return false;
   }
 
   // Empty lockDir (or directory with no owner record): only non-recursive rmdir after grace period.
-  try {
-    const stat = await fs.stat(lockDir);
-    if (Date.now() - stat.mtimeMs >= orphanGraceMs) {
-      await fs.rmdir(lockDir).catch(() => {});
-      return true;
+  if (entries.length === 0) {
+    try {
+      const stat = await fs.stat(lockDir);
+      if (Date.now() - stat.mtimeMs >= orphanGraceMs) {
+        try {
+          await fs.rmdir(lockDir);
+          return true;
+        } catch (err) {
+          return /** @type {{ code?: string }} */ (err)?.code === "ENOENT";
+        }
+      }
+    } catch (err) {
+      if (/** @type {{ code?: string }} */ (err)?.code === "ENOENT") return true;
     }
-  } catch (err) {
-    if (/** @type {{ code?: string }} */ (err)?.code === "ENOENT") return true;
   }
   return false;
 }
@@ -194,11 +204,11 @@ export async function withVitePressBuildLock(fn, options = {}) {
         }
 
         const recovered = await tryRecoverDeadLock(lockDir, orphanGraceMs, isPidAlive);
-        if (recovered) continue;
 
         if (Date.now() >= deadline) {
           throw new Error(`Timed out after ${timeoutMs}ms waiting for VitePress build lock: ${lockDir}`);
         }
+        if (recovered) continue;
         await sleep(pollMs);
       }
     }

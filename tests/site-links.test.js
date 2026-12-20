@@ -769,6 +769,21 @@ test("withVitePressBuildLock serializes concurrent callers, recovers stale locks
   assert.equal(recoveredAged, true, "aged empty lock dir must be recovered");
   await assert.rejects(fs.access(agedLockDir));
 
+  // 4d. Unexpected non-empty entry in lockDir where rmdir fails must respect timeoutMs deadline (a5.2)
+  const blockedLockDir = path.join(scratch, "blocked-unexpected.lock");
+  await fs.mkdir(blockedLockDir, { recursive: true });
+  await fs.writeFile(path.join(blockedLockDir, "unexpected-marker.txt"), "keep", "utf8");
+  const blockedStart = Date.now();
+  await assert.rejects(
+    withVitePressBuildLock(
+      async () => {},
+      { lockDir: blockedLockDir, pollMs: 15, timeoutMs: 60, staleMs: 10 },
+    ),
+    /Timed out/,
+    "failed rmdir on unexpected lockDir entry must still respect timeoutMs deadline",
+  );
+  assert.ok(Date.now() - blockedStart < 1000, "deadline timeout must return promptly");
+
   // 5. Two parallel real VitePress builds serialized by withVitePressBuildLock both succeed cleanly
   const outA = path.join(scratch, "dist-a");
   const cacheA = path.join(scratch, "cache-a");
@@ -910,6 +925,9 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     ["#s-non-examples", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
     ["#x-glass", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
     ["#fx-overflow", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
+    ["#for-agents", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
+    ["#stress-and-non-examples", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
+    ["#references", "?q=1", "/theme/introduction/?q=1#principles-at-a-glance"],
     ["#d-consume--the-short-prompt", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
     ["#d-figma-bridge", "?q=1", "/theme/tokens/?q=1#token-groups"],
     ["#d-figma-bridge--supported-mapping", "?q=1", "/theme/tokens/?q=1#token-groups"],
@@ -944,7 +962,18 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     assertFragmentExists(out, `reference/fixtures/index.html ${hash}`);
   }
 
-  // Crawl EVERY historical published anchor from tests/fixtures/reference-anchors.txt + retired figma-bridge anchors (a4.2, a4.3)
+  // Verify /reference/contrast/#contrast-report redirects to /theme/contrast/#contrast-targets (a5.3)
+  const contrastDoc = parse(await fs.readFile(path.join(outDir, "reference/contrast/index.html"), "utf8"));
+  const contrastScript = extractInlineScripts(contrastDoc)[0];
+  const contrastOut = runRedirectScript(contrastScript, {
+    pathname: "/theme/reference/contrast/",
+    search: "?from=summary",
+    hash: "#contrast-report",
+  });
+  assert.equal(contrastOut, "/theme/contrast/?from=summary#contrast-targets");
+  assertFragmentExists(contrastOut, "reference/contrast/index.html #contrast-report");
+
+  // Crawl EVERY historical published anchor from tests/fixtures/reference-anchors.txt + retired figma-bridge & TOC anchors (a4.2, a4.3, a5.3)
   const historicalAnchors = [
     ...(await readText("tests/fixtures/reference-anchors.txt"))
       .split(/\r?\n/)
@@ -956,8 +985,12 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     "d-figma-bridge--reviewed-import-route",
     "d-figma-bridge--rollback-and-conflicts",
     "d-figma-bridge--actual-verification-status",
+    "for-agents",
+    "stress-and-non-examples",
+    "references",
+    "contrast-report",
   ];
-  assert.ok(historicalAnchors.length >= 1114, `expected full historical anchor inventory, got ${historicalAnchors.length}`);
+  assert.ok(historicalAnchors.length >= 1118, `expected full historical anchor inventory, got ${historicalAnchors.length}`);
   for (const anchorId of historicalAnchors) {
     const hash = `#${anchorId}`;
     const resolved = resolveLegacyHash("/theme/reference/", hash, "", routeIndex);

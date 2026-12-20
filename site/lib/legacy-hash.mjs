@@ -74,6 +74,16 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "cat-developer": anchorFor.siteCategory("Developer tools"),
     "cat-files": anchorFor.siteCategory("Documents and media"),
   }),
+  "/contrast/": Object.freeze({
+    "contrast-report": anchorFor.siteSection("contrast-targets"),
+  }),
+});
+
+export const HISTORICAL_TOC_TARGETS = Object.freeze({
+  "for-agents": Object.freeze({ path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` }),
+  "stress-and-non-examples": Object.freeze({ path: "/checklist/", hash: `#${anchorFor.siteSection("visual-and-motion")}` }),
+  references: Object.freeze({ path: "/introduction/", hash: `#${anchorFor.siteSection("principles-at-a-glance")}` }),
+  "contrast-report": Object.freeze({ path: "/contrast/", hash: `#${anchorFor.siteSection("contrast-targets")}` }),
 });
 
 export const DOC_HUB_TARGETS = Object.freeze({
@@ -168,6 +178,7 @@ export const LEGACY_HASH_DATA = Object.freeze({
   docSectionTargets: DOC_SECTION_TARGETS,
   familyHubTargets: FAMILY_HUB_TARGETS,
   specimenHubTargets: SPECIMEN_HUB_TARGETS,
+  historicalTocTargets: HISTORICAL_TOC_TARGETS,
   decisionsTargetHash: DECISIONS_TARGET_HASH,
   tokensTargetHash: TOKENS_TARGET_HASH,
   fixtureTargetHash: FIXTURE_TARGET_HASH,
@@ -405,6 +416,13 @@ export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) 
         targetHash = `#${aliased}`;
       }
     }
+  }
+
+  // 8b. Historical 4.x reference TOC / contrast-summary anchors (#for-agents, #stress-and-non-examples, #references, #contrast-report)
+  if (!targetPath && Object.hasOwn(HISTORICAL_TOC_TARGETS, id)) {
+    const toc = /** @type {Record<string, { path: string, hash: string }>} */ (HISTORICAL_TOC_TARGETS)[id];
+    targetPath = toc.path;
+    targetHash = toc.hash;
   }
 
   if (!targetPath) return null;
