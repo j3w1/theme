@@ -71,7 +71,8 @@ if (input) {
     Object.assign(scroller.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
     const content = document.getElementById("parity-content")!;
     content.style.cssText = "position: relative";
-    Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
+    // Keep #parity-content taller than #parity-scroller even at scrollTop 0 so Chromium composites identically to v1.38 (A59b).
+    Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height + 1}px` });
     const holder = document.getElementById("parity-at")!;
     holder.style.cssText = typeof input.width === "number"
       ? `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px; transition-property: none`

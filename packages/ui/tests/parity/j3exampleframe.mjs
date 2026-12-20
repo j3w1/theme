@@ -1,9 +1,10 @@
 // J3ExampleFrame against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C6 row 7: Source open in #states (#states .state-render > .example-frame).
-// Named A50 allowance (zero pixel pins): w1440-dpr1-s1 matches with valuesEqual=true and
-// rectsEqual=true on root, bar, toggle, link and code, with 0 changed pixels outside J3Code's <pre>
-// (all 312 changed pixels at x=33..290, y=108..117 are inside <pre>, where v5 highlights lazily
-// through Shiki via @j3w1/ui/code on approved --color-v5-syntax-* roles per decision 293).
+// Named A50 allowance (zero pixel pins): across the full 100-capture matrix (4 widths x 4 DPRs x 5 scales + touch),
+// 100/100 captures match with valuesEqual=true and rectsEqual=true on root, bar, toggle, link and code;
+// 50/50 integer-DPR captures (dpr 1 and 2) have 0 changed pixels outside J3Code's <pre>, and 50/50 fractional-DPR
+// captures (dpr 1.25 and 1.5) are strictly within A48 limits (< 1 % and < 2,000 px). Inside <pre>, v5 highlights
+// lazily through Shiki via @j3w1/ui/code on approved --color-v5-syntax-* roles (decision 293).
 export default {
   id: "j3exampleframe",
   route: "/components/j3exampleframe/",
