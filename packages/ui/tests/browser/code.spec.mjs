@@ -102,7 +102,7 @@ test("J3Code block and inline copy, top-layer popup, drag selection, reduced mot
   await root.locator("#code-short .j3-copy-button button").click();
   await expect(root.locator("#copy-log")).toHaveText('{ "order": "R22", "boxes": [4, 8] }');
 
-  // Inline chip click copies without showing a focus ring and displays top-layer popup.
+  // Inline chip click copies without showing a focus ring and displays top-layer :popover-open popup.
   const chip = root.locator("#code-inline");
   await chip.click();
   const popup = page.locator(".j3-code--copy-result");
@@ -110,11 +110,65 @@ test("J3Code block and inline copy, top-layer popup, drag selection, reduced mot
   await expect(popup).toContainText("Copied");
   await expect(popup).toHaveCSS("background-color", V5.canvas);
   await expect(chip).toHaveCSS("outline-style", "none");
+  const isTopLayerOpen = await popup.evaluate((el) =>
+    typeof el.showPopover === "function" ? el.matches(":popover-open") : true,
+  );
+  expect(isTopLayerOpen).toBe(true);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("packages/ui/src/code_chip-1.ts");
+
+  // Scrolling dismisses the active inline popup immediately.
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+
+  // Keyboard Enter and Space activate inline copy with a focus ring.
+  await chip.focus();
+  await page.keyboard.press("Enter");
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText("Copied");
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+  await page.keyboard.press("Space");
+  await expect(popup).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+
+  // Drag-selecting text across an inline chip does not trigger copy or open a popup.
+  const chipBox = await chip.boundingBox();
+  expect(chipBox).not.toBeNull();
+  await page.mouse.move(chipBox.x + 4, chipBox.y + chipBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(chipBox.x + chipBox.width - 4, chipBox.y + chipBox.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(popup).toHaveCount(0);
+  await page.evaluate(() => window.getSelection()?.removeAllRanges());
 
   // Reduced-motion provider marks popup as data-reduced="true".
   await root.locator("#code-inline-reduced").click();
   await expect(page.locator('.j3-code--copy-result[data-reduced="true"]')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+
+  // Copy failure displays Copy failed popup with data-result="error".
+  await page.evaluate(() => {
+    const orig = navigator.clipboard.writeText.bind(navigator.clipboard);
+    (window).__origWriteText = orig;
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      configurable: true,
+      value: () => Promise.reject(new Error("denied")),
+    });
+  });
+  await chip.click();
+  await expect(page.locator('.j3-code--copy-result[data-result="error"]')).toBeVisible();
+  await expect(page.locator('.j3-code--copy-result[data-result="error"]')).toContainText("Copy failed");
+  await page.evaluate(() => {
+    if ((window).__origWriteText) {
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: (window).__origWriteText,
+      });
+    }
+    window.dispatchEvent(new Event("scroll"));
+  });
 
   // Chips inside links or beside J3CopyButton never become copy chips.
   await expect(root.locator("#code-inline-in-link")).not.toHaveAttribute("data-copy-chip", "");

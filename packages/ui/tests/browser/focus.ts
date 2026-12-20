@@ -97,6 +97,13 @@ createApp(() => [
         { label: "Style", lang: "css", text: ".route { display: flex; }" },
       ],
     }),
+    h(J3Code, {
+      label: "pickup.json",
+      language: "JSON",
+      lang: "json",
+      text: '{ "order": "R22", "boxes": [4, 8] }',
+      style: "margin: 8px 0 0",
+    }),
     h("p", { style: "margin: 8px 0 0" }, [h(J3Code, { inline: true, text: "count" })]),
   ]),
   box("J3DiffView", h(J3DiffView, {

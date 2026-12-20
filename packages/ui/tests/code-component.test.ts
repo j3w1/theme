@@ -518,7 +518,7 @@ describe("J3Code inline mode", () => {
     expect(parsed).not.toBeNull();
     expect(parsed?.[0]?.[0]?.text).toBe("&#x110000; &#9999999; A");
 
-    // 2. Shrinking tabs while a later tab is selected clamps safely without blanking code.
+    // 2. Shrinking tabs from 3 to 2 while tab 3 is selected & focused clamps to tab 2 (not 0) and transfers focus.
     const tabsWrapper = mount(J3Code, {
       props: {
         label: "tabs.ts",
@@ -528,18 +528,37 @@ describe("J3Code inline mode", () => {
           { label: "Three", lang: "ts", text: "const c = 3;" },
         ],
       },
+      attachTo: document.body,
     });
-    await tabsWrapper.findAll('[role="tab"]')[2].trigger("click");
+    const tab3 = tabsWrapper.findAll('[role="tab"]')[2];
+    (tab3.element as HTMLElement).focus();
+    await tab3.trigger("click");
     expect(tabsWrapper.find(".j3-code-line").text()).toBe("const c = 3;");
+
+    // Verify ARIA tab-to-panel linkage (id, aria-controls, role=tabpanel, aria-labelledby).
+    const prePanel = tabsWrapper.find("pre");
+    expect(prePanel.attributes("role")).toBe("tabpanel");
+    expect(prePanel.attributes("id")).toBeTruthy();
+    expect(tab3.attributes("aria-controls")).toBe(prePanel.attributes("id"));
+    expect(prePanel.attributes("aria-labelledby")).toBe(tab3.attributes("id"));
+
     await tabsWrapper.setProps({
-      tabs: [{ label: "One", lang: "ts", text: "const a = 1;" }],
+      tabs: [
+        { label: "One", lang: "ts", text: "const a = 1;" },
+        { label: "Two", lang: "ts", text: "const b = 2;" },
+      ],
     });
-    expect(tabsWrapper.findAll('[role="tab"]')).toHaveLength(1);
-    expect(tabsWrapper.find('[role="tab"]').attributes("aria-selected")).toBe("true");
-    expect(tabsWrapper.find(".j3-code-line").text()).toBe("const a = 1;");
+    await flushAsync();
+    const survivingTabs = tabsWrapper.findAll('[role="tab"]');
+    expect(survivingTabs).toHaveLength(2);
+    expect(survivingTabs[0].attributes("aria-selected")).toBe("false");
+    expect(survivingTabs[1].attributes("aria-selected")).toBe("true");
+    expect(tabsWrapper.find(".j3-code-line").text()).toBe("const b = 2;");
+    expect(document.activeElement).toBe(survivingTabs[1].element);
+    expect(prePanel.attributes("aria-labelledby")).toBe(survivingTabs[1].attributes("id"));
     tabsWrapper.unmount();
 
-    // 3. Unmounting while fullscreen <dialog> is open closes the dialog.
+    // 3. Unmounting, inline switch, and native close event all synchronize fullscreen <dialog>.
     const showModal = vi.fn(function (this: HTMLDialogElement) {
       this.setAttribute("open", "");
     });
@@ -562,13 +581,42 @@ describe("J3Code inline mode", () => {
       fullWrapper.unmount();
       expect(closeDialog).toHaveBeenCalledTimes(1);
 
+      // Switching to inline while fullscreen closes & clears full so returning to block renders a visible <div>.
+      const toggleFullWrapper = mount(J3Code, {
+        props: { label: "switch.ts", lang: "ts", text: "const x = 1;" },
+        attachTo: document.body,
+      });
+      await toggleFullWrapper.find(".j3-code-screen").trigger("click");
+      await flushAsync();
+      expect(toggleFullWrapper.element.tagName).toBe("DIALOG");
+      await toggleFullWrapper.setProps({ inline: true });
+      await flushAsync();
+      expect(toggleFullWrapper.element.tagName).toBe("CODE");
+      await toggleFullWrapper.setProps({ inline: false });
+      await flushAsync();
+      expect(toggleFullWrapper.element.tagName).toBe("DIV");
+      toggleFullWrapper.unmount();
+
+      // Native dialog close event (e.g. form method="dialog") restores non-dialog block mode.
+      const nativeCloseWrapper = mount(J3Code, {
+        props: { label: "native.ts", lang: "ts", text: "const y = 2;" },
+        attachTo: document.body,
+      });
+      await nativeCloseWrapper.find(".j3-code-screen").trigger("click");
+      await flushAsync();
+      expect(nativeCloseWrapper.element.tagName).toBe("DIALOG");
+      nativeCloseWrapper.element.dispatchEvent(new Event("close"));
+      await flushAsync();
+      expect(nativeCloseWrapper.element.tagName).toBe("DIV");
+      expect(document.activeElement).toBe(nativeCloseWrapper.find(".j3-code-screen").element);
+      nativeCloseWrapper.unmount();
+
       // 4. Exiting fullscreen when long code was folded focuses a visible fallback control.
       const longText = Array.from({ length: 24 }, (_, i) => `const line${i + 1} = ${i + 1};`).join("\n");
       const foldWrapper = mount(J3Code, {
         props: { label: "long.ts", lang: "ts", text: longText },
         attachTo: document.body,
       });
-      // Expand first so fullscreen button appears, enter fullscreen, then collapse & exit.
       await foldWrapper.find(".j3-code-expand").trigger("click");
       await foldWrapper.find(".j3-code-screen").trigger("click");
       await flushAsync();
@@ -594,5 +642,62 @@ describe("J3Code inline mode", () => {
     await flushAsync();
     expect(document.body.querySelector(".j3-code--copy-result")).toBeNull();
     modeWrapper.unmount();
+
+    // 6. Inline mode highlights props.text even when tabs remain set on the component.
+    registerCodeHighlighter(async (code) => ({
+      lang: "ts",
+      fallback: false,
+      html: `<pre class="shiki"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">${code}</span></span></code></pre>`,
+    }));
+    const inlineTabsWrapper = mount(J3Code, {
+      props: {
+        inline: true,
+        lang: "ts",
+        text: "const inlineVal = 1;",
+        tabs: [{ label: "Tab", lang: "ts", text: "const tabVal = 2;" }],
+      },
+    });
+    await vi.waitFor(() => {
+      expect(inlineTabsWrapper.findAll("span[style]").length).toBeGreaterThan(0);
+    }, { timeout: 2000 });
+    expect(inlineTabsWrapper.text()).toBe("const inlineVal = 1;");
+    inlineTabsWrapper.unmount();
+
+    // 7. Nested J3CopyButton toggled inside a sibling wrapper keeps inline interactivity in sync.
+    const showNestedCopy = (await import("vue")).ref(false);
+    const nestedWrapper = mount(
+      {
+        components: { J3Code, J3CopyButton },
+        setup: () => ({ showNestedCopy }),
+        template: `<div><J3Code inline text="token-123" /><span class="wrap"><J3CopyButton v-if="showNestedCopy" text="token-123" /></span></div>`,
+      },
+      { attachTo: document.body },
+    );
+    await flushAsync();
+    expect(nestedWrapper.find("code.j3-code--inline").attributes("role")).toBe("button");
+    showNestedCopy.value = true;
+    await flushAsync();
+    expect(nestedWrapper.find("code.j3-code--inline").attributes("role")).toBeUndefined();
+    showNestedCopy.value = false;
+    await flushAsync();
+    expect(nestedWrapper.find("code.j3-code--inline").attributes("role")).toBe("button");
+    nestedWrapper.unmount();
+
+    // 8. Aborting popup during pending clipboard write still emits @copy once writeText settles.
+    let resolveWrite: (() => void) | null = null;
+    mockClipboard(() => new Promise<void>((resolve) => { resolveWrite = resolve; }));
+    const pendingWrapper = mount(J3Code, {
+      props: { inline: true, text: "pending-copy" },
+      attachTo: document.body,
+    });
+    const clickPromise = pendingWrapper.trigger("click");
+    await Promise.resolve();
+    window.dispatchEvent(new Event("scroll"));
+    resolveWrite!();
+    await clickPromise;
+    await flushAsync();
+    expect(pendingWrapper.emitted("copy")).toEqual([["pending-copy"]]);
+    expect(document.body.querySelector(".j3-code--copy-result")).toBeNull();
+    pendingWrapper.unmount();
   });
 });

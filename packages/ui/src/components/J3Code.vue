@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import {
   codeDefaults,
@@ -38,6 +38,9 @@ defineSlots<J3CodeSlots>();
 const config = useJ3Config();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const { region, uid, announce } = useCopyStatus();
+const baseId = useId();
+const tabId = (index: number) => `${baseId}-tab-${index}`;
+const panelId = `${baseId}-panel`;
 
 const host = useTemplateRef<HTMLElement>("host");
 const surface = ref<HTMLElement | null>(null);
@@ -51,7 +54,7 @@ const wrapped = ref(props.wrap);
 const full = ref(false);
 
 const current = computed(() => props.tabs?.[clampedTab.value]);
-const source = computed(() => current.value?.text ?? props.text ?? "");
+const source = computed(() => (props.inline ? (props.text ?? "") : (current.value?.text ?? props.text ?? "")));
 const displayLanguage = computed(() => current.value?.language ?? props.language);
 const grammar = computed(() =>
   normalizeCodeLang(
@@ -74,6 +77,7 @@ interface CachedHighlight {
 
 const highlighted = shallowRef<CachedHighlight | null>(null);
 let mounted = false;
+let unmounted = false;
 let highlightGeneration = 0;
 
 async function refreshHighlight(): Promise<void> {
@@ -163,7 +167,7 @@ function attachParentObserver(): void {
   const el = host.value;
   if (!props.inline || !el?.parentElement || typeof MutationObserver === "undefined") return;
   parentObserver = new MutationObserver(() => updateInlineBlocked());
-  parentObserver.observe(el.parentElement, { childList: true });
+  parentObserver.observe(el.parentElement, { childList: true, subtree: true });
 }
 
 function onInlinePointerDown(event: PointerEvent): void {
@@ -207,13 +211,15 @@ async function onInlineActivate(event: MouseEvent | KeyboardEvent): Promise<void
     failure = error;
   }
 
-  if (request.signal.aborted || host.value !== chip || !chip.isConnected) {
+  if (!unmounted && host.value === chip && chip.isConnected) {
+    if (ok) emit("copy", value);
+    else emit("error", failure);
+  }
+
+  if (request.signal.aborted || unmounted || host.value !== chip || !chip.isConnected) {
     request.abort();
     return;
   }
-
-  if (ok) emit("copy", value);
-  else emit("error", failure);
 
   announce(chip, ok ? "Copied" : "Copy failed");
 
@@ -306,6 +312,21 @@ async function screen(value: boolean): Promise<void> {
   rail.value?.measure?.();
 }
 
+function onDialogClose(): void {
+  if (!full.value) return;
+  full.value = false;
+  void nextTick(() => {
+    const el = surface.value;
+    if (!el || !el.isConnected || full.value) return;
+    const focusTarget =
+      el.querySelector<HTMLElement>(".j3-code-screen") ??
+      el.querySelector<HTMLElement>(".j3-code-expand") ??
+      el.querySelector<HTMLElement>(".j3-code-wrap");
+    focusTarget?.focus({ preventScroll: true });
+    rail.value?.measure?.();
+  });
+}
+
 function moveTab(event: KeyboardEvent): void {
   const count = props.tabs?.length ?? 0;
   if (!count) return;
@@ -327,7 +348,21 @@ function moveTab(event: KeyboardEvent): void {
 watch(
   () => props.tabs?.length ?? 0,
   (len) => {
-    if (len > 0 && activeTab.value >= len) activeTab.value = 0;
+    if (len === 0) {
+      activeTab.value = 0;
+      return;
+    }
+    if (activeTab.value >= len) {
+      const tablist = surface.value?.querySelector<HTMLElement>(".j3-code-tabs");
+      const activeEl = tablist?.ownerDocument.activeElement ?? null;
+      const focusedRemovedTab = Boolean(tablist && activeEl && tablist.contains(activeEl));
+      activeTab.value = len - 1;
+      if (focusedRemovedTab) {
+        void nextTick(() => {
+          surface.value?.querySelector<HTMLElement>('.j3-code-tab[aria-selected="true"]')?.focus({ preventScroll: true });
+        });
+      }
+    }
   },
 );
 watch(source, () => {
@@ -349,7 +384,14 @@ watch(
   () => props.inline,
   async (isInline) => {
     if (!mounted) return;
-    if (!isInline) {
+    if (isInline) {
+      if (full.value) {
+        const dialog = surface.value as HTMLDialogElement | null;
+        if (dialog && typeof dialog.close === "function" && dialog.open) dialog.close();
+        else dialog?.removeAttribute("open");
+        full.value = false;
+      }
+    } else {
       activeCopyRequest?.abort();
       dismissPopup();
     }
@@ -369,6 +411,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  unmounted = true;
   if (full.value && surface.value && typeof (surface.value as HTMLDialogElement).close === "function" && (surface.value as HTMLDialogElement).open) {
     (surface.value as HTMLDialogElement).close();
   }
@@ -442,6 +485,7 @@ onBeforeUnmount(() => {
     :aria-label="full ? label : undefined"
     :data-j3-selectable="String(resolvedSelectable)"
     @cancel.prevent="screen(false)"
+    @close="onDialogClose"
   >
     <div class="j3-code-bar">
       <span class="j3-code-label"><span v-if="displayLanguage">{{ displayLanguage }} · </span>{{ label }}</span>
@@ -455,11 +499,13 @@ onBeforeUnmount(() => {
       >
         <button
           v-for="(item, i) in tabs"
+          :id="tabId(i)"
           :key="item.label"
           type="button"
           class="j3-code-tab"
           role="tab"
           :aria-selected="clampedTab === i"
+          :aria-controls="panelId"
           :tabindex="clampedTab === i ? 0 : -1"
           @click="activeTab = i"
         >{{ item.label }}</button>
@@ -529,7 +575,12 @@ onBeforeUnmount(() => {
       :horizontal="!full"
       :selectable="selectable"
     >
-      <pre :role="tabs?.length ? 'tabpanel' : undefined" :aria-label="current?.label || label"><code><span
+      <pre
+        :id="tabs?.length ? panelId : undefined"
+        :role="tabs?.length ? 'tabpanel' : undefined"
+        :aria-labelledby="tabs?.length ? tabId(clampedTab) : undefined"
+        :aria-label="tabs?.length ? undefined : (current?.label || label)"
+      ><code><span
         v-for="(tokens, i) in displayLines"
         :key="i"
         class="j3-code-line"

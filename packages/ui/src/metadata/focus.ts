@@ -125,6 +125,7 @@ export const focusRings = {
     { part: "The active header tab (when tabs are provided)", selector: 'button.j3-code-tab[tabindex="0"]', ring: { offset: -3 } },
     { part: "The wrap toggle button in the header strip", selector: "button.j3-code-wrap", ring: { offset: -3 } },
     { part: "The expand or collapse button in the header strip (when folded)", selector: "button.j3-code-expand", ring: { offset: -3 } },
+    { part: "The fullscreen toggle and exit button in the header strip (when not folded)", selector: "button.j3-code-screen", ring: { offset: -3 } },
     { part: "The copy button in the header strip", selector: ".j3-copy-button > button.j3-button", ring: { offset: -3 } },
     { part: "Its scroll area's viewport, when lines overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "The footer fold toggle button (when over 20 lines)", selector: "button.j3-code-fold", ring: "J3Button" },
