@@ -188,7 +188,6 @@ onMounted(() => {
 
 onUpdated(() => {
   syncObservedTabs();
-  reveal();
   slide();
 });
 

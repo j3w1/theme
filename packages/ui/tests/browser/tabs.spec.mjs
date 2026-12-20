@@ -297,12 +297,21 @@ test.describe("J3Tabs phone horizontal scroll and edge fade", () => {
     expect(beforeSlot.inkTransform).toBe(`matrix(1, 0, 0, 1, ${beforeSlot.tabLeft}, 0)`);
 
     await page.evaluate(() => window.growEarlierTabSlot());
-    await settle(root);
-    const afterSlot = await readGeometry(slotStrip);
-    expect(afterSlot.listWidth).toBe(beforeSlot.listWidth);
-    expect(afterSlot.tabLeft).toBeGreaterThan(beforeSlot.tabLeft);
-    expect(afterSlot.inkWidth).toBe(`${afterSlot.tabWidth}px`);
-    expect(afterSlot.inkTransform).toBe(`matrix(1, 0, 0, 1, ${afterSlot.tabLeft}, 0)`);
+    await expect.poll(async () => {
+      await settle(root);
+      const geom = await readGeometry(slotStrip);
+      return {
+        listWidth: geom.listWidth,
+        movedRight: geom.tabLeft > beforeSlot.tabLeft,
+        widthMatches: geom.inkWidth === `${geom.tabWidth}px`,
+        transformMatches: geom.inkTransform === `matrix(1, 0, 0, 1, ${geom.tabLeft}, 0)`,
+      };
+    }).toEqual({
+      listWidth: beforeSlot.listWidth,
+      movedRight: true,
+      widthMatches: true,
+      transformMatches: true,
+    });
   });
 });
 

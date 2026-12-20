@@ -322,6 +322,27 @@ it("updates the ink bar when an earlier tab gains an icon, grows its #item slot,
   expect(wrapper.find(".j3-tabs-ink").attributes("style")).toContain("translateX(172px)");
 });
 
+it("preserves manual horizontal scrollLeft on unrelated prop updates (a4.1)", async () => {
+  const wrapper = mount(J3Tabs, {
+    props: {
+      label: "Primary",
+      items: ["Overview", "Activity", "Metrics", "Settings"],
+      modelValue: "Overview",
+    },
+  });
+  const viewport = wrapper.find(".j3-scroll-area-viewport").element as HTMLElement;
+  const firstTab = wrapper.findAll('[role="tab"]')[0].element as HTMLElement;
+  Object.defineProperty(viewport, "clientWidth", { configurable: true, get: () => 160 });
+  Object.defineProperty(viewport, "scrollWidth", { configurable: true, get: () => 400 });
+  Object.defineProperty(firstTab, "offsetLeft", { configurable: true, get: () => 0 });
+  Object.defineProperty(firstTab, "offsetWidth", { configurable: true, get: () => 60 });
+
+  viewport.scrollLeft = 100;
+  await wrapper.setProps({ label: "Updated label" });
+  await nextTick();
+  expect(viewport.scrollLeft).toBe(100);
+});
+
 it("forwards caller aria-label/aria-labelledby to the tablist and root attributes to the strip", () => {
   const labelled = mount(J3Tabs, {
     props: { items: ["A", "B"], modelValue: "A" },
