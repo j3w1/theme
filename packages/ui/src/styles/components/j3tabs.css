@@ -1,0 +1,180 @@
+/* J3Tabs: switch between sibling views with live counts visible (inventory row 13, v1.38 navigation source).
+   A horizontal single-row tab strip inside J3ScrollArea: never wraps; overflows sideways and keeps the active tab
+   in view with 24 px edge-fade clearance. Inactive tabs draw 12 / 18 px (D-061 rem products) in v5 muted on a
+   transparent face; the active tab draws bold v5 heading on v5 canvas with a 2 px sliding v5 accent ink underline
+   (140 ms ease-out, instant on first paint, resize and under reduced motion). Live counts draw in 11 / 18 px
+   (v5 caption) muted on idle tabs and heading on the active tab. Hover lifts idle tabs to v5 text on v5 ghost-hover
+   and active tabs to v5 hover (hover pointers only). Disabled tabs fade to 38 % with a 1 px v5 disabled border and
+   not-allowed cursor. Keyboard focus draws the 1 px solid v5 focus ring 3 px inside the tab (v1.38 html:3428),
+   never after a mouse press. On coarse pointers the strip spans full width, reveals the horizontal scroll
+   indicator, and draws a static canvas edge fade when overflowing. Values are v1.38's final computed cascade,
+   measured in Chromium. */
+@layer j3.components {
+  .j3-tabs {
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    line-height: var(--v5-type-leading-reading);
+  }
+  .j3-tabs > .j3-scroll-area-viewport {
+    height: auto;
+  }
+  .j3-tabs .j3-tabs-list {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+    overscroll-behavior-x: auto;
+  }
+  .j3-tabs .j3-tabs-tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
+    min-width: 0;
+    margin: 0;
+    padding: 0 var(--v5-size-space-8);
+    border: 0 none var(--color-v5-text);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-muted);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    white-space: nowrap;
+    box-shadow: none;
+    text-decoration-line: none;
+    cursor: pointer;
+    outline: 0;
+    transition: color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-tabs .j3-tabs-tab[aria-selected="true"] {
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+    border: 0 none var(--color-v5-bright);
+    border-bottom: 2px solid transparent;
+  }
+  .j3-tabs .j3-tabs-list:not(.j3-tabs-list--ink) > .j3-tabs-tab[aria-selected="true"] {
+    border-bottom-color: var(--color-v5-accent);
+  }
+  .j3-tabs .j3-tabs-tab:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+    background-color: transparent;
+    border: var(--v5-size-hair) solid var(--color-v5-disabled-border);
+  }
+  .j3-tabs .j3-tabs-tab[aria-selected="true"]:disabled {
+    background-color: var(--color-v5-canvas);
+    border-bottom: 2px solid transparent;
+  }
+  @media (hover: hover) {
+    .j3-tabs .j3-tabs-tab[aria-selected="false"]:hover:not(:disabled) {
+      background-color: var(--color-v5-ghost-hover);
+      color: var(--color-v5-text);
+    }
+    .j3-tabs .j3-tabs-tab[aria-selected="true"]:hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-tabs .j3-tabs-tab:focus:not(:focus-visible) {
+    outline: 0;
+  }
+  .j3-tabs .j3-tabs-tab:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+  }
+  .j3-tabs .j3-tabs-count {
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-tabs .j3-tabs-tab[aria-selected="true"] .j3-tabs-count {
+    color: var(--color-v5-heading);
+  }
+  .j3-tabs .j3-tabs-ink {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background-color: var(--color-v5-accent);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .j3-tabs .j3-tabs-ink--ready {
+    transition:
+      transform var(--v5-motion-motion) var(--v5-motion-motion-ease),
+      width var(--v5-motion-motion) var(--v5-motion-motion-ease);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-tabs .j3-tabs-ink--ready {
+      transition: none;
+    }
+  }
+  .j3-provider[data-j3-motion="reduce"] .j3-tabs .j3-tabs-ink--ready {
+    transition: none;
+  }
+  /* On coarse pointers the strip spans its container, keeps the horizontal indicator visible when overflowing,
+     and draws a static canvas edge fade to cue sideways swiping. */
+  @media (pointer: coarse) {
+    .j3-tabs {
+      width: 100%;
+      max-width: 100%;
+    }
+    .j3-tabs .j3-tabs-tab {
+      touch-action: manipulation;
+    }
+    .j3-tabs:has(> .j3-scroll-area-gutter--across)::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 var(--v5-size-gutter);
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        var(--color-v5-canvas),
+        transparent var(--v5-size-space-8),
+        transparent calc(100% - var(--v5-size-gutter)),
+        var(--color-v5-canvas)
+      );
+    }
+    .j3-tabs.j3-scroll-area > .j3-scroll-area-gutter.j3-scroll-area-gutter--across {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: none;
+    }
+    .j3-tabs.j3-scroll-area > .j3-scroll-area-gutter.j3-scroll-area-gutter--across .j3-scroll-area-thumb::before {
+      opacity: 1;
+    }
+  }
+  @media (forced-colors: active) {
+    .j3-tabs .j3-tabs-tab:focus-visible {
+      outline-color: Highlight;
+    }
+    .j3-tabs .j3-tabs-ink {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .j3-tabs .j3-tabs-list:not(.j3-tabs-list--ink) > .j3-tabs-tab[aria-selected="true"] {
+      border-bottom-color: Highlight;
+    }
+  }
+}

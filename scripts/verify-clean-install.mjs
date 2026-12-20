@@ -63,6 +63,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3TextField: 8 * 1024, // measured 7365 B
   J3Textarea: 9 * 1024, // measured 8186 B
+  J3NumberField: 10 * 1024, // measured 8749 B
+  J3SearchField: 9 * 1024, // measured 7648 B
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   J3FileInput: 14 * 1024, // measured 12275 B
@@ -77,6 +79,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
+  J3CommandPalette: 20 * 1024, // measured 17721 B (+10 % = 19494 B, next KiB; includes J3ScrollArea, J3Button, J3Icon, J3Kbd)
+  J3Tabs: 16 * 1024, // measured 14068 B (+10 % = 15475 B, next KiB; composes J3ScrollArea and J3Icon)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -502,6 +506,8 @@ export default defineConfig({
       <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
       <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
       <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
+      <J3NumberField :model-value="5" label="Workers" :min="0" :max="10" :step="1" @update:model-value="(value: number) => value + 1" @validity="(valid: boolean) => !valid" />
+      <J3Field label="Filter"><J3SearchField model-value="red" placeholder="Find a token" :count="12" :loading="false" @update:model-value="(value: string) => value.length" @search="(value: string) => value.length" /></J3Field>
       <J3RadioGroup model-value="now" legend="Publish" :items="['now', { label: 'Schedule for later', value: 'later', disabled: true }]" hint="Arrow keys move and choose." orientation="horizontal" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
         <template #item="{ item, active }">{{ active ? "▸ " : "" }}{{ typeof item === "object" ? item.label : item }}</template>
       </J3RadioGroup>
@@ -532,6 +538,8 @@ export default defineConfig({
         <template #footer><button type="button">Sign off</button></template>
       </J3Page>
       <J3PageHeader title="Shipments" :count="8" :level="2"><template #leading><J3Icon name="incoming" /></template></J3PageHeader>
+      <J3CommandPalette :open="false" title="Commands" :items="[{ label: 'Open tokens', group: 'Foundations', icon: 'arrow', details: 'Foundations › Tokens', shortcut: ['↵'] }]" @update:open="(open: boolean) => open" @select="(item) => item" />
+      <J3Tabs label="Views" model-value="Overview" :items="['Overview', { label: 'Review', icon: 'forms', count: 3, disabled: true }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item" />
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -612,6 +620,8 @@ import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3TextFieldProps, J3TextFieldType } from "@j3w1/ui";
 import type { J3TextareaProps } from "@j3w1/ui";
+import type { J3NumberFieldProps } from "@j3w1/ui";
+import type { J3SearchFieldProps } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
 import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
@@ -626,6 +636,8 @@ import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3SplitterProps } from "@j3w1/ui";
 import type { J3PageProps } from "@j3w1/ui";
 import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
+import type { J3CommandPaletteItem, J3CommandPaletteOption, J3CommandPaletteProps } from "@j3w1/ui";
+import type { J3TabsItem, J3TabsOption, J3TabsProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -705,6 +717,14 @@ export const numberType: J3TextFieldProps = { type: "number" };
 export const textareaProps: J3TextareaProps = { modelValue: "", label: "Notes", rows: 4, maxLength: 500, lang: "en", readonly: false, disabled: false, required: false, error: "" };
 // @ts-expect-error J3Textarea rows is a number.
 export const rowsText: J3TextareaProps = { rows: "4" };
+export const numberFieldProps: J3NumberFieldProps = { modelValue: 5, label: "Workers", min: 0, max: 10, step: 1, readonly: false, disabled: false, required: false, error: "" };
+// @ts-expect-error J3NumberField needs min and max.
+export const numberFieldUnbounded: J3NumberFieldProps = { modelValue: 5, label: "Workers" };
+// @ts-expect-error J3NumberField's v-model is a number.
+export const numberFieldText: J3NumberFieldProps = { modelValue: "5", min: 0, max: 10 };
+export const searchFieldProps: J3SearchFieldProps = { modelValue: "red", label: "Search tokens", placeholder: "Find a token", readonly: false, disabled: false, required: false, loading: true, count: 12, error: "" };
+// @ts-expect-error J3SearchField count is a number.
+export const searchCountText: J3SearchFieldProps = { count: "12" };
 export const radioGroupProps: J3RadioGroupProps = { modelValue: "now", items: ["now", { label: "Later", value: 2, disabled: true }], legend: "Publish", hint: "Choose one.", error: "", orientation: "vertical", disabled: false, required: true };
 // @ts-expect-error J3RadioGroup orientation is vertical or horizontal.
 export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
@@ -769,6 +789,16 @@ export const pageHeaderLevel: J3PageHeaderLevel = 3;
 export const pageHeaderProps: J3PageHeaderProps = { title: "Shipments", description: "8 in transit", count: 8, level: 2 };
 // @ts-expect-error J3PageHeader draws heading levels 1 to 6.
 export const pageHeaderDeep: J3PageHeaderProps = { level: 7 };
+export const commandPaletteOption: J3CommandPaletteOption = { label: "Open tokens", group: "Foundations", icon: "arrow", details: "Foundations › Tokens", shortcut: ["↵"] };
+export const commandPaletteItems: J3CommandPaletteItem[] = ["Plain", commandPaletteOption];
+export const commandPaletteProps: J3CommandPaletteProps = { open: false, title: "Commands", items: commandPaletteItems, selectable: true };
+// @ts-expect-error J3CommandPalette open is a boolean.
+export const badCommandPaletteOpen: J3CommandPaletteProps = { open: "yes" };
+export const tabsOption: J3TabsOption = { label: "General", value: "gen", icon: "forms", platform: "wechat", count: 3, disabled: false };
+export const tabsItem: J3TabsItem = tabsOption;
+export const tabsProps: J3TabsProps = { label: "Settings", items: ["Overview", tabsItem], modelValue: "gen", disabled: false, selectable: false };
+// @ts-expect-error J3Tabs disabled is a boolean.
+export const badTabsDisabled: J3TabsProps = { disabled: "yes" };
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";

@@ -22,6 +22,8 @@
 @import "./components/j3copybutton.css";
 @import "./components/j3textfield.css";
 @import "./components/j3textarea.css";
+@import "./components/j3numberfield.css";
+@import "./components/j3searchfield.css";
 @import "./components/j3radiogroup.css";
 @import "./components/j3segmented.css";
 @import "./components/j3fileinput.css";
@@ -35,6 +37,8 @@
 @import "./components/j3splitter.css";
 @import "./components/j3page.css";
 @import "./components/j3pageheader.css";
+@import "./components/j3commandpalette.css";
+@import "./components/j3tabs.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";
