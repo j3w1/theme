@@ -926,31 +926,31 @@
 
   @media (min-resolution: 1.25dppx) {
     :root {
-      --hair: 0.8px;
+      --hair: calc(1px / 1.25);
     }
   }
 
   @media (min-resolution: 1.5dppx) {
     :root {
-      --hair: 0.666667px;
+      --hair: calc(1px / 1.5);
     }
   }
 
   @media (min-resolution: 1.75dppx) {
     :root {
-      --hair: 0.571429px;
+      --hair: calc(1px / 1.75);
     }
   }
 
   @media (min-resolution: 2dppx) {
     :root {
-      --hair: 0.5px;
+      --hair: calc(1px / 2);
     }
   }
 
   @media (min-resolution: 3dppx) {
     :root {
-      --hair: 0.334px;
+      --hair: calc(1px / 3);
     }
   }
 

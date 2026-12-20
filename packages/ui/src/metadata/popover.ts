@@ -11,6 +11,8 @@ export interface J3PopoverProps {
   open?: boolean;
   /** Disables the default trigger and keeps the popover closed. */
   disabled?: boolean;
+  /** Optional count rendered as a J3Badge inside the default trigger. */
+  count?: string | number;
   selectable?: J3Selectable;
 }
 
@@ -23,13 +25,14 @@ export interface J3PopoverEvents {
   "update:open": [open: boolean];
 }
 
-export const popoverDefaults = { label: undefined, open: undefined, disabled: false, selectable: undefined } as const satisfies Partial<J3PopoverProps>;
+export const popoverDefaults = { label: undefined, open: undefined, disabled: false, count: undefined, selectable: undefined } as const satisfies Partial<J3PopoverProps>;
 
 export const popoverMetadata = {
   props: {
     label: { required: false, type: "string" },
     open: { required: false, type: "boolean" },
     disabled: { required: false, type: "boolean", default: popoverDefaults.disabled },
+    count: { required: false, type: "string | number" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
