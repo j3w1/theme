@@ -15,13 +15,19 @@ import { SAMPLE } from "../prose-samples";
 // v1.38 specimen's own scroller, so both crops rasterise in the same kind of layer at the same sub-pixel phase.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
-  component: string; props: Record<string, unknown>; slot?: string; at: { x: number; y: number }; scroller: Box | null;
+  component: string;
+  props: Record<string, unknown>;
+  inputs: { v138Class?: string; cell?: Record<string, number>; usage?: Record<string, number> };
+  slot?: string;
+  at: { x: number; y: number };
+  scroller: Box | null;
 };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3Prose") throw new Error(`parity-prose.ts mounts J3Prose, not ${input.component}`);
 // v138Class is the specimen's class; cell and usage are the v1.38 States cell and usage frame widths by viewport
-// ("412-touch" on a touch screen).
-const { v138Class, cell, usage, ...props } = input.props as { v138Class?: string; cell?: Record<string, number>; usage?: Record<string, number> } & Record<string, unknown>;
+// ("412-touch" on a touch screen), handed in input.inputs apart from the component props (P5).
+const { v138Class, cell, usage } = input.inputs ?? {};
+const props = input.props;
 if (typeof input.slot !== "string") throw new Error("parity-prose.ts needs the specimen's text");
 // The harness can overflow a phone's viewport before it is hidden, inflating innerWidth.
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -67,3 +73,6 @@ void nextTick(() => {
   scroller.scrollLeft = box.left;
   target.dataset.parityReady = "true";
 });
+
+// The inputs this fixture takes (scripts/tooling/parity-lib.mjs reads it); the tool passes them in input.inputs.
+export const parityInputs = ["v138Class", "cell", "usage"];
