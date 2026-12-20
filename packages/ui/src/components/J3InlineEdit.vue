@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useAttrs, useModel, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useAttrs, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   inlineEditDefaults,
@@ -33,19 +33,61 @@ const ownEditing = ref(false);
 const isEditing = computed(() => !locked.value && (props.editing ?? ownEditing.value));
 const draft = ref(currentValue.value);
 
+const root = useTemplateRef<HTMLElement>("root");
 const opener = useTemplateRef<{ focus(): void }>("opener");
 const input = useTemplateRef<{ focus(): void }>("input");
 let pendingFocus: "input" | "opener" | null = null;
+let pendingRenderFocus: "input" | "opener" | null = null;
+
+function isFocusInside(): boolean {
+  if (typeof document === "undefined" || !root.value || !document.activeElement) return false;
+  return root.value.contains(document.activeElement);
+}
+
+function isFocusOutside(): boolean {
+  if (typeof document === "undefined" || !root.value) return false;
+  const active = document.activeElement;
+  return Boolean(active && active !== document.body && active !== document.documentElement && !root.value.contains(active));
+}
+
+function onOutsideInteraction(event: Event) {
+  const target = event.target;
+  if (!(target instanceof Node) || !root.value?.contains(target)) {
+    clearPendingFocus();
+  }
+}
+
+function clearPendingFocus() {
+  pendingFocus = null;
+  if (typeof document !== "undefined") {
+    document.removeEventListener("focusin", onOutsideInteraction, true);
+    document.removeEventListener("pointerdown", onOutsideInteraction, true);
+  }
+}
+
+function armPendingFocus(target: "input" | "opener") {
+  pendingFocus = target;
+  if (typeof document !== "undefined") {
+    document.addEventListener("focusin", onOutsideInteraction, true);
+    document.addEventListener("pointerdown", onOutsideInteraction, true);
+  }
+}
+
+onBeforeUnmount(clearPendingFocus);
 
 watch(isEditing, active => {
   if (active) draft.value = currentValue.value;
-});
+  const target = active ? "input" : "opener";
+  // Before Vue unmounts the old branch, preserve focus if it was inside or armed by an action without moving outside.
+  pendingRenderFocus = isFocusInside() || (pendingFocus === target && !isFocusOutside()) ? target : null;
+  clearPendingFocus();
+}, { flush: "pre" });
 
 watch(isEditing, active => {
-  const target = pendingFocus;
-  pendingFocus = null;
+  const target = pendingRenderFocus;
+  pendingRenderFocus = null;
   if (active && target === "input") input.value?.focus();
-  else if (!active && target === "opener") opener.value?.focus();
+  else if (!active && target === "opener" && !locked.value) opener.value?.focus();
 }, { flush: "post" });
 
 watch(locked, isLocked => {
@@ -67,12 +109,9 @@ const problem = computed(() => {
 function startEdit() {
   if (locked.value) return;
   draft.value = currentValue.value;
-  pendingFocus = "input";
+  armPendingFocus("input");
   ownEditing.value = true;
   emit("update:editing", true);
-  void nextTick(() => {
-    if (pendingFocus === "input") pendingFocus = null;
-  });
 }
 
 function finish(save: boolean) {
@@ -83,12 +122,9 @@ function finish(save: boolean) {
   } else {
     emit("cancel");
   }
-  pendingFocus = "opener";
+  armPendingFocus("opener");
   ownEditing.value = false;
   emit("update:editing", false);
-  void nextTick(() => {
-    if (pendingFocus === "opener") pendingFocus = null;
-  });
 }
 
 function invokeAttrHandler<E extends Event>(handler: unknown, event: E) {
@@ -124,6 +160,7 @@ defineExpose({
 
 <template>
   <div
+    ref="root"
     :class="['j3-inline-edit', {
       'j3-inline-edit--editing': isEditing,
       'j3-inline-edit--invalid': !isEditing && wiring.invalid,

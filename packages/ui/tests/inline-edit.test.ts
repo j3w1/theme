@@ -372,3 +372,73 @@ it("J3InlineEdit: writes every font, font-size and line-height in rem/tokens wit
   expect(css).toContain("font-size: calc(0.923077rem * 0.8125);");
   expect(css).toContain("line-height: calc(1.384615rem * 0.8125);");
 });
+
+it("J3InlineEdit: moves focus on delayed controlled transitions and programmatic prop changes while focused inside, without stealing external focus (a4.2)", async () => {
+  const editing = ref(false);
+  const value = ref("Release");
+  const requested: boolean[] = [];
+  const Host = defineComponent(() => () => h("div", [
+    h("button", { id: "outside-btn", type: "button" }, "Outside"),
+    h(J3InlineEdit, {
+      label: "Name",
+      modelValue: value.value,
+      "onUpdate:modelValue": (next: string) => { value.value = next; },
+      editing: editing.value,
+      "onUpdate:editing": (next: boolean) => { requested.push(next); },
+    }),
+  ]));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const outside = wrapper.get("#outside-btn").element as HTMLButtonElement;
+
+  // 1. Delayed controlled open: clicking focused trigger, parent applies editing=true on a later tick
+  const trigger = wrapper.get("button.j3-inline-edit-trigger");
+  (trigger.element as HTMLButtonElement).focus();
+  await trigger.trigger("click");
+  await nextTick();
+  await nextTick();
+  expect(requested).toEqual([true]);
+  expect(wrapper.find("input").exists()).toBe(false);
+  editing.value = true;
+  await nextTick();
+  expect(document.activeElement).toBe(wrapper.get("input").element);
+
+  // 2. Delayed controlled close: Escape on input, parent applies editing=false on a later tick
+  await wrapper.get("input").trigger("keydown", { key: "Escape" });
+  await nextTick();
+  await nextTick();
+  expect(requested).toEqual([true, false]);
+  editing.value = false;
+  await nextTick();
+  expect(document.activeElement).toBe(wrapper.get("button.j3-inline-edit-trigger").element);
+
+  // 3. Programmatic editing toggle while focus is inside moves focus cleanly in both directions
+  (wrapper.get("button.j3-inline-edit-trigger").element as HTMLButtonElement).focus();
+  editing.value = true;
+  await nextTick();
+  expect(document.activeElement).toBe(wrapper.get("input").element);
+
+  (wrapper.get("button.j3-inline-edit-cancel").element as HTMLButtonElement).focus();
+  editing.value = false;
+  await nextTick();
+  expect(document.activeElement).toBe(wrapper.get("button.j3-inline-edit-trigger").element);
+
+  // 4. Programmatic editing toggle while focus is outside preserves external focus
+  outside.focus();
+  expect(document.activeElement).toBe(outside);
+  editing.value = true;
+  await nextTick();
+  expect(document.activeElement).toBe(outside);
+  editing.value = false;
+  await nextTick();
+  expect(document.activeElement).toBe(outside);
+
+  // 5. Delayed open cancelled by user moving focus outside before parent applies editing=true
+  (wrapper.get("button.j3-inline-edit-trigger").element as HTMLButtonElement).focus();
+  await wrapper.get("button.j3-inline-edit-trigger").trigger("click");
+  outside.focus();
+  await nextTick();
+  editing.value = true;
+  await nextTick();
+  expect(document.activeElement).toBe(outside);
+  wrapper.unmount();
+});

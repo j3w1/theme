@@ -27,6 +27,7 @@ provide(embeddedScroll, true);
 // One control per J3Field (#211), sharing field-control.ts wiring with J3TextField.
 const wiring = useFieldControl(props, "J3TagInput");
 const attrs = useControlAttrs();
+const formAttr = computed(() => (typeof attrs.control.value.form === "string" ? attrs.control.value.form : undefined));
 const model = useModel(props, "modelValue");
 const tags = computed(() => model.value ?? []);
 const locked = computed(() => wiring.value.disabled || props.readonly);
@@ -211,6 +212,7 @@ defineExpose({ focus: () => input.value?.focus() });
         :key="tag"
         type="hidden"
         :name="name"
+        :form="formAttr"
         :value="tag"
         :disabled="wiring.disabled"
       />

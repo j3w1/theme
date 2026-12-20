@@ -375,3 +375,39 @@ it("J3TagInput: writes every font, font-size and line-height in rem/tokens with 
   expect(css).toContain("font-size: calc(0.923077rem * 0.8125);");
   expect(css).toContain("line-height: calc(1.384615rem * 0.8125);");
 });
+
+it("J3TagInput: forwards external form attribute to committed hidden inputs (a4.1)", async () => {
+  const tags = ref(["Review", "Draft"]);
+  const Host = defineComponent(() => () => h("div", [
+    h("form", { id: "external-tag-form" }),
+    h(J3TagInput, {
+      label: "Labels",
+      name: "tags",
+      form: "external-tag-form",
+      required: true,
+      modelValue: tags.value,
+      "onUpdate:modelValue": (next: string[]) => { tags.value = next; },
+    }),
+  ]));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const form = wrapper.get("form#external-tag-form").element as HTMLFormElement;
+  const hiddenInputs = wrapper.findAll('input[type="hidden"]');
+  expect(hiddenInputs).toHaveLength(2);
+  for (const hidden of hiddenInputs) {
+    expect(hidden.attributes("form")).toBe("external-tag-form");
+  }
+  expect(form.checkValidity()).toBe(true);
+  expect(new FormData(form).getAll("tags")).toEqual(["Review", "Draft"]);
+
+  // Adding a tag updates out-of-tree FormData; clearing all tags makes the external form invalid
+  const input = wrapper.get("input.j3-tag-input-input");
+  await input.setValue("Ship");
+  await input.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect(new FormData(form).getAll("tags")).toEqual(["Review", "Draft", "Ship"]);
+  tags.value = [];
+  await nextTick();
+  expect(form.checkValidity()).toBe(false);
+  expect(new FormData(form).getAll("tags")).toEqual([]);
+  wrapper.unmount();
+});
