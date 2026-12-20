@@ -16,7 +16,7 @@ const selectable = useSelectable("content", () => props.selectable);
 const wiring = useFieldControl(props, "J3Textarea");
 const attrs = useControlAttrs();
 const area = useTemplateRef<HTMLTextAreaElement>("area");
-// Exactly rows lines show; longer text scrolls inside under the kit's own bar (v-j3-scroll).
+// Exactly rows lines show; longer text scrolls inside the presentational viewport under the kit's own bar (v-j3-scroll).
 const height = computed(() => `${textareaHeight(props.rows)}px`);
 
 const { value, onInput, onChange, resetDraft, normalize } = useTextModel(props);
@@ -43,32 +43,33 @@ defineExpose({ focus: () => area.value?.focus() });
         'j3-textarea-box--readonly': readonly,
         'j3-textarea-box--disabled': wiring.disabled,
       }]"
+      :style="{ '--j3-textarea-height': height }"
     >
-      <textarea
-        ref="area"
-        v-j3-scroll
-        class="j3-textarea-input"
-        v-bind="attrs.control.value"
-        :id="wiring.id"
-        :style="{ height }"
-        :rows="rows"
-        :value="value"
-        :lang="lang"
-        :maxlength="maxLength"
-        :placeholder="placeholder"
-        :readonly="readonly"
-        :disabled="wiring.disabled"
-        :required="wiring.required || undefined"
-        :aria-invalid="wiring.invalid || undefined"
-        :aria-describedby="wiring.describedBy"
-        :autocomplete="autocomplete"
-        :name="name"
-        :inputmode="inputmode"
-        @input="onInput"
-        @change="onChange"
-        @blur="resetDraft"
-        @keydown="keydown"
-      ></textarea>
+      <div v-j3-scroll class="j3-textarea-viewport">
+        <textarea
+          ref="area"
+          class="j3-textarea-input"
+          v-bind="attrs.control.value"
+          :id="wiring.id"
+          :rows="rows"
+          :value="value"
+          :lang="lang"
+          :maxlength="maxLength"
+          :placeholder="placeholder"
+          :readonly="readonly"
+          :disabled="wiring.disabled"
+          :required="wiring.required || undefined"
+          :aria-invalid="wiring.invalid || undefined"
+          :aria-describedby="wiring.describedBy"
+          :autocomplete="autocomplete"
+          :name="name"
+          :inputmode="inputmode"
+          @input="onInput"
+          @change="onChange"
+          @blur="resetDraft"
+          @keydown="keydown"
+        ></textarea>
+      </div>
     </div>
     <span v-if="error" :id="wiring.errorId" class="j3-textarea-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>
   </div>

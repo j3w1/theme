@@ -1282,6 +1282,7 @@
         "--color-v5-heading",
         "--color-v5-muted",
         "--color-v5-text",
+        "--j3-textarea-height",
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-size-hair",

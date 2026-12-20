@@ -1656,6 +1656,7 @@
     "j3-textarea-error",
     "j3-textarea-input",
     "j3-textarea-label",
+    "j3-textarea-viewport",
     "j3-thumbnail",
     "j3-thumbnail--contain",
     "j3-thumbnail--fallback",

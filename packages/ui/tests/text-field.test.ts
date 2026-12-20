@@ -215,9 +215,13 @@ it("J3Textarea: v-model, exactly rows lines tall, maxLength, lang and Control or
   const area = wrapper.get("textarea");
   expect(area.element.value).toBe("Plain notes.");
   expect(area.attributes()).toMatchObject({ rows: "3", maxlength: "500", lang: "es" });
-  expect(area.element.style.height).toBe("62px");
+  const box = wrapper.get(".j3-textarea-box");
+  const viewport = wrapper.get(".j3-textarea-viewport");
+  expect(viewport.attributes("role")).toBeUndefined();
+  expect(viewport.attributes("tabindex")).toBeUndefined();
+  expect((box.element as HTMLElement).style.getPropertyValue("--j3-textarea-height")).toBe("62px");
   await wrapper.setProps({ rows: 5 });
-  expect(area.element.style.height).toBe("98px");
+  expect((box.element as HTMLElement).style.getPropertyValue("--j3-textarea-height")).toBe("98px");
   await area.setValue("Line one\nLine two");
   expect(wrapper.emitted("update:modelValue")).toEqual([["Line one\nLine two"]]);
   await area.trigger("keydown", { key: "Enter" });
