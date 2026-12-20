@@ -64,6 +64,12 @@
     outline: 0;
     transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
   }
+  /* A68/A69: single-line rows stay 24 px at every text scale (matching v1.38 html:716, :720, :1463) while wrapped
+     multi-line labels grow by each extra line so lines never overlap adjacent rows (WCAG 1.4.4). */
+  .j3-radio-group .j3-radio-label {
+    min-width: 0;
+    margin-block: min(0px, calc((var(--v5-size-control-height) - 1lh) / 2));
+  }
   .j3-radio-group .j3-radio:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 1px;

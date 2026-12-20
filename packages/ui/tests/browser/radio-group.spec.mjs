@@ -225,3 +225,47 @@ test("J3RadioGroup names and states: radiogroup named by its legend or field lab
   await field.getByRole("radio", { name: "Schedule for later" }).click();
   await expect(field.getByRole("radio", { name: "Schedule for later" })).toHaveAttribute("aria-checked", "true");
 });
+
+test("J3RadioGroup row height stays 24 px at text scale 0.8, 1 and 2 for enabled and disabled rows (A68, A69)", verification({
+  component: "j3radiogroup", category: "appearance",
+  states: ["chosen", "unchosen", "disabled-option", "disabled"], variants: ["text-scale-0.8", "text-scale-1", "text-scale-2"],
+  note: "Chromium computed height and bounding-box height at root font-size 12.8 px (0.8x), 16 px (1x) and 32 px (2x), matching v1.38 .j3-rad 24 px single-line rows (html:716, :720, :1463; A68/A69) and wrapped growth of 24 + (lines - 1) * line-height on narrow viewports. Checks enabled and disabled rows in the usage and disabled specimens. No manual zoom or screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const wide = (page.viewportSize()?.width ?? 1280) >= 1024;
+  for (const scale of [0.8, 1, 2]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = `${size}px`; }, 16 * scale);
+    const rows = await root.locator("[data-id='usage'] button.j3-radio, [data-id='disabled'] button.j3-radio").evaluateAll(buttons =>
+      buttons.map(button => {
+        const box = button.getBoundingClientRect();
+        const label = button.querySelector(".j3-radio-label");
+        const labelBox = label.getBoundingClientRect();
+        const lineHeight = parseFloat(getComputedStyle(button).lineHeight);
+        return {
+          disabled: button.disabled,
+          boxHeight: box.height,
+          computedHeight: getComputedStyle(button).height,
+          lineHeight,
+          lines: Math.round(labelBox.height / lineHeight),
+          rowCenter: (box.top + box.bottom) / 2,
+          labelCenter: (labelBox.top + labelBox.bottom) / 2,
+        };
+      }),
+    );
+    expect(rows.length, `row count at scale ${scale}`).toBe(5);
+    const singleLine = rows.filter(row => row.lines === 1);
+    expect(singleLine.some(row => !row.disabled), `single-line enabled rows at scale ${scale}`).toBe(true);
+    expect(singleLine.some(row => row.disabled), `single-line disabled rows at scale ${scale}`).toBe(true);
+    if (wide) expect(singleLine.length, `all 5 rows single-line on wide viewport at scale ${scale}`).toBe(5);
+    for (const row of rows) {
+      if (row.lines === 1) {
+        expect(row.boxHeight, `boxHeight at scale ${scale} (disabled=${row.disabled})`).toBe(24);
+        expect(row.computedHeight, `computedHeight at scale ${scale} (disabled=${row.disabled})`).toBe("24px");
+        expect(Math.abs(row.labelCenter - row.rowCenter), `label centred at scale ${scale} (disabled=${row.disabled})`).toBeLessThanOrEqual(0.5);
+      } else {
+        const expected = 24 + (row.lines - 1) * row.lineHeight;
+        expect(Math.abs(row.boxHeight - expected), `wrapped boxHeight at scale ${scale} (lines=${row.lines})`).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+});
