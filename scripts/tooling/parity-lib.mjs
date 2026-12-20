@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { PNG } from "pngjs";
 import { parseAst } from "vite";
 
 export const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -333,8 +334,8 @@ export function validateComponent(spec, id) {
     if (!plain(entry) || typeof entry.ruling !== "string" || !entry.ruling.trim()) fail("every allow-list entry names its ruling");
     const unknown = Object.keys(entry).filter(key => !ALLOW_KEYS.includes(key));
     if (unknown.length) fail(`allow entry "${entry.ruling}" has unknown keys ${unknown.join(", ")}`);
-    if (!("pixels" in entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
-      fail(`allow entry "${entry.ruling}" needs part and property, or pixels`);
+    if (!("pixels" in entry) && !isShiftEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
+      fail(`allow entry "${entry.ruling}" needs part and property, pixels, or shift`);
     }
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
@@ -345,8 +346,8 @@ export function validateComponent(spec, id) {
     // An allowance pins exactly what it rules on, so a later kit change it did not rule on still fails (#193 a2.2).
     // A present pixels key, null included, is a pixel entry and must be a non-empty plain object (#193 a4.1).
     if ("pixels" in entry) {
-      if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "rectDelta" in entry) {
-        fail(`allow entry "${entry.ruling}" mixes pixels with a value or rectDelta`);
+      if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "rectDelta" in entry || "shift" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes pixels with a value, rectDelta or shift`);
       }
       const pins = entry.pixels;
       if (!plain(pins) || !Object.keys(pins).length) {
@@ -362,8 +363,8 @@ export function validateComponent(spec, id) {
         }
       }
     } else if ("rectDelta" in entry) {
-      if ("v138" in entry || "kit" in entry) {
-        fail(`allow entry "${entry.ruling}" mixes rectDelta with exact values`);
+      if ("v138" in entry || "kit" in entry || "shift" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes rectDelta with exact values or shift`);
       }
       if (!RECT_PROPERTIES.includes(entry.property)) {
         fail(`allow entry "${entry.ruling}" rectDelta property must be one of ${RECT_PROPERTIES.join(", ")}`);
@@ -386,6 +387,31 @@ export function validateComponent(spec, id) {
       if (entry.touch === true && entry.width !== undefined && entry.width !== TOUCH_WIDTH) {
         fail(`allow entry "${entry.ruling}" rectDelta touch contradicts width ${entry.width}`);
       }
+    } else if ("shift" in entry) {
+      if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes shift with a value`);
+      }
+      const shiftDesc = Object.getOwnPropertyDescriptor(entry, "shift");
+      if (!shiftDesc || !("value" in shiftDesc) || !shiftDesc.enumerable) {
+        fail(`allow entry "${entry.ruling}" shift must be an enumerable plain data property`);
+      }
+      const parsedShift = parseShift(shiftDesc.value);
+      if (parsedShift.error) fail(`allow entry "${entry.ruling}" shift ${parsedShift.error}`);
+      if (entry.dpr !== undefined && !DPRS.includes(entry.dpr)) {
+        fail(`allow entry "${entry.ruling}" shift dpr must be one of ${DPRS.join(", ")}`);
+      }
+      if (entry.width !== undefined && !WIDTHS.includes(entry.width)) {
+        fail(`allow entry "${entry.ruling}" shift width must be one of ${WIDTHS.join(", ")}`);
+      }
+      if (entry.scale !== undefined && !TEXT_SCALES.includes(entry.scale)) {
+        fail(`allow entry "${entry.ruling}" shift scale must be one of ${TEXT_SCALES.join(", ")}`);
+      }
+      if (entry.touch !== undefined && typeof entry.touch !== "boolean") {
+        fail(`allow entry "${entry.ruling}" shift touch must be a boolean`);
+      }
+      if (entry.touch === true && entry.width !== undefined && entry.width !== TOUCH_WIDTH) {
+        fail(`allow entry "${entry.ruling}" shift touch contradicts width ${entry.width}`);
+      }
     } else {
       for (const side of ["v138", "kit"]) {
         if (!["string", "number"].includes(typeof entry[side])) fail(`allow entry "${entry.ruling}" must pin the exact ${side} value`);
@@ -394,9 +420,28 @@ export function validateComponent(spec, id) {
   }
 }
 
-const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta"];
+const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta", "shift"];
 const RECT_PROPERTIES = ["x", "y", "width", "height"];
 const PIN_KEYS = ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "maxChannelDelta"];
+
+/** Validates and extracts a two-field plain-data one-device-pixel shift { dx, dy } in a single read (A54). */
+function parseShift(shift) {
+  if (!plain(shift)) return { error: "must be a plain object { dx, dy }" };
+  const keys = Reflect.ownKeys(shift);
+  if (keys.length !== 2 || !keys.includes("dx") || !keys.includes("dy")) {
+    return { error: "must have only own data properties dx and dy" };
+  }
+  const dxDesc = Object.getOwnPropertyDescriptor(shift, "dx");
+  const dyDesc = Object.getOwnPropertyDescriptor(shift, "dy");
+  if (!dxDesc || !("value" in dxDesc) || !dxDesc.enumerable || !dyDesc || !("value" in dyDesc) || !dyDesc.enumerable) {
+    return { error: "dx and dy must be enumerable plain data properties" };
+  }
+  const rawDx = dxDesc.value;
+  const rawDy = dyDesc.value;
+  if (!Number.isInteger(rawDx) || !Number.isInteger(rawDy)) return { error: "dx and dy must be whole device pixels" };
+  if (Math.abs(rawDx) + Math.abs(rawDy) !== 1) return { error: "must shift by exactly one device pixel horizontally or vertically" };
+  return { dx: rawDx === 0 ? 0 : rawDx, dy: rawDy === 0 ? 0 : rawDy };
+}
 
 /** A profile name's width, touch, DPR and scale, or null when it is not one. */
 function parseProfileName(name) {
@@ -443,6 +488,20 @@ export const kitProps = (component, state, copied = {}) => ({ ...component.kit.p
 
 /** The kit holder's width for a capture, from the v1.38 widths measured in it, or null without kit.width. */
 export const holderWidth = (component, widths) => component.kit.width ? widths[component.kit.width] : null;
+
+/** The kit scroller content size matching v1.38's scrollable dimensions even when scrollTop/scrollLeft are 0 (A59b). */
+export const scrollerContentSize = box => {
+  const left = Number.isFinite(box?.left) ? box.left : 0;
+  const top = Number.isFinite(box?.top) ? box.top : 0;
+  const width = Number.isFinite(box?.width) ? box.width : 0;
+  const height = Number.isFinite(box?.height) ? box.height : 0;
+  const scrollWidth = Number.isFinite(box?.scrollWidth) ? box.scrollWidth : 0;
+  const scrollHeight = Number.isFinite(box?.scrollHeight) ? box.scrollHeight : 0;
+  return {
+    width: Math.max(0, left + width, scrollWidth),
+    height: Math.max(0, top + height, scrollHeight),
+  };
+};
 
 /**
  * The smallest CSS step that is a whole number of device pixels and that layout holds exactly (1/64 px units): 1 at
@@ -535,6 +594,52 @@ const applies = (entry, capture) =>
   ["width", "dpr", "scale", "touch"].every(key => entry[key] === undefined || entry[key] === capture.profile[key]);
 
 const isRectDeltaEntry = entry => "rectDelta" in entry;
+const isShiftEntry = entry => "shift" in entry;
+
+/**
+ * Compares v1.38's PNG shifted by { dx, dy } device pixels (at most one, A54) against kit's PNG on the overlapping
+ * region with zero per-channel tolerance: v1.38(x - dx, y - dy) vs kit(x, y).
+ */
+export function diffShiftedImages(v138Png, kitPng, shift) {
+  const parsed = parseShift(shift);
+  if (parsed.error) throw new Refusal(`Invalid shift: ${parsed.error}`);
+  const { dx, dy } = parsed;
+  const a = PNG.sync.read(v138Png);
+  const b = PNG.sync.read(kitPng);
+  const v138Size = `${a.width}x${a.height}`;
+  const kitSize = `${b.width}x${b.height}`;
+  if (a.width !== b.width || a.height !== b.height) {
+    return { dx, dy, v138Size, kitSize, comparedPixels: 0, changed: null, maxChannelDelta: null, sizeMismatch: true };
+  }
+  const x0 = Math.max(0, dx);
+  const x1 = Math.min(a.width, a.width + dx);
+  const y0 = Math.max(0, dy);
+  const y1 = Math.min(a.height, a.height + dy);
+  if (x1 <= x0 || y1 <= y0) {
+    return { dx, dy, v138Size, kitSize, comparedPixels: 0, changed: null, maxChannelDelta: null, sizeMismatch: false };
+  }
+  let changed = 0;
+  let maxChannelDelta = 0;
+  for (let y = y0; y < y1; y++) {
+    const ay = y - dy;
+    for (let x = x0; x < x1; x++) {
+      const ax = x - dx;
+      const ai = (ay * a.width + ax) * 4;
+      const bi = (y * b.width + x) * 4;
+      const delta = Math.max(
+        Math.abs(a.data[ai] - b.data[bi]),
+        Math.abs(a.data[ai + 1] - b.data[bi + 1]),
+        Math.abs(a.data[ai + 2] - b.data[bi + 2]),
+        Math.abs(a.data[ai + 3] - b.data[bi + 3]),
+      );
+      if (delta > 0) {
+        changed += 1;
+        if (delta > maxChannelDelta) maxChannelDelta = delta;
+      }
+    }
+  }
+  return { dx, dy, v138Size, kitSize, comparedPixels: (x1 - x0) * (y1 - y0), changed, maxChannelDelta, sizeMismatch: false };
+}
 
 // A value entry matches its part and property; with pinned values (every description, validateComponent) only those.
 const valueMatches = (entry, difference) => entry.part === difference.part && entry.property === difference.property &&
@@ -738,7 +843,8 @@ export function isRasterOnly(capture) {
  * exceeding the viewport (A32.4) are reported apart as not comparable, never pass, and cannot be pinned. An entry
  * that matches nothing fails, as do zero comparable captures.
  */
-export function judge(captures, allow, statesRun) {
+export function judge(captures, allow, statesRun, options = {}) {
+  const images = options?.images;
   const used = new Set();
   const usedPins = new Set();
   const problems = [];
@@ -747,6 +853,9 @@ export function judge(captures, allow, statesRun) {
     capture.allowed = [];
     capture.rasterOnly = false;
     capture.rectsAllowed = false;
+    capture.shifted = null;
+    capture.shiftAttempts = [];
+    capture.shiftResults = {};
     if (capture.notComparable) {
       capture.status = NOT_COMPARABLE_OVERFLOW;
       capture.pass = false;
@@ -758,7 +867,7 @@ export function judge(captures, allow, statesRun) {
       continue;
     }
     for (const difference of capture.differences) {
-      const index = allow.findIndex(entry => !entry.pixels && !isRectDeltaEntry(entry) && applies(entry, capture) && valueMatches(entry, difference));
+      const index = allow.findIndex(entry => !entry.pixels && !isRectDeltaEntry(entry) && !isShiftEntry(entry) && applies(entry, capture) && valueMatches(entry, difference));
       if (index < 0) capture.unexpected.push(difference);
       else { used.add(index); capture.allowed.push({ ...difference, ruling: allow[index].ruling }); }
     }
@@ -770,7 +879,84 @@ export function judge(captures, allow, statesRun) {
         ...(capture.pixels.kitSha256 ? { kitSha256: capture.pixels.kitSha256 } : {}),
         ...(capture.pixels.maxChannelDelta !== undefined ? { maxChannelDelta: capture.pixels.maxChannelDelta } : {}),
       };
-      if (index >= 0) {
+      const shiftIndices = [];
+      for (let i = 0; i < allow.length; i++) {
+        if (isShiftEntry(allow[i]) && applies(allow[i], capture)) shiftIndices.push(i);
+      }
+      if (shiftIndices.length > 0) {
+        // A54: declared 1-device-pixel shift compare runs before pixel pins (a pin cannot bypass a shift declaration),
+        // evaluates EVERY matching shift entry for this capture (never breaks early on the first pass), and never
+        // falls through to A48. Always computes fresh from this call's PNG pair.
+        const pair = images?.get(capture);
+        const callShiftCache = new Map();
+        const passedShifts = [];
+        let allShiftsPassed = true;
+        for (const sIdx of shiftIndices) {
+          const entry = allow[sIdx];
+          const shiftDesc = Object.getOwnPropertyDescriptor(entry, "shift");
+          const parsedShift = shiftDesc && "value" in shiftDesc && shiftDesc.enumerable ? parseShift(shiftDesc.value) : { error: "invalid shift" };
+          if (parsedShift.error) {
+            allShiftsPassed = false;
+            continue;
+          }
+          const { dx, dy } = parsedShift;
+          const key = `${dx},${dy}`;
+          let res = callShiftCache.get(key) ?? null;
+          if (!res && pair?.v138 && pair?.kit) {
+            res = diffShiftedImages(pair.v138, pair.kit, { dx, dy });
+            callShiftCache.set(key, res);
+            capture.shiftResults[key] = res;
+          }
+          const parsedSize = parseCropSize(capture.pixels.v138Size);
+          const expectedOverlap = parsedSize ? Math.max(0, parsedSize[0] - Math.abs(dx)) * Math.max(0, parsedSize[1] - Math.abs(dy)) : 0;
+          const attempt = {
+            dx, dy, ruling: entry.ruling,
+            unshiftedChanged: capture.pixels.changed,
+            shiftedChanged: res ? res.changed : null,
+            maxChannelDelta: res ? res.maxChannelDelta : null,
+            comparedPixels: res ? res.comparedPixels : 0,
+            sizeMismatch: res ? Boolean(res.sizeMismatch) : false,
+            missingImages: !res,
+            pass: false,
+          };
+          const cleanGeometry = capture.unexpected.length === 0 && capture.differences.length === 0 &&
+            capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true;
+          const exactZero = Number.isSafeInteger(capture.pixels.changed) && capture.pixels.changed > 0 &&
+            Boolean(res) && !res.sizeMismatch && expectedOverlap > 0 && res.comparedPixels === expectedOverlap &&
+            res.changed === 0 && res.maxChannelDelta === 0 &&
+            res.v138Size === capture.pixels.v138Size && res.kitSize === capture.pixels.kitSize;
+          if (cleanGeometry && exactZero) {
+            attempt.pass = true;
+            passedShifts.push({ sIdx, entry, dx, dy, comparedPixels: res.comparedPixels });
+          } else {
+            allShiftsPassed = false;
+          }
+          capture.shiftAttempts.push(attempt);
+        }
+        if (allShiftsPassed && passedShifts.length === shiftIndices.length) {
+          for (const { sIdx, entry, dx, dy, comparedPixels } of passedShifts) {
+            used.add(sIdx);
+            capture.allowed.push({
+              part: "crop", property: "shift", dx, dy,
+              unshiftedChanged: capture.pixels.changed, changed: 0,
+              v138: capture.pixels.v138Size, kit: capture.pixels.kitSize,
+              ...(capture.pixels.v138Sha256 ? { v138Sha256: capture.pixels.v138Sha256 } : {}),
+              ...(capture.pixels.kitSha256 ? { kitSha256: capture.pixels.kitSha256 } : {}),
+              ruling: entry.ruling,
+            });
+            if (!capture.shifted) {
+              capture.shifted = {
+                dx, dy, ruling: entry.ruling,
+                unshiftedChanged: capture.pixels.changed,
+                shiftedChanged: 0,
+                comparedPixels,
+              };
+            }
+          }
+        } else {
+          capture.unexpected.push({ ...difference, shiftAttempts: capture.shiftAttempts });
+        }
+      } else if (index >= 0) {
         used.add(index);
         usedPins.add(`${index} ${profileName(capture.profile)}`);
         capture.allowed.push({ ...difference, ruling: allow[index].ruling });
@@ -836,14 +1022,37 @@ export function judge(captures, allow, statesRun) {
       return captures.some(capture => !capture.error && !capture.notComparable &&
         isFractionalMatrixDpr(capture.profile?.dpr) && applies(entry, capture));
     }
+    if (isShiftEntry(entry)) {
+      return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
+    }
     return true;
   };
   const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
-  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry));
+  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry) && !isShiftEntry(entry));
   if (!captures.length) problems.push("Zero specimens were captured");
   else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
   allow.forEach((entry, index) => {
+    if (isShiftEntry(entry)) {
+      let reportedStale = false;
+      for (const capture of captures) {
+        if (!applies(entry, capture)) continue;
+        if (capture.notComparable) {
+          problems.push(`Cannot shift-compare a not-comparable capture: "${entry.ruling}" at ${capture.state} ${profileName(capture.profile)}`);
+          continue;
+        }
+        if (!capture.error && capture.pixels.changed === 0) {
+          stale.push(entry);
+          reportedStale = true;
+          problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${capture.state} ${profileName(capture.profile)}`);
+        }
+      }
+      if (!used.has(index) && exercised(entry) && !reportedStale) {
+        stale.push(entry);
+        problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
+      }
+      return;
+    }
     if (!pinned(entry) || !exercised(entry)) return;
     for (const name of Object.keys(entry.pixels)) {
       const notComp = captures.some(capture => Boolean(capture.notComparable) && profileName(capture.profile) === name && applies(entry, capture));
@@ -1149,11 +1358,37 @@ export function matrixName(options, states, allStates = states) {
     `scales ${options.scales.join(", ")}; states ${states.join(", ")}; ${full ? "full Job C matrix" : "narrow run, not the full Job C matrix"}`;
 }
 
+/** Summarises every declared one-device-pixel shift compare (A54) attempted in a run. */
+export function summarizeShiftCompares(captures) {
+  const rows = [];
+  for (const c of captures) {
+    for (const attempt of c.shiftAttempts ?? []) {
+      rows.push({
+        state: c.state,
+        profile: profileName(c.profile),
+        dx: attempt.dx,
+        dy: attempt.dy,
+        unshiftedChanged: attempt.unshiftedChanged,
+        shiftedChanged: attempt.shiftedChanged,
+        maxChannelDelta: attempt.maxChannelDelta,
+        comparedPixels: attempt.comparedPixels,
+        sizeMismatch: attempt.sizeMismatch,
+        missingImages: attempt.missingImages,
+        ruling: attempt.ruling,
+        pass: attempt.pass,
+      });
+    }
+  }
+  const passed = rows.filter(r => r.pass).length;
+  return { count: rows.length, passed, failed: rows.length - passed, captures: rows };
+}
+
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous }) {
   const passCount = captures.filter(c => c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
+  const shiftSummary = summarizeShiftCompares(captures);
   const notComparable = captures.filter(c => Boolean(c.notComparable));
   const failCount = captures.filter(c => !c.pass && !c.notComparable).length;
   const resultParts = [`${passCount} of ${captures.length} captures pass`];
@@ -1180,11 +1415,16 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       c.unexpected.map(d => d.property === "pixels" ?
         `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.v138Sha256 ? `, v1.38 sha256 ${d.v138Sha256}` : ""}` +
           `${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""}` +
-          `${d.maxChannelDelta !== undefined ? `, max channel delta ${d.maxChannelDelta}` : ""})` :
+          `${d.maxChannelDelta !== undefined ? `, max channel delta ${d.maxChannelDelta}` : ""})` +
+          (d.shiftAttempts?.length ? `; ${d.shiftAttempts.map(a =>
+            `after shift (dx=${signed(a.dx)}, dy=${signed(a.dy)}): ` +
+              (a.missingImages ? "missing image data" : a.sizeMismatch ? "size mismatch" : a.shiftedChanged === null ? "no overlap" : `${a.shiftedChanged} changed`)).join("; ")}` : "") :
         `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
-    const allowed = (c.allowed ?? []).map(d => (typeof d.delta === "number" && typeof d.property === "string" && d.property.startsWith("rect.")) ?
-      `${d.part} ${d.property} ${signed(d.delta)} (${d.ruling})` :
-      `${d.part} ${d.property} (${d.ruling})`).join("; ");
+    const allowed = (c.allowed ?? []).map(d => d.property === "shift" ?
+      `crop shift (dx=${signed(d.dx)}, dy=${signed(d.dy)}) (${d.ruling})` :
+      (typeof d.delta === "number" && typeof d.property === "string" && d.property.startsWith("rect.")) ?
+        `${d.part} ${d.property} ${signed(d.delta)} (${d.ruling})` :
+        `${d.part} ${d.property} (${d.ruling})`).join("; ");
     const values = c.error ? "–" : c.differences.length ? `${c.differences.length} differ` : "equal";
     const pixels = c.error ? "–" :
       c.status === "raster-only" ?
@@ -1228,6 +1468,19 @@ export function summaryMarkdown({ component, options, states, allStates = Object
         const delta = !rasterSummary.compared ? "–" : row.deltaChanged === null ? "new" : `${signed(row.deltaChanged)} px`;
         lines.push(`| ${cell(row.state)} | ${cell(row.profile)} | ${row.changed} | ${row.changedPercent}% | ${row.maxChannelDelta} | ${cell(row.v138Sha256 ?? "–")} | ${cell(row.kitSha256 ?? "–")} | ${delta} |`);
       }
+    }
+  }
+  if (shiftSummary.count) {
+    lines.push(
+      "",
+      "## Shifted compares (A54)",
+      "",
+      "| State | Profile | Shift (dx, dy) | Unshifted changed | Shifted changed | Ruling | Result |",
+      "|---|---|---|---|---|---|---|",
+    );
+    for (const row of shiftSummary.captures) {
+      const shiftedLabel = row.missingImages ? "missing" : row.sizeMismatch ? "size mismatch" : row.shiftedChanged === null ? "no overlap" : String(row.shiftedChanged);
+      lines.push(`| ${cell(row.state)} | ${cell(row.profile)} | (${signed(row.dx)}, ${signed(row.dy)}) | ${row.unshiftedChanged} | ${shiftedLabel} | ${cell(row.ruling)} | ${row.pass ? "pass" : "FAIL"} |`);
     }
   }
   if (notComparable.length) {

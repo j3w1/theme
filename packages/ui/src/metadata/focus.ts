@@ -63,10 +63,6 @@ export const focusRings = {
   J3Switch: [
     { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
   ],
-  J3CopyButton: [
-    { part: "The copy button, icon-only or labelled", selector: "button.j3-button", ring: { offset: 2 } },
-    { part: "The value viewport when it scrolls", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
-  ],
   // v1.38 html:1480 (.j3-rad[role=radio]:focus-visible, outline-offset 1px !important), measured on the real J3RadioGroup
   // under Tab: the ring goes around the whole row. One tab stop: the chosen row, else the first enabled one.
   J3RadioGroup: [
@@ -77,11 +73,27 @@ export const focusRings = {
   J3Segmented: [
     { part: "The group's one tab stop: the chosen segment, else the first enabled segment", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
   ],
+  J3FileInput: [
+    { part: "The native file input, with the ring drawn on Browse or Choose file", selector: ".j3-file-input-picker input", ring: "J3Button" },
+    { part: "A shortened file name", selector: ".j3-file-input-name > [tabindex]", ring: { offset: 2 } },
+    { part: "Remove file", selector: ".j3-file-input .j3-button[aria-label]", ring: "J3Button" },
+  ],
+  J3CopyButton: [
+    { part: "The copy button, icon-only or labelled", selector: "button.j3-button", ring: { offset: 2 } },
+    { part: "The value viewport when it scrolls", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  J3Splitter: [
+    { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
+  ],
+  J3Page: [
+    { part: "Its scroll area's viewport, when height is set and the content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3PageHeader: [],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
-import { useSelectable } from "../config";
+import { useJ3Config, useSelectable } from "../config";
 import { beginCopy, copyHold, useCopyStatus } from "../primitives/copy";
 import { copyButtonDefaults, type J3CopyButtonProps, type J3CopyButtonEvents, type J3CopyButtonState } from "../metadata/copy-button";
 
@@ -11,6 +11,7 @@ export type { J3CopyButtonProps, J3CopyButtonState } from "../metadata/copy-butt
 const props = withDefaults(defineProps<J3CopyButtonProps>(), copyButtonDefaults);
 const emit = defineEmits<J3CopyButtonEvents>();
 defineSlots<{}>();
+const config = useJ3Config();
 const selectable = useSelectable("chrome", () => props.selectable);
 const host = useTemplateRef<HTMLElement>("host");
 const content = computed(() => String(props.value ?? props.text ?? ""));
@@ -63,6 +64,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span ref="host" class="j3-copy-button" :data-j3-selectable="String(selectable)"
+    :data-j3-motion="config.motion === 'reduce' ? 'reduce' : undefined"
     :class="{
       'j3-copy-button--field': value != null,
       'j3-copy-button--icon': !showLabel,

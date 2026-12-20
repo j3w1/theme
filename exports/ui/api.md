@@ -224,25 +224,6 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `update:modelValue` | `value: boolean` |
 
-## J3CopyButton
-
-Import from `@j3w1/ui`.
-
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string` | No | — |
-| `value` | `string \| number` | No | — |
-| `label` | `string` | No | `"Copy"` |
-| `showLabel` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `state` | `"copied" \| "error"` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
-
-| Event | Payload |
-| --- | --- |
-| `copy` | `value: string` |
-| `error` | `error: unknown` |
-
 ## J3RadioGroup
 
 Import from `@j3w1/ui`.
@@ -285,6 +266,53 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `update:modelValue` | `value: string \| number` |
+
+## J3FileInput
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `J3FileInputFile[]` | No | — |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `accept` | `string` | No | — |
+| `maxBytes` | `number` | No | — |
+| `maxFiles` | `number` | No | — |
+| `hint` | `string` | No | — |
+| `dragging` | `boolean` | No | `false` |
+| `multiple` | `boolean` | No | `false` |
+| `progress` | `readonly number[]` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `files: J3FileInputFile[]` |
+| `reject` | `file: File` |
+| `remove` | `file: J3FileInputFile` |
+
+## J3CopyButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `label` | `string` | No | `"Copy"` |
+| `showLabel` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `state` | `"copied" \| "error"` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `copy` | `value: string` |
+| `error` | `error: unknown` |
 
 ## J3VirtualList
 
@@ -415,6 +443,66 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `time` | `string \| number \| Date` | Yes | — |
 | `selectable` | `boolean \| "all"` | No | — |
+
+## J3Splitter
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `number` | No | `42` |
+| `min` | `number` | No | `15` |
+| `max` | `number` | No | `85` |
+| `label` | `string` | No | — |
+| `stack` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `first` | — |
+| `second` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: number` |
+
+## J3Page
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `height` | `number \| string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header` | — |
+| `actions` | — |
+| `footer` | — |
+
+## J3PageHeader
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+| `leading` | — |
 
 ## J3Badge
 

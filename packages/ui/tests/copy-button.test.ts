@@ -7,6 +7,7 @@ import { createSSRApp, h, nextTick, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { J3CopyButton, J3Provider } from "../src/index";
 import paths from "../src/icons/paths.json";
+import { readUiStyles } from "./helpers/styles";
 
 enableAutoUnmount(afterEach);
 afterEach(() => {
@@ -159,9 +160,25 @@ it("hydrates the server's icon, labelled button and value without a mismatch", a
 });
 
 it("uses rem text metrics for the button and the optional value", () => {
-  const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const rules = [...css.matchAll(/[^{}]*\.j3-copy-button[^{}]*\{([^}]*)\}/g)];
   const text = rules.flatMap(([, body]) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
   for (const rule of text) expect(rule).not.toMatch(/\dpx/);
+});
+
+it("pins the copy control, value and button roles to the v1.38 rem products (D-061)", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const css = readUiStyles();
+  const tokens = readFileSync(path.resolve(here, "../../../exports/tokens.css"), "utf8");
+  const leading = "calc(1.384615rem * 0.8125)";
+  expect(css.match(/\.j3-copy-button > \.j3-button \{([^}]*)\}/)?.[1]).toContain(`line-height: ${leading};`);
+  expect(css.match(/\.j3-copy-button--field code \{([^}]*)\}/)?.[1]).toContain(
+    `font: var(--font-weight-regular) calc(0.923077rem * 0.8125) / ${leading} var(--v5-type-mono);`,
+  );
+  expect(css.match(/\n  \.j3-button \{([^}]*)\}/)?.[1]).toContain("font-size: var(--v5-type-font-ui);");
+  expect(css.match(/\.j3-copy-button\.j3-copy-button--icon > button \{([^}]*)\}/)?.[1]).toContain("font-size: var(--v5-type-font-panel);");
+  // The generated roles store the exact products as evaluated rem dimensions.
+  expect(tokens).toContain(`--v5-type-font-ui: ${0.884615 * 0.8125}rem;`);
+  expect(tokens).toContain(`--v5-type-font-panel: ${1 * 0.8125}rem;`);
 });

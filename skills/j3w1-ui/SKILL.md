@@ -24,9 +24,10 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3fieldset brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fieldset.md)
 - [j3checkbox brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3checkbox.md)
 - [j3switch brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3switch.md)
-- [j3copybutton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3copybutton.md)
 - [j3radiogroup brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3radiogroup.md)
 - [j3segmented brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3segmented.md)
+- [j3fileinput brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fileinput.md)
+- [j3copybutton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3copybutton.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)
@@ -34,6 +35,9 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3popover brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3popover.md)
 - [j3text brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3text.md)
 - [j3relativetime brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3relativetime.md)
+- [j3splitter brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3splitter.md)
+- [j3page brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3page.md)
+- [j3pageheader brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3pageheader.md)
 - [j3badge brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3badge.md)
 - [j3chip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chip.md)
 - [j3avatar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3avatar.md)
@@ -52,4 +56,4 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3diffview brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diffview.md)
 - [j3terminal brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3terminal.md)
 
-Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
+Run `j3w1-ui check` before finishing consumer work.

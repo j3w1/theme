@@ -70,6 +70,7 @@
       "--color-v5-text",
       "--font-weight-regular",
       "--v5-motion-motion-fast",
+      "--v5-size-control-height",
       "--v5-size-hair",
       "--v5-size-space-6",
       "--v5-type-font-panel",

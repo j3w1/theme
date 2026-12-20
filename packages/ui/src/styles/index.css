@@ -19,12 +19,16 @@
 @import "./components/j3fieldset.css";
 @import "./components/j3checkbox.css";
 @import "./components/j3switch.css";
+@import "./components/j3copybutton.css";
 @import "./components/j3radiogroup.css";
 @import "./components/j3segmented.css";
-@import "./components/j3copybutton.css";
+@import "./components/j3fileinput.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
+@import "./components/j3splitter.css";
+@import "./components/j3page.css";
+@import "./components/j3pageheader.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";

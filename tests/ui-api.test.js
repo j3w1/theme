@@ -27,11 +27,14 @@ test("UI API tables and catalogue regenerate together and report drift without w
     // C1 components (C1 coordinator).
     "J3Field", "J3Fieldset",
     "J3Checkbox", "J3Switch",
-    "J3CopyButton",
     "J3RadioGroup", "J3Segmented",
+    "J3FileInput",
+    "J3CopyButton",
     "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime",
+    "J3Splitter",
+    "J3Page", "J3PageHeader",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
