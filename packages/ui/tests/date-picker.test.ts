@@ -952,7 +952,7 @@ it("constrains month stepping, PageUp/PageDown focus retention, and typed year 0
   maxWrap.unmount();
 
   const minWrap = mount(J3DatePicker, {
-    props: { label: "Far past", modelValue: "0001-01-01" },
+    props: { label: "Far past", name: "past", modelValue: "0001-01-01" },
     attachTo: document.body,
   });
   await minWrap.get("button.j3-date-picker-trigger").trigger("click");
@@ -965,7 +965,7 @@ it("constrains month stepping, PageUp/PageDown focus retention, and typed year 0
   expect(minWrap.get(".j3-date-picker-month").text()).toBe("January 1");
   expect(document.activeElement).toBe(jan1.element);
 
-  // Typed year 0000 is rejected as invalid and leaves model unchanged.
+  // Typed year 0000 is rejected as invalid and leaves model/hidden value unchanged (a4.5, a5.4).
   const minInput = minWrap.get("input.j3-text-field-input");
   await minInput.trigger("focus");
   await minInput.setValue("0000-01-01");
@@ -973,5 +973,143 @@ it("constrains month stepping, PageUp/PageDown focus retention, and typed year 0
   await nextTick();
   expect(minWrap.get('[role="alert"]').text()).toContain("Enter a valid date within range.");
   expect((minInput.element as HTMLInputElement).validity.valid).toBe(false);
+  expect(minWrap.emitted("update:modelValue")).toBeUndefined();
+  expect((minWrap.get('input[type="hidden"][name="past"]').element as HTMLInputElement).value).toBe("0001-01-01");
   minWrap.unmount();
+});
+
+it("handles same-stack Enter+requestSubmit, double requestSubmit, declined controlled updates, and ShadowRoot forms (a5.1-a5.3)", async () => {
+  // a5.1: Enter + same-stack requestSubmit() and two immediate requestSubmit() calls never revert to the pre-flush prop.
+  const val = ref("2026-12-12");
+  const submits: string[] = [];
+  const wrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            submits.push(String(new FormData(e.target as HTMLFormElement).get("ship")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Ship",
+            name: "ship",
+            modelValue: val.value,
+            "onUpdate:modelValue": (v: string) => {
+              val.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const form = wrap.get("form").element as HTMLFormElement;
+  const input = wrap.get("input.j3-text-field-input");
+  await input.trigger("focus");
+  await input.setValue("2026-12-21");
+  input.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  form.requestSubmit();
+  expect(val.value).toBe("2026-12-21");
+  expect(submits).toEqual(["2026-12-21"]);
+  await nextTick();
+  expect((wrap.get('input[type="hidden"][name="ship"]').element as HTMLInputElement).value).toBe("2026-12-21");
+
+  await input.setValue("2026-12-23");
+  form.requestSubmit();
+  form.requestSubmit();
+  expect(val.value).toBe("2026-12-23");
+  expect(submits).toEqual(["2026-12-21", "2026-12-23", "2026-12-23"]);
+  await nextTick();
+  expect((wrap.get('input[type="hidden"][name="ship"]').element as HTMLInputElement).value).toBe("2026-12-23");
+  wrap.unmount();
+
+  // a5.2: Declined controlled update expires its self-commit echo so a later independent replacement with the same value resets draft.
+  const gated = ref("2026-12-12");
+  let allowUpdate = false;
+  const gatedSubmits: string[] = [];
+  const gatedWrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            gatedSubmits.push(String(new FormData(e.target as HTMLFormElement).get("gate")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Gate",
+            name: "gate",
+            modelValue: gated.value,
+            "onUpdate:modelValue": (v: string) => {
+              if (allowUpdate) gated.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const gatedForm = gatedWrap.get("form").element as HTMLFormElement;
+  const gatedInput = gatedWrap.get("input.j3-text-field-input");
+  await gatedInput.trigger("focus");
+  await gatedInput.setValue("2026-12-21");
+  await gatedInput.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect(gated.value).toBe("2026-12-12");
+  expect((gatedWrap.get('input[type="hidden"][name="gate"]').element as HTMLInputElement).value).toBe("2026-12-12");
+
+  // User types a new draft, then an external parent replacement sets the previously declined value 2026-12-21.
+  await gatedInput.setValue("2026-12-22");
+  allowUpdate = true;
+  gated.value = "2026-12-21";
+  await nextTick();
+  expect((gatedInput.element as HTMLInputElement).value).toBe("2026-12-21");
+  gatedForm.requestSubmit();
+  expect(gated.value).toBe("2026-12-21");
+  expect(gatedSubmits).toEqual(["2026-12-21"]);
+  gatedWrap.unmount();
+
+  // a5.3: Wrapped form + focused picker mounted inside a ShadowRoot captures non-composed submit cleanly.
+  const shadowHost = document.createElement("div");
+  document.body.appendChild(shadowHost);
+  const shadow = shadowHost.attachShadow({ mode: "open" });
+  const mountPoint = document.createElement("div");
+  shadow.appendChild(mountPoint);
+  const shadowVal = ref("2026-12-12");
+  const shadowSubmits: string[] = [];
+  const shadowWrap = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            shadowSubmits.push(String(new FormData(e.target as HTMLFormElement).get("shadowDate")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Shadow date",
+            name: "shadowDate",
+            modelValue: shadowVal.value,
+            "onUpdate:modelValue": (v: string) => {
+              shadowVal.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: mountPoint },
+  );
+  const shadowForm = shadowWrap.get("form").element as HTMLFormElement;
+  const shadowInput = shadowWrap.get("input.j3-text-field-input");
+  await shadowInput.trigger("focus");
+  await shadowInput.setValue("2026-12-21");
+  shadowForm.requestSubmit();
+  expect(shadowVal.value).toBe("2026-12-21");
+  expect(shadowSubmits).toEqual(["2026-12-21"]);
+  shadowWrap.unmount();
+  shadowHost.remove();
 });

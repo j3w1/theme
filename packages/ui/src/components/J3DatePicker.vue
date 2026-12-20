@@ -210,30 +210,45 @@ function scheduleMidnightRefresh(): void {
   }, delay);
 }
 
-function onWindowSubmit(event: Event): void {
+let submitTarget: EventTarget | null = null;
+
+function onSubmitCapture(event: Event): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl || !inputEl.form || event.target !== inputEl.form) return;
   if (isDisabled.value || props.readonly) return;
-  if (editing.value || draft.value !== undefined) {
+  if (draft.value !== undefined) {
     commit(editing.value);
   }
 }
 
+function bindSubmitTarget(): void {
+  const nextTarget = rootEl.value?.getRootNode() ?? null;
+  if (nextTarget === submitTarget) return;
+  submitTarget?.removeEventListener("submit", onSubmitCapture, true);
+  submitTarget = nextTarget;
+  submitTarget?.addEventListener("submit", onSubmitCapture, true);
+}
+
 onBeforeUnmount(() => {
   clearMidnightTimer();
-  window.removeEventListener("submit", onWindowSubmit, true);
+  submitTarget?.removeEventListener("submit", onSubmitCapture, true);
+  submitTarget = null;
 });
 
 let lastSelfCommit: string | undefined;
+let selfCommitSeq = 0;
+const pendingCommitIso = ref<string | undefined>(undefined);
 
 watch(
   () => model.value,
   (next) => {
     if (lastSelfCommit !== undefined && next === lastSelfCommit) {
       lastSelfCommit = undefined;
+      pendingCommitIso.value = undefined;
       return;
     }
     lastSelfCommit = undefined;
+    pendingCommitIso.value = undefined;
     draft.value = undefined;
     bad.value = false;
   },
@@ -263,6 +278,7 @@ watch(
 );
 
 const selectedIso = vueComputed(() => model.value ?? "");
+const hiddenIso = vueComputed(() => pendingCommitIso.value ?? selectedIso.value);
 const currentDraft = vueComputed(() => draft.value ?? selectedIso.value);
 const displayedValue = vueComputed(() => (editing.value || bad.value ? currentDraft.value : formatShort(currentDraft.value)));
 const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MESSAGE : undefined));
@@ -288,7 +304,7 @@ function syncNativeValidity(rawDraft: string = currentDraft.value): void {
 
 onMounted(() => {
   syncNativeValidity();
-  window.addEventListener("submit", onWindowSubmit, true);
+  bindSubmitTarget();
 });
 
 watch(
@@ -323,8 +339,16 @@ function commit(keepEditing = false): void {
     if (hiddenInput.value) hiddenInput.value.value = normalized;
     if (model.value === normalized) emit("update:modelValue", normalized);
     else {
+      const seq = ++selfCommitSeq;
       lastSelfCommit = normalized;
+      pendingCommitIso.value = normalized;
       model.value = normalized;
+      void nextTick(() => {
+        if (selfCommitSeq === seq) {
+          lastSelfCommit = undefined;
+          pendingCommitIso.value = undefined;
+        }
+      });
     }
   } else {
     draft.value = normalized;
@@ -336,6 +360,7 @@ function onTextFieldUpdate(next: string): void {
   const cleared = fromClearButton;
   fromClearButton = false;
   if (isDisabled.value || props.readonly) return;
+  bindSubmitTarget();
   draft.value = next;
   // Clearing via the clear × button commits "" immediately even while focused or unfocused;
   // ordinary typing/backspacing keeps the draft uncommitted until Enter or blur.
@@ -348,6 +373,7 @@ function onTextFieldUpdate(next: string): void {
 
 function onInputFocus(): void {
   if (isDisabled.value || props.readonly) return;
+  bindSubmitTarget();
   editing.value = true;
 }
 
@@ -570,7 +596,7 @@ defineExpose({
       type="hidden"
       :name="formName"
       :form="formAttr"
-      :value="selectedIso"
+      :value="hiddenIso"
       :disabled="isDisabled"
     />
     <J3TextField
