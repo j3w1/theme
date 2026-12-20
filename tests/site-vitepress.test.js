@@ -291,12 +291,15 @@ test("route report CLI is deterministic, free of timestamps or commit hashes, an
 
 test("VitePress builds and prerenders static HTML for every canonical route under /theme/", async () => {
   const { buildRouteTable } = await import("../site/lib/routes.mjs");
+  const { withVitePressBuildLock } = await import("../site/lib/build-lock.mjs");
   const report = await buildRouteTable();
 
-  const build = spawnSync("pnpm", ["run", "site:build"], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  });
+  const build = await withVitePressBuildLock(() =>
+    spawnSync("pnpm", ["run", "site:build"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    }),
+  );
   assert.equal(build.status, 0, `pnpm run site:build failed:\n${build.stdout}\n${build.stderr}`);
 
   for (const route of report.routes) {

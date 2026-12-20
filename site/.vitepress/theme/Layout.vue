@@ -9,6 +9,7 @@ const route = useRoute();
 
 const translateLegacyHash = () => {
   if (typeof window === "undefined") return;
+  if (page.value.isNotFound) return;
   applyLegacyHashTranslation(theme.value?.routeIndex);
 };
 
@@ -24,7 +25,7 @@ onBeforeUnmount(() => {
 });
 
 watch(
-  () => route.path,
+  () => [route.path, page.value.isNotFound],
   () => {
     void nextTick(translateLegacyHash);
   },

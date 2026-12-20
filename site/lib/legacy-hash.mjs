@@ -53,8 +53,21 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "tabular-numerals": anchorFor.siteSection("numerals"),
   }),
   "/components/": Object.freeze({
+    tools: anchorFor.siteCategory("Developer tools"),
+    "editors-and-tools": anchorFor.siteCategory("Developer tools"),
+    data: anchorFor.siteCategory("Data display"),
+    "data-display": anchorFor.siteCategory("Data display"),
     "cat-data": anchorFor.siteCategory("Data display"),
     "cat-media": anchorFor.siteCategory("Documents and media"),
+    media: anchorFor.siteCategory("Documents and media"),
+    actions: anchorFor.siteCategory("Actions"),
+    forms: anchorFor.siteCategory("Forms"),
+    navigation: anchorFor.siteCategory("Navigation"),
+    charts: anchorFor.siteCategory("Charts"),
+    feedback: anchorFor.siteCategory("Feedback"),
+    overlays: anchorFor.siteCategory("Overlays"),
+    chat: anchorFor.siteCategory("Messaging"),
+    "vue-utilities": anchorFor.siteCategory("Layout"),
     "cat-text": anchorFor.siteCategory("Text and content"),
     "cat-docs": anchorFor.siteCategory("Docs kit"),
     "cat-dev": anchorFor.siteCategory("Developer tools"),
@@ -105,12 +118,19 @@ export const FAMILY_HUB_TARGETS = Object.freeze({
   composed: Object.freeze({ path: "/components/", hash: "" }),
 });
 
+const DECISIONS_TARGET_HASH = `#${anchorFor.siteSection("releases")}`;
+const TOKENS_TARGET_HASH = `#${anchorFor.siteSection("token-groups")}`;
+const FIXTURE_TARGET_HASH = `#${anchorFor.siteSection("visual-and-motion")}`;
+const STATES_TARGET_HASH = `#${anchorFor.componentSection("states")}`;
+const COMPONENTS_OVERVIEW_HASH = `#${anchorFor.siteSection("overview")}`;
+
 export const SPECIMEN_HUB_TARGETS = Object.freeze({
   "text-ladder": Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
   "selection-focus": Object.freeze({ path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` }),
   borders: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
   status: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("status-colours")}` }),
   "terminal-slots": Object.freeze({ path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` }),
+  stress: Object.freeze({ path: "/checklist/", hash: FIXTURE_TARGET_HASH }),
 });
 
 export const LEGACY_HASH_DATA = Object.freeze({
@@ -122,6 +142,11 @@ export const LEGACY_HASH_DATA = Object.freeze({
   docSectionTargets: DOC_SECTION_TARGETS,
   familyHubTargets: FAMILY_HUB_TARGETS,
   specimenHubTargets: SPECIMEN_HUB_TARGETS,
+  decisionsTargetHash: DECISIONS_TARGET_HASH,
+  tokensTargetHash: TOKENS_TARGET_HASH,
+  fixtureTargetHash: FIXTURE_TARGET_HASH,
+  statesTargetHash: STATES_TARGET_HASH,
+  componentsOverviewHash: COMPONENTS_OVERVIEW_HASH,
 });
 
 /**
@@ -193,14 +218,6 @@ export function resolveLegacyComponentPath(legacySlug, routeIndex = {}) {
   const componentSet = new Set((routeIndex?.components ?? []).map((id) => String(id).toLowerCase()));
   if (componentSet.has(slug)) return `/components/${slug}/`;
 
-  const mapped =
-    routeIndex?.legacyComponents && Object.hasOwn(routeIndex.legacyComponents, slug)
-      ? routeIndex.legacyComponents[slug]
-      : null;
-  if (typeof mapped === "string" && mapped) {
-    return normalizeRoutePath(mapped);
-  }
-
   const directId = `j3${slug.replace(/-/g, "")}`;
   if (componentSet.has(directId)) return `/components/${directId}/`;
 
@@ -208,6 +225,14 @@ export function resolveLegacyComponentPath(legacySlug, routeIndex = {}) {
     ? /** @type {Record<string, string>} */ (LEGACY_COMPONENT_ALIASES)[slug]
     : null;
   if (aliasId && componentSet.has(aliasId)) return `/components/${aliasId}/`;
+
+  const mapped =
+    routeIndex?.legacyComponents && Object.hasOwn(routeIndex.legacyComponents, slug)
+      ? routeIndex.legacyComponents[slug]
+      : null;
+  if (typeof mapped === "string" && mapped) {
+    return normalizeRoutePath(mapped);
+  }
 
   return "/components/";
 }
@@ -265,7 +290,7 @@ export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) 
       const [, docId, rawSec] = docMatch;
       if (docId === "decisions") {
         targetPath = DOC_HUB_TARGETS.decisions;
-        targetHash = rawSec ? `#${rawSec}` : "";
+        targetHash = DECISIONS_TARGET_HASH;
       } else if (Object.hasOwn(DOC_HUB_TARGETS, docId)) {
         const subMap = Object.hasOwn(DOC_SECTION_TARGETS, docId)
           ? /** @type {Record<string, Record<string, { path: string, hash: string }>>} */ (DOC_SECTION_TARGETS)[docId]
@@ -281,12 +306,11 @@ export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) 
     }
   }
 
-  // 3. 4.x token hub anchors: #t-<token>
+  // 3. 4.x token hub anchors: #t-<token> and #tp-<profile>-<token>
   if (!targetPath) {
-    const tokenMatch = /^t-([a-z0-9-]+)$/.exec(id);
-    if (tokenMatch) {
+    if (/^tp?-[a-z0-9-]+$/.test(id)) {
       targetPath = "/tokens/";
-      targetHash = `#${id}`;
+      targetHash = TOKENS_TARGET_HASH;
     }
   }
 
@@ -314,7 +338,31 @@ export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) 
     }
   }
 
-  // 6. v1.38 renamed section aliases (same-page)
+  // 6. 4.x fixture anchors: #fx-<fixture>
+  if (!targetPath) {
+    if (/^fx-[a-z0-9-]+$/.test(id)) {
+      targetPath = "/checklist/";
+      targetHash = FIXTURE_TARGET_HASH;
+    }
+  }
+
+  // 7. 4.x component state-matrix anchors: #<legacy-comp>-states
+  if (!targetPath) {
+    const statesMatch = /^([a-z0-9-]+)-states$/.exec(id);
+    if (statesMatch) {
+      const compSlug = statesMatch[1];
+      const resolvedCompPath = resolveLegacyComponentPath(compSlug, routeIndex);
+      const isKnownLegacy =
+        resolvedCompPath !== "/components/" ||
+        !!(routeIndex?.legacyComponents && Object.hasOwn(routeIndex.legacyComponents, compSlug));
+      if (isKnownLegacy) {
+        targetPath = resolvedCompPath;
+        targetHash = resolvedCompPath === "/components/" ? COMPONENTS_OVERVIEW_HASH : STATES_TARGET_HASH;
+      }
+    }
+  }
+
+  // 8. v1.38 renamed section aliases (same-page)
   if (!targetPath) {
     if (currentSitePath.startsWith("/components/") && currentSitePath !== "/components/") {
       const aliased = Object.hasOwn(COMPONENT_SECTION_ALIASES, id)
