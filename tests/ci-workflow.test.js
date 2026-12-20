@@ -74,7 +74,7 @@ test("ci.yml keeps all required port and ops jobs listed and wired into release-
   );
 
   const gateNeeds = workflow.jobs["release-gate"].needs;
-  for (const job of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native"]) {
+  for (const job of ["check", "pack", "clean-install-proof", "release-dry-run", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native"]) {
     assert.ok(gateNeeds.includes(job), `release-gate must require ${job}`);
   }
   assert.ok(!gateNeeds.includes("dependabot-refresh"), "dependabot-refresh must never gate release-gate");
@@ -87,15 +87,37 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   assert.ok(release.needs.includes("release-gate"), "release depends on release-gate");
   assert.match(release.if, /github\.event_name == 'push'/);
   assert.match(release.if, /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
-  assert.deepEqual(release.permissions, { contents: "write" });
+  assert.equal(release.environment, "npm", "release must run in the npm GitHub environment");
+  assert.deepEqual(release.permissions, { contents: "write", "id-token": "write" });
+
+  const verifyStep = release.steps.find((s) => s.run?.includes("scripts/ci/release-dry-run.mjs"));
+  assert.ok(verifyStep, "release verifies the single pack, digest, and notices before publishing");
+  const publishStep = release.steps.find((s) => s.run?.includes("npm publish"));
+  assert.ok(publishStep, "release publishes the verified tarball to npm");
+  assert.match(publishStep.run, /--provenance/, "release publishes with npm provenance");
+  assert.match(publishStep.run, /--access public/, "release publishes publicly");
 
   const createStep = release.steps.find((s) => s.run?.includes("gh release create"));
   assert.ok(createStep, "release creates a GitHub release");
   assert.doesNotMatch(createStep.run, /--draft/, "CI must not create draft releases");
 
+  const dryRunJob = workflow.jobs["release-dry-run"];
+  assert.ok(dryRunJob, "release-dry-run job present");
+  assert.deepEqual(dryRunJob.needs, ["pack"]);
+  assert.deepEqual(dryRunJob.permissions, { contents: "read" });
+  assert.equal(dryRunJob.environment, undefined, "release-dry-run must not use an environment");
+  const dryRunText = JSON.stringify(dryRunJob);
+  assert.doesNotMatch(dryRunText, /secrets\./, "release-dry-run must not reference secrets");
+  assert.doesNotMatch(dryRunText, /npm publish|gh release create|gh release upload/, "release-dry-run must never publish or upload");
+  assert.ok(
+    dryRunJob.steps.some((s) => s.run?.includes("scripts/ci/release-dry-run.mjs --dry-run")),
+    "release-dry-run runs release-dry-run.mjs --dry-run",
+  );
+
   for (const [name, job] of Object.entries(workflow.jobs)) {
     if (name === "release") continue;
     assert.notEqual(job.permissions?.contents, "write", `${name} must not grant contents: write`);
+    assert.notEqual(job.permissions?.["id-token"], "write", `${name} must not grant id-token: write`);
   }
 });
 
