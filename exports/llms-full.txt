@@ -3111,6 +3111,240 @@ Import from `@j3w1/ui`.
 
 Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.
 
+# @j3w1/ui 5.0.0-alpha.0 — J3TagInput
+
+Theme 5.0.0-alpha.0 · Forms > Text entry
+
+[Documentation](https://j3w1.github.io/theme/components/j3taginput/)
+
+Collect a short list of unique labels in one input.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Field, J3TagInput } from "@j3w1/ui";
+
+const labels = ref(["Review", "Draft"]);
+const projectTags = ref(["tokens", "theme"]);
+const suggestions = ["tokens", "tools", "theme", "Vue", "docs", "mobile"];
+</script>
+
+<template>
+  <!-- Alone, the tag input draws its own label and optional filtered suggestions. -->
+  <J3TagInput v-model="labels" label="Labels" placeholder="Add a label" :suggestions="suggestions" />
+  <!-- Inside a J3Field, the field's label and help name and describe the input. -->
+  <J3Field label="Project tags" hint="Press Enter or comma to add a label.">
+    <J3TagInput v-model="projectTags" placeholder="Add a tag" />
+  </J3Field>
+</template>
+```
+
+## Usage
+
+Enter or comma adds a trimmed label. Backspace on an empty draft removes the last one.
+
+### Do and don't
+
+- Do: Use J3TagInput for free-form labels; use J3Multiselect when options come from a fixed list.
+- Don't: Don’t mix free-form tag entry with unlabelled icon-only remove buttons.
+
+### On phones
+
+Tags wrap above the input. Tap the remove control for an individual label.
+
+## States
+
+- Empty
+- Populated
+- Disabled (38%)
+
+## Keyboard
+
+Tab moves through each removable tag's Remove button and then to the typing input; disabled and read-only fields hide remove buttons, and a disabled input is skipped. Enter or comma adds the trimmed draft (or the highlighted suggestion) when unique, clearing the draft. Backspace on an empty draft removes the last tag. When suggestions are provided, Arrow Down and Arrow Up open and cycle the listbox while keeping focus in the input, Enter picks the highlighted suggestion, and Escape closes the popup without clearing the draft. Composition events are ignored.
+
+## Accessibility
+
+Inside a J3Field the field's label names the input through its for and id, its help or error line describes it, and its invalid, required and disabled states reach the control while J3TagInput drops its own label. Alone, label names it; without a label, aria-label or aria-labelledby, development builds warn. Each tag renders as a J3Chip whose remove button is named Remove followed by the tag text and draws its 1 px solid v5 focus ring at 0 px offset on keyboard focus. When suggestions are supplied, the input acts as a combobox with aria-autocomplete list, aria-expanded, aria-controls and aria-activedescendant pointing to the active option in the attached Tag suggestions listbox. The box follows v1.38's field look: a 1 px v5 edge frame on v5 canvas with 2 by 6 px padding, 4 px row gap and 8 px column gap, turning v5 active red on focus or invalid with no outline; disabled dims the box to 38% with cursor not-allowed and hides remove buttons; read-only mutes input text and prevents edits. Errors appear under the box in v5 danger with role alert. Selection defaults to on for content.
+
+## Focus ring
+
+- Each tag's remove button (when populated and editable): 1 px solid v5 focus red, 0 px outside its edge.
+- The input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `readonly string[]` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `suggestions` | `readonly string[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `name` | `string` | No | — |
+| `autocomplete` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `tags: string[]` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-backdrop`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-edge`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-size-check-slot`
+- `--v5-size-hair`
+- `--v5-size-option-height`
+- `--v5-size-option-inset`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3InlineEdit
+
+Theme 5.0.0-alpha.0 · Forms > Text entry
+
+[Documentation](https://j3w1.github.io/theme/components/j3inlineedit/)
+
+Edit a single value in place while preserving its origin.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Field, J3InlineEdit } from "@j3w1/ui";
+
+const name = ref("Release");
+const branch = ref("main");
+</script>
+
+<template>
+  <!-- Alone with origin chip, required validation and a character limit. -->
+  <J3InlineEdit v-model="name" label="Product name" origin="Agent guess" :max-length="24" required />
+  <!-- Inside a J3Field, the field's label and help wire directly to the control. -->
+  <J3Field label="Release branch" hint="Press Enter to save or Escape to revert.">
+    <J3InlineEdit v-model="branch" required />
+  </J3Field>
+</template>
+```
+
+## Usage
+
+Enter commits a valid change and Escape restores the original. Too-long and required values stay in edit mode.
+
+### Do and don't
+
+- Do: Keep read and edit modes the exact same 24 px height so table rows stay rock-steady.
+- Don't: Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog).
+
+### On phones
+
+Enter the value with the on-screen keyboard. Save and cancel stay separate.
+
+## States
+
+- Read (click to edit)
+- Editing (Enter / Esc)
+- Disabled (38%)
+
+## Keyboard
+
+In read mode, Tab reaches the edit trigger button and Enter or Space opens edit mode, focusing the input. In edit mode, Tab moves from the input to Save and Cancel; blurring the input keeps edit mode open so Save and Cancel stay reachable. Enter commits a valid change and returns focus to the trigger; Escape discards the draft, emits cancel and returns focus to the trigger. Invalid drafts (empty when required, or exceeding maxLength) stay in edit mode on Enter and disable Save. Composition events are ignored.
+
+## Accessibility
+
+Inside a J3Field the control takes the field's id, description, invalid, required and disabled state in both read and edit modes and drops its own edit-mode label. Alone, label names the edit input; optional origin renders a J3Chip wrapped in a J3Tooltip showing the full origin text. Read mode renders a 24 px tertiary J3Button with an edit icon (subtle v5 line border on hover, 38% fade when disabled or read-only). Edit mode composes J3TextField with primary Save and secondary Cancel J3Buttons on a 24 px grid row with 8 px gaps, wrapping Save and Cancel below the input below 380 px. Bind v-model:editing to control edit mode externally. Selection defaults to on for content.
+
+## Focus ring
+
+- The read-mode edit trigger: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `label` | `string` | No | — |
+| `placeholder` | `string` | No | — |
+| `origin` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `maxLength` | `number` | No | — |
+| `lang` | `string` | No | — |
+| `error` | `string` | No | — |
+| `editing` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `autocomplete` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:editing` | `editing: boolean` |
+| `save` | `value: string` |
+| `cancel` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## Tokens
+
+- `--color-v5-danger`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+
 # @j3w1/ui 5.0.0-alpha.0 — J3VirtualList
 
 Theme 5.0.0-alpha.0 · Data display > Lists
