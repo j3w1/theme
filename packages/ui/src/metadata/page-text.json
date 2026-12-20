@@ -1726,9 +1726,7 @@
           "Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately."
         ],
         "dont": [
-          "Don’t dump 400-key JSON payloads into an uncollapsible plain",
-          "`<pre>`",
-          "block."
+          "Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block."
         ]
       },
       "states": [

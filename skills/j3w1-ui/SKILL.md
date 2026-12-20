@@ -71,6 +71,9 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3code brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3code.md)
 - [j3diffview brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diffview.md)
 - [j3terminal brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3terminal.md)
+- [j3logviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3logviewer.md)
+- [j3jsonviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3jsonviewer.md)
+- [j3diagnostics brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diagnostics.md)
 - [j3exampleframe brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3exampleframe.md)
 
 Run `j3w1-ui check` before finishing consumer work.

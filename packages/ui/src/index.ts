@@ -75,6 +75,9 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3Code from "./components/J3Code.vue";
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
+import J3LogViewer from "./components/J3LogViewer.vue";
+import J3JsonViewer from "./components/J3JsonViewer.vue";
+import J3Diagnostics from "./components/J3Diagnostics.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -191,6 +194,31 @@ export type {
   J3TerminalSlots,
   J3TerminalTone,
 } from "./components/J3Terminal.vue";
+export { J3LogViewer };
+export type {
+  J3LogLevel,
+  J3LogViewerEvents,
+  J3LogViewerItem,
+  J3LogViewerItemObject,
+  J3LogViewerProps,
+  J3LogViewerSlots,
+} from "./components/J3LogViewer.vue";
+export { J3JsonViewer };
+export type {
+  J3JsonLiteralKind,
+  J3JsonSelectPayload,
+  J3JsonTreeRow,
+  J3JsonViewerEvents,
+  J3JsonViewerProps,
+} from "./components/J3JsonViewer.vue";
+export { J3Diagnostics };
+export type {
+  J3DiagnosticItem,
+  J3DiagnosticsEvents,
+  J3DiagnosticsProps,
+  J3DiagnosticsSlots,
+  J3DiagnosticState,
+} from "./components/J3Diagnostics.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -278,6 +306,9 @@ export const components: {
   readonly J3Code: typeof J3Code;
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
+  readonly J3LogViewer: typeof J3LogViewer;
+  readonly J3JsonViewer: typeof J3JsonViewer;
+  readonly J3Diagnostics: typeof J3Diagnostics;
 } = {
   J3Button,
   J3Cluster,
@@ -344,6 +375,9 @@ export const components: {
   J3Code,
   J3DiffView,
   J3Terminal,
+  J3LogViewer,
+  J3JsonViewer,
+  J3Diagnostics,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -435,5 +469,8 @@ declare module "vue" {
     J3Code: typeof J3Code;
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;
+    J3LogViewer: typeof J3LogViewer;
+    J3JsonViewer: typeof J3JsonViewer;
+    J3Diagnostics: typeof J3Diagnostics;
   }
 }
