@@ -12,6 +12,8 @@
   { "id": "j3fieldset", "group": "Forms > Form structure", "route": "/components/j3fieldset/" },
   { "id": "j3checkbox", "group": "Forms > Choices", "route": "/components/j3checkbox/" },
   { "id": "j3switch", "group": "Forms > Choices", "route": "/components/j3switch/" },
+  { "id": "j3textfield", "group": "Forms > Text entry", "route": "/components/j3textfield/" },
+  { "id": "j3textarea", "group": "Forms > Text entry", "route": "/components/j3textarea/" },
   { "id": "j3radiogroup", "group": "Forms > Choices", "route": "/components/j3radiogroup/" },
   { "id": "j3segmented", "group": "Forms > Choices", "route": "/components/j3segmented/" },
   { "id": "j3fileinput", "group": "Forms > Pickers and ranges", "route": "/components/j3fileinput/" },

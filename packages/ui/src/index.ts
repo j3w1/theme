@@ -21,6 +21,8 @@ import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
 import J3Checkbox, { type J3CheckboxProps } from "./components/J3Checkbox.vue";
 import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
+import J3TextField, { type J3TextFieldProps, type J3TextFieldType, type J3TextInputMode, type J3TextModelModifiers } from "./components/J3TextField.vue";
+import J3Textarea, { type J3TextareaProps } from "./components/J3Textarea.vue";
 import J3RadioGroup, { type J3RadioGroupOrientation, type J3RadioGroupProps } from "./components/J3RadioGroup.vue";
 import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps } from "./components/J3Segmented.vue";
 import J3FileInput, { type J3FileInputFile, type J3FileInputProps } from "./components/J3FileInput.vue";
@@ -62,6 +64,8 @@ export { J3Field, type J3FieldControl, type J3FieldProps };
 export { J3Fieldset, type J3FieldsetProps };
 export { J3Checkbox, type J3CheckboxProps };
 export { J3Switch, type J3SwitchProps };
+export { J3TextField, type J3TextFieldProps, type J3TextFieldType, type J3TextInputMode, type J3TextModelModifiers };
+export { J3Textarea, type J3TextareaProps };
 export { J3RadioGroup, type J3RadioGroupOrientation, type J3RadioGroupProps };
 export type { J3ChoiceItem, J3ChoiceOption, J3ChoiceValue } from "./primitives/options";
 export { J3Segmented, type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps };
@@ -179,6 +183,8 @@ export const components: {
   readonly J3Fieldset: typeof J3Fieldset;
   readonly J3Checkbox: typeof J3Checkbox;
   readonly J3Switch: typeof J3Switch;
+  readonly J3TextField: typeof J3TextField;
+  readonly J3Textarea: typeof J3Textarea;
   readonly J3RadioGroup: typeof J3RadioGroup;
   readonly J3Segmented: typeof J3Segmented;
   readonly J3FileInput: typeof J3FileInput;
@@ -231,6 +237,8 @@ export const components: {
   J3Fieldset,
   J3Checkbox,
   J3Switch,
+  J3TextField,
+  J3Textarea,
   J3RadioGroup,
   J3Segmented,
   J3FileInput,
@@ -308,6 +316,8 @@ declare module "vue" {
     J3Fieldset: typeof J3Fieldset;
     J3Checkbox: typeof J3Checkbox;
     J3Switch: typeof J3Switch;
+    J3TextField: typeof J3TextField;
+    J3Textarea: typeof J3Textarea;
     J3RadioGroup: typeof J3RadioGroup;
     J3Segmented: typeof J3Segmented;
     J3FileInput: typeof J3FileInput;

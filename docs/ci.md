@@ -206,7 +206,10 @@ paint, and the kit root is placed at the same point inside a scroller preserving
 and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
 capture records `facts` in `values.json` and `summary.json`: whether the computed values are equal, whether every
 listed part's rect is equal (`rectDifferences` names the others), and `maxChannelDelta`, the largest per-channel
-colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255.
+colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255. Value comparison skips
+non-drawing properties when both sides agree the stroke is absent: `outline-{color,offset,width}` when both sides have
+`outline-style: none`, and `border-{top,right,bottom,left}-color` on any side whose computed width is `0` or whose
+style is `none` on both sides (A68(2); text `color` and visible border sides always compare).
 
 By ruling A15, rules scoped to docs-page containers (`.usage-spec`, `.state-render`, `.demo-view`, `.thumb-set`,
 `.state-render.hold-*`) are page layout and state simulation and never define a component. A description renders the

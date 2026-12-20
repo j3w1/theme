@@ -61,6 +61,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Fieldset: 3 * 1024, // measured 2069 B
   J3Checkbox: 4 * 1024, // measured 2942 to 2983 B across hosts (+10 % = 3282 B, next KiB)
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
+  J3TextField: 8 * 1024, // measured 7365 B
+  J3Textarea: 9 * 1024, // measured 8186 B
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   J3FileInput: 14 * 1024, // measured 12275 B
@@ -497,6 +499,8 @@ export default defineConfig({
       <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
       <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
       <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
+      <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
+      <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
       <J3RadioGroup model-value="now" legend="Publish" :items="['now', { label: 'Schedule for later', value: 'later', disabled: true }]" hint="Arrow keys move and choose." orientation="horizontal" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
         <template #item="{ item, active }">{{ active ? "▸ " : "" }}{{ typeof item === "object" ? item.label : item }}</template>
       </J3RadioGroup>
@@ -601,6 +605,8 @@ import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
 import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
+import type { J3TextFieldProps, J3TextFieldType } from "@j3w1/ui";
+import type { J3TextareaProps } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
 import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
@@ -686,6 +692,13 @@ export const checkedText: J3CheckboxProps = { modelValue: "yes" };
 export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, loading: true };
 // @ts-expect-error J3Switch has no busy prop; loading is its name, as on v1.38, J3Button and J3TextField.
 export const busySwitch: J3SwitchProps = { busy: true };
+export const textFieldType: J3TextFieldType = "email";
+export const textFieldProps: J3TextFieldProps = { modelValue: "theme", label: "Repository", type: "url", placeholder: "name", readonly: false, disabled: false, required: true, clearable: true, loading: false, error: "" };
+// @ts-expect-error J3TextField takes text types only; numbers have J3NumberField.
+export const numberType: J3TextFieldProps = { type: "number" };
+export const textareaProps: J3TextareaProps = { modelValue: "", label: "Notes", rows: 4, maxLength: 500, lang: "en", readonly: false, disabled: false, required: false, error: "" };
+// @ts-expect-error J3Textarea rows is a number.
+export const rowsText: J3TextareaProps = { rows: "4" };
 export const radioGroupProps: J3RadioGroupProps = { modelValue: "now", items: ["now", { label: "Later", value: 2, disabled: true }], legend: "Publish", hint: "Choose one.", error: "", orientation: "vertical", disabled: false, required: true };
 // @ts-expect-error J3RadioGroup orientation is vertical or horizontal.
 export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
