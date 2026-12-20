@@ -41,6 +41,9 @@ const zoomedSrc = ref<string | null>(null);
 const lightbox = useTemplateRef<HTMLDivElement>("lightbox");
 const closeBtn = useTemplateRef<HTMLButtonElement>("closeBtn");
 let zoomReturnFocus: HTMLElement | null = null;
+let zoomKeyDoc: Document | null = null;
+let zoomKeyWin: Window | null = null;
+let lastHandledKeyEvent: Event | null = null;
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -50,18 +53,41 @@ function focusableIn(container: HTMLElement): HTMLElement[] {
   );
 }
 
+function attachZoomListeners(target: HTMLElement | null): void {
+  detachZoomListeners();
+  const doc = target?.ownerDocument ?? (typeof document !== "undefined" ? document : null);
+  const win = doc?.defaultView ?? (typeof window !== "undefined" ? window : null);
+  zoomKeyDoc = doc;
+  zoomKeyWin = win;
+  // Capture phase on window and document intercepts Escape before ancestor useOverlay document bubble listeners (a4.8).
+  win?.addEventListener("keydown", onKeydown, true);
+  doc?.addEventListener("keydown", onKeydown, true);
+}
+
+function detachZoomListeners(): void {
+  zoomKeyWin?.removeEventListener("keydown", onKeydown, true);
+  zoomKeyDoc?.removeEventListener("keydown", onKeydown, true);
+  zoomKeyWin = null;
+  zoomKeyDoc = null;
+}
+
 function onKeydown(event: KeyboardEvent): void {
-  if (!zoomedSrc.value) return;
+  if (!zoomedSrc.value || event === lastHandledKeyEvent) return;
   if (event.key === "Escape") {
+    if (event.isComposing) return;
+    lastHandledKeyEvent = event;
     event.preventDefault();
     event.stopPropagation();
+    event.stopImmediatePropagation();
     closeZoom();
     return;
   }
   if (event.key === "Tab") {
     const modal = lightbox.value;
     if (!modal) return;
+    lastHandledKeyEvent = event;
     event.preventDefault();
+    event.stopPropagation();
     const nodes = focusableIn(modal);
     if (!nodes.length) {
       closeBtn.value?.focus();
@@ -86,21 +112,21 @@ function openZoom(src: string, event: MouseEvent): void {
   if (!instance?.vnode.props?.onZoom) {
     zoomReturnFocus = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     zoomedSrc.value = src;
-    if (typeof window !== "undefined") window.addEventListener("keydown", onKeydown);
+    attachZoomListeners(zoomReturnFocus);
     void nextTick(() => closeBtn.value?.focus());
   }
 }
 
 function closeZoom(): void {
   zoomedSrc.value = null;
-  if (typeof window !== "undefined") window.removeEventListener("keydown", onKeydown);
+  detachZoomListeners();
   const target = zoomReturnFocus;
   zoomReturnFocus = null;
   returnFocus(target);
 }
 
 onBeforeUnmount(() => {
-  if (typeof window !== "undefined") window.removeEventListener("keydown", onKeydown);
+  detachZoomListeners();
 });
 
 const isDeleted = computed(() => props.state === "deleted");
@@ -198,7 +224,7 @@ const accessibleLabel = computed(() =>
       },
       position ? `j3-message-bubble--${position}` : undefined,
     ]"
-    :role="insideListItem ? undefined : 'listitem'"
+    :role="insideListItem ? 'group' : 'listitem'"
     :aria-label="accessibleLabel"
     data-j3-cmp="J3MessageBubble"
     :data-j3-selectable="String(selectable)"

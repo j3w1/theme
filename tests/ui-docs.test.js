@@ -282,6 +282,10 @@ test("the focus table covers every shipped component in it and only them", async
     "J3EmptyState", "J3ErrorState", "J3WaitState",
     "J3Stat", "J3StatList", "J3DescriptionList",
   ];
+  const c4 = [
+    // C4 components (C4 coordinator).
+    "J3MessageList", "J3MessageBubble",
+  ];
   const c5 = [
     // C5 components (C5 coordinator).
     "J3PlatformMark",
@@ -292,12 +296,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Code", "J3DiffView", "J3Terminal",
     "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
   ];
-  const listed = [...c0, ...c1, ...c2, ...c3, ...c5, ...c6].sort();
-  const c4 = [
-    // C4 components (C4 coordinator).
-    "J3MessageList", "J3MessageBubble",
-  ];
-  const listed = [...c0, ...c1, ...c2, ...c3, ...c4].sort();
+  const listed = [...c0, ...c1, ...c2, ...c3, ...c4, ...c5, ...c6].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);
   const table = await readText("exports/ui/focus.md");
   for (const name of listed) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));

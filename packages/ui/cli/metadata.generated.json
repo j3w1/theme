@@ -1636,6 +1636,7 @@
     "j3-message-list-slot",
     "j3-message-list-slot--can-select",
     "j3-message-list-slot--grouped",
+    "j3-message-list-slot--pinned",
     "j3-message-list-spacer",
     "j3-message-list-sr",
     "j3-message-list-thread",

@@ -300,3 +300,38 @@ export function useScrollMemory(
   }, { immediate: true }));
   return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored });
 }
+
+export interface MessageScrollAnchor {
+  rowKey: string;
+  index: number;
+  offsetInRow: number;
+  below: boolean;
+  top: number;
+}
+
+/**
+ * Persists a lightweight message-list viewport anchor keyed by scrollKey alongside the
+ * shared history/fallback entry budget so tall variable-height windowed threads restore
+ * to the exact saved message without raw-pixel clamping loss (a4.3).
+ */
+export function useMessageAnchorMemory(
+  id: string | (() => string),
+  current?: () => MessageScrollAnchor | undefined,
+  routerKey?: () => string,
+) {
+  return useEntry<MessageScrollAnchor | null>(
+    typeof id === "string" ? `j3:msg-anchor:${id}` : () => (id() ? `j3:msg-anchor:${id()}` : ""),
+    (data) => {
+      if (!record(data) || typeof data.rowKey !== "string" || !data.rowKey) return null;
+      return {
+        rowKey: data.rowKey,
+        index: finite(data.index) ? Math.max(0, Math.floor(data.index)) : 0,
+        offsetInRow: finite(data.offsetInRow) ? Math.max(0, data.offsetInRow) : 0,
+        below: Boolean(data.below),
+        top: finite(data.top) ? Math.max(0, data.top) : 0,
+      };
+    },
+    routerKey,
+    { current },
+  );
+}

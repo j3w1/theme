@@ -5,6 +5,27 @@ import type { InjectionKey } from "vue";
 /** Internal injection key so J3MessageList owns role="listitem" without nested listitems on J3MessageBubble. */
 export const MESSAGE_LIST_ITEM_KEY: InjectionKey<boolean> = Symbol("j3-message-list-item");
 
+/**
+ * Builds collision-free internal row identity keys separating explicit item.id values
+ * (typed and disambiguated if duplicated) from anonymous array indices (a4.6).
+ */
+export function buildMessageRowKeys(items: readonly { id?: string | number }[]): string[] {
+  const seen = new Map<string, number>();
+  const keys = new Array<string>(items.length);
+  for (let i = 0; i < items.length; i += 1) {
+    const id = items[i]?.id;
+    if (id == null) {
+      keys[i] = `idx:${i}`;
+    } else {
+      const base = `id:${typeof id}:${JSON.stringify(String(id))}`;
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      keys[i] = count === 0 ? base : `${base}#${count}`;
+    }
+  }
+  return keys;
+}
+
 /** Analyst A57: measured variable-height windowing activates strictly above 200 messages. */
 export const MESSAGE_WINDOW_THRESHOLD = 200;
 export const MESSAGE_ROW_ESTIMATE = 56;
