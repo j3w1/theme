@@ -954,6 +954,7 @@ export function cropTotalPixels(pixels) {
 }
 
 const isFractionalMatrixDpr = dpr => typeof dpr === "number" && Number.isFinite(dpr) && DPRS.includes(dpr) && !Number.isInteger(dpr);
+const isIntegerMatrixDpr = dpr => typeof dpr === "number" && Number.isFinite(dpr) && DPRS.includes(dpr) && Number.isInteger(dpr);
 
 /** Validates A59(a) declared rect-delta evidence (exact endpoints, bidirectional diffs/rectDeltas/allowed parity). */
 function rectDeltaEvidenceProblem(item) {
@@ -1056,18 +1057,38 @@ function rectDeltaEvidenceProblem(item) {
 }
 
 /**
- * Analyst A48 + A55.1 + A59(a): fractional-DPR raster-only status. Passes only when ALL hold:
- * (1) fractional matrix DPR (1.25, 1.5); DPR 1 and 2 stay exact;
- * (2) valuesEqual AND rectsEqual for every measured part (zero value differences), OR (A59a) rectsAllowed === true
- *     with exact declared rectDelta allowances covering every rectDelta and matching width/height difference;
- * (3) changed pixels > 0, >= non-overlap area, valid maxChannelDelta in 1..255 (255 when non-overlap > 0),
- *     <= 1 % of capture, AND (unless declared scrollLayer: true per A55.1) <= 2,000 px.
+ * Analyst A48 + A55.1 + A59(a) + A74 (D-076): raster-only status. Passes only when ALL hold:
+ * - Fractional matrix DPR (1.25, 1.5; A48 / A55.1 / A59a):
+ *   (1) valuesEqual AND rectsEqual for every measured part (zero value differences), OR (A59a) rectsAllowed === true
+ *       with exact declared rectDelta allowances covering every rectDelta and matching width/height difference;
+ *   (2) changed pixels > 0, >= non-overlap area, valid maxChannelDelta in 1..255 (255 when non-overlap > 0),
+ *       <= 1 % of capture, AND (unless declared scrollLayer: true per A55.1) <= 2,000 px.
+ * - Integer matrix DPR (1, 2; A74 / D-076):
+ *   (1) valuesEqual AND rectsEqual for every measured part (zero value differences, rectsAllowed never applies);
+ *   (2) same crop size (nonOverlap === 0), changed pixels > 0, and every changed pixel differs by at most 1 on every
+ *       channel (maxChannelDelta === 1; delta 2-3 stays an exact A26.2 pin);
+ *   (3) changed pixels <= 1 % of capture AND <= 2,000 px (scrollLayer does not lift the 2,000 px cap at integer DPR).
  */
 export function isRasterOnly(capture) {
   if (capture.error || capture.notComparable) return false;
-  if (!isFractionalMatrixDpr(capture.profile?.dpr)) return false;
+  const dpr = capture.profile?.dpr;
+  const fractional = isFractionalMatrixDpr(dpr);
+  const integer = isIntegerMatrixDpr(dpr);
+  if (!fractional && !integer) return false;
   const diffs = capture.differences === undefined ? [] : capture.differences;
   if (!Array.isArray(diffs)) return false;
+  if (integer) {
+    if (capture.rectsAllowed === true) return false;
+    if (diffs.length > 0) return false;
+    if (capture.facts?.valuesEqual !== true || capture.facts?.rectsEqual !== true) return false;
+    const changed = capture.pixels?.changed ?? 0;
+    const bounds = cropPixelBounds(capture.pixels);
+    if (!bounds || bounds.nonOverlap !== 0 || !Number.isSafeInteger(changed) || changed <= 0) return false;
+    const delta = capture.pixels?.maxChannelDelta;
+    if (!Number.isInteger(delta) || delta !== 1) return false;
+    if (BigInt(changed) * 100n > BigInt(bounds.total) * BigInt(RASTER_ONLY_MAX_PERCENT)) return false;
+    return changed <= RASTER_ONLY_MAX_PIXELS;
+  }
   if (capture.rectsAllowed === true) {
     if (capture.unexpected !== undefined && (!Array.isArray(capture.unexpected) || capture.unexpected.length > 0)) return false;
     if (rectDeltaEvidenceProblem(capture)) return false;
