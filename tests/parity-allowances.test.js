@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -385,4 +385,169 @@ test("A61.1 repo inventory: every committed packages/ui/tests/parity/*.mjs entry
   assert.ok(collected.entries.some(e => e.component === "j3diffview" && e.removalTrigger === 296), "j3diffview A50.2 #296 must be migrated to machine data");
   assert.ok(collected.entries.some(e => e.component === "j3button" && e.removalTrigger === 337), "j3button B2 pins must carry removalTrigger 337");
   assert.ok(collected.entries.every(e => e.removalTrigger !== "permanent" || (typeof e.cause === "string" && e.cause.trim().length > 0)));
+});
+
+test("A61.1 review a1 regressions: mixed comment-only scan, nested symlink guard, scope enforcement in judge, and getter/TOCTOU rejection (#367 a1.1-a1.5)", async () => {
+  const { collectAllowances, runAllowances } = await import(libPath);
+  const { judge, validateComponent, Refusal } = await import(parityLibPath);
+
+  // a1.1: a comment-only allowance in a file whose allow[] already has an unrelated entry MUST still be caught.
+  const mixedCommentDir = makeFixtureDir({
+    "j3money.mjs": parityFileSource({
+      headerComment: "// Analyst A50.2 named allowance (removal trigger: #296): syntax pixels differ.\n",
+      allow: [
+        {
+          id: "a42-outflow-contrast",
+          ruling: "Analyst A42: contrast floor",
+          cause: "Outflow decimals use 77% mix to clear 4.5:1.",
+          removalTrigger: "permanent",
+          state: "rest",
+          part: "root",
+          property: "color",
+          v138: "rgb(180, 85, 90)",
+          kit: "rgb(185, 87, 92)",
+        },
+      ],
+    }),
+  });
+  try {
+    const res = await runAllowances({ dir: mixedCommentDir, write: false, checkIssueState: () => ({ state: "CLOSED" }) });
+    assert.equal(res.pass, false);
+    assert.ok(res.commentOnlyErrors.some(e => /A50\.2|#296/.test(e)), `expected mixed comment-only error, got: ${res.commentOnlyErrors.join("; ")}`);
+  } finally {
+    rmSync(mixedCommentDir, { recursive: true, force: true });
+  }
+
+  // a1.2 & a1.3: nested component-dir symlink or target-file symlink pointing into exports/ must be refused; no copyFileSync re-read.
+  const libSrc = readFileSync(libPath, "utf8");
+  assert.doesNotMatch(libSrc, /\bcopyFileSync\b/, "resolvePairedImages must write verified in-memory bytes, never re-read via copyFileSync");
+  const symlinkTmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [
+        {
+          id: "a42-outflow-contrast",
+          ruling: "Analyst A42: contrast floor",
+          cause: "Outflow decimals use 77% mix.",
+          removalTrigger: "permanent",
+          state: "rest",
+          pixels: {
+            "w1440-dpr1-s1": {
+              v138Size: "242x28",
+              kitSize: "242x28",
+              v138Sha256: VALID_V138_SHA,
+              kitSha256: VALID_KIT_SHA,
+              changed: 84,
+            },
+          },
+        },
+      ],
+    }),
+    "evidence/j3money/rest/w1440-dpr1-s1/v138.png": VALID_V138_BYTES,
+    "evidence/j3money/rest/w1440-dpr1-s1/kit.png": VALID_KIT_BYTES,
+    "fake-repo/exports/parity/permanent-differences.md": "# stub\n",
+  });
+  try {
+    const fakeRepo = path.join(symlinkTmp, "fake-repo");
+    const fakeExports = path.join(fakeRepo, "exports");
+    // Case 1: nested component dir symlink pointing into exports/
+    const imgOutDirLink = path.join(symlinkTmp, "images-dir-link");
+    mkdirSync(imgOutDirLink, { recursive: true });
+    symlinkSync(path.join(fakeExports, "parity"), path.join(imgOutDirLink, "j3money"));
+    await assert.rejects(
+      () => runAllowances({
+        dir: path.join(symlinkTmp, "parity"),
+        out: path.join(symlinkTmp, "out1.md"),
+        evidence: path.join(symlinkTmp, "evidence"),
+        imagesOut: imgOutDirLink,
+        root: fakeRepo,
+        checkIssueState: () => ({ state: "CLOSED" }),
+      }),
+      Refusal,
+    );
+    // Case 2: target file symlink pointing into exports/
+    const imgOutFileLink = path.join(symlinkTmp, "images-file-link");
+    mkdirSync(path.join(imgOutFileLink, "j3money"), { recursive: true });
+    symlinkSync(
+      path.join(fakeExports, "escaped.png"),
+      path.join(imgOutFileLink, "j3money/a42-outflow-contrast-rest-w1440-dpr1-s1-v138.png"),
+    );
+    await assert.rejects(
+      () => runAllowances({
+        dir: path.join(symlinkTmp, "parity"),
+        out: path.join(symlinkTmp, "out2.md"),
+        evidence: path.join(symlinkTmp, "evidence"),
+        imagesOut: imgOutFileLink,
+        root: fakeRepo,
+        checkIssueState: () => ({ state: "CLOSED" }),
+      }),
+      Refusal,
+    );
+    assert.equal(existsSync(path.join(fakeExports, "escaped.png")), false);
+  } finally {
+    rmSync(symlinkTmp, { recursive: true, force: true });
+  }
+
+  // a1.4: judge() must enforce entry.scope (e.g. scope.widths: [412] passes at 412 and fails at 1440).
+  const scopedAllow = [{
+    id: "a44-narrow-only",
+    ruling: "Analyst A44: narrow width only",
+    cause: "Applies only at 412 px.",
+    removalTrigger: "permanent",
+    scope: { states: ["rest"], widths: [412] },
+    part: "root",
+    property: "height",
+    v138: 16,
+    kit: 23,
+  }];
+  const diff = [{ part: "root", property: "height", v138: 16, kit: 23 }];
+  const cap412 = {
+    state: "rest",
+    profile: { width: 412, touch: false, dpr: 1, scale: 1 },
+    differences: diff,
+    pixels: { changed: 0 },
+    facts: { valuesEqual: false, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+  };
+  const cap1440 = {
+    state: "rest",
+    profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+    differences: diff,
+    pixels: { changed: 0 },
+    facts: { valuesEqual: false, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+  };
+  assert.equal(judge([cap412], scopedAllow, ["rest"]).pass, true, "scoped allow must match width 412");
+  assert.equal(judge([cap1440], scopedAllow, ["rest"]).pass, false, "scoped allow must NOT match width 1440");
+
+  // a1.5: getter/accessor on removalTrigger (TOCTOU) must be refused by both validateComponent and collectAllowances.
+  const getterDir = makeFixtureDir({
+    "j3money.mjs": `let reads = 0;
+const entry = {
+  id: "a50-toctou",
+  ruling: "Analyst A50: getter bypass attempt",
+  state: "rest",
+  part: "root",
+  property: "color",
+  v138: "rgb(1, 2, 3)",
+  kit: "rgb(4, 5, 6)",
+  get removalTrigger() { return ++reads === 1 ? 337 : "permanent"; },
+};
+export default {
+  id: "j3money",
+  route: "/components/j3money/",
+  v138: { hash: "j3money" },
+  kit: { fixture: "/tests/browser/parity.ts", component: "J3Money", props: { id: "parity-fixture" } },
+  parts: { root: ":scope" },
+  states: { rest: { inventory: "Rest", drive: "rest", v138: "#states .a", kit: "#parity-fixture" } },
+  allow: [entry],
+};
+`,
+  });
+  try {
+    const collected = await collectAllowances({ dir: getterDir });
+    assert.equal(collected.entries.length, 0);
+    assert.ok(collected.schemaErrors.some(e => /plain data/i.test(e)), `expected accessor refusal, got: ${collected.schemaErrors.join("; ")}`);
+    const liveSpec = (await import(path.join(getterDir, "j3money.mjs"))).default;
+    assert.throws(() => validateComponent(liveSpec, "j3money", { strictAllowances: true }), Refusal);
+  } finally {
+    rmSync(getterDir, { recursive: true, force: true });
+  }
 });

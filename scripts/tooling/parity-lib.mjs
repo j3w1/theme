@@ -247,6 +247,52 @@ export const notData = (root, rootWhere, maxDepth = MAX_DATA_DEPTH) => {
   }
   return null;
 };
+
+/**
+ * Single-read deep-frozen plain-data snapshot (rejects getters/accessors, symbols, non-enumerable keys, cycles,
+ * non-plain prototypes, and depth > maxDepth) so validation and downstream consumers read identical immutable values.
+ */
+export function snapshotPlainData(root, rootWhere, maxDepth = MAX_DATA_DEPTH) {
+  const seen = new Set();
+  const clone = (value, where, depth) => {
+    if (value === undefined || value === null || ["string", "number", "boolean"].includes(typeof value)) return value;
+    if (typeof value !== "object") throw new Refusal(`${where} is not plain data`);
+    if (seen.has(value)) throw new Refusal(`${where} is cyclic`);
+    if (depth >= maxDepth) throw new Refusal(`${where} exceeds the maximum data depth (${maxDepth})`);
+    const array = Array.isArray(value);
+    if (array ? Object.getPrototypeOf(value) !== Array.prototype : !plain(value)) {
+      throw new Refusal(`${where} is not plain data`);
+    }
+    seen.add(value);
+    try {
+      const keys = Reflect.ownKeys(value);
+      if (array) {
+        const out = new Array(value.length);
+        for (const key of keys) {
+          if (key === "length") continue;
+          const at = `${where}[${String(key)}]`;
+          if (typeof key !== "string" || !isArrayIndex(key)) throw new Refusal(`${at} is not plain data`);
+          const desc = Object.getOwnPropertyDescriptor(value, key);
+          if (!desc || !("value" in desc) || !desc.enumerable) throw new Refusal(`${at} must be an enumerable plain data property`);
+          out[Number(key)] = clone(desc.value, at, depth + 1);
+        }
+        return Object.freeze(out);
+      }
+      const out = Object.create(null);
+      for (const key of keys) {
+        const at = `${where}.${String(key)}`;
+        if (typeof key !== "string" || key.startsWith("__v")) throw new Refusal(`${at} is not plain data`);
+        const desc = Object.getOwnPropertyDescriptor(value, key);
+        if (!desc || !("value" in desc) || !desc.enumerable) throw new Refusal(`${at} must be an enumerable plain data property`);
+        out[key] = clone(desc.value, at, depth + 1);
+      }
+      return Object.freeze(out);
+    } finally {
+      seen.delete(value);
+    }
+  };
+  return clone(root, rootWhere, 0);
+}
 export const undeclaredKeys = (props, declared, extra = ["id"]) => Object.keys(props).filter(key => !extra.includes(key) && !declared.has(key));
 
 /** One component's description from packages/ui/tests/parity/<id>.mjs, checked. */
@@ -331,8 +377,27 @@ export function validateComponent(spec, id, options = {}) {
     }
   }
   if (!Array.isArray(spec.allow)) fail("allow must be a list");
+  const allowSnapshot = [];
+  for (let i = 0; i < spec.allow.length; i++) {
+    const rawDesc = Object.getOwnPropertyDescriptor(spec.allow, String(i));
+    if (!rawDesc || !("value" in rawDesc) || !rawDesc.enumerable) {
+      fail(`allow[${i}] must be an enumerable plain data entry`);
+    }
+    const rawEntry = rawDesc.value;
+    if (!plain(rawEntry)) fail("every allow-list entry names its ruling");
+    const entryObj = Object.create(null);
+    for (const key of Reflect.ownKeys(rawEntry)) {
+      if (typeof key !== "string" || key.startsWith("__v")) fail(`allow[${i}].${String(key)} is not plain data`);
+      const desc = Object.getOwnPropertyDescriptor(rawEntry, key);
+      if (!desc || !("value" in desc) || !desc.enumerable) {
+        fail(`allow[${i}].${key} must be an enumerable plain data property`);
+      }
+      entryObj[key] = desc.value;
+    }
+    allowSnapshot.push(Object.freeze(entryObj));
+  }
   const seenAllowIds = new Set();
-  for (const entry of spec.allow) {
+  for (const entry of allowSnapshot) {
     if (!plain(entry) || typeof entry.ruling !== "string" || !entry.ruling.trim()) fail("every allow-list entry names its ruling");
     const unknown = Object.keys(entry).filter(key => !ALLOW_KEYS.includes(key));
     if (unknown.length) fail(`allow entry "${entry.ruling}" has unknown keys ${unknown.join(", ")}`);
@@ -365,8 +430,14 @@ export function validateComponent(spec, id, options = {}) {
     if ("count" in entry && (typeof entry.count !== "number" || !Number.isSafeInteger(entry.count) || entry.count <= 0)) {
       fail(`allow entry "${entry.ruling}" count must be a positive whole number`);
     }
+    let scopeSnap = null;
     if ("scope" in entry) {
-      const scopeErr = scopeProblem(entry.scope, spec, entry);
+      try {
+        scopeSnap = snapshotPlainData(entry.scope, "scope");
+      } catch (error) {
+        fail(`allow entry "${entry.ruling}" ${error.message}`);
+      }
+      const scopeErr = scopeProblem(scopeSnap, spec, entry);
       if (scopeErr) fail(`allow entry "${entry.ruling}" scope ${scopeErr}`);
     }
     if (!("pixels" in entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
@@ -403,9 +474,15 @@ export function validateComponent(spec, id, options = {}) {
       if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "rectDelta" in entry || "shift" in entry) {
         fail(`allow entry "${entry.ruling}" mixes pixels with a value, rectDelta or shift`);
       }
-      const pins = entry.pixels;
-      if (!plain(pins) || !Object.keys(pins).length) {
+      const rawPins = entry.pixels;
+      if (!plain(rawPins) || !Object.keys(rawPins).length) {
         fail(`allow entry "${entry.ruling}" pixels must map each profile name to its exact crop sizes and kit SHA-256`);
+      }
+      let pins;
+      try {
+        pins = snapshotPlainData(rawPins, "pixels");
+      } catch (error) {
+        fail(`allow entry "${entry.ruling}" ${error.message}`);
       }
       if ("count" in entry && entry.count !== Object.keys(pins).length) {
         fail(`allow entry "${entry.ruling}" count (${entry.count}) does not match pinned profile count (${Object.keys(pins).length})`);
@@ -419,11 +496,11 @@ export function validateComponent(spec, id, options = {}) {
         for (const key of ["width", "dpr", "scale", "touch"]) {
           if (entry[key] !== undefined && entry[key] !== pinned[key]) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts its ${key} ${entry[key]}`);
         }
-        if ("scope" in entry) {
-          if (entry.scope.widths && !entry.scope.widths.includes(pinned.width)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.widths`);
-          if (entry.scope.dprs && !entry.scope.dprs.includes(pinned.dpr)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.dprs`);
-          if (entry.scope.scales && !entry.scope.scales.includes(pinned.scale)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.scales`);
-          if (entry.scope.touch && !entry.scope.touch.includes(pinned.touch)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.touch`);
+        if (scopeSnap) {
+          if (scopeSnap.widths && !scopeSnap.widths.includes(pinned.width)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.widths`);
+          if (scopeSnap.dprs && !scopeSnap.dprs.includes(pinned.dpr)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.dprs`);
+          if (scopeSnap.scales && !scopeSnap.scales.includes(pinned.scale)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.scales`);
+          if (scopeSnap.touch && !scopeSnap.touch.includes(pinned.touch)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.touch`);
         }
       }
     } else if ("rectDelta" in entry) {
@@ -438,6 +515,9 @@ export function validateComponent(spec, id, options = {}) {
       }
       if (entry.dpr !== undefined && !isFractionalMatrixDpr(entry.dpr)) {
         fail(`allow entry "${entry.ruling}" rectDelta applies only to fractional matrix DPRs (${DPRS.filter(d => !Number.isInteger(d)).join(", ")})`);
+      }
+      if (scopeSnap?.dprs && !scopeSnap.dprs.every(isFractionalMatrixDpr)) {
+        fail(`allow entry "${entry.ruling}" rectDelta scope.dprs applies only to fractional matrix DPRs (${DPRS.filter(d => !Number.isInteger(d)).join(", ")})`);
       }
       if (entry.width !== undefined && !WIDTHS.includes(entry.width)) {
         fail(`allow entry "${entry.ruling}" rectDelta width must be one of ${WIDTHS.join(", ")}`);
@@ -723,9 +803,19 @@ export function compareValues(v138, kit, { skip = [] } = {}) {
   return differences;
 }
 
-const applies = (entry, capture) =>
-  (!entry.state || entry.state === "*" || entry.state === capture.state) &&
-  ["width", "dpr", "scale", "touch"].every(key => entry[key] === undefined || entry[key] === capture.profile[key]);
+const applies = (entry, capture) => {
+  if (entry.state && entry.state !== "*" && entry.state !== capture.state) return false;
+  if (!["width", "dpr", "scale", "touch"].every(key => entry[key] === undefined || entry[key] === capture.profile[key])) return false;
+  const scope = entry.scope;
+  if (scope) {
+    if (scope.states && !scope.states.includes(capture.state)) return false;
+    if (scope.widths && !scope.widths.includes(capture.profile.width)) return false;
+    if (scope.dprs && !scope.dprs.includes(capture.profile.dpr)) return false;
+    if (scope.scales && !scope.scales.includes(capture.profile.scale)) return false;
+    if (scope.touch && !scope.touch.includes(capture.profile.touch)) return false;
+  }
+  return true;
+};
 
 const isRectDeltaEntry = entry => "rectDelta" in entry;
 const isShiftEntry = entry => "shift" in entry;
@@ -1152,11 +1242,15 @@ export function judge(captures, allow, statesRun, options = {}) {
   }
   const exercised = entry => {
     if (entry.state && entry.state !== "*" && !statesRun.includes(entry.state)) return false;
+    if (entry.scope?.states && !entry.scope.states.some(s => statesRun.includes(s))) return false;
     if (isRectDeltaEntry(entry)) {
       return captures.some(capture => !capture.error && !capture.notComparable &&
         isFractionalMatrixDpr(capture.profile?.dpr) && applies(entry, capture));
     }
     if (isShiftEntry(entry)) {
+      return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
+    }
+    if (entry.scope) {
       return captures.some(capture => !capture.error && !capture.notComparable && applies(entry, capture));
     }
     return true;

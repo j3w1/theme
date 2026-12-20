@@ -1,7 +1,7 @@
 // Pure library for A61.1 parity allowance auditing, release-gate checking, and permanent-differences generation.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, constants as fsConstants, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -11,6 +11,7 @@ import {
   parseProfileName,
   Refusal,
   repoRoot,
+  snapshotPlainData,
   TEXT_SCALES,
   TOUCH_WIDTH,
   validateComponent,
@@ -132,18 +133,48 @@ function extractComments(source) {
 }
 
 const COMMENT_ALLOWANCE_RE =
-  /(?:removal\s+trigger\s*[:=]|named\s+allow(?:ance|ed\s+difference)|temporary\s+allow(?:ance|ed\s+difference)|permanent\s+allow(?:ance|ed\s+difference))/i;
+  /(?:removal\s+trigger\s*[:=]|named\s+allow(?:ance|ed\s+diff(?:erence)?)|temporary\s+allow(?:ance|ed\s+diff(?:erence)?)|permanent\s+allow(?:ance|ed\s+diff(?:erence)?))/i;
 const NOT_ALLOW_LISTED_RE = /(?:not\s+allow-?listed|without\s+allow-?listing|no\s+difference\s+is\s+allow-?listed)/i;
+const COMMENT_ISSUE_RE = /#(\d+)\b/g;
 
-/** Flags comment-only allowances left behind in parity descriptions with empty allow lists (A61.1). */
+/**
+ * Flags comment-only allowances left behind in parity descriptions (A61.1), even when allow[] already holds
+ * other entries: every comment naming an allowance or removal trigger must correspond to declared machine data.
+ */
 export function scanCommentOnlyAllowances(source, spec, fileLabel = spec?.id ?? "unknown") {
-  if ((spec?.allow?.length ?? 0) > 0) return [];
+  const allow = Array.isArray(spec?.allow) ? spec.allow : [];
+  const declaredTriggers = new Set(allow.filter(e => typeof e?.removalTrigger === "number").map(e => e.removalTrigger));
+  const declaredRulings = new Set(allow.flatMap(e => extractRulings(e?.ruling)));
+  const hasPermanent = allow.some(e => e?.removalTrigger === "permanent");
   const hits = [];
   for (const comment of extractComments(source)) {
     const trimmed = comment.trim();
     if (!trimmed || NOT_ALLOW_LISTED_RE.test(trimmed)) continue;
-    if (COMMENT_ALLOWANCE_RE.test(trimmed)) {
+    if (!COMMENT_ALLOWANCE_RE.test(trimmed)) continue;
+    if (allow.length === 0) {
       hits.push(`${fileLabel}: comment-only allowance found with empty allow[] ("${trimmed.slice(0, 120)}")`);
+      continue;
+    }
+    const commentIssues = [...trimmed.matchAll(COMMENT_ISSUE_RE)].map(m => Number(m[1]));
+    const commentRulings = extractRulings(trimmed);
+    const uncoveredIssues = commentIssues.filter(n => !declaredTriggers.has(n));
+    const uncoveredRulings = commentRulings.filter(r => !declaredRulings.has(r));
+    if (uncoveredIssues.length || uncoveredRulings.length) {
+      const missing = [
+        ...uncoveredRulings,
+        ...uncoveredIssues.map(n => `#${n}`),
+      ].join(", ");
+      hits.push(`${fileLabel}: comment-only allowance mentions undeclared ${missing} ("${trimmed.slice(0, 120)}")`);
+      continue;
+    }
+    const mentionsPermanent = /permanent\s+allow/i.test(trimmed);
+    const mentionsTemporary = /(?:temporary\s+allow|removal\s+trigger)/i.test(trimmed);
+    if (!commentIssues.length && !commentRulings.length) {
+      hits.push(`${fileLabel}: comment-only allowance has no matching declared ruling or trigger ("${trimmed.slice(0, 120)}")`);
+    } else if (mentionsPermanent && !hasPermanent) {
+      hits.push(`${fileLabel}: comment mentions permanent allowance with no permanent entry in allow[] ("${trimmed.slice(0, 120)}")`);
+    } else if (mentionsTemporary && declaredTriggers.size === 0) {
+      hits.push(`${fileLabel}: comment mentions temporary allowance or removal trigger with no issue-triggered entry in allow[] ("${trimmed.slice(0, 120)}")`);
     }
   }
   return hits;
@@ -314,16 +345,19 @@ export async function collectAllowances({ dir = DEFAULT_PARITY_DIR, root = repoR
     const fullPath = path.join(resolvedDir, file);
     const fileRel = inside(fullPath, root) ? path.relative(root, fullPath) : fullPath;
     const source = readFileSync(fullPath, "utf8");
-    let spec;
+    let rawSpec;
     try {
       const url = pathToFileURL(fullPath);
       url.searchParams.set("v", String(++importNonce));
-      spec = (await import(url.href)).default;
+      rawSpec = (await import(url.href)).default;
     } catch (error) {
       schemaErrors.push(`${fileRel}: failed to import (${error.message})`);
       continue;
     }
+    let spec;
     try {
+      // Single-read immutable snapshot prevents getter/TOCTOU mutations between validation and normalization.
+      spec = snapshotPlainData(rawSpec, id);
       validateComponent(spec, id, { strictAllowances: true });
     } catch (error) {
       schemaErrors.push(`${fileRel}: ${error.message}`);
@@ -382,10 +416,54 @@ function findEvidencePair(evidenceDir, entry) {
   return null;
 }
 
-export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDir, outPath }) {
+function assertOutsideExports(targetPath, exportsDir, label) {
+  const resolved = realish(targetPath);
+  if (inside(resolved, exportsDir)) {
+    throw new Refusal(`${label} ${resolved} must be outside exports/ (no PNGs in exports/)`);
+  }
+  return resolved;
+}
+
+function writeVerifiedBytesSafe(destDir, filename, bytes, exportsDir) {
+  assertOutsideExports(destDir, exportsDir, "--images-out");
+  if (existsSync(destDir) && lstatSync(destDir).isSymbolicLink()) {
+    throw new Refusal(`--images-out directory ${destDir} must not be a symlink`);
+  }
+  mkdirSync(destDir, { recursive: true });
+  const realDir = realpathSync(destDir);
+  if (inside(realDir, exportsDir)) {
+    throw new Refusal(`--images-out directory ${destDir} resolves inside exports/ (${realDir})`);
+  }
+  const destPath = path.join(realDir, filename);
+  try {
+    if (lstatSync(destPath).isSymbolicLink()) {
+      throw new Refusal(`--images-out target ${destPath} must not be a symlink`);
+    }
+  } catch (error) {
+    if (error instanceof Refusal) throw error;
+    if (error?.code !== "ENOENT") throw error;
+  }
+  const flags = fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_TRUNC | (fsConstants.O_NOFOLLOW ?? 0);
+  const fd = openSync(destPath, flags, 0o644);
+  try {
+    let offset = 0;
+    while (offset < bytes.length) {
+      offset += writeSync(fd, bytes, offset, bytes.length - offset);
+    }
+  } finally {
+    closeSync(fd);
+  }
+  return destPath;
+}
+
+export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDir, outPath, root = repoRoot }) {
   const resolvedEvidence = path.resolve(evidenceDir);
   if (!existsSync(resolvedEvidence) || !statSync(resolvedEvidence).isDirectory()) {
     throw new Refusal(`--evidence directory does not exist: ${resolvedEvidence}`);
+  }
+  const exportsDir = realish(path.join(root, "exports"));
+  if (imagesOutDir) {
+    assertOutsideExports(imagesOutDir, exportsDir, "--images-out");
   }
   const imagesByEntryId = new Map();
   const evidenceErrors = [];
@@ -415,12 +493,10 @@ export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDi
     let finalKit = pair.kitPath;
     if (imagesOutDir) {
       const compDir = path.join(path.resolve(imagesOutDir), entry.component);
-      mkdirSync(compDir, { recursive: true });
       const base = `${entry.entryId}-${rep.state}-${rep.profile}`;
-      finalV138 = path.join(compDir, `${base}-v138.png`);
-      finalKit = path.join(compDir, `${base}-kit.png`);
-      copyFileSync(pair.v138Path, finalV138);
-      copyFileSync(pair.kitPath, finalKit);
+      // Write the exact in-memory verified buffers directly (no second file read TOCTOU, O_NOFOLLOW symlink guard).
+      finalV138 = writeVerifiedBytesSafe(compDir, `${base}-v138.png`, v138Bytes, exportsDir);
+      finalKit = writeVerifiedBytesSafe(compDir, `${base}-kit.png`, kitBytes, exportsDir);
     }
     imagesByEntryId.set(entry.id, {
       v138Path: finalV138,
@@ -575,6 +651,7 @@ export async function runAllowances({
       evidenceDir: evidence,
       imagesOutDir: imagesOut,
       outPath: out,
+      root,
     });
     imagesByEntryId = resolved.imagesByEntryId;
     evidenceErrors = resolved.evidenceErrors;
