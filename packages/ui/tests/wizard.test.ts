@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
+import { readUiStyles } from "./helpers/styles";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
@@ -156,7 +154,7 @@ it("hydrates the busy step and scoped content without changing server markup", a
 });
 
 it("keeps wizard type and line heights in rem (A16, D-061)", () => {
-  const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const rules = [...css.matchAll(/\.j3-wizard[^{]*\{([^}]*)\}/g)];
   const text = rules.flatMap(([, body]) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThan(0);

@@ -437,15 +437,6 @@ c-button-group--keyboard
 c-button-group--accessibility
 c-button-group--portability
 c-button-group--non-examples
-c-segmented-control
-segmented-control-states
-c-segmented-control--purpose
-c-segmented-control--anatomy
-c-segmented-control--states
-c-segmented-control--keyboard
-c-segmented-control--accessibility
-c-segmented-control--portability
-c-segmented-control--non-examples
 f-forms-basic
 c-field
 field-states

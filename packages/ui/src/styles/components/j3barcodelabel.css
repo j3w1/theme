@@ -1,0 +1,57 @@
+/* J3BarcodeLabel (C5 row 11): the white printed label (D-064 print surface role) sits on the black page inside a
+   thin 1 px v5 line frame with a 3 px offset; the carton mark scales down to its tile while keeping print resolution.
+   Canvas typography keeps Arial and Microsoft YaHei per the carton-label font exception; on-screen caption and error
+   text follow D-061 rem sizes on the kit monospace stack. */
+@layer j3.components {
+  .j3-barcode-label {
+    display: inline-grid;
+    gap: var(--v5-size-space-4);
+    max-width: 100%;
+    margin: 0;
+    justify-items: start;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    line-height: var(--v5-type-leading-reading);
+  }
+  .j3-barcode-label > canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background-color: var(--color-v5-print-surface);
+    outline: var(--v5-size-hair) solid var(--color-v5-line);
+    outline-offset: 3px;
+  }
+  .j3-barcode-label > .j3-barcode-meta {
+    margin: 0;
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-rose);
+  }
+  .j3-barcode-label > .j3-barcode-error {
+    margin: 0;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    font-size: calc(0.923077rem * 0.8125);
+    color: var(--color-v5-danger);
+  }
+  .j3-barcode-label--src,
+  .j3-print-label[data-print-content="barcode"] {
+    max-width: 100%;
+    padding: var(--v5-size-space-12);
+    background-color: var(--color-v5-print-surface);
+    object-fit: contain;
+  }
+  @media print {
+    .j3-barcode-label {
+      max-width: none;
+    }
+    .j3-barcode-label > canvas {
+      width: var(--print-w) !important;
+      height: var(--print-h) !important;
+      max-width: none !important;
+      outline: none;
+    }
+    .j3-barcode-label > .j3-barcode-meta {
+      display: none;
+    }
+  }
+}
