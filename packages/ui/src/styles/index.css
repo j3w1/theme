@@ -1064,7 +1064,7 @@
     min-width: 0;
     margin: 0;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-ui) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
   }
   .j3-text-field > .j3-text-field-label { display: block; margin: 0; color: var(--color-v5-muted); }
   .j3-text-field > .j3-text-field-box {
@@ -1074,8 +1074,8 @@
     height: var(--v5-size-control-height);
     padding: 0 var(--v5-size-space-6) 0 var(--v5-size-space-8);
     color: var(--color-v5-heading);
-    font-size: 0.75rem;
-    line-height: 1.375rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.692308rem * 0.8125);
   }
   @media (hover: hover) {
     .j3-text-field > .j3-text-field-box:hover:not(.j3-text-field-box--invalid, .j3-text-field-box--readonly, .j3-text-field-box--disabled, :has(> .j3-text-field-input:focus)) { border-color: var(--color-v5-control); }
@@ -1105,7 +1105,7 @@
     gap: var(--v5-size-space-4);
     height: 22px;
     padding-inline: var(--v5-size-space-8);
-    line-height: 1rem;
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-text-field .j3-text-field-busy {
     flex: none;
@@ -1133,6 +1133,7 @@
     background: none;
     color: var(--color-v5-icon);
     font: inherit;
+    font-size: var(--v5-type-font-ui);
     cursor: pointer;
     transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
@@ -1173,8 +1174,8 @@
     width: 100%;
     padding: var(--v5-size-space-4) var(--v5-size-space-16) var(--v5-size-space-4) var(--v5-size-space-8);
     background: var(--color-v5-canvas);
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     overflow: hidden auto;

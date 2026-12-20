@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, useModel, useTemplateRef } from "vue";
+import { useTemplateRef } from "vue";
 import { useSelectable } from "../config";
 import { textFieldDefaults, type J3TextFieldEvents, type J3TextFieldProps, type J3TextFieldSlots } from "../metadata/text-field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
+import { useTextModel } from "../primitives/text-model";
 import J3Icon from "./J3Icon.vue";
 
 export type { J3TextFieldProps, J3TextFieldType, J3TextInputMode, J3TextModelModifiers } from "../metadata/text-field";
@@ -16,16 +17,9 @@ const wiring = useFieldControl(props, "J3TextField");
 const attrs = useControlAttrs();
 const input = useTemplateRef<HTMLInputElement>("input");
 
-// v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
-// Its modifiers are declared, so none reaches the inner control as an attribute: Vue's emit already applies .trim, and
-// .lazy sends the value on change instead of on every keystroke, as on a native input.
-const [model, modifiers] = useModel(props, "modelValue");
-const value = computed(() => model.value ?? "");
-function update(next: string) {
-  model.value = next;
-}
+const { value, onInput, onChange, resetDraft, clear: clearValue } = useTextModel(props);
 function clear() {
-  update("");
+  clearValue();
   input.value?.focus();
 }
 
@@ -66,8 +60,9 @@ defineExpose({ focus: () => input.value?.focus() });
         :autocomplete="autocomplete"
         :name="name"
         :inputmode="inputmode"
-        @input="modifiers.lazy || update(($event.target as HTMLInputElement).value)"
-        @change="modifiers.lazy && update(($event.target as HTMLInputElement).value)"
+        @input="onInput"
+        @change="onChange"
+        @blur="resetDraft"
       />
       <span v-if="loading" class="j3-text-field-busy" role="status" aria-label="Checking"></span>
       <button

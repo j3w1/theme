@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, useModel, useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
 import { useSelectable } from "../config";
 import { textareaDefaults, textareaHeight, type J3TextareaEvents, type J3TextareaProps } from "../metadata/text-field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
+import { useTextModel } from "../primitives/text-model";
 import { vJ3Scroll } from "../scroll";
 
 export type { J3TextareaProps } from "../metadata/text-field";
@@ -18,16 +19,11 @@ const area = useTemplateRef<HTMLTextAreaElement>("area");
 // Exactly rows lines show; longer text scrolls inside under the kit's own bar (v-j3-scroll).
 const height = computed(() => `${textareaHeight(props.rows)}px`);
 
-// v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
-// Its modifiers are declared, so none reaches the inner control as an attribute: Vue's emit already applies .trim, and
-// .lazy sends the value on change instead of on every keystroke, as on a native input.
-const [model, modifiers] = useModel(props, "modelValue");
-const value = computed(() => model.value ?? "");
-function update(next: string) {
-  model.value = next;
-}
+const { value, onInput, onChange, resetDraft, normalize } = useTextModel(props);
 function keydown(event: KeyboardEvent) {
-  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.isComposing) emit("submit", value.value);
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.isComposing) {
+    emit("submit", normalize((event.currentTarget as HTMLTextAreaElement).value));
+  }
 }
 
 defineExpose({ focus: () => area.value?.focus() });
@@ -68,8 +64,9 @@ defineExpose({ focus: () => area.value?.focus() });
         :autocomplete="autocomplete"
         :name="name"
         :inputmode="inputmode"
-        @input="modifiers.lazy || update(($event.target as HTMLTextAreaElement).value)"
-        @change="modifiers.lazy && update(($event.target as HTMLTextAreaElement).value)"
+        @input="onInput"
+        @change="onChange"
+        @blur="resetDraft"
         @keydown="keydown"
       ></textarea>
     </div>

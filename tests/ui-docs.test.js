@@ -5,6 +5,17 @@ import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const manifest = await readJson("theme.json");
 const pkg = await readJson("packages/ui/package.json");
+for (const id of ["j3textfield", "j3textarea"]) {
+  test(`${id} documents default input timing and the supported string modifiers`, async () => {
+    const { component } = await readJson(`exports/ui/contracts/${id}.json`);
+    assert.match(component.keyboard, /by default.*update:modelValue.*input/i);
+    assert.match(component.keyboard, /\.lazy.*change/);
+    assert.match(component.keyboard, /\.trim/);
+    assert.match(component.keyboard, /:model-modifiers=/);
+    assert.match(component.keyboard, /omit \.number/i);
+  });
+}
+
 // In navigation order: C1 components follow J3Button, C2 components come last.
 const names = [
   "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
