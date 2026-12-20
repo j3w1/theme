@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Segmented
 
-Theme 4.0.0 · Forms > Choices
+Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3segmented/)
 
