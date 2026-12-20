@@ -46,6 +46,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ToggleButton | The standalone toggle | 1 px solid v5 focus red, 1 px outside its edge |
 | J3ButtonGroup | Each enabled button, including a busy button or toggle | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Select | The listbox trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3TimePicker | The time trigger button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
@@ -82,5 +83,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3WaitState | The Dismiss button | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
+| J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Code | The wrap toggle button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Code | The fullscreen toggle and exit button in the header strip (when not folded) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Code | The expand or collapse button in the header strip (when over 20 lines) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Code | The copy button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Code | Its scroll area's viewport when lines overflow, or the active tab panel (pre[role="tabpanel"][tabindex="0"]) when short and non-scrolling (both use a 3 px inset ring) | J3ScrollArea's ring |
+| J3Code | The footer fold toggle button (when over 20 lines) | J3Button's ring |
+| J3Code | An inline copyable code chip | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DiffView | Its scroll area's viewport, when the diff scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Terminal | Its scroll area's viewport, when the terminal scrolls (tabindex 0) | J3ScrollArea's ring |
