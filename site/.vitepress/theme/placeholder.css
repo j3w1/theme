@@ -1,0 +1,75 @@
+/* D2-early placeholder styles: token variables only, no literal colours,
+   no :root font-size override (A16). Replaced by @j3w1/ui/docs after C6-02. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-default);
+  font-family: var(--font-family-mono);
+}
+
+.j3-placeholder-skip {
+  position: absolute;
+  left: -9999px;
+  color: var(--color-text-heading);
+}
+
+.j3-placeholder-skip:focus {
+  position: static;
+  display: inline-block;
+  padding: var(--space-4) var(--space-8);
+  outline: 1px solid var(--color-interaction-focus-ring);
+}
+
+.j3-placeholder-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
+  border-bottom: 1px solid var(--color-border-default);
+  background: var(--color-surface-chrome);
+}
+
+.j3-placeholder-brand {
+  color: var(--color-text-heading);
+  text-decoration: none;
+  font-weight: var(--font-weight-bold);
+}
+
+.j3-placeholder-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.j3-placeholder-link,
+.j3-placeholder-main a {
+  color: var(--color-text-link);
+}
+
+.j3-placeholder-link:hover,
+.j3-placeholder-main a:hover {
+  color: var(--color-text-link-hover);
+}
+
+.j3-placeholder-brand:focus-visible,
+.j3-placeholder-link:focus-visible,
+.j3-placeholder-main a:focus-visible {
+  outline: 1px solid var(--color-interaction-focus-ring);
+  outline-offset: var(--space-2);
+}
+
+.j3-placeholder-main {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: var(--space-16);
+}
+
+.j3-placeholder-main h1,
+.j3-placeholder-main h2,
+.j3-placeholder-main h3 {
+  color: var(--color-text-heading);
+}
