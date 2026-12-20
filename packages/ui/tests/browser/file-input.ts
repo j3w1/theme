@@ -51,3 +51,13 @@ export function mountForm(external = false) {
     h("button", { onClick: () => { selection.value = [new File([], "parent.txt")]; } }, "Replace"),
   ])).use(UI).mount(host);
 }
+
+// A failed row in each writing direction: its error starts under the file name.
+export function mountRowErrors() {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "row-errors";
+  const failed = () => [Object.assign(new File(["x"], "report.txt"), { error: "The server refused this file" })];
+  createApp(() => h(J3Provider, null, () => (["ltr", "rtl"] as const).map(dir =>
+    h("div", { dir, "data-dir": dir }, [h(J3FileInput, { label: `Upload ${dir}`, multiple: true, modelValue: failed() })]),
+  ))).use(UI).mount(host);
+}

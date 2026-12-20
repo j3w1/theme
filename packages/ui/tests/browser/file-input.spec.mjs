@@ -327,6 +327,26 @@ test("readonly keeps parent files in the form and blocks label, keyboard, drop a
   expect(await submittedFiles(form)).toEqual(["parent.txt"]);
 });
 
+test("a row error starts under the file name in both writing directions", verification({
+  component: "j3fileinput", category: "appearance", states: ["error"],
+  variants: ["ltr", "rtl"], note: "Chromium layout boxes. No screen reader.",
+}), async ({ page }) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/file-input.ts").then(module => module.mountRowErrors()));
+  for (const dir of ["ltr", "rtl"]) {
+    const row = page.locator(`[data-dir="${dir}"] .j3-file-input-row`);
+    const edges = await row.evaluate((element, dir) => {
+      const name = element.querySelector(".j3-file-input-name").getBoundingClientRect();
+      const error = element.querySelector(".j3-file-input-error");
+      const box = error.getBoundingClientRect(), style = getComputedStyle(error);
+      return dir === "rtl"
+        ? { name: name.right, error: box.right - parseFloat(style.paddingRight) }
+        : { name: name.left, error: box.left + parseFloat(style.paddingLeft) };
+    }, dir);
+    expect(Math.abs(edges.error - edges.name), `${dir}: ${JSON.stringify(edges)}`).toBeLessThan(0.5);
+  }
+});
+
 test("completed rows keep the full name and shorten without Intl.Segmenter", verification({
   component: "j3fileinput", category: "structure", states: ["complete", "truncated"],
   variants: ["multiple"], note: "Chromium rendered roles and ResizeObserver. No screen reader.",

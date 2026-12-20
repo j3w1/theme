@@ -1170,7 +1170,8 @@
   .j3-file-input .j3-file-input-bar {
     height: var(--v5-size-progress-height);
     background: var(--color-v5-track);
-    margin: 0 var(--v5-size-space-4) var(--v5-size-space-4) 0;
+    margin-block: 0 var(--v5-size-space-4);
+    margin-inline: 0 var(--v5-size-space-4);
     border-radius: 2px;
     overflow: hidden;
   }
@@ -1178,7 +1179,8 @@
   .j3-file-input .j3-file-input-error { color: var(--color-v5-danger); overflow-wrap: anywhere; }
   /* The error starts under the file name: the 16 px file icon of each row, its 8 px margins and the 12 px line gap. */
   .j3-file-input-row .j3-file-input-error {
-    padding: 0 0 var(--v5-size-space-4) calc(2 * var(--v5-size-space-8) + var(--v5-size-space-16) + var(--v5-size-space-12));
+    padding-block: 0 var(--v5-size-space-4);
+    padding-inline: calc(2 * var(--v5-size-space-8) + var(--v5-size-space-16) + var(--v5-size-space-12)) 0;
   }
 }
 
