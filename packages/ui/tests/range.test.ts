@@ -464,3 +464,22 @@ it("J3Range: Escape during drag on an initially unset bound model restores a fin
   expect(model.value).toBe(initialValue);
   wrapper.unmount();
 });
+
+it("J3Range: exact decimal snapping keeps min-anchored grid and monotonic tiny steps (a5.1 / a5.2)", async () => {
+  const { rangeKeyTarget, snapRange } = await import("../src/metadata/range");
+  const right = new KeyboardEvent("keydown", { key: "ArrowRight" });
+  const left = new KeyboardEvent("keydown", { key: "ArrowLeft" });
+  const pageUp = new KeyboardEvent("keydown", { key: "PageUp" });
+  const pageDown = new KeyboardEvent("keydown", { key: "PageDown" });
+
+  // a5.1: min-anchored grid stays anchored at min even when |value - min| / step > 1e14
+  expect(snapRange(5e-15, -1.000000000000005, 1e-14, -1.000000000000005, 1)).toBe(5e-15);
+  expect(rangeKeyTarget(right, 5e-15, -1.000000000000005, 1e-14, -1.000000000000005, 1)).toBe(1.5e-14);
+  expect(rangeKeyTarget(left, 5e-15, -1.000000000000005, 1e-14, -1.000000000000005, 1)).toBe(-5e-15);
+
+  // a5.2: monotonic tiny steps where places > 100 never round backwards via toPrecision(15)
+  expect(rangeKeyTarget(right, 1.000000000000003e-86, 0, 1e-101, 0, 1)).toBe(1.000000000000004e-86);
+  expect(rangeKeyTarget(left, 1.000000000000003e-86, 0, 1e-101, 0, 1)).toBe(1.000000000000002e-86);
+  expect(rangeKeyTarget(pageUp, 1.000000000000003e-86, 0, 1e-101, 0, 1)).toBe(1.000000000000013e-86);
+  expect(rangeKeyTarget(pageDown, 1.000000000000003e-86, 0, 1e-101, 0, 1)).toBe(9.99999999999993e-87);
+});

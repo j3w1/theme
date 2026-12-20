@@ -155,35 +155,59 @@ export function clampRange(value: number, min: number, max: number): number {
   return Math.min(high, Math.max(low, n));
 }
 
-function decimalPlaces(value: number): number {
-  if (!Number.isFinite(value) || Number.isInteger(value)) return 0;
-  const [mantissa, expPart] = value.toString().toLowerCase().split("e");
-  const fraction = mantissa.split(".")[1]?.length ?? 0;
-  const exponent = expPart ? Number.parseInt(expPart, 10) : 0;
-  return Math.max(0, fraction - exponent);
+interface ExactDecimal {
+  coef: bigint;
+  exp: number;
 }
 
-function roundStepValue(raw: number, places: number): number {
-  if (places === 0) return raw;
-  if (places <= 100) return Number(raw.toFixed(places));
-  return Number(raw.toPrecision(15));
+function parseDecimal(value: number): ExactDecimal {
+  const [mantissa, expPart] = value.toString().toLowerCase().split("e");
+  const dot = mantissa.indexOf(".");
+  const digits = dot === -1 ? mantissa : mantissa.slice(0, dot) + mantissa.slice(dot + 1);
+  const fraction = dot === -1 ? 0 : mantissa.length - dot - 1;
+  const exponent = (expPart ? Number.parseInt(expPart, 10) : 0) - fraction;
+  return { coef: BigInt(digits), exp: exponent };
+}
+
+function exactDecimalToNumber(coef: bigint, exp: number): number {
+  if (coef === 0n) return 0;
+  const negative = coef < 0n;
+  let digits = (negative ? -coef : coef).toString();
+  let trimmed = digits.length;
+  while (trimmed > 1 && digits.charCodeAt(trimmed - 1) === 48) trimmed -= 1;
+  const shift = digits.length - trimmed;
+  if (shift > 0) {
+    digits = digits.slice(0, trimmed);
+    exp += shift;
+  }
+  return Number(`${negative ? "-" : ""}${digits}e${exp}`);
+}
+
+function snapExactDecimal(value: ExactDecimal, min: ExactDecimal, step: ExactDecimal): number {
+  const exp = Math.min(value.exp, min.exp, step.exp);
+  const v = value.coef * 10n ** BigInt(value.exp - exp);
+  const m = min.coef * 10n ** BigInt(min.exp - exp);
+  const s = step.coef * 10n ** BigInt(step.exp - exp);
+  const diff = v - m;
+  let k = diff / s;
+  const remainder = diff % s;
+  if (diff >= 0n) {
+    if (2n * remainder >= s) k += 1n;
+  } else if (2n * -remainder > s) {
+    k -= 1n;
+  }
+  return exactDecimalToNumber(m + k * s, exp);
 }
 
 export function snapRange(value: number, min: number, step: number, lower: number, upper: number): number {
+  const [low, high] = rangeBounds(lower, upper);
+  if (!Number.isFinite(value)) {
+    return (value === Infinity ? high : low) || 0;
+  }
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-  const stepsFromMin = (value - safeMin) / safeStep;
-  const gridExact = Math.abs(stepsFromMin) <= 1e14;
-  const raw = gridExact
-    ? safeMin + Math.round(stepsFromMin) * safeStep
-    : Math.abs(value / safeStep) <= 1e14
-      ? Math.round(value / safeStep) * safeStep
-      : value;
-  const places = gridExact
-    ? Math.max(decimalPlaces(safeMin), decimalPlaces(safeStep))
-    : decimalPlaces(safeStep);
-  const snapped = roundStepValue(raw, places);
-  const clamped = Math.min(upper, Math.max(lower, snapped));
+  const snapped = snapExactDecimal(parseDecimal(value), parseDecimal(safeMin), parseDecimal(safeStep));
+  const clamped = Math.min(high, Math.max(low, snapped));
   return clamped || 0;
 }
 
@@ -238,32 +262,38 @@ export function rangeKeyTarget(
   upper: number,
 ): number | undefined {
   if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return undefined;
+  const [low, high] = rangeBounds(lower, upper);
+  const safeMin = Number.isFinite(min) ? min : 0;
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-  const delta = event.shiftKey ? 10 * safeStep : safeStep;
-  const stepBy = (signedDelta: number): number => {
-    const candidate = current + signedDelta;
-    const next = snapRange(candidate, min, safeStep, lower, upper);
-    if (signedDelta > 0 ? next < current : next > current) {
-      const direct = roundStepValue(candidate, decimalPlaces(safeStep));
-      return Math.min(upper, Math.max(lower, direct)) || 0;
-    }
-    return next;
+  const safeCurrent = Number.isFinite(current) ? current : low;
+  const stepBy = (signedSteps: bigint): number => {
+    const c = parseDecimal(safeCurrent);
+    const m = parseDecimal(safeMin);
+    const s = parseDecimal(safeStep);
+    const exp = Math.min(c.exp, m.exp, s.exp);
+    const candidate: ExactDecimal = {
+      coef: c.coef * 10n ** BigInt(c.exp - exp) + signedSteps * s.coef * 10n ** BigInt(s.exp - exp),
+      exp,
+    };
+    const snapped = snapExactDecimal(candidate, m, s);
+    return Math.min(high, Math.max(low, snapped)) || 0;
   };
+  const stepCount = event.shiftKey ? 10n : 1n;
   switch (event.key) {
     case "ArrowRight":
     case "ArrowUp":
-      return stepBy(delta);
+      return stepBy(stepCount);
     case "ArrowLeft":
     case "ArrowDown":
-      return stepBy(-delta);
+      return stepBy(-stepCount);
     case "PageUp":
-      return stepBy(10 * safeStep);
+      return stepBy(10n);
     case "PageDown":
-      return stepBy(-10 * safeStep);
+      return stepBy(-10n);
     case "Home":
-      return lower;
+      return low || 0;
     case "End":
-      return upper;
+      return high || 0;
     default:
       return undefined;
   }
