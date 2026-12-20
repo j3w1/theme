@@ -400,7 +400,7 @@ export const uiMetadataGenerator = {
     const twins = await Promise.all(components.map((item) => twin(item, ui.version, twinCtx)));
     const outputs = {
       "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: ui.version, components }),
-      "exports/ui/pages.json": stableJson(buildPagesExport({ pageText, pkg: ui, manifest })),
+      "exports/ui/pages.json": stableJson(buildPagesExport({ pageText, pkg: ui, manifest, shippedIds })),
       "exports/ui/focus.md": focusTable(ui.version),
       "exports/ui/api.md": [
         `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${ui.version}`, "",

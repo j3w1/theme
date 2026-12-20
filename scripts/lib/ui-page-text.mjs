@@ -332,16 +332,22 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
 /**
  * Build deterministic exports/ui/pages.json covering all 153 components' page text
  * and all 41 doc/index/app-theme pages (no timestamps, sorted keys).
+ * Only currently shipped components (present in shippedIds) advertise live docsUrl
+ * and markdownUrl; unshipped components record shipped: false with null URLs so
+ * pages.json never advertises 404 routes.
  */
-export function buildPagesExport({ pageText, pkg, manifest }) {
+export function buildPagesExport({ pageText, pkg, manifest, shippedIds = new Set() }) {
   const siteUrl = String(manifest.site.url);
+  const shippedSet = shippedIds instanceof Set ? shippedIds : new Set(shippedIds);
   const components = Object.values(pageText.components).map((comp) => {
+    const shipped = shippedSet.has(comp.id);
     const routePath = routePathForId(comp.id);
-    const docsUrl = new URL(routePath.slice(1), siteUrl).href;
+    const docsUrl = shipped ? new URL(routePath.slice(1), siteUrl).href : null;
     return {
       ...comp,
+      shipped,
       docsUrl,
-      markdownUrl: `${docsUrl.slice(0, -1)}.md`,
+      markdownUrl: docsUrl ? `${docsUrl.slice(0, -1)}.md` : null,
     };
   });
   const pages = Object.values(pageText.pages).map((page) => {
@@ -362,6 +368,7 @@ export function buildPagesExport({ pageText, pkg, manifest }) {
     version: pkg.version,
     counts: {
       components: components.length,
+      shippedComponents: components.filter((c) => c.shipped).length,
       pages: pages.length,
       total: components.length + pages.length,
     },

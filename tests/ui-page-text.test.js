@@ -9,23 +9,39 @@ import {
   validatePageText,
 } from "../scripts/lib/ui-page-text.mjs";
 import { buildDetailedRoutes } from "../site/lib/routes.mjs";
+import { generateAgentFiles } from "../site/lib/agent-files.mjs";
 
 test("page-text.json and exports/ui/pages.json cover all 153 components and 41 doc pages deterministically", async () => {
   const pageText = await loadPageText();
   const pagesExport = await readJson("exports/ui/pages.json");
+  const catalogue = await readJson("exports/ui/components.json");
   const manifest = await readJson("theme.json");
   const pkg = await readJson("packages/ui/package.json");
   const { orderedRoutes, docEntries, portEntries } = await buildDetailedRoutes();
+  const shippedIds = new Set(catalogue.components.map((c) => c.id));
 
   assert.equal(Object.keys(pageText.components).length, 153);
   assert.equal(Object.keys(pageText.pages).length, 41);
   assert.equal(pagesExport.counts.components, 153);
+  assert.equal(pagesExport.counts.shippedComponents, shippedIds.size);
   assert.equal(pagesExport.counts.pages, 41);
   assert.equal(pagesExport.counts.total, 194);
   assert.equal(pagesExport.version, pkg.version);
 
   // Generated export matches fresh deterministic build byte-for-byte.
-  assert.deepEqual(pagesExport, buildPagesExport({ pageText, pkg, manifest }));
+  assert.deepEqual(pagesExport, buildPagesExport({ pageText, pkg, manifest, shippedIds }));
+
+  // Only shipped components advertise live docsUrl / markdownUrl; unshipped components keep null URLs.
+  for (const comp of pagesExport.components) {
+    if (shippedIds.has(comp.id)) {
+      assert.equal(comp.shipped, true);
+      assert.ok(comp.docsUrl && comp.markdownUrl, `Shipped ${comp.id} must have docsUrl and markdownUrl`);
+    } else {
+      assert.equal(comp.shipped, false);
+      assert.equal(comp.docsUrl, null, `Unshipped ${comp.id} must not advertise a 404 docsUrl`);
+      assert.equal(comp.markdownUrl, null, `Unshipped ${comp.id} must not advertise a 404 markdownUrl`);
+    }
+  }
 
   // Every canonical doc/index/app-theme route has matching page text and section IDs.
   for (const route of [...docEntries, ...portEntries]) {
@@ -38,8 +54,24 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 41 d
     }
   }
 
-  // Every route in orderedRoutes resolves cleanly.
-  assert.ok(orderedRoutes.length >= 78);
+  // Site twins, llms.txt, and llms-full.txt carry the exact page-text.json content for every live route (41 doc + 37 shipped components).
+  const agent = await generateAgentFiles();
+  for (const route of orderedRoutes) {
+    const twin = agent.twins.get(route.markdownPath);
+    assert.ok(typeof twin === "string", `Missing site twin for ${route.path}`);
+    assert.ok(agent.llmsTxt.includes(route.markdownUrl), `llms.txt missing ${route.markdownUrl}`);
+    assert.ok(agent.llmsFullTxt.includes(`PAGE: ${route.path}`), `llms-full.txt missing ${route.path}`);
+    if (route.kind === "component") {
+      const src = getComponentPageText(pageText, route.id);
+      assert.ok(twin.includes(src.purpose), `Site twin ${route.markdownPath} missing purpose`);
+      assert.ok(twin.includes(src.usage), `Site twin ${route.markdownPath} missing usage`);
+    } else {
+      const src = getDocPageText(pageText, route.id);
+      assert.ok(twin.includes(src.description), `Site twin ${route.markdownPath} missing description`);
+      const firstPara = src.sections[0]?.paragraphs[0];
+      if (firstPara) assert.ok(twin.includes(firstPara), `Site twin ${route.markdownPath} missing section text`);
+    }
+  }
 });
 
 test("every shipped component in components.json and its Markdown twin share exact page-text.json fields", async () => {
