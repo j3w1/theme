@@ -1,0 +1,388 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const repo = fileURLToPath(new URL("..", import.meta.url));
+const cli = path.join(repo, "scripts/tooling/parity-allowances.mjs");
+const libPath = path.join(repo, "scripts/tooling/parity-allowances-lib.mjs");
+const parityLibPath = path.join(repo, "scripts/tooling/parity-lib.mjs");
+
+const sha256Hex = buf => createHash("sha256").update(buf).digest("hex");
+
+function makeFixtureDir(files) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "j3-parity-allowances-"));
+  for (const [rel, content] of Object.entries(files)) {
+    const full = path.join(dir, rel);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, content);
+  }
+  return dir;
+}
+
+function makeFakeGh(binDir, stateByIssue) {
+  const script = `#!/usr/bin/env node
+const args = process.argv.slice(2);
+const map = ${JSON.stringify(stateByIssue)};
+if (args[0] !== "issue" || args[1] !== "view") {
+  process.stderr.write("unexpected gh args: " + args.join(" ") + "\\n");
+  process.exit(2);
+}
+const num = String(args[2]);
+const state = map[num];
+if (!state) {
+  process.stderr.write("issue not found: " + num + "\\n");
+  process.exit(1);
+}
+process.stdout.write(JSON.stringify({ state, title: "Mock issue #" + num, url: "https://github.com/j3w1/theme/issues/" + num }));
+`;
+  const ghPath = path.join(binDir, "gh");
+  writeFileSync(ghPath, script, "utf8");
+  chmodSync(ghPath, 0o755);
+  return ghPath;
+}
+
+const VALID_V138_BYTES = Buffer.from("fake-v138-png-bytes-for-test-1");
+const VALID_KIT_BYTES = Buffer.from("fake-kit-png-bytes-for-test-1");
+const VALID_V138_SHA = sha256Hex(VALID_V138_BYTES);
+const VALID_KIT_SHA = sha256Hex(VALID_KIT_BYTES);
+
+function parityFileSource({ id = "j3money", component = "J3Money", allow = [], headerComment = "" } = {}) {
+  return `${headerComment}export default {
+  id: ${JSON.stringify(id)},
+  route: ${JSON.stringify(`/components/${id}/`)},
+  v138: { hash: ${JSON.stringify(id)} },
+  kit: {
+    fixture: "/tests/browser/parity.ts",
+    component: ${JSON.stringify(component)},
+    props: { id: "parity-fixture" },
+  },
+  parts: { root: ":scope" },
+  states: {
+    rest: { inventory: "Rest", drive: "rest", v138: "#states .a", kit: "#parity-fixture" },
+  },
+  allow: ${JSON.stringify(allow, null, 2)},
+};
+`;
+}
+
+test("A61.1 CLI gate: fails while a trigger issue is open and passes once closed (#367)", () => {
+  assert.ok(existsSync(cli), "scripts/tooling/parity-allowances.mjs must exist");
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [
+        {
+          id: "a50-temp-syntax",
+          kind: "named",
+          ruling: "Analyst A50.2: temporary syntax highlight allowance",
+          cause: "Syntax glyph colours wait for the Shiki theme.",
+          removalTrigger: 999,
+          scope: { states: ["rest"] },
+          count: 4,
+        },
+        {
+          id: "a42-outflow-contrast",
+          ruling: "Analyst A42 / D-048: outflow decimals use 77% mix",
+          cause: "Outflow decimals use 77% mix (#b9575c, 4.58:1) instead of v1.38's 75% to meet the 4.5:1 contrast floor.",
+          removalTrigger: "permanent",
+          state: "rest",
+          pixels: {
+            "w1440-dpr1-s1": {
+              v138Size: "242x28",
+              kitSize: "242x28",
+              v138Sha256: VALID_V138_SHA,
+              kitSha256: VALID_KIT_SHA,
+              changed: 84,
+            },
+          },
+        },
+      ],
+    }),
+  });
+  try {
+    const binOpen = path.join(tmp, "bin-open");
+    const binClosed = path.join(tmp, "bin-closed");
+    mkdirSync(binOpen, { recursive: true });
+    mkdirSync(binClosed, { recursive: true });
+    makeFakeGh(binOpen, { 999: "OPEN" });
+    makeFakeGh(binClosed, { 999: "CLOSED" });
+    const outMd = path.join(tmp, "out/permanent-differences.md");
+
+    const openRun = spawnSync(process.execPath, [cli, "--dir", path.join(tmp, "parity"), "--out", outMd, "--json"], {
+      cwd: repo,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${binOpen}:${process.env.PATH}` },
+    });
+    assert.equal(openRun.status, 1, `expected exit 1 while #999 is OPEN; stderr=${openRun.stderr}`);
+    const openJson = JSON.parse(openRun.stdout);
+    assert.equal(openJson.pass, false);
+    assert.equal(openJson.entries.length, 2);
+    assert.ok(openJson.openTriggers.some(t => t.issue === 999 && t.state === "OPEN"));
+    assert.ok(openJson.problems.some(p => /#999/.test(p)));
+
+    const closedRun = spawnSync(process.execPath, [cli, "--dir", path.join(tmp, "parity"), "--out", outMd, "--json"], {
+      cwd: repo,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${binClosed}:${process.env.PATH}` },
+    });
+    assert.equal(closedRun.status, 0, `expected exit 0 once #999 is CLOSED; stdout=${closedRun.stdout} stderr=${closedRun.stderr}`);
+    const closedJson = JSON.parse(closedRun.stdout);
+    assert.equal(closedJson.pass, true);
+    assert.equal(closedJson.openTriggers.length, 0);
+
+    const md = readFileSync(outMd, "utf8");
+    assert.match(md, /5\.0\.0-alpha\.0/);
+    assert.doesNotMatch(md, /\b4\.0\.0\b/);
+    assert.match(md, /a42-outflow-contrast/);
+    assert.match(md, /4\.5:1 contrast floor/);
+    assert.match(md, new RegExp(VALID_V138_SHA));
+    assert.match(md, new RegExp(VALID_KIT_SHA));
+    // Temporary entry must NOT appear in permanent-differences.md.
+    assert.doesNotMatch(md, /a50-temp-syntax/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("A61.1 validation: rejects permanent entry without cause, missing v138Sha256 on permanent pin, free-text trigger, and comment-only allowances (#367)", async () => {
+  const { runAllowances } = await import(libPath);
+
+  // 1. Permanent entry missing cause must fail.
+  const noCauseDir = makeFixtureDir({
+    "j3money.mjs": parityFileSource({
+      allow: [
+        {
+          id: "a42-no-cause",
+          ruling: "Analyst A42: contrast floor",
+          removalTrigger: "permanent",
+          state: "rest",
+          part: "root",
+          property: "color",
+          v138: "rgb(180, 85, 90)",
+          kit: "rgb(185, 87, 92)",
+        },
+      ],
+    }),
+  });
+  try {
+    const res = await runAllowances({ dir: noCauseDir, write: false, checkIssueState: () => ({ state: "CLOSED" }) });
+    assert.equal(res.pass, false);
+    assert.ok(res.problems.some(p => /cause/i.test(p)), `expected cause error, got: ${res.problems.join("; ")}`);
+  } finally {
+    rmSync(noCauseDir, { recursive: true, force: true });
+  }
+
+  // 2. Permanent pixel pin missing v138Sha256 must fail; open-issue pin missing v138Sha256 is accepted in schema (named with open issue).
+  const missingShaPermDir = makeFixtureDir({
+    "j3money.mjs": parityFileSource({
+      allow: [
+        {
+          id: "a42-missing-v138-sha",
+          ruling: "Analyst A42: contrast floor",
+          cause: "Contrast fix on outflow decimals.",
+          removalTrigger: "permanent",
+          state: "rest",
+          pixels: {
+            "w1440-dpr1-s1": { v138Size: "242x28", kitSize: "242x28", kitSha256: VALID_KIT_SHA, changed: 84 },
+          },
+        },
+      ],
+    }),
+  });
+  try {
+    const res = await runAllowances({ dir: missingShaPermDir, write: false, checkIssueState: () => ({ state: "CLOSED" }) });
+    assert.equal(res.pass, false);
+    assert.ok(res.problems.some(p => /v138Sha256/.test(p)), `expected v138Sha256 error, got: ${res.problems.join("; ")}`);
+  } finally {
+    rmSync(missingShaPermDir, { recursive: true, force: true });
+  }
+
+  const missingShaOpenIssueDir = makeFixtureDir({
+    "j3money.mjs": parityFileSource({
+      allow: [
+        {
+          id: "a18-open-pin",
+          ruling: "A18 B2: disabled hover colour",
+          cause: "Disabled hover keeps its rest label colour.",
+          removalTrigger: 337,
+          state: "rest",
+          pixels: {
+            "w1440-dpr1-s1": { v138Size: "40x40", kitSize: "40x40", kitSha256: VALID_KIT_SHA },
+          },
+        },
+      ],
+    }),
+  });
+  try {
+    // While #337 is OPEN, missing v138Sha256 is tolerated in schema and reported with #337 (gate fails because #337 is OPEN).
+    const openRes = await runAllowances({ dir: missingShaOpenIssueDir, write: false, checkIssueState: () => ({ state: "OPEN" }) });
+    assert.equal(openRes.pass, false);
+    assert.equal(openRes.schemaErrors.length, 0);
+    assert.equal(openRes.entries[0].missingV138Sha256Count, 1);
+    assert.ok(openRes.problems.some(p => /#337/.test(p)));
+    // Once #337 is CLOSED, missing v138Sha256 MUST still fail until backfilled.
+    const closedRes = await runAllowances({ dir: missingShaOpenIssueDir, write: false, checkIssueState: () => ({ state: "CLOSED" }) });
+    assert.equal(closedRes.pass, false);
+    assert.ok(closedRes.problems.some(p => /v138Sha256/.test(p) && /#337/.test(p)));
+  } finally {
+    rmSync(missingShaOpenIssueDir, { recursive: true, force: true });
+  }
+
+  // 3. Free-text removalTrigger must fail.
+  const badTriggerDir = makeFixtureDir({
+    "j3money.mjs": parityFileSource({
+      allow: [
+        {
+          id: "a26-bad-trigger",
+          ruling: "Analyst A26.2: antialias edge",
+          cause: "One edge pixel differs.",
+          removalTrigger: "P5 or raster alignment",
+          state: "rest",
+          part: "root",
+          property: "color",
+          v138: "rgb(1, 2, 3)",
+          kit: "rgb(4, 5, 6)",
+        },
+      ],
+    }),
+  });
+  try {
+    const res = await runAllowances({ dir: badTriggerDir, write: false, checkIssueState: () => ({ state: "CLOSED" }) });
+    assert.equal(res.pass, false);
+    assert.ok(res.problems.some(p => /removalTrigger/.test(p)));
+  } finally {
+    rmSync(badTriggerDir, { recursive: true, force: true });
+  }
+
+  // 4. Comment-only allowance with empty allow: [] must fail.
+  const commentOnlyDir = makeFixtureDir({
+    "j3money.mjs": parityFileSource({
+      headerComment: "// Analyst A50 named allowance (removal trigger: C6-01 #296): syntax pixels differ.\n",
+      allow: [],
+    }),
+  });
+  try {
+    const res = await runAllowances({ dir: commentOnlyDir, write: false, checkIssueState: () => ({ state: "CLOSED" }) });
+    assert.equal(res.pass, false);
+    assert.ok(res.problems.some(p => /comment-only/i.test(p)), `expected comment-only error, got: ${res.problems.join("; ")}`);
+  } finally {
+    rmSync(commentOnlyDir, { recursive: true, force: true });
+  }
+});
+
+test("A61.1 paired images: --evidence verifies exact SHAs, fails on mismatch, copies pairs to --images-out, and refuses --images-out inside exports/ (#367)", async () => {
+  const { runAllowances } = await import(libPath);
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [
+        {
+          id: "a42-outflow-contrast",
+          ruling: "Analyst A42 / D-048: outflow decimals use 77% mix",
+          cause: "Outflow decimals use 77% mix to meet 4.5:1 contrast.",
+          removalTrigger: "permanent",
+          state: "rest",
+          pixels: {
+            "w1440-dpr1-s1": {
+              v138Size: "242x28",
+              kitSize: "242x28",
+              v138Sha256: VALID_V138_SHA,
+              kitSha256: VALID_KIT_SHA,
+              changed: 84,
+            },
+          },
+        },
+      ],
+    }),
+    "evidence-good/j3money/rest/w1440-dpr1-s1/v138.png": VALID_V138_BYTES,
+    "evidence-good/j3money/rest/w1440-dpr1-s1/kit.png": VALID_KIT_BYTES,
+    "evidence-bad/j3money/rest/w1440-dpr1-s1/v138.png": VALID_V138_BYTES,
+    "evidence-bad/j3money/rest/w1440-dpr1-s1/kit.png": Buffer.from("tampered-kit-png"),
+  });
+  try {
+    const outMd = path.join(tmp, "report/permanent-differences.md");
+    const imagesOut = path.join(tmp, "report/images");
+    const ok = await runAllowances({
+      dir: path.join(tmp, "parity"),
+      out: outMd,
+      evidence: path.join(tmp, "evidence-good"),
+      imagesOut,
+      checkIssueState: () => ({ state: "CLOSED" }),
+    });
+    assert.equal(ok.pass, true, ok.problems.join("; "));
+    const md = readFileSync(outMd, "utf8");
+    assert.match(md, /!\[v1\.38[^\]]*\]\(images\/j3money\/a42-outflow-contrast-rest-w1440-dpr1-s1-v138\.png\)/);
+    assert.match(md, /!\[kit[^\]]*\]\(images\/j3money\/a42-outflow-contrast-rest-w1440-dpr1-s1-kit\.png\)/);
+    assert.ok(existsSync(path.join(imagesOut, "j3money/a42-outflow-contrast-rest-w1440-dpr1-s1-v138.png")));
+    assert.ok(existsSync(path.join(imagesOut, "j3money/a42-outflow-contrast-rest-w1440-dpr1-s1-kit.png")));
+
+    // Mismatched SHA must fail.
+    const bad = await runAllowances({
+      dir: path.join(tmp, "parity"),
+      out: path.join(tmp, "report-bad/permanent-differences.md"),
+      evidence: path.join(tmp, "evidence-bad"),
+      imagesOut: path.join(tmp, "report-bad/images"),
+      checkIssueState: () => ({ state: "CLOSED" }),
+    });
+    assert.equal(bad.pass, false);
+    assert.ok(bad.problems.some(p => /SHA-256 mismatch/i.test(p)));
+
+    // --images-out inside exports/ must be refused with exit 2.
+    const refused = spawnSync(process.execPath, [
+      cli,
+      "--dir", path.join(tmp, "parity"),
+      "--out", outMd,
+      "--evidence", path.join(tmp, "evidence-good"),
+      "--images-out", path.join(repo, "exports/parity/images"),
+    ], { cwd: repo, encoding: "utf8" });
+    assert.equal(refused.status, 2);
+    assert.match(refused.stderr, /exports/i);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("A61.1 judge safety: kind='named' allowance never auto-passes pixel diffs and never causes false stale failure (#367)", async () => {
+  const { judge } = await import(parityLibPath);
+  const named = [{
+    id: "a50-diff-syntax-pixels",
+    kind: "named",
+    ruling: "Analyst A50.2: syntax pixels differ until C6-01",
+    cause: "Syntax glyph colours wait for C6-01.",
+    removalTrigger: 296,
+    scope: { states: ["rest"] },
+    count: 1,
+  }];
+  // Capture with unexpected pixel diff MUST STILL FAIL.
+  const failing = judge([{
+    state: "rest",
+    profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+    differences: [],
+    pixels: { changed: 12, v138Size: "100x20", kitSize: "100x20", v138Sha256: VALID_V138_SHA, kitSha256: VALID_KIT_SHA },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 },
+  }], named, ["rest"]);
+  assert.equal(failing.pass, false);
+  // Capture with 0 diffs MUST NOT report the named entry as stale.
+  const clean = judge([{
+    state: "rest",
+    profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+    differences: [],
+    pixels: { changed: 0, v138Size: "100x20", kitSize: "100x20", v138Sha256: VALID_V138_SHA, kitSha256: VALID_V138_SHA },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+  }], named, ["rest"]);
+  assert.equal(clean.pass, true);
+  assert.equal(clean.stale.length, 0);
+});
+
+test("A61.1 repo inventory: every committed packages/ui/tests/parity/*.mjs entry conforms strictly (#367)", async () => {
+  const { collectAllowances } = await import(libPath);
+  const collected = await collectAllowances();
+  assert.equal(collected.schemaErrors.length, 0, collected.schemaErrors.join("\n"));
+  assert.equal(collected.commentOnlyErrors.length, 0, collected.commentOnlyErrors.join("\n"));
+  assert.ok(collected.entries.some(e => e.component === "j3diffview" && e.removalTrigger === 296), "j3diffview A50.2 #296 must be migrated to machine data");
+  assert.ok(collected.entries.some(e => e.component === "j3button" && e.removalTrigger === 337), "j3button B2 pins must carry removalTrigger 337");
+  assert.ok(collected.entries.every(e => e.removalTrigger !== "permanent" || (typeof e.cause === "string" && e.cause.trim().length > 0)));
+});

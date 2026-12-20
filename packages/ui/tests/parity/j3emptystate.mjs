@@ -42,9 +42,23 @@ export default {
     },
   },
   allow: [
-    { ruling: A44, state: "inline", scale: 2, part: "title", property: "height", v138: 16, kit: 23 },
     {
+      id: "a44-inline-title-height-s2",
       ruling: A44,
+      cause: "At 200% text scale, inline J3EmptyState lets its J3Status title grow from 16 px to 23 px so the label never clips (WCAG 1.4.4).",
+      removalTrigger: "permanent",
+      state: "inline",
+      scale: 2,
+      part: "title",
+      property: "height",
+      v138: 16,
+      kit: 23,
+    },
+    {
+      id: "a44-inline-pixels-s2",
+      ruling: A44,
+      cause: "At 200% text scale, inline J3EmptyState renders an unclipped 23 px J3Status title instead of v1.38's clipped 16 px height (WCAG 1.4.4).",
+      removalTrigger: "permanent",
       state: "inline",
       scale: 2,
       pixels: {

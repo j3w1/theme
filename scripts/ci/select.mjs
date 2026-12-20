@@ -150,7 +150,7 @@ const corePaths = [
   /^site\/src\/(?:components|pages|layouts|styles\/components)\//,
   /^lighthouserc\.json$/,
   /^scripts\/site-(?:check|routes|speed|versions)\.mjs$/,
-  /^exports\/(?:token-tables|ui)\//,
+  /^exports\/(?:token-tables|ui|parity)\//,
   /^exports\/(?:components\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|token-usage|contrast)\.json|contrast\.md)$)/,
   /^schemas\/(?:component|doc|playground|recipe|release-comparison)\.mjs$/,
   /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|recipe-dependencies|release-(?:catalogue|comparison|migration))\.schema\.json$/,

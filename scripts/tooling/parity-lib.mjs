@@ -260,7 +260,8 @@ export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/t
 
 const plain = value => value !== null && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
-export function validateComponent(spec, id) {
+export function validateComponent(spec, id, options = {}) {
+  const strictAllowances = options?.strictAllowances === true;
   const fail = message => { throw new Refusal(`Parity description ${id}: ${message}`); };
   if (spec?.id !== id) fail("id differs from the file name");
   if (typeof spec.route !== "string" || !spec.route.startsWith("/components/")) fail("route must be a /components/ path");
@@ -330,12 +331,46 @@ export function validateComponent(spec, id) {
     }
   }
   if (!Array.isArray(spec.allow)) fail("allow must be a list");
+  const seenAllowIds = new Set();
   for (const entry of spec.allow) {
     if (!plain(entry) || typeof entry.ruling !== "string" || !entry.ruling.trim()) fail("every allow-list entry names its ruling");
     const unknown = Object.keys(entry).filter(key => !ALLOW_KEYS.includes(key));
     if (unknown.length) fail(`allow entry "${entry.ruling}" has unknown keys ${unknown.join(", ")}`);
-    if (!("pixels" in entry) && !isShiftEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
-      fail(`allow entry "${entry.ruling}" needs part and property, pixels, or shift`);
+    if ("id" in entry || strictAllowances) {
+      if (typeof entry.id !== "string" || !ALLOWANCE_ID_RE.test(entry.id)) {
+        fail(`allow entry "${entry.ruling}" id must be a non-empty kebab-case string`);
+      }
+      if (seenAllowIds.has(entry.id)) fail(`allow entry "${entry.ruling}" duplicates id ${entry.id}`);
+      seenAllowIds.add(entry.id);
+    }
+    if (strictAllowances && !extractRulings(entry.ruling).length) {
+      fail(`allow entry "${entry.ruling}" ruling must cite an Analyst A-number (such as A18 or A50.2)`);
+    }
+    if ("removalTrigger" in entry || strictAllowances) {
+      const trigger = entry.removalTrigger;
+      const validTrigger = trigger === "permanent" || (typeof trigger === "number" && Number.isSafeInteger(trigger) && trigger > 0);
+      if (!validTrigger) {
+        fail(`allow entry "${entry.ruling}" removalTrigger must be a positive integer issue number or "permanent"`);
+      }
+    }
+    if ("cause" in entry && (typeof entry.cause !== "string" || !entry.cause.trim())) {
+      fail(`allow entry "${entry.ruling}" cause must be a non-empty string`);
+    }
+    if (entry.removalTrigger === "permanent" && (typeof entry.cause !== "string" || !entry.cause.trim())) {
+      fail(`allow entry "${entry.ruling}" is permanent and must include a non-empty plain-word cause`);
+    }
+    if ("kind" in entry && entry.kind !== "named") {
+      fail(`allow entry "${entry.ruling}" kind must be "named" when specified`);
+    }
+    if ("count" in entry && (typeof entry.count !== "number" || !Number.isSafeInteger(entry.count) || entry.count <= 0)) {
+      fail(`allow entry "${entry.ruling}" count must be a positive whole number`);
+    }
+    if ("scope" in entry) {
+      const scopeErr = scopeProblem(entry.scope, spec, entry);
+      if (scopeErr) fail(`allow entry "${entry.ruling}" scope ${scopeErr}`);
+    }
+    if (!("pixels" in entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
+      fail(`allow entry "${entry.ruling}" needs part and property, pixels, shift, or kind "named"`);
     }
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
@@ -343,9 +378,28 @@ export function validateComponent(spec, id) {
     if (entry.part !== undefined && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
       fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
     }
+    if (strictAllowances) {
+      if (entry.width !== undefined && !WIDTHS.includes(entry.width)) fail(`allow entry "${entry.ruling}" width must be one of ${WIDTHS.join(", ")}`);
+      if (entry.dpr !== undefined && !DPRS.includes(entry.dpr)) fail(`allow entry "${entry.ruling}" dpr must be one of ${DPRS.join(", ")}`);
+      if (entry.scale !== undefined && !TEXT_SCALES.includes(entry.scale)) fail(`allow entry "${entry.ruling}" scale must be one of ${TEXT_SCALES.join(", ")}`);
+      if (entry.touch !== undefined && typeof entry.touch !== "boolean") fail(`allow entry "${entry.ruling}" touch must be a boolean`);
+      if (entry.touch === true && entry.width !== undefined && entry.width !== TOUCH_WIDTH) {
+        fail(`allow entry "${entry.ruling}" touch contradicts width ${entry.width}`);
+      }
+    }
     // An allowance pins exactly what it rules on, so a later kit change it did not rule on still fails (#193 a2.2).
     // A present pixels key, null included, is a pixel entry and must be a non-empty plain object (#193 a4.1).
-    if ("pixels" in entry) {
+    if (isNamedEntry(entry)) {
+      if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "pixels" in entry || "rectDelta" in entry || "shift" in entry) {
+        fail(`allow entry "${entry.ruling}" mixes kind "named" with a value, pixels, rectDelta or shift`);
+      }
+      if (typeof entry.cause !== "string" || !entry.cause.trim()) {
+        fail(`allow entry "${entry.ruling}" kind "named" must include a non-empty plain-word cause`);
+      }
+      if (!("removalTrigger" in entry)) {
+        fail(`allow entry "${entry.ruling}" kind "named" must include removalTrigger`);
+      }
+    } else if ("pixels" in entry) {
       if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "rectDelta" in entry || "shift" in entry) {
         fail(`allow entry "${entry.ruling}" mixes pixels with a value, rectDelta or shift`);
       }
@@ -353,13 +407,23 @@ export function validateComponent(spec, id) {
       if (!plain(pins) || !Object.keys(pins).length) {
         fail(`allow entry "${entry.ruling}" pixels must map each profile name to its exact crop sizes and kit SHA-256`);
       }
+      if ("count" in entry && entry.count !== Object.keys(pins).length) {
+        fail(`allow entry "${entry.ruling}" count (${entry.count}) does not match pinned profile count (${Object.keys(pins).length})`);
+      }
+      const requireV138Sha = entry.removalTrigger === "permanent" || (strictAllowances && typeof entry.removalTrigger !== "number");
       for (const [name, pin] of Object.entries(pins)) {
-        const why = pixelPinProblem(name, pin);
+        const why = pixelPinProblem(name, pin, { requireV138Sha });
         if (why) fail(`allow entry "${entry.ruling}" pixels ${name}: ${why}`);
         // A pin its own scope excludes would never apply and never go stale (#193 a4.4).
         const pinned = parseProfileName(name);
         for (const key of ["width", "dpr", "scale", "touch"]) {
           if (entry[key] !== undefined && entry[key] !== pinned[key]) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts its ${key} ${entry[key]}`);
+        }
+        if ("scope" in entry) {
+          if (entry.scope.widths && !entry.scope.widths.includes(pinned.width)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.widths`);
+          if (entry.scope.dprs && !entry.scope.dprs.includes(pinned.dpr)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.dprs`);
+          if (entry.scope.scales && !entry.scope.scales.includes(pinned.scale)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.scales`);
+          if (entry.scope.touch && !entry.scope.touch.includes(pinned.touch)) fail(`allow entry "${entry.ruling}" pixels ${name} contradicts scope.touch`);
         }
       }
     } else if ("rectDelta" in entry) {
@@ -420,9 +484,78 @@ export function validateComponent(spec, id) {
   }
 }
 
-const ALLOW_KEYS = ["ruling", "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta", "shift"];
+export const ALLOWANCE_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const ANALYST_RULING_RE = /\bA\d+(?:\.\d+|[a-z])?\b/g;
+export const extractRulings = text => [...new Set(String(text ?? "").match(ANALYST_RULING_RE) ?? [])];
+export const isNamedEntry = entry => entry?.kind === "named";
+
+const ALLOW_KEYS = [
+  "id", "kind", "ruling", "cause", "removalTrigger", "scope", "count",
+  "state", "width", "dpr", "scale", "touch", "part", "property", "v138", "kit", "pixels", "rectDelta", "shift",
+];
+const SCOPE_KEYS = ["states", "widths", "dprs", "scales", "touch"];
 const RECT_PROPERTIES = ["x", "y", "width", "height"];
 const PIN_KEYS = ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "maxChannelDelta"];
+
+function scopeProblem(scope, spec, entry) {
+  if (!plain(scope)) return "must be a plain object";
+  const unknown = Object.keys(scope).filter(k => !SCOPE_KEYS.includes(k));
+  if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
+  if ("states" in scope) {
+    if (!Array.isArray(scope.states) || !scope.states.length) return "states must be a non-empty array";
+    const seen = new Set();
+    for (const s of scope.states) {
+      if (typeof s !== "string" || !Object.hasOwn(spec.states, s)) return `names unknown state ${String(s)}`;
+      if (seen.has(s)) return `duplicates state ${s}`;
+      seen.add(s);
+    }
+    if (entry.state && entry.state !== "*" && !scope.states.includes(entry.state)) return `states contradicts state ${entry.state}`;
+  }
+  if ("widths" in scope) {
+    if (!Array.isArray(scope.widths) || !scope.widths.length) return "widths must be a non-empty array";
+    const seen = new Set();
+    for (const w of scope.widths) {
+      if (!WIDTHS.includes(w)) return `width ${String(w)} must be one of ${WIDTHS.join(", ")}`;
+      if (seen.has(w)) return `duplicates width ${w}`;
+      seen.add(w);
+    }
+    if (entry.width !== undefined && !scope.widths.includes(entry.width)) return `widths contradicts width ${entry.width}`;
+  }
+  if ("dprs" in scope) {
+    if (!Array.isArray(scope.dprs) || !scope.dprs.length) return "dprs must be a non-empty array";
+    const seen = new Set();
+    for (const d of scope.dprs) {
+      if (!DPRS.includes(d)) return `dpr ${String(d)} must be one of ${DPRS.join(", ")}`;
+      if (seen.has(d)) return `duplicates dpr ${d}`;
+      seen.add(d);
+    }
+    if (entry.dpr !== undefined && !scope.dprs.includes(entry.dpr)) return `dprs contradicts dpr ${entry.dpr}`;
+  }
+  if ("scales" in scope) {
+    if (!Array.isArray(scope.scales) || !scope.scales.length) return "scales must be a non-empty array";
+    const seen = new Set();
+    for (const sc of scope.scales) {
+      if (!TEXT_SCALES.includes(sc)) return `scale ${String(sc)} must be one of ${TEXT_SCALES.join(", ")}`;
+      if (seen.has(sc)) return `duplicates scale ${sc}`;
+      seen.add(sc);
+    }
+    if (entry.scale !== undefined && !scope.scales.includes(entry.scale)) return `scales contradicts scale ${entry.scale}`;
+  }
+  if ("touch" in scope) {
+    if (!Array.isArray(scope.touch) || !scope.touch.length) return "touch must be a non-empty array";
+    const seen = new Set();
+    for (const t of scope.touch) {
+      if (typeof t !== "boolean") return "touch values must be booleans";
+      if (seen.has(t)) return `duplicates touch ${t}`;
+      seen.add(t);
+    }
+    if (entry.touch !== undefined && !scope.touch.includes(entry.touch)) return `touch contradicts touch ${entry.touch}`;
+    if (scope.touch.length === 1 && scope.touch[0] === true && scope.widths && scope.widths.some(w => w !== TOUCH_WIDTH)) {
+      return "touch [true] contradicts non-412 widths";
+    }
+  }
+  return null;
+}
 
 /** Validates and extracts a two-field plain-data one-device-pixel shift { dx, dy } in a single read (A54). */
 function parseShift(shift) {
@@ -444,7 +577,7 @@ function parseShift(shift) {
 }
 
 /** A profile name's width, touch, DPR and scale, or null when it is not one. */
-function parseProfileName(name) {
+export function parseProfileName(name) {
   const match = /^w(\d+)(-touch)?-dpr(\d+(?:\.\d+)?)-s(\d+(?:\.\d+)?)$/.exec(name);
   if (!match) return null;
   const parsed = { width: Number(match[1]), touch: Boolean(match[2]), dpr: Number(match[3]), scale: Number(match[4]) };
@@ -453,8 +586,8 @@ function parseProfileName(name) {
   return parsed;
 }
 
-/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the kit SHA-256. */
-function pixelPinProblem(name, pin) {
+/** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the SHA-256s. */
+function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
   const parsed = parseProfileName(name);
   if (!parsed) return "is not a profile name such as w1440-dpr1-s1";
   const { width, touch, dpr, scale } = parsed;
@@ -470,6 +603,7 @@ function pixelPinProblem(name, pin) {
   if (pin.kitSha256 === undefined) return "needs kitSha256";
   if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
   if (pin.changed !== undefined && !(Number.isInteger(pin.changed) && pin.changed > 0)) return "changed must be a positive whole number";
+  if (requireV138Sha && pin.v138Sha256 === undefined) return "needs v138Sha256 (both image shas required on permanent pins)";
   if (pin.v138Sha256 !== undefined && !/^[0-9a-f]{64}$/.test(pin.v138Sha256)) return "v138Sha256 must be 64 hex digits";
   if (pin.maxChannelDelta !== undefined && !(Number.isInteger(pin.maxChannelDelta) && pin.maxChannelDelta > 0 && pin.maxChannelDelta <= 255)) {
     return "maxChannelDelta must be a whole number from 1 to 255";
@@ -867,7 +1001,7 @@ export function judge(captures, allow, statesRun, options = {}) {
       continue;
     }
     for (const difference of capture.differences) {
-      const index = allow.findIndex(entry => !entry.pixels && !isRectDeltaEntry(entry) && !isShiftEntry(entry) && applies(entry, capture) && valueMatches(entry, difference));
+      const index = allow.findIndex(entry => !entry.pixels && !isRectDeltaEntry(entry) && !isShiftEntry(entry) && !isNamedEntry(entry) && applies(entry, capture) && valueMatches(entry, difference));
       if (index < 0) capture.unexpected.push(difference);
       else { used.add(index); capture.allowed.push({ ...difference, ruling: allow[index].ruling }); }
     }
@@ -1028,7 +1162,7 @@ export function judge(captures, allow, statesRun, options = {}) {
     return true;
   };
   const pinned = entry => typeof entry.pixels === "object" && entry.pixels !== null;
-  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry) && !isShiftEntry(entry));
+  const stale = allow.filter((entry, index) => !used.has(index) && exercised(entry) && !pinned(entry) && !isShiftEntry(entry) && !isNamedEntry(entry));
   if (!captures.length) problems.push("Zero specimens were captured");
   else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);

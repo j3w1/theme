@@ -6,7 +6,9 @@
 // status.height (16 vs 23) and root.height (+7 px) because a2.5 sets height: auto; min-height: 16px on .j3-status
 // inside state titles so wrapped and 200%-scaled titles do not clip or overlap; permanent allowed diff at scale 2 only per Analyst A44 (WCAG 1.4.4 / star 343). All 100/100 captures pass.
 const A35 = "Analyst A35 / decision 287: J3WaitState is centred both ways (32 ch measure); v1.38 html:4491 missed .j3-notice.wait";
+const A35_CAUSE = "J3WaitState is centred both ways with a 32 ch measure per decision 287; v1.38's .j3-wait selector missed its own .j3-notice.wait demo.";
 const A44 = "Analyst A44 (WCAG 1.4.4 / star 343) + A35: J3Status inside J3WaitState grows from 16 px to 23 px at scale 2 (+7 px root height) so 200%-scaled text never clips; scales 0.8-1.3 stay exact 16 px";
+const A44_CAUSE = "At 200% text scale, J3WaitState stays centred (A35) and lets its J3Status grow from 16 px to 23 px (+7 px root height) so scaled text never clips (WCAG 1.4.4).";
 const v138 = "#states .usage-spec[data-example=J3WaitState] > .j3-notice.wait";
 const kit = "#parity-waitstate";
 
@@ -36,7 +38,10 @@ export default {
   },
   allow: [
     {
+      id: "a35-waiting-pixels",
       ruling: A35,
+      cause: A35_CAUSE,
+      removalTrigger: "permanent",
       state: "waiting",
       pixels: {
         "w1440-dpr1-s0.8": { v138Size: "742x64", kitSize: "742x64", v138Sha256: "9c331eeb830dab00559a6957e3a1dc5f14b2c70718c6b3a87a4b8f1e20a53189", kitSha256: "89a88f8f20d7fe26e6d5762fdb3717e2e24663aa9c1a240e9105222b8f71b7d1", changed: 5638 },
@@ -121,13 +126,16 @@ export default {
         "w412-touch-dpr2-s1.3": { v138Size: "748x136", kitSize: "748x136", v138Sha256: "3ff84a894e12cf8f23373b276e25806b05899a1ae187725cf8e8d9b02df5e63c", kitSha256: "0fd87c8819ec25b609d39ce4c51e2bef98b3cbaedc9d80fb7d7da8cf90f1cb5d", changed: 17112 },
       },
     },
-    { ruling: A44, state: "waiting", width: 1440, scale: 2, part: "root", property: "height", v138: 72.5, kit: 79.5 },
-    { ruling: A44, state: "waiting", width: 1280, scale: 2, part: "root", property: "height", v138: 72.5, kit: 79.5 },
-    { ruling: A44, state: "waiting", width: 1024, scale: 2, part: "root", property: "height", v138: 72.5, kit: 79.5 },
-    { ruling: A44, state: "waiting", width: 412, scale: 2, part: "root", property: "height", v138: 107, kit: 114 },
-    { ruling: A44, state: "waiting", scale: 2, part: "status", property: "height", v138: 16, kit: 23 },
+    { id: "a44-waiting-root-height-w1440-s2", ruling: A44, cause: A44_CAUSE, removalTrigger: "permanent", state: "waiting", width: 1440, scale: 2, part: "root", property: "height", v138: 72.5, kit: 79.5 },
+    { id: "a44-waiting-root-height-w1280-s2", ruling: A44, cause: A44_CAUSE, removalTrigger: "permanent", state: "waiting", width: 1280, scale: 2, part: "root", property: "height", v138: 72.5, kit: 79.5 },
+    { id: "a44-waiting-root-height-w1024-s2", ruling: A44, cause: A44_CAUSE, removalTrigger: "permanent", state: "waiting", width: 1024, scale: 2, part: "root", property: "height", v138: 72.5, kit: 79.5 },
+    { id: "a44-waiting-root-height-w412-s2", ruling: A44, cause: A44_CAUSE, removalTrigger: "permanent", state: "waiting", width: 412, scale: 2, part: "root", property: "height", v138: 107, kit: 114 },
+    { id: "a44-waiting-status-height-s2", ruling: A44, cause: A44_CAUSE, removalTrigger: "permanent", state: "waiting", scale: 2, part: "status", property: "height", v138: 16, kit: 23 },
     {
+      id: "a44-waiting-pixels-s2",
       ruling: A44,
+      cause: A44_CAUSE,
+      removalTrigger: "permanent",
       state: "waiting",
       scale: 2,
       pixels: {

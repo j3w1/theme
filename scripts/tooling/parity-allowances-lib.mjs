@@ -1,0 +1,616 @@
+// Pure library for A61.1 parity allowance auditing, release-gate checking, and permanent-differences generation.
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import {
+  DPRS,
+  extractRulings,
+  isNamedEntry,
+  parseProfileName,
+  Refusal,
+  repoRoot,
+  TEXT_SCALES,
+  TOUCH_WIDTH,
+  validateComponent,
+  WIDTHS,
+} from "./parity-lib.mjs";
+
+export const DEFAULT_PARITY_DIR = path.join(repoRoot, "packages/ui/tests/parity");
+export const DEFAULT_OUT_PATH = path.join(repoRoot, "exports/parity/permanent-differences.md");
+export const DEFAULT_REPO = "j3w1/theme";
+
+const USAGE = `Usage: node scripts/tooling/parity-allowances.mjs
+  [--dir <packages/ui/tests/parity>] [--out <exports/parity/permanent-differences.md>]
+  [--evidence <parity-output-dir>] [--images-out <dir-outside-exports>]
+  [--repo <owner/repo>] [--no-write] [--json]`;
+
+const sha256Hex = buf => createHash("sha256").update(buf).digest("hex");
+
+function realish(target) {
+  let current = path.resolve(target);
+  const rest = [];
+  while (!existsSync(current)) {
+    rest.unshift(path.basename(current));
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return path.join(realpathSync(current), ...rest);
+}
+
+const inside = (child, parent) => {
+  const relative = path.relative(parent, child);
+  return !(relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative));
+};
+
+export function readUiVersion(root = repoRoot) {
+  const pkg = JSON.parse(readFileSync(path.join(root, "packages/ui/package.json"), "utf8"));
+  if (typeof pkg?.version !== "string" || !pkg.version.trim()) {
+    throw new Refusal("packages/ui/package.json is missing a version");
+  }
+  return pkg.version.trim();
+}
+
+export function parseAllowancesArgs(argv, { root = repoRoot } = {}) {
+  const options = {
+    dir: path.join(root, "packages/ui/tests/parity"),
+    out: path.join(root, "exports/parity/permanent-differences.md"),
+    evidence: null,
+    imagesOut: null,
+    repoName: DEFAULT_REPO,
+    write: true,
+    json: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i];
+    const value = () => {
+      if (i + 1 >= argv.length || argv[i + 1].startsWith("--")) {
+        throw new Refusal(`${flag} needs a value\n${USAGE}`);
+      }
+      return argv[++i];
+    };
+    if (flag === "--dir") options.dir = path.resolve(value());
+    else if (flag === "--out") options.out = path.resolve(value());
+    else if (flag === "--evidence") options.evidence = path.resolve(value());
+    else if (flag === "--images-out") options.imagesOut = path.resolve(value());
+    else if (flag === "--repo") options.repoName = value();
+    else if (flag === "--no-write") options.write = false;
+    else if (flag === "--json") options.json = true;
+    else throw new Refusal(`Unknown argument ${flag}\n${USAGE}`);
+  }
+  if (options.imagesOut && !options.evidence) {
+    throw new Refusal("--images-out requires --evidence <dir>");
+  }
+  if (options.imagesOut) {
+    const exportsDir = realish(path.join(root, "exports"));
+    const resolvedImages = realish(options.imagesOut);
+    if (inside(resolvedImages, exportsDir)) {
+      throw new Refusal(`--images-out ${resolvedImages} must be outside exports/ (no PNGs in exports/)`);
+    }
+  }
+  return options;
+}
+
+/** Extracts comment text from JS source without tripping on string or template literals. */
+function extractComments(source) {
+  const comments = [];
+  let i = 0;
+  const n = source.length;
+  while (i < n) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (ch === "/" && next === "/") {
+      const start = i + 2;
+      i += 2;
+      while (i < n && source[i] !== "\n") i++;
+      comments.push(source.slice(start, i));
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      const start = i + 2;
+      i += 2;
+      while (i < n && !(source[i] === "*" && source[i + 1] === "/")) i++;
+      comments.push(source.slice(start, i));
+      i += 2;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      const quote = ch;
+      i++;
+      while (i < n && source[i] !== quote) {
+        if (source[i] === "\\") i += 2;
+        else i++;
+      }
+      i++;
+      continue;
+    }
+    i++;
+  }
+  return comments;
+}
+
+const COMMENT_ALLOWANCE_RE =
+  /(?:removal\s+trigger\s*[:=]|named\s+allow(?:ance|ed\s+difference)|temporary\s+allow(?:ance|ed\s+difference)|permanent\s+allow(?:ance|ed\s+difference))/i;
+const NOT_ALLOW_LISTED_RE = /(?:not\s+allow-?listed|without\s+allow-?listing|no\s+difference\s+is\s+allow-?listed)/i;
+
+/** Flags comment-only allowances left behind in parity descriptions with empty allow lists (A61.1). */
+export function scanCommentOnlyAllowances(source, spec, fileLabel = spec?.id ?? "unknown") {
+  if ((spec?.allow?.length ?? 0) > 0) return [];
+  const hits = [];
+  for (const comment of extractComments(source)) {
+    const trimmed = comment.trim();
+    if (!trimmed || NOT_ALLOW_LISTED_RE.test(trimmed)) continue;
+    if (COMMENT_ALLOWANCE_RE.test(trimmed)) {
+      hits.push(`${fileLabel}: comment-only allowance found with empty allow[] ("${trimmed.slice(0, 120)}")`);
+    }
+  }
+  return hits;
+}
+
+const numAsc = (a, b) => a - b;
+
+function countScopeSlots(scope) {
+  let profileSlots = 0;
+  for (const w of scope.widths) {
+    for (const t of scope.touch) {
+      if (t && w !== TOUCH_WIDTH) continue;
+      profileSlots += scope.dprs.length * scope.scales.length;
+    }
+  }
+  return scope.states.length * profileSlots;
+}
+
+function entryKind(entry) {
+  if (isNamedEntry(entry)) return "named";
+  if ("pixels" in entry) return "pixels";
+  if ("rectDelta" in entry) return "rectDelta";
+  if ("shift" in entry) return "shift";
+  return "value";
+}
+
+function deriveScope(spec, entry, kind) {
+  const allStates = Object.keys(spec.states ?? {});
+  const states = entry.scope?.states
+    ? [...entry.scope.states]
+    : entry.state && entry.state !== "*"
+      ? [entry.state]
+      : allStates;
+
+  if (kind === "pixels") {
+    const widths = new Set();
+    const dprs = new Set();
+    const scales = new Set();
+    const touch = new Set();
+    for (const name of Object.keys(entry.pixels)) {
+      const p = parseProfileName(name);
+      if (!p) continue;
+      widths.add(p.width);
+      dprs.add(p.dpr);
+      scales.add(p.scale);
+      touch.add(p.touch);
+    }
+    return {
+      component: spec.id,
+      states,
+      widths: [...widths].sort(numAsc),
+      dprs: [...dprs].sort(numAsc),
+      scales: [...scales].sort(numAsc),
+      touch: [...touch].sort((a, b) => Number(a) - Number(b)),
+    };
+  }
+
+  const defaultDprs = kind === "rectDelta" ? DPRS.filter(d => !Number.isInteger(d)) : DPRS;
+  const widths = entry.scope?.widths
+    ? [...entry.scope.widths].sort(numAsc)
+    : entry.width !== undefined
+      ? [entry.width]
+      : [...WIDTHS].sort(numAsc);
+  const dprs = entry.scope?.dprs
+    ? [...entry.scope.dprs].sort(numAsc)
+    : entry.dpr !== undefined
+      ? [entry.dpr]
+      : [...defaultDprs].sort(numAsc);
+  const scales = entry.scope?.scales
+    ? [...entry.scope.scales].sort(numAsc)
+    : entry.scale !== undefined
+      ? [entry.scale]
+      : [...TEXT_SCALES].sort(numAsc);
+  const touch = entry.scope?.touch
+    ? [...entry.scope.touch].sort((a, b) => Number(a) - Number(b))
+    : entry.touch !== undefined
+      ? [entry.touch]
+      : widths.includes(TOUCH_WIDTH)
+        ? [false, true]
+        : [false];
+  return { component: spec.id, states, widths, dprs, scales, touch };
+}
+
+function pickRepresentativePin(pins, state) {
+  if (!pins.length) return null;
+  const preferred = [
+    "w1440-dpr1-s1",
+    "w1440-dpr1-s2",
+    "w1280-dpr1-s1",
+    "w1024-dpr1-s1",
+    "w1440-dpr1.25-s1",
+  ];
+  for (const name of preferred) {
+    const found = pins.find(p => p.profile === name);
+    if (found) return { state, ...found };
+  }
+  const dpr1 = pins.find(p => parseProfileName(p.profile)?.dpr === 1);
+  if (dpr1) return { state, ...dpr1 };
+  return { state, ...pins[0] };
+}
+
+export function normalizeEntry(spec, entry, fileRel) {
+  const kind = entryKind(entry);
+  const scope = deriveScope(spec, entry, kind);
+  const rulings = extractRulings(entry.ruling);
+  const pins = kind === "pixels"
+    ? Object.keys(entry.pixels).sort().map(profile => {
+        const pin = entry.pixels[profile];
+        return {
+          profile,
+          v138Size: pin.v138Size,
+          kitSize: pin.kitSize,
+          v138Sha256: pin.v138Sha256 ?? null,
+          kitSha256: pin.kitSha256,
+          changed: pin.changed ?? null,
+          maxChannelDelta: pin.maxChannelDelta ?? null,
+        };
+      })
+    : [];
+  const missingV138Sha256Count = pins.filter(p => !p.v138Sha256).length;
+  const count = kind === "pixels"
+    ? pins.length
+    : entry.count ?? countScopeSlots(scope);
+  const representative = kind === "pixels"
+    ? pickRepresentativePin(pins, scope.states[0] ?? "*")
+    : null;
+  let detail = null;
+  if (kind === "value") detail = { part: entry.part, property: entry.property, v138: entry.v138, kit: entry.kit };
+  else if (kind === "rectDelta") detail = { part: entry.part, property: entry.property, rectDelta: entry.rectDelta };
+  else if (kind === "shift") detail = { dx: entry.shift.dx, dy: entry.shift.dy };
+
+  return {
+    id: `${spec.id}/${entry.id}`,
+    entryId: entry.id,
+    file: fileRel.split(path.sep).join("/"),
+    component: spec.id,
+    componentName: spec.kit.component,
+    kind,
+    ruling: rulings.join(", ") || entry.ruling,
+    rulings,
+    rulingText: entry.ruling,
+    cause: typeof entry.cause === "string" && entry.cause.trim() ? entry.cause.trim() : null,
+    removalTrigger: entry.removalTrigger,
+    scope,
+    count,
+    pins,
+    missingV138Sha256Count,
+    representative,
+    detail,
+  };
+}
+
+let importNonce = 0;
+
+/** Loads, strictly validates, and normalizes every parity allow entry in `dir`. */
+export async function collectAllowances({ dir = DEFAULT_PARITY_DIR, root = repoRoot } = {}) {
+  const resolvedDir = path.resolve(dir);
+  if (!existsSync(resolvedDir) || !statSync(resolvedDir).isDirectory()) {
+    throw new Refusal(`Parity directory does not exist: ${resolvedDir}`);
+  }
+  const files = readdirSync(resolvedDir).filter(f => f.endsWith(".mjs")).sort();
+  const entries = [];
+  const schemaErrors = [];
+  const commentOnlyErrors = [];
+
+  for (const file of files) {
+    const id = file.replace(/\.mjs$/, "");
+    const fullPath = path.join(resolvedDir, file);
+    const fileRel = inside(fullPath, root) ? path.relative(root, fullPath) : fullPath;
+    const source = readFileSync(fullPath, "utf8");
+    let spec;
+    try {
+      const url = pathToFileURL(fullPath);
+      url.searchParams.set("v", String(++importNonce));
+      spec = (await import(url.href)).default;
+    } catch (error) {
+      schemaErrors.push(`${fileRel}: failed to import (${error.message})`);
+      continue;
+    }
+    try {
+      validateComponent(spec, id, { strictAllowances: true });
+    } catch (error) {
+      schemaErrors.push(`${fileRel}: ${error.message}`);
+      continue;
+    }
+    const commentHits = scanCommentOnlyAllowances(source, spec, fileRel);
+    commentOnlyErrors.push(...commentHits);
+    for (const entry of spec.allow) {
+      entries.push(normalizeEntry(spec, entry, fileRel));
+    }
+  }
+
+  entries.sort((a, b) => a.component.localeCompare(b.component) || a.entryId.localeCompare(b.entryId));
+  return { filesChecked: files.length, entries, schemaErrors, commentOnlyErrors };
+}
+
+export function defaultCheckIssueState(issueNumber, { repoName = DEFAULT_REPO } = {}) {
+  try {
+    const raw = execFileSync(
+      "gh",
+      ["issue", "view", String(issueNumber), "--repo", repoName, "--json", "state,title,url"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    );
+    const parsed = JSON.parse(raw);
+    return {
+      issue: issueNumber,
+      state: String(parsed?.state ?? "UNKNOWN").toUpperCase(),
+      title: typeof parsed?.title === "string" ? parsed.title : null,
+      url: typeof parsed?.url === "string" ? parsed.url : null,
+    };
+  } catch (error) {
+    const stderr = String(error?.stderr ?? error?.message ?? "").trim().split("\n")[0];
+    return {
+      issue: issueNumber,
+      state: "ERROR",
+      title: null,
+      url: null,
+      error: stderr || "gh issue view failed",
+    };
+  }
+}
+
+function findEvidencePair(evidenceDir, entry) {
+  const rep = entry.representative;
+  const candidates = [
+    path.join(evidenceDir, entry.component, rep.state, rep.profile),
+    path.join(evidenceDir, rep.state, rep.profile),
+  ];
+  for (const dir of candidates) {
+    const v138Path = path.join(dir, "v138.png");
+    const kitPath = path.join(dir, "kit.png");
+    if (existsSync(v138Path) && existsSync(kitPath)) {
+      return { v138Path, kitPath };
+    }
+  }
+  return null;
+}
+
+export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDir, outPath }) {
+  const resolvedEvidence = path.resolve(evidenceDir);
+  if (!existsSync(resolvedEvidence) || !statSync(resolvedEvidence).isDirectory()) {
+    throw new Refusal(`--evidence directory does not exist: ${resolvedEvidence}`);
+  }
+  const imagesByEntryId = new Map();
+  const evidenceErrors = [];
+  const mdDir = outPath ? path.dirname(path.resolve(outPath)) : process.cwd();
+
+  for (const entry of permanentEntries) {
+    const rep = entry.representative;
+    if (!rep) continue;
+    const pair = findEvidencePair(resolvedEvidence, entry);
+    if (!pair) {
+      evidenceErrors.push(`${entry.id}: missing paired evidence PNGs for ${rep.state}/${rep.profile} under ${resolvedEvidence}`);
+      continue;
+    }
+    const v138Bytes = readFileSync(pair.v138Path);
+    const kitBytes = readFileSync(pair.kitPath);
+    const actualV138 = sha256Hex(v138Bytes);
+    const actualKit = sha256Hex(kitBytes);
+    if (actualV138 !== rep.v138Sha256) {
+      evidenceErrors.push(`${entry.id}: v1.38 PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.v138Sha256}, got ${actualV138})`);
+      continue;
+    }
+    if (actualKit !== rep.kitSha256) {
+      evidenceErrors.push(`${entry.id}: kit PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.kitSha256}, got ${actualKit})`);
+      continue;
+    }
+    let finalV138 = pair.v138Path;
+    let finalKit = pair.kitPath;
+    if (imagesOutDir) {
+      const compDir = path.join(path.resolve(imagesOutDir), entry.component);
+      mkdirSync(compDir, { recursive: true });
+      const base = `${entry.entryId}-${rep.state}-${rep.profile}`;
+      finalV138 = path.join(compDir, `${base}-v138.png`);
+      finalKit = path.join(compDir, `${base}-kit.png`);
+      copyFileSync(pair.v138Path, finalV138);
+      copyFileSync(pair.kitPath, finalKit);
+    }
+    imagesByEntryId.set(entry.id, {
+      v138Path: finalV138,
+      kitPath: finalKit,
+      v138Rel: path.relative(mdDir, finalV138).split(path.sep).join("/"),
+      kitRel: path.relative(mdDir, finalKit).split(path.sep).join("/"),
+      profile: rep.profile,
+      state: rep.state,
+      v138Sha256: rep.v138Sha256,
+      kitSha256: rep.kitSha256,
+    });
+  }
+  return { imagesByEntryId, evidenceErrors };
+}
+
+const mdCell = value => String(value ?? "").replaceAll("|", "\\|").replace(/\r?\n/g, " ").trim();
+
+function formatScopeSummary(scope) {
+  const states = scope.states.join(", ");
+  const widths = scope.widths.length === WIDTHS.length ? "all widths" : `w ${scope.widths.join("/")}`;
+  const dprs = scope.dprs.length === DPRS.length ? "all DPRs" : `DPR ${scope.dprs.join("/")}`;
+  const scales = scope.scales.length === TEXT_SCALES.length ? "all scales" : `s ${scope.scales.join("/")}`;
+  const touch = scope.touch.length === 2 ? "pointer+touch" : scope.touch[0] ? "touch" : "pointer";
+  return `states: ${states}; ${widths}; ${dprs}; ${scales}; ${touch}`;
+}
+
+function formatPairedColumn(entry, imagesByEntryId) {
+  const img = imagesByEntryId?.get(entry.id);
+  if (img) {
+    return `![v1.38 ${entry.component} ${img.state} ${img.profile}](${img.v138Rel}) ![kit ${entry.component} ${img.state} ${img.profile}](${img.kitRel}) (\`${img.profile}\`, v1.38 \`${img.v138Sha256}\`, kit \`${img.kitSha256}\`)`;
+  }
+  if (entry.representative) {
+    const r = entry.representative;
+    return `\`${r.state}/${r.profile}\` · v1.38 \`${r.v138Sha256}\` · kit \`${r.kitSha256}\``;
+  }
+  if (entry.kind === "value" && entry.detail) {
+    return `value pin (\`${entry.detail.part}.${entry.detail.property}\`: \`${entry.detail.v138}\` -> \`${entry.detail.kit}\`)`;
+  }
+  if (entry.kind === "rectDelta" && entry.detail) {
+    const delta = entry.detail.rectDelta > 0 ? `+${entry.detail.rectDelta}` : String(entry.detail.rectDelta);
+    return `rect delta (\`${entry.detail.part}.${entry.detail.property}\` ${delta} px)`;
+  }
+  if (entry.kind === "shift" && entry.detail) {
+    return `shifted compare (dx=${entry.detail.dx}, dy=${entry.detail.dy}, 0 changed pixels after shift)`;
+  }
+  return "named allowance (no pinned crops)";
+}
+
+/** Deterministic Markdown list of permanent parity differences for j3w1 sign-off (A61.1). */
+export function renderPermanentDifferencesMarkdown({ entries, version, imagesByEntryId = new Map() }) {
+  const permanent = entries
+    .filter(e => e.removalTrigger === "permanent")
+    .sort((a, b) => a.component.localeCompare(b.component) || a.entryId.localeCompare(b.entryId));
+  const components = new Set(permanent.map(e => e.component));
+  const lines = [
+    "# Permanent parity differences",
+    "",
+    `Generated from \`packages/ui/tests/parity/*.mjs\` for \`@j3w1/ui\` \`${version}\` (A61.1).`,
+    "",
+    `Permanent entries: **${permanent.length}** across **${components.size}** component${components.size === 1 ? "" : "s"}. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.`,
+    "",
+  ];
+  if (!permanent.length) {
+    lines.push("No permanent parity differences are declared.", "");
+    return lines.join("\n");
+  }
+  lines.push(
+    "| Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |",
+    "|---|---|---|---|---|---|---|",
+  );
+  for (const entry of permanent) {
+    lines.push(
+      `| \`${mdCell(entry.id)}\` | ${mdCell(entry.componentName)} | ${mdCell(entry.ruling)} | ${mdCell(entry.cause ?? entry.rulingText)} | ${mdCell(formatScopeSummary(entry.scope))} | ${entry.count} | ${mdCell(formatPairedColumn(entry, imagesByEntryId))} |`,
+    );
+  }
+  lines.push("");
+  return lines.join("\n");
+}
+
+/** Runs the full A61.1 allowances check and optionally writes exports/parity/permanent-differences.md. */
+export async function runAllowances({
+  dir = DEFAULT_PARITY_DIR,
+  out = DEFAULT_OUT_PATH,
+  evidence = null,
+  imagesOut = null,
+  repoName = DEFAULT_REPO,
+  write = true,
+  checkIssueState = defaultCheckIssueState,
+  version = readUiVersion(),
+  root = repoRoot,
+} = {}) {
+  if (imagesOut && !evidence) {
+    throw new Refusal("--images-out requires --evidence <dir>");
+  }
+  if (imagesOut) {
+    const exportsDir = realish(path.join(root, "exports"));
+    const resolvedImages = realish(imagesOut);
+    if (inside(resolvedImages, exportsDir)) {
+      throw new Refusal(`--images-out ${resolvedImages} must be outside exports/ (no PNGs in exports/)`);
+    }
+  }
+  const collected = await collectAllowances({ dir, root });
+  const { filesChecked, entries, schemaErrors, commentOnlyErrors } = collected;
+  const permanentEntries = entries.filter(e => e.removalTrigger === "permanent");
+  const temporaryEntries = entries.filter(e => typeof e.removalTrigger === "number");
+
+  const uniqueIssues = [...new Set(temporaryEntries.map(e => e.removalTrigger))].sort(numAsc);
+  const triggerByIssue = new Map();
+  const triggers = [];
+  const openTriggers = [];
+  const problems = [...schemaErrors, ...commentOnlyErrors];
+
+  for (const issue of uniqueIssues) {
+    let info;
+    try {
+      info = await checkIssueState(issue, { repoName });
+    } catch (error) {
+      info = { issue, state: "ERROR", error: String(error?.message ?? error).split("\n")[0] };
+    }
+    const normalized = {
+      issue,
+      state: String(info?.state ?? "UNKNOWN").toUpperCase(),
+      title: info?.title ?? null,
+      url: info?.url ?? null,
+      ...(info?.error ? { error: info.error } : {}),
+    };
+    triggerByIssue.set(issue, normalized);
+    triggers.push(normalized);
+    if (normalized.state !== "CLOSED") openTriggers.push(normalized);
+  }
+
+  for (const entry of temporaryEntries) {
+    const info = triggerByIssue.get(entry.removalTrigger);
+    if (!info || info.state !== "CLOSED") {
+      const detail = info?.error ? `${info.state}: ${info.error}` : (info?.state ?? "UNKNOWN");
+      const missingNote = entry.missingV138Sha256Count
+        ? ` (${entry.missingV138Sha256Count} pin${entry.missingV138Sha256Count === 1 ? "" : "s"} also missing v138Sha256 pending #${entry.removalTrigger})`
+        : "";
+      problems.push(`Temporary allowance ${entry.id} (${entry.ruling}) waits on issue #${entry.removalTrigger} (${detail})${missingNote}`);
+    } else if (entry.missingV138Sha256Count > 0) {
+      problems.push(
+        `Allowance ${entry.id} (${entry.ruling}) still has ${entry.missingV138Sha256Count} pin${entry.missingV138Sha256Count === 1 ? "" : "s"} missing v138Sha256 even though trigger issue #${entry.removalTrigger} is CLOSED`,
+      );
+    }
+  }
+
+  let imagesByEntryId = new Map();
+  let evidenceErrors = [];
+  if (evidence) {
+    const resolved = resolvePairedImages({
+      permanentEntries,
+      evidenceDir: evidence,
+      imagesOutDir: imagesOut,
+      outPath: out,
+    });
+    imagesByEntryId = resolved.imagesByEntryId;
+    evidenceErrors = resolved.evidenceErrors;
+    problems.push(...evidenceErrors);
+  }
+
+  const markdown = renderPermanentDifferencesMarkdown({ entries, version, imagesByEntryId });
+  if (write && out && evidenceErrors.length === 0) {
+    mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+    writeFileSync(path.resolve(out), markdown, "utf8");
+  }
+
+  const pass = problems.length === 0;
+  return {
+    pass,
+    version,
+    filesChecked,
+    summary: {
+      total: entries.length,
+      permanent: permanentEntries.length,
+      temporary: temporaryEntries.length,
+      openTriggers: openTriggers.length,
+      schemaErrors: schemaErrors.length,
+      commentOnlyErrors: commentOnlyErrors.length,
+      evidenceErrors: evidenceErrors.length,
+    },
+    entries,
+    permanentEntries,
+    temporaryEntries,
+    triggers,
+    openTriggers,
+    schemaErrors,
+    commentOnlyErrors,
+    evidenceErrors,
+    problems,
+    outPath: write && out && evidenceErrors.length === 0 ? path.resolve(out) : null,
+    markdown,
+  };
+}
