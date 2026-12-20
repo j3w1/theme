@@ -1,4 +1,4 @@
-import { createApp, h, nextTick } from "vue";
+import { createApp, h, nextTick, type Component } from "vue";
 import UI, { J3Avatar, J3Badge, J3Chip, J3Provider } from "../../src/index";
 import { assertParityProps } from "./parity-guard";
 
@@ -11,36 +11,42 @@ type ParityInput = { component: string; props?: Record<string, unknown>; at: { x
 const input = (window as unknown as { parityInput?: ParityInput }).parityInput;
 
 if (input) {
-  assertParityProps(input.component, input.props ?? {});
+  const componentName = input.component;
+  const baseProps = assertParityProps(componentName, input.props ?? {});
+  const mount = (
+    comp: Component,
+    specimenProps: Record<string, unknown>,
+    slot?: () => unknown,
+  ) => h(comp, assertParityProps(componentName, { ...baseProps, ...specimenProps }), slot);
   const nodes = () => {
-    if (input.component === "J3Badge") {
+    if (componentName === "J3Badge") {
       return [
-        h(J3Badge, { id: "pl-badge-ok", label: "ok", tone: "ok" }),
-        h(J3Badge, { id: "pl-badge-warn", label: "warning", tone: "warning" }),
-        h(J3Badge, { id: "pl-badge-danger", label: "error", tone: "error" }),
-        h(J3Badge, { id: "pl-badge-info", label: "info", tone: "info" }),
+        mount(J3Badge, { id: "pl-badge-ok", label: "ok", tone: "ok" }),
+        mount(J3Badge, { id: "pl-badge-warn", label: "warning", tone: "warning" }),
+        mount(J3Badge, { id: "pl-badge-danger", label: "error", tone: "error" }),
+        mount(J3Badge, { id: "pl-badge-info", label: "info", tone: "info" }),
       ];
     }
-    if (input.component === "J3Chip") {
+    if (componentName === "J3Chip") {
       return [
-        h(J3Chip, { id: "pl-chip-default", label: "Forms", pressed: false }),
-        h(J3Chip, { id: "pl-chip-selected", label: "Forms", pressed: true }),
-        h(J3Chip, { id: "pl-chip-disabled", label: "Archived", pressed: false, disabled: true }),
-        h(J3Chip, { id: "pl-chip-count-on", pressed: true }, () => [h("span", "All"), h(J3Badge, { label: "70" })]),
-        h(J3Chip, { id: "pl-chip-count-off", pressed: false }, () => [h("span", "New"), h(J3Badge, { label: "10" })]),
-        h(J3Chip, { id: "pl-chip-removable", label: "Ready", removable: true }),
-        h(J3Chip, { id: "pl-chip-violet", label: "Violet", tone: "violet" }),
-        h(J3Chip, { id: "pl-chip-bright", label: "Bright", tone: "bright" }),
+        mount(J3Chip, { id: "pl-chip-default", label: "Forms", pressed: false }),
+        mount(J3Chip, { id: "pl-chip-selected", label: "Forms", pressed: true }),
+        mount(J3Chip, { id: "pl-chip-disabled", label: "Archived", pressed: false, disabled: true }),
+        mount(J3Chip, { id: "pl-chip-count-on", pressed: true }, () => [h("span", "All"), h(J3Badge, { label: "70" })]),
+        mount(J3Chip, { id: "pl-chip-count-off", pressed: false }, () => [h("span", "New"), h(J3Badge, { label: "10" })]),
+        mount(J3Chip, { id: "pl-chip-removable", label: "Ready", removable: true }),
+        mount(J3Chip, { id: "pl-chip-violet", label: "Violet", tone: "violet" }),
+        mount(J3Chip, { id: "pl-chip-bright", label: "Bright", tone: "bright" }),
       ];
     }
-    if (input.component === "J3Avatar") {
+    if (componentName === "J3Avatar") {
       // Analyst A33 (msg_e9a5e0202f3a): compare small (24 px) and medium (32 px); Alt tint is dropped per A15.
       return [
-        h(J3Avatar, { id: "pl-avatar-24", name: "AN", size: 24 }),
-        h(J3Avatar, { id: "pl-avatar-32", name: "AN", size: 32 }),
+        mount(J3Avatar, { id: "pl-avatar-24", name: "AN", size: 24 }),
+        mount(J3Avatar, { id: "pl-avatar-32", name: "AN", size: 32 }),
       ];
     }
-    throw new Error(`parity-labels.ts renders J3Badge, J3Chip or J3Avatar, not ${input.component}`);
+    throw new Error(`parity-labels.ts renders J3Badge, J3Chip or J3Avatar, not ${componentName}`);
   };
 
   document.getElementById("app")?.setAttribute("hidden", "");

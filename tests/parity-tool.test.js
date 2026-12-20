@@ -657,11 +657,14 @@ test("prop/input collision, J3Text input read and CLI-to-fixture split routing a
     },
     declaredProps: [...declared],
   });
-  // A PARITY_REFUSAL error raised during page.evaluate is mapped to Refusal (exit 2) via side-channel or marker fallback.
-  for (const [label, sideChannel] of [["side-channel", "mount props style are not J3Text props"], ["marker-only", null]]) {
+  // A PARITY_REFUSAL error raised during page.evaluate is mapped to Refusal (exit 2) via side-channel or marker fallback independently.
+  for (const [label, thrownMessage, sideChannel] of [
+    ["side-channel", "fixture mount failed", "mount props style are not J3Text props"],
+    ["marker-only", "PARITY_REFUSAL: mount props style are not J3Text props", null],
+  ]) {
     const refusingPage = {
       async evaluate(_fn, arg) {
-        if (arg !== undefined) throw new Error("PARITY_REFUSAL: mount props style are not J3Text props");
+        if (arg !== undefined) throw new Error(thrownMessage);
         return sideChannel;
       },
     };
@@ -710,13 +713,28 @@ test("mount-boundary guard refuses undeclared keys, freezes a single-read clone,
   assert.equal(Object.isFrozen(snap.props), true);
   assert.equal(Object.isFrozen(snap.props.meta), true);
   assert.deepEqual(snap.props, { id: "parity-field", label: "Safe", meta: { tag: "a" } });
-  // Shared mount fixtures read input.props only once (into assertParityProps) and pass the checked snapshot to h().
-  for (const fixtureFile of ["packages/ui/tests/browser/parity.ts", "packages/ui/tests/browser/parity-progress.ts"]) {
+  // Shared and self-mounting fixtures read input.props only once and pass checked snapshots from assertParityProps to h().
+  for (const fixtureFile of [
+    "packages/ui/tests/browser/parity.ts",
+    "packages/ui/tests/browser/parity-progress.ts",
+    "packages/ui/tests/browser/parity-button.ts",
+    "packages/ui/tests/browser/parity-labels.ts",
+  ]) {
     const src = readFileSync(path.join(repo, fixtureFile), "utf8");
     const propReads = src.match(/\binput\.props\b/g) ?? [];
     assert.equal(propReads.length, 1, `${fixtureFile} must read input.props once, found ${propReads.length}`);
-    assert.match(src, /const\s+props\s*=\s*assertParityProps\(/, `${fixtureFile} must capture assertParityProps return`);
+    assert.match(src, /const\s+(?:props|baseProps)\s*=\s*assertParityProps\(/, `${fixtureFile} must capture assertParityProps return`);
   }
+  const buttonSrc = readFileSync(path.join(repo, "packages/ui/tests/browser/parity-button.ts"), "utf8");
+  assert.match(buttonSrc, /assertParityProps\(componentName,\s*\{\s*\.\.\.baseProps,\s*\.\.\.props,\s*id:/);
+  assert.match(buttonSrc, /setAttribute\("aria-label",\s*"Refreshing"\)/);
+  assert.match(buttonSrc, /setAttribute\("aria-label",\s*"Refresh"\)/);
+  const labelsSrc = readFileSync(path.join(repo, "packages/ui/tests/browser/parity-labels.ts"), "utf8");
+  assert.match(labelsSrc, /h\(comp,\s*assertParityProps\(componentName,\s*\{\s*\.\.\.baseProps,\s*\.\.\.specimenProps\s*\}\)/);
+  // captureV138 checks reference requests before classifying A32.4 overflow so HTTP failures are never swallowed.
+  const cliSrc = readFileSync(tool, "utf8");
+  const reqBeforeCrop = cliSrc.indexOf('requestsClean("v1.38");\n    const png = await shot(page, crop(result.rect, result.viewport, "v138"));');
+  assert.ok(reqBeforeCrop >= 0, "captureV138 must check requestsClean before crop(..., 'v138')");
   const parityDir = path.join(repo, "packages/ui/tests/parity");
   const files = readdirSync(parityDir).filter(f => f.endsWith(".mjs")).sort();
   assert.ok(files.length > 0);
@@ -910,6 +928,25 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
       captures: [{ state: "rest", status: "raster-only", profile: "w1440-dpr1.5-s1", pixels: { changed: "12" } }],
     }));
     assert.throws(() => parityLib.loadPreviousSummary(nonNumericChanged), Refusal);
+    for (const [tag, badRow] of [
+      ["malformed-dpr", { state: "rest", status: "raster-only", profile: "w1440-dpr..-s1", pixels: { changed: 12 } }],
+      ["unknown-width", { state: "rest", status: "raster-only", profile: "w999-dpr1.5-s1", pixels: { changed: 12 } }],
+      ["bad-touch", { state: "rest", status: "raster-only", profile: "w1440-touch-dpr1.5-s1", pixels: { changed: 12 } }],
+      ["unsafe-int", { state: "rest", status: "raster-only", profile: "w1440-dpr1.5-s1", pixels: { changed: 1e308 } }],
+    ]) {
+      const f = path.join(prevRoot, `${tag}.json`);
+      writeFileSync(f, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
+      assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
+    }
+    const overflowSum = path.join(prevRoot, "overflow-sum.json");
+    writeFileSync(overflowSum, JSON.stringify({
+      component: "j3button", environment: { browser: "136.0.7103.25" },
+      captures: [
+        { state: "rest", status: "raster-only", profile: "w1440-dpr1.5-s1", pixels: { changed: Number.MAX_SAFE_INTEGER } },
+        { state: "hover", status: "raster-only", profile: "w1280-dpr1.5-s1", pixels: { changed: 1 } },
+      ],
+    }));
+    assert.throws(() => parityLib.loadPreviousSummary(overflowSum), Refusal);
     // Direct summarizeRasterOnly with malformed previous does not throw or produce NaN.
     const badDirect = parityLib.summarizeRasterOnly([r1], {
       componentId: "j3button", browser: "136.0.7103.25",

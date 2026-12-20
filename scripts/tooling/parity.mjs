@@ -370,6 +370,8 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       }
       return null;
     }, state.v138);
+    // Check recorded reference request failures BEFORE classifying viewport overflow so HTTP/blocked failures are never swallowed (#267 a3.3).
+    requestsClean("v1.38");
     const png = await shot(page, crop(result.rect, result.viewport, "v138"));
     requestsClean("v1.38");
     return { ...result, png, copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort() };

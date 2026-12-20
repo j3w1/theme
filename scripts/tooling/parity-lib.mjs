@@ -362,8 +362,12 @@ const PIN_KEYS = ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "
 
 /** A profile name's width, touch, DPR and scale, or null when it is not one. */
 function parseProfileName(name) {
-  const match = /^w(\d+)(-touch)?-dpr([\d.]+)-s([\d.]+)$/.exec(name);
-  return match && { width: Number(match[1]), touch: Boolean(match[2]), dpr: Number(match[3]), scale: Number(match[4]) };
+  const match = /^w(\d+)(-touch)?-dpr(\d+(?:\.\d+)?)-s(\d+(?:\.\d+)?)$/.exec(name);
+  if (!match) return null;
+  const parsed = { width: Number(match[1]), touch: Boolean(match[2]), dpr: Number(match[3]), scale: Number(match[4]) };
+  if (!Number.isFinite(parsed.width) || !Number.isFinite(parsed.dpr) || !Number.isFinite(parsed.scale)) return null;
+  if (profileName(parsed) !== name) return null;
+  return parsed;
 }
 
 /** Why a pixel pin is not exact, or null: a profile of the Job C matrix, both crop sizes, and the kit SHA-256. */
@@ -616,14 +620,24 @@ const plural = (n, word) => `${n} ${word}${Math.abs(n) === 1 ? "" : "s"}`;
 
 /** Validates a capture profile from a saved summary.json (profile name string or plain profile object). */
 function savedProfileName(profile) {
-  if (typeof profile === "string") return parseProfileName(profile) ? profile : null;
-  if (!plain(profile)) return null;
-  if (typeof profile.width !== "number" || !Number.isFinite(profile.width)) return null;
-  if (typeof profile.dpr !== "number" || !Number.isFinite(profile.dpr)) return null;
-  if (typeof profile.scale !== "number" || !Number.isFinite(profile.scale)) return null;
-  if (typeof profile.touch !== "boolean") return null;
-  const name = profileName(profile);
-  return parseProfileName(name) ? name : null;
+  let name;
+  if (typeof profile === "string") {
+    name = profile;
+  } else if (plain(profile)) {
+    if (typeof profile.width !== "number" || !Number.isFinite(profile.width)) return null;
+    if (typeof profile.dpr !== "number" || !Number.isFinite(profile.dpr)) return null;
+    if (typeof profile.scale !== "number" || !Number.isFinite(profile.scale)) return null;
+    if (typeof profile.touch !== "boolean") return null;
+    name = profileName(profile);
+  } else {
+    return null;
+  }
+  const parsed = parseProfileName(name);
+  if (!parsed) return null;
+  if (!WIDTHS.includes(parsed.width) || !DPRS.includes(parsed.dpr) || !TEXT_SCALES.includes(parsed.scale) || (parsed.touch && parsed.width !== TOUCH_WIDTH)) {
+    return null;
+  }
+  return name;
 }
 
 /** Validates that a loaded JSON value has the structure of a parity summary.json (A48). */
@@ -634,14 +648,19 @@ function previousSummaryProblem(parsed) {
     return "missing environment.browser";
   }
   if (!Array.isArray(parsed.captures)) return "missing captures array";
+  let runningChanged = 0;
   for (let i = 0; i < parsed.captures.length; i++) {
     const item = parsed.captures[i];
     if (!plain(item) || typeof item.state !== "string" || !item.state) return `captures[${i}] is not a capture summary`;
     if (item.status === "raster-only") {
       if (!savedProfileName(item.profile)) return `captures[${i}].profile is missing or invalid`;
-      if (!plain(item.pixels) || !Number.isInteger(item.pixels.changed) || item.pixels.changed <= 0) {
-        return `captures[${i}].pixels.changed must be a positive whole number`;
+      if (!plain(item.pixels) || !Number.isSafeInteger(item.pixels.changed) || item.pixels.changed <= 0) {
+        return `captures[${i}].pixels.changed must be a positive safe integer`;
       }
+      if (!Number.isSafeInteger(runningChanged + item.pixels.changed)) {
+        return `captures[${i}].pixels.changed overflows safe integer total`;
+      }
+      runningChanged += item.pixels.changed;
     }
   }
   return null;
