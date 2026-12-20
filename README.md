@@ -272,7 +272,6 @@ the sources.
 | `icon-button` | actions | R1 | yes | yes | — |
 | `link` | actions | R1 | yes | yes | yes |
 | `list` | display | R1 | yes | yes | — |
-| `loading-indicator` | feedback | R1 | yes | yes | — |
 | `menu` | navigation | R1 | yes | yes | yes |
 | `multiselect` | forms-advanced | R2 | yes | yes | — |
 | `number-field` | forms-basic | R1 | yes | yes | — |
@@ -290,7 +289,6 @@ the sources.
 | `sidebar-nav` | navigation | R1 | yes | yes | — |
 | `skeleton` | feedback | R2 | yes | yes | — |
 | `skip-link` | navigation | R1 | yes | yes | — |
-| `switch` | forms-basic | R1 | yes | yes | — |
 | `table` | display | R1 | yes | yes | yes |
 | `tabs` | navigation | R1 | yes | yes | yes |
 | `terminal` | developer | R1 | yes | yes | — |

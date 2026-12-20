@@ -52,10 +52,20 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Button: 9 * 1024, // measured 7647 B, the row look included
   J3Field: 3 * 1024, // measured 2531 B
   J3Fieldset: 3 * 1024, // measured 2069 B
+  J3Checkbox: 4 * 1024, // measured 2942 to 2983 B across hosts (+10 % = 3282 B, next KiB)
+  J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3FileInput: 14 * 1024, // measured 12275 B
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  // C3 components (C3 coordinator).
+  J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
+  J3Chip: 4 * 1024, // measured 3097 B
+  J3Avatar: 3 * 1024, // measured 2504 B
+  J3Skeleton: 3 * 1024, // measured 2436 B
+  J3LoadingIndicator: 3 * 1024, // measured 2305 B
+  J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
+  J3RouteProgress: 4 * 1024, // measured 3255 B
 };
 
 const COMPACT_DENSITY = {
@@ -189,7 +199,7 @@ function writeApp(dir, tarball) {
         devDependencies: {
           "@vitejs/plugin-vue": "6.1.1",
           typescript: "5.9.3",
-          vite: "8.4.2",
+          vite: "8.4.4",
           "vue-tsc": "3.4.1",
         },
       },
@@ -284,11 +294,26 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
+      <J3Checkbox :model-value="true" label="Wrap long lines" @update:model-value="(value: boolean) => value" />
+      <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
+      <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
+      <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
       <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <!-- C3 components (C3 coordinator). -->
+      <J3Badge :label="24" tone="action" />
+      <J3Chip label="Forms" :pressed="true" />
+      <J3Chip label="Peru" removable />
+      <J3Chip label="USD" variant="unit" />
+      <J3Avatar name="Ana" :size="32" presence="online" />
+      <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
+      <J3Skeleton :lines="3" avatar label="Loading card" />
+      <J3LoadingIndicator size="sm" label="Checking status" />
+      <J3Progress caption="Packing tarball" label="Packing release" :value="68" @retry="(item) => item.label" />
+      <J3RouteProgress inline :loading="false" state="idle" label="Opening route" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -337,10 +362,20 @@ createApp(App).use(J3w1UI).mount("#app");
 import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
+import type { J3CheckboxProps } from "@j3w1/ui";
+import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+// C3 components: one import type statement each (C3 coordinator).
+import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
+import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
+import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
+import type { J3SkeletonProps } from "@j3w1/ui";
+import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
+import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
+import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -387,6 +422,12 @@ export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
 export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
+export const checkboxProps: J3CheckboxProps = { modelValue: true, indeterminate: false, label: "Wrap long lines", disabled: false, readonly: false, required: true, error: "" };
+// @ts-expect-error J3Checkbox's v-model is a boolean.
+export const checkedText: J3CheckboxProps = { modelValue: "yes" };
+export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, loading: true };
+// @ts-expect-error J3Switch has no busy prop; loading is its name, as on v1.38, J3Button and J3TextField.
+export const busySwitch: J3SwitchProps = { busy: true };
 export const upload: J3FileInputFile = Object.assign(new File([], "notes.md"), { progress: 50 });
 export const fileInputProps: J3FileInputProps = { label: "Notes", modelValue: [upload], accept: ".md", multiple: true, maxFiles: 3, maxBytes: 1024, compact: false, required: true };
 // @ts-expect-error File names alone are not files.
@@ -402,6 +443,37 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+// C3 components: props checks (C3 coordinator).
+export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
+export const badgeTone: J3BadgeTone = "action";
+export const badgeVariant: J3BadgeVariant = "count";
+export const badgeProps: J3BadgeProps = { label: 24, tone: "warning", variant: "count", removable: false, disabled: false, pressed: false };
+// @ts-expect-error J3Badge tones are a closed list.
+export const badgePurple: J3BadgeProps = { tone: "purple" };
+export const chipTone: J3ChipTone = "violet";
+export const chipVariant: J3ChipVariant = "unit";
+export const chipProps: J3ChipProps = { label: "USD", tone: "bright", variant: "unit", removable: false, disabled: false, pressed: true };
+// @ts-expect-error J3Chip variants are a closed list.
+export const chipPill: J3ChipProps = { variant: "pill" };
+export const avatarPresence: J3AvatarPresence = "online";
+export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
+// @ts-expect-error J3Avatar presence values are a closed list.
+export const avatarIdle: J3AvatarProps = { presence: "idle" };
+export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
+// @ts-expect-error J3Skeleton lines is a number.
+export const skeletonLinesText: J3SkeletonProps = { lines: "four" };
+export const loadingIndicatorSize: J3LoadingIndicatorSize = "sm";
+export const loadingIndicatorProps: J3LoadingIndicatorProps = { label: "", size: "lg", selectable: true };
+// @ts-expect-error J3LoadingIndicator sizes are a closed list.
+export const loadingIndicatorHuge: J3LoadingIndicatorProps = { size: "xl" };
+export const progressItem: J3ProgressItem = { id: "a", label: "index.js", state: "failed" };
+export const progressProps: J3ProgressProps = { caption: "Packing", value: 68, max: 100, unit: "%", items: [progressItem], loadingText: "Working" };
+// @ts-expect-error J3Progress value is a number.
+export const progressStringValue: J3ProgressProps = { value: "68%" };
+export const routeProgressState: J3RouteProgressState = "finish";
+export const routeProgressProps: J3RouteProgressProps = { loading: true, state: "loading", label: "Opening", inline: true, progress: 54 };
+// @ts-expect-error J3RouteProgress state is a closed list.
+export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

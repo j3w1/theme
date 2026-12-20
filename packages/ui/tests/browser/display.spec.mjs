@@ -36,6 +36,7 @@ test("J3Kbd at rest is one minimal black key: 20 px tall, 3 px corners, line fra
   await expect(key).toHaveCSS("color", await colour(root, "--color-v5-text"));
   await expect(key).toHaveCSS("border-top-left-radius", "3px");
   await expect(key).toHaveCSS("font-size", "11px");
+  await expect(key).toHaveCSS("line-height", "16px");
   await expect(key).toHaveCSS("font-weight", "400");
   await expect(key).toHaveCSS("text-shadow", "none");
   await expect(key).toHaveCSS("box-shadow", "none");
@@ -74,6 +75,8 @@ test("J3Kbd pressed lights the legend red with a glow and a 2 px glare, and sink
   await expect(lit).toHaveCSS("border-bottom-width", "2px");
   await expect(lit).toHaveCSS("border-bottom-color", await colour(root, "--color-v5-key-lit-edge"));
   await expect(lit).toHaveCSS("border-top-color", await colour(root, "--color-v5-accent", 60));
+  await expect(lit).toHaveCSS("font-size", "12px");
+  await expect(lit).toHaveCSS("line-height", "18px");
   const litPressed = root.locator("#kbd-lit-pressed");
   await expect(litPressed).toHaveCSS("color", await colour(root, "--color-v5-keyword"));
   await expect(litPressed).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 1)");
@@ -155,12 +158,11 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   expect((await box(small)).height).toBe(14);
   await expect(small).toHaveCSS("font-size", "11px");
   expect(await box(small.locator("svg"))).toEqual({ width: 8, height: 8 });
-  // The glyph is 0.78125em of the chip text; D-061 makes the text 11.499995 px, so the glyph is 8.984375 px, as in v1.38.
-  expect(await box(tinted.locator("svg"))).toEqual({ width: 8.984375, height: 8.984375 });
-  // The glyph follows the chip's text size.
-  await tinted.evaluate(el => { el.style.fontSize = "23px"; });
+  expect(await box(tinted.locator("svg"))).toEqual({ width: 9, height: 9 });
+  // The glyph follows the root text size (D-061/A34: v1.38 root rem * 0.8125).
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
   expect(await box(tinted.locator("svg"))).toEqual({ width: 18, height: 18 });
-  await tinted.evaluate(el => { el.style.fontSize = ""; });
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   // Never truncated or wrapped, even in a narrow container.
   const narrow = root.locator("#status-narrow");
   await expect(narrow).toHaveText("Waiting on j3w1");

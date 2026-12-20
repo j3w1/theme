@@ -5,9 +5,13 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
+import { J3Checkbox, J3Switch } from "../../src/index";
 import { J3FileInput } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
+// C3 components: one import statement each (C3 coordinator).
+import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
+import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -39,8 +43,18 @@ createApp(() => [
   // Neither adds a tab stop of its own: the field holds a control that takes no focus, the fieldset only text.
   box("J3Field", h(J3Field, { label: "Branch", hint: "Protected default." }, { default: ({ id }: { id: string }) => h("output", { id }, "main") })),
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
+  box("J3Checkbox", h(J3Checkbox, { label: "Wrap long lines" })),
+  box("J3Switch", h(J3Switch, { label: "Auto-save", modelValue: true })),
   box("J3FileInput", h(J3FileInput, { label: "Attachment", modelValue: [new File([], "release-notes-for-the-current-version.txt")], "onUpdate:modelValue": () => {} })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
+  // C3 components (C3 coordinator).
+  box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
+  box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
+  box("J3Avatar", h(J3Avatar, { name: "Ana", size: 28, presence: "online" })),
+  box("J3Skeleton", h(J3Skeleton, { lines: 3 })),
+  box("J3LoadingIndicator", h(J3LoadingIndicator, { label: "Checking status" })),
+  box("J3Progress", h(J3Progress, { label: "uploaded", items: [{ id: "failed-1", label: "tokens.css", state: "failed" }] })),
+  box("J3RouteProgress", h("div", { style: "position: relative; height: 8px" }, [h(J3RouteProgress, { inline: true, progress: 54 })])),
 ]).use(UI).mount(target);
