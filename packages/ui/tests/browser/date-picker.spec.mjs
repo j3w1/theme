@@ -274,6 +274,74 @@ test(
     await expect(wtTimeTrigger).toBeFocused();
     await expect(root.locator("#dp-with-time .j3-time-val")).toHaveText("10:30");
     await expect(wtInput).toHaveValue("Dec 10");
+
+    // Trusted Ctrl+A + Backspace empties the editor as an uncommitted draft without dropping the committed model
+    // (previous model stays intact until Enter commits "") (a3.1).
+    await root.locator("#before-chosen").focus();
+    await page.keyboard.press("Tab");
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.press("Backspace");
+    await expect(input).toHaveValue("");
+    const chosenBefore = await page.evaluate(() =>
+      window.datePickerEvents.filter((entry) => entry.startsWith("chosen:")),
+    );
+    expect(chosenBefore.at(-1)).toBe("chosen:2026-12-30");
+    await page.keyboard.press("Enter");
+    const chosenAfter = await page.evaluate(() =>
+      window.datePickerEvents.filter((entry) => entry.startsWith("chosen:")),
+    );
+    expect(chosenAfter.at(-1)).toBe("chosen:");
+
+    // Typing a month-name draft ("Mar 10") on an unbounded picker and pressing ArrowDown opens directly in March 2026 (a3.2).
+    const emptyInput = root.locator("#dp-empty input.j3-text-field-input");
+    const emptyPanel = root.locator("#dp-empty > .j3-date-picker > .j3-text-field .j3-popover-panel");
+    await emptyInput.click();
+    await page.keyboard.type("Mar 10");
+    await page.keyboard.press("ArrowDown");
+    await expect(emptyPanel).toBeVisible();
+    await expect(root.locator("#dp-empty .j3-date-picker-month")).toHaveText("March 2026");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(root.locator('#dp-empty .j3-date-picker-day[aria-label="2026-03-10"]')).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(emptyPanel).toBeHidden();
+
+    // Native constraint validation + implicit Enter submission for wrapped and external forms (a3.3).
+    const wrappedInput = root.locator("#dp-wrapped-form input.j3-text-field-input");
+    await wrappedInput.click();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type("2026-02-30");
+    await page.keyboard.press("Enter");
+    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(0);
+    await page.evaluate(() => document.getElementById("dp-wrapped-form").requestSubmit());
+    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(0);
+
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type("2026-12-20");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => window.datePickerFormSubmits.at(-1))).toEqual({
+      layout: "wrapped",
+      value: "2026-12-20",
+    });
+
+    const extInput = root.locator("#dp-ext-host input.j3-text-field-input");
+    // Required empty external picker blocks requestSubmit.
+    await page.evaluate(() => document.getElementById("dp-ext-form").requestSubmit());
+    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(1);
+    // Invalid draft blocks implicit Enter and requestSubmit on external form.
+    await extInput.click();
+    await page.keyboard.type("2026-02-30");
+    await page.keyboard.press("Enter");
+    expect(await page.evaluate(() => window.datePickerFormSubmits.length)).toBe(1);
+    // Valid draft commits ISO and submits external form via implicit Enter.
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type("2026-12-25");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => window.datePickerFormSubmits.at(-1))).toEqual({
+      layout: "external",
+      value: "2026-12-25",
+    });
   },
 );
 

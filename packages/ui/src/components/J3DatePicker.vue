@@ -15,7 +15,7 @@ const DatePickerTimeFieldBoundary = /* @__PURE__ */ defineComponent({
 </script>
 
 <script setup lang="ts">
-import { computed as vueComputed, nextTick, ref, useAttrs, useId, useModel, useTemplateRef, watch } from "vue";
+import { computed as vueComputed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   datePickerDefaults,
@@ -63,7 +63,7 @@ const dialogId = `${useId()}-calendar`;
 const controlAttrs = vueComputed<Record<string, unknown>>(() => {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(attrs)) {
-    if (key === "class" || key === "style" || key === "name" || key === "form" || key.startsWith("data-")) continue;
+    if (key === "class" || key === "style" || key === "name" || key.startsWith("data-")) continue;
     out[key] = value;
   }
   const invoke = (handler: unknown, event: Event) => {
@@ -97,6 +97,8 @@ const FULL_MONTHS = [
 ] as const;
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
 const INVALID_MESSAGE = "Enter a valid date within range.";
+const MIN_YEAR = 1;
+const MAX_YEAR = 9999;
 
 const pad = (n: number, len = 2): string => String(n).padStart(len, "0");
 
@@ -124,7 +126,7 @@ function parseIso(iso: string, ignoreRange = false): Date | null {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  if (year < MIN_YEAR || year > MAX_YEAR || month < 1 || month > 12 || day < 1 || day > 31) return null;
   const date = civilDate(year, month - 1, day);
   if (Number.isNaN(date.getTime()) || formatIso(date) !== iso) return null;
   return ignoreRange || inRange(iso) ? date : null;
@@ -141,6 +143,7 @@ function closestSelectableBase(base: Date): Date {
 }
 
 function monthHasEnabledDay(year: number, monthIndex: number): boolean {
+  if (year < MIN_YEAR || year > MAX_YEAR) return false;
   const count = civilDate(year, monthIndex + 1, 0).getDate();
   for (let day = 1; day <= count; day += 1) {
     if (inRange(formatIso(civilDate(year, monthIndex, day)))) return true;
@@ -159,7 +162,7 @@ function normalizeInput(raw: string): string {
   if (monthIdx < 0) return trimmed;
   const word = prefix + suffix;
   if (suffix && !FULL_MONTHS[monthIdx].startsWith(word)) return trimmed;
-  const year = match[4] ?? String(todayDate().getFullYear());
+  const year = match[4] ?? pad(todayDate().getFullYear(), 4);
   const day = Number(match[3]);
   return `${year}-${pad(monthIdx + 1)}-${pad(day)}`;
 }
@@ -168,7 +171,7 @@ function formatShort(iso: string): string {
   const parsed = parseIso(iso, true);
   if (!parsed) return iso;
   const currentYear = todayDate().getFullYear();
-  return `${MONTHS[parsed.getMonth()]} ${parsed.getDate()}${parsed.getFullYear() === currentYear ? "" : ` ${parsed.getFullYear()}`}`;
+  return `${MONTHS[parsed.getMonth()]} ${parsed.getDate()}${parsed.getFullYear() === currentYear ? "" : ` ${pad(parsed.getFullYear(), 4)}`}`;
 }
 
 const model = useModel(props, "modelValue");
@@ -177,12 +180,38 @@ const editing = ref(false);
 const bad = ref(false);
 const popOpen = ref(false);
 const focusedDayIso = ref<string | null>(null);
+const rootEl = useTemplateRef<HTMLDivElement>("rootEl");
+const hiddenInput = useTemplateRef<HTMLInputElement>("hiddenInput");
 const daysEl = useTemplateRef<HTMLDivElement>("daysEl");
 const textField = useTemplateRef<InstanceType<typeof J3TextField>>("textField");
 
 const initialToday = todayDate();
 const viewMonth = ref(civilDate(initialToday.getFullYear(), initialToday.getMonth(), 1));
 const todayIso = ref(formatIso(initialToday));
+
+let midnightTimer: ReturnType<typeof setTimeout> | null = null;
+function clearMidnightTimer(): void {
+  if (midnightTimer !== null) {
+    clearTimeout(midnightTimer);
+    midnightTimer = null;
+  }
+}
+
+function scheduleMidnightRefresh(): void {
+  clearMidnightTimer();
+  if (!popOpen.value) return;
+  const now = todayDate();
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 50);
+  const delay = Math.max(50, nextMidnight.getTime() - now.getTime());
+  midnightTimer = setTimeout(() => {
+    todayIso.value = formatIso(todayDate());
+    scheduleMidnightRefresh();
+  }, delay);
+}
+
+onBeforeUnmount(() => {
+  clearMidnightTimer();
+});
 
 watch(
   () => model.value,
@@ -194,12 +223,15 @@ watch(
 
 watch(popOpen, (shown) => {
   if (!shown) {
+    clearMidnightTimer();
     focusedDayIso.value = null;
     return;
   }
   const now = todayDate();
   todayIso.value = formatIso(now);
-  const rawBase = parseIso(currentDraft.value, true) ?? parseIso(model.value ?? "", true) ?? now;
+  scheduleMidnightRefresh();
+  const normalizedDraft = normalizeInput(currentDraft.value);
+  const rawBase = parseIso(normalizedDraft, true) ?? parseIso(model.value ?? "", true) ?? now;
   const base = closestSelectableBase(rawBase);
   viewMonth.value = civilDate(base.getFullYear(), base.getMonth(), 1);
   focusedDayIso.value = null;
@@ -217,22 +249,44 @@ const currentDraft = vueComputed(() => draft.value ?? selectedIso.value);
 const displayedValue = vueComputed(() => (editing.value || bad.value ? currentDraft.value : formatShort(currentDraft.value)));
 const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MESSAGE : undefined));
 
-let fromNativeInput = false;
-function onNativeInput(event: Event): void {
-  const target = event.target as Element | null;
-  if (target?.classList?.contains("j3-text-field-input")) {
-    fromNativeInput = true;
-    queueMicrotask(() => {
-      fromNativeInput = false;
-    });
+function syncNativeValidity(): void {
+  const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
+  if (!inputEl) return;
+  if (isDisabled.value || props.readonly) {
+    inputEl.setCustomValidity("");
+    return;
   }
+  if (props.error) {
+    inputEl.setCustomValidity(props.error);
+    return;
+  }
+  const normalized = normalizeInput(currentDraft.value);
+  const invalidDraft = normalized !== "" && parseIso(normalized) === null;
+  inputEl.setCustomValidity(bad.value || invalidDraft ? INVALID_MESSAGE : "");
 }
 
+onMounted(() => {
+  syncNativeValidity();
+});
+
+watch(
+  [() => props.error, () => props.min, () => props.max, () => model.value, isDisabled, () => props.readonly, bad, draft],
+  () => {
+    syncNativeValidity();
+  },
+  { flush: "post" },
+);
+
+let fromClearButton = false;
 function onRootClickCapture(event: Event): void {
   const target = event.target as Element | null;
   if (target?.closest?.(".j3-text-field-clear")) {
-    fromNativeInput = false;
+    fromClearButton = true;
   }
+}
+
+function onRootClickBubble(): void {
+  fromClearButton = false;
 }
 
 function commit(keepEditing = false): void {
@@ -244,21 +298,26 @@ function commit(keepEditing = false): void {
   emit("validity", valid);
   if (valid) {
     draft.value = undefined;
+    if (hiddenInput.value) hiddenInput.value.value = normalized;
     if (model.value === normalized) emit("update:modelValue", normalized);
     else model.value = normalized;
   } else {
     draft.value = normalized;
   }
+  syncNativeValidity();
 }
 
 function onTextFieldUpdate(next: string): void {
-  const typed = fromNativeInput;
-  fromNativeInput = false;
+  const cleared = fromClearButton;
+  fromClearButton = false;
   if (isDisabled.value || props.readonly) return;
   draft.value = next;
-  // Clearing via the clear × button (no native input event) commits "" immediately even while focused or unfocused.
-  if (next === "" && !typed) {
+  // Clearing via the clear × button commits "" immediately even while focused or unfocused;
+  // ordinary typing/backspacing keeps the draft uncommitted until Enter or blur.
+  if (next === "" && cleared) {
     commit(editing.value);
+  } else {
+    syncNativeValidity();
   }
 }
 
@@ -306,9 +365,13 @@ const monthLabel = vueComputed(() =>
 
 const firstColumn = vueComputed(() => ((viewMonth.value.getDay() + 6) % 7) + 1);
 
+const canStepPrev = vueComputed(() => viewMonth.value.getFullYear() > MIN_YEAR || viewMonth.value.getMonth() > 0);
+const canStepNext = vueComputed(() => viewMonth.value.getFullYear() < MAX_YEAR || viewMonth.value.getMonth() < 11);
+
 const monthDays = vueComputed<CalendarDay[]>(() => {
   const year = viewMonth.value.getFullYear();
   const month = viewMonth.value.getMonth();
+  const inYearDomain = year >= MIN_YEAR && year <= MAX_YEAR;
   const count = civilDate(year, month + 1, 0).getDate();
   const firstDow = viewMonth.value.getDay();
   const out: CalendarDay[] = [];
@@ -318,7 +381,7 @@ const monthDays = vueComputed<CalendarDay[]>(() => {
       iso,
       day: i + 1,
       weekday: WEEKDAYS[(firstDow + 6 + i) % 7],
-      enabled: inRange(iso),
+      enabled: inYearDomain && inRange(iso),
     });
   }
   return out;
@@ -329,7 +392,8 @@ const rovingDayIso = vueComputed<string | null>(() => {
   if (focusedDayIso.value && days.some((d) => d.iso === focusedDayIso.value && d.enabled)) {
     return focusedDayIso.value;
   }
-  const activeIso = currentDraft.value || selectedIso.value;
+  const normalizedDraft = normalizeInput(currentDraft.value);
+  const activeIso = (parseIso(normalizedDraft, true) ? normalizedDraft : "") || selectedIso.value;
   if (activeIso && days.some((d) => d.iso === activeIso && d.enabled)) {
     return activeIso;
   }
@@ -338,7 +402,10 @@ const rovingDayIso = vueComputed<string | null>(() => {
 
 function stepMonth(delta: number): void {
   const cur = viewMonth.value;
-  viewMonth.value = civilDate(cur.getFullYear(), cur.getMonth() + delta, 1);
+  const next = civilDate(cur.getFullYear(), cur.getMonth() + delta, 1);
+  const nextYear = next.getFullYear();
+  if (nextYear < MIN_YEAR || nextYear > MAX_YEAR) return;
+  viewMonth.value = next;
   focusedDayIso.value = null;
 }
 
@@ -464,15 +531,17 @@ defineExpose({
 
 <template>
   <div
+    ref="rootEl"
     class="j3-date-picker"
     data-j3-cmp="J3DatePicker"
     :data-j3-selectable="String(selectable)"
     v-bind="rootAttrs"
-    @input.capture="onNativeInput"
     @click.capture="onRootClickCapture"
+    @click="onRootClickBubble"
   >
     <input
       v-if="formName"
+      ref="hiddenInput"
       type="hidden"
       :name="formName"
       :form="formAttr"
@@ -535,9 +604,9 @@ defineExpose({
             <div :id="dialogId" role="dialog" aria-label="Calendar" class="j3-date-picker-dialog">
               <div class="j3-date-picker-cal">
                 <div class="j3-date-picker-head">
-                  <J3Button aria-label="Previous month" @click="stepMonth(-1)">‹</J3Button>
+                  <J3Button aria-label="Previous month" :disabled="!canStepPrev" @click="stepMonth(-1)">‹</J3Button>
                   <span class="j3-date-picker-month" aria-live="polite">{{ monthLabel }}</span>
-                  <J3Button aria-label="Next month" @click="stepMonth(1)">›</J3Button>
+                  <J3Button aria-label="Next month" :disabled="!canStepNext" @click="stepMonth(1)">›</J3Button>
                 </div>
                 <div ref="daysEl" class="j3-date-picker-days">
                   <small v-for="weekday in WEEKDAYS" :key="weekday">{{ weekday }}</small>

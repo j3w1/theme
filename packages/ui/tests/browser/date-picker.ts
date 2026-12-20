@@ -13,10 +13,15 @@ const state = reactive({
   fieldTime: "09:30",
   fieldsetDate: "2026-12-12",
   focusDate: "2026-12-12",
+  wrappedFormDate: "2026-12-12",
+  extFormDate: "",
 });
 
 const events: string[] = [];
+const formSubmits: { layout: string; value: string | null }[] = [];
 (window as unknown as { datePickerEvents: string[] }).datePickerEvents = events;
+(window as unknown as { datePickerFormSubmits: { layout: string; value: string | null }[] }).datePickerFormSubmits =
+  formSubmits;
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "date-pickers";
@@ -124,6 +129,59 @@ createApp(() =>
         }),
       ]),
       h("button", { id: "after-dp", type: "button" }, "After"),
+    ]),
+    h("div", { id: "form-bench", style: "display: grid; gap: 16px; padding: 16px" }, [
+      h(
+        "form",
+        {
+          id: "dp-wrapped-form",
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            formSubmits.push({
+              layout: "wrapped",
+              value: new FormData(e.target as HTMLFormElement).get("wrapped_date") as string | null,
+            });
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Wrapped ship date",
+            name: "wrapped_date",
+            required: true,
+            modelValue: state.wrappedFormDate,
+            "onUpdate:modelValue": (v: string) => {
+              state.wrappedFormDate = v;
+            },
+          }),
+          h("button", { type: "submit" }, "Submit wrapped"),
+        ],
+      ),
+      h(
+        "form",
+        {
+          id: "dp-ext-form",
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            formSubmits.push({
+              layout: "external",
+              value: new FormData(e.target as HTMLFormElement).get("ext_date") as string | null,
+            });
+          },
+        },
+        [h("button", { type: "submit" }, "Submit external")],
+      ),
+      h("div", { id: "dp-ext-host" }, [
+        h(J3DatePicker, {
+          label: "External due date",
+          name: "ext_date",
+          form: "dp-ext-form",
+          required: true,
+          modelValue: state.extFormDate,
+          "onUpdate:modelValue": (v: string) => {
+            state.extFormDate = v;
+          },
+        }),
+      ]),
     ]),
   ]),
 )

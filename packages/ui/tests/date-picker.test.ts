@@ -680,31 +680,225 @@ it("handles padded civil years under 100 and refreshes Today across midnight (a2
       }),
     { attachTo: document.body },
   );
-  expect((earlyWrap.get("input.j3-text-field-input").element as HTMLInputElement).value).toBe("Feb 29 96");
+  expect((earlyWrap.get("input.j3-text-field-input").element as HTMLInputElement).value).toBe("Feb 29 0096");
+  // Padded 4-digit year short display round-trips cleanly through the month-name parser (a3.5).
+  const earlyInput = earlyWrap.get("input.j3-text-field-input");
+  await earlyInput.trigger("focus");
+  await earlyInput.setValue("Feb 29 0096");
+  await earlyInput.trigger("blur");
+  expect(early.value).toBe("0096-02-29");
   await earlyWrap.get("button.j3-date-picker-trigger").trigger("click");
   await nextTick();
   expect(earlyWrap.get('button.j3-date-picker-day[aria-label="0096-02-29"]').attributes("aria-pressed")).toBe("true");
   earlyWrap.unmount();
 
-  const live = ref("2026-12-10");
+  // Open calendar crossing midnight from disabled-Today into the first permitted day enables Today live (a3.6).
+  const rolling = ref("2026-12-15");
   const liveWrap = mount(
     () =>
       h(J3DatePicker, {
         label: "Rolling",
-        modelValue: live.value,
+        modelValue: rolling.value,
+        min: "2026-12-13",
         "onUpdate:modelValue": (v: string) => {
-          live.value = v;
+          rolling.value = v;
         },
       }),
     { attachTo: document.body },
   );
   await liveWrap.get("button.j3-date-picker-trigger").trigger("click");
   await nextTick();
-  // Advance past midnight while mounted and click Today -> selects 2026-12-13, not stale 2026-12-12.
-  vi.setSystemTime(new Date("2026-12-13T00:05:00"));
   const todayBtn = liveWrap.findAll(".j3-date-picker-footer button").find((b) => b.text() === "Today")!;
+  expect(todayBtn.attributes("disabled")).toBeDefined();
+  // Advance timer across midnight while calendar stays open -> Today enables live and picks 2026-12-13.
+  vi.advanceTimersByTime(2 * 60 * 1000);
+  await nextTick();
+  expect(todayBtn.attributes("disabled")).toBeUndefined();
   await todayBtn.trigger("click");
   await nextTick();
-  expect(live.value).toBe("2026-12-13");
+  expect(rolling.value).toBe("2026-12-13");
   liveWrap.unmount();
+});
+
+it("keeps typed empty editor as uncommitted draft until Enter/blur and commits immediately only on clear × (a3.1)", async () => {
+  const value = ref("2026-12-12");
+  const wrapper = mount(
+    () =>
+      h("form", [
+        h(J3DatePicker, {
+          label: "Release",
+          name: "release",
+          modelValue: value.value,
+          "onUpdate:modelValue": (v: string) => {
+            value.value = v;
+          },
+        }),
+      ]),
+    { attachTo: document.body },
+  );
+  const form = wrapper.get("form").element as HTMLFormElement;
+  const input = wrapper.get("input.j3-text-field-input");
+  await input.trigger("focus");
+  await input.setValue("");
+  await nextTick();
+  // Emptying via keyboard input must NOT overwrite modelValue or hidden ISO until Enter or blur.
+  expect(value.value).toBe("2026-12-12");
+  expect(new FormData(form).get("release")).toBe("2026-12-12");
+
+  // Pressing Enter commits "".
+  await input.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect(value.value).toBe("");
+  expect(new FormData(form).get("release")).toBe("");
+  wrapper.unmount();
+});
+
+it("normalizes typed month-name draft before ArrowDown opens the calendar across months (a3.2)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-12T12:00:00"));
+  const value = ref("2026-12-12");
+  const wrapper = mount(
+    () =>
+      h(J3DatePicker, {
+        label: "Release",
+        modelValue: value.value,
+        "onUpdate:modelValue": (v: string) => {
+          value.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+  const input = wrapper.get("input.j3-text-field-input");
+  await input.trigger("focus");
+  await input.setValue("Mar 10");
+  await input.trigger("keydown", { key: "ArrowDown" });
+  await nextTick();
+  expect(wrapper.get(".j3-date-picker-month").text()).toBe("March 2026");
+  expect(wrapper.get('button.j3-date-picker-day[tabindex="0"]').attributes("aria-label")).toBe("2026-03-10");
+  wrapper.unmount();
+});
+
+it("wires form association and native custom validity onto the visible editor for wrapped and external forms (a3.3)", async () => {
+  const wrappedVal = ref("2026-12-12");
+  const wrappedSubmits: string[] = [];
+  const wrapped = mount(
+    () =>
+      h(
+        "form",
+        {
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            wrappedSubmits.push(String(new FormData(e.target as HTMLFormElement).get("ship")));
+          },
+        },
+        [
+          h(J3DatePicker, {
+            label: "Ship",
+            name: "ship",
+            required: true,
+            modelValue: wrappedVal.value,
+            "onUpdate:modelValue": (v: string) => {
+              wrappedVal.value = v;
+            },
+          }),
+        ],
+      ),
+    { attachTo: document.body },
+  );
+  const wrappedForm = wrapped.get("form").element as HTMLFormElement;
+  const wrappedInput = wrapped.get("input.j3-text-field-input");
+  await wrappedInput.trigger("focus");
+  await wrappedInput.setValue("2026-02-30");
+  await nextTick();
+  expect((wrappedInput.element as HTMLInputElement).validity.valid).toBe(false);
+  expect((wrappedInput.element as HTMLInputElement).validationMessage).toBe("Enter a valid date within range.");
+  wrappedForm.requestSubmit();
+  expect(wrappedSubmits).toEqual([]);
+
+  // Fixing the draft clears custom validity and submits the committed ISO.
+  await wrappedInput.setValue("2026-12-20");
+  await wrappedInput.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect((wrappedInput.element as HTMLInputElement).validity.valid).toBe(true);
+  wrappedForm.requestSubmit();
+  expect(wrappedSubmits).toEqual(["2026-12-20"]);
+  wrapped.unmount();
+
+  // External form via form="ext-form": both hidden input and visible required editor associate with ext-form.
+  const extVal = ref("");
+  const extSubmits: string[] = [];
+  const ext = mount(
+    () =>
+      h("div", [
+        h("form", {
+          id: "ext-form",
+          onSubmit: (e: Event) => {
+            e.preventDefault();
+            extSubmits.push(String(new FormData(e.target as HTMLFormElement).get("due")));
+          },
+        }),
+        h(J3DatePicker, {
+          label: "Due",
+          name: "due",
+          form: "ext-form",
+          required: true,
+          modelValue: extVal.value,
+          "onUpdate:modelValue": (v: string) => {
+            extVal.value = v;
+          },
+        }),
+      ]),
+    { attachTo: document.body },
+  );
+  const extForm = ext.get("#ext-form").element as HTMLFormElement;
+  const extInput = ext.get("input.j3-text-field-input");
+  expect(extInput.attributes("form")).toBe("ext-form");
+  expect(ext.get('input[type="hidden"][name="due"]').attributes("form")).toBe("ext-form");
+  // Empty required editor blocks external form submission.
+  extForm.requestSubmit();
+  expect(extSubmits).toEqual([]);
+  // Invalid draft also blocks external form submission.
+  await extInput.trigger("focus");
+  await extInput.setValue("2026-02-30");
+  await nextTick();
+  expect((extInput.element as HTMLInputElement).validity.valid).toBe(false);
+  extForm.requestSubmit();
+  expect(extSubmits).toEqual([]);
+  // Valid date submits committed ISO through ext-form.
+  await extInput.setValue("2026-12-25");
+  await extInput.trigger("blur");
+  await nextTick();
+  extForm.requestSubmit();
+  expect(extSubmits).toEqual(["2026-12-25"]);
+  ext.unmount();
+});
+
+it("constrains month stepping and PageUp/PageDown to the 4-digit year domain 0001..9999 (a3.4)", async () => {
+  const maxWrap = mount(J3DatePicker, {
+    props: { label: "Far future", modelValue: "9999-12-31" },
+    attachTo: document.body,
+  });
+  await maxWrap.get("button.j3-date-picker-trigger").trigger("click");
+  await nextTick();
+  expect(maxWrap.get('button[aria-label="Next month"]').attributes("disabled")).toBeDefined();
+  const dec31 = maxWrap.get('button.j3-date-picker-day[aria-label="9999-12-31"]');
+  (dec31.element as HTMLButtonElement).focus();
+  await dec31.trigger("keydown", { key: "PageDown" });
+  await nextTick();
+  expect(maxWrap.get(".j3-date-picker-month").text()).toBe("December 9999");
+  maxWrap.unmount();
+
+  const minWrap = mount(J3DatePicker, {
+    props: { label: "Far past", modelValue: "0001-01-01" },
+    attachTo: document.body,
+  });
+  await minWrap.get("button.j3-date-picker-trigger").trigger("click");
+  await nextTick();
+  expect(minWrap.get('button[aria-label="Previous month"]').attributes("disabled")).toBeDefined();
+  const jan1 = minWrap.get('button.j3-date-picker-day[aria-label="0001-01-01"]');
+  (jan1.element as HTMLButtonElement).focus();
+  await jan1.trigger("keydown", { key: "PageUp" });
+  await nextTick();
+  expect(minWrap.get(".j3-date-picker-month").text()).toBe("January 1");
+  minWrap.unmount();
 });
