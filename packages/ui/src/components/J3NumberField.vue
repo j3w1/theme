@@ -18,6 +18,7 @@ const emit = defineEmits<J3NumberFieldEvents>();
 const slots = defineSlots<J3NumberFieldSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 const attrs = useControlAttrs();
+const box = useTemplateRef<HTMLDivElement>("box");
 const input = useTemplateRef<HTMLInputElement>("input");
 
 // v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
@@ -56,6 +57,11 @@ function syncNative(el: HTMLInputElement | null = input.value) {
   el.setCustomValidity(configurationError.value ?? (valid.value ? "" : rangeMessage.value));
 }
 watch(input, el => syncNative(el), { flush: "sync" });
+watch(box, (el, _, onCleanup) => {
+  if (!el) return;
+  el.addEventListener("input", typed, true);
+  onCleanup(() => el.removeEventListener("input", typed, true));
+}, { flush: "sync" });
 watch(value, next => {
   // A parent echo must leave the sign and decimal point intact while typing e.g. −0.3.
   if (next !== read.value) draft.value = numberText(next);
@@ -161,8 +167,8 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
   >
     <label v-if="!wiring.inField && label" class="j3-number-field-label" :for="wiring.id">{{ label }}</label>
     <div
+      ref="box"
       @wheel="wheel"
-      @input.capture="typed"
       :class="['j3-number-field-box', {
         'j3-number-field-box--invalid': wiring.invalid,
         'j3-number-field-box--disabled': wiring.disabled,

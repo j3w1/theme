@@ -3,7 +3,7 @@ import { renderToString } from "@vue/server-renderer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createApp, createSSRApp, defineComponent, h, mergeProps, nextTick, onMounted, ref } from "vue";
+import { createApp, createSSRApp, defineComponent, h, mergeProps, nextTick, onMounted, ref, watch } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Field, J3Fieldset, J3NumberField } from "../src/index";
 
@@ -708,5 +708,96 @@ it("routes async onInput rejections and thrown errors in merged onInput listener
   } finally {
     process.off("unhandledRejection", onUnhandled);
     container.remove();
+  }
+});
+
+it("delivers raw same-tick input events to plain and once forwarded listeners without stamping Vue _vts (a10.1)", () => {
+  for (const propName of ["onInput", "onInputOnce"] as const) {
+    const seen: Array<{ customError: boolean; value: string }> = [];
+    const formRef = ref<HTMLFormElement>();
+    const submitted: string[] = [];
+    vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
+    const Host = defineComponent(() => {
+      onMounted(() => {
+        const input = formRef.value!.querySelector("input")!;
+        input.value = "11";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      return () => h("form", {
+        ref: formRef,
+        onSubmit(event: Event) {
+          event.preventDefault();
+          submitted.push(String(new FormData(formRef.value!).get("workers")));
+        },
+      }, [
+        h(J3NumberField, {
+          name: "workers",
+          label: "Workers",
+          min: 0,
+          max: 10,
+          modelValue: 2,
+          [propName](event: Event) {
+            const target = event.target as HTMLInputElement;
+            seen.push({ customError: target.validity.customError, value: target.value });
+            formRef.value!.requestSubmit();
+          },
+        }),
+      ]);
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    expect(seen, propName).toEqual([{ customError: true, value: "11" }]);
+    expect(submitted, propName).toEqual([]);
+    const input = wrapper.get("input").element;
+    input.value = "5";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    if (propName === "onInputOnce") {
+      expect(seen, propName).toHaveLength(1);
+    } else {
+      expect(seen, propName).toEqual([
+        { customError: true, value: "11" },
+        { customError: false, value: "5" },
+      ]);
+      expect(submitted, propName).toEqual(["5"]);
+    }
+    wrapper.unmount();
+    vi.restoreAllMocks();
+  }
+});
+
+it("delivers raw same-tick input events when a host attaches onInput/onInputOnce and dispatches from a post-flush watcher (a10.1)", async () => {
+  for (const propName of ["onInput", "onInputOnce"] as const) {
+    const armed = ref(false);
+    const seen: Array<{ customError: boolean; value: string }> = [];
+    const formRef = ref<HTMLFormElement>();
+    vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_123);
+    const Host = defineComponent(() => {
+      watch(armed, active => {
+        if (!active) return;
+        const input = formRef.value!.querySelector("input")!;
+        input.value = "11";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }, { flush: "post" });
+      return () => h("form", { ref: formRef }, [
+        h(J3NumberField, {
+          name: "workers",
+          label: "Workers",
+          min: 0,
+          max: 10,
+          modelValue: 2,
+          ...(armed.value ? {
+            [propName](event: Event) {
+              const target = event.target as HTMLInputElement;
+              seen.push({ customError: target.validity.customError, value: target.value });
+            },
+          } : {}),
+        }),
+      ]);
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    armed.value = true;
+    await nextTick();
+    expect(seen, propName).toEqual([{ customError: true, value: "11" }]);
+    wrapper.unmount();
+    vi.restoreAllMocks();
   }
 });
