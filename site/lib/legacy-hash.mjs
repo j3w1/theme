@@ -83,15 +83,33 @@ export const DOC_HUB_TARGETS = Object.freeze({
   decisions: "/changelog/",
   portability: "/app-themes/",
   "form-patterns": "/forms/",
+  consume: "/use-with-agents/",
+  "figma-bridge": "/tokens/",
+});
+
+export const DOC_DEFAULT_HASHES = Object.freeze({
+  decisions: `#${anchorFor.siteSection("releases")}`,
+  "figma-bridge": `#${anchorFor.siteSection("token-groups")}`,
 });
 
 export const DOC_SECTION_TARGETS = Object.freeze({
   foundations: Object.freeze({
+    surfaces: { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
+    "text-ladder": { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
+    borders: { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
+    "interaction-states": { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` },
+    actions: { path: "/components/", hash: `#${anchorFor.siteCategory("Actions")}` },
+    "status-diagnostics-and-diffs-d-001": { path: "/colour/", hash: `#${anchorFor.siteSection("status-colours")}` },
+    "code-and-terminal": { path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` },
     type: { path: "/type/", hash: "" },
     typography: { path: "/type/", hash: "" },
     "type-scale": { path: "/type/", hash: `#${anchorFor.siteSection("type-scale")}` },
+    "typography-semantics-d-033": { path: "/type/", hash: `#${anchorFor.siteSection("type-scale")}` },
     spacing: { path: "/spacing-and-density/", hash: "" },
     density: { path: "/spacing-and-density/", hash: "" },
+    "spacing-and-density-d-009": { path: "/spacing-and-density/", hash: `#${anchorFor.siteSection("scale")}` },
+    "elevation-and-layering": { path: "/spacing-and-density/", hash: `#${anchorFor.siteSection("shapes")}` },
+    layout: { path: "/spacing-and-density/", hash: `#${anchorFor.siteSection("scale")}` },
     motion: { path: "/motion/", hash: "" },
     icons: { path: "/icons/", hash: "" },
     scrollbar: { path: "/scrollbar/", hash: "" },
@@ -103,6 +121,12 @@ export const DOC_SECTION_TARGETS = Object.freeze({
     focus: { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` },
     motion: { path: "/motion/", hash: `#${anchorFor.siteSection("reduced-motion")}` },
     keyboard: { path: "/checklist/", hash: `#${anchorFor.siteSection("keyboard")}` },
+  }),
+  consume: Object.freeze({
+    "the-short-prompt": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` },
+    "official-web-implementations": { path: "/install/", hash: `#${anchorFor.siteSection("install-the-package")}` },
+    "1-read-the-manifest": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("machine-readable-files")}` },
+    "theme-lock-json": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("machine-readable-files")}` },
   }),
 });
 
@@ -131,6 +155,7 @@ export const SPECIMEN_HUB_TARGETS = Object.freeze({
   status: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("status-colours")}` }),
   "terminal-slots": Object.freeze({ path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` }),
   stress: Object.freeze({ path: "/checklist/", hash: FIXTURE_TARGET_HASH }),
+  "non-examples": Object.freeze({ path: "/checklist/", hash: FIXTURE_TARGET_HASH }),
 });
 
 export const LEGACY_HASH_DATA = Object.freeze({
@@ -139,6 +164,7 @@ export const LEGACY_HASH_DATA = Object.freeze({
   componentSectionAliases: COMPONENT_SECTION_ALIASES,
   pageSectionAliases: PAGE_SECTION_ALIASES,
   docHubTargets: DOC_HUB_TARGETS,
+  docDefaultHashes: DOC_DEFAULT_HASHES,
   docSectionTargets: DOC_SECTION_TARGETS,
   familyHubTargets: FAMILY_HUB_TARGETS,
   specimenHubTargets: SPECIMEN_HUB_TARGETS,
@@ -288,10 +314,7 @@ export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) 
     const docMatch = /^d-([a-z0-9-]+?)(?:--([a-z0-9-]+))?$/.exec(id);
     if (docMatch) {
       const [, docId, rawSec] = docMatch;
-      if (docId === "decisions") {
-        targetPath = DOC_HUB_TARGETS.decisions;
-        targetHash = DECISIONS_TARGET_HASH;
-      } else if (Object.hasOwn(DOC_HUB_TARGETS, docId)) {
+      if (Object.hasOwn(DOC_HUB_TARGETS, docId)) {
         const subMap = Object.hasOwn(DOC_SECTION_TARGETS, docId)
           ? /** @type {Record<string, Record<string, { path: string, hash: string }>>} */ (DOC_SECTION_TARGETS)[docId]
           : null;
@@ -300,7 +323,9 @@ export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) 
           targetHash = subMap[rawSec].hash;
         } else {
           targetPath = /** @type {Record<string, string>} */ (DOC_HUB_TARGETS)[docId];
-          targetHash = "";
+          targetHash = Object.hasOwn(DOC_DEFAULT_HASHES, docId)
+            ? /** @type {Record<string, string>} */ (DOC_DEFAULT_HASHES)[docId]
+            : "";
         }
       }
     }
@@ -338,9 +363,9 @@ export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) 
     }
   }
 
-  // 6. 4.x fixture anchors: #fx-<fixture>
+  // 6. 4.x fixture and non-example anchors: #fx-<fixture> and #x-<non-example>
   if (!targetPath) {
-    if (/^fx-[a-z0-9-]+$/.test(id)) {
+    if (/^(?:fx|x)-[a-z0-9-]+$/.test(id)) {
       targetPath = "/checklist/";
       targetHash = FIXTURE_TARGET_HASH;
     }

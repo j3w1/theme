@@ -713,7 +713,49 @@ test("withVitePressBuildLock serializes concurrent callers, recovers stale locks
   assert.equal(recoveredDead, true, "stale lock from dead PID must be recovered");
   await assert.rejects(fs.access(deadLockDir));
 
-  // 4. Stale lock past staleMs age is recovered automatically
+  // 4. Aged lock held by a LIVE PID past staleMs must NOT be evicted (a4.1)
+  const liveAgedLockDir = path.join(scratch, "live-aged.lock");
+  await fs.mkdir(liveAgedLockDir, { recursive: true });
+  await fs.writeFile(
+    path.join(liveAgedLockDir, "owner-live-token.json"),
+    JSON.stringify({ pid: process.pid, createdAt: Date.now() - 600_000, token: "live-token" }),
+    "utf8",
+  );
+  await assert.rejects(
+    withVitePressBuildLock(
+      async () => {},
+      { lockDir: liveAgedLockDir, pollMs: 15, timeoutMs: 120, staleMs: 30 },
+    ),
+    /Timed out/,
+    "live PID lock past staleMs must never be evicted",
+  );
+  await fs.access(path.join(liveAgedLockDir, "owner-live-token.json"));
+
+  // 4b. Competing stale recoverers on a dead-PID lock keep strict mutual exclusion (a4.1)
+  const raceDeadLockDir = path.join(scratch, "race-dead.lock");
+  await fs.mkdir(raceDeadLockDir, { recursive: true });
+  await fs.writeFile(
+    path.join(raceDeadLockDir, "owner-dead-race.json"),
+    JSON.stringify({ pid: deadChild.pid, createdAt: Date.now() - 600_000, token: "dead-race" }),
+    "utf8",
+  );
+  let raceActive = 0;
+  let raceMaxActive = 0;
+  const runRecoverer = () =>
+    withVitePressBuildLock(
+      async () => {
+        raceActive += 1;
+        raceMaxActive = Math.max(raceMaxActive, raceActive);
+        await new Promise((r) => setTimeout(r, 45));
+        raceActive -= 1;
+      },
+      { lockDir: raceDeadLockDir, pollMs: 10, timeoutMs: 5000, staleMs: 30 },
+    );
+  await Promise.all([runRecoverer(), runRecoverer(), runRecoverer(), runRecoverer()]);
+  assert.equal(raceMaxActive, 1, "competing stale recoverers must never overlap inside the lock");
+  await assert.rejects(fs.access(raceDeadLockDir));
+
+  // 4c. Empty orphaned lock dir past staleMs grace period is recovered automatically
   const agedLockDir = path.join(scratch, "aged.lock");
   await fs.mkdir(agedLockDir, { recursive: true });
   await new Promise((r) => setTimeout(r, 60));
@@ -724,7 +766,7 @@ test("withVitePressBuildLock serializes concurrent callers, recovers stale locks
     },
     { lockDir: agedLockDir, pollMs: 15, timeoutMs: 5000, staleMs: 30 },
   );
-  assert.equal(recoveredAged, true, "aged stale lock must be recovered");
+  assert.equal(recoveredAged, true, "aged empty lock dir must be recovered");
   await assert.rejects(fs.access(agedLockDir));
 
   // 5. Two parallel real VitePress builds serialized by withVitePressBuildLock both succeed cleanly
@@ -865,7 +907,13 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     ["#t-color-text-default", "?q=1", "/theme/tokens/?q=1#token-groups"],
     ["#tp-extended-color-text-default", "?q=1", "/theme/tokens/?q=1#token-groups"],
     ["#s-stress", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
+    ["#s-non-examples", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
+    ["#x-glass", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
     ["#fx-overflow", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
+    ["#d-consume--the-short-prompt", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
+    ["#d-figma-bridge", "?q=1", "/theme/tokens/?q=1#token-groups"],
+    ["#d-figma-bridge--supported-mapping", "?q=1", "/theme/tokens/?q=1#token-groups"],
+    ["#d-foundations--spacing-and-density-d-009", "?q=1", "/theme/spacing-and-density/?q=1#scale"],
     ["#button-states", "?q=1", "/theme/components/j3button/?q=1#states"],
     ["#i3-window-frame-states", "?q=1", "/theme/components/?q=1#overview"],
   ]) {
@@ -877,6 +925,47 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     runRedirectScript(refScript, { pathname: "/theme/reference/", search: "?q=1", hash: "#custom-anchor" }),
     "/theme/introduction/?q=1#custom-anchor",
   );
+
+  // Verify /reference/fixtures/ redirect script translates #s-non-examples and #x-* to /theme/checklist/#visual-and-motion (a4.3)
+  const fixturesDoc = parse(await fs.readFile(path.join(outDir, "reference/fixtures/index.html"), "utf8"));
+  const fixturesScript = extractInlineScripts(fixturesDoc)[0];
+  for (const [hash, expected] of [
+    ["#s-non-examples", "/theme/checklist/?from=fixtures#visual-and-motion"],
+    ["#x-glass", "/theme/checklist/?from=fixtures#visual-and-motion"],
+    ["#x-pills", "/theme/checklist/?from=fixtures#visual-and-motion"],
+    ["#fx-fx-long", "/theme/checklist/?from=fixtures#visual-and-motion"],
+  ]) {
+    const out = runRedirectScript(fixturesScript, {
+      pathname: "/theme/reference/fixtures/",
+      search: "?from=fixtures",
+      hash,
+    });
+    assert.equal(out, expected);
+    assertFragmentExists(out, `reference/fixtures/index.html ${hash}`);
+  }
+
+  // Crawl EVERY historical published anchor from tests/fixtures/reference-anchors.txt + retired figma-bridge anchors (a4.2, a4.3)
+  const historicalAnchors = [
+    ...(await readText("tests/fixtures/reference-anchors.txt"))
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean),
+    "d-figma-bridge",
+    "d-figma-bridge--supported-mapping",
+    "d-figma-bridge--generate-a-pinned-payload",
+    "d-figma-bridge--reviewed-import-route",
+    "d-figma-bridge--rollback-and-conflicts",
+    "d-figma-bridge--actual-verification-status",
+  ];
+  assert.ok(historicalAnchors.length >= 1114, `expected full historical anchor inventory, got ${historicalAnchors.length}`);
+  for (const anchorId of historicalAnchors) {
+    const hash = `#${anchorId}`;
+    const resolved = resolveLegacyHash("/theme/reference/", hash, "", routeIndex);
+    assert.ok(resolved, `historical anchor ${hash} must translate via resolveLegacyHash`);
+    const scriptOut = runRedirectScript(refScript, { pathname: "/theme/reference/", search: "", hash });
+    assert.equal(scriptOut, resolved.url, `redirect script must match resolveLegacyHash for ${hash}`);
+    assertFragmentExists(scriptOut, `historical reference anchor ${hash}`);
+  }
 
   const btnDoc = parse(await fs.readFile(path.join(outDir, "components/button/index.html"), "utf8"));
   const btnScript = extractInlineScripts(btnDoc)[0];
