@@ -29,7 +29,7 @@ Tab and Shift+Tab visit independent buttons in source order, skipping disabled m
 
 ## Accessibility
 
-Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.
+Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.
 
 ## Focus ring
 
@@ -52,11 +52,13 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-hover`
 - `--color-v5-select`
 - `--color-v5-selected`
 - `--color-v5-structure`
 - `--color-v5-text`
 - `--density-control-height`
+- `--font-weight-bold`
 - `--font-weight-regular`
 - `--mono`
 - `--v5-motion-motion-regular`

@@ -63,6 +63,11 @@ test("every inventory entry rejects missing required tokens", async () => {
 const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
 const title = `${pkg.name} ${pkg.version}`;
 
+test("the toggle contract asks the caller to announce the busy action outside the button", async () => {
+  const { component } = await readJson("exports/ui/contracts/j3togglebutton.json");
+  assert.match(component.accessibility, /announce.*action.*polite.*status.*outside.*button/i);
+});
+
 test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
   const { components } = await readJson("exports/ui/components.json");
   assert.deepEqual(components.map((item) => item.name), names);

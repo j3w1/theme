@@ -76,14 +76,17 @@
 
   @media (prefers-reduced-motion: reduce) {
     :where(.j3-provider),
-    :where(.j3-provider) * {
+    :where(.j3-provider) *,
+    :where(.j3-toggle-button, .j3-button-group > .j3-button),
+    :where(.j3-button-group > .j3-button)::before {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
     }
   }
 
   :where(.j3-provider[data-j3-motion="reduce"]),
-  :where(.j3-provider[data-j3-motion="reduce"]) * {
+  :where(.j3-provider[data-j3-motion="reduce"]) *,
+  :where([data-j3-motion="reduce"] .j3-button-group > .j3-button)::before {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
@@ -1039,7 +1042,7 @@
   .j3-toggle-button.j3-button--primary[aria-pressed="true"]:not(:disabled) {
     color: var(--color-v5-heading);
   }
-  .j3-toggle-button.j3-button--primary[aria-pressed="true"]:not(:disabled, :active, :hover) {
+  .j3-toggle-button.j3-button--primary[aria-pressed="true"]:not(:disabled, :active, :hover, .j3-button-group > *) {
     background-color: var(--color-v5-hover);
   }
 
@@ -1053,6 +1056,19 @@
   .j3-button.j3-toggle-button[aria-pressed="true"]:active:not(:disabled, .j3-button--primary, [data-j3-press-cancelled]) {
     --_j3-on: var(--_j3-on-press);
   }
+
+  @media (forced-colors: active) {
+    /* Keep selection visible even without a label. System colours supersede all level and pointer colours. */
+    .j3-toggle-button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      border-color: Highlight !important;
+      color: HighlightText !important;
+    }
+    .j3-toggle-button[aria-pressed="true"] > :is(.j3-icon, .j3-button-arc) { color: inherit !important; }
+    /* The standalone Highlight ring sits outside the fill. The inset ring sits on Highlight itself. */
+    .j3-button-group > .j3-toggle-button[aria-pressed="true"]:focus-visible { outline-color: HighlightText; }
+  }
 }
 
 /* J3ButtonGroup (joined buttons). The frame belongs to the row. A18 B1 is handled by J3Button. */
@@ -1062,6 +1078,7 @@
     align-items: stretch;
     width: fit-content;
     max-width: 100%;
+    overflow-x: auto;
     box-sizing: border-box;
     vertical-align: middle;
     gap: 0;
@@ -1071,7 +1088,7 @@
     font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--mono);
   }
 
-  .j3-button-group > .j3-button { border: 0; min-width: 0; }
+  .j3-button-group > .j3-button { border: 0; min-width: 0; max-width: none; white-space: nowrap; }
   .j3-button-group > .j3-button.j3-toggle-button[aria-pressed="false"] { border-color: currentColor; }
   .j3-button-group > .j3-button:not(.j3-button--icon-only) {
     height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
@@ -1080,6 +1097,16 @@
   /* A15, D-061: group labels use v1.38's 16 px line at the default root.
      A18 B2: fade the content only, keeping the join intact even under the pointer. */
   .j3-button-group > .j3-button > .j3-button-label { line-height: calc(1.230769rem * 0.8125); }
+  /* v1.38's bold-width reserve. Only the visible label contributes height or an accessible name. */
+  .j3-button-group .j3-toggle-label { display: block; text-align: center; }
+  .j3-button-group .j3-toggle-label::after {
+    content: attr(data-text);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: var(--font-weight-bold);
+  }
   .j3-button-group > .j3-button:disabled { opacity: 1; }
   .j3-button-group > .j3-button:disabled > * { opacity: var(--v5-state-disabled-opacity); }
 
@@ -1099,8 +1126,8 @@
     transition: opacity var(--v5-motion-motion-regular) ease-out;
   }
 
-  .j3-button-group > :is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not(:disabled, [data-j3-press-cancelled]))::before,
-  .j3-button-group > :is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not(:disabled, [data-j3-press-cancelled])) + .j3-button::before {
+  .j3-button-group > :not(:disabled):is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not([data-j3-press-cancelled]))::before,
+  .j3-button-group > :not(:disabled):is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not([data-j3-press-cancelled])) + .j3-button::before {
     opacity: 0;
   }
 

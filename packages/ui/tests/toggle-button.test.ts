@@ -6,6 +6,7 @@ import { createSSRApp, h, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { expect, it, vi } from "vitest";
 import { J3Button, J3ButtonGroup, J3Provider, J3ToggleButton } from "../src/index";
+import ToggleExample from "../examples/J3ToggleButton.vue";
 
 it("reports the next pressed value before click and lets the parent control it", async () => {
   const events: unknown[] = [];
@@ -42,7 +43,22 @@ it("binds v-model and prefers the slot, retaining J3Button levels and icon sizin
   expect(button.attributes("aria-pressed")).toBe("true");
   const only = mount(J3ToggleButton, { props: { icon: "save", "aria-label": "Save" } });
   expect(only.get("button").classes()).toContain("j3-button--icon-only");
+  expect(only.get("button").attributes("aria-label")).toBe("Save");
   expect(only.get(".j3-icon").attributes("style")).toContain("18px");
+});
+
+it("updates a pre-existing polite status outside the loading toggle in the published example", async () => {
+  const example = mount(ToggleExample);
+  const status = example.get('[role="status"]');
+  expect(status.attributes("aria-live")).toBe("polite");
+  expect(status.text()).toBe("");
+  await example.setProps({ saving: true });
+  expect(example.get("button").attributes("aria-busy")).toBe("true");
+  expect(example.get('[role="status"]').element).toBe(status.element);
+  expect(status.element.closest('[aria-busy="true"]')).toBeNull();
+  expect(status.text()).toBe("Saving selection");
+  await example.setProps({ saving: false });
+  expect(status.text()).toBe("");
 });
 
 it.each(["disabled", "loading"])("suppresses both events when %s", async state => {

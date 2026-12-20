@@ -73,8 +73,15 @@ test("Space and Enter toggle, Tab visits each independent group action except di
   await key("Tab");
   const check = button("Check");
   await ring(check, "1px");
-  await key("Space");
+  const count = page.locator("output");
+  for (const press of ["initial", "repeat"]) {
+    await page.keyboard.down("Space");
+    await expect(check, press).toHaveAttribute("aria-pressed", "false");
+    await expect(count, press).toHaveAttribute("data-activations", "0");
+  }
+  await page.keyboard.up("Space");
   await expect(check).toHaveAttribute("aria-pressed", "true");
+  await expect(count).toHaveAttribute("data-activations", "1");
   await key("Enter");
   await expect(check).toHaveAttribute("aria-pressed", "false");
   await expect(check).not.toHaveAttribute("aria-checked", /.+/);
@@ -147,4 +154,157 @@ test("a single group frame surrounds borderless members and full-strength joins"
   await expect(back).toHaveCSS("outline-style", "none");
   await busy.hover();
   await expect.poll(() => seam(busy)).toEqual([...join.slice(0, 3), "0"]);
+});
+
+test("forced colours distinguish pressed icons and keep both keyboard rings visible", verification({
+  component: "j3togglebutton", category: "appearance", variants: ["icon-only", "grouped", "forced-colors"],
+  states: ["off", "on", "focus-visible"],
+  note: "Chromium emulation, computed names, system colours and outline geometry. No manual Windows pass.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const button = await fixture(page);
+  const [highlight, text] = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.cssText = "forced-color-adjust:none; background:Highlight; color:HighlightText";
+    const style = getComputedStyle(probe);
+    const pair = [style.backgroundColor, style.color];
+    probe.remove();
+    return pair;
+  });
+  await button("Save").focus();
+  for (const [name, offset, outline] of [["Keep", "1px", highlight], ["Keep file", "-3px", text]]) {
+    await page.keyboard.press("Tab");
+    const toggle = page.locator("button:focus");
+    await expect(toggle).toHaveAccessibleName(name);
+    const off = await toggle.evaluate(el => getComputedStyle(el).backgroundColor);
+    await page.keyboard.press("Space");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAccessibleName(name);
+    await expect(toggle).toHaveCSS("outline-style", "solid");
+    await expect(toggle).toHaveCSS("outline-width", "1px");
+    await expect(toggle).toHaveCSS("outline-offset", offset);
+    await expect(toggle).toHaveCSS("outline-color", outline);
+    await expect(toggle).toHaveCSS("background-color", highlight);
+    await expect(toggle.locator("svg")).toHaveCSS("stroke", text);
+    expect(off).not.toBe(highlight);
+  }
+});
+
+test("system and provider reduced motion cover toggle faces and generated dividers", verification({
+  component: "j3buttongroup", category: "motion", variants: ["no-provider", "provider"],
+  states: ["reduced-motion"],
+  note: "Chromium computed transition durations on the real button and its leading pseudo-element.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const durations = (target, pseudo = null) => target.evaluate((el, pseudo) =>
+    getComputedStyle(el, pseudo).transitionDuration.split(",").map(value => parseFloat(value)), pseudo);
+  const quiet = button("Quiet toggle");
+  const bare = button("Unwrapped");
+  const divider = button("Reassign current request");
+  expect(await durations(bare)).toEqual([0.1, 0.1, 0.1]);
+  expect(await durations(divider, "::before")).toEqual([0.14]);
+  const reduced = async (target, pseudo) => expect.soft(Math.max(...await durations(target, pseudo))).toBeLessThanOrEqual(0.00001);
+  await reduced(quiet);
+  await reduced(quiet, "::before");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await reduced(bare);
+  await reduced(divider, "::before");
+  await reduced(button("Next"), "::before");
+});
+
+test("a long row scrolls locally at 320 px and Tab reveals each whole action", verification({
+  component: "j3buttongroup", category: "keyboard", variants: ["long", "no-provider"],
+  states: ["focus-visible"],
+  note: "Chromium at 320 CSS px, native horizontal scrolling and Tab in both directions. No physical touch trial.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const button = await fixture(page);
+  const group = page.getByRole("group", { name: "Orders" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect(group).toHaveCSS("overflow-x", "auto");
+  expect(await group.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  await button("Unwrapped").focus();
+  for (const [key, index] of [["Tab", 0], ["Tab", 1], ["Tab", 2], ["Shift+Tab", 1], ["Shift+Tab", 0]]) {
+    await page.keyboard.press(key);
+    const member = group.getByRole("button").nth(index);
+    await ring(member, "-3px");
+    expect(await member.evaluate(el => {
+      const row = el.parentElement.getBoundingClientRect(), box = el.getBoundingClientRect();
+      return box.left >= row.left && box.right <= row.right;
+    })).toBe(true);
+  }
+});
+
+test.describe("narrow touch viewport", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });
+  test("swiping a long group scrolls the actions within the frame", verification({
+    component: "j3buttongroup", category: "rendering", variants: ["long", "touch"],
+    states: ["default"],
+    note: "Chromium emulated touch swipe across the row at 320 CSS px. No physical device check.",
+  }), async ({ page }) => {
+    await fixture(page);
+    const row = page.getByRole("group", { name: "Orders" });
+    const box = await row.boundingBox();
+    const y = box.y + box.height / 2;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 260, y }] });
+    for (let x = 240; x >= 60; x -= 20) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+    await expect.poll(() => row.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
+  });
+});
+
+test("grouped labels reserve bold width without repeating their accessible names", verification({
+  component: "j3togglebutton", category: "rendering", variants: ["label", "slot"],
+  states: ["off", "on"],
+  note: "Chromium with a proportional fallback, comparing both toggle boxes and the following action.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const pins = page.getByRole("group", { name: "Pins" });
+  const boxes = () => pins.getByRole("button").evaluateAll(buttons => buttons.map(el => {
+    const { x, width } = el.getBoundingClientRect();
+    return { x, width };
+  }));
+  const before = await boxes();
+  await button("Pin draft").click();
+  for (const name of ["Pin draft", "Pin message"]) {
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+    await expect(button(name)).toHaveCSS("font-weight", "700");
+  }
+  expect(await boxes()).toEqual(before);
+});
+
+test("a pressed primary keeps its group fill at rest", verification({
+  component: "j3togglebutton", category: "appearance", variants: ["primary", "grouped"],
+  states: ["on"],
+  note: "Chromium at rest outside the docs containers, with and without a joined row.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const token = name => page.evaluate(name => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.color = "var(--color-v5-" + name + ")";
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, name);
+  await expect(button("Share")).toHaveCSS("background-color", await token("hover"));
+  await expect(button("Publish")).toHaveCSS("border-width", "0px");
+  await expect(button("Publish")).toHaveCSS("background-color", await token("primary"));
+});
+
+test("unfilled disabled members retain both adjoining dividers", verification({
+  component: "j3buttongroup", category: "appearance", variants: ["primary", "toggle"],
+  states: ["disabled", "on", "hover"],
+  note: "Chromium computed divider opacity around adjacent disabled members at rest and under the pointer.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  const seams = () => page.getByRole("group", { name: "Read only" }).getByRole("button")
+    .evaluateAll(buttons => buttons.slice(1).map(el => getComputedStyle(el, "::before").opacity));
+  await expect.poll(seams).toEqual(["1", "1", "1"]);
+  await button("Fixed").hover();
+  await expect.poll(seams).toEqual(["1", "1", "1"]);
 });

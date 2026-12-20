@@ -4,10 +4,15 @@ import UI, { J3Button, J3ButtonGroup, J3Provider, J3ToggleButton } from "../../s
 document.getElementById("app")!.hidden = true;
 const target = document.body.appendChild(document.createElement("main"));
 const checked = ref(false);
+const activations = ref(0);
+const pinned = ref(false);
+const saved = ref(false);
+const kept = ref(false);
 const action = ref("");
 const click = (name: string) => () => { action.value = name; };
 createApp(() => h(J3Provider, { style: "display:grid; justify-items:start; gap:16px; padding:16px" }, () => [
-  h(J3ToggleButton, { label: "Check", modelValue: checked.value, "onUpdate:modelValue": (v: boolean) => { checked.value = v; } }),
+  h(J3ToggleButton, { label: "Check", modelValue: checked.value, "onUpdate:modelValue": (v: boolean) => { checked.value = v; },
+    onClick: () => { activations.value++; } }),
   h(J3ToggleButton, { label: "Locked", disabled: true, variant: "danger" }),
   h(J3ButtonGroup, { label: "History" }, () => [
     h(J3Button, { onClick: click("Back") }, () => "Back"),
@@ -20,5 +25,39 @@ createApp(() => h(J3Provider, { style: "display:grid; justify-items:start; gap:1
     h(J3Button, null, () => "Redo"),
     h(J3Button, { variant: "primary" }, () => "Save"),
   ]),
-  h("output", action.value),
+  h("output", { "data-activations": activations.value }, action.value),
+  h(J3ToggleButton, { icon: "save", "aria-label": "Keep", modelValue: kept.value,
+    "onUpdate:modelValue": (v: boolean) => { kept.value = v; } }),
+  h(J3ButtonGroup, { label: "Files" }, () => [
+    h(J3ToggleButton, { icon: "save", "aria-label": "Keep file", modelValue: saved.value,
+      "onUpdate:modelValue": (v: boolean) => { saved.value = v; } }),
+    h(J3ToggleButton, { label: "Publish", variant: "primary", modelValue: true }),
+  ]),
+  h(J3ToggleButton, { label: "Share", variant: "primary", modelValue: true }),
+  h(J3ButtonGroup, { label: "Read only" }, () => [
+    h(J3Button, null, () => "Start"),
+    h(J3ToggleButton, { label: "Fixed", disabled: true, modelValue: true }),
+    h(J3Button, { variant: "primary", disabled: true }, () => "Send"),
+    h(J3Button, null, () => "End"),
+  ]),
+  h(J3Provider, { motion: "reduce" }, () => h(J3ButtonGroup, { label: "Quiet" }, () => [
+    h(J3Button, null, () => "First"),
+    h(J3ToggleButton, { label: "Quiet toggle" }),
+  ])),
 ])).use(UI).mount(target);
+
+// Also exercise the default group and toggle without a provider or layout wrapper.
+const bare = document.body.appendChild(document.createElement("section"));
+createApp(() => [
+  h(J3ToggleButton, { label: "Unwrapped" }),
+  h(J3ButtonGroup, { label: "Orders" }, () => [
+    h(J3Button, null, () => "Approve pending orders"),
+    h(J3ToggleButton, { label: "Reassign current request" }),
+    h(J3Button, null, () => "Add to drafts for later"),
+  ]),
+  h(J3ButtonGroup, { label: "Pins", style: "--mono: sans-serif" }, () => [
+    h(J3ToggleButton, { label: "Pin draft", modelValue: pinned.value, "onUpdate:modelValue": (v: boolean) => { pinned.value = v; } }),
+    h(J3ToggleButton, { modelValue: pinned.value }, () => h("span", "Pin message")),
+    h(J3Button, null, () => "Move"),
+  ]),
+]).use(UI).mount(bare);

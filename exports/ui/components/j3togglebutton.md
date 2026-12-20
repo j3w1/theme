@@ -11,11 +11,15 @@ Theme 4.0.0 · Actions > Buttons
 import { ref } from "vue";
 import { J3ToggleButton } from "@j3w1/ui";
 
+// The parent sets saving while it persists the selection.
+defineProps<{ saving?: boolean }>();
+const emit = defineEmits<{ save: [value: boolean] }>();
 const checked = ref(false);
 </script>
 
 <template>
-  <J3ToggleButton v-model="checked" label="Check" />
+  <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
+  <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
 </template>
 ```
 
@@ -25,7 +29,7 @@ Tab focuses the toggle. Enter toggles on press and Space on release. Disabled to
 
 ## Accessibility
 
-Bind v-model to a boolean. The native button exposes aria-pressed and emits update:modelValue before click. Keep the name stable. The default slot replaces label. Give an icon-only toggle an aria-label. J3Button supplies the icon, size, loading arc and levels. The default secondary toggle is 24 px tall with 8 px sides and an 11.5 px label. Off uses a rose label on black with a line frame and the selected fill on hover and mouse press. On uses a bold heading label and a select fill and frame that darken on press. Disabled content stays at 38% under the pointer. Loading sets aria-busy and aria-disabled. Selection follows the provider and defaults to off.
+Bind v-model to a boolean. The native button exposes aria-pressed and emits update:modelValue before click. Keep the name stable. The default slot replaces label. Give an icon-only toggle an aria-label. J3Button supplies the icon, size, loading arc and levels. The default secondary toggle is 24 px tall with 8 px sides and an 11.5 px label. Off uses a rose label on black with a line frame and the selected fill on hover and mouse press. On uses a bold heading label and a select fill and frame that darken on press. Disabled content stays at 38% under the pointer. Loading sets aria-busy and aria-disabled. Announce the busy action in a polite status region mounted outside the button before loading starts. Under forced colours the pressed face uses Highlight and HighlightText. Selection follows the provider and defaults to off.
 
 ## Focus ring
 
