@@ -96,11 +96,18 @@ test("J3CodeEditor matches v1.38 computed styles for Editable, Read-only, active
   expect(await styleOf(wrappedPaint, ["line-height"])).toEqual({ "line-height": "20px" });
   expect(await styleOf(wrappedInput, ["line-height"])).toEqual({ "line-height": "20px" });
   const wrappedHeights = await wrapped.evaluate((el) => {
-    const paintRow = el.querySelector(".j3-code-editor-row").getBoundingClientRect().height;
-    const ta = el.querySelector("textarea.j3-code-editor-input");
-    return { paintRow: Math.round(paintRow), taLineHeight: getComputedStyle(ta).lineHeight };
+    const prevWidth = el.style.width;
+    el.style.width = "240px";
+    try {
+      const paintRow = el.querySelector(".j3-code-editor-row").getBoundingClientRect().height;
+      const ta = el.querySelector("textarea.j3-code-editor-input");
+      return { paintRow: Math.round(paintRow), taLineHeight: getComputedStyle(ta).lineHeight };
+    } finally {
+      el.style.width = prevWidth;
+    }
   });
   expect(wrappedHeights.paintRow).toBeGreaterThanOrEqual(40);
+  expect(wrappedHeights.paintRow % 20).toBe(0);
   expect(wrappedHeights.taLineHeight).toBe("20px");
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 
