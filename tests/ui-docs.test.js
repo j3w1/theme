@@ -59,7 +59,7 @@ const requiredTokens = {
   J3ErrorState: ["--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-muted", "--color-v5-danger", "--color-v5-active", "--color-v5-accent", "--v5-size-hair", "--v5-size-space-12", "--v5-type-font-panel", "--v5-type-mono", "--v5-motion-motion-fast"], // C3 row 35
   J3WaitState: ["--color-v5-canvas", "--color-v5-line", "--color-v5-selected", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-ui", "--v5-type-font-panel", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 36
   // C5 components (C5 coordinator).
-  J3BarcodeLabel: ["--color-v5-print-surface", "--color-v5-line", "--color-v5-rose", "--color-v5-danger", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-type-font-caption", "--v5-type-font-panel", "--v5-type-leading-reading", "--v5-type-mono"], // C5 row 11
+  J3BarcodeLabel: ["--color-v5-print-surface", "--color-v5-line", "--color-v5-rose", "--color-v5-danger", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-caption", "--v5-type-font-panel", "--v5-type-leading-reading", "--v5-type-mono"], // C5 row 11
 };
 
 function assertTokens(name, tokens) {

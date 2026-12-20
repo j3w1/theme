@@ -13,6 +13,7 @@ import {
   checkDpi,
   code128,
   drawLabel,
+  labelSVG,
   loadLogo,
   normalizeLabel,
   placeholderLogo,
@@ -77,6 +78,82 @@ describe("CODE128 auto encoder", () => {
     const withControl = code128("\x01AB");
     expect(withControl.startsWith("11010000100")).toBe(true);
     expect(withControl.endsWith("1100011101011")).toBe(true);
+  });
+
+  it("produces valid CODE128 checksums and exact round-trip decoding across Code C/A/B and SHIFT transitions", () => {
+    const BARS_128 = [
+      "11011001100", "11001101100", "11001100110", "10010011000", "10010001100", "10001001100", "10011001000", "10011000100",
+      "10001100100", "11001001000", "11001000100", "11000100100", "10110011100", "10011011100", "10011001110", "10111001100",
+      "10011101100", "10011100110", "11001110010", "11001011100", "11001001110", "11011100100", "11001110100", "11101101110",
+      "11101001100", "11100101100", "11100100110", "11101100100", "11100110100", "11100110010", "11011011000", "11011000110",
+      "11000110110", "10100011000", "10001011000", "10001000110", "10110001000", "10001101000", "10001100010", "11010001000",
+      "11000101000", "11000100010", "10110111000", "10110001110", "10001101110", "10111011000", "10111000110", "10001110110",
+      "11101110110", "11010001110", "11000101110", "11011101000", "11011100010", "11011101110", "11101011000", "11101000110",
+      "11100010110", "11101101000", "11101100010", "11100011010", "11101111010", "11001000010", "11110001010", "10100110000",
+      "10100001100", "10010110000", "10010000110", "10000101100", "10000100110", "10110010000", "10110000100", "10011010000",
+      "10011000010", "10000110100", "10000110010", "11000010010", "11001010000", "11110111010", "11000010100", "10001111010",
+      "10100111100", "10010111100", "10010011110", "10111100100", "10011110100", "10011110010", "11110100100", "11110010100",
+      "11110010010", "11011011110", "11011110110", "11110110110", "10101111000", "10100011110", "10001011110", "10111101000",
+      "10111100010", "11110101000", "11110100010", "10111011110", "10111101110", "11101011110", "11110101110", "11010000100",
+      "11010010000", "11010011100",
+    ];
+    const lookup = new Map(BARS_128.map((pat, sym) => [pat, sym]));
+    const decode = (bits: string): string => {
+      expect(bits.endsWith("1100011101011")).toBe(true);
+      const body = bits.slice(0, -13);
+      expect(body.length % 11).toBe(0);
+      const syms: number[] = [];
+      for (let i = 0; i < body.length; i += 11) {
+        const sym = lookup.get(body.slice(i, i + 11));
+        expect(sym, `valid symbol at ${i}`).toBeDefined();
+        syms.push(sym!);
+      }
+      const start = syms[0]!;
+      const expectedCheck = syms[syms.length - 1]!;
+      let sum = start;
+      for (let pos = 1; pos < syms.length - 1; pos++) sum += syms[pos]! * pos;
+      expect(sum % 103).toBe(expectedCheck);
+      let set = start === 103 ? 0 : start === 104 ? 1 : 2;
+      let shift = false;
+      let text = "";
+      for (let pos = 1; pos < syms.length - 1; pos++) {
+        const s = syms[pos]!;
+        const active = shift ? (set === 0 ? 1 : 0) : set;
+        if (!shift && s === 98) {
+          expect(set === 0 || set === 1, "SHIFT only valid in Code A or B").toBe(true);
+          shift = true;
+          continue;
+        }
+        shift = false;
+        if (s === 99 && active !== 2) { set = 2; continue; }
+        if (s === 100 && active !== 1) { set = 1; continue; }
+        if (s === 101 && active !== 0) { set = 0; continue; }
+        if (active === 2) {
+          text += String(s).padStart(2, "0");
+        } else if (active === 0) {
+          text += String.fromCharCode(s < 64 ? s + 32 : s - 64);
+        } else {
+          text += String.fromCharCode(s + 32);
+        }
+      }
+      return text;
+    };
+
+    const samples = [
+      "NP00012345",
+      "NP00012345A",
+      "12345678",
+      "12a\x01b",
+      "12\x01a\x02b",
+      "a\x01b\x02c",
+      "\x01a\x02b",
+      "1234a\x01b5678",
+      "A\x00B\x1fC\x7fD",
+      Array.from({ length: 128 }, (_, i) => String.fromCharCode(i)).join(""),
+    ];
+    for (const sample of samples) {
+      expect(decode(code128(sample))).toBe(sample);
+    }
   });
 });
 
@@ -326,11 +403,192 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
     expect(() => vm.toSVG()).toThrow(J3BarcodeError);
   });
 
-  it("drawLabel rejects invalid website/destination or invalid dpi before touching the canvas", () => {
+  it("drawLabel rejects invalid website/destination, invalid dpi, and non-finite sizing inputs before drawing", () => {
     const fakeCanvas = { width: 10, height: 10, getContext: () => null } as unknown as HTMLCanvasElement;
     expect(() => drawLabel(fakeCanvas, { kind: "barcode", code: "NP123", name: "Taza", dpi: 1201 }))
       .toThrow(J3BarcodeError);
     expect(() => drawLabel(fakeCanvas, { kind: "barcode", code: "NP123", name: "Taza", website: "" }))
       .toThrow("Enter a short website and destination");
+    for (const bad of [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NaN, 0, -1]) {
+      expect(() => drawLabel(fakeCanvas, { kind: "barcode", code: "NP123", name: "Taza", textScale: bad }))
+        .toThrow(/positive finite number/);
+      expect(() => drawLabel(fakeCanvas, { kind: "barcode", code: "NP123", name: "Taza", widthMm: bad }))
+        .toThrow(/positive finite number/);
+      expect(() => drawLabel(fakeCanvas, { kind: "barcode", code: "NP123", name: "Taza", heightMm: bad }))
+        .toThrow(/positive finite number/);
+    }
+  });
+
+  it("labelSVG serializes valid XML for CODE128 control characters while keeping exact bar geometry", () => {
+    const fakeCtx = {
+      font: "700 20px Arial",
+      fillStyle: "#000",
+      strokeStyle: "#000",
+      lineWidth: 1,
+      textAlign: "center",
+      textBaseline: "middle",
+      fontKerning: "auto",
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      roundRect: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillText: vi.fn(),
+      drawImage: vi.fn(),
+      measureText: (t: string) => ({
+        width: t.length * 4,
+        actualBoundingBoxAscent: 8,
+        actualBoundingBoxDescent: 2,
+        alphabeticBaseline: 0,
+      }),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeCtx as unknown as CanvasRenderingContext2D);
+
+    const svg = labelSVG({ kind: "barcode", code: "A\x01B", name: "Taza\x02roja", dpi: 300 });
+    expect(/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(svg)).toBe(false);
+    expect(svg).toContain('data-code="AB"');
+    const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
+    expect(parsed.querySelector("parsererror")).toBeNull();
+    expect(parsed.documentElement.tagName.toLowerCase()).toBe("svg");
+  });
+
+  it("retains a deferred logo decode across overlapping renders with the same logo", async () => {
+    const fakeCtx = {
+      font: "700 20px Arial",
+      fillStyle: "#000",
+      strokeStyle: "#000",
+      lineWidth: 1,
+      textAlign: "center",
+      textBaseline: "middle",
+      fontKerning: "auto",
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      roundRect: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillText: vi.fn(),
+      drawImage: vi.fn(),
+      clearRect: vi.fn(),
+      getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) }),
+      measureText: (t: string) => ({
+        width: t.length * 4,
+        actualBoundingBoxAscent: 8,
+        actualBoundingBoxDescent: 2,
+        alphabeticBaseline: 0,
+      }),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeCtx as unknown as CanvasRenderingContext2D);
+
+    let resolveDecode!: () => void;
+    let decodeCalls = 0;
+    const OrigImage = globalThis.Image;
+    class DeferredImage {
+      src = "";
+      width = 1;
+      height = 1;
+      naturalWidth = 1;
+      naturalHeight = 1;
+      decode() {
+        decodeCalls += 1;
+        return new Promise<void>((resolve) => {
+          resolveDecode = resolve;
+        });
+      }
+    }
+    vi.stubGlobal("Image", DeferredImage);
+
+    try {
+      const wrapper = mount(J3BarcodeLabel, {
+        props: {
+          kind: "barcode",
+          code: "NP00012345A",
+          name: "Taza",
+          logo: placeholderLogo,
+        },
+      });
+      const vm = wrapper.vm as unknown as { render: () => Promise<void>; toSVG: () => string };
+      const first = vm.render();
+      // Overlap with a second render for a new code and the same logo before decode resolves.
+      await wrapper.setProps({ code: "NP00099999B" });
+      const second = vm.render();
+      expect(decodeCalls).toBe(1);
+      resolveDecode();
+      await Promise.all([first, second]);
+
+      const svg = vm.toSVG();
+      expect(svg).toContain('data-code="NP00099999B"');
+      expect(svg).toContain("<image href=");
+      wrapper.unmount();
+    } finally {
+      vi.stubGlobal("Image", OrigImage);
+    }
+  });
+
+  it("toBlob returns null before first render and stamps pHYs with the completed render dpi across dpi updates", async () => {
+    const fakeCtx = {
+      font: "700 20px Arial",
+      fillStyle: "#000",
+      strokeStyle: "#000",
+      lineWidth: 1,
+      textAlign: "center",
+      textBaseline: "middle",
+      fontKerning: "auto",
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      roundRect: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillText: vi.fn(),
+      drawImage: vi.fn(),
+      measureText: (t: string) => ({
+        width: t.length * 4,
+        actualBoundingBoxAscent: 8,
+        actualBoundingBoxDescent: 2,
+        alphabeticBaseline: 0,
+      }),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeCtx as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) => {
+      cb(new Blob([MINIMAL_PNG_BYTES], { type: "image/png" }));
+    });
+
+    const wrapper = mount(J3BarcodeLabel, {
+      props: {
+        kind: "barcode",
+        code: "NP00012345A",
+        name: "Taza",
+        dpi: 300,
+      },
+    });
+    const vm = wrapper.vm as unknown as { render: () => Promise<void>; toBlob: () => Promise<Blob | null> };
+    // Before the first completed render, canvas has default 300x150 dims; toBlob must return null.
+    expect(await vm.toBlob()).toBeNull();
+
+    await vm.render();
+    const blob300 = await vm.toBlob();
+    expect(blob300).not.toBeNull();
+    const chunks300 = readPngChunks(new Uint8Array(await blob300!.arrayBuffer()));
+    expect(new DataView(chunks300[1]!.data.buffer, chunks300[1]!.data.byteOffset, 9).getUint32(0)).toBe(11811);
+
+    // Update dpi prop without awaiting the re-render yet: exported PNG still matches the completed 300 dpi canvas.
+    await wrapper.setProps({ dpi: 600 });
+    const blobBeforeRerender = await vm.toBlob();
+    expect(blobBeforeRerender).not.toBeNull();
+    const chunksBefore = readPngChunks(new Uint8Array(await blobBeforeRerender!.arrayBuffer()));
+    expect(new DataView(chunksBefore[1]!.data.buffer, chunksBefore[1]!.data.byteOffset, 9).getUint32(0)).toBe(11811);
+
+    // Once the 600 dpi render completes, exported PNG is tagged at 600 dpi (23,622 px/m).
+    await vm.render();
+    const blob600 = await vm.toBlob();
+    expect(blob600).not.toBeNull();
+    const chunks600 = readPngChunks(new Uint8Array(await blob600!.arrayBuffer()));
+    expect(new DataView(chunks600[1]!.data.buffer, chunks600[1]!.data.byteOffset, 9).getUint32(0)).toBe(23622);
+    wrapper.unmount();
   });
 });

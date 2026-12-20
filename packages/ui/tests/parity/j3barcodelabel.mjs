@@ -4,10 +4,6 @@
 //   2. Product barcode · Spanish (40 × 20 mm)
 //   3. Carton mark (base code, 148.5 × 105 mm)
 //   4. Pattern mismatch · restricted to digits (role="alert" error caption, canvas hidden)
-// Note: D-064 color.v5.print-surface (#ffffff) lands on v5 via parallel PR #313 (c5-00-roles).
-// Until #313 is merged into this branch, --color-v5-print-surface is unset in exports/tokens.css so
-// computed background-color on <canvas> is transparent while painted canvas pixels remain white (#fff).
-// No allow-list entry is added to hide that difference; it resolves automatically once #313 merges.
 const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-barcode-label`;
 const kit = "#parity-barcode";
 

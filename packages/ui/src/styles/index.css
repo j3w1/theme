@@ -2510,6 +2510,7 @@
     font-size: calc(0.923077rem * 0.8125);
     color: var(--color-v5-danger);
   }
+  .j3-barcode-label--src,
   .j3-print-label[data-print-content="barcode"] {
     max-width: 100%;
     padding: var(--v5-size-space-12);
@@ -2517,9 +2518,13 @@
     object-fit: contain;
   }
   @media print {
+    .j3-barcode-label {
+      max-width: none;
+    }
     .j3-barcode-label > canvas {
       width: var(--print-w) !important;
       height: var(--print-h) !important;
+      max-width: none !important;
       outline: none;
     }
     .j3-barcode-label > .j3-barcode-meta {

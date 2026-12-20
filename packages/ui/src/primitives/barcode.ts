@@ -70,7 +70,7 @@ export type J3BarcodeLogoInput =
   | null
   | undefined;
 
-export const CODE_DESIGN = Object.freeze({
+export const CODE_DESIGN = /*#__PURE__*/ Object.freeze({
   fontFamily: 'Arial, "Microsoft YaHei", sans-serif',
   fontWeight: 700,
   background: "#000",
@@ -167,22 +167,22 @@ export async function pngWithDpi(blob: Blob | null | undefined, dpi: number): Pr
   return new Blob(parts, { type: "image/png" });
 }
 
-export const DEFAULT_LABEL_SETTINGS = Object.freeze({
+export const DEFAULT_LABEL_SETTINGS = /*#__PURE__*/ Object.freeze({
   dpi: 300,
   website: "northpier.example",
   destination: "LIM, PE",
-  barcode: Object.freeze({ widthMm: 40, heightMm: 20, textScale: 1 }),
-  mark: Object.freeze({ widthMm: 148.5, heightMm: 105, textScale: 1 }),
+  barcode: /*#__PURE__*/ Object.freeze({ widthMm: 40, heightMm: 20, textScale: 1 }),
+  mark: /*#__PURE__*/ Object.freeze({ widthMm: 148.5, heightMm: 105, textScale: 1 }),
 });
 
-export const LABEL_FIELDS = Object.freeze({
-  barcode: Object.freeze({
-    code: Object.freeze([0.4, 0.5, 0.565, 0.17] as const),
-    spanishName: Object.freeze([0.39, 0.715, 0.575, 0.23] as const),
+export const LABEL_FIELDS = /*#__PURE__*/ Object.freeze({
+  barcode: /*#__PURE__*/ Object.freeze({
+    code: /*#__PURE__*/ Object.freeze([0.4, 0.5, 0.565, 0.17] as const),
+    spanishName: /*#__PURE__*/ Object.freeze([0.39, 0.715, 0.575, 0.23] as const),
   }),
-  mark: Object.freeze({
-    code: Object.freeze([0.035, 0.53, 0.93, 0.26] as const),
-    category: Object.freeze([0.525, 0.8, 0.44, 0.19] as const),
+  mark: /*#__PURE__*/ Object.freeze({
+    code: /*#__PURE__*/ Object.freeze([0.035, 0.53, 0.93, 0.26] as const),
+    category: /*#__PURE__*/ Object.freeze([0.525, 0.8, 0.44, 0.19] as const),
   }),
 });
 
@@ -201,7 +201,28 @@ function designMetrics(size: number) {
   };
 }
 
-// ── CODE128 (JsBarcode 3.12.3 MIT auto mode) ──
+/*
+ * CODE128 auto-mode encoder adapted from JsBarcode 3.12.3 (MIT):
+ * Copyright (c) 2016 Johan Lindell (johan@lindell.me)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 const BARS = [
   11011001100, 11001101100, 11001100110, 10010011000, 10010001100, 10001001100, 10011001000, 10011000100,
   10001100100, 11001001000, 11001000100, 11000100100, 10110011100, 10011011100, 10011001110, 10111001100,
@@ -219,16 +240,13 @@ const BARS = [
   11010010000, 11010011100, 1100011101011,
 ] as const;
 
-const A = "[\\x00-\\x5F\\xC8-\\xCF]";
-const B = "[\\x20-\\x7F\\xC8-\\xCF]";
-const C = "(\\xCF*[0-9]{2}\\xCF*)";
-const RE_A_STAR = new RegExp(`^${A}*`);
-const RE_B_STAR = new RegExp(`^${B}*`);
-const RE_C_STAR = new RegExp(`^${C}*`);
-const RE_A_UNTIL = new RegExp(`^(${A}+?)(([0-9]{2}){2,})([^0-9]|$)`);
-const RE_B_UNTIL = new RegExp(`^(${B}+?)(([0-9]{2}){2,})([^0-9]|$)`);
-const RE_A_PLUS = new RegExp(`^${A}+`);
-const RE_B_PLUS = new RegExp(`^${B}+`);
+const RE_A_STAR = /^[\x00-\x5F\xC8-\xCF]*/;
+const RE_B_STAR = /^[\x20-\x7F\xC8-\xCF]*/;
+const RE_C_STAR = /^(\xCF*[0-9]{2}\xCF*)*/;
+const RE_A_UNTIL = /^([\x00-\x5F\xC8-\xCF]+?)(([0-9]{2}){2,})([^0-9]|$)/;
+const RE_B_UNTIL = /^([\x20-\x7F\xC8-\xCF]+?)(([0-9]{2}){2,})([^0-9]|$)/;
+const RE_A_PLUS = /^[\x00-\x5F\xC8-\xCF]+/;
+const RE_B_PLUS = /^[\x20-\x7F\xC8-\xCF]+/;
 
 const lenA = (s: string) => s.match(RE_A_STAR)![0].length;
 const lenB = (s: string) => s.match(RE_B_STAR)![0].length;
@@ -250,17 +268,56 @@ function fromC(s: string): string {
   return m + String.fromCharCode(isA ? 206 : 205) + fromAB(rest, isA);
 }
 
+const SWAP: Record<number, number> = { 101: 0, 100: 1, 99: 2 };
+const START_SET: Record<number, number> = { 103: 0, 104: 1, 105: 2 };
+
+function optimizeShifts(raw: string): string {
+  if (!raw.length) return raw;
+  let set = START_SET[raw.charCodeAt(0) - 105];
+  let out = raw[0];
+  let i = 1;
+  while (i < raw.length) {
+    const code = raw.charCodeAt(i);
+    if (set === 0 && code === 205 && i + 2 < raw.length && raw.charCodeAt(i + 2) === 206) {
+      const ch = raw.charCodeAt(i + 1);
+      if (ch >= 0x20 && ch <= 0x7f) {
+        out += String.fromCharCode(203) + raw[i + 1];
+        i += 3;
+        continue;
+      }
+    }
+    if (set === 1 && code === 206 && i + 2 < raw.length && raw.charCodeAt(i + 2) === 205) {
+      const ch = raw.charCodeAt(i + 1);
+      if (ch >= 0x00 && ch <= 0x5f) {
+        out += String.fromCharCode(203) + raw[i + 1];
+        i += 3;
+        continue;
+      }
+    }
+    if (code >= 200) {
+      const nextSet = SWAP[code - 105];
+      if (nextSet !== undefined) set = nextSet;
+      out += raw[i];
+      i += 1;
+    } else if (set === 2) {
+      out += raw.slice(i, i + 2);
+      i += 2;
+    } else {
+      out += raw[i];
+      i += 1;
+    }
+  }
+  return out;
+}
+
 function auto(s: string): string {
   const out = matchC(s).length >= 2
     ? String.fromCharCode(210) + fromC(s)
     : (lenA(s) > lenB(s)
       ? String.fromCharCode(208) + fromAB(s, true)
       : String.fromCharCode(209) + fromAB(s, false));
-  return out.replace(/[\xCD\xCE]([\s\S])[\xCD\xCE]/, (_m, c: string) => String.fromCharCode(203) + c);
+  return optimizeShifts(out);
 }
-
-const SWAP: Record<number, number> = { 101: 0, 100: 1, 99: 2 };
-const START_SET: Record<number, number> = { 103: 0, 104: 1, 105: 2 };
 
 function next(bytes: number[], pos: number, set: number): { result: string; checksum: number } {
   if (!bytes.length) return { result: "", checksum: 0 };
@@ -343,6 +400,9 @@ function textBox(
   { size, minSize = size * 0.55, color = "#000", align = "center", wrap = false, fitInk = false }: TextBoxOptions,
 ): void {
   const [x, y, width, height] = box;
+  if (!Number.isFinite(size) || !Number.isFinite(minSize) || size <= 0 || minSize <= 0 || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    throw new Error("Label dimensions and text scale must be positive finite numbers.");
+  }
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
   let lines = [value];
@@ -584,7 +644,11 @@ function drawMark(
 
 // ── SVG output: records the exact canvas drawing calls so SVG matches the screen artwork ──
 const ESC_MAP: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-const esc = (t: unknown) => String(t).replace(/[&<>"]/g, (c) => ESC_MAP[c]);
+// Strip XML 1.0 illegal control characters while preserving barcode bar encoding.
+const esc = (t: unknown) =>
+  String(t)
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+    .replace(/[&<>"]/g, (c) => ESC_MAP[c]);
 
 function recorder(ctx: CanvasRenderingContext2D, images: Map<CanvasImageSource, string>) {
   const out: string[] = [];
@@ -715,10 +779,17 @@ export function drawLabel(
     barcode: { ...DEFAULT_LABEL_SETTINGS.barcode },
     mark: { ...DEFAULT_LABEL_SETTINGS.mark },
   };
+  const resolvePositiveFinite = (value: unknown, fallback: number, name: string): number => {
+    if (value === undefined) return fallback;
+    if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+      throw new Error(`Label ${name} must be a positive finite number.`);
+    }
+    return value;
+  };
   settings[model.kind] = {
-    widthMm: props.widthMm || d.widthMm,
-    heightMm: props.heightMm || d.heightMm,
-    textScale: props.textScale || 1,
+    widthMm: resolvePositiveFinite(props.widthMm, d.widthMm, "width"),
+    heightMm: resolvePositiveFinite(props.heightMm, d.heightMm, "height"),
+    textScale: resolvePositiveFinite(props.textScale, 1, "textScale"),
   };
   if (!settings.website || settings.website.length > 35 || !settings.destination || settings.destination.length > 25) {
     throw new Error("Enter a short website and destination");
@@ -868,10 +939,4 @@ function artwork(logo: J3BarcodeLogoInput): J3BarcodeLoadedLogo | null {
 }
 
 /** Neutral placeholder logo (no brand artwork): a square with two bars. */
-export const placeholderLogo = "data:image/svg+xml," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60">'
-  + '<rect x="2" y="2" width="56" height="56" fill="none" stroke="#000" stroke-width="4"/>'
-  + '<rect x="16" y="16" width="28" height="28" fill="#000"/>'
-  + '<rect x="66" y="14" width="50" height="8" fill="#000"/>'
-  + '<rect x="66" y="30" width="36" height="8" fill="#000"/></svg>',
-);
+export const placeholderLogo = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%2260%22%20viewBox%3D%220%200%20120%2060%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2256%22%20height%3D%2256%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%2228%22%20height%3D%2228%22%20fill%3D%22%23000%22%2F%3E%3Crect%20x%3D%2266%22%20y%3D%2214%22%20width%3D%2250%22%20height%3D%228%22%20fill%3D%22%23000%22%2F%3E%3Crect%20x%3D%2266%22%20y%3D%2230%22%20width%3D%2236%22%20height%3D%228%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E";

@@ -100,17 +100,11 @@ test("J3BarcodeLabel renders all 4 inventory states with real canvas bars, v1.38
   });
   await expect(root.locator("#barcode-pattern-error canvas")).toHaveCSS("display", "none");
 
-  // D-064 --color-v5-print-surface wiring: always resolves to white when token is present;
-  // also verify live :root resolution once #313 (c5-00-roles) lands in exports/tokens.css.
+  // D-064 --color-v5-print-surface wiring resolves to white in both canvas and src fallback modes.
   await expect(root.locator("#barcode-surface-canvas canvas")).toHaveCSS("background-color", V138.printSurface);
   await expect(root.locator("#barcode-surface-img")).toHaveCSS("background-color", V138.printSurface);
-  const rootHasPrintSurface = await page.evaluate(() =>
-    Boolean(getComputedStyle(document.documentElement).getPropertyValue("--color-v5-print-surface").trim()),
-  );
-  if (rootHasPrintSurface) {
-    await expect(root.locator("#barcode-zh canvas")).toHaveCSS("background-color", V138.printSurface);
-    await expect(root.locator("#barcode-src")).toHaveCSS("background-color", V138.printSurface);
-  }
+  await expect(root.locator("#barcode-zh canvas")).toHaveCSS("background-color", V138.printSurface);
+  await expect(root.locator("#barcode-src")).toHaveCSS("background-color", V138.printSurface);
 });
 
 test("toSVG() produces self-contained print SVG with mm dimensions, bars, text, and cropped logo placement", verification({
@@ -233,23 +227,30 @@ test("J3BarcodeLabel refuses remote logo URLs without network requests and honou
   await expect(root.locator("#barcode-bad-logo .j3-barcode-error")).toContainText("never loads a URL");
   expect(externalRequests).toEqual([]);
 
-  // Emulate print media and verify exact mm sizing + hidden metadata caption.
+  // Emulate print media and verify exact mm sizing + hidden metadata caption, even inside a narrow container.
   await page.emulateMedia({ media: "print" });
   const printMetrics = await root.locator("#barcode-zh").evaluate((fig) => {
+    const parent = fig.parentElement;
+    const prevWidth = parent?.style.width ?? "";
+    if (parent) parent.style.width = "80px";
     const canvas = fig.querySelector("canvas");
     const meta = fig.querySelector(".j3-barcode-meta");
     const cs = getComputedStyle(canvas);
     const ms = getComputedStyle(meta);
-    return {
+    const result = {
       width: parseFloat(cs.width),
       height: parseFloat(cs.height),
+      maxWidth: cs.maxWidth,
       outlineStyle: cs.outlineStyle,
       metaDisplay: ms.display,
     };
+    if (parent) parent.style.width = prevWidth;
+    return result;
   });
-  // 40mm = 151.18px, 20mm = 75.59px at 96 CSS px/in
+  // 40mm = 151.18px, 20mm = 75.59px at 96 CSS px/in even when the container is 80px wide.
   expect(Math.abs(printMetrics.width - (40 * 96) / 25.4)).toBeLessThan(0.5);
   expect(Math.abs(printMetrics.height - (20 * 96) / 25.4)).toBeLessThan(0.5);
+  expect(printMetrics.maxWidth).toBe("none");
   expect(printMetrics.outlineStyle).toBe("none");
   expect(printMetrics.metaDisplay).toBe("none");
   await page.emulateMedia({ media: "screen" });

@@ -38,9 +38,14 @@ const selectable = useSelectable("content", () => props.selectable);
 const canvas = ref<HTMLCanvasElement | null>(null);
 const error = ref("");
 const size = ref<J3BarcodeRenderResult | null>(null);
+const renderedDpi = ref<number | null>(null);
+const renderedWidthMm = ref<number | null>(null);
+const renderedHeightMm = ref<number | null>(null);
 
 let logoImage: J3BarcodeLoadedLogo | null = null;
-let logoSrc: unknown = null;
+let loadedLogoSrc: unknown = undefined;
+let pendingLogoSrc: unknown = undefined;
+let pendingLogoPromise: Promise<J3BarcodeLoadedLogo | null> | null = null;
 let renderSeq = 0;
 
 const kindDefaults = computed(() =>
@@ -53,9 +58,11 @@ const ariaLabel = computed(() =>
   props.label || (props.kind === "mark" ? `Carton mark ${props.code}` : `Barcode label ${props.code}`),
 );
 const metaText = computed(() => {
-  if (!size.value) return "";
+  if (!size.value || renderedDpi.value == null) return "";
   const locale = config.value.locale;
-  return `${effectiveWidthMm.value} × ${effectiveHeightMm.value} mm · ${textOf(props.dpi, locale)} dpi · `
+  const wMm = renderedWidthMm.value ?? effectiveWidthMm.value;
+  const hMm = renderedHeightMm.value ?? effectiveHeightMm.value;
+  return `${wMm} × ${hMm} mm · ${textOf(renderedDpi.value, locale)} dpi · `
     + `${textOf(size.value.width, locale)} × ${textOf(size.value.height, locale)} px`;
 });
 const srcPrintAttrs: Record<string, string> = { "data-print-content": "barcode" };
@@ -65,29 +72,48 @@ async function render(): Promise<void> {
   const seq = ++renderSeq;
   if (props.src) {
     size.value = null;
+    renderedDpi.value = null;
+    renderedWidthMm.value = null;
+    renderedHeightMm.value = null;
     error.value = "";
     return;
   }
   if (!canvas.value) return;
+  const requestedLogo = props.logo;
   try {
-    checkDpi(props.dpi ?? 300);
-    if (props.logo !== logoSrc) {
-      logoSrc = props.logo;
-      logoImage = null;
-      const loaded = await loadLogo(props.logo);
+    const dpi = checkDpi(props.dpi ?? 300);
+    const widthMm = effectiveWidthMm.value;
+    const heightMm = effectiveHeightMm.value;
+    let activeLogo = logoImage;
+    if (requestedLogo !== loadedLogoSrc) {
+      if (requestedLogo !== pendingLogoSrc || !pendingLogoPromise) {
+        pendingLogoSrc = requestedLogo;
+        pendingLogoPromise = loadLogo(requestedLogo);
+      }
+      const promise = pendingLogoPromise;
+      const loaded = await promise;
+      if (pendingLogoPromise === promise) {
+        pendingLogoPromise = null;
+        pendingLogoSrc = undefined;
+        loadedLogoSrc = requestedLogo;
+        logoImage = loaded;
+      }
       if (seq !== renderSeq || props.src || !canvas.value) return;
-      logoImage = loaded;
+      activeLogo = loaded;
     }
     // Keep the export independent of the host page's inherited text metrics.
     const print = document.createElement("canvas");
     try {
-      const result = drawLabel(print, props, logoImage);
+      const result = drawLabel(print, { ...props, dpi }, activeLogo);
       const target = canvas.value;
-      if (!target) return;
+      if (!target || seq !== renderSeq) return;
       target.width = print.width;
       target.height = print.height;
       target.getContext("2d")?.drawImage(print, 0, 0);
       size.value = result;
+      renderedDpi.value = dpi;
+      renderedWidthMm.value = widthMm;
+      renderedHeightMm.value = heightMm;
       error.value = "";
       emit("render", result);
     } finally {
@@ -95,10 +121,17 @@ async function render(): Promise<void> {
       print.height = 0;
     }
   } catch (err) {
+    if (pendingLogoSrc === requestedLogo) {
+      pendingLogoPromise = null;
+      pendingLogoSrc = undefined;
+    }
     if (seq !== renderSeq) return;
-    logoSrc = undefined;
+    loadedLogoSrc = undefined;
     logoImage = null;
     size.value = null;
+    renderedDpi.value = null;
+    renderedWidthMm.value = null;
+    renderedHeightMm.value = null;
     if (canvas.value) {
       canvas.value.width = 0;
       canvas.value.height = 0;
@@ -141,9 +174,12 @@ watch(
 );
 
 async function toBlob(): Promise<Blob | null> {
-  const dpi = checkDpi(props.dpi ?? 300);
+  checkDpi(props.dpi ?? 300);
   const c = canvas.value;
-  if (!c || props.src || error.value || !c.width || !c.height) return null;
+  const drawn = size.value;
+  const dpi = renderedDpi.value;
+  if (!c || props.src || error.value || !drawn || dpi == null || !c.width || !c.height) return null;
+  if (c.width !== drawn.width || c.height !== drawn.height) return null;
   const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, "image/png"));
   return pngWithDpi(blob, dpi);
 }
