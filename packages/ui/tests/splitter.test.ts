@@ -229,13 +229,19 @@ it("J3Splitter keeps D-061's exact rem product line height, fixed 1 px lines (A2
   const css = repoFile("packages/ui/src/styles/index.css");
   const from = css.indexOf("/* J3Splitter:");
   expect(from).toBeGreaterThan(-1);
-  const block = css.slice(from).replace(/\/\*[\s\S]*?\*\//g, "");
+  const to = css.indexOf("\n}\n", from);
+  expect(to).toBeGreaterThan(from);
+  const block = css.slice(from, to).replace(/\/\*[\s\S]*?\*\//g, "");
   expect(block).toContain("font-size: var(--v5-type-font-panel);");
   expect(block).toContain("line-height: calc(1.384615rem * 0.8125);");
   expect(block).not.toContain("line-height: 1.125rem;");
   expect(block).toContain("border: var(--v5-size-hair) solid var(--color-v5-track);");
   expect(block).toContain("center / 1px 100% no-repeat");
   expect(block).not.toContain("var(--hair)");
+  // Pointer focus draws no ring but keeps the default outline width, as v1.38 computes it (style none, width medium).
+  expect(block).toContain(".j3-splitter > .j3-splitter-handle:focus:not(:focus-visible) { outline-style: none; }");
+  expect(block).not.toMatch(/outline:\s*0\b/);
+  expect(block).toContain(".j3-splitter > .j3-splitter-handle:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }");
   const fixture = repoFile("packages/ui/tests/browser/parity-splitter.ts");
   expect(fixture).toContain('export const parityInputs = ["first", "second", "cell"];');
   expect(fixture).toContain("input.inputs");
