@@ -36,7 +36,8 @@
   }
   .j3-range.j3-range--has-error > .j3-range-track,
   .j3-range.j3-range--in-field > .j3-range-track {
-    max-width: calc(100% - 2 * var(--v5-size-space-6));
+    margin-inline: calc(var(--v5-size-space-6) + var(--v5-size-hair));
+    max-width: calc(100% - 2 * (var(--v5-size-space-6) + var(--v5-size-hair)));
   }
   .j3-range.j3-range--has-error > .j3-range-output,
   .j3-range.j3-range--in-field > .j3-range-output {
@@ -186,7 +187,8 @@
       max-width: 100%;
     }
     .j3-range > .j3-range-track {
-      max-width: calc(100% - 2 * var(--v5-size-space-6));
+      margin-inline: calc(var(--v5-size-space-6) + var(--v5-size-hair));
+      max-width: calc(100% - 2 * (var(--v5-size-space-6) + var(--v5-size-hair)));
     }
     .j3-range > .j3-range-output {
       min-width: 0;

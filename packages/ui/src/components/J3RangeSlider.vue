@@ -142,7 +142,9 @@ function startDrag(event: PointerEvent) {
   const active = chooseThumb(event, initialX);
   const targetThumb = active === 0 ? minThumb.value : maxThumb.value;
   const id = event.pointerId;
-  const before: [number, number] | undefined = model.value ? [model.value[0], model.value[1]] : undefined;
+  const before: [number, number] = model.value && Number.isFinite(model.value[0]) && Number.isFinite(model.value[1])
+    ? [model.value[0], model.value[1]]
+    : [values.value[0], values.value[1]];
   topThumb.value = active;
   node.setPointerCapture?.(id);
   const move = (ev: PointerEvent) => {

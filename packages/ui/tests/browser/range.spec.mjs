@@ -222,3 +222,28 @@ test("J3Range keyboard focus ring vs mouse focus, keyboard steps, pointer drag w
   await expect(fieldLoc.locator('[role="slider"]')).toBeFocused();
   await expect(fieldLoc.locator('[role="slider"]')).toHaveAttribute("aria-valuetext", "60%");
 });
+
+test("J3Range reflows cleanly in a flush 320 px viewport at 200% text with zero endpoint thumb overhang (a4.4)", verification({
+  component: "j3range", category: "reflow",
+  states: ["rest"], variants: ["reflow-320-200pct"],
+  note: "Chromium at 320 px viewport and 200% root font size: verifies long grouped readouts wrap inside the flush 320 px host and 14 px handles at 0% and 100% stay inside [0, 320] with zero horizontal overflow. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const root = await mountFixture(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+    const sec = document.getElementById("ranges");
+    if (sec) { sec.style.width = "320px"; sec.style.padding = "0"; }
+  });
+  const check = await root.locator(".rg-reflow-host").evaluate(host => {
+    const hRect = host.getBoundingClientRect();
+    const thumbs = [...host.querySelectorAll('[role="slider"]')].map(t => t.getBoundingClientRect());
+    return {
+      hostWidth: hRect.width,
+      overflowX: host.scrollWidth > host.clientWidth,
+      leftOverflow: thumbs.some(r => r.left < hRect.left - 0.1),
+      rightOverflow: thumbs.some(r => r.right > hRect.right + 0.1),
+    };
+  });
+  expect(check).toEqual({ hostWidth: 320, overflowX: false, leftOverflow: false, rightOverflow: false });
+});

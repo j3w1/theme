@@ -43,5 +43,23 @@ createApp(() =>
         "onUpdate:modelValue": (next: [number, number]) => { inField.value = next; },
       }),
     ),
+    h("div", { class: "rs-reflow-host", style: "width: 100%; max-width: 320px; padding: 0; margin: 0" }, [
+      h(J3RangeSlider, {
+        class: "rs-reflow-endpoints",
+        label: "Shipment weight",
+        min: 0,
+        max: 2000000,
+        modelValue: [0, 2000000],
+        unit: "kg",
+      }),
+      h(J3RangeSlider, {
+        class: "rs-reflow-long",
+        label: "Shipment weight",
+        min: 0,
+        max: 2000000,
+        modelValue: [1000000, 2000000],
+        unit: "kg",
+      }),
+    ]),
   ]),
 ).use(UI).mount(target);

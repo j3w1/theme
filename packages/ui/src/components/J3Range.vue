@@ -91,7 +91,7 @@ function startDrag(event: PointerEvent) {
   const node = track.value;
   if (!node) return;
   const id = event.pointerId;
-  const before = model.value;
+  const before: number = typeof model.value === "number" && Number.isFinite(model.value) ? model.value : value.value;
   node.setPointerCapture?.(id);
   const move = (ev: PointerEvent) => { if (ev.pointerId === id) fromPointer(ev); };
   const up = (ev: PointerEvent) => { if (ev.pointerId === id) endDrag?.("commit"); };

@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **75** across **15** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **74** across **14** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
@@ -43,7 +43,6 @@ Permanent entries: **75** across **15** components. Temporary issue-triggered al
 | `j3pageheader/a23-1-title-height-s2` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; s 2; pointer+touch | 24 | value pin (`title.height`: `54.796875` -> `46.796875`) |
 | `j3pageheader/a23-1-title-padding-bottom` | J3PageHeader | A23.1, A66 | v1.38's docs prose padding leaks into the page-head specimen (A15/A23). | states: rest; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`title.padding-bottom`: `8px` -> `0px`) |
 | `j3radiogroup/a69-wrapped-label-row-growth` | J3RadioGroup | A69 | WCAG 1.4.4 wrapped label grows; v1.38 overlaps neighbours | states: rest, hover, pressed, focus, error; w 412; all DPRs; s 2; pointer+touch | 40 | named allowance (no pinned crops) |
-| `j3range/a26-2-default-w412-touch-dpr1-s0-8-thumb-edge` | J3Range | A26.2 | A26.2: Skia circular border-radius:50% thumb edge antialiasing (maxChannelDelta=2) at fractional X (175.1875) on integer DPR 1 | states: default; w 412; DPR 1; s 0.8; touch | 1 | `default/w412-touch-dpr1-s0.8` · v1.38 `4e593ea9888200dc00433070648991a4ead04b6a43df3e78b13266dd047f206e` · kit `190811fba692ee64a0538c41b7f8b5115e8c99741c4dc9d4f6fc21c68a53cdd3` |
 | `j3segmented/a77-default-w1024-dpr2-s2-glyph-edge` | J3Segmented | A77, A67 | Skia glyph antialiasing at integer DPR | states: default; w 1024; DPR 2; s 2; pointer | 1 | `default/w1024-dpr2-s2` · v1.38 `efd4a7dea4e531d368ec5493f7ff0ded0a3ba032f3951d1f70e53a18d6140df8` · kit `0a9b94661a7bc44d3004f4619e8b793038d0deb88dcb5fedb6ba0d9e4a82741b` |
 | `j3segmented/a77-focus-w1024-dpr2-s2-glyph-edge` | J3Segmented | A77, A67 | Skia glyph antialiasing at integer DPR | states: focus; w 1024; DPR 2; s 2; pointer | 1 | `focus/w1024-dpr2-s2` · v1.38 `38ca8ea464a568f3b7504a04372c428e338ab43871110fac2f38550fd1ad3a81` · kit `d3d56840c785d342f6e2db2d694550b90bd07117cac10e2c2f251195c55bcb06` |
 | `j3segmented/a77-hover-w1024-dpr2-s2-glyph-edge` | J3Segmented | A77, A67 | Skia glyph antialiasing at integer DPR | states: hover; w 1024; DPR 2; s 2; pointer | 1 | `hover/w1024-dpr2-s2` · v1.38 `a4be45edb47d02daffe94a03a5ee8f61b9918cd88c5ec81168d33df94dc8a081` · kit `1b94d8e8f37d3a67b47e83d7d6e5209c81f2c1348fd3fdb6ccf1447537afa9c0` |

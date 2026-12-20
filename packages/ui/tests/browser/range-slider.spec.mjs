@@ -231,3 +231,28 @@ test("J3RangeSlider dual-handle Tab ring, non-crossing bounds, pointer drag with
   await fieldLoc.locator("label").click();
   await expect(fieldLoc.locator(".j3-range-slider-thumb--min")).toBeFocused();
 });
+
+test("J3RangeSlider reflows cleanly in a flush 320 px viewport at 200% text with zero endpoint thumb overhang (a4.4)", verification({
+  component: "j3rangeslider", category: "reflow",
+  states: ["rest"], variants: ["reflow-320-200pct"],
+  note: "Chromium at 320 px viewport and 200% root font size: verifies grouped interval readouts (1,000,000–2,000,000 kg) wrap inside the flush 320 px host and 14 px handles at 0% and 100% stay inside [0, 320] with zero horizontal overflow. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const root = await mountFixture(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+    const sec = document.getElementById("range-sliders");
+    if (sec) { sec.style.width = "320px"; sec.style.padding = "0"; }
+  });
+  const check = await root.locator(".rs-reflow-host").evaluate(host => {
+    const hRect = host.getBoundingClientRect();
+    const thumbs = [...host.querySelectorAll('[role="slider"]')].map(t => t.getBoundingClientRect());
+    return {
+      hostWidth: hRect.width,
+      overflowX: host.scrollWidth > host.clientWidth,
+      leftOverflow: thumbs.some(r => r.left < hRect.left - 0.1),
+      rightOverflow: thumbs.some(r => r.right > hRect.right + 0.1),
+    };
+  });
+  expect(check).toEqual({ hostWidth: 320, overflowX: false, leftOverflow: false, rightOverflow: false });
+});

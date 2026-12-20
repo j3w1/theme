@@ -54,5 +54,23 @@ createApp(() =>
         "onUpdate:modelValue": (n: number) => { inField.value = n; },
       }),
     ),
+    h("div", { class: "rg-reflow-host", style: "width: 100%; max-width: 320px; padding: 0; margin: 0" }, [
+      h(J3Range, {
+        class: "rg-reflow-max",
+        label: "Payload mass",
+        min: 0,
+        max: 2000000,
+        modelValue: 2000000,
+        unit: "kg",
+      }),
+      h(J3Range, {
+        class: "rg-reflow-min",
+        label: "Payload mass",
+        min: 0,
+        max: 2000000,
+        modelValue: 0,
+        unit: "kg",
+      }),
+    ]),
   ]),
 ).use(UI).mount(target);

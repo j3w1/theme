@@ -323,6 +323,7 @@ it("J3RangeSlider: direct mouse pointerdown on thumb explicitly focuses it with 
   expect(lowSpy).toHaveBeenCalled();
   expect(document.activeElement).toBe(lowEl);
   expect(lowEl.hasAttribute("data-j3-pointer-focus")).toBe(true);
+  wrapper.unmount();
 });
 
 it("J3RangeSlider: native <fieldset disabled> blocks track pointerdown (a2.6)", async () => {
@@ -446,4 +447,32 @@ it("J3RangeSlider: CSS applies touch-action: pan-y pinch-zoom unconditionally an
   expect(trackRule).not.toContain("touch-action: none");
   expect(css).not.toMatch(/@media \(pointer: coarse\)\s*\{\s*\.j3-range-slider > \.j3-range-slider-track/);
   expect(css).toMatch(/@media \(max-width: 400px\)[\s\S]*?\.j3-range-slider > \.j3-range-slider-output[\s\S]*?overflow-wrap: anywhere;/);
+});
+
+it("J3RangeSlider: Escape during drag on an initially unset bound model restores a finite tuple, never undefined (a4.3)", async () => {
+  const emittedValues: unknown[] = [];
+  const model = ref<[number, number] | undefined>(undefined);
+  const Host = defineComponent(() => () =>
+    h(J3RangeSlider, {
+      label: "Window",
+      min: 10,
+      max: 100,
+      modelValue: model.value,
+      "onUpdate:modelValue": (next: [number, number]) => {
+        emittedValues.push(next);
+        model.value = next;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const initialPair = wrapper.findAll('[role="slider"]').map(el => Number(el.attributes("aria-valuenow")));
+  const track = mockTrackRect(wrapper, 100, 200);
+  track.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 280, bubbles: true }));
+  await nextTick();
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await nextTick();
+  expect(emittedValues.length).toBeGreaterThanOrEqual(2);
+  expect(emittedValues.every(v => Array.isArray(v) && v.length === 2 && Number.isFinite(v[0]) && Number.isFinite(v[1]))).toBe(true);
+  expect(model.value).toEqual(initialPair);
+  wrapper.unmount();
 });

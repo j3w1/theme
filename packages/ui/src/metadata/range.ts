@@ -163,16 +163,26 @@ function decimalPlaces(value: number): number {
   return Math.max(0, fraction - exponent);
 }
 
+function roundStepValue(raw: number, places: number): number {
+  if (places === 0) return raw;
+  if (places <= 100) return Number(raw.toFixed(places));
+  return Number(raw.toPrecision(15));
+}
+
 export function snapRange(value: number, min: number, step: number, lower: number, upper: number): number {
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-  const raw = safeMin + Math.round((value - safeMin) / safeStep) * safeStep;
-  const places = Math.max(decimalPlaces(safeMin), decimalPlaces(safeStep));
-  const snapped = places === 0
-    ? raw
-    : places <= 100
-      ? Number(raw.toFixed(places))
-      : Number(raw.toPrecision(15));
+  const stepsFromMin = (value - safeMin) / safeStep;
+  const gridExact = Math.abs(stepsFromMin) <= 1e14;
+  const raw = gridExact
+    ? safeMin + Math.round(stepsFromMin) * safeStep
+    : Math.abs(value / safeStep) <= 1e14
+      ? Math.round(value / safeStep) * safeStep
+      : value;
+  const places = gridExact
+    ? Math.max(decimalPlaces(safeMin), decimalPlaces(safeStep))
+    : decimalPlaces(safeStep);
+  const snapped = roundStepValue(raw, places);
   const clamped = Math.min(upper, Math.max(lower, snapped));
   return clamped || 0;
 }
@@ -185,7 +195,12 @@ export function rangePercent(value: number, min: number, max: number): number {
 
 export function formatRangeNumber(value: number): string {
   if (!Number.isFinite(value)) return String(value);
-  return numberFormatter.format(value || 0).replace(/^-(?=0(?:\.0+)?$)/, "").replace(/^-/, "−");
+  const normalized = value || 0;
+  const formatted = numberFormatter.format(normalized).replace(/^-(?=0(?:\.0+)?$)/, "");
+  if (normalized !== 0 && formatted === "0") {
+    return String(normalized).replace(/^-/, "−");
+  }
+  return formatted.replace(/^-/, "−");
 }
 
 export function formatRangeUnit(unit?: string): string {
@@ -225,17 +240,26 @@ export function rangeKeyTarget(
   if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return undefined;
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
   const delta = event.shiftKey ? 10 * safeStep : safeStep;
+  const stepBy = (signedDelta: number): number => {
+    const candidate = current + signedDelta;
+    const next = snapRange(candidate, min, safeStep, lower, upper);
+    if (signedDelta > 0 ? next < current : next > current) {
+      const direct = roundStepValue(candidate, decimalPlaces(safeStep));
+      return Math.min(upper, Math.max(lower, direct)) || 0;
+    }
+    return next;
+  };
   switch (event.key) {
     case "ArrowRight":
     case "ArrowUp":
-      return snapRange(current + delta, min, safeStep, lower, upper);
+      return stepBy(delta);
     case "ArrowLeft":
     case "ArrowDown":
-      return snapRange(current - delta, min, safeStep, lower, upper);
+      return stepBy(-delta);
     case "PageUp":
-      return snapRange(current + 10 * safeStep, min, safeStep, lower, upper);
+      return stepBy(10 * safeStep);
     case "PageDown":
-      return snapRange(current - 10 * safeStep, min, safeStep, lower, upper);
+      return stepBy(-10 * safeStep);
     case "Home":
       return lower;
     case "End":

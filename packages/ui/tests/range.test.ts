@@ -297,6 +297,7 @@ it("J3Range: direct mouse pointerdown on thumb explicitly focuses it with pointe
   expect(focusSpy).toHaveBeenCalled();
   expect(document.activeElement).toBe(thumb);
   expect(thumb.hasAttribute("data-j3-pointer-focus")).toBe(true);
+  wrapper.unmount();
 });
 
 it("J3Range: native <fieldset disabled> blocks track pointerdown (a2.6)", async () => {
@@ -417,4 +418,49 @@ it("J3Range: CSS applies touch-action: pan-y pinch-zoom unconditionally and wrap
   expect(trackRule).not.toContain("touch-action: none");
   expect(css).not.toMatch(/@media \(pointer: coarse\)\s*\{\s*\.j3-range > \.j3-range-track/);
   expect(css).toMatch(/@media \(max-width: 400px\)[\s\S]*?\.j3-range > \.j3-range-output[\s\S]*?overflow-wrap: anywhere;/);
+});
+
+it("J3Range: tiny steps with large nonzero min advance accurately and tiny non-zero readouts never collapse to 0 (a4.1 / a4.2)", async () => {
+  const { formatRangeValue, rangeKeyTarget } = await import("../src/metadata/range");
+  const right = new KeyboardEvent("keydown", { key: "ArrowRight" });
+  const left = new KeyboardEvent("keydown", { key: "ArrowLeft" });
+  expect(rangeKeyTarget(right, 0, -16777216, 1e-9, -16777216, 1)).toBe(1e-9);
+  expect(rangeKeyTarget(right, 0, -10000000, 1e-9, -10000000, 1)).toBe(1e-9);
+  expect(rangeKeyTarget(left, 0, -16777216, 1e-9, -16777216, 1)).toBe(-1e-9);
+  expect(rangeKeyTarget(right, 0, 0, 1e-16, 0, 1)).toBe(1e-16);
+  expect(formatRangeValue(1e-16)).toBe("1e-16");
+  expect(formatRangeValue(-1e-16)).toBe("−1e-16");
+  expect(formatRangeValue(0)).toBe("0");
+
+  const tiny = mountRange({ min: 0, max: 1, step: 1e-16, modelValue: 1e-16 });
+  expect(tiny.get("output").text()).toBe("1e-16");
+  expect(tiny.get('[role="slider"]').attributes("aria-valuetext")).toBe("1e-16");
+});
+
+it("J3Range: Escape during drag on an initially unset bound model restores a finite number, never undefined (a4.3)", async () => {
+  const emittedValues: unknown[] = [];
+  const model = ref<number | undefined>(undefined);
+  const Host = defineComponent(() => () =>
+    h(J3Range, {
+      label: "Volume",
+      min: 10,
+      max: 100,
+      modelValue: model.value,
+      "onUpdate:modelValue": (next: number) => {
+        emittedValues.push(next);
+        model.value = next;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const initialValue = Number(wrapper.get('[role="slider"]').attributes("aria-valuenow"));
+  const track = mockTrackRect(wrapper, 100, 200);
+  track.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 260, bubbles: true }));
+  await nextTick();
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await nextTick();
+  expect(emittedValues.length).toBeGreaterThanOrEqual(2);
+  expect(emittedValues.every(v => typeof v === "number" && Number.isFinite(v))).toBe(true);
+  expect(model.value).toBe(initialValue);
+  wrapper.unmount();
 });
