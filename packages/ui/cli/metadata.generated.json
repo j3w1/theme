@@ -231,6 +231,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Tabs",
+      "id": "j3tabs",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Terminal",
       "id": "j3terminal",
       "import": "@j3w1/ui"
@@ -1594,6 +1599,13 @@
     "j3-switch",
     "j3-switch-thumb",
     "j3-switch-track",
+    "j3-tabs",
+    "j3-tabs-count",
+    "j3-tabs-ink",
+    "j3-tabs-ink--ready",
+    "j3-tabs-list",
+    "j3-tabs-list--ink",
+    "j3-tabs-tab",
     "j3-terminal",
     "j3-terminal--wrap",
     "j3-terminal-bar",

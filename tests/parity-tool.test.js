@@ -877,7 +877,7 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
     assert.equal(c.status, "raster-only");
   }
   for (const dpr of [1, 2]) {
-    const c = mk({ dpr, changed: 1, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 });
+    const c = mk({ dpr, changed: 1, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 2 });
     const v = judge([c], [], ["rest"]);
     assert.equal(v.pass, false, `integer dpr ${dpr} must fail`);
     assert.equal(c.status, "FAIL");
@@ -1663,4 +1663,132 @@ test("A59(b): scrollerContentSize preserves v1.38 scrollWidth/scrollHeight at sc
     parityLib.scrollerContentSize({ width: 412, height: 860, top: Number.NaN, left: 0, scrollWidth: -10, scrollHeight: Infinity }),
     { width: 412, height: 860 },
   );
+});
+
+// Issue #426: Analyst A74 / decision D-076 delta-1 raster-only at integer DPR (1, 2).
+test("A74 (D-076): integer-DPR delta-1 raster-only enforces values/rects equality, maxChannelDelta===1, 1%/2000 caps, A48.4 reporting, and keeps A48 unchanged (#426)", () => {
+  const mk = ({
+    dpr = 1,
+    changed = 12,
+    v138Size = "200x100",
+    kitSize = "200x100",
+    maxChannelDelta = 1,
+    valuesEqual = true,
+    rectsEqual = true,
+    differences = [],
+    scrollLayer,
+    state = "rest",
+    width: w = 1440,
+  } = {}) => ({
+    state,
+    ...(scrollLayer !== undefined ? { scrollLayer } : {}),
+    profile: profile({ width: w, dpr }),
+    differences,
+    pixels: { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual, rectsEqual, rectDifferences: rectsEqual ? [] : ["root"], maxChannelDelta },
+  });
+
+  // (1) Integer DPR 1 and 2 with maxChannelDelta === 1, clean values/rects, <= 1% and <= 2,000 px pass as raster-only.
+  for (const dpr of [1, 2]) {
+    const atOnePct = mk({ dpr, changed: 200, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 }); // 200/20000 = 1%
+    const v1 = judge([atOnePct], [], ["rest"]);
+    assert.equal(v1.pass, true, `dpr ${dpr} at 1% delta 1`);
+    assert.equal(atOnePct.status, "raster-only");
+    assert.equal(atOnePct.rasterOnly, true);
+
+    const at2000 = mk({ dpr, changed: 2000, v138Size: "1000x1000", kitSize: "1000x1000", maxChannelDelta: 1 }); // 0.2%, 2000 px
+    const v2 = judge([at2000], [], ["rest"]);
+    assert.equal(v2.pass, true, `dpr ${dpr} at 2000 px delta 1`);
+    assert.equal(at2000.status, "raster-only");
+  }
+
+  // (2) Delta >= 2 at integer DPR does NOT pass as raster-only; explicit A26.2 pin still matches delta 2.
+  for (const dpr of [1, 2]) {
+    for (const delta of [2, 3]) {
+      const c = mk({ dpr, changed: 1, maxChannelDelta: delta });
+      const v = judge([c], [], ["rest"]);
+      assert.equal(v.pass, false, `dpr ${dpr} delta ${delta} must fail`);
+      assert.equal(c.status, "FAIL");
+    }
+  }
+  const pinnedDelta2 = mk({ dpr: 1, changed: 4, maxChannelDelta: 2 });
+  const pinVerdict = judge(
+    [pinnedDelta2],
+    [{ ruling: "A26.2 delta-2 pin", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "200x100", kitSize: "200x100", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64), changed: 4, maxChannelDelta: 2 } } }],
+    ["rest"],
+  );
+  assert.equal(pinVerdict.pass, true);
+  assert.equal(pinnedDelta2.status, "pass");
+
+  // (3) Values or rects differing at integer DPR fail even with delta 1 (and A59a rectsAllowed never applies at integer DPR).
+  const badVal = mk({ dpr: 1, changed: 1, maxChannelDelta: 1, valuesEqual: false, differences: [width(100, 102)] });
+  assert.equal(judge([badVal], [{ ruling: "test", state: "rest", part: "root", property: "width", v138: 100, kit: 102 }], ["rest"]).pass, false);
+  const badRect = mk({ dpr: 2, changed: 1, maxChannelDelta: 1, rectsEqual: false });
+  assert.equal(judge([badRect], [], ["rest"]).pass, false);
+  assert.equal(parityLib.isRasterOnly({ ...mk({ dpr: 1, changed: 1, maxChannelDelta: 1, rectsEqual: false }), rectsAllowed: true }), false);
+
+  // (4) Cap boundaries: 2,001 px fails (even with scrollLayer: true) and >1% (201/20000) fails.
+  assert.equal(judge([mk({ dpr: 1, changed: 2001, v138Size: "1000x1000", kitSize: "1000x1000", maxChannelDelta: 1 })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ dpr: 1, changed: 2001, v138Size: "1000x1000", kitSize: "1000x1000", maxChannelDelta: 1, scrollLayer: true })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ dpr: 2, changed: 201, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 })], [], ["rest"]).pass, false);
+  // Size mismatch (nonOverlap > 0) never qualifies at integer DPR.
+  assert.equal(parityLib.isRasterOnly(mk({ dpr: 1, changed: 100, v138Size: "199x100", kitSize: "200x100", maxChannelDelta: 1 })), false);
+
+  // (5) Non-integer DPR A48 remains unchanged (delta up to 255 and scrollLayer > 2,000 px still pass).
+  const fracHighDelta = mk({ dpr: 1.5, changed: 50, maxChannelDelta: 255 });
+  assert.equal(judge([fracHighDelta], [], ["rest"]).pass, true);
+  assert.equal(fracHighDelta.status, "raster-only");
+  const fracScroll = mk({ dpr: 1.25, changed: 3112, v138Size: "800x500", kitSize: "800x500", maxChannelDelta: 180, scrollLayer: true });
+  assert.equal(judge([fracScroll], [], ["rest"]).pass, true);
+  assert.equal(fracScroll.status, "raster-only");
+
+  // (6) A48.4 reporting and saved --previous baseline validation accept integer-DPR delta-1 rows and reject delta-2 / >2000.
+  const intCap = mk({ state: "rest", dpr: 1, width: 1440, changed: 9, maxChannelDelta: 1 });
+  const intVerdict = judge([intCap], [], ["rest"]);
+  assert.equal(intVerdict.pass, true);
+  const previousInt = {
+    component: "j3radiogroup",
+    environment: { browser: "136.0.7103.25" },
+    captures: [
+      {
+        state: "rest",
+        profile: "w1440-dpr1-s1",
+        status: "raster-only",
+        rasterOnly: true,
+        pass: true,
+        differences: [],
+        unexpected: [],
+        allowed: [],
+        pixels: { changed: 5, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 },
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 1 },
+      },
+    ],
+  };
+  const md = summaryMarkdown({
+    component: { id: "j3radiogroup", kit: { component: "J3RadioGroup" }, route: "/components/j3radiogroup/", v138: { hash: "j3radiogroup" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3radiogroup", "--previous", "/tmp/prev.json"]),
+    states: ["rest"],
+    captures: [intCap],
+    verdict: intVerdict,
+    browser: "136.0.7103.25",
+    previous: previousInt,
+  });
+  assert.match(md, /\| raster-only \|/);
+  assert.match(md, new RegExp(`9 changed.*max channel delta 1.*v1\\.38 sha256 ${"1".repeat(64)}.*kit sha256 ${"2".repeat(64)}`));
+  assert.match(md, /j3radiogroup: 1 raster-only capture \(9 changed px\); vs previous Chromium 136\.0\.7103\.25: 0 captures, \+4 changed px/);
+
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a74-"));
+  try {
+    const okFile = path.join(prevRoot, "ok.json");
+    writeFileSync(okFile, JSON.stringify(previousInt));
+    assert.equal(parityLib.loadPreviousSummary(okFile).captures[0].pixels.changed, 5);
+    const badDelta2 = path.join(prevRoot, "bad-delta2.json");
+    writeFileSync(badDelta2, JSON.stringify({
+      ...previousInt,
+      captures: [{ ...previousInt.captures[0], pixels: { changed: 5, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 2 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 2 } }],
+    }));
+    assert.throws(() => parityLib.loadPreviousSummary(badDelta2), Refusal);
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
 });
