@@ -2,8 +2,8 @@ import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 import type { J3StatusState } from "./display.ts";
 
-// J3List, J3ListRow and J3ActivityRow: compact list collections and shared record/activity rows
-// from the frozen v1.38 kit (layout.js row / J3List / J3ListRow / J3ActivityRow).
+// J3ListRow and J3ActivityRow: compact shared record/activity rows
+// from the frozen v1.38 kit (layout.js row / J3ListRow / J3ActivityRow).
 
 const STATUS_STATE_TYPE =
   '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "warn" | "fail" | "down" | "info"';
@@ -106,58 +106,3 @@ const rowMetadata = {
 
 export const listRowMetadata = rowMetadata;
 export const activityRowMetadata = rowMetadata;
-
-export interface J3ListReorderPayload {
-  from: number;
-  to: number;
-  items: unknown[];
-}
-
-export interface J3ListProps {
-  /** Collection items rendered via the item slot or default J3ListRow. */
-  items?: readonly unknown[];
-  /** Message shown when items is empty and no empty slot is provided. */
-  empty?: string;
-  /** Enables pointer drag and ArrowUp/ArrowDown keyboard reordering via a leading grip handle. */
-  sortable?: boolean;
-  selectable?: J3Selectable;
-}
-
-export interface J3ListSlots {
-  default?(): unknown;
-  item?(scope: { item: unknown; index: number }): unknown;
-  empty?(): unknown;
-}
-
-export interface J3ListEvents {
-  select: [item: unknown];
-  "update:items": [items: unknown[]];
-  reorder: [payload: J3ListReorderPayload];
-}
-
-export const listDefaults = {
-  items: undefined,
-  empty: undefined,
-  sortable: false,
-  selectable: undefined,
-} as const satisfies Partial<J3ListProps>;
-
-export const listMetadata = {
-  props: {
-    items: { required: false, type: "readonly unknown[]" },
-    empty: { required: false, type: "string" },
-    sortable: { required: false, type: "boolean", default: listDefaults.sortable },
-    selectable: { required: false, type: 'boolean | "all"' },
-  },
-  slots: {
-    default: { props: [] },
-    item: { props: ["scope: { item: unknown; index: number }"] },
-    empty: { props: [] },
-  },
-  events: {
-    select: { payload: ["item: unknown"] },
-    "update:items": { payload: ["items: unknown[]"] },
-    reorder: { payload: ["payload: { from: number; to: number; items: unknown[] }"] },
-  },
-  methods: {},
-} satisfies ComponentMetadata<J3ListProps, J3ListSlots, J3ListEvents>;

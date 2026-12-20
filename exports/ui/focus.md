@@ -50,7 +50,6 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3WaitState | The Retry button | J3Button's ring |
 | J3WaitState | The Dismiss button | J3Button's ring |
-| J3List | The reorder grip (when sortable) | J3Button's ring |
 | J3ListRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ListRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
 | J3ActivityRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |

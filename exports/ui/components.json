@@ -2045,80 +2045,6 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3waitstate.md"
     },
     {
-      "name": "J3List",
-      "props": {
-        "items": {
-          "required": false,
-          "type": "readonly unknown[]"
-        },
-        "empty": {
-          "required": false,
-          "type": "string"
-        },
-        "sortable": {
-          "required": false,
-          "type": "boolean",
-          "default": false
-        },
-        "selectable": {
-          "required": false,
-          "type": "boolean | \"all\""
-        }
-      },
-      "slots": {
-        "default": {
-          "props": []
-        },
-        "item": {
-          "props": [
-            "scope: { item: unknown; index: number }"
-          ]
-        },
-        "empty": {
-          "props": []
-        }
-      },
-      "events": {
-        "select": {
-          "payload": [
-            "item: unknown"
-          ]
-        },
-        "update:items": {
-          "payload": [
-            "items: unknown[]"
-          ]
-        },
-        "reorder": {
-          "payload": [
-            "payload: { from: number; to: number; items: unknown[] }"
-          ]
-        }
-      },
-      "methods": {},
-      "keyboard": "A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp moves the item up one slot, ArrowDown moves it down one slot (clamped to bounds, preserving focus on the moved item's grip), and Escape cancels an active pointer drag.",
-      "accessibility": "Renders a short vertical collection of rows, delegating its default empty state to J3EmptyState (title from empty prop or \"No items\", replaceable via the empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill. Selection follows the provider (forwarded to default rows and empty state) and defaults to on for content.",
-      "id": "j3list",
-      "group": "Data display > Lists",
-      "import": "@j3w1/ui",
-      "tokens": [
-        "--color-v5-disabled-border",
-        "--color-v5-selected",
-        "--color-v5-text",
-        "--v5-size-control-height",
-        "--v5-size-gap",
-        "--v5-size-hair",
-        "--v5-size-space-12",
-        "--v5-size-space-4",
-        "--v5-size-space-8",
-        "--v5-state-disabled-opacity",
-        "--v5-type-font-panel",
-        "--v5-type-mono"
-      ],
-      "docsUrl": "https://j3w1.github.io/theme/components/j3list/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3list.md"
-    },
-    {
       "name": "J3ListRow",
       "props": {
         "title": {
@@ -2226,10 +2152,8 @@
         "--v5-size-gap",
         "--v5-size-hair",
         "--v5-size-space-10",
-        "--v5-size-space-12",
         "--v5-size-space-2",
         "--v5-size-space-4",
-        "--v5-size-space-8",
         "--v5-state-disabled-opacity",
         "--v5-type-font-caption",
         "--v5-type-font-ui",

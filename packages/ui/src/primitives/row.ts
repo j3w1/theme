@@ -1,79 +1,6 @@
 import { getCurrentInstance, onBeforeUnmount, onMounted, ref, type Ref, type VNode } from "vue";
 
-// Shared list/row interaction primitives ported from v1.38 drag.js and mobile.js.
-
-export interface J3DragCallbacks {
-  move?: (event: PointerEvent) => void;
-  commit?: (event?: PointerEvent) => void;
-  restore?: () => void;
-  finish?: (result: "commit" | "cancel" | "lost") => void;
-}
-
-export type J3DragCapture = (event: PointerEvent, callbacks: J3DragCallbacks) => boolean;
-
-/** One pointer-capture drag transaction per pointer, with Escape cancellation and unmount cleanup. */
-export function useDrag(): J3DragCapture {
-  const active = new Map<number, (event: PointerEvent | null, reason?: "commit" | "cancel" | "lost") => void>();
-
-  function cancel(): void {
-    for (const end of [...active.values()]) end(null, "cancel");
-  }
-
-  function onEscape(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || !active.size) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    cancel();
-  }
-
-  onBeforeUnmount(() => {
-    for (const end of [...active.values()]) end(null, "lost");
-  });
-
-  return (event: PointerEvent, { move, commit, restore, finish }: J3DragCallbacks): boolean => {
-    if (event.button !== 0 || active.has(event.pointerId)) return false;
-    const node = event.currentTarget as HTMLElement | null;
-    if (!node) return false;
-    const id = event.pointerId;
-    if (typeof node.setPointerCapture === "function") node.setPointerCapture(id);
-
-    const track = (next: PointerEvent): void => {
-      if (next.pointerId === id) move?.(next);
-    };
-
-    const end = (next: PointerEvent | null, reason?: "commit" | "cancel" | "lost"): void => {
-      if (!active.has(id) || (next && next.pointerId !== id)) return;
-      active.delete(id);
-      node.removeEventListener("pointermove", track);
-      node.removeEventListener("pointerup", onEnd);
-      node.removeEventListener("pointercancel", onEnd);
-      node.removeEventListener("lostpointercapture", onEnd);
-      if (!active.size && typeof window !== "undefined") {
-        window.removeEventListener("keydown", onEscape, true);
-      }
-      if (typeof node.hasPointerCapture === "function" && node.hasPointerCapture(id)) {
-        node.releasePointerCapture(id);
-      }
-      const result: "commit" | "cancel" | "lost" =
-        reason ?? (next?.type === "pointerup" ? "commit" : next?.type === "pointercancel" ? "cancel" : "lost");
-      if (result === "commit") commit?.(next ?? undefined);
-      if (result === "cancel") restore?.();
-      finish?.(result);
-    };
-
-    const onEnd = (next: PointerEvent): void => end(next);
-
-    active.set(id, end);
-    node.addEventListener("pointermove", track);
-    node.addEventListener("pointerup", onEnd);
-    node.addEventListener("pointercancel", onEnd);
-    node.addEventListener("lostpointercapture", onEnd);
-    if (typeof window !== "undefined") {
-      window.addEventListener("keydown", onEscape, true);
-    }
-    return true;
-  };
-}
+// Shared row interaction primitives ported from v1.38 mobile.js.
 
 const COARSE_QUERY = "(pointer: coarse)";
 
@@ -214,25 +141,4 @@ export function useHasActivateListener(): Ref<boolean> {
     });
   }
   return active;
-}
-
-/** Extracts display label from a list item (v1.38 parts.js label). */
-export function listItemLabel(item: unknown): string {
-  if (item !== null && typeof item === "object") {
-    const record = item as Record<string, unknown>;
-    if (record.label != null) return String(record.label);
-    if (record.title != null) return String(record.title);
-    if (record.name != null) return String(record.name);
-  }
-  return String(item ?? "");
-}
-
-/** Extracts namespaced stable key from a list item so numeric ids never collide with index fallbacks. */
-export function listItemKey(item: unknown, index: number): string {
-  if (item !== null && typeof item === "object") {
-    const record = item as Record<string, unknown>;
-    if (typeof record.id === "string" || typeof record.id === "number") return `id:${typeof record.id}:${record.id}`;
-    if (typeof record.key === "string" || typeof record.key === "number") return `key:${typeof record.key}:${record.key}`;
-  }
-  return `idx:${index}`;
 }

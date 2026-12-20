@@ -25,7 +25,7 @@ import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/s
 import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
 import { currencyCoinMetadata, moneyMetadata } from "../../packages/ui/src/metadata/money.ts";
 import { emptyStateMetadata, errorStateMetadata, waitStateMetadata } from "../../packages/ui/src/metadata/states.ts";
-import { activityRowMetadata, listMetadata, listRowMetadata } from "../../packages/ui/src/metadata/lists.ts";
+import { activityRowMetadata, listRowMetadata } from "../../packages/ui/src/metadata/lists.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -192,11 +192,6 @@ const records = [
     name: "J3WaitState", ...waitStateMetadata,
     keyboard: "Adds no tab stop when rendered without actions or details. Optional details toggle, Retry and Dismiss buttons are reachable by Tab and activated with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
     accessibility: "Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the wrapping status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure (decision 287). Optional technical details currently render through a private internal inline toggle (not exported) that matches v1.38's disclosure layout (11.5 px / 1.6 mono inline code inside the indented disclosure body) and will be swapped for J3Disclosure when the C2-10 slice lands. Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.",
-  },
-  {
-    name: "J3List", ...listMetadata,
-    keyboard: "A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp moves the item up one slot, ArrowDown moves it down one slot (clamped to bounds, preserving focus on the moved item's grip), and Escape cancels an active pointer drag.",
-    accessibility: "Renders a short vertical collection of rows, delegating its default empty state to J3EmptyState (title from empty prop or \"No items\", replaceable via the empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill. Selection follows the provider (forwarded to default rows and empty state) and defaults to on for content.",
   },
   {
     name: "J3ListRow", ...listRowMetadata,

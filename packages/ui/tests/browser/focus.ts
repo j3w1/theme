@@ -13,7 +13,7 @@ import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
 import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
-import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
+import { J3ActivityRow, J3ListRow } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -66,7 +66,6 @@ createApp(() => [
     h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
-  box("J3List", h(J3List, { sortable: true, items: [{ id: "default", label: "Default" }] })),
   box("J3ListRow", h(J3ListRow, { title: "Order R14", meta: "18 labels · Today", value: "$84", interactive: true }, { actions: () => h("span", "Row action") })),
   box("J3ActivityRow", h(J3ActivityRow, { title: "Packing list", meta: "Last sync", time: "14:25", state: "ok", interactive: true }, { actions: () => h("span", "Activity action") })),
 ]).use(UI).mount(target);

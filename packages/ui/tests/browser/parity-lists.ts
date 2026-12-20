@@ -1,8 +1,8 @@
 import { createApp, h, nextTick } from "vue";
-import UI, { J3ActivityRow, J3Button, J3Icon, J3List, J3ListRow, J3Provider } from "../../src/index";
+import UI, { J3ActivityRow, J3Button, J3Provider } from "../../src/index";
 
-// Kit fixture for J3List and J3ActivityRow v1.38 parity specs (tests/parity/{j3list,j3activityrow}.mjs).
-export const parityInputs: readonly string[] = ["specimen"];
+// Kit fixture for J3ActivityRow v1.38 parity spec (tests/parity/j3activityrow.mjs).
+export const parityInputs: readonly string[] = [];
 
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
@@ -17,67 +17,7 @@ type ParityInput = {
 const input = (window as unknown as { parityInput?: ParityInput }).parityInput;
 
 if (input) {
-  const specimen = input.inputs?.specimen;
   const renderComponent = () => {
-    if (input.component === "J3List") {
-      if (specimen === "active") {
-        return h(
-          J3List,
-          { id: "pl-list-active", items: [{ id: "default", label: "default" }] },
-          {
-            item: () =>
-              h(
-                J3ListRow,
-                { title: "default", interactive: true, active: true },
-                { leading: () => h(J3Icon, { name: "file" }) },
-              ),
-          },
-        );
-      }
-      if (specimen === "disabled") {
-        return h(
-          J3List,
-          { id: "pl-list-disabled", items: [{ id: "print", label: "print (locked)" }] },
-          {
-            item: () =>
-              h(
-                J3ListRow,
-                { title: "print (locked)", interactive: true, disabled: true },
-                { leading: () => h(J3Icon, { name: "lock" }) },
-              ),
-          },
-        );
-      }
-      if (specimen === "example-row") {
-        const profiles = [
-          { id: "default", label: "default", meta: "the profile in use" },
-          { id: "extended", label: "extended", meta: "two more colours" },
-          { id: "high-contrast", label: "high-contrast" },
-          { id: "print", label: "print", locked: true },
-        ];
-        return h(
-          J3List,
-          { id: "pl-list-example", style: "max-width: 340px", sortable: true, items: profiles },
-          {
-            item: ({ item }: { item: unknown }) => {
-              const entry = item as (typeof profiles)[number];
-              return h(
-                J3ListRow,
-                {
-                  title: entry.label,
-                  meta: entry.meta,
-                  interactive: true,
-                  disabled: Boolean(entry.locked),
-                  active: entry.id === "default",
-                },
-                { leading: () => h(J3Icon, { name: entry.locked ? "lock" : "file" }) },
-              );
-            },
-          },
-        );
-      }
-      throw new Error(`Unknown J3List parity specimen: ${String(specimen)}`);
-    }
     if (input.component === "J3ActivityRow") {
       return h(
         J3ActivityRow,
@@ -93,7 +33,7 @@ if (input) {
         },
       );
     }
-    throw new Error(`parity-lists.ts renders J3List or J3ActivityRow, not ${input.component}`);
+    throw new Error(`parity-lists.ts renders J3ActivityRow, not ${input.component}`);
   };
 
   document.getElementById("app")?.setAttribute("hidden", "");

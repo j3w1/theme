@@ -1,26 +1,14 @@
 import { createSSRApp, h, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import UI, { J3ActivityRow, J3Button, J3List, J3ListRow, J3Provider } from "../../src/index";
+import UI, { J3ActivityRow, J3Button, J3ListRow, J3Provider } from "../../src/index";
 
 const state = window as unknown as { ssrHtml: string; ssrHydrated: boolean; hydrate: () => void };
 const App = {
   setup() {
-    const items = ref([
-      { id: "default", label: "default", meta: "the profile in use", active: true, interactive: true },
-      { id: "extended", label: "extended", meta: "two more colours", interactive: true },
-    ]);
     const active = ref(false);
     return () =>
       h(J3Provider, null, () =>
         h("div", { id: "ssr-lists-wrap" }, [
-          h(J3List, {
-            id: "ssr-list",
-            sortable: true,
-            items: items.value,
-            "onUpdate:items": (next: unknown[]) => {
-              items.value = next as typeof items.value;
-            },
-          }),
           h(J3ListRow, {
             id: "ssr-list-row",
             title: "Order R14",

@@ -31,7 +31,6 @@
   { "id": "j3emptystate", "group": "Feedback > States", "route": "/components/j3emptystate/" },
   { "id": "j3errorstate", "group": "Feedback > States", "route": "/components/j3errorstate/" },
   { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" },
-  { "id": "j3list", "group": "Data display > Lists", "route": "/components/j3list/" },
   { "id": "j3listrow", "group": "Data display > Lists", "route": "/components/j3listrow/" },
   { "id": "j3activityrow", "group": "Data display > Lists", "route": "/components/j3activityrow/" }
 ]

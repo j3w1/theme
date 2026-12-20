@@ -37,7 +37,6 @@ import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
-import J3List from "./components/J3List.vue";
 import J3ListRow from "./components/J3ListRow.vue";
 import J3ActivityRow from "./components/J3ActivityRow.vue";
 
@@ -78,8 +77,6 @@ export { J3ErrorState };
 export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
-export { J3List };
-export type { J3ListEvents, J3ListProps, J3ListReorderPayload, J3ListSlots } from "./components/J3List.vue";
 export { J3ListRow };
 export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "./components/J3ListRow.vue";
 export { J3ActivityRow };
@@ -141,7 +138,6 @@ export const components: {
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
-  readonly J3List: typeof J3List;
   readonly J3ListRow: typeof J3ListRow;
   readonly J3ActivityRow: typeof J3ActivityRow;
 } = {
@@ -180,7 +176,6 @@ export const components: {
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
-  J3List,
   J3ListRow,
   J3ActivityRow,
 };
@@ -242,7 +237,6 @@ declare module "vue" {
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
-    J3List: typeof J3List;
     J3ListRow: typeof J3ListRow;
     J3ActivityRow: typeof J3ActivityRow;
   }

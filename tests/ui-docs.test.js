@@ -19,7 +19,7 @@ const names = [
   "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
   "J3Money", "J3CurrencyCoin",
   "J3EmptyState", "J3ErrorState", "J3WaitState",
-  "J3List", "J3ListRow", "J3ActivityRow",
+  "J3ListRow", "J3ActivityRow",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -57,7 +57,6 @@ const requiredTokens = {
   J3EmptyState: ["--color-v5-canvas", "--color-v5-line", "--color-v5-structure", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-active", "--v5-size-hair", "--v5-size-space-12", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-motion-motion-fast"], // C3 row 34
   J3ErrorState: ["--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-muted", "--color-v5-danger", "--color-v5-active", "--color-v5-accent", "--v5-size-hair", "--v5-size-space-12", "--v5-type-font-panel", "--v5-type-mono", "--v5-motion-motion-fast"], // C3 row 35
   J3WaitState: ["--color-v5-canvas", "--color-v5-line", "--color-v5-selected", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-font-ui", "--v5-type-font-panel", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C3 row 36
-  J3List: ["--color-v5-text", "--color-v5-selected", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-control-height", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-hair", "--v5-type-font-panel", "--v5-type-mono"], // C3 row 6
   J3ListRow: ["--color-v5-line", "--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-muted", "--color-v5-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-gap", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-10", "--v5-size-hair", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C3 row 7
   J3ActivityRow: ["--color-v5-line", "--color-v5-text", "--color-v5-bright", "--color-v5-heading", "--color-v5-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-gap", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-10", "--v5-size-hair", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-leading-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C3 row 8
 };
@@ -133,7 +132,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
     "J3Money", "J3CurrencyCoin",
     "J3EmptyState", "J3ErrorState", "J3WaitState",
-    "J3List", "J3ListRow", "J3ActivityRow",
+    "J3ListRow", "J3ActivityRow",
   ];
   const listed = [...c0, ...c1, ...c2, ...c3].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);

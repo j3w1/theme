@@ -1,94 +1,24 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3ActivityRow, J3Button, J3Icon, J3List, J3ListRow, J3Provider } from "../../src/index";
+import UI, { J3ActivityRow, J3Button, J3Icon, J3ListRow, J3Provider } from "../../src/index";
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "lists";
 target.style.cssText = "padding: 24px; max-width: 780px";
 document.getElementById("app")?.setAttribute("hidden", "");
 
-interface ProfileItem {
-  id: string;
-  label: string;
-  meta?: string;
-  locked?: boolean;
-}
-
 createApp({
   setup() {
-    const profiles = ref<ProfileItem[]>([
-      { id: "default", label: "default", meta: "the profile in use" },
-      { id: "extended", label: "extended", meta: "two more colours" },
-      { id: "high-contrast", label: "high-contrast" },
-      { id: "print", label: "print", locked: true },
-    ]);
-    const activeProfile = ref("default");
     const lastEvent = ref("none");
     const rowActive = ref(false);
     const activityState = ref<"failed" | "ok">("failed");
-    const stringItems = ref(["Alpha", "Beta"]);
     const leadChecked = ref(false);
     const selectedPriority = ref("normal");
 
     return () =>
       h(J3Provider, null, () => [
         h("div", { id: "lists-event", "data-event": lastEvent.value }, lastEvent.value),
-        h("div", { id: "lists-order" }, profiles.value.map((p) => p.id).join(",")),
 
-        // 1. Sortable J3List (matches v1.38 #j3list example)
-        h(
-          "div",
-          { style: "max-width: 340px; margin-bottom: 16px" },
-          h(
-            J3List,
-            {
-              id: "list-sortable",
-              sortable: true,
-              items: profiles.value,
-              "onUpdate:items": (next: unknown[]) => {
-                profiles.value = next as ProfileItem[];
-              },
-              onReorder: (payload: { from: number; to: number }) => {
-                lastEvent.value = `reorder:${payload.from}->${payload.to}`;
-              },
-            },
-            {
-              item: ({ item }: { item: unknown }) => {
-                const entry = item as ProfileItem;
-                return h(
-                  J3ListRow,
-                  {
-                    id: `list-item-${entry.id}`,
-                    title: entry.label,
-                    meta: entry.meta,
-                    interactive: true,
-                    disabled: Boolean(entry.locked),
-                    active: activeProfile.value === entry.label,
-                    onActivate: () => {
-                      activeProfile.value = entry.label;
-                      lastEvent.value = `activate:${entry.label}`;
-                    },
-                  },
-                  {
-                    leading: () => h(J3Icon, { name: entry.locked ? "lock" : "file" }),
-                  },
-                );
-              },
-            },
-          ),
-        ),
-
-        // 2. Empty J3List and string-array sortable J3List (a2.6)
-        h(J3List, { id: "list-empty", items: [], empty: "No profiles yet" }),
-        h(J3List, {
-          id: "list-strings",
-          sortable: true,
-          items: stringItems.value,
-          "onUpdate:items": (next: unknown[]) => {
-            stringItems.value = next as string[];
-          },
-        }),
-
-        // 3. Standalone J3ListRow variants (interactive, active, unread, disabled, safe href, refused href, actions)
+        // Standalone J3ListRow variants (interactive, active, unread, disabled, safe href, refused href, actions)
         h(J3ListRow, {
           id: "row-interactive",
           title: "Order R14",

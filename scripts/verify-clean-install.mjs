@@ -76,7 +76,6 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
-  J3List: 15 * 1024, // measured 13354 B, +10 % to the next KiB: reuses J3ListRow, J3EmptyState, J3Button (grip) and J3Badge/J3Status
   J3ListRow: 12 * 1024, // measured 10976 B, +10 % to the next KiB: reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3ActivityRow: 12 * 1024, // measured 10976 B, +10 % to the next KiB: reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
 };
@@ -426,7 +425,6 @@ export default defineConfig({
       <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
       <J3ErrorState title="Could not load metrics" inline retry closable />
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
-      <J3List :items="[{ id: 'a', label: 'Default', meta: 'Active' }]" sortable />
       <J3ListRow title="Order R14" meta="18 labels" value="$84" interactive />
       <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="ok" />
     </J3Stack>
@@ -496,7 +494,6 @@ import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
 import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
-import type { J3ListProps, J3ListReorderPayload } from "@j3w1/ui";
 import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
 
@@ -576,8 +573,6 @@ export const chipProps: J3ChipProps = { label: "USD", tone: "bright", variant: "
 export const chipPill: J3ChipProps = { variant: "pill" };
 export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
-export const j3ListProps: J3ListProps = { items: [{ id: "1", label: "Default" }], empty: "None", sortable: true };
-export const j3ListReorder: J3ListReorderPayload = { from: 0, to: 1, items: [] };
 export const j3ListRowProps: J3ListRowProps = { title: "Order R14", meta: "Today", value: "$84", interactive: true, href: "/orders/14" };
 export const j3ActivityRowProps: J3ActivityRowProps = { title: "Sync", time: "14:25", state: "failed", unread: true };
 // @ts-expect-error J3Avatar presence values are a closed list.

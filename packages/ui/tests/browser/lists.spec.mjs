@@ -17,7 +17,7 @@ const fixture = async (page) => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/lists.ts").then(() => undefined));
   const root = page.locator("#lists");
-  await expect(root.locator("#list-sortable")).toBeVisible();
+  await expect(root.locator("#row-interactive")).toBeVisible();
   return root;
 };
 
@@ -26,129 +26,6 @@ const styleOf = (locator, properties) =>
     const style = getComputedStyle(el);
     return Object.fromEntries(properties.map((name) => [name, style.getPropertyValue(name)]));
   }, properties);
-
-test(
-  "J3List matches v1.38 computed styles for rest, clickable hover lift, current/selected, and A31 disabled (never lifts on hover)",
-  verification({
-    component: "j3list",
-    category: "appearance",
-    states: ["default", "hover", "active", "disabled"],
-    variants: ["sortable", "empty"],
-    note: "Chromium computed styles for J3List rows inside #list-sortable against v1.38 final cascade (A15), D-061 text sizes, and A31 disabled no-hover-lift rule.",
-  }),
-  async ({ page }) => {
-    const root = await fixture(page);
-    const props = ["background-color", "color", "font-size", "line-height", "min-height", "padding-top", "padding-left", "border-bottom-width", "opacity", "cursor"];
-
-    // Active row (default): hover fill, heading text, bold 12/18 strong, rose small, bright leading icon
-    const activeRow = root.locator("#list-item-default");
-    expect(await styleOf(activeRow, props)).toEqual({
-      "background-color": V138.hover,
-      color: V138.heading,
-      "font-size": "12px",
-      "line-height": "18px",
-      "min-height": "26px",
-      "padding-top": "4px",
-      "padding-left": "8px",
-      "border-bottom-width": "0px",
-      opacity: "1",
-      cursor: "auto",
-    });
-    await expect(activeRow.locator(".j3-row-content > strong")).toHaveCSS("color", V138.heading);
-    await expect(activeRow.locator(".j3-row-content > strong")).toHaveCSS("font-weight", "700");
-    await expect(activeRow.locator(".j3-row-content > small")).toHaveCSS("color", V138.text);
-    await expect(activeRow.locator(":scope > .j3-icon")).toHaveCSS("color", V138.bright);
-
-    // Rest row with meta (extended): transparent at rest, lifts to color.v5.hover on pointer hover
-    const restRow = root.locator("#list-item-extended");
-    await expect(restRow).toHaveCSS("background-color", V138.transparent);
-    await expect(restRow.locator(".j3-row-content > strong")).toHaveCSS("color", V138.heading);
-    await expect(restRow.locator(".j3-row-content > small")).toHaveCSS("color", V138.muted);
-
-    await restRow.locator(".j3-row-action").hover();
-    await expect(restRow).toHaveCSS("background-color", V138.hover);
-
-    // Title-only row (high-contrast): strong:only-child rests rose (v1.38 line 3005)
-    const onlyRow = root.locator("#list-item-high-contrast");
-    await expect(onlyRow.locator(".j3-row-content > strong")).toHaveCSS("color", V138.text);
-
-    // Disabled row (print): 38% opacity, 1px disabled-border, cursor not-allowed, hit-testable, NEVER lifts on hover (A31, a2.11)
-    const disabledRow = root.locator("#list-item-print");
-    expect(await styleOf(disabledRow, ["background-color", "opacity", "cursor", "border-top-width", "border-top-color"])).toEqual({
-      "background-color": V138.transparent,
-      opacity: "0.38",
-      cursor: "not-allowed",
-      "border-top-width": "1px",
-      "border-top-color": V138.disabledBorder,
-    });
-    const box = await disabledRow.boundingBox();
-    const listDisabledHit = await page.evaluate(({ x, y }) => {
-      const el = document.elementFromPoint(x, y);
-      return { id: el?.id ?? null, cursor: el ? getComputedStyle(el).cursor : null };
-    }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
-    expect(listDisabledHit).toEqual({ id: "list-item-print", cursor: "not-allowed" });
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(disabledRow).toHaveCSS("background-color", V138.transparent);
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(root.locator("#lists-event")).toHaveText("none");
-
-    // Empty list delegates directly to J3EmptyState (a2.9)
-    await expect(root.locator('#list-empty [data-j3-cmp="J3EmptyState"] .j3-empty-state-title')).toHaveText("No profiles yet");
-  },
-);
-
-test(
-  "J3List supports keyboard ArrowUp/ArrowDown reorder on grip and preserves focus ring",
-  verification({
-    component: "j3list",
-    category: "keyboard",
-    states: ["focus-visible", "reordered"],
-    variants: ["sortable"],
-    note: "Keyboard reorder via ArrowDown/ArrowUp on .j3-sort-grip in Chromium; checks order update, bounds clamping, and 1px solid v5 focus ring.",
-  }),
-  async ({ page }) => {
-    const root = await fixture(page);
-    const grips = root.locator("#list-sortable .j3-sort-grip");
-    await expect(root.locator("#lists-order")).toHaveText("default,extended,high-contrast,print");
-
-    // Tab to first grip
-    await grips.first().focus();
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Shift+Tab");
-    await expect(grips.first()).toBeFocused();
-    expect(await styleOf(grips.first(), ["outline-style", "outline-width", "outline-color", "outline-offset"])).toEqual({
-      "outline-style": "solid",
-      "outline-width": "1px",
-      "outline-color": V138.focus,
-      "outline-offset": "2px",
-    });
-
-    // ArrowUp at top is a no-op
-    await page.keyboard.press("ArrowUp");
-    await expect(root.locator("#lists-order")).toHaveText("default,extended,high-contrast,print");
-
-    // ArrowDown moves default from 0 to 1 and keeps focus on Move default without manual refocus (a2.6)
-    await page.keyboard.press("ArrowDown");
-    await expect(root.locator("#lists-order")).toHaveText("extended,default,high-contrast,print");
-    await expect(root.locator("#lists-event")).toHaveText("reorder:0->1");
-    await expect(grips.nth(1)).toBeFocused();
-    await expect(grips.nth(1)).toHaveAttribute("aria-label", "Move default");
-
-    // ArrowUp moves it back to 0 without manual refocus
-    await page.keyboard.press("ArrowUp");
-    await expect(root.locator("#lists-order")).toHaveText("default,extended,high-contrast,print");
-    await expect(grips.first()).toBeFocused();
-    await expect(grips.first()).toHaveAttribute("aria-label", "Move default");
-
-    // Index-keyed string array ['Alpha', 'Beta'] also preserves focus on 'Move Alpha' (a2.6)
-    const strGrips = root.locator("#list-strings .j3-sort-grip");
-    await strGrips.first().focus();
-    await expect(strGrips.first()).toHaveAttribute("aria-label", "Move Alpha");
-    await page.keyboard.press("ArrowDown");
-    await expect(strGrips.nth(1)).toBeFocused();
-    await expect(strGrips.nth(1)).toHaveAttribute("aria-label", "Move Alpha");
-  },
-);
 
 test(
   "J3ListRow and J3ActivityRow match v1.38 computed styles, hover lift, A31 disabled guard, focus ring, and safe href handling",
@@ -280,12 +157,6 @@ test(
     await expect(activeDisabled).toHaveCSS("forced-color-adjust", "auto");
     await expect(activeDisabled).not.toHaveCSS("background-color", fcProbe.highlightBg);
     await expect(activeDisabled.locator(".j3-row-content > strong")).toHaveCSS("color", fcProbe.normalStrongColor);
-    // Sortable drop target over a disabled row keeps system HighlightText foreground (a6.5)
-    const sortTargetRow = root.locator("#list-sortable .j3-sort-row").last();
-    await sortTargetRow.evaluate((el) => el.classList.add("j3-sort-row--target"));
-    await expect(sortTargetRow).toHaveCSS("background-color", fcProbe.highlightBg);
-    await expect(sortTargetRow.locator(".j3-row-content > strong")).toHaveCSS("color", fcProbe.highlightText);
-    await sortTargetRow.evaluate((el) => el.classList.remove("j3-sort-row--target"));
     await page.emulateMedia({ forcedColors: "none" });
 
     // Safe vs refused href
@@ -341,9 +212,9 @@ test(
 );
 
 test(
-  "J3List, J3ListRow, and J3ActivityRow hydrate SSR output with zero console errors or warnings and zero horizontal overflow at 1440 px and 412 px",
+  "J3ListRow and J3ActivityRow hydrate SSR output with zero console errors or warnings and zero horizontal overflow at 1440 px and 412 px",
   verification({
-    component: "j3list",
+    component: "j3listrow",
     category: "reflow",
     states: ["default", "hydrated"],
     variants: ["1440px", "412px"],
@@ -358,7 +229,7 @@ test(
 
     await page.goto("/tests/browser/harness.html");
     await page.evaluate(() => import("/tests/browser/lists-ssr.ts").then(() => undefined));
-    await expect(page.locator("#ssr-list")).toBeVisible();
+    await expect(page.locator("#ssr-list-row")).toBeVisible();
     await page.evaluate(() => window.hydrate());
     await expect.poll(() => page.evaluate(() => window.ssrHydrated)).toBe(true);
     await page.locator("#ssr-list-row .j3-row-action").click();
