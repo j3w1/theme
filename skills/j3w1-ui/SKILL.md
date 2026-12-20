@@ -20,6 +20,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3kbd brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3kbd.md)
 - [j3match brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3match.md)
 - [j3button brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3button.md)
+- [j3field brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3field.md)
+- [j3fieldset brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fieldset.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)

@@ -47,6 +47,8 @@ export const focusRings = {
     { part: "Its scroll area's viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   // C1 components (C1 coordinator).
+  J3Field: [],
+  J3Fieldset: [],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
