@@ -39,6 +39,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3timepicker brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3timepicker.md)
 - [j3range brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3range.md)
 - [j3rangeslider brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3rangeslider.md)
+- [j3multiselect brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3multiselect.md)
 - [j3datepicker brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3datepicker.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
