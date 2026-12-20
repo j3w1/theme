@@ -924,6 +924,24 @@
     }
   }
 
+  @media (min-resolution: 1.25dppx) {
+    :root {
+      --hair: 0.8px;
+    }
+  }
+
+  @media (min-resolution: 1.5dppx) {
+    :root {
+      --hair: 0.666667px;
+    }
+  }
+
+  @media (min-resolution: 1.75dppx) {
+    :root {
+      --hair: 0.571429px;
+    }
+  }
+
   @media (min-resolution: 2dppx) {
     :root {
       --hair: 0.5px;

@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — avatar
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-3dUkws6ZmsG9QG0lTsth6LxPsBaI8sTk5EdV8r0F3ho=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-SuKQ80miFfPdC3G5tpYGDRurrklHvvnhwq0OCR583QE=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/avatar.json
 spec: spec/components/avatar.md  site: https://j3w1.github.io/theme/reference/#c-avatar
 maturity: stable  priority: R2
