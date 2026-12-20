@@ -179,11 +179,109 @@ test("J3WaitState is centred both ways (decision 287) and its private details di
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(body).toBeVisible();
-  await expect(body.locator("code")).toHaveText("job_id=4471 · runner=eu-west");
+  const code = body.locator("code");
+  await expect(code).toHaveText("job_id=4471 · runner=eu-west");
+  const codeStyles = await styleOf(code, [
+    "font-family", "display", "padding-top", "padding-right", "padding-bottom", "padding-left",
+    "background-color", "font-size", "line-height",
+  ]);
+  expect(codeStyles["font-family"]).toContain("Hack Nerd Font");
+  expect({
+    display: codeStyles.display,
+    "padding-top": codeStyles["padding-top"],
+    "padding-right": codeStyles["padding-right"],
+    "padding-bottom": codeStyles["padding-bottom"],
+    "padding-left": codeStyles["padding-left"],
+    "background-color": codeStyles["background-color"],
+    "font-size": codeStyles["font-size"],
+    "line-height": codeStyles["line-height"],
+  }).toEqual({
+    display: "inline",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "font-size": "11.5px",
+    "line-height": "18.4px",
+  });
 
   await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(body).toBeHidden();
+});
+
+test("J3EmptyState reduced motion cancels hover icon lift under OS reducedMotion and J3Provider motion='reduce' (a2.1)", verification({
+  component: "j3emptystate", category: "motion",
+  states: ["hover", "reduced-motion"], variants: ["os-reduce", "provider-reduce"],
+  note: "Chromium hover test for J3EmptyState Standard action card under both OS prefers-reduced-motion: reduce and J3Provider motion='reduce', verifying .j3-empty-state-icon stays at transform: none (v1.38 html:3772).",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const root = await fixture(page);
+  const standard = root.locator("#empty-standard");
+  await standard.hover();
+  await expect(standard.locator(".j3-empty-state-icon")).toHaveCSS("transform", "none");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const providerReduced = root.locator("#empty-reduced-motion");
+  await providerReduced.hover();
+  await expect(providerReduced.locator(".j3-empty-state-icon")).toHaveCSS("transform", "none");
+});
+
+test("J3EmptyState standard #actions button works by Tab + Enter and wraps below copy at 412 px (a2.11)", verification({
+  component: "j3emptystate", category: "keyboard",
+  states: ["actions", "reflow"], variants: ["standard", "412px"],
+  note: "Chromium keyboard reachability (Tab + Enter) on J3EmptyState Standard #actions slot button and narrow-viewport (<480 px) vertical reflow placing actions below copy. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const actionBtn = root.locator("#empty-action-btn");
+  await page.evaluate(() => {
+    const anchor = document.body.insertBefore(document.createElement("span"), document.body.firstChild);
+    anchor.tabIndex = -1;
+    anchor.focus();
+    anchor.remove();
+  });
+  let reached = false;
+  for (let i = 0; i < 10; i += 1) {
+    await page.keyboard.press("Tab");
+    if (await actionBtn.evaluate(el => el === document.activeElement)) {
+      reached = true;
+      break;
+    }
+  }
+  expect(reached).toBe(true);
+  await page.keyboard.press("Enter");
+  expect(await page.evaluate(() => window.stateEvents.actions)).toContain("empty-with-action");
+
+  await page.setViewportSize({ width: 412, height: 900 });
+  const card = root.locator("#empty-with-action");
+  const textBox = await boxOf(card.locator(".j3-empty-state-text"));
+  const actionsBox = await boxOf(card.locator(".j3-empty-state-actions"));
+  expect(actionsBox.top).toBeGreaterThanOrEqual(textBox.bottom - 1);
+});
+
+test("J3WaitState private details toggle maps keyboard focus ring to Highlight under forced-colors: active (a2.7)", verification({
+  component: "j3waitstate", category: "appearance",
+  states: ["focus-visible", "forced-colors"], variants: ["details"],
+  note: "Chromium forced-colors: active check for J3WaitState private details toggle button focus-visible outline-color mapped to system Highlight.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const root = await fixture(page);
+  const toggle = root.locator("#wait-full button.j3-wait-state-details-toggle");
+  await toggle.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(toggle).toBeFocused();
+  expect(await toggle.evaluate(el => el.matches(":focus-visible"))).toBe(true);
+  const { actual, expected } = await toggle.evaluate(el => {
+    const probe = document.createElement("span");
+    probe.style.outline = "1px solid Highlight";
+    document.body.appendChild(probe);
+    const expected = getComputedStyle(probe).outlineColor;
+    probe.remove();
+    return { actual: getComputedStyle(el).outlineColor, expected };
+  });
+  expect(actual).toBe(expected);
 });
 
 test("state components hydrate from SSR HTML without mismatch warnings", verification({
@@ -207,15 +305,48 @@ test("state components hydrate from SSR HTML without mismatch warnings", verific
   await expect(page.locator("#ssr-wait .j3-wait-state-details-body")).toBeVisible();
 });
 
-test("state components have zero horizontal overflow at 1440 px and 412 px", verification({
+test("state components have zero horizontal overflow at 1440 px, 412 px and 200% text scale including 80-char titles (a2.5)", verification({
   component: "j3emptystate", category: "reflow",
-  states: ["standard", "inline", "block", "waiting"], variants: ["1440px", "412px"],
-  note: "Chromium viewport reflow at 1440 px and 412 px for J3EmptyState, J3ErrorState and J3WaitState (including 2-column action-card reflow at <= 479 px).",
+  states: ["standard", "inline", "block", "waiting"], variants: ["1440px", "412px", "200%-text"],
+  note: "Chromium viewport reflow at 1440 px, 412 px and 200% text scale for J3EmptyState, J3ErrorState and J3WaitState, including 80-character titles in inline J3EmptyState and J3WaitState (staying within 32ch).",
 }), async ({ page }) => {
   for (const width of [1440, 412]) {
     await page.setViewportSize({ width, height: 900 });
-    await fixture(page);
+    const root = await fixture(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
+    const waitTitleWithin32ch = await root.locator("#wait-long").evaluate(el => {
+      const title = el.querySelector(".j3-wait-state-title");
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;width:32ch;";
+      el.appendChild(probe);
+      const max32ch = probe.getBoundingClientRect().width;
+      probe.remove();
+      const titleWidth = title.getBoundingClientRect().width;
+      return {
+        titleWidth,
+        max32ch,
+        rootOverflow: el.scrollWidth - el.clientWidth,
+      };
+    });
+    expect(waitTitleWithin32ch.rootOverflow, `wait-long overflow at ${width}px`).toBeLessThanOrEqual(0);
+    expect(waitTitleWithin32ch.titleWidth, `wait-long title <= 32ch at ${width}px`).toBeLessThanOrEqual(waitTitleWithin32ch.max32ch + 1);
   }
+
+  // 200% text scale at 412 px.
+  await page.setViewportSize({ width: 412, height: 900 });
+  const root = await fixture(page);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  const scaled = await root.evaluate(() => {
+    const emptyLong = document.getElementById("empty-inline-long");
+    const waitLong = document.getElementById("wait-long");
+    return {
+      docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      emptyOverflow: emptyLong.scrollWidth - emptyLong.clientWidth,
+      waitOverflow: waitLong.scrollWidth - waitLong.clientWidth,
+    };
+  });
+  expect(scaled.docOverflow, "doc overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
+  expect(scaled.emptyOverflow, "empty-inline-long overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
+  expect(scaled.waitOverflow, "wait-long overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
 });

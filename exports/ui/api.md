@@ -451,6 +451,7 @@ Import from `@j3w1/ui`.
 | `details` | `string` | No | — |
 | `retry` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
+| `boundary` | `boolean` | No | `false` |
 
 | Slot | Props |
 | --- | --- |
@@ -461,6 +462,11 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `close` | — |
 | `retry` | — |
+| `error` | `err: unknown` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `reset` | — | `void` |
 
 ## J3WaitState
 

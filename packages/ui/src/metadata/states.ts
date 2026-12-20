@@ -10,23 +10,28 @@ const STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review
 export interface J3StateBaseProps {
   /** Short heading naming the empty, error or waiting condition. */
   title?: string;
-  /** Supporting sentence shown under the title; replaced by the default slot when provided. */
+  /** Supporting sentence shown under the title (or as inline J3ErrorState's title fallback when title is omitted); replaced by the default slot when provided. */
   message?: string;
-  /** Status state determining the tone and (for status-chip layouts) the status glyph. */
+  /** Status state determining the tone and (for status-chip layouts: inline J3EmptyState, J3WaitState, and block J3ErrorState) the status glyph. */
   state?: J3StatusState;
   /** Renders the compact single-row inline form instead of the block card. */
   inline?: boolean;
-  /** Shows a Dismiss button that emits close. */
+  /** Shows a Dismiss button that emits close (inline J3EmptyState, block and inline J3ErrorState, and J3WaitState). */
   closable?: boolean;
-  /** Optional technical details revealed through the component's details toggle. */
+  /** Optional technical details revealed through the component's details toggle (inline J3EmptyState, block J3ErrorState, and J3WaitState). */
   details?: string;
-  /** Shows a Retry button that emits retry. */
+  /** Shows a Retry button that emits retry (inline J3EmptyState, block and inline J3ErrorState, and J3WaitState). */
   retry?: boolean;
   selectable?: J3Selectable;
 }
 
 export type J3EmptyStateProps = J3StateBaseProps;
-export type J3ErrorStateProps = J3StateBaseProps;
+
+export interface J3ErrorStateProps extends J3StateBaseProps {
+  /** Acts as a transparent Vue error boundary (onErrorCaptured): renders the default slot without error chrome until a descendant throws. */
+  boundary?: boolean;
+}
+
 export type J3WaitStateProps = J3StateBaseProps;
 
 export interface J3StateSlots {
@@ -37,6 +42,14 @@ export interface J3StateSlots {
 export interface J3StateEvents {
   close: [];
   retry: [];
+}
+
+export interface J3ErrorStateEvents extends J3StateEvents {
+  error: [err: unknown];
+}
+
+export interface J3ErrorStateMethods {
+  reset(): void;
 }
 
 export const emptyStateDefaults = {
@@ -58,6 +71,7 @@ export const errorStateDefaults = {
   closable: false,
   details: undefined,
   retry: false,
+  boundary: false,
   selectable: undefined,
 } as const satisfies Partial<J3ErrorStateProps>;
 
@@ -97,7 +111,24 @@ const makeStateMetadata = (stateDefault: J3StatusState) => ({
 }) satisfies ComponentMetadata<J3StateBaseProps, J3StateSlots, J3StateEvents>;
 
 export const emptyStateMetadata = makeStateMetadata(emptyStateDefaults.state);
-export const errorStateMetadata = makeStateMetadata(errorStateDefaults.state);
+export const errorStateMetadata = {
+  props: {
+    ...makeStateMetadata(errorStateDefaults.state).props,
+    boundary: { required: false, type: "boolean", default: false },
+  },
+  slots: {
+    default: { props: [] },
+    actions: { props: [] },
+  },
+  events: {
+    close: { payload: [] },
+    retry: { payload: [] },
+    error: { payload: ["err: unknown"] },
+  },
+  methods: {
+    reset: { parameters: [], returns: "void" },
+  },
+} satisfies ComponentMetadata<J3ErrorStateProps, J3StateSlots, J3ErrorStateEvents, J3ErrorStateMethods>;
 export const waitStateMetadata = makeStateMetadata(waitStateDefaults.state);
 
 type StateTone = Exclude<J3StatusTone, "violet" | "bright">;

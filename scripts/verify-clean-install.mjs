@@ -61,9 +61,9 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
   J3Avatar: 3 * 1024, // measured 2504 B
-  J3EmptyState: 11 * 1024, // measured 9331 B (composes J3Button, J3Icon and J3Status)
-  J3ErrorState: 10 * 1024, // measured 8729 B (composes J3Button and J3Icon)
-  J3WaitState: 10 * 1024, // measured 9272 B (composes J3Button, J3Icon and J3Status)
+  J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
+  J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
+  J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
 };
 
 const COMPACT_DENSITY = {
@@ -308,9 +308,10 @@ export default defineConfig({
       <J3Avatar name="Ana" :size="32" presence="online" />
       <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
       <J3EmptyState title="No documents" message="Add a document to get started." />
-      <J3EmptyState title="No documents" inline retry closable />
+      <J3EmptyState title="No documents" inline details="filter=active" retry closable />
       <J3ErrorState title="Request failed" message="Check the connection." details="504 Gateway Timeout" closable />
-      <J3ErrorState title="Could not load metrics" inline retry />
+      <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
+      <J3ErrorState title="Could not load metrics" inline retry closable />
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
     </J3Stack>
   </J3Provider>
@@ -454,9 +455,11 @@ export const avatarIdle: J3AvatarProps = { presence: "idle" };
 export const emptyStateProps: J3EmptyStateProps = { title: "No documents", message: "Add one.", state: "idle", inline: false, retry: false, closable: false };
 // @ts-expect-error J3EmptyState state is a closed list.
 export const badEmptyState: J3EmptyStateProps = { state: "missing" };
-export const errorStateProps: J3ErrorStateProps = { title: "Request failed", message: "Timed out.", state: "error", details: "504", retry: true, closable: true, inline: false };
+export const errorStateProps: J3ErrorStateProps = { title: "Request failed", message: "Timed out.", state: "error", details: "504", retry: true, closable: true, inline: false, boundary: true };
 // @ts-expect-error J3ErrorState retry is a boolean.
 export const badErrorRetry: J3ErrorStateProps = { retry: "yes" };
+// @ts-expect-error J3ErrorState boundary is a boolean.
+export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
 export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
 // @ts-expect-error J3WaitState state is a closed list.
 export const badWaitState: J3WaitStateProps = { state: "sleeping" };

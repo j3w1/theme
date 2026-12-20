@@ -51,7 +51,7 @@ createApp(() => [
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
   box("J3Avatar", h(J3Avatar, { name: "Ana", size: 28, presence: "online" })),
-  box("J3EmptyState", h(J3EmptyState, { title: "No documents", inline: true, retry: true, closable: true })),
+  box("J3EmptyState", h(J3EmptyState, { title: "No documents", inline: true, details: "filter=active", retry: true, closable: true })),
   box("J3ErrorState", h(J3ErrorState, { title: "Request failed", message: "Check the connection.", details: "504 Gateway Timeout", retry: true, closable: true })),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
 ]).use(UI).mount(target);

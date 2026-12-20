@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -226,7 +226,7 @@ it("all three state components render deterministic SSR HTML and hydrate without
 
 const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
 
-it("C3 state styles use approved tokens only (no literal colours, no px font-size or line-height, no tokens under motion-reduce provider)", () => {
+it("C3 state styles use approved tokens only (no literal colours, no px font-size or line-height, no tokens under motion-reduce provider, forced-colors Highlight on private toggles)", () => {
   const css = repoFile("packages/ui/src/styles/index.css");
   const start = css.indexOf("/* C3 components (C3 coordinator):");
   expect(start).toBeGreaterThan(-1);
@@ -237,4 +237,173 @@ it("C3 state styles use approved tokens only (no literal colours, no px font-siz
   for (const match of block.matchAll(/:where\(\.j3-provider\[data-j3-motion="reduce"\]\)[^{]*\{([^}]*)\}/g)) {
     expect(match[1]).not.toContain("var(--");
   }
+  expect(block).toMatch(/@media\s*\(forced-colors:\s*active\)\s*\{[^}]*\.j3-wait-state\s+\.j3-wait-state-details-toggle:focus-visible[^}]*outline-color:\s*Highlight/s);
+  expect(block).toMatch(/@media\s*\(forced-colors:\s*active\)\s*\{[^}]*\.j3-empty-state--inline\s+\.j3-empty-state-details-toggle:focus-visible[^}]*outline-color:\s*Highlight/s);
+});
+
+it("J3ErrorState reacts when an #actions slot is added dynamically after mount (a2.2)", async () => {
+  const showActions = ref(false);
+  const Host = defineComponent({
+    setup() {
+      return () => h(
+        J3ErrorState,
+        { title: "Request failed" },
+        showActions.value ? { actions: () => h(J3Button, { class: "late-action" }, () => "Report") } : {},
+      );
+    },
+  });
+  const wrapper = mount(Host);
+  expect(wrapper.find(".j3-error-state-actions").exists()).toBe(false);
+  showActions.value = true;
+  await nextTick();
+  expect(wrapper.find(".j3-error-state-actions").exists()).toBe(true);
+  expect(wrapper.get(".late-action").text()).toBe("Report");
+});
+
+it("J3EmptyState re-crops its 32 px icon viewBox across card -> inline -> card and inline -> card transitions (a2.3)", async () => {
+  const getBBox = vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockReturnValue({ x: 4, y: 2, width: 16, height: 20 } as DOMRect);
+  const pad = 0.75 * 20 / (32 - 1.5);
+  const expected = [4 - pad, 2 - pad, 16 + 2 * pad, 20 + 2 * pad].join(" ");
+
+  const cardFirst = mount(J3EmptyState, { props: { title: "No documents", inline: false } });
+  await nextTick();
+  expect(cardFirst.get(".j3-empty-state-icon svg").attributes("viewBox")).toBe(expected);
+  const callsAfterFirstMount = getBBox.mock.calls.length;
+  expect(callsAfterFirstMount).toBeGreaterThanOrEqual(1);
+
+  await cardFirst.setProps({ inline: true });
+  expect(cardFirst.find(".j3-empty-state-icon").exists()).toBe(false);
+  await cardFirst.setProps({ inline: false });
+  await nextTick();
+  expect(cardFirst.get(".j3-empty-state-icon svg").attributes("viewBox")).toBe(expected);
+  expect(getBBox.mock.calls.length).toBeGreaterThan(callsAfterFirstMount);
+
+  const callsBeforeInlineFirst = getBBox.mock.calls.length;
+  const inlineFirst = mount(J3EmptyState, { props: { title: "No documents", inline: true } });
+  expect(inlineFirst.find(".j3-empty-state-icon").exists()).toBe(false);
+  await inlineFirst.setProps({ inline: false });
+  await nextTick();
+  expect(inlineFirst.get(".j3-empty-state-icon svg").attributes("viewBox")).toBe(expected);
+  expect(getBBox.mock.calls.length).toBeGreaterThan(callsBeforeInlineFirst);
+});
+
+it("J3ErrorState captures descendant errors via onErrorCaptured without leaking to app.config.errorHandler (a2.4)", async () => {
+  const errorHandler = vi.fn();
+  const Thrower = defineComponent({
+    setup() {
+      throw new Error("Slot child exploded");
+    },
+    render() {
+      return h("span", "unreachable");
+    },
+  });
+
+  const wrapper = mount(J3ErrorState, {
+    props: { title: "Widget failed" },
+    slots: { default: () => h(Thrower) },
+    global: { config: { errorHandler } },
+  });
+  await nextTick();
+  expect(errorHandler).not.toHaveBeenCalled();
+  expect(wrapper.emitted("error")).toHaveLength(1);
+  expect((wrapper.emitted("error")?.[0]?.[0] as Error).message).toBe("Slot child exploded");
+  expect(wrapper.find(".j3-error-state-title").text()).toBe("Widget failed");
+  expect(wrapper.find(".j3-error-state-message").text()).toBe("Slot child exploded");
+  expect(wrapper.find("pre.j3-error-state-details").exists()).toBe(true);
+  expect(wrapper.find("pre.j3-error-state-details").text()).toContain("Slot child exploded");
+});
+
+it("J3ErrorState boundary mode renders healthy children transparently, catches thrown errors, and recovers via Retry and reset() (a2.4)", async () => {
+  const errorHandler = vi.fn();
+  const fail = ref(false);
+  let renders = 0;
+  const Child = defineComponent({
+    setup() {
+      renders += 1;
+      return () => {
+        if (fail.value) throw new Error("Boundary tripped");
+        return h("p", { class: "healthy-child" }, `Healthy #${renders}`);
+      };
+    },
+  });
+
+  const boundaryRef = ref<{ reset: () => void } | null>(null);
+  const errors: unknown[] = [];
+  const retries: number[] = [];
+  const Host = defineComponent({
+    setup() {
+      return () => h(J3ErrorState, {
+        ref: boundaryRef,
+        boundary: true,
+        onError: (err: unknown) => errors.push(err),
+        onRetry: () => retries.push(1),
+      }, {
+        default: () => h(Child),
+      });
+    },
+  });
+
+  const wrapper = mount(Host, { global: { config: { errorHandler } } });
+  expect(wrapper.find(".healthy-child").text()).toBe("Healthy #1");
+  expect(wrapper.find(".j3-error-state").exists()).toBe(false);
+
+  fail.value = true;
+  await nextTick();
+  expect(errorHandler).not.toHaveBeenCalled();
+  expect(errors).toHaveLength(1);
+  expect((errors[0] as Error).message).toBe("Boundary tripped");
+  expect(wrapper.find(".healthy-child").exists()).toBe(false);
+  expect(wrapper.find(".j3-error-state").exists()).toBe(true);
+  expect(wrapper.find(".j3-error-state-message").text()).toBe("Boundary tripped");
+
+  // Recover via Retry button (calls reset() and emits retry).
+  fail.value = false;
+  await wrapper.get("button.j3-error-state-retry").trigger("click");
+  await nextTick();
+  expect(retries).toHaveLength(1);
+  expect(wrapper.find(".j3-error-state").exists()).toBe(false);
+  expect(wrapper.find(".healthy-child").text()).toBe("Healthy #2");
+
+  // Trip again and recover programmatically via exposed reset().
+  fail.value = true;
+  await nextTick();
+  expect(wrapper.find(".j3-error-state").exists()).toBe(true);
+  fail.value = false;
+  boundaryRef.value?.reset();
+  await nextTick();
+  expect(wrapper.find(".j3-error-state").exists()).toBe(false);
+  expect(wrapper.find(".healthy-child").text()).toBe("Healthy #3");
+
+  // SSR renders boundary children transparently with no error chrome.
+  const ssrHtml = await renderToString(createSSRApp(() => h(J3ErrorState, { boundary: true }, () => h("p", { class: "ssr-ok" }, "SSR healthy"))).use(UI));
+  expect(ssrHtml).toContain("SSR healthy");
+  expect(ssrHtml).not.toContain("j3-error-state");
+});
+
+it("inline J3EmptyState renders details disclosure and inline J3ErrorState falls back to message/slot and supports closable (a2.8)", async () => {
+  const emptyWithDetails = mount(J3EmptyState, {
+    props: { title: "No documents", inline: true, details: "filter=archived" },
+  });
+  const toggle = emptyWithDetails.get("button.j3-empty-state-details-toggle");
+  const body = emptyWithDetails.get(".j3-empty-state-details-body");
+  expect(toggle.attributes("aria-expanded")).toBe("false");
+  expect(toggle.attributes("aria-controls")).toBe(body.attributes("id"));
+  expect(body.attributes("hidden")).toBeDefined();
+  expect(body.get("code").text()).toBe("filter=archived");
+  await toggle.trigger("click");
+  expect(toggle.attributes("aria-expanded")).toBe("true");
+  expect(body.attributes("hidden")).toBeUndefined();
+
+  const inlineMsg = mount(J3ErrorState, {
+    props: { inline: true, message: "Specific error", closable: true },
+  });
+  expect(inlineMsg.find(".j3-error-state-title").text()).toBe("Specific error");
+  await inlineMsg.get("button.j3-error-state-close").trigger("click");
+  expect(inlineMsg.emitted("close")).toHaveLength(1);
+
+  const inlineSlot = mount(J3ErrorState, {
+    props: { inline: true },
+    slots: { default: () => "Slotted inline error" },
+  });
+  expect(inlineSlot.find(".j3-error-state-title").text()).toBe("Slotted inline error");
 });

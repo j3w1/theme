@@ -38,7 +38,7 @@ Tab moves through Retry, any actions-slot controls, the Show details / Hide deta
 
 ## Accessibility
 
-Always exposed with role alert so assistive technology announces the error. The block form is centred vertically and horizontally within a 32ch copy measure (decision 287 / Analyst A35), rendering a 16 px decorative warning triangle in v5 danger with a soft v5 accent drop shadow, bold heading title at 13 / 20 px (defaulting to "Couldn’t finish"), rose message or default slot at 13 / 18 px, a primary Retry button, optional actions slot, a tertiary Show details / Hide details toggle wired to the details pre block with aria-expanded and aria-controls (and a rotating triangle indicator that turns v5 active when open), and an optional Dismiss button labelled "Dismiss". Technical details live in their own full-width left-aligned black monospace pre block with a 1 px v5 track frame at 12 / 18 px, never inside the message prose. The inline form renders one frameless 24 px quiet line with a 14 px danger warning icon, danger title, muted middot separator hidden from assistive technology and a heading-ink tertiary Retry button. Selection follows the provider and defaults to on for content.
+Always exposed with role alert when displaying an error so assistive technology announces it. Also acts as a Vue 3 onErrorCaptured error boundary: any error thrown by a descendant in the default slot is captured (stopping propagation to app.config.errorHandler), emits error, shows the error message and stack in details (unless details prop is set), and recovers via Retry or the exposed reset() method. With boundary true, healthy default-slot children render transparently with no error chrome until a descendant throws (and Retry is shown automatically on capture). The block form (inline false) applies title, message or default slot, state, details, retry, closable, boundary and actions slot, centred vertically and horizontally within a 32ch copy measure (decision 287 / Analyst A35), rendering a 16 px decorative warning triangle in v5 danger with a soft v5 accent drop shadow, bold heading title at 13 / 20 px (defaulting to "Couldn’t finish"), rose message or default slot at 13 / 18 px, a primary Retry button, optional actions slot, a tertiary Show details / Hide details toggle wired to the details pre block with aria-expanded and aria-controls (and a rotating triangle indicator that turns v5 active when open), and an optional Dismiss button labelled "Dismiss". Technical details live in their own full-width left-aligned black monospace pre block with a 1 px v5 track frame at 12 / 18 px, never inside the message prose. The inline form (inline true) renders one frameless 24 px quiet line with a 14 px danger warning icon, danger title (falling back to the default slot or message when title is omitted, else "Couldn’t finish"), muted middot separator hidden from assistive technology, heading-ink tertiary Retry button, actions slot and optional Dismiss button; details and non-danger state tone styling apply to the block form. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -60,6 +60,7 @@ Import from `@j3w1/ui`.
 | `details` | `string` | No | — |
 | `retry` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
+| `boundary` | `boolean` | No | `false` |
 
 | Slot | Props |
 | --- | --- |
@@ -70,6 +71,11 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `close` | — |
 | `retry` | — |
+| `error` | `err: unknown` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `reset` | — | `void` |
 
 ## Tokens
 

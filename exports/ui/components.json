@@ -1450,29 +1450,36 @@
         }
       },
       "methods": {},
-      "keyboard": "Standard empty states add no tab stops of their own; controls placed in the actions slot keep their own keyboard behaviour and focus order. In the inline form, optional Retry and Dismiss buttons are native J3Button tab stops.",
-      "accessibility": "Exposed with role status (or alert when an inline empty state carries a danger state). The standard form renders v1.38's three-track action card (32 px decorative file icon hidden from assistive technology, bold heading title at 13 / 16 px, supporting caption or default slot at 11 / 16 px, and an actions slot in the trailing column that moves under the copy at 479 px and narrower) on the v5 canvas with a 1 px v5 line frame, 12 px padding and square corners. Hovering brightens the frame to v5 structure and lifts the icon in v5 active unless reduced motion is set. The compact inline form renders a frameless 56 px row with 4 / 8 px padding showing a J3Status chip, optional message, Retry button and Dismiss button. Selection follows the provider and defaults to on for content.",
+      "keyboard": "Standard empty states add no tab stops of their own; controls placed in the actions slot keep their own keyboard behaviour and focus order. In the inline form, the optional details toggle draws a 1 px solid v5 focus ring 1 px inside its edge (Highlight under forced colours) and optional Retry and Dismiss buttons are native J3Button tab stops.",
+      "accessibility": "Exposed with role status (or alert when an inline empty state carries a danger state). The standard form (inline false) uses title, message or the default slot, actions slot and selectable to render v1.38's three-track action card (32 px decorative file icon hidden from assistive technology and tight-cropped on mount, bold heading title at 13 / 16 px, supporting caption or default slot at 11 / 16 px, and an actions slot in the trailing column that moves under the copy at 479 px and narrower) on the v5 canvas with a 1 px v5 line frame, 12 px padding and square corners; hovering brightens the frame to v5 structure and lifts the icon in v5 active unless reduced motion is set. The compact inline form (inline true) additionally applies state, details (private inline disclosure swapped for J3Disclosure when C2-10 lands), retry and closable on a frameless 56 px row with 4 / 8 px padding showing a wrapping J3Status chip, optional message, details disclosure, Retry button and Dismiss button. Selection follows the provider and defaults to on for content.",
       "id": "j3emptystate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-active",
         "--color-v5-canvas",
+        "--color-v5-focus",
         "--color-v5-heading",
         "--color-v5-line",
         "--color-v5-rose",
+        "--color-v5-selected",
         "--color-v5-structure",
         "--color-v5-text",
         "--font-weight-bold",
         "--font-weight-regular",
         "--radius-none",
         "--v5-motion-motion-fast",
+        "--v5-motion-motion-regular",
         "--v5-size-hair",
         "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-24",
         "--v5-size-space-4",
+        "--v5-size-space-6",
         "--v5-size-space-8",
         "--v5-type-font-caption",
         "--v5-type-font-panel",
+        "--v5-type-font-ui",
         "--v5-type-mono"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3emptystate/",
@@ -1516,6 +1523,11 @@
         "selectable": {
           "required": false,
           "type": "boolean | \"all\""
+        },
+        "boundary": {
+          "required": false,
+          "type": "boolean",
+          "default": false
         }
       },
       "slots": {
@@ -1532,11 +1544,21 @@
         },
         "retry": {
           "payload": []
+        },
+        "error": {
+          "payload": [
+            "err: unknown"
+          ]
         }
       },
-      "methods": {},
+      "methods": {
+        "reset": {
+          "parameters": [],
+          "returns": "void"
+        }
+      },
       "keyboard": "Tab moves through Retry, any actions-slot controls, the Show details / Hide details toggle and Dismiss in source order. Enter and Space activate each button; toggling details updates aria-expanded and reveals or hides the linked details block.",
-      "accessibility": "Always exposed with role alert so assistive technology announces the error. The block form is centred vertically and horizontally within a 32ch copy measure (decision 287 / Analyst A35), rendering a 16 px decorative warning triangle in v5 danger with a soft v5 accent drop shadow, bold heading title at 13 / 20 px (defaulting to \"Couldn’t finish\"), rose message or default slot at 13 / 18 px, a primary Retry button, optional actions slot, a tertiary Show details / Hide details toggle wired to the details pre block with aria-expanded and aria-controls (and a rotating triangle indicator that turns v5 active when open), and an optional Dismiss button labelled \"Dismiss\". Technical details live in their own full-width left-aligned black monospace pre block with a 1 px v5 track frame at 12 / 18 px, never inside the message prose. The inline form renders one frameless 24 px quiet line with a 14 px danger warning icon, danger title, muted middot separator hidden from assistive technology and a heading-ink tertiary Retry button. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Always exposed with role alert when displaying an error so assistive technology announces it. Also acts as a Vue 3 onErrorCaptured error boundary: any error thrown by a descendant in the default slot is captured (stopping propagation to app.config.errorHandler), emits error, shows the error message and stack in details (unless details prop is set), and recovers via Retry or the exposed reset() method. With boundary true, healthy default-slot children render transparently with no error chrome until a descendant throws (and Retry is shown automatically on capture). The block form (inline false) applies title, message or default slot, state, details, retry, closable, boundary and actions slot, centred vertically and horizontally within a 32ch copy measure (decision 287 / Analyst A35), rendering a 16 px decorative warning triangle in v5 danger with a soft v5 accent drop shadow, bold heading title at 13 / 20 px (defaulting to \"Couldn’t finish\"), rose message or default slot at 13 / 18 px, a primary Retry button, optional actions slot, a tertiary Show details / Hide details toggle wired to the details pre block with aria-expanded and aria-controls (and a rotating triangle indicator that turns v5 active when open), and an optional Dismiss button labelled \"Dismiss\". Technical details live in their own full-width left-aligned black monospace pre block with a 1 px v5 track frame at 12 / 18 px, never inside the message prose. The inline form (inline true) renders one frameless 24 px quiet line with a 14 px danger warning icon, danger title (falling back to the default slot or message when title is omitted, else \"Couldn’t finish\"), muted middot separator hidden from assistive technology, heading-ink tertiary Retry button, actions slot and optional Dismiss button; details and non-danger state tone styling apply to the block form. Selection follows the provider and defaults to on for content.",
       "id": "j3errorstate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",
@@ -1626,8 +1648,8 @@
         }
       },
       "methods": {},
-      "keyboard": "Adds no tab stop when rendered without actions or details. Optional details toggle, Retry and Dismiss buttons are reachable by Tab and activated with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only.",
-      "accessibility": "Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure (decision 287). Optional technical details currently render through a private internal inline toggle (not exported) that matches v1.38's disclosure layout and will be swapped for J3Disclosure when the C2-10 slice lands. Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.",
+      "keyboard": "Adds no tab stop when rendered without actions or details. Optional details toggle, Retry and Dismiss buttons are reachable by Tab and activated with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+      "accessibility": "Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the wrapping status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure (decision 287). Optional technical details currently render through a private internal inline toggle (not exported) that matches v1.38's disclosure layout (11.5 px / 1.6 mono inline code inside the indented disclosure body) and will be swapped for J3Disclosure when the C2-10 slice lands. Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.",
       "id": "j3waitstate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",

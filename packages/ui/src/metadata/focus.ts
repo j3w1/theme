@@ -79,6 +79,7 @@ export const focusRings = {
   ],
   J3Avatar: [],
   J3EmptyState: [
+    { part: "The inline details toggle button", selector: "button.j3-empty-state-details-toggle", ring: { offset: -1 } },
     { part: "The inline Retry button", selector: "button.j3-empty-state-retry", ring: "J3Button" },
     { part: "The inline Dismiss button", selector: "button.j3-empty-state-close", ring: "J3Button" },
   ],

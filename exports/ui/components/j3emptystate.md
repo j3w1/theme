@@ -25,14 +25,15 @@ import { J3Button, J3EmptyState, J3Stack } from "@j3w1/ui";
 
 ## Keyboard
 
-Standard empty states add no tab stops of their own; controls placed in the actions slot keep their own keyboard behaviour and focus order. In the inline form, optional Retry and Dismiss buttons are native J3Button tab stops.
+Standard empty states add no tab stops of their own; controls placed in the actions slot keep their own keyboard behaviour and focus order. In the inline form, the optional details toggle draws a 1 px solid v5 focus ring 1 px inside its edge (Highlight under forced colours) and optional Retry and Dismiss buttons are native J3Button tab stops.
 
 ## Accessibility
 
-Exposed with role status (or alert when an inline empty state carries a danger state). The standard form renders v1.38's three-track action card (32 px decorative file icon hidden from assistive technology, bold heading title at 13 / 16 px, supporting caption or default slot at 11 / 16 px, and an actions slot in the trailing column that moves under the copy at 479 px and narrower) on the v5 canvas with a 1 px v5 line frame, 12 px padding and square corners. Hovering brightens the frame to v5 structure and lifts the icon in v5 active unless reduced motion is set. The compact inline form renders a frameless 56 px row with 4 / 8 px padding showing a J3Status chip, optional message, Retry button and Dismiss button. Selection follows the provider and defaults to on for content.
+Exposed with role status (or alert when an inline empty state carries a danger state). The standard form (inline false) uses title, message or the default slot, actions slot and selectable to render v1.38's three-track action card (32 px decorative file icon hidden from assistive technology and tight-cropped on mount, bold heading title at 13 / 16 px, supporting caption or default slot at 11 / 16 px, and an actions slot in the trailing column that moves under the copy at 479 px and narrower) on the v5 canvas with a 1 px v5 line frame, 12 px padding and square corners; hovering brightens the frame to v5 structure and lifts the icon in v5 active unless reduced motion is set. The compact inline form (inline true) additionally applies state, details (private inline disclosure swapped for J3Disclosure when C2-10 lands), retry and closable on a frameless 56 px row with 4 / 8 px padding showing a wrapping J3Status chip, optional message, details disclosure, Retry button and Dismiss button. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
+- The inline details toggle button: 1 px solid v5 focus red, 1 px inside its edge.
 - The inline Retry button: J3Button's ring.
 - The inline Dismiss button: J3Button's ring.
 
@@ -65,19 +66,26 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-active`
 - `--color-v5-canvas`
+- `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-rose`
+- `--color-v5-selected`
 - `--color-v5-structure`
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--radius-none`
 - `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
 - `--v5-size-hair`
 - `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-24`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
+- `--v5-type-font-ui`
 - `--v5-type-mono`

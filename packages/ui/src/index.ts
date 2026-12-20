@@ -53,7 +53,7 @@ export type { J3AvatarPresence, J3AvatarProps } from "./components/J3Avatar.vue"
 export { J3EmptyState };
 export type { J3EmptyStateProps } from "./components/J3EmptyState.vue";
 export { J3ErrorState };
-export type { J3ErrorStateProps } from "./components/J3ErrorState.vue";
+export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
