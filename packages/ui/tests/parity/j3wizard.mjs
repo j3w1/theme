@@ -1,9 +1,9 @@
 // C1 row 28, the three real #j3wizard States specimens. P5 gives the kit the same parent content width and
 // the step and busy props from each specimen. No held states. The arc only exists while busy, so the crop
 // compares its paint and wizard.spec.mjs measures the SVG. A14 and A18 B2 are covered by real input there.
-// A58.1 covers only Back's line height. A58.2 accounts for one extra 8 px gap at scale 1 and two at scale 2.
+// A63(b) covers only Back's line height. A58.2 accounts for one extra 8 px gap at scale 1 and two at scale 2.
 // The tool measures the list and frame heights, not row-gap. At scale 0.8 the steps fit on one row.
-const back = "Analyst A58.1, temporary, removal trigger #357. Back uses J3Button tertiary for v1.38 ghost. The wizard never styles it.";
+const back = "Analyst A63(b), permanent value-only allowance provided Back changes 0 pixels. At scale 1 J3Button tertiary uses a 22 px line height and v1.38 ghost inherits 18 px. Both stay 24 px tall at every scale.";
 const rows = "Analyst A58.2, permanent. Keep the component's 8 px row gap (html:1899). The docs prose sets row-gap: 0 (html:6533).";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-wizard`;
 const kit = "#parity-wizard";
