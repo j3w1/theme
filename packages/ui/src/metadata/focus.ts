@@ -225,6 +225,9 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
+  J3Stat: [],
+  J3StatList: [],
+  J3DescriptionList: [],
   J3Chart: [
     { part: "The interactive chart surface (role slider)", selector: "figure.j3-chart:not(.j3-chart--donut) > svg.j3-point", ring: { offset: -2 } },
     { part: "The accessible data table region, when its content overflows (tabindex 0)", selector: '.j3-plot-table-wrap[tabindex="0"]', ring: { offset: -2 } },

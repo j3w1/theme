@@ -86,6 +86,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3WaitState | The Retry button | J3Button's ring |
 | J3WaitState | The Dismiss button | J3Button's ring |
+| J3Stat | none | no focusable element of its own |
+| J3StatList | none | no focusable element of its own |
+| J3DescriptionList | none | no focusable element of its own |
 | J3Chart | The interactive chart surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | The accessible data table region, when its content overflows (tabindex 0) | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Chart | The View as table toggle button | J3Button's ring |

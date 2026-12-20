@@ -30,6 +30,7 @@ import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
 import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
+import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 import { J3Chart } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
@@ -134,6 +135,9 @@ createApp(() => [
     h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
+  box("J3Stat", h(J3Stat, { framed: true, label: "Components", value: 70 })),
+  box("J3StatList", h(J3StatList, { title: "Treasury snapshot", items: [{ label: "Available cash", amount: 84240.5, currency: "USD", kind: "balance", code: true }] })),
+  box("J3DescriptionList", h(J3DescriptionList, { items: { Commit: "cd721daf", Status: "✓ verified" }, selectable: "all" })),
   box("J3Chart", [
     h(J3Chart, {
       label: "Daily orders",
