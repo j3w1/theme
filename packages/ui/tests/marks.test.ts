@@ -186,6 +186,8 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   expect(() => registerMarks({ bad20: { svg: '<svg :a="1"><rect/></svg>' } })).toThrow(TypeError);
   expect(() => registerMarks({ bad21: { svg: "<svg><text>\uD800</text></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad22: { svg: "<svg><text>\uDC00</text></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad22a: { svg: '<svg aria-label="\uD800"><rect/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad22b: { svg: '<svg aria-label="\uDC00"><rect/></svg>' } })).toThrow(TypeError);
   expect(() => registerMarks({ bad23: { svg: "<svg><!-- \uFFFF --></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad24: { svg: "<svg><!-- \uD800 --></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad25: { svg: "<svg><![CDATA[\uFFFF]]></svg>" } })).toThrow(TypeError);
@@ -200,10 +202,16 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   expect(() => registerMarks({ bad34: { svg: '<svg xmlns="http://example.com/not-svg"><rect/></svg>' } })).toThrow(TypeError);
   expect(() => registerMarks({ bad35: { svg: '<svg xmlns:m=""><m:g/></svg>' } })).toThrow(TypeError);
   expect(() => registerMarks({ bad36: { svg: '<svg xmlns:a="urn:x" xmlns:b="urn:x" a:k="1" b:k="2"><rect/></svg>' } })).toThrow(TypeError);
-  // Valid XML entities, numeric references, valid Unicode namespace prefixes, and valid PIs are accepted.
+  expect(() => registerMarks({ bad37: { svg: '<svg xmlns:a="urn:a\tb" xmlns:b="urn:a b" a:x="1" b:x="2"><rect/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad38: { svg: '<svg xmlns:a="urn:a b" a:x="1"><rect/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad39: { svg: '<svg xmlns:a="urn:a&#9;b" a:x="1"><rect/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad40: { svg: '<svg xmlns:a="urn:x" xmlns:b="urn:&#120;" a:k="1" b:k="2"><rect/></svg>' } })).toThrow(TypeError);
+  // Valid XML entities, numeric references, valid Unicode namespace prefixes, valid PIs, and unprefixed <xmlns> metadata elements are accepted.
   expect(() => registerMarks({
     "valid-entities": { svg: '<svg aria-label="A &amp; B &#38; &#x26;" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>' },
     "unicode-ns": { svg: '<svg xmlns:métadata="https://example.com/ns" viewBox="0 0 16 16"><?custom ok?><métadata:info métadata:id="1"/><rect width="16" height="16"/></svg>' },
+    "xmlns-element": { svg: '<svg viewBox="0 0 16 16"><metadata><xmlns xmlns="urn:example"/></metadata><rect width="16" height="16"/></svg>' },
+    "entity-svg-ns": { svg: '<svg xmlns="http://www.w3.org/2000/&#115;vg" aria-label="a\tb" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>' },
   })).not.toThrow();
   // Quoted '>' in a root attribute must not truncate xmlns detection; text resembling xmlns in a value must not suppress injection.
   registerMarks({

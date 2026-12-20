@@ -284,15 +284,16 @@ function isLegalXmlChar(codePoint: number): boolean {
   );
 }
 
-function validateAndDecodeXmlText(text: string): string {
+function validateAndDecodeXmlText(text: string, isAttr = false): string {
   if (XML_ILLEGAL_CHAR_RE.test(text)) {
     throw new TypeError("Illegal XML character in SVG");
   }
+  const normalizeLiteral = (segment: string) => (isAttr ? segment.replace(/\r\n|\r|\n|\t/g, " ") : segment);
   let out = "";
   let pos = 0;
   let idx = text.indexOf("&");
   while (idx >= 0) {
-    out += text.slice(pos, idx);
+    out += normalizeLiteral(text.slice(pos, idx));
     const semi = text.indexOf(";", idx + 1);
     if (semi < 0) throw new TypeError("Unescaped '&' in SVG");
     const ref = text.slice(idx + 1, semi);
@@ -315,8 +316,10 @@ function validateAndDecodeXmlText(text: string): string {
     pos = semi + 1;
     idx = text.indexOf("&", pos);
   }
-  return out + text.slice(pos);
+  return out + normalizeLiteral(text.slice(pos));
 }
+
+const INVALID_NS_URI_RE = /[\x00-\x20\x7F-\x9F<>"{}|\\^`]/;
 
 function parseTagAttributes(attrSource: string): Array<{ name: string; value: string }> {
   let i = 0;
@@ -349,7 +352,7 @@ function parseTagAttributes(attrSource: string): Array<{ name: string; value: st
       i += 1;
     }
     if (i >= len) throw new TypeError(`Unclosed quote in SVG attribute ${attrName}`);
-    const decodedValue = validateAndDecodeXmlText(attrSource.slice(valStart, i));
+    const decodedValue = validateAndDecodeXmlText(attrSource.slice(valStart, i), true);
     i += 1;
     if (i < len && !XML_WS_CHAR_RE.test(attrSource[i])) {
       throw new TypeError(`Missing whitespace after SVG attribute ${attrName}`);
@@ -466,6 +469,9 @@ function validateSvgMarkup(svg: string): ParsedSvg {
       let hasDefaultXmlns = false;
       for (const { name, value } of attrs) {
         if (name === "xmlns") {
+          if (value && INVALID_NS_URI_RE.test(value)) {
+            throw new TypeError("Invalid SVG namespace URI reference");
+          }
           if (value === XML_NS || value === XMLNS_NS) {
             throw new TypeError("Reserved XML namespace URI in xmlns");
           }
@@ -475,6 +481,9 @@ function validateSvgMarkup(svg: string): ParsedSvg {
           const prefix = name.slice(6);
           if (prefix === "xmlns") throw new TypeError("Cannot bind reserved prefix xmlns");
           if (!value) throw new TypeError(`Empty namespace URI for prefix ${prefix}`);
+          if (INVALID_NS_URI_RE.test(value)) {
+            throw new TypeError(`Invalid SVG namespace URI reference for prefix ${prefix}`);
+          }
           if (prefix === "xml" && value !== XML_NS) {
             throw new TypeError("Prefix xml must bind to the XML namespace");
           }
@@ -504,8 +513,6 @@ function validateSvgMarkup(svg: string): ParsedSvg {
         if (prefix === "xmlns" || !scope.prefixes.has(prefix)) {
           throw new TypeError(`Undeclared SVG namespace prefix ${prefix}`);
         }
-      } else if (tagName === "xmlns") {
-        throw new TypeError("Invalid SVG element name xmlns");
       }
       if (!sawRoot) {
         if (tagName !== "svg") throw new TypeError("SVG root element must be <svg>");
