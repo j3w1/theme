@@ -67,11 +67,13 @@ const measure = component => component.evaluate(root => {
     decreaseGlyph: read(decrease?.firstElementChild), increaseGlyph: read(increase?.firstElementChild),
     decreaseSvg: read(decrease?.querySelector("svg")), increaseSvg: read(increase?.querySelector("svg")),
     error: read(root.querySelector(":scope > [role='alert']")),
-    // 1ch in the value's own font (its family and size), measured beside the field.
-    ch: (() => {
+    // The value cell's width, 2ch + 16 px in the value's own font, measured beside the field as one length: the
+    // browser snaps the whole calc() to layout units, and the font size is the token itself (D-061: 11.499995 px),
+    // since a computed font size reads back rounded to 11.5px.
+    valueCell: (() => {
       const value = getComputedStyle(root.querySelector("input"));
       const probe = document.createElement("i");
-      Object.assign(probe.style, { position: "absolute", width: "1ch", fontFamily: value.fontFamily, fontSize: value.fontSize, fontWeight: value.fontWeight });
+      Object.assign(probe.style, { position: "absolute", width: "calc(2ch + 16px)", fontFamily: value.fontFamily, fontSize: "var(--v5-type-font-ui)", fontWeight: value.fontWeight, fontVariantNumeric: value.fontVariantNumeric });
       root.append(probe);
       const width = probe.getBoundingClientRect().width;
       probe.remove();
@@ -96,7 +98,7 @@ test("J3NumberField Default, At min, At max, Disabled and Read-only draw v1.38's
     expect(V138[name], `${name} is ${value}`).toBe(await colour(root, value));
   }
   const rest = await measure(root.locator(".nf-default"));
-  const value = 2 * rest.ch + 16;
+  const value = rest.valueCell;
   const width = 1 + 24 + value + 24 + 1;
   expect(rest.root).toMatchObject({ width, height: 46, display: "grid", gap: "4px", color: V138.text, fontSize: "11.5px", lineHeight: "18px", padding: "0px 0px 0px 0px", margin: "0px 0px 0px 0px" });
   expect(rest.label).toMatchObject({ width, height: 18, display: "block", color: V138.muted, fontSize: "12px", lineHeight: "18px", fontWeight: "400", margin: "0px 0px 0px 0px" });
