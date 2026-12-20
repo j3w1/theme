@@ -19,7 +19,11 @@ const V138 = {
   clear: "rgba(0, 0, 0, 0)",
 };
 
+const FIXED_NOW = new Date("2026-12-12T12:00:00Z");
+
 const fixture = async (page) => {
+  await page.clock.install({ time: FIXED_NOW });
+  await page.clock.resume();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/date-picker.ts").then(() => undefined));
@@ -82,26 +86,67 @@ test(
     await expect(trigger).toHaveCSS("background-color", V138.clear);
     await expect(chevron).toHaveCSS("color", V138.bright);
 
-    // Open calendar: box border active red, chevron active red & rotated 180 deg, panel uses v5 canvas + v5 line border.
+    // Open calendar (Analyst A88 interim tool limit #451 — measured directly from pinned docs-site-v1.38.html):
+    // - docs-site-v1.38.html:1239,1247 (.j3-date .input-box:has(.j3-date-end[aria-expanded=true])): border-color var(--active) = rgb(229, 57, 53)
+    // - docs-site-v1.38.html:1187-1192 (.j3-fly.j3-pop-body:has(button), [data-side=below]): background var(--canvas) = rgb(0, 0, 0), border 1px solid var(--line) = rgb(72, 43, 43), border-top 0, padding var(--option-inset) = 2px, box-shadow none
+    // - docs-site-v1.38.html:554,1217 (.j3-fly .j3-days, .j3-days button): 7x32px grid, 24px day height
+    // - docs-site-v1.38.html:1250-1251 (.j3-days button[aria-pressed=true]): background var(--hover) = rgb(13, 7, 7), color var(--heading) = rgb(244, 238, 238)
+    // - docs-site-v1.38.html:1562 (.j3-fly .j3-date-footer): flex space-between, 8px gap, 4px top padding
     await trigger.click();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(chosenBox).toHaveCSS("border-top-color", V138.active);
     await expect(chevron).toHaveCSS("color", V138.active);
     await expect(chevron).toHaveCSS("transform", "matrix(-1, 0, 0, -1, 0, 0)");
 
-    const panel = root.locator("#dp-chosen .j3-popover-panel");
+    const panel = root.locator("#dp-chosen > .j3-date-picker > .j3-text-field .j3-popover-panel");
     await expect(panel).toBeVisible();
+    const dialog = root.locator('#dp-chosen [role="dialog"]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleName("Calendar");
+    const dialogId = await dialog.getAttribute("id");
+    expect(dialogId).toBeTruthy();
+    await expect(trigger).toHaveAttribute("aria-controls", dialogId);
     await expect(panel).toHaveCSS("background-color", V138.canvas);
     await expect(panel).toHaveCSS("border-left-color", V138.line);
+    await expect(panel).toHaveCSS("border-top-width", "0px");
     await expect(panel).toHaveCSS("padding-top", "2px");
-    await expect(root.locator('#dp-chosen .j3-date-picker-day[aria-pressed="true"]')).toHaveCSS("background-color", V138.hover);
-    await expect(root.locator('#dp-chosen .j3-date-picker-day[aria-pressed="true"]')).toHaveCSS("color", V138.heading);
+    await expect(panel).toHaveCSS("box-shadow", "none");
+    const selectedDay = root.locator('#dp-chosen .j3-date-picker-day[aria-pressed="true"]');
+    const selectedDayBox = await selectedDay.boundingBox();
+    expect(selectedDayBox.width).toBe(32);
+    expect(selectedDayBox.height).toBe(24);
+    await expect(selectedDay).toHaveCSS("background-color", V138.hover);
+    await expect(selectedDay).toHaveCSS("color", V138.heading);
+    const footer = root.locator("#dp-chosen .j3-date-picker-footer");
+    await expect(footer).toHaveCSS("display", "flex");
+    await expect(footer).toHaveCSS("justify-content", "space-between");
+    await expect(footer).toHaveCSS("column-gap", "8px");
+    await expect(footer).toHaveCSS("padding-top", "4px");
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
 
-    // Invalid state: active red border + × danger alert line.
+    // Companion J3TimePicker aligns beside date field and its popover keeps standalone time-picker styling (a2.1).
+    const timePicker = root.locator("#dp-with-time .j3-time-picker");
+    await expect(timePicker).toBeVisible();
+    await expect(timePicker).toHaveCSS("grid-template-rows", "18px 34px");
+    await expect(root.locator("#dp-with-time .j3-time-val")).toHaveText("08:30");
+    await root.locator("#dp-with-time button.j3-time-picker-trigger").click();
+    const timePanel = root.locator("#dp-with-time > .j3-date-picker > .j3-time-picker .j3-popover-panel");
+    await expect(timePanel).toBeVisible();
+    await expect(timePanel).toHaveCSS("width", "176px");
+    await expect(timePanel).toHaveCSS("border-top-width", "1px");
+    await expect(timePanel).toHaveCSS("border-top-color", V138.control);
+    await expect(timePanel).toHaveCSS("padding-top", "0px");
+    await page.keyboard.press("Escape");
+    await expect(timePanel).toBeHidden();
+
+    // Invalid state (Analyst A88 interim tool limit #451 — measured directly from pinned docs-site-v1.38.html):
+    // - docs-site-v1.38.html:700,1239-1240,1383 (.field:not(.search) .input-box.invalid): border 1px solid var(--active) = rgb(229, 57, 53), background var(--canvas) = rgb(0, 0, 0), box-shadow none
+    // - docs-site-v1.38.html:323,498 (.error): color var(--danger) = rgb(240, 113, 120)
     const invalidBox = root.locator("#dp-invalid .j3-text-field-box");
     await expect(invalidBox).toHaveCSS("border-top-color", V138.active);
+    await expect(invalidBox).toHaveCSS("background-color", V138.canvas);
+    await expect(invalidBox).toHaveCSS("box-shadow", "none");
     await expect(root.locator("#dp-invalid .j3-text-field-error")).toHaveText("× Enter a valid date.");
     await expect(root.locator("#dp-invalid .j3-text-field-error")).toHaveCSS("color", V138.danger);
 
@@ -109,7 +154,8 @@ test(
     await expect(root.locator("#dp-readonly input.j3-text-field-input")).toHaveAttribute("readonly", "");
     await expect(root.locator("#dp-readonly button.j3-date-picker-trigger")).toBeDisabled();
 
-    // Disabled: 38% opacity, disabled border, not-allowed cursor, unchanged under hover.
+    // Disabled 38% state (Analyst A88 interim tool limit #451 — measured directly from pinned docs-site-v1.38.html):
+    // - docs-site-v1.38.html:39,701,988 (.field .input-box.off): opacity var(--disabled-opacity) = 0.38, border 1px solid var(--disabled-border) = rgb(42, 26, 26), background transparent = rgba(0, 0, 0, 0), cursor not-allowed, unchanged under hover
     const disabledBox = root.locator("#dp-disabled .j3-text-field-box");
     const disabledRest = await styleOf(disabledBox, ["opacity", "border-top-color", "background-color", "cursor"]);
     expect(disabledRest).toEqual({
@@ -121,49 +167,55 @@ test(
     await disabledBox.hover({ force: true });
     expect(await styleOf(disabledBox, ["opacity", "border-top-color", "background-color", "cursor"])).toEqual(disabledRest);
 
-    // Companion J3TimePicker aligns beside date field with 8 px gap and 18px / 34px grid rows.
-    const timePicker = root.locator("#dp-with-time .j3-time-picker");
-    await expect(timePicker).toBeVisible();
-    await expect(timePicker).toHaveCSS("grid-template-rows", "18px 34px");
-    await expect(root.locator("#dp-with-time .j3-time-val")).toHaveText("08:30");
+    // Companion J3TimePicker already verified above with open popover check.
   },
 );
 
 test(
-  "J3DatePicker real keyboard journey: input typing, Enter commit, ArrowDown open, calendar Arrow/Home/End/PageUp/PageDown, Enter select and Escape focus return",
+  "J3DatePicker real keyboard journey: Tab entry, typing, Enter commit, ArrowDown open, calendar Arrow/Home/End/PageDown, Enter select, Escape restore, and companion J3TimePicker",
   verification({
     component: "j3datepicker",
     category: "keyboard",
     states: ["a date chosen", "calendar open", "invalid"],
-    variants: ["default"],
-    note: "Chromium keyboard journey: typing ISO and month names, Enter commit, invalid input error recovery, ArrowDown opening calendar, roving day navigation with ArrowLeft/Right/Up/Down/Home/End/PageUp/PageDown, Enter day selection, and Escape closing with focus return to trigger. No manual screen reader claim.",
+    variants: ["default", "with-time"],
+    note: "Chromium real Tab + keyboard journey (zero focus() shortcuts inside the component): Tab into input, typing ISO and month names, Enter commit, invalid input recovery, ArrowDown opening calendar dialog, Tab to roving day, ArrowLeft/Right/Up/Down/Home/End/PageDown boundary retention, Enter selection, Space reopen + Escape focus return, and real Tab into companion J3TimePicker to pick a time while leaving the date untouched. No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
     const input = root.locator("#dp-chosen input.j3-text-field-input");
     const trigger = root.locator("#dp-chosen button.j3-date-picker-trigger");
-    const panel = root.locator("#dp-chosen .j3-popover-panel");
+    const panel = root.locator("#dp-chosen > .j3-date-picker > .j3-text-field .j3-popover-panel");
+
+    // Enter the date input via real Tab from a preceding button (no locator.focus() inside the component).
+    await root.locator("#before-chosen").focus();
+    await page.keyboard.press("Tab");
+    await expect(input).toBeFocused();
 
     // Type invalid date + Enter -> internal error shown.
-    await input.focus();
-    await input.fill("2026-02-30");
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type("2026-02-30");
     await page.keyboard.press("Enter");
     await expect(root.locator("#dp-chosen .j3-text-field-error")).toHaveText("× Enter a valid date within range.");
 
     // Type valid date + Enter -> clears error and commits.
-    await input.fill("Dec 14");
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type("Dec 14");
     await page.keyboard.press("Enter");
     await expect(root.locator("#dp-chosen .j3-text-field-error")).toHaveCount(0);
     await expect(input).toHaveValue("2026-12-14");
 
-    // ArrowDown opens the calendar popover.
+    // ArrowDown opens the named calendar dialog.
     await page.keyboard.press("ArrowDown");
     await expect(panel).toBeVisible();
+    await expect(root.locator('#dp-chosen [role="dialog"]')).toHaveAccessibleName("Calendar");
     await expect(root.locator('#dp-chosen .j3-date-picker-day[tabindex="0"]')).toHaveCount(1);
 
-    // Focus the roving day (Dec 14) and navigate with keyboard.
+    // Real Tab from Previous month (‹) -> Next month (›) -> roving day (Dec 14).
     const day14 = root.locator('#dp-chosen .j3-date-picker-day[aria-label="2026-12-14"]');
-    await day14.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(day14).toBeFocused();
+
     await page.keyboard.press("ArrowRight");
     await expect(root.locator('#dp-chosen .j3-date-picker-day[aria-label="2026-12-15"]')).toBeFocused();
     await page.keyboard.press("ArrowLeft");
@@ -177,19 +229,18 @@ test(
     await page.keyboard.press("End");
     await expect(root.locator('#dp-chosen .j3-date-picker-day[aria-label="2026-12-31"]')).toBeFocused();
 
-    // PageDown -> January 2027 (all disabled due to max="2026-12-31"), step back via Previous month button.
+    // PageDown on Dec 31 with max="2026-12-31" keeps focus on Dec 31 in December 2026 (no lost focus, no clicks).
     await page.keyboard.press("PageDown");
-    await expect(root.locator("#dp-chosen .j3-date-picker-month")).toHaveText("January 2027");
-    await root.locator('#dp-chosen button[aria-label="Previous month"]').click();
     await expect(root.locator("#dp-chosen .j3-date-picker-month")).toHaveText("December 2026");
+    await expect(root.locator('#dp-chosen .j3-date-picker-day[aria-label="2026-12-31"]')).toBeFocused();
 
-    // Select Dec 18 via Enter -> closes and updates input.
-    const day18 = root.locator('#dp-chosen .j3-date-picker-day[aria-label="2026-12-18"]');
-    await day18.focus();
+    // Step left to Dec 30 and select via Enter -> closes and updates input, returning focus to trigger.
+    await page.keyboard.press("ArrowLeft");
+    await expect(root.locator('#dp-chosen .j3-date-picker-day[aria-label="2026-12-30"]')).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
-    await expect(input).toHaveValue("Dec 18");
+    await expect(input).toHaveValue("Dec 30");
 
     // Reopen via trigger Space and dismiss with Escape -> returns focus to trigger without changing value.
     await page.keyboard.press("Space");
@@ -197,7 +248,32 @@ test(
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
-    await expect(input).toHaveValue("Dec 18");
+    await expect(input).toHaveValue("Dec 30");
+
+    // Real Tab journey across #dp-with-time into companion J3TimePicker: pick a new time while date stays untouched.
+    const wtInput = root.locator("#dp-with-time input.j3-text-field-input");
+    const wtClear = root.locator("#dp-with-time button.j3-text-field-clear");
+    const wtTrigger = root.locator("#dp-with-time button.j3-date-picker-trigger");
+    const wtTimeTrigger = root.locator("#dp-with-time button.j3-time-picker-trigger");
+    await root.locator("#before-with-time").focus();
+    await page.keyboard.press("Tab");
+    await expect(wtInput).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(wtClear).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(wtTrigger).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(wtTimeTrigger).toBeFocused();
+    await expect(wtTimeTrigger).toHaveAccessibleName(/Time.*08:30/);
+
+    await page.keyboard.press("Enter");
+    const wtTimeFilter = root.locator("#dp-with-time input.j3-time-filter");
+    await expect(wtTimeFilter).toBeFocused();
+    await page.keyboard.type("10:30");
+    await page.keyboard.press("Enter");
+    await expect(wtTimeTrigger).toBeFocused();
+    await expect(root.locator("#dp-with-time .j3-time-val")).toHaveText("10:30");
+    await expect(wtInput).toHaveValue("Dec 10");
   },
 );
 
@@ -324,6 +400,8 @@ test(
     page.on("console", (msg) => {
       if (["warning", "error"].includes(msg.type())) warnings.push(msg.text());
     });
+    await page.clock.install({ time: FIXED_NOW });
+    await page.clock.resume();
     await page.goto("/tests/browser/harness.html");
     await page.evaluate(() => import("/tests/browser/date-picker-ssr.ts").then(() => undefined));
     await expect(page.locator('[data-ssr="field-dp"] input.j3-text-field-input')).toHaveValue("Dec 12");

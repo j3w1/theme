@@ -3,6 +3,14 @@
 // chosen, hover, focus on input, and trigger-focus on the calendar button) and #examples live specimens
 // (empty All dates, with-time Release window + 08:30 companion J3TimePicker, explicit placeholder Ship by).
 // Ruling A15: containerLayout mirrors .state-render's justify-self: start vs .case-example's 1fr stretch.
+//
+// What the v5 tool cannot express yet (A88, issue #451):
+// On the pinned v1.38 #j3datepicker page, #states renders one live specimen behind a J3Select State dropdown
+// (defaulting to "a date chosen"), and scripts/tooling/parity-lib.mjs restricts DRIVES to rest/hover/focus/pressed
+// (no dropdown-switcher or popover-open driver). Three inventory states are not compared yet (tool limit, #451):
+// calendar open, invalid, and disabled. They are reported apart from the 700 live captures (never counted as
+// passing parity) and are checked by computed-style assertions measured from pinned docs-site-v1.38.html in
+// packages/ui/tests/browser/date-picker.spec.mjs until #451 adds State-dropdown and open-popover parity driving.
 const stateSpecimen = "#states .state-render > .j3-date";
 const exampleSpecimen = (n) => `#examples .case-example > .j3-date:nth-of-type(${n})`;
 const kit = '#parity-at > [data-j3-cmp="J3DatePicker"]';

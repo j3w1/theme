@@ -76,7 +76,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3TimePicker: 24 * 1024, // measured 21443 B in hosted clean-install-proof (+10 % = 23588 B, next KiB; composes J3Popover and J3ScrollArea)
   J3Range: 5 * 1024, // measured 3930 B (+10 % = 4323 B, next KiB)
   J3RangeSlider: 5 * 1024, // measured 4442 B (+10 % = 4887 B, next KiB)
-  J3DatePicker: 28 * 1024, // measured 25214 B in hosted clean-install-proof (+10 % = 27736 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
+  J3DatePicker: 28 * 1024, // measured 25220 B in hosted clean-install-proof (+10 % = 27742 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B

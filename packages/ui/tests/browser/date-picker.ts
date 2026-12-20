@@ -25,6 +25,7 @@ document.getElementById("app")?.setAttribute("hidden", "");
 createApp(() =>
   h(J3Provider, null, () => [
     h("div", { id: "states", style: "display: grid; justify-items: start; gap: 16px; padding: 16px" }, [
+      h("button", { id: "before-chosen", type: "button" }, "Before chosen"),
       h("div", { id: "dp-chosen" }, [
         h(J3DatePicker, {
           label: "Release date",
@@ -74,6 +75,7 @@ createApp(() =>
           readonly: true,
         }),
       ]),
+      h("button", { id: "before-with-time", type: "button" }, "Before with time"),
       h("div", { id: "dp-with-time" }, [
         h(J3DatePicker, {
           label: "Release window",

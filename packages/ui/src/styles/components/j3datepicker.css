@@ -115,21 +115,25 @@
     grid-template-rows: 18px 34px;
     align-items: center;
   }
-  /* Calendar popover panel (v1.38 .j3-fly.j3-pop-body:has(.j3-calendar)). */
-  .j3-date-picker .j3-popover > .j3-popover-panel {
-    padding: var(--v5-size-option-inset);
+  /* Calendar popover panel (v1.38 .j3-fly.j3-pop-body:has(.j3-calendar)), scoped strictly to the date
+     field's own popover so any companion J3TimePicker keeps its standalone popup styling and touch
+     [data-sheet] keeps J3Popover's safe-area padding. */
+  .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel {
     background-color: var(--color-v5-canvas);
     border-color: var(--color-v5-line);
     box-shadow: none;
     line-height: calc(1.230769rem * 0.8125);
   }
-  .j3-date-picker .j3-popover > .j3-popover-panel[data-side="below"]:not([data-sheet]) {
+  .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel:not([data-sheet]) {
+    padding: var(--v5-size-option-inset);
+  }
+  .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel[data-side="below"]:not([data-sheet]) {
     border-top: 0;
   }
-  .j3-date-picker .j3-popover > .j3-popover-panel[data-side="above"]:not([data-sheet]) {
+  .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel[data-side="above"]:not([data-sheet]) {
     border-bottom: 0;
   }
-  .j3-date-picker .j3-popover > .j3-popover-panel[data-sheet] :is(.j3-date-picker-cal, .j3-date-picker-footer) {
+  .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel[data-sheet] :is(.j3-date-picker-cal, .j3-date-picker-footer) {
     width: 224px;
     max-width: 100%;
     margin-inline: auto;

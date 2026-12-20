@@ -15,7 +15,7 @@ const DatePickerTimeFieldBoundary = /* @__PURE__ */ defineComponent({
 </script>
 
 <script setup lang="ts">
-import { computed as vueComputed, nextTick, ref, useAttrs, useModel, useTemplateRef, watch } from "vue";
+import { computed as vueComputed, nextTick, ref, useAttrs, useId, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   datePickerDefaults,
@@ -56,10 +56,14 @@ const rootAttrs = vueComputed<Record<string, unknown>>(() => {
   return out;
 });
 
+const formName = vueComputed(() => (typeof attrs.name === "string" && attrs.name ? attrs.name : undefined));
+const formAttr = vueComputed(() => (typeof attrs.form === "string" && attrs.form ? attrs.form : undefined));
+const dialogId = `${useId()}-calendar`;
+
 const controlAttrs = vueComputed<Record<string, unknown>>(() => {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(attrs)) {
-    if (key === "class" || key === "style" || key.startsWith("data-")) continue;
+    if (key === "class" || key === "style" || key === "name" || key === "form" || key.startsWith("data-")) continue;
     out[key] = value;
   }
   const invoke = (handler: unknown, event: Event) => {
@@ -94,8 +98,17 @@ const FULL_MONTHS = [
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
 const INVALID_MESSAGE = "Enter a valid date within range.";
 
-const pad = (n: number): string => String(n).padStart(2, "0");
-const formatIso = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const pad = (n: number, len = 2): string => String(n).padStart(len, "0");
+
+function civilDate(year: number, monthIndex: number, day: number): Date {
+  const date = new Date(0);
+  date.setFullYear(year, monthIndex, day);
+  date.setHours(12, 0, 0, 0);
+  return date;
+}
+
+const formatIso = (date: Date): string =>
+  `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 function todayDate(): Date {
   return new Date();
@@ -106,10 +119,33 @@ function inRange(iso: string): boolean {
 }
 
 function parseIso(iso: string, ignoreRange = false): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const date = new Date(`${iso}T12:00:00`);
+  const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const date = civilDate(year, month - 1, day);
   if (Number.isNaN(date.getTime()) || formatIso(date) !== iso) return null;
   return ignoreRange || inRange(iso) ? date : null;
+}
+
+function closestSelectableBase(base: Date): Date {
+  const iso = formatIso(base);
+  if (inRange(iso)) return base;
+  const minDate = props.min ? parseIso(props.min, true) : null;
+  const maxDate = props.max ? parseIso(props.max, true) : null;
+  if (minDate && props.min && iso < props.min) return minDate;
+  if (maxDate && props.max && iso > props.max) return maxDate;
+  return base;
+}
+
+function monthHasEnabledDay(year: number, monthIndex: number): boolean {
+  const count = civilDate(year, monthIndex + 1, 0).getDate();
+  for (let day = 1; day <= count; day += 1) {
+    if (inRange(formatIso(civilDate(year, monthIndex, day)))) return true;
+  }
+  return false;
 }
 
 function normalizeInput(raw: string): string {
@@ -145,7 +181,8 @@ const daysEl = useTemplateRef<HTMLDivElement>("daysEl");
 const textField = useTemplateRef<InstanceType<typeof J3TextField>>("textField");
 
 const initialToday = todayDate();
-const viewMonth = ref(new Date(initialToday.getFullYear(), initialToday.getMonth(), 1));
+const viewMonth = ref(civilDate(initialToday.getFullYear(), initialToday.getMonth(), 1));
+const todayIso = ref(formatIso(initialToday));
 
 watch(
   () => model.value,
@@ -160,8 +197,11 @@ watch(popOpen, (shown) => {
     focusedDayIso.value = null;
     return;
   }
-  const base = parseIso(currentDraft.value, true) ?? parseIso(model.value ?? "", true) ?? todayDate();
-  viewMonth.value = new Date(base.getFullYear(), base.getMonth(), 1);
+  const now = todayDate();
+  todayIso.value = formatIso(now);
+  const rawBase = parseIso(currentDraft.value, true) ?? parseIso(model.value ?? "", true) ?? now;
+  const base = closestSelectableBase(rawBase);
+  viewMonth.value = civilDate(base.getFullYear(), base.getMonth(), 1);
   focusedDayIso.value = null;
 });
 
@@ -176,13 +216,22 @@ const selectedIso = vueComputed(() => model.value ?? "");
 const currentDraft = vueComputed(() => draft.value ?? selectedIso.value);
 const displayedValue = vueComputed(() => (editing.value || bad.value ? currentDraft.value : formatShort(currentDraft.value)));
 const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MESSAGE : undefined));
-const todayIso = vueComputed(() => formatIso(todayDate()));
 
 let fromNativeInput = false;
 function onNativeInput(event: Event): void {
   const target = event.target as Element | null;
   if (target?.classList?.contains("j3-text-field-input")) {
     fromNativeInput = true;
+    queueMicrotask(() => {
+      fromNativeInput = false;
+    });
+  }
+}
+
+function onRootClickCapture(event: Event): void {
+  const target = event.target as Element | null;
+  if (target?.closest?.(".j3-text-field-clear")) {
+    fromNativeInput = false;
   }
 }
 
@@ -260,11 +309,11 @@ const firstColumn = vueComputed(() => ((viewMonth.value.getDay() + 6) % 7) + 1);
 const monthDays = vueComputed<CalendarDay[]>(() => {
   const year = viewMonth.value.getFullYear();
   const month = viewMonth.value.getMonth();
-  const count = new Date(year, month + 1, 0).getDate();
+  const count = civilDate(year, month + 1, 0).getDate();
   const firstDow = viewMonth.value.getDay();
   const out: CalendarDay[] = [];
   for (let i = 0; i < count; i += 1) {
-    const iso = formatIso(new Date(year, month, i + 1));
+    const iso = formatIso(civilDate(year, month, i + 1));
     out.push({
       iso,
       day: i + 1,
@@ -289,7 +338,7 @@ const rovingDayIso = vueComputed<string | null>(() => {
 
 function stepMonth(delta: number): void {
   const cur = viewMonth.value;
-  viewMonth.value = new Date(cur.getFullYear(), cur.getMonth() + delta, 1);
+  viewMonth.value = civilDate(cur.getFullYear(), cur.getMonth() + delta, 1);
   focusedDayIso.value = null;
 }
 
@@ -298,6 +347,13 @@ function pick(iso: string, close: () => void): void {
   draft.value = iso;
   commit(false);
   close();
+}
+
+function pickToday(close: () => void): void {
+  const live = formatIso(todayDate());
+  todayIso.value = live;
+  if (!inRange(live)) return;
+  pick(live, close);
 }
 
 function focusDayButton(iso: string | null): void {
@@ -314,11 +370,27 @@ async function onDayKeydown(event: KeyboardEvent, index: number): Promise<void> 
 
   if (event.key === "PageUp" || event.key === "PageDown") {
     event.preventDefault();
+    const delta = event.key === "PageUp" ? -1 : 1;
+    const cur = viewMonth.value;
+    const nextMonth = civilDate(cur.getFullYear(), cur.getMonth() + delta, 1);
+    if (!monthHasEnabledDay(nextMonth.getFullYear(), nextMonth.getMonth())) {
+      const boundary = delta > 0
+        ? [...days].reverse().find((d) => d.enabled)
+        : days.find((d) => d.enabled);
+      if (boundary) focusDayButton(boundary.iso);
+      return;
+    }
     const dayOfMonth = days[index]?.day ?? 1;
-    stepMonth(event.key === "PageUp" ? -1 : 1);
+    viewMonth.value = nextMonth;
+    focusedDayIso.value = null;
     const nextDays = monthDays.value;
     const candidate = nextDays[Math.min(dayOfMonth - 1, nextDays.length - 1)];
-    const targetIso = candidate?.enabled ? candidate.iso : rovingDayIso.value;
+    let targetIso: string | null = candidate?.enabled ? candidate.iso : null;
+    if (!targetIso) {
+      targetIso =
+        (delta < 0 ? [...nextDays].reverse().find((d) => d.enabled) : nextDays.find((d) => d.enabled))?.iso ??
+        rovingDayIso.value;
+    }
     if (targetIso) focusedDayIso.value = targetIso;
     await nextTick();
     focusDayButton(targetIso);
@@ -397,7 +469,16 @@ defineExpose({
     :data-j3-selectable="String(selectable)"
     v-bind="rootAttrs"
     @input.capture="onNativeInput"
+    @click.capture="onRootClickCapture"
   >
+    <input
+      v-if="formName"
+      type="hidden"
+      :name="formName"
+      :form="formAttr"
+      :value="selectedIso"
+      :disabled="isDisabled"
+    />
     <J3TextField
       ref="textField"
       v-bind="controlAttrs"
@@ -426,6 +507,7 @@ defineExpose({
               class="j3-date-picker-trigger"
               aria-label="Choose date"
               :aria-expanded="isPopOpen ? 'true' : 'false'"
+              :aria-controls="isPopOpen ? dialogId : undefined"
               aria-haspopup="dialog"
               :disabled="isDisabled || readonly"
               @click="onTriggerClick(toggle)"
@@ -450,34 +532,36 @@ defineExpose({
           </template>
 
           <template #default="{ close }">
-            <div class="j3-date-picker-cal">
-              <div class="j3-date-picker-head">
-                <J3Button aria-label="Previous month" @click="stepMonth(-1)">‹</J3Button>
-                <span class="j3-date-picker-month" aria-live="polite">{{ monthLabel }}</span>
-                <J3Button aria-label="Next month" @click="stepMonth(1)">›</J3Button>
+            <div :id="dialogId" role="dialog" aria-label="Calendar" class="j3-date-picker-dialog">
+              <div class="j3-date-picker-cal">
+                <div class="j3-date-picker-head">
+                  <J3Button aria-label="Previous month" @click="stepMonth(-1)">‹</J3Button>
+                  <span class="j3-date-picker-month" aria-live="polite">{{ monthLabel }}</span>
+                  <J3Button aria-label="Next month" @click="stepMonth(1)">›</J3Button>
+                </div>
+                <div ref="daysEl" class="j3-date-picker-days">
+                  <small v-for="weekday in WEEKDAYS" :key="weekday">{{ weekday }}</small>
+                  <button
+                    v-for="(day, idx) in monthDays"
+                    :key="day.iso"
+                    type="button"
+                    class="j3-date-picker-day"
+                    :disabled="!day.enabled"
+                    :aria-label="day.iso"
+                    v-bind="{ 'data-day': day.weekday }"
+                    :aria-pressed="day.iso === selectedIso ? 'true' : 'false'"
+                    :tabindex="day.iso === rovingDayIso ? 0 : -1"
+                    :style="idx === 0 ? { gridColumnStart: firstColumn } : undefined"
+                    @focus="focusedDayIso = day.iso"
+                    @click="pick(day.iso, close)"
+                    @keydown="onDayKeydown($event, idx)"
+                  >{{ day.day }}</button>
+                </div>
               </div>
-              <div ref="daysEl" class="j3-date-picker-days">
-                <small v-for="weekday in WEEKDAYS" :key="weekday">{{ weekday }}</small>
-                <button
-                  v-for="(day, idx) in monthDays"
-                  :key="day.iso"
-                  type="button"
-                  class="j3-date-picker-day"
-                  :disabled="!day.enabled"
-                  :aria-label="day.iso"
-                  v-bind="{ 'data-day': day.weekday }"
-                  :aria-pressed="day.iso === selectedIso ? 'true' : 'false'"
-                  :tabindex="day.iso === rovingDayIso ? 0 : -1"
-                  :style="idx === 0 ? { gridColumnStart: firstColumn } : undefined"
-                  @focus="focusedDayIso = day.iso"
-                  @click="pick(day.iso, close)"
-                  @keydown="onDayKeydown($event, idx)"
-                >{{ day.day }}</button>
+              <div class="j3-date-picker-footer">
+                <J3Button variant="tertiary" @click="pick('', close)">All</J3Button>
+                <J3Button :disabled="!inRange(todayIso)" @click="pickToday(close)">Today</J3Button>
               </div>
-            </div>
-            <div class="j3-date-picker-footer">
-              <J3Button variant="tertiary" @click="pick('', close)">All</J3Button>
-              <J3Button :disabled="!inRange(todayIso)" @click="pick(todayIso, close)">Today</J3Button>
             </div>
           </template>
         </J3Popover>
