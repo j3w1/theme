@@ -28,6 +28,10 @@ import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
 import J3Avatar from "./components/J3Avatar.vue";
+import J3Skeleton from "./components/J3Skeleton.vue";
+import J3LoadingIndicator from "./components/J3LoadingIndicator.vue";
+import J3Progress from "./components/J3Progress.vue";
+import J3RouteProgress from "./components/J3RouteProgress.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
@@ -50,6 +54,14 @@ export { J3Chip };
 export type { J3ChipEvents, J3ChipProps, J3ChipSlots, J3ChipTone, J3ChipVariant } from "./components/J3Chip.vue";
 export { J3Avatar };
 export type { J3AvatarPresence, J3AvatarProps } from "./components/J3Avatar.vue";
+export { J3Skeleton };
+export type { J3SkeletonProps } from "./components/J3Skeleton.vue";
+export { J3LoadingIndicator };
+export type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "./components/J3LoadingIndicator.vue";
+export { J3Progress };
+export type { J3ProgressEvents, J3ProgressItem, J3ProgressProps, J3ProgressSlots } from "./components/J3Progress.vue";
+export { J3RouteProgress };
+export type { J3RouteProgressProps, J3RouteProgressState } from "./components/J3RouteProgress.vue";
 export { J3EmptyState };
 export type { J3EmptyStateProps } from "./components/J3EmptyState.vue";
 export { J3ErrorState };
@@ -104,6 +116,10 @@ export const components: {
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
   readonly J3Avatar: typeof J3Avatar;
+  readonly J3Skeleton: typeof J3Skeleton;
+  readonly J3LoadingIndicator: typeof J3LoadingIndicator;
+  readonly J3Progress: typeof J3Progress;
+  readonly J3RouteProgress: typeof J3RouteProgress;
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
@@ -134,6 +150,10 @@ export const components: {
   J3Badge,
   J3Chip,
   J3Avatar,
+  J3Skeleton,
+  J3LoadingIndicator,
+  J3Progress,
+  J3RouteProgress,
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
@@ -187,6 +207,10 @@ declare module "vue" {
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
     J3Avatar: typeof J3Avatar;
+    J3Skeleton: typeof J3Skeleton;
+    J3LoadingIndicator: typeof J3LoadingIndicator;
+    J3Progress: typeof J3Progress;
+    J3RouteProgress: typeof J3RouteProgress;
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
