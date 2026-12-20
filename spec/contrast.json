@@ -551,6 +551,11 @@
       "bg": "color.v5.toggle-rest"
     },
     {
+      "label": "v5 selected explorer row label: heading on explorer-selected (D-079)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.explorer-selected"
+    },
+    {
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"
