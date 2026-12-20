@@ -51,7 +51,8 @@ function onKey(event: KeyboardEvent, row: Row) {
     v-if="multiple || hasOptions" :id="listId" :ref="chooser.list" role="listbox" :aria-multiselectable="multiple || undefined" :aria-label="label || 'Options'" :aria-labelledby="labelId"
     :aria-required="wiring.required || undefined" :aria-invalid="wiring.invalid || undefined"
   >
-    <template v-for="(row, index) in rows" :key="rowKey(row, index)">
+    <!-- A separator never stands alone in the listbox: with no option there is no row at all. -->
+    <template v-for="(row, index) in hasOptions ? rows : []" :key="rowKey(row, index)">
       <div v-if="row.divider" role="separator" class="j3-select-divider"></div>
       <button
         v-else type="button" role="option" class="j3-select-option" :disabled="row.disabled"

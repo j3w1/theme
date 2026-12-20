@@ -72,6 +72,18 @@ it("keeps both controls linked to the same multi listbox while announcing no mat
   wrapper.unmount();
 });
 
+it("leaves the multi listbox empty when an options update keeps only dividers", async () => {
+  const wrapper = mount(J3Multiselect, { props: { ...props, open: true }, attachTo: document.body });
+  const list = wrapper.get("[role=listbox]").element;
+  await wrapper.setProps({ options: ["-"] });
+  await nextTick();
+  expect(wrapper.get("[role=listbox]").element).toBe(list);
+  expect(list.childElementCount).toBe(0);
+  expect(wrapper.find("[role=separator]").exists()).toBe(false);
+  expect(wrapper.get("[role=status]").text()).toBe("No matches");
+  wrapper.unmount();
+});
+
 function applyMultiselectStyles() {
   // Happy DOM does not parse cascade layers. Exercise the component rules against the mounted controls.
   const css = readUiStyles(path.join(import.meta.dirname, "../src/styles/components/j3multiselect.css"));
