@@ -113,7 +113,7 @@ let mounted = false;
 let skipNextCurrent = false;
 let navToken = 0;
 // Kept while a restored snapshot waits for late-arriving groups (e.g. delayed async remount with groups: [] or partial groups).
-let pendingRestore: ReadonlySet<string> | null = null;
+let pendingRestore: Set<string> | null = null;
 // Tracks the state object written by our own remember() so the state watcher ignores self-writes.
 let ownSavedState: typeof groupMemory.state.value | null = null;
 
@@ -126,7 +126,13 @@ function applyPendingRestore() {
 
 function remember() {
   if (!mounted || !key()) return;
-  const groups = Object.keys(tree.value.defaults).filter(isOpen);
+  const defaults = tree.value.defaults;
+  const groups = Object.keys(defaults).filter(isOpen);
+  if (pendingRestore) {
+    for (const path of pendingRestore) {
+      if (!(path in defaults)) groups.push(path);
+    }
+  }
   groupMemory.save({ groups, current: currentStored(), top: 0 });
   ownSavedState = groupMemory.state.value;
 }
@@ -220,7 +226,10 @@ function toggle(path: string, button: HTMLElement) {
   const next = !isOpen(path);
   // Collapsing keeps focus on the title, so it never stays on a row that is now hidden.
   if (!next) button.focus({ preventScroll: true });
-  pendingRestore = null;
+  if (pendingRestore) {
+    if (next) pendingRestore.add(path);
+    else pendingRestore.delete(path);
+  }
   open[path] = next;
   remember();
 }

@@ -1,4 +1,4 @@
-import { onActivated, onMounted, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import { onActivated, onMounted, onBeforeUnmount, onUpdated, shallowRef, watch, type Ref } from "vue";
 
 interface Sidebar {
   groups: readonly string[];
@@ -8,9 +8,31 @@ interface Sidebar {
 interface Position { top: number; left: number }
 
 const changed = "j3:entry-change";
+const pushed = "j3:history-push";
+const pushPatched = Symbol.for("j3:history-push-patched");
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+
+type Navigation = EventTarget & { currentEntry?: { key: string } };
+const navigationApi = () => (window as Window & { navigation?: Navigation }).navigation;
+
+function observePush() {
+  if (typeof window === "undefined") return;
+  const proto = Object.getPrototypeOf(window.history) as (History & { [pushPatched]?: boolean }) | null;
+  if (!proto || proto[pushPatched] || typeof proto.pushState !== "function") return;
+  const original = proto.pushState;
+  try {
+    proto.pushState = function pushState(...args) {
+      const result = original.apply(this, args);
+      if (this === window.history) window.dispatchEvent(new CustomEvent(pushed));
+      return result;
+    };
+    proto[pushPatched] = true;
+  } catch {
+    // Read-only History prototype; rely on entry-identity checks at flush and release.
+  }
+}
 
 // Opaque router state cannot be extended. Prefer navigation or router keys.
 // Without either key, browsers that clone opaque objects get per-clone memory.
@@ -46,8 +68,14 @@ let pendingUrgent = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let listening = false;
 
-const entryId = () =>
-  (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation?.currentEntry?.key ?? window.history.state;
+const primitiveTag = (entry: unknown) => `${window.location.href}\0${typeof entry}\0${String(entry)}`;
+const entryId = (): unknown => {
+  const navKey = navigationApi()?.currentEntry?.key;
+  if (navKey) return navKey;
+  const state = window.history.state;
+  if (state !== null && typeof state === "object") return state;
+  return primitiveTag(state);
+};
 
 // Our own replaceState writes produce a new history.state object for the same entry.
 // Track those transitions so entry identity, canonical roots, and fallback owners follow the current object.
@@ -177,13 +205,10 @@ interface EntryOptions<T> {
   /** Writes that may use the reserve: rare, user-driven changes. */
   urgent?: boolean;
   /** What the caller shows now, kept for an entry it leaves without writing there. */
-  current?: () => T | undefined;
+  current?: (hasStored: boolean) => T | undefined;
   /** Called when a non-traversal entry change (e.g. push) moves the active entry forward. */
   onPush?: () => void;
 }
-
-type Navigation = EventTarget & { currentEntry?: { key: string } };
-const navigationApi = () => (window as Window & { navigation?: Navigation }).navigation;
 
 // name may be a function: the key is resolved on every read and write, and an
 // empty key reads and writes nothing.
@@ -196,16 +221,15 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   let seen: EntryTarget | null = null;
   const visitedObjects = new WeakSet<object>();
   const visitedPrimitives = new Set<string>();
-  const primitiveTag = (entry: unknown) => `${window.location.href}\0${typeof entry}\0${String(entry)}`;
   const markVisited = (entry: unknown) => {
     const root = canonicalState(entry);
     if (root !== null && typeof root === "object") visitedObjects.add(root);
-    else visitedPrimitives.add(primitiveTag(root));
+    else visitedPrimitives.add(String(root));
   };
   const hasVisited = (entry: unknown) => {
     const root = canonicalState(entry);
     if (root !== null && typeof root === "object") return visitedObjects.has(root);
-    return visitedPrimitives.has(primitiveTag(root));
+    return visitedPrimitives.has(String(root));
   };
   function read() {
     const key = keyOf();
@@ -294,7 +318,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   // Leaving an entry, even one this caller never wrote (a push it stayed on),
   // keeps what it showed there in the document, so a traversal back finds it.
   function keep(owner: object, field: string) {
-    const live = options.current?.();
+    const live = options.current?.(stored.value);
     if (live !== undefined) remember(owner, field, parse(live));
   }
   const left = (event: Event) => {
@@ -306,13 +330,36 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     keep(window, JSON.stringify([key, from.key]));
     const isNonTraverse = navEvent.navigationType ? navEvent.navigationType !== "traverse" : !hasVisited(currentKey);
     if (isNonTraverse) {
-      const { owner, field } = cacheAddress(key, window.history.state, routerKey);
+      if (pending.size && latestState(pendingEntry) !== entryId()) flush();
+      const state = window.history.state;
+      const { owner, field } = cacheAddress(key, state, routerKey);
       const currentEntry = entryId();
       seen = { entry: currentEntry, owner, field };
       markVisited(currentEntry);
+      stored.value = record(state) && record(state[key]);
       options.onPush?.();
     }
   };
+  const handlePush = () => {
+    if (navigationApi()) return;
+    const key = keyOf();
+    if (!mounted || !key) return;
+    const currentEntry = entryId();
+    if (seen && latestState(seen.entry) === currentEntry) return;
+    if (seen) keep(currentOwner(seen), seen.field);
+    if (pending.size && latestState(pendingEntry) !== currentEntry) flush();
+    const state = window.history.state;
+    const { owner, field } = cacheAddress(key, state, routerKey);
+    seen = { entry: currentEntry, owner, field };
+    markVisited(currentEntry);
+    stored.value = record(state) && record(state[key]);
+    options.onPush?.();
+  };
+  function syncPush() {
+    if (navigationApi() || inPopstate) return;
+    const currentEntry = entryId();
+    if (seen && latestState(seen.entry) !== currentEntry && !hasVisited(currentEntry)) handlePush();
+  }
   // Without the Navigation API only an entry this caller last read or wrote is known.
   const traverse = () => {
     if (!navigationApi() && seen && latestState(seen.entry) !== entryId()) keep(currentOwner(seen), seen.field);
@@ -323,22 +370,27 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   };
   onMounted(() => {
     mounted = true;
+    if (options.current) observePush();
     read();
     window.addEventListener(changed, sync);
     window.addEventListener("popstate", traverse);
     window.addEventListener("pageshow", read);
-    if (options.current) navigationApi()?.addEventListener("currententrychange", left);
+    if (options.current) {
+      window.addEventListener(pushed, handlePush);
+      navigationApi()?.addEventListener("currententrychange", left);
+    }
   });
   onBeforeUnmount(() => {
     mounted = false;
     window.removeEventListener(changed, sync);
     window.removeEventListener("popstate", traverse);
     window.removeEventListener("pageshow", read);
+    window.removeEventListener(pushed, handlePush);
     navigationApi()?.removeEventListener("currententrychange", left);
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, stored, save, saveFor, target, isPushedFrom, read, restore: () => save(parse(null)) };
+  return { state: value, stored, save, saveFor, target, isPushedFrom, syncPush, read, restore: () => save(parse(null)) };
 }
 
 // id may be a string or a function. A string id always prefixes `j3:sidebar:${id}` (including an empty string,
@@ -370,22 +422,23 @@ export function useScrollMemory(
   routerKey?: () => string,
   onApply?: () => void,
 ) {
-  let element: HTMLElement | null = null;
   let snapshot = () => {};
   let retarget = () => {};
-  const shown = () => (element?.isConnected ? { top: element.scrollTop, left: element.scrollLeft } : undefined);
+  let capture: (hasStored: boolean) => Position | undefined = () => undefined;
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
-  }), routerKey, { current: shown, onPush: () => retarget() });
+  }), routerKey, { current: (hasStored) => capture(hasStored), onPush: () => retarget() });
   // A kept-alive element is detached while inactive; show its position again on return.
   onActivated(() => entry.read());
+  // Fallback push detection on Vue flush when History.prototype.pushState cannot be observed.
+  onUpdated(() => entry.syncPush());
   onMounted(() => watch(target, (next, _, cleanup) => {
-    element = next ?? null;
     if (!next) return;
     const el = next;
     let applied: Position | undefined;
     let appliedState: Position | undefined;
+    let appliedRef: Position | undefined;
     let appliedTarget: EntryTarget | null = null;
     let frame = 0;
     const cancel = () => {
@@ -405,6 +458,7 @@ export function useScrollMemory(
         // applied so its queued scroll event cannot overwrite the shared value.
         applied = { top: el.scrollTop, left: el.scrollLeft };
         appliedState = state;
+        appliedRef = state;
         appliedTarget = entry.target();
         if (applied.top !== before.top || applied.left !== before.left) onApply?.();
         const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
@@ -413,9 +467,10 @@ export function useScrollMemory(
       apply();
     }, { immediate: true, flush: "post" });
     const onScroll = () => {
+      entry.syncPush();
       if (!applied || !appliedState) return;
       // Do not save a departing DOM offset onto the destination while a post-flush restore is queued.
-      if (appliedState !== entry.state.value) return;
+      if (appliedRef !== entry.state.value) return;
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
       cancel();
@@ -426,6 +481,7 @@ export function useScrollMemory(
       entry.save(next);
       applied = { top, left };
       appliedState = entry.state.value;
+      appliedRef = entry.state.value;
       appliedTarget = entry.target();
     };
     const releaseSnapshot = () => {
@@ -433,7 +489,7 @@ export function useScrollMemory(
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
       cancel();
-      const pushed = appliedState === entry.state.value && entry.isPushedFrom(appliedTarget);
+      const pushed = appliedRef === entry.state.value && entry.isPushedFrom(appliedTarget);
       const next = pushed
         ? { top, left }
         : {
@@ -444,17 +500,49 @@ export function useScrollMemory(
       else entry.saveFor(appliedTarget, next);
       applied = { top, left };
       appliedState = pushed ? entry.state.value : next;
-      if (pushed) appliedTarget = entry.target();
+      if (pushed) {
+        appliedRef = entry.state.value;
+        appliedTarget = entry.target();
+      }
+    };
+    capture = (hasStored: boolean) => {
+      if (!el.isConnected || !applied || !appliedState) return undefined;
+      // Do not capture a departing DOM offset while a post-flush restore is queued.
+      if (appliedRef !== entry.state.value) return undefined;
+      const { scrollTop: top, scrollLeft: left } = el;
+      const moved = top !== applied.top || left !== applied.left;
+      const logical = {
+        top: top === applied.top ? appliedState.top : top,
+        left: left === applied.left ? appliedState.left : left,
+      };
+      if (moved) return logical;
+      // Preserve a retained pane's non-zero logical position on a fresh pushed entry that has not been stored yet.
+      if (!hasStored && (logical.top !== 0 || logical.left !== 0)) return logical;
+      return undefined;
     };
     snapshot = releaseSnapshot;
-    retarget = () => { appliedTarget = entry.target(); };
+    retarget = () => {
+      cancel();
+      appliedTarget = entry.target();
+      if (applied && appliedState && appliedRef === entry.state.value) {
+        const { scrollTop: top, scrollLeft: left } = el;
+        if (top !== applied.top || left !== applied.left) {
+          const logical = {
+            top: top === applied.top ? appliedState.top : top,
+            left: left === applied.left ? appliedState.left : left,
+          };
+          applied = { top, left };
+          appliedState = logical;
+        }
+      }
+    };
     const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
     el.addEventListener("scroll", onScroll, { passive: true });
     for (const type of inputs) el.addEventListener(type, cancel, { passive: true });
     cleanup(() => {
       snapshot = () => {};
       retarget = () => {};
-      element = null;
+      capture = () => undefined;
       stop();
       cancel();
       el.removeEventListener("scroll", onScroll);
