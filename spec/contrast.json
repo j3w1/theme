@@ -496,6 +496,36 @@
       "bg": "color.v5.strip"
     },
     {
+      "label": "v5 chosen item label: heading on on-hover (D-062)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.on-hover"
+    },
+    {
+      "label": "v5 chosen item label: bright on on-hover (D-062)",
+      "fg": "color.v5.bright",
+      "bg": "color.v5.on-hover"
+    },
+    {
+      "label": "v5 chosen item label: text on on-hover (D-062)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.on-hover"
+    },
+    {
+      "label": "v5 chosen item label: heading on on-press (D-062)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.on-press"
+    },
+    {
+      "label": "v5 chosen item label: bright on on-press (D-062)",
+      "fg": "color.v5.bright",
+      "bg": "color.v5.on-press"
+    },
+    {
+      "label": "v5 chosen item label: text on on-press (D-062)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.on-press"
+    },
+    {
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",
       "fg": "color.v5.heading",
       "bg": "color.v5.canvas"
