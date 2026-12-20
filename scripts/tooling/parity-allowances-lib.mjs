@@ -346,10 +346,17 @@ function redactToken(text, token) {
   return clean.replaceAll(token, "[redacted]");
 }
 
+const CLOSED_ISSUE_STATES = new Set(["OPEN", "CLOSED", "UNKNOWN", "ERROR"]);
+
+function normalizeIssueState(rawState) {
+  const upper = typeof rawState === "string" ? rawState.trim().toUpperCase() : "";
+  return CLOSED_ISSUE_STATES.has(upper) ? upper : "UNKNOWN";
+}
+
 function sanitizeIssueResult(result, token) {
   const out = {
     issue: Number.isInteger(result.issue) && result.issue > 0 ? result.issue : null,
-    state: redactToken(result.state ?? "UNKNOWN", token).toUpperCase(),
+    state: normalizeIssueState(result.state),
     title: typeof result.title === "string" ? redactToken(result.title, token) : null,
     url: typeof result.url === "string" ? redactToken(result.url, token) : null,
   };
@@ -365,7 +372,7 @@ function isValidRepoName(repoName) {
   return owner !== "." && owner !== ".." && repo !== "." && repo !== "..";
 }
 
-async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, timeoutMs = GITHUB_REST_TIMEOUT_MS }) {
+async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env }) {
   const token = String(env?.GH_TOKEN ?? "").trim();
   const safeIssue = Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
   if (!isValidRepoName(repoName)) {
@@ -396,7 +403,7 @@ async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, time
     const response = await fetchImpl(`https://api.github.com/repos/${repoName}/issues/${safeIssue}`, {
       headers,
       redirect: "error",
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(GITHUB_REST_TIMEOUT_MS),
     });
     if (!response?.ok) {
       return sanitizeIssueResult(
@@ -414,9 +421,9 @@ async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, time
     return sanitizeIssueResult(
       {
         issue: safeIssue,
-        state: parsed.state.trim().toUpperCase(),
-        title: typeof parsed.title === "string" ? parsed.title : null,
-        url: typeof parsed.html_url === "string" ? parsed.html_url : null,
+        state: parsed.state,
+        title: null,
+        url: null,
       },
       token,
     );
@@ -441,7 +448,6 @@ export async function defaultCheckIssueState(
     execFile = execFileSync,
     fetchImpl = globalThis.fetch,
     env = process.env,
-    timeoutMs = GITHUB_REST_TIMEOUT_MS,
   } = {},
 ) {
   const token = String(env?.GH_TOKEN ?? "").trim();
@@ -456,7 +462,7 @@ export async function defaultCheckIssueState(
     return sanitizeIssueResult(
       {
         issue: safeIssue,
-        state: String(parsed?.state ?? "UNKNOWN").toUpperCase(),
+        state: parsed?.state,
         title: typeof parsed?.title === "string" ? parsed.title : null,
         url: typeof parsed?.url === "string" ? parsed.url : null,
       },
@@ -464,7 +470,7 @@ export async function defaultCheckIssueState(
     );
   } catch (error) {
     if (error?.code === "ENOENT") {
-      return fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, timeoutMs });
+      return fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env });
     }
     const stderr = redactToken(error?.stderr ?? error?.message ?? "", token);
     return sanitizeIssueResult(
