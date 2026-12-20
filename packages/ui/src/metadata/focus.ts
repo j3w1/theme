@@ -114,6 +114,7 @@ export const focusRings = {
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
   // C5 components (C5 coordinator).
+  J3PlatformMark: [],
   J3BarcodeLabel: [],
   // C6 components (C5/C6 coordinator).
   J3DiffView: [

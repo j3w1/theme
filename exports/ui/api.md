@@ -627,6 +627,18 @@ Import from `@j3w1/ui`.
 | `close` | — |
 | `retry` | — |
 
+## J3PlatformMark
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `platform` | `string` | No | — |
+| `name` | `string` | No | — |
+| `size` | `number` | No | `16` |
+| `brand` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
 ## J3BarcodeLabel
 
 Import from `@j3w1/ui`.
