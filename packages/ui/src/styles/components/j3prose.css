@@ -1,8 +1,8 @@
 /* J3Prose, rules type sizes and type reading: one document style for all reading text, rebuilt from v5 roles with the
    values of v1.38's final cascade (measured in Chromium at 1440, DPR 1). The root holds
    the colour and size roles; the element rules run in a scope that stops at any other kit component, so a component
-   placed in the default slot keeps its own look. D-061 keeps the exact v1.38 rem products for Compact (html:5808)
-   and the code block and bar (html:3270–3271). */
+   placed in the default slot keeps its own look. D-061 keeps the exact v1.38 rem product for Compact (html:5808).
+   Fenced code blocks render through J3Code without restyling it. */
 @layer j3.components {
   .j3-prose {
     --_j3-prose-body: var(--color-v5-text);
@@ -60,15 +60,16 @@
   }
   /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. Ruling A23: a component placed
      in the prose is never styled by it, neither its root margin nor its internals. A kit component root carries
-     data-j3-cmp; J3Button and J3CopyButton carry none, so they are named by their classes. The prose's own scroll
-     areas (.j3-prose-table, .j3-prose-code-scroll) remain prose content. The v-j3-selectable directive marks plain
+     data-j3-cmp; J3Button and J3CopyButton carry none, so they are named by their classes. The prose's own Markdown
+     tables (.j3-prose-table) and Markdown fenced code blocks (.j3-prose-code) join the 12 px prose flow rhythm; the
+     @scope below still stops at J3Code so J3Prose never restyles J3Code. The v-j3-selectable directive marks plain
      elements too, so its attribute never ends the prose. */
   .j3-prose > * + :not([data-j3-cmp], .j3-button, .j3-copy-button),
-  .j3-prose > * + .j3-prose-table { margin-block-start: var(--_j3-prose-flow); }
+  .j3-prose > * + :is(.j3-prose-table, .j3-prose-code) { margin-block-start: var(--_j3-prose-flow); }
   .j3-prose > :first-child:not([data-j3-cmp], .j3-button, .j3-copy-button),
-  .j3-prose > :first-child.j3-prose-table { margin-block-start: 0; }
+  .j3-prose > :first-child:is(.j3-prose-table, .j3-prose-code) { margin-block-start: 0; }
 
-  @scope (.j3-prose) to (:is([data-j3-cmp], .j3-button, .j3-copy-button):not(.j3-prose-table, .j3-prose-code-scroll)) {
+  @scope (.j3-prose) to (:is([data-j3-cmp], .j3-button, .j3-copy-button):not(.j3-prose-table)) {
     /* The scope ends at every component root but the prose's own scroll areas (ruling A23), so a slotted component's
        headings, paragraphs and parts keep their own look. */
     :scope.j3-prose :is(p, li, blockquote) {
@@ -279,66 +280,6 @@
   }
 
   .j3-prose .j3-prose-table { max-width: 100%; }
-  /* Fenced code, until J3Code (C6): the v1.38 code-block frame, its 28 px bar with the language label, plain text. */
-  .j3-prose .j3-prose-code {
-    position: relative;
-    max-width: 100%;
-    margin-block-end: 14px;
-    border: var(--v5-size-hair) solid var(--color-v5-code-line);
-    background: var(--color-v5-code-surface);
-    color: var(--color-v5-syntax-plain);
-    font: 400 calc(0.923077rem * 0.8125) / calc(1.538462rem * 0.8125) var(--v5-type-mono);
-  }
-  .j3-prose .j3-prose-code-bar {
-    position: relative;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    min-height: 28px;
-    padding: var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-12);
-    background: var(--color-v5-strip);
-    color: var(--color-v5-subtle);
-    font-size: calc(0.923077rem * 0.8125);
-    line-height: calc(1.384615rem * 0.8125);
-  }
-  /* The bar's title line (D-058), inset 12 px each side, one device pixel. */
-  .j3-prose .j3-prose-code-bar::after {
-    content: "";
-    position: absolute;
-    inset: auto var(--v5-size-space-12) 0;
-    height: 1px;
-    background: var(--color-v5-title-line);
-    pointer-events: none;
-  }
-  @media (min-resolution: 1.25dppx) {
-    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.25)); transform-origin: center bottom; }
-  }
-  @media (min-resolution: 1.5dppx) {
-    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.5)); transform-origin: center bottom; }
-  }
-  @media (min-resolution: 1.75dppx) {
-    .j3-prose .j3-prose-code-bar::after { transform: scaleY(calc(1 / 1.75)); transform-origin: center bottom; }
-  }
-  @media (min-resolution: 2dppx) {
-    .j3-prose .j3-prose-code-bar::after { transform: scaleY(0.5); transform-origin: center bottom; }
-  }
-  @media (min-resolution: 3dppx) {
-    .j3-prose .j3-prose-code-bar::after { transform: scaleY(0.3334); transform-origin: center bottom; }
-  }
-  .j3-prose .j3-prose-code-label { min-width: 0; overflow-wrap: anywhere; }
-  .j3-prose .j3-prose-code pre {
-    margin: 0;
-    padding: var(--v5-size-space-8) 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    white-space: pre;
-  }
-  .j3-prose .j3-prose-code pre > code { padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
-  /* Each code line is at least 20 px tall and 12 px in from each side, as v1.38's are, so a smaller text size keeps the
-     line's height. */
-  .j3-prose .j3-prose-code-line { display: block; min-height: 20px; padding-inline: var(--v5-size-space-12); }
   /* Callouts: a tint and frame of the kind's ink on the canvas, the title in that ink. */
   .j3-prose .j3-prose-callout {
     --_j3-prose-note: var(--color-v5-sky);

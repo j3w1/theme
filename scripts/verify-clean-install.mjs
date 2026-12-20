@@ -80,7 +80,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
-  J3Prose: 16 * 1024, // measured 14718 B
+  J3Prose: 30 * 1024, // provisional ceiling after adopting J3Code (#207); tighten to hosted measured +10 % next KiB (A64)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
   J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)

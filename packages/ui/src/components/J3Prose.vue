@@ -13,7 +13,7 @@ const selectable = useSelectable("content", () => props.selectable);
 const tag = computed(() => (PROSE_ELEMENTS.includes(props.as) ? props.as : proseDefaults.as));
 // null renders the default slot; any Markdown, even empty, renders the tree.
 const tree = computed(() => (props.markdown == null ? null : parseMarkdown(props.markdown)));
-const Markdown = () => renderMarkdown(tree.value ?? []);
+const Markdown = () => renderMarkdown(tree.value ?? [], props.selectable);
 </script>
 
 <template>

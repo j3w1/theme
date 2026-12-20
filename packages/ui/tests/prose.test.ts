@@ -5,14 +5,15 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Button, J3CopyButton, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../src/index";
+import UI, { J3Button, J3Code, J3CopyButton, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../src/index";
 import { safeUrl } from "../src/primitives/url";
 import { HOSTILE, SAMPLE } from "./prose-samples";
 
 afterEach(() => vi.restoreAllMocks());
 
 const ALLOWED_TAGS = new Set(["ARTICLE", "SECTION", "DIV", "ASIDE", "MAIN", "H1", "H2", "H3", "H4", "H5", "H6", "P", "STRONG", "EM", "CODE",
-  "WBR", "A", "SPAN", "svg", "path", "HR", "PRE", "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "UL", "OL", "LI", "INPUT"]);
+  "WBR", "A", "SPAN", "svg", "path", "HR", "PRE", "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "UL", "OL", "LI", "INPUT",
+  "DIALOG", "BUTTON"]);
 
 /** Nothing executable: only the renderer's own elements, no event-handler attribute, every href accepted by the link rule. */
 export function assertInert(root: Element) {
@@ -64,8 +65,11 @@ it("renders markdown in place of the slot, as Vue nodes in the v1.38 structure",
   const wrapper = mount(J3Prose, { props: { markdown: SAMPLE }, slots: { default: () => "slot text" } });
   const el = wrapper.element;
   expect(wrapper.text()).not.toContain("slot text");
-  expect([...el.children].map((child) => child.tagName + (child.className ? "." + child.className.split(" ")[0] : ""))).toEqual(
-    ["H2", "P", "UL", "BLOCKQUOTE", "DIV.j3-prose-code", "DIV.j3-scroll-area", "DIV.j3-prose-callout"]);
+  expect([...el.children].map((child) => child.tagName)).toEqual(["H2", "P", "UL", "BLOCKQUOTE", "DIV", "DIV", "DIV"]);
+  expect(el.children[4]!.classList.contains("j3-code")).toBe(true);
+  expect(el.children[4]!.classList.contains("j3-prose-code")).toBe(true);
+  expect(el.children[5]!.classList.contains("j3-prose-table")).toBe(true);
+  expect(el.children[6]!.classList.contains("j3-prose-callout")).toBe(true);
   expect(el.querySelector("h2")!.textContent).toBe("Packing notes");
   expect(el.querySelector("p strong")!.textContent).toBe("one label");
   expect(el.querySelector("p em")!.textContent).toBe("one mark");
@@ -77,14 +81,16 @@ it("renders markdown in place of the slot, as Vue nodes in the v1.38 structure",
   expect(external!.getAttribute("aria-label")).toBe("1688 seller page (opens in new tab)");
   expect(external!.querySelector("svg.j3-prose-out")!.getAttribute("aria-hidden")).toBe("true");
   expect(el.querySelector("li code")!.outerHTML).toBe("<code>40 × 20 mm</code>");
-  const code = el.querySelector(".j3-prose-code")!;
+  const code = el.querySelector(".j3-code")!;
+  expect(code.getAttribute("data-j3-cmp")).toBe("J3Code");
   expect(code.getAttribute("data-lang")).toBe("shell");
-  expect(code.querySelector(".j3-prose-code-label")!.textContent).toBe("shell");
+  expect(code.querySelector(".j3-code-label")!.textContent).toBe("shell");
   expect(code.querySelector(".j3-scroll-area-viewport")!.getAttribute("aria-label")).toBe("shell");
   expect(code.querySelector("pre > code")!.textContent).toBe("pnpm add @j3w1/ui");
-  // No syntax colours and no Copy button until J3Code.
-  expect([...code.querySelectorAll("pre > code > *")].map((line) => line.className)).toEqual(["j3-prose-code-line"]);
-  expect(code.querySelectorAll("pre span:not(.j3-prose-code-line), .j3-prose-code-line *, button")).toHaveLength(0);
+  expect([...code.querySelectorAll("pre > code > *")].map((line) => line.className)).toEqual(["j3-code-line"]);
+  expect(code.querySelector(".j3-code-wrap")).not.toBeNull();
+  expect(code.querySelector(".j3-code-screen")).not.toBeNull();
+  expect(code.querySelector(".j3-copy-button")).not.toBeNull();
   const table = el.querySelector(".j3-prose-table")!;
   expect(table.querySelector(".j3-scroll-area-viewport")!.getAttribute("aria-label")).toBe("Markdown table");
   expect([...table.querySelectorAll("th")].map((cell) => cell.textContent)).toEqual(["Size", "Use"]);
@@ -109,15 +115,31 @@ it("draws the tip glyph with the idea icon, path code with break points, and tas
   expect(boxes.map((box) => [box.type, box.disabled, box.checked])).toEqual([["checkbox", true, true], ["checkbox", true, false]]);
 });
 
+it("renders fenced code blocks through a real J3Code instance with its public API (A25.3(c))", () => {
+  const wrapper = mount(J3Prose, { props: { markdown: SAMPLE } });
+  const codeComponent = wrapper.findComponent(J3Code);
+  expect(codeComponent.exists()).toBe(true);
+  expect(codeComponent.props("lang")).toBe("shell");
+  expect(codeComponent.props("label")).toBe("shell");
+  expect(codeComponent.props("language")).toBeUndefined();
+  expect(codeComponent.props("text")).toBe("pnpm add @j3w1/ui");
+  expect(codeComponent.props("copyable")).toBe(true);
+  expect(codeComponent.attributes("data-j3-cmp")).toBe("J3Code");
+  expect(codeComponent.find(".j3-code-label").text()).toBe("shell");
+  expect(codeComponent.find(".j3-code-wrap").exists()).toBe(true);
+  expect(codeComponent.find(".j3-code-screen").exists()).toBe(true);
+  expect(codeComponent.find(".j3-copy-button").exists()).toBe(true);
+});
+
 it("draws each fenced code line as its own line and keeps the code's text exactly, newlines included", () => {
   const source = "const a = 1;\n  indented <b>\n\nlast";
   const wrapper = mount(J3Prose, { props: { markdown: "```ts\n" + source + "\n```" } });
   const code = wrapper.element.querySelector("pre > code")!;
   const lines = [...code.children];
-  expect(lines.map((line) => [line.tagName, line.className])).toEqual(Array.from({ length: 4 }, () => ["SPAN", "j3-prose-code-line"]));
+  expect(lines.map((line) => [line.tagName, line.className])).toEqual(Array.from({ length: 4 }, () => ["SPAN", "j3-code-line"]));
   expect(lines.map((line) => line.textContent)).toEqual(["const a = 1;\n", "  indented <b>\n", "\n", "last"]);
   expect(code.textContent).toBe(source);
-  expect(code.querySelectorAll("b, .j3-prose-code-line *")).toHaveLength(0);
+  expect(code.querySelectorAll("b")).toHaveLength(0);
 });
 
 it("renders an empty tree for empty markdown and switches between slot and markdown", async () => {
@@ -135,7 +157,7 @@ it("lets nothing executable through: raw HTML, unsafe links and controls stay te
   const el = wrapper.element;
   assertInert(el);
   expect(el.querySelectorAll("script, iframe, img, object, embed, style, link, form, math, use")).toHaveLength(0);
-  expect(el.querySelectorAll("svg:not(.j3-prose-out)")).toHaveLength(0);
+  expect(el.querySelectorAll("svg:not(.j3-prose-out):not(.j3-code-actions svg)")).toHaveLength(0);
   // Raw markup reads as its own text.
   for (const raw of ["<script>window.__pwned = 1</script>", "<img src=x onerror=\"window.__pwned = 1\">", "<svg onload=\"window.__pwned = 1\">"]) {
     expect(el.textContent).toContain(raw);
@@ -153,7 +175,7 @@ it("lets nothing executable through: raw HTML, unsafe links and controls stay te
   expect(el.textContent).toContain("[unbalanced](https://a.b/(c)");
   expect(el.textContent).toContain("[deep](/a(b(c(d(e)))))");
   expect(el.textContent).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f]/);
-  expect(el.querySelector(".j3-prose-code")!.getAttribute("data-lang")).toBe("html");
+  expect(el.querySelector(".j3-code")!.getAttribute("data-lang")).toBe("html");
   expect((window as unknown as { __pwned?: number }).__pwned).toBeUndefined();
   wrapper.unmount();
 });
@@ -189,12 +211,18 @@ it("renders on the server without window and hydrates without mismatch warnings"
   host.remove();
 });
 
-it("J3Prose draws the fenced-code title bar on the D-060 strip role, never the pointer hover role (A17)", () => {
-  const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/components/j3prose.css"), "utf8");
-  const from = css.indexOf(".j3-prose .j3-prose-code-bar {");
+it("delegates fenced-code styling to J3Code without interim code-block frame rules in j3prose.css (A25.3(c))", () => {
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const proseCss = readFileSync(path.resolve(dir, "../src/styles/components/j3prose.css"), "utf8");
+  expect(proseCss).not.toContain(".j3-prose-code-bar");
+  expect(proseCss).not.toContain(".j3-prose-code-label");
+  expect(proseCss).not.toContain(".j3-prose-code-line");
+  expect(proseCss).not.toContain("margin-block-end: 14px");
+  const codeCss = readFileSync(path.resolve(dir, "../src/styles/components/j3code.css"), "utf8");
+  const from = codeCss.indexOf(".j3-code > .j3-code-bar {");
   expect(from).toBeGreaterThan(-1);
-  const rule = css.slice(from, css.indexOf("}", from));
-  expect(rule).toContain("background: var(--color-v5-strip);");
+  const rule = codeCss.slice(from, codeCss.indexOf("}", from));
+  expect(rule).toContain("background-color: var(--color-v5-strip);");
   expect(rule).not.toContain("--color-v5-hover");
 });
 
@@ -460,9 +488,10 @@ it("excludes nested J3Button and component roots from prose flow margins while k
       h(J3Button, { id: "nested-btn", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
       h(J3CopyButton, { id: "nested-copy", value: "pnpm add @j3w1/ui" }),
       h(J3Stack, { id: "nested-stack" }, () => h("p", "Stack text.")),
+      h(J3Code, { id: "nested-code", lang: "ts", label: "slotted.ts", text: "const x = 1;" }),
       h("p", { id: "after" }, "After components."),
     ]),
-    h(J3Prose, { id: "md-table-prose", markdown: "Intro.\n\n| A | B |\n| --- | --- |\n| 1 | 2 |" }),
+    h(J3Prose, { id: "md-table-prose", markdown: "Intro.\n\n```shell\npnpm add @j3w1/ui\n```\n\n| A | B |\n| --- | --- |\n| 1 | 2 |" }),
     h(J3Button, { id: "outside-btn", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
   ]), { global: { plugins: [UI] } });
   const marginRules = (el: Element) => matchingProseRules(el, rules).filter((r) => /\bmargin/.test(r.body));
@@ -472,13 +501,18 @@ it("excludes nested J3Button and component roots from prose flow margins while k
   expect(marginRules(nestedBtn)).toEqual([]);
   expect(marginRules(wrapper.element.querySelector("#nested-copy")!)).toEqual([]);
   expect(marginRules(wrapper.element.querySelector("#nested-stack")!)).toEqual([]);
+  expect(marginRules(wrapper.element.querySelector("#nested-code")!)).toEqual([]);
   // Component internals remain outside the @scope boundary.
   expect(matchingProseRules(nestedBtn.querySelector("strong")!, rules)).toEqual([]);
   expect(matchingProseRules(nestedBtn.querySelector("code")!, rules)).toEqual([]);
   expect(matchingProseRules(wrapper.element.querySelector("#nested-copy code")!, rules)).toEqual([]);
-  // Prose siblings and Markdown tables still receive the 12 px flow margin.
+  expect(matchingProseRules(wrapper.element.querySelector("#nested-code pre")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#md-table-prose .j3-code pre")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#md-table-prose .j3-code code")!, rules)).toEqual([]);
+  // Prose siblings, Markdown tables and Markdown fenced code blocks still receive the 12 px flow margin.
   expect(marginRules(wrapper.element.querySelector("#after")!).some((r) => r.body.includes("margin-block-start: var(--_j3-prose-flow)"))).toBe(true);
   expect(marginRules(wrapper.element.querySelector("#md-table-prose .j3-prose-table")!).some((r) => r.body.includes("margin-block-start: var(--_j3-prose-flow)"))).toBe(true);
+  expect(marginRules(wrapper.element.querySelector("#md-table-prose .j3-prose-code")!).some((r) => r.body.includes("margin-block-start: var(--_j3-prose-flow)"))).toBe(true);
   wrapper.unmount();
 });
 

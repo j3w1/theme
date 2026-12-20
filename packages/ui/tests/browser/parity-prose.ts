@@ -1,5 +1,6 @@
 import { createApp, h, nextTick } from "vue";
 import UI, { J3Prose, J3Provider } from "../../src/index";
+import { highlightCode } from "../../src/code";
 import { SAMPLE } from "../prose-samples";
 
 // The kit side of the v1.38 parity tool (scripts/tooling/parity.mjs) for J3Prose (packages/ui/tests/parity/
@@ -52,7 +53,26 @@ createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
 
 // Geometry is set from exact numbers after mount; the tool corrects the holder from data-x and data-y, never from
 // the style text, which Chromium serialises to six significant digits (460.203125 px reads back as 460.203px).
-void nextTick(() => {
+void (async () => {
+  if (markdown) {
+    const warmed = await highlightCode("pnpm add @j3w1/ui", "shell");
+    if (warmed.fallback) {
+      throw new Error("parity-prose.ts: Shiki failed to highlight shell");
+    }
+    await nextTick();
+    let ready = false;
+    for (let i = 0; i < 80; i += 1) {
+      if (target.querySelectorAll("#parity .j3-code .j3-code-line span[style]").length > 0) {
+        ready = true;
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    if (!ready) {
+      throw new Error("parity-prose.ts: timed out waiting for Shiki tokens inside J3Prose");
+    }
+  }
+  await nextTick();
   const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };
   const scroller = document.getElementById("parity-scroller")!;
   scroller.style.cssText = "position: absolute; overflow: auto; scrollbar-width: none";
@@ -72,7 +92,7 @@ void nextTick(() => {
   scroller.scrollTop = box.top;
   scroller.scrollLeft = box.left;
   target.dataset.parityReady = "true";
-});
+})();
 
 // The inputs this fixture takes (scripts/tooling/parity-lib.mjs reads it); the tool passes them in input.inputs.
 export const parityInputs = ["v138Class", "cell", "usage"];

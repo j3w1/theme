@@ -1,4 +1,6 @@
-import { h, type VNode, type VNodeChild } from "vue";
+import { h, type VNodeChild } from "vue";
+import type { J3Selectable } from "../config";
+import J3Code from "../components/J3Code.vue";
 import J3Icon from "../components/J3Icon.vue";
 import J3ScrollArea from "../components/J3ScrollArea.vue";
 import type { J3MarkdownBlock, J3MarkdownCallout, J3MarkdownInline } from "./markdown";
@@ -52,11 +54,7 @@ const glyph = (kind: J3MarkdownCallout) => kind === "tip"
   ? h(J3Icon, { class: "j3-prose-glyph", name: "idea", size: 14 })
   : h("span", { class: "j3-prose-glyph", "aria-hidden": "true" }, GLYPHS[kind]);
 
-/** One text-only line element per source line, as v1.38 draws code lines; each keeps its newline, so the code's text is exact. */
-const codeLines = (text: string): VNode[] =>
-  text.split("\n").map((line, index, all) => h("span", { class: "j3-prose-code-line" }, index < all.length - 1 ? line + "\n" : line));
-
-export function renderMarkdown(list: readonly J3MarkdownBlock[]): VNodeChild[] {
+export function renderMarkdown(list: readonly J3MarkdownBlock[], selectable?: J3Selectable): VNodeChild[] {
   return list.map((block) => {
     switch (block.type) {
       case "heading":
@@ -66,17 +64,13 @@ export function renderMarkdown(list: readonly J3MarkdownBlock[]): VNodeChild[] {
       case "rule":
         return h("hr");
       case "code":
-        // Until J3Code (C6): a plain framed block with its language label; no syntax colours and no Copy.
-        return h("div", { class: "j3-prose-code", "data-lang": block.lang }, [
-          h("div", { class: "j3-prose-code-bar" }, [h("span", { class: "j3-prose-code-label" }, block.lang)]),
-          h(J3ScrollArea, { class: "j3-prose-code-scroll", horizontal: true, label: block.lang }, () => [h("pre", [h("code", codeLines(block.text))])]),
-        ]);
+        return h(J3Code, { class: "j3-prose-code", lang: block.lang, text: block.text, label: block.lang, selectable });
       case "quote":
-        return h("blockquote", renderMarkdown(block.children));
+        return h("blockquote", renderMarkdown(block.children, selectable));
       case "callout":
         return h("div", { class: "j3-prose-callout", "data-callout": block.kind }, [
           h("div", { class: "j3-prose-callout-title" }, [glyph(block.kind), ...inlines(block.title)]),
-          ...renderMarkdown(block.children),
+          ...renderMarkdown(block.children, selectable),
         ]);
       case "table":
         return h(J3ScrollArea, { class: "j3-prose-table", horizontal: true, label: "Markdown table" }, () => [h("table", [

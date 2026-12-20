@@ -66,7 +66,7 @@ test("J3Prose keeps the v1.38 text fractions in compact prose and fenced code (D
   note: "Chromium CSS Typed OM preserves fractions that getComputedStyle rounds to 12, 18 and 20 px. Compare the compact root, code and language bar with v1.38 at its default 13 px root.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  for (const [selector, leading] of [["#compact", 1.384615], ["#sample .j3-prose-code", 1.538462], ["#sample .j3-prose-code-bar", 1.384615]]) {
+  for (const [selector, leading] of [["#compact", 1.384615], ["#sample .j3-code", 1.538462], ["#sample .j3-code-bar", 1.384615]]) {
     const metrics = await root.locator(selector).evaluate(el =>
       ["font-size", "line-height"].map(name => el.computedStyleMap().get(name).value));
     expect.soft(metrics, selector).toEqual([Math.fround(0.923077 * 13), Math.fround(leading * 13)]);
@@ -194,15 +194,15 @@ test("J3Prose compact: only the root's own text is 12 / 18 px; paragraphs, items
   }
 });
 
-test("J3Prose title lines: H2, rule and code bar draw one device pixel of v5 title line, full width as v1.38 measures", verification({
+test("J3Prose title lines: H2 and rule draw one device pixel of v5 title line, full width as v1.38 measures", verification({
   component: "j3prose", category: "appearance",
-  states: ["standard"], variants: ["markdown", "code", "dpr-1", "dpr-1.25", "dpr-1.5", "dpr-1.75", "dpr-2", "dpr-3"],
-  note: "Chromium computed style of each ::after against v1.38's #7d1310 lines (line.title, D-058): the H2 line at its bottom across the whole H2 (576 px at 1440), the rule across the column, the code bar's line inset 12 px each side; 1 px tall, scaled from the bottom to one device pixel at every A29 step: 1.25 (0.8), 1.5 (0.666667), 1.75 (0.571429), 2 (0.5) and 3 dppx (0.3334, v1.38's value). Computed transform only; the raster at a fractional DPR depends on where the line falls on the device grid.",
+  states: ["standard"], variants: ["markdown", "dpr-1", "dpr-1.25", "dpr-1.5", "dpr-1.75", "dpr-2", "dpr-3"],
+  note: "Chromium computed style of each ::after against v1.38's #7d1310 lines (line.title, D-058): the H2 line at its bottom across the whole H2 (576 px at 1440) and the rule across the column; 1 px tall, scaled from the bottom to one device pixel at every A29 step: 1.25 (0.8), 1.5 (0.666667), 1.75 (0.571429), 2 (0.5) and 3 dppx (0.3334, v1.38's value). Fenced code bar lines belong to J3Code. Computed transform only; the raster at a fractional DPR depends on where the line falls on the device grid.",
 }), async ({ page, browser }, testInfo) => {
   const lines = async (page, scale) => {
     const root = page.locator("#prose");
     const line = await colour(root, "--color-v5-title-line");
-    const parts = [[root.locator("#sample h2"), 0], [root.locator("#parts hr"), 0], [root.locator("#sample .j3-prose-code-bar"), 12]];
+    const parts = [[root.locator("#sample h2"), 0], [root.locator("#parts hr"), 0]];
     for (const [part, inset] of parts) {
       const after = await part.evaluate(el => {
         const s = getComputedStyle(el, "::after");
@@ -406,33 +406,36 @@ test("J3Prose link focus: 1 px solid focus red 2 px outside on keyboard focus on
 test("J3Prose code blocks, tables and callouts: the v1.38 frames, lines and tints on v5 roles", verification({
   component: "j3prose", category: "appearance",
   states: ["standard"], variants: ["code", "table", "zebra", "callout"],
-  note: "Chromium computed style against v1.38's measured values. Code: #070303 fill, 1 px #482b2b frame, 14 px after, 12 / 20 px text in #d8bbbe, a 28 px #0d0707 bar with a #bd787d 12 / 18 px label and 4 / 4 / 4 / 12 px padding, 8 / 12 px around the text (66 px tall for one line); no syntax colours and no Copy until J3Code (C6). Table: 11.5 / 17.25 px; #bd787d 11 / 16.5 px headers at 400 with 6 / 12 px cells (28.5 px header, 29.25 px rows); a 1 px #6a1c1a header line, #1a1010 hairlines between rows under 6, #0d0707 zebra from 6, a #3a1110 header separator; first column sticky on the canvas. Callouts: 8 % fill and 30 % frame of the ink (note #82b4ff, tip and success #82d9a0, warning #f2c672, error #f07178) on the canvas, 8 / 12 px padding, 4 px gap, the title in the ink at 700 with an 8 px gap and the glyph 6 px apart; tip draws the 14 px idea icon.",
+  note: "Chromium computed style against v1.38's measured values. Code: rendered through J3Code (#070303 fill, 1 px #482b2b frame, 12 px prose flow margin above, 12 / 20 px text, 28 px #0d0707 bar with #bd787d 12 / 18 px language label and wrap/fullscreen/copy toolbar, 66 px tall for one line). Table: 11.5 / 17.25 px; #bd787d 11 / 16.5 px headers at 400 with 6 / 12 px cells (28.5 px header, 29.25 px rows); a 1 px #6a1c1a header line, #1a1010 hairlines between rows under 6, #0d0707 zebra from 6, a #3a1110 header separator; first column sticky on the canvas. Callouts: 8 % fill and 30 % frame of the ink (note #82b4ff, tip and success #82d9a0, warning #f2c672, error #f07178) on the canvas, 8 / 12 px padding, 4 px gap, the title in the ink at 700 with an 8 px gap and the glyph 6 px apart; tip draws the 14 px idea icon.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const sample = root.locator("#sample");
-  const code = sample.locator(".j3-prose-code");
+  const code = sample.locator(".j3-code");
+  await expect(code).toHaveAttribute("data-j3-cmp", "J3Code");
+  await expect(code).toHaveAttribute("data-lang", "shell");
   for (const [property, value] of [["background-color", await colour(root, "--color-v5-code-surface")], ["border-top-width", "1px"],
-    ["border-top-color", await colour(root, "--color-v5-code-line")], ["border-left-width", "1px"], ["margin-top", "12px"], ["margin-bottom", "14px"],
-    ["font-size", "12px"], ["line-height", "20px"], ["color", await colour(root, "--color-v5-syntax-plain")]]) await expect(code, property).toHaveCSS(property, value);
+    ["border-top-color", await colour(root, "--color-v5-line")], ["border-left-width", "1px"], ["margin-top", "12px"], ["margin-bottom", "0px"],
+    ["font-size", "12px"], ["line-height", "20px"]]) await expect(code, property).toHaveCSS(property, value);
   expect((await box(code)).height).toBe(66);
-  const bar = code.locator(".j3-prose-code-bar");
+  const bar = code.locator(".j3-code-bar");
   for (const [property, value] of [["background-color", await colour(root, "--color-v5-strip")], ["color", await colour(root, "--color-v5-subtle")],
     ["font-size", "12px"], ["line-height", "18px"], ["padding-top", "4px"], ["padding-right", "4px"], ["padding-left", "12px"]]) await expect(bar, property).toHaveCSS(property, value);
   expect((await box(bar)).height).toBe(28);
-  expect((await box(bar.locator(".j3-prose-code-label"))).y - (await box(bar)).y).toBe(5);
+  await expect(bar.locator(".j3-code-label")).toHaveText("shell");
+  await expect(bar.locator(".j3-code-wrap")).toBeVisible();
+  await expect(bar.locator(".j3-code-screen")).toBeVisible();
+  await expect(bar.locator(".j3-copy-button")).toBeVisible();
   const pre = code.locator("pre");
   await expect(pre).toHaveCSS("padding-top", "8px");
   await expect(pre).toHaveCSS("padding-left", "0px");
   await expect(pre).toHaveCSS("white-space", "pre");
   expect((await box(pre)).height).toBe(36);
-  // Each line is v1.38's code line (html:3280): at least 20 px tall, 12 px in from each side, 1.538462rem × 0.8125.
-  const line = pre.locator(".j3-prose-code-line");
+  // Each line is J3Code's v1.38 code line (html:3280): at least 20 px tall, 12 px in from each side, 1.538462rem × 0.8125.
+  const line = pre.locator(".j3-code-line");
   await expect(line).toHaveCount(1);
   for (const [property, value] of [["min-height", "20px"], ["padding-left", "12px"], ["padding-right", "12px"], ["line-height", "20px"]]) {
     await expect(line, property).toHaveCSS(property, value);
   }
-  // No syntax colours and no Copy until J3Code: the lines hold plain text only.
-  await expect(code.locator("pre span:not(.j3-prose-code-line), pre .j3-prose-code-line *, button")).toHaveCount(0);
   // At 80 % text the line keeps its 20 px minimum, as v1.38's does (16 px line height in a 20 px line).
   await page.evaluate(() => { document.documentElement.style.fontSize = "80%"; });
   await expect(line).toHaveCSS("line-height", "16px");
@@ -597,7 +600,7 @@ test("J3Prose hostile Markdown: nothing executable reaches the DOM and refused l
     const all = [el, ...el.querySelectorAll("*")];
     return {
       dangerous: el.querySelectorAll("script, iframe, img, object, embed, style, link, form, math, use, frame, frameset, base, meta").length,
-      foreignSvg: el.querySelectorAll("svg:not(.j3-prose-out)").length,
+      foreignSvg: el.querySelectorAll("svg:not(.j3-prose-out):not(.j3-code-actions svg)").length,
       handlers: all.flatMap(node => [...node.attributes].filter(({ name }) => /^on/i.test(name) || ["src", "srcdoc", "formaction", "xlink:href", "autofocus"].includes(name)).map(({ name }) => `${node.tagName} ${name}`)),
       protocols: [...el.querySelectorAll("a[href]")].map(a => a.protocol),
       origins: [...el.querySelectorAll("a[href]")].map(a => a.protocol.startsWith("http") && a.target !== "_blank" ? a.origin === location.origin : true),
