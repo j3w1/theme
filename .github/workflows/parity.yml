@@ -115,12 +115,22 @@ jobs:
         with:
           browsers: chromium
           system-deps: "false"
-      - name: Install Noto Sans CJK SC for v1.38 J3 CJK local() face
+      - name: Install Noto Sans CJK SC and disable subpixel LCD font AA for parity determinism
         shell: bash
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
+          cat <<'EOF' > /etc/fonts/conf.d/99-j3w1-parity-no-subpixel.conf
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <match target="font">
+              <edit name="rgba" mode="assign"><const>none</const></edit>
+            </match>
+          </fontconfig>
+          EOF
           fc-cache -f
+          fc-match -v "Hack Nerd Font" | grep -iE 'rgba|hint|antialias|lcdfilter' || true
       - name: Build @j3w1/ui
         run: pnpm --filter @j3w1/ui build
       - name: Run hosted parity matrix and stage verified artifacts
