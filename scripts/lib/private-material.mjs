@@ -59,7 +59,7 @@ const FONT_MAGIC = [
 
 export const BINARY_EXTENSIONS = [".png", ".webp", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".gz", ".tar"];
 export const IMAGE_EXTENSIONS = [".png", ".webp"];
-export const IMAGE_DIRECTORIES = ["references/", "ports/"];
+export const IMAGE_DIRECTORIES = ["references/", "ports/", "docs/assets/readme/"];
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 /* Narrow font exception: listed fonts in fonts/ may be up to 3 MB. */
 export const MAX_FONT_FILE_BYTES = 3 * 1024 * 1024;
@@ -437,7 +437,7 @@ export const scanFiles = async (files, { textOnly = false, root = repoRoot } = {
       if (isFontBuffer(buffer)) findings.push({ file, problem: "font binary by magic bytes" });
     }
     if (IMAGE_EXTENSIONS.includes(ext) && !IMAGE_DIRECTORIES.some((dir) => file.startsWith(dir))) {
-      findings.push({ file, problem: "images belong under references/ or ports/*/evidence/" });
+      findings.push({ file, problem: "images belong under references/, ports/*/evidence/, or docs/assets/readme/" });
     }
     if (BINARY_EXTENSIONS.includes(ext)) continue;
 

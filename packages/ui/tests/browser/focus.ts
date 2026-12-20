@@ -12,6 +12,7 @@ import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
+import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3DiffView, J3Terminal } from "../../src/index";
 
@@ -60,6 +61,12 @@ createApp(() => [
   box("J3RouteProgress", h("div", { style: "position: relative; height: 8px" }, [h(J3RouteProgress, { inline: true, progress: 54 })])),
   box("J3Money", h(J3Money, { amount: 1240, signed: true })),
   box("J3CurrencyCoin", h(J3CurrencyCoin, { code: "USD", quote: "CNY", size: 24 })),
+  box("J3EmptyState", h(J3EmptyState, { title: "No documents", inline: true, details: "filter=active", retry: true, closable: true })),
+  box("J3ErrorState", [
+    h(J3ErrorState, { title: "Request failed", message: "Check the connection.", details: "504 Gateway Timeout", retry: true, closable: true }),
+    h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
+  ]),
+  box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
   // C6 components (C5/C6 coordinator).
   box("J3DiffView", h(J3DiffView, {
     label: "Release diff",

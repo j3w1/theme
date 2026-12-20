@@ -67,9 +67,9 @@
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="all"]) { user-select: all; }
   /* C3 selectable roots (C3 coordinator): the same three rules for C3 root classes. */
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-empty-state, .j3-error-state, .j3-wait-state, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-empty-state, .j3-error-state, .j3-wait-state, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-empty-state, .j3-error-state, .j3-wait-state, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="all"]) { user-select: all; }
   /* C6 selectable roots (C5/C6 coordinator): the same three rules for C6 root classes. */
   :where(:is(.j3-diff-view, .j3-terminal, .j3-terminal--wrap)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-diff-view, .j3-terminal, .j3-terminal--wrap)[data-j3-selectable="false"]) { user-select: none; }
@@ -536,8 +536,8 @@
   .j3-status--plain { padding: 0; background: none; }
   .j3-status--boxed { background: none; box-shadow: inset 0 0 0 var(--v5-size-hair) currentColor; }
   .j3-status--solid { background: var(--_j3-solid); }
-  /* v1.38 sizes the glyph in root rem (A34): 9 px at default, 8 px at sm (D-061). */
-  .j3-status-glyph { flex: none; width: auto; height: calc(0.6923077rem * 0.8125); aspect-ratio: 1; }
+  /* v1.38 sizes the glyph in root rem (A34): 9 px at default, 8 px at sm (D-061); width from SVG ratio (A47). */
+  .j3-status-glyph { flex: none; width: auto; height: calc(0.6923077rem * 0.8125); }
   .j3-status--sm .j3-status-glyph { height: calc(0.6153846rem * 0.8125); }
   .j3-status-count { font-weight: 700; line-height: 1; }
   /* Presence: an 8 px dot told apart by shape (filled, half, bar, hollow ring). */
@@ -1870,6 +1870,608 @@
   .j3-currency-coin > .j3-currency-coin-mark--default { --_j3-coin-ring: var(--color-v5-bright); --_j3-coin-ring-alpha: 55%; --_j3-coin-fg: var(--color-v5-rose); }
   .j3-currency-coin > .j3-currency-coin-mark--quote { margin-inline-start: -4px; }
   .j3-currency-coin--pair > .j3-currency-coin-mark:first-child { z-index: 1; box-shadow: 0 0 0 2px var(--color-v5-canvas); }
+}
+
+/* J3EmptyState: Standard action card (v1.38 final cascade html:3731: three-track grid 32 px / 1fr / auto, 12 px padding,
+   12 px gap, v5 canvas fill, 1 px v5 line border, 32 px rose file icon with 1.5 px non-scaling stroke, 13 / 16 px bold
+   heading title, 11 / 16 px rose caption, hover border v5 structure and active icon lift, 2-column reflow at <= 479 px)
+   and Compact inline notice (v1.38 html:814/945/951/1227: flex row, 4 / 8 px padding, 56 px min-height, v5 canvas fill,
+   no border, J3Status title). Text sizes and line heights follow D-061 (v1.38 rem * 0.8125). */
+@layer j3.components {
+  .j3-empty-state {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border-radius: var(--radius-none);
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-empty-state--card {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    justify-items: start;
+    gap: var(--v5-size-space-12);
+    min-height: 0;
+    height: auto;
+    padding: var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
+    text-align: left;
+    transition: border-color var(--v5-motion-motion-fast) ease-out;
+  }
+
+  .j3-empty-state .j3-empty-state-icon {
+    display: grid;
+    align-self: start;
+    width: 32px;
+    height: 32px;
+    color: var(--color-v5-rose);
+    transition: transform var(--v5-motion-motion-fast) ease-out, color var(--v5-motion-motion-fast) ease-out;
+  }
+
+  .j3-empty-state .j3-empty-state-icon [data-j3-cmp="J3Icon"] {
+    width: 32px;
+    height: 32px;
+    color: inherit;
+  }
+
+  .j3-empty-state .j3-empty-state-icon svg {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+
+  .j3-empty-state .j3-empty-state-icon svg :is(path, rect, line, circle) {
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .j3-empty-state--card .j3-empty-state-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-empty-state--card .j3-empty-state-title {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-empty-state--card .j3-empty-state-message {
+    margin: 0;
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-caption);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-empty-state--card .j3-empty-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    justify-self: end;
+  }
+
+  .j3-empty-state--card .j3-empty-state-actions > .j3-button { margin: 0; }
+
+  @media (hover: hover) {
+    .j3-empty-state--card:hover { border-color: var(--color-v5-structure); }
+    .j3-empty-state--card:hover .j3-empty-state-icon { color: var(--color-v5-active); transform: translateY(-2px); }
+  }
+
+  @media (max-width: 479px) {
+    .j3-empty-state--card { grid-template-columns: 32px minmax(0, 1fr); }
+    .j3-empty-state--card > .j3-empty-state-actions { grid-column: 2; justify-self: start; }
+  }
+
+  @container (max-width: 479px) {
+    .j3-empty-state--card { grid-template-columns: 32px minmax(0, 1fr); }
+    .j3-empty-state--card > .j3-empty-state-actions { grid-column: 2; justify-self: start; }
+  }
+
+  .j3-empty-state--inline {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--v5-size-space-4);
+    min-height: 56px;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border: 0 none var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-empty-state--inline .j3-empty-state-copy {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-title {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-empty-state--inline .j3-empty-state-title > .j3-status {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-message { color: var(--color-v5-rose); }
+
+  .j3-empty-state--inline .j3-empty-state-details {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    text-align: start;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-12);
+    width: 100%;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-motion-fast);
+  }
+
+  @media (hover: hover) {
+    .j3-empty-state--inline .j3-empty-state-details-toggle:hover {
+      background-color: var(--color-v5-selected);
+    }
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-toggle:focus:not(:focus-visible) { outline: 0; }
+  .j3-empty-state--inline .j3-empty-state-details-toggle:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .j3-empty-state--inline .j3-empty-state-details-toggle:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-label { overflow-wrap: anywhere; }
+
+  .j3-empty-state--inline .j3-empty-state-details-chev {
+    display: inline-block;
+    flex: none;
+    color: var(--color-v5-rose);
+    font-size: calc(1.230769rem * 0.8125);
+    line-height: 1;
+    transition: transform var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details--open > .j3-empty-state-details-toggle > .j3-empty-state-details-chev {
+    transform: rotate(90deg);
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-body {
+    min-width: 0;
+    padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+  }
+
+  .j3-empty-state--inline .j3-empty-state-details-body[hidden] { display: none; }
+
+  .j3-empty-state--inline .j3-empty-state-details-code {
+    display: inline;
+    padding: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-empty-state--card:hover .j3-empty-state-icon,
+    .j3-empty-state .j3-empty-state-icon { transition: none; transform: none; }
+    .j3-empty-state--inline .j3-empty-state-details-chev { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-empty-state--card:hover .j3-empty-state-icon,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-empty-state .j3-empty-state-icon { transition: none; transform: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-empty-state--inline .j3-empty-state-details-chev { transition: none; }
+}
+
+/* J3ErrorState: Block error card (v1.38 html:815-816, 1148-1152, 1227, 2411-2412: v5 canvas fill, 1 px v5 line border,
+   12 / 14 px padding, 12 px gap, 16 px danger warning icon with v5 accent 26.67% drop-shadow, 13 / 20 px bold heading
+   title, 13 / 18 px rose message, primary Retry, tertiary Show/Hide details toggle with rotating triangle, black pre
+   details block with 1 px v5 track border at 12 / 18 px), centred both ways with 32 ch measure per Analyst A35 /
+   decision 287 (v1.38 html:4491 targeted the wrong selector and missed the block error notice). Inline one-line quiet
+   alert (v1.38 html:2051-2054, 2073-2074, 5395: frameless flex row, 14 px danger warning icon, danger title, muted
+   middot separator, heading tertiary Retry) stays start-aligned. */
+@layer j3.components {
+  .j3-error-state {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-12);
+    min-width: 0;
+    padding: var(--v5-size-space-12) 14px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-canvas);
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+    text-align: center;
+  }
+
+  .j3-error-state .j3-error-state-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    text-align: center;
+  }
+
+  .j3-error-state .j3-error-state-top > .j3-error-state-icon {
+    margin-top: 0;
+    color: var(--color-v5-danger);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-v5-accent) 26.67%, transparent));
+  }
+
+  .j3-error-state .j3-error-state-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    gap: var(--v5-size-space-4);
+    align-content: start;
+    justify-items: center;
+    color: var(--color-v5-text);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-error-state .j3-error-state-copy > .j3-error-state-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: min(32ch, 100%);
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: calc(1.538462rem * 0.8125);
+  }
+
+  .j3-error-state .j3-error-state-copy > .j3-error-state-message {
+    color: var(--color-v5-rose);
+  }
+
+  .j3-error-state .j3-error-state-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
+    margin-top: var(--v5-size-space-2);
+  }
+
+  .j3-error-state .j3-error-state-actions > .j3-button { flex: none; }
+
+  .j3-error-state .j3-error-state-triangle {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 10px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background-color: var(--color-v5-muted);
+    transition:
+      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-error-state [aria-expanded="true"] .j3-error-state-triangle {
+    transform: rotate(90deg);
+    background-color: var(--color-v5-active);
+  }
+
+  .j3-error-state .j3-error-state-details {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--v5-size-space-8) var(--v5-size-space-10);
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-error-state .j3-error-state-details[hidden] { display: none; }
+
+  .j3-error-state--inline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
+    min-height: var(--v5-size-control-height);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-v5-danger);
+    text-align: start;
+  }
+
+  .j3-error-state--inline > * {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .j3-error-state--inline > .j3-error-state-icon {
+    color: var(--color-v5-danger);
+  }
+
+  .j3-error-state--inline > .j3-error-state-title {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-error-state--inline > .j3-error-state-sep {
+    color: var(--color-v5-muted);
+  }
+
+  .j3-error-state--inline .j3-error-state-quiet-retry {
+    min-height: var(--v5-size-control-height);
+    padding: 0 var(--v5-size-space-4);
+    border: 0;
+    background-color: transparent;
+    color: var(--color-v5-heading);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-error-state .j3-error-state-triangle { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-error-state .j3-error-state-triangle { transition: none; }
+}
+
+/* J3WaitState: Waiting notice framed in v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px min-height and
+   11.5 px / 1.5 UI font (v1.38 html:454/945-950/1227/2616/3654), centred both ways per slice ruling (decision 287;
+   v1.38 html:4491 targeted the wrong selector and missed the wait notice). Optional details use a private inline
+   disclosure matching v1.38 J3Disclosure (html:4666-4685, 524) until C2-10 lands (lead ruling msg_1ad6f1070ecf). */
+@layer j3.components {
+  .j3-wait-state {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    min-height: 56px;
+    padding: var(--v5-size-space-8) var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-canvas);
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .j3-wait-state--inline {
+    flex-direction: row;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-wait-state--quiet { color: var(--color-v5-muted); }
+  .j3-wait-state--warn { color: var(--color-v5-gold); }
+  .j3-wait-state--ok { color: var(--color-v5-green); }
+  .j3-wait-state--danger { color: var(--color-v5-danger); }
+  .j3-wait-state--info { color: var(--color-v5-sky); }
+
+  .j3-wait-state .j3-wait-state-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    gap: var(--v5-size-space-4);
+    align-content: start;
+    justify-items: center;
+    color: inherit;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-wait-state--inline .j3-wait-state-copy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: min(32ch, 100%);
+  }
+
+  .j3-wait-state .j3-wait-state-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-wait-state .j3-wait-state-title > .j3-status {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .j3-wait-state .j3-wait-state-message {
+    color: var(--color-v5-rose);
+  }
+
+  .j3-wait-state .j3-wait-state-details {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    text-align: start;
+  }
+
+  .j3-wait-state .j3-wait-state-details-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-12);
+    width: 100%;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-motion-fast);
+  }
+
+  @media (hover: hover) {
+    .j3-wait-state .j3-wait-state-details-toggle:hover {
+      background-color: var(--color-v5-selected);
+    }
+  }
+
+  .j3-wait-state .j3-wait-state-details-toggle:focus:not(:focus-visible) { outline: 0; }
+  .j3-wait-state .j3-wait-state-details-toggle:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .j3-wait-state .j3-wait-state-details-toggle:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  .j3-wait-state .j3-wait-state-details-label { overflow-wrap: anywhere; }
+
+  .j3-wait-state .j3-wait-state-details-chev {
+    display: inline-block;
+    flex: none;
+    color: var(--color-v5-rose);
+    font-size: calc(1.230769rem * 0.8125);
+    line-height: 1;
+    transition: transform var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-wait-state .j3-wait-state-details--open > .j3-wait-state-details-toggle > .j3-wait-state-details-chev {
+    transform: rotate(90deg);
+  }
+
+  .j3-wait-state .j3-wait-state-details-body {
+    min-width: 0;
+    padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+  }
+
+  .j3-wait-state .j3-wait-state-details-body[hidden] { display: none; }
+
+  .j3-wait-state .j3-wait-state-details-code {
+    display: inline;
+    padding: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-wait-state .j3-wait-state-details-chev { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-wait-state .j3-wait-state-details-chev { transition: none; }
 }
 
 /* C6 components (C5/C6 coordinator): each in its own @layer j3.components block. */

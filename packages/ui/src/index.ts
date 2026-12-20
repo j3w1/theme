@@ -34,6 +34,9 @@ import J3Progress from "./components/J3Progress.vue";
 import J3RouteProgress from "./components/J3RouteProgress.vue";
 import J3Money from "./components/J3Money.vue";
 import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
+import J3EmptyState from "./components/J3EmptyState.vue";
+import J3ErrorState from "./components/J3ErrorState.vue";
+import J3WaitState from "./components/J3WaitState.vue";
 // C6 components: imports (C5/C6 coordinator).
 import J3DiffView from "./components/J3DiffView.vue";
 import J3Terminal from "./components/J3Terminal.vue";
@@ -69,6 +72,12 @@ export { J3_PRIVACY_KEY } from "./primitives/money";
 export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
 export { J3CurrencyCoin };
 export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
+export { J3EmptyState };
+export type { J3EmptyStateProps } from "./components/J3EmptyState.vue";
+export { J3ErrorState };
+export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
+export { J3WaitState };
+export type { J3WaitStateProps } from "./components/J3WaitState.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
 export { J3DiffView };
 export type { J3DiffLine, J3DiffLineKind, J3DiffViewProps, J3DiffViewSlots } from "./components/J3DiffView.vue";
@@ -137,6 +146,9 @@ export const components: {
   readonly J3RouteProgress: typeof J3RouteProgress;
   readonly J3Money: typeof J3Money;
   readonly J3CurrencyCoin: typeof J3CurrencyCoin;
+  readonly J3EmptyState: typeof J3EmptyState;
+  readonly J3ErrorState: typeof J3ErrorState;
+  readonly J3WaitState: typeof J3WaitState;
   // C6 components (C5/C6 coordinator).
   readonly J3DiffView: typeof J3DiffView;
   readonly J3Terminal: typeof J3Terminal;
@@ -173,6 +185,9 @@ export const components: {
   J3RouteProgress,
   J3Money,
   J3CurrencyCoin,
+  J3EmptyState,
+  J3ErrorState,
+  J3WaitState,
   // C6 components (C5/C6 coordinator).
   J3DiffView,
   J3Terminal,
@@ -232,6 +247,9 @@ declare module "vue" {
     J3RouteProgress: typeof J3RouteProgress;
     J3Money: typeof J3Money;
     J3CurrencyCoin: typeof J3CurrencyCoin;
+    J3EmptyState: typeof J3EmptyState;
+    J3ErrorState: typeof J3ErrorState;
+    J3WaitState: typeof J3WaitState;
     // C6 components (C5/C6 coordinator).
     J3DiffView: typeof J3DiffView;
     J3Terminal: typeof J3Terminal;

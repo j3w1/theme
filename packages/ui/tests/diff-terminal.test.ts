@@ -200,7 +200,7 @@ describe("J3DiffView", () => {
   it("clears stale syntax tokens immediately while a replacement highlight is pending and keeps heading contrast inside word marks", async () => {
     let resolveReplacement: ((result: { lang: string; fallback: boolean; html: string }) => void) | null = null;
     let callCount = 0;
-    setDiffHighlighter(async () => async (code, lang) => {
+    setDiffHighlighter(async () => async (_code, lang) => {
       callCount += 1;
       if (callCount === 1) {
         return {
