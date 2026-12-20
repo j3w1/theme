@@ -44,7 +44,7 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
-  /* External http(s) skip link: v1.38's 1em arrow spaced by --v5-size-link-icon-gap and visually hidden suffix (SPEC link.icons). */
+  /* External http(s) skip link: v1.38's 1em arrow spaced by --v5-size-link-icon-gap and visually hidden suffix. */
   .j3-skip-link--external {
     column-gap: var(--v5-size-link-icon-gap);
   }
