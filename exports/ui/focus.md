@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — focus rings
 
-Theme 4.0.0
+Theme 5.0.0-alpha.0
 
 A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
 
@@ -27,6 +27,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Fieldset | none | no focusable element of its own |
 | J3Checkbox | The row's button: the box and its label | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |
+| J3RadioGroup | The group's one tab stop: the chosen row, else the first enabled row | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Segmented | The group's one tab stop: the chosen segment, else the first enabled segment | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |

@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Tooltip brief
 
-Theme 4.0.0 · Overlays > Floating
+Theme 5.0.0-alpha.0 · Overlays > Floating
 
 Import `J3Tooltip` from `@j3w1/ui`.
 

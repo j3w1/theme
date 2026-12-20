@@ -62,6 +62,9 @@
   :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-checkbox, .j3-switch)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-radio-group, .j3-segmented)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-radio-group, .j3-segmented)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-radio-group, .j3-segmented)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
@@ -1008,6 +1011,298 @@
     .j3-switch:disabled[aria-checked="true"] .j3-switch-thumb { background: Canvas; }
   }
   [data-j3-motion="reduce"] .j3-switch .j3-switch-thumb { animation: none; }
+}
+
+/* J3RadioGroup: one choice from a short list (the field look and choices rules). A fieldset in v5 text at 13 / 18 px whose
+   legend, v5 muted at 12 / 18 px, sits 4 px above a column of 24 px rows (horizontal: one wrapping row, 16 px apart).
+   Each row is a button with 4 px right padding: a 16 px round mark in a 1 px v5 control frame on the v5 canvas, 8 px
+   before the 12 / 18 px label; the chosen mark's frame is 2 px with an 8 px v5 control dot that grows in. The help sits
+   4 px under the rows in v5 subtle at 11 / 16 px. Invalid turns the legend and the line v5 danger and every mark's
+   frame v5 active. Disabled fades a row to 38 % with a v5 disabled-border frame and no fill, and keeps that look under
+   the pointer (A18 B2). Keyboard focus draws the 1 px focus ring 1 px around the whole row, never after a mouse press.
+   No hover change, as v1.38 draws it. Values are v1.38's final computed cascade (the v1.38 navigation source,
+   J3RadioGroup), measured in Chromium with real input (A15). */
+@layer j3.components {
+  .j3-radio-group {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-radio-group > .j3-radio-group-legend {
+    margin: 0 0 var(--v5-size-space-4);
+    padding: 0;
+    color: var(--color-v5-muted);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-radio-group > .j3-radio-group-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 100%;
+  }
+  .j3-radio-group--row > .j3-radio-group-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: var(--v5-size-space-16);
+  }
+  .j3-radio-group .j3-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-4) 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    text-align: left;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-radio-group .j3-radio:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 1px;
+  }
+  .j3-radio-group .j3-radio-mark {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 50%;
+    background: var(--color-v5-canvas);
+    /* v1.38's mark is an i (italic) in bright (html:1465-1467); it draws no text, so the computed values match it. */
+    color: var(--color-v5-bright);
+    font-style: italic;
+  }
+  .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark { border-width: 2px; }
+  .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-v5-control);
+    animation: j3-radio-dot var(--v5-motion-quick) var(--v5-motion-motion-ease);
+  }
+  .j3-radio-group .j3-radio:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-radio-group .j3-radio:disabled > .j3-radio-mark {
+    border: var(--v5-size-hair) solid var(--color-v5-disabled-border);
+    background: transparent;
+  }
+  .j3-radio-group > .j3-radio-group-help {
+    display: block;
+    margin: var(--v5-size-space-4) 0 0;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-radio-group--invalid > .j3-radio-group-legend,
+  .j3-radio-group--invalid > .j3-radio-group-help { color: var(--color-v5-danger); }
+  .j3-radio-group--invalid .j3-radio-mark { border-color: var(--color-v5-active); }
+  @media (forced-colors: active) {
+    .j3-radio-group .j3-radio:focus-visible { outline-color: Highlight; }
+    .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+  @keyframes j3-radio-dot { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after { animation: none; }
+  }
+  [data-j3-motion="reduce"] .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after { animation: none; }
+}
+
+/* J3Segmented: one of a few short choices in a joined group (the group, selected and choices rules). A 24 px minimum row in a
+   1 px v5 structure frame on the v5 canvas; each segment is at least 22 px with 8 px side padding, its label centred at 11.5 /
+   22 px in v5 muted, reserving its bold width. The chosen segment sits on one v5 select thumb that slides between
+   segments over the v5 regular motion and is drawn in v5 heading at 700; until the thumb is placed the chosen segment
+   fills itself. A slight v5 structure hairline (a 12 % to 88 % gradient, 60 % of the height) divides resting
+   neighbours and hides beside a filled one. Hover on another segment fills it v5 selected with v5 bright text (hover
+   pointers only); pressing it fills v5 select. Hover deepens the thumb to v5 on-hover and a press to v5 on-press
+   (D-062: wine-425 and wine-375). Disabled fades a segment to
+   38 % with the not-allowed cursor and no hover change (A18 B2); a disabled chosen segment fades the thumb too.
+   Keyboard focus draws the 1 px focus ring 1 px inside the segment, above its neighbours (A14), never after a mouse
+   press. When the segments do not fit they wrap into balanced rows; on a coarse pointer the intact group scrolls
+   sideways in a J3ScrollArea. Values are v1.38's final computed cascade (the v1.38 ui source, J3Segmented), measured
+   in Chromium with real input (A15). */
+@layer j3.components {
+  .j3-segmented {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-structure);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-segmented[aria-invalid="true"] { border-color: var(--color-v5-active); }
+  .j3-segmented--wrapped { flex-wrap: wrap; }
+  .j3-segmented > .j3-segmented-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    background: var(--color-v5-select);
+    pointer-events: none;
+  }
+  .j3-segmented--ready > .j3-segmented-thumb {
+    transition: transform var(--v5-motion-regular) var(--v5-motion-motion-ease), width var(--v5-motion-regular) var(--v5-motion-motion-ease), height var(--v5-motion-regular) var(--v5-motion-motion-ease);
+  }
+  .j3-segmented:has(> [aria-checked="true"]:disabled) > .j3-segmented-thumb,
+  .j3-segmented:has(> .j3-segmented-option:disabled:only-of-type) > .j3-segmented-thumb { opacity: var(--v5-state-disabled-opacity); }
+  .j3-segmented:has(> [aria-checked="true"]:active:not(:disabled)) > .j3-segmented-thumb { background: var(--color-v5-on-press); }
+  .j3-segmented > .j3-segmented-option {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 22px;
+    margin: 0;
+    padding: 0 var(--v5-size-space-8);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-v5-muted);
+    font: inherit;
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.692308rem * 0.8125);
+    white-space: nowrap;
+    text-align: center;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-segmented > .j3-segmented-option[aria-checked="true"] { color: var(--color-v5-heading); font-weight: 700; }
+  .j3-segmented:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"] { background: var(--color-v5-select); }
+  .j3-segmented > .j3-segmented-option[aria-checked="false"]:active:not(:disabled) { background: var(--color-v5-select); }
+  .j3-segmented > .j3-segmented-option:not([data-first])::before {
+    content: "";
+    position: absolute;
+    top: 20%;
+    left: 0;
+    z-index: 1;
+    width: 1px;
+    height: 60%;
+    background: linear-gradient(transparent, var(--color-v5-structure) 12% 88%, transparent);
+    pointer-events: none;
+    transition: opacity var(--v5-motion-regular) ease-out;
+  }
+  .j3-segmented > .j3-segmented-option:is([aria-checked="true"], :active)::before,
+  .j3-segmented > .j3-segmented-option:is([aria-checked="true"], :active) + .j3-segmented-option::before { opacity: 0; }
+  /* A press wins over hover: the two press rules repeat after the hover rules for hover pointers. */
+  @media (hover: hover) {
+    .j3-segmented > .j3-segmented-option[aria-checked="false"]:hover:not(:disabled) { background: var(--color-v5-selected); color: var(--color-v5-bright); }
+    .j3-segmented > .j3-segmented-option[aria-checked="false"]:active:not(:disabled) { background: var(--color-v5-select); }
+    .j3-segmented > .j3-segmented-option:hover:not(:disabled)::before,
+    .j3-segmented > .j3-segmented-option:hover:not(:disabled) + .j3-segmented-option::before { opacity: 0; }
+    .j3-segmented:has(> [aria-checked="true"]:hover:not(:disabled)) > .j3-segmented-thumb { background: var(--color-v5-on-hover); }
+    .j3-segmented:has(> [aria-checked="true"]:active:not(:disabled)) > .j3-segmented-thumb { background: var(--color-v5-on-press); }
+  }
+  .j3-segmented > .j3-segmented-option:focus-visible {
+    z-index: 4;
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  .j3-segmented > .j3-segmented-option:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    background: transparent;
+    cursor: not-allowed;
+  }
+  .j3-segmented .j3-segmented-label {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-4);
+  }
+  .j3-segmented .j3-segmented-text {
+    display: inline-flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  /* Reserves the bold width, so choosing a segment never moves its neighbours. */
+  .j3-segmented .j3-segmented-text::after {
+    content: attr(data-text);
+    width: max-content;
+    white-space: nowrap;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  .j3-segmented--wrapped .j3-segmented-label,
+  .j3-segmented--wrapped .j3-segmented-text {
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Keep the zero-height bold measuring copy out of the track's scrollable overflow. */
+  .j3-segmented--wrapped .j3-segmented-label { overflow: clip; }
+  .j3-segmented-rail { width: fit-content; min-width: 0; max-width: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-segmented--ready > .j3-segmented-thumb { transition: none; }
+  }
+  [data-j3-motion="reduce"] .j3-segmented--ready > .j3-segmented-thumb { transition: none; }
+  @media (forced-colors: active) {
+    .j3-segmented > .j3-segmented-option:focus-visible { outline-color: Highlight; }
+    .j3-segmented > .j3-segmented-thumb,
+    .j3-segmented:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"] {
+      forced-color-adjust: none;
+      background: Highlight !important;
+    }
+    .j3-segmented > .j3-segmented-option[aria-checked="true"] {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+    /* Separate the inset Highlight outline from the selection fill. */
+    .j3-segmented:has(> [aria-checked="true"]:focus-visible) > .j3-segmented-thumb {
+      box-sizing: border-box;
+      border: 2px solid Canvas;
+    }
+  }
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
