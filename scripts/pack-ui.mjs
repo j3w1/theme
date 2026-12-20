@@ -34,7 +34,7 @@ try {
   if (packedPkg.bin?.["j3w1-ui"] !== "./cli/j3w1-ui.mjs") {
     throw new Error(`Packed package.json missing bin["j3w1-ui"] === "./cli/j3w1-ui.mjs"`);
   }
-  const cliEntries = ["cli/j3w1-ui.mjs", "cli/check.mjs", "cli/metadata.mjs", "cli/metadata.generated.json"];
+  const cliEntries = ["cli/j3w1-ui.mjs", "cli/init.mjs", "cli/check.mjs", "cli/metadata.mjs", "cli/metadata.generated.json"];
   for (const entry of cliEntries) {
     const packed = execFileSync("tar", ["-xOf", tarballPath, `package/${entry}`]);
     if (!packed.equals(await fs.readFile(path.join(repoRoot, "packages/ui", entry)))) {
