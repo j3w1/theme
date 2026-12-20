@@ -53,7 +53,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
   const tables = await read(api);
   assert.ok(tables.startsWith(`# ${pkg.name} ${pkg.version} `));
   assert.deepEqual(JSON.parse(await read(json)).package, pkg);
-  assert.ok(tables.includes("Theme 1.0.0"));
+  assert.ok(tables.includes(`Theme ${pkg.version}`));
   assert.ok(tables.includes('| `variant` | `"primary" \\| "secondary" \\| "tertiary" \\| "danger"` | No | `"secondary"` |'));
   assert.ok(tables.includes('| `disabled` | `boolean` | No | `false` |'));
   assert.ok(tables.includes('| `click` | `event: MouseEvent` |'));

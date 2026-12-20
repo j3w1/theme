@@ -325,12 +325,12 @@ export const uiMetadataGenerator = {
   name: "ui metadata",
   async run({ manifest, check }) {
     const components = await loadComponents(manifest);
-    const twins = await Promise.all(components.map((item) => twin(item, manifest.version)));
+    const twins = await Promise.all(components.map((item) => twin(item, ui.version)));
     const outputs = {
       "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: ui.version, components }),
-      "exports/ui/focus.md": focusTable(manifest.version),
+      "exports/ui/focus.md": focusTable(ui.version),
       "exports/ui/api.md": [
-        `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${manifest.version}`, "",
+        `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${ui.version}`, "",
         ...components.flatMap((item) => [`## ${item.name}`, "", apiSection(item)]),
       ].join("\n"),
       ...Object.fromEntries(components.map(({ id }, index) => [twinPath(id), twins[index]])),
@@ -345,7 +345,7 @@ export const uiMetadataGenerator = {
       });
       outputs[`exports/ui/contracts/${id}.json`] = stableJson(contract);
       outputs[`exports/ui/briefs/${id}.md`] = [
-        `# ${ui.name} ${ui.version} — ${name} brief`, "", `Theme ${manifest.version} · ${component.group}`, "",
+        `# ${ui.name} ${ui.version} — ${name} brief`, "", `Theme ${ui.version} · ${component.group}`, "",
         `Import ${code(name)} from ${code(component.import)}.`, "",
         keyboard, "", accessibility, "",
         `[Example and API](../components/${id}.md) · [JSON contract](../contracts/${id}.json) · [Documentation](${docsUrl})`, "",
