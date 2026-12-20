@@ -116,6 +116,8 @@ export const focusRings = {
     { part: "The Retry button", selector: "button.j3-wait-state-retry", ring: "J3Button" },
     { part: "The Dismiss button", selector: "button.j3-wait-state-close", ring: "J3Button" },
   ],
+  // C5 components (C5 coordinator).
+  J3BarcodeLabel: [],
   // C6 components (C5/C6 coordinator).
   J3DiffView: [
     { part: "Its scroll area's viewport, when the diff scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
