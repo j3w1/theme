@@ -1,3 +1,5 @@
+import { computed, nextTick, ref, watch, type Ref } from "vue";
+
 // The option list a one-of-several choice draws (J3RadioGroup and J3Segmented), read the way the frozen v1.38 kit reads it
 // (parts.js label, key and navigation): an item is a string, a number or an object, and one tab stop moves through the
 // enabled items with the arrow keys.
@@ -53,7 +55,35 @@ export function rovingTarget(key: string, index: number, count: number): number 
   return (step(index, count) + count) % count;
 }
 
-/** The enabled index that holds the one tab stop: the chosen item, else the first enabled one. */
-export function rovingStop(enabled: readonly J3ChoiceItem[], modelValue: J3ChoiceValue | undefined): number {
-  return Math.max(0, enabled.findIndex(item => optionValue(item) === modelValue));
+/** Keep the focused choice as the sole stop until focus leaves, even when the parent changes the model. */
+export function useChoiceFocus<T extends J3ChoiceItem>(
+  group: Ref<HTMLElement | undefined>,
+  items: Ref<readonly T[]>,
+  isOff: (item: T) => boolean,
+  model: () => J3ChoiceValue | undefined,
+  choose: (item: T) => void,
+) {
+  const focused = ref<J3ChoiceValue>();
+  const enabled = computed(() => items.value.filter(item => !isOff(item)));
+  const stop = computed(() => enabled.value.find(item => optionValue(item) === focused.value)
+    ?? enabled.value.find(item => optionValue(item) === model()) ?? enabled.value[0]);
+
+  // Detect removal before the DOM patch blurs the old button. Restore focus only, never selection.
+  watch(enabled, options => {
+    if (focused.value === undefined || options.some(item => optionValue(item) === focused.value)) return;
+    focused.value = undefined;
+    void nextTick(() => group.value?.querySelector<HTMLElement>(':scope > button[tabindex="0"]')?.focus());
+  });
+
+  function onKeydown(event: KeyboardEvent, item: T) {
+    const options = enabled.value;
+    const target = rovingTarget(event.key, options.indexOf(item), options.length);
+    if (target === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    choose(options[target]);
+    group.value?.querySelectorAll<HTMLElement>(":scope > button")[items.value.indexOf(options[target])]?.focus();
+  }
+
+  return { focused, stop, onKeydown };
 }

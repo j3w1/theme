@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, warn, watch, type FunctionalComponent } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useAttrs, useId, warn, watch, type FunctionalComponent } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { segmentedDefaults, type J3SegmentedEvents, type J3SegmentedItem, type J3SegmentedProps } from "../metadata/segmented";
-import { useField } from "../primitives/field";
-import { optionDisabled, optionText, optionValue, rovingStop, rovingTarget } from "../primitives/options";
+import { useField, useFieldsetDisabled } from "../primitives/field";
+import { optionDisabled, optionText, optionValue, useChoiceFocus } from "../primitives/options";
+import { embeddedScroll } from "../primitives/scroll-bar";
 import J3ScrollArea from "./J3ScrollArea.vue";
 
 export type { J3SegmentedItem, J3SegmentedOption, J3SegmentedProps } from "../metadata/segmented";
@@ -13,11 +14,13 @@ const props = withDefaults(defineProps<J3SegmentedProps>(), segmentedDefaults);
 const emit = defineEmits<J3SegmentedEvents>();
 const selectable = useSelectable("chrome", () => props.selectable);
 const config = useJ3Config();
+provide(embeddedScroll, true);
 // Inside a J3Field the group takes the field's id, describing line, invalid, required and disabled state and the field's
 // label names it; alone, label names it (#211: one control per J3Field). This is field-control.ts's wiring from #222,
 // read from useField directly until #222 lands on v5, when the group moves to useFieldControl. The id comes from useId,
 // so it hydrates unchanged.
 const field = useField();
+const fieldsetDisabled = useFieldsetDisabled();
 const attrs = useAttrs();
 const own = useId();
 onMounted(() => {
@@ -33,7 +36,7 @@ const wiring = computed(() => {
     describedBy: [scope?.describedBy, attrs["aria-describedby"]].filter(Boolean).join(" ") || undefined,
     invalid: Boolean(scope?.invalid),
     required: Boolean(scope?.required),
-    disabled: props.disabled || Boolean(scope?.disabled),
+    disabled: props.disabled || fieldsetDisabled.value || Boolean(scope?.disabled),
   };
 });
 // The track is the root: every attribute goes to it, with the wired id and description in place of the given ones.
@@ -44,8 +47,6 @@ const trackAttrs = computed(() => {
 });
 
 const items = computed(() => props.items ?? []);
-const enabled = computed(() => (wiring.value.disabled ? [] : items.value.filter(item => !optionDisabled(item))));
-const stop = computed(() => rovingStop(enabled.value, props.modelValue));
 const isOff = (item: J3SegmentedItem) => wiring.value.disabled || optionDisabled(item);
 const countOf = (item: J3SegmentedItem) => (typeof item === "object" && item !== null && item.count != null ? item.count : undefined);
 const textOf = (item: J3SegmentedItem) => {
@@ -62,13 +63,19 @@ const ready = ref(false);
 const rows = ref(1);
 const phone = ref(false);
 let observer: ResizeObserver | undefined;
+let direction: MutationObserver | undefined;
+let frame: number | undefined;
+let readyFrame: number | undefined;
 let coarse: MediaQueryList | undefined;
 const onPointerChange = () => { phone.value = Boolean(coarse?.matches); };
 
 function place(): void {
   const on = track.value?.querySelector<HTMLElement>(':scope > button[aria-checked="true"]');
-  thumb.value = on ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight } : null;
-  if (on && !ready.value) requestAnimationFrame(() => { ready.value = true; });
+  if (!on) { thumb.value = null; return; }
+  const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = on;
+  const old = thumb.value;
+  if (!old || old.x !== x || old.y !== y || old.w !== w || old.h !== h) thumb.value = { x, y, w, h };
+  if (!ready.value && readyFrame === undefined) readyFrame = requestAnimationFrame(() => { ready.value = true; });
 }
 
 // v1.38's balanced wrapping: when the segments do not fit, as many rows as the widest segment needs, the segments shared
@@ -77,7 +84,11 @@ function measure(): void {
   const element = track.value;
   if (!element) return;
   const cells = [...element.querySelectorAll<HTMLElement>(":scope > button")];
-  const widths = cells.map(cell => (cell.firstElementChild?.getBoundingClientRect().width ?? 0) + 2 * parseFloat(getComputedStyle(cell).paddingLeft));
+  // The hidden bold copy stays at max-content even when its visible label has wrapped.
+  const widths = cells.map(cell => {
+    const text = cell.querySelector(".j3-segmented-text")!;
+    return parseFloat(getComputedStyle(text, "::after").width) + 2 * parseFloat(getComputedStyle(cell).paddingLeft);
+  });
   const total = widths.reduce((sum, width) => sum + width, 0);
   let count = 1;
   if (cells.length && total > element.clientWidth + 1) {
@@ -85,30 +96,59 @@ function measure(): void {
     count = Math.ceil(cells.length / perRow);
     if (Math.floor(cells.length / count) === 1) count = cells.length;
   }
-  rows.value = count;
-  void nextTick(place);
+  if (rows.value === count) place();
+  else {
+    rows.value = count;
+    void nextTick(place);
+  }
+}
+
+// Changing the row count resizes the observed track. Write only after observer delivery.
+function scheduleMeasure() {
+  if (!track.value || frame !== undefined) return;
+  frame = requestAnimationFrame(() => {
+    frame = undefined;
+    measure();
+  });
 }
 
 onMounted(() => {
   coarse = window.matchMedia?.("(pointer: coarse)");
   coarse?.addEventListener?.("change", onPointerChange);
   onPointerChange();
-  observer = new ResizeObserver(measure);
-  if (track.value) observer.observe(track.value);
-  void document.fonts?.ready.then(measure);
-  void nextTick(place);
+  observer = new ResizeObserver(scheduleMeasure);
+  let lastDirection: string | undefined;
+  direction = new MutationObserver(() => {
+    if (!track.value) return;
+    const current = getComputedStyle(track.value).direction;
+    if (current !== lastDirection) scheduleMeasure();
+    lastDirection = current;
+  });
+  observeTrack();
+  void document.fonts?.ready.then(scheduleMeasure);
 });
 onBeforeUnmount(() => {
   observer?.disconnect();
+  direction?.disconnect();
+  if (frame !== undefined) cancelAnimationFrame(frame);
+  if (readyFrame !== undefined) cancelAnimationFrame(readyFrame);
   coarse?.removeEventListener?.("change", onPointerChange);
 });
-watch(items, () => nextTick(measure), { deep: true });
-watch(() => props.modelValue, () => nextTick(place));
-// The rail swaps the track for a new element: observe it and place the thumb again.
-watch(track, (element, previous) => {
-  if (previous) observer?.unobserve(previous);
-  if (element) { observer?.observe(element); void nextTick(measure); }
-});
+
+// The rail swaps the track for a new element. Inherited direction can move buttons without resizing the track.
+function observeTrack() {
+  observer?.disconnect();
+  direction?.disconnect();
+  if (!track.value) return;
+  observer?.observe(track.value);
+  for (let el: HTMLElement | null = track.value; el; el = el.parentElement) {
+    direction?.observe(el, { attributeFilter: ["dir", "style", "class"] });
+  }
+  scheduleMeasure();
+}
+watch(track, observeTrack);
+watch(items, scheduleMeasure, { deep: true });
+watch(() => props.modelValue, place, { flush: "post" });
 
 /** Where a segment sits in the balanced rows: the start of a row and below the first row, as the data-first and data-next
  * markers the stylesheet reads (an attribute object, so the template stays within the typed attributes), and its share
@@ -135,17 +175,7 @@ function choose(item: J3SegmentedItem): void {
   if (!isOff(item)) emit("update:modelValue", optionValue(item));
 }
 
-// v1.38's keys: the arrows choose the next or previous enabled segment and move focus to it, wrapping; Home and End the
-// first and last. Disabled segments are skipped. Tab leaves the group, which is one tab stop.
-function onKeydown(event: KeyboardEvent, item: J3SegmentedItem): void {
-  const target = rovingTarget(event.key, enabled.value.indexOf(item), enabled.value.length);
-  if (target === null) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const next = enabled.value[target];
-  choose(next);
-  track.value?.querySelectorAll<HTMLElement>(":scope > button")[items.value.indexOf(next)]?.focus();
-}
+const { focused, stop, onKeydown } = useChoiceFocus(track, items, isOff, () => props.modelValue, choose);
 
 // Off a coarse pointer the track is the root; on one it sits in the rail. Bare renders its slot's one element and no
 // element of its own, so the track is the component's root element.
@@ -160,10 +190,11 @@ const Bare: FunctionalComponent = (_, { slots }) => slots.default?.()[0];
       ref="track"
       :class="['j3-segmented', { 'j3-segmented--wrapped': rows > 1, 'j3-segmented--thumb': thumb, 'j3-segmented--ready': ready }]"
       role="radiogroup"
-      :aria-label="wiring.labelId ? undefined : label"
-      :aria-labelledby="wiring.labelId"
+      :aria-label="wiring.labelId ? undefined : label || (attrs['aria-label'] as string | undefined)"
+      :aria-labelledby="wiring.labelId ?? (attrs['aria-labelledby'] as string | undefined)"
       :aria-describedby="wiring.describedBy"
       :aria-invalid="wiring.invalid ? 'true' : undefined"
+      :aria-disabled="wiring.disabled ? 'true' : undefined"
       :aria-required="wiring.required ? 'true' : undefined"
       data-j3-cmp="J3Segmented"
       :data-j3-selectable="String(selectable)"
@@ -182,7 +213,9 @@ const Bare: FunctionalComponent = (_, { slots }) => slots.default?.()[0];
         role="radio"
         :aria-checked="optionValue(item) === modelValue ? 'true' : 'false'"
         :disabled="isOff(item)"
-        :tabindex="enabled.indexOf(item) === stop ? 0 : -1"
+        :tabindex="item === stop ? 0 : -1"
+        @focus="focused = optionValue(item)"
+        @blur="focused = undefined"
         v-bind="layout[index].marks"
         :style="layout[index].basis ? { flexBasis: layout[index].basis } : undefined"
         @click="choose(item)"

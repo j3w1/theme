@@ -836,19 +836,20 @@
     border: 0;
     background: none;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
   }
   .j3-radio-group > .j3-radio-group-legend {
     margin: 0 0 var(--v5-size-space-4);
     padding: 0;
     color: var(--color-v5-muted);
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
   }
   .j3-radio-group > .j3-radio-group-list {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    max-width: 100%;
   }
   .j3-radio-group--row > .j3-radio-group-list {
     flex-direction: row;
@@ -861,7 +862,8 @@
     gap: var(--v5-size-space-8);
     box-sizing: border-box;
     min-width: 0;
-    height: var(--v5-size-control-height);
+    max-width: 100%;
+    overflow-wrap: anywhere;
     min-height: var(--v5-size-control-height);
     margin: 0;
     padding: 0 var(--v5-size-space-4) 0 0;
@@ -870,8 +872,8 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
     text-align: left;
     cursor: pointer;
     outline: 0;
@@ -917,11 +919,18 @@
     margin: var(--v5-size-space-4) 0 0;
     color: var(--color-v5-subtle);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-radio-group--invalid > .j3-radio-group-legend,
   .j3-radio-group--invalid > .j3-radio-group-help { color: var(--color-v5-danger); }
   .j3-radio-group--invalid .j3-radio-mark { border-color: var(--color-v5-active); }
+  @media (forced-colors: active) {
+    .j3-radio-group .j3-radio:focus-visible { outline-color: Highlight; }
+    .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
   @keyframes j3-radio-dot { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after { animation: none; }
@@ -959,8 +968,9 @@
     border-radius: 0;
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
   }
+  .j3-segmented[aria-invalid="true"] { border-color: var(--color-v5-active); }
   .j3-segmented--wrapped { height: auto; flex-wrap: wrap; }
   .j3-segmented > .j3-segmented-thumb {
     position: absolute;
@@ -995,7 +1005,7 @@
     color: var(--color-v5-muted);
     font: inherit;
     font-size: var(--v5-type-font-ui);
-    line-height: 1.375rem;
+    line-height: calc(1.692308rem * 0.8125);
     white-space: nowrap;
     text-align: center;
     cursor: pointer;
@@ -1054,6 +1064,8 @@
   /* Reserves the bold width, so choosing a segment never moves its neighbours. */
   .j3-segmented .j3-segmented-text::after {
     content: attr(data-text);
+    width: max-content;
+    white-space: nowrap;
     height: 0;
     overflow: hidden;
     visibility: hidden;
@@ -1062,12 +1074,36 @@
   }
   .j3-segmented--wrapped > .j3-segmented-option { height: auto; }
   .j3-segmented--wrapped .j3-segmented-label,
-  .j3-segmented--wrapped .j3-segmented-text { white-space: normal; overflow-wrap: anywhere; }
+  .j3-segmented--wrapped .j3-segmented-text {
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Keep the zero-height bold measuring copy out of the track's scrollable overflow. */
+  .j3-segmented--wrapped .j3-segmented-label { overflow: clip; }
   .j3-segmented-rail { width: fit-content; min-width: 0; max-width: 100%; }
   @media (prefers-reduced-motion: reduce) {
     .j3-segmented--ready > .j3-segmented-thumb { transition: none; }
   }
   [data-j3-motion="reduce"] .j3-segmented--ready > .j3-segmented-thumb { transition: none; }
+  @media (forced-colors: active) {
+    .j3-segmented > .j3-segmented-option:focus-visible { outline-color: Highlight; }
+    .j3-segmented > .j3-segmented-thumb,
+    .j3-segmented:not(.j3-segmented--thumb) > .j3-segmented-option[aria-checked="true"] {
+      forced-color-adjust: none;
+      background: Highlight !important;
+    }
+    .j3-segmented > .j3-segmented-option[aria-checked="true"] {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+    /* Separate the inset Highlight outline from the selection fill. */
+    .j3-segmented:has(> [aria-checked="true"]:focus-visible) > .j3-segmented-thumb {
+      box-sizing: border-box;
+      border: 2px solid Canvas;
+    }
+  }
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */

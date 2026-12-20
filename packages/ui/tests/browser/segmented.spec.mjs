@@ -256,8 +256,8 @@ test("J3Segmented wraps into balanced rows when the segments do not fit", verifi
 
 test("J3Segmented on a coarse pointer: the intact group scrolls sideways in a named scroll area", verification({
   component: "j3segmented", category: "reflow",
-  states: ["default"], variants: ["coarse-pointer"],
-  note: "Chromium with touch emulation (pointer: coarse), as v1.38 wraps the track in its scroll area on phones (ui.js J3Segmented): the group sits in a horizontal J3ScrollArea named by its label, and stays a radiogroup with its id and segments. No manual screen reader claim.",
+  states: ["default", "overflow", "focus-visible"], variants: ["coarse-pointer"],
+  note: "Chromium with touch emulation (pointer: coarse), as v1.38 wraps the track in its scroll area on phones (ui.js J3Segmented): the group sits in a horizontal J3ScrollArea named by its label, and stays a radiogroup with its id and segments. End scrolls the last segment into view. No manual screen reader claim.",
 }), async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 }, baseURL: test.info().project.use.baseURL });
   const page = await context.newPage();
@@ -269,5 +269,95 @@ test("J3Segmented on a coarse pointer: the intact group scrolls sideways in a na
   await expect(rail).toHaveClass(/j3-scroll-area--horizontal/);
   await expect(rail.locator(".j3-scroll-area-viewport")).toHaveAttribute("aria-label", "View");
   await expect(group.getByRole("radio")).toHaveCount(3);
+  const overflow = at(page, "wrapped");
+  await page.locator("#narrow").evaluate(el => { el.style.width = "125px"; });
+  const viewport = page.locator(".j3-scroll-area-viewport:has([data-id='wrapped'])");
+  await expect.poll(() => viewport.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  const options = overflow.getByRole("radio");
+  await options.first().focus();
+  expect(await viewport.evaluate(el => el.scrollLeft)).toBe(0);
+  await page.keyboard.press("End");
+  await expect(options.last()).toBeFocused();
+  await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await expect(options.last()).toBeInViewport({ ratio: 1 });
+  await context.close();
+});
+
+const aligned = async group => {
+  await expect.poll(async () => {
+    const { thumb } = await measure(group, { thumb: ".j3-segmented-thumb" });
+    return thumb && { x: thumb.x, y: thumb.y, width: thumb.width, height: thumb.height };
+  }).toEqual(await offsetBox(group, 2));
+};
+
+test("J3Segmented live resize rebalances rows without observer errors", verification({
+  component: "j3segmented", category: "reflow", states: ["wrapped", "chosen"], variants: ["four-options"],
+  note: "Chromium layout, thumb geometry and window errors through repeated changes to the containing width.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const group = at(root, "wrapped");
+  await page.evaluate(() => {
+    window.errors = [];
+    window.addEventListener("error", event => window.errors.push(event.message));
+  });
+  for (const [width, rows] of [[450, 1], [220, 2], [135, 4], [450, 1]]) {
+    await root.locator("#narrow").evaluate((el, width) => { el.style.width = width + "px"; }, width);
+    await expect.poll(() => group.locator("button").evaluateAll(list => new Set(list.map(el => el.offsetTop)).size)).toBe(rows);
+    await aligned(group);
+  }
+  expect(await page.evaluate(() => window.errors)).toEqual([]);
+});
+
+test("J3Segmented follows inherited direction at constant width", verification({
+  component: "j3segmented", category: "reflow", states: ["chosen"], variants: ["rtl", "ltr"],
+  note: "Chromium offset boxes before and after an inherited direction change.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const group = at(root, "wrapped");
+  await root.locator("#narrow").evaluate(el => { el.dir = "rtl"; el.style.width = "450px"; });
+  await expect(group).not.toHaveClass(/j3-segmented--wrapped/);
+  await aligned(group);
+  const width = await group.evaluate(el => el.clientWidth);
+  await root.locator("#narrow").evaluate(el => { el.dir = "ltr"; });
+  expect(await group.evaluate(el => el.clientWidth)).toBe(width);
+  await aligned(group);
+});
+
+test("J3Segmented selection moves immediately under reduced motion", verification({
+  component: "j3segmented", category: "motion", states: ["chosen"], variants: ["reduced-motion"],
+  note: "Chromium media emulation, thumb transition property and destination after changing the selection.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const group = at(await fixture(page), "default");
+  await group.getByRole("radio").last().click();
+  await expect(group.getByRole("radio").last()).toHaveAttribute("aria-checked", "true");
+  await expect(group.locator(".j3-segmented-thumb")).toHaveCSS("transition-property", "none");
+  await aligned(group);
+});
+
+test("J3Segmented skips the overflowing viewport on Tab even when disabled", verification({
+  component: "j3segmented", category: "keyboard", states: ["chosen", "disabled"], variants: ["coarse-pointer"],
+  note: "Chromium touch emulation, real Tab from the preceding button before and after disabling the field.",
+}), async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(async () => (await import("/tests/browser/choices.ts")).mountChoices(true));
+  await page.evaluate(() => {
+    window.errors = [];
+    window.addEventListener("error", event => window.errors.push(event.message));
+  });
+  await page.locator(".j3-field").evaluate(el => { el.style.width = "125px"; });
+  const viewport = page.locator(".j3-field .j3-scroll-area-viewport");
+  await expect.poll(() => viewport.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  await expect(page.locator(".j3-field .j3-scroll-area-gutter")).toBeAttached();
+  await page.locator("#before").focus();
+  await page.keyboard.press("Tab");
+  await expect.soft(viewport.getByRole("radio", { name: "Two" })).toBeFocused();
+  await page.evaluate(() => { window.choices.disabled = true; });
+  await page.locator("#before").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#after")).toBeFocused();
+  expect(await page.evaluate(() => window.errors)).toEqual([]);
   await context.close();
 });

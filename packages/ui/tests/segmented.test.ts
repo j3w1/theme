@@ -162,7 +162,7 @@ it("renders the same ids on the server and hydrates without mismatch warnings", 
   host.remove();
 });
 
-it("writes every J3Segmented text size and line height in rem (D-056, A16)", () => {
+it("writes every J3Segmented text size and line height in rem (D-056, D-061, A16)", () => {
   const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
   const rules = [...css.matchAll(/\n  ([^{}\n@]*\.j3-segmented(?![\w-])[^{]*)\{([^}]*)\}/g)].map(match => match[2]);
   expect(rules.length).toBeGreaterThan(0);
@@ -170,6 +170,30 @@ it("writes every J3Segmented text size and line height in rem (D-056, A16)", () 
   expect(text.length).toBeGreaterThanOrEqual(3);
   for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
   // v1.38's 13 px group text on an 18 px line, and the 11.5 px segment text on a 22 px line.
-  expect(css.match(/\n  \.j3-segmented \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.125");
-  expect(css.match(/\n  \.j3-segmented > \.j3-segmented-option \{[^}]*font-size: var\(--v5-type-font-ui\);[^}]*line-height: ([\d.]+)rem;/)?.[1]).toBe("1.375");
+  expect(css.match(/\n  \.j3-segmented \{[^}]*font: ([^;]+)/)?.[1]).toBe("400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono)");
+  expect(css.match(/\n  \.j3-segmented > \.j3-segmented-option \{[^}]*font-size: var\(--v5-type-font-ui\);[^}]*line-height: ([^;]+);/)?.[1]).toBe("calc(1.692308rem * 0.8125)");
+});
+
+it("coalesces resize deliveries and cancels the pending frame on unmount", async () => {
+  let deliver!: () => void;
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback: () => void) { deliver = callback; }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
+  const schedule = vi.fn((_callback: FrameRequestCallback) => 42);
+  const cancel = vi.fn();
+  vi.stubGlobal("requestAnimationFrame", schedule);
+  vi.stubGlobal("cancelAnimationFrame", cancel);
+  const wrapper = mount(J3Segmented, { props: { label: "View", items: view } });
+  await nextTick();
+  // Complete the initial mount frame before observing a live resize.
+  schedule.mock.calls[0]?.[0](0);
+  schedule.mockClear();
+  deliver();
+  deliver();
+  wrapper.unmount();
+  expect(schedule).toHaveBeenCalledTimes(1);
+  expect(cancel).toHaveBeenCalledWith(42);
 });

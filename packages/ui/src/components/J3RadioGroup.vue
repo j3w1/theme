@@ -2,8 +2,8 @@
 import { computed, onMounted, ref, useAttrs, useId, warn } from "vue";
 import { useSelectable } from "../config";
 import { radioGroupDefaults, type J3RadioGroupEvents, type J3RadioGroupProps, type J3RadioGroupSlots } from "../metadata/radio-group";
-import { useField } from "../primitives/field";
-import { optionDisabled, optionText, optionValue, rovingStop, rovingTarget, type J3ChoiceItem } from "../primitives/options";
+import { useField, useFieldsetDisabled } from "../primitives/field";
+import { optionDisabled, optionText, optionValue, useChoiceFocus, type J3ChoiceItem } from "../primitives/options";
 
 export type { J3RadioGroupOrientation, J3RadioGroupProps } from "../metadata/radio-group";
 
@@ -17,6 +17,7 @@ const selectable = useSelectable("chrome", () => props.selectable);
 // control per J3Field). This is field-control.ts's wiring from #222, read from useField directly until #222 lands on v5,
 // when the group moves to useFieldControl. The ids come from useId, so they hydrate unchanged.
 const field = useField();
+const fieldsetDisabled = useFieldsetDisabled();
 const allAttrs = useAttrs();
 const own = useId();
 onMounted(() => {
@@ -36,7 +37,7 @@ const wiring = computed(() => {
     describedBy: [scope?.describedBy, props.error ? errorId : undefined, allAttrs["aria-describedby"]].filter(Boolean).join(" ") || undefined,
     invalid: Boolean(props.error) || Boolean(scope?.invalid),
     required: props.required || Boolean(scope?.required),
-    disabled: props.disabled || Boolean(scope?.disabled),
+    disabled: props.disabled || fieldsetDisabled.value || Boolean(scope?.disabled),
   };
 });
 // The root keeps class and style; every other attribute goes to the radiogroup.
@@ -55,11 +56,8 @@ const describedBy = computed(() => [wiring.value.describedBy, !props.error && pr
 const labelledBy = computed(() => wiring.value.labelId ?? (title.value ? legendId.value : undefined));
 
 const items = computed(() => props.options ?? props.items ?? []);
-const enabled = computed(() => (wiring.value.disabled ? [] : items.value.filter(item => !optionDisabled(item))));
-const stop = computed(() => rovingStop(enabled.value, props.modelValue));
-const rows = ref<HTMLButtonElement[]>([]);
 const isOff = (item: J3ChoiceItem) => wiring.value.disabled || optionDisabled(item);
-const tabindexOf = (item: J3ChoiceItem) => (enabled.value.indexOf(item) === stop.value ? 0 : -1);
+const list = ref<HTMLElement>();
 
 function choose(item: J3ChoiceItem): void {
   if (isOff(item)) return;
@@ -67,17 +65,7 @@ function choose(item: J3ChoiceItem): void {
   emit("select", item);
 }
 
-// v1.38's keys: the arrows choose the next or previous enabled option and move focus to it, wrapping; Home and End the
-// first and last. Disabled options are skipped. Tab leaves the group, which is one tab stop.
-function onKeydown(event: KeyboardEvent, item: J3ChoiceItem): void {
-  const target = rovingTarget(event.key, enabled.value.indexOf(item), enabled.value.length);
-  if (target === null) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const next = enabled.value[target];
-  choose(next);
-  rows.value[items.value.indexOf(next)]?.focus();
-}
+const { focused, stop, onKeydown } = useChoiceFocus(list, items, isOff, () => props.modelValue, choose);
 </script>
 
 <template>
@@ -92,23 +80,26 @@ function onKeydown(event: KeyboardEvent, item: J3ChoiceItem): void {
     <div
       v-bind="attrs.control.value"
       :id="wiring.id"
+      ref="list"
       class="j3-radio-group-list"
       role="radiogroup"
-      :aria-labelledby="labelledBy"
+      :aria-labelledby="labelledBy ?? (allAttrs['aria-labelledby'] as string | undefined)"
       :aria-describedby="describedBy"
       :aria-invalid="wiring.invalid ? 'true' : undefined"
+      :aria-disabled="wiring.disabled ? 'true' : undefined"
       :aria-required="wiring.required ? 'true' : undefined"
     >
       <button
-        v-for="(item, index) in items"
+        v-for="item in items"
         :key="optionValue(item)"
-        :ref="element => { if (element) rows[index] = element as HTMLButtonElement; }"
         type="button"
         class="j3-radio"
         role="radio"
         :aria-checked="optionValue(item) === modelValue ? 'true' : 'false'"
         :disabled="isOff(item)"
-        :tabindex="tabindexOf(item)"
+        :tabindex="item === stop ? 0 : -1"
+        @focus="focused = optionValue(item)"
+        @blur="focused = undefined"
         @click="choose(item)"
         @keydown="onKeydown($event, item)"
       >

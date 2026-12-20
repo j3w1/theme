@@ -208,7 +208,7 @@ it("renders the same ids on the server and hydrates without mismatch warnings", 
   host.remove();
 });
 
-it("writes every J3RadioGroup text size and line height in rem (D-056, A16)", () => {
+it("writes every J3RadioGroup text size and line height in rem (D-056, D-061, A16)", () => {
   const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
   const rules = [...css.matchAll(/\n  ([^{}\n@]*\.j3-radio(?:-group)?(?![\w-])[^{]*)\{([^}]*)\}/g)].map(match => match[2]);
   expect(rules.length).toBeGreaterThan(0);
@@ -216,8 +216,9 @@ it("writes every J3RadioGroup text size and line height in rem (D-056, A16)", ()
   expect(text.length).toBeGreaterThanOrEqual(6);
   for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
   // v1.38's 13 px group text and 12 px legend and rows on an 18 px line, and the 11 px help on a 16 px line.
-  expect(css.match(/\n  \.j3-radio-group \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.125");
-  expect(css.match(/\n  \.j3-radio-group \.j3-radio \{[^}]*font-size: ([\d.]+)rem;[^}]*line-height: ([\d.]+)rem;/)?.slice(1)).toEqual(["0.75", "1.125"]);
-  expect(css.match(/\n  \.j3-radio-group > \.j3-radio-group-legend \{[^}]*font-size: ([\d.]+)rem;[^}]*line-height: ([\d.]+)rem;/)?.slice(1)).toEqual(["0.75", "1.125"]);
-  expect(css.match(/\n  \.j3-radio-group > \.j3-radio-group-help \{[^}]*line-height: ([\d.]+)rem;/)?.[1]).toBe("1");
+  expect(css.match(/\n  \.j3-radio-group \{[^}]*font: ([^;]+)/)?.[1]).toBe("400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono)");
+  const label = ["calc(0.923077rem * 0.8125)", "calc(1.384615rem * 0.8125)"];
+  expect(css.match(/\n  \.j3-radio-group \.j3-radio \{[^}]*font-size: ([^;]+);[^}]*line-height: ([^;]+);/)?.slice(1)).toEqual(label);
+  expect(css.match(/\n  \.j3-radio-group > \.j3-radio-group-legend \{[^}]*font-size: ([^;]+);[^}]*line-height: ([^;]+);/)?.slice(1)).toEqual(label);
+  expect(css.match(/\n  \.j3-radio-group > \.j3-radio-group-help \{[^}]*font-size: ([^;]+);[^}]*line-height: ([^;]+);/)?.slice(1)).toEqual(["var(--v5-type-font-caption)", "calc(1.230769rem * 0.8125)"]);
 });
