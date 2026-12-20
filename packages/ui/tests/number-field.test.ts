@@ -1,11 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { createApp, createSSRApp, defineComponent, h, mergeProps, nextTick, onMounted, ref, watch } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Field, J3Fieldset, J3NumberField } from "../src/index";
+import { readUiStyles } from "./helpers/styles";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -251,7 +249,7 @@ it("J3NumberField renders the same ids on the server and hydrates without mismat
 });
 
 it("keeps exact J3NumberField and J3SearchField rem products and type tokens (D-061)", () => {
-  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const rules = [...css.matchAll(/\n  ([^{\n]*\.j3-(?:number|search)-field[^{]*)\{([^}]*)\}/g)];
   expect(rules.length).toBeGreaterThan(10);
   const text = rules.flatMap(([, , body]) => body.match(/(?:^|[\s;])(?:font|font-size|line-height):[^;]+;/g) ?? []);

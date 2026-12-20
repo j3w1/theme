@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3NumberField
 
-Theme 4.0.0 · Forms > Text entry
+Theme 5.0.0-alpha.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3numberfield/)
+
+Choose a number field for an exact count with useful limits. Keep invalid input visible so the reader can correct it.
 
 ## Example
 
@@ -25,6 +27,25 @@ const valid = ref(true);
   </J3Field>
 </template>
 ```
+
+## Usage
+
+Set inclusive min, max, and step bounds so the input width reflects the expected range. Keep invalid drafts visible so the reader can correct them.
+
+### Do and don't
+
+- Do: Size the field to the expected digit count and bound min/max explicitly.
+- Don't: Don’t stretch a two-digit number field across a full 600 px column.
+
+### On phones
+
+The numeric keyboard supports direct entry alongside the two step controls.
+
+## States
+
+- Default
+- At min (− faded)
+- Disabled (38%)
 
 ## Keyboard
 
@@ -95,3 +116,12 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [Forms](https://j3w1.github.io/theme/forms/)
+
+## Change note
+
+Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.

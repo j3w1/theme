@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import { readUiStyles } from "./helpers/styles";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
@@ -45,7 +46,9 @@ it("J3TextField: v-model.trim strips the outer spaces of each edit", async () =>
     label: "Repository", modelValue: value.value, modelModifiers: { trim: true }, "onUpdate:modelValue": (next: string) => { value.value = next; },
   }));
   const wrapper = mount(Host);
-  await wrapper.get("input").setValue("  theme  ");
+  const input = wrapper.get("input");
+  input.element.value = "  theme  ";
+  await input.trigger("input");
   expect(value.value).toBe("theme");
 });
 
@@ -305,4 +308,176 @@ it("Inside a J3Field the clear × is named Clear and the field's label; alone it
   const alone = mount(J3TextField, { props: { label: "Release tag", modelValue: "v5.0.0", clearable: true } });
   expect(alone.get(".j3-text-field-clear").attributes("aria-label")).toBe("Clear Release tag");
   expect(alone.get(".j3-text-field-clear").attributes("aria-labelledby")).toBeUndefined();
+});
+
+for (const [name, Control, selector] of [["J3TextField", J3TextField, "input"], ["J3Textarea", J3Textarea, "textarea"]] as const) {
+  it(`${name}: autocomplete, name, inputmode and modelModifiers are declared props; the first three reach the control, the modifiers do not`, () => {
+    const wrapper = mount(Control, {
+      props: { label: "Repository", autocomplete: "username", name: "repo", inputmode: "email", modelModifiers: { trim: true } },
+    });
+    expect(wrapper.props()).toMatchObject({ autocomplete: "username", name: "repo", inputmode: "email", modelModifiers: { trim: true } });
+    const control = wrapper.get(selector);
+    expect(control.attributes()).toMatchObject({ autocomplete: "username", name: "repo", inputmode: "email" });
+    expect(control.attributes("modelmodifiers")).toBeUndefined();
+    expect(wrapper.get(`.j3-${name === "J3TextField" ? "text-field" : "textarea"}`).attributes("modelmodifiers")).toBeUndefined();
+  });
+
+  it(`${name}: v-model.lazy sends the value on change, not on every keystroke`, async () => {
+    const value = ref("");
+    const Host = defineComponent(() => () => h(Control, {
+      label: "Repository", modelValue: value.value, modelModifiers: { lazy: true }, "onUpdate:modelValue": (next: string) => { value.value = next; },
+    }));
+    const wrapper = mount(Host);
+    const control = wrapper.get(selector);
+    (control.element as HTMLInputElement).value = "theme";
+    await control.trigger("input");
+    expect(value.value).toBe("");
+    await control.trigger("change");
+    expect(value.value).toBe("theme");
+  });
+
+  it(`${name}: v-model.trim still strips the outer spaces with the modifiers declared`, async () => {
+    const value = ref("");
+    const Host = defineComponent(() => () => h(Control, {
+      label: "Repository", modelValue: value.value, modelModifiers: { trim: true }, "onUpdate:modelValue": (next: string) => { value.value = next; },
+    }));
+    const wrapper = mount(Host);
+    const control = wrapper.get(selector);
+    (control.element as HTMLInputElement).value = "  theme  ";
+    await control.trigger("input");
+    expect(value.value).toBe("theme");
+  });
+
+  it(`${name}: a lazy draft survives a placeholder change and yields to an external model change`, async () => {
+    const value = ref("seed");
+    const placeholder = ref("Before");
+    const wrapper = mount({
+      components: { Control },
+      setup: () => ({ value, placeholder }),
+      template: '<Control label="Notes" v-model.lazy="value" :placeholder="placeholder" />',
+    }, { attachTo: document.body });
+    const control = wrapper.get(selector);
+    const element = control.element as HTMLInputElement | HTMLTextAreaElement;
+    element.focus();
+    element.value = "pending draft";
+    await control.trigger("input");
+    placeholder.value = "After";
+    await nextTick();
+    expect(element.placeholder).toBe("After");
+    expect(element.value).toBe("pending draft");
+    expect(value.value).toBe("seed");
+    value.value = "external";
+    await nextTick();
+    expect(element.value).toBe("external");
+  });
+
+  it(`${name}: a replacement model-modifiers object changes timing and trims direct bindings`, async () => {
+    const value = ref("seed");
+    const lazy = ref(false);
+    const wrapper = mount({
+      components: { Control },
+      setup: () => ({ value, lazy }),
+      template: '<Control label="Notes" v-model="value" :model-modifiers="{ lazy, trim: true }" />',
+    });
+    const control = wrapper.get(selector);
+    (control.element as HTMLInputElement).value = "  direct  ";
+    await control.trigger("input");
+    expect(value.value).toBe("direct");
+    value.value = "seed";
+    lazy.value = true;
+    await nextTick();
+    (control.element as HTMLInputElement).value = "  first  ";
+    await control.trigger("input");
+    expect(value.value).toBe("seed");
+    await control.trigger("change");
+    expect(value.value).toBe("first");
+    lazy.value = false;
+    await nextTick();
+    (control.element as HTMLInputElement).value = "  second  ";
+    await control.trigger("input");
+    expect(value.value).toBe("second");
+    expect((control.element as HTMLInputElement).value).toBe("  second  ");
+    await control.trigger("change");
+    await control.trigger("blur");
+    expect((control.element as HTMLInputElement).value).toBe("second");
+  });
+
+  it.each([
+    { lazy: false, edit: "  rejected  " },
+    { lazy: true, edit: "  rejected  " },
+    { lazy: true, edit: "  seed  " },
+  ])(`${name}: blur shows the unchanged model after trim (lazy=$lazy, edit="$edit")`, async ({ lazy, edit }) => {
+    const update = vi.fn();
+    const wrapper = mount(Control, {
+      props: { label: "Notes", modelValue: "seed", modelModifiers: { trim: true, lazy }, "onUpdate:modelValue": update },
+      attachTo: document.body,
+    });
+    const control = wrapper.get(selector);
+    const element = control.element as HTMLInputElement | HTMLTextAreaElement;
+    element.focus();
+    element.value = edit;
+    await control.trigger("input");
+    if (lazy) expect(update).not.toHaveBeenCalled();
+    await control.trigger("change");
+    if (edit.trim() !== "seed") expect(update).toHaveBeenCalledWith("rejected");
+    element.blur();
+    await nextTick();
+    expect(element.value).toBe("seed");
+  });
+}
+
+it.each([false, true])("J3Textarea: Ctrl+Enter submits the lazy draft without committing it (trim=%s)", async trim => {
+  const value = ref("seed");
+  const submit = vi.fn();
+  const wrapper = mount({
+    components: { J3Textarea },
+    setup: () => ({ value, submit }),
+    template: `<J3Textarea label="Notes" v-model${trim ? ".trim" : ""}.lazy="value" @submit="submit" />`,
+  });
+  const area = wrapper.get("textarea");
+  area.element.value = "  pending\ndraft  ";
+  await area.trigger("input");
+  await area.trigger("keydown", { key: "Enter", ctrlKey: true, isComposing: true });
+  expect(submit).not.toHaveBeenCalled();
+  await area.trigger("keydown", { key: "Enter", ctrlKey: true });
+  const expected = trim ? "pending\ndraft" : "  pending\ndraft  ";
+  expect(submit).toHaveBeenCalledWith(expected);
+  expect(value.value).toBe("seed");
+  await area.trigger("change");
+  expect(value.value).toBe(expected);
+  await area.trigger("blur");
+  expect(area.element.value).toBe(expected);
+});
+
+it.each(["", "seed"])("J3TextField: clear follows the lazy draft and resets both values from '%s'", async initial => {
+  const value = ref(initial);
+  const wrapper = mount({
+    components: { J3TextField },
+    setup: () => ({ value }),
+    template: '<J3TextField label="Notes" v-model.lazy="value" clearable />',
+  }, { attachTo: document.body });
+  const input = wrapper.get("input");
+  input.element.value = "";
+  await input.trigger("input");
+  expect(wrapper.find(".j3-text-field-clear").exists()).toBe(false);
+  input.element.value = "draft";
+  await input.trigger("input");
+  expect(value.value).toBe(initial);
+  await wrapper.get(".j3-text-field-clear").trigger("click");
+  expect(value.value).toBe("");
+  expect(input.element.value).toBe("");
+  expect(wrapper.find(".j3-text-field-clear").exists()).toBe(false);
+  expect(document.activeElement).toBe(input.element);
+});
+
+it.each([
+  [".j3-text-field", "/ calc(1.384615rem * 0.8125)"],
+  [".j3-text-field > .j3-text-field-box", "font-size: calc(0.923077rem * 0.8125)", "line-height: calc(1.692308rem * 0.8125)"],
+  [".j3-text-field .j3-text-field-addon", "line-height: calc(1.230769rem * 0.8125)"],
+  [".j3-text-field .j3-text-field-clear", "font-size: var(--v5-type-font-ui)"],
+  [".j3-textarea .j3-textarea-input", "font-size: calc(0.923077rem * 0.8125)", "line-height: calc(1.384615rem * 0.8125)"],
+])("%s keeps v1.38 text metrics (D-061)", (selector, ...metrics) => {
+  const css = readUiStyles();
+  const rule = css.split(`\n  ${selector} {`)[1]?.split("}")[0];
+  for (const metric of metrics) expect(rule).toContain(metric);
 });

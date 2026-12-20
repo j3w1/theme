@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Clean-install proof for @j3w1/ui:
    1. Inspects the packed tarball (no workspace:* specifiers, zero runtime deps,
-      optional shiki peer, core gzip JS <= 60 KB, Shiki absent from core, clean
-      index.d.ts without CSS side-effect import, tokens.css density contract).
+      optional shiki peer, whole-entry core gzip JS reported only per A46,
+      Shiki absent from core, clean index.d.ts without CSS side-effect import,
+      styles.css <= 20 KB gzip, tokens.css density contract).
    2. Creates a fresh Vite + Vue 3.5 + TypeScript app in os.tmpdir() outside
       the workspace and installs the packed tarball.
    3. Runs vue-tsc --noEmit with skipLibCheck: false (including GlobalComponents
@@ -13,6 +14,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -21,19 +23,24 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
-import { execPnpmSync } from "./tooling/npm.mjs";
+import { execPnpmAsync, execPnpmSync } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
-// styles.css, gzip level 9. A placeholder until Job E sets the final budget from the whole package (lead, #181).
-const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
+const CORE_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/core-size-last.json");
+// Last recorded whole-entry dist/index.js gzip size on v5 (5f8ea23e), used as fallback on clean CI checkouts.
+export const BASELINE_CORE_GZIP_BYTES = 33119;
+const STYLES_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/styles-size-last.json");
+// Last recorded whole-file dist/styles.css gzip size on v5 (6f1c82a0), used as fallback on clean CI checkouts.
+export const BASELINE_STYLES_GZIP_BYTES = 19633;
+// Star-16 target for dist/styles.css (report flag only, never a gate — A51; Job F sets final RC budgets).
+export const STYLES_STAR16_TARGET_BYTES = 60 * 1024;
 // What a single named import of each component in the focus table costs a consumer: the component re-exported alone from
 // @j3w1/ui, built by Vite as a library with Vue external, fully minified (whitespace removed) with no comments, so
 // the size does not depend on where the tarball sits, then gzip level 9. Each budget is the size
 // measured from the first production pack plus 10 %, rounded up to the next KiB (#181). A budget catches
 // accidental growth; any later raise needs its reason in the pull request.
-const COMPONENT_GZIP_BUDGET_BYTES = {
+export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C0 components.
   J3Cluster: 3 * 1024, // measured 2042 B
   J3Grid: 3 * 1024, // measured 2233 B
@@ -52,13 +59,43 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Button: 9 * 1024, // measured 7647 B, the row look included
   J3Field: 3 * 1024, // measured 2531 B
   J3Fieldset: 3 * 1024, // measured 2069 B
+  J3Checkbox: 4 * 1024, // measured 2942 to 2983 B across hosts (+10 % = 3282 B, next KiB)
+  J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3TextField: 8 * 1024, // measured 7365 B
   J3Textarea: 9 * 1024, // measured 8186 B
   J3NumberField: 10 * 1024, // measured 8749 B
   J3SearchField: 9 * 1024, // measured 7648 B
+  J3RadioGroup: 4 * 1024, // measured 3556 B
+  J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
+  J3FileInput: 14 * 1024, // measured 12275 B
+  J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
+  J3ToggleButton: 9 * 1024, // measured 8067 B
+  J3ButtonGroup: 3 * 1024, // measured 2054 B
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
+  J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
+  J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
+  // C3 components (C3 coordinator).
+  J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
+  J3Chip: 4 * 1024, // measured 3097 B
+  J3Avatar: 3 * 1024, // measured 2504 B
+  J3Skeleton: 3 * 1024, // measured 2436 B
+  J3LoadingIndicator: 3 * 1024, // measured 2305 B
+  J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
+  J3RouteProgress: 4 * 1024, // measured 3255 B
+  J3Money: 6 * 1024, // measured 5330 B
+  J3CurrencyCoin: 3 * 1024, // measured 2273 B
+  J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
+  J3ErrorState: 10 * 1024, // re-baselined per A64 (#401): measured 9185 B on v5 (9228 B with C1-03 J3Button change, +10 % = 10151 B, next KiB; composes J3Button and J3Icon, includes onErrorCaptured boundary)
+  J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
+  // C5 components (C5 coordinator).
+  J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
+  J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
+  // C6 components (C5/C6 coordinator).
+  J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
+  J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
 };
 
 const COMPACT_DENSITY = {
@@ -76,6 +113,100 @@ const COMFORTABLE_DENSITY = {
   "--density-icon": "16px",
   "--density-gap": "4px",
 };
+
+export function formatCoreSizeReport(bytes, previousBytes = null) {
+  if (typeof previousBytes === "number" && Number.isFinite(previousBytes)) {
+    const diff = bytes - previousBytes;
+    const sign = diff >= 0 ? "+" : "";
+    return `Core dist/index.js size (report-only, A46): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)`;
+  }
+  return `Core dist/index.js size (report-only, A46): ${bytes} B gzip (delta n/a, first run)`;
+}
+
+export function reportCoreGzipSize(
+  bytes,
+  statePath = CORE_SIZE_REPORT_FILE,
+  log = console.log,
+  fallbackPrevious = BASELINE_CORE_GZIP_BYTES,
+) {
+  let previous = fallbackPrevious;
+  if (statePath && existsSync(statePath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(statePath, "utf8"));
+      if (typeof parsed?.gzipBytes === "number" && Number.isFinite(parsed.gzipBytes)) {
+        previous = parsed.gzipBytes;
+      }
+    } catch {
+      // Fall back to committed baseline if state file is unreadable or corrupt.
+    }
+  }
+  const line = formatCoreSizeReport(bytes, previous);
+  log(line);
+  if (statePath) {
+    try {
+      mkdirSync(path.dirname(statePath), { recursive: true });
+      writeFileSync(statePath, JSON.stringify({ gzipBytes: bytes }, null, 2) + "\n");
+    } catch {
+      // Reporting-state persistence is best-effort and must never abort the proof.
+    }
+  }
+  return line;
+}
+
+export function formatStylesSizeReport(bytes, previousBytes = null) {
+  const flag = bytes > STYLES_STAR16_TARGET_BYTES
+    ? ` [FLAG: exceeds star-16 target ${STYLES_STAR16_TARGET_BYTES} B (60 KiB) gzip — notify lead]`
+    : "";
+  if (typeof previousBytes === "number" && Number.isFinite(previousBytes)) {
+    const diff = bytes - previousBytes;
+    const sign = diff >= 0 ? "+" : "";
+    return `Styles dist/styles.css size (report-only, A51): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)${flag}`;
+  }
+  return `Styles dist/styles.css size (report-only, A51): ${bytes} B gzip (delta n/a, first run)${flag}`;
+}
+
+export function reportStylesGzipSize(
+  bytes,
+  statePath = STYLES_SIZE_REPORT_FILE,
+  log = console.log,
+  fallbackPrevious = BASELINE_STYLES_GZIP_BYTES,
+) {
+  let previous = fallbackPrevious;
+  if (statePath && existsSync(statePath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(statePath, "utf8"));
+      if (typeof parsed?.gzipBytes === "number" && Number.isFinite(parsed.gzipBytes)) {
+        previous = parsed.gzipBytes;
+      }
+    } catch {
+      // Fall back to committed baseline if state file is unreadable or corrupt.
+    }
+  }
+  const line = formatStylesSizeReport(bytes, previous);
+  log(line);
+  if (statePath) {
+    try {
+      mkdirSync(path.dirname(statePath), { recursive: true });
+      writeFileSync(statePath, JSON.stringify({ gzipBytes: bytes }, null, 2) + "\n");
+    } catch {
+      // Reporting-state persistence is best-effort and must never abort the proof.
+    }
+  }
+  return line;
+}
+
+export function formatSingleImportTotalReport(stylesGzipBytes, componentSizes) {
+  const totals = {};
+  for (const [name, jsBytes] of Object.entries(componentSizes)) {
+    totals[name] = stylesGzipBytes + jsBytes;
+  }
+  return `Component single-import totals (styles.css + JS, report-only, A51): ${JSON.stringify(totals)}`;
+}
+
+export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET_BYTES[name]) {
+  assert.ok(typeof budget === "number" && budget > 0, `Missing budget for ${name}`);
+  assert.ok(size <= budget, `${name} single-import size ${size} B gzip exceeds its ${budget} B budget`);
+}
 
 function resolveTarball(argv) {
   const idx = argv.indexOf("--tarball");
@@ -118,9 +249,77 @@ function assertDensityContract(tokensCss) {
   }
 }
 
+function resolveRegistry(argv) {
+  const idx = argv.indexOf("--registry");
+  if (idx < 0) return null;
+  const provided = argv[idx + 1];
+  if (!provided) throw new Error("--registry requires a URL");
+  return provided.replace(/\/+$/, "");
+}
+
+function resolveVersion(argv, fallback) {
+  const idx = argv.indexOf("--version");
+  if (idx < 0) return fallback;
+  const provided = argv[idx + 1];
+  if (!provided) throw new Error("--version requires a semver string");
+  return provided;
+}
+
+async function startLocalRegistry(tarball, pkg) {
+  const tarballBytes = readFileSync(tarball);
+  const tarballName = path.basename(tarball);
+  const shasum = createHash("sha1").update(tarballBytes).digest("hex");
+  const integrity = `sha512-${createHash("sha512").update(tarballBytes).digest("base64")}`;
+  const server = http.createServer((req, res) => {
+    const reqPath = (req.url || "/").split("?")[0];
+    if (reqPath.toLowerCase() === "/@j3w1%2fui" || reqPath === "/@j3w1/ui") {
+      const addr = server.address();
+      const baseUrl = `http://127.0.0.1:${addr.port}`;
+      const packument = {
+        name: pkg.name,
+        "dist-tags": { latest: pkg.version },
+        versions: {
+          [pkg.version]: {
+            ...pkg,
+            dist: {
+              tarball: `${baseUrl}/tarballs/${tarballName}`,
+              shasum,
+              integrity,
+            },
+          },
+        },
+      };
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(packument));
+      return;
+    }
+    if (reqPath === `/tarballs/${tarballName}`) {
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      res.end(tarballBytes);
+      return;
+    }
+    res.writeHead(404);
+    res.end("Not found");
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  return { server, url: `http://127.0.0.1:${port}` };
+}
+
 const skill = "skills/j3w1-ui/SKILL.md";
-function verifyTarballContract(tarball) {
+const notices = ["LICENSE.md", "THIRD-PARTY-NOTICES.md"];
+export function verifyTarballContract(tarball) {
   assert.deepEqual(readTarEntry(tarball, `package/${skill}`), readFileSync(path.join(repoRoot, skill)), skill);
+  for (const notice of notices) {
+    assert.deepEqual(
+      readTarEntry(tarball, `package/${notice}`),
+      readFileSync(path.join(repoRoot, "packages/ui", notice)),
+      notice,
+    );
+  }
+  const packedReadme = readTarEntry(tarball, "package/README.md").toString("utf8");
+  assert.match(packedReadme, /Google,\s*CC BY 3\.0/i, "packed README.md must retain the Android CC BY 3.0 attribution");
+  assert.match(packedReadme, /https:\/\/creativecommons\.org\/licenses\/by\/3\.0\//, "packed README.md must link the CC BY 3.0 licence");
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
   const pkg = JSON.parse(pkgRaw);
@@ -130,6 +329,17 @@ function verifyTarballContract(tarball) {
   assert.equal(pkg.peerDependenciesMeta?.shiki?.optional, true, "shiki must be an optional peer dependency");
   assert.equal(pkg.exports?.["./styles.css"], "./dist/styles.css", "./styles.css subpath export must exist");
   assert.equal(pkg.exports?.["./tokens.css"], "./dist/tokens.css", "./tokens.css subpath export must exist");
+  assert.equal(pkg.bin?.["j3w1-ui"], "./cli/j3w1-ui.mjs", "packed package.json must expose j3w1-ui bin");
+  assert.deepEqual(
+    readTarEntry(tarball, "package/cli/j3w1-ui.mjs"),
+    readFileSync(path.join(repoRoot, "packages/ui/cli/j3w1-ui.mjs")),
+    "packed cli/j3w1-ui.mjs must match packages/ui/cli/j3w1-ui.mjs",
+  );
+  assert.deepEqual(
+    readTarEntry(tarball, "package/cli/metadata.generated.json"),
+    readFileSync(path.join(repoRoot, "packages/ui/cli/metadata.generated.json")),
+    "packed cli/metadata.generated.json must match generated metadata",
+  );
 
   for (const name of ["documents", "docs"]) {
     const entry = pkg.exports[`./${name}`];
@@ -142,10 +352,8 @@ function verifyTarballContract(tarball) {
 
   const coreJs = readTarEntry(tarball, "package/dist/index.js");
   const gzipped = gzipSync(coreJs, { level: 9 });
-  assert.ok(
-    gzipped.length <= CORE_GZIP_BUDGET_BYTES,
-    `core dist/index.js gzipped size ${gzipped.length} exceeds ${CORE_GZIP_BUDGET_BYTES} bytes`,
-  );
+  // A46: whole-entry dist/index.js size is reported only (never gated) until Job F sets the 5.0 RC budget.
+  reportCoreGzipSize(gzipped.length);
   assert.doesNotMatch(coreJs.toString("utf8"), /shiki/i, "core dist/index.js must not reference shiki");
 
   const indexDts = readTarEntry(tarball, "package/dist/index.d.ts").toString("utf8");
@@ -156,23 +364,24 @@ function verifyTarballContract(tarball) {
   const stylesCss = readTarEntry(tarball, "package/dist/styles.css").toString("utf8");
   assert.match(stylesCss, /\.j3-button/, "packed dist/styles.css must include J3Button styles");
   const stylesGzip = gzipSync(Buffer.from(stylesCss), { level: 9 }).length;
-  assert.ok(
-    stylesGzip <= STYLES_GZIP_BUDGET_BYTES,
-    `dist/styles.css gzipped size ${stylesGzip} exceeds ${STYLES_GZIP_BUDGET_BYTES} bytes`,
-  );
+  // A51: whole-file dist/styles.css size is reported only (never gated) until Job F sets the 5.0 RC budget.
+  reportStylesGzipSize(stylesGzip);
 
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, budget ${CORE_GZIP_BUDGET_BYTES} B; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B)`);
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, report-only A51; notices ${notices.join(", ")})`);
+  return { pkg, stylesGzip };
 }
 
-function writeApp(dir, tarball) {
+function writeApp(dir, { version, registryUrl }) {
   const put = (rel, content) => {
     const full = path.join(dir, rel);
     mkdirSync(path.dirname(full), { recursive: true });
     writeFileSync(full, content);
   };
+
+  put(".npmrc", `@j3w1:registry=${registryUrl}/\nverify-deps-before-run=false\n`);
 
   put(
     "package.json",
@@ -186,13 +395,13 @@ function writeApp(dir, tarball) {
           typecheck: "vue-tsc --noEmit",
         },
         dependencies: {
-          "@j3w1/ui": `file:${tarball}`,
+          "@j3w1/ui": version,
           vue: "3.5.47",
         },
         devDependencies: {
           "@vitejs/plugin-vue": "6.1.1",
           typescript: "5.9.3",
-          vite: "8.4.2",
+          vite: "8.4.4",
           "vue-tsc": "3.4.1",
         },
       },
@@ -287,14 +496,66 @@ export default defineConfig({
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
         </J3Field>
       </J3Fieldset>
+      <J3Checkbox :model-value="true" label="Wrap long lines" @update:model-value="(value: boolean) => value" />
+      <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
+      <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
+      <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
       <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
       <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
       <J3NumberField :model-value="5" label="Workers" :min="0" :max="10" :step="1" @update:model-value="(value: number) => value + 1" @validity="(valid: boolean) => !valid" />
       <J3Field label="Filter"><J3SearchField model-value="red" placeholder="Find a token" :count="12" :loading="false" @update:model-value="(value: string) => value.length" @search="(value: string) => value.length" /></J3Field>
+      <J3RadioGroup model-value="now" legend="Publish" :items="['now', { label: 'Schedule for later', value: 'later', disabled: true }]" hint="Arrow keys move and choose." orientation="horizontal" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
+        <template #item="{ item, active }">{{ active ? "▸ " : "" }}{{ typeof item === "object" ? item.label : item }}</template>
+      </J3RadioGroup>
+      <J3Field label="Publish" error="Choose when to publish." required><J3RadioGroup :items="[1, 2]" /></J3Field>
+      <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
+      <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
+      <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
+      <J3CopyButton label="Copy token" text="var(--color-action-bg)" />
+      <J3CopyButton label="Copy number" :value="0" show-label state="copied" />
+      <J3ButtonGroup label="Review">
+        <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
+        <J3Button loading>Save</J3Button>
+      </J3ButtonGroup>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <J3Splitter :model-value="40" :min="20" :max="80" label="Resize the order list" stack @update:model-value="(value: number) => value"><template #first>Orders</template><template #second>Order 14</template></J3Splitter>
+      <J3Page title="Batch review" description="5 orders awaiting sign-off" :count="5" :height="200" role="region" aria-label="Batch review">
+        <template #actions><button type="button">Export</button></template>
+        <p>Order 4471</p>
+        <template #footer><button type="button">Sign off</button></template>
+      </J3Page>
+      <J3PageHeader title="Shipments" :count="8" :level="2"><template #leading><J3Icon name="incoming" /></template></J3PageHeader>
+      <!-- C3 components (C3 coordinator). -->
+      <J3Badge :label="24" tone="action" />
+      <J3Chip label="Forms" :pressed="true" />
+      <J3Chip label="Peru" removable />
+      <J3Chip label="USD" variant="unit" />
+      <J3Avatar name="Ana" :size="32" presence="online" />
+      <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
+      <J3Skeleton :lines="3" avatar label="Loading card" />
+      <J3LoadingIndicator size="sm" label="Checking status" />
+      <J3Progress caption="Packing tarball" label="Packing release" :value="68" @retry="(item) => item.label" />
+      <J3RouteProgress inline :loading="false" state="idle" label="Opening route" />
+      <J3Money :amount="1240" signed code />
+      <J3Money :amount="1234567.89" currency="CNY" size="hero" kind="balance" code :change="{ pct: 2.4, amount: 1240 }" :sparkline="[118200, 121300, 126480.5]" />
+      <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
+      <J3EmptyState title="No documents" message="Add a document to get started." />
+      <J3EmptyState title="No documents" inline details="filter=active" retry closable />
+      <J3ErrorState title="Request failed" message="Check the connection." details="504 Gateway Timeout" closable />
+      <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
+      <J3ErrorState title="Could not load metrics" inline retry closable />
+      <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
+      <!-- C5 components (C5 coordinator). -->
+      <J3PlatformMark platform="aliwangwang" />
+      <J3PlatformMark name="telegram" :size="20" :brand="true" />
+      <J3PlatformMark platform="github" :brand="false" />
+      <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
+      <!-- C6 components (C5/C6 coordinator). -->
+      <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
+      <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -343,13 +604,44 @@ createApp(App).use(J3w1UI).mount("#app");
 import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
+import type { J3CheckboxProps } from "@j3w1/ui";
+import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3TextFieldProps, J3TextFieldType } from "@j3w1/ui";
 import type { J3TextareaProps } from "@j3w1/ui";
 import type { J3NumberFieldProps } from "@j3w1/ui";
 import type { J3SearchFieldProps } from "@j3w1/ui";
+import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
+import type { J3SegmentedProps } from "@j3w1/ui";
+import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
+import type { J3CopyButtonProps, J3CopyButtonState } from "@j3w1/ui";
+import type { J3ToggleButtonProps } from "@j3w1/ui";
+import type { J3ButtonGroupProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+import type { J3SplitterProps } from "@j3w1/ui";
+import type { J3PageProps } from "@j3w1/ui";
+import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
+// C3 components: one import type statement each (C3 coordinator).
+import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
+import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
+import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
+import type { J3SkeletonProps } from "@j3w1/ui";
+import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
+import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
+import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
+import { J3_PRIVACY_KEY } from "@j3w1/ui";
+import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
+import type { J3CurrencyCoinProps } from "@j3w1/ui";
+import type { J3EmptyStateProps } from "@j3w1/ui";
+import type { J3ErrorStateProps } from "@j3w1/ui";
+import type { J3WaitStateProps } from "@j3w1/ui";
+// C5 components: one import type statement each (C5 coordinator).
+import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
+import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
+// C6 components: one import type statement each (C5/C6 coordinator).
+import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
+import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -396,6 +688,12 @@ export const unlabelled: J3FieldProps = { hint: "Pushed with the release." };
 export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabled: true };
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
+export const checkboxProps: J3CheckboxProps = { modelValue: true, indeterminate: false, label: "Wrap long lines", disabled: false, readonly: false, required: true, error: "" };
+// @ts-expect-error J3Checkbox's v-model is a boolean.
+export const checkedText: J3CheckboxProps = { modelValue: "yes" };
+export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, loading: true };
+// @ts-expect-error J3Switch has no busy prop; loading is its name, as on v1.38, J3Button and J3TextField.
+export const busySwitch: J3SwitchProps = { busy: true };
 export const textFieldType: J3TextFieldType = "email";
 export const textFieldProps: J3TextFieldProps = { modelValue: "theme", label: "Repository", type: "url", placeholder: "name", readonly: false, disabled: false, required: true, clearable: true, loading: false, error: "" };
 // @ts-expect-error J3TextField takes text types only; numbers have J3NumberField.
@@ -411,6 +709,26 @@ export const numberFieldText: J3NumberFieldProps = { modelValue: "5", min: 0, ma
 export const searchFieldProps: J3SearchFieldProps = { modelValue: "red", label: "Search tokens", placeholder: "Find a token", readonly: false, disabled: false, required: false, loading: true, count: 12, error: "" };
 // @ts-expect-error J3SearchField count is a number.
 export const searchCountText: J3SearchFieldProps = { count: "12" };
+export const radioGroupProps: J3RadioGroupProps = { modelValue: "now", items: ["now", { label: "Later", value: 2, disabled: true }], legend: "Publish", hint: "Choose one.", error: "", orientation: "vertical", disabled: false, required: true };
+// @ts-expect-error J3RadioGroup orientation is vertical or horizontal.
+export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
+export const segmentedProps: J3SegmentedProps = { modelValue: 1, label: "View", items: [1, { label: "Open", value: "open", count: 12 }], disabled: false };
+// @ts-expect-error J3Segmented has no error of its own; a J3Field's error marks it invalid.
+export const segmentedError: J3SegmentedProps = { error: "Pick one." };
+export const upload: J3FileInputFile = Object.assign(new File([], "notes.md"), { progress: 50 });
+export const fileInputProps: J3FileInputProps = { label: "Notes", modelValue: [upload], accept: ".md", multiple: true, maxFiles: 3, maxBytes: 1024, compact: false, required: true };
+// @ts-expect-error File names alone are not files.
+export const badUpload: J3FileInputProps = { modelValue: ["notes.md"] };
+export const copyState: J3CopyButtonState = "error";
+export const copyProps: J3CopyButtonProps = { value: 0, text: "build", label: "Copy", showLabel: true, disabled: false, state: copyState, selectable: "all" };
+// @ts-expect-error The copy result is a closed list.
+export const invalidCopyState: J3CopyButtonProps = { state: "pending" };
+export const toggleProps: J3ToggleButtonProps = { modelValue: true, icon: "save", variant: "secondary", label: "Check", selectable: false, disabled: false, loading: true };
+export const groupProps: J3ButtonGroupProps = { label: "History", selectable: "all" };
+// @ts-expect-error The pressed state is boolean.
+export const toggleText: J3ToggleButtonProps = { modelValue: "true" };
+// @ts-expect-error Groups take a text label.
+export const groupNumber: J3ButtonGroupProps = { label: 1 };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -422,6 +740,95 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+export const splitterProps: J3SplitterProps = { modelValue: 45, min: 25, max: 70, label: "Resize order list", stack: true };
+// @ts-expect-error J3Splitter takes its share as a number of percent.
+export const splitterText: J3SplitterProps = { modelValue: "45%" };
+export const pageProps: J3PageProps = { title: "Batch review", description: "5 orders", count: 5, compact: false, height: "50vh" };
+// @ts-expect-error J3Page height is pixels or a CSS length, never a boolean.
+export const pageHeight: J3PageProps = { height: true };
+export const pageHeaderLevel: J3PageHeaderLevel = 3;
+export const pageHeaderProps: J3PageHeaderProps = { title: "Shipments", description: "8 in transit", count: 8, level: 2 };
+// @ts-expect-error J3PageHeader draws heading levels 1 to 6.
+export const pageHeaderDeep: J3PageHeaderProps = { level: 7 };
+// C3 components: props checks (C3 coordinator).
+export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
+export const badgeTone: J3BadgeTone = "action";
+export const badgeVariant: J3BadgeVariant = "count";
+export const badgeProps: J3BadgeProps = { label: 24, tone: "warning", variant: "count", removable: false, disabled: false, pressed: false };
+// @ts-expect-error J3Badge tones are a closed list.
+export const badgePurple: J3BadgeProps = { tone: "purple" };
+export const chipTone: J3ChipTone = "violet";
+export const chipVariant: J3ChipVariant = "unit";
+export const chipProps: J3ChipProps = { label: "USD", tone: "bright", variant: "unit", removable: false, disabled: false, pressed: true };
+// @ts-expect-error J3Chip variants are a closed list.
+export const chipPill: J3ChipProps = { variant: "pill" };
+export const avatarPresence: J3AvatarPresence = "online";
+export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
+// @ts-expect-error J3Avatar presence values are a closed list.
+export const avatarIdle: J3AvatarProps = { presence: "idle" };
+export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
+// @ts-expect-error J3Skeleton lines is a number.
+export const skeletonLinesText: J3SkeletonProps = { lines: "four" };
+export const loadingIndicatorSize: J3LoadingIndicatorSize = "sm";
+export const loadingIndicatorProps: J3LoadingIndicatorProps = { label: "", size: "lg", selectable: true };
+// @ts-expect-error J3LoadingIndicator sizes are a closed list.
+export const loadingIndicatorHuge: J3LoadingIndicatorProps = { size: "xl" };
+export const progressItem: J3ProgressItem = { id: "a", label: "index.js", state: "failed" };
+export const progressProps: J3ProgressProps = { caption: "Packing", value: 68, max: 100, unit: "%", items: [progressItem], loadingText: "Working" };
+// @ts-expect-error J3Progress value is a number.
+export const progressStringValue: J3ProgressProps = { value: "68%" };
+export const routeProgressState: J3RouteProgressState = "finish";
+export const routeProgressProps: J3RouteProgressProps = { loading: true, state: "loading", label: "Opening", inline: true, progress: 54 };
+// @ts-expect-error J3RouteProgress state is a closed list.
+export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
+export const privacyKey = J3_PRIVACY_KEY;
+export const moneySize: J3MoneySize = "hero";
+export const moneyKind: J3MoneyKind = "balance";
+export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };
+export const moneyProps: J3MoneyProps = { amount: 1240, currency: "PEN", size: moneySize, kind: moneyKind, code: true, change: moneyChange, sparkline: [10, 20] };
+// @ts-expect-error J3Money sizes are a closed list.
+export const giantMoney: J3MoneyProps = { amount: 100, size: "xl" };
+export const coinProps: J3CurrencyCoinProps = { code: "USD", quote: "CNY", size: 24, showCode: false };
+// @ts-expect-error J3CurrencyCoin size is a number.
+export const textCoinSize: J3CurrencyCoinProps = { code: "USD", size: "24px" };
+export const emptyStateProps: J3EmptyStateProps = { title: "No documents", message: "Add one.", state: "idle", inline: false, retry: false, closable: false };
+// @ts-expect-error J3EmptyState state is a closed list.
+export const badEmptyState: J3EmptyStateProps = { state: "missing" };
+export const errorStateProps: J3ErrorStateProps = { title: "Request failed", message: "Timed out.", state: "error", details: "504", retry: true, closable: true, inline: false, boundary: true };
+// @ts-expect-error J3ErrorState retry is a boolean.
+export const badErrorRetry: J3ErrorStateProps = { retry: "yes" };
+// @ts-expect-error J3ErrorState boundary is a boolean.
+export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
+export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
+// @ts-expect-error J3WaitState state is a closed list.
+export const badWaitState: J3WaitStateProps = { state: "sleeping" };
+// C5 components: props checks (C5 coordinator).
+export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
+export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
+export const registerMarksCheck: typeof registerMarks = registerMarks;
+// @ts-expect-error J3PlatformMark size is a number.
+export const platformMarkStringSize: J3PlatformMarkProps = { platform: "telegram", size: "16px" };
+export const barcodeKind: J3BarcodeLabelKind = "mark";
+export const barcodeLanguage: J3BarcodeLanguage = "es";
+export const barcodeSymbology: J3BarcodeSymbology = "CODE128";
+export const barcodeProps: J3BarcodeLabelProps = { kind: "barcode", code: "NP00012345A", pattern: /^NP\d+[A-Z]?$/, name: "Taza", category: "陶瓷杯", language: "zh", dpi: 300, selectable: true };
+export type BarcodeErrorCode = J3BarcodeError["code"];
+export type BarcodeMethods = J3BarcodeLabelMethods;
+// @ts-expect-error J3BarcodeLabel supports CODE128 symbology only.
+export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
+// @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
+export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
+// C6 components: props checks (C5/C6 coordinator).
+export const diffKind: J3DiffLineKind = "change";
+export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
+export const diffViewProps: J3DiffViewProps = { lines: [diffLine], label: "Patch", language: "ts", split: true, selectable: "all" };
+// @ts-expect-error J3DiffLine kind values are a closed list.
+export const invalidDiffKind: J3DiffLine = { kind: "modified", text: "x" };
+export const terminalTone: J3TerminalTone = "strikethrough";
+export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
+export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
+// @ts-expect-error J3Terminal height is a number.
+export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
@@ -553,7 +960,7 @@ async function verifyRealBrowserMount(distDir) {
 }
 
 // Builds each component in the focus table alone from the installed tarball and checks its gzipped size against its budget.
-function verifyComponentBudgets(dir) {
+async function verifyComponentBudgets(dir, stylesGzip = null) {
   assert.deepEqual(Object.keys(COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
     "every component in the focus table needs a size budget, and only those");
   const exported = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.d.ts"), "utf8");
@@ -575,7 +982,7 @@ function verifyComponentBudgets(dir) {
   for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
     assert.match(exported, new RegExp(`\\b${name}\\b`), `${name} must be exported by @j3w1/ui`);
     writeFileSync(path.join(dir, `budget/${name}.js`), `export { ${name} } from "@j3w1/ui";\n`);
-    execPnpmSync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
+    await execPnpmAsync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
       cwd: dir,
       stdio: "inherit",
       env: { ...process.env, J3_BUDGET_COMPONENT: name },
@@ -584,33 +991,78 @@ function verifyComponentBudgets(dir) {
     const files = readdirSync(out).filter((file) => /\.m?js$/.test(file));
     assert.equal(files.length, 1, `${name} must build to one chunk, got ${files.join(", ")}`);
     const code = readFileSync(path.join(out, files[0]));
-    assert.doesNotMatch(code.toString("utf8"), /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
-    assert.doesNotMatch(code.toString("utf8"), /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    const codeText = code.toString("utf8");
+    assert.doesNotMatch(codeText, /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
+    assert.doesNotMatch(codeText, /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    if (name === "J3Icon" || name === "J3Cluster") {
+      assert.doesNotMatch(
+        codeText,
+        /M145 74C139 46|M59\.5 91a16\.5|M0 11L36 0L36 96/,
+        `${name} single-import bundle must not pull in shared brand artwork geometry (A40)`,
+      );
+    }
     sizes[name] = gzipSync(code, { level: 9 }).length;
-    assert.ok(sizes[name] <= budget, `${name} single-import size ${sizes[name]} B gzip exceeds its ${budget} B budget`);
+    assertComponentBudget(name, sizes[name], budget);
   }
   console.log(`Component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
+  if (typeof stylesGzip === "number" && Number.isFinite(stylesGzip)) {
+    console.log(formatSingleImportTotalReport(stylesGzip, sizes));
+  }
 }
 
 async function main(argv) {
-  const tarball = resolveTarball(argv);
-  verifyTarballContract(tarball);
+  const explicitRegistry = resolveRegistry(argv);
+  let localRegistry = null;
+  let version;
+  let registryUrl;
+  let stylesGzip = null;
+  if (explicitRegistry) {
+    const pkgJson = JSON.parse(readFileSync(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
+    version = resolveVersion(argv, pkgJson.version);
+    registryUrl = explicitRegistry;
+    console.log(`Installing @j3w1/ui@${version} from registry ${registryUrl}`);
+  } else {
+    const tarball = resolveTarball(argv);
+    const contract = verifyTarballContract(tarball);
+    stylesGzip = contract.stylesGzip;
+    version = contract.pkg.version;
+    localRegistry = await startLocalRegistry(tarball, contract.pkg);
+    registryUrl = localRegistry.url;
+    console.log(`Serving packed @j3w1/ui@${version} from local registry ${registryUrl}`);
+  }
 
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-clean-install-proof-"));
   try {
-    writeApp(tmpDir, tarball);
-    execPnpmSync(["install", "--ignore-workspace", "--no-lockfile"], {
+    writeApp(tmpDir, { version, registryUrl });
+    await execPnpmAsync(["install", "--ignore-workspace", "--no-lockfile"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
     const installedSkill = path.join(tmpDir, "node_modules/@j3w1/ui", skill);
     assert.deepEqual(readFileSync(installedSkill), readFileSync(path.join(repoRoot, skill)), skill);
     console.log(`Installed ${skill} matches the generated skill`);
-    execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
+    for (const notice of notices) {
+      const installedNotice = path.join(tmpDir, "node_modules/@j3w1/ui", notice);
+      assert.deepEqual(readFileSync(installedNotice), readFileSync(path.join(repoRoot, "packages/ui", notice)), notice);
+    }
+    console.log(`Installed notices (${notices.join(", ")}) match packages/ui/`);
+    const installedPkg = JSON.parse(readFileSync(path.join(tmpDir, "node_modules/@j3w1/ui/package.json"), "utf8"));
+    const cliVersion = execPnpmSync(["exec", "j3w1-ui", "--version"], { cwd: tmpDir, encoding: "utf8" }).trim();
+    assert.equal(cliVersion, `@j3w1/ui ${installedPkg.version}`, `installed j3w1-ui --version output: ${cliVersion}`);
+    writeFileSync(
+      path.join(tmpDir, "src/CliCleanCheck.vue"),
+      '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-text-default); transition: opacity var(--motion-fast); }</style>\n',
+    );
+    const cliCheckRaw = execPnpmSync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir, encoding: "utf8" });
+    const cliCheck = JSON.parse(cliCheckRaw);
+    assert.equal(cliCheck.ok, true, `installed j3w1-ui check failed on src/CliCleanCheck.vue: ${cliCheckRaw}`);
+    assert.equal(cliCheck.summary.files, 1, `installed j3w1-ui check must inspect 1 file: ${cliCheckRaw}`);
+    console.log(`Installed j3w1-ui bin verified (${cliVersion})`);
+    await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
-    execPnpmSync(["exec", "vite", "build"], {
+    await execPnpmAsync(["exec", "vite", "build"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
@@ -626,7 +1078,7 @@ async function main(argv) {
     assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
-    verifyComponentBudgets(tmpDir);
+    await verifyComponentBudgets(tmpDir, stylesGzip);
 
     execFileSync(process.execPath, ["src/verify-code-fallback.mjs"], {
       cwd: tmpDir,
@@ -634,8 +1086,15 @@ async function main(argv) {
     });
     console.log("Clean-install proof PASSED");
   } finally {
+    if (localRegistry) {
+      localRegistry.server.closeAllConnections?.();
+      await new Promise((resolve) => localRegistry.server.close(resolve));
+    }
     rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 
-await main(process.argv.slice(2));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  await main(process.argv.slice(2));
+}

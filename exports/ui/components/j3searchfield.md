@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3SearchField
 
-Theme 4.0.0 · Forms > Text entry
+Theme 5.0.0-alpha.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3searchfield/)
+
+Filter content as the query changes and keep a clear action nearby.
 
 ## Example
 
@@ -26,6 +28,26 @@ const results = computed(() => tokens.filter(token => token.includes(query.value
   </J3Field>
 </template>
 ```
+
+## Usage
+
+Enter submits the current query. Clearing returns focus to the input. Pass count only when the result set is known.
+
+### Do and don't
+
+- Do: Show the ✕ clear button only when text is present and wire Esc to clear.
+- Don't: Don’t use ellipsis placeholders or leave duplicate native browser clear buttons visible.
+
+### On phones
+
+Use the search key to submit or the adjacent clear control to reset.
+
+## States
+
+- Empty
+- With query
+- Loading
+- Disabled (38%)
 
 ## Keyboard
 
@@ -79,3 +101,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
+
+## Related
+
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)

@@ -65,6 +65,13 @@ ordered by topic.
 | D-058 | Theme 5.0 title line role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-059 | Theme 5.0 time underline role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-060 | Theme 5.0 header strip role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-062 | color.v5.on-hover and color.v5.on-press | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-064 | color.v5.print-surface | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A38) |
+| D-065 | color.v5.aliwangwang | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A38) |
+| D-066 | color.v5.diff-remove-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
+| D-067 | color.v5.diff-word-add | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
+| D-068 | color.v5.diff-word-remove | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
+| D-069 | color.v5.terminal-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A41) |
 
 ### Typography and density
 
@@ -1468,3 +1475,88 @@ renders as different glyph pixels. Keeping v1.38's own rem product removes the
 gap for every text component at once.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-062 color.v5.on-hover and color.v5.on-press
+
+**Decision.** `color.v5.on-hover` = ramp step wine-425 (`#4a1614`), the fill of
+a chosen, pressed or current item under the pointer; `color.v5.on-press` = ramp
+step wine-375 (`#3a1110`), the same item while pressed. Used by the J3Segmented
+thumb, J3ToggleButton when pressed, J3ButtonGroup, current pagination, chips
+and toolbar toggles. Source: `design/docs-site-v1.38.html:3680`
+(`--on-hover: var(--wine-425)`; `--on-down: var(--wine-375)`), `:3694` and
+`:3698` (the chosen item under the pointer and pressed), `:3695` and `:3699`
+(segmented thumb). Not `color.v5.divider-start` or `color.v5.diff-remove`:
+same hex, different meaning. Labels pass on both: `#f4eeee` 12.93:1 and
+14.44:1, `#ffa2a7` 7.75:1 and 8.66:1, `#e99499` 6.47:1 and 7.23:1. Census v9
+rows 95–96 (`VALUE-CENSUS-v9.md`, sha256
+`3b17a4dcac2e900f45cab9731c4d9e50e8b20f4ec5bab82bb3bd7178c3f5fe76`).
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-064 color.v5.print-surface
+
+**Decision.** `color.v5.print-surface` = `#ffffff`, the approved white surface
+of printed artefacts only: the `J3BarcodeLabel` canvas and the print label
+(barcode and carton). Never used for an interface surface. Numbering skips
+withdrawn D-063 (A28). Source: `design/build/v138/i6.css:36`
+(`.j3-barcode-label canvas`) and `design/build/v138/media.css:5`
+(`.j3-print-label[data-print-content=barcode]`). Census v12 row 98
+(`VALUE-CENSUS-v12.md`, sha256
+`74347beda991b4e0eeb73254f987bf6946c0b9cdb18552703927a57a43f58933`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A38).
+
+## D-065 color.v5.aliwangwang
+
+**Decision.** `color.v5.aliwangwang` = `#1675cb`, the AliWangwang brand-mark
+identity colour beside the existing platform tokens: used on the brand mark
+only, never on text or interface chrome (rule 225). Source:
+`design/build/v138/icons-i6.js:82`, `SPEC-5.0-final-v2.md:1083`. Census v12 row
+99 (`VALUE-CENSUS-v12.md`, sha256
+`74347beda991b4e0eeb73254f987bf6946c0b9cdb18552703927a57a43f58933`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A38).
+
+## D-066 color.v5.diff-remove-text
+
+**Decision.** `color.v5.diff-remove-text` = `#ff9d99`, the foreground text of a
+removed line in `J3DiffView` on `color.v5.diff-remove` (`#3a1110`); hue 2° (not
+orange, rule 225); contrast on `#3a1110` is `8.31:1` (passes). Source:
+`design/docs-site-v1.38.html:584` (`.j3-diff.remove`). Census v13 row 100
+(`VALUE-CENSUS-v13.md`, sha256
+`2813b8c083c58050d7e9d9845963ad9d74319c6e48943e99ae059338edab68ec`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A39).
+
+## D-067 color.v5.diff-word-add
+
+**Decision.** `color.v5.diff-word-add` = `#1f5a32`, the changed-word highlight
+fill inside an added line in `J3DiffView` behind `color.v5.heading` (`#f4eeee`,
+`7.13:1`, passes). Source: `design/docs-site-v1.38.html:2262`,
+`SPEC-5.0-final-v2.md:1118`. Census v13 row 101 (`VALUE-CENSUS-v13.md`, sha256
+`2813b8c083c58050d7e9d9845963ad9d74319c6e48943e99ae059338edab68ec`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A39).
+
+## D-068 color.v5.diff-word-remove
+
+**Decision.** `color.v5.diff-word-remove` = `#7a1f1c`, the changed-word
+highlight fill inside a removed line in `J3DiffView` behind `color.v5.heading`
+(`#f4eeee`, `8.97:1`, passes). Source: `design/docs-site-v1.38.html:2263`,
+`SPEC-5.0-final-v2.md:1118`. Census v13 row 102 (`VALUE-CENSUS-v13.md`, sha256
+`2813b8c083c58050d7e9d9845963ad9d74319c6e48943e99ae059338edab68ec`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A39).
+
+## D-069 color.v5.terminal-text
+
+**Decision.** `color.v5.terminal-text` = `#f6c1c3`, the plain output line text
+and root foreground of `J3Terminal` on `color.v5.canvas` (`#000000`, `13.34:1`,
+passes). The v1.38 root declaration `#f2d6d8` (`design/docs-site-v1.38.html:840`)
+reaches no visible pixel because every terminal glyph renders inside
+`.j3-terminal-line` (`:577`), so one role covers both root and line text.
+Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
+103 (`VALUE-CENSUS-v14.md`, sha256
+`e94a5c9d49a06e0a03600cd47868d0127480b12bbae4e8a63028b9588d2410ea`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A41).

@@ -12,6 +12,12 @@ const typed = ref("");
 const notes = ref("");
 const submitted = ref<string[]>([]);
 
+const drafts = ref([
+  { id: "trim-lazy", lazy: true, accept: true },
+  { id: "trim", lazy: false, accept: true },
+  { id: "declined", lazy: false, accept: false },
+].map(field => ({ ...field, value: "", updates: [] as string[] })));
+
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "text-fields";
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -55,4 +61,14 @@ createApp(() => h(J3Provider, null, () => [
   h("div", { id: "in-field", style: "width: 260px; padding: 8px" }, [
     h(J3Field, { label: "Release name" }, () => h(J3TextField, { class: "f-clearable", modelValue: "Lyon", clearable: true })),
   ]),
+  ...drafts.value.map(draft => h("div", { id: draft.id, style: "width: 260px" }, [
+    h(J3TextField, {
+      label: draft.id, clearable: true, modelValue: draft.value, modelModifiers: { trim: true, lazy: draft.lazy },
+      "onUpdate:modelValue": (value: string) => {
+        draft.updates.push(value);
+        if (draft.accept) draft.value = value;
+      },
+    }),
+    h("output", JSON.stringify(draft.updates)),
+  ])),
 ])).use(UI).mount(target);

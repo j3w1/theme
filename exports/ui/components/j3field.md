@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Field
 
-Theme 4.0.0 · Forms > Form structure
+Theme 5.0.0-alpha.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3field/)
+
+Attach a visible label and help text to a custom control.
 
 ## Example
 
@@ -24,6 +26,25 @@ const error = computed(() => (/^[a-z0-9-]+$/.test(slug.value) ? "" : "Use lowerc
   </J3Field>
 </template>
 ```
+
+## Usage
+
+Pass the scoped id and describedBy values to the input. An error replaces the hint.
+
+### Do and don't
+
+- Do: Keep help to one line and put specific fix instructions in error.
+- Don't: Don’t hide errors in tooltips or use generic “Invalid”.
+
+### On phones
+
+The label, help and error stay beside their control in reading order.
+
+## States
+
+- With help
+- Invalid
+- Disabled (38%)
 
 ## Keyboard
 
@@ -67,3 +88,8 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
+- J3Wizard

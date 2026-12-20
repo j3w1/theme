@@ -1,3 +1,4 @@
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { describe, expect, it, vi } from "vitest";
@@ -240,5 +241,13 @@ describe("J3Button row look (A18 B1)", () => {
     const html = await renderToString(createSSRApp({ render: () => h(J3Cluster, null, () => [h(J3Button, null, () => "One"), h(J3Button, null, () => "Two")]) }));
     expect(html).not.toContain("data-j3-in-row");
     expect(html.match(/<button /g)).toHaveLength(2);
+  });
+
+  it("pins J3Button's line-height to v1.38's 1.692308rem * 0.8125 (D-061)", () => {
+    const css = readUiStyles();
+    const start = css.indexOf("\n  .j3-button {");
+    expect(start).toBeGreaterThan(-1);
+    const block = css.slice(start, css.indexOf("}", start));
+    expect(block).toContain("line-height: 1.37500025rem;");
   });
 });

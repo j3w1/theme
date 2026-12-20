@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
@@ -8,7 +6,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { J3Popover, J3Provider } from "../src/index";
 import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
 
-const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const view = { x: 0, y: 0, width: 800, height: 600 };
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, width, bottom: top + height, right: left + width });
 
@@ -111,7 +108,24 @@ it("renders a J3Button trigger with the label, a chevron, aria-expanded and aria
   expect(button.attributes("aria-expanded")).toBe("false");
   expect(button.attributes("aria-controls")).toMatch(/.+/);
   expect(button.get("svg.j3-popover-chevron").attributes("aria-hidden")).toBe("true");
+  expect(button.find(".j3-badge").exists()).toBe(false);
   expect(panelOf()).toBeNull();
+});
+
+it("renders a J3Badge inside the default trigger when count is set, including 0, and formats numbers", () => {
+  const counted = mountPopover({ label: "Filters", count: 3 });
+  const badge = counted.get(".j3-popover-trigger > button.j3-button > .j3-badge");
+  expect(badge.text()).toBe("3");
+  expect(badge.attributes("data-j3-cmp")).toBe("J3Badge");
+
+  const zero = mountPopover({ label: "Filters", count: 0 });
+  expect(zero.get(".j3-popover-trigger .j3-badge").text()).toBe("0");
+
+  const grouped = mountPopover({ label: "Filters", count: 1200 });
+  expect(grouped.get(".j3-popover-trigger .j3-badge").text()).toBe("1,200");
+
+  const textCount = mountPopover({ label: "Filters", count: "99+" });
+  expect(textCount.get(".j3-popover-trigger .j3-badge").text()).toBe("99+");
 });
 
 it("opens a named group panel in the top layer, joined to the framed trigger, and focuses its first button", async () => {
@@ -454,7 +468,7 @@ it("renders on the server: a closed trigger with no panel, and an open one with 
 });
 
 it("draws the overlay look from v5 roles only", () => {
-  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   const start = css.indexOf(".j3-popover > .j3-popover-panel {");
   expect(start).toBeGreaterThan(-1);
   const block = css.slice(start, css.indexOf("}", start));

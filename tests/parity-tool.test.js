@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  checkOutput, compareValues, judge, loadComponent, parseArgs, profileName, profiles, readReference, Refusal,
-  REFERENCE_SHA256, summaryMarkdown, validateComponent,
-} from "../scripts/tooling/parity-lib.mjs";
+import { PNG } from "pngjs";
+import * as parityLib from "../scripts/tooling/parity-lib.mjs";
+const {
+  captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
+  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
+  wholePixelStep,
+} = parityLib;
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 const tool = path.join(repo, "scripts/tooling/parity.mjs");
@@ -231,4 +234,1362 @@ test("the summary's first line names the matrix run; system fonts are a value di
   assert.deepEqual(compareValues({ root: { "font-face": "system font (Arial)" } }, { root: { "font-face": "system font (Arial)" } }),
     [{ part: "root", property: "font-face", v138: "system font (Arial)", kit: "system font (Arial)" }]);
   assert.deepEqual(compareValues({ root: { "font-face": "Hack Nerd Font" } }, { root: { "font-face": "Hack Nerd Font" } }), []);
+});
+
+// Issue #214: additions to the parity tool. Each test below covers one addition and fails without it.
+const field = () => ({
+  id: "j3field", route: "/components/j3field/", v138: { hash: "j3field" },
+  kit: {
+    fixture: "/tests/browser/parity.ts", component: "J3Field", props: { id: "parity-field" },
+    copy: { label: { part: "label", text: true }, hint: { part: "message", text: true } },
+  },
+  parts: { root: ":scope", label: ":scope > .j3-field-head > label", message: ":scope > :last-child" },
+  states: {
+    help: { inventory: "With help", drive: "rest", v138: "#a", kit: "#parity-field" },
+    invalid: { inventory: "Invalid", drive: "rest", v138: "#b", kit: "#parity-field", props: { error: "Name is required" } },
+    disabled: { inventory: "Disabled (38%)", drive: "rest", v138: "#c", kit: "#parity-field", props: { disabled: true } },
+  },
+  allow: [],
+});
+const pin = (extra = {}) => ({ v138Size: "168x128", kitSize: "168x128", kitSha256: "e".repeat(64), ...extra });
+
+test("a state's own kit props merge over kit.props for that state only; copied values keep their names (#214)", () => {
+  const spec = field();
+  validateComponent(spec, "j3field");
+  const copied = { label: "Name", hint: "Shown on invoices" };
+  assert.deepEqual(kitProps(spec, spec.states.invalid, copied), { id: "parity-field", error: "Name is required", label: "Name", hint: "Shown on invoices" });
+  assert.deepEqual(kitProps(spec, spec.states.disabled, copied), { id: "parity-field", disabled: true, label: "Name", hint: "Shown on invoices" });
+  assert.deepEqual(kitProps(spec, spec.states.help, copied), { id: "parity-field", label: "Name", hint: "Shown on invoices" });
+  // A state prop overrides kit.props for that state.
+  assert.deepEqual(kitProps(spec, { props: { id: "other" } }), { id: "other" });
+  for (const props of [null, [], "error", 3, new Map(), new (class Props {})()]) {
+    const broken = field();
+    broken.states.invalid.props = props;
+    assert.throws(() => validateComponent(broken, "j3field"), /state invalid props must be a plain object/, String(props));
+  }
+  // A prop the description also copies from v1.38 is refused rather than silently overridden.
+  const clash = field();
+  clash.states.help.props = { hint: "set by hand" };
+  assert.throws(() => validateComponent(clash, "j3field"), /state help props hint are copied from v1.38 too/);
+});
+
+test("kit.width gives the kit holder the v1.38 container width measured in that capture, never the specimen's own (#214)", () => {
+  const widths = { container: 234, specimen: 227.328125 };
+  assert.equal(holderWidth(field(), widths), null);
+  const spec = field();
+  spec.kit.width = "container";
+  validateComponent(spec, "j3field");
+  assert.equal(holderWidth(spec, widths), widths.container);
+  // The specimen's own width would compare the kit's width with v1.38's own (#214 review a2.1).
+  for (const width of ["specimen", "auto", "fit-content", 234, null, true]) {
+    const refused = field();
+    refused.kit.width = width;
+    assert.throws(() => validateComponent(refused, "j3field"), /kit.width must be one of container$/, String(width));
+  }
+});
+
+test("a description may not name a part input, which holds the tool's input facts (#214 review a2.4)", () => {
+  const spec = field();
+  spec.parts.input = ":scope input";
+  assert.throws(() => validateComponent(spec, "j3field"), /part name input is reserved for the tool's input facts/);
+});
+
+test("a description sets only the component's declared props and an id hook, never another attribute (#214 reviews a2.6, a3.1, a4.1)", () => {
+  // Every key Vue would fall through to the root: style and class in any spelling, a binding prefix, data-* attributes,
+  // and DOM or Vue handlers, listed or not.
+  const refused = ["style", "Style", "class", "CLASS", "className", "^style", ".style", "^class", ".className", "data-density",
+    "data-j3-in-row", "onClick", "onUpdate:modelValue", "on-click", "onclick", "^onclick", "onpointerrawupdate", "oncopy",
+    "ontoggle", "ondrag", "innerHTML", "textContent", "online", "hidden", "title"];
+  for (const key of refused) {
+    const value = /style/i.test(key) ? "padding: 0 5px" : "x";
+    const inState = field();
+    inState.states.invalid.props = { error: "Name is required", [key]: value };
+    assert.throws(() => validateComponent(inState, "j3field"), /state invalid props .* are not J3Field props/, `state ${key}`);
+    const inKit = field();
+    inKit.kit.props = { id: "parity-field", [key]: value };
+    assert.throws(() => validateComponent(inKit, "j3field"), /kit.props .* are not J3Field props/, `kit ${key}`);
+    const copied = field();
+    copied.kit.copy[key] = { part: "root", attribute: "style" };
+    assert.throws(() => validateComponent(copied, "j3field"), /kit.copy .* are not J3Field props/, `copy ${key}`);
+  }
+  // A class hook is refused too: a description marks its kit with an id prop (#214 scope cut).
+  const hook = field();
+  hook.kit.props = { class: "parity-textfield" };
+  assert.throws(() => validateComponent(hook, "j3field"), /kit.props class are not J3Field props/);
+  for (const props of [null, [], "x"]) {
+    const broken = field();
+    broken.kit.props = props;
+    assert.throws(() => validateComponent(broken, "j3field"), /kit.props must be a plain object/, String(props));
+  }
+  // A component with no generated contract cannot be checked, so it is refused.
+  const unknown = field();
+  unknown.kit.component = "J3Nothing";
+  assert.throws(() => validateComponent(unknown, "j3field"), /kit.component J3Nothing has no contract in exports\/ui\/contracts/);
+  // Declared props, the id hook and the slot copy are the component's API.
+  const spec = field();
+  spec.kit.props = { id: "parity-field", label: "Name", count: 3 };
+  spec.kit.slot = "main";
+  spec.kit.copy.slot = { part: "message", text: true };
+  spec.states.invalid.props = { error: "Name is required", required: true, disabled: false };
+  validateComponent(spec, "j3field");
+});
+
+test("a description passes only plain data: a slot is text, and no value holds a function or a Vue internal (#214 review a5)", () => {
+  // A VNode-shaped object in the slot or a prop would mount a real <style> or <script> inside the kit.
+  const vnode = { __v_isVNode: true, type: "style", children: ".j3-kbd{padding:0 5px!important}", props: null };
+  for (const slot of [vnode, ["Ctrl", vnode], 3, null]) {
+    const spec = field();
+    spec.kit.slot = slot;
+    assert.throws(() => validateComponent(spec, "j3field"), /kit.slot must be a string/, JSON.stringify(slot));
+  }
+  const places = [
+    [spec => { spec.kit.props.label = vnode; }, /kit.props.label.__v_isVNode is not plain data/],
+    [spec => { spec.kit.props.label = { nested: [{ __v_skip: true }] }; }, /kit.props.label.nested\[0\].__v_skip is not plain data/],
+    [spec => { spec.states.invalid.props.error = () => "x"; }, /state invalid props.error is not plain data/],
+    [spec => { spec.kit.props.label = new Date(0); }, /kit.props.label is not plain data/],
+    [spec => { spec.kit.copy.label.extra = vnode; }, /kit.copy.label.extra.__v_isVNode is not plain data/],
+  ];
+  for (const [change, refusal] of places) {
+    const spec = field();
+    change(spec);
+    assert.throws(() => validateComponent(spec, "j3field"), refusal, String(refusal));
+  }
+  // A component's own fixture may take inputs of its own, named in its source as parityInputs (parity-text.ts takes
+  // v138Class); the same data rule holds for them, and any other key is still refused.
+  assert.deepEqual(fixtureInputs("/tests/browser/parity-text.ts"), ["v138Class"]);
+  assert.deepEqual(fixtureInputs("/tests/browser/parity.ts"), []);
+  assert.throws(() => fixtureInputs("/tests/browser/parity-none.ts"), /The kit fixture \/tests\/browser\/parity-none.ts is not a readable file/);
+  const own = field();
+  own.kit.fixture = "/tests/browser/parity-text.ts";
+  own.kit.copy.v138Class = { part: "root", attribute: "class" };
+  validateComponent(own, "j3field");
+  const leaked = field();
+  leaked.kit.fixture = "/tests/browser/parity-text.ts";
+  leaked.kit.props = { id: "parity-field", style: "padding: 0 5px" };
+  assert.throws(() => validateComponent(leaked, "j3field"), /kit.props style are not J3Field props/);
+  const vnodeInput = field();
+  vnodeInput.kit.fixture = "/tests/browser/parity-text.ts";
+  vnodeInput.kit.props = { id: "parity-field", v138Class: vnode };
+  assert.throws(() => validateComponent(vnodeInput, "j3field"), /kit.props.v138Class.__v_isVNode is not plain data/);
+});
+
+test("the contract is the named component's own, read whole; a copy names a declared prop or the slot (#214 review a5)", () => {
+  const upper = field();
+  upper.kit.component = "J3FIELD";
+  assert.throws(() => validateComponent(upper, "j3field"), /no contract in exports\/ui\/contracts \(none named J3FIELD\)/);
+  const id = field();
+  id.kit.copy.id = { part: "root", attribute: "id" };
+  assert.throws(() => validateComponent(id, "j3field"), /kit.copy id are not J3Field props/);
+  for (const copy of [null, [], "x"]) {
+    const broken = field();
+    broken.kit.copy = copy;
+    assert.throws(() => validateComponent(broken, "j3field"), /kit.copy must be a plain object/, String(copy));
+  }
+});
+
+test("a fixture declares its inputs as one real export of plain names, and they never travel with the props (#214 review a6)", t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "parity-fixtures-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const fixture = (name, source) => { writeFileSync(path.join(root, name), source); return `/${name}`; };
+  // Only a real top-level export counts: a comment or a string that looks like one does not.
+  assert.deepEqual(fixtureInputs(fixture("comment.ts", '// export const parityInputs = ["cell"];\n/* export const parityInputs = ["cell"]; */\nconst a: string = "export const parityInputs = [\'cell\']";\nexport {};\n'), root), []);
+  assert.deepEqual(fixtureInputs(fixture("real.ts", 'const cell: number = 1;\nexport const parityInputs = ["cell", "caseCell"];\n'), root), ["cell", "caseCell"]);
+  // Binding names Vue or the DOM give meaning to are refused, as are prefixed or odd names.
+  for (const name of ["style", "class", "className", "onClick", "onpointerrawupdate", "key", "ref", "id", "slot", "innerHTML", "textContent", "^style", ".style", "data-x", "Cell"]) {
+    assert.throws(() => fixtureInputs(fixture("bad.ts", `export const parityInputs = [${JSON.stringify(name)}];\n`), root), /reserved or not plain names/, name);
+  }
+  // The declaration is one const array of string literals.
+  for (const source of ['export let parityInputs = ["cell"];', 'const names = ["cell"];\nexport const parityInputs = names;', 'export const parityInputs = [`cell`];',
+    'export const parityInputs = ["cell", ...["first"]];']) {
+    assert.throws(() => fixtureInputs(fixture("shape.ts", `${source}\n`), root), /const array of string literals/, source);
+  }
+  assert.throws(() => fixtureInputs(fixture("specifier.ts", 'const parityInputs = ["style"];\nexport { parityInputs };\n'), root), /must declare parityInputs as export const/);
+  assert.throws(() => fixtureInputs(fixture("broken.ts", "export const = ;\n"), root), /does not parse/);
+  assert.throws(() => fixtureInputs("/", root), /is not a readable file/);
+  // The tool hands inputs to the fixture apart from the props.
+  assert.deepEqual(splitInputs({ id: "k", label: "Name", cell: { x: 1 } }, ["cell"]), { props: { id: "k", label: "Name" }, inputs: { cell: { x: 1 } } });
+});
+
+test("plain data has no cycle, accessor or exotic array, and a malformed copy or contract is refused, not a crash (#214 review a6)", t => {
+  const cyclic = { a: 1 };
+  cyclic.self = cyclic;
+  assert.equal(notData({ label: cyclic }, "kit.props"), "kit.props.label.self is cyclic");
+  const shared = { x: 1 };
+  assert.equal(notData({ a: shared, b: shared }, "kit.props"), null);
+  assert.equal(notData(Object.defineProperty({}, "label", { get: () => "x", enumerable: true }), "kit.props"), "kit.props.label is an accessor, not plain data");
+  class List extends Array {}
+  assert.equal(notData({ items: List.from(["a"]) }, "kit.props"), "kit.props.items is not plain data");
+  assert.equal(notData({ items: Object.assign(["a"], { style: "x" }) }, "kit.props"), "kit.props.items[style] is not plain data");
+  assert.equal(notData({ [Symbol("x")]: 1 }, "kit.props"), "kit.props.Symbol(x) is not plain data");
+  const spec = field();
+  spec.kit.props = { id: "parity-field", label: cyclic };
+  assert.throws(() => validateComponent(spec, "j3field"), /kit.props.label.self is cyclic/);
+  const nullCopy = field();
+  nullCopy.kit.copy.label = null;
+  assert.throws(() => validateComponent(nullCopy, "j3field"), /kit.copy.label must be a plain object naming a part/);
+  // A contract that does not parse is a refusal that names the regeneration.
+  const root = mkdtempSync(path.join(os.tmpdir(), "parity-contracts-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "exports/ui/contracts"), { recursive: true });
+  writeFileSync(path.join(root, "exports/ui/contracts/j3field.json"), "{ not json");
+  assert.throws(() => declaredProps("J3Field", root), error => error instanceof Refusal && /does not parse .*run pnpm run generate/.test(error.message));
+});
+
+test("pixel pins are strict: no null or empty pixels, no scope that contradicts a pin, kitSha256 in every pin (#214, #193 a4)", async () => {
+  const thumbnail = await loadComponent("j3thumbnail");
+  const refused = (allow, message) => {
+    const spec = { ...structuredClone(thumbnail), allow };
+    assert.throws(() => validateComponent(spec, "j3thumbnail"), message, JSON.stringify(allow));
+  };
+  const accepted = allow => validateComponent({ ...structuredClone(thumbnail), allow }, "j3thumbnail");
+  const value = { ruling: "x", part: "root", property: "width", v138: 160, kit: 72 };
+  for (const pixels of [null, undefined, [], [pin()], "w1440-dpr1-s1", 1]) {
+    refused([{ ...value, pixels }], /mixes pixels with a value/);
+    refused([{ ruling: "x", state: "rest", pixels }], /pixels must map each profile name/);
+  }
+  refused([{ ruling: "x", state: "rest", pixels: new Map([["w1440-dpr1-s1", pin()]]) }], /pixels must map each profile name/);
+  // A scope its own pins contradict.
+  refused([{ ruling: "x", touch: true, pixels: { "w1440-dpr1-s1": pin() } }], /pixels w1440-dpr1-s1 contradicts its touch true/);
+  refused([{ ruling: "x", touch: false, pixels: { "w412-touch-dpr1-s1": pin() } }], /contradicts its touch false/);
+  refused([{ ruling: "x", width: 1280, pixels: { "w1440-dpr1-s1": pin() } }], /contradicts its width 1280/);
+  refused([{ ruling: "x", width: "1440", pixels: { "w1440-dpr1-s1": pin() } }], /contradicts its width 1440/);
+  refused([{ ruling: "x", dpr: 2, pixels: { "w1440-dpr1-s1": pin(), "w1440-dpr2-s1": pin() } }], /pixels w1440-dpr1-s1 contradicts its dpr 2/);
+  refused([{ ruling: "x", scale: 2, pixels: { "w1440-dpr1-s1": pin() } }], /contradicts its scale 2/);
+  accepted([{ ruling: "x", state: "hover", touch: false, width: 1440, dpr: 1, scale: 1, pixels: { "w1440-dpr1-s1": pin() } }]);
+  // The changed count alone no longer pins a crop; it stays as an extra pin beside the SHA-256.
+  refused([{ ruling: "x", state: "rest", pixels: { "w1440-dpr1-s1": { v138Size: "168x128", kitSize: "80x62", changed: 3 } } }], /needs kitSha256/);
+  accepted([{ ruling: "x", state: "rest", pixels: { "w1440-dpr1-s1": pin({ changed: 3 }) } }]);
+  // judge no longer throws on a null pixels key that reached it without validation: the entry is stale (#193 a4.1).
+  assert.deepEqual(judge([capture("rest", [])], [{ ruling: "x", state: "rest", pixels: null }], ["rest"]).problems,
+    ['Stale allow-list entry: "x" matched no difference']);
+});
+
+test("the kit holder reads reduced motion with near-zero transitions, and a state may drive a listed part (#214, C2-04)", () => {
+  assert.match(KIT_MOTION_CSS, /^@media \(prefers-reduced-motion: reduce\) \{/);
+  assert.match(KIT_MOTION_CSS, /#parity \*, #parity \*::before, #parity \*::after \{/);
+  const duration = /transition-duration: ([\d.]+)(ms|s) !important/.exec(KIT_MOTION_CSS);
+  assert.ok(duration, KIT_MOTION_CSS);
+  const ms = Number(duration[1]) * (duration[2] === "s" ? 1000 : 1);
+  assert.ok(ms > 0 && ms <= 0.01, `transition-duration ${ms} ms is not near zero`);
+  assert.match(KIT_MOTION_CSS, /transition-delay: 0s !important/);
+  // A drive target names a listed part, for both sides or per side; without one the root is driven.
+  const spec = field();
+  assert.equal(targetOf(spec.states.help, "kit"), "root");
+  spec.states.help.drive = "hover";
+  spec.states.help.target = "label";
+  validateComponent(spec, "j3field");
+  assert.deepEqual(["v138", "kit"].map(side => targetOf(spec.states.help, side)), ["label", "label"]);
+  spec.states.help.target = { kit: "message" };
+  validateComponent(spec, "j3field");
+  assert.deepEqual(["v138", "kit"].map(side => targetOf(spec.states.help, side)), ["root", "message"]);
+  for (const target of ["handle", { kit: "handle" }, { both: "label" }, {}, [], null, 1]) {
+    const broken = field();
+    broken.states.help.target = target;
+    assert.throws(() => validateComponent(broken, "j3field"), /state help target must name a listed part/, JSON.stringify(target));
+  }
+});
+
+test("whole-pixel placement moves a point to a whole device pixel by a step layout holds exactly (#214)", () => {
+  assert.deepEqual(DPRS.map(wholePixelStep), [1, 4, 2, 0.5]);
+  // J3Thumbnail at text scale 2, DPR 1: the specimen sat at y 405.28.
+  assert.deepEqual(wholePixelShift({ x: 640, y: 405.28125 }, 1), { dx: 0, dy: -0.28125, step: 1 });
+  for (const dpr of DPRS) {
+    for (const point of [{ x: 0, y: 0 }, { x: 12.5, y: 405.28125 }, { x: 701.796875, y: 333.015625 }, { x: 99.984375, y: 1.5 }]) {
+      const { dx, dy, step } = wholePixelShift(point, dpr);
+      for (const [from, by] of [[point.x, dx], [point.y, dy]]) {
+        assert.ok(Math.abs(by) <= step / 2, `${by} at DPR ${dpr}`);
+        assert.ok(Number.isInteger((from + by) * dpr), `${from} + ${by} at DPR ${dpr}`);
+        assert.ok(Number.isInteger(by * 64), `${by} is not in 1/64 px layout units`);
+      }
+    }
+  }
+});
+
+test("--scale also takes A16's 1.15 and 1.3, which add to the Job C matrix and may be pinned (#214)", async () => {
+  const base = ["--v138", "a", "--out", "o", "--component", "j3thumbnail"];
+  assert.deepEqual(parseArgs([...base, "--scale", "0.8,1,1.15,1.3,2"]).scales, [0.8, 1, 1.15, 1.3, 2]);
+  assert.throws(() => parseArgs([...base, "--scale", "1.2"]), /--scale 1.2 is not one of 0.8, 1, 1.15, 1.3, 2/);
+  const full = parseArgs([...base, "--widths", "1440,1280,1024,412,1600", "--dpr", "1,1.25,1.5,2", "--scale", "0.8,1,1.15,1.3,2", "--touch"]);
+  assert.match(matrixName(full, ["rest"]), /full Job C matrix/);
+  assert.match(matrixName({ ...full, scales: [1.15, 1.3] }, ["rest"]), /narrow run/);
+  assert.deepEqual(profiles({ widths: [1440], dprs: [1], scales: [1.15, 1.3], touch: false }).map(profileName), ["w1440-dpr1-s1.15", "w1440-dpr1-s1.3"]);
+  const thumbnail = await loadComponent("j3thumbnail");
+  validateComponent({ ...structuredClone(thumbnail), allow: [{ ruling: "x", scale: 1.15, pixels: { "w412-touch-dpr1.5-s1.15": pin() } }] }, "j3thumbnail");
+});
+
+test("every capture records B6's facts, and a pixel pin may pin the largest channel delta exactly (#214)", async () => {
+  const rect = (x, y) => ({ x, y, width: 160, height: 120 });
+  assert.deepEqual(captureFacts([], { root: rect(10, 20) }, { root: rect(10, 20) }, { changed: 0, maxChannelDelta: 0 }),
+    { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 });
+  assert.deepEqual(captureFacts([width(160, 72)], { root: rect(10, 20), image: rect(11, 21) }, { root: rect(10, 20.5) }, { changed: 9, maxChannelDelta: 3 }),
+    { valuesEqual: false, rectsEqual: false, rectDifferences: ["root", "image"], maxChannelDelta: 3 });
+  const noise = sha => ({ ...shot("rest", 148, { sha, v138Size: "168x128", kitSize: "168x128", scale: 2 }) });
+  const at = (delta, facts = { valuesEqual: true, rectsEqual: true }) => {
+    const c = noise("f".repeat(64));
+    c.pixels.maxChannelDelta = delta;
+    c.facts = { ...facts, rectDifferences: [], maxChannelDelta: delta };
+    return c;
+  };
+  const allow = [{ ruling: "B6", state: "rest", pixels: { "w1440-dpr1-s2": pin({ kitSha256: "f".repeat(64), maxChannelDelta: 3 }) } }];
+  validateComponent({ ...structuredClone(await loadComponent("j3thumbnail")), allow }, "j3thumbnail");
+  assert.equal(judge([at(3)], allow, ["rest"]).pass, true);
+  const louder = at(4);
+  assert.equal(judge([louder], allow, ["rest"]).pass, false);
+  assert.equal(louder.unexpected[0].maxChannelDelta, 4);
+  // B6 is noise only where the tool found equal values and rects (#214 review a2.2): the same pixels with any value or
+  // rect difference, or with no facts recorded, fail.
+  assert.equal(judge([at(3, { valuesEqual: true, rectsEqual: false })], allow, ["rest"]).pass, false);
+  assert.equal(judge([at(3, { valuesEqual: false, rectsEqual: true })], allow, ["rest"]).pass, false);
+  const unrecorded = at(3);
+  delete unrecorded.facts;
+  assert.equal(judge([unrecorded], allow, ["rest"]).pass, false);
+  // The Analyst's B6 pin names v1.38's crop too: v138Sha256 pins it exactly.
+  const both = [{ ruling: "B6", state: "rest", pixels: { "w1440-dpr1-s2": pin({ v138Sha256: "a".repeat(64), kitSha256: "f".repeat(64), changed: 148, maxChannelDelta: 3 }) } }];
+  validateComponent({ ...structuredClone(await loadComponent("j3thumbnail")), allow: both }, "j3thumbnail");
+  const stable = at(3);
+  stable.pixels.v138Sha256 = "a".repeat(64);
+  assert.equal(judge([stable], both, ["rest"]).pass, true);
+  const moved = at(3);
+  moved.pixels.v138Sha256 = "b".repeat(64);
+  assert.equal(judge([moved], both, ["rest"]).pass, false);
+  // The difference and the summary name both crops' hashes, which a full B6 pin needs (#214 review a3 A2, a4 A2).
+  assert.equal(moved.unexpected[0].v138Sha256, "b".repeat(64));
+  assert.equal(moved.unexpected[0].kitSha256, "f".repeat(64));
+  const printed = summaryMarkdown({ component: { kit: { component: "J3Thumbnail" }, route: "/components/j3thumbnail/", v138: { hash: "j3thumbnail" } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3thumbnail"]), states: ["rest"], captures: [moved],
+    verdict: { pass: false, problems: [] } });
+  assert.match(printed, new RegExp(`v1\\.38 sha256 ${"b".repeat(64)}, kit sha256 ${"f".repeat(64)}`));
+  for (const v138Sha256 of ["abc", "A".repeat(64)]) {
+    const spec = { ...structuredClone(await loadComponent("j3thumbnail")), allow: [{ ruling: "B6", pixels: { "w1440-dpr1-s2": pin({ v138Sha256 }) } }] };
+    assert.throws(() => validateComponent(spec, "j3thumbnail"), /v138Sha256 must be 64 hex digits/, v138Sha256);
+  }
+  assert.match(summaryMarkdown({ component: { kit: { component: "J3Thumbnail" }, route: "/r/", v138: { hash: "h" }, states: {} },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3thumbnail"]), states: ["rest"], captures: [louder],
+    verdict: { pass: false, problems: [] } }), /max channel delta 4\)/);
+  for (const maxChannelDelta of [0, 256, 1.5, "3"]) {
+    const spec = { ...structuredClone(await loadComponent("j3thumbnail")), allow: [{ ruling: "B6", pixels: { "w1440-dpr1-s2": pin({ maxChannelDelta }) } }] };
+    assert.throws(() => validateComponent(spec, "j3thumbnail"), /maxChannelDelta must be a whole number from 1 to 255/, String(maxChannelDelta));
+  }
+});
+
+// Issue #267: mount-boundary prop guard (R1), iterative depth bound (R2), four advisories, A32.4 overflow, A48 raster-only.
+test("deep acyclic data is refused with a depth diagnostic instead of overflowing the stack, and array keys above 2^32-2 are refused (#267 R2, A2)", () => {
+  assert.equal(typeof parityLib.MAX_DATA_DEPTH, "number");
+  let deep = { leaf: "ok" };
+  for (let i = 0; i < 10_000; i++) deep = { next: deep };
+  const found = notData(deep, "kit.props.label");
+  assert.match(String(found), /kit\.props\.label.*maximum data depth/);
+  const spec = field();
+  spec.kit.props = { id: "parity-field", label: deep };
+  assert.throws(() => validateComponent(spec, "j3field"), error => error instanceof Refusal && /maximum data depth/.test(error.message));
+  // Valid array indices pass; 2^32 - 1 (4294967295) is outside JS array-index range and is refused.
+  assert.equal(notData({ items: ["a", "b"] }, "kit.props"), null);
+  for (const badIndex of ["4294967295", "4294967296"]) {
+    const arr = ["a"];
+    arr[badIndex] = "extra";
+    assert.equal(notData({ items: arr }, "kit.props"), `kit.props.items[${badIndex}] is not plain data`);
+  }
+});
+
+test("reserved input names are compared case-insensitively and unsupported named parityInputs exports are refused (#267 A1)", t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "parity-a1-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const fixture = (name, source) => { writeFileSync(path.join(root, name), source); return `/${name}`; };
+  for (const mixed of ["sTyle", "cLass", "classNAME", "innerHtml", "outerHTML", "innerTEXT", "textcontent", "kEy", "rEf", "iD", "sLot", "iS"]) {
+    assert.throws(() => fixtureInputs(fixture("mixed.ts", `export const parityInputs = [${JSON.stringify(mixed)}];\n`), root),
+      /reserved or not plain names/, mixed);
+  }
+  for (const unsupported of [
+    'export function parityInputs() { return ["x"]; }\n',
+    'export class parityInputs {}\n',
+    'export const { parityInputs } = { parityInputs: ["x"] };\n',
+    'export const [parityInputs] = [["x"]];\n',
+    'export * as parityInputs from "./other";\n',
+    'export enum parityInputs { A = "a" }\n',
+    'export namespace parityInputs { export const x = 1; }\n',
+  ]) {
+    assert.throws(() => fixtureInputs(fixture("unsupported.ts", unsupported), root),
+      /must declare parityInputs as export const/, unsupported);
+  }
+});
+
+test("prop/input collision, J3Text input read and CLI-to-fixture split routing are covered (#267 A3)", async t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "parity-a3-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const badFixture = path.join(repo, "packages/ui/tests/browser", `__scratch-collision-${process.pid}.ts`);
+  t.after(() => rmSync(badFixture, { force: true }));
+  writeFileSync(badFixture, 'export const parityInputs = ["label"];\n');
+  const spec = field();
+  spec.kit.fixture = `/tests/browser/${path.basename(badFixture)}`;
+  assert.throws(() => validateComponent(spec, "j3field"), /parityInputs label are also J3Field props/);
+  // J3Text adapter reads input.inputs.v138Class rather than input.props.
+  const textFixture = readFileSync(path.join(repo, "packages/ui/tests/browser/parity-text.ts"), "utf8");
+  assert.match(textFixture, /\binput\.inputs\b/);
+  assert.doesNotMatch(textFixture, /\binput\.props\.v138Class\b/);
+  // Real CLI handoff: call mountFixtureInPage from parity.mjs directly and assert the exact outbound payload.
+  const { mountFixtureInPage } = await import(new URL("../scripts/tooling/parity.mjs", import.meta.url));
+  const j3text = await loadComponent("j3text");
+  const declared = parityLib.declaredProps("J3Text");
+  let handed = null;
+  const fakePage = {
+    async evaluate(_fn, arg) {
+      handed = arg;
+    },
+  };
+  await mountFixtureInPage(fakePage, {
+    component: j3text,
+    state: j3text.states[Object.keys(j3text.states)[0]],
+    copy: { slot: "Copied text", v138Class: "j3-text bright" },
+    at: { x: 10, y: 20 },
+    scroller: null,
+    width: null,
+    declared,
+  });
+  assert.deepEqual(handed, {
+    fixture: "/tests/browser/parity-text.ts",
+    input: {
+      component: "J3Text",
+      props: { id: j3text.kit.props.id },
+      inputs: { v138Class: "j3-text bright" },
+      slot: "Copied text",
+      at: { x: 10, y: 20 },
+      scroller: null,
+      width: null,
+    },
+    declaredProps: [...declared],
+  });
+  // A PARITY_REFUSAL error raised during page.evaluate is mapped to Refusal (exit 2) via side-channel or marker fallback independently.
+  for (const [label, thrownMessage, sideChannel] of [
+    ["side-channel", "fixture mount failed", "mount props style are not J3Text props"],
+    ["marker-only", "PARITY_REFUSAL: mount props style are not J3Text props", null],
+  ]) {
+    const refusingPage = {
+      async evaluate(_fn, arg) {
+        if (arg !== undefined) throw new Error(thrownMessage);
+        return sideChannel;
+      },
+    };
+    await assert.rejects(
+      () => mountFixtureInPage(refusingPage, {
+        component: j3text,
+        state: j3text.states[Object.keys(j3text.states)[0]],
+        copy: { slot: "Copied text", v138Class: "j3-text bright" },
+        at: { x: 10, y: 20 },
+        scroller: null,
+        width: null,
+        declared,
+      }),
+      error => error instanceof Refusal && /Parity mount refused for J3Text: mount props style/.test(error.message),
+      label,
+    );
+  }
+});
+
+test("mount-boundary guard refuses undeclared keys, freezes a single-read clone, and all committed parity descriptions validate (#267 R1)", async () => {
+  const guardPath = path.join(repo, "packages/ui/tests/browser/parity-guard.ts");
+  assert.equal(existsSync(guardPath), true, "parity-guard.ts must exist");
+  const { validateMountProps, cloneValidatedMountProps } = await import(new URL("../packages/ui/tests/browser/parity-guard.ts", import.meta.url));
+  const declared = new Set(["label", "error", "disabled", "meta"]);
+  assert.equal(validateMountProps("J3Field", { id: "parity-field", label: "Name" }, declared), null);
+  assert.match(String(validateMountProps("J3Field", { id: "parity-field", style: "padding: 0 5px" }, declared)), /style.*not J3Field props/);
+  assert.match(String(validateMountProps("J3Field", { id: "parity-field", class: "hack" }, declared)), /class.*not J3Field props/);
+  assert.match(String(validateMountProps("J3Field", { id: "parity-field", label: { __v_isVNode: true } }, declared)), /__v_isVNode is not plain data/);
+  // Depth limit matches notData exactly (props container is depth 0, prop values start at depth 1).
+  let depth31 = { leaf: "ok" };
+  for (let i = 1; i < 31; i++) depth31 = { next: depth31 };
+  const depth32 = { next: depth31 };
+  assert.equal(notData({ label: depth31 }, "kit.props"), null);
+  assert.equal(validateMountProps("J3Field", { label: depth31 }, declared), null);
+  assert.match(String(notData({ label: depth32 }, "kit.props")), /maximum data depth \(32\)/);
+  assert.match(String(validateMountProps("J3Field", { label: depth32 }, declared)), /maximum data depth \(32\)/);
+  // Single-read frozen snapshot: mutating the original object or invoking a stateful props getter cannot bypass mount.
+  let reads = 0;
+  const statefulInput = {};
+  Object.defineProperty(statefulInput, "props", {
+    get() { return ++reads === 1 ? { id: "parity-field", label: "Safe", meta: { tag: "a" } } : { id: "parity-field", style: "padding: 0 5px" }; },
+  });
+  const snap = cloneValidatedMountProps("J3Field", statefulInput.props, declared);
+  assert.equal(reads, 1);
+  assert.equal(snap.ok, true);
+  assert.equal(Object.isFrozen(snap.props), true);
+  assert.equal(Object.isFrozen(snap.props.meta), true);
+  assert.deepEqual(snap.props, { id: "parity-field", label: "Safe", meta: { tag: "a" } });
+  // Shared and self-mounting fixtures read input.props only once and pass checked snapshots from assertParityProps to h().
+  for (const fixtureFile of [
+    "packages/ui/tests/browser/parity.ts",
+    "packages/ui/tests/browser/parity-progress.ts",
+    "packages/ui/tests/browser/parity-button.ts",
+    "packages/ui/tests/browser/parity-labels.ts",
+  ]) {
+    const src = readFileSync(path.join(repo, fixtureFile), "utf8");
+    const propReads = src.match(/\binput\.props\b/g) ?? [];
+    assert.equal(propReads.length, 1, `${fixtureFile} must read input.props once, found ${propReads.length}`);
+    assert.match(src, /const\s+(?:props|baseProps)\s*=\s*assertParityProps\(/, `${fixtureFile} must capture assertParityProps return`);
+  }
+  const buttonSrc = readFileSync(path.join(repo, "packages/ui/tests/browser/parity-button.ts"), "utf8");
+  assert.match(buttonSrc, /assertParityProps\(componentName,\s*\{\s*\.\.\.baseProps,\s*\.\.\.props,\s*id:/);
+  assert.match(buttonSrc, /setAttribute\("aria-label",\s*"Refreshing"\)/);
+  assert.match(buttonSrc, /setAttribute\("aria-label",\s*"Refresh"\)/);
+  const labelsSrc = readFileSync(path.join(repo, "packages/ui/tests/browser/parity-labels.ts"), "utf8");
+  assert.match(labelsSrc, /h\(comp,\s*assertParityProps\(componentName,\s*\{\s*\.\.\.baseProps,\s*\.\.\.specimenProps\s*\}\)/);
+  // captureV138 checks reference requests before classifying A32.4 overflow so HTTP failures are never swallowed.
+  const cliSrc = readFileSync(tool, "utf8");
+  const reqBeforeCrop = cliSrc.indexOf('requestsClean("v1.38");\n    const png = await shot(page, crop(result.rect, result.viewport, "v138"));');
+  assert.ok(reqBeforeCrop >= 0, "captureV138 must check requestsClean before crop(..., 'v138')");
+  const parityDir = path.join(repo, "packages/ui/tests/parity");
+  const files = readdirSync(parityDir).filter(f => f.endsWith(".mjs")).sort();
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const id = file.replace(/\.mjs$/, "");
+    const loaded = await loadComponent(id);
+    assert.equal(loaded.id, id);
+  }
+});
+
+test("A32.4: crops exceeding the viewport are reported as not comparable, never pass, and cannot be pinned (#267 c5)", () => {
+  assert.equal(typeof parityLib.cropBox, "function");
+  const overflow = parityLib.cropBox({ x: 10, y: 10, width: 400, height: 920 }, { width: 412, height: 900 });
+  assert.equal(overflow.overflow, true);
+  assert.equal(overflow.reason, "not comparable (crop exceeds viewport)");
+  const fits = parityLib.cropBox({ x: 10, y: 10, width: 100, height: 50 }, { width: 412, height: 900 });
+  assert.deepEqual(fits.clip, { x: 6, y: 6, width: 108, height: 58 });
+  const offscreen = parityLib.cropBox({ x: -10, y: 10, width: 100, height: 50 }, { width: 412, height: 900 });
+  assert.equal(offscreen.overflow, undefined);
+  assert.equal(offscreen.outOfBounds, true);
+
+  const nc = {
+    state: "rest",
+    profile: profile({ width: 412, dpr: 1, scale: 2 }),
+    differences: [],
+    pixels: { changed: 0 },
+    notComparable: { reason: "not comparable (crop exceeds viewport)", side: "v138", clip: { x: 0, y: 0, width: 412, height: 960 }, viewport: { width: 412, height: 900 } },
+  };
+  const ok = capture("rest", []);
+  const mixed = judge([ok, nc], [], ["rest"]);
+  assert.equal(mixed.pass, true);
+  assert.equal(nc.pass, false);
+  assert.equal(nc.status, "not comparable (crop exceeds viewport)");
+  // All captures not comparable cannot pass.
+  const onlyNc = judge([{ ...nc }], [], ["rest"]);
+  assert.equal(onlyNc.pass, false);
+  assert.match(onlyNc.problems.join("\n"), /Zero comparable/);
+  // Attempting to pin a not-comparable capture fails.
+  const pinnedNc = judge([{ ...nc }], [{ ruling: "bad pin", state: "rest", pixels: { "w412-dpr1-s2": pin() } }], ["rest"]);
+  assert.equal(pinnedNc.pass, false);
+  assert.match(pinnedNc.problems.join("\n"), /Cannot pin a not-comparable capture/);
+  const md = summaryMarkdown({
+    component: { kit: { component: "J3Prose" }, route: "/components/j3prose/", v138: { hash: "j3prose" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3prose"]),
+    states: ["rest"],
+    captures: [ok, nc],
+    verdict: mixed,
+  });
+  assert.match(md, /1 of 2 captures pass, 1 not comparable \(crop exceeds viewport\)/);
+  assert.match(md, /\| not comparable \(crop exceeds viewport\) \|/);
+  assert.match(md, /## Not comparable \(crop exceeds viewport\)/);
+});
+
+test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality, 1%/2000 caps, report and same-Chromium delta (#267)", () => {
+  const mk = ({ dpr = 1.5, changed = 40, v138Size = "200x100", kitSize = "200x100", maxChannelDelta = 255, valuesEqual = true, rectsEqual = true, differences = [], state = "rest", width: w = 1440 } = {}) => ({
+    state,
+    profile: profile({ width: w, dpr }),
+    differences,
+    pixels: { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual, rectsEqual, rectDifferences: rectsEqual ? [] : ["root"], maxChannelDelta },
+  });
+  // (1) Non-integer DPR 1.25 and 1.5 pass as raster-only (delta up to 255); DPR 1 and 2 stay exact and FAIL.
+  for (const dpr of [1.25, 1.5]) {
+    const c = mk({ dpr, changed: 200, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 255 }); // 200 / 20000 = 1.0%
+    const v = judge([c], [], ["rest"]);
+    assert.equal(v.pass, true, `dpr ${dpr}`);
+    assert.equal(c.pass, true);
+    assert.equal(c.status, "raster-only");
+  }
+  for (const dpr of [1, 2]) {
+    const c = mk({ dpr, changed: 1, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 1 });
+    const v = judge([c], [], ["rest"]);
+    assert.equal(v.pass, false, `integer dpr ${dpr} must fail`);
+    assert.equal(c.status, "FAIL");
+  }
+  // (2) Differing value or rect fails even at fractional DPR (even if value diff is allow-listed).
+  const badVal = mk({ dpr: 1.5, changed: 5, valuesEqual: false, differences: [width(100, 102)] });
+  assert.equal(judge([badVal], [{ ruling: "test", state: "rest", part: "root", property: "width", v138: 100, kit: 102 }], ["rest"]).pass, false);
+  const badRect = mk({ dpr: 1.5, changed: 5, rectsEqual: false });
+  assert.equal(judge([badRect], [], ["rest"]).pass, false);
+  // (3) 1 % and 2,000 px caps: 201/20000 (1.005%) fails; 2000/1000000 passes; 2001/1000000 fails.
+  assert.equal(judge([mk({ dpr: 1.5, changed: 201, v138Size: "200x100", kitSize: "200x100" })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ dpr: 1.25, changed: 2000, v138Size: "1000x1000", kitSize: "1000x1000" })], [], ["rest"]).pass, true);
+  assert.equal(judge([mk({ dpr: 1.25, changed: 2001, v138Size: "1000x1000", kitSize: "1000x1000" })], [], ["rest"]).pass, false);
+  // Existing explicit pixel pin at non-integer DPR still matches and is not stale.
+  const pinnedCap = mk({ dpr: 1.5, changed: 40, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 3 });
+  const pinnedVerdict = judge([pinnedCap], [{ ruling: "existing pin", state: "rest", pixels: { "w1440-dpr1.5-s1": { v138Size: "200x100", kitSize: "200x100", kitSha256: "2".repeat(64), changed: 40, maxChannelDelta: 3 } } }], ["rest"]);
+  assert.equal(pinnedVerdict.pass, true);
+  assert.equal(pinnedVerdict.problems.length, 0);
+  // (4) Per-capture report and summary counts per component and state + count change on same Chromium.
+  const r1 = mk({ state: "rest", dpr: 1.5, width: 1440, changed: 64, maxChannelDelta: 180 });
+  const r2 = mk({ state: "hover", dpr: 1.25, width: 1280, changed: 30, maxChannelDelta: 90 });
+  const verdict = judge([r1, r2], [], ["rest", "hover"]);
+  assert.equal(verdict.pass, true);
+  const previousSame = {
+    component: "j3button",
+    environment: { browser: "136.0.7103.25" },
+    captures: [
+      {
+        state: "rest",
+        profile: profile({ width: 1440, dpr: 1.5 }),
+        status: "raster-only",
+        differences: [],
+        pixels: { changed: 50, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 120 },
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 120 },
+      },
+      {
+        state: "hover",
+        profile: profile({ width: 1280, dpr: 1.25 }),
+        status: "pass",
+        differences: [],
+        pixels: { changed: 0, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 0 },
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+      },
+    ],
+  };
+  const md = summaryMarkdown({
+    component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {}, hover: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3button", "--previous", "/tmp/prev.json"]),
+    states: ["rest", "hover"],
+    captures: [r1, r2],
+    verdict,
+    browser: "136.0.7103.25",
+    previous: previousSame,
+  });
+  assert.match(md, /\| raster-only \|/);
+  assert.match(md, new RegExp(`64 changed.*max channel delta 180.*v1\\.38 sha256 ${"1".repeat(64)}.*kit sha256 ${"2".repeat(64)}`));
+  assert.match(md, /## Raster-only captures \(A48\)/);
+  assert.match(md, /j3button: 2 raster-only captures \(94 changed px\); vs previous Chromium 136\.0\.7103\.25: \+1 capture, \+44 changed px/);
+  assert.match(md, /state rest: 1 capture, 64 changed px \(vs previous: 0 captures, \+14 changed px\)/);
+  assert.match(md, /state hover: 1 capture, 30 changed px \(vs previous: \+1 capture, \+30 changed px\)/);
+  // Different capture coverage on the same Chromium version is explicitly flagged in JSON and Markdown (#267 a4.2).
+  const narrowerSummary = parityLib.summarizeRasterOnly([r1], {
+    componentId: "j3button", browser: "136.0.7103.25", previous: previousSame, states: ["rest"],
+  });
+  assert.equal(narrowerSummary.compared, true);
+  assert.equal(narrowerSummary.coverageChanged, true);
+  assert.match(narrowerSummary.comparisonNote, /different capture coverage/);
+  const mdNarrower = summaryMarkdown({
+    component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3button"]),
+    states: ["rest"],
+    captures: [r1],
+    verdict: judge([r1], [], ["rest"]),
+    browser: "136.0.7103.25",
+    previous: previousSame,
+  });
+  assert.match(mdNarrower, /vs previous Chromium 136\.0\.7103\.25 \(different capture coverage\):/);
+  // Different Chromium version does not compare counts across versions.
+  const mdDiffBrowser = summaryMarkdown({
+    component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3button"]),
+    states: ["rest"],
+    captures: [r1],
+    verdict: judge([r1], [], ["rest"]),
+    browser: "137.0.0.1",
+    previous: previousSame,
+  });
+  assert.match(mdDiffBrowser, /previous run used Chromium 136\.0\.7103\.25, not 137\.0\.0\.1/);
+  // Zero-count and mixed runs still report every state's count and same-Chromium delta in JSON and Markdown.
+  const exactRest = capture("rest", []);
+  const exactHover = capture("hover", []);
+  const zeroVerdict = judge([exactRest, exactHover], [], ["rest", "hover"]);
+  const previousZero = { component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [] };
+  const zeroSummary = parityLib.summarizeRasterOnly([exactRest, exactHover], {
+    componentId: "j3button", browser: "136.0.7103.25", previous: previousZero, states: ["rest", "hover"],
+  });
+  assert.equal(zeroSummary.count, 0);
+  assert.equal(zeroSummary.deltaCount, 0);
+  assert.deepEqual(Object.keys(zeroSummary.byState), ["rest", "hover"]);
+  assert.deepEqual(zeroSummary.byState.rest, { count: 0, totalChanged: 0, deltaCount: 0, deltaChanged: 0 });
+  assert.deepEqual(zeroSummary.byState.hover, { count: 0, totalChanged: 0, deltaCount: 0, deltaChanged: 0 });
+  const mdZero = summaryMarkdown({
+    component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {}, hover: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3button"]),
+    states: ["rest", "hover"],
+    captures: [exactRest, exactHover],
+    verdict: zeroVerdict,
+    browser: "136.0.7103.25",
+    previous: previousZero,
+  });
+  assert.match(mdZero, /## Raster-only captures \(A48\)/);
+  assert.match(mdZero, /j3button: 0 raster-only captures \(0 changed px\); vs previous Chromium 136\.0\.7103\.25: 0 captures, 0 changed px/);
+  assert.match(mdZero, /state rest: 0 captures, 0 changed px \(vs previous: 0 captures, 0 changed px\)/);
+  assert.match(mdZero, /state hover: 0 captures, 0 changed px \(vs previous: 0 captures, 0 changed px\)/);
+  const mixedRest = mk({ state: "rest", dpr: 1.5, changed: 20, maxChannelDelta: 50 });
+  const mixedHover = capture("hover", []);
+  const mixedVerdict = judge([mixedRest, mixedHover], [], ["rest", "hover"]);
+  const mixedSummary = parityLib.summarizeRasterOnly([mixedRest, mixedHover], {
+    componentId: "j3button", browser: "136.0.7103.25", previous: previousZero, states: ["rest", "hover"],
+  });
+  assert.deepEqual(Object.keys(mixedSummary.byState), ["rest", "hover"]);
+  assert.equal(mixedSummary.byState.hover.count, 0);
+  // A state named __proto__ is stored as an own property in byState and appears in JSON and Markdown.
+  const protoCap = capture("__proto__", []);
+  judge([protoCap], [], ["__proto__"]);
+  const protoSummary = parityLib.summarizeRasterOnly([protoCap], { componentId: "j3button", browser: "136.0.7103.25", states: ["__proto__"] });
+  assert.equal(Object.hasOwn(protoSummary.byState, "__proto__"), true);
+  assert.equal(protoSummary.byState["__proto__"].count, 0);
+  // --previous refuses absent, invalid, non-object, or malformed JSON files (missing profile or non-numeric pixels.changed).
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-prev-"));
+  try {
+    assert.equal(parityLib.loadPreviousSummary(null), null);
+    assert.throws(() => parityLib.loadPreviousSummary(path.join(prevRoot, "missing.json")), Refusal);
+    const badJson = path.join(prevRoot, "bad.json");
+    writeFileSync(badJson, "[]\n");
+    assert.throws(() => parityLib.loadPreviousSummary(badJson), Refusal);
+    const valuesLike = path.join(prevRoot, "values.json");
+    writeFileSync(valuesLike, JSON.stringify({ component: "j3button", state: "rest", environment: { browser: "136.0.7103.25" } }));
+    assert.throws(() => parityLib.loadPreviousSummary(valuesLike), Refusal);
+    const objectCaptures = path.join(prevRoot, "bad-captures.json");
+    writeFileSync(objectCaptures, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: {} }));
+    assert.throws(() => parityLib.loadPreviousSummary(objectCaptures), Refusal);
+    const missingProfile = path.join(prevRoot, "missing-profile.json");
+    writeFileSync(missingProfile, JSON.stringify({
+      component: "j3button", environment: { browser: "136.0.7103.25" },
+      captures: [{ state: "rest", status: "raster-only", pixels: { changed: 12 } }],
+    }));
+    assert.throws(() => parityLib.loadPreviousSummary(missingProfile), Refusal);
+    const nonNumericChanged = path.join(prevRoot, "bad-changed.json");
+    writeFileSync(nonNumericChanged, JSON.stringify({
+      component: "j3button", environment: { browser: "136.0.7103.25" },
+      captures: [{ state: "rest", status: "raster-only", profile: "w1440-dpr1.5-s1", pixels: { changed: "12" } }],
+    }));
+    assert.throws(() => parityLib.loadPreviousSummary(nonNumericChanged), Refusal);
+    const validRow = (over = {}) => ({
+      state: "rest",
+      status: "raster-only",
+      profile: "w1440-dpr1.5-s1",
+      differences: [],
+      pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 40 },
+      facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 },
+      ...over,
+    });
+    for (const [tag, badRow] of [
+      ["malformed-dpr", validRow({ profile: "w1440-dpr..-s1" })],
+      ["unknown-width", validRow({ profile: "w999-dpr1.5-s1" })],
+      ["bad-touch", validRow({ profile: "w1440-touch-dpr1.5-s1" })],
+      ["unsafe-int", validRow({ pixels: { changed: 1e308, v138Size: "200x100", kitSize: "200x100" } })],
+      ["integer-dpr-1", validRow({ profile: "w1440-dpr1-s1" })],
+      ["integer-dpr-2", validRow({ profile: "w1440-dpr2-s1" })],
+      ["over-2000-px", validRow({ pixels: { changed: 2001, v138Size: "1000x1000", kitSize: "1000x1000" } })],
+      ["over-1-percent", validRow({ pixels: { changed: 201, v138Size: "200x100", kitSize: "200x100" } })],
+      ["unequal-values", validRow({ facts: { valuesEqual: false, rectsEqual: true, rectDifferences: [] } })],
+      ["unequal-rects", validRow({ facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["root"] } })],
+      ["nonempty-diffs", validRow({ differences: [width(100, 102)] })],
+      ["missing-facts", validRow({ facts: undefined })],
+      ["missing-size", validRow({ pixels: { changed: 12 } })],
+    ]) {
+      const f = path.join(prevRoot, `${tag}.json`);
+      writeFileSync(f, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
+      assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
+      const direct = parityLib.summarizeRasterOnly([r1], {
+        componentId: "j3button", browser: "136.0.7103.25",
+        previous: { component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] },
+      });
+      assert.equal(direct.compared, false, `direct ${tag} must not compare`);
+    }
+    const duplicateRow = path.join(prevRoot, "dup-row.json");
+    writeFileSync(duplicateRow, JSON.stringify({
+      component: "j3button", environment: { browser: "136.0.7103.25" },
+      captures: [validRow(), validRow()],
+    }));
+    assert.throws(() => parityLib.loadPreviousSummary(duplicateRow), Refusal);
+    // Direct summarizeRasterOnly with malformed previous does not throw or produce NaN.
+    const badDirect = parityLib.summarizeRasterOnly([r1], {
+      componentId: "j3button", browser: "136.0.7103.25",
+      previous: { component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [{ state: "rest", status: "raster-only", pixels: { changed: "oops" } }] },
+    });
+    assert.equal(badDirect.compared, false);
+    assert.equal(badDirect.deltaChanged, null);
+    // Valid --previous directory loads its summary.json cleanly.
+    const run1 = path.join(prevRoot, "run1");
+    mkdirSync(run1, { recursive: true });
+    writeFileSync(path.join(run1, "summary.json"), JSON.stringify(previousSame));
+    const loaded = parityLib.loadPreviousSummary(run1);
+    assert.equal(loaded?.environment?.browser, "136.0.7103.25");
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
+});
+
+// Issue #356: A55.1 scrollLayer flag and #267 a5.1/a5.2/a5.3 baseline tightening (A59(1) split to its own PR).
+test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap and all other A48 conditions (#356)", () => {
+  const mk = ({ dpr = 1.5, changed = 3112, v138Size = "800x500", kitSize = "800x500", scrollLayer, maxChannelDelta = 180 } = {}) => ({
+    state: "rest",
+    ...(scrollLayer !== undefined ? { scrollLayer } : {}),
+    profile: profile({ width: 1440, dpr }),
+    differences: [],
+    pixels: { changed, maxChannelDelta, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta },
+  });
+  // 3,112 / 400,000 = 0.778% (< 1%, > 2,000 px): passes with scrollLayer: true, fails without it.
+  const withFlag = mk({ scrollLayer: true, changed: 3112 });
+  assert.equal(judge([withFlag], [], ["rest"]).pass, true);
+  assert.equal(withFlag.status, "raster-only");
+  const withoutFlag = mk({ changed: 3112 });
+  assert.equal(judge([withoutFlag], [], ["rest"]).pass, false);
+  assert.equal(withoutFlag.status, "FAIL");
+  const falseFlag = mk({ scrollLayer: false, changed: 3112 });
+  assert.equal(judge([falseFlag], [], ["rest"]).pass, false);
+  // 1 % cap and fractional matrix DPR (1.25, 1.5) still hold with scrollLayer: true.
+  assert.equal(judge([mk({ scrollLayer: true, changed: 4001 })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ scrollLayer: true, dpr: 1, changed: 10 })], [], ["rest"]).pass, false);
+  assert.equal(judge([mk({ scrollLayer: true, dpr: 2, changed: 10 })], [], ["rest"]).pass, false);
+  assert.equal(parityLib.isRasterOnly(mk({ scrollLayer: true, dpr: 1.75, changed: 10 })), false);
+  // validateComponent accepts boolean scrollLayer and refuses non-boolean values.
+  const okSpec = field();
+  okSpec.states.help.scrollLayer = true;
+  validateComponent(okSpec, "j3field");
+  for (const bad of ["true", 1, null, {}]) {
+    const badSpec = field();
+    badSpec.states.help.scrollLayer = bad;
+    assert.throws(() => validateComponent(badSpec, "j3field"), /state help scrollLayer must be a boolean/, String(bad));
+  }
+  // Saved baseline row with scrollLayer: true > 2,000 px (< 1%) is accepted by loadPreviousSummary.
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a55-"));
+  try {
+    const f = path.join(prevRoot, "summary.json");
+    writeFileSync(f, JSON.stringify({
+      component: "j3sidebarnav",
+      environment: { browser: "136.0.7103.25" },
+      captures: [{
+        state: "rest",
+        scrollLayer: true,
+        profile: "w1440-dpr1.5-s1",
+        status: "raster-only",
+        rasterOnly: true,
+        pass: true,
+        differences: [],
+        unexpected: [],
+        allowed: [],
+        pixels: { changed: 3112, v138Size: "800x500", kitSize: "800x500", maxChannelDelta: 180 },
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 180 },
+      }],
+    }));
+    const loaded = parityLib.loadPreviousSummary(f);
+    assert.equal(loaded.captures[0].pixels.changed, 3112);
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
+});
+
+test("saved A48 baselines reject impossible crop sizes, channel delta > 255, contradictory pin metadata, and flag unprofiled state differences (#356, #267 a5)", () => {
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a5-tighten-"));
+  const validRow = (over = {}) => ({
+    state: "rest",
+    status: "raster-only",
+    rasterOnly: true,
+    pass: true,
+    profile: "w1440-dpr1.5-s1",
+    differences: [],
+    unexpected: [],
+    allowed: [],
+    pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 40 },
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 },
+    ...over,
+  });
+  try {
+    for (const [tag, badRow] of [
+      ["zero-width", validRow({ pixels: { changed: 12, v138Size: "0x100", kitSize: "200x100", maxChannelDelta: 40 } })],
+      ["array-size", validRow({ pixels: { changed: 12, v138Size: ["200x100"], kitSize: "200x100", maxChannelDelta: 40 } })],
+      ["below-non-overlap", validRow({ pixels: { changed: 12, v138Size: "200x1", kitSize: "200x100", maxChannelDelta: 40 } })],
+      ["delta-256", validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 256 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 256 } })],
+      ["delta-0", validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 0 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 } })],
+      ["missing-delta", validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100" }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [] } })],
+      ["non-overlap-delta-40", validRow({ pixels: { changed: 100, v138Size: "99x100", kitSize: "100x100", maxChannelDelta: 40 }, facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 40 } })],
+      ["rasterOnly-false", validRow({ rasterOnly: false })],
+      ["matched-pixel-pin", validRow({ allowed: [{ part: "crop", property: "pixels", ruling: "B6" }] })],
+      ["null-diff-entry", validRow({ differences: [null] })],
+      ["null-differences", validRow({ differences: null })],
+      ["null-pass", validRow({ pass: null })],
+    ]) {
+      const f = path.join(prevRoot, `${tag}.json`);
+      writeFileSync(f, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
+      assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
+    }
+    // Missing maxChannelDelta and non-overlap delta < 255 fail live isRasterOnly too.
+    assert.equal(parityLib.isRasterOnly(validRow({ pixels: { changed: 12, v138Size: "200x100", kitSize: "200x100" }, profile: profile({ width: 1440, dpr: 1.5 }) })), false);
+    assert.equal(parityLib.isRasterOnly(validRow({ pixels: { changed: 100, v138Size: "99x100", kitSize: "100x100", maxChannelDelta: 40 }, profile: profile({ width: 1440, dpr: 1.5 }) })), false);
+    // Direct summarizeRasterOnly with differences: [null] returns compared: false instead of throwing TypeError.
+    const curForNull = capture("rest", []);
+    judge([curForNull], [], ["rest"]);
+    const nullDiffSummary = parityLib.summarizeRasterOnly([curForNull], {
+      componentId: "j3button",
+      browser: "136.0.7103.25",
+      previous: { component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [validRow({ differences: [null] })] },
+      states: ["rest"],
+    });
+    assert.equal(nullDiffSummary.compared, false);
+    // Unprofiled previous-only state flags coverageChanged: true; overlapping unprofiled state without matrix reports null.
+    const cur = capture("rest", []);
+    judge([cur], [], ["rest"]);
+    const diffState = parityLib.summarizeRasterOnly([cur], {
+      componentId: "j3button",
+      browser: "136.0.7103.25",
+      previous: {
+        component: "j3button",
+        environment: { browser: "136.0.7103.25" },
+        captures: [{ state: "removed-state", status: "pass" }],
+      },
+      states: ["rest"],
+    });
+    assert.equal(diffState.coverageChanged, true);
+    assert.match(diffState.comparisonNote, /different capture coverage/);
+    const unknownCov = parityLib.summarizeRasterOnly([cur], {
+      componentId: "j3button",
+      browser: "136.0.7103.25",
+      previous: {
+        component: "j3button",
+        environment: { browser: "136.0.7103.25" },
+        captures: [{ state: "rest", status: "pass" }],
+      },
+      states: ["rest"],
+    });
+    assert.equal(unknownCov.coverageChanged, null);
+    assert.match(unknownCov.comparisonNote, /capture coverage unknown/);
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
+});
+
+// Issue #365: A59(a) declared rectDelta allowances in A48 raster-only captures.
+test("A59(a): A48 accepts declared exact rectDelta allowances (+4 px passes, undeclared +1 px and wrong delta fail, report lists deltas) (#365)", () => {
+  assert.equal(typeof parityLib.rectDeltas, "function");
+  const deltas = parityLib.rectDeltas(
+    { root: { x: 0, y: 0, width: 200, height: 100 }, title: { x: 10, y: 12, width: 100, height: 20 } },
+    { root: { x: 0, y: 0, width: 200, height: 100 }, title: { x: 10, y: 12, width: 104, height: 20 } },
+  );
+  assert.deepEqual(deltas, [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }]);
+  const mkRectCap = (kitWidth, { dpr = 1.5, changed = 40, v138Size = "200x100", kitSize = "200x100", extraDiffs = [], extraDeltas = [] } = {}) => ({
+    state: "rest",
+    profile: profile({ width: 1440, dpr }),
+    differences: [{ part: "title", property: "width", v138: 100, kit: kitWidth }, ...extraDiffs],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: kitWidth, delta: kitWidth - 100 }, ...extraDeltas],
+    pixels: { changed, maxChannelDelta: 120, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 120 },
+  });
+  const allow4 = [{ ruling: "A56 title width +4", state: "rest", part: "title", property: "width", rectDelta: 4 }];
+  // Declared +4 px passes as raster-only at fractional DPR and report lists declared deltas used.
+  const passCap = mkRectCap(104);
+  const passVerdict = judge([passCap], allow4, ["rest"]);
+  assert.equal(passVerdict.pass, true);
+  assert.equal(passCap.status, "raster-only");
+  assert.equal(passCap.rectsAllowed, true);
+  const md = summaryMarkdown({
+    component: { id: "j3list", kit: { component: "J3List" }, route: "/components/j3list/", v138: { hash: "j3list" }, states: { rest: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3list", "--dpr", "1.5"]),
+    states: ["rest"],
+    captures: [passCap],
+    verdict: passVerdict,
+    browser: "136.0.7103.25",
+  });
+  assert.match(md, /title rect\.width \+4 \(A56 title width \+4\)/);
+  assert.match(md, /\n\nDeclared rect deltas used:\n\n- title\.width \+4 \(A56 title width \+4\): 1 capture/);
+  // Coexisting unscoped exact width value entry + rectDelta entry also qualifies as raster-only without duplicating allowed entries.
+  const coexistCap = mkRectCap(104);
+  const coexistVerdict = judge([coexistCap], [
+    { ruling: "A15 title width value", state: "rest", part: "title", property: "width", v138: 100, kit: 104 },
+    ...allow4,
+  ], ["rest"]);
+  assert.equal(coexistVerdict.pass, true);
+  assert.equal(coexistCap.status, "raster-only");
+  assert.equal(coexistCap.rectsAllowed, true);
+  assert.equal(coexistCap.allowed.length, 2);
+  // Undeclared +1 px fails; declared +4 px with measured +1 px (wrong size) fails.
+  assert.equal(judge([mkRectCap(101)], [], ["rest"]).pass, false);
+  assert.equal(judge([mkRectCap(101)], allow4, ["rest"]).pass, false);
+  // Exact unrounded match: 4.000000476837158 must NOT match rectDelta: 4.
+  const subMicro = parityLib.rectDeltas(
+    { title: { x: 0, y: 0, width: 100, height: 20 } },
+    { title: { x: 4.000000476837158, y: 0, width: 100, height: 20 } },
+  );
+  assert.equal(subMicro[0].delta, 4.000000476837158);
+  const subMicroCap = {
+    state: "rest",
+    profile: profile({ width: 1440, dpr: 1.5 }),
+    differences: [],
+    rectDeltas: subMicro,
+    pixels: { changed: 25, maxChannelDelta: 90, v138Size: "200x100", kitSize: "200x100", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 90 },
+  };
+  assert.equal(judge([subMicroCap], [{ ruling: "A15 title x +4", state: "rest", part: "title", property: "x", rectDelta: 4 }], ["rest"]).pass, false);
+  // Extra undeclared rect delta axis or non-rect CSS value diff (even allow-listed) fails A48.
+  assert.equal(judge([mkRectCap(104, { extraDeltas: [{ part: "title", property: "height", v138: 20, kit: 21, delta: 1 }] })], allow4, ["rest"]).pass, false);
+  assert.equal(judge([mkRectCap(104, { extraDiffs: [{ part: "title", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" }] })], [
+    ...allow4,
+    { ruling: "color diff", state: "rest", part: "title", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" },
+  ], ["rest"]).pass, false);
+  // x/y-only rect delta (valuesEqual: true) passes at fractional DPR.
+  const xyCap = {
+    state: "rest",
+    profile: profile({ width: 1440, dpr: 1.25 }),
+    differences: [],
+    rectDeltas: [{ part: "title", property: "x", v138: 10, kit: 14, delta: 4 }],
+    pixels: { changed: 25, maxChannelDelta: 90, v138Size: "200x100", kitSize: "200x100", v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 90 },
+  };
+  assert.equal(judge([xyCap], [{ ruling: "A15 title x +4", state: "rest", part: "title", property: "x", rectDelta: 4 }], ["rest"]).pass, true);
+  assert.equal(xyCap.status, "raster-only");
+  // Integer DPR (with or without changed pixels) NEVER uses rectDelta; DPR-1-only exact run does not mark fractional rectDelta stale.
+  assert.equal(judge([mkRectCap(104, { dpr: 1 })], allow4, ["rest"]).pass, false);
+  assert.equal(judge([mkRectCap(104, { dpr: 1, changed: 0 })], allow4, ["rest"]).pass, false);
+  const dpr1Exact = capture("rest", []);
+  assert.equal(judge([dpr1Exact], allow4, ["rest"]).pass, true);
+  // Pixel-pinned capture (> 1% changed, not A48) CANNOT borrow rectDelta as an ordinary width value allowance.
+  const pinnedOver1Pct = mkRectCap(104, { dpr: 1.5, changed: 201, v138Size: "200x100", kitSize: "200x100" });
+  const pinAllow = [
+    ...allow4,
+    { ruling: "pin", state: "rest", pixels: { "w1440-dpr1.5-s1": { v138Size: "200x100", kitSize: "200x100", kitSha256: "2".repeat(64), changed: 201 } } },
+  ];
+  assert.equal(judge([pinnedOver1Pct], pinAllow, ["rest"]).pass, false);
+  // validateComponent validates rectDelta entries strictly.
+  const okSpec = field();
+  okSpec.allow = [{ ruling: "A56", state: "help", part: "label", property: "width", rectDelta: 4 }];
+  validateComponent(okSpec, "j3field");
+  for (const badAllow of [
+    [{ ruling: "zero", part: "label", property: "width", rectDelta: 0 }],
+    [{ ruling: "bad prop", part: "label", property: "color", rectDelta: 4 }],
+    [{ ruling: "mix val", part: "label", property: "width", v138: 10, kit: 14, rectDelta: 4 }],
+    [{ ruling: "mix pix", part: "label", property: "width", pixels: { "w1440-dpr1-s1": pin() }, rectDelta: 4 }],
+    [{ ruling: "no part", property: "width", rectDelta: 4 }],
+    [{ ruling: "str", part: "label", property: "width", rectDelta: "4" }],
+    [{ ruling: "int dpr", part: "label", property: "width", dpr: 1, rectDelta: 4 }],
+    [{ ruling: "array part", part: ["label"], property: "width", rectDelta: 4 }],
+    [{ ruling: "proto part", part: "constructor", property: "width", rectDelta: 4 }],
+    [{ ruling: "array state", state: ["help"], part: "label", property: "width", rectDelta: 4 }],
+    [{ ruling: "proto state", state: "constructor", part: "label", property: "width", rectDelta: 4 }],
+    [{ ruling: "bad width", width: 999, part: "label", property: "width", rectDelta: 4 }],
+    [{ ruling: "bad scale", scale: 3, part: "label", property: "width", rectDelta: 4 }],
+    [{ ruling: "bad touch", touch: true, width: 1440, part: "label", property: "width", rectDelta: 4 }],
+  ]) {
+    const broken = field();
+    broken.allow = badAllow;
+    assert.throws(() => validateComponent(broken, "j3field"), Refusal, JSON.stringify(badAllow));
+  }
+  // Saved A59 baselines: valid round-trip (including a part named "crop") passes; contradictory geometry is refused.
+  const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-a59-prev-"));
+  const validRectRow = (over = {}) => ({
+    state: "rest",
+    status: "raster-only",
+    rasterOnly: true,
+    rectsAllowed: true,
+    pass: true,
+    profile: "w1440-dpr1.5-s1",
+    differences: [{ part: "title", property: "width", v138: 100, kit: 104 }],
+    rectDeltas: [{ part: "title", property: "width", v138: 100, kit: 104, delta: 4 }],
+    unexpected: [],
+    allowed: [
+      { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
+      { part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" },
+    ],
+    pixels: { changed: 40, v138Size: "200x100", kitSize: "200x100", maxChannelDelta: 120 },
+    facts: { valuesEqual: false, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 120 },
+    ...over,
+  });
+  try {
+    const okFile = path.join(prevRoot, "ok.json");
+    writeFileSync(okFile, JSON.stringify({ component: "j3list", environment: { browser: "136.0.7103.25" }, captures: [validRectRow()] }));
+    assert.equal(parityLib.loadPreviousSummary(okFile).captures.length, 1);
+    const cropPartFile = path.join(prevRoot, "crop-part.json");
+    writeFileSync(cropPartFile, JSON.stringify({
+      component: "j3thumb",
+      environment: { browser: "136.0.7103.25" },
+      captures: [validRectRow({
+        differences: [],
+        rectDeltas: [{ part: "crop", property: "x", v138: 0, kit: 4, delta: 4 }],
+        allowed: [{ part: "crop", property: "rect.x", v138: 0, kit: 4, delta: 4, ruling: "A15" }],
+        facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["crop"], maxChannelDelta: 120 },
+      })],
+    }));
+    assert.equal(parityLib.loadPreviousSummary(cropPartFile).captures.length, 1);
+    for (const [tag, badRow] of [
+      ["missing-endpoints", validRectRow({
+        rectDeltas: [{ part: "title", property: "width", delta: 4 }],
+        allowed: [
+          { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "title", property: "rect.width", v138: 120, kit: 124, delta: 4, ruling: "A56" },
+        ],
+      })],
+      ["missing-width-diff", validRectRow({
+        differences: [],
+        allowed: [{ part: "title", property: "rect.width", v138: 100, kit: 104, delta: 4, ruling: "A56" }],
+        facts: { valuesEqual: true, rectsEqual: false, rectDifferences: ["title"], maxChannelDelta: 120 },
+      })],
+      ["rectsEqual-with-rectsAllowed", validRectRow({
+        differences: [],
+        allowed: [],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 120 },
+      })],
+      ["empty-rectDifferences", validRectRow({
+        facts: { valuesEqual: false, rectsEqual: false, rectDifferences: [], maxChannelDelta: 120 },
+      })],
+      ["dup-axis", validRectRow({
+        rectDeltas: [
+          { part: "title", property: "width", v138: 100, kit: 104, delta: 4 },
+          { part: "title", property: "width", v138: 100, kit: 104, delta: 4 },
+        ],
+      })],
+      ["endpoint-mismatch", validRectRow({
+        allowed: [
+          { part: "title", property: "width", v138: 100, kit: 104, ruling: "A56" },
+          { part: "title", property: "rect.width", v138: 110, kit: 114, delta: 4, ruling: "A56" },
+        ],
+      })],
+      ["non-boolean-rectsAllowed", validRectRow({ rectsAllowed: "yes" })],
+      ["rectDeltas-without-rectsAllowed", validRectRow({
+        rectsAllowed: false,
+        differences: [],
+        allowed: [],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 120 },
+      })],
+    ]) {
+      const f = path.join(prevRoot, `${tag}.json`);
+      writeFileSync(f, JSON.stringify({ component: "j3list", environment: { browser: "136.0.7103.25" }, captures: [badRow] }));
+      assert.throws(() => parityLib.loadPreviousSummary(f), Refusal, tag);
+    }
+  } finally {
+    rmSync(prevRoot, { recursive: true, force: true });
+  }
+});
+
+// Issue #354: A54 declared one-device-pixel shift compare.
+test("A54: declared 1-device-pixel shift passes at 0 changed px, 2-px shift and overlapping conflicts fail with counts, and report lists shifted compares (#354)", () => {
+  assert.equal(typeof parityLib.diffShiftedImages, "function");
+  assert.equal(typeof parityLib.summarizeShiftCompares, "function");
+
+  // Fabricate a 16x16 dark image with a white 4x4 block at (6, 6)..(9, 9).
+  const makeBoxPng = (bx, by, { width = 16, height = 16, tweakPixel = null } = {}) => {
+    const img = new PNG({ width, height });
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const inside = x >= bx && x < bx + 4 && y >= by && y < by + 4;
+        const c = inside ? 255 : 18;
+        img.data[i] = c; img.data[i + 1] = c; img.data[i + 2] = c; img.data[i + 3] = 255;
+      }
+    }
+    if (tweakPixel) {
+      const i = (tweakPixel.y * width + tweakPixel.x) * 4;
+      img.data[i] = tweakPixel.r;
+    }
+    return PNG.sync.write(img);
+  };
+
+  const basePng = makeBoxPng(6, 6);
+  const shift1Down = makeBoxPng(6, 7);
+  const shift1Right = makeBoxPng(7, 6);
+  const shift2Down = makeBoxPng(6, 8);
+  const shift1DownPlus1Channel = makeBoxPng(6, 7, { tweakPixel: { x: 6, y: 7, r: 254 } });
+  const widerPng = makeBoxPng(6, 7, { width: 17, height: 16 });
+
+  // Direct diffShiftedImages checks: exact 0 changed for 1-px shift; non-zero for 2-px shift, wrong direction, 1-channel diff (no tolerance), and size mismatch.
+  const okDown = parityLib.diffShiftedImages(basePng, shift1Down, { dx: 0, dy: 1 });
+  assert.equal(okDown.changed, 0);
+  assert.equal(okDown.maxChannelDelta, 0);
+  assert.equal(okDown.comparedPixels, 16 * 15);
+  assert.equal(okDown.sizeMismatch, false);
+
+  const okRight = parityLib.diffShiftedImages(basePng, shift1Right, { dx: 1, dy: 0 });
+  assert.equal(okRight.changed, 0);
+
+  const fail2Down = parityLib.diffShiftedImages(basePng, shift2Down, { dx: 0, dy: 1 });
+  assert.equal(fail2Down.changed > 0, true);
+  assert.equal(fail2Down.maxChannelDelta, 237);
+
+  const failNoTolerance = parityLib.diffShiftedImages(basePng, shift1DownPlus1Channel, { dx: 0, dy: 1 });
+  assert.equal(failNoTolerance.changed, 1);
+  assert.equal(failNoTolerance.maxChannelDelta, 1);
+
+  const failSize = parityLib.diffShiftedImages(basePng, widerPng, { dx: 0, dy: 1 });
+  assert.equal(failSize.sizeMismatch, true);
+  assert.equal(failSize.comparedPixels, 0);
+  assert.equal(failSize.changed, null);
+  assert.equal(failSize.maxChannelDelta, null);
+
+  // Invalid shifts (2 px, diagonal, zero, float, symbol/non-enumerable keys, getters) are refused by diffShiftedImages.
+  const getterShift = { dx: 0 };
+  let reads = 0;
+  Object.defineProperty(getterShift, "dy", { enumerable: true, get: () => (++reads <= 2 ? 1 : 2) });
+  const symShift = { dx: 0, dy: 1, [Symbol("extra")]: true };
+  const hiddenShift = { dx: 0, dy: 1 };
+  Object.defineProperty(hiddenShift, "extra", { enumerable: false, value: 1 });
+  for (const badShift of [{ dx: 0, dy: 2 }, { dx: -2, dy: 0 }, { dx: 1, dy: 1 }, { dx: 0, dy: 0 }, { dx: 0.5, dy: 0 }, getterShift, symShift, hiddenShift]) {
+    assert.throws(() => parityLib.diffShiftedImages(basePng, shift1Down, badShift), Refusal, "bad shift refused");
+  }
+  assert.equal(reads, 0);
+
+  // Judge + summaryMarkdown: 1-px shift passes and report lists it; 2-px shift fails with both unshifted and shifted counts.
+  const mkShiftCap = ({ state = "examples", width = 1440, dpr = 1.5, scale = 2, changed = 8, valuesEqual = true, rectsEqual = true, v138Size = "16x16", kitSize = "16x16" } = {}) => ({
+    state,
+    profile: profile({ width, dpr, scale }),
+    differences: valuesEqual ? [] : [{ part: "root", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" }],
+    pixels: { changed, maxChannelDelta: 237, v138Size, kitSize, v138Sha256: "1".repeat(64), kitSha256: "2".repeat(64) },
+    facts: { valuesEqual, rectsEqual, rectDifferences: rectsEqual ? [] : ["root"], maxChannelDelta: 237 },
+  });
+  const allowDown = [{ ruling: "A54 scroll-layer 1 px shift", state: "examples", dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
+
+  const passCap = mkShiftCap();
+  const passVerdict = judge([passCap], allowDown, ["examples"], { images: new Map([[passCap, { v138: basePng, kit: shift1Down }]]) });
+  assert.equal(passVerdict.pass, true);
+  assert.equal(passCap.status, "pass");
+  assert.equal(passCap.rasterOnly, false);
+  assert.deepEqual(passCap.shifted, { dx: 0, dy: 1, ruling: "A54 scroll-layer 1 px shift", unshiftedChanged: 8, shiftedChanged: 0, comparedPixels: 240 });
+  const mdPass = summaryMarkdown({
+    component: { id: "j3sidebarnav", kit: { component: "J3SidebarNav" }, route: "/components/j3sidebarnav/", v138: { hash: "j3sidebarnav" }, states: { examples: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3sidebarnav", "--dpr", "1.5", "--scale", "2"]),
+    states: ["examples"],
+    captures: [passCap],
+    verdict: passVerdict,
+    browser: "136.0.7103.25",
+  });
+  assert.match(mdPass, /crop shift \(dx=0, dy=\+1\) \(A54 scroll-layer 1 px shift\)/);
+  assert.match(mdPass, /## Shifted compares \(A54\)/);
+  assert.match(mdPass, /\| examples \| w1440-dpr1\.5-s2 \| \(0, \+1\) \| 8 \| 0 \| A54 scroll-layer 1 px shift \| pass \|/);
+
+  // 2-pixel shifted image fails a 1-pixel shift allowance with BOTH unshifted and shifted counts reported (never falls back to A48 raster-only).
+  const fail2Cap = mkShiftCap({ changed: 16 });
+  const fail2Verdict = judge([fail2Cap], allowDown, ["examples"], { images: new Map([[fail2Cap, { v138: basePng, kit: shift2Down }]]) });
+  assert.equal(fail2Verdict.pass, false);
+  assert.equal(fail2Cap.status, "FAIL");
+  assert.equal(fail2Cap.rasterOnly, false);
+  const mdFail = summaryMarkdown({
+    component: { id: "j3sidebarnav", kit: { component: "J3SidebarNav" }, route: "/components/j3sidebarnav/", v138: { hash: "j3sidebarnav" }, states: { examples: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3sidebarnav", "--dpr", "1.5", "--scale", "2"]),
+    states: ["examples"],
+    captures: [fail2Cap],
+    verdict: fail2Verdict,
+    browser: "136.0.7103.25",
+  });
+  assert.match(mdFail, /after shift \(dx=0, dy=\+1\): 8 changed/);
+  assert.match(mdFail, /\| examples \| w1440-dpr1\.5-s2 \| \(0, \+1\) \| 16 \| 8 \| A54 scroll-layer 1 px shift \| FAIL \|/);
+
+  // Zero tolerance: even 1 pixel with maxChannelDelta 1 after shift fails.
+  const failTolCap = mkShiftCap({ changed: 8 });
+  assert.equal(judge([failTolCap], allowDown, ["examples"], { images: new Map([[failTolCap, { v138: basePng, kit: shift1DownPlus1Channel }]]) }).pass, false);
+
+  // Shift never masks a CSS value difference or DOM rect difference.
+  const failRectCap = mkShiftCap({ rectsEqual: false });
+  assert.equal(judge([failRectCap], allowDown, ["examples"], { images: new Map([[failRectCap, { v138: basePng, kit: shift1Down }]]) }).pass, false);
+  const failValCap = mkShiftCap({ valuesEqual: false });
+  assert.equal(judge([failValCap], [
+    ...allowDown,
+    { ruling: "color", state: "examples", part: "root", property: "color", v138: "rgb(1, 2, 3)", kit: "rgb(4, 5, 6)" },
+  ], ["examples"], { images: new Map([[failValCap, { v138: basePng, kit: shift1Down }]]) }).pass, false);
+
+  // Stale shift entry fails when matching capture ran with 0 changed pixels, even when another in-scope capture passed (#354 a1.1).
+  const zeroCap = { ...mkShiftCap({ width: 1280, changed: 0 }), pixels: { changed: 0, maxChannelDelta: 0, v138Size: "16x16", kitSize: "16x16" } };
+  assert.equal(judge([zeroCap], allowDown, ["examples"]).pass, false);
+  const pass1440 = mkShiftCap({ width: 1440 });
+  const mixedZeroVerdict = judge([pass1440, zeroCap], allowDown, ["examples"], { images: new Map([[pass1440, { v138: basePng, kit: shift1Down }]]) });
+  assert.equal(mixedZeroVerdict.pass, false);
+  assert.equal(mixedZeroVerdict.problems.some(p => p.includes("w1280-dpr1.5-s2")), true);
+  const dpr1Cap = { ...mkShiftCap({ dpr: 1, scale: 1, changed: 0 }), pixels: { changed: 0, maxChannelDelta: 0, v138Size: "16x16", kitSize: "16x16" } };
+  assert.equal(judge([dpr1Cap], allowDown, ["examples"]).pass, true);
+
+  // A matching pixel pin cannot bypass a declared shift entry in the same scope (#354 a1.1).
+  const p1440 = mkShiftCap({ width: 1440 });
+  const p1280 = mkShiftCap({ width: 1280, changed: 16 });
+  const bypassVerdict = judge([p1440, p1280], [
+    ...allowDown,
+    { ruling: "exact pin", state: "examples", pixels: { "w1280-dpr1.5-s2": { v138Size: "16x16", kitSize: "16x16", kitSha256: "2".repeat(64), changed: 16 } } },
+  ], ["examples"], { images: new Map([[p1440, { v138: basePng, kit: shift1Down }], [p1280, { v138: basePng, kit: shift2Down }]]) });
+  assert.equal(bypassVerdict.pass, false);
+  assert.equal(p1280.status, "FAIL");
+  assert.equal(p1280.shiftAttempts.length, 1);
+
+  // Re-judging a reused capture with updated PNGs never reuses stale shiftResults (#354 a1.2).
+  const reusedCap = mkShiftCap();
+  assert.equal(judge([reusedCap], allowDown, ["examples"], { images: new Map([[reusedCap, { v138: basePng, kit: shift1Down }]]) }).pass, true);
+  reusedCap.pixels = { ...reusedCap.pixels, changed: 16, kitSha256: "3".repeat(64) };
+  assert.equal(judge([reusedCap], allowDown, ["examples"], { images: new Map([[reusedCap, { v138: basePng, kit: shift2Down }]]) }).pass, false);
+
+  // Overlapping shift declarations in the same scope must ALL pass on every covered capture, in any declaration order (#354 a2.1).
+  const down1440 = { ruling: "A54 down 1440", state: "examples", width: 1440, dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } };
+  const rightBoth = { ruling: "A54 right both", state: "examples", dpr: 1.5, scale: 2, shift: { dx: 1, dy: 0 } };
+  for (const order of [[down1440, rightBoth], [rightBoth, down1440]]) {
+    const c1440 = mkShiftCap({ width: 1440 });
+    const c1280 = mkShiftCap({ width: 1280 });
+    const overlapVerdict = judge([c1440, c1280], order, ["examples"], {
+      images: new Map([[c1440, { v138: basePng, kit: shift1Down }], [c1280, { v138: basePng, kit: shift1Right }]]),
+    });
+    assert.equal(overlapVerdict.pass, false);
+    assert.equal(c1440.status, "FAIL");
+    assert.equal(c1440.shiftAttempts.length, 2);
+    assert.equal(c1440.shiftAttempts.some(a => a.dx === 1 && a.dy === 0 && a.pass === false && a.shiftedChanged > 0), true);
+  }
+
+  // Not-comparable crop inside a shift scope is always refused, even when another state in scope passed (#354 a1.4).
+  const scopeAll = [{ ruling: "A54 all states", width: 412, dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
+  const ok412 = mkShiftCap({ state: "a", width: 412 });
+  const overflow412 = {
+    state: "b",
+    profile: profile({ width: 412, dpr: 1.5, scale: 2 }),
+    notComparable: { reason: parityLib.NOT_COMPARABLE_OVERFLOW, side: "v138", clip: { x: 0, y: 0, width: 412, height: 1200 }, viewport: { width: 412, height: 900 } },
+    differences: [],
+    pixels: { changed: 0 },
+  };
+  const notCompVerdict = judge([ok412, overflow412], scopeAll, ["a", "b"], { images: new Map([[ok412, { v138: basePng, kit: shift1Down }]]) });
+  assert.equal(notCompVerdict.pass, false);
+  assert.equal(notCompVerdict.problems.some(p => p.includes("Cannot shift-compare a not-comparable capture") && p.includes("b w412-dpr1.5-s2")), true);
+
+  // validateComponent validates shift entries strictly (including symbols, non-enumerable keys, getters).
+  const okSpec = field();
+  okSpec.allow = [{ ruling: "A54 shift", state: "help", dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
+  validateComponent(okSpec, "j3field");
+  const entryGetter = { ruling: "entry getter" };
+  Object.defineProperty(entryGetter, "shift", { enumerable: true, get: () => ({ dx: 0, dy: 1 }) });
+  for (const badAllow of [
+    [{ ruling: "2px y", shift: { dx: 0, dy: 2 } }],
+    [{ ruling: "2px x", shift: { dx: -2, dy: 0 } }],
+    [{ ruling: "diag", shift: { dx: 1, dy: 1 } }],
+    [{ ruling: "zero", shift: { dx: 0, dy: 0 } }],
+    [{ ruling: "float", shift: { dx: 0, dy: 0.5 } }],
+    [{ ruling: "extra key", shift: { dx: 0, dy: 1, dz: 0 } }],
+    [{ ruling: "sym key", shift: symShift }],
+    [{ ruling: "hidden key", shift: hiddenShift }],
+    [{ ruling: "getter dy", shift: getterShift }],
+    [entryGetter],
+    [{ ruling: "null", shift: null }],
+    [{ ruling: "mix pix", shift: { dx: 0, dy: 1 }, pixels: { "w1440-dpr1-s1": pin() } }],
+    [{ ruling: "mix part", part: "label", property: "width", shift: { dx: 0, dy: 1 } }],
+    [{ ruling: "mix rectDelta", part: "label", property: "width", rectDelta: 4, shift: { dx: 0, dy: 1 } }],
+    [{ ruling: "bad dpr", dpr: 3, shift: { dx: 0, dy: 1 } }],
+    [{ ruling: "bad width", width: 999, shift: { dx: 0, dy: 1 } }],
+    [{ ruling: "bad touch", touch: true, width: 1440, shift: { dx: 0, dy: 1 } }],
+  ]) {
+    const broken = field();
+    broken.allow = badAllow;
+    assert.throws(() => validateComponent(broken, "j3field"), Refusal, "bad allow refused");
+  }
+});
+
+// Issue #395: A59(b) preserve v1.38 scrollWidth/scrollHeight on #parity-content at scrollTop === 0.
+test("A59(b): scrollerContentSize preserves v1.38 scrollWidth/scrollHeight at scrollTop 0 so kit composites like v1.38 (#395)", () => {
+  assert.equal(typeof parityLib.scrollerContentSize, "function");
+  // Scrollable v1.38 viewport at scrollTop 0 keeps full scrollHeight (> clientHeight) instead of collapsing to height.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 1000, height: 860, top: 0, left: 0, scrollWidth: 1000, scrollHeight: 4776 }),
+    { width: 1000, height: 4776 },
+  );
+  // Horizontal-only scroller at scrollLeft 0 keeps full scrollWidth (> clientWidth).
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 1000, height: 860, top: 0, left: 0, scrollWidth: 1600, scrollHeight: 860 }),
+    { width: 1600, height: 860 },
+  );
+  // Legacy box without scrollWidth/scrollHeight falls back to left + width and top + height.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 784, height: 860, top: 38, left: 0 }),
+    { width: 784, height: 898 },
+  );
+  // Non-finite or negative values never produce NaN or negative sizes.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 412, height: 860, top: Number.NaN, left: 0, scrollWidth: -10, scrollHeight: Infinity }),
+    { width: 412, height: 860 },
+  );
 });

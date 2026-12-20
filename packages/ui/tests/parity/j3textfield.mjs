@@ -9,7 +9,7 @@
 // - the width: the v1.38 specimen stretches to its .state-render cell (234, 227.33, 358 or 362 px) and the fixture
 //   holder sizes the kit to its content.
 const specimen = "#states .state-unit:nth-child(1) > .state-render > .field";
-const kit = ".parity-textfield";
+const kit = '[data-j3-cmp="J3TextField"]:has(#parity-textfield)';
 
 export default {
   id: "j3textfield",
@@ -18,7 +18,7 @@ export default {
   kit: {
     fixture: "/tests/browser/parity.ts",
     component: "J3TextField",
-    props: { class: "parity-textfield" },
+    props: { id: "parity-textfield" },
     // The label and value of the v1.38 specimen.
     copy: { label: { part: "label", text: true }, modelValue: { part: "control", attribute: "value" } },
   },

@@ -1,3 +1,4 @@
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -341,8 +342,8 @@ it("J3Text's docs give a normal heading the same heading ink as bright, with no 
   expect(docs).toContain("a normal heading (h1 to h4) takes v5 heading, the same ink as bright");
 });
 
-it("J3Text and J3RelativeTime write every text size and text line height in rem (D-056), so they follow the reader's text size", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+it("J3Text and J3RelativeTime write every text size and text line height in rem (D-061), so they follow the reader's text size", () => {
+  const css = readUiStyles();
   const blocks = ["/* J3Text:", "/* J3RelativeTime:"].map(start => {
     const from = css.indexOf(start);
     expect(from).toBeGreaterThan(-1);
@@ -351,13 +352,13 @@ it("J3Text and J3RelativeTime write every text size and text line height in rem 
   const text = blocks.join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
   const sizes = [...text.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(match => `${match[1]}: ${match[2]}`);
   expect(sizes.filter(size => /\dpx/.test(size))).toEqual([]);
-  expect(text).toContain("small.j3-text { font-size: var(--v5-type-font-caption); line-height: 1rem; }"); // 16 px / 16
-  expect(text).toContain("font-size: 0.75rem;"); // 12 px / 16
-  expect(text).toContain("line-height: 1.125rem;"); // 18 px / 16
+  expect(text).toContain("small.j3-text { font-size: var(--v5-type-font-caption); line-height: 0.9999998125rem; }"); // D-061: 1.230769rem * 0.8125
+  expect(text).toContain("font-size: 0.7500000625rem;"); // D-061: 0.923077rem * 0.8125
+  expect(text).toContain("line-height: 1.1249996875rem;"); // D-061: 1.384615rem * 0.8125
 });
 
 it("J3RelativeTime draws its underline with the D-059 time-rule role, never the scrollbar thumb role (D-052)", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = readUiStyles();
   const from = css.indexOf("/* J3RelativeTime:");
   expect(from).toBeGreaterThan(-1);
   const block = css.slice(from, css.indexOf("\n}\n", from)).replace(/\/\*[\s\S]*?\*\//g, "");
