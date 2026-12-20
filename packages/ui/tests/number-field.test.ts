@@ -3,7 +3,7 @@ import { renderToString } from "@vue/server-renderer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createSSRApp, defineComponent, h, nextTick, onMounted, ref } from "vue";
+import { createApp, createSSRApp, defineComponent, h, mergeProps, nextTick, onMounted, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Field, J3Fieldset, J3NumberField } from "../src/index";
 
@@ -579,4 +579,134 @@ it("applies native custom validity before invoking a forwarded onInput listener 
   await wrapper.get("input").setValue("11");
   expect(seenInOnInput).toEqual([{ customError: true, formValid: false, value: "11" }]);
   wrapper.unmount();
+});
+
+it("applies native custom validity before @input.once, .passive, .capture and .capture.once listeners and preserves once semantics (a9.1)", async () => {
+  for (const propName of ["onInputOnce", "onInputPassive", "onInputCapture", "onInputCaptureOnce", "onInputCapturePassive"] as const) {
+    const model = ref(2);
+    const seen: Array<{ customError: boolean; value: string }> = [];
+    const submitted: string[] = [];
+    const formRef = ref<HTMLFormElement>();
+    const Host = defineComponent(() => () => h("form", {
+      ref: formRef,
+      onSubmit(event: Event) {
+        event.preventDefault();
+        submitted.push(String(new FormData(formRef.value!).get("workers")));
+      },
+    }, [
+      h(J3NumberField, {
+        name: "workers",
+        label: "Workers",
+        min: 0,
+        max: 10,
+        modelValue: model.value,
+        "onUpdate:modelValue": (next: number) => { model.value = next; },
+        [propName](event: Event) {
+          const target = event.target as HTMLInputElement;
+          seen.push({ customError: target.validity.customError, value: target.value });
+          formRef.value!.requestSubmit();
+        },
+      }),
+    ]));
+    const wrapper = mount(Host, { attachTo: document.body });
+    const input = wrapper.get("input");
+    await input.setValue("11");
+    expect(seen, propName).toEqual([{ customError: true, value: "11" }]);
+    expect(submitted, propName).toEqual([]);
+    await input.setValue("5");
+    expect(model.value, propName).toBe(5);
+    if (propName.endsWith("Once")) {
+      expect(seen, propName).toHaveLength(1);
+    } else {
+      expect(seen, propName).toEqual([
+        { customError: true, value: "11" },
+        { customError: false, value: "5" },
+      ]);
+      expect(submitted, propName).toEqual(["5"]);
+    }
+    wrapper.unmount();
+  }
+});
+
+it("preserves stopImmediatePropagation cancellation across merged forwarded onInput listeners (a9.2)", async () => {
+  const calls: string[] = [];
+  const merged = mergeProps(
+    {
+      onInput(event: Event) {
+        calls.push("first");
+        event.stopImmediatePropagation();
+      },
+    },
+    {
+      onInput() {
+        calls.push("second");
+      },
+    },
+  );
+  const Host = defineComponent(() => () => h(J3NumberField, {
+    name: "workers",
+    label: "Workers",
+    min: 0,
+    max: 10,
+    modelValue: 2,
+    onInput: merged.onInput,
+  }));
+  const wrapper = mount(Host, { attachTo: document.body });
+  await wrapper.get("input").setValue("5");
+  expect(calls).toEqual(["first"]);
+  wrapper.unmount();
+});
+
+it("routes async onInput rejections and thrown errors in merged onInput listeners through Vue errorHandler (a9.3)", async () => {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const caught: string[] = [];
+  const calls: string[] = [];
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown) => { unhandled.push(reason); };
+  process.on("unhandledRejection", onUnhandled);
+  try {
+    const merged = mergeProps(
+      {
+        onInput() {
+          calls.push("sync-throw");
+          throw new Error("boom-sync");
+        },
+      },
+      {
+        onInput() {
+          calls.push("after-sync");
+        },
+      },
+      {
+        async onInput() {
+          calls.push("async-reject");
+          throw new Error("boom-async");
+        },
+      },
+    );
+    const app = createApp(defineComponent(() => () => h(J3NumberField, {
+      name: "workers",
+      label: "Workers",
+      min: 0,
+      max: 10,
+      modelValue: 2,
+      onInput: merged.onInput,
+    })));
+    app.config.errorHandler = err => {
+      caught.push(err instanceof Error ? err.message : String(err));
+    };
+    app.mount(container);
+    const input = container.querySelector("input")!;
+    input.value = "5";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(calls).toEqual(["sync-throw", "after-sync", "async-reject"]);
+    expect(caught).toEqual(["boom-sync", "boom-async"]);
+    expect(unhandled).toEqual([]);
+    app.unmount();
+  } finally {
+    process.off("unhandledRejection", onUnhandled);
+    container.remove();
+  }
 });

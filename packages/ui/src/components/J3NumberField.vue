@@ -18,11 +18,6 @@ const emit = defineEmits<J3NumberFieldEvents>();
 const slots = defineSlots<J3NumberFieldSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 const attrs = useControlAttrs();
-const controlAttrs = computed(() => {
-  const { onInput: _onInput, ...rest } = attrs.control.value;
-  void _onInput;
-  return rest;
-});
 const input = useTemplateRef<HTMLInputElement>("input");
 
 // v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
@@ -80,16 +75,12 @@ function remember(event: InputEvent) {
   eraseBack = event.inputType === "deleteContentBackward" && target.selectionStart === target.selectionEnd;
 }
 function typed(event: Event) {
+  if (event.target !== input.value) return;
   const target = event.target as HTMLInputElement;
-  if (locked.value) { target.value = draft.value; }
-  else {
-    draft.value = /^[−-]?[\d,]*(?:\.\d*)?$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
-    syncNative(target);
-    if (read.value !== undefined) { model.value = read.value; problem.value = false; }
-  }
-  const forwarded = attrs.control.value.onInput;
-  if (Array.isArray(forwarded)) for (const fn of forwarded) (fn as (e: Event) => void)(event);
-  else if (typeof forwarded === "function") (forwarded as (e: Event) => void)(event);
+  if (locked.value) { target.value = draft.value; return; }
+  draft.value = /^[−-]?[\d,]*(?:\.\d*)?$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
+  syncNative(target);
+  if (read.value !== undefined) { model.value = read.value; problem.value = false; }
 }
 function validate() {
   problem.value = !valid.value;
@@ -171,6 +162,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
     <label v-if="!wiring.inField && label" class="j3-number-field-label" :for="wiring.id">{{ label }}</label>
     <div
       @wheel="wheel"
+      @input.capture="typed"
       :class="['j3-number-field-box', {
         'j3-number-field-box--invalid': wiring.invalid,
         'j3-number-field-box--disabled': wiring.disabled,
@@ -194,7 +186,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
       <input
         ref="input"
         class="j3-number-field-input"
-        v-bind="controlAttrs"
+        v-bind="attrs.control.value"
         :id="wiring.id"
         type="text"
         :inputmode="decimal ? 'decimal' : 'numeric'"
@@ -212,7 +204,6 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
         :readonly="readonly"
         :required="wiring.required || undefined"
         @beforeinput="remember"
-        @input="typed"
         @invalid="validate"
         @blur="validate"
         @keydown="key"
