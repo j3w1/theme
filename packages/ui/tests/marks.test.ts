@@ -6,8 +6,7 @@ import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Icon, J3PlatformMark, J3Provider, registerMarks } from "../src/index";
-import { registerBrandRenderer, resetBrandWarningsForTest } from "../src/icons/brand-registry";
-import { ensureBrandRenderer } from "../src/icons/brands";
+import { resetBrandWarningsForTest } from "../src/icons/brand-registry";
 import paths from "../src/icons/paths.json";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -54,6 +53,17 @@ it("J3PlatformMark supports alternate name prop, custom size, selectable overrid
   expect(unnamed.attributes("aria-label")).toBeUndefined();
   expect(unnamed.attributes("aria-hidden")).toBe("true");
   expect(unnamed.find('[data-j3-cmp="J3Icon"]').exists()).toBe(true);
+
+  // Blank caller aria-label preserves the prop-derived label; non-empty caller label overrides it.
+  const blankCaller = mount(J3PlatformMark, { props: { platform: "telegram" }, attrs: { "aria-label": "" } });
+  expect(blankCaller.attributes("role")).toBe("img");
+  expect(blankCaller.attributes("aria-label")).toBe("telegram");
+  const spaceCaller = mount(J3PlatformMark, { props: { platform: "telegram" }, attrs: { "aria-label": "   " } });
+  expect(spaceCaller.attributes("role")).toBe("img");
+  expect(spaceCaller.attributes("aria-label")).toBe("telegram");
+  const customCaller = mount(J3PlatformMark, { props: { platform: "telegram" }, attrs: { "aria-label": "Chat via Telegram" } });
+  expect(customCaller.attributes("role")).toBe("img");
+  expect(customCaller.attributes("aria-label")).toBe("Chat via Telegram");
 });
 
 it("J3PlatformMark falls back to J3Icon grid for unknown marks", () => {
@@ -152,6 +162,18 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   expect(() => registerMarks({ bad1: { svg: "<path d='M0 0'/>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad2: { svg: "<svg viewBox='0 0 16 16'>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad3: { svg: "" } })).toThrow(TypeError);
+  // Reject malformed SVG with an unclosed child element.
+  expect(() => registerMarks({ bad4: { svg: '<svg viewBox="0 0 16 16"><g><path d="M0 0"/></svg>' } })).toThrow(TypeError);
+  // Descendant xmlns must not suppress root SVG namespace injection.
+  registerMarks({
+    "nested-ns": {
+      svg: '<svg viewBox="0 0 16 16"><g xmlns="http://www.w3.org/2000/svg"><path d="M0 0h16v16H0z"/></g></svg>',
+      color: "#ffa2a7",
+    },
+  });
+  const nestedNs = mount(J3PlatformMark, { props: { platform: "nested-ns" } });
+  const nestedStyle = nestedNs.attributes("style") ?? "";
+  expect(decodeURIComponent(nestedStyle)).toContain('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">');
 
   const w = mount(J3PlatformMark, { props: { platform: "custom-north" } });
   expect(w.find('[data-j3-cmp="J3Icon"]').exists()).toBe(true);
@@ -207,7 +229,18 @@ it("J3PlatformMark generates SSR-safe unique SVG IDs across instances and indepe
   appB.config.idPrefix = "appB";
   const htmlB = await renderToString(appB);
 
+  // Two independent default-prefix SSR apps rendering different marks never collide on gradient IDs.
+  const defaultYape = await renderToString(createSSRApp(() => h(J3PlatformMark, { platform: "yape" })));
+  const defaultPlin = await renderToString(createSSRApp(() => h(J3PlatformMark, { platform: "plin" })));
   const extractIds = (html: string) => [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  const yapeIds = extractIds(defaultYape);
+  const plinIds = extractIds(defaultPlin);
+  expect(yapeIds.length).toBeGreaterThan(0);
+  expect(plinIds.length).toBeGreaterThan(0);
+  for (const id of yapeIds) {
+    expect(plinIds).not.toContain(id);
+  }
+
   const idsA = extractIds(htmlA);
   const idsB = extractIds(htmlB);
   expect(idsA.length).toBe(6);
@@ -247,31 +280,66 @@ it("every mark in docs/brand-sources.md resolves in J3PlatformMark without fallb
   }
 });
 
-it("J3Icon reads the shared brand registry (A40) and falls back to grid with a dev warning when unregistered", () => {
+it("J3Icon brand activation is app-scoped (A40): no SSR cross-app leak and clean warm-server/cold-client hydration", async () => {
   const warnings: string[] = [];
   const warnHandler = (msg: string) => warnings.push(msg);
-  try {
-    registerBrandRenderer(null);
-    resetBrandWarningsForTest();
+  resetBrandWarningsForTest();
 
-    const unregistered = mount(J3Icon, { props: { name: "wechat", brand: true }, global: { config: { warnHandler } } });
-    expect(unregistered.find("path").attributes("d")).toBe(paths.grid);
-    expect(warnings.length).toBe(1);
-    expect(warnings[0]).toContain("wechat");
+  // Warm the server by rendering an unrelated app that mounts J3PlatformMark.
+  const warmHtml = await renderToString(createSSRApp(() => h(J3PlatformMark, { platform: "yape" })));
+  expect(warmHtml).toContain('viewBox="0 0 188 188"');
 
-    // Repeated mounts of the same unregistered mark warn only once.
-    mount(J3Icon, { props: { name: "wechat", brand: true }, global: { config: { warnHandler } } });
-    expect(warnings.length).toBe(1);
+  // An unrelated app rendering only J3Icon without UI.install(app) or J3PlatformMark must NOT inherit activation.
+  const IconOnly = defineComponent({ render: () => h(J3Icon, { name: "yape", brand: true }) });
+  const coldServerApp = createSSRApp(IconOnly);
+  coldServerApp.config.warnHandler = warnHandler;
+  const coldHtml = await renderToString(coldServerApp);
+  expect(coldHtml).toContain('viewBox="0 0 24 24"');
+  expect(coldHtml).toContain(paths.grid);
+  expect(warnings.length).toBe(1);
+  expect(warnings[0]).toContain("yape");
 
-    // Mounting J3PlatformMark registers the shared renderer so J3Icon renders real brand artwork.
-    mount(J3PlatformMark, { props: { platform: "wechat" } });
-    const registered = mount(J3Icon, { props: { name: "wechat", brand: true, size: 18 }, global: { config: { warnHandler } } });
-    const svg = registered.find("svg");
-    expect(svg.exists()).toBe(true);
-    expect(svg.attributes("viewBox")).toBe("1 13 194 194");
-    expect(svg.attributes("style")).toContain("var(--color-v5-wechat)");
-    expect(warnings.length).toBe(1);
-  } finally {
-    ensureBrandRenderer();
-  }
+  // Hydrating that warm-server HTML into a fresh cold client app produces zero hydration mismatches.
+  const coldHost = document.createElement("div");
+  coldHost.innerHTML = coldHtml;
+  const coldClientWarnings: string[] = [];
+  const coldClientApp = createSSRApp(IconOnly);
+  coldClientApp.config.warnHandler = (msg) => coldClientWarnings.push(msg);
+  coldClientApp.mount(coldHost);
+  await nextTick();
+  expect(coldClientWarnings.filter((m) => /hydrat/i.test(m))).toEqual([]);
+  coldClientApp.unmount();
+
+  // An app that installs UI enables brand artwork on J3Icon deterministically on SSR and hydration.
+  const uiServerHtml = await renderToString(createSSRApp(IconOnly).use(UI));
+  expect(uiServerHtml).toContain('viewBox="0 0 188 188"');
+  const uiHost = document.createElement("div");
+  uiHost.innerHTML = uiServerHtml;
+  const uiClientWarnings: string[] = [];
+  const uiClientApp = createSSRApp(IconOnly).use(UI);
+  uiClientApp.config.warnHandler = (msg) => uiClientWarnings.push(msg);
+  uiClientApp.mount(uiHost);
+  await nextTick();
+  expect(uiClientWarnings).toEqual([]);
+  uiClientApp.unmount();
+
+  // Repeated renders inside one app without UI warn only once for the same brand mark.
+  const pairWarnings: string[] = [];
+  mount(
+    defineComponent({
+      render: () => h("div", [h(J3Icon, { name: "wechat", brand: true }), h(J3Icon, { name: "wechat", brand: true })]),
+    }),
+    { global: { config: { warnHandler: (msg) => pairWarnings.push(msg) } } },
+  );
+  expect(pairWarnings.length).toBe(1);
+
+  // Within one app that renders J3PlatformMark, J3Icon renders real brand artwork.
+  const shared = mount(
+    defineComponent({
+      render: () => h("div", [h(J3PlatformMark, { platform: "wechat" }), h(J3Icon, { name: "wechat", brand: true, size: 18 })]),
+    }),
+  );
+  const iconSvg = shared.get('[data-j3-cmp="J3Icon"] svg');
+  expect(iconSvg.attributes("viewBox")).toBe("1 13 194 194");
+  expect(iconSvg.attributes("style")).toContain("var(--color-v5-wechat)");
 });

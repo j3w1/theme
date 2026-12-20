@@ -1,6 +1,6 @@
 import { h, shallowReactive, type VNode } from "vue";
 import rawBrandPaths from "./brand-paths.json";
-import { registerBrandRenderer } from "./brand-registry";
+import { registerAppBrandRenderer } from "./brand-registry";
 
 // Shared synchronous brand-artwork module for J3PlatformMark (C5-01, Analyst A38) and future J3Icon integration.
 // Pure/lazy initialization keeps non-mark component single-import bundles completely free of brand artwork.
@@ -237,8 +237,96 @@ export function maskSvg(key: string): string {
   return `<svg viewBox="${outline.box}"><path ${paint} d="${outline.path}"/></svg>`;
 }
 
+function validateSvgMarkup(svg: string): string {
+  const trimmed = svg.trim();
+  if (!/^<svg\b/i.test(trimmed) || !/<\/svg>$/i.test(trimmed)) {
+    throw new TypeError("Expected a complete SVG document");
+  }
+  const stack: string[] = [];
+  let i = 0;
+  let rootClosed = false;
+  while (i < trimmed.length) {
+    const lt = trimmed.indexOf("<", i);
+    if (lt < 0) {
+      if (rootClosed && trimmed.slice(i).trim()) throw new TypeError("Unexpected trailing content after </svg>");
+      break;
+    }
+    if (rootClosed && trimmed.slice(i, lt).trim()) {
+      throw new TypeError("Unexpected trailing content after </svg>");
+    }
+    if (trimmed.startsWith("<!--", lt)) {
+      const end = trimmed.indexOf("-->", lt + 4);
+      if (end < 0) throw new TypeError("Unclosed SVG comment");
+      i = end + 3;
+      continue;
+    }
+    if (trimmed.startsWith("<![CDATA[", lt)) {
+      const end = trimmed.indexOf("]]>", lt + 9);
+      if (end < 0) throw new TypeError("Unclosed SVG CDATA section");
+      i = end + 3;
+      continue;
+    }
+    if (trimmed.startsWith("<?", lt)) {
+      const end = trimmed.indexOf("?>", lt + 2);
+      if (end < 0) throw new TypeError("Unclosed SVG processing instruction");
+      i = end + 2;
+      continue;
+    }
+    let quote: string | null = null;
+    let gt = -1;
+    for (let j = lt + 1; j < trimmed.length; j += 1) {
+      const ch = trimmed[j];
+      if (quote) {
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === ">") {
+        gt = j;
+        break;
+      }
+    }
+    if (gt < 0 || quote) throw new TypeError("Malformed SVG tag");
+    const raw = trimmed.slice(lt + 1, gt).trim();
+    if (!raw) throw new TypeError("Empty SVG tag");
+    if (raw.startsWith("!")) {
+      i = gt + 1;
+      continue;
+    }
+    if (raw.startsWith("/")) {
+      const closeName = raw.slice(1).trim();
+      if (!/^[A-Za-z_][\w:.-]*$/.test(closeName)) throw new TypeError("Invalid SVG closing tag");
+      const openName = stack.pop();
+      if (!openName || openName.toLowerCase() !== closeName.toLowerCase()) {
+        throw new TypeError(`Mismatched SVG closing tag </${closeName}>`);
+      }
+      if (stack.length === 0) rootClosed = true;
+    } else {
+      if (rootClosed) throw new TypeError("Multiple root elements in SVG");
+      const selfClosing = raw.endsWith("/");
+      const body = selfClosing ? raw.slice(0, -1).trim() : raw;
+      const nameMatch = /^([A-Za-z_][\w:.-]*)(?:\s|$)/.exec(body);
+      if (!nameMatch) throw new TypeError("Invalid SVG opening tag");
+      const tagName = nameMatch[1];
+      if (stack.length === 0 && tagName.toLowerCase() !== "svg") {
+        throw new TypeError("SVG root element must be <svg>");
+      }
+      if (!selfClosing) stack.push(tagName);
+      else if (stack.length === 0) rootClosed = true;
+    }
+    i = gt + 1;
+  }
+  if (stack.length !== 0 || !rootClosed) {
+    throw new TypeError("Unclosed SVG element");
+  }
+  return trimmed;
+}
+
 function normalizeSvgMarkup(svg: string): string {
-  return /\bxmlns\s*=/.test(svg) ? svg : svg.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  const trimmed = validateSvgMarkup(svg);
+  const openEnd = trimmed.indexOf(">");
+  const rootOpen = trimmed.slice(0, openEnd + 1);
+  if (/(?:^|\s)xmlns\s*=/i.test(rootOpen)) return trimmed;
+  return `${rootOpen.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"')}${trimmed.slice(openEnd + 1)}`;
 }
 
 function toSvgDataUrl(svg: string): string {
@@ -264,15 +352,20 @@ function getRegisteredMarks(): Map<string, RegisteredMarkEntry> {
  * Re-registering `aliwangwang` preserves its canonical outline and brand colour (v1.38 marks.js:9-11).
  */
 export function registerMarks(entries: Readonly<Record<string, J3MarkInput>>): void {
-  ensureBrandRenderer();
   const store = getRegisteredMarks();
   for (const [name, entry] of Object.entries(entries)) {
     const svg = entry?.svg;
-    if (typeof svg !== "string" || !/^\s*<svg\b/i.test(svg) || !/<\/svg>\s*$/i.test(svg)) {
+    if (typeof svg !== "string") {
+      throw new TypeError(`Expected a complete SVG for ${name}`);
+    }
+    let validated: string;
+    try {
+      validated = validateSvgMarkup(svg);
+    } catch {
       throw new TypeError(`Expected a complete SVG for ${name}`);
     }
     const key = name.toLowerCase();
-    const mark = key === "aliwangwang" ? maskSvg("aliwangwang") : svg;
+    const mark = key === "aliwangwang" ? maskSvg("aliwangwang") : validated;
     store.set(key, {
       url: toSvgDataUrl(mark),
       color: key === "aliwangwang" ? TOKEN_BRAND_COLOURS.aliwangwang : entry.color || "currentColor",
@@ -481,7 +574,7 @@ export function renderBrandSvg(
   );
 }
 
-/** Registers the shared brand renderer for J3Icon (Analyst A40). Called lazily from J3PlatformMark and registerMarks so non-mark single-component imports tree-shake brand artwork completely. */
-export function ensureBrandRenderer(): void {
-  registerBrandRenderer(renderBrandSvg);
+/** Registers the shared brand renderer for J3Icon on a specific Vue AppContext (Analyst A40). App-scoped to prevent SSR cross-app leaks with zero import-time side effects. */
+export function ensureBrandRenderer(appContext?: object | null): void {
+  registerAppBrandRenderer(appContext, renderBrandSvg);
 }

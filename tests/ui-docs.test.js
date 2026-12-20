@@ -55,7 +55,7 @@ const requiredTokens = {
   J3Money: ["--color-v5-money-neutral", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label", "--color-v5-money-note", "--color-v5-canvas", "--color-v5-surface", "--color-v5-hover", "--color-v5-line", "--color-v5-text", "--v5-type-font-lead", "--v5-type-font-caption", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6"], // C3 row 37
   J3CurrencyCoin: ["--v5-size-hair", "--color-v5-line", "--color-v5-rose", "--color-v5-canvas", "--color-v5-money-in", "--color-v5-accent", "--color-v5-money-out", "--color-v5-violet", "--color-v5-bright", "--color-v5-heading"], // C3 row 38
   // C5 components (C5 coordinator).
-  J3PlatformMark: ["--v5-size-space-16", "--v5-type-mono", "--color-v5-1688-brand", "--color-v5-wechat", "--color-v5-whatsapp", "--color-v5-taobao", "--color-v5-active", "--color-v5-facebook", "--color-v5-instagram", "--color-v5-xiaohongshu", "--color-v5-pinduoduo", "--color-v5-jd", "--color-v5-telegram"], // C5 row 1
+  J3PlatformMark: ["--v5-size-space-16", "--v5-type-mono", "--color-v5-1688-brand", "--color-v5-aliwangwang", "--color-v5-wechat", "--color-v5-whatsapp", "--color-v5-taobao", "--color-v5-active", "--color-v5-facebook", "--color-v5-instagram", "--color-v5-xiaohongshu", "--color-v5-pinduoduo", "--color-v5-jd", "--color-v5-telegram"], // C5 row 1
 };
 
 function assertTokens(name, tokens) {

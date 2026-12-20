@@ -1908,6 +1908,7 @@
     flex: none;
   }
   .j3-platform-mark--brand-1688 > svg { color: var(--color-v5-1688-brand); }
+  .j3-platform-mark--brand-aliwangwang { color: var(--color-v5-aliwangwang); background-color: var(--color-v5-aliwangwang); }
   .j3-platform-mark--brand-wechat > svg { color: var(--color-v5-wechat); }
   .j3-platform-mark--brand-whatsapp > svg { color: var(--color-v5-whatsapp); }
   .j3-platform-mark--brand-taobao > svg { color: var(--color-v5-taobao); }

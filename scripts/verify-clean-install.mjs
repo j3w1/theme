@@ -71,7 +71,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Money: 6 * 1024, // measured 5330 B
   J3CurrencyCoin: 3 * 1024, // measured 2273 B
   // C5 components (C5 coordinator).
-  J3PlatformMark: 32 * 1024, // measured 29414 B (+10 % = 32356 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 brand registry, and J3Icon grid fallback
+  J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
 };
 
 const COMPACT_DENSITY = {
@@ -178,6 +178,9 @@ function assertDensityContract(tokensCss) {
 const skill = "skills/j3w1-ui/SKILL.md";
 export function verifyTarballContract(tarball) {
   assert.deepEqual(readTarEntry(tarball, `package/${skill}`), readFileSync(path.join(repoRoot, skill)), skill);
+  const packedReadme = readTarEntry(tarball, "package/README.md").toString("utf8");
+  assert.match(packedReadme, /Google,\s*CC BY 3\.0/i, "packed README.md must retain the Android CC BY 3.0 attribution");
+  assert.match(packedReadme, /https:\/\/creativecommons\.org\/licenses\/by\/3\.0\//, "packed README.md must link the CC BY 3.0 licence");
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
   const pkg = JSON.parse(pkgRaw);
@@ -706,8 +709,16 @@ function verifyComponentBudgets(dir) {
     const files = readdirSync(out).filter((file) => /\.m?js$/.test(file));
     assert.equal(files.length, 1, `${name} must build to one chunk, got ${files.join(", ")}`);
     const code = readFileSync(path.join(out, files[0]));
-    assert.doesNotMatch(code.toString("utf8"), /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
-    assert.doesNotMatch(code.toString("utf8"), /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    const codeText = code.toString("utf8");
+    assert.doesNotMatch(codeText, /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
+    assert.doesNotMatch(codeText, /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
+    if (name === "J3Icon" || name === "J3Cluster") {
+      assert.doesNotMatch(
+        codeText,
+        /M145 74C139 46|M59\.5 91a16\.5|M0 11L36 0L36 96/,
+        `${name} single-import bundle must not pull in shared brand artwork geometry (A40)`,
+      );
+    }
     sizes[name] = gzipSync(code, { level: 9 }).length;
     assertComponentBudget(name, sizes[name], budget);
   }

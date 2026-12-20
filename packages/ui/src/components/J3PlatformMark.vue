@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useAttrs, useId, type CSSProperties } from "vue";
+import { computed, getCurrentInstance, useAttrs, useId, type CSSProperties } from "vue";
 import { useSelectable } from "../config";
 import {
   ensureBrandRenderer,
@@ -15,31 +15,45 @@ import {
 } from "../metadata/marks";
 import J3Icon from "./J3Icon.vue";
 
+defineOptions({ name: "J3PlatformMark", inheritAttrs: false });
+
 export type { J3MarkInput, J3PlatformMarkProps };
 
 const props = withDefaults(defineProps<J3PlatformMarkProps>(), platformMarkDefaults);
-ensureBrandRenderer();
+ensureBrandRenderer(getCurrentInstance()?.appContext);
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 const uid = useId();
 
 const rawName = computed(() => String(props.platform || props.name || "").trim());
 const key = computed(() => rawName.value.toLowerCase());
-const hasCallerName = computed(() => {
+const safeIdKey = computed(() => key.value.replace(/[^a-z0-9-]/g, "_") || "m");
+const callerLabel = computed(() => {
   const al = attrs["aria-label"];
-  const alb = attrs["aria-labelledby"];
-  return Boolean(
-    (typeof al === "string" ? al.trim() : al)
-    || (typeof alb === "string" ? alb.trim() : alb),
-  );
+  return typeof al === "string" && al.trim() ? al.trim() : undefined;
 });
-const isNamed = computed(() => Boolean(rawName.value) || hasCallerName.value);
+const callerLabelledBy = computed(() => {
+  const alb = attrs["aria-labelledby"];
+  return typeof alb === "string" && alb.trim() ? alb.trim() : undefined;
+});
+const isNamed = computed(() => Boolean(rawName.value || callerLabel.value || callerLabelledBy.value));
+const resolvedAriaLabel = computed(() =>
+  callerLabel.value ?? (callerLabelledBy.value ? undefined : rawName.value || undefined),
+);
+const passthroughAttrs = computed(() => {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class" || k === "style" || k === "aria-label" || k === "aria-labelledby" || k === "role" || k === "aria-hidden") continue;
+    out[k] = v;
+  }
+  return out;
+});
 const resolvedSize = computed(() => platformMarkSize(props.size));
 const fallbackIconSize = computed(() => Math.max(1, Math.round((resolvedSize.value * 14) / 16)));
 
 const registered = computed(() => getRegisteredMark(key.value));
 const builtin = computed(() =>
-  registered.value ? null : resolveBrandSvg(key.value, resolvedSize.value, props.brand, `j3-mark-${uid}-`),
+  registered.value ? null : resolveBrandSvg(key.value, resolvedSize.value, props.brand, `j3-mark-${safeIdKey.value}-${uid}-`),
 );
 const isWhiteOnly = computed(() => WHITE_ONLY_MARKS.has(key.value));
 
@@ -75,6 +89,7 @@ const rootStyle = computed<CSSProperties>(() => {
 
 <template>
   <span
+    v-bind="passthroughAttrs"
     :class="[
       'j3-platform-mark',
       {
@@ -82,11 +97,13 @@ const rootStyle = computed<CSSProperties>(() => {
         'j3-platform-mark--brand': Boolean(brand || isWhiteOnly),
       },
       brand && builtin ? `j3-platform-mark--brand-${key}` : undefined,
+      attrs.class,
     ]"
-    :role="isNamed ? 'img' : undefined"
-    :aria-label="rawName || undefined"
+    :role="isNamed ? (typeof attrs.role === 'string' && attrs.role.trim() ? attrs.role : 'img') : undefined"
+    :aria-label="resolvedAriaLabel"
+    :aria-labelledby="callerLabelledBy"
     :aria-hidden="isNamed ? undefined : 'true'"
-    :style="rootStyle"
+    :style="[rootStyle, attrs.style as CSSProperties]"
     data-j3-cmp="J3PlatformMark"
     :data-j3-selectable="String(selectable)"
   ><svg

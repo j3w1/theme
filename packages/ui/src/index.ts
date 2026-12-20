@@ -36,7 +36,7 @@ import J3Money from "./components/J3Money.vue";
 import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
-import { registerMarks } from "./icons/brands";
+import { ensureBrandRenderer, registerMarks } from "./icons/brands";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -166,6 +166,7 @@ export const components: {
 };
 
 export function install(app: App, options?: J3Config): void {
+  ensureBrandRenderer((app as App & { _context?: object })._context);
   app.directive?.("j3-selectable", vJ3Selectable);
   app.directive?.("j3-scroll", vJ3Scroll);
   if (options) {

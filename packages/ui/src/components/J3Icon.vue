@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, useId, watchEffect } from "vue";
+import { computed, getCurrentInstance, useId, watchEffect } from "vue";
 import mark from "../icons/j3w1-mark.svg?raw";
 import { useSelectable } from "../config";
 import { useIcon } from "../primitives/interaction";
 import { iconDefaults, type J3IconProps } from "../metadata/icon";
-import { getBrandRenderer, isKnownBrandName, warnUnregisteredBrand } from "../icons/brand-registry";
+import { getAppBrandRenderer, isKnownBrandName, warnUnregisteredBrand } from "../icons/brand-registry";
 import paths from "../icons/paths.json";
 
 export type { J3IconProps } from "../metadata/icon";
 
 const props = withDefaults(defineProps<J3IconProps>(), iconDefaults);
+const appContext = getCurrentInstance()?.appContext;
 const selectable = useSelectable("chrome", () => props.selectable);
 const custom = useIcon(() => props.name);
 const uid = useId();
@@ -20,15 +21,16 @@ const size = computed(() => props.size && props.size > 0 && Number.isFinite(prop
 const markUrl = computed(() => "data:image/svg+xml," + encodeURIComponent(mark));
 const brandNode = computed(() => {
   if (props.name === "j3w1" || custom.value || path.value) return null;
-  const renderer = getBrandRenderer();
-  return renderer ? renderer(props.name, numericSize.value, Boolean(props.brand), `j3-icon-${uid}-`) : null;
+  const renderer = getAppBrandRenderer(appContext);
+  const safeKey = props.name.toLowerCase().replace(/[^a-z0-9-]/g, "_") || "m";
+  return renderer ? renderer(props.name, numericSize.value, Boolean(props.brand), `j3-icon-${safeKey}-${uid}-`) : null;
 });
 const fallbackGrid = computed(() => {
   if (props.name === "j3w1" || custom.value || path.value || brandNode.value) return false;
   return isKnownBrandName(props.name);
 });
 watchEffect(() => {
-  if (fallbackGrid.value) warnUnregisteredBrand(props.name);
+  if (fallbackGrid.value) warnUnregisteredBrand(props.name, appContext);
 });
 </script>
 
