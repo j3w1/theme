@@ -232,10 +232,14 @@ profile the run did not capture is not exercised. Two tool-managed statuses appl
   height (for example tall 412 px scale-2 prose captures), the capture gets status `not comparable (crop exceeds
   viewport)`. It is reported apart from passes and failures, never counts as a pass, and cannot be pinned in `allow`.
   If the `v1.38` crop fits and only the kit crop overflows the viewport, the capture still fails as a regression.
-- **Fractional-DPR raster-only (A48):** when a capture at a non-integer DPR (`1.25` or `1.5`; DPR `1` and `2` stay
-  exact) has no matching explicit pin, `valuesEqual === true` and `rectsEqual === true` for every measured part, and
-  changed pixels are at most 1 % of the capture and at most 2,000 px (any channel delta up to 255), it passes with
-  status `raster-only`. Per capture the report records status `raster-only`, changed count, max channel delta and both
+- **Fractional-DPR raster-only (A48, A55.1, A59):** when a capture at a non-integer DPR (`1.25` or `1.5`; DPR `1` and `2` stay
+  exact) has no matching explicit pin, `valuesEqual === true` and `rectsEqual === true` for every measured part (or
+  per A59(1) every rect difference and its matching `width`/`height` value entry is explicitly declared with its exact
+  `rectDelta` in `allow`, with no other CSS value differences), and changed pixels are at most 1 % of the capture and
+  at most 2,000 px (any channel delta up to 255), it passes with status `raster-only`. Per A55.1, a specimen that
+  explicitly declares `scrollLayer: true` on its state entry drops the 2,000 px cap while keeping the 1 % cap and
+  every other A48 condition (captures above 1 % use A54 shift compare #354 when the whole layer shifted, or require an
+  Analyst ruling). Per capture the report records status `raster-only`, changed count, max channel delta and both
   crop SHA-256s; `summary.md` and `summary.json` list every `raster-only` capture with counts per component and state
   plus the count change against `--previous <summary.json|dir>` on the same Chromium version.
 
