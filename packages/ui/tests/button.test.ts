@@ -184,6 +184,38 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
   });
 });
 
+describe("J3Button label (A78)", () => {
+  it("centres the icon and text together in one standalone label", () => {
+    const button = mount(J3Button, { props: { icon: "save" }, slots: { default: "Save" } });
+    expect(button.findAll(".j3-button-label")).toHaveLength(1);
+    const label = button.get("button > span.j3-button-label");
+    expect(label.get(".j3-icon").element).toBe(button.getComponent(J3Icon).element);
+    expect(label.text()).toBe("Save");
+  });
+
+  it("keeps an icon-only button's icon inside the label and the busy arc after it", () => {
+    const button = mount(J3Button, { props: { icon: "save", loading: true }, attrs: { "aria-label": "Save" } });
+    const label = button.get("button > span.j3-button-label");
+    expect(label.element.firstElementChild).toBe(button.getComponent(J3Icon).element);
+    expect(label.element.nextElementSibling).toBe(button.get("button > svg.j3-button-arc").element);
+  });
+
+  it("inherits the button line, centres the content and clips it like v1.38", () => {
+    const block = readUiStyles().match(/\n  \.j3-button > \.j3-button-label \{([^}]+)\}/)?.[1];
+    expect(block).toBeDefined();
+    expect(block).toContain("display: inline-flex;");
+    expect(block).toContain("align-items: center;");
+    expect(block).toContain("justify-content: center;");
+    expect(block).toContain("gap: var(--v5-size-control-icon-gap);");
+    expect(block).toContain("vertical-align: middle;");
+    expect(block).toContain("line-height: inherit;");
+    expect(block).toContain("max-width: 100%;");
+    expect(block).toContain("white-space: pre;");
+    expect(block).toContain("overflow: hidden;");
+    expect(block).toContain("text-overflow: ellipsis;");
+  });
+});
+
 describe("J3Button row look (A18 B1)", () => {
   class Recorder {
     static live = new Set<Recorder>();

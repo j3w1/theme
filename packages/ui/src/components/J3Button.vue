@@ -1,8 +1,8 @@
 <script lang="ts">
-import { computed, defineComponent, h, inject, onMounted, ref, warn, type PropType, type VNodeChild } from "vue";
+import { computed, defineComponent, h, onMounted, ref, warn, type PropType, type VNodeChild } from "vue";
 import J3Icon from "./J3Icon.vue";
 import { usePress } from "../primitives/interaction";
-import { buttonGroupKey, useButtonRow } from "../primitives/button-row";
+import { useButtonRow } from "../primitives/button-row";
 import { useJ3Config, type J3Selectable } from "../config";
 import { buttonDefaults, type J3ButtonProps, type J3ButtonVariant } from "../metadata/button";
 
@@ -11,8 +11,7 @@ export type { J3ButtonProps, J3ButtonVariant } from "../metadata/button";
 // v1.38's busy arc (ui.js J3Button): a quarter-open circle drawn in a 12-unit box.
 const ARC = "M6 1.5A4.5 4.5 0 1 1 1.5 6";
 
-// A render function rather than a template: a template's v-if leaves a comment in server-rendered markup, so a button
-// with no icon that is not busy renders exactly the markup it always has.
+// Omit absent parts without leaving v-if comments in server-rendered markup.
 export default /* @__PURE__ */ defineComponent({
   name: "J3Button",
   props: {
@@ -34,7 +33,6 @@ export default /* @__PURE__ */ defineComponent({
     const button = ref<HTMLButtonElement | null>(null);
     usePress(button);
     const inRow = useButtonRow(button);
-    const grouped = inject(buttonGroupKey, false);
     const config = useJ3Config();
     const selectable = computed<J3Selectable>(() => props.selectable ?? config.value.selectable);
     const busy = computed(() => props.loading && !props.disabled);
@@ -58,9 +56,8 @@ export default /* @__PURE__ */ defineComponent({
       const icon: VNodeChild = slots.icon?.()
         ?? (props.icon ? h(J3Icon, { name: props.icon, size: iconOnly ? (props.variant === "primary" ? 20 : 18) : 16 }) : null);
       const children = [
-        icon,
-        // In a joined row the label can fade independently of the divider on the button.
-        grouped && slots.default ? h("span", { class: "j3-button-label" }, slots.default()) : slots.default?.(),
+        // v1.38 centres the icon and slot as one label, separate from the busy arc and any joined-row divider.
+        h("span", { class: "j3-button-label" }, [icon, slots.default?.()].filter(child => child != null)),
         busy.value ? h("svg", { class: "j3-button-arc", viewBox: "0 0 12 12", "aria-hidden": "true", focusable: "false" },
           h("path", { d: ARC, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round" })) : null,
       ].filter(child => child != null);
