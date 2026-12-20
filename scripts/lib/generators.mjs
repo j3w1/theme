@@ -351,16 +351,20 @@ export const readmeGenerator = {
     const coverage = context.coverage ?? (await coverageOf(components));
     const ports = context.ports ?? (await validatePorts());
     let readme = await readText("README.md");
-    readme = replaceMarkerBlock(readme, "ports", portsTable(ports).join("\n"));
-    readme = replaceMarkerBlock(readme, "downloads", downloadsTable(manifest, ports).join("\n"));
-    readme = replaceMarkerBlock(readme, "coverage", components.length ? coverageTable(components, coverage).join("\n") : "No components are specified yet.");
+    if (readme.includes("<!-- ports:start -->")) readme = replaceMarkerBlock(readme, "ports", portsTable(ports).join("\n"));
+    if (readme.includes("<!-- ports-list:start -->")) {
+      const list = ports.map((p) => `- [${p.displayName}](ports/${p.id}/README.md) — ${p.summary ?? p.id}`);
+      readme = replaceMarkerBlock(readme, "ports-list", list.join("\n"));
+    }
+    if (readme.includes("<!-- downloads:start -->")) readme = replaceMarkerBlock(readme, "downloads", downloadsTable(manifest, ports).join("\n"));
+    if (readme.includes("<!-- coverage:start -->")) readme = replaceMarkerBlock(readme, "coverage", components.length ? coverageTable(components, coverage).join("\n") : "No components are specified yet.");
     const resolved = profiles.get(defaultId);
     const keyRoles = ["color.surface.canvas", "color.surface.default", "color.surface.raised", "color.text.default", "color.text.bright", "color.text.prose", "color.text.muted", "color.text.subtle", "color.border.control", "color.border.default", "color.interaction.focus.ring", "color.interaction.selection.bg", "color.action.primary.bg", "color.status.danger.text", "color.status.warning.text", "color.status.success.text", "color.status.info.text"];
     const rows = keyRoles.map((path) => {
       const token = resolved.get(path);
       return `| \`${path}\` | \`${toCss(token.type, token.resolved)}\` | ${statusOf(token)}; ${eligibilityText(eligibilityOf(manifest.profiles.find((p) => p.id === defaultId), token, resolved))} | ${token.description ?? ""} |`;
     });
-    readme = replaceMarkerBlock(readme, "tokens", ["| Role | Value | Status | Use |", "| --- | --- | --- | --- |", ...rows].join("\n"));
+    if (readme.includes("<!-- tokens:start -->")) readme = replaceMarkerBlock(readme, "tokens", ["| Role | Value | Status | Use |", "| --- | --- | --- | --- |", ...rows].join("\n"));
     readme = replaceMarkerBlock(readme, "version", `Specification version **${manifest.version}** (${releaseOf(manifest.version).stability}; ${manifest.profiles.map((p) => `${p.id}: ${p.status}`).join(", ")}).\n\n${POLICY_TEXT}`);
     {
       const guide = "ports/chatgpt/README.md";
