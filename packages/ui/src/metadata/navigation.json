@@ -19,6 +19,9 @@
   { "id": "j3popover", "group": "Overlays > Floating", "route": "/components/j3popover/" },
   { "id": "j3text", "group": "Text and content > Text", "route": "/components/j3text/" },
   { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" },
+  { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
+  { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
+  { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
   { "id": "j3emptystate", "group": "Feedback > States", "route": "/components/j3emptystate/" },
   { "id": "j3errorstate", "group": "Feedback > States", "route": "/components/j3errorstate/" },
   { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" }

@@ -58,6 +58,9 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
   // C3 components (C3 coordinator).
+  J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
+  J3Chip: 4 * 1024, // measured 3097 B
+  J3Avatar: 3 * 1024, // measured 2504 B
   J3EmptyState: 11 * 1024, // measured 9331 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 10 * 1024, // measured 8729 B (composes J3Button and J3Icon)
   J3WaitState: 10 * 1024, // measured 9272 B (composes J3Button, J3Icon and J3Status)
@@ -298,6 +301,12 @@ export default defineConfig({
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
       <!-- C3 components (C3 coordinator). -->
+      <J3Badge :label="24" tone="action" />
+      <J3Chip label="Forms" :pressed="true" />
+      <J3Chip label="Peru" removable />
+      <J3Chip label="USD" variant="unit" />
+      <J3Avatar name="Ana" :size="32" presence="online" />
+      <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
       <J3EmptyState title="No documents" message="Add a document to get started." />
       <J3EmptyState title="No documents" inline retry closable />
       <J3ErrorState title="Request failed" message="Check the connection." details="504 Gateway Timeout" closable />
@@ -357,6 +366,9 @@ import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
+import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
+import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
+import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
 import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
@@ -424,6 +436,21 @@ export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
 // C3 components: props checks (C3 coordinator).
+export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
+export const badgeTone: J3BadgeTone = "action";
+export const badgeVariant: J3BadgeVariant = "count";
+export const badgeProps: J3BadgeProps = { label: 24, tone: "warning", variant: "count", removable: false, disabled: false, pressed: false };
+// @ts-expect-error J3Badge tones are a closed list.
+export const badgePurple: J3BadgeProps = { tone: "purple" };
+export const chipTone: J3ChipTone = "violet";
+export const chipVariant: J3ChipVariant = "unit";
+export const chipProps: J3ChipProps = { label: "USD", tone: "bright", variant: "unit", removable: false, disabled: false, pressed: true };
+// @ts-expect-error J3Chip variants are a closed list.
+export const chipPill: J3ChipProps = { variant: "pill" };
+export const avatarPresence: J3AvatarPresence = "online";
+export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
+// @ts-expect-error J3Avatar presence values are a closed list.
+export const avatarIdle: J3AvatarProps = { presence: "idle" };
 export const emptyStateProps: J3EmptyStateProps = { title: "No documents", message: "Add one.", state: "idle", inline: false, retry: false, closable: false };
 // @ts-expect-error J3EmptyState state is a closed list.
 export const badEmptyState: J3EmptyStateProps = { state: "missing" };

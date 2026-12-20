@@ -25,6 +25,9 @@ import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
 // C3 components: imports (C3 coordinator).
+import J3Badge from "./components/J3Badge.vue";
+import J3Chip from "./components/J3Chip.vue";
+import J3Avatar from "./components/J3Avatar.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
@@ -41,6 +44,12 @@ export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vu
 export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
+export { J3Badge };
+export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
+export { J3Chip };
+export type { J3ChipEvents, J3ChipProps, J3ChipSlots, J3ChipTone, J3ChipVariant } from "./components/J3Chip.vue";
+export { J3Avatar };
+export type { J3AvatarPresence, J3AvatarProps } from "./components/J3Avatar.vue";
 export { J3EmptyState };
 export type { J3EmptyStateProps } from "./components/J3EmptyState.vue";
 export { J3ErrorState };
@@ -92,6 +101,9 @@ export const components: {
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
   // C3 components (C3 coordinator).
+  readonly J3Badge: typeof J3Badge;
+  readonly J3Chip: typeof J3Chip;
+  readonly J3Avatar: typeof J3Avatar;
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
@@ -119,6 +131,9 @@ export const components: {
   J3Text,
   J3RelativeTime,
   // C3 components (C3 coordinator).
+  J3Badge,
+  J3Chip,
+  J3Avatar,
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
@@ -169,6 +184,9 @@ declare module "vue" {
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
     // C3 components (C3 coordinator).
+    J3Badge: typeof J3Badge;
+    J3Chip: typeof J3Chip;
+    J3Avatar: typeof J3Avatar;
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
