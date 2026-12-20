@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Chart brief
 
-Theme 4.0.0 · Charts > Trends
+Theme 5.0.0-alpha.0 · Charts > Trends
 
 Import `J3Chart` from `@j3w1/ui`.
 
