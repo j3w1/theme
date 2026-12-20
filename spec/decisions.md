@@ -65,6 +65,7 @@ ordered by topic.
 | D-058 | Theme 5.0 title line role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-059 | Theme 5.0 time underline role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-060 | Theme 5.0 header strip role | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-062 | color.v5.on-hover and color.v5.on-press | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Typography and density
 
@@ -76,6 +77,7 @@ ordered by topic.
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-061 | v5 text sizes keep v1.38's computed rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Interaction and components
 
@@ -1442,5 +1444,45 @@ hover lift cannot move every strip. The value is row 24 of the Analyst's value
 census v7 (`VALUE-CENSUS-v7.md`, sha256
 `be3138678834b7b18dd2e692baeb49d75848be0405c7978361c0ba0973117d09`).
 Rejected: reusing `color.v5.hover`, for the reason above.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-061 v5 text sizes keep v1.38's computed rem
+
+**Decision.** Every v5 text size and text line-height is v1.38's rem value
+times 0.8125 (13/16), kept as that product, e.g. `v5.type.font-ui` =
+`calc(0.884615rem * 0.8125)` (11.499995 px at the 16 px default) with its
+J3Button line `calc(1.692308rem * 0.8125)` (22.000004 px). They are not
+rounded to px/16. Source: `design/docs-site-v1.38.html:159`
+(`--font-ui: 0.884615rem`) on the 81.25 % root (`:5137`). Reason: at px/16 the
+serialised values match but Chromium rasterises the glyphs differently
+(J3Button 580 of 2340 captures, J3Kbd at scale 1.3); the computed value is the
+component's value (A15). Amends D-056/A16's "px / 16" rule; everything else in
+D-056 stands (the kit never sets the root; borders, rings, icons, spacing and
+heights stay px). Covers C0's J3Provider base line (`1.384615rem * 0.8125`).
+Census v8 row 94 (`VALUE-CENSUS-v8.md`, sha256
+`17f43f575751a3efd83b299936cd3e6bca933f2055ab67fe2f470dcbd002fee7`).
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). At px/16 the
+kit's 11.5 px differs from v1.38's computed 11.499995 px by a fraction Chromium
+renders as different glyph pixels. Keeping v1.38's own rem product removes the
+gap for every text component at once.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-062 color.v5.on-hover and color.v5.on-press
+
+**Decision.** `color.v5.on-hover` = ramp step wine-425 (`#4a1614`), the fill of
+a chosen, pressed or current item under the pointer; `color.v5.on-press` = ramp
+step wine-375 (`#3a1110`), the same item while pressed. Used by the J3Segmented
+thumb, J3ToggleButton when pressed, J3ButtonGroup, current pagination, chips
+and toolbar toggles. Source: `design/docs-site-v1.38.html:3680`
+(`--on-hover: var(--wine-425)`; `--on-down: var(--wine-375)`), `:3694` and
+`:3698` (the chosen item under the pointer and pressed), `:3695` and `:3699`
+(segmented thumb). Not `color.v5.divider-start` or `color.v5.diff-remove`:
+same hex, different meaning. Labels pass on both: `#f4eeee` 12.93:1 and
+14.44:1, `#ffa2a7` 7.75:1 and 8.66:1, `#e99499` 6.47:1 and 7.23:1. Census v9
+rows 95–96 (`VALUE-CENSUS-v9.md`, sha256
+`3b17a4dcac2e900f45cab9731c4d9e50e8b20f4ec5bab82bb3bd7178c3f5fe76`).
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).

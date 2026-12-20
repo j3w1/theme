@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — description-list
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-mH1TDRlSHmHZUMAdDazq00dGr8wFkHBr886Ibrkhoek=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-RAockforNcWx63MPs0fGwojIw+z+Dy30LP+k+96i74o=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/description-list.json
 spec: spec/components/description-list.md  site: https://j3w1.github.io/theme/reference/#c-description-list
 maturity: stable  priority: R2

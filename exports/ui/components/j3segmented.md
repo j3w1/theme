@@ -62,11 +62,11 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-bright`
 - `--color-v5-canvas`
-- `--color-v5-diff-remove`
-- `--color-v5-divider-start`
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
 - `--color-v5-select`
 - `--color-v5-selected`
 - `--color-v5-structure`

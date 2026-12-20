@@ -16,8 +16,8 @@ const V138 = {
   canvas: "rgb(0, 0, 0)", // v5 canvas
   select: "rgb(66, 15, 12)", // v5 select: the thumb, and a pressed segment
   selected: "rgb(20, 8, 8)", // v5 selected: a hovered segment
-  thumbHover: "rgb(74, 22, 20)", // wine-425, html:3695 (v5 divider-start holds it)
-  thumbPress: "rgb(58, 17, 16)", // wine-375, html:3699 (v5 diff-remove holds it)
+  thumbHover: "rgb(74, 22, 20)", // wine-425, html:3695: color.v5.on-hover (D-062)
+  thumbPress: "rgb(58, 17, 16)", // wine-375, html:3699: color.v5.on-press (D-062)
   focus: "rgb(229, 57, 53)", // v5 focus
   clear: "rgba(0, 0, 0, 0)",
 };
@@ -138,8 +138,8 @@ test("J3Segmented hover and press: the lift and press fills, the deeper thumb, a
   await page.mouse.up();
   expect(V138.selected).toBe(await colour(root, "--color-v5-selected"));
   expect(V138.bright).toBe(await colour(root, "--color-v5-bright"));
-  expect(V138.thumbHover).toBe(await colour(root, "--color-v5-divider-start"));
-  expect(V138.thumbPress).toBe(await colour(root, "--color-v5-diff-remove"));
+  expect(V138.thumbHover).toBe(await colour(root, "--color-v5-on-hover"));
+  expect(V138.thumbPress).toBe(await colour(root, "--color-v5-on-press"));
 });
 
 test("J3Segmented Disabled option (38%) and Disabled group: faded, not-allowed, unchanged under the pointer", verification({
