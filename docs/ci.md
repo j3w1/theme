@@ -224,7 +224,7 @@ Until the portal is replaced, the workflow and
 `pnpm run test:all` exclude the following suites.
 
 - `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
-- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`, `validation-recovery.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
+- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
 
 Both active configs (`packages/ui/playwright.config.mjs` and
 `playwright.ui.config.mjs`) use the list reporter. All four active specs

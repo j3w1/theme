@@ -36,6 +36,9 @@ import J3Progress from "./components/J3Progress.vue";
 import J3RouteProgress from "./components/J3RouteProgress.vue";
 import J3Money from "./components/J3Money.vue";
 import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
+import J3EmptyState from "./components/J3EmptyState.vue";
+import J3ErrorState from "./components/J3ErrorState.vue";
+import J3WaitState from "./components/J3WaitState.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -71,6 +74,12 @@ export { J3_PRIVACY_KEY } from "./primitives/money";
 export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
 export { J3CurrencyCoin };
 export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
+export { J3EmptyState };
+export type { J3EmptyStateProps } from "./components/J3EmptyState.vue";
+export { J3ErrorState };
+export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
+export { J3WaitState };
+export type { J3WaitStateProps } from "./components/J3WaitState.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -127,6 +136,9 @@ export const components: {
   readonly J3RouteProgress: typeof J3RouteProgress;
   readonly J3Money: typeof J3Money;
   readonly J3CurrencyCoin: typeof J3CurrencyCoin;
+  readonly J3EmptyState: typeof J3EmptyState;
+  readonly J3ErrorState: typeof J3ErrorState;
+  readonly J3WaitState: typeof J3WaitState;
 } = {
   J3Button,
   J3Cluster,
@@ -162,6 +174,9 @@ export const components: {
   J3RouteProgress,
   J3Money,
   J3CurrencyCoin,
+  J3EmptyState,
+  J3ErrorState,
+  J3WaitState,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -220,5 +235,8 @@ declare module "vue" {
     J3RouteProgress: typeof J3RouteProgress;
     J3Money: typeof J3Money;
     J3CurrencyCoin: typeof J3CurrencyCoin;
+    J3EmptyState: typeof J3EmptyState;
+    J3ErrorState: typeof J3ErrorState;
+    J3WaitState: typeof J3WaitState;
   }
 }
