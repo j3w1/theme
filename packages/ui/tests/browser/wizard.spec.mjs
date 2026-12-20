@@ -147,3 +147,40 @@ test("a disabled Next hands focus to Back, then to the content when both actions
   await expect(wizard.locator(".j3-wizard-body")).toHaveCSS("outline", "1px solid " + active);
   await expect(wizard.locator(".j3-wizard-body")).toHaveCSS("outline-offset", "-1px");
 });
+
+test("the body fallback focus ring maps to Highlight in forced-colors mode (a5.3)", verification({
+  component: "j3wizard", category: "appearance",
+  states: ["focus-visible", "forced-colors", "disabled"], variants: ["default"],
+  note: "Chromium forced-colors: active check for J3Wizard body fallback focus-visible outline-color mapped to system Highlight.",
+}), async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await fixture(page);
+  const wizard = page.getByRole("region", { name: "Incomplete" });
+  const next = wizard.getByRole("button", { name: "Next" });
+  const body = wizard.locator(".j3-wizard-body");
+  await next.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  await expect(body).toBeFocused();
+  const { visible, style, width, offset, actual, expected } = await body.evaluate(el => {
+    const probe = document.createElement("span");
+    probe.style.outline = "1px solid Highlight";
+    document.body.appendChild(probe);
+    const expected = getComputedStyle(probe).outlineColor;
+    probe.remove();
+    const cs = getComputedStyle(el);
+    return {
+      visible: el.matches(":focus-visible"),
+      style: cs.outlineStyle,
+      width: cs.outlineWidth,
+      offset: cs.outlineOffset,
+      actual: cs.outlineColor,
+      expected,
+    };
+  });
+  expect(visible).toBe(true);
+  expect(style).toBe("solid");
+  expect(width).toBe("1px");
+  expect(offset).toBe("-1px");
+  expect(actual).toBe(expected);
+});

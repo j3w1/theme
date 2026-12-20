@@ -33,15 +33,40 @@ watch([backDisabled, forwardDisabled], async () => {
     ? active
     : row.querySelector<HTMLElement>("button:focus");
   if (!focused) return;
-  await nextTick();
   const doc = row.ownerDocument;
+  const roots: Array<Document | ShadowRoot> = [root];
+  let currentRoot: Node = root;
+  while ("host" in currentRoot && currentRoot.host instanceof Node) {
+    currentRoot = currentRoot.host.getRootNode();
+    if (("activeElement" in currentRoot) && !roots.includes(currentRoot as Document | ShadowRoot)) {
+      roots.push(currentRoot as Document | ShadowRoot);
+    }
+  }
+  if (!roots.includes(doc)) roots.push(doc);
+  let moved = false;
+  const onFocusMove = (event: Event) => {
+    if (event.target !== focused) moved = true;
+  };
+  for (const targetRoot of roots) {
+    targetRoot.addEventListener("focus", onFocusMove, true);
+    targetRoot.addEventListener("focusin", onFocusMove, true);
+  }
+  try {
+    await nextTick();
+  } finally {
+    for (const targetRoot of roots) {
+      targetRoot.removeEventListener("focus", onFocusMove, true);
+      targetRoot.removeEventListener("focusin", onFocusMove, true);
+    }
+  }
+  if (moved || !focused.matches(":disabled")) return;
   const inRoot = root.activeElement;
   const stayedOrLost = inRoot === focused
     || ((inRoot === null || inRoot === doc.body)
       && (doc.activeElement === doc.body || doc.activeElement === null || ("host" in root && doc.activeElement === root.host)));
-  if (!focused.matches(":disabled") || !stayedOrLost) return;
+  if (!stayedOrLost) return;
   const available = row.querySelectorAll<HTMLElement>(
-    'button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="reset"]:not(:disabled), a[href], [tabindex="0"]',
+    'button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="reset"]:not(:disabled), input[type="image"]:not(:disabled), a[href], [tabindex="0"]',
   );
   for (const action of available) {
     if (action.matches(':disabled, [aria-disabled="true"]')) continue;

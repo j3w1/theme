@@ -22,6 +22,8 @@ export interface J3FocusPart {
   /** The part's selector inside the component's root element, for the check. */
   selector: string;
   ring: J3FocusRing;
+  /** False when the part is a keyboard-triggered fallback (tabindex -1) kept out of Tab order. */
+  tabStop?: boolean;
 }
 
 export const focusRings = {
@@ -66,6 +68,7 @@ export const focusRings = {
   J3Wizard: [
     { part: "Back", selector: ".j3-wizard-actions > button:first-child", ring: { offset: 2 } },
     { part: "Next or Finish", selector: ".j3-wizard-actions > button:last-child", ring: { offset: 1 } },
+    { part: "The step body, focused when all actions become disabled (tabindex -1, out of Tab order)", selector: ".j3-wizard-body", ring: { offset: -1 }, tabStop: false },
   ],
   // v1.38 html:1480 (.j3-rad[role=radio]:focus-visible, outline-offset 1px !important), measured on the real J3RadioGroup
   // under Tab: the ring goes around the whole row. One tab stop: the chosen row, else the first enabled one.

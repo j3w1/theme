@@ -68,4 +68,10 @@
     line-height: calc(var(--v5-type-font-ui) * var(--v5-type-leading-ui));
   }
   .j3-wizard .j3-wizard-gap { flex: 1; }
+
+  @media (forced-colors: active) {
+    .j3-wizard > .j3-wizard-body:focus-visible {
+      outline-color: Highlight;
+    }
+  }
 }

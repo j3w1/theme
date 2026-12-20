@@ -1,9 +1,10 @@
 import { mount } from "@vue/test-utils";
 import { readUiStyles } from "./helpers/styles";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, onUpdated, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { J3Button, J3Wizard } from "../src/index";
+import { focusRings } from "../src/metadata/focus";
 
 const steps = ["Prepare", { label: "Verify", id: 2 }, "Send"];
 afterEach(() => vi.restoreAllMocks());
@@ -212,4 +213,63 @@ it.each(["open", "closed"] as const)("hands focus to an available action inside 
   wizard.unmount();
   external.remove();
   host.remove();
+});
+
+it.each(["open", "closed"] as const)("does not steal focus when a parent updated hook moves focus onto a focusable %s shadow host (a5.1)", async mode => {
+  const host = document.createElement("div");
+  host.tabIndex = -1;
+  document.body.appendChild(host);
+  const shadow = host.attachShadow({ mode });
+  const container = document.createElement("div");
+  shadow.appendChild(container);
+  const step = ref(1);
+  let focusHostOnUpdate = false;
+  const Host = defineComponent(() => {
+    onUpdated(() => {
+      if (focusHostOnUpdate) {
+        focusHostOnUpdate = false;
+        host.focus();
+      }
+    });
+    return () => h(J3Wizard, { steps, modelValue: step.value });
+  });
+  const wrapper = mount(Host, { attachTo: container });
+  const [back] = wrapper.findAll("button").map(b => b.element);
+  back.focus();
+  expect(shadow.activeElement).toBe(back);
+  focusHostOnUpdate = true;
+  step.value = 0;
+  await nextTick();
+  await nextTick();
+  expect(back.disabled).toBe(true);
+  expect(document.activeElement).toBe(host);
+  expect(shadow.activeElement).toBeFalsy();
+  wrapper.unmount();
+  host.remove();
+});
+
+it("hands focus to an enabled input type=image in the actions slot before falling back to the body (a5.2)", async () => {
+  const wizard = mount(J3Wizard, {
+    attachTo: document.body,
+    props: { steps, modelValue: 1, disabled: true },
+    slots: { actions: () => h("input", { type: "image", alt: "Submit with icon" }) },
+  });
+  const back = wizard.findAll("button")[0].element;
+  const imageSubmit = wizard.get('input[type="image"]').element as HTMLInputElement;
+  back.focus();
+  expect(document.activeElement).toBe(back);
+  await wizard.setProps({ modelValue: 0 });
+  await nextTick();
+  expect(back.disabled).toBe(true);
+  expect(document.activeElement).toBe(imageSubmit);
+  wizard.unmount();
+});
+
+it("maps the body fallback focus-visible ring to Highlight in forced-colors mode and registers it out of Tab order (a5.3, a5.4)", () => {
+  const css = readUiStyles();
+  expect(css).toMatch(/@media\s*\(forced-colors:\s*active\)\s*\{[^}]*\.j3-wizard\s*>\s*\.j3-wizard-body:focus-visible[^}]*outline-color:\s*Highlight/s);
+  const bodyEntry = focusRings.J3Wizard.find(entry => entry.selector === ".j3-wizard-body");
+  expect(bodyEntry).toBeDefined();
+  expect(bodyEntry?.ring).toEqual({ offset: -1 });
+  expect(bodyEntry?.tabStop).toBe(false);
 });

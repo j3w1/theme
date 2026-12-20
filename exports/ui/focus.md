@@ -29,6 +29,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Wizard | Back | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Wizard | Next or Finish | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Wizard | The step body, focused when all actions become disabled (tabindex -1, out of Tab order) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3RadioGroup | The group's one tab stop: the chosen row, else the first enabled row | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Segmented | The group's one tab stop: the chosen segment, else the first enabled segment | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileInput | The native file input, with the ring drawn on Browse or Choose file | J3Button's ring |
