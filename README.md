@@ -71,4 +71,4 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 
 ## License
 
-Code, tokens, schemas, tests, and `@j3w1/ui` are [MIT](LICENSE.md). Specification prose and documentation are [CC BY 4.0](LICENSE.md). Third-party notices ship in [`packages/ui/THIRD-PARTY-NOTICES.md`](packages/ui/THIRD-PARTY-NOTICES.md).
+Code, tokens, schemas, tests, and `@j3w1/ui` are [MIT](LICENSE.md). Specification prose and documentation are [CC BY 4.0](LICENSE.md). See [`LICENSE.md`](LICENSE.md) for license boundaries and third-party notices.

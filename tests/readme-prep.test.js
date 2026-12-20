@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { CAPTURES, verifyManifest } from "../scripts/readme/capture.mjs";
 
-test("README follows readme.style, A13, and A37 requirements", () => {
+test("README follows readme.style, A13, and A37 requirements with no broken local links", () => {
   const readme = readFileSync("README.md", "utf8");
   assert.match(readme, /packages\/ui\/src\/icons\/j3w1-mark\.svg/, "README opens with j3w1 mark");
   assert.match(readme, /img\.shields\.io\/badge\/.*-c81a1a\?style=flat-square&labelColor=000000/, "README uses #c81a1a on black shield badges");
@@ -19,6 +19,10 @@ test("README follows readme.style, A13, and A37 requirements", () => {
   assert.ok(imgs.length >= 3, "README includes mark, badges, and showcase images");
   for (const [tag] of imgs) {
     assert.match(tag, /\balt="[^"]+"/, `Every image needs non-empty alt text: ${tag}`);
+  }
+  for (const [, target] of readme.matchAll(/(?:\]\(|src="|href=")([^)"]+)/g)) {
+    if (/^(?:https?:|mailto:|#)/.test(target)) continue;
+    assert.ok(existsSync(target), `README local link/image does not exist: ${target}`);
   }
   for (const capture of CAPTURES) {
     assert.ok(readme.includes(`docs/assets/readme/${capture.file}`), `README embeds ${capture.file}`);

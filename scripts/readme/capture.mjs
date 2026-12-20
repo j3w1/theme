@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Scripted README screenshot capture and SHA-256 hash verifier (E-prep #320).
    Usage:
-     node scripts/readme/capture.mjs --url http://127.0.0.1:4179   # capture PNGs & write manifest
+     node scripts/readme/capture.mjs --url http://127.0.0.1:4186   # capture PNGs & write manifest
      node scripts/readme/capture.mjs --check                       # verify committed PNGs match manifest
 */
 
@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PNG } from "pngjs";
 import { sha256, stableJson } from "../lib/fs.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -19,18 +20,37 @@ export const CAPTURES = [
   {
     id: "showcase-desktop",
     file: "showcase-desktop.png",
-    route: "/tests/browser/button.html",
+    route: "/tests/browser/harness.html",
     viewport: { width: 1280, height: 720 },
     alt: "j3w1/ui desktop showcase showing buttons, status chips, fields, switches and typography on the true-black canvas with crimson accent controls",
   },
   {
     id: "showcase-mobile",
     file: "showcase-mobile.png",
-    route: "/tests/browser/display.html",
+    route: "/tests/browser/harness.html",
     viewport: { width: 390, height: 844 },
     alt: "j3w1/ui mobile showcase at 390 px width showing compact dark controls, labels and status indicators",
   },
 ];
+
+function assertNonBlankDarkPng(bytes, label, viewport) {
+  assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${label} must be a valid PNG`);
+  const png = PNG.sync.read(bytes);
+  assert.equal(png.width, viewport.width, `${label} width mismatch`);
+  assert.equal(png.height, viewport.height, `${label} height mismatch`);
+  const uniqueColors = new Set();
+  let darkPixels = 0;
+  const total = png.width * png.height;
+  for (let i = 0; i < png.data.length; i += 4) {
+    const r = png.data[i];
+    const g = png.data[i + 1];
+    const b = png.data[i + 2];
+    if (uniqueColors.size < 32) uniqueColors.add((r << 16) | (g << 8) | b);
+    if (r < 32 && g < 32 && b < 32) darkPixels += 1;
+  }
+  assert.ok(uniqueColors.size >= 8, `${label} looks blank/solid (${uniqueColors.size} unique colors)`);
+  assert.ok(darkPixels / total >= 0.4, `${label} does not show the dark j3w1 canvas (${Math.round((darkPixels / total) * 100)}% dark)`);
+}
 
 export function verifyManifest() {
   assert.ok(existsSync(manifestPath), `Missing screenshot manifest: ${manifestPath}`);
@@ -40,11 +60,12 @@ export function verifyManifest() {
     const entry = manifest.captures.find((c) => c.id === spec.id);
     assert.ok(entry, `Manifest missing capture entry: ${spec.id}`);
     assert.equal(entry.file, spec.file);
+    assert.equal(entry.route, spec.route);
     assert.deepEqual(entry.viewport, spec.viewport);
     const pngPath = path.join(outDir, spec.file);
     assert.ok(existsSync(pngPath), `Missing screenshot file: ${pngPath}`);
     const bytes = readFileSync(pngPath);
-    assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${spec.file} must be a valid PNG`);
+    assertNonBlankDarkPng(bytes, spec.file, spec.viewport);
     const actualSha = sha256(bytes);
     assert.equal(actualSha, entry.sha256, `Hash mismatch for ${spec.file}: ${actualSha} !== ${entry.sha256}`);
     assert.equal(bytes.length, entry.bytes, `Byte length mismatch for ${spec.file}`);
@@ -66,12 +87,24 @@ async function captureAll(baseUrl, sourceLabel) {
         reducedMotion: "reduce",
       });
       const page = await context.newPage();
-      await page.goto(`${baseUrl.replace(/\/+$/, "")}${spec.route}`, { waitUntil: "networkidle" });
+      const targetUrl = `${baseUrl.replace(/\/+$/, "")}${spec.route}`;
+      const response = await page.goto(targetUrl, { waitUntil: "networkidle" });
+      assert.ok(response && response.ok(), `Navigation to ${targetUrl} failed with status ${response?.status()}`);
+      await page.locator("[data-j3-cmp]").first().waitFor({ state: "visible", timeout: 10000 });
+      await page.evaluate(() => {
+        const bg = getComputedStyle(document.body).backgroundColor;
+        if (bg === "rgba(0, 0, 0, 0)" || bg === "rgb(255, 255, 255)") {
+          document.documentElement.style.background = "var(--color-v5-canvas, #000)";
+          document.body.style.background = "var(--color-v5-canvas, #000)";
+          document.body.style.margin = "0";
+        }
+      });
       await page.evaluate(() => document.fonts?.ready);
       const pngPath = path.join(outDir, spec.file);
       await page.screenshot({ path: pngPath, fullPage: false });
       await context.close();
       const bytes = readFileSync(pngPath);
+      assertNonBlankDarkPng(bytes, spec.file, spec.viewport);
       records.push({
         id: spec.id,
         file: spec.file,
