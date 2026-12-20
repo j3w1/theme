@@ -180,7 +180,6 @@ function jump(delta: number): void {
   caretLine.value = lineAtOffset(normalizedSource.value, start);
   const el = textarea.value;
   if (el && !props.disabled) {
-    el.focus();
     el.setSelectionRange(start, start + length);
   }
 }
@@ -194,7 +193,7 @@ function onReplace(replacement: string): void {
 }
 
 function onReplaceAll(replacement: string): void {
-  if (props.readonly || props.disabled || !matches.value.length) return;
+  if (props.readonly || props.disabled || searchIncomplete.value || !matches.value.length) return;
   const rawRanges = mapNormalizedRangesToRaw(source.value, matches.value);
   const next = replaceAllEditorRanges(source.value, rawRanges, replacement);
   matchIndex.value = 0;

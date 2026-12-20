@@ -582,4 +582,86 @@ describe("J3CodeEditor", () => {
       "line-height: max(20px, calc(1.538462rem * 0.8125))",
     ]);
   });
+
+  it("resolves a5.1–a5.7 regex, incomplete Replace All, compile-limit status, and Find focus regressions", async () => {
+    // a5.1: partial prefix inside nested concat + surrogate-safe prefix search (monotonic UTF-16 offsets, no overlap).
+    expect(searchEditorMatches("acb", "(?:a.)b", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
+    expect(searchEditorMatches("😀c 😀a", "😀[ab]", [".*"])).toEqual({ matches: [[4, 3]], incomplete: false });
+    expect(searchEditorMatches("😀😀x", "😀.", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
+
+    // a5.2: winning empty match prunes lower-priority branch; nullable optional repeats match ECMAScript semantics.
+    expect(searchEditorMatches("b", "a*?|b", [".*"])).toEqual({ matches: [], incomplete: false });
+    const rep = searchEditorMatches("bbb", "(?:a?|b){1,3}", [".*"]);
+    expect(rep).toEqual({ matches: [[0, 2], [2, 1]], incomplete: false });
+    expect(replaceAllEditorRanges("bbb", rep.matches, "Y")).toBe("YY");
+    expect(searchEditorMatches("bbb", "(?:a?|b){1,3}?", [".*"])).toEqual({ matches: [], incomplete: false });
+    expect(searchEditorMatches("bbb", "(?:a?|b)*", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
+    expect(searchEditorMatches("bbb", "(?:a?|b)+", [".*"])).toEqual({ matches: [[0, 3]], incomplete: false });
+    expect(searchEditorMatches("ab", "(?:a?b?){1,3}", [".*"])).toEqual({ matches: [[0, 2]], incomplete: false });
+
+    // a5.3: decoded escapes inside char classes keep exact meaning through execution, and [^] / [] are supported.
+    expect(searchEditorMatches("a u 6 1", "[\\u{61}]", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
+    expect(searchEditorMatches("a\nb", "[^]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
+    expect(searchEditorMatches("abc", "[]", [".*"])).toEqual({ matches: [], incomplete: false });
+
+    // a5.5: syntactically valid regex exceeding compile-time limits reports incomplete=true ("Search limit reached"),
+    // distinct from genuinely invalid syntax (incomplete=false).
+    const overLimit = searchEditorMatches("a".repeat(600), "a{101}", [".*"]);
+    expect(overLimit).toEqual({ matches: [], incomplete: true });
+    expect(searchEditorMatches("a".repeat(600), "(", [".*"])).toEqual({ matches: [], incomplete: false });
+
+    // a5.4: J3EditorSearch disables All when incomplete=true, and J3CodeEditor refuses partial Replace All.
+    const partialSearch = mount(J3EditorSearch, {
+      props: { modelValue: "a", count: 166666, index: 0, incomplete: true, replaceOpen: true, replaceText: "b" },
+    });
+    expect(partialSearch.find("button.j3-editor-search-replace-all").attributes("disabled")).toBeDefined();
+    expect(partialSearch.find(".j3-editor-search-count").text()).toBe("1 of 166666+");
+    partialSearch.unmount();
+
+    const bigDoc = "a".repeat(200_000);
+    const bigEditor = mount(J3CodeEditor, { props: { modelValue: bigDoc, language: "text", label: "big.txt" } });
+    await bigEditor.find("button.j3-code-editor-find-btn").trigger("click");
+    await flushAsync();
+    const bigSearch = bigEditor.findComponent(J3EditorSearch);
+    await bigSearch.find('button[aria-label="Regular expression"]').trigger("click");
+    await bigSearch.find("input").setValue("a");
+    await bigSearch.find('button[aria-label="Show replace"]').trigger("click");
+    await flushAsync();
+    expect(bigSearch.find("button.j3-editor-search-replace-all").attributes("disabled")).toBeDefined();
+    bigSearch.vm.$emit("replace-all", "b");
+    await flushAsync();
+    expect(bigEditor.emitted("update:modelValue")).toBeUndefined();
+    bigEditor.unmount();
+
+    // a5.7: Enter and Shift+Enter in Find keep focus in the Find input so repeated Enter steps through matches and Escape closes.
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const editor = mount(J3CodeEditor, {
+      attachTo: host,
+      props: { modelValue: "lo one lo two lo three", language: "text", label: "nav.txt" },
+    });
+    await editor.find("button.j3-code-editor-find-btn").trigger("click");
+    await flushAsync();
+    const findInput = editor.find('[data-j3-cmp="J3EditorSearch"] input');
+    await findInput.setValue("lo");
+    (findInput.element as HTMLInputElement).focus();
+    await findInput.trigger("keydown", { key: "Enter" });
+    await flushAsync();
+    expect(editor.find(".j3-editor-search-count").text()).toBe("2 of 3");
+    expect(document.activeElement).toBe(findInput.element);
+    await findInput.trigger("keydown", { key: "Enter" });
+    await flushAsync();
+    expect(editor.find(".j3-editor-search-count").text()).toBe("3 of 3");
+    expect(document.activeElement).toBe(findInput.element);
+    await findInput.trigger("keydown", { key: "Enter", shiftKey: true });
+    await flushAsync();
+    expect(editor.find(".j3-editor-search-count").text()).toBe("2 of 3");
+    expect(document.activeElement).toBe(findInput.element);
+    await findInput.trigger("keydown", { key: "Escape" });
+    await flushAsync();
+    expect(editor.find('[data-j3-cmp="J3EditorSearch"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(editor.find("textarea.j3-code-editor-input").element);
+    editor.unmount();
+    host.remove();
+  });
 });

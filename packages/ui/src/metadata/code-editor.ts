@@ -398,25 +398,35 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
     return items.length === 1 ? items[0] : { kind: "concat", items };
   }
 
+  function encodeClassUnit(ch: string): string {
+    return `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`;
+  }
+
   function parseCharClass(): AstNode | null {
-    const classStart = pos;
     pos += 1; // skip '['
-    if (pattern[pos] === "^") {
+    const negated = pattern[pos] === "^";
+    if (negated) {
       pos += 1;
     }
+    // Valid JS empty classes: [] matches nothing, [^] matches any code unit including line terminators.
+    if (pattern[pos] === "]") {
+      pos += 1;
+      return { kind: "char", test: () => negated };
+    }
+    const reParts: string[] = [];
     let itemCount = 0;
-    let first = true;
-    while (pos < pattern.length && (first || pattern[pos] !== "]")) {
-      first = false;
+    while (pos < pattern.length && pattern[pos] !== "]") {
       itemCount += 1;
       if (itemCount > MAX_CLASS_ITEMS) return null;
 
       let startChar: string | null = null;
       if (pattern[pos] === "\\") {
+        const escChar = pattern[pos + 1];
         const decoded = readEscape(pattern, pos + 1, true);
         if (!decoded) return null;
         pos = decoded.nextPos;
         if (decoded.value.kind === "shorthand") {
+          reParts.push(`\\${escChar}`);
           continue;
         }
         if (decoded.value.kind !== "literal" || decoded.value.text.length !== 1) return null;
@@ -436,18 +446,21 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
           endChar = pattern[pos++];
         }
         if (startChar.charCodeAt(0) > endChar.charCodeAt(0)) return null;
+        reParts.push(`${encodeClassUnit(startChar)}-${encodeClassUnit(endChar)}`);
+      } else {
+        reParts.push(encodeClassUnit(startChar));
       }
     }
     if (pos >= pattern.length || pattern[pos] !== "]") return null;
     pos += 1; // skip ']'
-    const rawClass = pattern.slice(classStart, pos);
     let classRe: RegExp;
     try {
-      classRe = new RegExp(`^${rawClass}$`, ignoreCase ? "i" : "");
+      classRe = new RegExp(`^[${negated ? "^" : ""}${reParts.join("")}]$`, ignoreCase ? "i" : "");
     } catch {
       return null;
     }
-    // Single-code-unit compiled character-class matcher: guaranteed O(1) per character visit with no loops.
+    // Single-code-unit compiled character-class matcher rebuilt from decoded units so escapes
+    // such as [\u{61}] keep identical semantics through execution with O(1) work per visit.
     return { kind: "char", test: (code) => classRe.test(String.fromCharCode(code)) };
   }
 
@@ -548,23 +561,88 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
   return ast;
 }
 
-function extractLiteralPrefix(node: AstNode): string {
-  if (node.kind === "char") return node.literal ?? "";
+function extractLiteralPrefix(node: AstNode): { text: string; complete: boolean } {
+  if (node.kind === "char") {
+    return node.literal ? { text: node.literal, complete: true } : { text: "", complete: false };
+  }
+  if (node.kind === "empty") return { text: "", complete: true };
   if (node.kind === "concat") {
-    let prefix = "";
+    let text = "";
+    let complete = true;
     for (const item of node.items) {
       if (item.kind === "anchor") {
-        if (prefix.length > 0) break;
+        complete = false;
+        if (text.length > 0) break;
         continue;
       }
       const part = extractLiteralPrefix(item);
-      if (!part) break;
-      prefix += part;
-      if (item.kind !== "char" && item.kind !== "concat") break;
+      text += part.text;
+      if (!part.complete) {
+        complete = false;
+        break;
+      }
     }
-    return prefix;
+    return { text, complete };
   }
-  return "";
+  return { text: "", complete: false };
+}
+
+function canMatchEmpty(node: AstNode): boolean {
+  switch (node.kind) {
+    case "empty":
+    case "anchor":
+      return true;
+    case "char":
+      return false;
+    case "concat":
+      return node.items.every(canMatchEmpty);
+    case "alt":
+      return node.branches.some(canMatchEmpty);
+    case "repeat":
+      return node.min === 0 || canMatchEmpty(node.node);
+  }
+}
+
+/**
+ * Transforms an AST into an equivalent non-empty-only AST preserving exact left-to-right / greedy / lazy
+ * branch priority, matching ECMAScript RepeatMatcher's rule that optional iterations must consume >= 1 char.
+ */
+function stripEmpty(node: AstNode): AstNode | null {
+  switch (node.kind) {
+    case "empty":
+    case "anchor":
+      return null;
+    case "char":
+      return node;
+    case "alt": {
+      const branches: AstNode[] = [];
+      for (const b of node.branches) {
+        const ne = stripEmpty(b);
+        if (ne) branches.push(ne);
+      }
+      if (!branches.length) return null;
+      return branches.length === 1 ? branches[0] : { kind: "alt", branches };
+    }
+    case "repeat": {
+      if (node.max === 0) return null;
+      const inner = stripEmpty(node.node);
+      if (!inner) return null;
+      if (node.min <= 1 && node.max === 1) return inner;
+      return { kind: "repeat", node: inner, min: Math.max(1, node.min), max: node.max, lazy: node.lazy };
+    }
+    case "concat": {
+      if (!canMatchEmpty(node)) return node;
+      const branches: AstNode[] = [];
+      for (let i = 0; i < node.items.length; i += 1) {
+        const ne = stripEmpty(node.items[i]);
+        if (!ne) continue;
+        const tail = node.items.slice(i + 1);
+        branches.push(tail.length ? { kind: "concat", items: [ne, ...tail] } : ne);
+      }
+      if (!branches.length) return null;
+      return branches.length === 1 ? branches[0] : { kind: "alt", branches };
+    }
+  }
 }
 
 interface Frag {
@@ -648,29 +726,32 @@ export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWo
           parts.push(emit(node.node));
           if (overflow) return { start: 0, outs: [] };
         }
-        if (node.max === Infinity) {
-          const body = emit(node.node);
-          const split: NfaState = node.lazy
-            ? { kind: "split", out1: -1, out2: body.start }
-            : { kind: "split", out1: body.start, out2: -1 };
-          const splitId = addState(split);
-          patch(body.outs, splitId);
-          parts.push({
-            start: splitId,
-            outs: [node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
-          });
-        } else {
-          for (let i = node.min; i < node.max; i += 1) {
-            const body = emit(node.node);
+        const optBody = canMatchEmpty(node.node) ? stripEmpty(node.node) : node.node;
+        if (optBody) {
+          if (node.max === Infinity) {
+            const body = emit(optBody);
             const split: NfaState = node.lazy
               ? { kind: "split", out1: -1, out2: body.start }
               : { kind: "split", out1: body.start, out2: -1 };
             const splitId = addState(split);
+            patch(body.outs, splitId);
             parts.push({
               start: splitId,
-              outs: [...body.outs, node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
+              outs: [node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
             });
-            if (overflow) return { start: 0, outs: [] };
+          } else {
+            for (let i = node.min; i < node.max; i += 1) {
+              const body = emit(optBody);
+              const split: NfaState = node.lazy
+                ? { kind: "split", out1: -1, out2: body.start }
+                : { kind: "split", out1: body.start, out2: -1 };
+              const splitId = addState(split);
+              parts.push({
+                start: splitId,
+                outs: [...body.outs, node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
+              });
+              if (overflow) return { start: 0, outs: [] };
+            }
           }
         }
         if (!parts.length) return emit({ kind: "empty" });
@@ -692,7 +773,7 @@ export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWo
   const anchoredStart = root.kind === "anchor"
     ? root.anchor === "^"
     : root.kind === "concat" && root.items[0]?.kind === "anchor" && root.items[0].anchor === "^";
-  const literalPrefix = extractLiteralPrefix(root);
+  const literalPrefix = extractLiteralPrefix(root).text;
 
   return { states, start: frag.start, match: matchId, anchoredStart, literalPrefix, ignoreCase };
 }
@@ -748,16 +829,14 @@ export function executeEditorRegexWithStatus(
     }
   }
 
+  // Code-unit "gi" (never "u"): matches our UTF-16 code-unit NFA and guarantees lastIndex
+  // never moves backwards onto a high surrogate when `from` lands on a low surrogate.
   let prefixRe: RegExp | null = null;
   if (literalPrefix && ignoreCase) {
     try {
-      prefixRe = new RegExp(escapeLiteralForRegex(literalPrefix), "giu");
+      prefixRe = new RegExp(escapeLiteralForRegex(literalPrefix), "gi");
     } catch {
-      try {
-        prefixRe = new RegExp(escapeLiteralForRegex(literalPrefix), "gi");
-      } catch {
-        prefixRe = null;
-      }
+      prefixRe = null;
     }
   }
 
@@ -771,7 +850,7 @@ export function executeEditorRegexWithStatus(
     if (prefixRe) {
       prefixRe.lastIndex = from;
       const found = prefixRe.exec(source);
-      return found ? found.index : source.length + 1;
+      return found && found.index >= from ? found.index : source.length + 1;
     }
     return from;
   }
@@ -797,12 +876,10 @@ export function executeEditorRegexWithStatus(
       for (let i = 0; i < current.length; i += 1) {
         const st = states[current[i]];
         if (st.kind === "match") {
-          if (pos > startPos) {
-            bestEnd = pos;
-            // Higher-priority threads are before `i`; lower-priority threads after `i` cannot beat this match.
-            break;
-          }
-          continue;
+          bestEnd = pos;
+          // Higher-priority threads are before `i`; lower-priority threads after `i` cannot beat this match
+          // (including a winning empty match such as `a*?|b` on `"b"`).
+          break;
         }
         if (hasChar && st.kind === "char") {
           steps += 1;
@@ -849,7 +926,7 @@ export function isSafeEditorRegex(pattern: string): boolean {
   return compileEditorRegex(pattern, false, false) !== null;
 }
 
-/** Finds all non-empty match ranges [start, length] in `source` and reports whether regex execution hit the step budget. */
+/** Finds all non-empty match ranges [start, length] in `source` and reports whether regex execution hit engine limits. */
 export function searchEditorMatches(
   source: string,
   query: string,
@@ -863,7 +940,17 @@ export function searchEditorMatches(
 
   if (useRegex) {
     const compiled = compileEditorRegex(query, !matchCase, wholeWord);
-    if (!compiled) return { matches: [], incomplete: false };
+    if (!compiled) {
+      // Distinguish syntax-invalid patterns from valid JS regexes declined by compile-time engine limits (e.g. a{101}).
+      let syntaxValid = false;
+      try {
+        new RegExp(query, matchCase ? "" : "i");
+        syntaxValid = true;
+      } catch {
+        syntaxValid = false;
+      }
+      return { matches: [], incomplete: syntaxValid };
+    }
     return executeEditorRegexWithStatus(source, compiled, maxSteps);
   }
 

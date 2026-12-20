@@ -199,7 +199,7 @@ defineExpose<J3EditorSearchMethods>({
         <J3Button
           variant="tertiary"
           class="j3-editor-search-action j3-editor-search-replace-all"
-          :disabled="readonly || !summary.total"
+          :disabled="readonly || !summary.total || incomplete"
           :selectable="false"
           @click="emit('replace-all', replaceLocal)"
         >All</J3Button>
