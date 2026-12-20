@@ -104,9 +104,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
-  J3LogViewer: 19 * 1024, // measured 16867 B local / 17064 B hosted CI run 50674392011 (17080 B baseline 50670373425; +10 % = 18771 B, next KiB; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
-  J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI run 50674392011 (18595 B baseline 50670373425; +10 % = 20542 B, next KiB; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
-  J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI run 50674392011 (+10 % = 2643 B, next KiB)
+  J3LogViewer: 19 * 1024, // measured 16867 B local / 17064 B hosted CI 50674392011 (17080 B baseline 50670373425; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
+  J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
+  J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
 };
 
 const COMPACT_DENSITY = {

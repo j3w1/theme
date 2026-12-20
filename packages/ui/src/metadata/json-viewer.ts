@@ -91,17 +91,19 @@ export interface J3JsonTreeRow {
   literalText: string;
 }
 
-const plural = new Intl.PluralRules("en");
-const ownProp = Object.prototype.hasOwnProperty;
+let pluralRules: Intl.PluralRules | undefined;
+function selectPlural(n: number): Intl.LDMLPluralRule {
+  return (pluralRules ??= new Intl.PluralRules("en")).select(n);
+}
 
 /** Formats a singular/plural item or key count matching v1.38 countText. */
 export function jsonCountText(value: unknown): string {
   if (Array.isArray(value)) {
     const n = value.length;
-    return `${numberText(n)} ${plural.select(n) === "one" ? "item" : "items"}`;
+    return `${numberText(n)} ${selectPlural(n) === "one" ? "item" : "items"}`;
   }
   const n = value && typeof value === "object" ? Object.keys(value as Record<string, unknown>).length : 0;
-  return `${numberText(n)} ${plural.select(n) === "one" ? "key" : "keys"}`;
+  return `${numberText(n)} ${selectPlural(n) === "one" ? "key" : "keys"}`;
 }
 
 /** Resolves a safe non-negative integer expand depth (default 2). */
@@ -134,7 +136,7 @@ function readContainerEntries(value: object, isArray: boolean): Array<{ propKey:
     const entries: Array<{ propKey: string | null; keySegment: string; value: unknown }> = [];
     for (let i = 0; i < list.length; i += 1) {
       let itemValue: unknown = null;
-      if (ownProp.call(list, i)) {
+      if (Object.hasOwn(list, i)) {
         try {
           itemValue = list[i];
         } catch {
@@ -248,7 +250,7 @@ export function safeJsonStringify(value: unknown): string {
       stack.push({ kind: "close", obj: current, closeChar: "]", depth: frame.depth, isLast: frame.isLast });
       for (let i = list.length - 1; i >= 0; i -= 1) {
         let itemValue: unknown = null;
-        if (ownProp.call(list, i)) {
+        if (Object.hasOwn(list, i)) {
           try {
             itemValue = list[i];
           } catch {
