@@ -6,12 +6,15 @@ type SsrState = {
   ssrHtml: string;
   liveClosedHtml: string;
   liveOpenHtml: string;
+  phoneSheetHtml: string;
   ssrHydrated: boolean;
   liveClosedHydrated: boolean;
   liveOpenHydrated: boolean;
+  phoneSheetHydrated: boolean;
   hydrate: () => void;
   hydrateLiveClosed: () => void;
   hydrateLiveOpen: () => void;
+  hydratePhoneSheet: () => void;
 };
 
 const state = window as unknown as SsrState;
@@ -28,6 +31,17 @@ const SpecimenApp = {
             {
               default: () => "Review the draft before saving.",
               footer: () => [h(J3Button, null, () => "Cancel"), h(J3Button, { variant: "primary" }, () => "Save")],
+            },
+          ),
+          h(
+            J3Dialog,
+            { id: "ssr-dialog-submitting", open: true, busy: true, title: "Publishing release" },
+            {
+              default: () => "Uploading j3w1-ui-5.0.0.tgz.",
+              footer: () => [
+                h(J3Button, { disabled: true }, () => "Cancel"),
+                h(J3Button, { variant: "primary", loading: true }, () => "Publish"),
+              ],
             },
           ),
           h(
@@ -49,11 +63,53 @@ const makeLiveApp = (prefix: string, open: boolean) => ({
   setup() {
     return () =>
       h(J3Provider, null, () => [
-        h(J3Dialog, { id: `${prefix}-dialog`, open, title: "Publish release 5.0.0?" }, () => "Ready."),
-        h(J3Drawer, { id: `${prefix}-drawer`, open, side: "left", title: "Browse docs" }, () => "Navigation."),
+        h(
+          J3Dialog,
+          { id: `${prefix}-dialog-standard`, open, title: "Publish release 5.0.0?" },
+          {
+            default: () => "Ready.",
+            footer: () => [h(J3Button, null, () => "Cancel"), h(J3Button, { variant: "primary" }, () => "Publish")],
+          },
+        ),
+        h(
+          J3Dialog,
+          { id: `${prefix}-dialog-submitting`, open, busy: true, title: "Publishing release" },
+          {
+            default: () => "Uploading j3w1-ui-5.0.0.tgz.",
+            footer: () => [
+              h(J3Button, { disabled: true }, () => "Cancel"),
+              h(J3Button, { variant: "primary", loading: true }, () => "Publish"),
+            ],
+          },
+        ),
+        h(
+          J3Drawer,
+          { id: `${prefix}-drawer-right`, open, side: "right", title: "Filters" },
+          {
+            default: () => "Right drawer / phone bottom sheet.",
+            footer: () => [h(J3Button, { variant: "tertiary" }, () => "Reset"), h(J3Button, { variant: "primary" }, () => "Apply")],
+          },
+        ),
+        h(J3Drawer, { id: `${prefix}-drawer-left`, open, side: "left", title: "Browse docs" }, () => "Navigation."),
       ]);
   },
 });
+
+const PhoneSheetApp = {
+  setup() {
+    return () =>
+      h(J3Provider, null, () =>
+        h(
+          J3Drawer,
+          { id: "ssr-phone-bottom-sheet", open: true, side: "right", title: "Filters" },
+          {
+            default: () => "Phone bottom sheet body.",
+            footer: () => [h(J3Button, { variant: "tertiary" }, () => "Reset"), h(J3Button, { variant: "primary" }, () => "Apply")],
+          },
+        ),
+      );
+  },
+};
 
 const specimenHost = document.body.appendChild(document.createElement("section"));
 specimenHost.id = "dialog-drawer-ssr";
@@ -79,4 +135,12 @@ liveOpenHost.innerHTML = state.liveOpenHtml = await renderToString(createSSRApp(
 state.hydrateLiveOpen = () => {
   createSSRApp(LiveOpenApp).use(UI).mount(liveOpenHost);
   state.liveOpenHydrated = true;
+};
+
+const phoneSheetHost = document.body.appendChild(document.createElement("section"));
+phoneSheetHost.id = "dialog-drawer-ssr-phone-sheet";
+phoneSheetHost.innerHTML = state.phoneSheetHtml = await renderToString(createSSRApp(PhoneSheetApp).use(UI));
+state.hydratePhoneSheet = () => {
+  createSSRApp(PhoneSheetApp).use(UI).mount(phoneSheetHost);
+  state.phoneSheetHydrated = true;
 };

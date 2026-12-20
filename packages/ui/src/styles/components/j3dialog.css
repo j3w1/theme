@@ -348,7 +348,9 @@
 
   @media (prefers-reduced-motion: reduce) {
     .j3-dialog,
+    .j3-dialog[open]:not(.j3-dialog--inline),
     .j3-dialog::backdrop,
+    .j3-dialog[open]::backdrop,
     .j3-dialog .j3-dialog-footer::before {
       transition: none;
       animation: none;
@@ -356,19 +358,23 @@
   }
 
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-dialog,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-dialog[open]:not(.j3-dialog--inline),
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-dialog::backdrop,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-dialog[open]::backdrop,
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-dialog .j3-dialog-footer::before {
     transition: none;
     animation: none;
   }
 
   @media (forced-colors: active) {
-    .j3-dialog {
+    .j3-dialog,
+    .j3-dialog.j3-dialog--inline {
       border-color: CanvasText;
     }
 
     .j3-dialog .j3-dialog-header::after,
     .j3-dialog .j3-dialog-footer::before {
+      forced-color-adjust: none;
       background: CanvasText;
     }
   }

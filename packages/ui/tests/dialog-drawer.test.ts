@@ -9,6 +9,7 @@ import UI, {
   J3Provider,
   J3Text,
 } from "../src/index";
+import { buildA87DialogButtonEntries } from "./helpers/a87-dialog-button-guard.mjs";
 
 // Red-first behavioural suite for C2-16 (J3Drawer built on J3Dialog):
 // Covers every required behaviour on v5 base before implementation:
@@ -494,7 +495,7 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     wrapper.unmount();
   });
 
-  it("renders safely under SSR for both J3Dialog and J3Drawer (closed, open, and inline specimen)", async () => {
+  it("renders safely under SSR for both J3Dialog and J3Drawer across every state (standard, submitting, right, left, specimen)", async () => {
     const app = createSSRApp(
       defineComponent({
         setup() {
@@ -509,6 +510,18 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
                   footer: () => [h(J3Button, null, () => "Cancel"), h(J3Button, { variant: "primary" }, () => "Save")],
                 },
               ),
+              h(
+                J3Dialog,
+                { open: true, busy: true, title: "Publishing release" },
+                {
+                  default: () => "Uploading j3w1-ui-5.0.0.tgz.",
+                  footer: () => [
+                    h(J3Button, { disabled: true }, () => "Cancel"),
+                    h(J3Button, { variant: "primary", loading: true }, () => "Publish"),
+                  ],
+                },
+              ),
+              h(J3Drawer, { open: true, side: "right", title: "Filters" }, () => "Right drawer / phone bottom sheet"),
               h(J3Drawer, { open: true, side: "left", title: "Browse docs" }, () => "Sidebar nav"),
             ]);
         },
@@ -518,11 +531,16 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     const html = await renderToString(app);
     expect(html).toContain('data-j3-cmp="J3Dialog"');
     expect(html).toContain('data-j3-cmp="J3Drawer"');
+    expect(html).toContain('data-j3-side="right"');
+    expect(html).toContain('data-j3-side="left"');
     expect(html).toContain("Open dialog");
+    expect(html).toContain("Publishing release");
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain("Filters");
     expect(html).toContain("Browse docs");
     expect(html).not.toContain("Hidden");
 
-    // Specimen mode renders inline <section> without aria-modal.
+    // Specimen mode renders inline <section> without aria-modal for all inventory states.
     const specimenApp = createSSRApp(
       defineComponent({
         setup() {
@@ -530,7 +548,16 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
           return () =>
             h(J3Provider, null, () => [
               h(J3Dialog, { open: true, title: "Save draft?" }, () => "Review."),
+              h(
+                J3Dialog,
+                { open: true, busy: true, title: "Publishing release" },
+                {
+                  default: () => "Uploading.",
+                  footer: () => [h(J3Button, { variant: "primary", loading: true }, () => "Publish")],
+                },
+              ),
               h(J3Drawer, { open: true, side: "right", title: "Right" }, () => "320 px"),
+              h(J3Drawer, { open: true, side: "left", title: "Left" }, () => "320 px"),
             ]);
         },
       }),
@@ -539,6 +566,51 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     const specimenHtml = await renderToString(specimenApp);
     expect(specimenHtml).toContain("<section");
     expect(specimenHtml).toContain("j3-dialog--inline");
+    expect(specimenHtml).toContain("j3-drawer--start");
     expect(specimenHtml).not.toContain('aria-modal="true"');
+  });
+
+  it("fails the A87.1 (#450) temporary parity entries as stale once J3Button exposes a dialog tone hook", () => {
+    const sampleEntries = [{ id: "a87-1-sample", removalTrigger: 450 }];
+    // Current shipped J3Button has no dialog header/footer tone hook, so the builder returns the entries.
+    expect(buildA87DialogButtonEntries(sampleEntries)).toEqual(sampleEntries);
+
+    const baselineMeta = `export const buttonMetadata = {
+      props: {
+        variant: { required: false, type: "string" },
+        disabled: { required: false, type: "boolean" },
+      },
+      slots: {},
+    };`;
+    const metaWithToneProp = `export const buttonMetadata = {
+      props: {
+        variant: { required: false, type: "string" },
+        tone: { required: false, type: '"default" | "dialog-close" | "dialog-footer"' },
+      },
+      slots: {},
+    };`;
+    const baselineCss = `.j3-button { color: var(--color-v5-text); }`;
+    const cssWithToneHook = `.j3-button { color: var(--j3-button-color, var(--color-v5-text)); }`;
+
+    expect(
+      buildA87DialogButtonEntries(sampleEntries, {
+        buttonMetadataSource: baselineMeta,
+        buttonCssSource: baselineCss,
+      }),
+    ).toEqual(sampleEntries);
+
+    expect(() =>
+      buildA87DialogButtonEntries(sampleEntries, {
+        buttonMetadataSource: metaWithToneProp,
+        buttonCssSource: baselineCss,
+      }),
+    ).toThrow(/Stale A87\.1 entry \(#450\)/);
+
+    expect(() =>
+      buildA87DialogButtonEntries(sampleEntries, {
+        buttonMetadataSource: baselineMeta,
+        buttonCssSource: cssWithToneHook,
+      }),
+    ).toThrow(/Stale A87\.1 entry \(#450\)/);
   });
 });

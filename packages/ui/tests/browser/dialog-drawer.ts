@@ -8,6 +8,9 @@ const busySubmitting = ref(true);
 const openLong = ref(false);
 const openRightDrawer = ref(false);
 const openLeftDrawer = ref(false);
+const openPersistentDrawer = ref(false);
+const openReducedDialog = ref(false);
+const openReducedDrawer = ref(false);
 const behindClicks = ref(0);
 
 const SpecimenBox = defineComponent({
@@ -22,7 +25,7 @@ target.id = "dialog-drawer-fixture";
 target.style.cssText = "padding: 24px; min-height: 200vh;";
 document.getElementById("app")?.setAttribute("hidden", "");
 
-createApp(() =>
+createApp(() => [
   h(J3Provider, null, () => [
     // Inline specimens for every inventory state.
     h(SpecimenBox, null, () => [
@@ -61,13 +64,14 @@ createApp(() =>
     ]),
 
     // Live triggers and a background target to verify dim presses never leak behind the modal (#190).
-    h("div", { style: "display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px;" }, [
+    h("div", { id: "trigger-bar", style: "display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px;" }, [
       h(J3Button, { id: "open-standard", onClick: () => { openStandard.value = true; } }, () => "Open dialog"),
       h(J3Button, { id: "open-persistent", onClick: () => { openPersistent.value = true; } }, () => "Open persistent"),
       h(J3Button, { id: "open-busy", onClick: () => { busySubmitting.value = true; openBusy.value = true; } }, () => "Open busy"),
       h(J3Button, { id: "open-long", onClick: () => { openLong.value = true; } }, () => "Open long"),
       h(J3Button, { id: "open-right-drawer", onClick: () => { openRightDrawer.value = true; } }, () => "Open right drawer"),
       h(J3Button, { id: "open-left-drawer", onClick: () => { openLeftDrawer.value = true; } }, () => "Open left drawer"),
+      h(J3Button, { id: "open-persistent-drawer", onClick: () => { openPersistentDrawer.value = true; } }, () => "Open persistent drawer"),
       h(
         "button",
         {
@@ -168,8 +172,8 @@ createApp(() =>
       {
         default: () => "Right drawer / phone bottom sheet content.",
         footer: ({ close }: { close: () => void }) => [
-          h(J3Button, { variant: "tertiary", onClick: close }, () => "Reset"),
-          h(J3Button, { variant: "primary", onClick: close }, () => "Apply"),
+          h(J3Button, { id: "drawer-right-reset", variant: "tertiary", onClick: close }, () => "Reset"),
+          h(J3Button, { id: "drawer-right-apply", variant: "primary", onClick: close }, () => "Apply"),
         ],
       },
     ),
@@ -184,11 +188,68 @@ createApp(() =>
         "onUpdate:open": (v: boolean) => { openLeftDrawer.value = v; },
       },
       {
-        default: () => Array.from({ length: 20 }, (_, i) => h("p", { style: "margin: 0 0 8px" }, `Doc section ${i + 1}`)),
+        default: () => Array.from({ length: 30 }, (_, i) => h("p", { style: "margin: 0 0 8px" }, `Doc section ${i + 1}`)),
+      },
+    ),
+
+    h(
+      J3Drawer,
+      {
+        id: "live-drawer-persistent",
+        open: openPersistentDrawer.value,
+        side: "right",
+        persistent: true,
+        title: "Unsaved filter preset",
+        "onUpdate:open": (v: boolean) => { openPersistentDrawer.value = v; },
+      },
+      {
+        default: () => "Save or discard changes before closing.",
+        footer: ({ close }: { close: () => void }) => [
+          h(J3Button, { id: "drawer-persist-close", onClick: close }, () => "Keep editing"),
+        ],
       },
     ),
   ]),
-).use(UI).mount(target);
+
+  // Reduced-motion provider section (verifies J3Provider motion="reduce" independently of OS media).
+  h(J3Provider, { id: "reduced-provider", motion: "reduce" }, () => [
+    h("div", { style: "display: flex; gap: 8px; margin-top: 16px;" }, [
+      h(J3Button, { id: "open-reduced-dialog", onClick: () => { openReducedDialog.value = true; } }, () => "Open reduced dialog"),
+      h(J3Button, { id: "open-reduced-drawer", onClick: () => { openReducedDrawer.value = true; } }, () => "Open reduced drawer"),
+    ]),
+    h(
+      J3Dialog,
+      {
+        id: "live-dialog-reduced",
+        open: openReducedDialog.value,
+        title: "Reduced motion dialog",
+        "onUpdate:open": (v: boolean) => { openReducedDialog.value = v; },
+      },
+      {
+        default: () => "No motion under J3Provider motion='reduce'.",
+        footer: ({ close }: { close: () => void }) => [
+          h(J3Button, { id: "reduced-dialog-close", onClick: close }, () => "Close"),
+        ],
+      },
+    ),
+    h(
+      J3Drawer,
+      {
+        id: "live-drawer-reduced",
+        open: openReducedDrawer.value,
+        side: "right",
+        title: "Reduced motion drawer",
+        "onUpdate:open": (v: boolean) => { openReducedDrawer.value = v; },
+      },
+      {
+        default: () => "No motion under J3Provider motion='reduce'.",
+        footer: ({ close }: { close: () => void }) => [
+          h(J3Button, { id: "reduced-drawer-close", onClick: close }, () => "Close"),
+        ],
+      },
+    ),
+  ]),
+]).use(UI).mount(target);
 
 (window as unknown as { __setBusySubmitting?: (v: boolean) => void }).__setBusySubmitting = (v: boolean) => {
   busySubmitting.value = v;
