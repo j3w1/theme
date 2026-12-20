@@ -69,10 +69,11 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The wrap toggle button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
-| J3Code | The fullscreen toggle and exit button in the header strip (when not folded) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The expand or collapse button in the header strip (when over 20 lines) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Code | The fullscreen toggle and exit button in the header strip (when not folded) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The copy button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | Its scroll area's viewport, when lines overflow (tabindex 0) | J3ScrollArea's ring |
+| J3Code | The active tab panel, when short and non-scrolling (tabindex 0) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The footer fold toggle button (when over 20 lines) | J3Button's ring |
 | J3Code | An inline copyable code chip | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DiffView | Its scroll area's viewport, when the diff scrolls (tabindex 0) | J3ScrollArea's ring |

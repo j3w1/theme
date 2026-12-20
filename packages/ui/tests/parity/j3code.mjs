@@ -106,5 +106,21 @@ export default {
       scope: { states: ["folded"], widths: [412], scales: [1.15, 1.3, 2], touch: [true] },
       count: 12,
     },
+    ...["rest", "folded"].flatMap((state) =>
+      [1280, 1440].map((width) => ({
+        id: `a54-a55-${state}-w${width}-dpr1-5-s2-shift`,
+        ruling:
+          "Analyst A54 + A55.1: 1-device-pixel vertical compositor shift at DPR 1.5 scale 2 (v1.38 div.viewport shifted by dy 0.53125 CSS px; 0 changed pixels after dy +1 shift)",
+        cause:
+          "At DPR 1.5 scale 2, v1.38's scroll container shifts by 0.53125 CSS px to align on an even step, rasterising the whole code block 1 device pixel lower than the unshifted kit crop; every value, rect, and shifted overlap pixel matches (0 changed).",
+        removalTrigger: "permanent",
+        state,
+        width,
+        dpr: 1.5,
+        scale: 2,
+        touch: false,
+        shift: { dx: 0, dy: 1 },
+      })),
+    ),
   ],
 };

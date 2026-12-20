@@ -801,5 +801,122 @@ describe("J3Code inline mode", () => {
     expect(pendingWrapper.emitted("copy")).toEqual([["pending-copy"]]);
     expect(document.body.querySelector(".j3-code--copy-result")).toBeNull();
     pendingWrapper.unmount();
+
+    // 9. Fallthrough attributes added after mounting with empty attrs stay reactive on block and inline J3Code (a5.1).
+    const vue = await import("vue");
+    const dynBlockDescribedBy = vue.ref<string | undefined>(undefined);
+    const dynBlockWrapper = mount(
+      {
+        components: { J3Code },
+        setup: () => ({ dynBlockDescribedBy }),
+        template: `<J3Code label="block.ts" lang="ts" text="const a = 1;" :aria-describedby="dynBlockDescribedBy" />`,
+      },
+      { attachTo: document.body },
+    );
+    expect(dynBlockWrapper.find(".j3-code").attributes("aria-describedby")).toBeUndefined();
+    dynBlockDescribedBy.value = "block-hint";
+    await flushAsync();
+    expect(dynBlockWrapper.find(".j3-code").attributes("aria-describedby")).toBe("block-hint");
+    dynBlockWrapper.unmount();
+
+    const dynInlineId = vue.ref<string | undefined>(undefined);
+    const dynInlineWrapper = mount(
+      {
+        components: { J3Code },
+        setup: () => ({ dynInlineId }),
+        template: `<J3Code inline text="chip-val" :id="dynInlineId" />`,
+      },
+      { attachTo: document.body },
+    );
+    expect(dynInlineWrapper.find("code.j3-code--inline").attributes("id")).toBeUndefined();
+    dynInlineId.value = "late-chip-id";
+    await flushAsync();
+    expect(dynInlineWrapper.find("code.j3-code--inline").attributes("id")).toBe("late-chip-id");
+    dynInlineWrapper.unmount();
+
+    // 10. Reordering tabs while a surviving tab holds focus preserves focus on that tab (a5.2).
+    const reorderTabs = vue.ref([
+      { label: "A", lang: "ts", text: "const a = 1;" },
+      { label: "B", lang: "ts", text: "const b = 2;" },
+      { label: "C", lang: "ts", text: "const c = 3;" },
+    ]);
+    const reorderWrapper = mount(
+      {
+        components: { J3Code },
+        setup: () => ({ reorderTabs }),
+        template: `<J3Code label="Reorder.vue" :tabs="reorderTabs" />`,
+      },
+      { attachTo: document.body },
+    );
+    const tabB = reorderWrapper.findAll<HTMLButtonElement>(".j3-code-tab")[1];
+    await tabB.trigger("click");
+    tabB.element.focus();
+    expect(document.activeElement).toBe(tabB.element);
+    reorderTabs.value = [reorderTabs.value[1], reorderTabs.value[0], reorderTabs.value[2]];
+    await flushAsync();
+    const reorderedActive = reorderWrapper.find<HTMLButtonElement>('.j3-code-tab[aria-selected="true"]');
+    expect(reorderedActive.text()).toBe("B");
+    expect(document.activeElement).toBe(reorderedActive.element);
+    reorderWrapper.unmount();
+
+    // 11. Native dialog.close() restores the live scroll offset even when no scroll event fired after the last change (a5.3).
+    const origShowA5 = proto.showModal;
+    const origCloseA5 = proto.close;
+    try {
+      proto.showModal = function (this: HTMLDialogElement) {
+        this.setAttribute("open", "");
+      };
+      proto.close = function (this: HTMLDialogElement) {
+        const vp = this.querySelector<HTMLElement>(".j3-code-scroll > .j3-scroll-area-viewport");
+        this.removeAttribute("open");
+        if (vp) {
+          vp.scrollTop = 0;
+          vp.scrollLeft = 0;
+        }
+        this.dispatchEvent(new Event("close"));
+      };
+      const raceWrapper = mount(J3Code, {
+        props: { label: "race.ts", lang: "ts", text: "const wide = '" + "x".repeat(120) + "';" },
+        attachTo: document.body,
+      });
+      await raceWrapper.find(".j3-code-screen").trigger("click");
+      await flushAsync();
+      const dlg = raceWrapper.find<HTMLDialogElement>("dialog.j3-code--wide").element;
+      const vp = dlg.querySelector<HTMLElement>(".j3-code-scroll > .j3-scroll-area-viewport")!;
+      vp.scrollLeft = 12;
+      vp.dispatchEvent(new Event("scroll"));
+      // Scroll to 40 and close natively BEFORE any new scroll event is dispatched.
+      vp.scrollLeft = 40;
+      dlg.close();
+      await flushAsync();
+      expect(vp.scrollLeft).toBe(40);
+      raceWrapper.unmount();
+    } finally {
+      proto.showModal = origShowA5;
+      proto.close = origCloseA5;
+    }
+
+    // 12. Removing an inner shadow host from an outer ShadowRoot dismisses an active inline copy popup (a5.6).
+    mockClipboard(async () => {});
+    const outerHost = document.createElement("div");
+    document.body.appendChild(outerHost);
+    const outerShadow = outerHost.attachShadow({ mode: "open" });
+    const innerHost = document.createElement("div");
+    outerShadow.appendChild(innerHost);
+    const innerShadow = innerHost.attachShadow({ mode: "open" });
+    const mountPoint = document.createElement("div");
+    innerShadow.appendChild(mountPoint);
+    const shadowWrapper = mount(J3Code, {
+      props: { inline: true, text: "nested-shadow-chip" },
+      attachTo: mountPoint,
+    });
+    await shadowWrapper.find("code.j3-code--inline").trigger("click");
+    await flushAsync();
+    expect(innerShadow.querySelector(".j3-code--copy-result")).not.toBeNull();
+    innerHost.remove();
+    await flushAsync();
+    expect(innerShadow.querySelector(".j3-code--copy-result")).toBeNull();
+    shadowWrapper.unmount();
+    outerHost.remove();
   });
 });

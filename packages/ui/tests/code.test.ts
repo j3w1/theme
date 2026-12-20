@@ -73,6 +73,23 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(unknownResult.usedShiki).toBe(false);
     expect(unknownResult.fallback).toBe(true);
     expect(unknownResult.lang).toBe("not-a-real-lang-xyz");
+
+    // Python triple-quoted docstrings keep both """ delimiters and body in the comment role (a5.7).
+    const pyDoc = await highlightCode('def f():\n    """Explain f."""\n    return "ok"\n', "python");
+    expect(pyDoc.usedShiki).toBe(true);
+    const pySpans = [...pyDoc.html.matchAll(/<span style="([^"]*)">([\s\S]*?)<\/span>/g)].map((m) => ({
+      style: m[1],
+      text: m[2],
+    }));
+    const docstringSpans = pySpans.filter((s) => s.text.includes('"""') || s.text.includes("Explain f."));
+    expect(docstringSpans.length).toBeGreaterThanOrEqual(1);
+    expect(docstringSpans.map((s) => s.text).join("")).toContain('"""Explain f."""');
+    for (const s of docstringSpans) {
+      expect(s.style).toContain("var(--j3-code-token-comment)");
+      expect(s.style).not.toContain("var(--j3-code-token-string)");
+    }
+    const returnStr = pySpans.find((s) => s.text.includes("ok"));
+    expect(returnStr?.style).toContain("var(--j3-code-token-string)");
   });
 
   it("falls back cleanly when Shiki peer dependency is absent", async () => {

@@ -53,7 +53,7 @@ const J3W1_CSS_VARIABLES_THEME = {
       },
     },
     {
-      scope: ["comment", "punctuation.definition.comment", "string.quoted.docstring.multi"],
+      scope: ["comment", "punctuation.definition.comment"],
       settings: { foreground: "var(--j3-code-token-comment)", fontStyle: "italic" },
     },
     {
@@ -111,6 +111,15 @@ const J3W1_CSS_VARIABLES_THEME = {
         "markup.raw",
       ],
       settings: { foreground: "var(--j3-code-token-string)" },
+    },
+    {
+      scope: [
+        "string.quoted.docstring.multi",
+        "string.quoted.docstring.multi punctuation.definition.string",
+        "string.quoted.docstring.multi punctuation.definition.string.begin",
+        "string.quoted.docstring.multi punctuation.definition.string.end",
+      ],
+      settings: { foreground: "var(--j3-code-token-comment)", fontStyle: "italic" },
     },
     {
       scope: [

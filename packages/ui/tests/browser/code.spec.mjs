@@ -89,8 +89,10 @@ test("J3Code matches v5 token styles for block rest, tabs, folding, wrap, fullsc
   const scrollAfterClose = await wideDialog.evaluate(async (dlg) => {
     const vp = dlg.querySelector(".j3-code-scroll > .j3-scroll-area-viewport");
     if (!vp) return null;
-    vp.scrollLeft = 40;
+    vp.scrollLeft = 12;
     vp.dispatchEvent(new Event("scroll"));
+    // Advance scrollLeft and close natively WITHOUT pre-dispatching a scroll event (a5.3 race guard).
+    vp.scrollLeft = 40;
     const recordedLeft = vp.scrollLeft;
     dlg.close();
     await new Promise((r) => setTimeout(r, 40));
