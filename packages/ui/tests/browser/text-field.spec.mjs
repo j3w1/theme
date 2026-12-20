@@ -211,6 +211,15 @@ test("J3TextField clearable: a mouse press on the clear × shows v1.38's pressed
   await page.mouse.up();
 });
 
+test("Inside a J3Field the clear × is announced as Clear and the field's label (#222 review a3 A2)", verification({
+  component: "j3textfield", category: "structure",
+  states: ["filled"], variants: ["clearable"],
+  note: "Chromium accessibility tree (getByRole name) for a clearable J3TextField inside a J3Field labelled Release name: the clear button's name is Clear Release name. No manual screen reader claim.",
+}), async ({ page }) => {
+  await fixture(page);
+  await expect(page.getByRole("button", { name: "Clear Release name", exact: true })).toHaveCount(1);
+});
+
 test("J3Textarea Default, Read-only, Invalid and Disabled draw v1.38's field.look, and any focus turns the frame red", verification({
   component: "j3textarea", category: "appearance",
   states: ["rest", "filled", "readonly", "invalid", "disabled", "hover", "focus-visible", "focus"], variants: ["default"],

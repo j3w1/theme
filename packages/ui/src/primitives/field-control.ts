@@ -1,28 +1,12 @@
-import { computed, onBeforeUnmount, onMounted, useAttrs, useId, warn, type ComputedRef } from "vue";
+import { computed, onMounted, useAttrs, useId, warn, type ComputedRef } from "vue";
 import { useField } from "./field";
 
 // The wiring every C1 field control shares (J3TextField, J3Textarea and the later fields). Inside a J3Field the control
 // takes the field's id, describing line, invalid, required and disabled state (useField) and drops its own visible
 // label; alone it keeps its own label and error line. Either way its own error marks it invalid and describes it.
-// Only one control owns a field, as in v1.38 (where the field's own control is the one whose id it holds): the first
-// field control set up under it claims it, and any other control under the same field is wired as if alone, so two
-// controls never share the field's id. Setup runs in source order on the server and in the browser alike, so the
-// same control claims the field on both sides of hydration.
-const claims = new WeakMap<object, symbol>();
-
-/** The enclosing J3Field's wiring if this control is the first to claim it, else null. */
-function useOwnedField() {
-  const field = useField();
-  if (!field || claims.has(field)) return null;
-  const claim = Symbol("j3-field-claim");
-  claims.set(field, claim);
-  // Released before the control leaves, not after: a control swapped for another in one render (v-if/v-else, a new
-  // key) unmounts before its successor sets up, so the successor can claim the field.
-  onBeforeUnmount(() => {
-    if (claims.get(field) === claim) claims.delete(field);
-  });
-  return field;
-}
+// One control per J3Field is the supported use: every field control under a J3Field takes its wiring, so a control
+// swapped for another in any order (v-if/v-else, sibling v-ifs, a new key) is wired as soon as it sets up. Giving one
+// owner to a field that holds two controls at once is #224.
 
 interface ControlProps {
   label?: string;
@@ -32,11 +16,11 @@ interface ControlProps {
 }
 
 export interface FieldControlWiring {
-  /** True when it owns the enclosing J3Field: the field draws the label, so the control drops its own. */
+  /** True inside a J3Field: the field draws the label, so the control drops its own. */
   inField: boolean;
   /** The input's id: the field's, an id attribute, else a server-stable useId. */
   id: string;
-  /** The enclosing J3Field's label id when the control owns the field. */
+  /** The enclosing J3Field's label id, inside a J3Field. */
   labelId: string | undefined;
   /** The control's own error line's id. */
   errorId: string;
@@ -47,7 +31,7 @@ export interface FieldControlWiring {
 }
 
 export function useFieldControl(props: ControlProps, name: string): ComputedRef<FieldControlWiring> {
-  const field = useOwnedField();
+  const field = useField();
   const attrs = useAttrs();
   const own = useId();
   // A control alone needs a name: development builds warn after mount, when the attributes it was given are known.

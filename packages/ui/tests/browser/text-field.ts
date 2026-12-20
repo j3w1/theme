@@ -51,4 +51,8 @@ createApp(() => h(J3Provider, null, () => [
     h(J3Fieldset, { legend: "Archived", disabled: true }, () => h(J3Field, { label: "Old tag" }, () => h(J3TextField, { class: "j-archived", modelValue: "v4.0.0" }))),
     h("button", { id: "after", type: "button" }, "After"),
   ]),
+  // A clearable control inside a J3Field, after the journey: its clear × is named by the field's label.
+  h("div", { id: "in-field", style: "width: 260px; padding: 8px" }, [
+    h(J3Field, { label: "Release name" }, () => h(J3TextField, { class: "f-clearable", modelValue: "Lyon", clearable: true })),
+  ]),
 ])).use(UI).mount(target);

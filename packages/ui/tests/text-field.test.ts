@@ -3,6 +3,7 @@ import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Field, J3Fieldset, J3Textarea, J3TextField } from "../src/index";
+import FieldSiblings from "./fixtures/FieldSiblings.vue";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -96,25 +97,37 @@ it.each([["J3TextField", J3TextField], ["J3Textarea", J3Textarea]] as const)("%s
   expect(control.attributes("disabled")).toBeUndefined();
 });
 
-it("Only the first field control under a J3Field takes its wiring; a second keeps its own id, label and error", async () => {
+it("A J3Field's control takes its wiring: the field's id, describing line, invalid and required, and no label of its own", async () => {
   const wrapper = mount(J3Field, {
     props: { label: "Release tag", hint: "Pushed with the release.", error: "Tag taken.", required: true },
-    slots: { default: () => [h(J3TextField, { modelValue: "v5.0.0" }), h(J3Textarea, { modelValue: "", label: "Notes", error: "Write one line." })] },
+    slots: { default: () => h(J3TextField, { modelValue: "v5.0.0" }) },
   });
   const fieldLabel = wrapper.get(".j3-field-head label");
-  const [first, second] = [wrapper.get("input"), wrapper.get("textarea")];
-  expect(first.attributes("id")).toBe(fieldLabel.attributes("for"));
-  expect(first.attributes("aria-describedby")).toBeTruthy();
-  expect(first.attributes("aria-invalid")).toBe("true");
-  expect(first.attributes("required")).toBeDefined();
+  const control = wrapper.get("input");
+  expect(control.attributes("id")).toBe(fieldLabel.attributes("for"));
+  expect(control.attributes("aria-describedby")).toBeTruthy();
+  expect(control.attributes("aria-invalid")).toBe("true");
+  expect(control.attributes("required")).toBeDefined();
   expect(wrapper.find(".j3-text-field-label").exists()).toBe(false);
-  const own = second.attributes("id")!;
-  expect(own).not.toBe(first.attributes("id"));
-  expect(wrapper.get(".j3-textarea-label").attributes("for")).toBe(own);
-  expect(second.attributes("aria-describedby")).toBe(`${own}-error`);
-  expect(second.attributes("aria-invalid")).toBe("true");
-  expect(second.attributes("required")).toBeUndefined();
-  expect(wrapper.findAll(`[id="${first.attributes("id")}"]`)).toHaveLength(1);
+});
+
+it("Sibling v-ifs in a J3Field: the incoming control is wired in either source order (#222 review a3.1b)", async () => {
+  for (const textareaFirst of [true, false]) {
+    const wrapper = mount(FieldSiblings, { props: { textareaFirst }, attachTo: document.body });
+    const wired = (control: ReturnType<typeof wrapper.get>) => {
+      expect(control.attributes("id"), `textarea first: ${textareaFirst}`).toBe(wrapper.get(".j3-field-head label").attributes("for"));
+      expect(control.attributes("aria-describedby"), `textarea first: ${textareaFirst}`).toBeTruthy();
+      expect(control.attributes("aria-invalid"), `textarea first: ${textareaFirst}`).toBe("true");
+    };
+    wired(wrapper.get("input"));
+    (wrapper.vm as unknown as { multi: boolean }).multi = true;
+    await nextTick();
+    wired(wrapper.get("textarea"));
+    (wrapper.vm as unknown as { multi: boolean }).multi = false;
+    await nextTick();
+    wired(wrapper.get("input"));
+    wrapper.unmount();
+  }
 });
 
 it.each([["J3TextField", J3TextField], ["J3Textarea", J3Textarea]] as const)("%s inside an invalid J3Field and a disabled J3Fieldset is invalid and disabled", async (_name, component) => {
