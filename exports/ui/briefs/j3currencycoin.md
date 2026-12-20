@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3CurrencyCoin brief
+
+Theme 4.0.0 · Finance > Amounts
+
+Import `J3CurrencyCoin` from `@j3w1/ui`.
+
+The currency mark adds no tab stop.
+
+Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (default 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (or their three-letter code on a single coin when showCode is true); unknown codes always show three uppercase letters scaled to fit without clipping. Every hairline ring and foreground derives from approved v5 colour roles with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.
+
+[Example and API](../components/j3currencycoin.md) · [JSON contract](../contracts/j3currencycoin.json) · [Documentation](https://j3w1.github.io/theme/components/j3currencycoin/)

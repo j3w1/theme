@@ -1,0 +1,323 @@
+import { h, ref, type InjectionKey, type Ref, type VNode } from "vue";
+import J3Status from "../components/J3Status.vue";
+import type { J3MoneyChange, J3MoneyChangeDirection } from "../metadata/money";
+
+// Shared finance helpers ported from frozen v1.38 money.js and numbers.js for J3Money and later C3 finance slices.
+
+export const solSymbol = "S/";
+export const FLASH_HOLD_MS = 600;
+
+const CATEGORIES: ReadonlySet<string> = new Set(["bill", "credit", "fee", "charge", "loan", "refund"]);
+const NEUTRAL_KINDS: ReadonlySet<string> = new Set(["neutral", "balance", "total", "own"]);
+
+const CURRENCY_NAMES: Readonly<Record<string, string>> = {
+  USD: "US dollars",
+  CNY: "Chinese yuan",
+  PEN: "Peruvian soles",
+  EUR: "euros",
+  GBP: "British pounds",
+  JPY: "Japanese yen",
+  HKD: "Hong Kong dollars",
+  SGD: "Singapore dollars",
+};
+
+const numberFormats = new Map<string, Intl.NumberFormat>();
+const currencyFormats = new Map<string, Intl.NumberFormat | null>();
+
+/** Rulebook §20 number display: comma thousands (no spaces), dot decimal, true minus, never "−0". */
+export function numberText(value: unknown, digits?: number): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) return String(value ?? "—");
+  const key = digits == null ? "auto" : String(digits);
+  let nf = numberFormats.get(key);
+  if (!nf) {
+    nf = new Intl.NumberFormat(
+      "en-US",
+      digits == null
+        ? { maximumFractionDigits: 15 }
+        : { minimumFractionDigits: digits, maximumFractionDigits: digits },
+    );
+    numberFormats.set(key, nf);
+  }
+  return nf.format(value || 0).replace(/^-(?=0(?:\.0+)?$)/, "").replace(/^-/, "−");
+}
+
+export type J3MoneyRole = "in" | "out" | "neutral" | "note";
+
+export function movement(amount: number, kind?: string, disabled = false): J3MoneyRole {
+  if (disabled) return "note";
+  if (!amount) return "neutral";
+  if (kind === "in" || kind === "out") return kind;
+  if (kind && (CATEGORIES.has(kind) || NEUTRAL_KINDS.has(kind))) return "neutral";
+  return amount < 0 ? "out" : "in";
+}
+
+export function moneyFill(item?: { money?: string; direction?: string } | null): string | null {
+  const k = item?.money || item?.direction;
+  return k === "in"
+    ? "var(--color-v5-money-in)"
+    : k === "out"
+      ? "var(--color-v5-money-out-fill)"
+      : k && CATEGORIES.has(k)
+        ? "var(--color-v5-money-label)"
+        : null;
+}
+
+export interface MoneyParts {
+  readonly sign: "" | "+" | "−";
+  readonly symbol: string;
+  readonly integer: string;
+  readonly fraction: string;
+  readonly spoken: string;
+  readonly zero: boolean;
+}
+
+function getCurrencyFormat(code: string): Intl.NumberFormat | null {
+  if (currencyFormats.has(code)) return currencyFormats.get(code) ?? null;
+  let nf: Intl.NumberFormat | null = null;
+  try {
+    nf = new Intl.NumberFormat("en-US", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" });
+  } catch {
+    nf = null;
+  }
+  currencyFormats.set(code, nf);
+  return nf;
+}
+
+/**
+ * Formats an amount into display parts following Rulebook §20:
+ * comma thousands (never spaces), dot decimals, "S/" for PEN, true minus "−", sign before symbol.
+ * The currency determines precision; every locale shares one display convention.
+ */
+export function formatMoneyParts(
+  amount: number,
+  currency = "USD",
+  _locale = "en",
+  kind: string = "neutral",
+): MoneyParts {
+  const safe = typeof amount === "number" && Number.isFinite(amount) ? amount : 0;
+  const code = String(currency || "USD").toUpperCase();
+  const nf = getCurrencyFormat(code);
+  let symbol: string;
+  let integer: string;
+  let fraction: string;
+
+  if (nf) {
+    const parts = nf.formatToParts(Math.abs(safe));
+    const get = (type: Intl.NumberFormatPartTypes) => parts.filter(p => p.type === type).map(p => p.value).join("");
+    symbol = code === "PEN" ? solSymbol : get("currency");
+    integer = parts.filter(p => p.type === "integer" || p.type === "group").map(p => p.value).join("");
+    fraction = get("decimal") + get("fraction");
+  } else {
+    const formatted = numberText(Math.abs(safe), 2);
+    const dot = formatted.indexOf(".");
+    symbol = code === "PEN" ? solSymbol : `${code} `;
+    integer = dot >= 0 ? formatted.slice(0, dot) : formatted;
+    fraction = dot >= 0 ? formatted.slice(dot) : "";
+  }
+
+  const zero = !/[1-9]/.test(integer + fraction);
+  const sign: "" | "+" | "−" = zero ? "" : kind === "in" ? "+" : kind === "out" || safe < 0 ? "−" : "";
+  const spoken = `${sign === "+" ? "plus " : sign ? "minus " : ""}${integer}${fraction} ${CURRENCY_NAMES[code] || code}`;
+  return { sign, symbol, integer, fraction, spoken, zero };
+}
+
+/** Solid rounded-corner triangle (0.62em wide, optically centred on the digits) or short flat dash. */
+export function changeArrow(dir?: J3MoneyChangeDirection): VNode {
+  const kind = dir === "in" || dir === "up" ? "in" : dir === "out" || dir === "down" ? "out" : "flat";
+  const path = kind === "in"
+    ? "M5.15 1.3Q6 0.1 6.85 1.3L11.1 8.15Q11.8 9.3 10.45 9.3L1.55 9.3Q0.2 9.3 0.9 8.15Z"
+    : kind === "out"
+      ? "M1.55 0.7L10.45 0.7Q11.8 0.7 11.1 1.85L6.85 8.7Q6 9.9 5.15 8.7L0.9 1.85Q0.2 0.7 1.55 0.7Z"
+      : null;
+  return h(
+    "span",
+    { class: ["j3-change-arrow", `j3-change-arrow--${kind}`], "aria-hidden": "true" },
+    h(
+      "svg",
+      { viewBox: "0 0 12 10", focusable: "false", "aria-hidden": "true" },
+      path
+        ? h("path", { d: path, fill: "currentColor" })
+        : h("rect", { x: 1.5, y: 4.1, width: 9, height: 1.8, rx: 0.9, fill: "currentColor" }),
+    ),
+  );
+}
+
+/** Change pill built on J3Status: one directional arrow and unsigned magnitudes (Rulebook §20). */
+export function changePill({ pct, amount, currency = "USD", dir }: J3MoneyChange = {}): VNode {
+  const delta = pct || amount || 0;
+  const kind: "in" | "out" | "flat" = dir === "in" || dir === "up"
+    ? "in"
+    : dir === "out" || dir === "down"
+      ? "out"
+      : dir === "flat"
+        ? "flat"
+        : delta > 0
+          ? "in"
+          : delta < 0
+            ? "out"
+            : "flat";
+  const percent = pct == null ? "" : `${numberText(Math.abs(pct), 2)}%`;
+  const parts = amount == null ? null : formatMoneyParts(Math.abs(amount), currency);
+  const text = parts
+    ? `${parts.symbol}${parts.integer}${parts.fraction}${percent ? ` (${percent})` : ""}`
+    : percent;
+  const prefix = kind === "in" ? "Up " : kind === "out" ? "Down " : "Unchanged ";
+  return h(
+    J3Status,
+    {
+      class: ["j3-change-pill", `j3-change-pill--${kind}`],
+      state: kind === "in" ? "ok" : kind === "out" ? "failed" : "idle",
+      "aria-label": `${prefix}${text}`,
+    },
+    {
+      glyph: () => changeArrow(kind),
+      default: () => h("span", { class: "j3-change-pill-text" }, text),
+    },
+  );
+}
+
+export interface MiniSparklineOptions {
+  width?: number;
+  height?: number;
+  tone?: "in" | "out";
+}
+
+/** Compact inline SVG sparkline with soft area fade on approved v5 money roles. */
+export function miniSparkline(points: readonly number[] = [], { width = 76, height = 24, tone }: MiniSparklineOptions = {}): VNode | null {
+  if (!Array.isArray(points) || points.length < 2) return null;
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const span = max - min || 1;
+  const pad = 2;
+  const coords = points.map((v, i) => [
+    +(pad + (i / (points.length - 1)) * (width - pad * 2)).toFixed(1),
+    +(height - pad - ((v - min) / span) * (height - pad * 2)).toFixed(1),
+  ] as const);
+  const line = `M${coords.map(c => c.join(" ")).join(" L")}`;
+  const last = coords[coords.length - 1]!;
+  const first = coords[0]!;
+  const area = `${line} L${last[0]} ${height} L${first[0]} ${height} Z`;
+  const up = tone ? tone === "in" : points[points.length - 1]! >= points[0]!;
+  const color = up ? "var(--color-v5-money-in)" : "var(--color-v5-money-out)";
+  return h(
+    "svg",
+    {
+      class: ["j3-mini-spark", up ? "j3-mini-spark--in" : "j3-mini-spark--out"],
+      width,
+      height,
+      viewBox: `0 0 ${width} ${height}`,
+      "aria-hidden": "true",
+    },
+    [
+      h("path", { d: area, fill: color, "fill-opacity": 0.14 }),
+      h("path", { d: line, fill: "none", stroke: color, "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      h("circle", { cx: last[0], cy: last[1], r: 2, fill: color }),
+    ],
+  );
+}
+
+const FIN_GLYPHS: Readonly<Record<string, string>> = {
+  in: "M16 8l-8 8 M8 9v7h7",
+  incoming: "M16 8l-8 8 M8 9v7h7",
+  out: "M8 16l8-8 M9 8h7v7",
+  outgoing: "M8 16l8-8 M9 8h7v7",
+  transfer: "M6 9.5h12l-3-3 M18 14.5H6l3 3",
+  exchange: "M6 9.5h12l-3-3 M18 14.5H6l3 3",
+  convert: "M6 9.5h12l-3-3 M18 14.5H6l3 3",
+  bill: "M7 4h7l4 4v12H7z M14 4v4h4 M10 12h5 M10 15.5h5",
+  credit: "M12 4.5 19.5 12 12 19.5 4.5 12Z M9 12h6 M12 9v6",
+  charge: "M12 5 5.5 18h13z M12 10v3.5 M12 15.5v.3",
+  fee: "M12 5 5.5 18h13z M12 10v3.5 M12 15.5v.3",
+  refund: "M9.5 8.5 6.5 11.5l3 3 M7 11.5h6.5a3.5 3.5 0 0 1 0 7H11",
+  loan: "M5 10h14 M7 10v7 M12 10v7 M17 10v7 M4 18h16 M12 5l7 5H5z",
+  add: "M12 6v12 M6 12h12",
+  send: "M5 12h14 M13 6l6 6-6 6",
+  request: "M19 12H5 M11 6l-6 6 6 6",
+  wallet: "M5 7h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7z M14 13h5",
+};
+
+const FIN_TONE: Readonly<Record<string, "in" | "out" | "neutral">> = {
+  in: "in",
+  incoming: "in",
+  add: "in",
+  request: "in",
+  out: "out",
+  outgoing: "out",
+  send: "out",
+  charge: "out",
+  fee: "out",
+  transfer: "in",
+  exchange: "neutral",
+  convert: "neutral",
+  bill: "neutral",
+  credit: "neutral",
+  refund: "neutral",
+  loan: "neutral",
+  wallet: "neutral",
+};
+
+/** Perfect circular finance/movement kind icon (24 or 32 px, 1 px ring at 60 %, faint tint, 1.5 px stroke glyph). */
+export function finIcon(kind = "transfer", size = 32, tone?: "in" | "out" | "neutral" | "warn"): VNode {
+  const d = FIN_GLYPHS[kind] ?? FIN_GLYPHS.transfer!;
+  const role = tone ?? FIN_TONE[kind] ?? "neutral";
+  const glyphSize = Math.round(size * 0.58);
+  return h(
+    "span",
+    {
+      class: ["j3-fin-icon", `j3-fin-icon--${role}`],
+      style: { width: `${size}px`, height: `${size}px` },
+      "aria-hidden": "true",
+    },
+    h(
+      "svg",
+      {
+        viewBox: "0 0 24 24",
+        width: glyphSize,
+        height: glyphSize,
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": 1.5,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      h("path", { d }),
+    ),
+  );
+}
+
+/** Injection key for scoped privacy masking of J3Money descendants. */
+export const J3_PRIVACY_KEY: InjectionKey<Ref<boolean>> = Symbol("j3-privacy");
+
+// Starts false so SSR and initial client hydration match; syncPrivacyFromStorage reads sessionStorage on mount.
+const sessionPrivacy = ref(false);
+let privacyExplicit = false;
+
+export function syncPrivacyFromStorage(): void {
+  if (privacyExplicit) return;
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      sessionPrivacy.value = sessionStorage.getItem("j3-privacy") === "1";
+    }
+  } catch {
+    // Ignore storage access errors in restricted frames.
+  }
+}
+
+export function usePrivacyMode() {
+  function set(value: boolean): void {
+    privacyExplicit = true;
+    sessionPrivacy.value = Boolean(value);
+    try {
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.setItem("j3-privacy", value ? "1" : "0");
+      }
+    } catch {
+      // Ignore storage access errors.
+    }
+  }
+  return {
+    masked: sessionPrivacy,
+    toggle: () => set(!sessionPrivacy.value),
+    set,
+  };
+}

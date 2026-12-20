@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3currencycoin",
+    "name": "J3CurrencyCoin",
+    "import": "@j3w1/ui",
+    "group": "Finance > Amounts",
+    "props": {
+      "code": {
+        "type": "string",
+        "required": false,
+        "default": "USD"
+      },
+      "quote": {
+        "type": "string",
+        "required": false
+      },
+      "size": {
+        "type": "number",
+        "required": false,
+        "default": 24
+      },
+      "showCode": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-money-in",
+      "--color-v5-money-out",
+      "--color-v5-rose",
+      "--color-v5-violet",
+      "--v5-size-hair"
+    ],
+    "keyboard": "The currency mark adds no tab stop.",
+    "accessibility": "Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (default 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (or their three-letter code on a single coin when showCode is true); unknown codes always show three uppercase letters scaled to fit without clipping. Every hairline ring and foreground derives from approved v5 colour roles with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3currencycoin/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3currencycoin.md"
+  }
+}

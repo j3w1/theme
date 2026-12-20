@@ -55,6 +55,9 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  // C3 components (C3 coordinator).
+  J3Money: 7 * 1024, // measured 5736 B
+  J3CurrencyCoin: 4 * 1024, // measured 2855 B
 };
 
 const COMPACT_DENSITY = {
@@ -287,6 +290,10 @@ export default defineConfig({
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <!-- C3 components (C3 coordinator). -->
+      <J3Money :amount="1240" signed code />
+      <J3Money :amount="1234567.89" currency="CNY" size="hero" kind="balance" code :change="{ pct: 2.4, amount: 1240 }" :sparkline="[118200, 121300, 126480.5]" />
+      <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -338,6 +345,9 @@ import type { J3FieldsetProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+// C3 components: one import type statement each (C3 coordinator).
+import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
+import type { J3CurrencyCoinProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -395,6 +405,16 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+// C3 components: props checks (C3 coordinator).
+export const moneySize: J3MoneySize = "hero";
+export const moneyKind: J3MoneyKind = "balance";
+export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };
+export const moneyProps: J3MoneyProps = { amount: 1240, currency: "PEN", size: moneySize, kind: moneyKind, code: true, change: moneyChange, sparkline: [10, 20] };
+// @ts-expect-error J3Money sizes are a closed list.
+export const giantMoney: J3MoneyProps = { amount: 100, size: "xl" };
+export const coinProps: J3CurrencyCoinProps = { code: "USD", quote: "CNY", size: 24, showCode: false };
+// @ts-expect-error J3CurrencyCoin size is a number.
+export const textCoinSize: J3CurrencyCoinProps = { code: "USD", size: "24px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

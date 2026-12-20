@@ -27,3 +27,5 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Fieldset | none | no focusable element of its own |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Money | none | no focusable element of its own |
+| J3CurrencyCoin | none | no focusable element of its own |
