@@ -21,5 +21,7 @@
   { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" },
   { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
   { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
-  { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" }
+  { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
+  { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
+  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" }
 ]

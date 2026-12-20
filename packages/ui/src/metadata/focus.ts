@@ -78,6 +78,13 @@ export const focusRings = {
     { part: "The remove button (when removable is set)", selector: "button.j3-chip-remove", ring: { offset: 0 } },
   ],
   J3Avatar: [],
+  // C6 components (C5/C6 coordinator).
+  J3DiffView: [
+    { part: "Its scroll area's viewport, when the diff scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3Terminal: [
+    { part: "Its scroll area's viewport, when the terminal scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

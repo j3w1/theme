@@ -61,6 +61,9 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
   J3Avatar: 3 * 1024, // measured 2504 B
+  // C6 components (C5/C6 coordinator).
+  J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
+  J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
 };
 
 const COMPACT_DENSITY = {
@@ -304,6 +307,9 @@ export default defineConfig({
       <J3Chip label="USD" variant="unit" />
       <J3Avatar name="Ana" :size="32" presence="online" />
       <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
+      <!-- C6 components (C5/C6 coordinator). -->
+      <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
+      <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -361,6 +367,9 @@ import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
 import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
+// C6 components: one import type statement each (C5/C6 coordinator).
+import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
+import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -440,6 +449,17 @@ export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
+// C6 components: props checks (C5/C6 coordinator).
+export const diffKind: J3DiffLineKind = "change";
+export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
+export const diffViewProps: J3DiffViewProps = { lines: [diffLine], label: "Patch", language: "ts", split: true, selectable: "all" };
+// @ts-expect-error J3DiffLine kind values are a closed list.
+export const invalidDiffKind: J3DiffLine = { kind: "modified", text: "x" };
+export const terminalTone: J3TerminalTone = "strikethrough";
+export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
+export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
+// @ts-expect-error J3Terminal height is a number.
+export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

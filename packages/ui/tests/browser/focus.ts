@@ -10,6 +10,8 @@ import { J3Checkbox, J3Switch } from "../../src/index";
 import { J3RelativeTime, J3Text } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
+// C6 components: one import statement each (C5/C6 coordinator).
+import { J3DiffView, J3Terminal } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -50,4 +52,19 @@ createApp(() => [
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
   box("J3Avatar", h(J3Avatar, { name: "Ana", size: 28, presence: "online" })),
+  // C6 components (C5/C6 coordinator).
+  box("J3DiffView", h(J3DiffView, {
+    label: "Release diff",
+    style: "max-height: 120px",
+    lines: Array.from({ length: 20 }, (_, index) => ({
+      kind: index % 3 === 0 ? ("add" as const) : index % 3 === 1 ? ("remove" as const) : ("context" as const),
+      line: index + 1,
+      text: `const line_${index + 1} = ${index + 1};`,
+    })),
+  })),
+  box("J3Terminal", h(J3Terminal, {
+    label: "Build log",
+    height: 120,
+    lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
+  })),
 ]).use(UI).mount(target);

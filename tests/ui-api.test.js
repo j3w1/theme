@@ -32,6 +32,8 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Text", "J3RelativeTime",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
+    // C6 components (C5/C6 coordinator).
+    "J3DiffView", "J3Terminal",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);
