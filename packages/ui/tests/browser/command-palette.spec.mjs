@@ -279,11 +279,11 @@ test("J3CommandPalette exposes the conditional body scroll viewport tab stop and
     // Shift+Tab from the focused search input lands on the outer body scroll viewport with J3ScrollArea's -3px ring.
     await page.keyboard.press("Shift+Tab");
     await expect(bodyVp).toBeFocused();
-    const ring = await bodyVp.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { fv: el.matches(":focus-visible"), style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset };
-    });
-    expect(ring).toEqual({ fv: true, style: "solid", width: "1px", color: V138.active, offset: "-3px" });
+    await expect(bodyVp).toHaveCSS("outline-style", "solid");
+    await expect(bodyVp).toHaveCSS("outline-width", "1px");
+    await expect(bodyVp).toHaveCSS("outline-color", V138.active);
+    await expect(bodyVp).toHaveCSS("outline-offset", "-3px");
+    expect(await bodyVp.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
 
     // One more Shift+Tab lands on the Close button.
     await page.keyboard.press("Shift+Tab");
