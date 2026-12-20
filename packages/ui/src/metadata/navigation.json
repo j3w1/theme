@@ -23,6 +23,8 @@
   { "id": "j3popover", "group": "Overlays > Floating", "route": "/components/j3popover/" },
   { "id": "j3text", "group": "Text and content > Text", "route": "/components/j3text/" },
   { "id": "j3relativetime", "group": "Text and content > Text", "route": "/components/j3relativetime/" },
+  { "id": "j3page", "group": "Layout > Page", "route": "/components/j3page/" },
+  { "id": "j3pageheader", "group": "Layout > Page", "route": "/components/j3pageheader/" },
   { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
   { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
   { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
