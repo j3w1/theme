@@ -420,3 +420,185 @@ it("uses D-061 rem text sizes, D-074 toggle-rest, D-073 data-rule, D-062 on-hove
   expect(textDecls.length).toBeGreaterThanOrEqual(5);
   for (const decl of textDecls) expect(decl, decl).not.toMatch(/\d(?:\.\d+)?px/);
 });
+
+it("keeps distinct Start/End names and no duplicate ids for range mode nested in J3Field (DOM and SSR)", async () => {
+  const tree = () =>
+    h(J3Provider, null, () =>
+      h(J3Field, { label: "Quiet hours", hint: "Local schedule." }, () =>
+        h(J3TimePicker, { mode: "range", start: "22:00", end: "07:00", days: [1, 2, 3] }),
+      ),
+    );
+  const wrapper = mount(tree);
+  const triggers = wrapper.findAll("button.j3-time-picker-trigger");
+  expect(triggers.length).toBe(2);
+  expect(triggers[0].attributes("id")).toBeUndefined();
+  expect(triggers[1].attributes("id")).toBeUndefined();
+  expect(triggers[0].attributes("aria-label")).toBe("Start time 22:00");
+  expect(triggers[1].attributes("aria-label")).toBe("End time 07:00");
+  expect(triggers[0].attributes("aria-labelledby")).toBeUndefined();
+  expect(triggers[1].attributes("aria-labelledby")).toBeUndefined();
+  expect(wrapper.get(".j3-time-picker--range").attributes("aria-labelledby")).toBe(
+    wrapper.get("label.j3-field-label").attributes("id"),
+  );
+  wrapper.unmount();
+
+  vi.stubGlobal("window", undefined);
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  vi.unstubAllGlobals();
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(html).toContain('aria-label="Start time 22:00"');
+  expect(html).toContain('aria-label="End time 07:00"');
+});
+
+it("reconciles highlight when options shrink while open and prevents Enter form submit when empty", async () => {
+  const step = ref(7);
+  const selected = ref("09:00");
+  const wrapper = mount(
+    () =>
+      h(J3TimePicker, {
+        label: "Start",
+        minuteStep: step.value,
+        modelValue: selected.value,
+        "onUpdate:modelValue": (v: string) => {
+          selected.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+  await wrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  const filter = wrapper.get("input.j3-time-filter");
+  for (let i = 0; i < 51; i += 1) {
+    await filter.trigger("keydown", { key: "ArrowDown" });
+  }
+  // Shrink from step=7 (>200 options) to step=60 (24 options) while highlight was at index 50.
+  step.value = 60;
+  await nextTick();
+  expect(wrapper.findAll('[role="option"]').length).toBe(24);
+  await filter.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect(selected.value).toBe("23:00");
+  expect(wrapper.find(".j3-time-pop").exists()).toBe(false);
+
+  // Reopen, filter to zero matches, press Enter -> preventDefault called (no form submit), stays open.
+  await wrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  const filter2 = wrapper.get("input.j3-time-filter");
+  await filter2.setValue("no-such-time");
+  await nextTick();
+  expect(wrapper.findAll('[role="option"]').length).toBe(0);
+  const enterEvent = new KeyboardEvent("keydown", { key: "Enter", cancelable: true, bubbles: true });
+  filter2.element.dispatchEvent(enterEvent);
+  await nextTick();
+  expect(enterEvent.defaultPrevented).toBe(true);
+  expect(wrapper.find(".j3-time-pop").exists()).toBe(true);
+  wrapper.unmount();
+});
+
+it("matches complete hour-and-meridiem queries (2p -> 2:00 PM / 2:30 PM, never 12:00 PM)", async () => {
+  const selected = ref("09:00");
+  const wrapper = mount(
+    () =>
+      h(J3TimePicker, {
+        label: "Meeting",
+        use24h: false,
+        modelValue: selected.value,
+        "onUpdate:modelValue": (v: string) => {
+          selected.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+  await wrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  const filter = wrapper.get("input.j3-time-filter");
+  await filter.setValue("2p");
+  await nextTick();
+  expect(wrapper.findAll('[role="option"]').map((o) => o.get(".j3-time-opt-label").text())).toEqual([
+    "2:00 PM",
+    "2:30 PM",
+  ]);
+  await filter.trigger("keydown", { key: "Enter" });
+  await nextTick();
+  expect(selected.value).toBe("14:00");
+
+  // Reopen and verify "12p" still returns noon slots.
+  await wrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  await wrapper.get("input.j3-time-filter").setValue("12p");
+  await nextTick();
+  expect(wrapper.findAll('[role="option"]').map((o) => o.get(".j3-time-opt-label").text())).toEqual([
+    "12:00 PM",
+    "12:30 PM",
+  ]);
+  wrapper.unmount();
+});
+
+it("inserts effective fallback time into off-step 12-hour list and preserves empty-string custom duration keys", async () => {
+  const wrapper = mount(J3TimePicker, {
+    props: { use24h: false, minuteStep: 7 },
+    attachTo: document.body,
+  });
+  expect(wrapper.get(".j3-time-val").text()).toBe("9:00 AM");
+  await wrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  const selected = wrapper.findAll('[role="option"][aria-selected="true"]');
+  expect(selected.length).toBe(1);
+  expect(selected[0].get(".j3-time-opt-label").text()).toBe("9:00 AM");
+  wrapper.unmount();
+
+  const duration = ref("30m");
+  const custom = mount(
+    () =>
+      h(J3TimePicker, {
+        mode: "duration",
+        modelValue: duration.value,
+        options: [
+          { value: "", label: "No duration" },
+          { value: "30m", label: "30 min" },
+        ],
+        "onUpdate:modelValue": (v: string) => {
+          duration.value = v;
+        },
+      }),
+    { attachTo: document.body },
+  );
+  await custom.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  await custom.findAll('[role="option"]')[0].trigger("click");
+  await nextTick();
+  expect(duration.value).toBe("");
+  expect(custom.get(".j3-time-val").text()).toBe("No duration");
+  await custom.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  const durSelected = custom.findAll('[role="option"][aria-selected="true"]');
+  expect(durSelected.length).toBe(1);
+  expect(durSelected[0].get(".j3-time-opt-label").text()).toBe("No duration");
+  custom.unmount();
+});
+
+it("keeps listbox Tab stops bounded via roving tabindex, marks readonly chips aria-disabled, and falls back to 30 for invalid minuteStep", async () => {
+  const oneMin = mount(J3TimePicker, { props: { minuteStep: 1, modelValue: "09:00" }, attachTo: document.body });
+  await oneMin.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  const options = oneMin.findAll('[role="option"]');
+  expect(options.length).toBe(1440);
+  expect(options.filter((o) => o.attributes("tabindex") === "0").length).toBe(1);
+  expect(options.filter((o) => o.attributes("tabindex") === "-1").length).toBe(1439);
+  oneMin.unmount();
+
+  const roRange = mount(J3TimePicker, { props: { mode: "range", readonly: true, days: [5] } });
+  const chips = roRange.findAll("button.j3-day-chip");
+  expect(chips.every((c) => c.attributes("disabled") === undefined)).toBe(true);
+  expect(chips.every((c) => c.attributes("aria-disabled") === "true")).toBe(true);
+  roRange.unmount();
+
+  for (const invalidStep of [0, -5, 0.5, Number.NaN]) {
+    const w = mount(J3TimePicker, { props: { minuteStep: invalidStep, modelValue: "09:00" }, attachTo: document.body });
+    await w.get("button.j3-time-picker-trigger").trigger("click");
+    await nextTick();
+    expect(w.findAll('[role="option"]').length, `minuteStep=${String(invalidStep)}`).toBe(48);
+    w.unmount();
+  }
+});

@@ -21,7 +21,7 @@ export interface J3TimePickerProps {
   mode?: J3TimePickerMode;
   /** Format times in 24-hour clock (default) or 12-hour AM/PM clock. */
   use24h?: boolean;
-  /** Interval in minutes between generated time options (1 to 60; default 30). */
+  /** Interval in minutes between generated time options (1 to 60; default 30; non-finite or < 1 values fall back to 30). */
   minuteStep?: number;
   /** Custom options for duration mode (strings or { value, label } objects). */
   options?: readonly J3TimePickerOption[];

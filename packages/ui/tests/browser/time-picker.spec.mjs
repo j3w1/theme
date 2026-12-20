@@ -116,18 +116,19 @@ test(
 );
 
 test(
-  "J3TimePicker popup opens scrolled to selected option, filters via jump input and selects by keyboard",
+  "J3TimePicker popup opens by keyboard scrolled to selected option, supports filter/arrows/Home/End/select/Escape and keyboard day chips",
   verification({
     component: "j3timepicker",
     category: "keyboard",
     states: ["open", "selected", "filtered"],
-    variants: ["time", "duration"],
-    note: "Chromium popup layout (176 px panel, 216 px list viewport, selected row on v5 selected with right-aligned check), scroll-to-selected centering, type-to-filter jump ('10p'), ArrowDown/Enter selection, and Escape focus return. No manual screen reader claim.",
+    variants: ["time", "range"],
+    note: "Chromium keyboard journey: Tab to trigger, Enter/Space open, 176 px panel and 216 px viewport layout, scroll-to-selected centering, type-to-filter jump ('10p'), ArrowDown and ArrowUp in filter, Tab to single roving option stop, ArrowDown/ArrowUp/Home/End inside listbox, Enter select and Escape focus return, plus keyboard Space/Enter toggling of range day chips. No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
     const trigger = root.locator("#tp-rest button.j3-time-picker-trigger");
-    await trigger.click();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
 
     const panel = root.locator("#tp-rest .j3-popover-panel");
     await expect(panel).toBeVisible();
@@ -150,23 +151,52 @@ test(
     const tickBox = await selectedOpt.locator(".j3-time-tick").boundingBox();
     expect(tickBox.x).toBeGreaterThan(optBox.x + optBox.width / 2);
 
-    // Filter input takes focus automatically on open, accepts jump query "10p" -> ArrowDown -> Enter.
+    // Roving tabindex: exactly one option holds tabindex="0" in the listbox.
+    await expect(root.locator('#tp-rest [role="option"][tabindex="0"]')).toHaveCount(1);
+
+    // Filter input takes focus automatically on open, accepts jump query "10p" -> ArrowDown -> ArrowUp -> ArrowDown -> Enter.
     const filter = root.locator("#tp-rest input.j3-time-filter");
     await expect(filter).toBeFocused();
     await filter.fill("10p");
     await expect(root.locator('#tp-rest [role="option"]')).toHaveCount(2);
+    await page.keyboard.press("ArrowDown");
+    await expect(root.locator('#tp-rest [role="option"]').nth(1)).toHaveClass(/j3-time-opt--hi/);
+    await page.keyboard.press("ArrowUp");
+    await expect(root.locator('#tp-rest [role="option"]').nth(0)).toHaveClass(/j3-time-opt--hi/);
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
     await expect(root.locator("#tp-rest .j3-time-val")).toHaveText("22:30");
 
-    // Reopen and press Escape -> closes and returns focus to trigger.
-    await trigger.click();
+    // Reopen via Space, Tab into listbox (after scroll-area viewport if focusable), exercise ArrowDown, ArrowUp, Home, End, and Escape without changing value.
+    await page.keyboard.press("Space");
     await expect(panel).toBeVisible();
+    await expect(filter).toBeFocused();
+    const firstOpt = root.locator('#tp-rest [role="option"]').first();
+    const lastOpt = root.locator('#tp-rest [role="option"]').last();
+    await root.locator('#tp-rest [role="option"][tabindex="0"]').focus();
+    await page.keyboard.press("Home");
+    await expect(firstOpt).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(root.locator('#tp-rest [role="option"]').nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(firstOpt).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(lastOpt).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
+    await expect(root.locator("#tp-rest .j3-time-val")).toHaveText("22:30");
+
+    // Keyboard toggling of range day chips with Space and Enter.
+    const sunChip = root.locator("#tp-range button.j3-day-chip").nth(0);
+    await sunChip.focus();
+    await expect(sunChip).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Space");
+    await expect(sunChip).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Enter");
+    await expect(sunChip).toHaveAttribute("aria-pressed", "false");
   },
 );
 
@@ -235,13 +265,13 @@ test(
 );
 
 test(
-  "J3TimePicker keyboard focus rings (A14) appear on Tab and never after mouse press",
+  "J3TimePicker keyboard focus rings (A14) appear on Tab/open and never after mouse press",
   verification({
     component: "j3timepicker",
     category: "keyboard",
-    states: ["focus-visible"],
+    states: ["focus-visible", "hover+focus-visible"],
     variants: ["time", "range"],
-    note: "Chromium real Tab focus on J3TimePicker trigger (1 px solid v5 focus red, 2 px offset) and range day chip (1 px solid v5 focus red, 2 px offset), and option inside open popup (1 px solid v5 focus red, -1 px offset), with no ring after mouse click. No manual screen reader claim.",
+    note: "Chromium real Tab focus on J3TimePicker trigger (1 px solid v5 focus red, 2 px offset, transparent border even while hovered), range day chip (1 px solid v5 focus red, 2 px offset), filter input inside keyboard-opened popup (1 px solid v5 focus red, -1 px offset, suppressed on mouse click), and option inside open popup (1 px solid v5 focus red, -1 px offset), with no ring after mouse click. No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -256,6 +286,44 @@ test(
       "outline-color": V138.focus,
       "outline-offset": "2px",
     });
+
+    // Hovering a keyboard-focused trigger keeps its border transparent (no double border with the focus ring).
+    await trigger.hover();
+    await expect(trigger).toHaveCSS("border-top-color", V138.clear);
+    await expect(trigger).toHaveCSS("outline-color", V138.focus);
+    await page.mouse.move(0, 0);
+
+    // Keyboard-opening the popup gives the filter input a 1 px -1 px focus ring; clicking it clears the ring.
+    await page.keyboard.press("Enter");
+    const filter = root.locator("#tp-focus input.j3-time-filter");
+    await expect(filter).toBeFocused();
+    expect(await styleOf(filter, ["outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
+      "outline-width": "1px",
+      "outline-style": "solid",
+      "outline-color": V138.focus,
+      "outline-offset": "-1px",
+    });
+    await filter.click();
+    await expect(filter).toBeFocused();
+    expect(await filter.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none");
+
+    // Tabbing from filter to an open option draws the 1 px solid v5 focus ring at -1 px offset.
+    await page.keyboard.press("Tab");
+    let activeRole = await page.evaluate(() => document.activeElement?.getAttribute("role"));
+    if (activeRole !== "option") {
+      await page.keyboard.press("Tab");
+      activeRole = await page.evaluate(() => document.activeElement?.getAttribute("role"));
+    }
+    expect(activeRole).toBe("option");
+    const focusedOpt = root.locator('#tp-focus [role="option"]:focus');
+    expect(await styleOf(focusedOpt, ["outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
+      "outline-width": "1px",
+      "outline-style": "solid",
+      "outline-color": V138.focus,
+      "outline-offset": "-1px",
+    });
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
 
     // Mouse press on day chip shows no focus ring; Tab shows 1px solid focus ring at 2px offset.
     const chip0 = root.locator("#tp-range button.j3-day-chip").nth(0);

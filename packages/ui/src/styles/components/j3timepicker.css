@@ -72,8 +72,10 @@
   }
   @media (hover: hover) {
     .j3-time-picker .j3-time-picker-trigger:hover:not(:disabled, [aria-readonly="true"]) {
-      border-color: var(--color-v5-active);
       background-color: var(--color-v5-hover);
+    }
+    .j3-time-picker .j3-time-picker-trigger:hover:not(:disabled, [aria-readonly="true"], :focus-visible) {
+      border-color: var(--color-v5-active);
     }
   }
   .j3-time-picker .j3-time-picker-trigger[aria-expanded="true"]:not(:disabled) {
@@ -159,7 +161,7 @@
   .j3-time-picker .j3-time-filter:focus {
     border-color: var(--color-v5-active);
   }
-  .j3-time-picker .j3-time-filter:focus-visible {
+  .j3-time-picker .j3-time-filter:focus-visible:not([data-pointer-focus="true"]) {
     border-color: var(--color-v5-active);
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;

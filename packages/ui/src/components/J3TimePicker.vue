@@ -1,3 +1,11 @@
+<script lang="ts">
+import type { ComputedRef, InjectionKey } from "vue";
+
+// Shared across all J3TimePicker instances so nested Start/End pickers in range mode
+// do not steal an outer J3Field's single id/labelId.
+const RANGE_CHILD_KEY: InjectionKey<ComputedRef<boolean>> = Symbol("j3-time-picker-range-child");
+</script>
+
 <script setup lang="ts">
 import {
   computed,
@@ -9,8 +17,6 @@ import {
   useId,
   useModel,
   watch,
-  type ComputedRef,
-  type InjectionKey,
 } from "vue";
 import { useSelectable } from "../config";
 import { useField, useFieldsetDisabled } from "../primitives/field";
@@ -38,8 +44,6 @@ const emit = defineEmits<J3TimePickerEvents>();
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 
-// Prevent an outer J3Field's single id/label from duplicating onto both Start and End pickers inside range mode.
-const RANGE_CHILD_KEY: InjectionKey<ComputedRef<boolean>> = Symbol("j3-time-picker-range-child");
 const inRange = inject(RANGE_CHILD_KEY, null);
 provide(RANGE_CHILD_KEY, computed(() => props.mode === "range"));
 
@@ -116,7 +120,8 @@ const DAY_META: readonly (readonly [string, string])[] = [
 interface ResolvedOption {
   value: string;
   label: string;
-  search: string;
+  tokens?: readonly string[];
+  meridiem?: string;
   mins?: number;
 }
 
@@ -140,35 +145,58 @@ function formatTime(hh: number, mm: number, use24h: boolean): string {
   return `${h12}:${pad(mm)} ${hh >= 12 ? "PM" : "AM"}`;
 }
 
-function timeMatchKeys(hh: number, mm: number): string {
+function timeMatchTokens(hh: number, mm: number): readonly string[] {
   const h24 = pad(hh);
   const m2 = pad(mm);
   const h12 = hh % 12 || 12;
+  const h12p = pad(h12);
   const ap = hh >= 12 ? "pm" : "am";
   const ap1 = hh >= 12 ? "p" : "a";
-  return `${h24}:${m2} ${hh}:${m2} ${h24}${m2} ${h12}:${m2} ${ap} ${h12}:${m2}${ap} ${h12}:${m2}${ap1} ${h12}${ap} ${h12}${ap1}`;
+  const tokens = [
+    `${h24}:${m2}`,
+    `${h24}${m2}`,
+    `${h12}:${m2} ${ap}`,
+    `${h12}:${m2}${ap}`,
+    `${h12}:${m2}${ap1}`,
+    `${h12}${ap}`,
+    `${h12}${ap1}`,
+  ];
+  if (hh < 10) tokens.push(`${hh}:${m2}`);
+  if (h12 < 10) {
+    tokens.push(`${h12p}:${m2} ${ap}`, `${h12p}:${m2}${ap}`, `${h12p}:${m2}${ap1}`, `${h12p}${ap}`, `${h12p}${ap1}`);
+  }
+  return tokens;
 }
 
+const durationOptions = computed<ResolvedOption[]>(() => {
+  const src: readonly J3TimePickerOption[] = props.options?.length ? props.options : DEFAULT_DURATIONS;
+  return src.map((entry) => {
+    if (typeof entry === "object" && entry !== null) {
+      const value = entry.value ?? entry.label ?? "";
+      const label = entry.label ?? String(entry.value ?? "");
+      return { value, label };
+    }
+    const text = String(entry);
+    return { value: text, label: text };
+  });
+});
+
 const normalizedCurVal = computed<string>(() => {
-  if (props.mode === "duration") return model.value || "–";
+  if (props.mode === "duration") {
+    if (model.value !== undefined) {
+      if (model.value !== "" || durationOptions.value.some((opt) => opt.value === "")) {
+        return model.value;
+      }
+    }
+    return "–";
+  }
   const raw = model.value || "09:00";
   const parsed = parseClock(raw);
   return parsed ? `${pad(parsed[0])}:${pad(parsed[1])}` : raw;
 });
 
 const allOptions = computed<ResolvedOption[]>(() => {
-  if (props.mode === "duration") {
-    const src: readonly J3TimePickerOption[] = props.options?.length ? props.options : DEFAULT_DURATIONS;
-    return src.map((entry) => {
-      if (typeof entry === "object" && entry !== null) {
-        const value = entry.value ?? entry.label ?? "";
-        const label = entry.label ?? String(entry.value ?? "");
-        return { value, label, search: label.toLowerCase() };
-      }
-      const text = String(entry);
-      return { value: text, label: text, search: text.toLowerCase() };
-    });
-  }
+  if (props.mode === "duration") return durationOptions.value;
   const rawStep = Number(props.minuteStep);
   const step = Math.max(1, Math.min(60, Number.isFinite(rawStep) && rawStep >= 1 ? Math.floor(rawStep) : 30));
   const seen = new Set<string>();
@@ -178,14 +206,26 @@ const allOptions = computed<ResolvedOption[]>(() => {
     const mm = total % 60;
     const value = `${pad(hh)}:${pad(mm)}`;
     seen.add(value);
-    out.push({ value, label: formatTime(hh, mm, props.use24h), search: timeMatchKeys(hh, mm), mins: total });
+    out.push({
+      value,
+      label: formatTime(hh, mm, props.use24h),
+      tokens: timeMatchTokens(hh, mm),
+      meridiem: hh >= 12 ? "pm" : "am",
+      mins: total,
+    });
   }
-  const parsed = parseClock(model.value);
+  const parsed = parseClock(normalizedCurVal.value);
   if (parsed) {
     const [hh, mm] = parsed;
     const norm = `${pad(hh)}:${pad(mm)}`;
     if (!seen.has(norm)) {
-      out.push({ value: norm, label: formatTime(hh, mm, props.use24h), search: timeMatchKeys(hh, mm), mins: hh * 60 + mm });
+      out.push({
+        value: norm,
+        label: formatTime(hh, mm, props.use24h),
+        tokens: timeMatchTokens(hh, mm),
+        meridiem: hh >= 12 ? "pm" : "am",
+        mins: hh * 60 + mm,
+      });
       out.sort((a, b) => (a.mins ?? 0) - (b.mins ?? 0));
     }
   }
@@ -196,13 +236,41 @@ const query = ref("");
 const hi = ref(-1);
 const open = ref(false);
 const popEl = ref<HTMLElement | null>(null);
+const filterPointerFocus = ref(false);
 
 const filteredOpts = computed<ResolvedOption[]>(() => {
-  const q = query.value.trim().toLowerCase();
+  const q = query.value.trim().toLowerCase().replace(/\s+/g, " ");
   if (!q) return allOptions.value;
+  if (props.mode === "duration") {
+    return allOptions.value.filter(
+      (opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q),
+    );
+  }
+  if (q === "a" || q === "am" || q === "p" || q === "pm") {
+    return allOptions.value.filter((opt) => opt.meridiem?.startsWith(q));
+  }
+  if (/^:\d{1,2}$/.test(q)) {
+    return allOptions.value.filter((opt) => opt.value.includes(q));
+  }
   return allOptions.value.filter(
-    (opt) => opt.search.includes(q) || opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q),
+    (opt) => opt.tokens?.some((tok) => tok.startsWith(q)) || opt.label.toLowerCase().startsWith(q),
   );
+});
+
+const rovingOptionIndex = computed<number>(() => {
+  const opts = filteredOpts.value;
+  if (!opts.length) return -1;
+  if (hi.value >= 0 && hi.value < opts.length) return hi.value;
+  const selectedIdx = opts.findIndex((opt) => opt.value === normalizedCurVal.value);
+  return selectedIdx >= 0 ? selectedIdx : 0;
+});
+
+watch(filteredOpts, (opts) => {
+  if (!opts.length) {
+    hi.value = -1;
+  } else if (hi.value >= opts.length) {
+    hi.value = opts.length - 1;
+  }
 });
 
 const displayValue = computed<string>(() => {
@@ -299,19 +367,24 @@ function onFilterInput(event: Event): void {
 }
 
 function onFilterKeydown(event: KeyboardEvent, close: () => void): void {
+  filterPointerFocus.value = false;
   const opts = filteredOpts.value;
+  if (event.key === "Enter") {
+    event.preventDefault();
+    if (!opts.length) return;
+    const idx = hi.value >= 0 && hi.value < opts.length ? hi.value : 0;
+    pick(opts[idx].value, close);
+    return;
+  }
   if (!opts.length) return;
   if (event.key === "ArrowDown") {
     event.preventDefault();
-    hi.value = (hi.value + 1) % opts.length;
+    hi.value = hi.value < 0 || hi.value >= opts.length - 1 ? 0 : hi.value + 1;
     void nextTick(scrollHighlighted);
   } else if (event.key === "ArrowUp") {
     event.preventDefault();
-    hi.value = hi.value <= 0 ? opts.length - 1 : hi.value - 1;
+    hi.value = hi.value <= 0 || hi.value >= opts.length ? opts.length - 1 : hi.value - 1;
     void nextTick(scrollHighlighted);
-  } else if (event.key === "Enter") {
-    event.preventDefault();
-    pick(opts[Math.max(0, hi.value)].value, close);
   }
 }
 
@@ -371,6 +444,7 @@ function updateEnd(value: string): void {
         :class="['j3-day-chip', { 'j3-day-chip--on': activeDays.includes(index), 'j3-day-chip--readonly': readonly }]"
         :aria-pressed="activeDays.includes(index) ? 'true' : 'false'"
         :aria-label="full"
+        :aria-disabled="readonly ? 'true' : undefined"
         :disabled="isDisabled"
         @click="toggleDay(index)"
       >{{ short }}</button>
@@ -435,6 +509,8 @@ function updateEnd(value: string): void {
           :aria-invalid="isInvalid ? 'true' : (attrs['aria-invalid'] as 'true' | 'false' | undefined)"
           :aria-required="isRequired ? 'true' : (attrs['aria-required'] as 'true' | 'false' | undefined)"
           :aria-readonly="readonly ? 'true' : undefined"
+          @pointerdown="filterPointerFocus = true"
+          @keydown="filterPointerFocus = false"
           @click="onTriggerClick(toggle)"
         >
           <span :id="ids.val" class="j3-time-val">{{ displayValue }}</span>
@@ -468,6 +544,10 @@ function updateEnd(value: string): void {
               :aria-label="mode === 'duration' ? 'Filter duration' : 'Filter time'"
               :aria-controls="ids.listbox"
               :aria-activedescendant="hi >= 0 && hi < filteredOpts.length ? `${own}-opt-${hi}` : undefined"
+              :data-pointer-focus="filterPointerFocus ? 'true' : undefined"
+              @pointerdown="filterPointerFocus = true"
+              @mousedown="filterPointerFocus = true"
+              @blur="filterPointerFocus = false"
               @input="onFilterInput"
               @keydown="onFilterKeydown($event, close)"
             />
@@ -487,11 +567,13 @@ function updateEnd(value: string): void {
                     :key="opt.value"
                     type="button"
                     role="option"
+                    :tabindex="idx === rovingOptionIndex ? 0 : -1"
                     :aria-selected="opt.value === normalizedCurVal ? 'true' : 'false'"
                     :class="[
                       'j3-time-opt',
                       { 'j3-time-opt--selected': opt.value === normalizedCurVal, 'j3-time-opt--hi': idx === hi },
                     ]"
+                    @focus="hi = idx"
                     @click="pick(opt.value, close)"
                     @keydown="onOptionKeydown($event, idx)"
                   >
