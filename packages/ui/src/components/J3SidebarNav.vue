@@ -157,7 +157,9 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
   const link = off ? null : linkAttrs(entry?.href);
   return h(link ? "a" : "button", {
     key: path,
-    ...link,
+    href: link?.href,
+    target: link?.external ? "_blank" : undefined,
+    rel: link?.external ? "noopener noreferrer" : undefined,
     type: link ? undefined : "button",
     class: "j3-sidebar-nav-item",
     "aria-current": isCurrent ? "page" : undefined,
