@@ -38,6 +38,7 @@ import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3Splitter from "./components/J3Splitter.vue";
 import J3Page from "./components/J3Page.vue";
 import J3PageHeader from "./components/J3PageHeader.vue";
+import J3CommandPalette from "./components/J3CommandPalette.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
@@ -91,6 +92,14 @@ export { J3Page };
 export type { J3PageProps } from "./components/J3Page.vue";
 export { J3PageHeader };
 export type { J3PageHeaderLevel, J3PageHeaderProps } from "./components/J3PageHeader.vue";
+export { J3CommandPalette };
+export type {
+  J3CommandPaletteEvents,
+  J3CommandPaletteItem,
+  J3CommandPaletteOption,
+  J3CommandPaletteProps,
+  J3CommandPaletteSlots,
+} from "./components/J3CommandPalette.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Badge };
 export type { J3BadgeEvents, J3BadgeProps, J3BadgeSlots, J3BadgeTone, J3BadgeVariant } from "./components/J3Badge.vue";
@@ -205,6 +214,7 @@ export const components: {
   readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
   readonly J3PageHeader: typeof J3PageHeader;
+  readonly J3CommandPalette: typeof J3CommandPalette;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
@@ -261,6 +271,7 @@ export const components: {
   J3Splitter,
   J3Page,
   J3PageHeader,
+  J3CommandPalette,
   // C3 components (C3 coordinator).
   J3Badge,
   J3Chip,
@@ -342,6 +353,7 @@ declare module "vue" {
     J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
     J3PageHeader: typeof J3PageHeader;
+    J3CommandPalette: typeof J3CommandPalette;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
