@@ -47,9 +47,10 @@ document.getElementById("app")?.setAttribute("hidden", "");
 
 const open = ref(false);
 const docsOpen = ref(false);
+const reducedOpen = ref(false);
 state.setOpen = (v: boolean) => { open.value = v; state.openState = v; };
 
-createApp(() =>
+createApp(() => [
   h(J3Provider, null, () => [
     h("div", { id: "live-controls", style: "display: flex; gap: 8px" }, [
       h(J3Button, {
@@ -60,6 +61,10 @@ createApp(() =>
         id: "open-docs-palette",
         onClick: () => { docsOpen.value = true; },
       }, () => "Open docs search"),
+      h(J3Button, {
+        id: "open-reduced-palette",
+        onClick: () => { reducedOpen.value = true; },
+      }, () => "Open reduced motion"),
     ]),
     h(J3CommandPalette, {
       id: "live-palette",
@@ -97,5 +102,23 @@ createApp(() =>
         items: [],
       }),
     }),
+    h(InlineStage, null, {
+      default: () => h(J3CommandPalette, {
+        id: "specimen-nonselectable",
+        open: true,
+        title: "Commands",
+        items: [ITEMS[0]!],
+        selectable: false,
+      }),
+    }),
   ]),
-).use(UI).mount(target);
+  h(J3Provider, { id: "reduced-provider", motion: "reduce", locale: "es-ES" }, () =>
+    h(J3CommandPalette, {
+      id: "reduced-palette",
+      open: reducedOpen.value,
+      title: "Comandos",
+      items: ITEMS,
+      "onUpdate:open": (v: boolean) => { reducedOpen.value = v; },
+    }),
+  ),
+]).use(UI).mount(target);

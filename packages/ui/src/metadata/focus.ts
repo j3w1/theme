@@ -14,7 +14,12 @@
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
  */
-export type J3FocusRing = { offset: number } | null | "J3Button" | "J3ScrollArea";
+export type J3FocusRing =
+  | { offset: number }
+  | { border: string; target: string }
+  | null
+  | "J3Button"
+  | "J3ScrollArea";
 
 export interface J3FocusPart {
   /** What the part is, for the docs. */
@@ -87,10 +92,26 @@ export const focusRings = {
     { part: "Its scroll area's viewport, when height is set and the content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   J3PageHeader: [],
-  // While closed J3CommandPalette renders no trigger or page tab stop; when open its Close button uses J3Button's
-  // 2 px ring, Clear uses a -1 px inset ring, the search box highlights its border in v5 active red, and overflowing
-  // results use J3ScrollArea's -3 px ring (verified in packages/ui/tests/browser/command-palette.spec.mjs).
-  J3CommandPalette: [],
+  // While closed J3CommandPalette renders no trigger or page tab stop; when open its Close button draws a 2 px ring,
+  // the search combobox highlights its search box border in v5 active red, Clear draws a -1 px inset ring, and
+  // overflowing results draw J3ScrollArea's -3 px ring.
+  J3CommandPalette: [
+    { part: "The close button (when open)", selector: "button.j3-command-palette-close", ring: { offset: 2 } },
+    {
+      part: "The search combobox (when open)",
+      selector: "input.j3-command-palette-input",
+      ring: {
+        border: "1 px solid v5 active red border on the search box (no outline on the input)",
+        target: ".j3-command-palette-input-box",
+      },
+    },
+    { part: "The clear button (when open with a query)", selector: "button.j3-command-palette-clear", ring: { offset: -1 } },
+    {
+      part: "The results scroll area viewport, when results overflow (tabindex 0)",
+      selector: ".j3-command-palette-scroll > .j3-scroll-area-viewport",
+      ring: "J3ScrollArea",
+    },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },

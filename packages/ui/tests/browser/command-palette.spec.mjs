@@ -46,6 +46,11 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
   const specEmpty = root.locator("#specimen-empty");
   await expect(specEmpty.locator("p[role='status']")).toHaveText("No matches. Try a shorter search.");
 
+  // selectable={false} makes composed results non-selectable under the default provider (a2.5).
+  const specNonSelectable = root.locator("#specimen-nonselectable");
+  await expect(specNonSelectable.locator("[role='option']")).toHaveCSS("user-select", "none");
+  await expect(specNonSelectable.locator("input[role='combobox']")).toHaveCSS("user-select", "text");
+
   // Open live modal via trigger button.
   const trigger = root.locator("#open-palette");
   await trigger.focus();
@@ -53,6 +58,8 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
 
   const dialog = page.locator("dialog#live-palette[open]");
   await expect(dialog).toBeVisible();
+  // Live dialog stays inside its J3Provider ancestor (no Teleport to body).
+  expect(await dialog.evaluate((el) => Boolean(el.closest(".j3-provider")))).toBe(true);
   await expect(dialog).toHaveCSS("border-top-color", V138.control);
   await expect(dialog).toHaveCSS("background-color", V138.canvas);
 
@@ -120,10 +127,38 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
   });
   expect(scrollRing).toEqual({ fv: true, style: "solid", width: "1px", color: V138.active, offset: "-3px" });
 
-  // Return to input, arrow down, press Enter to select and close, returning focus to trigger.
+  // Return to input, verify real ArrowUp/ArrowDown wrapping (a2.10), scroll below fold then filter to verify
+  // query reset scrolls row 0 back into view (a2.6), then select with Enter and close.
   await input.focus();
+  const options = dialog.locator("[role='option']");
+  await expect(options.nth(0)).toHaveAttribute("aria-selected", "true");
+  // ArrowUp from index 0 wraps to last option (index 21).
+  await page.keyboard.press("ArrowUp");
+  await expect(options.nth(21)).toHaveAttribute("aria-selected", "true");
+  // Wait for scrollIntoView to move the results viewport below the fold.
+  const scrolledBelowFold = await scrollVp.evaluate((el) => el.scrollTop > 0);
+  expect(scrolledBelowFold).toBe(true);
+
+  // Typing a query that leaves a long list (18 items) resets active to 0 and scrolls row 0 back into view (a2.6).
+  await page.keyboard.type("Command");
+  await expect(options).toHaveCount(18);
+  await expect(options.nth(0)).toHaveAttribute("aria-selected", "true");
+  const row0Visible = await dialog.evaluate((el) => {
+    const vp = el.querySelector(".j3-command-palette-scroll > .j3-scroll-area-viewport").getBoundingClientRect();
+    const row0 = el.querySelector("[role='option']").getBoundingClientRect();
+    return row0.top >= vp.top - 1 && row0.bottom <= vp.bottom + 1;
+  });
+  expect(row0Visible).toBe(true);
+
+  // Clear query back to 22 items, wrap ArrowUp -> last (21) -> ArrowDown -> first (0), then ArrowDown -> index 1.
+  await clearBtn.click();
+  await expect(options).toHaveCount(22);
+  await page.keyboard.press("ArrowUp");
+  await expect(options.nth(21)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowDown");
-  await expect(dialog.locator("[role='option']").nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(options.nth(0)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -141,6 +176,67 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
   await expect(dialog).toBeVisible();
   await page.mouse.click(10, 10);
   await expect(dialog).toBeHidden();
+
+  // J3Provider motion='reduce' and locale/lang inherit natively on the open live modal (a2.4).
+  await root.locator("#open-reduced-palette").click();
+  const reducedDialog = page.locator("dialog#reduced-palette[open]");
+  await expect(reducedDialog).toBeVisible();
+  await expect(reducedDialog).toHaveCSS("animation-name", "none");
+  const inheritedLang = await reducedDialog.evaluate((el) => ({
+    inProvider: Boolean(el.closest("#reduced-provider.j3-provider")),
+    lang: el.closest("[lang]")?.getAttribute("lang"),
+    motion: el.closest(".j3-provider")?.getAttribute("data-j3-motion"),
+  }));
+  expect(inheritedLang).toEqual({ inProvider: true, lang: "es-ES", motion: "reduce" });
+  await page.keyboard.press("Escape");
+  await expect(reducedDialog).toBeHidden();
+});
+
+test("J3CommandPalette preserves Highlight and HighlightText under forced-colors with filtered custom row icons", verification({
+  component: "j3commandpalette", category: "appearance",
+  states: ["open", "active-match", "focus-visible"],
+  variants: ["forced-colors-active"],
+  note: "Chromium forced-colors: active: focused combobox border uses Highlight, active option uses Highlight background and HighlightText foreground across custom icon, label, details and match mark, and Clear focus outline uses Highlight.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ forcedColors: "active" });
+  const root = await fixture(page);
+  await root.locator("#open-palette").click();
+
+  const dialog = page.locator("dialog#live-palette[open]");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.type("tokens");
+  await expect(dialog.locator("[role='option']")).toHaveCount(3);
+
+  const systemColors = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "forced-color-adjust: none; background: Highlight; color: HighlightText; border: 1px solid Highlight;";
+    document.body.appendChild(probe);
+    const s = getComputedStyle(probe);
+    const result = { highlight: s.backgroundColor, highlightText: s.color };
+    probe.remove();
+    return result;
+  });
+
+  // Focused combobox input-box border uses Highlight.
+  await expect(dialog.locator(".j3-command-palette-input-box")).toHaveCSS("border-top-color", systemColors.highlight);
+
+  // Active option row uses Highlight background and HighlightText foreground across custom icon, label, details, and mark.
+  const activeOption = dialog.locator("[role='option'][aria-selected='true']");
+  await expect(activeOption).toHaveCSS("background-color", systemColors.highlight);
+  await expect(activeOption).toHaveCSS("color", systemColors.highlightText);
+  await expect(activeOption.locator(".j3-command-palette-tick")).toHaveCSS("color", systemColors.highlightText);
+  await expect(activeOption.locator(".j3-command-palette-tick svg")).toBeVisible();
+  await expect(activeOption.locator(".j3-command-palette-label")).toHaveCSS("color", systemColors.highlightText);
+  await expect(activeOption.locator(".j3-command-palette-details")).toHaveCSS("color", systemColors.highlightText);
+  await expect(activeOption.locator("mark.j3-match").nth(0)).toHaveCSS("color", systemColors.highlightText);
+  await expect(activeOption.locator("mark.j3-match").nth(1)).toHaveCSS("color", systemColors.highlightText);
+
+  // Clear button focus-visible outline uses Highlight.
+  await page.keyboard.press("Tab");
+  const clearBtn = dialog.locator(".j3-command-palette-clear");
+  await expect(clearBtn).toBeFocused();
+  await expect(clearBtn).toHaveCSS("outline-color", systemColors.highlight);
 });
 
 test("J3CommandPalette takes the full screen on coarse-pointer phones and preserves docs search groups", verification({
@@ -185,8 +281,8 @@ test("J3CommandPalette takes the full screen on coarse-pointer phones and preser
 
 test("J3CommandPalette hydrates server-rendered markup without mismatches or console errors", verification({
   component: "j3commandpalette", category: "rendering",
-  states: ["active-match", "empty-results"], variants: ["ssr-hydration"],
-  note: "Chromium real @vue/server-renderer renderToString + createSSRApp hydration check with zero hydration warnings or errors.",
+  states: ["open", "active-match", "empty-results"], variants: ["ssr-hydration", "live-modal-open", "live-modal-closed"],
+  note: "Chromium real @vue/server-renderer renderToString + createSSRApp hydration check for inline specimens AND public live modals (open=false and open=true without j3-specimen), asserting zero hydration warnings or errors and a single dialog per host.",
 }), async ({ page }) => {
   const issues = [];
   page.on("console", (msg) => {
@@ -196,13 +292,36 @@ test("J3CommandPalette hydrates server-rendered markup without mismatches or con
 
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/command-palette-ssr.ts").then(() => undefined));
-  const before = await page.evaluate(() => window.ssrHtml);
-  expect(before).toContain("Open tokens");
-  expect(before).toContain("No matches. Try a shorter search.");
+  const before = await page.evaluate(() => ({
+    specimen: window.ssrHtml,
+    liveClosed: window.liveClosedHtml,
+    liveOpen: window.liveOpenHtml,
+  }));
+  expect(before.specimen).toContain("Open tokens");
+  expect(before.specimen).toContain("No matches. Try a shorter search.");
+  expect(before.liveClosed).toContain("<dialog");
+  expect(before.liveOpen).toContain("<dialog");
+  expect(before.liveOpen).toContain("Open tokens");
 
+  // Hydrate inline specimens.
   await page.evaluate(() => window.hydrate());
   expect(await page.evaluate(() => window.ssrHydrated)).toBe(true);
   await expect(page.locator("#ssr-cp-active [role='option']")).toHaveCount(1);
   await expect(page.locator("#ssr-cp-empty p[role='status']")).toHaveText("No matches. Try a shorter search.");
+
+  // Hydrate public live modal (open=false, without j3-specimen).
+  await page.evaluate(() => window.hydrateLiveClosed());
+  expect(await page.evaluate(() => window.liveClosedHydrated)).toBe(true);
+  await expect(page.locator("#command-palette-ssr-live-closed dialog#ssr-live-closed")).toHaveCount(1);
+  await expect(page.locator("dialog#ssr-live-closed")).toHaveCount(1);
+  await expect(page.locator("dialog#ssr-live-closed")).toBeHidden();
+
+  // Hydrate public live modal (open=true, without j3-specimen).
+  await page.evaluate(() => window.hydrateLiveOpen());
+  expect(await page.evaluate(() => window.liveOpenHydrated)).toBe(true);
+  await expect(page.locator("#command-palette-ssr-live-open dialog#ssr-live-open[open]")).toHaveCount(1);
+  await expect(page.locator("dialog#ssr-live-open")).toHaveCount(1);
+  await expect(page.locator("dialog#ssr-live-open [role='option']")).toHaveCount(1);
+
   expect(issues).toEqual([]);
 });

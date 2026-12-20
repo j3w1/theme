@@ -154,10 +154,47 @@
   .j3-command-palette .j3-command-palette-close {
     position: relative;
     z-index: 3;
+    display: inline-flex;
     flex: none;
-    overflow: visible;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     border: 0;
+    border-radius: 0;
+    background-color: transparent;
     color: var(--color-v5-bright);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: 1.37500025rem;
+    cursor: pointer;
+    outline: 0;
+    overflow: visible;
+    user-select: none;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-command-palette .j3-command-palette-close > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    color: var(--color-v5-icon);
+  }
+
+  .j3-command-palette .j3-command-palette-close:active {
+    background-color: var(--color-v5-select);
+  }
+
+  @media (hover: hover) {
+    .j3-command-palette .j3-command-palette-close:hover {
+      background-color: var(--color-v5-hover);
+    }
+  }
+
+  .j3-command-palette .j3-command-palette-close:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
   }
 
   .j3-command-palette .j3-command-palette-body {
@@ -277,18 +314,48 @@
   }
 
   .j3-command-palette .j3-command-palette-clear {
+    display: inline-flex;
     flex: none;
+    align-items: center;
+    justify-content: center;
     width: 32px;
     min-width: 32px;
     height: 32px;
     min-height: 32px;
     padding: 0;
     border: 0;
+    border-radius: 0;
+    background-color: transparent;
     color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: 1.37500025rem;
+    cursor: pointer;
+    outline: 0;
+    user-select: none;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-command-palette .j3-command-palette-clear > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    color: var(--color-v5-icon);
+  }
+
+  @media (hover: hover) {
+    .j3-command-palette .j3-command-palette-clear:hover {
+      background-color: var(--color-v5-hover);
+    }
+  }
+
+  .j3-command-palette .j3-command-palette-clear:active {
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
   }
 
   .j3-command-palette .j3-command-palette-clear:focus-visible {
-    outline: 1px solid var(--color-v5-focus);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
   }
 
@@ -399,8 +466,8 @@
     flex: 1;
   }
 
-  .j3-command-palette .j3-command-palette-text:has(mark.j3-match),
-  .j3-command-palette .j3-command-palette-text:has(mark.j3-match) > :is(span, small) {
+  .j3-command-palette .j3-command-palette-text--matched,
+  .j3-command-palette .j3-command-palette-text--matched > :is(span, small) {
     color: var(--color-v5-rose);
     font-weight: 400;
   }
@@ -430,7 +497,7 @@
     line-height: 0.9999998125rem;
   }
 
-  .j3-command-palette mark.j3-match {
+  .j3-command-palette .j3-command-palette-mark {
     margin: 0;
     padding: 0;
     background: none;
@@ -452,19 +519,24 @@
     padding-inline-start: 0;
   }
 
-  .j3-command-palette .j3-command-palette-option-keys .j3-kbd {
+  .j3-command-palette .j3-command-palette-key {
     display: block;
     flex: 0 1 auto;
+    box-sizing: border-box;
     min-width: 0;
     height: 16px;
     min-height: 0;
     padding: 0 3px;
-    line-height: 0.8749999375rem;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: var(--v5-size-key-radius);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-caption) / 0.8749999375rem var(--v5-type-mono);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     text-align: center;
-    border-width: 1px;
+    user-select: none;
   }
 
   .j3-command-palette .j3-command-palette-empty {
@@ -488,11 +560,6 @@
     font-weight: 400;
     line-height: var(--v5-type-leading-ui);
     overflow-wrap: anywhere;
-  }
-
-  .j3-command-palette .j3-command-palette-keys .j3-kbd {
-    user-select: none;
-    border-width: 1px;
   }
 
   /* Compact modal padding on narrow viewports. */
@@ -610,9 +677,38 @@
     animation: none;
   }
 
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-command-palette .j3-command-palette-footer::before {
+    transition: none;
+  }
+
   @media (forced-colors: active) {
+    .j3-command-palette .j3-command-palette-input-box:focus-within {
+      border-color: Highlight;
+    }
+
+    .j3-command-palette .j3-command-palette-close:focus-visible,
     .j3-command-palette .j3-command-palette-clear:focus-visible {
       outline-color: Highlight;
+    }
+
+    .j3-command-palette .j3-command-palette-option[aria-selected="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .j3-command-palette .j3-command-palette-option[aria-selected="true"] :is(
+      .j3-command-palette-tick,
+      .j3-command-palette-text,
+      .j3-command-palette-label,
+      .j3-command-palette-details,
+      .j3-command-palette-mark
+    ) {
+      color: HighlightText;
+    }
+
+    .j3-command-palette .j3-command-palette-option[aria-selected="true"] .j3-command-palette-option-keys {
+      forced-color-adjust: auto;
     }
   }
 }

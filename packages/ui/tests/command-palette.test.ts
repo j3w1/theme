@@ -313,6 +313,85 @@ describe("J3CommandPalette", () => {
     wrapper.unmount();
   });
 
+  it("keeps live modal inside J3Provider so motion='reduce' and locale/lang inherit natively", async () => {
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(J3Provider, { motion: "reduce", locale: "es-ES" }, () =>
+              h(J3CommandPalette, { open: true, title: "Comandos", items: SAMPLE_ITEMS }),
+            );
+        },
+      }),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await nextTick();
+
+    const provider = wrapper.find(".j3-provider");
+    const dialogs = wrapper.element.querySelectorAll('dialog[data-j3-cmp="J3CommandPalette"]');
+    expect(dialogs).toHaveLength(1);
+    expect(document.body.querySelectorAll('dialog[data-j3-cmp="J3CommandPalette"]')).toHaveLength(1);
+    expect(provider.element.contains(dialogs[0]!)).toBe(true);
+    expect(dialogs[0]!.closest(".j3-provider")?.getAttribute("data-j3-motion")).toBe("reduce");
+    expect(dialogs[0]!.closest("[lang]")?.getAttribute("lang")).toBe("es-ES");
+    wrapper.unmount();
+  });
+
+  it("propagates selectable={false} to both composed J3ScrollArea instances under the default provider", () => {
+    const withResults = mount(SpecimenHost, {
+      props: { open: true, title: "Commands", items: SAMPLE_ITEMS, selectable: false },
+      global: { plugins: [UI] },
+    });
+    expect(withResults.find('[data-j3-cmp="J3CommandPalette"]').attributes("data-j3-selectable")).toBe("false");
+    const resultScrollAreas = withResults.findAll('[data-j3-cmp="J3ScrollArea"]');
+    expect(resultScrollAreas).toHaveLength(2);
+    for (const area of resultScrollAreas) {
+      expect(area.attributes("data-j3-selectable")).toBe("false");
+    }
+
+    const empty = mount(SpecimenHost, {
+      props: { open: true, title: "Commands", items: [], selectable: false },
+      global: { plugins: [UI] },
+    });
+    const emptyScrollAreas = empty.findAll('[data-j3-cmp="J3ScrollArea"]');
+    expect(emptyScrollAreas).toHaveLength(2);
+    for (const area of emptyScrollAreas) {
+      expect(area.attributes("data-j3-selectable")).toBe("false");
+    }
+    expect(empty.find(".j3-command-palette-empty").exists()).toBe(true);
+  });
+
+  it("scrolls the first active row back into view when typing a query or clearing after moving down", async () => {
+    const longItems: J3CommandPaletteItem[] = Array.from({ length: 20 }, (_, i) => ({
+      label: `Command ${i + 1}`,
+      group: "More",
+    }));
+    const wrapper = mount(SpecimenHost, {
+      props: { open: true, title: "Commands", items: longItems },
+      attachTo: document.body,
+      global: { plugins: [UI] },
+    });
+    const scrollSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollSpy;
+
+    const input = wrapper.find("input[role='combobox']");
+    await input.trigger("keydown", { key: "ArrowDown" });
+    await input.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    scrollSpy.mockClear();
+
+    await input.setValue("Command");
+    await nextTick();
+    expect(wrapper.findAll("[role='option']")[0]!.attributes("aria-selected")).toBe("true");
+    expect(scrollSpy).toHaveBeenCalledWith({ block: "nearest" });
+
+    scrollSpy.mockClear();
+    await wrapper.find(".j3-command-palette-clear").trigger("click");
+    await nextTick();
+    expect(scrollSpy).toHaveBeenCalledWith({ block: "nearest" });
+    wrapper.unmount();
+  });
+
   it("preserves section grouping on coarse-pointer phones when title is 'Search docs'", async () => {
     const origMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -350,13 +429,42 @@ describe("J3CommandPalette", () => {
     }
   });
 
-  it("renders cleanly on the server (SSR) for both closed modal and open inline specimen", async () => {
-    const closedHtml = await renderToString(
-      createSSRApp(() =>
-        h(J3Provider, null, () => h(J3CommandPalette, { open: false, title: "Commands", items: SAMPLE_ITEMS })),
-      ).use(UI),
-    );
-    expect(closedHtml).toContain("j3-provider");
+  it("renders cleanly on the server (SSR) and hydrates live modals (open=false and open=true) without warnings", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    for (const initialOpen of [false, true]) {
+      const makeApp = () =>
+        createSSRApp(() =>
+          h(J3Provider, null, () =>
+            h(J3CommandPalette, { open: initialOpen, title: "Commands", items: SAMPLE_ITEMS }),
+          ),
+        ).use(UI);
+
+      const html = await renderToString(makeApp());
+      expect(html).toContain('data-j3-cmp="J3CommandPalette"');
+      expect(html).toContain("<dialog");
+      if (initialOpen) {
+        expect(html).toContain("Open tokens");
+        expect(html).toContain('role="combobox"');
+      }
+
+      const host = document.createElement("div");
+      host.innerHTML = html;
+      document.body.appendChild(host);
+      const clientApp = makeApp();
+      clientApp.mount(host);
+      await nextTick();
+
+      expect(host.querySelectorAll('dialog[data-j3-cmp="J3CommandPalette"]')).toHaveLength(1);
+      expect(document.body.querySelectorAll('dialog[data-j3-cmp="J3CommandPalette"]')).toHaveLength(1);
+      expect(host.querySelector(".j3-provider")?.contains(host.querySelector("dialog"))).toBe(true);
+      clientApp.unmount();
+      host.remove();
+    }
+
+    expect(warnSpy).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
 
     const openSpecimenHtml = await renderToString(
       createSSRApp({

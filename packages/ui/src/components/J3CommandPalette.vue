@@ -26,7 +26,6 @@ import {
 import { matchRuns } from "../metadata/display";
 import { textOf } from "../metadata/text";
 import { returnFocus } from "../primitives/interaction";
-import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
 import J3Kbd from "./J3Kbd.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -93,6 +92,9 @@ const rows = computed(() => {
     const groupCount = group ? textOf(counts.get(group) ?? 0, config.value.locale) : "";
     const labelText = commandLabel(item);
     const detailsText = opt?.details ?? "";
+    const labelRuns = matchRuns(labelText, query.value);
+    const detailsRuns = detailsText ? matchRuns(detailsText, query.value) : [];
+    const hasMatch = labelRuns.some((r) => r.marked) || detailsRuns.some((r) => r.marked);
     return {
       item,
       index,
@@ -102,9 +104,10 @@ const rows = computed(() => {
       groupCount,
       icon: opt?.icon,
       labelText,
-      labelRuns: matchRuns(labelText, query.value),
+      labelRuns,
       detailsText,
-      detailsRuns: detailsText ? matchRuns(detailsText, query.value) : [],
+      detailsRuns,
+      hasMatch,
       shortcuts: resolveCommandShortcut(item, warnedShortcuts),
     };
   });
@@ -197,14 +200,18 @@ onBeforeUnmount(() => {
   hideDialog();
 });
 
-function move(index: number): void {
-  active.value = index;
+function scrollActiveIntoView(index: number): void {
   void nextTick(() => {
     const el = surface.value?.ownerDocument.getElementById(`${listId}-${index}`);
     if (el && typeof el.scrollIntoView === "function") {
       el.scrollIntoView({ block: "nearest" });
     }
   });
+}
+
+function move(index: number): void {
+  active.value = index;
+  scrollActiveIntoView(index);
 }
 
 function pick(index: number): void {
@@ -217,11 +224,13 @@ function pick(index: number): void {
 function onInput(event: Event): void {
   query.value = (event.target as HTMLInputElement).value;
   active.value = 0;
+  scrollActiveIntoView(0);
 }
 
 function clearQuery(): void {
   query.value = "";
   active.value = 0;
+  scrollActiveIntoView(0);
   inputEl.value?.focus();
 }
 
@@ -288,131 +297,137 @@ function onBodyScroll(event: Event): void {
 </script>
 
 <template>
-  <Teleport to="body" :disabled="specimen">
-    <component
-      :is="specimen ? 'section' : 'dialog'"
-      v-bind="attrs"
-      ref="surface"
-      data-j3-cmp="J3CommandPalette"
-      :aria-labelledby="titleId"
-      :aria-modal="specimen ? undefined : 'true'"
-      :class="['j3-command-palette', { 'j3-command-palette--inline': specimen }]"
-      :data-j3-selectable="String(selectable)"
-      @cancel="onCancel"
-      @click="onBackdropClick"
-      @keydown="onDialogKeydown"
-    >
-      <div v-if="open" class="j3-command-palette-content" @scroll.capture="onBodyScroll">
-        <header class="j3-command-palette-header">
-          <h3 :id="titleId" class="j3-command-palette-title">{{ resolvedTitle }}</h3>
-          <J3Button
-            class="j3-command-palette-close"
-            variant="tertiary"
-            icon="close"
-            aria-label="Close dialog"
-            @click="close"
-          />
-        </header>
-        <J3ScrollArea
-          :class="['j3-command-palette-body', { 'j3-command-palette-body--underflow': bodyUnderflow }]"
-          :label="resolvedTitle"
+  <component
+    :is="specimen ? 'section' : 'dialog'"
+    v-bind="attrs"
+    ref="surface"
+    data-j3-cmp="J3CommandPalette"
+    :aria-labelledby="titleId"
+    :aria-modal="specimen ? undefined : 'true'"
+    :class="['j3-command-palette', { 'j3-command-palette--inline': specimen }]"
+    :data-j3-selectable="String(selectable)"
+    @cancel="onCancel"
+    @click="onBackdropClick"
+    @keydown="onDialogKeydown"
+  >
+    <div v-if="open" class="j3-command-palette-content" @scroll.capture="onBodyScroll">
+      <header class="j3-command-palette-header">
+        <h3 :id="titleId" class="j3-command-palette-title">{{ resolvedTitle }}</h3>
+        <button
+          type="button"
+          class="j3-command-palette-close"
+          aria-label="Close dialog"
+          @click="close"
         >
-          <div class="j3-command-palette-field" :data-j3-selectable="String(selectable)">
-            <label :for="inputId" class="j3-command-palette-sr">{{ resolvedTitle }}</label>
-            <div class="j3-command-palette-input-box">
-              <J3Icon name="search" :size="18" class="j3-command-palette-search-icon" />
-              <input
-                :id="inputId"
-                ref="inputEl"
-                class="j3-command-palette-input"
-                :value="query"
-                placeholder="Search by name or task"
-                role="combobox"
-                aria-expanded="true"
-                aria-autocomplete="list"
-                :aria-controls="listId"
-                :aria-activedescendant="activeDescendant"
-                inputmode="search"
-                enterkeyhint="search"
-                @input="onInput"
-                @keydown="onInputKeydown"
-              />
-              <span class="j3-command-palette-count" :aria-label="countAriaLabel">{{ formattedCount }}</span>
-              <J3Button
-                v-if="query"
-                class="j3-command-palette-clear"
-                variant="tertiary"
-                icon="close"
-                :aria-label="`Clear ${resolvedTitle}`"
-                @click="clearQuery"
-              />
-            </div>
-          </div>
-          <J3ScrollArea class="j3-command-palette-scroll" label="Search results">
-            <div
-              :id="listId"
-              role="listbox"
-              aria-label="Results"
-              class="j3-command-palette-results"
+          <J3Icon name="close" :size="18" />
+        </button>
+      </header>
+      <J3ScrollArea
+        :class="['j3-command-palette-body', { 'j3-command-palette-body--underflow': bodyUnderflow }]"
+        :label="resolvedTitle"
+        :selectable="selectable"
+      >
+        <div class="j3-command-palette-field" :data-j3-selectable="String(selectable)">
+          <label :for="inputId" class="j3-command-palette-sr">{{ resolvedTitle }}</label>
+          <div class="j3-command-palette-input-box">
+            <J3Icon name="search" :size="18" class="j3-command-palette-search-icon" />
+            <input
+              :id="inputId"
+              ref="inputEl"
+              class="j3-command-palette-input"
+              :value="query"
+              placeholder="Search by name or task"
+              role="combobox"
+              aria-expanded="true"
+              aria-autocomplete="list"
+              :aria-controls="listId"
+              :aria-activedescendant="activeDescendant"
+              inputmode="search"
+              enterkeyhint="search"
+              @input="onInput"
+              @keydown="onInputKeydown"
+            />
+            <span class="j3-command-palette-count" :aria-label="countAriaLabel">{{ formattedCount }}</span>
+            <button
+              v-if="query"
+              type="button"
+              class="j3-command-palette-clear"
+              :aria-label="`Clear ${resolvedTitle}`"
+              @click="clearQuery"
             >
-              <template v-for="row in rows" :key="row.optionId">
-                <div
-                  v-if="row.showGroup"
-                  role="presentation"
-                  class="j3-command-palette-group"
-                >{{ row.group }}<small>{{ row.groupCount }}</small></div>
-                <div
-                  :id="row.optionId"
-                  role="option"
-                  :aria-label="row.labelText"
-                  :aria-selected="active === row.index ? 'true' : 'false'"
-                  class="j3-command-palette-option"
-                  @pointermove="active = row.index"
-                  @click="pick(row.index)"
-                >
-                  <span class="j3-command-palette-tick" aria-hidden="true">
-                    <J3Icon v-if="row.icon" :name="row.icon" :size="14" />
-                    <J3Icon v-else-if="active === row.index" name="check" :size="14" />
-                  </span>
-                  <slot name="item" :item="row.item">
-                    <span class="j3-command-palette-text">
-                      <span class="j3-command-palette-label">
-                        <template v-for="(run, ri) in row.labelRuns" :key="ri">
-                          <mark v-if="run.marked" class="j3-match">{{ run.text }}</mark>
-                          <template v-else>{{ run.text }}</template>
-                        </template>
-                      </span>
-                      <small v-if="row.detailsText" class="j3-command-palette-details">
-                        <template v-for="(run, di) in row.detailsRuns" :key="di">
-                          <mark v-if="run.marked" class="j3-match">{{ run.text }}</mark>
-                          <template v-else>{{ run.text }}</template>
-                        </template>
-                      </small>
-                    </span>
-                    <span v-if="row.shortcuts" class="j3-command-palette-option-keys">
-                      <J3Kbd v-for="(k, ki) in row.shortcuts" :key="ki" variant="quiet">{{ k }}</J3Kbd>
-                    </span>
-                  </slot>
-                </div>
-              </template>
-            </div>
-          </J3ScrollArea>
-          <p v-if="!results.length" role="status" class="j3-command-palette-empty">
-            No matches. Try a shorter search.
-          </p>
-        </J3ScrollArea>
-        <footer class="j3-command-palette-footer">
-          <div class="j3-command-palette-keys">
-            <J3Kbd variant="quiet">↑</J3Kbd>
-            <J3Kbd variant="quiet">↓</J3Kbd>
-            Move
-            <J3Kbd variant="quiet">Enter</J3Kbd>
-            Open
-            <J3Kbd variant="quiet">Esc</J3Kbd>
-            Close
+              <J3Icon name="close" :size="18" />
+            </button>
           </div>
-        </footer>
-      </div>
-    </component>
-  </Teleport>
+        </div>
+        <J3ScrollArea class="j3-command-palette-scroll" label="Search results" :selectable="selectable">
+          <div
+            :id="listId"
+            role="listbox"
+            aria-label="Results"
+            class="j3-command-palette-results"
+          >
+            <template v-for="row in rows" :key="row.optionId">
+              <div
+                v-if="row.showGroup"
+                role="presentation"
+                class="j3-command-palette-group"
+              >{{ row.group }}<small>{{ row.groupCount }}</small></div>
+              <div
+                :id="row.optionId"
+                role="option"
+                :aria-label="row.labelText"
+                :aria-selected="active === row.index ? 'true' : 'false'"
+                class="j3-command-palette-option"
+                @pointermove="active = row.index"
+                @click="pick(row.index)"
+              >
+                <span class="j3-command-palette-tick" aria-hidden="true">
+                  <J3Icon v-if="row.icon" :name="row.icon" :size="14" />
+                  <J3Icon v-else-if="active === row.index" name="check" :size="14" />
+                </span>
+                <slot name="item" :item="row.item">
+                  <span :class="['j3-command-palette-text', { 'j3-command-palette-text--matched': row.hasMatch }]">
+                    <span class="j3-command-palette-label">
+                      <template v-for="(run, ri) in row.labelRuns" :key="ri">
+                        <mark v-if="run.marked" class="j3-match j3-command-palette-mark">{{ run.text }}</mark>
+                        <template v-else>{{ run.text }}</template>
+                      </template>
+                    </span>
+                    <small v-if="row.detailsText" class="j3-command-palette-details">
+                      <template v-for="(run, di) in row.detailsRuns" :key="di">
+                        <mark v-if="run.marked" class="j3-match j3-command-palette-mark">{{ run.text }}</mark>
+                        <template v-else>{{ run.text }}</template>
+                      </template>
+                    </small>
+                  </span>
+                  <span v-if="row.shortcuts" class="j3-command-palette-option-keys">
+                    <kbd
+                      v-for="(k, ki) in row.shortcuts"
+                      :key="ki"
+                      class="j3-command-palette-key"
+                      data-j3-selectable="false"
+                    >{{ k }}</kbd>
+                  </span>
+                </slot>
+              </div>
+            </template>
+          </div>
+        </J3ScrollArea>
+        <p v-if="!results.length" role="status" class="j3-command-palette-empty">
+          No matches. Try a shorter search.
+        </p>
+      </J3ScrollArea>
+      <footer class="j3-command-palette-footer">
+        <div class="j3-command-palette-keys">
+          <J3Kbd variant="quiet">↑</J3Kbd>
+          <J3Kbd variant="quiet">↓</J3Kbd>
+          Move
+          <J3Kbd variant="quiet">Enter</J3Kbd>
+          Open
+          <J3Kbd variant="quiet">Esc</J3Kbd>
+          Close
+        </div>
+      </footer>
+    </div>
+  </component>
 </template>

@@ -156,6 +156,7 @@ const focusSection = (name) => {
   if (!parts.length) return ["## Focus ring", "", "It adds no focusable element of its own, so it draws no focus ring.", ""];
   return ["## Focus ring", "", parts.map(({ part, ring }) => `- ${part}: ${ring === null ? "no ring, as a programmatic focus target"
     : typeof ring === "string" ? `${ring}'s ring`
+    : "border" in ring ? ring.border
     : `1 px solid v5 focus red, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`}.`).join("\n"), ""];
 };
 
