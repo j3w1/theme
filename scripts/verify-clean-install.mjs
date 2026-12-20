@@ -61,6 +61,10 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
   J3Avatar: 3 * 1024, // measured 2504 B
+  J3Skeleton: 3 * 1024, // measured 2436 B
+  J3LoadingIndicator: 3 * 1024, // measured 2305 B
+  J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
+  J3RouteProgress: 4 * 1024, // measured 3255 B
   // C5 components (C5 coordinator).
   J3BarcodeLabel: 11 * 1024, // measured 9345 B (+10 % = 10280 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
 };
@@ -196,7 +200,7 @@ function writeApp(dir, tarball) {
         devDependencies: {
           "@vitejs/plugin-vue": "6.1.1",
           typescript: "5.9.3",
-          vite: "8.4.2",
+          vite: "8.4.4",
           "vue-tsc": "3.4.1",
         },
       },
@@ -306,6 +310,10 @@ export default defineConfig({
       <J3Chip label="USD" variant="unit" />
       <J3Avatar name="Ana" :size="32" presence="online" />
       <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
+      <J3Skeleton :lines="3" avatar label="Loading card" />
+      <J3LoadingIndicator size="sm" label="Checking status" />
+      <J3Progress caption="Packing tarball" label="Packing release" :value="68" @retry="(item) => item.label" />
+      <J3RouteProgress inline :loading="false" state="idle" label="Opening route" />
       <!-- C5 components (C5 coordinator). -->
       <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
     </J3Stack>
@@ -365,6 +373,10 @@ import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
 import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
+import type { J3SkeletonProps } from "@j3w1/ui";
+import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
+import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
+import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 
@@ -446,6 +458,21 @@ export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
+export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
+// @ts-expect-error J3Skeleton lines is a number.
+export const skeletonLinesText: J3SkeletonProps = { lines: "four" };
+export const loadingIndicatorSize: J3LoadingIndicatorSize = "sm";
+export const loadingIndicatorProps: J3LoadingIndicatorProps = { label: "", size: "lg", selectable: true };
+// @ts-expect-error J3LoadingIndicator sizes are a closed list.
+export const loadingIndicatorHuge: J3LoadingIndicatorProps = { size: "xl" };
+export const progressItem: J3ProgressItem = { id: "a", label: "index.js", state: "failed" };
+export const progressProps: J3ProgressProps = { caption: "Packing", value: 68, max: 100, unit: "%", items: [progressItem], loadingText: "Working" };
+// @ts-expect-error J3Progress value is a number.
+export const progressStringValue: J3ProgressProps = { value: "68%" };
+export const routeProgressState: J3RouteProgressState = "finish";
+export const routeProgressProps: J3RouteProgressProps = { loading: true, state: "loading", label: "Opening", inline: true, progress: 54 };
+// @ts-expect-error J3RouteProgress state is a closed list.
+export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
 // C5 components: props checks (C5 coordinator).
 export const barcodeKind: J3BarcodeLabelKind = "mark";
 export const barcodeLanguage: J3BarcodeLanguage = "es";

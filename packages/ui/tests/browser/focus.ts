@@ -10,6 +10,7 @@ import { J3Checkbox, J3Switch } from "../../src/index";
 import { J3RelativeTime, J3Text } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
+import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3BarcodeLabel } from "../../src/index";
 
@@ -52,6 +53,10 @@ createApp(() => [
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
   box("J3Avatar", h(J3Avatar, { name: "Ana", size: 28, presence: "online" })),
+  box("J3Skeleton", h(J3Skeleton, { lines: 3 })),
+  box("J3LoadingIndicator", h(J3LoadingIndicator, { label: "Checking status" })),
+  box("J3Progress", h(J3Progress, { label: "uploaded", items: [{ id: "failed-1", label: "tokens.css", state: "failed" }] })),
+  box("J3RouteProgress", h("div", { style: "position: relative; height: 8px" }, [h(J3RouteProgress, { inline: true, progress: 54 })])),
   // C5 components (C5 coordinator).
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
 ]).use(UI).mount(target);

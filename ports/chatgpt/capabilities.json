@@ -2419,6 +2419,36 @@
       "surface": "interface-colours",
       "reason": "color.v5.on-press: ChatGPT has no setting for this accepted 5.0 colour role."
     },
+    "color.v5.print-surface": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.print-surface: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.aliwangwang": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.aliwangwang: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.diff-remove-text": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.diff-remove-text: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.diff-word-add": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.diff-word-add: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.diff-word-remove": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.diff-word-remove: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.terminal-text": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.terminal-text: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
     "color.v5.sky": {
       "state": "unsupported",
       "surface": "interface-colours",
