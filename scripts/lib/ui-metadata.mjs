@@ -34,6 +34,7 @@ import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { codeMetadata } from "../../packages/ui/src/metadata/code.ts";
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
+import { exampleFrameMetadata } from "../../packages/ui/src/metadata/example-frame.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -243,6 +244,12 @@ const records = [
     keyboard: "Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.",
     accessibility: "Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default \"Terminal\"). Selection follows the provider and defaults to on for content.",
   },
+  {
+    name: "J3ExampleFrame", ...exampleFrameMetadata,
+    subpath: "docs",
+    keyboard: "Tab reaches the Show code / Hide code toggle button and, when playground is set, the Open in Playground anchor in source order. Enter and Space toggle the collapsible source panel and update aria-expanded; while expanded, Tab continues into the source panel's J3Code controls. The toggle draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and the Playground link draws a 1 px solid v5 focus ring 2 px outside its edge, on keyboard focus only.",
+    accessibility: "Shipped from the optional @j3w1/ui/docs subpath so app bundles never pay for docs-kit chrome. Pairs a live example in the default slot (falling back to a \"Live example\" span; a block div stage child takes 12 px padding) on the v5 canvas inside a 1 px v5 line frame with a 32 px action bar (0 12 px padding, 8 px gap, top 1 px v5 line border) and a collapsible source panel (8 px padding, 8 px grid gap, top 1 px v5 line border, hidden via display: none when collapsed so server and client DOM match). The tertiary J3Button with code icon toggles Show code / Hide code, exposes aria-expanded, and emits toggle with the next boolean state while syncing reactively with the expanded prop. When playground is set, an anchor links to its normalized local # hash with 11 / 24 px caption typography (D-061 rem products) in v5 rose (v5 heading on hover, focus-visible and active) and an arrow J3Icon that shifts 2 px right on hover over v5.motion-fast (still under prefers-reduced-motion or provider motion reduce). The source slot overrides the default J3Code (lang=\"vue\") block. Content selection follows the provider and defaults to on; action bar chrome stays non-selectable.",
+  },
 ];
 
 const twinPath = (id) => `exports/ui/components/${id}.md`;
@@ -288,7 +295,9 @@ const loadComponents = async (manifest) => {
     if (!record || route !== `/components/${id}/` || !group) throw new Error(`Invalid UI navigation entry: ${id}`);
     remaining.delete(id);
     const docsUrl = new URL(route.slice(1), manifest.site.url).href;
-    return { ...record, id, group, import: ui.name, tokens: tokensUsed(css, record.name),
+    const { subpath, ...rest } = record;
+    const importPath = subpath ? `${ui.name}/${subpath}` : ui.name;
+    return { ...rest, id, group, import: importPath, tokens: tokensUsed(css, record.name),
       docsUrl, markdownUrl: docsUrl.slice(0, -1) + ".md" };
   });
   if (remaining.size) throw new Error(`Missing UI navigation: ${[...remaining.keys()].join(", ")}`);

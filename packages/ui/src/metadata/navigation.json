@@ -38,5 +38,6 @@
   { "id": "j3barcodelabel", "group": "Documents and media > Media", "route": "/components/j3barcodelabel/" },
   { "id": "j3code", "group": "Developer tools > Code", "route": "/components/j3code/" },
   { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
-  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" }
+  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" },
+  { "id": "j3exampleframe", "group": "Docs kit > Page content", "route": "/components/j3exampleframe/" }
 ]

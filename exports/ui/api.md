@@ -753,3 +753,23 @@ Import from `@j3w1/ui`.
 | Slot | Props |
 | --- | --- |
 | `line` | `scope: { line: J3TerminalLine; index: number }` |
+
+## J3ExampleFrame
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `playground` | `string` | No | — |
+| `code` | `string` | No | — |
+| `expanded` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `source` | — |
+
+| Event | Payload |
+| --- | --- |
+| `toggle` | `shown: boolean` |
