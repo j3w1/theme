@@ -85,14 +85,21 @@ export function fileRefusal(message, file = "scripts/tooling/page-check.mjs", li
   return err;
 }
 
-/** Extract a 1-based line number from a JSON SyntaxError message when available. */
+/**
+ * Extract a 1-based line number from a JSON SyntaxError message (mapping unexpected EOF
+ * to the actual last line of the input text, a2.9).
+ */
 export function jsonErrorLine(text, error) {
-  const lineMatch = /line\s+(\d+)/i.exec(String(error?.message ?? ""));
+  const msg = String(error?.message ?? "");
+  const lineMatch = /line\s+(\d+)/i.exec(msg);
   if (lineMatch) return Math.max(1, Number(lineMatch[1]));
-  const posMatch = /position\s+(\d+)/i.exec(String(error?.message ?? ""));
+  const posMatch = /position\s+(\d+)/i.exec(msg);
   if (posMatch && typeof text === "string") {
     const pos = Math.min(text.length, Number(posMatch[1]));
     return text.slice(0, pos).split("\n").length;
+  }
+  if (/unexpected end/i.test(msg) && typeof text === "string" && text.length > 0) {
+    return text.split("\n").length;
   }
   return 1;
 }
@@ -209,8 +216,8 @@ export function parsePageCheckArgs(argv) {
       options.port = port;
     } else if (flag === "--timeout") {
       const timeout = Number(nextValue());
-      if (!Number.isInteger(timeout) || timeout < 1000 || timeout > 3_600_000) {
-        throw fileRefusal("--timeout must be an integer between 1000 and 3600000 ms");
+      if (!Number.isInteger(timeout) || timeout < 50 || timeout > 3_600_000) {
+        throw fileRefusal("--timeout must be an integer between 50 and 3600000 ms");
       }
       options.timeout = timeout;
     } else {
@@ -226,9 +233,9 @@ export function parsePageCheckArgs(argv) {
 
 /**
  * Load a previous page-check summary.json (or directory containing summary.json)
- * for A48.4 same-Chromium raster-only delta reporting. Accepts both page-check's own
- * summary schema ({ routeId, pageCompare: { captures } } / { component, captures })
- * and P5's parity summary schema, delegating validation to P5's loadPreviousSummary().
+ * for A48.4 same-Chromium raster-only delta reporting. Strictly requires actual
+ * page-compare captures (rejects leak-only summaries, skipped A47.2 summaries,
+ * and empty capture arrays so non-page summaries cannot silently compare, a2.1).
  */
 export function loadPreviousPageSummary(previousArg) {
   if (!previousArg) return null;
@@ -254,29 +261,40 @@ export function loadPreviousPageSummary(previousArg) {
   if (!isPlainObject(parsed)) {
     throw fileRefusal(`Cannot read --previous ${file}: expected a JSON object`, file, 1);
   }
-  // If already a P5 summary with top-level component & captures, validate directly via P5.
-  if (typeof parsed.component === "string" && Array.isArray(parsed.captures)) {
+  if (parsed.mode === "leak") {
+    throw fileRefusal(`Cannot use --previous ${file}: leak-only summary contains no page-compare captures`, file, 1);
+  }
+  if (parsed.pageCompare?.skipped === true) {
+    throw fileRefusal(`Cannot use --previous ${file}: skipped no-v1.38-reference summary contains no page-compare captures`, file, 1);
+  }
+
+  const component = typeof parsed.component === "string" ? parsed.component : parsed.routeId;
+  const captures = Array.isArray(parsed.pageCompare?.captures)
+    ? parsed.pageCompare.captures
+    : Array.isArray(parsed.captures)
+      ? parsed.captures
+      : null;
+
+  if (typeof component !== "string" || !component || !Array.isArray(captures)) {
+    throw fileRefusal(
+      `Cannot read --previous ${file}: expected component/routeId and pageCompare.captures/captures`,
+      file,
+      1,
+    );
+  }
+  if (captures.length === 0) {
+    throw fileRefusal(`Cannot use --previous ${file}: summary has zero page-compare captures`, file, 1);
+  }
+
+  // If P5 native shape with top-level component & captures, validate via P5's loader too.
+  if (typeof parsed.component === "string" && Array.isArray(parsed.captures) && parsed.captures.length > 0) {
     try {
       return loadPreviousSummary(file);
     } catch (error) {
       throw fileRefusal(error.message, file, 1);
     }
   }
-  // Normalize page-check summary shape ({ routeId, pageCompare.captures }) into P5 summary shape
-  // and validate through summarizeRasterOnly's strict checks.
-  const component = typeof parsed.component === "string" ? parsed.component : parsed.routeId;
-  const captures = Array.isArray(parsed.captures)
-    ? parsed.captures
-    : Array.isArray(parsed.pageCompare?.captures)
-      ? parsed.pageCompare.captures
-      : null;
-  if (typeof component !== "string" || !component || !Array.isArray(captures)) {
-    throw fileRefusal(
-      `Cannot read --previous ${file}: expected component/routeId and captures/pageCompare.captures`,
-      file,
-      1,
-    );
-  }
+
   const normalized = {
     component,
     environment: parsed.environment,
@@ -295,39 +313,126 @@ export function loadPreviousPageSummary(previousArg) {
 }
 
 /**
- * Stitch vertical viewport PNG tiles into a single full-page PNG for below-fold
- * pixel comparison (A61.3). Each tile is `{ png: Buffer, offsetY: number }` where
- * `offsetY` is in device pixels from the top of the full scrolled document.
+ * Stitch vertical viewport/scrollport PNG tiles into a single full-content PNG
+ * for below-fold pixel comparison (A61.3). Each tile `{ png, offsetX?, offsetY, cropTop? }`
+ * places rows starting at `cropTop` (default 0) into `(offsetX, offsetY)` in device pixels,
+ * capped strictly to `totalDeviceHeight` so no fixed chrome or repeated strip overlaps.
  */
-export function stitchVerticalPngs(tiles, totalDeviceHeight) {
+export function stitchVerticalPngs(tiles, totalDeviceHeight, { width: explicitWidth = 0, fillRgba = null } = {}) {
   if (!Array.isArray(tiles) || tiles.length === 0) {
     throw new Error("stitchVerticalPngs requires at least one tile");
   }
-  if (tiles.length === 1) {
-    return tiles[0].png;
-  }
   const decoded = tiles.map((tile) => ({
+    offsetX: Math.max(0, Math.round(tile.offsetX ?? 0)),
     offsetY: Math.max(0, Math.round(tile.offsetY)),
+    cropTop: Math.max(0, Math.round(tile.cropTop ?? 0)),
     img: PNG.sync.read(tile.png),
   }));
-  const width = Math.max(...decoded.map((t) => t.img.width));
-  const computedHeight = Math.max(
-    Math.round(totalDeviceHeight || 0),
-    ...decoded.map((t) => t.offsetY + t.img.height),
-  );
+  const width =
+    explicitWidth && explicitWidth > 0
+      ? Math.round(explicitWidth)
+      : Math.max(...decoded.map((t) => t.offsetX + t.img.width));
+  const computedHeight =
+    totalDeviceHeight && totalDeviceHeight > 0
+      ? Math.round(totalDeviceHeight)
+      : Math.max(...decoded.map((t) => t.offsetY + Math.max(0, t.img.height - t.cropTop)));
+
+  if (
+    tiles.length === 1 &&
+    decoded[0].offsetX === 0 &&
+    decoded[0].cropTop === 0 &&
+    decoded[0].offsetY === 0 &&
+    decoded[0].img.width === width &&
+    decoded[0].img.height === computedHeight
+  ) {
+    return tiles[0].png;
+  }
+
   const out = new PNG({ width, height: computedHeight });
-  for (const { offsetY, img } of decoded) {
-    const copyHeight = Math.min(img.height, computedHeight - offsetY);
+  if (Array.isArray(fillRgba) && fillRgba.length === 4) {
+    for (let i = 0; i < out.data.length; i += 4) {
+      out.data[i] = fillRgba[0];
+      out.data[i + 1] = fillRgba[1];
+      out.data[i + 2] = fillRgba[2];
+      out.data[i + 3] = fillRgba[3];
+    }
+  }
+  for (const { offsetX, offsetY, cropTop, img } of decoded) {
+    const availableSrc = Math.max(0, img.height - cropTop);
+    const copyHeight = Math.min(availableSrc, Math.max(0, computedHeight - offsetY));
+    const copyWidth = Math.min(img.width, Math.max(0, width - offsetX));
+    if (copyHeight <= 0 || copyWidth <= 0) continue;
+    const rowBytes = copyWidth * 4;
     for (let y = 0; y < copyHeight; y += 1) {
-      const srcStart = y * img.width * 4;
-      const dstStart = ((offsetY + y) * width) * 4;
-      img.data.copy(out.data, dstStart, srcStart, srcStart + img.width * 4);
+      const srcStart = (cropTop + y) * img.width * 4;
+      const dstStart = ((offsetY + y) * width + offsetX) * 4;
+      img.data.copy(out.data, dstStart, srcStart, srcStart + rowBytes);
     }
   }
   return PNG.sync.write(out);
 }
 
-/** Bound an async operation by a deadline (A52). */
+/**
+ * Determine whether all changed pixels fall strictly inside the declared
+ * scroll-container layer rectangle (A55.1: prevents a blanket flag from exempting
+ * changes in fixed chrome, app bars, or navigation outside the scroll layer, a2.2).
+ */
+export function countChangesOutsideRect(changedCoords, layerRect) {
+  if (!layerRect || layerRect.width <= 0 || layerRect.height <= 0) return changedCoords.length;
+  const x0 = Math.floor(layerRect.x);
+  const y0 = Math.floor(layerRect.y);
+  const x1 = Math.ceil(layerRect.x + layerRect.width);
+  const y1 = Math.ceil(layerRect.y + layerRect.height);
+  let outside = 0;
+  for (const [x, y] of changedCoords) {
+    if (x < x0 || x >= x1 || y < y0 || y >= y1) outside += 1;
+  }
+  return outside;
+}
+
+/**
+ * Compute the intersection of two device-pixel rectangles, or null if disjoint/empty.
+ */
+export function intersectRects(a, b) {
+  if (!a || !b) return null;
+  const x0 = Math.max(a.x, b.x);
+  const y0 = Math.max(a.y, b.y);
+  const x1 = Math.min(a.x + a.width, b.x + b.width);
+  const y1 = Math.min(a.y + a.height, b.y + b.height);
+  if (x1 <= x0 || y1 <= y0) return null;
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+}
+
+/**
+ * Determine whether A55.1 scrollLayer exemption applies to a capture:
+ * requires explicit --scroll-layer request, a qualifying scroll layer on both sides,
+ * non-zero pixel changes, and ZERO changed pixels outside the scroll layer bounds (a2.2).
+ */
+export function resolveScrollLayerFlag({
+  requested = false,
+  v138ScrollLayerRect = null,
+  siteScrollLayerRect = null,
+  changedCoords = [],
+}) {
+  const region = intersectRects(v138ScrollLayerRect, siteScrollLayerRect);
+  const changedOutsideScrollLayer = countChangesOutsideRect(changedCoords, region);
+  const changedInsideScrollLayer = Math.max(0, changedCoords.length - changedOutsideScrollLayer);
+  const scrollLayer = Boolean(
+    requested && region && changedCoords.length > 0 && changedOutsideScrollLayer === 0,
+  );
+  return {
+    scrollLayer,
+    region,
+    changedInsideScrollLayer,
+    changedOutsideScrollLayer,
+  };
+}
+
+/**
+ * Bound an async operation by a deadline (A52). Keeps the timer ref'd while active
+ * so a standalone Node CLI cannot exit silently before emitting JSON on timeout, and
+ * clears the timer immediately on settlement (a2.10).
+ */
 export async function withDeadline(promise, remainingMs, label) {
   if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
     throw new Error(`Deadline exceeded before ${label}`);
@@ -337,8 +442,10 @@ export async function withDeadline(promise, remainingMs, label) {
     return await Promise.race([
       promise,
       new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`Deadline exceeded during ${label} (${remainingMs} ms)`)), remainingMs);
-        timer.unref?.();
+        timer = setTimeout(
+          () => reject(new Error(`Deadline exceeded during ${label} (${remainingMs} ms)`)),
+          remainingMs,
+        );
       }),
     ]);
   } finally {
@@ -589,16 +696,17 @@ export function judgePageCaptures({
   }
   for (const capture of captures) {
     const pName = capture.profile ? profileName(capture.profile) : "unknown";
+    const capFile = capture.errorFile ?? diagFile;
     if (capture.error) {
       diagnostics.push({
-        file: diagFile,
+        file: capFile,
         line: 1,
         rule: "page-compare-error",
         message: `${routeEntry.path} [${capture.state} @ ${pName}]: ${capture.error}`,
       });
     } else if (capture.notComparable) {
       diagnostics.push({
-        file: diagFile,
+        file: capFile,
         line: 1,
         rule: "page-compare-overflow",
         message: `${routeEntry.path} [${capture.state} @ ${pName}]: ${NOT_COMPARABLE_OVERFLOW}`,
@@ -639,7 +747,7 @@ export function judgePageCaptures({
 /**
  * Compute affirmative A61/A62 gate eligibility for a measured specimen:
  * requires affirmative final J3DocsLayout chrome AND specimen mounted inside
- * the layout's main content (and inside J3Prose when proseContext is asserted).
+ * J3DocsLayout, inside <main>, and inside J3Prose.
  */
 export function isLeakGateEligible({ chromeMode, inDocsLayout = false, inMain = false, inProse = false } = {}) {
   return chromeMode === "docs-chrome" && Boolean(inDocsLayout) && Boolean(inMain) && Boolean(inProse);
@@ -670,8 +778,8 @@ export function aggregateLeakProfiles({ componentId, route, state, profiles: lea
 
 /**
  * A61 docs-CSS leak check: compares a component's computed values inside its site page
- * against its standalone values through P5's compareValues(). Explicitly records
- * affirmative chrome context so placeholder or unrecognized chrome is never gateEligible.
+ * against its standalone values through P5's compareValues(). Missing chrome context
+ * defaults strictly to ineligible ("unknown" / false for all ancestor facts, a2.7).
  */
 export function evaluateLeakCheck({
   componentId,
@@ -679,10 +787,10 @@ export function evaluateLeakCheck({
   state = "rest",
   standaloneValues,
   sitePageValues,
-  chromeMode = "docs-chrome",
-  inDocsLayout = chromeMode === "docs-chrome",
-  inMain = chromeMode === "docs-chrome",
-  inProse = chromeMode === "docs-chrome",
+  chromeMode = "unknown",
+  inDocsLayout = false,
+  inMain = false,
+  inProse = false,
   skip = [],
   file = null,
 }) {

@@ -2,15 +2,17 @@
 // Theme 5.0 page-check harness (D2-06, #372):
 // 1. Route-to-v1.38 page map inspection (--list-map).
 // 2. Full-page compare (above + below fold): runs a built site page against its pinned
-//    docs-site-v1.38.html #<id> under P5's rules (A48 raster-only, A55.1 scrollLayer,
-//    A59a rectDelta, A61.1 allow data).
-// 3. A61 docs-CSS leak check: compares a component's computed values inside its site page
-//    against its standalone @j3w1/ui harness values through P5's compareValues(),
-//    preserving fixture inputs and interaction state drives, and requiring affirmative
-//    J3DocsLayout + J3Prose context for gate eligibility.
+//    docs-site-v1.38.html #<id> under P5's rules (A48 raster-only, A55.1 localized
+//    scrollLayer, A59a rectDelta, A61.1 allow data, A61.3 scrollport-clipped stitching).
+// 3. A61 docs-CSS leak check: compares a single visible state-specific component specimen
+//    inside its site page against its standalone @j3w1/ui harness values through P5's
+//    compareValues(), extracting v1.38 fixture inputs from the component spec's own hash,
+//    scrolling driven targets into view, and requiring affirmative J3DocsLayout + <main>
+//    + J3Prose context for gate eligibility.
 //
 // A52 boundary: only Node built-ins are imported statically so malformed repo inputs
-// (such as theme.json or exports/ui/components.json) are caught inside the --json handler.
+// (such as theme.json, packages/ui/package.json, exports/ui/components.json, or
+// fonts/manifest.json) are caught inside the --json handler with exact file and line.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -39,6 +41,14 @@ const PROPERTIES = [
 
 const REACHED = { hover: "hover", pressed: "active", focus: "focus-visible" };
 
+const KIT_MOTION_CSS_INLINE =
+  "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after, main *, main *::before, main *::after { " +
+  "transition-duration: 0.01ms !important; transition-delay: 0s !important; } }";
+
+// Matches v1.38 docs-site App.vue heading rules plus VitePress .j3-prose/section headings (a2.4).
+const LANDMARK_HEADING_SELECTOR =
+  ":scope > h2, :scope > section > h2, .ds > h2, .specimen > h2, .special-guide > h2, .special-guide > .block-title > h2, .page-body > section > h2, .j3-prose h2, h2[id], section[id] > h2";
+
 function displayPath(filePath) {
   const resolved = path.resolve(filePath);
   const rel = path.relative(REPO_ROOT, resolved);
@@ -48,12 +58,35 @@ function displayPath(filePath) {
   return resolved.split(path.sep).join("/");
 }
 
-function realFonts(repoRoot) {
-  const manifestPath = path.join(repoRoot, "fonts/manifest.json");
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+/**
+ * Read and parse a repository JSON input while preserving its exact path and 1-based error line (a2.8).
+ */
+function readRepoJsonInput(relPath, { fileRefusal, jsonErrorLine }) {
+  const absPath = path.join(REPO_ROOT, relPath);
+  let text;
+  try {
+    text = readFileSync(absPath, "utf8");
+  } catch (error) {
+    throw fileRefusal(`Cannot read ${relPath}: ${error.message}`, relPath, 1);
+  }
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw fileRefusal(`Cannot parse ${relPath}: ${error.message}`, relPath, jsonErrorLine(text, error));
+  }
+}
+
+function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
+  const manifest = readRepoJsonInput("fonts/manifest.json", { fileRefusal, jsonErrorLine });
   const files = new Map();
   for (const file of manifest.families.flatMap((family) => family.files)) {
-    const bytes = readFileSync(path.join(repoRoot, "fonts", file.path));
+    const fontRel = `fonts/${file.path}`;
+    let bytes;
+    try {
+      bytes = readFileSync(path.join(repoRoot, "fonts", file.path));
+    } catch (error) {
+      throw fileRefusal(`Cannot read ${fontRel}: ${error.message}`, fontRel, 1);
+    }
     assert.equal(sha(bytes), file.sha256, `${file.path} differs from fonts/manifest.json`);
     files.set(file.path, { bytes, type: file.format === "woff2" ? "font/woff2" : "font/ttf" });
   }
@@ -87,6 +120,53 @@ function watchRequests(ctx, blocked) {
     const problems = [...new Set([...blocked.map((u) => `${u} (blocked)`), ...failed])];
     if (problems.length) throw new Error(`${side} requests blocked or failed: ${problems.join(", ")}`);
   };
+}
+
+/**
+ * Create a Playwright browser context within the run deadline, closing it automatically
+ * if it resolves after the run has already aborted/timed out (a2.10).
+ */
+async function openContextWithDeadline(
+  browser,
+  profile,
+  origin,
+  visualOptions,
+  { remaining, withDeadline, activeContexts, isAborted },
+) {
+  const { browserName, headless, ...options } = visualOptions;
+  void browserName;
+  void headless;
+  const ctxPromise = browser.newContext({
+    ...options,
+    deviceScaleFactor: profile.dpr,
+    baseURL: origin,
+    viewport: { width: profile.width, height: profile.touch ? 915 : 900 },
+    hasTouch: profile.touch,
+    isMobile: profile.touch,
+  });
+  ctxPromise.then(
+    (lateCtx) => {
+      if (isAborted()) lateCtx.close().catch(() => {});
+    },
+    () => {},
+  );
+  const ctx = await withDeadline(ctxPromise, remaining(), "browser-new-context");
+  activeContexts.add(ctx);
+  return ctx;
+}
+
+/**
+ * Close a Playwright browser context with a bounded timeout so a stuck context close
+ * cannot block outer runCleanupAll (a2.10).
+ */
+async function closeContextBounded(ctx, { activeContexts, cleanupTimeoutMs, withDeadline, cleanupErrors }) {
+  if (!ctx) return;
+  activeContexts.delete(ctx);
+  try {
+    await withDeadline(ctx.close(), cleanupTimeoutMs, "ctx-close");
+  } catch (error) {
+    cleanupErrors.push({ label: "ctx-close", error: String(error?.message ?? error) });
+  }
 }
 
 async function settle(page, remaining, withDeadline) {
@@ -146,70 +226,139 @@ async function loadPartFonts(page, rootSelector, parts, remaining, withDeadline,
   await settle(page, remaining, withDeadline);
 }
 
+async function loadPartFontsOnHandle(page, rootHandle, parts, remaining, withDeadline) {
+  await withDeadline(
+    rootHandle.evaluate(async (root, partMap) => {
+      for (const partSel of Object.values(partMap)) {
+        const node = partSel === ":scope" ? root : root.querySelector(partSel);
+        if (!node) continue;
+        const style = getComputedStyle(node);
+        const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const text = node.textContent;
+        await (text ? document.fonts.load(font, text) : document.fonts.load(font));
+      }
+      await document.fonts.ready;
+    }, parts),
+    remaining(),
+    "load-part-fonts-handle",
+  );
+  await settle(page, remaining, withDeadline);
+}
+
 /**
  * Measure full-page landmarks (main, h1, and every visible section heading across the
- * full document including below-fold sections) for A61.3 page comparison.
+ * full document including below-fold sections and guide .special-guide headings, a2.4).
  */
 async function measurePageLandmarks(page, rootSelector, families, remaining, withDeadline) {
   await loadPartFonts(page, rootSelector, { main: ":scope", h1: "h1" }, remaining, withDeadline);
   return withDeadline(
-    page.evaluate(({ rootSelector: sel, properties, families: fontFamilies }) => {
-      const root = document.querySelector(sel);
-      if (!root) return { found: false, values: {}, rects: {}, sectionCount: 0 };
+    page.evaluate(
+      ({ rootSelector: sel, headingSelector, properties, families: fontFamilies }) => {
+        const root = document.querySelector(sel);
+        if (!root) return { found: false, values: {}, rects: {}, sectionCount: 0, sectionKeys: [] };
 
-      const recordNode = (name, node, values, rects) => {
-        const style = getComputedStyle(node);
-        const { x, y, width, height } = node.getBoundingClientRect();
-        rects[name] = { x, y, width, height };
-        values[name] = {
-          width,
-          height,
-          ...Object.fromEntries(properties.map((p) => [p, style.getPropertyValue(p)])),
+        const recordNode = (name, node, values, rects) => {
+          const style = getComputedStyle(node);
+          const { x, y, width, height } = node.getBoundingClientRect();
+          rects[name] = { x, y, width, height };
+          values[name] = {
+            width,
+            height,
+            ...Object.fromEntries(properties.map((p) => [p, style.getPropertyValue(p)])),
+          };
+          const first = style.fontFamily.split(",")[0].trim().replace(/^(["'])(.*)\1$/, "$2");
+          values[name]["font-face"] = fontFamilies.includes(first) ? first : `system font (${first})`;
         };
-        const first = style.fontFamily.split(",")[0].trim().replace(/^(["'])(.*)\1$/, "$2");
-        values[name]["font-face"] = fontFamilies.includes(first) ? first : `system font (${first})`;
-      };
 
-      const values = {};
-      const rects = {};
-      recordNode("main", root, values, rects);
-      const h1 = root.querySelector("h1");
-      if (h1) recordNode("h1", h1, values, rects);
+        const isVisibleHeading = (el) => {
+          if (!el.getClientRects().length) return false;
+          const st = getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden") return false;
+          if (typeof el.checkVisibility === "function") {
+            return el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+          }
+          return true;
+        };
 
-      // Measure below-fold and in-page section headings keyed deterministically by id.
-      const seen = new Set();
-      let sectionCount = 0;
-      for (const heading of root.querySelectorAll("h2[id], section[id] > h2, .ds[id] > h2")) {
-        const id = heading.id || heading.parentElement?.id || "";
-        if (!id || seen.has(id)) continue;
-        seen.add(id);
-        recordNode(`section:${id}`, heading, values, rects);
-        sectionCount += 1;
-      }
+        const slugify = (text) =>
+          String(text || "")
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
 
-      return {
-        found: true,
-        values,
-        rects,
-        sectionCount,
-        viewport: { width: innerWidth, height: innerHeight },
-      };
-    }, { rootSelector, properties: PROPERTIES, families }),
+        const values = {};
+        const rects = {};
+        recordNode("main", root, values, rects);
+        const h1 = root.querySelector("h1");
+        if (h1 && isVisibleHeading(h1)) recordNode("h1", h1, values, rects);
+
+        // Reuse v1.38 heading rules + VitePress prose/section headings, filter hidden headings,
+        // and produce stable distinct keys across guide and component pages (a2.4).
+        const seenNodes = new Set();
+        const keyCounts = new Map();
+        const sectionKeys = [];
+        let idx = 0;
+        for (const heading of root.querySelectorAll(headingSelector)) {
+          if (seenNodes.has(heading)) continue;
+          seenNodes.add(heading);
+          if (!isVisibleHeading(heading)) continue;
+
+          const explicitHeadingId = heading.id && !/^section-\d+$/.test(heading.id) ? heading.id : "";
+          const parent = heading.parentElement;
+          const parentIsSection = Boolean(
+            parent && parent.matches(".ds, .specimen, .page-body > section, section[id]"),
+          );
+          const explicitParentId =
+            parentIsSection && parent.id && !/^section-\d+$/.test(parent.id) ? parent.id : "";
+          const textSlug = slugify(heading.textContent);
+          const baseKey =
+            explicitHeadingId ||
+            explicitParentId ||
+            textSlug ||
+            heading.id ||
+            (parentIsSection ? parent.id : "") ||
+            `section-${idx}`;
+
+          const count = (keyCounts.get(baseKey) ?? 0) + 1;
+          keyCounts.set(baseKey, count);
+          const stableKey = count === 1 ? baseKey : `${baseKey}-${count}`;
+          recordNode(`section:${stableKey}`, heading, values, rects);
+          sectionKeys.push(stableKey);
+          idx += 1;
+        }
+
+        return {
+          found: true,
+          values,
+          rects,
+          sectionCount: sectionKeys.length,
+          sectionKeys,
+          viewport: { width: innerWidth, height: innerHeight },
+        };
+      },
+      { rootSelector, headingSelector: LANDMARK_HEADING_SELECTOR, properties: PROPERTIES, families },
+    ),
     remaining(),
     "measure-page-landmarks",
   );
 }
 
 /**
- * Capture full scrollable page content (including below-fold sections inside J3ScrollArea
- * on v1.38 or document scrolling on VitePress) by stitching viewport tiles with stitchVerticalPngs.
+ * Capture full scrollable page content (above + below fold) cleanly:
+ * - Document scroller: fullPage screenshot when untruncated; fails coverage if truncated.
+ * - Inner scroll container (e.g. v1.38 J3ScrollArea .main or final J3DocsLayout):
+ *   captures Tile 0 as the full viewport (fixed chrome ONCE + top of scrollport) and
+ *   Tiles 1..N clipped strictly to the scrollport rect, stitched in scrollport coordinates
+ *   with overlap cropTop so fixed chrome is NEVER pasted over body pixels and height equals
+ *   exact scrollport top + scrollHeight (a2.3). Also reports exact scrollLayerRect in device
+ *   pixels for localized A55.1 checking (a2.2) and fails belowFoldCovered on any truncation
+ *   or scroll gap.
  */
 async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, withDeadline, stitchVerticalPngs }) {
   const scrollInfo = await withDeadline(
     page.evaluate(({ rootSelector: sel, maxCssHeight }) => {
       const root = document.querySelector(sel);
-      // Locate the vertical scroll host: nearest scrollable ancestor of root (e.g. J3ScrollArea
-      // viewport on v1.38 or docs layout) or document.scrollingElement.
       let scroller = null;
       for (let node = root?.parentElement; node && node !== document.body; node = node.parentElement) {
         const st = getComputedStyle(node);
@@ -219,24 +368,59 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
         }
       }
       if (!scroller) scroller = document.scrollingElement || document.documentElement;
-      const isDocument = scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body;
-      const clientHeight = isDocument ? innerHeight : scroller.clientHeight;
+      const isDocument =
+        scroller === document.scrollingElement ||
+        scroller === document.documentElement ||
+        scroller === document.body;
+
+      const rawRect = isDocument
+        ? { x: 0, y: 0, width: innerWidth, height: innerHeight }
+        : scroller.getBoundingClientRect();
+      const padX = isDocument ? 0 : rawRect.x + scroller.clientLeft;
+      const padY = isDocument ? 0 : rawRect.y + scroller.clientTop;
+      const padW = isDocument ? innerWidth : scroller.clientWidth;
+      const padH = isDocument ? innerHeight : scroller.clientHeight;
+      const clipX = Math.max(0, Math.round(padX));
+      const clipY = Math.max(0, Math.round(padY));
+      const clipWidth = Math.max(1, Math.min(innerWidth - clipX, Math.round(padW)));
+      const clipHeight = Math.max(1, Math.min(innerHeight - clipY, Math.round(padH)));
+      const clientHeight = clipHeight;
       const rawScrollHeight = Math.max(clientHeight, scroller.scrollHeight);
       const clampedHeight = Math.min(rawScrollHeight, maxCssHeight);
+
+      // Parse body background color for filling non-scrolling side rails below viewport fold.
+      const bg = getComputedStyle(document.body).backgroundColor || "rgb(0, 0, 0)";
+      const rgbaMatch = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/.exec(bg);
+      const fillRgba = rgbaMatch
+        ? [
+            Number(rgbaMatch[1]),
+            Number(rgbaMatch[2]),
+            Number(rgbaMatch[3]),
+            rgbaMatch[4] === undefined ? 255 : Math.round(Number(rgbaMatch[4]) * 255),
+          ]
+        : [0, 0, 0, 255];
+
       return {
         isDocument,
-        clientHeight: Math.max(1, clientHeight),
+        viewportWidth: innerWidth,
+        viewportHeight: innerHeight,
+        clipX,
+        clipY,
+        clipWidth,
+        clipHeight,
+        clientHeight,
         scrollHeight: rawScrollHeight,
         clampedHeight,
         truncated: rawScrollHeight > maxCssHeight,
+        fillRgba,
       };
     }, { rootSelector, maxCssHeight: MAX_FULL_PAGE_CSS_HEIGHT }),
     remaining(),
     "measure-scroll-height",
   );
 
-  // If everything fits in one viewport, take one clean screenshot.
-  if (scrollInfo.clampedHeight <= scrollInfo.clientHeight + 1) {
+  // If everything fits in one viewport and is not truncated, take one clean screenshot.
+  if (scrollInfo.clampedHeight <= scrollInfo.clientHeight + 1 && !scrollInfo.truncated) {
     const png = await withDeadline(
       page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
       remaining(),
@@ -244,16 +428,34 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
     );
     return {
       png,
-      fullHeight: scrollInfo.clampedHeight,
+      fullHeight: scrollInfo.scrollHeight,
       tilesCaptured: 1,
       belowFoldCovered: true,
-      truncated: scrollInfo.truncated,
+      coverageError: null,
+      truncated: false,
+      scrollLayerRect: null,
     };
   }
 
-  // If document itself scrolls, Playwright's fullPage screenshot captures exact full content;
-  // if an inner scroll container scrolls (like v1.38's J3ScrollArea .main), scroll & stitch tiles!
-  if (scrollInfo.isDocument && !scrollInfo.truncated) {
+  // Document-level scrolling: Playwright's fullPage screenshot captures exact full content;
+  // if truncated above MAX_FULL_PAGE_CSS_HEIGHT, report coverage failure cleanly (a2.3).
+  if (scrollInfo.isDocument) {
+    if (scrollInfo.truncated) {
+      const png = await withDeadline(
+        page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
+        remaining(),
+        "screenshot-truncated-doc",
+      );
+      return {
+        png,
+        fullHeight: scrollInfo.scrollHeight,
+        tilesCaptured: 1,
+        belowFoldCovered: false,
+        coverageError: `Document scrollHeight ${scrollInfo.scrollHeight}px exceeds capture limit ${MAX_FULL_PAGE_CSS_HEIGHT}px`,
+        truncated: true,
+        scrollLayerRect: null,
+      };
+    }
     const png = await withDeadline(
       page.screenshot({ fullPage: true, animations: "disabled", caret: "hide", scale: "device" }),
       remaining(),
@@ -261,77 +463,233 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
     );
     return {
       png,
-      fullHeight: scrollInfo.clampedHeight,
+      fullHeight: scrollInfo.scrollHeight,
       tilesCaptured: 1,
       belowFoldCovered: true,
+      coverageError: null,
       truncated: false,
+      scrollLayerRect: null,
     };
   }
 
-  const tiles = [];
-  const step = scrollInfo.clientHeight;
-  for (let offsetCss = 0; offsetCss < scrollInfo.clampedHeight; offsetCss += step) {
-    const targetScroll = Math.min(offsetCss, Math.max(0, scrollInfo.clampedHeight - step));
-    const actualScroll = await withDeadline(
+  // Inner scroll container: Tile 0 is full viewport (fixed chrome ONCE + top of scrollport);
+  // Tiles 1..N are clipped strictly to the scrollport rect so fixed chrome never repeats
+  // over scrolled body pixels (a2.3).
+  const setInnerScroll = async (targetY, label) =>
+    withDeadline(
       page.evaluate(({ rootSelector: sel, y }) => {
         const root = document.querySelector(sel);
-        let scroller = null;
         for (let node = root?.parentElement; node && node !== document.body; node = node.parentElement) {
           const st = getComputedStyle(node);
           if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight + 1) {
-            scroller = node;
-            break;
+            node.scrollTop = y;
+            return node.scrollTop;
           }
         }
-        if (!scroller) scroller = document.scrollingElement || document.documentElement;
-        scroller.scrollTop = y;
-        return scroller.scrollTop;
-      }, { rootSelector, y: targetScroll }),
+        return 0;
+      }, { rootSelector, y: targetY }),
       remaining(),
-      `scroll-tile-${offsetCss}`,
+      label,
     );
+
+  const tiles = [];
+  await setInnerScroll(0, "scroll-tile-0");
+  await settle(page, remaining, withDeadline);
+  const firstPng = await withDeadline(
+    page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
+    remaining(),
+    "screenshot-tile-0",
+  );
+  tiles.push({ png: firstPng, offsetX: 0, offsetY: 0, cropTop: 0 });
+
+  const tileStepCss = scrollInfo.clipHeight;
+  let prevActualScroll = 0;
+  let prevCoveredBottomCss = Math.min(scrollInfo.clampedHeight, tileStepCss);
+  let scrollGap = false;
+  let gapReason = null;
+
+  const maxSteps = Math.ceil(scrollInfo.clampedHeight / Math.max(1, tileStepCss)) + 4;
+  let stepIdx = 1;
+  while (prevCoveredBottomCss < scrollInfo.clampedHeight - 1 && stepIdx <= maxSteps) {
+    const targetScroll = Math.min(prevCoveredBottomCss, Math.max(0, scrollInfo.clampedHeight - tileStepCss));
+    const actualScroll = await setInnerScroll(targetScroll, `scroll-tile-${stepIdx}`);
     await settle(page, remaining, withDeadline);
-    const png = await withDeadline(
-      page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
+
+    if (actualScroll <= prevActualScroll) {
+      scrollGap = true;
+      gapReason = `Inner scroll container stalled at scrollTop=${actualScroll}px (target ${targetScroll}px, scrollHeight ${scrollInfo.scrollHeight}px)`;
+      break;
+    }
+    if (actualScroll > prevCoveredBottomCss + 1) {
+      scrollGap = true;
+      gapReason = `Inner scroll container jumped to scrollTop=${actualScroll}px leaving a gap after ${prevCoveredBottomCss}px`;
+      break;
+    }
+
+    const tilePng = await withDeadline(
+      page.screenshot({
+        clip: {
+          x: scrollInfo.clipX,
+          y: scrollInfo.clipY,
+          width: scrollInfo.clipWidth,
+          height: scrollInfo.clipHeight,
+        },
+        animations: "disabled",
+        caret: "hide",
+        scale: "device",
+      }),
       remaining(),
-      `screenshot-tile-${offsetCss}`,
+      `screenshot-tile-${stepIdx}`,
     );
-    tiles.push({ png, offsetY: Math.round(actualScroll * dpr) });
-    if (targetScroll >= scrollInfo.clampedHeight - step) break;
+
+    const overlapCss = Math.max(0, prevCoveredBottomCss - actualScroll);
+    const cropTop = Math.round(overlapCss * dpr);
+    const offsetX = Math.round(scrollInfo.clipX * dpr);
+    const offsetY = Math.round((scrollInfo.clipY + prevCoveredBottomCss) * dpr);
+    tiles.push({ png: tilePng, offsetX, offsetY, cropTop });
+
+    prevActualScroll = actualScroll;
+    prevCoveredBottomCss = Math.min(scrollInfo.clampedHeight, Math.max(prevCoveredBottomCss, actualScroll + tileStepCss));
+    stepIdx += 1;
   }
 
   // Restore scrollTop to 0 after capture.
-  await withDeadline(
-    page.evaluate((sel) => {
-      const root = document.querySelector(sel);
-      for (let node = root?.parentElement; node && node !== document.body; node = node.parentElement) {
-        const st = getComputedStyle(node);
-        if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight + 1) {
-          node.scrollTop = 0;
-          return;
-        }
-      }
-      if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
-    }, rootSelector),
-    remaining(),
-    "restore-scroll",
-  );
+  await setInnerScroll(0, "restore-scroll");
+  await settle(page, remaining, withDeadline);
 
-  const stitched = stitchVerticalPngs(tiles, Math.round(scrollInfo.clampedHeight * dpr));
+  const reachedEnd = prevCoveredBottomCss >= scrollInfo.scrollHeight - 1;
+  const belowFoldCovered = !scrollInfo.truncated && !scrollGap && reachedEnd;
+  let coverageError = null;
+  if (scrollInfo.truncated) {
+    coverageError = `Inner scrollHeight ${scrollInfo.scrollHeight}px exceeds capture limit ${MAX_FULL_PAGE_CSS_HEIGHT}px`;
+  } else if (scrollGap) {
+    coverageError = gapReason;
+  } else if (!reachedEnd) {
+    coverageError = `Inner scroll capture covered ${prevCoveredBottomCss}px of ${scrollInfo.scrollHeight}px`;
+  }
+
+  const totalCssHeight = Math.max(scrollInfo.viewportHeight, scrollInfo.clipY + scrollInfo.clampedHeight);
+  const stitched = stitchVerticalPngs(tiles, Math.round(totalCssHeight * dpr), {
+    width: Math.round(scrollInfo.viewportWidth * dpr),
+    fillRgba: scrollInfo.fillRgba,
+  });
+
+  const scrollLayerRect = {
+    x: Math.round(scrollInfo.clipX * dpr),
+    y: Math.round(scrollInfo.clipY * dpr),
+    width: Math.round(scrollInfo.clipWidth * dpr),
+    height: Math.round(scrollInfo.clampedHeight * dpr),
+  };
+
   return {
     png: stitched,
-    fullHeight: scrollInfo.clampedHeight,
+    fullHeight: scrollInfo.scrollHeight,
     tilesCaptured: tiles.length,
-    belowFoldCovered: true,
+    belowFoldCovered,
+    coverageError,
     truncated: scrollInfo.truncated,
+    scrollLayerRect,
   };
 }
 
-async function driveSpecimen(page, selector, how, partSelector, remaining, withDeadline, { scopeSelector = null } = {}) {
-  if (how === "rest") return;
-  const scopedSel = scopeSelector ? `:is(${scopeSelector}) ${selector}` : selector;
-  const part = await withDeadline(
-    page.locator(scopedSel).first().evaluateHandle((root, partSel) => {
+/**
+ * Build candidate CSS selectors for locating the exact state-specific component specimen
+ * inside <main>, avoiding ambiguous matches across multiple specimens of the same component (a2.5).
+ */
+function buildLeakSpecimenSelectors(componentSpec, leakStateName, leakState, explicitSelector) {
+  if (explicitSelector) return [explicitSelector];
+  const compName = componentSpec.kit.component;
+  const candidates = [`[data-j3-component="${compName}"][data-j3-state="${leakStateName}"]`];
+  if (leakState?.kit && leakState.kit !== "#parity" && !candidates.includes(leakState.kit)) {
+    candidates.push(leakState.kit);
+  }
+  const fallback = `[data-j3-component="${compName}"]`;
+  if (!candidates.includes(fallback)) candidates.push(fallback);
+  return candidates;
+}
+
+/**
+ * Resolve EXACTLY ONE visible specimen inside scopeSelector (or document), returning an
+ * ElementHandle so driving and computed-style measurement operate on the exact same node (a2.5).
+ */
+async function resolveUniqueVisibleSpecimen(page, candidates, remaining, withDeadline, { scopeSelector = null } = {}) {
+  const probe = await withDeadline(
+    page.evaluate(
+      ({ selectors, scopeSel }) => {
+        const scope = scopeSel ? document.querySelector(scopeSel) : document;
+        if (!scope) return { found: false, ambiguous: false, matchedCount: 0, selector: selectors[0] };
+        const isVisible = (el) => {
+          if (!el.getClientRects().length) return false;
+          const st = getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden") return false;
+          if (typeof el.checkVisibility === "function") {
+            return el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+          }
+          return true;
+        };
+        for (const sel of selectors) {
+          let matches;
+          try {
+            matches = [...scope.querySelectorAll(sel)].filter(isVisible);
+          } catch {
+            continue;
+          }
+          if (matches.length === 1) {
+            return { found: true, ambiguous: false, matchedCount: 1, selector: sel };
+          }
+          if (matches.length > 1) {
+            return { found: false, ambiguous: true, matchedCount: matches.length, selector: sel };
+          }
+        }
+        return { found: false, ambiguous: false, matchedCount: 0, selector: selectors[0] };
+      },
+      { selectors: candidates, scopeSel: scopeSelector },
+    ),
+    remaining(),
+    "resolve-unique-specimen",
+  );
+  if (!probe.found) return { ...probe, handle: null };
+
+  const jsHandle = await withDeadline(
+    page.evaluateHandle(
+      ({ sel, scopeSel }) => {
+        const scope = scopeSel ? document.querySelector(scopeSel) : document;
+        const isVisible = (el) => {
+          if (!el.getClientRects().length) return false;
+          const st = getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden") return false;
+          if (typeof el.checkVisibility === "function") {
+            return el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+          }
+          return true;
+        };
+        const matches = scope ? [...scope.querySelectorAll(sel)].filter(isVisible) : [];
+        if (matches.length !== 1) {
+          throw new Error(`Expected 1 visible specimen for ${sel}, found ${matches.length}`);
+        }
+        return matches[0];
+      },
+      { sel: probe.selector, scopeSel: scopeSelector },
+    ),
+    remaining(),
+    "acquire-specimen-handle",
+  );
+  const handle = jsHandle.asElement();
+  if (!handle) {
+    await jsHandle.dispose().catch(() => {});
+    throw new Error(`Resolved specimen for ${probe.selector} is not a DOM element`);
+  }
+  return { ...probe, handle };
+}
+
+/**
+ * Drive interaction state on the exact resolved specimen ElementHandle, scrolling the target
+ * into the viewport before computing bounding-box coordinates or sending input (a2.5).
+ */
+async function driveSpecimenHandle(page, rootHandle, how, partSelector, remaining, withDeadline) {
+  if (!how || how === "rest") return;
+  const partJsHandle = await withDeadline(
+    rootHandle.evaluateHandle((root, partSel) => {
       const found = partSel === ":scope" ? [root] : [...root.querySelectorAll(partSel)];
       if (found.length !== 1) throw new Error(`Drive target ${partSel} matched ${found.length}, expected 1`);
       return found[0];
@@ -339,52 +697,76 @@ async function driveSpecimen(page, selector, how, partSelector, remaining, withD
     remaining(),
     `locate-drive-${how}`,
   );
-  const center = async () => {
-    const box = await withDeadline(part.boundingBox(), remaining(), `bbox-${how}`);
-    if (!box) throw new Error(`Drive target ${partSelector} has no bounding box`);
-    return [box.x + box.width / 2, box.y + box.height / 2];
-  };
-  if (how === "hover") {
-    const [cx, cy] = await center();
-    await withDeadline(page.mouse.move(cx, cy), remaining(), "mouse-hover");
-  } else if (how === "pressed") {
-    const [cx, cy] = await center();
-    await withDeadline(page.mouse.move(cx, cy), remaining(), "mouse-move-press");
-    await withDeadline(page.mouse.down(), remaining(), "mouse-down");
-  } else if (how === "focus") {
-    // Enter keyboard focus modality via real Tab input, then focus the target so :focus-visible
-    // engages deterministically regardless of surrounding page tab order.
-    await withDeadline(part.evaluate((el) => el.focus()), remaining(), "focus-el-initial");
-    await withDeadline(page.keyboard.press("Shift+Tab"), remaining(), "shift-tab");
-    await withDeadline(page.keyboard.press("Tab"), remaining(), "tab");
-    const focusedNow = await withDeadline(
-      part.evaluate((el) => document.activeElement === el || el.contains(document.activeElement)),
-      remaining(),
-      "check-focus",
-    );
-    if (!focusedNow) {
-      await withDeadline(part.evaluate((el) => el.focus()), remaining(), "focus-el-keyboard");
-    }
+  const part = partJsHandle.asElement();
+  if (!part) {
+    await partJsHandle.dispose().catch(() => {});
+    throw new Error(`Drive target ${partSelector} is not a DOM element`);
   }
-  await settle(page, remaining, withDeadline);
+  try {
+    // Scroll target into view before measuring boundingBox or dispatching pointer/keyboard input (a2.5).
+    await withDeadline(
+      part.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" })),
+      remaining(),
+      `scroll-into-view-${how}`,
+    );
+    await settle(page, remaining, withDeadline);
+
+    const center = async () => {
+      const box = await withDeadline(part.boundingBox(), remaining(), `bbox-${how}`);
+      if (!box || box.width <= 0 || box.height <= 0) {
+        throw new Error(`Drive target ${partSelector} has no visible bounding box after scrollIntoView`);
+      }
+      const vp = page.viewportSize();
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      if (vp && (cx < 0 || cx > vp.width || cy < 0 || cy > vp.height)) {
+        throw new Error(`Drive target ${partSelector} center (${cx.toFixed(1)}, ${cy.toFixed(1)}) is outside viewport ${vp.width}x${vp.height}`);
+      }
+      return [cx, cy];
+    };
+
+    if (how === "hover") {
+      const [cx, cy] = await center();
+      await withDeadline(page.mouse.move(cx, cy), remaining(), "mouse-hover");
+    } else if (how === "pressed") {
+      const [cx, cy] = await center();
+      await withDeadline(page.mouse.move(cx, cy), remaining(), "mouse-move-press");
+      await withDeadline(page.mouse.down(), remaining(), "mouse-down");
+    } else if (how === "focus") {
+      await withDeadline(part.evaluate((el) => el.focus()), remaining(), "focus-el-initial");
+      await withDeadline(page.keyboard.press("Shift+Tab"), remaining(), "shift-tab");
+      await withDeadline(page.keyboard.press("Tab"), remaining(), "tab");
+      const focusedNow = await withDeadline(
+        part.evaluate((el) => document.activeElement === el || el.contains(document.activeElement)),
+        remaining(),
+        "check-focus",
+      );
+      if (!focusedNow) {
+        await withDeadline(part.evaluate((el) => el.focus()), remaining(), "focus-el-keyboard");
+      }
+    }
+    await settle(page, remaining, withDeadline);
+  } finally {
+    await partJsHandle.dispose().catch(() => {});
+  }
 }
 
-async function measureSpecimen(page, selector, parts, families, target, remaining, withDeadline, { scopeSelector = null } = {}) {
-  await loadPartFonts(page, selector, parts, remaining, withDeadline, { scopeSelector });
+/**
+ * Measure computed styles and affirmative A61/A62 chrome context on the exact resolved
+ * specimen ElementHandle (a2.5).
+ */
+async function measureSpecimenHandle(page, rootHandle, parts, families, targetPart, remaining, withDeadline) {
+  await loadPartFontsOnHandle(page, rootHandle, parts, remaining, withDeadline);
   return withDeadline(
-    page.evaluate(
-      ({ selector: sel, parts: partMap, properties, families: fontFamilies, target: targetPart, scopeSelector: scopeSel }) => {
-        const scope = scopeSel ? document.querySelector(scopeSel) : document;
-        const root = scope ? scope.querySelector(sel) : null;
-        if (!root) return { found: false, values: {}, rects: {}, context: null };
-
+    rootHandle.evaluate(
+      (root, { parts: partMap, properties, families: fontFamilies, target }) => {
         const values = {};
         const rects = {};
         const nodes = {};
         for (const [name, partSel] of Object.entries(partMap)) {
           const found = partSel === ":scope" ? [root] : [...root.querySelectorAll(partSel)];
           if (found.length !== 1) {
-            throw new Error(`Part ${name} (${partSel}) matched ${found.length}, expected 1 under ${sel}`);
+            throw new Error(`Part ${name} (${partSel}) matched ${found.length}, expected 1`);
           }
           nodes[name] = found[0];
           const style = getComputedStyle(found[0]);
@@ -407,15 +789,17 @@ async function measureSpecimen(page, selector, parts, families, target, remainin
           "focus-visible": String(focused && Boolean(active?.matches?.(":focus-visible"))),
           active: String(root.matches(":active")),
         };
-        const node = nodes[targetPart];
+        const node = nodes[target];
         const driven =
-          targetPart === "root" || !node
+          target === "root" || !node
             ? null
             : {
-                part: targetPart,
+                part: target,
                 hover: String(node.matches(":hover")),
                 focus: String(node === active || node.contains(active)),
-                "focus-visible": String((node === active || node.contains(active)) && Boolean(active?.matches?.(":focus-visible"))),
+                "focus-visible": String(
+                  (node === active || node.contains(active)) && Boolean(active?.matches?.(":focus-visible")),
+                ),
                 active: String(node.matches(":active")),
               };
 
@@ -437,16 +821,19 @@ async function measureSpecimen(page, selector, parts, families, target, remainin
           context: { chromeMode, inDocsLayout, inMain, inProse },
         };
       },
-      { selector, parts, properties: PROPERTIES, families, target, scopeSelector },
+      { parts, properties: PROPERTIES, families, target: targetPart },
     ),
     remaining(),
-    "measure-specimen",
+    "measure-specimen-handle",
   );
 }
 
 const reachedOn = (result, how) => (result.driven ?? result.values.input)?.[REACHED[how]] === "true";
 
-function diffImages(v138Png, sitePng, { PNG, pixelDifference }) {
+/**
+ * Diff two PNG buffers and localize changed pixels relative to scrollLayerRegion in O(1) memory (a2.2).
+ */
+function diffImages(v138Png, sitePng, { PNG, pixelDifference, scrollLayerRegion = null }) {
   const a = PNG.sync.read(v138Png);
   const b = PNG.sync.read(sitePng);
   const width = Math.max(a.width, b.width);
@@ -454,7 +841,16 @@ function diffImages(v138Png, sitePng, { PNG, pixelDifference }) {
   const same = a.width === b.width && a.height === b.height;
   const changed = new Set(same ? pixelDifference(v138Png, sitePng).changed : []);
   const out = new PNG({ width, height });
+
+  const hasRegion = Boolean(scrollLayerRegion && scrollLayerRegion.width > 0 && scrollLayerRegion.height > 0);
+  const rx0 = hasRegion ? Math.floor(scrollLayerRegion.x) : 0;
+  const ry0 = hasRegion ? Math.floor(scrollLayerRegion.y) : 0;
+  const rx1 = hasRegion ? Math.ceil(scrollLayerRegion.x + scrollLayerRegion.width) : 0;
+  const ry1 = hasRegion ? Math.ceil(scrollLayerRegion.y + scrollLayerRegion.height) : 0;
+
   let count = 0;
+  let changedInsideScrollLayer = 0;
+  let changedOutsideScrollLayer = 0;
   let maxChannelDelta = 0;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -467,6 +863,11 @@ function diffImages(v138Png, sitePng, { PNG, pixelDifference }) {
         : !(inA && inB) || a.data.readUInt32BE(ia) !== b.data.readUInt32BE((y * b.width + x) * 4);
       if (differs) {
         count += 1;
+        if (hasRegion && x >= rx0 && x < rx1 && y >= ry0 && y < ry1) {
+          changedInsideScrollLayer += 1;
+        } else {
+          changedOutsideScrollLayer += 1;
+        }
         out.data.set([255, 0, 255, 255], o);
         const ib = (y * b.width + x) * 4;
         for (let ch = 0; ch < 4; ch += 1) {
@@ -483,6 +884,8 @@ function diffImages(v138Png, sitePng, { PNG, pixelDifference }) {
   }
   return {
     changed: count,
+    changedInsideScrollLayer,
+    changedOutsideScrollLayer,
     maxChannelDelta,
     png: PNG.sync.write(out),
     v138Size: `${a.width}x${a.height}`,
@@ -490,86 +893,231 @@ function diffImages(v138Png, sitePng, { PNG, pixelDifference }) {
   };
 }
 
-async function openContext(browser, profile, origin, visualOptions) {
-  const { browserName, headless, ...options } = visualOptions;
-  void browserName;
-  void headless;
-  return browser.newContext({
-    ...options,
-    deviceScaleFactor: profile.dpr,
-    baseURL: origin,
-    viewport: { width: profile.width, height: profile.touch ? 915 : 900 },
-    hasTouch: profile.touch,
-    isMobile: profile.touch,
+/**
+ * Extract and strictly validate kit.copy and kit.width values from a loaded v1.38 page (a2.6).
+ */
+async function extractV138InputsFromPage(page, extractSpec, v138Hash, remaining, withDeadline) {
+  return withDeadline(
+    page.evaluate(
+      ({ selector, parts, copySpec, wantWidth, hash }) => {
+        const root = document.querySelector(selector);
+        if (!root) {
+          return {
+            ok: false,
+            error: `v1.38 selector ${JSON.stringify(selector)} not found on #${hash}`,
+            copy: {},
+            containerWidth: null,
+          };
+        }
+        const copy = {};
+        for (const [name, { part, attribute, text }] of Object.entries(copySpec ?? {})) {
+          const partSel = parts[part];
+          if (!partSel) {
+            return {
+              ok: false,
+              error: `kit.copy.${name} references unknown part ${JSON.stringify(part)}`,
+              copy: {},
+              containerWidth: null,
+            };
+          }
+          const node = partSel === ":scope" ? root : root.querySelector(partSel);
+          if (!node) {
+            return {
+              ok: false,
+              error: `kit.copy.${name} part ${part} (${partSel}) not found under ${selector} on #${hash}`,
+              copy: {},
+              containerWidth: null,
+            };
+          }
+          const val = (text ? node.textContent : node.getAttribute(attribute)) ?? null;
+          if (val === null) {
+            return {
+              ok: false,
+              error: `kit.copy.${name} produced null (${text ? "textContent" : `attribute ${attribute}`}) on #${hash}`,
+              copy: {},
+              containerWidth: null,
+            };
+          }
+          copy[name] = val;
+        }
+        let containerWidth = null;
+        if (wantWidth) {
+          const parent = root.parentElement;
+          if (!parent) {
+            return {
+              ok: false,
+              error: `kit.width requested but ${selector} has no parentElement on #${hash}`,
+              copy,
+              containerWidth: null,
+            };
+          }
+          const box = getComputedStyle(parent);
+          const edges = ["border-left-width", "border-right-width", "padding-left", "padding-right"].reduce(
+            (sum, key) => sum + parseFloat(box.getPropertyValue(key)),
+            0,
+          );
+          const scrollbar =
+            parent.offsetWidth - parent.clientWidth - parseFloat(box.borderLeftWidth) - parseFloat(box.borderRightWidth);
+          containerWidth = parent.getBoundingClientRect().width - edges - Math.max(0, scrollbar);
+          if (!Number.isFinite(containerWidth) || containerWidth <= 0) {
+            return {
+              ok: false,
+              error: `kit.width computed invalid container width (${containerWidth}) on #${hash}`,
+              copy,
+              containerWidth: null,
+            };
+          }
+        }
+        return { ok: true, error: null, copy, containerWidth };
+      },
+      {
+        selector: extractSpec.v138Selector,
+        parts: extractSpec.parts,
+        copySpec: extractSpec.copySpec,
+        wantWidth: Boolean(extractSpec.widthMode),
+        hash: v138Hash,
+      },
+    ),
+    remaining(),
+    "v138-extract-inputs",
+  );
+}
+
+/**
+ * Independently load the component spec's own v1.38 reference hash to extract validated
+ * kit.copy and kit.width inputs (e.g. when running --mode leak on a guide route, a2.6).
+ */
+async function extractV138ComponentInputs(
+  browser,
+  {
+    origin,
+    reference,
+    fonts,
+    v138Hash,
+    extractSpec,
+    profile,
+    visualClock,
+    visualOptions,
+    assertVisualEnvironment,
+    remaining,
+    withDeadline,
+    activeContexts,
+    isAborted,
+    cleanupTimeoutMs,
+    cleanupErrors,
+  },
+) {
+  const ctx = await openContextWithDeadline(browser, profile, origin, visualOptions, {
+    remaining,
+    withDeadline,
+    activeContexts,
+    isAborted,
   });
+  const blocked = [];
+  const served = new Set();
+  const requestsClean = watchRequests(ctx, blocked);
+  try {
+    await withDeadline(
+      ctx.route("**/*", (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin && url.pathname === V138_PAGE) {
+          return route.fulfill({ contentType: "text/html", body: reference });
+        }
+        if (url.origin === origin && url.pathname.startsWith(V138_FONTS)) {
+          return serveFont(fonts, route, url.pathname.slice(V138_FONTS.length), served, blocked);
+        }
+        if (!url.href.startsWith("data:")) blocked.push(url.href);
+        return route.abort();
+      }),
+      remaining(),
+      "v138-inputs-route",
+    );
+    const page = await withDeadline(ctx.newPage(), remaining(), "v138-inputs-new-page");
+    await withDeadline(page.clock.setFixedTime(visualClock), remaining(), "v138-inputs-clock");
+    await withDeadline(page.goto(`${V138_PAGE}#${v138Hash}`), remaining(), "v138-inputs-goto");
+    await withDeadline(
+      page.locator(`main[data-page="${v138Hash}"]`).waitFor({ state: "visible", timeout: Math.min(15_000, remaining()) }),
+      remaining(),
+      "v138-inputs-wait-main",
+    );
+    await withDeadline(
+      assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr }),
+      remaining(),
+      "v138-inputs-env",
+    );
+    await prepare(page, profile.scale, remaining, withDeadline);
+    const extracted = await extractV138InputsFromPage(page, extractSpec, v138Hash, remaining, withDeadline);
+    requestsClean("v1.38");
+    return extracted;
+  } finally {
+    await closeContextBounded(ctx, { activeContexts, cleanupTimeoutMs, withDeadline, cleanupErrors });
+  }
 }
 
 async function captureV138Page(
   browser,
-  { origin, reference, fonts, v138Hash, profile, visualClock, visualOptions, assertVisualEnvironment, remaining, withDeadline, stitchVerticalPngs, extractSpec },
+  {
+    origin,
+    reference,
+    fonts,
+    v138Hash,
+    profile,
+    visualClock,
+    visualOptions,
+    assertVisualEnvironment,
+    remaining,
+    withDeadline,
+    stitchVerticalPngs,
+    extractSpec,
+    activeContexts,
+    isAborted,
+    cleanupTimeoutMs,
+    cleanupErrors,
+  },
 ) {
-  const ctx = await openContext(browser, profile, origin, visualOptions);
+  const ctx = await openContextWithDeadline(browser, profile, origin, visualOptions, {
+    remaining,
+    withDeadline,
+    activeContexts,
+    isAborted,
+  });
   const blocked = [];
   const served = new Set();
   const requestsClean = watchRequests(ctx, blocked);
-  await ctx.route("**/*", (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === origin && url.pathname === V138_PAGE) {
-      return route.fulfill({ contentType: "text/html", body: reference });
-    }
-    if (url.origin === origin && url.pathname.startsWith(V138_FONTS)) {
-      return serveFont(fonts, route, url.pathname.slice(V138_FONTS.length), served, blocked);
-    }
-    if (!url.href.startsWith("data:")) blocked.push(url.href);
-    return route.abort();
-  });
   try {
-    const page = await ctx.newPage();
-    await page.clock.setFixedTime(visualClock);
+    await withDeadline(
+      ctx.route("**/*", (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin && url.pathname === V138_PAGE) {
+          return route.fulfill({ contentType: "text/html", body: reference });
+        }
+        if (url.origin === origin && url.pathname.startsWith(V138_FONTS)) {
+          return serveFont(fonts, route, url.pathname.slice(V138_FONTS.length), served, blocked);
+        }
+        if (!url.href.startsWith("data:")) blocked.push(url.href);
+        return route.abort();
+      }),
+      remaining(),
+      "v138-route",
+    );
+    const page = await withDeadline(ctx.newPage(), remaining(), "v138-new-page");
+    await withDeadline(page.clock.setFixedTime(visualClock), remaining(), "v138-clock");
     await withDeadline(page.goto(`${V138_PAGE}#${v138Hash}`), remaining(), "v138-goto");
     await withDeadline(
       page.locator(`main[data-page="${v138Hash}"]`).waitFor({ state: "visible", timeout: Math.min(15_000, remaining()) }),
       remaining(),
       "v138-wait-main",
     );
-    await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
+    await withDeadline(
+      assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr }),
+      remaining(),
+      "v138-env",
+    );
     await prepare(page, profile.scale, remaining, withDeadline);
 
-    // Optional extraction of kit.copy and container width for A61 leak-check equivalence.
     let extractedInputs = null;
     if (extractSpec) {
-      extractedInputs = await withDeadline(
-        page.evaluate(({ selector, parts, copySpec, wantWidth }) => {
-          const root = document.querySelector(selector);
-          if (!root) return null;
-          const copy = Object.fromEntries(
-            Object.entries(copySpec ?? {}).map(([name, { part, attribute, text }]) => {
-              const node = parts[part] === ":scope" ? root : root.querySelector(parts[part]);
-              return [name, (text ? node?.textContent : node?.getAttribute(attribute)) ?? null];
-            }),
-          );
-          let containerWidth = null;
-          if (wantWidth && root.parentElement) {
-            const parent = root.parentElement;
-            const box = getComputedStyle(parent);
-            const edges = ["border-left-width", "border-right-width", "padding-left", "padding-right"].reduce(
-              (sum, key) => sum + parseFloat(box.getPropertyValue(key)),
-              0,
-            );
-            const scrollbar =
-              parent.offsetWidth - parent.clientWidth - parseFloat(box.borderLeftWidth) - parseFloat(box.borderRightWidth);
-            containerWidth = parent.getBoundingClientRect().width - edges - Math.max(0, scrollbar);
-          }
-          return { copy, containerWidth };
-        }, {
-          selector: extractSpec.v138Selector,
-          parts: extractSpec.parts,
-          copySpec: extractSpec.copySpec,
-          wantWidth: Boolean(extractSpec.widthMode),
-        }),
-        remaining(),
-        "v138-extract-inputs",
-      );
+      extractedInputs = await extractV138InputsFromPage(page, extractSpec, v138Hash, remaining, withDeadline);
     }
 
     const measured = await measurePageLandmarks(page, `main[data-page="${v138Hash}"]`, fonts.families, remaining, withDeadline);
@@ -583,7 +1131,7 @@ async function captureV138Page(
     requestsClean("v1.38");
     return { ...measured, ...full, extractedInputs, blocked, fonts: [...served].sort() };
   } finally {
-    await ctx.close();
+    await closeContextBounded(ctx, { activeContexts, cleanupTimeoutMs, withDeadline, cleanupErrors });
   }
 }
 
@@ -594,7 +1142,7 @@ async function captureSitePage(
     fonts,
     fullPath,
     profile,
-    leakSelector,
+    leakSelectors,
     leakParts,
     leakDrive,
     leakTargetPart,
@@ -605,34 +1153,50 @@ async function captureSitePage(
     withDeadline,
     stitchVerticalPngs,
     needFullPng,
+    activeContexts,
+    isAborted,
+    cleanupTimeoutMs,
+    cleanupErrors,
   },
 ) {
-  const ctx = await openContext(browser, profile, origin, visualOptions);
+  const ctx = await openContextWithDeadline(browser, profile, origin, visualOptions, {
+    remaining,
+    withDeadline,
+    activeContexts,
+    isAborted,
+  });
   const blocked = [];
   const served = new Set();
   const requestsClean = watchRequests(ctx, blocked);
-  await ctx.route("**/*", (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === origin && url.pathname.startsWith(KIT_FONTS)) {
-      return serveFont(fonts, route, url.pathname.slice(KIT_FONTS.length), served, blocked);
-    }
-    if (url.origin === origin) return route.continue();
-    if (!url.href.startsWith("data:")) blocked.push(url.href);
-    return route.abort();
-  });
   try {
-    const page = await ctx.newPage();
-    await page.clock.setFixedTime(visualClock);
+    await withDeadline(
+      ctx.route("**/*", (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin && url.pathname.startsWith(KIT_FONTS)) {
+          return serveFont(fonts, route, url.pathname.slice(KIT_FONTS.length), served, blocked);
+        }
+        if (url.origin === origin) return route.continue();
+        if (!url.href.startsWith("data:")) blocked.push(url.href);
+        return route.abort();
+      }),
+      remaining(),
+      "site-route",
+    );
+    const page = await withDeadline(ctx.newPage(), remaining(), "site-new-page");
+    await withDeadline(page.clock.setFixedTime(visualClock), remaining(), "site-clock");
     const response = await withDeadline(page.goto(fullPath, { waitUntil: "networkidle" }), remaining(), "site-goto");
     if (!response || response.status() >= 400) {
       throw new Error(`Site route ${fullPath} returned HTTP ${response ? response.status() : "no response"}`);
     }
     await withDeadline(page.addStyleTag({ url: `${KIT_FONTS}fonts.css` }), remaining(), "site-fonts-css");
     await withDeadline(page.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
-    await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
+    await withDeadline(
+      assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr }),
+      remaining(),
+      "site-env",
+    );
     await prepare(page, profile.scale, remaining, withDeadline);
 
-    // Affirmative chrome mode check (placeholder vs affirmative J3DocsLayout vs unknown).
     const pageChromeMode = await withDeadline(
       page.evaluate(() => {
         if (
@@ -659,41 +1223,62 @@ async function captureSitePage(
           withDeadline,
           stitchVerticalPngs,
         })
-      : { png: null, fullHeight: null, tilesCaptured: 0, belowFoldCovered: false, truncated: false };
+      : {
+          png: null,
+          fullHeight: null,
+          tilesCaptured: 0,
+          belowFoldCovered: false,
+          coverageError: null,
+          truncated: false,
+          scrollLayerRect: null,
+        };
 
-    // A61 leak specimen: strictly scoped inside <main> / #main (never nav or document-wide chrome).
+    // A61 leak specimen: resolve EXACTLY ONE visible state-specific specimen inside <main>,
+    // scroll into view before driving, and measure THAT EXACT element (a2.5).
     let leak = null;
-    if (leakSelector) {
-      const hasInMain = await withDeadline(
-        page.evaluate((sel) => {
-          const main = document.querySelector("main, #main");
-          return Boolean(main && main.querySelector(sel));
-        }, leakSelector),
-        remaining(),
-        "check-specimen-in-main",
-      );
-      if (!hasInMain) {
-        leak = { found: false, values: {}, rects: {}, context: { chromeMode: pageChromeMode, inDocsLayout: false, inMain: false, inProse: false } };
+    if (Array.isArray(leakSelectors) && leakSelectors.length > 0) {
+      const resolved = await resolveUniqueVisibleSpecimen(page, leakSelectors, remaining, withDeadline, {
+        scopeSelector: "main, #main",
+      });
+      if (!resolved.found) {
+        leak = {
+          found: false,
+          ambiguous: resolved.ambiguous,
+          matchedCount: resolved.matchedCount,
+          selector: resolved.selector,
+          values: {},
+          rects: {},
+          context: { chromeMode: pageChromeMode, inDocsLayout: false, inMain: false, inProse: false },
+        };
       } else {
-        if (leakDrive && leakDrive !== "rest") {
-          await driveSpecimen(page, leakSelector, leakDrive, leakParts[leakTargetPart] ?? ":scope", remaining, withDeadline, {
-            scopeSelector: "main, #main",
-          });
-        }
-        leak = await measureSpecimen(
-          page,
-          leakSelector,
-          leakParts ?? { root: ":scope" },
-          fonts.families,
-          leakTargetPart ?? "root",
-          remaining,
-          withDeadline,
-          { scopeSelector: "main, #main" },
-        );
-        if (REACHED[leakDrive] && !reachedOn(leak, leakDrive)) {
-          const err = new Error(`Site specimen ${leakSelector} did not reach ${leakDrive} by real input`);
-          err.chromeMode = pageChromeMode;
-          throw err;
+        try {
+          if (leakDrive && leakDrive !== "rest") {
+            await driveSpecimenHandle(
+              page,
+              resolved.handle,
+              leakDrive,
+              leakParts?.[leakTargetPart] ?? ":scope",
+              remaining,
+              withDeadline,
+            );
+          }
+          leak = await measureSpecimenHandle(
+            page,
+            resolved.handle,
+            leakParts ?? { root: ":scope" },
+            fonts.families,
+            leakTargetPart ?? "root",
+            remaining,
+            withDeadline,
+          );
+          leak.selector = resolved.selector;
+          if (REACHED[leakDrive] && !reachedOn(leak, leakDrive)) {
+            const err = new Error(`Site specimen ${resolved.selector} did not reach ${leakDrive} by real input`);
+            err.chromeMode = pageChromeMode;
+            throw err;
+          }
+        } finally {
+          await resolved.handle.dispose().catch(() => {});
         }
       }
     }
@@ -701,13 +1286,9 @@ async function captureSitePage(
     requestsClean("Site");
     return { ...measured, ...full, leak, chromeMode: pageChromeMode, blocked, fonts: [...served].sort() };
   } finally {
-    await ctx.close();
+    await closeContextBounded(ctx, { activeContexts, cleanupTimeoutMs, withDeadline, cleanupErrors });
   }
 }
-
-const KIT_MOTION_CSS_INLINE =
-  "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after, main *, main *::before, main *::after { " +
-  "transition-duration: 0.01ms !important; transition-delay: 0s !important; } }";
 
 async function captureStandaloneComponent(
   browser,
@@ -728,24 +1309,37 @@ async function captureStandaloneComponent(
     assertVisualEnvironment,
     remaining,
     withDeadline,
+    activeContexts,
+    isAborted,
+    cleanupTimeoutMs,
+    cleanupErrors,
   },
 ) {
-  const ctx = await openContext(browser, profile, harnessOrigin, visualOptions);
+  const ctx = await openContextWithDeadline(browser, profile, harnessOrigin, visualOptions, {
+    remaining,
+    withDeadline,
+    activeContexts,
+    isAborted,
+  });
   const blocked = [];
   const served = new Set();
   const requestsClean = watchRequests(ctx, blocked);
-  await ctx.route("**/*", (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === harnessOrigin && url.pathname.startsWith(KIT_FONTS)) {
-      return serveFont(fonts, route, url.pathname.slice(KIT_FONTS.length), served, blocked);
-    }
-    if (url.origin === harnessOrigin && !url.pathname.startsWith("/__parity/")) return route.continue();
-    if (!url.href.startsWith("data:")) blocked.push(url.href);
-    return route.abort();
-  });
   try {
-    const page = await ctx.newPage();
-    await page.clock.setFixedTime(visualClock);
+    await withDeadline(
+      ctx.route("**/*", (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === harnessOrigin && url.pathname.startsWith(KIT_FONTS)) {
+          return serveFont(fonts, route, url.pathname.slice(KIT_FONTS.length), served, blocked);
+        }
+        if (url.origin === harnessOrigin && !url.pathname.startsWith("/__parity/")) return route.continue();
+        if (!url.href.startsWith("data:")) blocked.push(url.href);
+        return route.abort();
+      }),
+      remaining(),
+      "harness-route",
+    );
+    const page = await withDeadline(ctx.newPage(), remaining(), "harness-new-page");
+    await withDeadline(page.clock.setFixedTime(visualClock), remaining(), "harness-clock");
     await withDeadline(page.goto("/tests/browser/harness.html"), remaining(), "harness-goto");
     await withDeadline(page.addStyleTag({ url: `${KIT_FONTS}fonts.css` }), remaining(), "harness-fonts-css");
     await withDeadline(page.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "harness-motion-css");
@@ -767,46 +1361,57 @@ async function captureStandaloneComponent(
       remaining(),
       "harness-ready",
     );
-    await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
+    await withDeadline(
+      assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr }),
+      remaining(),
+      "harness-env",
+    );
     await prepare(page, profile.scale, remaining, withDeadline);
-    if (how && how !== "rest") {
-      await driveSpecimen(page, state.kit, how, component.parts[targetPart] ?? ":scope", remaining, withDeadline);
+
+    const resolved = await resolveUniqueVisibleSpecimen(page, [state.kit], remaining, withDeadline);
+    if (!resolved.found) {
+      throw new Error(
+        resolved.ambiguous
+          ? `Standalone fixture selector ${state.kit} matched ${resolved.matchedCount} visible elements for ${component.id}`
+          : `Standalone fixture selector ${state.kit} not found for ${component.id}`,
+      );
     }
-    const measured = await measureSpecimen(page, state.kit, component.parts, fonts.families, targetPart ?? "root", remaining, withDeadline);
-    if (!measured.found) {
-      throw new Error(`Standalone fixture selector ${state.kit} not found for ${component.id}`);
+    try {
+      if (how && how !== "rest") {
+        await driveSpecimenHandle(page, resolved.handle, how, component.parts[targetPart] ?? ":scope", remaining, withDeadline);
+      }
+      const measured = await measureSpecimenHandle(
+        page,
+        resolved.handle,
+        component.parts,
+        fonts.families,
+        targetPart ?? "root",
+        remaining,
+        withDeadline,
+      );
+      if (REACHED[how] && !reachedOn(measured, how)) {
+        throw new Error(`Standalone specimen ${component.id} (${state.kit}) did not reach ${how} by real input`);
+      }
+      requestsClean("Standalone");
+      return measured;
+    } finally {
+      await resolved.handle.dispose().catch(() => {});
     }
-    if (REACHED[how] && !reachedOn(measured, how)) {
-      throw new Error(`Standalone specimen ${component.id} (${state.kit}) did not reach ${how} by real input`);
-    }
-    requestsClean("Standalone");
-    return measured;
   } finally {
-    await ctx.close();
+    await closeContextBounded(ctx, { activeContexts, cleanupTimeoutMs, withDeadline, cleanupErrors });
   }
 }
 
 export async function run(argv) {
-  // Dynamic imports inside run() so even malformed theme.json or exports/ui/components.json
-  // are caught cleanly by the A52 --json error handler (a1.7).
-  const [pageCheckMod, parityLib, pageMapMod, routesMod, visualMod, parityMod, staticServerMod, pngjsMod] =
-    await Promise.all([
-      import("../../site/lib/page-check.mjs"),
-      import("./parity-lib.mjs"),
-      import("../../site/lib/page-map.mjs"),
-      import("../../site/lib/routes.mjs"),
-      import("../ci/visual.mjs"),
-      import("./parity.mjs"),
-      import("./static-server.mjs"),
-      import("pngjs"),
-    ]);
-
+  // Stage 1: load pure error/arg helpers first (no static JSON imports of repo data, a2.8).
+  const pageCheckMod = await import("../../site/lib/page-check.mjs");
   const {
     aggregateLeakProfiles,
     evaluateLeakCheck,
     fileRefusal,
     formatPageCheckJson,
     formatPageCheckMarkdown,
+    intersectRects,
     jsonErrorLine,
     judgePageCaptures,
     loadPreviousPageSummary,
@@ -816,6 +1421,30 @@ export async function run(argv) {
     validatePageAllowList,
     withDeadline,
   } = pageCheckMod;
+
+  const options = parsePageCheckArgs(argv);
+  const deadline = Date.now() + options.timeout;
+  const remaining = () => Math.max(0, deadline - Date.now());
+  const cleanupTimeoutMs = Math.min(5_000, Math.max(250, options.timeout));
+
+  // Stage 2: pre-parse repo JSON inputs BEFORE importing routes.mjs / page-map.mjs so
+  // malformed theme.json, packages/ui/package.json, or exports/ui/components.json report
+  // their exact file path and 1-based line number (a2.8).
+  const manifest = readRepoJsonInput("theme.json", { fileRefusal, jsonErrorLine });
+  const uiPkg = readRepoJsonInput("packages/ui/package.json", { fileRefusal, jsonErrorLine });
+  const componentsExport = readRepoJsonInput("exports/ui/components.json", { fileRefusal, jsonErrorLine });
+
+  const [parityLib, pageMapMod, routesMod, visualMod, parityMod, staticServerMod, pngjsMod] =
+    await Promise.all([
+      import("./parity-lib.mjs"),
+      import("../../site/lib/page-map.mjs"),
+      import("../../site/lib/routes.mjs"),
+      import("../ci/visual.mjs"),
+      import("./parity.mjs"),
+      import("./static-server.mjs"),
+      import("pngjs"),
+    ]);
+
   const {
     captureFacts,
     checkOutput,
@@ -839,11 +1468,20 @@ export async function run(argv) {
   const { listen, serveTree } = staticServerMod;
   const { PNG } = pngjsMod;
 
-  const options = parsePageCheckArgs(argv);
-  const deadline = Date.now() + options.timeout;
-  const remaining = () => Math.max(0, deadline - Date.now());
-
-  const pageMap = await buildPageMap();
+  let pageMap;
+  try {
+    pageMap = await buildPageMap({ manifest, uiPkg, componentsExport });
+  } catch (error) {
+    const msg = String(error?.message ?? error);
+    const file = msg.includes("components.json")
+      ? "exports/ui/components.json"
+      : msg.includes("theme.json") || msg.includes("site.url") || msg.includes("Invalid URL")
+        ? "theme.json"
+        : msg.includes("package.json")
+          ? "packages/ui/package.json"
+          : "site/lib/page-map.mjs";
+    throw fileRefusal(msg, file, 1);
+  }
   const mapCheck = verifyPageMap(pageMap);
 
   if (options.listMap) {
@@ -866,7 +1504,7 @@ export async function run(argv) {
         `Route-to-v1.38 map: ${pageMap.counts.mapped}/${pageMap.counts.total} current site routes mapped (${pageMap.counts.noV138Reference} no-v1.38-reference, A47.2)\n`,
       );
       for (const entry of pageMap.routes) {
-        const target = entry.status === "mapped" ? `#${entry.v138Hash}` : `no-v138-reference (${entry.noV138Reason})`;
+        const target = entry.status === "mapped" ? `#${entry.v138Hash}` : `no-v1.38-reference (${entry.noV138Reason})`;
         process.stdout.write(`  ${entry.path} -> ${target}\n`);
       }
     }
@@ -891,6 +1529,7 @@ export async function run(argv) {
   }
 
   let componentSpec = null;
+  let componentSpecFile = null;
   let componentDeclared = null;
   let leakStateName = null;
   let leakState = null;
@@ -899,17 +1538,17 @@ export async function run(argv) {
   let needsV138ForCopy = false;
 
   if (runLeakCheck) {
-    const specRel = `packages/ui/tests/parity/${componentId}.mjs`;
+    componentSpecFile = `packages/ui/tests/parity/${componentId}.mjs`;
     try {
       componentSpec = await loadComponent(componentId);
     } catch (error) {
-      throw fileRefusal(error.message, specRel, 1);
+      throw fileRefusal(error.message, componentSpecFile, 1);
     }
     componentDeclared = declaredProps(componentSpec.kit.component);
     const stateKeys = Object.keys(componentSpec.states);
     if (options.state) {
       if (!componentSpec.states[options.state]) {
-        throw fileRefusal(`${componentId} has no parity state ${JSON.stringify(options.state)}`, specRel, 1);
+        throw fileRefusal(`${componentId} has no parity state ${JSON.stringify(options.state)}`, componentSpecFile, 1);
       }
       leakStateName = options.state;
     } else {
@@ -923,13 +1562,21 @@ export async function run(argv) {
     if (needsV138ForCopy && !options.reference) {
       throw fileRefusal(
         `A61 leak check for ${componentId} requires --v138 to extract equivalent fixture inputs (${copyKeys.length ? `kit.copy: ${copyKeys.join(", ")}` : `kit.width: ${componentSpec.kit.width}`})`,
-        specRel,
+        componentSpecFile,
+        1,
+      );
+    }
+    if (needsV138ForCopy && !componentSpec.v138?.hash) {
+      throw fileRefusal(
+        `A61 leak check for ${componentId} requires componentSpec.v138.hash to extract fixture inputs`,
+        componentSpecFile,
         1,
       );
     }
   }
 
-  const needsV138 = (runPageCompare && routeEntry.status === "mapped") || needsV138ForCopy;
+  const needsV138Page = runPageCompare && routeEntry.status === "mapped";
+  const needsV138 = needsV138Page || needsV138ForCopy;
   if (needsV138 && !options.reference) {
     throw fileRefusal("Missing --v138 <docs-site-v1.38.html> for page compare");
   }
@@ -941,7 +1588,10 @@ export async function run(argv) {
   if (!existsSync(distDir)) {
     throw fileRefusal(`Site dist directory does not exist: ${distDir} (build the site first)`, displayPath(distDir), 1);
   }
-  const siteHtmlFile = displayPath(path.join(distDir, routeEntry.outputHtml ?? (routeEntry.path === "/" ? "index.html" : `${routeEntry.path.slice(1)}index.html`)));
+  const siteHtmlFile = displayPath(
+    path.join(distDir, routeEntry.outputHtml ?? (routeEntry.path === "/" ? "index.html" : `${routeEntry.path.slice(1)}index.html`)),
+  );
+  const referenceDisplay = options.reference ? displayPath(options.reference) : null;
 
   let outDir;
   try {
@@ -955,7 +1605,7 @@ export async function run(argv) {
     try {
       reference = readReference(options.reference);
     } catch (error) {
-      throw fileRefusal(error.message, displayPath(options.reference), 1);
+      throw fileRefusal(error.message, referenceDisplay, 1);
     }
   }
 
@@ -979,10 +1629,13 @@ export async function run(argv) {
   }
 
   const previous = options.previous ? loadPreviousPageSummary(options.previous) : null;
-  const fonts = realFonts(repoRoot);
+  const fonts = realFonts(repoRoot, { fileRefusal, jsonErrorLine });
 
   const { chromium } = await import("@playwright/test");
   const siteServer = serveTree({ root: distDir, base: SITE_BASE });
+  const activeContexts = new Set();
+  let aborted = false;
+  const isAborted = () => aborted;
   let harnessServer = null;
   let cacheDir = null;
   let browser = null;
@@ -992,7 +1645,7 @@ export async function run(argv) {
   let detectedChromeMode = "unknown";
   let leakCheckResult = null;
   let environment = null;
-  let cleanupErrors = [];
+  const cleanupErrors = [];
 
   try {
     await withDeadline(listen(siteServer, options.port, "127.0.0.1", "page-check site server"), remaining(), "site-server-listen");
@@ -1002,23 +1655,33 @@ export async function run(argv) {
     if (runLeakCheck) {
       const { createServer } = await import("vite");
       cacheDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-pagecheck-vite-"));
-      harnessServer = await withDeadline(
-        createServer({
-          configFile: path.join(repoRoot, "packages/ui/vite.browser.config.ts"),
-          cacheDir,
-          server: { host: "127.0.0.1", port: 0, strictPort: false, hmr: false },
-          logLevel: "warn",
-          clearScreen: false,
-        }),
-        remaining(),
-        "vite-create-server",
+      const serverPromise = createServer({
+        configFile: path.join(repoRoot, "packages/ui/vite.browser.config.ts"),
+        cacheDir,
+        server: { host: "127.0.0.1", port: 0, strictPort: false, hmr: false },
+        logLevel: "warn",
+        clearScreen: false,
+      });
+      serverPromise.then(
+        (lateServer) => {
+          if (aborted) lateServer.close().catch(() => {});
+        },
+        () => {},
       );
+      harnessServer = await withDeadline(serverPromise, remaining(), "vite-create-server");
       await withDeadline(harnessServer.listen(), remaining(), "vite-listen");
       const addr = harnessServer.httpServer.address();
       harnessOrigin = `http://127.0.0.1:${addr.port}`;
     }
 
-    browser = await withDeadline(chromium.launch({ headless: true }), remaining(), "chromium-launch");
+    const browserPromise = chromium.launch({ headless: true });
+    browserPromise.then(
+      (lateBrowser) => {
+        if (aborted) lateBrowser.close().catch(() => {});
+      },
+      () => {},
+    );
+    browser = await withDeadline(browserPromise, remaining(), "chromium-launch");
     assertVisualBrowser(browser);
     environment = {
       browser: browser.version(),
@@ -1033,13 +1696,22 @@ export async function run(argv) {
     };
 
     const profileList = profiles(options);
-    const leakSelector = runLeakCheck
-      ? options.selector ??
-        (leakState.kit && !leakState.kit.startsWith("#")
-          ? leakState.kit
-          : `[data-j3-component="${componentSpec.kit.component}"]`)
+    const leakSelectors = runLeakCheck
+      ? buildLeakSpecimenSelectors(componentSpec, leakStateName, leakState, options.selector)
       : null;
     const leakProfiles = [];
+    const componentExtractSpec = needsV138ForCopy
+      ? {
+          v138Selector: leakState.v138,
+          parts: componentSpec.parts,
+          copySpec: componentSpec.kit.copy,
+          widthMode: componentSpec.kit.width,
+        }
+      : null;
+    const componentV138Hash = componentSpec?.v138?.hash ?? null;
+    const canReusePageV138ForCopy = Boolean(
+      needsV138Page && needsV138ForCopy && routeEntry.v138Hash === componentV138Hash,
+    );
 
     for (const profile of profileList) {
       const pName = profileName(profile);
@@ -1051,7 +1723,7 @@ export async function run(argv) {
           fonts,
           fullPath: routeEntry.fullPath,
           profile,
-          leakSelector: runLeakCheck ? leakSelector : null,
+          leakSelectors,
           leakParts: componentSpec?.parts,
           leakDrive,
           leakTargetPart,
@@ -1061,7 +1733,11 @@ export async function run(argv) {
           remaining,
           withDeadline,
           stitchVerticalPngs,
-          needFullPng: runPageCompare && routeEntry.status === "mapped",
+          needFullPng: needsV138Page,
+          activeContexts,
+          isAborted,
+          cleanupTimeoutMs,
+          cleanupErrors,
         });
         detectedChromeMode = siteCap.chromeMode;
       } catch (error) {
@@ -1071,13 +1747,13 @@ export async function run(argv) {
 
       let v138Cap = null;
       let v138Error = null;
-      if (needsV138 && !siteError) {
+      if (needsV138Page && !siteError) {
         try {
           v138Cap = await captureV138Page(browser, {
             origin: siteOrigin,
             reference,
             fonts,
-            v138Hash: routeEntry.v138Hash ?? componentSpec?.v138?.hash,
+            v138Hash: routeEntry.v138Hash,
             profile,
             visualClock,
             visualOptions,
@@ -1085,33 +1761,61 @@ export async function run(argv) {
             remaining,
             withDeadline,
             stitchVerticalPngs,
-            extractSpec: needsV138ForCopy
-              ? {
-                  v138Selector: leakState.v138,
-                  parts: componentSpec.parts,
-                  copySpec: componentSpec.kit.copy,
-                  widthMode: componentSpec.kit.width,
-                }
-              : null,
+            extractSpec: canReusePageV138ForCopy ? componentExtractSpec : null,
+            activeContexts,
+            isAborted,
+            cleanupTimeoutMs,
+            cleanupErrors,
           });
         } catch (error) {
           v138Error = String(error.message ?? error).split("\n")[0];
         }
       }
 
-      if (runPageCompare && routeEntry.status === "mapped") {
+      if (needsV138Page) {
         const capture = {
           state: "page",
           profile,
           differences: [],
           pixels: { changed: 0 },
-          ...(options.scrollLayer ? { scrollLayer: true } : {}),
         };
         pageCaptures.push(capture);
-        if (siteError || v138Error) {
-          capture.error = siteError ?? v138Error;
+        if (siteError) {
+          capture.error = siteError;
+          capture.errorFile = siteHtmlFile;
+        } else if (v138Error) {
+          capture.error = v138Error;
+          capture.errorFile = referenceDisplay;
+        } else if (!v138Cap.belowFoldCovered || !siteCap.belowFoldCovered) {
+          capture.error = v138Cap.coverageError ?? siteCap.coverageError ?? "Incomplete below-fold coverage";
+          capture.errorFile = !v138Cap.belowFoldCovered ? referenceDisplay : siteHtmlFile;
+          capture.coverage = {
+            v138FullHeight: v138Cap.fullHeight,
+            v138Tiles: v138Cap.tilesCaptured,
+            v138Sections: v138Cap.sectionCount,
+            siteFullHeight: siteCap.fullHeight,
+            siteTiles: siteCap.tilesCaptured,
+            siteSections: siteCap.sectionCount,
+            belowFoldCovered: false,
+            truncated: Boolean(v138Cap.truncated || siteCap.truncated),
+          };
         } else {
-          const diff = diffImages(v138Cap.png, siteCap.png, { PNG, pixelDifference });
+          // A55.1 localization: only enable scrollLayer when explicitly requested AND
+          // both sides have a qualifying scroll layer AND zero changed pixels lie outside it (a2.2).
+          const scrollLayerRegion = intersectRects(v138Cap.scrollLayerRect, siteCap.scrollLayerRect);
+          const diff = diffImages(v138Cap.png, siteCap.png, {
+            PNG,
+            pixelDifference,
+            scrollLayerRegion,
+          });
+          const qualifiedScrollLayer = Boolean(
+            options.scrollLayer &&
+              scrollLayerRegion &&
+              diff.changed > 0 &&
+              diff.changedOutsideScrollLayer === 0,
+          );
+          if (qualifiedScrollLayer) capture.scrollLayer = true;
+
           artifacts.set(capture, { v138: v138Cap.png, site: siteCap.png, diff: diff.png });
           capture.differences = compareValues(v138Cap.values, siteCap.values);
           capture.pixels = {
@@ -1121,6 +1825,8 @@ export async function run(argv) {
             kitSize: diff.kitSize,
             v138Sha256: sha(v138Cap.png),
             kitSha256: sha(siteCap.png),
+            changedInsideScrollLayer: diff.changedInsideScrollLayer,
+            changedOutsideScrollLayer: diff.changedOutsideScrollLayer,
           };
           capture.facts = captureFacts(capture.differences, v138Cap.rects, siteCap.rects, capture.pixels);
           capture.rectDeltas = rectDeltas(v138Cap.rects, siteCap.rects);
@@ -1131,7 +1837,10 @@ export async function run(argv) {
             siteFullHeight: siteCap.fullHeight,
             siteTiles: siteCap.tilesCaptured,
             siteSections: siteCap.sectionCount,
-            belowFoldCovered: Boolean(v138Cap.belowFoldCovered && siteCap.belowFoldCovered),
+            belowFoldCovered: true,
+            truncated: false,
+            scrollLayerRegion,
+            scrollLayerQualified: qualifiedScrollLayer,
           };
           capture.record = {
             environment,
@@ -1163,6 +1872,8 @@ export async function run(argv) {
             ],
           });
         } else if (!siteCap.leak || !siteCap.leak.found) {
+          const isAmbiguous = Boolean(siteCap.leak?.ambiguous);
+          const selText = siteCap.leak?.selector ?? leakSelectors[0];
           leakProfiles.push({
             profile: pName,
             ok: false,
@@ -1173,16 +1884,53 @@ export async function run(argv) {
               {
                 file: siteHtmlFile,
                 line: 1,
-                rule: "a61-component-not-mounted",
+                rule: isAmbiguous ? "a61-ambiguous-specimen" : "a61-component-not-mounted",
                 component: componentId,
                 route: routeEntry.path,
                 state: leakStateName,
-                message: `Component selector ${JSON.stringify(leakSelector)} not found inside <main> of ${routeEntry.path} at ${pName} (chromeMode=${siteCap.chromeMode})`,
+                message: isAmbiguous
+                  ? `Selector ${JSON.stringify(selText)} matched ${siteCap.leak.matchedCount} visible elements inside <main> of ${routeEntry.path} at ${pName}; pass --selector or mark the state specimen with data-j3-state=${JSON.stringify(leakStateName)}`
+                  : `Component selector ${JSON.stringify(selText)} not found inside <main> of ${routeEntry.path} at ${pName} (chromeMode=${siteCap.chromeMode})`,
               },
             ],
           });
         } else {
-          if (needsV138ForCopy && (!v138Cap || !v138Cap.extractedInputs)) {
+          // A61 independent v1.38 fixture input extraction from componentSpec.v138.hash (a2.6).
+          let extractedInputs = { ok: true, error: null, copy: {}, containerWidth: null };
+          if (needsV138ForCopy) {
+            if (canReusePageV138ForCopy && v138Cap?.extractedInputs) {
+              extractedInputs = v138Cap.extractedInputs;
+            } else {
+              try {
+                extractedInputs = await extractV138ComponentInputs(browser, {
+                  origin: siteOrigin,
+                  reference,
+                  fonts,
+                  v138Hash: componentV138Hash,
+                  extractSpec: componentExtractSpec,
+                  profile,
+                  visualClock,
+                  visualOptions,
+                  assertVisualEnvironment,
+                  remaining,
+                  withDeadline,
+                  activeContexts,
+                  isAborted,
+                  cleanupTimeoutMs,
+                  cleanupErrors,
+                });
+              } catch (error) {
+                extractedInputs = {
+                  ok: false,
+                  error: String(error?.message ?? error).split("\n")[0],
+                  copy: {},
+                  containerWidth: null,
+                };
+              }
+            }
+          }
+
+          if (!extractedInputs.ok) {
             leakProfiles.push({
               profile: pName,
               ok: false,
@@ -1191,36 +1939,67 @@ export async function run(argv) {
               differences: [],
               diagnostics: [
                 {
-                  file: `packages/ui/tests/parity/${componentId}.mjs`,
+                  file: componentSpecFile,
                   line: 1,
                   rule: "a61-missing-fixture-inputs",
                   component: componentId,
                   route: routeEntry.path,
                   state: leakStateName,
-                  message: `Could not extract required v1.38 fixture inputs for ${componentId} at ${pName}: ${v138Error ?? "specimen not found"}`,
+                  message: `Could not extract required v1.38 fixture inputs for ${componentId} from #${componentV138Hash} at ${pName}: ${extractedInputs.error}`,
                 },
               ],
             });
             continue;
           }
-          const standalone = await captureStandaloneComponent(browser, {
-            harnessOrigin,
-            fonts,
-            component: componentSpec,
-            state: leakState,
-            profile,
-            declared: componentDeclared,
-            copy: v138Cap?.extractedInputs?.copy ?? {},
-            containerWidth: v138Cap?.extractedInputs?.containerWidth ?? null,
-            how: leakDrive,
-            targetPart: leakTargetPart,
-            mountFixtureInPage,
-            visualClock,
-            visualOptions,
-            assertVisualEnvironment,
-            remaining,
-            withDeadline,
-          });
+
+          // Per-profile try/catch around standalone mount/capture so fixture errors stay attributed
+          // to componentSpecFile inside the per-profile report rather than escaping to CLI fallback (a2.8).
+          let standalone;
+          try {
+            standalone = await captureStandaloneComponent(browser, {
+              harnessOrigin,
+              fonts,
+              component: componentSpec,
+              state: leakState,
+              profile,
+              declared: componentDeclared,
+              copy: extractedInputs.copy ?? {},
+              containerWidth: extractedInputs.containerWidth ?? null,
+              how: leakDrive,
+              targetPart: leakTargetPart,
+              mountFixtureInPage,
+              visualClock,
+              visualOptions,
+              assertVisualEnvironment,
+              remaining,
+              withDeadline,
+              activeContexts,
+              isAborted,
+              cleanupTimeoutMs,
+              cleanupErrors,
+            });
+          } catch (error) {
+            leakProfiles.push({
+              profile: pName,
+              ok: false,
+              chromeMode: siteCap.leak.context?.chromeMode ?? siteCap.chromeMode,
+              gateEligible: false,
+              differences: [],
+              diagnostics: [
+                {
+                  file: typeof error?.file === "string" && error.file ? error.file : componentSpecFile,
+                  line: Number.isInteger(error?.line) && error.line >= 1 ? error.line : 1,
+                  rule: "a61-standalone-error",
+                  component: componentId,
+                  route: routeEntry.path,
+                  state: leakStateName,
+                  message: `Standalone fixture capture failed for ${componentId} at ${pName}: ${String(error?.message ?? error).split("\n")[0]}`,
+                },
+              ],
+            });
+            continue;
+          }
+
           const ctxInfo = siteCap.leak.context ?? {
             chromeMode: siteCap.chromeMode,
             inDocsLayout: false,
@@ -1263,14 +2042,20 @@ export async function run(argv) {
       });
     }
   } finally {
+    aborted = true;
     const steps = [];
+    for (const ctx of [...activeContexts]) {
+      activeContexts.delete(ctx);
+      steps.push({ label: "active-context", fn: () => ctx.close() });
+    }
     if (browser) steps.push({ label: "browser", fn: () => browser.close() });
     if (harnessServer) steps.push({ label: "vite-harness", fn: () => harnessServer.close() });
     if (siteServer.listening) {
       steps.push({ label: "site-server", fn: () => new Promise((resolve) => siteServer.close(() => resolve())) });
     }
     if (cacheDir) steps.push({ label: "vite-cache", fn: () => rmSync(cacheDir, { recursive: true, force: true }) });
-    cleanupErrors = await runCleanupAll(steps);
+    const outerCleanupErrors = await runCleanupAll(steps, cleanupTimeoutMs);
+    cleanupErrors.push(...outerCleanupErrors);
   }
 
   const matrix = matrixName(options, ["page"], ["page"]);
@@ -1331,7 +2116,6 @@ export async function run(argv) {
   const report = {
     ok,
     mode: options.mode,
-    // Top-level component + captures mirror P5 summary.json so --previous round-trips cleanly (A48.4).
     component: routeEntry.id,
     route: routeEntry.path,
     routeId: routeEntry.id,
@@ -1361,9 +2145,16 @@ export async function run(argv) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const argv = process.argv.slice(2);
   const wantsJson = argv.includes("--json");
+  const flushAndExit = (code) => {
+    process.stdout.write("", () => {
+      process.stderr.write("", () => {
+        process.exit(code);
+      });
+    });
+  };
   run(argv).then(
     (code) => {
-      process.exitCode = code;
+      flushAndExit(code);
     },
     (error) => {
       const isRefusal = error?.name === "Refusal" || error?.constructor?.name === "Refusal";
@@ -1392,7 +2183,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       } else {
         process.stderr.write(`page-check: ${message}\n`);
       }
-      process.exitCode = isRefusal ? 2 : 1;
+      flushAndExit(isRefusal ? 2 : 1);
     },
   );
 }

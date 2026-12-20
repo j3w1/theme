@@ -18,13 +18,17 @@ import {
 import {
   aggregateLeakProfiles,
   checkOpenAllowances,
+  countChangesOutsideRect,
   evaluateLeakCheck,
   formatPageCheckJson,
   formatPageCheckMarkdown,
+  intersectRects,
   isLeakGateEligible,
+  jsonErrorLine,
   judgePageCaptures,
   loadPreviousPageSummary,
   parsePageCheckArgs,
+  resolveScrollLayerFlag,
   runCleanupAll,
   stitchVerticalPngs,
   validatePageAllowList,
@@ -444,11 +448,37 @@ test("A61 docs-CSS leak check reuses P5 compareValues, detects leaks, and tags p
     standaloneValues: standalone,
     sitePageValues: cleanInPage,
     chromeMode: "docs-chrome",
+    inDocsLayout: true,
+    inMain: true,
+    inProse: true,
   });
   assert.equal(cleanDocsChrome.ok, true);
   assert.equal(cleanDocsChrome.gateEligible, true);
   assert.equal(cleanDocsChrome.differences.length, 0);
   assert.deepEqual(cleanDocsChrome.diagnostics, []);
+
+  // a2.7: Missing context defaults strictly to ineligible (never assumes docs-chrome or ancestors).
+  const missingContext = evaluateLeakCheck({
+    componentId: "j3button",
+    route: "/components/j3button/",
+    state: "row-primary-rest",
+    standaloneValues: standalone,
+    sitePageValues: cleanInPage,
+  });
+  assert.equal(missingContext.ok, true);
+  assert.equal(missingContext.chromeMode, "unknown");
+  assert.equal(missingContext.gateEligible, false);
+
+  const missingAncestors = evaluateLeakCheck({
+    componentId: "j3button",
+    route: "/components/j3button/",
+    state: "row-primary-rest",
+    standaloneValues: standalone,
+    sitePageValues: cleanInPage,
+    chromeMode: "docs-chrome",
+  });
+  assert.equal(missingAncestors.ok, true);
+  assert.equal(missingAncestors.gateEligible, false);
 
   // Placeholder chromeMode must NEVER be gateEligible even when values match.
   const cleanPlaceholder = evaluateLeakCheck({
@@ -730,6 +760,34 @@ test("A52 static import boundary, file-scoped diagnostics, fixture-input refusal
   assert.equal(allowErr.code, 2);
   const allowJson = JSON.parse(allowErr.stdout);
   assert.equal(allowJson.diagnostics[0].file, badAllow);
+  assert.equal(allowJson.diagnostics[0].line, 3);
+
+  // a2.9: malformed three-line --previous JSON reports exact previous file path and EOF line 3.
+  const badPrev = path.join(dir, "bad-previous.json");
+  await fs.writeFile(badPrev, "{\n  \"captures\": [\n");
+  let prevErr;
+  try {
+    await execFileAsync(
+      process.execPath,
+      [
+        PAGE_CHECK_BIN,
+        "--mode", "leak",
+        "--route", "/components/j3button/",
+        "--dist", fakeDist,
+        "--out", path.join(dir, "out3"),
+        "--previous", badPrev,
+        "--json",
+      ],
+      { cwd: repoRoot },
+    );
+  } catch (err) {
+    prevErr = err;
+  }
+  assert.ok(prevErr);
+  assert.equal(prevErr.code, 2);
+  const prevJson = JSON.parse(prevErr.stdout);
+  assert.equal(prevJson.diagnostics[0].file, badPrev);
+  assert.equal(prevJson.diagnostics[0].line, 3);
 
   // a1.9: withDeadline enforces timeout and runCleanupAll runs all steps even when one throws or hangs.
   await assert.rejects(
@@ -747,4 +805,226 @@ test("A52 static import boundary, file-scoped diagnostics, fixture-input refusal
   );
   assert.deepEqual(ran.sort(), ["first", "second", "third"]);
   assert.equal(errs.length, 2);
+});
+
+test("A48.4 rejects leak-only, skipped, and zero-capture --previous baselines (a2.1)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-prev-reject-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  const leakSummary = path.join(dir, "leak-only.json");
+  await fs.writeFile(
+    leakSummary,
+    JSON.stringify({
+      ok: true,
+      mode: "leak",
+      component: "j3button",
+      routeId: "j3button",
+      captures: [],
+      pageCompare: null,
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(leakSummary), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /leak-only/i);
+    assert.equal(err.file, leakSummary);
+    return true;
+  });
+
+  const skippedSummary = path.join(dir, "skipped.json");
+  await fs.writeFile(
+    skippedSummary,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "custom-route",
+      routeId: "custom-route",
+      captures: [],
+      pageCompare: { skipped: true, captures: [] },
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(skippedSummary), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /skipped/i);
+    return true;
+  });
+
+  const emptySummary = path.join(dir, "empty.json");
+  await fs.writeFile(
+    emptySummary,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "introduction",
+      routeId: "introduction",
+      captures: [],
+      pageCompare: { skipped: false, captures: [] },
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(emptySummary), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /zero page-compare captures/i);
+    return true;
+  });
+});
+
+test("A55.1 localizes scrollLayer strictly to scroll-layer bounds and A61.3 stitches scrollport without repeating fixed header (a2.2, a2.3, a2.8)", async () => {
+  const { PNG } = await import("pngjs");
+  const layerA = { x: 240, y: 40, width: 1200, height: 2600 };
+  const layerB = { x: 240, y: 40, width: 1200, height: 2600 };
+
+  // All changes inside scroll layer -> scrollLayer qualifies.
+  const insideOnly = resolveScrollLayerFlag({
+    requested: true,
+    v138ScrollLayerRect: layerA,
+    siteScrollLayerRect: layerB,
+    changedCoords: [[300, 100], [500, 900], [1400, 2500]],
+  });
+  assert.equal(insideOnly.scrollLayer, true);
+  assert.equal(insideOnly.changedOutsideScrollLayer, 0);
+  assert.equal(insideOnly.changedInsideScrollLayer, 3);
+
+  // Even 1 changed pixel in app bar (y=10) or sidebar (x=100) denies scrollLayer exemption!
+  const chromeChange = resolveScrollLayerFlag({
+    requested: true,
+    v138ScrollLayerRect: layerA,
+    siteScrollLayerRect: layerB,
+    changedCoords: [[300, 100], [100, 10]],
+  });
+  assert.equal(chromeChange.scrollLayer, false);
+  assert.equal(chromeChange.changedOutsideScrollLayer, 1);
+  assert.equal(countChangesOutsideRect([[300, 100], [100, 10]], intersectRects(layerA, layerB)), 1);
+
+  // Missing scroll layer on one side denies scrollLayer exemption even when requested.
+  const noLayer = resolveScrollLayerFlag({
+    requested: true,
+    v138ScrollLayerRect: layerA,
+    siteScrollLayerRect: null,
+    changedCoords: [[300, 100]],
+  });
+  assert.equal(noLayer.scrollLayer, false);
+
+  // a2.3: composite full viewport (4x6 with 2px red fixed top bar + 2px blue left sidebar)
+  // plus clipped scrollport tile (2x4) with cropTop=2 -> exact height 8, red top bar appears ONLY at y=0..1.
+  const makeImg = (w, h, fn) => {
+    const img = new PNG({ width: w, height: h });
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        img.data.set(fn(x, y), (y * w + x) * 4);
+      }
+    }
+    return PNG.sync.write(img);
+  };
+  const tile0 = makeImg(4, 6, (x, y) => {
+    if (y < 2) return [229, 57, 53, 255]; // fixed top bar (red)
+    if (x < 2) return [30, 60, 90, 255]; // fixed sidebar (blue)
+    return [10, 20, 30, 255]; // top scrollport content
+  });
+  const tile1Clipped = makeImg(2, 4, (_x, y) =>
+    y < 2 ? [10, 20, 30, 255] : [40, 200, 80, 255], // top 2 rows overlap, bottom 2 rows are new green content
+  );
+  const composite = PNG.sync.read(
+    stitchVerticalPngs(
+      [
+        { png: tile0, offsetX: 0, offsetY: 0, cropTop: 0 },
+        { png: tile1Clipped, offsetX: 2, offsetY: 6, cropTop: 2 },
+      ],
+      8,
+      { width: 4, fillRgba: [5, 5, 5, 255] },
+    ),
+  );
+  assert.equal(composite.width, 4);
+  assert.equal(composite.height, 8);
+  const pxAt = (x, y) => [...composite.data.slice((y * 4 + x) * 4, (y * 4 + x) * 4 + 4)];
+  assert.deepEqual(pxAt(2, 0), [229, 57, 53, 255]); // red top bar at y=0
+  assert.deepEqual(pxAt(2, 5), [10, 20, 30, 255]); // scrollport tile 0
+  assert.deepEqual(pxAt(2, 6), [40, 200, 80, 255]); // cropped green content at y=6 (NOT red top bar!)
+  assert.deepEqual(pxAt(2, 7), [40, 200, 80, 255]);
+  assert.deepEqual(pxAt(0, 6), [5, 5, 5, 255]); // side rail below viewport fold filled with body bg
+
+  // a2.8: capture.errorFile attributes v1.38 reference errors to the reference file rather than site HTML.
+  const pageMap = await buildPageMap();
+  const errVerdict = judgePageCaptures({
+    routeEntry: pageMap.byId.introduction,
+    captures: [
+      {
+        state: "page",
+        profile: { width: 1440, touch: false, dpr: 1, scale: 1 },
+        error: "v1.38 reference load failed",
+        errorFile: "docs-site-v1.38.html",
+        differences: [],
+        pixels: { changed: 0 },
+      },
+    ],
+    file: "dist/introduction/index.html",
+  });
+  assert.equal(errVerdict.pass, false);
+  assert.equal(errVerdict.diagnostics[0].file, "docs-site-v1.38.html");
+
+  // a2.9: jsonErrorLine maps unexpected EOF to the exact last line.
+  let eofErr;
+  const threeLines = "{\n  \"a\": 1,\n";
+  try {
+    JSON.parse(threeLines);
+  } catch (err) {
+    eofErr = err;
+  }
+  assert.equal(jsonErrorLine(threeLines, eofErr), 3);
+});
+
+test("A52 standalone cleanup timeout keeps reporting alive and real CLI --timeout emits JSON (a2.10)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-timeout-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  // 1. Standalone Node process with a wedged cleanup step must stay alive until timeout and emit JSON.
+  const modUrl = new URL("../site/lib/page-check.mjs", import.meta.url).href;
+  const probe = await execFileAsync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { runCleanupAll } from ${JSON.stringify(modUrl)};
+       const errs = await runCleanupAll([{ label: "wedged", fn: () => new Promise(() => {}) }], 60);
+       process.stdout.write(JSON.stringify({ ok: false, errs }));`,
+    ],
+    { cwd: repoRoot, timeout: 10_000 },
+  );
+  const probeJson = JSON.parse(probe.stdout);
+  assert.equal(probeJson.errs.length, 1);
+  assert.equal(probeJson.errs[0].label, "wedged");
+  assert.match(probeJson.errs[0].error, /Deadline exceeded during cleanup:wedged/);
+
+  // 2. Real scripts/tooling/page-check.mjs CLI under tight --timeout emits valid JSON and exits cleanly.
+  const fakeDist = path.join(dir, "dist");
+  await fs.mkdir(path.join(fakeDist, "components/j3button"), { recursive: true });
+  await fs.writeFile(path.join(fakeDist, "components/j3button/index.html"), "<!doctype html><main></main>");
+  let timeoutErr;
+  try {
+    await execFileAsync(
+      process.execPath,
+      [
+        PAGE_CHECK_BIN,
+        "--mode", "leak",
+        "--route", "/components/j3button/",
+        "--dist", fakeDist,
+        "--out", path.join(dir, "out"),
+        "--widths", "1440",
+        "--dpr", "1",
+        "--scale", "1",
+        "--timeout", "50",
+        "--json",
+      ],
+      { cwd: repoRoot, timeout: 15_000 },
+    );
+  } catch (err) {
+    timeoutErr = err;
+  }
+  assert.ok(timeoutErr, "Expected tight --timeout to terminate with non-zero exit");
+  assert.equal(timeoutErr.code, 1);
+  const timeoutJson = JSON.parse(timeoutErr.stdout);
+  assert.equal(timeoutJson.ok, false);
+  assert.match(timeoutJson.diagnostics[0].message, /Deadline exceeded/);
 });
