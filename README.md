@@ -264,8 +264,6 @@ the sources.
 | `editor-search` | developer | R2 | yes | yes | — |
 | `empty-state` | feedback | R1 | yes | yes | — |
 | `error-state` | feedback | R2 | yes | yes | — |
-| `field` | forms-basic | R1 | yes | yes | — |
-| `fieldset` | forms-basic | R1 | yes | yes | — |
 | `file-browser` | composed | R2 | yes | yes | — |
 | `file-input` | forms-advanced | R1 | yes | yes | — |
 | `filterable-table` | composed | R1 | yes | yes | — |

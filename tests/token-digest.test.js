@@ -78,7 +78,7 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
   const v5ColorTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.v5."));
   assert.equal(rampTokens.length, 68);
   assert.equal(brandTokens.length, 14);
-  assert.equal(v5ColorTokens.length, 117); // 111 D-048 roles + color.v5.icon (D-051) + color.v5.key-legend-pressed and color.v5.key-lit-edge (D-053) + color.v5.backdrop (D-055) + color.v5.skeleton (D-057) + color.v5.title-line (D-058)
+  assert.equal(v5ColorTokens.length, 121); // 111 D-048 roles + color.v5.icon (D-051) + color.v5.key-legend-pressed and color.v5.key-lit-edge (D-053) + color.v5.backdrop (D-055) + color.v5.skeleton (D-057) + color.v5.title-line (D-058) + color.v5.time-rule (D-059) + color.v5.strip (D-060) + color.v5.on-hover and color.v5.on-press (D-062)
 
   for (const [tokenPath, token] of rampTokens) {
     const shortName = `--${tokenPath.slice("color.primitive.ramp.".length)}`;
@@ -95,7 +95,7 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
   }
   for (const shortVar of [
     "--control-height: 24px;",
-    "--font-ui: 0.71875rem;", // D-056: 11.5 px / 16
+    "--font-ui: 0.7187496875rem;", // D-061: v1.38 0.884615rem * 0.8125
     "--motion-fast: 100ms;",
     "--motion-regular: 140ms;",
     "--motion-slow: 240ms;",
@@ -106,6 +106,12 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
   ]) {
     assert.ok(css.includes(shortVar), `tokens.css includes ${shortVar}`);
   }
-  assert.match(css, /@media \(min-resolution: 2dppx\) \{\s*:root \{\s*--hair: 0\.5px;\s*\}\s*\}/);
-  assert.match(css, /@media \(min-resolution: 3dppx\) \{\s*:root \{\s*--hair: 0\.334px;\s*\}\s*\}/);
+  const hairBlocks = [
+    "  @media (min-resolution: 1.25dppx) {\n    :root {\n      --hair: 0.8px;\n    }\n  }",
+    "  @media (min-resolution: 1.5dppx) {\n    :root {\n      --hair: 0.666667px;\n    }\n  }",
+    "  @media (min-resolution: 1.75dppx) {\n    :root {\n      --hair: 0.571429px;\n    }\n  }",
+    "  @media (min-resolution: 2dppx) {\n    :root {\n      --hair: 0.5px;\n    }\n  }",
+    "  @media (min-resolution: 3dppx) {\n    :root {\n      --hair: 0.334px;\n    }\n  }",
+  ];
+  assert.ok(css.includes(hairBlocks.join("\n\n")), "tokens.css emits all five --hair resolution steps in ascending order");
 });

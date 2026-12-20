@@ -95,7 +95,7 @@ portability:
     - Qt QCheckBox with tristate; indicator subcontrol styled square.
     - "Terminal UI: [x], [ ] and [-] glyphs; the box inverted when focused."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [radio-group, switch, fieldset, field, list]
+related: [radio-group, switch, list]
 specimens: [settings-panel, admin-form, filterable-table]
 keywords: [checkbox, check, toggle, mixed, indeterminate, group, choice]
 sources: [j3w1-web]

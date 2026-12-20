@@ -2379,6 +2379,26 @@
       "surface": "outside-terminal",
       "reason": "Accepted 5.0 colour role; a Warp theme file carries terminal colours only."
     },
+    "color.v5.time-rule": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
+    "color.v5.strip": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
+    "color.v5.on-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.on-hover: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
+    "color.v5.on-press": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.on-press: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

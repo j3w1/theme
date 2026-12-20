@@ -9,8 +9,10 @@ const pkg = await readJson("packages/ui/package.json");
 const names = [
   "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
   // C1 components (C1 coordinator).
+  "J3Field", "J3Fieldset",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
+  "J3Text", "J3RelativeTime",
   "J3Page", "J3PageHeader",
 ];
 const requiredTokens = {
@@ -24,12 +26,16 @@ const requiredTokens = {
   J3Match: ["--color-v5-heading"], // C0 row 7
   J3Button: ["--mono", "--color-action-primary-bg"], // C1 row 1
   // C1 components (C1 coordinator).
+  J3Field: ["--v5-size-space-4", "--v5-size-space-8", "--color-v5-text", "--color-v5-muted", "--color-v5-active", "--color-v5-danger", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C1 row 26
+  J3Fieldset: ["--v5-size-space-12", "--v5-size-space-4", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel"], // C1 row 27
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
   J3Status: ["--color-v5-status-quiet", "--color-v5-status-ok", "--v5-type-font-ui", "--v5-motion-progress-slide"], // C0 row 9
   J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
   J3Tooltip: ["--color-v5-canvas", "--color-v5-control", "--color-v5-heading", "--v5-size-hair", "--v5-motion-motion-fast"], // C0 row 11
   J3Popover: ["--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--v5-size-hair", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C0 row 12
   // C2 components (C2 coordinator).
+  J3Text: ["--color-v5-text", "--color-v5-heading", "--color-v5-violet", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-muted", "--v5-type-font-h1", "--v5-type-font-h2", "--v5-type-font-h3", "--v5-type-font-h4", "--v5-type-font-caption", "--v5-type-leading-heading", "--v5-type-mono"], // C2 row 6
+  J3RelativeTime: ["--color-v5-text", "--color-v5-time-rule", "--color-v5-focus", "--v5-size-hair"], // C2 row 8
   J3Page: ["--v5-size-space-lg", "--color-v5-text", "--v5-size-hair", "--color-v5-line"], // C2 row 1
   J3PageHeader: ["--v5-size-gap", "--density-row-height", "--color-v5-heading", "--v5-type-font-h1", "--v5-type-leading-heading", "--v5-type-font-caption", "--color-v5-title-line"], // C2 row 2
 };
@@ -91,9 +97,12 @@ test("the focus table covers every shipped component in it and only them", async
   const c0 = ["J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Popover", "J3Provider", "J3ScrollArea", "J3Stack", "J3Status", "J3Thumbnail", "J3Tooltip", "J3VirtualList"];
   const c1 = [
     // C1 components (C1 coordinator).
+    "J3Button",
+    "J3Field", "J3Fieldset",
   ];
   const c2 = [
     // C2 components (C2 coordinator).
+    "J3Text", "J3RelativeTime",
     "J3Page", "J3PageHeader",
   ];
   const listed = [...c0, ...c1, ...c2].sort();
@@ -102,6 +111,9 @@ test("the focus table covers every shipped component in it and only them", async
   for (const name of listed) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));
   assert.match(table, /\| J3ScrollArea \| .* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
   assert.match(table, /\| J3Thumbnail \| .* \| 1 px solid v5 focus red, 2 px outside its edge \|/);
+  // C1 components (C1 coordinator).
+  assert.match(table, /\| J3Button \| The button \(secondary, tertiary and danger\) \| 1 px solid v5 focus red, 2 px outside its edge \|/);
+  assert.match(table, /\| J3Button \| A primary button, whose frame clears while the ring shows \| 1 px solid v5 focus red, 1 px outside its edge \|/);
 });
 
 test("llms links use the release tag and full text preserves exact twins in navigation order", async () => {
