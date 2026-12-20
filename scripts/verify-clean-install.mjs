@@ -63,6 +63,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
+  J3FileInput: 14 * 1024, // measured 12275 B
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 3 * 1024, // measured 2054 B
   // C2 components (C2 coordinator).
@@ -81,7 +82,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Money: 6 * 1024, // measured 5330 B
   J3CurrencyCoin: 3 * 1024, // measured 2273 B
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
-  J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
+  J3ErrorState: 10 * 1024, // re-baselined per A64 (#401): measured 9185 B on v5 (9228 B with C1-03 J3Button change, +10 % = 10151 B, next KiB; composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
@@ -488,6 +489,7 @@ export default defineConfig({
       <J3Field label="Publish" error="Choose when to publish." required><J3RadioGroup :items="[1, 2]" /></J3Field>
       <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
       <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
+      <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
       <J3ButtonGroup label="Review">
         <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
         <J3Button loading>Save</J3Button>
@@ -582,6 +584,7 @@ import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
+import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
 import type { J3ToggleButtonProps } from "@j3w1/ui";
 import type { J3ButtonGroupProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
@@ -667,6 +670,10 @@ export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
 export const segmentedProps: J3SegmentedProps = { modelValue: 1, label: "View", items: [1, { label: "Open", value: "open", count: 12 }], disabled: false };
 // @ts-expect-error J3Segmented has no error of its own; a J3Field's error marks it invalid.
 export const segmentedError: J3SegmentedProps = { error: "Pick one." };
+export const upload: J3FileInputFile = Object.assign(new File([], "notes.md"), { progress: 50 });
+export const fileInputProps: J3FileInputProps = { label: "Notes", modelValue: [upload], accept: ".md", multiple: true, maxFiles: 3, maxBytes: 1024, compact: false, required: true };
+// @ts-expect-error File names alone are not files.
+export const badUpload: J3FileInputProps = { modelValue: ["notes.md"] };
 export const toggleProps: J3ToggleButtonProps = { modelValue: true, icon: "save", variant: "secondary", label: "Check", selectable: false, disabled: false, loading: true };
 export const groupProps: J3ButtonGroupProps = { label: "History", selectable: "all" };
 // @ts-expect-error The pressed state is boolean.

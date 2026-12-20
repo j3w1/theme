@@ -73,6 +73,11 @@ export const focusRings = {
   J3Segmented: [
     { part: "The group's one tab stop: the chosen segment, else the first enabled segment", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
   ],
+  J3FileInput: [
+    { part: "The native file input, with the ring drawn on Browse or Choose file", selector: ".j3-file-input-picker input", ring: "J3Button" },
+    { part: "A shortened file name", selector: ".j3-file-input-name > [tabindex]", ring: { offset: 2 } },
+    { part: "Remove file", selector: ".j3-file-input .j3-button[aria-label]", ring: "J3Button" },
+  ],
   J3ToggleButton: [
     { part: "The standalone toggle", selector: "button.j3-toggle-button", ring: { offset: 1 } },
   ],

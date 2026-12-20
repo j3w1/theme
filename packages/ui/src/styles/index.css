@@ -21,6 +21,7 @@
 @import "./components/j3switch.css";
 @import "./components/j3radiogroup.css";
 @import "./components/j3segmented.css";
+@import "./components/j3fileinput.css";
 @import "./components/j3togglebutton.css";
 @import "./components/j3buttongroup.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
