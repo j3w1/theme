@@ -150,9 +150,9 @@ it("writes every J3Checkbox text size and line height in rem (D-056, A16)", () =
   const text = rules.flatMap(body => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThanOrEqual(3);
   for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
-  // v1.38's 11.5 px row text on an 18 px line, and the 12 px label on an 18 px line.
-  expect(css.match(/\n  \.j3-checkbox \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.125");
-  expect(css.match(/\n  \.j3-checkbox > \.j3-checkbox-control \{[^}]*font-size: ([\d.]+)rem;[^}]*line-height: ([\d.]+)rem;/)?.slice(1)).toEqual(["0.75", "1.125"]);
+  // v1.38's 11.5 px row text on an 18 px line (1.384615rem * 0.8125), and the 12 px label (0.923077rem * 0.8125) on an 18 px line (D-061).
+  expect(css.match(/\n  \.j3-checkbox \{[^}]*font:[^;]*\/ ([\d.]+)rem/)?.[1]).toBe("1.1249996875");
+  expect(css.match(/\n  \.j3-checkbox > \.j3-checkbox-control \{[^}]*font-size: ([\d.]+)rem;[^}]*line-height: ([\d.]+)rem;/)?.slice(1)).toEqual(["0.7500000625", "1.1249996875"]);
 });
 
 it("keeps its own state when unbound and follows the parent when bound, as defineModel does (A3)", async () => {

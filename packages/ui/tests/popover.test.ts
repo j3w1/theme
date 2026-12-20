@@ -111,7 +111,24 @@ it("renders a J3Button trigger with the label, a chevron, aria-expanded and aria
   expect(button.attributes("aria-expanded")).toBe("false");
   expect(button.attributes("aria-controls")).toMatch(/.+/);
   expect(button.get("svg.j3-popover-chevron").attributes("aria-hidden")).toBe("true");
+  expect(button.find(".j3-badge").exists()).toBe(false);
   expect(panelOf()).toBeNull();
+});
+
+it("renders a J3Badge inside the default trigger when count is set, including 0, and formats numbers", () => {
+  const counted = mountPopover({ label: "Filters", count: 3 });
+  const badge = counted.get(".j3-popover-trigger > button.j3-button > .j3-badge");
+  expect(badge.text()).toBe("3");
+  expect(badge.attributes("data-j3-cmp")).toBe("J3Badge");
+
+  const zero = mountPopover({ label: "Filters", count: 0 });
+  expect(zero.get(".j3-popover-trigger .j3-badge").text()).toBe("0");
+
+  const grouped = mountPopover({ label: "Filters", count: 1200 });
+  expect(grouped.get(".j3-popover-trigger .j3-badge").text()).toBe("1,200");
+
+  const textCount = mountPopover({ label: "Filters", count: "99+" });
+  expect(textCount.get(".j3-popover-trigger .j3-badge").text()).toBe("99+");
 });
 
 it("opens a named group panel in the top layer, joined to the framed trigger, and focuses its first button", async () => {

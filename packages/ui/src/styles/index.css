@@ -67,9 +67,9 @@
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="all"]) { user-select: all; }
   /* C3 selectable roots (C3 coordinator): the same three rules for C3 root classes. */
-  :where(:is(.j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-coin)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-coin)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-money, .j3-money-hero, .j3-coin)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -450,7 +450,7 @@
     border-radius: var(--v5-size-key-radius);
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-caption) / 1rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-caption) / 0.9999998125rem var(--v5-type-mono);
     transition: color var(--v5-motion-motion-fast) ease-out, text-shadow var(--v5-motion-motion-fast) ease-out,
       box-shadow var(--v5-motion-motion-fast) ease-out, border-color var(--v5-motion-motion-fast) ease-out;
   }
@@ -462,13 +462,15 @@
     text-shadow: 0 0 4px color-mix(in srgb, var(--color-v5-accent) 70.2%, transparent), 0 0 1px var(--color-v5-danger);
     box-shadow: 0 0 2px 1px color-mix(in srgb, var(--color-v5-active) 25.1%, transparent);
   }
-  /* The opt-in showcase key. */
+  /* The opt-in showcase key (v1.38 lit key, html:798: 0.923077rem * 0.8125 and 1.384615rem * 0.8125, D-061). */
   .j3-kbd--lit {
     border-color: color-mix(in srgb, var(--color-v5-accent) 60%, transparent);
     border-bottom: 2px solid var(--_j3-key-lit-edge);
     background: var(--color-v5-cap);
     color: var(--color-v5-ember);
+    font-size: 0.7500000625rem;
     font-weight: inherit;
+    line-height: 1.1249996875rem;
     text-shadow: 0 0 5px color-mix(in srgb, var(--color-v5-accent) 40%, transparent);
     box-shadow: inset 0 0 5px color-mix(in srgb, var(--color-v5-accent) 16.9%, transparent),
       0 2px 4px color-mix(in srgb, var(--color-v5-accent) 26.7%, transparent);
@@ -530,9 +532,9 @@
   .j3-status--plain { padding: 0; background: none; }
   .j3-status--boxed { background: none; box-shadow: inset 0 0 0 var(--v5-size-hair) currentColor; }
   .j3-status--solid { background: var(--_j3-solid); }
-  /* The glyph follows the chip's text size: 9 px at the chip's 11.5 px text, 8 px at sm's 11 px. */
-  .j3-status-glyph { flex: none; width: auto; height: calc(9em / 11.5); aspect-ratio: 1; }
-  .j3-status--sm .j3-status-glyph { height: calc(8em / 11); }
+  /* v1.38 sizes the glyph in root rem (A34): 9 px at default, 8 px at sm (D-061). */
+  .j3-status-glyph { flex: none; width: auto; height: calc(0.6923077rem * 0.8125); aspect-ratio: 1; }
+  .j3-status--sm .j3-status-glyph { height: calc(0.6153846rem * 0.8125); }
   .j3-status-count { font-weight: 700; line-height: 1; }
   /* Presence: an 8 px dot told apart by shape (filled, half, bar, hollow ring). */
   .j3-status-presence {
@@ -600,7 +602,7 @@
     width: 100px;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
     text-align: center;
   }
 }
@@ -625,10 +627,10 @@
     color: var(--color-v5-heading);
     box-shadow: none;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.7500000625rem;
     font-weight: 400;
     font-style: normal;
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
     letter-spacing: normal;
     text-transform: none;
     white-space: normal;
@@ -687,7 +689,7 @@
     box-shadow: none;
     font: inherit;
     font-size: var(--v5-type-font-ui);
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
     outline: none;
   }
   .j3-popover > .j3-popover-panel:not(:popover-open) { display: none; }
@@ -762,7 +764,7 @@
     border: 0;
     background: none;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / 1.1249996875rem var(--v5-type-mono);
   }
   .j3-field > .j3-field-head {
     display: flex;
@@ -776,7 +778,7 @@
   .j3-field .j3-field-counter {
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
     font-variant-numeric: tabular-nums;
   }
   .j3-field .j3-field-counter--over { color: var(--color-v5-danger); }
@@ -785,7 +787,7 @@
     margin: 0;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
   }
   .j3-field > .j3-field-error { display: block; margin: 0; color: var(--color-v5-danger); }
 }
@@ -805,12 +807,12 @@
     border-radius: 0;
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / 1.1249996875rem var(--v5-type-mono);
   }
   .j3-fieldset > .j3-fieldset-legend {
     padding: 0 var(--v5-size-space-4);
     color: var(--color-v5-heading);
-    font-size: 0.75rem;
+    font-size: 0.7500000625rem;
     font-weight: 700;
   }
   .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
@@ -832,7 +834,7 @@
     width: fit-content;
     min-width: 0;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-ui) / 1.1249996875rem var(--v5-type-mono);
   }
   .j3-checkbox > .j3-checkbox-control {
     display: inline-flex;
@@ -849,8 +851,8 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: 0.7500000625rem;
+    line-height: 1.1249996875rem;
     text-align: start;
     cursor: pointer;
     outline: 0;
@@ -930,7 +932,7 @@
     border-radius: 0;
     background: transparent;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-ui) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-ui) / 1.1249996875rem var(--v5-type-mono);
     white-space: nowrap;
     cursor: pointer;
     outline: 0;
@@ -952,8 +954,8 @@
     border: var(--v5-size-hair) solid var(--color-v5-control);
     border-radius: 999px;
     background: var(--color-v5-canvas);
-    /* v1.38's track and thumb compute 12 px text (html:724); they draw none. */
-    font-size: 0.75rem;
+    /* v1.38's track and thumb compute 12 px text (html:724, 0.923077rem * 0.8125, D-061); they draw none. */
+    font-size: 0.7500000625rem;
     transition: background-color var(--v5-motion-regular) var(--v5-motion-motion-ease), border-color var(--v5-motion-regular) var(--v5-motion-motion-ease);
   }
   .j3-switch .j3-switch-thumb {
@@ -1013,8 +1015,8 @@
    from where they sit. The normal tone is the rest body in v5 text rose, except that a normal heading takes v5
    heading, the same ink as bright; violet is v5 violet, and the status tones colour any kind: ok v5 green, warn v5 gold, danger
    v5 danger, info v5 sky, quiet v5 muted. These are v1.38's final cascade (A15), measured in Chromium at 1440 px in the
-   page's 13 / 18 px body; the text browser spec pins the measured values. Text sizes and line heights are rem (px / 16,
-   D-056). truncate is nowrap, hidden, ellipsis, min-width 0. */
+   page's 13 / 18 px body; the text browser spec pins the measured values. Text sizes and line heights are rem
+   (v1.38 rem * 0.8125, D-061). truncate is nowrap, hidden, ellipsis, min-width 0. */
 @layer j3.components {
   .j3-text { margin: 0; color: var(--color-v5-text); }
   .j3-text:is(h1, h2, h3, h4) { font-weight: 700; line-height: var(--v5-type-leading-heading); }
@@ -1022,7 +1024,7 @@
   h2.j3-text { font-size: var(--v5-type-font-h2); }
   h3.j3-text { font-size: var(--v5-type-font-h3); }
   h4.j3-text { font-size: var(--v5-type-font-h4); }
-  small.j3-text { font-size: var(--v5-type-font-caption); line-height: 1rem; }
+  small.j3-text { font-size: var(--v5-type-font-caption); line-height: 0.9999998125rem; }
   strong.j3-text { font-weight: 700; }
   em.j3-text { font-style: italic; }
   .j3-text:is(code, pre) { font-family: var(--v5-type-mono); }
@@ -1042,16 +1044,16 @@
    cascade (A15), measured in Chromium at 1440 px including the late pin block (line 800 of the pinned v1.38 docs page): the time is
    v5 text rose at 12 / 18 px, weight 400, tabular figures, with a 1 px v5 time-rule line under it (D-059) (19 px tall
    with the rule) and no padding; keyboard focus draws the 1 px solid v5 focus ring 2 px outside its edge, never after
-   a mouse press. The text browser spec pins the measured values. Its text size and line height are rem (12 / 16 and
-   18 / 16, D-056), written as J3Tooltip's 12 px is, since 12 px has no v5 type role. */
+   a mouse press. The text browser spec pins the measured values. Its text size and line height are rem (0.923077rem * 0.8125
+   and 1.384615rem * 0.8125, D-061), written as J3Tooltip's 12 px is, since 12 px has no v5 type role. */
 @layer j3.components {
   .j3-relative-time > .j3-relative-time-label {
     padding: 0;
     border-bottom: var(--v5-size-hair) solid var(--color-v5-time-rule);
     color: var(--color-v5-text);
-    font-size: 0.75rem;
+    font-size: 0.7500000625rem;
     font-weight: 400;
-    line-height: 1.125rem;
+    line-height: 1.1249996875rem;
     font-variant-numeric: tabular-nums;
     outline: 0;
   }
@@ -1060,6 +1062,257 @@
 }
 
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
+
+/* J3Badge: a compact square label or count (the status chip rule). v1.38's final cascade (A15): 16 px min-height, 0 4 px
+   padding, 1 px v5 line frame on v5 canvas, 11 / 14 px mono (caption font role and D-061 line product), muted ink
+   by default, semantic inks for ok/warn/danger/info, and v5 accent ink + border for action. Direct child of J3Chip
+   renders as a 16 px rounded count pill (999 px radius, 10 / 16 px bold heading on v5 track, flipping to v5 canvas on
+   a pressed chip). */
+@layer j3.components {
+  .j3-badge {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 16px;
+    height: auto;
+    padding: 0 var(--v5-size-space-4);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-muted);
+    font: 400 var(--v5-type-font-caption) / calc(1.076923rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+  .j3-badge--ok { color: var(--color-v5-green); }
+  .j3-badge--warn { color: var(--color-v5-gold); }
+  .j3-badge--danger { color: var(--color-v5-danger); }
+  .j3-badge--info { color: var(--color-v5-sky); }
+  .j3-badge--action { color: var(--color-v5-accent); border-color: var(--color-v5-accent); }
+  button.j3-badge {
+    margin: 0;
+    cursor: pointer;
+    appearance: none;
+    outline: 0;
+  }
+  button.j3-badge:focus:not(:focus-visible) { outline: 0; }
+  button.j3-badge:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+  button.j3-badge:disabled,
+  .j3-badge[aria-disabled="true"] {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-chip > .j3-badge {
+    height: 16px;
+    min-height: 16px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--color-v5-track);
+    color: var(--color-v5-heading);
+    font-size: calc(0.769231rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
+    font-weight: 700;
+  }
+  .j3-chip[aria-pressed="true"] > .j3-badge { background-color: var(--color-v5-canvas); }
+  .j3-chip > .j3-badge.j3-badge--action { color: var(--color-v5-accent); }
+}
+
+/* J3Chip: a 22 px square tag, filter toggle, removable chip or non-interactive currency unit (status chip and money rules).
+   v1.38's final cascade (A15) with D-061 text sizes and D-062 selected hover/press roles: static chips take a 1 px v5 line
+   frame on v5 canvas with v5 hover under pointer; toggle chips (button[aria-pressed]) take a 1 px v5 edge frame on v5
+   canvas at rest, v5 ghost-hover under pointer, and when pressed take v5 select at rest (with a transparent border when
+   disabled), v5 on-hover under pointer and v5 on-press while held (all with v5 heading bold). Removable chips draw a 7 px
+   1 px-stroke cross in a 14 px square with an invisible 24 px hit layer (v5 chip-remove at rest, v5 selected + v5 accent
+   on hover/focus, 0 px focus ring offset). Disabled chips fade to 38 % with cursor not-allowed and no hover lift (A18 B2 / A26). */
+@layer j3.components {
+  .j3-chip {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    row-gap: var(--v5-size-space-4);
+    column-gap: var(--v5-size-control-icon-gap);
+    box-sizing: border-box;
+    max-width: 100%;
+    height: var(--v5-size-chip-height);
+    padding: 0 7px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-caption) / calc(1.538462rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-chip--code { background-color: var(--color-v5-raised); color: var(--color-v5-heading); }
+  .j3-chip--version { background-color: var(--color-v5-raised); color: var(--color-v5-text); }
+  .j3-chip--unit {
+    flex: none;
+    align-self: center;
+    height: auto;
+    min-height: 0;
+    padding: 0.06em 0.32em;
+    font-size: clamp(var(--v5-type-font-caption), 0.7em, var(--v5-type-font-h3));
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+  .j3-chip--ok:not([aria-pressed="true"]) { color: var(--color-v5-green); }
+  .j3-chip--warn:not([aria-pressed="true"]) { color: var(--color-v5-gold); }
+  .j3-chip--danger:not([aria-pressed="true"]) { color: var(--color-v5-danger); }
+  .j3-chip--info:not([aria-pressed="true"]) { color: var(--color-v5-sky); }
+  .j3-chip--violet:not([aria-pressed="true"]) { color: var(--color-v5-violet); }
+  .j3-chip--bright:not([aria-pressed="true"]) { color: var(--color-v5-heading); }
+  button.j3-chip {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    border-color: var(--color-v5-edge);
+    background-color: var(--color-v5-canvas);
+    cursor: pointer;
+    appearance: none;
+    outline: 0;
+  }
+  button.j3-chip:focus:not(:focus-visible) { outline: 0; }
+  button.j3-chip:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+  button.j3-chip[aria-pressed="true"] {
+    background-color: var(--color-v5-select);
+    border-color: transparent;
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  button.j3-chip[aria-pressed="true"]:not(:disabled) {
+    border-color: var(--color-v5-select);
+  }
+  @media (hover: hover) {
+    span.j3-chip:not(.j3-chip--unit):not([aria-disabled="true"]):hover {
+      background-color: var(--color-v5-hover);
+    }
+    button.j3-chip[aria-pressed="false"]:not(:disabled):hover {
+      background-color: var(--color-v5-ghost-hover);
+    }
+    button.j3-chip[aria-pressed="true"]:not(:disabled):hover {
+      background-color: var(--color-v5-on-hover);
+      border-color: var(--color-v5-on-hover);
+    }
+  }
+  button.j3-chip[aria-pressed="true"]:not(:disabled):active {
+    background-color: var(--color-v5-on-press);
+    border-color: var(--color-v5-on-press);
+  }
+  button.j3-chip:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  span.j3-chip[aria-disabled="true"] {
+    background-color: transparent;
+    border-color: var(--color-v5-disabled-border);
+    color: var(--color-v5-text);
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-chip--removable { overflow: visible; column-gap: var(--v5-size-space-4); }
+  .j3-chip > .j3-chip-remove {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 14px;
+    align-self: center;
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    min-height: 14px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-chip-remove);
+    cursor: pointer;
+    appearance: none;
+    outline: 0;
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-chip > .j3-chip-remove::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    transform: none;
+  }
+  .j3-chip > .j3-chip-remove > svg { width: 7px; height: 7px; display: block; overflow: hidden; color: inherit; stroke: currentColor; }
+  .j3-chip > .j3-chip-remove > svg path { stroke-width: 1px; stroke-linecap: butt; stroke-linejoin: miter; }
+  @media (hover: hover) {
+    .j3-chip > .j3-chip-remove:hover:not(:disabled) { background-color: var(--color-v5-selected); color: var(--color-v5-accent); }
+  }
+  .j3-chip > .j3-chip-remove:focus:not(:focus-visible) { outline: 0; }
+  .j3-chip > .j3-chip-remove:focus-visible:not(:disabled) {
+    background-color: var(--color-v5-selected);
+    color: var(--color-v5-accent);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 0;
+  }
+  .j3-chip > .j3-chip-remove:disabled { cursor: not-allowed; }
+}
+
+/* J3Avatar: a round image or two-letter initials badge with an optional 8 px presence dot (the status chip rule). v1.38's final
+   cascade (A15): v5 canvas fill, 1 px v5 line frame, 50 % radius, bold 12 / 12 px v5 heading initials (D-061 rem
+   product), sized in rem from the size prop (default 28 px) so it scales with root text size. Presence draws an 8 px
+   dot at bottom-right with a 1 px v5 canvas cutout ring (online filled green, away half gold, busy danger with a canvas
+   bar, offline hollow muted ring). */
+@layer j3.components {
+  .j3-avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    padding: 0;
+    overflow: hidden;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 50%;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-heading);
+    font: 700 calc(0.923077rem * 0.8125) / calc(0.923077rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+  .j3-avatar--presence { position: relative; overflow: visible; }
+  .j3-avatar > .j3-avatar-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .j3-avatar--presence > .j3-avatar-image { border-radius: inherit; }
+  .j3-avatar > .j3-avatar-presence {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    border: var(--v5-size-hair) solid currentColor;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-v5-muted);
+    box-shadow: 0 0 0 var(--v5-size-hair) var(--color-v5-canvas);
+  }
+  .j3-avatar > .j3-avatar-presence--online { color: var(--color-v5-green); background-color: currentColor; }
+  .j3-avatar > .j3-avatar-presence--away { color: var(--color-v5-gold); background-image: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .j3-avatar > .j3-avatar-presence--busy { color: var(--color-v5-danger); background-color: currentColor; }
+  .j3-avatar > .j3-avatar-presence--busy::before { content: ""; position: absolute; inset: 2px 0; background-color: var(--color-v5-canvas); }
+  .j3-avatar > .j3-avatar-presence--offline { color: var(--color-v5-muted); }
+}
 
 /* J3Money: stylized balance or movement in four sizes (row 12/16, list 14/18, card 20/24, hero 32/36 with -0.02em
    tracking), weight 700, tabular figures, decimals at 0.72em in 75% of currentColor mixed with canvas, top-aligned on
