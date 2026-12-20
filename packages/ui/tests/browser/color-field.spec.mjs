@@ -170,7 +170,7 @@ test(
 
     await page.keyboard.press("Tab");
     await expect(swatches.nth(0)).toBeFocused();
-    expect(await styleOf(swatches.nth(0), ["outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
+    await expect.poll(() => styleOf(swatches.nth(0), ["outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
       "outline-width": "1px",
       "outline-style": "solid",
       "outline-color": V138.focus,

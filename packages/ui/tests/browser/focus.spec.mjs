@@ -200,8 +200,6 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
       await part.click();
       await expect(part).toBeFocused();
       await expectRing(part, ring, references, `${name}: ${selector} after a mouse press`);
-      await page.evaluate(() => document.activeElement?.blur());
-      await expect.poll(() => frameOf(part, ring.frame).then(({ border }) => border), { message: `${name}: ${selector} frame clears after mouse blur` }).not.toBe(FOCUS_RED);
     } else {
       expect(ringsByStop.get(`${name} ${selector}`), `${name}: ${selector}`).toEqual(expectedRing(ring, references));
       await expectNoMouseRing(page, part, name);

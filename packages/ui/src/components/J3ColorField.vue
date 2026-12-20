@@ -215,7 +215,9 @@ function onPopoverInputCapture(event: Event): void {
   if (popoverInputComposing) popoverComposing.value = true;
 }
 
-function onPopoverCompositionStart(): void {
+function onPopoverCompositionStart(event: CompositionEvent): void {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
   popoverComposing.value = true;
 }
 
@@ -390,7 +392,13 @@ defineExpose<J3ColorFieldMethods>({ focus });
     :data-j3-selectable="String(selectable)"
     v-bind="rootAttrs"
   >
-    <div v-if="!swatchesOnly" class="j3-color-field-field" @input.capture="onOuterInputCapture">
+    <div
+      v-if="!swatchesOnly"
+      class="j3-color-field-field"
+      @input.capture="onOuterInputCapture"
+      @compositionstart.capture="onOuterCompositionStart"
+      @compositionend.capture="onOuterCompositionEnd"
+    >
       <J3TextField
         ref="outerField"
         v-bind="controlAttrs"
@@ -403,8 +411,6 @@ defineExpose<J3ColorFieldMethods>({ focus });
         :error="effectiveError"
         :selectable="selectable"
         @update:model-value="onOuterHexUpdate"
-        @compositionstart="onOuterCompositionStart"
-        @compositionend="onOuterCompositionEnd"
       >
         <template #prefix>
           <span
@@ -490,7 +496,12 @@ defineExpose<J3ColorFieldMethods>({ focus });
                   :selectable="selectable"
                   @update:model-value="onAlphaUpdate"
                 />
-                <div class="j3-color-field-popover-hex" @input.capture="onPopoverInputCapture">
+                <div
+                  class="j3-color-field-popover-hex"
+                  @input.capture="onPopoverInputCapture"
+                  @compositionstart.capture="onPopoverCompositionStart"
+                  @compositionend.capture="onPopoverCompositionEnd"
+                >
                   <J3TextField
                     label="Hex"
                     :model-value="draft"
@@ -500,8 +511,6 @@ defineExpose<J3ColorFieldMethods>({ focus });
                     :error="effectiveError"
                     :selectable="selectable"
                     @update:model-value="onPopoverHexUpdate"
-                    @compositionstart="onPopoverCompositionStart"
-                    @compositionend="onPopoverCompositionEnd"
                   />
                 </div>
               </div>
