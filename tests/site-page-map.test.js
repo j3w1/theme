@@ -1206,8 +1206,8 @@ test("A48.4 rejects equal-length disagreeing capture arrays; A52 resolves exact 
 
   // a4.3: findJsonKeyLine resolves numeric site.url on its own line (line 4), not parent "site" (line 2).
   const numericUrlJson = '{\n  "site": {\n    "base": "/theme/",\n    "url": 123\n  }\n}';
-  const siteIdx = numericUrlJson.indexOf('"site"');
-  assert.equal(findJsonKeyLine(numericUrlJson, "url", 2, siteIdx), 4);
+  const siteObjIdx = numericUrlJson.indexOf("{", numericUrlJson.indexOf('"site"'));
+  assert.equal(findJsonKeyLine(numericUrlJson, "url", 2, siteObjIdx), 4);
 
   // a4.3: findJsonArrayItemLine resolves components: [null] item 0 on line 3 and item 1 on line 4.
   const badCompsJson = '{\n  "components": [\n    null,\n    { "id": "bad" }\n  ]\n}';
@@ -1669,6 +1669,141 @@ test("A61.3 verifies row-exact seam continuity at clipY=42/clipHeight=854/DPR=1.
     (err) => {
       assert.equal(err.file, "exports/ui/contracts/j3button.json");
       assert.equal(err.line, 2, "Missing component.props must point to component line 2, not nested props line 5");
+      return true;
+    },
+  );
+});
+
+test("A48.4 filters error/notComparable rows symmetrically across current and previous runs; A52 refuses to scan past non-object tokens and points to object opening brace across split lines (a7.1, a7.2)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const { findDirectObjectKeyLine, validateComponentContractData } = await import(
+    "../scripts/tooling/page-check.mjs"
+  );
+  const { fileRefusal } = await import("../site/lib/page-check.mjs");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-a7-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  const pageMap = await buildPageMap();
+  const genuine125 = {
+    state: "page",
+    status: "raster-only",
+    rasterOnly: true,
+    pass: true,
+    profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+    differences: [],
+    rectDeltas: [],
+    allowed: [],
+    unexpected: [],
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 2 },
+    pixels: { changed: 20, maxChannelDelta: 2, v138Size: "1800x1125", kitSize: "1800x1125" },
+  };
+  const genuine150 = {
+    ...genuine125,
+    profile: { width: 1440, touch: false, dpr: 1.5, scale: 1 },
+    pixels: { changed: 30, maxChannelDelta: 2, v138Size: "2160x1350", kitSize: "2160x1350" },
+  };
+  const timeout150 = {
+    state: "page",
+    profile: { width: 1440, touch: false, dpr: 1.5, scale: 1 },
+    error: "navigation timeout",
+    differences: [],
+    pixels: { changed: 0 },
+  };
+
+  // a7.1 case 1: previously both 1.25 & 1.5 measured; now 1.5 times out -> coverageChanged MUST be true, deltaCount=-1!
+  const prevTwoPath = path.join(dir, "prev-two.json");
+  await fs.writeFile(
+    prevTwoPath,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "introduction",
+      environment: { browser: "136.0.7103.25" },
+      captures: [genuine125, genuine150],
+    }),
+  );
+  const prevTwo = loadPreviousPageSummary(prevTwoPath);
+  const curTimeout = judgePageCaptures({
+    routeEntry: pageMap.byId.introduction,
+    captures: [
+      { ...genuine125, pixels: { ...genuine125.pixels, changed: 20 } },
+      timeout150,
+    ],
+    browser: "136.0.7103.25",
+    previous: prevTwo,
+    file: "dist/introduction/index.html",
+  });
+  assert.equal(curTimeout.pass, false);
+  assert.equal(curTimeout.captures.length, 2, "all rows preserved in captures");
+  assert.equal(curTimeout.rasterOnly.compared, true);
+  assert.equal(curTimeout.rasterOnly.coverageChanged, true);
+  assert.equal(curTimeout.rasterOnly.deltaCount, -1);
+
+  // a7.1 case 2: same 1.5 timeout in BOTH previous and current runs -> measured coverage is identical (coverageChanged=false, deltaCount=0)!
+  const prevWithTimeoutPath = path.join(dir, "prev-timeout.json");
+  await fs.writeFile(
+    prevWithTimeoutPath,
+    JSON.stringify({
+      ok: false,
+      mode: "page",
+      component: "introduction",
+      environment: { browser: "136.0.7103.25" },
+      captures: [genuine125, timeout150],
+    }),
+  );
+  const prevWithTimeout = loadPreviousPageSummary(prevWithTimeoutPath);
+  const bothTimeout = judgePageCaptures({
+    routeEntry: pageMap.byId.introduction,
+    captures: [
+      { ...genuine125, pixels: { ...genuine125.pixels, changed: 20 } },
+      timeout150,
+    ],
+    browser: "136.0.7103.25",
+    previous: prevWithTimeout,
+    file: "dist/introduction/index.html",
+  });
+  assert.equal(bothTimeout.pass, false);
+  assert.equal(bothTimeout.captures.length, 2);
+  assert.equal(bothTimeout.rasterOnly.compared, true);
+  assert.equal(bothTimeout.rasterOnly.coverageChanged, false);
+  assert.equal(bothTimeout.rasterOnly.deltaCount, 0);
+
+  // a7.2 case 1: non-object token (null on line 3) MUST NOT scan forward to next family's files on line 5!
+  const badFamilyText = [
+    "{",
+    '  "families": [',
+    "    null,", // line 3
+    "    {", // line 4
+    '      "files": []', // line 5
+    "    }",
+    "  ]",
+    "}",
+  ].join("\n");
+  const nullOffset = badFamilyText.indexOf("null");
+  assert.equal(findDirectObjectKeyLine(badFamilyText, nullOffset, "files", 3), 3);
+
+  // a7.2 case 2: split-line "component":\n  { opening brace on line 3 -> missing props points to line 3!
+  const splitContractText = [
+    "{",
+    '  "component":', // line 2
+    "  {", // line 3: object's actual opening brace
+    '    "name": "J3Button"',
+    "  }",
+    "}",
+  ].join("\n");
+  assert.throws(
+    () =>
+      validateComponentContractData(
+        JSON.parse(splitContractText),
+        splitContractText,
+        "exports/ui/contracts/j3button.json",
+        "J3Button",
+        { fileRefusal },
+      ),
+    (err) => {
+      assert.equal(err.file, "exports/ui/contracts/j3button.json");
+      assert.equal(err.line, 3, "Missing component.props must point to object opening brace on line 3");
       return true;
     },
   );

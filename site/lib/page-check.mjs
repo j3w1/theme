@@ -776,7 +776,11 @@ export function judgePageCaptures({
 
   const { entries: allowEntries, p5Allow } = validatePageAllowList(allow, { states: statesRun });
   const verdict = judge(captures, p5Allow, statesRun);
-  const rasterOnly = summarizeRasterOnly(captures, {
+  // Symmetric A48.4 coverage: exclude explicit error / notComparable rows from current
+  // comparison coverage just as loadPreviousPageSummary excludes them from previous, while
+  // keeping every row in captures, verdict, and diagnostics (a7.1).
+  const comparableCurrent = captures.filter((c) => !c.error && !c.notComparable);
+  const rasterOnly = summarizeRasterOnly(comparableCurrent, {
     componentId: routeEntry.id,
     browser,
     previous,

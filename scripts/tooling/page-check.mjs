@@ -65,14 +65,16 @@ function lineOfOffset(text, offset, fallbackLine = 1) {
 }
 
 /**
- * Locate a DIRECT property key inside the JSON object beginning at or after objectStartOffset.
- * Never descends into nested objects/arrays and stops at the closing `}` of this object so a
- * missing key never bleeds into a sibling or nested object (a6.3).
+ * Locate a DIRECT property key inside the JSON object whose opening `{` is at objectStartOffset
+ * (after optional whitespace). Returns null immediately if the token at objectStartOffset is not
+ * an object, never skips forward into a sibling object, never descends into nested objects/arrays,
+ * and stops at the closing `}` of this object (a6.3, a7.2).
  * Returns `{ keyOffset, valueOffset }` or `null`.
  */
 function findDirectObjectKeyEntry(text, objectStartOffset, targetKey) {
-  const openIdx = text.indexOf("{", Math.max(0, objectStartOffset));
-  if (openIdx === -1) return null;
+  let openIdx = Math.max(0, objectStartOffset);
+  while (openIdx < text.length && /\s/.test(text[openIdx])) openIdx += 1;
+  if (text[openIdx] !== "{") return null;
 
   let depth = 0;
   let i = openIdx;
@@ -126,25 +128,32 @@ function findDirectObjectKeyEntry(text, objectStartOffset, targetKey) {
 }
 
 /**
- * Find the 1-based line of a DIRECT property key inside the JSON object at objectStartOffset,
- * falling back strictly to that object's opening line (or fallbackLine) when missing (a6.3).
+ * Find the 1-based line of a DIRECT property key inside the JSON object at objectStartOffset.
+ * If the token at objectStartOffset is an object `{...}`, defaults missing direct keys strictly
+ * to that object's opening `{` line; if it is not an object (e.g. null), returns fallbackLine
+ * (or the token's own line) without scanning forward into another object (a6.3, a7.2).
  */
 export function findDirectObjectKeyLine(text, objectStartOffset, targetKey, fallbackLine = null) {
-  const openIdx = text.indexOf("{", Math.max(0, objectStartOffset));
-  const objectLine = fallbackLine ?? lineOfOffset(text, openIdx, 1);
-  const entry = findDirectObjectKeyEntry(text, objectStartOffset, targetKey);
-  return entry ? lineOfOffset(text, entry.keyOffset, objectLine) : objectLine;
+  let pos = Math.max(0, objectStartOffset);
+  while (pos < text.length && /\s/.test(text[pos])) pos += 1;
+  if (text[pos] !== "{") {
+    return fallbackLine ?? lineOfOffset(text, pos, 1);
+  }
+  const objectOpenLine = lineOfOffset(text, pos, 1);
+  const entry = findDirectObjectKeyEntry(text, pos, targetKey);
+  return entry ? lineOfOffset(text, entry.keyOffset, objectOpenLine) : objectOpenLine;
 }
 
-/** Backwards-compatible alias kept for tests; strictly scoped to the object at fromIndex (a6.3). */
+/** Backwards-compatible alias kept for tests; strictly scoped to the object at fromIndex (a6.3, a7.2). */
 export function findJsonKeyLine(text, key, fallbackLine = 1, fromIndex = 0) {
   return findDirectObjectKeyLine(text, fromIndex, key, fallbackLine);
 }
 
-/** Find the character offset of the Nth top-level element of a JSON array beginning at arrayStartOffset. */
+/** Find the character offset of the Nth top-level element of a JSON array whose opening `[` is at arrayStartOffset. */
 function findJsonArrayItemOffsetAt(text, arrayStartOffset, targetIndex) {
-  const openIdx = text.indexOf("[", Math.max(0, arrayStartOffset));
-  if (openIdx === -1) return -1;
+  let openIdx = Math.max(0, arrayStartOffset);
+  while (openIdx < text.length && /\s/.test(text[openIdx])) openIdx += 1;
+  if (text[openIdx] !== "[") return -1;
 
   let depth = 0;
   let inString = false;
@@ -1660,52 +1669,69 @@ async function captureSitePage(
 
     // A61 leak specimen: resolve EXACTLY ONE visible state-specific specimen inside <main>,
     // scroll into view before driving, and measure THAT EXACT element (a2.5).
+    // Isolated in its own try/catch so a leak-driving/measurement failure in --mode both
+    // never discards the already-captured full-page screenshot or skips v1.38 comparison (a7.3).
     let leak = null;
     if (Array.isArray(leakSelectors) && leakSelectors.length > 0) {
-      const resolved = await resolveUniqueVisibleSpecimen(page, leakSelectors, remaining, withDeadline, {
-        scopeSelector: "main, #main",
-      });
-      if (!resolved.found) {
+      try {
+        const resolved = await resolveUniqueVisibleSpecimen(page, leakSelectors, remaining, withDeadline, {
+          scopeSelector: "main, #main",
+        });
+        if (!resolved.found) {
+          leak = {
+            found: false,
+            ambiguous: resolved.ambiguous,
+            matchedCount: resolved.matchedCount,
+            selector: resolved.selector,
+            values: {},
+            rects: {},
+            context: { chromeMode: pageChromeMode, inDocsLayout: false, inMain: false, inProse: false },
+          };
+        } else {
+          try {
+            if (leakDrive && leakDrive !== "rest") {
+              await driveSpecimenHandle(
+                page,
+                resolved.handle,
+                leakDrive,
+                leakParts?.[leakTargetPart] ?? ":scope",
+                remaining,
+                withDeadline,
+                { cleanupTimeoutMs },
+              );
+            }
+            leak = await measureSpecimenHandle(
+              page,
+              resolved.handle,
+              leakParts ?? { root: ":scope" },
+              fonts.families,
+              leakTargetPart ?? "root",
+              remaining,
+              withDeadline,
+            );
+            leak.selector = resolved.selector;
+            if (REACHED[leakDrive] && !reachedOn(leak, leakDrive)) {
+              leak = {
+                found: false,
+                error: `Site specimen ${resolved.selector} did not reach ${leakDrive} by real input`,
+                selector: resolved.selector,
+                values: {},
+                rects: {},
+                context: leak.context ?? { chromeMode: pageChromeMode, inDocsLayout: false, inMain: false, inProse: false },
+              };
+            }
+          } finally {
+            await disposeHandleBounded(resolved.handle, cleanupTimeoutMs, withDeadline);
+          }
+        }
+      } catch (error) {
         leak = {
           found: false,
-          ambiguous: resolved.ambiguous,
-          matchedCount: resolved.matchedCount,
-          selector: resolved.selector,
+          error: String(error?.message ?? error).split("\n")[0],
           values: {},
           rects: {},
           context: { chromeMode: pageChromeMode, inDocsLayout: false, inMain: false, inProse: false },
         };
-      } else {
-        try {
-          if (leakDrive && leakDrive !== "rest") {
-            await driveSpecimenHandle(
-              page,
-              resolved.handle,
-              leakDrive,
-              leakParts?.[leakTargetPart] ?? ":scope",
-              remaining,
-              withDeadline,
-              { cleanupTimeoutMs },
-            );
-          }
-          leak = await measureSpecimenHandle(
-            page,
-            resolved.handle,
-            leakParts ?? { root: ":scope" },
-            fonts.families,
-            leakTargetPart ?? "root",
-            remaining,
-            withDeadline,
-          );
-          leak.selector = resolved.selector;
-          if (REACHED[leakDrive] && !reachedOn(leak, leakDrive)) {
-            const err = new Error(`Site specimen ${resolved.selector} did not reach ${leakDrive} by real input`);
-            err.chromeMode = pageChromeMode;
-            throw err;
-          }
-        } finally {
-          await disposeHandleBounded(resolved.handle, cleanupTimeoutMs, withDeadline);
-        }
       }
     }
 
@@ -2380,11 +2406,12 @@ export async function run(argv) {
       }
 
       if (runLeakCheck) {
-        if (siteError) {
+        if (siteError || siteCap?.leak?.error) {
+          const leakErrMsg = siteError ?? siteCap.leak.error;
           leakProfiles.push({
             profile: pName,
             ok: false,
-            chromeMode: detectedChromeMode,
+            chromeMode: siteCap?.leak?.context?.chromeMode ?? detectedChromeMode,
             gateEligible: false,
             differences: [],
             diagnostics: [
@@ -2395,7 +2422,7 @@ export async function run(argv) {
                 component: componentId,
                 route: routeEntry.path,
                 state: leakStateName,
-                message: `Site capture failed at ${pName}: ${siteError}`,
+                message: `Site capture failed at ${pName}: ${leakErrMsg}`,
               },
             ],
           });
