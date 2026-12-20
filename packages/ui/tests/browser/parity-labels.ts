@@ -2,27 +2,8 @@ import { createApp, h, nextTick } from "vue";
 import UI, { J3Avatar, J3Badge, J3Chip, J3Provider } from "../../src/index";
 
 // The kit side of the C3-01 v1.38 parity descriptions (tests/parity/{j3badge,j3chip,j3avatar}.mjs); no spec imports it.
-// Rebuilds each v1.38 specimen in its own context (A15) and declares its fixture inputs as parityInputs for P5.
-export const parityInputs = [
-  // J3Badge (#j3badge States/Example cluster)
-  { id: "pl-badge-ok", component: "J3Badge", props: { label: "ok", tone: "ok" } },
-  { id: "pl-badge-warn", component: "J3Badge", props: { label: "warning", tone: "warning" } },
-  { id: "pl-badge-danger", component: "J3Badge", props: { label: "error", tone: "error" } },
-  { id: "pl-badge-info", component: "J3Badge", props: { label: "info", tone: "info" } },
-  // J3Chip (#j3chip States, Examples, Example)
-  { id: "pl-chip-default", component: "J3Chip", props: { label: "Forms", pressed: false } },
-  { id: "pl-chip-selected", component: "J3Chip", props: { label: "Forms", pressed: true } },
-  { id: "pl-chip-disabled", component: "J3Chip", props: { label: "Archived", pressed: false, disabled: true } },
-  { id: "pl-chip-count-on", component: "J3Chip", props: { pressed: true }, slot: ["All", "70"] },
-  { id: "pl-chip-count-off", component: "J3Chip", props: { pressed: false }, slot: ["New", "10"] },
-  { id: "pl-chip-removable", component: "J3Chip", props: { label: "Ready", removable: true } },
-  { id: "pl-chip-violet", component: "J3Chip", props: { label: "Violet", tone: "violet" } },
-  { id: "pl-chip-bright", component: "J3Chip", props: { label: "Bright", tone: "bright" } },
-  // J3Avatar (#j3avatar States and Example)
-  { id: "pl-avatar-24", component: "J3Avatar", props: { name: "AN", size: 24 } },
-  { id: "pl-avatar-32", component: "J3Avatar", props: { name: "AN", size: 32 } },
-  { id: "pl-avatar-40", component: "J3Avatar", props: { name: "MR", size: 40 } },
-] as const;
+// Rebuilds each v1.38 specimen in its own context (A15) and declares no custom parityInputs for P5 (#221).
+export const parityInputs: readonly string[] = [];
 
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
