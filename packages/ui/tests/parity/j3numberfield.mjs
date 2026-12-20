@@ -1,8 +1,8 @@
 // J3NumberField against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory row 10 draws Default, At min (− faded) and Disabled (38%) in the page's States card: "Workers", 0 to 10, at
-// 5, 0 and 5. The number field sizes itself to its parts on both sides (80 px at 1440), so the specimen cell's width
-// does not reach it. Per-state props (#214) cover Default (rest, hover, focus on control), At min, and Disabled (rest
-// and hover for A18 B2).
+// 5, 0 and 5. Setting kit.width to "container" (A73.3) places the kit inside v1.38's exact state-cell container width
+// across viewports and text scales. Per-state props (#214) cover Default (rest, hover, focus on control), At min, and
+// Disabled (rest and hover for A18 B2).
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .number-field`;
 const kit = '[data-j3-cmp="J3NumberField"]:has(#parity-number-field)';
 
@@ -13,6 +13,7 @@ export default {
   kit: {
     fixture: "/tests/browser/parity.ts",
     component: "J3NumberField",
+    width: "container",
     props: { id: "parity-number-field", label: "Workers", min: 0, max: 10, modelValue: 5 },
   },
   parts: {
