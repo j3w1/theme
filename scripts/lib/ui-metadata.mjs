@@ -21,6 +21,7 @@ import { checkboxMetadata, switchMetadata } from "../../packages/ui/src/metadata
 import { radioGroupMetadata } from "../../packages/ui/src/metadata/radio-group.ts";
 import { segmentedMetadata } from "../../packages/ui/src/metadata/segmented.ts";
 import { fileInputMetadata } from "../../packages/ui/src/metadata/file-input.ts";
+import { copyButtonMetadata } from "../../packages/ui/src/metadata/copy-button.ts";
 import { buttonGroupMetadata, toggleButtonMetadata } from "../../packages/ui/src/metadata/toggle-button.ts";
 // C2 components: metadata imports (C2 coordinator).
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
@@ -120,6 +121,11 @@ const records = [
     name: "J3Fieldset", ...fieldsetMetadata,
     keyboard: "The fieldset adds no tab stop; Tab moves through its controls in source order. While disabled every control inside is disabled natively and skipped.",
     accessibility: "A native fieldset named by its legend, so assistive technology announces the group with each control. disabled disables every form control inside natively and tells each J3Field inside, so its slot's disabled is true. The look is v1.38's final computed cascade, measured in Chromium: a grid with 12 px between children, 12 px top and bottom and 14 px side padding, a 1 px v5 line frame on the v5 canvas, square corners; the legend in the top border at 12 px bold in v5 heading with 4 px either side; disabled turns the frame to the v5 disabled border and fades the legend to v5.state.disabled-opacity, while each control draws its own disabled look. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3CopyButton", ...copyButtonMetadata,
+    keyboard: "Tab reaches the button unless disabled. Enter copies on press and Space on release. Focus stays on the button. The 1 px solid v5 focus ring sits 2 px outside the button and appears only on keyboard focus. A long visible value scrolls horizontally and has its own tab stop.",
+    accessibility: "The label names the native button and showLabel also displays it. The icon-only button has an 18 px icon in a 32 px square with a v5 edge frame. The labelled button is 24 px tall with a 16 px icon, an 8 px gap and an 11.5 px rose label. Both use an 18 px line. A pointer hover fills the button and removes the icon-only frame. Disabled buttons stay at 38% opacity and keep their frame. The Clipboard API writes text, or the visible selectable value when supplied. Success emits copy with the copied string and shows a green check. Failure emits error with the original reason and shows a danger cross. The label stays in place. A shared polite status announces Copied or Copy failed. After 1.2 seconds the copy icon returns. Reduced motion skips the icon animation. Set state to preview a result.",
   },
   {
     name: "J3Checkbox", ...checkboxMetadata,

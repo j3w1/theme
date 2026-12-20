@@ -13,6 +13,7 @@ const names = [
   "J3Checkbox", "J3Switch",
   "J3RadioGroup", "J3Segmented",
   "J3FileInput",
+  "J3CopyButton",
   "J3ToggleButton", "J3ButtonGroup",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
@@ -48,6 +49,7 @@ const requiredTokens = {
   J3RadioGroup: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-16", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-muted", "--color-v5-subtle", "--color-v5-control", "--color-v5-canvas", "--color-v5-bright", "--color-v5-danger", "--color-v5-active", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono", "--v5-motion-quick", "--v5-motion-motion-ease"], // C1 row 15
   J3Segmented: ["--color-v5-active", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-structure", "--color-v5-canvas", "--color-v5-text", "--color-v5-muted", "--color-v5-heading", "--color-v5-select", "--color-v5-selected", "--color-v5-bright", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease"], // C1 row 17
   J3FileInput: ["--v5-size-space-12", "--color-v5-line", "--color-v5-canvas", "--color-v5-structure", "--color-v5-rose", "--color-v5-active", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-font-panel", "--v5-type-font-caption"], // C1 row 25
+  J3CopyButton: ["--color-v5-rose", "--color-v5-bright", "--color-v5-edge", "--color-v5-green", "--color-v5-danger", "--v5-type-font-panel", "--v5-motion-motion-fast", "--color-v5-code-surface", "--color-v5-hairline"], // C1 row 6
   J3ToggleButton: ["--color-v5-line", "--color-v5-text", "--color-v5-select", "--color-v5-selected", "--color-v5-heading", "--color-v5-on-hover", "--color-v5-on-press"],
   J3ButtonGroup: ["--color-v5-structure", "--color-v5-canvas", "--v5-state-disabled-opacity", "--v5-type-font-panel"],
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
@@ -181,6 +183,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Checkbox", "J3Switch",
     "J3RadioGroup", "J3Segmented",
     "J3FileInput",
+    "J3CopyButton",
     "J3ToggleButton", "J3ButtonGroup",
   ];
   const c2 = [
@@ -214,6 +217,7 @@ test("the focus table covers every shipped component in it and only them", async
   // C1 components (C1 coordinator).
   assert.match(table, /\| J3Button \| The button \(secondary, tertiary and danger\) \| 1 px solid v5 focus red, 2 px outside its edge \|/);
   assert.match(table, /\| J3Button \| A primary button, whose frame clears while the ring shows \| 1 px solid v5 focus red, 1 px outside its edge \|/);
+  assert.match(table, /\| J3CopyButton \| The copy button, icon-only or labelled \| 1 px solid v5 focus red, 2 px outside its edge \|/);
   assert.match(table, /\| J3ToggleButton \| .* \| 1 px solid v5 focus red, 1 px outside its edge \|/);
   assert.match(table, /\| J3ButtonGroup \| .* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
 });
