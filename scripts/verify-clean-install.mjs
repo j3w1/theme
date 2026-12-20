@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
-import { execPnpmAsync, execPnpmSync } from "./tooling/npm.mjs";
+import { execPnpmAsync } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -730,7 +730,7 @@ async function verifyRealBrowserMount(distDir) {
 }
 
 // Builds each component in the focus table alone from the installed tarball and checks its gzipped size against its budget.
-function verifyComponentBudgets(dir) {
+async function verifyComponentBudgets(dir) {
   assert.deepEqual(Object.keys(COMPONENT_GZIP_BUDGET_BYTES).sort(), Object.keys(focusRings).sort(),
     "every component in the focus table needs a size budget, and only those");
   const exported = readFileSync(path.join(dir, "node_modules/@j3w1/ui/dist/index.d.ts"), "utf8");
@@ -752,7 +752,7 @@ function verifyComponentBudgets(dir) {
   for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
     assert.match(exported, new RegExp(`\\b${name}\\b`), `${name} must be exported by @j3w1/ui`);
     writeFileSync(path.join(dir, `budget/${name}.js`), `export { ${name} } from "@j3w1/ui";\n`);
-    execPnpmSync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
+    await execPnpmAsync(["exec", "vite", "build", "--config", "budget.config.mjs"], {
       cwd: dir,
       stdio: "inherit",
       env: { ...process.env, J3_BUDGET_COMPONENT: name },
@@ -803,11 +803,11 @@ async function main(argv) {
       assert.deepEqual(readFileSync(installedNotice), readFileSync(path.join(repoRoot, "packages/ui", notice)), notice);
     }
     console.log(`Installed notices (${notices.join(", ")}) match packages/ui/`);
-    execPnpmSync(["exec", "vue-tsc", "--noEmit"], {
+    await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
-    execPnpmSync(["exec", "vite", "build"], {
+    await execPnpmAsync(["exec", "vite", "build"], {
       cwd: tmpDir,
       stdio: "inherit",
     });
@@ -823,7 +823,7 @@ async function main(argv) {
     assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
-    verifyComponentBudgets(tmpDir);
+    await verifyComponentBudgets(tmpDir);
 
     execFileSync(process.execPath, ["src/verify-code-fallback.mjs"], {
       cwd: tmpDir,
