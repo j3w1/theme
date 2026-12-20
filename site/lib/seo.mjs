@@ -567,9 +567,9 @@ function defaultIsPidAlive(pid) {
   }
 }
 
-async function readLockOwner(ownerFile) {
+function parseLockOwner(raw) {
   try {
-    const parsed = JSON.parse(await fs.readFile(ownerFile, "utf8"));
+    const parsed = JSON.parse(raw);
     if (
       parsed &&
       typeof parsed === "object" &&
@@ -586,9 +586,19 @@ async function readLockOwner(ownerFile) {
   return null;
 }
 
+const OWNER_FILE_RE = /^owner-(.+)\.json$/;
+
 /**
  * Serializes concurrent `vitepress build` runs in the same worktree so they
  * cannot race on VitePress's shared `site/.vitepress/.temp` directory.
+ *
+ * Uses atomic directory publication (`rename(stageDir, lockDir)` where
+ * `stageDir` already contains `owner-<token>.json`). On POSIX, renaming onto a
+ * non-empty `lockDir` atomically fails with ENOTEMPTY/EEXIST, while dead-owner
+ * recovery only unlinks the dead owner's exact `owner-<deadToken>.json` entry
+ * and calls non-recursive `rmdir(lockDir)` so competing recoverers can never
+ * remove a replacement live holder's lock.
+ *
  * @param {{ lockDir?: string, timeoutMs?: number, pollIntervalMs?: number, staleWithoutMetadataMs?: number, isPidAlive?: (pid: number) => boolean }} [options]
  * @returns {Promise<() => void>}
  */
@@ -600,85 +610,115 @@ export async function acquireVitePressBuildLock(options = {}) {
     staleWithoutMetadataMs = 120_000,
     isPidAlive = defaultIsPidAlive,
   } = options;
-  const ownerFile = path.join(lockDir, "owner.json");
   const token = crypto.randomUUID();
+  const ownerFileName = `owner-${token}.json`;
+  const stageDir = `${lockDir}.stage-${process.pid}-${token}`;
   await fs.mkdir(path.dirname(lockDir), { recursive: true });
+  await fs.mkdir(stageDir);
+  try {
+    await fs.writeFile(
+      path.join(stageDir, ownerFileName),
+      `${JSON.stringify({ pid: process.pid, token })}\n`,
+      "utf8",
+    );
+  } catch (err) {
+    await fs.rm(stageDir, { recursive: true, force: true }).catch(() => {});
+    throw err;
+  }
 
   const deadline = Date.now() + timeoutMs;
-  while (true) {
-    try {
-      await fs.mkdir(lockDir);
-      const tmpOwnerFile = path.join(lockDir, `.owner.${token}.tmp`);
+  try {
+    while (true) {
       try {
-        await fs.writeFile(tmpOwnerFile, `${JSON.stringify({ pid: process.pid, token })}\n`, "utf8");
-        await fs.rename(tmpOwnerFile, ownerFile);
-      } catch (writeErr) {
-        await fs.rm(lockDir, { recursive: true, force: true }).catch(() => {});
-        throw writeErr;
-      }
-      break;
-    } catch (error) {
-      if (error?.code !== "EEXIST") throw error;
-      let shouldReclaim = false;
-      let deadOwnerToken = null;
-      const owner = await readLockOwner(ownerFile);
-      if (owner) {
-        // NEVER reclaim a lock while its recorded PID is alive, regardless of mtime/age.
-        if (!isPidAlive(owner.pid)) {
-          shouldReclaim = true;
-          deadOwnerToken = owner.token;
+        await fs.rename(stageDir, lockDir);
+        break;
+      } catch (error) {
+        const code = error?.code;
+        if (code !== "EEXIST" && code !== "ENOTEMPTY" && code !== "EPERM" && code !== "EACCES") {
+          throw error;
         }
-      } else {
-        // No valid owner.json yet: only reclaim orphaned empty dir older than staleWithoutMetadataMs.
+
+        let entries = [];
         try {
-          const stat = await fs.stat(lockDir);
-          if (Date.now() - stat.mtimeMs > staleWithoutMetadataMs) {
-            const recheck = await readLockOwner(ownerFile);
-            if (!recheck) {
-              shouldReclaim = true;
+          entries = await fs.readdir(lockDir);
+        } catch (readDirErr) {
+          if (readDirErr?.code === "ENOENT") continue;
+          throw readDirErr;
+        }
+
+        const ownerFiles = entries.filter((name) => name === "owner.json" || OWNER_FILE_RE.test(name));
+        let removedAnyDead = false;
+        if (ownerFiles.length > 0) {
+          for (const entryName of ownerFiles) {
+            const entryPath = path.join(lockDir, entryName);
+            let raw;
+            try {
+              raw = await fs.readFile(entryPath, "utf8");
+            } catch {
+              continue;
+            }
+            const owner = parseLockOwner(raw);
+            if (owner) {
+              // NEVER reclaim a lock while its recorded PID is alive, regardless of mtime/age.
+              if (!isPidAlive(owner.pid)) {
+                await fs.unlink(entryPath).catch(() => {});
+                removedAnyDead = true;
+              }
+            } else {
+              try {
+                const stat = await fs.stat(entryPath);
+                if (Date.now() - stat.mtimeMs > staleWithoutMetadataMs) {
+                  await fs.unlink(entryPath).catch(() => {});
+                  removedAnyDead = true;
+                }
+              } catch {
+                // Already removed.
+              }
             }
           }
-        } catch {
-          // Lock was just released.
-        }
-      }
-
-      if (shouldReclaim) {
-        if (deadOwnerToken !== null) {
-          const current = await readLockOwner(ownerFile);
-          if (current && current.token === deadOwnerToken) {
-            await fs.rm(lockDir, { recursive: true, force: true });
+          if (removedAnyDead) {
+            await fs.rmdir(lockDir).catch(() => {});
             continue;
           }
         } else {
-          const current = await readLockOwner(ownerFile);
-          if (!current) {
-            await fs.rm(lockDir, { recursive: true, force: true });
-            continue;
+          // Empty or unrecognised lockDir without owner metadata: non-recursive rmdir only succeeds if empty.
+          try {
+            const stat = await fs.stat(lockDir);
+            if (Date.now() - stat.mtimeMs > staleWithoutMetadataMs) {
+              await fs.rmdir(lockDir).catch(() => {});
+              continue;
+            }
+          } catch {
+            // Already removed.
           }
         }
-      }
 
-      if (Date.now() >= deadline) {
-        throw new Error(`Timed out waiting for VitePress build lock: ${lockDir}`);
+        if (Date.now() >= deadline) {
+          throw new Error(`Timed out waiting for VitePress build lock: ${lockDir}`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
       }
-      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
     }
+  } catch (err) {
+    await fs.rm(stageDir, { recursive: true, force: true }).catch(() => {});
+    throw err;
   }
 
   let released = false;
+  const ownEntryPath = path.join(lockDir, ownerFileName);
   const releaseSync = () => {
     if (released) return;
     released = true;
     process.off("exit", releaseSync);
     try {
-      const current = JSON.parse(fsSync.readFileSync(ownerFile, "utf8"));
-      if (current?.token !== token) {
-        return;
-      }
-      fsSync.rmSync(lockDir, { recursive: true, force: true });
+      fsSync.unlinkSync(ownEntryPath);
     } catch {
-      // Lock already removed or ownership cannot be verified; never delete blindly.
+      // Already removed or not owned.
+    }
+    try {
+      fsSync.rmdirSync(lockDir);
+    } catch {
+      // Non-empty (replacement lock already acquired) or already removed; never delete blindly.
     }
   };
   process.once("exit", releaseSync);

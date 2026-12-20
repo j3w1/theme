@@ -492,39 +492,51 @@ test("acquireVitePressBuildLock never steals aged live-PID locks and verifies to
   const preservedOwner = JSON.parse(await fs.readFile(agedOwnerFile, "utf8"));
   assert.deepEqual(preservedOwner, agedOwner, "live holder's owner.json must remain intact");
 
-  // 2. Release with mismatched token must NOT delete another holder's lock
+  // 2. Release with mismatched/replaced lock must NOT delete another holder's lock
   const tokenLockDir = path.join(scratch, "token-check.lock");
   const release = await acquireVitePressBuildLock({ lockDir: tokenLockDir, timeoutMs: 1000, pollIntervalMs: 25 });
-  const ownerFile = path.join(tokenLockDir, "owner.json");
-  const ownData = JSON.parse(await fs.readFile(ownerFile, "utf8"));
+  const initialEntries = await fs.readdir(tokenLockDir);
+  assert.equal(initialEntries.length, 1);
+  const ownFile = path.join(tokenLockDir, initialEntries[0]);
+  const ownData = JSON.parse(await fs.readFile(ownFile, "utf8"));
   assert.equal(ownData.pid, process.pid);
   assert.ok(typeof ownData.token === "string" && ownData.token.length >= 16);
 
+  // Simulate another live owner occupying lockDir with a distinct owner-<token>.json file.
+  await fs.unlink(ownFile);
+  const foreignFile = path.join(tokenLockDir, "owner-foreign-holder-token.json");
   const foreignOwner = { pid: process.pid, token: "foreign-holder-token" };
-  await fs.writeFile(ownerFile, `${JSON.stringify(foreignOwner)}\n`, "utf8");
+  await fs.writeFile(foreignFile, `${JSON.stringify(foreignOwner)}\n`, "utf8");
   release();
 
-  const afterMismatch = JSON.parse(await fs.readFile(ownerFile, "utf8"));
+  const afterMismatch = JSON.parse(await fs.readFile(foreignFile, "utf8"));
   assert.deepEqual(afterMismatch, foreignOwner, "release with mismatched token must not delete foreign lock");
 
-  // 3. Dead PID lock is reclaimed and matching release removes lockDir
+  // 3. Dead PID lock is reclaimed cleanly and competing stale recoverers keep mutual exclusion
   const deadLockDir = path.join(scratch, "dead-pid.lock");
   await fs.mkdir(deadLockDir, { recursive: true });
   await fs.writeFile(
-    path.join(deadLockDir, "owner.json"),
+    path.join(deadLockDir, "owner-dead-holder-token.json"),
     `${JSON.stringify({ pid: 999_999, token: "dead-holder-token" })}\n`,
     "utf8",
   );
-  const releaseDead = await acquireVitePressBuildLock({
-    lockDir: deadLockDir,
-    timeoutMs: 1000,
-    pollIntervalMs: 25,
-    isPidAlive: () => false,
-  });
-  const reclaimedOwner = JSON.parse(await fs.readFile(path.join(deadLockDir, "owner.json"), "utf8"));
-  assert.equal(reclaimedOwner.pid, process.pid);
-  assert.notEqual(reclaimedOwner.token, "dead-holder-token");
-  releaseDead();
+  let activeHolders = 0;
+  let maxConcurrent = 0;
+  const runContender = async () => {
+    const rel = await acquireVitePressBuildLock({
+      lockDir: deadLockDir,
+      timeoutMs: 2000,
+      pollIntervalMs: 10,
+      isPidAlive: (pid) => pid === process.pid,
+    });
+    activeHolders += 1;
+    maxConcurrent = Math.max(maxConcurrent, activeHolders);
+    await new Promise((r) => setTimeout(r, 40));
+    activeHolders -= 1;
+    rel();
+  };
+  await Promise.all([runContender(), runContender(), runContender()]);
+  assert.equal(maxConcurrent, 1, "competing stale recoverers must maintain strict mutual exclusion");
   await assert.rejects(fs.stat(deadLockDir), { code: "ENOENT" });
 });
 
