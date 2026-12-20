@@ -39,9 +39,7 @@ Use disclosure controls to expand each branch. Selecting a property emits its pa
 ### Do and don't
 
 - Do: Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately.
-- Don't: Don’t dump 400-key JSON payloads into an uncollapsible plain
-- Don't: `<pre>`
-- Don't: block.
+- Don't: Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block.
 
 ### On phones
 
@@ -58,7 +56,7 @@ Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus 
 
 ## Accessibility
 
-Exposes role tree named by label (default "JSON") with role treeitem rows carrying aria-level, aria-selected and aria-expanded on collapsible branches (pure closing-brace lines use role presentation). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as "[Circular]". Copy $ copies the formatted root value and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.
+Exposes role tree named by label (default "JSON") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as "[Circular]". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 

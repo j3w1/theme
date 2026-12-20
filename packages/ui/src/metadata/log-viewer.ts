@@ -107,7 +107,7 @@ export function logLevelText(item: J3LogViewerItem): string {
 /** Returns the CSS modifier class for a log item's severity level. */
 export function logLevelModifier(level: string | undefined): string | undefined {
   const key = level?.toLowerCase();
-  const mod = key ? LEVEL_MODIFIERS[key] : undefined;
+  const mod = key && Object.hasOwn(LEVEL_MODIFIERS, key) ? LEVEL_MODIFIERS[key] : undefined;
   return mod ? `j3-log-viewer-level--${mod}` : undefined;
 }
 
@@ -117,13 +117,25 @@ export function logItemText(item: J3LogViewerItem): string {
   return item.text ?? item.label ?? "";
 }
 
-/** Filters log entries with v1.38's two-pass direct-then-fuzzy query matching. */
+/** Filters log entries with v1.38's two-pass direct-then-fuzzy query matching per visible field. */
 export function filterLogItems(items: readonly J3LogViewerItem[], query: string): readonly J3LogViewerItem[] {
   const trimmed = query.trim();
   if (!trimmed) return items;
-  const contentOf = (item: J3LogViewerItem) => [logItemLevel(item), logLevelText(item), logItemText(item)].join(" ");
-  const direct = items.filter((item) => matches(contentOf(item), trimmed, false));
-  return direct.length ? direct : items.filter((item) => matches(contentOf(item), trimmed, true));
+  const queryWords = trimmed.split(/\s+/).filter(Boolean);
+  const direct = items.filter((item) => {
+    const raw = logItemLevel(item);
+    const badge = logLevelText(item);
+    const text = logItemText(item);
+    return queryWords.every(
+      (word) => matches(text, word, false) || matches(badge, word, false) || (raw.length > 0 && matches(raw, word, false)),
+    );
+  });
+  if (direct.length) return direct;
+  return items.filter((item) => {
+    const badge = logLevelText(item);
+    const text = logItemText(item);
+    return queryWords.every((word) => matches(text, word, true) || matches(badge, word, true));
+  });
 }
 
 /** Maps query words matching a raw level name (such as "warning") onto its short badge ("WARN") for J3Match highlighting. */

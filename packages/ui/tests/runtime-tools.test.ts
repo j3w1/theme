@@ -13,7 +13,8 @@ import UI, {
   type J3DiagnosticItem,
   type J3LogViewerItem,
 } from "../src/index";
-import { safeJsonStringify } from "../src/metadata/json-viewer";
+import { flattenJsonTree, safeJsonStringify } from "../src/metadata/json-viewer";
+import { filterLogItems, logLevelModifier } from "../src/metadata/log-viewer";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -389,6 +390,199 @@ describe("J3Diagnostics", () => {
     expect(html).toContain("Missing label");
     expect(html).toContain("0 problems");
     expect(html).toContain('role="status"');
+  });
+
+  it("preserves separate listitem and native button semantics, severity in accessible name, selectable inheritance, and standalone reduced-motion CSS (a2.6, a2.8, a2.13)", () => {
+    const wrapper = mount(J3Diagnostics, {
+      props: {
+        items: [
+          { id: "e1", state: "error", message: "Missing label", file: "App.vue", line: 12 },
+          { id: "w1", state: "warning", message: "Unused role", file: "Theme.vue", line: 8 },
+          { id: "i1", state: "info", message: "Alias note", file: "tokens.css", line: 3 },
+        ],
+      },
+    });
+    const listItems = wrapper.findAll('.j3-diagnostics-rows > [role="listitem"]');
+    expect(listItems).toHaveLength(3);
+    const buttons = wrapper.findAll("button.j3-diagnostics-row");
+    expect(buttons).toHaveLength(3);
+    for (const btn of buttons) {
+      expect(btn.attributes("role")).toBeUndefined();
+    }
+    expect(buttons[0].text()).toContain("error Missing label");
+    expect(buttons[1].text()).toContain("warning Unused role");
+    expect(buttons[1].text()).not.toContain("warning warning");
+    expect(buttons[2].text()).toContain("info Alias note");
+
+    // #item slot still lives inside a role="listitem" wrapper.
+    const slotted = mount(J3Diagnostics, {
+      props: { items: [{ state: "error", message: "Custom", file: "a.ts", line: 1 }] },
+      slots: {
+        item: ({ item }: { item: J3DiagnosticItem }) => h("span", { class: "plain-slot" }, item.message),
+      },
+    });
+    expect(slotted.findAll('.j3-diagnostics-rows > [role="listitem"] .plain-slot')).toHaveLength(1);
+
+    // CSS honours selectable inheritance, caps location width, sets header overflow-wrap normal, and adds standalone reduced-motion.
+    const diagCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3diagnostics.css"), "utf8");
+    expect(diagCss).toContain("user-select: inherit;");
+    expect(diagCss).not.toMatch(/\.j3-diagnostics-row\s*\{[^}]*user-select:\s*none;/s);
+    expect(diagCss).toContain("fit-content(");
+    expect(diagCss).toContain("overflow-wrap: normal;");
+    expect(diagCss).toContain("prefers-reduced-motion: reduce");
+    expect(diagCss).toContain('[data-j3-motion="reduce"]');
+  });
+});
+
+describe("C6-07 a2 review regressions (deep JSON, APG tree, focus recovery, collapsed Copy $, log resize & level lookup)", () => {
+  it("handles 3,000-level deep JSON iteratively without RangeError and tolerates own toString data fields (a2.1)", () => {
+    let deep: Record<string, unknown> = { leaf: "ok" };
+    for (let i = 0; i < 3000; i += 1) {
+      deep = { n: deep };
+    }
+    const rows = flattenJsonTree(deep, () => true);
+    expect(rows.length).toBe(3000 * 2 + 3);
+    const json = safeJsonStringify(deep);
+    expect(json).not.toBe("[object Object]");
+    expect(json.startsWith('{\n  "n": {\n')).toBe(true);
+    expect(json).toContain('"leaf": "ok"');
+
+    const withToStringField = { toString: 123, nested: { toString: "plain" } };
+    expect(safeJsonStringify(withToStringField)).toBe(JSON.stringify(withToStringField, null, 2));
+    const viewer = mount(J3JsonViewer, { props: { value: withToStringField, copyable: true } });
+    expect(viewer.find('[data-j3-json-path=\'$["toString"]\'] .j3-json-value--number').text()).toBe("123");
+  });
+
+  it("exposes APG parent-child role=group aria-owns, aria-posinset/setsize, and aria-hidden closing rows (a2.2)", () => {
+    const wrapper = mount(J3JsonViewer, {
+      props: { value: { file: "draft", nested: { count: 2 } }, expandDepth: 2 },
+    });
+    const rootItem = wrapper.find('[data-j3-json-path="$"]');
+    expect(rootItem.attributes("aria-level")).toBe("1");
+    expect(rootItem.attributes("aria-posinset")).toBe("1");
+    expect(rootItem.attributes("aria-setsize")).toBe("1");
+
+    const fileItem = wrapper.find('[data-j3-json-path=\'$["file"]\']');
+    const nestedItem = wrapper.find('[data-j3-json-path=\'$["nested"]\']');
+    expect(fileItem.attributes("aria-posinset")).toBe("1");
+    expect(fileItem.attributes("aria-setsize")).toBe("2");
+    expect(nestedItem.attributes("aria-posinset")).toBe("2");
+    expect(nestedItem.attributes("aria-setsize")).toBe("2");
+
+    const rootGroup = rootItem.find('[role="group"]');
+    expect(rootGroup.exists()).toBe(true);
+    expect(rootGroup.attributes("aria-owns")).toBe(`${fileItem.attributes("id")} ${nestedItem.attributes("id")}`);
+
+    const nestedGroup = nestedItem.find('[role="group"]');
+    const countItem = wrapper.find('[data-j3-json-path=\'$["nested"]["count"]\']');
+    expect(nestedGroup.attributes("aria-owns")).toBe(countItem.attributes("id"));
+
+    // Closing brace rows are excluded from the accessibility tree via aria-hidden="true" (no role="presentation").
+    const closingRows = wrapper.findAll('.j3-json-line[aria-hidden="true"]');
+    expect(closingRows.length).toBe(2);
+    expect(wrapper.findAll('[role="presentation"]')).toHaveLength(0);
+  });
+
+  it("restores DOM focus to nearest surviving ancestor or root when focused row disappears on value or expandDepth update (a2.3)", async () => {
+    const wrapper = mount(J3JsonViewer, {
+      attachTo: document.body,
+      props: { value: { a: { b: { c: 1 } }, keep: true }, expandDepth: 4 },
+    });
+    const leaf = wrapper.find('[data-j3-json-path=\'$["a"]["b"]["c"]\']');
+    (leaf.element as HTMLElement).focus();
+    expect(document.activeElement).toBe(leaf.element);
+
+    // Replace value so $["a"]["b"] disappears while $["a"] survives: focus restores to $["a"].
+    await wrapper.setProps({ value: { a: { other: 2 }, keep: true } });
+    await nextTick();
+    const ancestor = wrapper.find('[data-j3-json-path=\'$["a"]\']');
+    expect(document.activeElement).toBe(ancestor.element);
+    expect(ancestor.attributes("tabindex")).toBe("0");
+
+    // Lower expandDepth to 0 so $["a"] disappears: focus restores to root "$".
+    await wrapper.setProps({ expandDepth: 0 });
+    await nextTick();
+    const root = wrapper.find('[data-j3-json-path="$"]');
+    expect(document.activeElement).toBe(root.element);
+    expect(root.attributes("tabindex")).toBe("0");
+
+    wrapper.unmount();
+  });
+
+  it("keeps Copy $ visible and functional when root is collapsed (expandDepth=0) (a2.4)", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+
+    const payload = { file: "draft", count: 2 };
+    const wrapper = mount(J3JsonViewer, {
+      props: { value: payload, expandDepth: 0, copyable: true },
+    });
+    const root = wrapper.find('[data-j3-json-path="$"]');
+    expect(root.attributes("aria-expanded")).toBe("false");
+    const copyBtn = root.find(".j3-json-all button.j3-button");
+    expect(copyBtn.exists()).toBe(true);
+    expect(copyBtn.text()).toContain("Copy $");
+
+    await copyBtn.trigger("click");
+    expect(writeText).toHaveBeenCalledWith(JSON.stringify(payload, null, 2));
+  });
+
+  it("uses one array-entry policy for sparse holes and named properties across tree and copied JSON (a2.11)", () => {
+    const sparse: unknown[] = [];
+    sparse[0] = "first";
+    sparse[2] = "third";
+    (sparse as unknown as Record<string, unknown>).note = "extra";
+
+    const rows = flattenJsonTree(sparse, () => true).filter((r) => r.depth === 1);
+    expect(rows.map((r) => [r.path, r.literalText])).toEqual([
+      ["$[0]", '"first"'],
+      ["$[1]", "null"],
+      ["$[2]", '"third"'],
+    ]);
+    expect(safeJsonStringify(sparse)).toBe(JSON.stringify(sparse, null, 2));
+  });
+
+  it("re-anchors J3LogViewer scrollTop on height change while following and preserves position while paused (a2.9)", async () => {
+    const items = sampleLogs(40);
+    const wrapper = mount(J3LogViewer, {
+      props: { items, height: 240, follow: true },
+    });
+    await nextTick();
+    const view = wrapper.find(".j3-scroll-area-viewport").element as HTMLElement;
+    let clientH = 240;
+    Object.defineProperty(view, "scrollHeight", { configurable: true, get: () => 1040 });
+    Object.defineProperty(view, "clientHeight", { configurable: true, get: () => clientH });
+
+    // Initial tail at height 240 -> 1040 - 240 = 800.
+    await wrapper.setProps({ items: [...items] });
+    await nextTick();
+    expect(view.scrollTop).toBe(800);
+
+    // Shrink viewport height to 104 while following -> tail re-anchors to 1040 - 104 = 936.
+    clientH = 104;
+    await wrapper.setProps({ height: 104 });
+    await nextTick();
+    expect(view.scrollTop).toBe(936);
+
+    // Pause follow, move to 300, resize back to 240 -> reading position stays at 300.
+    await wrapper.setProps({ follow: false });
+    view.scrollTop = 300;
+    clientH = 240;
+    await wrapper.setProps({ height: 240 });
+    await nextTick();
+    expect(view.scrollTop).toBe(300);
+  });
+
+  it("uses own-key lookup for logLevelModifier and keeps fuzzy log search within visible fields (a2.12)", () => {
+    expect(logLevelModifier("constructor")).toBeUndefined();
+    expect(logLevelModifier("toString")).toBeUndefined();
+    expect(logLevelModifier("warning")).toBe("j3-log-viewer-level--warning");
+
+    // Fuzzy query "wrb" must NOT match across raw level "warning" + message "render batch".
+    const items: J3LogViewerItem[] = [{ level: "warning", text: "render batch" }];
+    expect(filterLogItems(items, "wrb")).toHaveLength(0);
+    expect(filterLogItems(items, "warning")).toHaveLength(1);
+    expect(filterLogItems(items, "rndr")).toHaveLength(1);
   });
 });
 

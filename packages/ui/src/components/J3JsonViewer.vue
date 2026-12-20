@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, type ComponentPublicInstance } from "vue";
+import { computed, nextTick, ref, useId, useTemplateRef, watch, type ComponentPublicInstance } from "vue";
 import { useSelectable } from "../config";
 import {
   flattenJsonTree,
@@ -26,6 +26,8 @@ const props = withDefaults(defineProps<J3JsonViewerProps>(), jsonViewerDefaults)
 const emit = defineEmits<J3JsonViewerEvents>();
 defineSlots<Record<never, never>>();
 
+const treeId = useId();
+const treeRef = useTemplateRef<HTMLElement>("tree");
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const closed = ref<Set<string>>(new Set());
 const opened = ref<Set<string>>(new Set());
@@ -56,12 +58,74 @@ function flip(path: string, depth: number): void {
 
 const rows = computed(() => flattenJsonTree(props.value, isOpen));
 const interactiveRows = computed(() => rows.value.filter((row) => row.kind !== "close"));
+const rowIdMap = computed(() => {
+  const map = new Map<string, string>();
+  const list = interactiveRows.value;
+  for (let i = 0; i < list.length; i += 1) {
+    map.set(list[i].path, `${treeId}-row-${i}`);
+  }
+  return map;
+});
 const resolvedActivePath = computed(() => {
   const list = interactiveRows.value;
   if (list.some((row) => row.path === activePath.value)) return activePath.value;
   return list[0]?.path ?? "$";
 });
-const serializedRoot = computed(() => safeJsonStringify(props.value === undefined ? {} : props.value));
+const serializedRoot = computed(() => (props.copyable ? safeJsonStringify(props.value === undefined ? {} : props.value) : ""));
+
+function findSurvivingTarget(prevList: readonly J3JsonTreeRow[], nextList: readonly J3JsonTreeRow[], missingPath: string): string {
+  const nextPaths = new Set(nextList.map((row) => row.path));
+  const parentByPath = new Map<string, string | null>();
+  for (let i = 0; i < prevList.length; i += 1) {
+    parentByPath.set(prevList[i].path, prevList[i].parentPath);
+  }
+  let cursor: string | null | undefined = parentByPath.get(missingPath);
+  while (cursor) {
+    if (nextPaths.has(cursor)) return cursor;
+    cursor = parentByPath.get(cursor);
+  }
+  return nextList[0]?.path ?? "$";
+}
+
+watch(
+  interactiveRows,
+  (nextList, prevList) => {
+    if (!prevList) return;
+    const focused = typeof document !== "undefined" ? document.activeElement : null;
+    const focusedRowEl =
+      focused instanceof HTMLElement && treeRef.value?.contains(focused)
+        ? focused.closest<HTMLElement>("[data-j3-json-path]")
+        : null;
+    const focusedPath = focusedRowEl?.getAttribute("data-j3-json-path") ?? null;
+    const nextPaths = new Set(nextList.map((row) => row.path));
+
+    const trackedPath = focusedPath ?? activePath.value;
+    if (!nextPaths.has(trackedPath)) {
+      const fallback = findSurvivingTarget(prevList, nextList, trackedPath);
+      activePath.value = fallback;
+      if (focusedRowEl) {
+        void nextTick(() => {
+          rowElements.get(fallback)?.focus();
+        });
+      }
+    }
+  },
+  { flush: "pre" },
+);
+
+function rowIdOf(path: string): string {
+  return rowIdMap.value.get(path) ?? `${treeId}-row-root`;
+}
+
+function childIdsFor(row: J3JsonTreeRow): string {
+  const map = rowIdMap.value;
+  const ids: string[] = [];
+  for (let i = 0; i < row.childPaths.length; i += 1) {
+    const id = map.get(row.childPaths[i]);
+    if (id) ids.push(id);
+  }
+  return ids.join(" ");
+}
 
 function rowPathAttr(path: string): Record<string, string> {
   return { "data-j3-json-path": path };
@@ -158,6 +222,7 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
 
 <template>
   <div
+    ref="tree"
     class="j3-json-viewer"
     role="tree"
     :aria-label="label || 'JSON'"
@@ -168,18 +233,21 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
       <div
         v-if="row.kind === 'close'"
         class="j3-json-line"
-        role="presentation"
+        aria-hidden="true"
         :style="{ paddingInlineStart: `${row.depth * 16}px` }"
       >
         <i class="j3-json-gap" aria-hidden="true" /><span class="j3-json-brace">{{ row.isArray ? "]" : "}" }}</span><span v-if="!row.last" class="j3-json-colon">,</span>
       </div>
       <div
         v-else
+        :id="rowIdOf(row.path)"
         :ref="(el) => setRowRef(row.path, el)"
         :class="['j3-json-line', { 'j3-json-line--picked': picked === row.path }]"
         role="treeitem"
         :tabindex="resolvedActivePath === row.path ? 0 : -1"
         :aria-level="row.depth + 1"
+        :aria-posinset="row.posInSet"
+        :aria-setsize="row.setSize"
         :aria-expanded="row.kind === 'branch' ? row.open : undefined"
         :aria-selected="picked === row.path ? 'true' : 'false'"
         v-bind="rowPathAttr(row.path)"
@@ -200,10 +268,15 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
           class="j3-json-actions"
           @click.stop
         ><J3CopyButton :text="row.path" label="Copy path" show-label /></span><span
-          v-if="copyable && row.depth === 0 && (row.kind === 'leaf' || row.open)"
+          v-if="copyable && row.depth === 0"
           class="j3-json-actions j3-json-all"
           @click.stop
-        ><J3CopyButton :text="serializedRoot" label="Copy $" show-label /></span>
+        ><J3CopyButton :text="serializedRoot" label="Copy $" show-label /></span><span
+          v-if="row.kind === 'branch' && row.open && row.childPaths.length"
+          class="j3-json-sr"
+          role="group"
+          :aria-owns="childIdsFor(row)"
+        />
       </div>
     </template>
   </div>

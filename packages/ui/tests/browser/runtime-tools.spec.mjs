@@ -182,7 +182,11 @@ test("J3Diagnostics matches v1.38 row colours, focus-visible heading shift, sele
   await expect(errorRow.locator(".j3-diagnostics-file")).toHaveCSS("color", V138.subtle);
   await expect(errorRow.locator(".j3-diagnostics-file")).toHaveCSS("font-variant-numeric", "tabular-nums");
 
-  // Keyboard focus turns the diagnostic message to heading colour and draws the -1 px focus ring.
+  // Keyboard focus turns the diagnostic message to heading colour and draws the -1 px focus ring;
+  // Enter activates the native button (separate from its role="listitem" wrapper).
+  await expect(diag.locator('.j3-diagnostics-rows > [role="listitem"]')).toHaveCount(3);
+  await expect(errorRow).not.toHaveAttribute("role", "listitem");
+  await expect(errorRow).toContainText("error Missing label");
   await errorRow.focus();
   await page.keyboard.press("Tab");
   await expect(warningRow).toBeFocused();
@@ -190,7 +194,7 @@ test("J3Diagnostics matches v1.38 row colours, focus-visible heading shift, sele
   await expect(warningRow).toHaveCSS("outline-offset", "-1px");
   await expect(warningRow.locator(".j3-diagnostics-msg")).toHaveCSS("color", V138.heading);
 
-  await warningRow.click();
+  await page.keyboard.press("Enter");
   await expect(root.locator("#diag-selected-out")).toHaveText("Theme.vue:8");
 
   // Clean state announces 0 problems with money-in check glyph.
@@ -200,12 +204,12 @@ test("J3Diagnostics matches v1.38 row colours, focus-visible heading shift, sele
   await expect(clean.locator(".j3-diagnostics-glyph--ok")).toHaveCSS("color", V138.green);
 });
 
-test("Runtime tools hydrate from SSR without warnings and have zero horizontal overflow at 1440 and 412", verification({
+test("J3LogViewer hydrates from SSR without warnings and has zero horizontal overflow at 1440 and 412", verification({
   component: "j3logviewer",
   category: "reflow",
-  states: ["hydrated"],
+  states: ["hydrated", "desktop-1440", "mobile-412"],
   variants: ["1440", "412"],
-  note: "Chromium SSR hydration for J3LogViewer, J3JsonViewer and J3Diagnostics without console errors/warnings plus zero horizontal overflow at 1440 px and 412 px.",
+  note: "Chromium SSR hydration for J3LogViewer without console errors/warnings plus zero horizontal overflow at 1440 px and 412 px.",
 }), async ({ page }) => {
   const issues = [];
   page.on("pageerror", (err) => issues.push(err.message));
@@ -217,16 +221,74 @@ test("Runtime tools hydrate from SSR without warnings and have zero horizontal o
   await page.evaluate(() => import("/tests/browser/runtime-tools-ssr.ts").then(() => undefined));
   await page.evaluate(() => window.hydrate());
   expect(issues).toEqual([]);
-
   await expect(page.locator("#ssr-log-viewer .j3-log-viewer-line")).toHaveCount(3);
-  await expect(page.locator("#ssr-json-viewer .j3-json-all")).toContainText("Copy $");
-  await expect(page.locator("#ssr-diag-list .j3-diagnostics-row")).toHaveCount(2);
-  await expect(page.locator('#ssr-diag-clean .j3-diagnostics-clean[role="status"]')).toContainText("0 problems");
 
   for (const width of [1440, 412]) {
     await page.setViewportSize({ width, height: 900 });
     await fixture(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, `overflow at ${width}px`).toBeLessThanOrEqual(0);
+    expect(overflow, `J3LogViewer overflow at ${width}px`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("J3JsonViewer hydrates from SSR and contains long keys/strings without page overflow at 1440 and 412", verification({
+  component: "j3jsonviewer",
+  category: "reflow",
+  states: ["hydrated", "desktop-1440", "mobile-412", "long-literal"],
+  variants: ["1440", "412"],
+  note: "Chromium SSR hydration for J3JsonViewer plus zero page overflow at 1440 px and 412 px even with unbroken long keys/strings and Copy path open.",
+}), async ({ page }) => {
+  const issues = [];
+  page.on("pageerror", (err) => issues.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" || msg.type() === "warning") issues.push(msg.text());
+  });
+
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/runtime-tools-ssr.ts").then(() => undefined));
+  await page.evaluate(() => window.hydrate());
+  expect(issues).toEqual([]);
+  await expect(page.locator("#ssr-json-viewer .j3-json-all")).toContainText("Copy $");
+
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    const root = await fixture(page);
+    await root.locator("#json-long [data-j3-json-path]").nth(1).click();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `J3JsonViewer overflow at ${width}px`).toBeLessThanOrEqual(0);
+    const viewerBox = await root.locator("#json-long").boundingBox();
+    expect(viewerBox.width).toBeLessThanOrEqual(width);
+  }
+});
+
+test("J3Diagnostics hydrates from SSR and reflows long file:line:column paths without squeezing message or overflowing at 412", verification({
+  component: "j3diagnostics",
+  category: "reflow",
+  states: ["hydrated", "desktop-1440", "mobile-412", "long-path"],
+  variants: ["1440", "412"],
+  note: "Chromium SSR hydration for J3Diagnostics plus zero horizontal overflow and visible message width alongside a long file:line:column path at 1440 px and 412 px.",
+}), async ({ page }) => {
+  const issues = [];
+  page.on("pageerror", (err) => issues.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" || msg.type() === "warning") issues.push(msg.text());
+  });
+
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/runtime-tools-ssr.ts").then(() => undefined));
+  await page.evaluate(() => window.hydrate());
+  expect(issues).toEqual([]);
+  await expect(page.locator("#ssr-diag-list .j3-diagnostics-row")).toHaveCount(2);
+  await expect(page.locator('#ssr-diag-clean .j3-diagnostics-clean[role="status"]')).toContainText("0 problems");
+
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    const root = await fixture(page);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `J3Diagnostics overflow at ${width}px`).toBeLessThanOrEqual(0);
+    const msgBox = await root.locator("#diag-long .j3-diagnostics-msg").boundingBox();
+    expect(msgBox.width).toBeGreaterThanOrEqual(60);
+    const rowBox = await root.locator("#diag-long .j3-diagnostics-row").boundingBox();
+    expect(rowBox.width).toBeLessThanOrEqual(width);
   }
 });

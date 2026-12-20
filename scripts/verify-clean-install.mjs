@@ -101,9 +101,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
-  J3LogViewer: 19 * 1024, // measured 16804 B (+10 % = 18485 B, next KiB; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
-  J3JsonViewer: 19 * 1024, // measured 17318 B (+10 % = 19050 B, next KiB; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
-  J3Diagnostics: 3 * 1024, // measured 2340 B (+10 % = 2574 B, next KiB)
+  J3LogViewer: 19 * 1024, // measured 16890 B (+10 % = 18579 B, next KiB; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
+  J3JsonViewer: 20 * 1024, // measured 18432 B (+10 % = 20276 B, next KiB; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
+  J3Diagnostics: 3 * 1024, // measured 2366 B (+10 % = 2603 B, next KiB)
 };
 
 const COMPACT_DENSITY = {

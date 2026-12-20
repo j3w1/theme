@@ -5251,7 +5251,7 @@
       },
       "methods": {},
       "keyboard": "Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus the visible Copy $ or Copy path button when copyable is true). ArrowDown and ArrowUp move between visible tree rows; Home and End jump to the first and last rows; ArrowRight expands a collapsed branch or moves to its first child; ArrowLeft collapses an expanded branch or moves to its parent; Enter and Space select the row and toggle branches.",
-      "accessibility": "Exposes role tree named by label (default \"JSON\") with role treeitem rows carrying aria-level, aria-selected and aria-expanded on collapsible branches (pure closing-brace lines use role presentation). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as \"[Circular]\". Copy $ copies the formatted root value and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Exposes role tree named by label (default \"JSON\") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as \"[Circular]\". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.",
       "purpose": "Inspect a nested record and copy an exact property path or value.",
       "usage": "Use disclosure controls to expand each branch. Selecting a property emits its path and raw value.",
       "onPhones": "Tap a disclosure control to open a branch. The copy action stays visible.",
@@ -5260,9 +5260,7 @@
           "Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately."
         ],
         "dont": [
-          "Don’t dump 400-key JSON payloads into an uncollapsible plain",
-          "`<pre>`",
-          "block."
+          "Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block."
         ]
       },
       "states": [
@@ -5331,8 +5329,8 @@
         }
       },
       "methods": {},
-      "keyboard": "Each diagnostic row is a native button in document order. Tab moves between rows and Enter or Space emits select with the row's diagnostic item. A clean list (0 problems) adds no tab stop.",
-      "accessibility": "Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each row uses a 16 px / 1fr / max-content grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and \"0 problems\". Selection follows the provider and defaults to on for content.",
+      "keyboard": "Each diagnostic row is a native button inside a role listitem wrapper in document order. Tab moves between rows and Enter or Space emits select with the row's diagnostic item. A clean list (0 problems) adds no tab stop.",
+      "accessibility": "Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each listitem wraps a native button (preserving button role and severity in its accessible name) using a 16 px / 1fr / bounded location grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a wrapping tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and \"0 problems\". Selection follows the provider and defaults to on for content.",
       "purpose": "Collect actionable issues and jump to a location when selected.",
       "usage": "Include a filename and line number. The list announces an empty result when checks have no findings.",
       "onPhones": "The message wraps beside its location. Tap the row to select the issue.",

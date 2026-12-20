@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   filterLogItems,
@@ -47,6 +47,7 @@ const windowHeight = computed(() => resolveLogHeight(props.height));
 
 let programmaticScroll = false;
 let lastScrollTop = 0;
+let resizeObserver: ResizeObserver | null = null;
 
 function scrollToTail(): void {
   if (!rows.value.length) return;
@@ -81,7 +82,7 @@ watch(() => props.follow, (next) => {
 });
 
 watch(
-  [rows, tail, () => allItems.value.length],
+  [rows, tail, windowHeight, () => allItems.value.length],
   () => {
     if (tail.value) {
       void nextTick(scrollToTail);
@@ -94,6 +95,20 @@ onMounted(() => {
   if (tail.value) {
     void nextTick(scrollToTail);
   }
+  const view = list.value?.view;
+  if (view && typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(() => {
+      if (tail.value) {
+        scrollToTail();
+      }
+    });
+    resizeObserver.observe(view);
+  }
+});
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  resizeObserver = null;
 });
 
 function asLogItem(item: unknown): J3LogViewerItem {

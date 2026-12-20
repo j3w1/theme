@@ -65,6 +65,12 @@ export interface J3JsonTreeRow {
   parentPath: string | null;
   /** Nesting depth (0 at root). */
   depth: number;
+  /** 1-based sibling index within the parent branch (1 for root). */
+  posInSet: number;
+  /** Total sibling count within the parent branch (1 for root). */
+  setSize: number;
+  /** Direct child row paths when this row is an expanded branch. */
+  childPaths: readonly string[];
   /** Object property name, or null for root and array elements. */
   propKey: string | null;
   /** Raw value at this path. */
@@ -84,6 +90,7 @@ export interface J3JsonTreeRow {
 }
 
 const plural = new Intl.PluralRules("en");
+const ownProp = Object.prototype.hasOwnProperty;
 
 /** Formats a singular/plural item or key count matching v1.38 countText. */
 export function jsonCountText(value: unknown): string {
@@ -114,35 +121,187 @@ export function jsonLiteralText(value: unknown): string {
   if (typeof value === "boolean" || value === null) return JSON.stringify(value);
   if (value === undefined) return "undefined";
   if (typeof value === "bigint") return `${value}n`;
-  return JSON.stringify(String(value));
+  if (typeof value === "symbol") return JSON.stringify(Symbol.prototype.toString.call(value));
+  if (typeof value === "function") return JSON.stringify("[Function]");
+  return JSON.stringify(Object.prototype.toString.call(value));
 }
 
-/** Serializes any value to pretty JSON without throwing on circular references or BigInt. */
-export function safeJsonStringify(value: unknown): string {
-  const ancestors: object[] = [];
-  try {
-    const out = JSON.stringify(
-      value,
-      function (this: unknown, _key: string, val: unknown) {
-        if (typeof val === "bigint") return `${val}n`;
-        if (val !== null && typeof val === "object") {
-          while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
-            ancestors.pop();
-          }
-          if (ancestors.includes(val)) return "[Circular]";
-          ancestors.push(val);
+function readContainerEntries(value: object, isArray: boolean): Array<{ propKey: string | null; keySegment: string; value: unknown }> {
+  if (isArray) {
+    const list = value as unknown[];
+    const entries: Array<{ propKey: string | null; keySegment: string; value: unknown }> = [];
+    for (let i = 0; i < list.length; i += 1) {
+      let itemValue: unknown = null;
+      if (ownProp.call(list, i)) {
+        try {
+          itemValue = list[i];
+        } catch {
+          itemValue = "[Unreadable]";
         }
-        return val;
-      },
-      2,
-    );
-    return out ?? String(value);
-  } catch {
-    return String(value);
+      }
+      entries.push({ propKey: null, keySegment: String(i), value: itemValue });
+    }
+    return entries;
   }
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record);
+  const entries: Array<{ propKey: string | null; keySegment: string; value: unknown }> = [];
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i];
+    let itemValue: unknown;
+    try {
+      itemValue = record[key];
+    } catch {
+      itemValue = "[Unreadable]";
+    }
+    entries.push({ propKey: key, keySegment: JSON.stringify(key), value: itemValue });
+  }
+  return entries;
 }
 
-/** Flattens a JSON value into renderable tree rows with ancestor-based circular reference protection. */
+function unwrapToJson(value: unknown, key: string): unknown {
+  if (value === null || typeof value !== "object") return value;
+  try {
+    const toJson = (value as { toJSON?: unknown }).toJSON;
+    if (typeof toJson === "function") {
+      return toJson.call(value, key);
+    }
+  } catch {
+    return "[Unreadable]";
+  }
+  return value;
+}
+
+function serializePrimitiveJson(value: unknown): string | undefined {
+  if (value === null) return "null";
+  if (typeof value === "boolean") return value ? "true" : "false";
+  if (typeof value === "number") return Number.isFinite(value) ? JSON.stringify(value) : "null";
+  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "bigint") return JSON.stringify(`${value}n`);
+  return undefined;
+}
+
+/** Iteratively serializes any value to 2-space pretty JSON without recursion limits, circular throws, or user toString traps. */
+export function safeJsonStringify(value: unknown): string {
+  const rootUnwrapped = unwrapToJson(value, "");
+  if (rootUnwrapped === null || typeof rootUnwrapped !== "object") {
+    const prim = serializePrimitiveJson(rootUnwrapped);
+    if (prim !== undefined) return prim;
+    if (rootUnwrapped === undefined) return "undefined";
+    if (typeof rootUnwrapped === "symbol") return Symbol.prototype.toString.call(rootUnwrapped);
+    if (typeof rootUnwrapped === "function") return "[Function]";
+    return Object.prototype.toString.call(rootUnwrapped);
+  }
+
+  type SerializeFrame =
+    | { kind: "value"; value: unknown; key: string; depth: number; inArray: boolean; isLast: boolean; prefix: string }
+    | { kind: "close"; obj: object; closeChar: "]" | "}"; depth: number; isLast: boolean };
+
+  const chunks: string[] = [];
+  const ancestors = new Set<object>();
+  const stack: SerializeFrame[] = [
+    { kind: "value", value: rootUnwrapped, key: "", depth: 0, inArray: false, isLast: true, prefix: "" },
+  ];
+
+  while (stack.length > 0) {
+    const frame = stack.pop()!;
+    if (frame.kind === "close") {
+      ancestors.delete(frame.obj);
+      chunks.push(`\n${"  ".repeat(frame.depth)}${frame.closeChar}${frame.isLast ? "" : ","}`);
+      continue;
+    }
+
+    const current = frame.depth === 0 ? frame.value : unwrapToJson(frame.value, frame.key);
+    if (current === null || typeof current !== "object") {
+      const prim = serializePrimitiveJson(current);
+      const token = prim !== undefined ? prim : "null";
+      chunks.push(`${frame.prefix}${token}${frame.isLast ? "" : ","}`);
+      continue;
+    }
+
+    if (ancestors.has(current)) {
+      chunks.push(`${frame.prefix}"[Circular]"${frame.isLast ? "" : ","}`);
+      continue;
+    }
+
+    const isArray = Array.isArray(current);
+    const childIndent = "  ".repeat(frame.depth + 1);
+    if (isArray) {
+      const list = current as unknown[];
+      if (list.length === 0) {
+        chunks.push(`${frame.prefix}[]${frame.isLast ? "" : ","}`);
+        continue;
+      }
+      ancestors.add(current);
+      chunks.push(`${frame.prefix}[`);
+      stack.push({ kind: "close", obj: current, closeChar: "]", depth: frame.depth, isLast: frame.isLast });
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        let itemValue: unknown = null;
+        if (ownProp.call(list, i)) {
+          try {
+            itemValue = list[i];
+          } catch {
+            itemValue = "[Unreadable]";
+          }
+        }
+        stack.push({
+          kind: "value",
+          value: itemValue,
+          key: String(i),
+          depth: frame.depth + 1,
+          inArray: true,
+          isLast: i === list.length - 1,
+          prefix: `\n${childIndent}`,
+        });
+      }
+    } else {
+      const record = current as Record<string, unknown>;
+      const keys = Object.keys(record);
+      const kept: Array<{ key: string; val: unknown }> = [];
+      for (let i = 0; i < keys.length; i += 1) {
+        const key = keys[i];
+        let rawVal: unknown;
+        try {
+          rawVal = record[key];
+        } catch {
+          rawVal = "[Unreadable]";
+        }
+        const unwrapped = unwrapToJson(rawVal, key);
+        if (
+          unwrapped === undefined ||
+          typeof unwrapped === "function" ||
+          typeof unwrapped === "symbol"
+        ) {
+          continue;
+        }
+        kept.push({ key, val: unwrapped });
+      }
+      if (kept.length === 0) {
+        chunks.push(`${frame.prefix}{}${frame.isLast ? "" : ","}`);
+        continue;
+      }
+      ancestors.add(current);
+      chunks.push(`${frame.prefix}{`);
+      stack.push({ kind: "close", obj: current, closeChar: "}", depth: frame.depth, isLast: frame.isLast });
+      for (let i = kept.length - 1; i >= 0; i -= 1) {
+        const entry = kept[i];
+        stack.push({
+          kind: "value",
+          value: entry.val,
+          key: entry.key,
+          depth: frame.depth + 1,
+          inArray: false,
+          isLast: i === kept.length - 1,
+          prefix: `\n${childIndent}${JSON.stringify(entry.key)}: `,
+        });
+      }
+    }
+  }
+
+  return chunks.join("");
+}
+
+/** Iteratively flattens a JSON value into renderable tree rows with ancestor-based circular reference protection. */
 export function flattenJsonTree(
   rootValue: unknown,
   isOpen: (path: string, depth: number) => boolean,
@@ -150,14 +309,68 @@ export function flattenJsonTree(
   const rows: J3JsonTreeRow[] = [];
   const ancestors = new Set<object>();
 
-  function visit(
-    propKey: string | null,
-    value: unknown,
-    path: string,
-    parentPath: string | null,
-    depth: number,
-    last: boolean,
-  ): void {
+  type TreeFrame =
+    | {
+        kind: "visit";
+        propKey: string | null;
+        value: unknown;
+        path: string;
+        parentPath: string | null;
+        depth: number;
+        last: boolean;
+        posInSet: number;
+        setSize: number;
+      }
+    | {
+        kind: "close";
+        obj: object;
+        path: string;
+        parentPath: string | null;
+        depth: number;
+        isArray: boolean;
+        last: boolean;
+      };
+
+  const stack: TreeFrame[] = [
+    {
+      kind: "visit",
+      propKey: null,
+      value: rootValue === undefined ? {} : rootValue,
+      path: "$",
+      parentPath: null,
+      depth: 0,
+      last: true,
+      posInSet: 1,
+      setSize: 1,
+    },
+  ];
+
+  while (stack.length > 0) {
+    const frame = stack.pop()!;
+    if (frame.kind === "close") {
+      ancestors.delete(frame.obj);
+      rows.push({
+        rowKey: `${frame.path}::__close__`,
+        kind: "close",
+        path: frame.path,
+        parentPath: frame.parentPath,
+        depth: frame.depth,
+        posInSet: 0,
+        setSize: 0,
+        childPaths: [],
+        propKey: null,
+        value: frame.obj,
+        isArray: frame.isArray,
+        open: false,
+        last: frame.last,
+        countLabel: "",
+        literalKind: "keyword",
+        literalText: "",
+      });
+      continue;
+    }
+
+    const { propKey, value, path, parentPath, depth, last, posInSet, setSize } = frame;
     const isObj = value !== null && typeof value === "object";
     if (!isObj) {
       rows.push({
@@ -166,6 +379,9 @@ export function flattenJsonTree(
         path,
         parentPath,
         depth,
+        posInSet,
+        setSize,
+        childPaths: [],
         propKey,
         value,
         isArray: false,
@@ -175,7 +391,7 @@ export function flattenJsonTree(
         literalKind: jsonLiteralKind(value),
         literalText: jsonLiteralText(value),
       });
-      return;
+      continue;
     }
 
     if (ancestors.has(value)) {
@@ -185,6 +401,9 @@ export function flattenJsonTree(
         path,
         parentPath,
         depth,
+        posInSet,
+        setSize,
+        childPaths: [],
         propKey,
         value,
         isArray: false,
@@ -194,12 +413,14 @@ export function flattenJsonTree(
         literalKind: "keyword",
         literalText: '"[Circular]"',
       });
-      return;
+      continue;
     }
 
     const isArray = Array.isArray(value);
     const open = isOpen(path, depth);
     const countLabel = jsonCountText(value);
+    const entries = open ? readContainerEntries(value, isArray) : [];
+    const childPaths = entries.map((entry) => `${path}[${entry.keySegment}]`);
 
     rows.push({
       rowKey: path,
@@ -207,6 +428,9 @@ export function flattenJsonTree(
       path,
       parentPath,
       depth,
+      posInSet,
+      setSize,
+      childPaths,
       propKey,
       value,
       isArray,
@@ -217,33 +441,33 @@ export function flattenJsonTree(
       literalText: "",
     });
 
-    if (!open) return;
+    if (!open) continue;
 
     ancestors.add(value);
-    const entries = Object.entries(value as Record<string, unknown>);
-    entries.forEach(([key, childValue], index) => {
-      const childPath = isArray ? `${path}[${key}]` : `${path}[${JSON.stringify(key)}]`;
-      visit(isArray ? null : key, childValue, childPath, path, depth + 1, index === entries.length - 1);
-    });
-    ancestors.delete(value);
-
-    rows.push({
-      rowKey: `${path}::__close__`,
+    stack.push({
       kind: "close",
+      obj: value,
       path,
       parentPath,
       depth,
-      propKey: null,
-      value,
       isArray,
-      open: false,
       last,
-      countLabel: "",
-      literalKind: "keyword",
-      literalText: "",
     });
+    for (let index = entries.length - 1; index >= 0; index -= 1) {
+      const entry = entries[index];
+      stack.push({
+        kind: "visit",
+        propKey: entry.propKey,
+        value: entry.value,
+        path: childPaths[index],
+        parentPath: path,
+        depth: depth + 1,
+        last: index === entries.length - 1,
+        posInSet: index + 1,
+        setSize: entries.length,
+      });
+    }
   }
 
-  visit(null, rootValue === undefined ? {} : rootValue, "$", null, 0, true);
   return rows;
 }

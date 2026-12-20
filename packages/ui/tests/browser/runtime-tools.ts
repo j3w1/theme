@@ -21,6 +21,27 @@ const diagItems: J3DiagnosticItem[] = [
   { id: "i1", state: "info", message: "Token alias note", file: "tokens.css", line: 3 },
 ];
 
+const longDiagItems: J3DiagnosticItem[] = [
+  {
+    id: "long-1",
+    state: "error",
+    message: "Missing accessible name on nested action trigger",
+    file: "packages/ui/src/components/developer-tools/runtime/VeryLongDiagnosticsComponentPathExample.vue",
+    line: 1284,
+    column: 37,
+  },
+];
+
+const longJsonValue = {
+  very_long_manifest_property_name_that_exceeds_narrow_phone_viewport_width:
+    "https://example.invalid/assets/v5/manifests/2026/12/20/very-long-unbroken-json-string-value-for-412px-reflow-verification.json",
+  nested: {
+    deep: {
+      payload: "unbroken_token_value_".repeat(12),
+    },
+  },
+};
+
 document.getElementById("app")?.setAttribute("hidden", "");
 const host = document.body.appendChild(document.createElement("section"));
 host.id = "runtime-tools";
@@ -72,6 +93,13 @@ createApp({
             expandDepth: 1,
             copyable: true,
           }),
+          h(J3JsonViewer, {
+            id: "json-long",
+            label: "Long JSON",
+            value: longJsonValue,
+            expandDepth: 4,
+            copyable: true,
+          }),
           h("output", { id: "json-selected-out" }, lastJson.value),
           h(J3Diagnostics, {
             id: "diag-populated",
@@ -79,6 +107,10 @@ createApp({
             onSelect: (item: J3DiagnosticItem) => {
               lastDiag.value = `${item.file}:${item.line}`;
             },
+          }),
+          h(J3Diagnostics, {
+            id: "diag-long",
+            items: longDiagItems,
           }),
           h(J3Diagnostics, {
             id: "diag-clean",

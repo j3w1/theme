@@ -42,20 +42,25 @@ const summary = computed(() => diagnosticSummary(list.value));
       Problems<small class="j3-diagnostics-summary">{{ summary }}</small>
     </header>
     <div v-if="list.length" class="j3-diagnostics-rows" role="list">
-      <template v-for="(item, index) in list" :key="item.id ?? index">
+      <div
+        v-for="(item, index) in list"
+        :key="item.id ?? index"
+        class="j3-diagnostics-item"
+        role="listitem"
+      >
         <slot v-if="slots.item" name="item" :item="item" :index="index" />
         <button
           v-else
           type="button"
-          role="listitem"
           :class="['j3-diagnostics-row', `j3-diagnostics-row--${resolveDiagnosticState(item.state)}`]"
           @click="emit('select', item)"
         >
           <span class="j3-diagnostics-glyph" aria-hidden="true">{{ diagnosticGlyph(item.state) }}</span>
+          <span v-if="resolveDiagnosticState(item.state) !== 'warning'" class="j3-diagnostics-sr">{{ `${resolveDiagnosticState(item.state)} ` }}</span>
           <span class="j3-diagnostics-msg"><b v-if="resolveDiagnosticState(item.state) === 'warning'">warning </b>{{ diagnosticMessage(item) }}</span>
           <span class="j3-diagnostics-file">{{ diagnosticLocation(item) }}</span>
         </button>
-      </template>
+      </div>
     </div>
     <div v-else class="j3-diagnostics-clean" role="status" aria-live="polite">
       <span class="j3-diagnostics-glyph j3-diagnostics-glyph--ok" aria-hidden="true">✓</span>0 problems
