@@ -289,7 +289,6 @@ the sources.
 | `sidebar-nav` | navigation | R1 | yes | yes | — |
 | `skeleton` | feedback | R2 | yes | yes | — |
 | `skip-link` | navigation | R1 | yes | yes | — |
-| `switch` | forms-basic | R1 | yes | yes | — |
 | `table` | display | R1 | yes | yes | yes |
 | `tabs` | navigation | R1 | yes | yes | yes |
 | `terminal` | developer | R1 | yes | yes | — |
