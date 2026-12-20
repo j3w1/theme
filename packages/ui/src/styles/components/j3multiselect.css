@@ -66,9 +66,10 @@
     height: auto;
     overflow-wrap: anywhere;
     padding-inline: 6px 0;
-    /* A81: a font-relative line box keeps v1.38's 18 px chip wherever its text fits
-       (scales 0.8 to 1.15) and grows only where v1.38's text would cross the frame. */
-    line-height: 1;
+    /* A81: the line box never drops below v1.38's 16 px content box (18 px less two
+       hairlines), so the text sits as in v1.38; it grows with the font only where
+       v1.38's text would cross the chip frame. */
+    line-height: max(1em, 16px);
     cursor: default;
     pointer-events: auto;
   }

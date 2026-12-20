@@ -122,11 +122,11 @@ it("uses the compact chip height as a minimum so scaled lines can grow", () => {
   wrapper.unmount();
 });
 
-it("sizes the chip's line box from its own font so it stays 18 px wherever v1.38's chip holds the text (A81)", () => {
-  applyMultiselectStyles();
-  const wrapper = mount(J3Multiselect, { props, attachTo: document.body });
-  expect(getComputedStyle(wrapper.get(".j3-chip").element).lineHeight).toBe("1");
-  wrapper.unmount();
+it("keeps the chip's line box at v1.38's 16 px floor and grows it with the font (A81)", () => {
+  // jsdom cannot compute max(), so read the chip rule itself.
+  const chip = readUiStyles().match(/\.j3-multiselect \.j3-multiselect-chips > \.j3-chip \{[^}]*\}/)?.[0] ?? "";
+  expect(chip).toMatch(/line-height:\s*max\(1em,\s*16px\);/);
+  expect(chip).toMatch(/min-height:\s*18px;/);
 });
 
 it("uses removable J3Chips, keeps filtered selections and clears all without select", async () => {
@@ -207,5 +207,6 @@ it("uses scalable text for the multi trigger, chips and list", () => {
   const blocks = readUiStyles().match(/[^{}]*\.j3-multiselect[^{}]*\{[^{}]*\}/g) ?? [];
   const text = blocks.flatMap(rule => rule.match(/\b(?:font(?:-size)?|line-height)\s*:[^;}]+/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
-  for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
+  // A81: px only as a floor inside max() with an em or rem.
+  for (const declaration of text) expect(declaration.replace(/max\(\s*[\d.]+r?em\s*,\s*\d+px\s*\)/g, "")).not.toMatch(/\dpx/);
 });
