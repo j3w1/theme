@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Checkbox brief
 
-Theme 4.0.0 · Forms > Choices
+Theme 5.0.0-alpha.0 · Forms > Choices
 
 Import `J3Checkbox` from `@j3w1/ui`.
 
