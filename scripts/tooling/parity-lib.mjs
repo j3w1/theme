@@ -330,16 +330,22 @@ export function validateComponent(spec, id) {
   }
   if (!Array.isArray(spec.allow)) fail("allow must be a list");
   for (const entry of spec.allow) {
-    if (typeof entry.ruling !== "string" || !entry.ruling.trim()) fail("every allow-list entry names its ruling");
+    if (!plain(entry) || typeof entry.ruling !== "string" || !entry.ruling.trim()) fail("every allow-list entry names its ruling");
     const unknown = Object.keys(entry).filter(key => !ALLOW_KEYS.includes(key));
     if (unknown.length) fail(`allow entry "${entry.ruling}" has unknown keys ${unknown.join(", ")}`);
-    if (!("pixels" in entry) && !(entry.part && entry.property)) fail(`allow entry "${entry.ruling}" needs part and property, or pixels`);
-    if (entry.state && entry.state !== "*" && !spec.states[entry.state]) fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
-    if (entry.part && !spec.parts[entry.part]) fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
+    if (!("pixels" in entry) && !(typeof entry.part === "string" && entry.part && typeof entry.property === "string" && entry.property)) {
+      fail(`allow entry "${entry.ruling}" needs part and property, or pixels`);
+    }
+    if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
+      fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
+    }
+    if (entry.part !== undefined && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
+      fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
+    }
     // An allowance pins exactly what it rules on, so a later kit change it did not rule on still fails (#193 a2.2).
     // A present pixels key, null included, is a pixel entry and must be a non-empty plain object (#193 a4.1).
     if ("pixels" in entry) {
-      if (entry.part || entry.property || "v138" in entry || "kit" in entry || "rectDelta" in entry) {
+      if ("part" in entry || "property" in entry || "v138" in entry || "kit" in entry || "rectDelta" in entry) {
         fail(`allow entry "${entry.ruling}" mixes pixels with a value or rectDelta`);
       }
       const pins = entry.pixels;
@@ -367,6 +373,18 @@ export function validateComponent(spec, id) {
       }
       if (entry.dpr !== undefined && !isFractionalMatrixDpr(entry.dpr)) {
         fail(`allow entry "${entry.ruling}" rectDelta applies only to fractional matrix DPRs (${DPRS.filter(d => !Number.isInteger(d)).join(", ")})`);
+      }
+      if (entry.width !== undefined && !WIDTHS.includes(entry.width)) {
+        fail(`allow entry "${entry.ruling}" rectDelta width must be one of ${WIDTHS.join(", ")}`);
+      }
+      if (entry.scale !== undefined && !TEXT_SCALES.includes(entry.scale)) {
+        fail(`allow entry "${entry.ruling}" rectDelta scale must be one of ${TEXT_SCALES.join(", ")}`);
+      }
+      if (entry.touch !== undefined && typeof entry.touch !== "boolean") {
+        fail(`allow entry "${entry.ruling}" rectDelta touch must be a boolean`);
+      }
+      if (entry.touch === true && entry.width !== undefined && entry.width !== TOUCH_WIDTH) {
+        fail(`allow entry "${entry.ruling}" rectDelta touch contradicts width ${entry.width}`);
       }
     } else {
       for (const side of ["v138", "kit"]) {
@@ -1195,7 +1213,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       lines.push(`- state ${state}: ${plural(info.count, "capture")}, ${info.totalChanged} changed px${stateDelta}`);
     }
     if (rasterSummary.declaredRectDeltas.length) {
-      lines.push("Declared rect deltas used:");
+      lines.push("", "Declared rect deltas used:", "");
       for (const d of rasterSummary.declaredRectDeltas) {
         lines.push(`- ${d.part}.${d.property} ${signed(d.delta)} (${d.ruling}): ${plural(d.count, "capture")}`);
       }

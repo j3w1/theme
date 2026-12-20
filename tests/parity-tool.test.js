@@ -1189,8 +1189,7 @@ test("A59(a): A48 accepts declared exact rectDelta allowances (+4 px passes, und
     browser: "136.0.7103.25",
   });
   assert.match(md, /title rect\.width \+4 \(A56 title width \+4\)/);
-  assert.match(md, /Declared rect deltas used:/);
-  assert.match(md, /title\.width \+4 \(A56 title width \+4\): 1 capture/);
+  assert.match(md, /\n\nDeclared rect deltas used:\n\n- title\.width \+4 \(A56 title width \+4\): 1 capture/);
   // Coexisting unscoped exact width value entry + rectDelta entry also qualifies as raster-only without duplicating allowed entries.
   const coexistCap = mkRectCap(104);
   const coexistVerdict = judge([coexistCap], [
@@ -1260,6 +1259,13 @@ test("A59(a): A48 accepts declared exact rectDelta allowances (+4 px passes, und
     [{ ruling: "no part", property: "width", rectDelta: 4 }],
     [{ ruling: "str", part: "label", property: "width", rectDelta: "4" }],
     [{ ruling: "int dpr", part: "label", property: "width", dpr: 1, rectDelta: 4 }],
+    [{ ruling: "array part", part: ["label"], property: "width", rectDelta: 4 }],
+    [{ ruling: "proto part", part: "constructor", property: "width", rectDelta: 4 }],
+    [{ ruling: "array state", state: ["help"], part: "label", property: "width", rectDelta: 4 }],
+    [{ ruling: "proto state", state: "constructor", part: "label", property: "width", rectDelta: 4 }],
+    [{ ruling: "bad width", width: 999, part: "label", property: "width", rectDelta: 4 }],
+    [{ ruling: "bad scale", scale: 3, part: "label", property: "width", rectDelta: 4 }],
+    [{ ruling: "bad touch", touch: true, width: 1440, part: "label", property: "width", rectDelta: 4 }],
   ]) {
     const broken = field();
     broken.allow = badAllow;

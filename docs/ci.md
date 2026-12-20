@@ -229,7 +229,7 @@ description is refused otherwise:
 
 Any other value, crop size, kit image, count or channel delta, or a profile the entry does not pin, fails. A stale allowance
 (including a pinned profile that ran without a difference), a missing specimen or zero comparable captures fail; a pin for a
-profile the run did not capture is not exercised, and a `rectDelta` entry is exercised only when a matching fractional-DPR
+profile the run did not capture is not exercised, and a `rectDelta` entry is exercised only when a matching comparable fractional-DPR
 capture runs. Two tool-managed statuses apply without hand-authored pins:
 
 - **Not comparable (A32.4):** when the `v1.38` reference crop with its 4 px margin exceeds the viewport width or
