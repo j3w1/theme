@@ -13,7 +13,7 @@
    4. Verifies optional @j3w1/ui/code fallback when Shiki is not installed. */
 
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
 import postcss from "postcss";
-import { execPnpmAsync, execPnpmSync } from "./tooling/npm.mjs";
+import { execPnpmAsync, pnpmLaunch } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -1012,6 +1012,29 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
   }
 }
 
+// Run pnpm asynchronously while capturing stdout so the in-process local registry server stays responsive.
+function execPnpmOutputAsync(args, options = {}) {
+  return new Promise((resolve, reject) => {
+    const launch = pnpmLaunch(args);
+    const child = spawn(launch.command, launch.args, {
+      ...launch.options,
+      ...options,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("error", reject);
+    child.on("close", (code, signal) => {
+      if (code === 0) resolve(stdout);
+      else reject(new Error(`Command failed: pnpm ${args.join(" ")} (exit ${code ?? signal})${stderr ? `\n${stderr}` : ""}`));
+    });
+  });
+}
+
 async function main(argv) {
   const explicitRegistry = resolveRegistry(argv);
   let localRegistry = null;
@@ -1049,17 +1072,55 @@ async function main(argv) {
     }
     console.log(`Installed notices (${notices.join(", ")}) match packages/ui/`);
     const installedPkg = JSON.parse(readFileSync(path.join(tmpDir, "node_modules/@j3w1/ui/package.json"), "utf8"));
-    const cliVersion = execPnpmSync(["exec", "j3w1-ui", "--version"], { cwd: tmpDir, encoding: "utf8" }).trim();
+    const cliVersion = (await execPnpmOutputAsync(["exec", "j3w1-ui", "--version"], { cwd: tmpDir })).trim();
     assert.equal(cliVersion, `@j3w1/ui ${installedPkg.version}`, `installed j3w1-ui --version output: ${cliVersion}`);
     writeFileSync(
       path.join(tmpDir, "src/CliCleanCheck.vue"),
       '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-text-default); transition: opacity var(--motion-fast); }</style>\n',
     );
-    const cliCheckRaw = execPnpmSync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir, encoding: "utf8" });
+    const cliCheckRaw = await execPnpmOutputAsync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir });
     const cliCheck = JSON.parse(cliCheckRaw);
     assert.equal(cliCheck.ok, true, `installed j3w1-ui check failed on src/CliCleanCheck.vue: ${cliCheckRaw}`);
     assert.equal(cliCheck.summary.files, 1, `installed j3w1-ui check must inspect 1 file: ${cliCheckRaw}`);
-    console.log(`Installed j3w1-ui bin verified (${cliVersion})`);
+
+    // Prove j3w1-ui init (dry-run, --apply, idempotency, check, and real Vite 8 build) on a completely empty directory.
+    const initDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-cli-init-proof-"));
+    try {
+      const initDry = JSON.parse(await execPnpmOutputAsync(["exec", "j3w1-ui", "init", "--dir", initDir, "--framework", "vite", "--json"], { cwd: tmpDir }));
+      assert.equal(initDry.dryRun, true, "j3w1-ui init must default to dry-run");
+      assert.equal(initDry.applied, false, "j3w1-ui init dry-run must not apply");
+      assert.ok(initDry.pendingChanges >= 4, `expected >= 4 planned changes on empty Vite dir, got ${initDry.pendingChanges}`);
+      assert.equal(readdirSync(initDir).length, 0, "dry-run must leave empty target directory untouched");
+
+      const initApply = JSON.parse(await execPnpmOutputAsync(["exec", "j3w1-ui", "init", "--dir", initDir, "--framework", "vite", "--apply", "--json"], { cwd: tmpDir }));
+      assert.equal(initApply.dryRun, false, "j3w1-ui init --apply must not be dry-run");
+      assert.equal(initApply.applied, true, "j3w1-ui init --apply must apply changes");
+      const initPkg = JSON.parse(readFileSync(path.join(initDir, "package.json"), "utf8"));
+      assert.equal(initPkg.dependencies["@j3w1/ui"], installedPkg.version, "j3w1-ui init must pin exact @j3w1/ui npm version (A37)");
+      assert.equal(existsSync(path.join(initDir, "index.html")), true, "j3w1-ui init must scaffold index.html");
+      assert.match(readFileSync(path.join(initDir, "src/main.ts"), "utf8"), /@j3w1\/ui\/styles\.css/);
+      assert.match(readFileSync(path.join(initDir, "AGENTS.md"), "utf8"), /<!-- ui-rules:start -->/);
+
+      const initAgain = JSON.parse(await execPnpmOutputAsync(["exec", "j3w1-ui", "init", "--dir", initDir, "--framework", "vite", "--apply", "--json"], { cwd: tmpDir }));
+      assert.equal(initAgain.pendingChanges, 0, "second j3w1-ui init --apply must be idempotent");
+      assert.equal(initAgain.applied, false, "idempotent second j3w1-ui init --apply must not rewrite files");
+
+      const initCheck = JSON.parse(await execPnpmOutputAsync(["exec", "j3w1-ui", "check", "--dir", initDir, "--json"], { cwd: tmpDir }));
+      assert.equal(initCheck.ok, true, "j3w1-ui check must pass on initialized empty Vite app");
+
+      writeFileSync(path.join(initDir, ".npmrc"), `@j3w1:registry=${registryUrl}/\nverify-deps-before-run=false\n`);
+      await execPnpmAsync(["install", "--ignore-workspace", "--no-lockfile"], { cwd: initDir, stdio: "inherit" });
+      await execPnpmAsync(["exec", "vite", "build"], { cwd: initDir, stdio: "inherit" });
+      const initAssetsDir = path.join(initDir, "dist/assets");
+      const initCssFile = readdirSync(initAssetsDir).find((f) => f.endsWith(".css"));
+      assert.ok(initCssFile, "initialized empty Vite app build must emit a CSS bundle");
+      const initCss = readFileSync(path.join(initAssetsDir, initCssFile), "utf8");
+      assert.match(initCss, /\.j3-button/, "initialized empty Vite app CSS must include J3Button styles");
+      assert.match(initCss, /--color-action-primary-bg/, "initialized empty Vite app CSS must include theme tokens");
+    } finally {
+      rmSync(initDir, { recursive: true, force: true });
+    }
+    console.log(`Installed j3w1-ui bin (check + empty-dir init + Vite 8 build) verified (${cliVersion})`);
     await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {
       cwd: tmpDir,
       stdio: "inherit",
