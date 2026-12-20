@@ -59,6 +59,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-copy-button[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-copy-button[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-copy-button[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
@@ -808,6 +811,88 @@
   }
   .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
   .j3-fieldset:disabled > .j3-fieldset-legend { opacity: var(--v5-state-disabled-opacity); }
+}
+
+/* J3CopyButton, C1 row 6. A15: the standalone ghost has the body line (D-061) and J3Button's
+   outside ring (A14). The final action scale keeps the icon-only square at 32 px. */
+@layer j3.components {
+  .j3-copy-button {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .j3-copy-button > .j3-button { line-height: calc(1.384615rem * 0.8125); }
+  .j3-copy-button .j3-copy-button-label { color: var(--color-v5-rose); }
+  .j3-copy-button.j3-copy-button--icon > button {
+    min-width: 32px;
+    min-height: 32px;
+    font-size: var(--v5-type-font-panel);
+    color: var(--color-v5-bright);
+    border-color: var(--color-v5-edge);
+    gap: normal;
+  }
+  .j3-copy-button.j3-copy-button--icon > button:active:not(:hover) { background-color: transparent; }
+  @media (hover: none) {
+    /* A15: a tap can also match :hover. The icon-only copy action stays clear during the press. */
+    .j3-copy-button.j3-copy-button--icon > button:active:not(:disabled) { background-color: transparent; }
+  }
+
+  .j3-copy-button.j3-copy-button--copied { --_copy-result: var(--color-v5-green); }
+  .j3-copy-button.j3-copy-button--error { --_copy-result: var(--color-v5-danger); }
+  .j3-copy-button.j3-copy-button--result > .j3-button--icon-only { border: 0; }
+  .j3-copy-button.j3-copy-button--result .j3-copy-button-label { color: inherit; }
+  .j3-copy-button.j3-copy-button--copied > .j3-button:not(.j3-button--icon-only) { color: var(--_copy-result); }
+  .j3-copy-button.j3-copy-button--result svg { color: var(--_copy-result); }
+
+  @media (hover: hover) {
+    /* A18 B2: disabled buttons retain their resting border under the pointer. */
+    .j3-copy-button:not(.j3-copy-button--result) > .j3-button--icon-only:hover:not(:disabled) {
+      border: 0;
+      border-color: var(--color-v5-active);
+    }
+    .j3-copy-button.j3-copy-button--result > .j3-button:hover:not(:disabled) { color: var(--_copy-result); }
+  }
+
+  @keyframes j3-copy-result {
+    from { opacity: .25; transform: scale(.6) rotate(-12deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .j3-copy-button.j3-copy-button--result svg { animation: j3-copy-result var(--v5-motion-motion-fast) ease-out; }
+  }
+  .j3-provider[data-j3-motion="reduce"] .j3-copy-button svg { animation: none; }
+
+  .j3-copy-button--field {
+    gap: var(--v5-size-space-6);
+    padding-inline-start: var(--v5-size-space-6);
+    border: var(--v5-size-hair) solid var(--color-v5-hairline);
+    background: var(--color-v5-code-surface);
+    box-sizing: border-box;
+  }
+  .j3-copy-button--field > .j3-scroll-area { flex: 1 1 auto; }
+  .j3-copy-button--field.j3-copy-button--icon > button { border: 0; }
+  .j3-copy-button--field code {
+    display: block;
+    font: var(--font-weight-regular) calc(0.923077rem * 0.8125) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    color: var(--color-v5-text);
+    white-space: pre;
+    cursor: text;
+  }
+
+  .j3-copy-button-live {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    contain: strict;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+  }
 }
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */

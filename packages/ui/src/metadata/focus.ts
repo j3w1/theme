@@ -55,6 +55,10 @@ export const focusRings = {
   ],
   J3Field: [],
   J3Fieldset: [],
+  J3CopyButton: [
+    { part: "The copy button, icon-only or labelled", selector: "button.j3-button", ring: { offset: 2 } },
+    { part: "The value viewport when it scrolls", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
