@@ -55,7 +55,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
-  J3SidebarNav: 16 * 1024, // measured 14778 B, J3Icon, v-j3-scroll and the scroll memory included
+  J3SidebarNav: 16 * 1024, // measured 14828 B, J3Icon, v-j3-scroll and the scroll memory included
 };
 
 const COMPACT_DENSITY = {
