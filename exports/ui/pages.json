@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 59,
+    "shippedComponents": 65,
     "pages": 41,
     "total": 194
   },
@@ -1053,9 +1053,9 @@
         "j3jsonviewer"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3diagnostics/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3diagnostics.md"
     },
     {
       "id": "j3dialog",
@@ -1458,9 +1458,9 @@
         "j3dosanddonts"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3exampleframe/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3exampleframe.md"
     },
     {
       "id": "j3field",
@@ -1931,9 +1931,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3inlineedit/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3inlineedit.md"
     },
     {
       "id": "j3jsonviewer",
@@ -1947,9 +1947,7 @@
           "Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately."
         ],
         "dont": [
-          "Don’t dump 400-key JSON payloads into an uncollapsible plain",
-          "`<pre>`",
-          "block."
+          "Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block."
         ]
       },
       "states": [
@@ -1962,9 +1960,9 @@
         "j3diagnostics"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3jsonviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3jsonviewer.md"
     },
     {
       "id": "j3kbd",
@@ -2213,9 +2211,9 @@
         "j3diagnostics"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3logviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3logviewer.md"
     },
     {
       "id": "j3match",
@@ -3650,9 +3648,9 @@
         "j3numberfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3taginput/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3taginput.md"
     },
     {
       "id": "j3terminal",

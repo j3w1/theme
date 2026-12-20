@@ -141,6 +141,13 @@ export const focusRings = {
   J3Multiselect: [
     { part: "The multiple selection trigger", selector: ".j3-multiselect-trigger", ring: { offset: 2 } },
   ],
+  J3TagInput: [
+    { part: "Each tag's remove button (when populated and editable)", selector: ".j3-chip-remove", ring: { offset: 0 } },
+    { part: "The input", selector: ".j3-tag-input-input", ring: { frame: ".j3-tag-input-box" } },
+  ],
+  J3InlineEdit: [
+    { part: "The read-mode edit trigger", selector: "button.j3-inline-edit-trigger", ring: "J3Button" },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -243,6 +250,22 @@ export const focusRings = {
   ],
   J3Terminal: [
     { part: "Its scroll area's viewport, when the terminal scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3LogViewer: [
+    { part: "The filter search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Follow tail switch", selector: "button.j3-switch", ring: { offset: 2 } },
+    { part: "The log window viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3JsonViewer: [
+    { part: "The active tree row (roving tabindex 0)", selector: '.j3-json-line[role="treeitem"][tabindex="0"]', ring: { offset: -1 } },
+    { part: "The Copy button (when copyable)", selector: ".j3-json-actions .j3-button", ring: "J3Button" },
+  ],
+  J3Diagnostics: [
+    { part: "Each diagnostic row button", selector: "button.j3-diagnostics-row", ring: { offset: -1 } },
+  ],
+  J3ExampleFrame: [
+    { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
