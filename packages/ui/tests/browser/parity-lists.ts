@@ -8,7 +8,6 @@ type Box = { x: number; y: number; width: number; height: number; top: number; l
 type ParityInput = {
   component: string;
   props: Record<string, unknown>;
-  inputs?: { specimen?: string };
   at: { x: number; y: number };
   scroller: Box | null;
   width?: number | null;

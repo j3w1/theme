@@ -704,5 +704,96 @@ describe("Review a6 regressions (a6.1-a6.2)", () => {
     expect(btn.getAttribute("tabindex")).toBe("2");
     wrapper.unmount();
   });
+});
 
+describe("Review a7 regressions (a7.1, a7.2)", () => {
+  it("a7.1: preserves owner tabindex='-1' writes made while disabled or in the same render that re-enables the row", async () => {
+    const disabled = ref(false);
+    const tab = ref<string | undefined>("0");
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            { leading: () => h("button", { id: "tab-neg-btn", type: "button", tabindex: tab.value }, "Go") },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const btn = wrapper.get("#tab-neg-btn").element as HTMLElement;
+    expect(btn.getAttribute("tabindex")).toBe("0");
+
+    // Sequence 1: disable row, then owner sets tabindex="-1" while disabled, then re-enable
+    disabled.value = true;
+    await nextTick();
+    expect(btn.getAttribute("tabindex")).toBe("-1");
+
+    tab.value = "-1";
+    await nextTick();
+    disabled.value = false;
+    await nextTick();
+    expect(btn.getAttribute("tabindex")).toBe("-1");
+
+    // Sequence 2: reset to "0", disable row, then owner sets tabindex="-1" in the SAME render that re-enables
+    tab.value = "0";
+    await nextTick();
+    disabled.value = true;
+    await nextTick();
+    expect(btn.getAttribute("tabindex")).toBe("-1");
+
+    tab.value = "-1";
+    disabled.value = false;
+    await nextTick();
+    expect(btn.getAttribute("tabindex")).toBe("-1");
+    wrapper.unmount();
+  });
+
+  it("a7.2: disabling a row blurs an already-focused SVGElement child (e.g. focusable <svg tabindex='0'>)", async () => {
+    const disabled = ref(false);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Row", disabled: disabled.value },
+            {
+              leading: () =>
+                h("svg", { id: "focused-svg", tabindex: "0", viewBox: "0 0 16 16" }, [
+                  h("circle", { cx: "8", cy: "8", r: "4" }),
+                ]),
+            },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const svg = wrapper.get("#focused-svg").element as SVGElement;
+    expect(svg instanceof HTMLElement).toBe(false);
+    let blurred = false;
+    const origBlur = typeof (svg as unknown as { blur?: () => void }).blur === "function"
+      ? (svg as unknown as { blur: () => void }).blur.bind(svg)
+      : undefined;
+    (svg as unknown as { blur: () => void }).blur = () => {
+      blurred = true;
+      origBlur?.();
+    };
+    if (typeof (svg as unknown as { focus?: () => void }).focus === "function") {
+      (svg as unknown as { focus: () => void }).focus();
+    }
+    const origActiveDesc = Object.getOwnPropertyDescriptor(Document.prototype, "activeElement");
+    const activeGetter = () => (blurred ? document.body : svg);
+    Object.defineProperty(document, "activeElement", { configurable: true, get: activeGetter });
+    try {
+      expect(document.activeElement).toBe(svg);
+      disabled.value = true;
+      await nextTick();
+      expect(blurred).toBe(true);
+      expect(document.activeElement).not.toBe(svg);
+      expect(svg.getAttribute("tabindex")).toBe("-1");
+    } finally {
+      if (origActiveDesc) Object.defineProperty(document, "activeElement", origActiveDesc);
+      else delete (document as unknown as Record<string, unknown>).activeElement;
+    }
+    wrapper.unmount();
+  });
 });

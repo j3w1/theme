@@ -88,7 +88,7 @@ export default /* @__PURE__ */ defineComponent({
     const selectable = useSelectable("content", () => props.selectable);
     const rowActions = useRowActions();
     const rootRef = ref<HTMLElement | null>(null);
-    const savedTabindex = new Map<HTMLElement, string | null>();
+    const savedTabindex = new Map<Element, string | null>();
     let observer: MutationObserver | null = null;
     let syncing = false;
     let hadActions = false;
@@ -96,7 +96,7 @@ export default /* @__PURE__ */ defineComponent({
     const CONTROL_SELECTOR =
       'button:not(.j3-row-action):not(.j3-row-more), input, select, textarea, a[href]:not(.j3-row-action), summary, area[href], audio[controls], video[controls], iframe, object, embed, [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
 
-    function restoreTabindex(el: HTMLElement, prev: string | null): void {
+    function restoreTabindex(el: Element, prev: string | null): void {
       if (prev === null) el.removeAttribute("tabindex");
       else el.setAttribute("tabindex", prev);
     }
@@ -108,9 +108,8 @@ export default /* @__PURE__ */ defineComponent({
 
     function recordOwnerTabindexMutations(records: readonly MutationRecord[]): void {
       for (const rec of records) {
-        if (rec.type === "attributes" && rec.attributeName === "tabindex" && rec.target instanceof HTMLElement) {
-          const nextAttr = rec.target.getAttribute("tabindex");
-          if (nextAttr !== "-1") savedTabindex.set(rec.target, nextAttr);
+        if (rec.type === "attributes" && rec.attributeName === "tabindex" && rec.target instanceof Element) {
+          savedTabindex.set(rec.target, rec.target.getAttribute("tabindex"));
         }
       }
     }
@@ -135,7 +134,7 @@ export default /* @__PURE__ */ defineComponent({
           savedTabindex.clear();
           return;
         }
-        const current = new Set(root.querySelectorAll<HTMLElement>(CONTROL_SELECTOR));
+        const current = new Set(root.querySelectorAll<Element>(CONTROL_SELECTOR));
         for (const [el, prev] of savedTabindex) {
           if (!current.has(el) && !root.contains(el)) {
             if (el.getAttribute("tabindex") === "-1") restoreTabindex(el, prev);
@@ -154,8 +153,13 @@ export default /* @__PURE__ */ defineComponent({
           }
         }
         const activeEl = typeof document !== "undefined" ? document.activeElement : null;
-        if (activeEl instanceof HTMLElement && activeEl !== root && root.contains(activeEl)) {
-          activeEl.blur();
+        if (
+          activeEl instanceof Element &&
+          activeEl !== root &&
+          root.contains(activeEl) &&
+          typeof (activeEl as HTMLElement).blur === "function"
+        ) {
+          (activeEl as HTMLElement).blur();
         }
         if (!observer && typeof MutationObserver === "function") {
           observer = new MutationObserver((records) => {
@@ -170,6 +174,9 @@ export default /* @__PURE__ */ defineComponent({
             attributeFilter: ["tabindex", "href", "contenteditable", "controls"],
           });
         }
+        // Discard mutation records caused by our own suppression writes so any subsequent
+        // tabindex attribute record (including an owner writing "-1") is unambiguously an owner write.
+        observer?.takeRecords();
       } finally {
         syncing = false;
       }

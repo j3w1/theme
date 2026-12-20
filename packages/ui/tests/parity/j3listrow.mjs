@@ -2,8 +2,9 @@
 // Inventory C3 row 7: rest, hover (#0d0707 lift), and keyboard focus on the real #example J3ListRow specimen.
 //
 // Ruling (Analyst A47): standalone J3ListRow `selected` (`active`) has no `#j3listrow` specimen in docs-site-v1.38.html
-// (only inside `#j3list`, covered by j3list.mjs). Standalone `selected` (`active`) is verified against the v1.38 CSS
-// cascade in unit tests (packages/ui/tests/lists.test.ts) and Chromium Playwright specs (packages/ui/tests/browser/lists.spec.mjs).
+// (the in-list `#j3list` specimen is tracked in follow-up issue #363). Standalone `selected` (`active`) is verified
+// against the v1.38 CSS cascade in unit tests (packages/ui/tests/lists.test.ts) and Chromium Playwright specs
+// (packages/ui/tests/browser/lists.spec.mjs).
 //
 // Analyst A59(b) (interim, removal trigger j3w1/theme#354): 207/216 captures pass at 0 changed px and all 216/216 have
 // bit-identical computed values and rects. The 9 w1440/1280/1600-dpr1.5-s2 captures carry interim exact pins until #354
