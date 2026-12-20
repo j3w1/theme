@@ -193,13 +193,12 @@ test("J3AppBar version stamp keyboard focus ring, compact/tight steps, and fallb
 
 test("J3AppBar More popover version note reflows inside the panel at 240 px fallback with long appVersion and 200 % text", verification({
   component: "j3appbar", category: "reflow",
-  states: ["fallback", "open"], variants: ["240px-long-version-200%"],
-  note: "Chromium: opening the fallback More popover at 240 px with appVersion='China v21.1 Production workspace release 2026.12.20' and 200 % text wraps the full version note cleanly inside the panel (scrollWidth <= clientWidth).",
+  states: ["fallback", "open"], variants: ["240px-long-version-100%", "240px-long-version-200%"],
+  note: "Chromium: opening the fallback More popover at 240 px with appVersion='China v21.1 Production workspace release 2026.12.20' at both 100 % and 200 % text wraps the full version note cleanly inside the panel (scrollWidth <= clientWidth).",
 }), async ({ page }) => {
   const root = await openFixture(page);
-  await page.evaluate(() => window.setRootScale(2));
-  try {
-    const host = root.locator('[data-id="overflow-long"]');
+  const verifyMoreNoteReflow = async (id) => {
+    const host = root.locator(`[data-id="${id}"]`);
     const row = host.locator(".j3-app-bar-row");
     await expect(row).toHaveAttribute("data-fit", /^(fallback|fallback-dense)$/);
     const moreBtn = host.locator(".j3-app-bar-stamp-fallback button.j3-button");
@@ -232,15 +231,24 @@ test("J3AppBar More popover version note reflows inside the panel at 240 px fall
         panelBottom: panelRect.bottom,
       };
     });
-    expect(metrics.whiteSpace).toBe("normal");
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
     expect(metrics.noteLeft).toBeGreaterThanOrEqual(metrics.panelLeft - 0.5);
     expect(metrics.noteRight).toBeLessThanOrEqual(metrics.panelRight + 0.5);
     expect(metrics.noteTop).toBeGreaterThanOrEqual(metrics.panelTop - 0.5);
     expect(metrics.noteBottom).toBeLessThanOrEqual(metrics.panelBottom + 0.5);
+    expect(metrics.whiteSpace).toBe("normal");
 
     await page.keyboard.press("Escape");
     await expect(note).toBeHidden();
+  };
+
+  // 100 % text at 240 px fallback (with Stop + Agents 3)
+  await verifyMoreNoteReflow("overflow-long");
+
+  // 200 % text at 240 px fallback (Workspace + long appVersion)
+  await page.evaluate(() => window.setRootScale(2));
+  try {
+    await verifyMoreNoteReflow("overflow-long-200");
   } finally {
     await page.evaluate(() => window.setRootScale(1));
   }

@@ -707,4 +707,21 @@ it("fails A84.1 and A86.2 (#448) parity self-checks when triggers resolve and bu
   expect(String(routeEntry?.ruling)).toContain("A84.1");
   expect(String(routeEntry?.ruling)).toContain("A84.2");
   expect(routeEntry?.count).toBe(80);
+
+  const denseEntries448 = entries.filter((e) => e.removalTrigger === 448);
+  const densePixels448 = denseEntries448.filter((e) => typeof e.pixels === "object" && e.pixels !== null);
+  const denseValues448 = denseEntries448.filter((e) => typeof e.property === "string");
+  expect(densePixels448).toHaveLength(2);
+  expect(densePixels448.reduce((sum, e) => sum + Number(e.count ?? 0), 0)).toBe(100);
+  expect(denseValues448).toHaveLength(27);
+  expect(
+    denseEntries448.every(
+      (e) =>
+        e.state === "example-dense" &&
+        String(e.cause).includes("J3Button") &&
+        String(e.cause).includes("J3Tabs") &&
+        String(e.cause).includes("J3Switch") &&
+        String(e.cause).includes("J3Select"),
+    ),
+  ).toBe(true);
 });

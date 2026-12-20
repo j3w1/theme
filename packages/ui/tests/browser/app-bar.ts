@@ -91,6 +91,12 @@ createApp(() =>
         },
       ),
     ]),
+    h("div", { "data-id": "overflow-long-200", style: "width: 240px; max-width: 100%" }, [
+      h(J3AppBar, {
+        brand: "Workspace",
+        appVersion: "China v21.1 Production workspace release 2026.12.20",
+      }),
+    ]),
     h("div", { "data-id": "reflow-ltr", dir: "ltr", style: "width: 320px; max-width: 100%" }, [
       h(
         J3AppBar,
