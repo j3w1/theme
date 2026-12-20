@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, useAttrs, useModel, useTemplateRef } from "vue";
 import { useSelectable } from "../config";
 import {
-  clampRange, formatRangeValue, rangeBounds, rangeDefaults, rangeKeyTarget, rangePercent, snapRange,
+  clampRange, formatRangeValue, isRangeHandleDisabled, rangeBounds, rangeDefaults, rangeKeyTarget, rangePercent, snapRange,
   type J3RangeEvents, type J3RangeMethods, type J3RangeProps,
 } from "../metadata/range";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
@@ -32,10 +32,14 @@ const value = computed(() => clampRange(model.value ?? 0, bounds.value[0], bound
 const locked = computed(() => wiring.value.disabled || props.readonly);
 const percent = computed(() => rangePercent(value.value, bounds.value[0], bounds.value[1]));
 const readout = computed(() => formatRangeValue(value.value, props.unit));
+const requiredId = computed(() => `${wiring.value.id}-required`);
+const describedBy = computed(() =>
+  [wiring.value.describedBy, wiring.value.required ? requiredId.value : undefined].filter(Boolean).join(" ") || undefined,
+);
 
 const thumbAttrs = computed(() => {
-  const { "aria-label": _label, "aria-labelledby": _labelledBy, ...rest } = attrs.control.value;
-  void _label; void _labelledBy;
+  const { "aria-label": _label, "aria-labelledby": _labelledBy, "aria-required": _required, ...rest } = attrs.control.value;
+  void _label; void _labelledBy; void _required;
   return rest;
 });
 const ariaLabel = computed(() => {
@@ -48,8 +52,12 @@ const ariaLabelledBy = computed(() =>
   typeof rawAttrs["aria-labelledby"] === "string" && rawAttrs["aria-labelledby"] ? rawAttrs["aria-labelledby"] : undefined,
 );
 
+function isLocked(): boolean {
+  return locked.value || isRangeHandleDisabled(thumb.value);
+}
+
 function set(next: number) {
-  if (locked.value) return;
+  if (isLocked()) return;
   const [low, high] = bounds.value;
   model.value = snapRange(next, low, props.step, low, high);
 }
@@ -65,25 +73,25 @@ function fromPointer(event: PointerEvent) {
 
 function key(event: KeyboardEvent) {
   pointerFocused.value = false;
-  if (locked.value) return;
+  if (isLocked()) return;
   const [low, high] = bounds.value;
-  const target = rangeKeyTarget(event, value.value, low, high, props.step);
+  const target = rangeKeyTarget(event, value.value, low, props.step, low, high);
   if (target === undefined) return;
   event.preventDefault();
-  set(target);
+  model.value = target;
 }
 
 // One pointer drag at a time (field.range, v1.38 useDrag): pointer capture keeps moves outside the track;
-// Escape or pointercancel restores the value from before the drag; lost capture keeps the last position.
+// Escape or pointercancel restores the raw bound value from before the drag; lost capture keeps the last position.
 let endDrag: ((reason: "commit" | "cancel" | "lost") => void) | undefined;
 let focusTimer: ReturnType<typeof setTimeout> | undefined;
 
 function startDrag(event: PointerEvent) {
-  if (event.button !== 0 || locked.value || endDrag) return;
+  if (event.button !== 0 || isLocked() || endDrag) return;
   const node = track.value;
   if (!node) return;
   const id = event.pointerId;
-  const before = value.value;
+  const before = model.value;
   node.setPointerCapture?.(id);
   const move = (ev: PointerEvent) => { if (ev.pointerId === id) fromPointer(ev); };
   const up = (ev: PointerEvent) => { if (ev.pointerId === id) endDrag?.("commit"); };
@@ -110,13 +118,13 @@ function startDrag(event: PointerEvent) {
   node.addEventListener("pointercancel", cancel);
   node.addEventListener("lostpointercapture", lost);
   window.addEventListener("keydown", escape, true);
-  // For mouse presses on the thumb, native mousedown focuses it with pointer modality (:focus-visible off).
-  // For track presses, focus the handle while marking pointer focus so no keyboard ring flashes on a mouse click.
+  // Explicitly focus the handle on every accepted pointerdown (including direct thumb clicks, so Safari focuses it),
+  // using pointer focus modality so keyboard A14 focus-visible rings stay suppressed on pointer presses.
   clearTimeout(focusTimer);
+  pointerFocused.value = true;
   if (event.pointerType !== "mouse") {
-    pointerFocused.value = true;
     thumb.value?.focus({ preventScroll: true });
-  } else if (event.target !== thumb.value) {
+  } else {
     focusTimer = setTimeout(() => {
       pointerFocused.value = true;
       thumb.value?.focus({ preventScroll: true });
@@ -139,6 +147,7 @@ defineExpose<J3RangeMethods>({ focus: () => thumb.value?.focus() });
       'j3-range--disabled': wiring.disabled,
       'j3-range--readonly': readonly,
       'j3-range--has-error': Boolean(error),
+      'j3-range--in-field': wiring.inField,
     }]"
     data-j3-cmp="J3Range"
     :data-j3-selectable="String(selectable)"
@@ -163,8 +172,7 @@ defineExpose<J3RangeMethods>({ focus: () => thumb.value?.focus() });
         :aria-valuetext="readout"
         :aria-readonly="readonly ? 'true' : undefined"
         :aria-invalid="wiring.invalid ? 'true' : undefined"
-        :aria-required="wiring.required ? 'true' : undefined"
-        :aria-describedby="wiring.describedBy"
+        :aria-describedby="describedBy"
         :style="{ left: `${percent}%` }"
         @blur="pointerFocused = false"
         @keydown="key"
@@ -172,5 +180,6 @@ defineExpose<J3RangeMethods>({ focus: () => thumb.value?.focus() });
     </div>
     <output class="j3-range-output" :for="wiring.id">{{ readout }}</output>
     <span v-if="error" :id="wiring.errorId" class="j3-range-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>
+    <span v-if="wiring.required" :id="requiredId" class="j3-range-sr">Required</span>
   </div>
 </template>

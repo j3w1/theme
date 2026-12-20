@@ -39,6 +39,7 @@ const measureRange = (locator) =>
         background: s.backgroundColor,
         opacity: s.opacity,
         cursor: s.cursor,
+        touchAction: s.touchAction,
         fontSize: s.fontSize,
         lineHeight: s.lineHeight,
         fontWeight: s.fontWeight,
@@ -85,7 +86,7 @@ test("J3Range Default, Disabled (38%), Read-only and Invalid match v1.38 compute
     lineHeight: "18px",
     fontWeight: "400",
   });
-  expect(rest.track).toMatchObject({ width: 148, height: 24, cursor: "pointer" });
+  expect(rest.track).toMatchObject({ width: 148, height: 24, cursor: "pointer", touchAction: "pan-y pinch-zoom" });
   expect(rest.rail).toMatchObject({
     height: 6,
     background: V138.canvas,
@@ -212,9 +213,11 @@ test("J3Range keyboard focus ring vs mouse focus, keyboard steps, pointer drag w
   await expect(steppedSlider).toHaveAttribute("aria-valuenow", "80");
   await expect(steppedOutput).toHaveText("80%");
 
-  // J3Field label click focuses the slider handle and drops the duplicate inline label.
+  // J3Field label click focuses the slider handle, drops the duplicate inline label, and exposes required via description (no aria-required).
   const fieldLoc = root.locator(".rg-field");
   await expect(fieldLoc.locator(".j3-range-name")).toHaveCount(0);
+  await expect(fieldLoc.locator('[role="slider"]')).not.toHaveAttribute("aria-required");
+  await expect(fieldLoc.locator('[role="slider"]')).toHaveAccessibleDescription("0 to 100 %. Required");
   await fieldLoc.locator("label").click();
   await expect(fieldLoc.locator('[role="slider"]')).toBeFocused();
   await expect(fieldLoc.locator('[role="slider"]')).toHaveAttribute("aria-valuetext", "60%");

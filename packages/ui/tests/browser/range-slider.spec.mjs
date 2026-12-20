@@ -38,6 +38,7 @@ const measureSlider = (locator) =>
         background: s.backgroundColor,
         opacity: s.opacity,
         cursor: s.cursor,
+        touchAction: s.touchAction,
         fontSize: s.fontSize,
         lineHeight: s.lineHeight,
         fontWeight: s.fontWeight,
@@ -85,7 +86,7 @@ test("J3RangeSlider Rest and Disabled match v1.38 computed styles and keep disab
     fontSize: "12px",
     lineHeight: "18px",
   });
-  expect(rest.track).toMatchObject({ width: 148, height: 24, cursor: "pointer" });
+  expect(rest.track).toMatchObject({ width: 148, height: 24, cursor: "pointer", touchAction: "pan-y pinch-zoom" });
   expect(rest.rail).toMatchObject({
     height: 6,
     background: V138.canvas,
@@ -160,8 +161,9 @@ test("J3RangeSlider dual-handle Tab ring, non-crossing bounds, pointer drag with
     outlineColor: V138.focus,
     outlineOffset: "1px",
     border: `1px solid ${V138.none}`,
-    zIndex: "2",
+    zIndex: "3",
   });
+  expect(state.maxThumb.zIndex).toBe("2");
 
   // End on lower handle meets upper handle at 45 without crossing.
   await page.keyboard.press("End");
@@ -180,8 +182,9 @@ test("J3RangeSlider dual-handle Tab ring, non-crossing bounds, pointer drag with
     outlineWidth: "1px",
     outlineColor: V138.focus,
     outlineOffset: "1px",
-    zIndex: "2",
+    zIndex: "3",
   });
+  expect(state.minThumb.zIndex).toBe("2");
   await page.keyboard.press("PageUp");
   await expect(high).toHaveAttribute("aria-valuenow", "55");
   await expect(output).toHaveText("45–55");
@@ -216,11 +219,15 @@ test("J3RangeSlider dual-handle Tab ring, non-crossing bounds, pointer drag with
   await page.mouse.up();
   await expect(steppedOutput).toHaveText("35–80 s");
 
-  // J3Field accessible names combine field label + minimum/maximum, and clicking label focuses low handle.
+  // J3Field accessible names combine field label + minimum/maximum, exposes required via description (no aria-required), and clicking label focuses low handle.
   const fieldLoc = root.locator(".rs-field");
   await expect(fieldLoc.locator(".j3-range-slider-name")).toHaveCount(0);
   await expect(fieldLoc.locator(".j3-range-slider-thumb--min")).toHaveAccessibleName("Working window minimum");
   await expect(fieldLoc.locator(".j3-range-slider-thumb--max")).toHaveAccessibleName("Working window maximum");
+  await expect(fieldLoc.locator(".j3-range-slider-thumb--min")).not.toHaveAttribute("aria-required");
+  await expect(fieldLoc.locator(".j3-range-slider-thumb--max")).not.toHaveAttribute("aria-required");
+  await expect(fieldLoc.locator(".j3-range-slider-thumb--min")).toHaveAccessibleDescription("Bounds in seconds. Required");
+  await expect(fieldLoc.locator(".j3-range-slider-thumb--max")).toHaveAccessibleDescription("Bounds in seconds. Required");
   await fieldLoc.locator("label").click();
   await expect(fieldLoc.locator(".j3-range-slider-thumb--min")).toBeFocused();
 });

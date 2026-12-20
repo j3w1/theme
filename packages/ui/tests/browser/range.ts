@@ -47,7 +47,7 @@ createApp(() =>
       modelValue: 5,
       error: "Minimum threshold is 10.",
     }),
-    h(J3Field, { class: "rg-field", label: "Field volume", hint: "0 to 100 %." }, () =>
+    h(J3Field, { class: "rg-field", label: "Field volume", hint: "0 to 100 %.", required: true }, () =>
       h(J3Range, {
         modelValue: inField.value,
         unit: "%",

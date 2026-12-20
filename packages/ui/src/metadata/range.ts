@@ -20,7 +20,7 @@ export interface J3RangeProps {
   disabled?: boolean;
   /** Focusable with aria-readonly; pointer drags and keyboard adjustments are blocked. */
   readonly?: boolean;
-  /** Sets aria-required on the slider. An enclosing required J3Field does the same. */
+  /** Marks the slider as required via an accessible description ("Required") rather than unsupported aria-required. An enclosing required J3Field does the same. */
   required?: boolean;
   /** An error shown under the control; marks it invalid and describes it. */
   error?: string;
@@ -89,7 +89,7 @@ export interface J3RangeSliderProps {
   disabled?: boolean;
   /** Focusable with aria-readonly; pointer drags and keyboard adjustments are blocked. */
   readonly?: boolean;
-  /** Sets aria-required on both handles. An enclosing required J3Field does the same. */
+  /** Marks both handles as required via an accessible description ("Required") rather than unsupported aria-required. An enclosing required J3Field does the same. */
   required?: boolean;
   /** An error shown under the control; marks both handles invalid and describes them. */
   error?: string;
@@ -155,12 +155,26 @@ export function clampRange(value: number, min: number, max: number): number {
   return Math.min(high, Math.max(low, n));
 }
 
+function decimalPlaces(value: number): number {
+  if (!Number.isFinite(value) || Number.isInteger(value)) return 0;
+  const [mantissa, expPart] = value.toString().toLowerCase().split("e");
+  const fraction = mantissa.split(".")[1]?.length ?? 0;
+  const exponent = expPart ? Number.parseInt(expPart, 10) : 0;
+  return Math.max(0, fraction - exponent);
+}
+
 export function snapRange(value: number, min: number, step: number, lower: number, upper: number): number {
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
   const raw = safeMin + Math.round((value - safeMin) / safeStep) * safeStep;
-  const snapped = Number(raw.toFixed(8));
-  return Math.min(upper, Math.max(lower, snapped));
+  const places = Math.max(decimalPlaces(safeMin), decimalPlaces(safeStep));
+  const snapped = places === 0
+    ? raw
+    : places <= 100
+      ? Number(raw.toFixed(places))
+      : Number(raw.toPrecision(15));
+  const clamped = Math.min(upper, Math.max(lower, snapped));
+  return clamped || 0;
 }
 
 export function rangePercent(value: number, min: number, max: number): number {
@@ -188,12 +202,25 @@ export function formatRangePair(low: number, high: number, unit?: string): strin
   return `${formatRangeNumber(low)}–${formatRangeNumber(high)}${formatRangeUnit(unit)}`;
 }
 
+export function isRangeHandleDisabled(handle: HTMLButtonElement | null | undefined): boolean {
+  if (!handle) return false;
+  if (handle.disabled || handle.matches?.(":disabled")) return true;
+  let fieldset = handle.closest("fieldset[disabled]") as HTMLFieldSetElement | null;
+  while (fieldset) {
+    const firstLegend = fieldset.querySelector(":scope > legend");
+    if (!firstLegend || !firstLegend.contains(handle)) return true;
+    fieldset = fieldset.parentElement?.closest("fieldset[disabled]") as HTMLFieldSetElement | null;
+  }
+  return false;
+}
+
 export function rangeKeyTarget(
   event: KeyboardEvent,
   current: number,
   min: number,
-  max: number,
   step: number,
+  lower: number,
+  upper: number,
 ): number | undefined {
   if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return undefined;
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
@@ -201,18 +228,18 @@ export function rangeKeyTarget(
   switch (event.key) {
     case "ArrowRight":
     case "ArrowUp":
-      return current + delta;
+      return snapRange(current + delta, min, safeStep, lower, upper);
     case "ArrowLeft":
     case "ArrowDown":
-      return current - delta;
+      return snapRange(current - delta, min, safeStep, lower, upper);
     case "PageUp":
-      return current + 10 * safeStep;
+      return snapRange(current + 10 * safeStep, min, safeStep, lower, upper);
     case "PageDown":
-      return current - 10 * safeStep;
+      return snapRange(current - 10 * safeStep, min, safeStep, lower, upper);
     case "Home":
-      return min;
+      return lower;
     case "End":
-      return max;
+      return upper;
     default:
       return undefined;
   }

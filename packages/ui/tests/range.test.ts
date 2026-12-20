@@ -150,6 +150,49 @@ it("J3Range: decimal steps avoid floating-point drift and non-positive step fall
   const badStep = mountRange({ min: 0, max: 10, step: 0, modelValue: 5 });
   await badStep.get('[role="slider"]').trigger("keydown", { key: "ArrowRight" });
   expect(emitted(badStep)).toEqual([6]);
+
+  // a2.1: Home/End land directly on exact bounds even when max is off the step grid.
+  const offGrid = ref(0);
+  const OffGridHost = defineComponent(() => () =>
+    h(J3Range, {
+      label: "Off-grid",
+      min: 0,
+      max: 9,
+      step: 4,
+      modelValue: offGrid.value,
+      "onUpdate:modelValue": (n: number) => {
+        offGrid.value = n;
+      },
+    }),
+  );
+  const offGridWrapper = mount(OffGridHost, { attachTo: document.body });
+  await offGridWrapper.get('[role="slider"]').trigger("keydown", { key: "End" });
+  expect(offGrid.value).toBe(9);
+  await offGridWrapper.get('[role="slider"]').trigger("keydown", { key: "Home" });
+  expect(offGrid.value).toBe(0);
+
+  // a2.1: tiny valid steps like 1e-9 advance cleanly without an 8-decimal rounding cap.
+  const tiny = ref(0);
+  const TinyHost = defineComponent(() => () =>
+    h(J3Range, {
+      label: "Tiny step",
+      min: 0,
+      max: 1e-8,
+      step: 1e-9,
+      modelValue: tiny.value,
+      "onUpdate:modelValue": (n: number) => {
+        tiny.value = n;
+      },
+    }),
+  );
+  const tinyWrapper = mount(TinyHost, { attachTo: document.body });
+  const tinySlider = tinyWrapper.get('[role="slider"]');
+  await tinySlider.trigger("keydown", { key: "ArrowRight" });
+  expect(tiny.value).toBe(1e-9);
+  await tinySlider.trigger("keydown", { key: "ArrowRight" });
+  expect(tiny.value).toBe(2e-9);
+  await tinySlider.trigger("keydown", { key: "ArrowRight" });
+  expect(tiny.value).toBe(3e-9);
 });
 
 it("J3Range: pointer drag updates live and Escape or pointercancel restores the pre-drag value", async () => {
@@ -207,6 +250,78 @@ it("J3Range: pointer drag updates live and Escape or pointercancel restores the 
   expect(val.value).toBe(60);
 });
 
+it("J3Range: drag cancel restores raw bound modelValue when dynamic bounds clamp display value (a2.2)", async () => {
+  const val = ref(80);
+  const Host = defineComponent(() => () =>
+    h(J3Range, {
+      label: "Dynamic bound",
+      min: 0,
+      max: 60,
+      step: 5,
+      modelValue: val.value,
+      "onUpdate:modelValue": (n: number) => {
+        val.value = n;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const track = mockTrackRect(wrapper, 100, 200);
+  expect(wrapper.get('[role="slider"]').attributes("aria-valuenow")).toBe("60");
+
+  track.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 200, bubbles: true }));
+  await nextTick();
+  expect(val.value).toBe(30);
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true }));
+  await nextTick();
+  expect(val.value).toBe(80);
+
+  track.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 2, clientX: 150, bubbles: true }));
+  await nextTick();
+  expect(val.value).toBe(15);
+  track.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 2, bubbles: true }));
+  await nextTick();
+  expect(val.value).toBe(80);
+});
+
+it("J3Range: direct mouse pointerdown on thumb explicitly focuses it with pointer modality (a2.5)", async () => {
+  const wrapper = mountRange({ modelValue: 40 });
+  mockTrackRect(wrapper, 100, 200);
+  const thumb = wrapper.get('[role="slider"]').element as HTMLButtonElement;
+  const focusSpy = vi.spyOn(thumb, "focus");
+  thumb.blur();
+  expect(document.activeElement).not.toBe(thumb);
+
+  thumb.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, pointerType: "mouse", clientX: 180, bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await nextTick();
+  expect(focusSpy).toHaveBeenCalled();
+  expect(document.activeElement).toBe(thumb);
+  expect(thumb.hasAttribute("data-j3-pointer-focus")).toBe(true);
+});
+
+it("J3Range: native <fieldset disabled> blocks track pointerdown (a2.6)", async () => {
+  const val = ref(40);
+  const Host = defineComponent(() => () =>
+    h("fieldset", { disabled: true }, [
+      h(J3Range, {
+        label: "Native disabled",
+        min: 0,
+        max: 100,
+        step: 5,
+        modelValue: val.value,
+        "onUpdate:modelValue": (n: number) => {
+          val.value = n;
+        },
+      }),
+    ]),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const track = mockTrackRect(wrapper, 100, 200);
+  track.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 250, bubbles: true }));
+  await nextTick();
+  expect(val.value).toBe(40);
+});
+
 it("J3Range: disabled, readonly, required and error states enforce semantics and block edits", async () => {
   const disabled = mountRange({ disabled: true, modelValue: 40 });
   const dSlider = disabled.get('[role="slider"]');
@@ -227,9 +342,10 @@ it("J3Range: disabled, readonly, required and error states enforce semantics and
   const invalid = mountRange({ required: true, error: "Choose at least 10." });
   const iSlider = invalid.get('[role="slider"]');
   const id = iSlider.attributes("id")!;
-  expect(iSlider.attributes("aria-required")).toBe("true");
+  expect(iSlider.attributes("aria-required")).toBeUndefined();
   expect(iSlider.attributes("aria-invalid")).toBe("true");
-  expect(iSlider.attributes("aria-describedby")).toBe(`${id}-error`);
+  expect(iSlider.attributes("aria-describedby")).toBe(`${id}-error ${id}-required`);
+  expect(invalid.get(`#${id}-required`).text()).toBe("Required");
   const err = invalid.get('[role="alert"]');
   expect(err.attributes("id")).toBe(`${id}-error`);
   expect(err.text()).toBe("× Choose at least 10.");
@@ -248,11 +364,14 @@ it("J3Range: takes J3Field and J3Fieldset wiring via field-control and exposes f
   expect(wrapper.find(".j3-range-name").exists()).toBe(false);
   const label = wrapper.get("label");
   const slider = wrapper.get('[role="slider"]');
-  expect(label.attributes("for")).toBe(slider.attributes("id"));
+  const id = slider.attributes("id")!;
+  expect(label.attributes("for")).toBe(id);
   expect(slider.attributes("disabled")).toBeDefined();
-  expect(slider.attributes("aria-required")).toBe("true");
+  expect(slider.attributes("aria-required")).toBeUndefined();
   expect(slider.attributes("aria-invalid")).toBe("true");
   expect(slider.attributes("aria-describedby")).toContain(wrapper.get(".j3-field-error").attributes("id")!);
+  expect(slider.attributes("aria-describedby")).toContain(`${id}-required`);
+  expect(wrapper.get(`#${id}-required`).text()).toBe("Required");
 
   const standalone = mountRange({ selectable: false });
   expect(standalone.attributes("data-j3-selectable")).toBe("false");
@@ -289,4 +408,13 @@ it("J3Range: CSS uses rem-only font sizes and line heights (A16 / D-056 / D-061)
     expect(decl, decl).not.toMatch(/\d(?:\.\d+)?px/);
     expect(decl, decl).not.toMatch(/(?:^|[\s:])[\d.]+rem\b/);
   }
+});
+
+it("J3Range: CSS applies touch-action: pan-y pinch-zoom unconditionally and wraps on narrow reflow (a2.7 / a2.8)", () => {
+  const css = readUiStyles();
+  const trackRule = css.match(/\.j3-range > \.j3-range-track \{([^}]*)\}/)?.[1] ?? "";
+  expect(trackRule).toContain("touch-action: pan-y pinch-zoom;");
+  expect(trackRule).not.toContain("touch-action: none");
+  expect(css).not.toMatch(/@media \(pointer: coarse\)\s*\{\s*\.j3-range > \.j3-range-track/);
+  expect(css).toMatch(/@media \(max-width: 400px\)[\s\S]*?\.j3-range > \.j3-range-output[\s\S]*?overflow-wrap: anywhere;/);
 });

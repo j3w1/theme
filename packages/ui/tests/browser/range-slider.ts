@@ -36,7 +36,7 @@ createApp(() =>
       unit: "s",
       disabled: true,
     }),
-    h(J3Field, { class: "rs-field", label: "Working window", hint: "Bounds in seconds." }, () =>
+    h(J3Field, { class: "rs-field", label: "Working window", hint: "Bounds in seconds.", required: true }, () =>
       h(J3RangeSlider, {
         modelValue: inField.value,
         unit: "s",

@@ -129,6 +129,52 @@ it("J3RangeSlider: handles may meet at the same value, never cross, and respect 
   const inverted = mountSlider({ modelValue: [80, 30] });
   const [iLow, iHigh] = inverted.findAll('[role="slider"]');
   expect(Number(iLow.attributes("aria-valuenow"))).toBeLessThanOrEqual(Number(iHigh.attributes("aria-valuenow")));
+
+  // a2.1: Home/End land directly on exact reachable bounds (min/hi and lo/max) without step snapping.
+  const offGrid = ref<[number, number]>([1, 7]);
+  const OffGridHost = defineComponent(() => () =>
+    h(J3RangeSlider, {
+      label: "Off-grid",
+      min: 0,
+      max: 9,
+      step: 4,
+      modelValue: offGrid.value,
+      "onUpdate:modelValue": (next: [number, number]) => {
+        offGrid.value = next;
+      },
+    }),
+  );
+  const offGridWrapper = mount(OffGridHost, { attachTo: document.body });
+  const [ogLow, ogHigh] = offGridWrapper.findAll('[role="slider"]');
+  await ogLow.trigger("keydown", { key: "End" });
+  expect(offGrid.value).toEqual([7, 7]);
+  await ogLow.trigger("keydown", { key: "Home" });
+  expect(offGrid.value).toEqual([0, 7]);
+  offGrid.value = [1, 7];
+  await nextTick();
+  await ogHigh.trigger("keydown", { key: "Home" });
+  expect(offGrid.value).toEqual([1, 1]);
+  await ogHigh.trigger("keydown", { key: "End" });
+  expect(offGrid.value).toEqual([1, 9]);
+
+  // a2.1: tiny valid steps like 1e-9 advance cleanly without an 8-decimal rounding cap.
+  const tiny = ref<[number, number]>([0, 5e-9]);
+  const TinyHost = defineComponent(() => () =>
+    h(J3RangeSlider, {
+      label: "Tiny step",
+      min: 0,
+      max: 1e-8,
+      step: 1e-9,
+      modelValue: tiny.value,
+      "onUpdate:modelValue": (next: [number, number]) => {
+        tiny.value = next;
+      },
+    }),
+  );
+  const tinyWrapper = mount(TinyHost, { attachTo: document.body });
+  const [tLow] = tinyWrapper.findAll('[role="slider"]');
+  await tLow.trigger("keydown", { key: "ArrowRight" });
+  expect(tiny.value).toEqual([1e-9, 5e-9]);
 });
 
 it("J3RangeSlider: track click moves the nearer handle, Escape restores before-drag tuple, and met handles separate cleanly", async () => {
@@ -187,6 +233,121 @@ it("J3RangeSlider: track click moves the nearer handle, Escape restores before-d
   expect(interval.value).toEqual([0, 25]);
 });
 
+it("J3RangeSlider: drag cancel restores raw bound modelValue when dynamic bounds clamp display values (a2.2)", async () => {
+  const interval = ref<[number, number]>([10, 80]);
+  const Host = defineComponent(() => () =>
+    h(J3RangeSlider, {
+      label: "Dynamic bounds",
+      min: 0,
+      max: 60,
+      step: 5,
+      modelValue: interval.value,
+      "onUpdate:modelValue": (next: [number, number]) => {
+        interval.value = next;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const track = mockTrackRect(wrapper, 100, 200);
+  expect(wrapper.findAll('[role="slider"]')[1].attributes("aria-valuenow")).toBe("60");
+
+  track.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 250, bubbles: true }));
+  await nextTick();
+  expect(interval.value).toEqual([10, 45]);
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true }));
+  await nextTick();
+  expect(interval.value).toEqual([10, 80]);
+
+  track.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 2, clientX: 250, bubbles: true }));
+  await nextTick();
+  expect(interval.value).toEqual([10, 45]);
+  track.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 2, bubbles: true }));
+  await nextTick();
+  expect(interval.value).toEqual([10, 80]);
+});
+
+it("J3RangeSlider: focusing a thumb does not overwrite lastMoved z-order and CSS raises focused thumb until blur (a2.3)", async () => {
+  const interval = ref<[number, number]>([40, 60]);
+  const Host = defineComponent(() => () =>
+    h(J3RangeSlider, {
+      label: "Stacking",
+      min: 0,
+      max: 100,
+      step: 5,
+      modelValue: interval.value,
+      "onUpdate:modelValue": (next: [number, number]) => {
+        interval.value = next;
+      },
+    }),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const [low, high] = wrapper.findAll('[role="slider"]');
+
+  await high.trigger("keydown", { key: "ArrowRight" });
+  expect(high.classes()).toContain("j3-range-slider-thumb--top");
+  expect(low.classes()).not.toContain("j3-range-slider-thumb--top");
+
+  await low.trigger("focus");
+  expect(high.classes()).toContain("j3-range-slider-thumb--top");
+  expect(low.classes()).not.toContain("j3-range-slider-thumb--top");
+
+  await low.trigger("blur");
+  expect(high.classes()).toContain("j3-range-slider-thumb--top");
+  expect(low.classes()).not.toContain("j3-range-slider-thumb--top");
+
+  const css = readUiStyles();
+  expect(css).toMatch(/\.j3-range-slider-thumb:focus[\s\S]*?z-index:\s*3;/);
+});
+
+it("J3RangeSlider: direct mouse pointerdown on thumb explicitly focuses it with pointer modality (a2.5)", async () => {
+  const wrapper = mountSlider({ modelValue: [20, 70] });
+  mockTrackRect(wrapper, 100, 200);
+  const [low, high] = wrapper.findAll('[role="slider"]');
+  const highEl = high.element as HTMLButtonElement;
+  const lowEl = low.element as HTMLButtonElement;
+  const highSpy = vi.spyOn(highEl, "focus");
+  const lowSpy = vi.spyOn(lowEl, "focus");
+
+  highEl.blur();
+  highEl.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, pointerType: "mouse", clientX: 240, bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await nextTick();
+  expect(highSpy).toHaveBeenCalled();
+  expect(document.activeElement).toBe(highEl);
+  expect(highEl.hasAttribute("data-j3-pointer-focus")).toBe(true);
+  highEl.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, bubbles: true }));
+
+  lowEl.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 2, pointerType: "mouse", clientX: 140, bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await nextTick();
+  expect(lowSpy).toHaveBeenCalled();
+  expect(document.activeElement).toBe(lowEl);
+  expect(lowEl.hasAttribute("data-j3-pointer-focus")).toBe(true);
+});
+
+it("J3RangeSlider: native <fieldset disabled> blocks track pointerdown (a2.6)", async () => {
+  const interval = ref<[number, number]>([20, 70]);
+  const Host = defineComponent(() => () =>
+    h("fieldset", { disabled: true }, [
+      h(J3RangeSlider, {
+        label: "Native disabled",
+        min: 0,
+        max: 100,
+        step: 5,
+        modelValue: interval.value,
+        "onUpdate:modelValue": (next: [number, number]) => {
+          interval.value = next;
+        },
+      }),
+    ]),
+  );
+  const wrapper = mount(Host, { attachTo: document.body });
+  const track = mockTrackRect(wrapper, 100, 200);
+  track.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 1, clientX: 250, bubbles: true }));
+  await nextTick();
+  expect(interval.value).toEqual([20, 70]);
+});
+
 it("J3RangeSlider: disabled, readonly, J3Field and J3Fieldset wiring, accessible thumb names, and focus()", async () => {
   const disabled = mountSlider({ disabled: true, modelValue: [30, 70], unit: "s" });
   expect(disabled.classes()).toContain("j3-range-slider--disabled");
@@ -223,8 +384,21 @@ it("J3RangeSlider: disabled, readonly, J3Field and J3Fieldset wiring, accessible
   expect(high.attributes("disabled")).toBeDefined();
   expect(low.attributes("aria-invalid")).toBe("true");
   expect(high.attributes("aria-invalid")).toBe("true");
-  expect(low.attributes("aria-required")).toBe("true");
-  expect(high.attributes("aria-required")).toBe("true");
+  expect(low.attributes("aria-required")).toBeUndefined();
+  expect(high.attributes("aria-required")).toBeUndefined();
+  const reqId = `${low.attributes("id")!}-required`;
+  expect(low.attributes("aria-describedby")).toContain(reqId);
+  expect(high.attributes("aria-describedby")).toContain(reqId);
+  expect(inField.get(`#${reqId}`).text()).toBe("Required");
+
+  const standaloneReq = mountSlider({ required: true });
+  const [sLow, sHigh] = standaloneReq.findAll('[role="slider"]');
+  const sReqId = `${sLow.attributes("id")!}-required`;
+  expect(sLow.attributes("aria-required")).toBeUndefined();
+  expect(sHigh.attributes("aria-required")).toBeUndefined();
+  expect(sLow.attributes("aria-describedby")).toBe(sReqId);
+  expect(sHigh.attributes("aria-describedby")).toBe(sReqId);
+  expect(standaloneReq.get(`#${sReqId}`).text()).toBe("Required");
 
   const standalone = mountSlider();
   const vm = standalone.vm as unknown as { focus: (thumb?: "min" | "max") => void };
@@ -263,4 +437,13 @@ it("J3RangeSlider: CSS uses rem-only font sizes and line heights (A16 / D-056 / 
     expect(decl, decl).not.toMatch(/\d(?:\.\d+)?px/);
     expect(decl, decl).not.toMatch(/(?:^|[\s:])[\d.]+rem\b/);
   }
+});
+
+it("J3RangeSlider: CSS applies touch-action: pan-y pinch-zoom unconditionally and wraps on narrow reflow (a2.7 / a2.8)", () => {
+  const css = readUiStyles();
+  const trackRule = css.match(/\.j3-range-slider > \.j3-range-slider-track \{([^}]*)\}/)?.[1] ?? "";
+  expect(trackRule).toContain("touch-action: pan-y pinch-zoom;");
+  expect(trackRule).not.toContain("touch-action: none");
+  expect(css).not.toMatch(/@media \(pointer: coarse\)\s*\{\s*\.j3-range-slider > \.j3-range-slider-track/);
+  expect(css).toMatch(/@media \(max-width: 400px\)[\s\S]*?\.j3-range-slider > \.j3-range-slider-output[\s\S]*?overflow-wrap: anywhere;/);
 });

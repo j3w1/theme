@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, useAttrs, useModel, useTemplateRef } from "vue";
 import { useSelectable } from "../config";
 import {
-  clampRange, formatRangePair, formatRangeValue, rangeBounds, rangeKeyTarget, rangePercent, rangeSliderDefaults, snapRange,
+  clampRange, formatRangePair, formatRangeValue, isRangeHandleDisabled, rangeBounds, rangeKeyTarget, rangePercent, rangeSliderDefaults, snapRange,
   type J3RangeSliderEvents, type J3RangeSliderMethods, type J3RangeSliderProps,
 } from "../metadata/range";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
@@ -44,10 +44,14 @@ const readout = computed(() => formatRangePair(values.value[0], values.value[1],
 const minValueText = computed(() => formatRangeValue(values.value[0], props.unit));
 const maxValueText = computed(() => formatRangeValue(values.value[1], props.unit));
 const maxId = computed(() => `${wiring.value.id}-max`);
+const requiredId = computed(() => `${wiring.value.id}-required`);
+const describedBy = computed(() =>
+  [wiring.value.describedBy, wiring.value.required ? requiredId.value : undefined].filter(Boolean).join(" ") || undefined,
+);
 
 const thumbAttrs = computed(() => {
-  const { "aria-label": _label, "aria-labelledby": _labelledBy, ...rest } = attrs.control.value;
-  void _label; void _labelledBy;
+  const { "aria-label": _label, "aria-labelledby": _labelledBy, "aria-required": _required, ...rest } = attrs.control.value;
+  void _label; void _labelledBy; void _required;
   return rest;
 });
 
@@ -67,8 +71,12 @@ function thumbNaming(index: 0 | 1): { "aria-label": string; "aria-labelledby"?: 
 const minNaming = computed(() => thumbNaming(0));
 const maxNaming = computed(() => thumbNaming(1));
 
+function isLocked(): boolean {
+  return locked.value || isRangeHandleDisabled(minThumb.value) || isRangeHandleDisabled(maxThumb.value);
+}
+
 function set(index: 0 | 1, next: number) {
-  if (locked.value) return;
+  if (isLocked()) return;
   const [min, max] = bounds.value;
   const [low, high] = values.value;
   const lower = index === 0 ? min : low;
@@ -108,21 +116,25 @@ function clearPointerFocus(index: 0 | 1) {
 
 function key(index: 0 | 1, event: KeyboardEvent) {
   pointerFocusedThumb.value = null;
-  if (locked.value) return;
+  if (isLocked()) return;
   const [min, max] = bounds.value;
-  const target = rangeKeyTarget(event, values.value[index], min, max, props.step);
+  const [low, high] = values.value;
+  const lower = index === 0 ? min : low;
+  const upper = index === 0 ? high : max;
+  const target = rangeKeyTarget(event, values.value[index], min, props.step, lower, upper);
   if (target === undefined) return;
   event.preventDefault();
-  set(index, target);
+  topThumb.value = index;
+  model.value = index === 0 ? [target, high] : [low, target];
 }
 
 // One pointer drag at a time (field.range, v1.38 useDrag): picks the nearer handle, keeps it on top,
-// captures pointer moves outside the track, and restores the pre-drag tuple on Escape or pointercancel.
+// captures pointer moves outside the track, and restores the raw pre-drag model tuple on Escape or pointercancel.
 let endDrag: ((reason: "commit" | "cancel" | "lost") => void) | undefined;
 let focusTimer: ReturnType<typeof setTimeout> | undefined;
 
 function startDrag(event: PointerEvent) {
-  if (event.button !== 0 || locked.value || endDrag) return;
+  if (event.button !== 0 || isLocked() || endDrag) return;
   const node = track.value;
   if (!node) return;
   const initialX = valueAtPointer(event);
@@ -130,7 +142,7 @@ function startDrag(event: PointerEvent) {
   const active = chooseThumb(event, initialX);
   const targetThumb = active === 0 ? minThumb.value : maxThumb.value;
   const id = event.pointerId;
-  const before: [number, number] = [values.value[0], values.value[1]];
+  const before: [number, number] | undefined = model.value ? [model.value[0], model.value[1]] : undefined;
   topThumb.value = active;
   node.setPointerCapture?.(id);
   const move = (ev: PointerEvent) => {
@@ -162,13 +174,13 @@ function startDrag(event: PointerEvent) {
   node.addEventListener("pointercancel", cancel);
   node.addEventListener("lostpointercapture", lost);
   window.addEventListener("keydown", escape, true);
-  // For mouse presses on a thumb, native mousedown focuses it with pointer modality (:focus-visible off).
-  // For track presses, focus the chosen handle while marking pointer focus so no keyboard ring flashes on a mouse click.
+  // Explicitly focus the chosen handle on every accepted pointerdown (including direct thumb clicks, so Safari focuses it),
+  // using pointer focus modality so keyboard A14 focus-visible rings stay suppressed on pointer presses.
   clearTimeout(focusTimer);
+  pointerFocusedThumb.value = active;
   if (event.pointerType !== "mouse") {
-    pointerFocusedThumb.value = active;
     targetThumb?.focus({ preventScroll: true });
-  } else if (event.target !== targetThumb) {
+  } else {
     focusTimer = setTimeout(() => {
       pointerFocusedThumb.value = active;
       targetThumb?.focus({ preventScroll: true });
@@ -193,6 +205,7 @@ defineExpose<J3RangeSliderMethods>({
       'j3-range-slider--disabled': wiring.disabled,
       'j3-range-slider--readonly': readonly,
       'j3-range-slider--has-error': Boolean(error),
+      'j3-range-slider--in-field': wiring.inField,
     }]"
     data-j3-cmp="J3RangeSlider"
     :data-j3-selectable="String(selectable)"
@@ -217,10 +230,8 @@ defineExpose<J3RangeSliderMethods>({
         :aria-valuetext="minValueText"
         :aria-readonly="readonly ? 'true' : undefined"
         :aria-invalid="wiring.invalid ? 'true' : undefined"
-        :aria-required="wiring.required ? 'true' : undefined"
-        :aria-describedby="wiring.describedBy"
+        :aria-describedby="describedBy"
         :style="{ left: `${minPercent}%` }"
-        @focus="topThumb = 0"
         @blur="clearPointerFocus(0)"
         @keydown="key(0, $event)"
       />
@@ -240,15 +251,14 @@ defineExpose<J3RangeSliderMethods>({
         :aria-valuetext="maxValueText"
         :aria-readonly="readonly ? 'true' : undefined"
         :aria-invalid="wiring.invalid ? 'true' : undefined"
-        :aria-required="wiring.required ? 'true' : undefined"
-        :aria-describedby="wiring.describedBy"
+        :aria-describedby="describedBy"
         :style="{ left: `${maxPercent}%` }"
-        @focus="topThumb = 1"
         @blur="clearPointerFocus(1)"
         @keydown="key(1, $event)"
       />
     </div>
     <output class="j3-range-slider-output" :for="`${wiring.id} ${maxId}`">{{ readout }}</output>
     <span v-if="error" :id="wiring.errorId" class="j3-range-slider-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>
+    <span v-if="wiring.required" :id="requiredId" class="j3-range-slider-sr">Required</span>
   </div>
 </template>
