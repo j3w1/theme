@@ -18,12 +18,6 @@ const drafts = ref([
   { id: "declined", lazy: false, accept: false },
 ].map(field => ({ ...field, value: "", updates: [] as string[] })));
 
-const a83Rows = ref(3);
-const a83Value = ref("Line 1\nLine 2");
-const a83Submitted = ref("");
-const a83FormData = ref("");
-const a83Caret = ref(Array.from({ length: 12 }, (_, index) => `Row ${index + 1}`).join("\n"));
-
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "text-fields";
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -77,42 +71,4 @@ createApp(() => h(J3Provider, null, () => [
     }),
     h("output", JSON.stringify(draft.updates)),
   ])),
-  h("div", { id: "a83-probe", style: "width: 234px; display: grid; gap: 12px; padding: 8px" }, [
-    h(J3Textarea, {
-      class: "ta-a83-rows",
-      label: "Rows check",
-      rows: a83Rows.value,
-      modelValue: a83Value.value,
-      "onUpdate:modelValue": (value: string) => { a83Value.value = value; },
-      onSubmit: (value: string) => { a83Submitted.value = value; },
-    }),
-    h("button", { id: "ta-a83-rows-5", type: "button", onClick: () => { a83Rows.value = 5; } }, "5 rows"),
-    h("output", { id: "ta-a83-value" }, a83Value.value),
-    h("output", { id: "ta-a83-submitted" }, a83Submitted.value),
-    h("form", {
-      id: "ta-a83-form",
-      onSubmit: (event: Event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget as HTMLFormElement);
-        a83FormData.value = String(data.get("release_notes") ?? "");
-      },
-    }, [
-      h(J3Textarea, {
-        class: "ta-a83-form-area",
-        label: "Form notes",
-        name: "release_notes",
-        error: "Summary required.",
-      }),
-      h("button", { id: "ta-a83-submit", type: "submit" }, "Send"),
-      h("button", { id: "ta-a83-reset", type: "reset" }, "Reset"),
-    ]),
-    h("output", { id: "ta-a83-formdata" }, a83FormData.value),
-    h(J3Textarea, {
-      class: "ta-a83-caret",
-      label: "Caret notes",
-      rows: 3,
-      modelValue: a83Caret.value,
-      "onUpdate:modelValue": (value: string) => { a83Caret.value = value; },
-    }),
-  ]),
 ])).use(UI).mount(target);

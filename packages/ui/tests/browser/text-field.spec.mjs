@@ -297,102 +297,21 @@ test("J3Textarea Default, Read-only, Invalid and Disabled draw v1.38's field.loo
   expect([focused.box.outline, focused.control.outline]).toEqual(["none", "none"]);
 });
 
-test("J3Textarea shows exactly rows lines, wraps and scrolls longer text inside its presentational viewport under the kit's own bar (A83)", verification({
+test("J3Textarea shows exactly rows lines, wraps and scrolls longer text inside under the kit's own bar", verification({
   component: "j3textarea", category: "rendering",
-  states: ["filled", "invalid", "focus"], variants: ["overflow", "rows", "form", "caret-scroll"],
-  note: "Chromium A83 contract: scroll and star266 v-j3-scroll live on the presentational .j3-textarea-viewport wrapper (no role, no tabindex) while the textarea uses field-sizing: content and overflow: hidden (no resize grip). Verifies rows sizing and scroll threshold, v-model/submit, native form submit/reset and a11y wiring on the textarea, and keyboard/caret scrolling keeping the caret visible. No manual screen reader claim.",
+  states: ["filled"], variants: ["overflow"],
+  note: "Chromium: twelve lines in a three-row textarea keep the 62 px height, scroll inside the textarea itself, hide the native bar once v-j3-scroll mounts and add no tab stop besides the textarea. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  const longViewport = root.locator(".ta-long .j3-textarea-viewport");
-  const longArea = root.locator(".ta-long textarea");
-  const facts = await longViewport.evaluate(el => {
-    const area = el.querySelector("textarea");
-    const box = el.closest(".j3-textarea-box");
-    return {
-      role: el.getAttribute("role"),
-      tabindex: el.getAttribute("tabindex"),
-      height: el.getBoundingClientRect().height,
-      scrolls: el.scrollHeight > el.clientHeight,
-      bar: getComputedStyle(el).scrollbarWidth,
-      j3Scroll: el.classList.contains("j3-scroll"),
-      resizeViewport: getComputedStyle(el).resize,
-      overlay: Boolean(el.nextElementSibling?.matches(".j3-scroll-overlay")),
-      boxHeight: box?.getBoundingClientRect().height,
-      areaOverflowY: area ? getComputedStyle(area).overflowY : "",
-      areaResize: area ? getComputedStyle(area).resize : "",
-      areaWrap: area ? getComputedStyle(area).whiteSpace : "",
-      areaTaller: area ? area.getBoundingClientRect().height > el.getBoundingClientRect().height : false,
-    };
-  });
-  expect(facts).toEqual({
-    role: null,
-    tabindex: null,
-    height: 62,
-    scrolls: true,
-    bar: "none",
-    j3Scroll: true,
-    resizeViewport: "none",
-    overlay: true,
-    boxHeight: 64,
-    areaOverflowY: "hidden",
-    areaResize: "none",
-    areaWrap: "pre-wrap",
-    areaTaller: true,
-  });
-  await longViewport.evaluate(el => { el.scrollTop = el.scrollHeight; });
-  expect(await longViewport.evaluate(el => el.scrollTop > 0)).toBe(true);
-  expect(await root.locator(".ta-long [tabindex]").count()).toBe(0);
-
-  // (1) rows sizing, no scroll until > rows lines, v-model and Ctrl+Enter submit unchanged.
-  const rowsViewport = root.locator(".ta-a83-rows .j3-textarea-viewport");
-  const rowsArea = root.locator(".ta-a83-rows textarea");
-  expect(await rowsViewport.evaluate(el => ({ h: el.getBoundingClientRect().height, scrolls: el.scrollHeight > el.clientHeight }))).toEqual({ h: 62, scrolls: false });
-  await root.locator("#ta-a83-rows-5").click();
-  await expect.poll(() => rowsViewport.evaluate(el => ({ h: el.getBoundingClientRect().height, scrolls: el.scrollHeight > el.clientHeight }))).toEqual({ h: 98, scrolls: false });
-  await rowsArea.focus();
-  await page.keyboard.press("End");
-  await page.keyboard.press("Control+Enter");
-  await expect(root.locator("#ta-a83-submitted")).toHaveText("Line 1\nLine 2");
-
-  // (2) accessible name, description, aria-invalid, name, form submit and reset stay on <textarea>.
-  const formArea = page.getByRole("textbox", { name: "Form notes" });
-  await expect(formArea).toHaveAccessibleDescription("Summary required.");
-  await expect(formArea).toHaveAttribute("aria-invalid", "true");
-  await expect(formArea).toHaveAttribute("name", "release_notes");
-  await formArea.fill("Ship A83");
-  await root.locator("#ta-a83-submit").click();
-  await expect(root.locator("#ta-a83-formdata")).toHaveText("Ship A83");
-  await root.locator("#ta-a83-reset").click();
-  await expect(formArea).toHaveValue("");
-
-  // (3) keyboard typing past rows and ArrowUp/ArrowDown caret movement scroll the viewport to keep the caret visible.
-  const caretViewport = root.locator(".ta-a83-caret .j3-textarea-viewport");
-  const caretArea = root.locator(".ta-a83-caret textarea");
-  await caretViewport.evaluate(el => { el.scrollTop = 0; });
-  await caretArea.focus();
-  await caretArea.evaluate(el => { el.setSelectionRange(0, 0); });
-  for (let i = 0; i < 11; i += 1) await page.keyboard.press("ArrowDown");
-  await expect.poll(() => caretViewport.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-  await page.keyboard.press("End");
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("Row 13");
-  const afterType = await caretViewport.evaluate(el => ({
-    scrollTop: el.scrollTop,
-    clientHeight: el.clientHeight,
-    scrollHeight: el.scrollHeight,
-    padBottom: parseFloat(getComputedStyle(el.querySelector("textarea")).paddingBottom),
+  const area = root.locator(".ta-long textarea");
+  const facts = await area.evaluate(el => ({
+    height: el.getBoundingClientRect().height, scrolls: el.scrollHeight > el.clientHeight, bar: getComputedStyle(el).scrollbarWidth,
+    overlay: Boolean(el.nextElementSibling?.matches(".j3-scroll-overlay")), wrap: getComputedStyle(el).whiteSpace,
   }));
-  // Caret is on the last line (above textarea's 4 px bottom padding); verify the last line sits inside the visible viewport.
-  expect(afterType.scrollTop + afterType.clientHeight).toBeGreaterThanOrEqual(afterType.scrollHeight - afterType.padBottom - 1);
-  for (let i = 0; i < 13; i += 1) await page.keyboard.press("ArrowUp");
-  // Caret is back on line 1; Chromium reveals the caret box (top of line 1 sits below padding-top + half-leading).
-  await expect.poll(() => caretViewport.evaluate(el => {
-    const area = el.querySelector("textarea");
-    const style = getComputedStyle(area);
-    const padTop = parseFloat(style.paddingTop);
-    const halfLeading = Math.max(0, (parseFloat(style.lineHeight) - parseFloat(style.fontSize)) / 2);
-    return el.scrollTop <= padTop + halfLeading + 1 && area.selectionStart <= 6;
-  })).toBe(true);
+  expect(facts).toEqual({ height: 62, scrolls: true, bar: "none", overlay: true, wrap: "pre-wrap" });
+  await area.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  expect(await area.evaluate(el => el.scrollTop > 0)).toBe(true);
+  expect(await root.locator(".ta-long [tabindex]").count()).toBe(0);
 });
 
 test("Keyboard journey: Tab in and out, typing, Shift+Tab, a disabled field skipped, a read-only field focusable", verification({

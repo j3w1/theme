@@ -16,7 +16,7 @@
     transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   :is(.j3-text-field > .j3-text-field-box--invalid, .j3-textarea > .j3-textarea-box--invalid) { border-color: var(--color-v5-active); }
-  :is(.j3-text-field > .j3-text-field-box:has(> .j3-text-field-input:focus), .j3-textarea > .j3-textarea-box:has(> .j3-textarea-viewport > .j3-textarea-input:focus)) { border-color: var(--color-v5-active); }
+  :is(.j3-text-field > .j3-text-field-box, .j3-textarea > .j3-textarea-box):has(> :is(.j3-text-field-input, .j3-textarea-input):focus) { border-color: var(--color-v5-active); }
   :is(.j3-text-field > .j3-text-field-box--disabled, .j3-textarea > .j3-textarea-box--disabled) { opacity: var(--v5-state-disabled-opacity); }
   :is(.j3-text-field .j3-text-field-input, .j3-textarea .j3-textarea-input) {
     box-sizing: border-box;

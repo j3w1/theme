@@ -15,26 +15,16 @@
   }
   .j3-textarea > .j3-textarea-label { display: block; margin: 0; color: var(--color-v5-bright); }
   .j3-textarea > .j3-textarea-box { display: block; position: relative; padding: 0; }
-  .j3-textarea > .j3-textarea-box > .j3-textarea-viewport {
-    display: block;
-    width: 100%;
-    max-height: var(--j3-textarea-height);
-    overflow: hidden auto;
-    overscroll-behavior: contain;
-    resize: none;
-  }
   .j3-textarea .j3-textarea-input {
     display: block;
     width: 100%;
-    min-height: var(--j3-textarea-height);
     padding: var(--v5-size-space-4) var(--v5-size-space-16) var(--v5-size-space-4) var(--v5-size-space-8);
     background: var(--color-v5-canvas);
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.384615rem * 0.8125);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    field-sizing: content;
-    overflow: hidden;
+    overflow: hidden auto;
     resize: none;
   }
   .j3-textarea .j3-textarea-input:read-only:not(:disabled) { background: none; }
