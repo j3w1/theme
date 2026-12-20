@@ -27,5 +27,15 @@ export default {
     replace: { inventory: "Replace (#example)", drive: "rest", v138: exampleUnit(2), kit: "#pc-es-replace" },
     zero: { inventory: "Zero matches", drive: "rest", v138: stateUnit(2), kit: "#pc-es-zero" },
   },
-  allow: [],
+  allow: [
+    {
+      id: "a78-editor-search-button-label-rounding",
+      kind: "named",
+      ruling: "Analyst A78 (#430): J3Button omits v1.38's <span class=label> wrapper, causing 1 px vertical text rounding inside J3Button labels at fractional scales until C1 lands #430",
+      cause: "62 captures across s1.3 (54) and dpr 2 at s0.8 (5) / s1.15 (3) differ strictly inside J3Button text labels (Aa, ab, .*, ↑, ↓, Replace, All); every J3EditorSearch-owned part (toggle, inputs, borders, count, close button) matches at 0 px (300/300 valuesEqual and rectsEqual; s1 60/60 and s2 60/60 pass).",
+      removalTrigger: 430,
+      scope: { states: ["matches", "replace", "zero"], scales: [0.8, 1.15, 1.3] },
+      count: 62,
+    },
+  ],
 };
