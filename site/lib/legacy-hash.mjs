@@ -1,0 +1,392 @@
+/* Browser-safe legacy hash translation for 4.x reference-hub anchors and
+   v1.38 renamed section aliases. Imports only scripts/lib/anchors.mjs (no Node
+   built-ins) so VitePress can bundle it directly into Layout.vue while Node
+   tests and build-time redirect generation reuse the exact same tables. */
+
+import { anchorFor, SITE_COMPONENT_SECTIONS } from "../../scripts/lib/anchors.mjs";
+
+const COMPONENT_SECTION_SET = new Set(SITE_COMPONENT_SECTIONS);
+
+/**
+ * @typedef {{
+ *   base?: string,
+ *   components?: ReadonlyArray<string>,
+ *   legacyComponents?: Readonly<Record<string, string>>,
+ * }} RouteIndex
+ *
+ * @typedef {{
+ *   path: string,
+ *   fullPath: string,
+ *   hash: string,
+ *   search: string,
+ *   url: string,
+ *   samePage: boolean,
+ *   targetId: string,
+ * }} ResolvedLegacyHash
+ */
+
+export const LEGACY_COMPONENT_ALIASES = Object.freeze({
+  scrollbar: "j3scrollarea",
+});
+
+export const COMPONENT_SECTION_ALIASES = Object.freeze({
+  "keyboard-and-accessibility": anchorFor.componentSection("accessibility"),
+  keyboard: anchorFor.componentSection("accessibility"),
+  "do-and-dont": anchorFor.componentSection("usage"),
+  purpose: anchorFor.componentSection("usage"),
+  anatomy: anchorFor.componentSection("example"),
+  "non-examples": anchorFor.componentSection("usage"),
+  portability: anchorFor.componentSection("usage"),
+  "public-api": anchorFor.componentSection("api"),
+  props: anchorFor.componentSection("api"),
+});
+
+export const PAGE_SECTION_ALIASES = Object.freeze({
+  "/install/": Object.freeze({
+    "add-the-package": anchorFor.siteSection("install-the-package"),
+    "without-vue": anchorFor.siteSection("install-the-package"),
+    styles: anchorFor.siteSection("import-styles"),
+  }),
+  "/type/": Object.freeze({
+    scale: anchorFor.siteSection("type-scale"),
+    numbers: anchorFor.siteSection("numerals"),
+    "tabular-numerals": anchorFor.siteSection("numerals"),
+  }),
+  "/components/": Object.freeze({
+    "cat-data": anchorFor.siteCategory("Data display"),
+    "cat-media": anchorFor.siteCategory("Documents and media"),
+    "cat-text": anchorFor.siteCategory("Text and content"),
+    "cat-docs": anchorFor.siteCategory("Docs kit"),
+    "cat-dev": anchorFor.siteCategory("Developer tools"),
+    "cat-developer": anchorFor.siteCategory("Developer tools"),
+    "cat-files": anchorFor.siteCategory("Documents and media"),
+  }),
+});
+
+export const DOC_HUB_TARGETS = Object.freeze({
+  identity: "/introduction/",
+  foundations: "/colour/",
+  accessibility: "/checklist/",
+  decisions: "/changelog/",
+  portability: "/app-themes/",
+  "form-patterns": "/forms/",
+});
+
+export const DOC_SECTION_TARGETS = Object.freeze({
+  foundations: Object.freeze({
+    type: { path: "/type/", hash: "" },
+    typography: { path: "/type/", hash: "" },
+    "type-scale": { path: "/type/", hash: `#${anchorFor.siteSection("type-scale")}` },
+    spacing: { path: "/spacing-and-density/", hash: "" },
+    density: { path: "/spacing-and-density/", hash: "" },
+    motion: { path: "/motion/", hash: "" },
+    icons: { path: "/icons/", hash: "" },
+    scrollbar: { path: "/scrollbar/", hash: "" },
+    colour: { path: "/colour/", hash: "" },
+    color: { path: "/colour/", hash: "" },
+  }),
+  accessibility: Object.freeze({
+    contrast: { path: "/contrast/", hash: "" },
+    focus: { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` },
+    motion: { path: "/motion/", hash: `#${anchorFor.siteSection("reduced-motion")}` },
+    keyboard: { path: "/checklist/", hash: `#${anchorFor.siteSection("keyboard")}` },
+  }),
+});
+
+export const FAMILY_HUB_TARGETS = Object.freeze({
+  foundations: Object.freeze({ path: "/colour/", hash: "" }),
+  actions: Object.freeze({ path: "/components/", hash: `#${anchorFor.siteCategory("Actions")}` }),
+  "forms-basic": Object.freeze({ path: "/components/", hash: `#${anchorFor.siteCategory("Forms")}` }),
+  "forms-advanced": Object.freeze({ path: "/components/", hash: `#${anchorFor.siteCategory("Forms")}` }),
+  navigation: Object.freeze({ path: "/components/", hash: `#${anchorFor.siteCategory("Navigation")}` }),
+  display: Object.freeze({ path: "/components/", hash: `#${anchorFor.siteCategory("Data display")}` }),
+  feedback: Object.freeze({ path: "/components/", hash: `#${anchorFor.siteCategory("Feedback")}` }),
+  developer: Object.freeze({ path: "/components/", hash: `#${anchorFor.siteCategory("Developer tools")}` }),
+  composed: Object.freeze({ path: "/components/", hash: "" }),
+});
+
+export const SPECIMEN_HUB_TARGETS = Object.freeze({
+  "text-ladder": Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
+  "selection-focus": Object.freeze({ path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` }),
+  borders: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
+  status: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("status-colours")}` }),
+  "terminal-slots": Object.freeze({ path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` }),
+});
+
+export const LEGACY_HASH_DATA = Object.freeze({
+  componentSections: [...SITE_COMPONENT_SECTIONS],
+  legacyComponentAliases: LEGACY_COMPONENT_ALIASES,
+  componentSectionAliases: COMPONENT_SECTION_ALIASES,
+  pageSectionAliases: PAGE_SECTION_ALIASES,
+  docHubTargets: DOC_HUB_TARGETS,
+  docSectionTargets: DOC_SECTION_TARGETS,
+  familyHubTargets: FAMILY_HUB_TARGETS,
+  specimenHubTargets: SPECIMEN_HUB_TARGETS,
+});
+
+/**
+ * @param {string | undefined} base
+ * @returns {string}
+ */
+export function normalizeBase(base) {
+  const trimmed = String(base || "/theme/").replace(/^\/+|\/+$/g, "");
+  return trimmed ? `/${trimmed}/` : "/";
+}
+
+/**
+ * @param {string | undefined} routePath
+ * @returns {string}
+ */
+function normalizeRoutePath(routePath) {
+  const trimmed = String(routePath || "").replace(/^\/+|\/+$/g, "");
+  return trimmed ? `/${trimmed}/` : "/";
+}
+
+/**
+ * @param {string | undefined} search
+ * @returns {string}
+ */
+function normalizeSearch(search) {
+  const raw = String(search || "");
+  if (!raw || raw === "?") return "";
+  return raw.startsWith("?") ? raw : `?${raw}`;
+}
+
+/**
+ * Convert a browser pathname (with or without site base or trailing index.html)
+ * into a canonical site-relative path with leading and trailing slashes.
+ *
+ * @param {string | undefined} pathname
+ * @param {string} [base="/theme/"]
+ * @returns {string}
+ */
+export function toSitePath(pathname, base = "/theme/") {
+  const normBase = normalizeBase(base);
+  let p = String(pathname || "/");
+  if (/^https?:\/\//i.test(p)) {
+    try {
+      p = new URL(p).pathname;
+    } catch {
+      // Keep original string if URL parsing fails.
+    }
+  }
+  if (normBase !== "/") {
+    const bareBase = normBase.slice(0, -1);
+    if (p === bareBase) p = "/";
+    else if (p.startsWith(normBase)) p = `/${p.slice(normBase.length)}`;
+  }
+  p = p.replace(/\/index\.html$/i, "/");
+  return normalizeRoutePath(p);
+}
+
+/**
+ * Map a 4.x component slug (e.g. "button", "text-field") or canonical v5 id
+ * ("j3button") to its canonical v5 route path, falling back cleanly to "/components/".
+ *
+ * @param {string} legacySlug
+ * @param {RouteIndex} [routeIndex]
+ * @returns {string}
+ */
+export function resolveLegacyComponentPath(legacySlug, routeIndex = {}) {
+  const slug = String(legacySlug || "").trim().toLowerCase();
+  if (!slug) return "/components/";
+  const componentSet = new Set((routeIndex?.components ?? []).map((id) => String(id).toLowerCase()));
+  if (componentSet.has(slug)) return `/components/${slug}/`;
+
+  const mapped =
+    routeIndex?.legacyComponents && Object.hasOwn(routeIndex.legacyComponents, slug)
+      ? routeIndex.legacyComponents[slug]
+      : null;
+  if (typeof mapped === "string" && mapped) {
+    return normalizeRoutePath(mapped);
+  }
+
+  const directId = `j3${slug.replace(/-/g, "")}`;
+  if (componentSet.has(directId)) return `/components/${directId}/`;
+
+  const aliasId = Object.hasOwn(LEGACY_COMPONENT_ALIASES, slug)
+    ? /** @type {Record<string, string>} */ (LEGACY_COMPONENT_ALIASES)[slug]
+    : null;
+  if (aliasId && componentSet.has(aliasId)) return `/components/${aliasId}/`;
+
+  return "/components/";
+}
+
+/**
+ * Pure resolver for 4.x hub anchors and v1.38 renamed section aliases.
+ * Returns null when no translation applies (safe no-op).
+ *
+ * @param {string} pathname
+ * @param {string} hash
+ * @param {string} [search=""]
+ * @param {RouteIndex} [routeIndex={}]
+ * @returns {ResolvedLegacyHash | null}
+ */
+export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) {
+  const rawHash = String(hash || "");
+  if (!rawHash || rawHash === "#" || rawHash === "#main") return null;
+
+  let decoded;
+  try {
+    decoded = decodeURIComponent(rawHash.startsWith("#") ? rawHash.slice(1) : rawHash);
+  } catch {
+    return null;
+  }
+  const id = decoded.trim().toLowerCase();
+  if (!id || id === "main") return null;
+
+  const base = normalizeBase(routeIndex?.base ?? "/theme/");
+  const currentSitePath = toSitePath(pathname, base);
+  const normSearch = normalizeSearch(search);
+
+  /** @type {string | null} */
+  let targetPath = null;
+  /** @type {string} */
+  let targetHash = "";
+
+  // 1. 4.x component hub anchors: #c-<id> and #c-<id>--<sec>
+  const compMatch = /^c-([a-z0-9-]+?)(?:--([a-z0-9-]+))?$/.exec(id);
+  if (compMatch) {
+    const [, compSlug, rawSec] = compMatch;
+    targetPath = resolveLegacyComponentPath(compSlug, routeIndex);
+    if (rawSec && targetPath !== "/components/") {
+      const aliased = Object.hasOwn(COMPONENT_SECTION_ALIASES, rawSec)
+        ? /** @type {Record<string, string>} */ (COMPONENT_SECTION_ALIASES)[rawSec]
+        : null;
+      const canonicalSec = aliased ?? (COMPONENT_SECTION_SET.has(rawSec) ? rawSec : "");
+      targetHash = canonicalSec ? `#${canonicalSec}` : "";
+    }
+  }
+
+  // 2. 4.x document hub anchors: #d-<doc> and #d-<doc>--<sec>
+  if (!targetPath) {
+    const docMatch = /^d-([a-z0-9-]+?)(?:--([a-z0-9-]+))?$/.exec(id);
+    if (docMatch) {
+      const [, docId, rawSec] = docMatch;
+      if (docId === "decisions") {
+        targetPath = DOC_HUB_TARGETS.decisions;
+        targetHash = rawSec ? `#${rawSec}` : "";
+      } else if (Object.hasOwn(DOC_HUB_TARGETS, docId)) {
+        const subMap = Object.hasOwn(DOC_SECTION_TARGETS, docId)
+          ? /** @type {Record<string, Record<string, { path: string, hash: string }>>} */ (DOC_SECTION_TARGETS)[docId]
+          : null;
+        if (rawSec && subMap && Object.hasOwn(subMap, rawSec)) {
+          targetPath = subMap[rawSec].path;
+          targetHash = subMap[rawSec].hash;
+        } else {
+          targetPath = /** @type {Record<string, string>} */ (DOC_HUB_TARGETS)[docId];
+          targetHash = "";
+        }
+      }
+    }
+  }
+
+  // 3. 4.x token hub anchors: #t-<token>
+  if (!targetPath) {
+    const tokenMatch = /^t-([a-z0-9-]+)$/.exec(id);
+    if (tokenMatch) {
+      targetPath = "/tokens/";
+      targetHash = `#${id}`;
+    }
+  }
+
+  // 4. 4.x family hub anchors: #f-<family>
+  if (!targetPath) {
+    const familyMatch = /^f-([a-z0-9-]+)$/.exec(id);
+    if (familyMatch) {
+      const fam = Object.hasOwn(FAMILY_HUB_TARGETS, familyMatch[1])
+        ? /** @type {Record<string, { path: string, hash: string }>} */ (FAMILY_HUB_TARGETS)[familyMatch[1]]
+        : null;
+      targetPath = fam ? fam.path : "/components/";
+      targetHash = fam ? fam.hash : "";
+    }
+  }
+
+  // 5. 4.x specimen hub anchors: #s-<specimen>
+  if (!targetPath) {
+    const specimenMatch = /^s-([a-z0-9-]+)$/.exec(id);
+    if (specimenMatch) {
+      const spec = Object.hasOwn(SPECIMEN_HUB_TARGETS, specimenMatch[1])
+        ? /** @type {Record<string, { path: string, hash: string }>} */ (SPECIMEN_HUB_TARGETS)[specimenMatch[1]]
+        : null;
+      targetPath = spec ? spec.path : "/colour/";
+      targetHash = spec ? spec.hash : "";
+    }
+  }
+
+  // 6. v1.38 renamed section aliases (same-page)
+  if (!targetPath) {
+    if (currentSitePath.startsWith("/components/") && currentSitePath !== "/components/") {
+      const aliased = Object.hasOwn(COMPONENT_SECTION_ALIASES, id)
+        ? /** @type {Record<string, string>} */ (COMPONENT_SECTION_ALIASES)[id]
+        : null;
+      if (aliased) {
+        targetPath = currentSitePath;
+        targetHash = `#${aliased}`;
+      }
+    } else if (Object.hasOwn(PAGE_SECTION_ALIASES, currentSitePath)) {
+      const pageMap = /** @type {Record<string, Record<string, string>>} */ (PAGE_SECTION_ALIASES)[currentSitePath];
+      const aliased = pageMap && Object.hasOwn(pageMap, id) ? pageMap[id] : null;
+      if (aliased) {
+        targetPath = currentSitePath;
+        targetHash = `#${aliased}`;
+      }
+    }
+  }
+
+  if (!targetPath) return null;
+
+  const samePage = targetPath === currentSitePath;
+  const normalizedOriginalHash = `#${id}`;
+  if (samePage && targetHash === normalizedOriginalHash) return null;
+
+  const fullPath = `${base}${targetPath === "/" ? "" : targetPath.slice(1)}`;
+  return {
+    path: targetPath,
+    fullPath,
+    hash: targetHash,
+    search: normSearch,
+    url: `${fullPath}${normSearch}${targetHash}`,
+    samePage,
+    targetId: targetHash ? targetHash.slice(1) : "",
+  };
+}
+
+/**
+ * Browser helper wired into Layout.vue. Applies cross-page redirects via
+ * location.replace() and same-page hash rewrites via history.replaceState()
+ * plus scrolling and focusing the resolved target element.
+ *
+ * @param {RouteIndex} [routeIndex={}]
+ * @param {any} [win=globalThis.window]
+ * @returns {ResolvedLegacyHash | null}
+ */
+export function applyLegacyHashTranslation(routeIndex = {}, win = globalThis.window) {
+  if (!win || !win.location) return null;
+  const resolved = resolveLegacyHash(
+    win.location.pathname,
+    win.location.hash,
+    win.location.search,
+    routeIndex,
+  );
+  if (!resolved) return null;
+
+  if (!resolved.samePage) {
+    win.location.replace(resolved.url);
+    return resolved;
+  }
+
+  win.history?.replaceState?.(win.history.state, "", resolved.url);
+  const doc = win.document;
+  if (doc && resolved.targetId) {
+    const target = doc.getElementById(resolved.targetId);
+    if (target) {
+      target.scrollIntoView?.();
+      if (!target.hasAttribute("tabindex")) {
+        target.setAttribute("tabindex", "-1");
+      }
+      target.focus?.({ preventScroll: true });
+    }
+  }
+  return resolved;
+}
