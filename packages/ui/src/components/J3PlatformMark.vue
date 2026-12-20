@@ -2,6 +2,7 @@
 import { computed, useAttrs, useId, type CSSProperties } from "vue";
 import { useSelectable } from "../config";
 import {
+  ensureBrandRenderer,
   getRegisteredMark,
   resolveBrandSvg,
   WHITE_ONLY_MARKS,
@@ -17,6 +18,7 @@ import J3Icon from "./J3Icon.vue";
 export type { J3MarkInput, J3PlatformMarkProps };
 
 const props = withDefaults(defineProps<J3PlatformMarkProps>(), platformMarkDefaults);
+ensureBrandRenderer();
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 const uid = useId();

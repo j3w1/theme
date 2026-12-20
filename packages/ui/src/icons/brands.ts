@@ -1,5 +1,6 @@
 import { h, shallowReactive, type VNode } from "vue";
 import rawBrandPaths from "./brand-paths.json";
+import { registerBrandRenderer } from "./brand-registry";
 
 // Shared synchronous brand-artwork module for J3PlatformMark (C5-01, Analyst A38) and future J3Icon integration.
 // Pure/lazy initialization keeps non-mark component single-import bundles completely free of brand artwork.
@@ -212,7 +213,7 @@ export const brandColours: Readonly<Record<string, string>> = {
 const TOKEN_BRAND_COLOURS: Readonly<Record<string, string>> = {
   "1688": "var(--color-v5-1688-brand)",
   "1688-app": "#ff4b00",
-  aliwangwang: "var(--color-v5-aliwangwang, #1675cb)",
+  aliwangwang: "var(--color-v5-aliwangwang)",
   wechat: "var(--color-v5-wechat)",
   whatsapp: "var(--color-v5-whatsapp)",
   taobao: "var(--color-v5-taobao)",
@@ -478,3 +479,10 @@ export function renderBrandSvg(
     children,
   );
 }
+
+/** Registers the shared brand renderer for J3Icon (Analyst A40). */
+export function ensureBrandRenderer(): void {
+  registerBrandRenderer(renderBrandSvg);
+}
+
+registerBrandRenderer(renderBrandSvg);

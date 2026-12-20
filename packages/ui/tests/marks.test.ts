@@ -5,7 +5,10 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick } from "vue";
 import { expect, it } from "vitest";
-import UI, { J3PlatformMark, J3Provider, registerMarks } from "../src/index";
+import UI, { J3Icon, J3PlatformMark, J3Provider, registerMarks } from "../src/index";
+import { registerBrandRenderer, resetBrandWarningsForTest } from "../src/icons/brand-registry";
+import { ensureBrandRenderer } from "../src/icons/brands";
+import paths from "../src/icons/paths.json";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -23,7 +26,7 @@ it("J3PlatformMark renders pre-registered aliwangwang with isolated mask styling
   expect(on.attributes("aria-hidden")).toBeUndefined();
   const styleOn = on.attributes("style") ?? "";
   expect(styleOn).toContain("mask-image:");
-  expect(styleOn).toContain("var(--color-v5-aliwangwang, #1675cb)");
+  expect(styleOn).toContain("var(--color-v5-aliwangwang)");
   expect(styleOn).toContain("opacity: 1");
   expect(styleOn).toContain("filter: none");
   expect(styleOn).toContain("mix-blend-mode: normal");
@@ -177,7 +180,7 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   // Re-registering aliwangwang preserves its canonical mask and brand colour.
   registerMarks({ aliwangwang: { svg: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>', color: "#ff0000" } });
   const ww = mount(J3PlatformMark, { props: { platform: "aliwangwang" } });
-  expect(ww.attributes("style")).toContain("var(--color-v5-aliwangwang, #1675cb)");
+  expect(ww.attributes("style")).toContain("var(--color-v5-aliwangwang)");
   expect(ww.attributes("style")).not.toContain("#ff0000");
 });
 
@@ -241,5 +244,34 @@ it("every mark in docs/brand-sources.md resolves in J3PlatformMark without fallb
     const hasMask = w.classes().includes("j3-platform-mark--masked");
     const hasSvg = w.find("svg").exists();
     expect(hasMask || hasSvg, `${name} must render a mask or SVG`).toBe(true);
+  }
+});
+
+it("J3Icon reads the shared brand registry (A40) and falls back to grid with a dev warning when unregistered", () => {
+  const warnings: string[] = [];
+  const warnHandler = (msg: string) => warnings.push(msg);
+  try {
+    registerBrandRenderer(null);
+    resetBrandWarningsForTest();
+
+    const unregistered = mount(J3Icon, { props: { name: "wechat", brand: true }, global: { config: { warnHandler } } });
+    expect(unregistered.find("path").attributes("d")).toBe(paths.grid);
+    expect(warnings.length).toBe(1);
+    expect(warnings[0]).toContain("wechat");
+
+    // Repeated mounts of the same unregistered mark warn only once.
+    mount(J3Icon, { props: { name: "wechat", brand: true }, global: { config: { warnHandler } } });
+    expect(warnings.length).toBe(1);
+
+    // Once brands.ts / J3PlatformMark registers the shared renderer, J3Icon renders the real brand SVG.
+    ensureBrandRenderer();
+    const registered = mount(J3Icon, { props: { name: "wechat", brand: true, size: 18 }, global: { config: { warnHandler } } });
+    const svg = registered.find("svg");
+    expect(svg.exists()).toBe(true);
+    expect(svg.attributes("viewBox")).toBe("1 13 194 194");
+    expect(svg.attributes("style")).toContain("var(--color-v5-wechat)");
+    expect(warnings.length).toBe(1);
+  } finally {
+    ensureBrandRenderer();
   }
 });
