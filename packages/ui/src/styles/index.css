@@ -913,51 +913,6 @@
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
   }
-  .j3-badge--removable { overflow: visible; }
-  .j3-badge > .j3-badge-remove {
-    position: relative;
-    display: grid;
-    place-items: center;
-    flex: 0 0 14px;
-    align-self: center;
-    width: 14px;
-    height: 14px;
-    min-width: 14px;
-    min-height: 14px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background-color: transparent;
-    color: var(--color-v5-chip-remove);
-    cursor: pointer;
-    appearance: none;
-    outline: 0;
-    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
-  }
-  .j3-badge > .j3-badge-remove::after {
-    content: "";
-    position: absolute;
-    inset: -5px;
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    min-height: 24px;
-    transform: none;
-  }
-  .j3-badge > .j3-badge-remove > svg { width: 7px; height: 7px; display: block; overflow: hidden; color: inherit; stroke: currentColor; }
-  .j3-badge > .j3-badge-remove > svg path { stroke-width: 1px; stroke-linecap: butt; stroke-linejoin: miter; }
-  @media (hover: hover) {
-    .j3-badge > .j3-badge-remove:hover:not(:disabled) { background-color: var(--color-v5-selected); color: var(--color-v5-accent); }
-  }
-  .j3-badge > .j3-badge-remove:focus:not(:focus-visible) { outline: 0; }
-  .j3-badge > .j3-badge-remove:focus-visible:not(:disabled) {
-    background-color: var(--color-v5-selected);
-    color: var(--color-v5-accent);
-    outline: var(--v5-size-hair) solid var(--color-v5-focus);
-    outline-offset: 0;
-  }
-  .j3-badge > .j3-badge-remove:disabled { cursor: not-allowed; }
   .j3-chip > .j3-badge {
     height: 16px;
     min-height: 16px;
@@ -971,15 +926,16 @@
     font-weight: 700;
   }
   .j3-chip[aria-pressed="true"] > .j3-badge { background-color: var(--color-v5-canvas); }
+  .j3-chip > .j3-badge.j3-badge--action { color: var(--color-v5-accent); }
 }
 
 /* J3Chip: a 22 px square tag, filter toggle, removable chip or non-interactive currency unit (status chip and money rules).
    v1.38's final cascade (A15) with D-061 text sizes and D-062 selected hover/press roles: static chips take a 1 px v5 line
-   frame on v5 canvas; toggle chips (button[aria-pressed]) take a 1 px v5 edge frame at rest, v5 hover fill under pointer,
-   and when pressed take v5 select at rest, v5 on-hover under pointer and v5 on-press while held (all with v5 heading bold).
-   Removable chips draw a 7 px 1 px-stroke cross in a 14 px square with an invisible 24 px hit layer (v5 chip-remove at
-   rest, v5 selected + v5 accent on hover/focus, 0 px focus ring offset). Disabled chips fade to 38 % with cursor
-   not-allowed and no hover lift (A18 B2 / A26). */
+   frame on v5 canvas with v5 hover under pointer; toggle chips (button[aria-pressed]) take a 1 px v5 edge frame on v5
+   canvas at rest, v5 ghost-hover under pointer, and when pressed take v5 select at rest (with a transparent border when
+   disabled), v5 on-hover under pointer and v5 on-press while held (all with v5 heading bold). Removable chips draw a 7 px
+   1 px-stroke cross in a 14 px square with an invisible 24 px hit layer (v5 chip-remove at rest, v5 selected + v5 accent
+   on hover/focus, 0 px focus ring offset). Disabled chips fade to 38 % with cursor not-allowed and no hover lift (A18 B2 / A26). */
 @layer j3.components {
   .j3-chip {
     display: inline-flex;
@@ -1028,6 +984,7 @@
     isolation: isolate;
     margin: 0;
     border-color: var(--color-v5-edge);
+    background-color: var(--color-v5-canvas);
     cursor: pointer;
     appearance: none;
     outline: 0;
@@ -1036,13 +993,19 @@
   button.j3-chip:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
   button.j3-chip[aria-pressed="true"] {
     background-color: var(--color-v5-select);
-    border-color: var(--color-v5-select);
+    border-color: transparent;
     color: var(--color-v5-heading);
     font-weight: 700;
   }
+  button.j3-chip[aria-pressed="true"]:not(:disabled) {
+    border-color: var(--color-v5-select);
+  }
   @media (hover: hover) {
-    .j3-chip:not(.j3-chip--unit):not([aria-pressed="true"]):not(:disabled):not([aria-disabled="true"]):hover {
+    span.j3-chip:not(.j3-chip--unit):not([aria-disabled="true"]):hover {
       background-color: var(--color-v5-hover);
+    }
+    button.j3-chip[aria-pressed="false"]:not(:disabled):hover {
+      background-color: var(--color-v5-ghost-hover);
     }
     button.j3-chip[aria-pressed="true"]:not(:disabled):hover {
       background-color: var(--color-v5-on-hover);

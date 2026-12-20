@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h } from "vue";
 import { expect, it } from "vitest";
-import UI, { J3Avatar, J3Badge, J3Chip, J3Provider } from "../src/index";
+import UI, { J3Avatar, J3Badge, J3Chip, J3Icon, J3Provider } from "../src/index";
 
 it("J3Badge renders a static span by default with quiet tone and chrome selection", () => {
   const wrapper = mount(J3Badge, { props: { label: "ok" } });
@@ -58,7 +61,14 @@ it("J3Badge supports pressed toggle button, removable button, disabled state, an
   const removable = mount(J3Badge, { props: { label: "Draft", removable: true } });
   expect(removable.element.tagName).toBe("SPAN");
   const removeBtn = removable.get("button.j3-badge-remove");
+  expect(removeBtn.classes()).toContain("j3-button");
+  expect(removeBtn.classes()).toContain("j3-button--tertiary");
+  expect(removeBtn.classes()).toContain("j3-button--icon-only");
   expect(removeBtn.attributes("aria-label")).toBe("Remove Draft");
+  const removeIcon = removeBtn.get('[data-j3-cmp="J3Icon"]');
+  expect(removeIcon.attributes("style")).toContain("width: 18px");
+  expect(removeIcon.attributes("style")).toContain("height: 18px");
+  expect(removeIcon.get("svg").attributes("viewBox")).toBe("0 0 24 24");
   await removeBtn.trigger("click");
   expect(removable.emitted("remove")).toHaveLength(1);
   expect(removable.emitted("click")).toBeUndefined();
@@ -143,7 +153,9 @@ it("J3Avatar renders role=img, aria-label, initials fallback, image error recove
 
   const anon = mount(J3Avatar);
   expect(anon.text()).toBe("?");
-  expect(anon.attributes("aria-label")).toBe("");
+  expect(anon.attributes("role")).toBeUndefined();
+  expect(anon.attributes("aria-label")).toBeUndefined();
+  expect(anon.attributes("aria-hidden")).toBe("true");
 
   const present = mount(J3Avatar, { props: { name: "Ana", size: 32, presence: "online" } });
   expect(present.attributes("aria-label")).toBe("Ana · online");
@@ -180,4 +192,109 @@ it("J3Badge, J3Chip, and J3Avatar render cleanly in SSR and inherit provider sel
   expect(html).toContain('data-j3-cmp="J3Avatar"');
   expect(html).toContain("j3-avatar-presence--away");
   expect(html).toContain('aria-label="MK · away"');
+});
+
+it("a2.2: removable J3Chip and J3Badge derive remove aria-label from default slot text, falling back to label or Remove (client + SSR)", async () => {
+  const chipSlot = mount(J3Chip, { props: { removable: true }, slots: { default: () => "Peru" } });
+  expect(chipSlot.get("button.j3-chip-remove").attributes("aria-label")).toBe("Remove Peru");
+
+  const badgeSlot = mount(J3Badge, { props: { removable: true }, slots: { default: () => "Draft" } });
+  expect(badgeSlot.get("button.j3-badge-remove").attributes("aria-label")).toBe("Remove Draft");
+
+  const chipOverride = mount(J3Chip, { props: { label: "Old", removable: true }, slots: { default: () => "Peru" } });
+  expect(chipOverride.get("button.j3-chip-remove").attributes("aria-label")).toBe("Remove Peru");
+
+  const chipNested = mount(J3Chip, {
+    props: { removable: true },
+    slots: { default: () => h("span", [h("strong", "Pe"), "ru"]) },
+  });
+  expect(chipNested.get("button.j3-chip-remove").attributes("aria-label")).toBe("Remove Peru");
+
+  const chipIconSlotWithLabel = mount(J3Chip, {
+    props: { label: "Peru", removable: true },
+    slots: { default: () => h(J3Icon, { name: "save" }) },
+  });
+  expect(chipIconSlotWithLabel.get("button.j3-chip-remove").attributes("aria-label")).toBe("Remove Peru");
+
+  const chipUnnamed = mount(J3Chip, { props: { removable: true } });
+  expect(chipUnnamed.get("button.j3-chip-remove").attributes("aria-label")).toBe("Remove");
+
+  const badgeUnnamed = mount(J3Badge, { props: { removable: true } });
+  expect(badgeUnnamed.get("button.j3-badge-remove").attributes("aria-label")).toBe("Remove");
+
+  const ssrHtml = await renderToString(createSSRApp(() => [
+    h(J3Chip, { removable: true }, () => "Peru"),
+    h(J3Badge, { removable: true }, () => "Draft"),
+    h(J3Chip, { label: "Old", removable: true }, () => "Peru"),
+    h(J3Chip, { removable: true }),
+    h(J3Badge, { removable: true }),
+  ]).use(UI));
+  expect(ssrHtml).toContain('aria-label="Remove Peru"');
+  expect(ssrHtml).toContain('aria-label="Remove Draft"');
+  expect(ssrHtml).toContain('aria-label="Remove"');
+  expect(ssrHtml).not.toContain('aria-label="Remove "');
+  expect(ssrHtml).not.toContain('aria-label="Remove Old"');
+});
+
+it("a2.9: J3Avatar hides unnamed/src-only avatars as decorative and preserves caller aria-label or aria-labelledby (client + SSR)", async () => {
+  const srcOnly = mount(J3Avatar, { props: { src: "/ada.png" } });
+  expect(srcOnly.attributes("role")).toBeUndefined();
+  expect(srcOnly.attributes("aria-label")).toBeUndefined();
+  expect(srcOnly.attributes("aria-hidden")).toBe("true");
+
+  const empty = mount(J3Avatar);
+  expect(empty.attributes("role")).toBeUndefined();
+  expect(empty.attributes("aria-label")).toBeUndefined();
+  expect(empty.attributes("aria-hidden")).toBe("true");
+
+  const nameOnly = mount(J3Avatar, { props: { name: "Ana" } });
+  expect(nameOnly.attributes("role")).toBe("img");
+  expect(nameOnly.attributes("aria-label")).toBe("Ana");
+  expect(nameOnly.attributes("aria-hidden")).toBeUndefined();
+
+  const callerLabel = mount(J3Avatar, { props: { src: "/ada.png" }, attrs: { "aria-label": "Ada portrait" } });
+  expect(callerLabel.attributes("role")).toBe("img");
+  expect(callerLabel.attributes("aria-label")).toBe("Ada portrait");
+  expect(callerLabel.attributes("aria-hidden")).toBeUndefined();
+
+  const callerLabelledBy = mount(J3Avatar, { props: { src: "/ada.png" }, attrs: { "aria-labelledby": "user-heading" } });
+  expect(callerLabelledBy.attributes("role")).toBe("img");
+  expect(callerLabelledBy.attributes("aria-label")).toBeUndefined();
+  expect(callerLabelledBy.attributes("aria-labelledby")).toBe("user-heading");
+  expect(callerLabelledBy.attributes("aria-hidden")).toBeUndefined();
+
+  const ssrSrcOnly = await renderToString(createSSRApp(() => h(J3Avatar, { src: "/ada.png" })).use(UI));
+  expect(ssrSrcOnly).toContain('aria-hidden="true"');
+  expect(ssrSrcOnly).not.toContain('role="img"');
+  expect(ssrSrcOnly).not.toContain("aria-label=");
+
+  const ssrEmpty = await renderToString(createSSRApp(() => h(J3Avatar)).use(UI));
+  expect(ssrEmpty).toContain('aria-hidden="true"');
+  expect(ssrEmpty).not.toContain('role="img"');
+  expect(ssrEmpty).not.toContain("aria-label=");
+
+  const ssrCaller = await renderToString(createSSRApp(() => h(J3Avatar, { src: "/ada.png", "aria-label": "Ada portrait" })).use(UI));
+  expect(ssrCaller).toContain('role="img"');
+  expect(ssrCaller).toContain('aria-label="Ada portrait"');
+  expect(ssrCaller).not.toContain('aria-hidden="true"');
+
+  const ssrLabelledBy = await renderToString(createSSRApp(() => h(J3Avatar, { src: "/ada.png", "aria-labelledby": "user-heading" })).use(UI));
+  expect(ssrLabelledBy).toContain('role="img"');
+  expect(ssrLabelledBy).toContain('aria-labelledby="user-heading"');
+  expect(ssrLabelledBy).not.toContain("aria-label=");
+  expect(ssrLabelledBy).not.toContain('aria-hidden="true"');
+});
+
+it("a2.4: j3avatar parity spec follows Analyst A33 and drops Alt tint without substituting 40 px", async () => {
+  const parityPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "parity/j3avatar.mjs");
+  const mod = (await import(pathToFileURL(parityPath).href)) as { default: { states: Record<string, unknown> } };
+  expect(Object.keys(mod.default.states)).toEqual(["small", "medium"]);
+});
+
+it("a2.10: verify-clean-install keeps pre-C1 popoverProps untouched and isolates popoverCountProps in the C3 block", () => {
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+  const source = readFileSync(path.join(repoRoot, "scripts/verify-clean-install.mjs"), "utf8");
+  expect(source).toContain('export const popoverProps: J3PopoverProps = { label: "Details", open: undefined, disabled: false };');
+  const c3Section = source.split("// C3 components: props checks (C3 coordinator).")[1] ?? "";
+  expect(c3Section).toContain('export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };');
 });

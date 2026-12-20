@@ -94,6 +94,42 @@ test("J3Badge matches v1.38 computed styles for default, count, semantic tones, 
   await expect(unpressedPill).toHaveCSS("background-color", V138.track);
 });
 
+test("a2.8: nested tone=action J3Badge inside J3Chip preserves accent ink with rounded count pill geometry", verification({
+  component: "j3badge", category: "appearance",
+  states: ["selected"], variants: ["action", "chip-count"],
+  note: "Regression for a2.8: v1.38 final cascade .j3-badge.action ink wins over .j3-chip > .j3-badge heading color while preserving 16 px rounded count pill geometry.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const actionPill = root.locator("#chip-action-count-badge");
+  expect(await styleOf(actionPill, ["height", "border-top-width", "border-radius", "background-color", "color"])).toEqual({
+    height: "16px",
+    "border-top-width": "0px",
+    "border-radius": "999px",
+    "background-color": V138.canvas,
+    color: V138.accent,
+  });
+});
+
+test("a2.3: removable J3Badge renders a 32 px tertiary icon-only J3Button with 18 px close icon and 2 px focus ring", verification({
+  component: "j3badge", category: "keyboard",
+  states: ["default", "focus-visible"], variants: ["removable"],
+  note: "Regression for a2.3: v1.38 removable J3Badge uses tertiary icon-only J3Button (32 px box, 18 px close icon, 2 px focus ring offset), not J3Chip's 14 px / 7 px / 0 px cross.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const badgeRemBtn = root.locator("#badge-rem .j3-badge-remove");
+  expect(await styleOf(badgeRemBtn, ["width", "height"])).toEqual({ width: "32px", height: "32px" });
+  expect(await styleOf(badgeRemBtn.locator("svg"), ["width", "height"])).toEqual({ width: "18px", height: "18px" });
+  await badgeRemBtn.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  expect(await styleOf(badgeRemBtn, ["outline-style", "outline-width", "outline-color", "outline-offset"])).toEqual({
+    "outline-style": "solid",
+    "outline-width": "1px",
+    "outline-color": V138.focus,
+    "outline-offset": "2px",
+  });
+});
+
 test("J3Chip matches v1.38 computed styles for default, selected (D-062 hover/press), focus, disabled, tones, variants and unit scaling", verification({
   component: "j3chip", category: "appearance",
   states: ["default", "hover", "pressed", "selected", "focus-visible", "disabled"],
@@ -176,6 +212,56 @@ test("J3Chip matches v1.38 computed styles for default, selected (D-062 hover/pr
   // Unit variant scales bounded between 11 px (caption) and 15 px (h3)
   await expect(root.locator("#chip-unit-small")).toHaveCSS("font-size", "11px");
   await expect(root.locator("#chip-unit-hero")).toHaveCSS("font-size", "15px");
+});
+
+test("a2.5: toggle code and version J3Chips rest on canvas background", verification({
+  component: "j3chip", category: "appearance",
+  states: ["default"], variants: ["code", "version", "toggle"],
+  note: "Regression for a2.5: button.j3-chip canvas background wins over static .j3-chip--code/.j3-chip--version raised fill per v1.38 cascade.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await expect(root.locator("#chip-code-toggle")).toHaveCSS("background-color", V138.canvas);
+  await expect(root.locator("#chip-version-toggle")).toHaveCSS("background-color", V138.canvas);
+});
+
+test("a2.6: unpressed toggle J3Chip hovers with ghost-hover while static J3Chip hovers with hover", verification({
+  component: "j3chip", category: "appearance",
+  states: ["hover"], variants: ["toggle", "static"],
+  note: "Regression for a2.6: unpressed toggle hover reads --color-v5-ghost-hover and static chip hover reads --color-v5-hover.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const forms = root.locator("#chip-forms");
+  await forms.evaluate((el) => el.style.setProperty("--color-v5-ghost-hover", "var(--color-v5-track)"));
+  await forms.hover();
+  await expect(forms).toHaveCSS("background-color", V138.track);
+  await forms.evaluate((el) => el.style.removeProperty("--color-v5-ghost-hover"));
+  await page.mouse.move(1, 1);
+
+  const staticChip = root.locator("#chip-static");
+  await staticChip.evaluate((el) => el.style.setProperty("--color-v5-hover", "var(--color-v5-selected)"));
+  await staticChip.hover();
+  await expect(staticChip).toHaveCSS("background-color", V138.selected);
+  await staticChip.evaluate((el) => el.style.removeProperty("--color-v5-hover"));
+});
+
+test("a2.7: disabled selected J3Chip keeps select fill, 38% opacity, transparent border, and no hover change", verification({
+  component: "j3chip", category: "appearance",
+  states: ["selected", "disabled", "hover"], variants: ["toggle"],
+  note: "Regression for a2.7: v1.38 disabled pressed chip keeps select fill and transparent border with no hover feedback.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const selectedDisabled = root.locator("#chip-selected-disabled");
+  expect(await styleOf(selectedDisabled, ["opacity", "cursor", "background-color", "border-top-color", "color", "font-weight"])).toEqual({
+    opacity: "0.38",
+    cursor: "not-allowed",
+    "background-color": V138.select,
+    "border-top-color": "rgba(0, 0, 0, 0)",
+    color: V138.heading,
+    "font-weight": "700",
+  });
+  await selectedDisabled.hover({ force: true });
+  await expect(selectedDisabled).toHaveCSS("background-color", V138.select);
+  await expect(selectedDisabled).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
 });
 
 test("J3Chip removable button matches v1.38 geometry (7 px cross, 14 px box, 24 px hit target, 0 px focus ring) and keyboard removal", verification({
@@ -295,6 +381,8 @@ test("J3Avatar matches v1.38 sizes, text scaling, image error fallback/recovery,
   await expect(imgAvatar.locator("img")).toHaveCount(0);
   await root.locator("#avatar-fix-src").click();
   await expect(imgAvatar.locator("img")).toHaveCount(1);
+  // a2.11: Verify recovered avatar <img> actually loaded with non-zero intrinsic width.
+  await expect.poll(() => imgAvatar.locator("img").evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
 
   // Text scaling at 200% scales avatar box proportionally with root font size (rem)
   await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
@@ -314,8 +402,15 @@ test("J3Badge, J3Chip, J3Avatar and J3Popover count hydrate from SSR without war
   });
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/labels-ssr.ts").then(() => undefined));
+  // a2.1: Wait for SSR broken <img> to finish failing BEFORE hydrate(), then assert fallback to "Ad" after hydration.
+  await page.waitForFunction(() => {
+    const img = document.querySelector("#ssr-avatar-broken img");
+    return Boolean(img && img.complete && img.naturalWidth === 0);
+  });
   await page.evaluate(() => window.hydrate());
   expect(issues).toEqual([]);
+  await expect(page.locator("#ssr-avatar-broken")).toHaveText("Ad");
+  await expect(page.locator("#ssr-avatar-broken img")).toHaveCount(0);
 
   const toggle = page.locator("#ssr-chip-toggle");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");

@@ -12,6 +12,7 @@ const App = {
       h(J3Chip, { id: "ssr-chip-toggle", label: "Forms", pressed: pressed.value, onClick: () => { pressed.value = !pressed.value; } }),
       !removed.value ? h(J3Chip, { id: "ssr-chip-rem", label: "Peru", removable: true, onRemove: () => { removed.value = true; } }) : null,
       h(J3Avatar, { id: "ssr-avatar", name: "Ana", size: 32, presence: "online" }),
+      h(J3Avatar, { id: "ssr-avatar-broken", name: "Ada", src: "data:image/png;base64,invalid" }),
       h(J3Popover, { id: "ssr-popover", label: "Filters", count: 5 }, () => h("p", "Panel")),
     ]));
   },

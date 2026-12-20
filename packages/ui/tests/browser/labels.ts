@@ -2,7 +2,7 @@ import { createApp, h, ref } from "vue";
 import UI, { J3Avatar, J3Badge, J3Chip, J3Cluster, J3Popover, J3Provider, J3Stack } from "../../src/index";
 
 const AVATAR_SVG = "data:image/svg+xml," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#7d1310"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"/>',
 );
 
 const target = document.body.appendChild(document.createElement("section"));
@@ -44,6 +44,11 @@ createApp({
         h(J3Chip, { id: "chip-forms", label: "Forms", pressed: false }),
         h(J3Chip, { id: "chip-selected", label: "Selected", pressed: true }),
         h(J3Chip, { id: "chip-disabled", label: "Archived", pressed: false, disabled: true }),
+        h(J3Chip, { id: "chip-selected-disabled", label: "Locked", pressed: true, disabled: true }),
+        h(J3Chip, { id: "chip-code-toggle", label: "R14", variant: "code", pressed: false }),
+        h(J3Chip, { id: "chip-version-toggle", label: "v5.0.0", variant: "version", pressed: false }),
+        h(J3Chip, { id: "chip-action-count", pressed: true },
+          () => [h("span", "Alerts"), h(J3Badge, { id: "chip-action-count-badge", label: "3", tone: "action" })]),
       ]),
       // J3Chip static tones & variants (code, version, unit)
       h(J3Cluster, { id: "chip-variants", gap: 8, wrap: true }, () => [

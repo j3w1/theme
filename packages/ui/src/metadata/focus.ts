@@ -63,7 +63,7 @@ export const focusRings = {
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
-    { part: "The remove button (when removable is set)", selector: "button.j3-badge-remove", ring: { offset: 0 } },
+    { part: "The remove button (when removable)", selector: ".j3-badge-remove", ring: "J3Button" },
   ],
   J3Chip: [
     { part: "A toggle chip (when pressed is set)", selector: "button.j3-chip", ring: { offset: 2 } },

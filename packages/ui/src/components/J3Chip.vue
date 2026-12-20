@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { Comment, computed, useSlots } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import {
   CHIP_REMOVE_PATH,
   chipDefaults,
   resolveChipTone,
+  slotText,
   type J3ChipEvents,
   type J3ChipProps,
   type J3ChipSlots,
@@ -16,6 +17,7 @@ export type { J3ChipEvents, J3ChipProps, J3ChipSlots, J3ChipTone, J3ChipVariant 
 const props = withDefaults(defineProps<J3ChipProps>(), chipDefaults);
 const emit = defineEmits<J3ChipEvents>();
 defineSlots<J3ChipSlots>();
+const slots = useSlots();
 
 const config = useJ3Config();
 const selectable = useSelectable("chrome", () => props.selectable);
@@ -24,7 +26,10 @@ const tone = computed(() => resolveChipTone(props.tone));
 const interactive = computed(() => !isUnit.value && props.pressed !== undefined);
 const showRemove = computed(() => !isUnit.value && props.removable && !interactive.value);
 const text = computed(() => (props.label === undefined ? "" : textOf(props.label, config.value.locale)));
-const removeLabel = computed(() => `Remove ${text.value}`);
+const removeLabel = computed(() => {
+  const targetName = slotText(slots.default?.(), Comment) || text.value.trim();
+  return targetName ? `Remove ${targetName}` : "Remove";
+});
 
 function onClick(event: MouseEvent): void {
   if (props.disabled || isUnit.value) return;

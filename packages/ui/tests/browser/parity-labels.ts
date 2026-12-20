@@ -32,10 +32,10 @@ if (input) {
       ];
     }
     if (input.component === "J3Avatar") {
+      // Analyst A33 (msg_e9a5e0202f3a): compare small (24 px) and medium (32 px); Alt tint is dropped per A15.
       return [
         h(J3Avatar, { id: "pl-avatar-24", name: "AN", size: 24 }),
         h(J3Avatar, { id: "pl-avatar-32", name: "AN", size: 32 }),
-        h(J3Avatar, { id: "pl-avatar-40", name: "MR", size: 40 }),
       ];
     }
     throw new Error(`parity-labels.ts renders J3Badge, J3Chip or J3Avatar, not ${input.component}`);

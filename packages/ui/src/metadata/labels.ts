@@ -15,7 +15,7 @@ export interface J3BadgeProps {
   tone?: J3BadgeTone | J3StatusState;
   /** Optional variant hook (default or count). */
   variant?: J3BadgeVariant;
-  /** Shows a remove button that emits remove. */
+  /** Shows a tertiary icon-only J3Button (close icon) that emits remove. */
   removable?: boolean;
   /** Disables an interactive or removable badge. */
   disabled?: boolean;
@@ -187,7 +187,31 @@ export function avatarInitials(name: string | undefined): string {
 
 /** Accessible name for J3Avatar (v1.38 layout.js:343). */
 export function avatarLabel(name: string | undefined, presence: J3AvatarPresence | undefined): string {
-  return [name, presence].filter(Boolean).join(" · ");
+  return [name?.trim(), presence].filter(Boolean).join(" · ");
+}
+
+/** Recursively extracts trimmed text from Vue slot VNodes, ignoring comment VNodes. */
+export function slotText(nodes: unknown, commentType?: symbol): string {
+  const parts: string[] = [];
+  const visit = (node: unknown): void => {
+    if (node == null || typeof node === "boolean") return;
+    if (typeof node === "string" || typeof node === "number") {
+      parts.push(String(node));
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item);
+      return;
+    }
+    if (typeof node === "object" && "children" in node) {
+      const vnode = node as { type?: unknown; children?: unknown };
+      if (commentType !== undefined && vnode.type === commentType) return;
+      if (typeof vnode.type === "symbol" && vnode.type.description === "v-cmt") return;
+      visit(vnode.children);
+    }
+  };
+  visit(nodes);
+  return parts.join("").trim();
 }
 
 /** D-061 rem size matching v1.38's `size / 13 + 'rem'` on its 13 px root. */

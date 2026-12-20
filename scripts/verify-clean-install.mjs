@@ -56,7 +56,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
   // C3 components (C3 coordinator).
-  J3Badge: 4 * 1024, // measured 3018 B
+  J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
   J3Avatar: 3 * 1024, // measured 2504 B
 };
@@ -379,7 +379,7 @@ export const stretched: J3ThumbnailProps = { src: "/scan.png", fit: "fill" };
 export const tooltipProps: J3TooltipProps = { text: "Copied", shortcut: "C", open: true };
 // @ts-expect-error J3Tooltip text is a string.
 export const richTip: J3TooltipProps = { text: 42 };
-export const popoverProps: J3PopoverProps = { label: "Details", open: undefined, disabled: false, count: 3 };
+export const popoverProps: J3PopoverProps = { label: "Details", open: undefined, disabled: false };
 // @ts-expect-error J3Popover open is a boolean.
 export const openText: J3PopoverProps = { open: "yes" };
 // C1 components: props checks (C1 coordinator).
@@ -411,6 +411,7 @@ export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
 // C3 components: props checks (C3 coordinator).
+export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";
 export const badgeVariant: J3BadgeVariant = "count";
 export const badgeProps: J3BadgeProps = { label: 24, tone: "warning", variant: "count", removable: false, disabled: false, pressed: false };
