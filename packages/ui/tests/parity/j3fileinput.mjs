@@ -11,7 +11,7 @@ export default {
   kit: {
     fixture: "/tests/browser/parity.ts",
     component: "J3FileInput",
-    props: { id: "parity-file", "aria-label": "Attachment", accept: ".png,.svg,.json", maxBytes: 10485760 },
+    props: { id: "parity-file", accept: ".png,.svg,.json", maxBytes: 10485760 },
     copy: { disabled: { part: "browse", attribute: "disabled" } },
   },
   parts: {
