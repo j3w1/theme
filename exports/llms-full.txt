@@ -633,7 +633,7 @@ Import from `@j3w1/ui`.
 
 - [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
 - J3DataTable
-- J3Tree
+- [J3Tree](https://j3w1.github.io/theme/components/j3tree/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Button
 
@@ -3823,6 +3823,244 @@ Import from `@j3w1/ui`.
 - J3Breadcrumbs
 - J3Pagination
 - J3Toolbar
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Disclosure
+
+Theme 5.0.0-alpha.0 · Navigation > In the page
+
+[Documentation](https://j3w1.github.io/theme/components/j3disclosure/)
+
+Reveal secondary details in a full-width row or a compact summary line.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Disclosure, J3Provider, J3Text } from "@j3w1/ui";
+
+const visible = ref(true);
+</script>
+
+<template>
+  <J3Provider>
+    <J3Disclosure v-model:open="visible" label="Shipment details">
+      <J3Text text="18 labels · 2 cartons" />
+    </J3Disclosure>
+  </J3Provider>
+</template>
+```
+
+## Usage
+
+Enter and Space toggle the row. Use variant="summary" with summaryItems for compact "Included: … and N more" lists.
+
+### Do and don't
+
+- Do: Use for optional details and collapsible diagnostics.
+- Don't: Don’t hide required form fields or primary errors inside a closed disclosure.
+
+### On phones
+
+Tap the whole summary to open the indented details.
+
+## States
+
+- Closed
+- Open
+- Disabled (38%)
+
+## Keyboard
+
+The disclosure trigger is a native button tab stop. Enter and Space toggle the expanded state and emit update:open. Disabled disclosures cannot be focused or toggled.
+
+## Accessibility
+
+Renders a native button with aria-expanded true or false (and aria-controls pointing to the expanded body) above a conditionally rendered content body. The default full-width row draws a bold 13 px / 1.4 v5 heading trigger with 6 x 12 px padding, a trailing 16 px v5 rose chevron (›) that rotates 90 deg when open, v5 selected hover fill on hover-capable pointers, and an indented 11.5 px / 1.6 v5 rose reading body bounded by the reading measure. Setting variant="summary" or passing summaryItems switches to the compact summary form with a leading 14 px v5 rose chevron, 12 px / 1.4 v5 rose trigger (lifting to v5 heading on v5 selected under hover) formatted as "<summaryPrefix>: <first items> and N more", and a 12 px v5 subtle indented body listing all items unless the default slot overrides it. Disabled disclosures dim to 38 % with cursor not-allowed and no hover lift. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the trigger (Highlight under forced colours), never after a mouse press. Reduced motion disables chevron and background transitions. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The disclosure trigger button: 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `open` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `variant` | `"default" \| "summary"` | No | `"default"` |
+| `summaryPrefix` | `string` | No | `"Included"` |
+| `summaryItems` | `readonly string[]` | No | — |
+| `previewCount` | `number` | No | `3` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `summary` | — |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
+## Tokens
+
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-rose`
+- `--color-v5-selected`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--measure`
+- `--radius-none`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-24`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-reading`
+- `--v5-type-leading-ui`
+- `--v5-type-measure`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- J3Breadcrumbs
+- J3Pagination
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Tree
+
+Theme 5.0.0-alpha.0 · Navigation > In the page
+
+[Documentation](https://j3w1.github.io/theme/components/j3tree/)
+
+Navigate nested folders and select a file.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Provider, J3Tree, type J3TreeItem } from "@j3w1/ui";
+
+const selection = ref<string | number>("draft");
+const openBranches = ref<Array<string | number>>(["release"]);
+const items: J3TreeItem[] = [
+  {
+    id: "release",
+    label: "Release notes",
+    children: [
+      { id: "draft", label: "draft.md" },
+      { id: "final", label: "signed.md" },
+    ],
+  },
+  { id: "report", label: "checks.json" },
+];
+</script>
+
+<template>
+  <J3Provider>
+    <J3Tree
+      v-model="selection"
+      v-model:expanded="openBranches"
+      label="Evidence"
+      :items="items"
+    />
+  </J3Provider>
+</template>
+```
+
+## Usage
+
+Right expands a branch or enters its first child. Left collapses it or returns to its parent. Keep expansion separate from selection.
+
+### Do and don't
+
+- Do: Keep nesting to 3–4 levels and pair folders with the rotating 16 px triangle.
+- Don't: Don’t use J3Tree for flat one-level lists (use J3List or J3SidebarNav).
+
+### On phones
+
+Tap a folder to expand it. Indentation keeps children associated with their parent.
+
+## States
+
+- Selected row (checked, #0d0707 lift)
+- Hover row (#0d0707 lift)
+- Disabled node (38%)
+
+## Keyboard
+
+The tree is one tab stop: the focused or first enabled row. ArrowDown and ArrowUp move focus through visible enabled rows with wrapping, skipping disabled nodes, without changing selection; Home and End jump to the first and last enabled visible row. ArrowRight expands a collapsed branch or enters its first enabled child; ArrowLeft collapses an expanded branch or returns to its nearest enabled ancestor. Enter and Space activate the focused row to select it (and toggle expansion on branches). Tab leaves the tree.
+
+## Accessibility
+
+Renders role="tree" (named by label or aria-labelledby, defaulting to "Folders") containing native button role="treeitem" rows with aria-level, aria-selected, aria-expanded on branches only, and 14 px per-level indentation from an 8 px base. Branch nodes show an 8 x 10 px solid triangle (aria-hidden) in v5 muted when closed that rotates 90 deg and turns v5 active red when open (decision 108); leaf nodes show a 14 px file J3Icon inheriting row ink. Selected rows draw bold v5 heading text on the #0d0707 v5 hover lift; hovering enabled rows lifts to v5 hover and v5 heading ink on hover-capable pointers. Disabled nodes fade to 38 % with cursor not-allowed, no hover lift, and cannot be activated or reached by arrow navigation. Passing query filters branches using accent- and case-folded matching, auto-expands matching ancestors, and highlights matched characters in bold v5 heading ink. Keyboard focus draws a 1 px solid v5 focus ring 3 px inside the row, never after a mouse press; under forced colours, focus rings and open triangles use Highlight and selected rows use Highlight and HighlightText. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The tree's one tab stop: the focused or first enabled tree item: 1 px solid v5 focus red, 3 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `query` | `string` | No | — |
+| `items` | `readonly J3TreeItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `expanded` | `readonly (string \| number)[]` | No | — |
+| `label` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3TreeItem; query: string \| undefined }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `update:expanded` | `expanded: (string \| number)[]` |
+| `select` | `item: J3TreeItem` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-text`
+- `--radius-none`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- J3Breadcrumbs
+- J3Pagination
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 

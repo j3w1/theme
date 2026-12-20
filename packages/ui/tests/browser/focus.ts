@@ -21,6 +21,7 @@ import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
+import { J3Disclosure, J3Tree } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -104,6 +105,16 @@ createApp(() => [
     "onUpdate:open": (value: boolean) => { paletteOpen.value = value; },
   })),
   box("J3Tabs", h(J3Tabs, { label: "Views", modelValue: "Overview", items: ["Overview", { label: "Review", disabled: true }, "Logs"] })),
+  box("J3Disclosure", h(J3Disclosure, { label: "Details" }, { default: () => "No unresolved changes." })),
+  box("J3Tree", h(J3Tree, {
+    label: "Evidence",
+    expanded: ["release"],
+    modelValue: "draft",
+    items: [
+      { id: "release", label: "Release notes", children: [{ id: "draft", label: "draft.md" }, { id: "locked", label: "locked.md", disabled: true }] },
+      { id: "report", label: "checks.json" },
+    ],
+  })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),

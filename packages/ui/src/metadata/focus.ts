@@ -167,6 +167,15 @@ export const focusRings = {
   J3Tabs: [
     { part: "The tablist's one tab stop: the selected tab, else the first enabled tab", selector: 'button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
   ],
+  // v1.38 html:4677/4703 (.j3-fold-btn:focus-visible, outline-offset -1px !important), measured on J3Disclosure under Tab.
+  J3Disclosure: [
+    { part: "The disclosure trigger button", selector: "button.j3-disclosure-trigger", ring: { offset: -1 } },
+  ],
+  // v1.38 html:3437 (.j3-option:focus-visible, outline-offset -3px !important), measured on J3Tree under Tab.
+  // One tab stop: the focused or first enabled treeitem.
+  J3Tree: [
+    { part: "The tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },

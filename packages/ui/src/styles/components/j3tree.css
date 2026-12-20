@@ -1,0 +1,160 @@
+/* J3Tree: nested folder and file tree with roving keyboard focus, level indentation (14 px per level from 8 px),
+   rotating disclosure triangles that turn v5 active red when open (decision 108, v1.38 html:365-366/464/2411-2412),
+   selected and hover v5-hover lift with heading ink (html:773-774/907/984/1250-1258/1286-1288/1665-1666/3495),
+   38 % disabled rows with no hover lift, and 1 px solid v5 focus ring 3 px inside on keyboard focus (html:3434-3438). */
+@layer j3.components {
+  .j3-tree {
+    box-sizing: border-box;
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+  }
+
+  .j3-tree .j3-tree-option {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    width: 100%;
+    height: auto;
+    min-height: 26px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 var(--v5-size-space-8);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+    text-decoration-line: none;
+    cursor: pointer;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-tree .j3-tree-option > * {
+    min-width: 0;
+  }
+
+  .j3-tree .j3-tree-option[aria-selected="true"] {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+    box-shadow: none;
+  }
+
+  @media (hover: hover) {
+    .j3-tree .j3-tree-option:hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-tree .j3-tree-option:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    background-color: transparent;
+    color: var(--color-v5-text);
+    cursor: not-allowed;
+  }
+
+  .j3-tree .j3-tree-option:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  .j3-tree .j3-tree-option:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+  }
+
+  .j3-tree .j3-tree-triangle {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 10px;
+    margin: 0 3px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background-color: var(--color-v5-muted);
+    transition:
+      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-tree .j3-tree-option[aria-expanded="true"] > .j3-tree-triangle {
+    transform: rotate(90deg);
+    background-color: var(--color-v5-active);
+  }
+
+  .j3-tree .j3-tree-option--matched {
+    color: var(--color-v5-rose);
+    font-weight: 400;
+  }
+
+  .j3-tree .j3-tree-mark {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--color-v5-heading);
+    font-size: inherit;
+    font-weight: 700;
+    line-height: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-tree .j3-tree-option,
+    .j3-tree .j3-tree-triangle {
+      transition: none;
+    }
+  }
+
+  .j3-provider[data-j3-motion="reduce"] .j3-tree .j3-tree-option,
+  .j3-provider[data-j3-motion="reduce"] .j3-tree .j3-tree-triangle {
+    transition: none;
+  }
+
+  @media (pointer: coarse) {
+    .j3-tree .j3-tree-option {
+      touch-action: manipulation;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-tree .j3-tree-option:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .j3-tree .j3-tree-option[aria-selected="true"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .j3-tree .j3-tree-triangle {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    .j3-tree .j3-tree-option[aria-expanded="true"] > .j3-tree-triangle {
+      background-color: Highlight;
+    }
+
+    .j3-tree .j3-tree-option[aria-selected="true"] > .j3-tree-triangle {
+      background-color: HighlightText;
+    }
+  }
+}
