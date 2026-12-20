@@ -2429,6 +2429,21 @@
       "surface": "outside-terminal",
       "reason": "color.v5.terminal-text: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
     },
+    "color.v5.typing-pill": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.typing-pill: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
+    "color.v5.latest-count": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.latest-count: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
+    "color.v5.media-scrim": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.media-scrim: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
     "color.v5.data-rule": {
       "state": "out-of-scope",
       "surface": "outside-terminal",
@@ -3390,5 +3405,5 @@
       "reason": "Not a colour; a terminal theme file carries colours only."
     }
   },
-  "rollback": "Orca: select your previous Dark Theme in Settings → Terminal Themes and remove the imported \"j3w1 theme\". Warp: select another theme and delete j3w1.yaml from its themes folder."
+  "rollback": "Orca: select your previous Dark Theme in Settings \u2192 Terminal Themes and remove the imported \"j3w1 theme\". Warp: select another theme and delete j3w1.yaml from its themes folder."
 }
