@@ -1601,6 +1601,158 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3routeprogress.md"
     },
     {
+      "name": "J3Money",
+      "props": {
+        "amount": {
+          "required": false,
+          "type": "number"
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "locale": {
+          "required": false,
+          "type": "string"
+        },
+        "kind": {
+          "required": false,
+          "type": "\"in\" | \"out\" | \"neutral\" | \"balance\" | \"total\" | \"own\" | \"bill\" | \"credit\" | \"fee\" | \"charge\" | \"loan\" | \"refund\""
+        },
+        "size": {
+          "required": false,
+          "type": "\"row\" | \"list\" | \"card\" | \"hero\"",
+          "default": "list"
+        },
+        "note": {
+          "required": false,
+          "type": "string"
+        },
+        "code": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "masked": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "tint": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "signed": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "flash": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "change": {
+          "required": false,
+          "type": "J3MoneyChange"
+        },
+        "sparkline": {
+          "required": false,
+          "type": "readonly number[]"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "The amount adds no tab stop.",
+      "accessibility": "Formats a monetary balance or movement in one consistent convention across every locale: comma thousands with no spaces, dot decimals, S/ for Peruvian soles (PEN), a true minus sign (−) and the sign before the currency symbol, with the numeric run isolated left-to-right so RTL containers keep host direction on the unit code or note. Movements never rely on colour alone: inflows carry a + sign in v5 money-in green, outflows a − sign in v5 money-out red, and zero, neutral, balance, category and masked amounts stay neutral in v5 money-neutral without a plus sign; directly disabled amounts render in v5 money-note at 38 % opacity with aria-disabled, while figures inside an aria-disabled ancestor shift to v5 money-note without adding a local opacity or aria-disabled attribute. Every figure exposes its spoken wording (or \"masked amount\" when masked) through visually hidden screen-reader text with aria-hidden on the visual digits and mask, never through a prohibited aria-label on a bare span. Four sizes follow v1.38 on D-061 rem scales with weight 700 and tabular figures: row 12 / 16 px, list 14 / 18 px (default), card 20 / 24 px and hero 32 / 36 px (−0.02em tracking); decimals sit at 0.72em in 75 % of the amount's colour mixed with canvas (77 % on outflow per A42 / D-048 to meet 4.5:1 contrast), aligned to the top on card and hero. code adds a non-interactive unit chip sized with clamp(caption, 0.70em, 15 px) and centred on the digits (hovering takes v5 hover); masked (or an injected Ref<boolean> provided under the exported J3_PRIVACY_KEY) hides the digits behind width-preserving dots (••••) sized via CSS grid so short figures never overflow, omitting clear amounts and change pills from both server HTML and hydrated DOM deterministically. Amount changes hold a 22 % money tint for 600 ms and then ease out over 600 ms once the flash class clears (matching v1.38; no --v5-motion-flash-hold token exists yet), suppressing both tint and transition immediately when masked or disabled, and skipping under non-finite values, prefers-reduced-motion or provider motion reduce. At hero size, change renders a wrapping J3Status change pill with one decorative arrow, visually hidden direction text (Up, Down or Unchanged) and unsigned magnitudes (hidden while masked or non-finite), and sparkline renders a compact SVG trend line from finite points. Selection follows the provider and defaults to on for content.",
+      "id": "j3money",
+      "group": "Finance > Amounts",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-neutral",
+        "--color-v5-money-note",
+        "--color-v5-money-out",
+        "--color-v5-surface",
+        "--color-v5-text",
+        "--v5-size-hair",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-lead"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3money/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3money.md"
+    },
+    {
+      "name": "J3CurrencyCoin",
+      "props": {
+        "code": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "quote": {
+          "required": false,
+          "type": "string"
+        },
+        "size": {
+          "required": false,
+          "type": "number",
+          "default": 24
+        },
+        "showCode": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {},
+      "methods": {},
+      "keyboard": "The currency mark adds no tab stop.",
+      "accessibility": "Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Every hairline ring and foreground derives from approved v5 colour roles with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.",
+      "id": "j3currencycoin",
+      "group": "Finance > Amounts",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-out",
+        "--color-v5-rose",
+        "--color-v5-violet",
+        "--v5-size-hair"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3currencycoin/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3currencycoin.md"
+    },
+    {
       "name": "J3List",
       "props": {
         "items": {
@@ -1652,8 +1804,8 @@
         }
       },
       "methods": {},
-      "keyboard": "A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp moves the item up one slot, ArrowDown moves it down one slot (clamped to bounds), and Escape cancels an active pointer drag.",
-      "accessibility": "Renders a short vertical collection of rows with one empty state (default \"No items\", replaceable via empty prop or empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill. Selection follows the provider and defaults to on for content.",
+      "keyboard": "A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp moves the item up one slot, ArrowDown moves it down one slot (clamped to bounds, preserving focus on the moved item's grip), and Escape cancels an active pointer drag.",
+      "accessibility": "Renders a short vertical collection of rows with one empty state (default \"No items\", replaceable via empty prop or empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill. Selection follows the provider (forwarded to default rows) and defaults to on for content.",
       "id": "j3list",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -1765,8 +1917,8 @@
         }
       },
       "methods": {},
-      "keyboard": "A static row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls in actions remain separate tab stops above the overlay. Disabled rows set inert and aria-disabled and are skipped by keyboard navigation.",
-      "accessibility": "Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 heading ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), and unread rows draw bold v5 heading titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor, blocked activation, and never lift on hover (A31). On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.",
+      "keyboard": "A static row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls in actions remain separate tab stops above the overlay, and on coarse pointers the mobile actions toggle (.j3-row-more) draws J3Button's focus ring. Disabled rows set aria-disabled on the hit-testable root and disable/inert inner controls so they are skipped by keyboard navigation.",
+      "accessibility": "Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 heading ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), active rows expose aria-current=\"true\" (and Highlight/HighlightText under forced-colors), and unread rows draw bold v5 heading titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //, control chars) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor on the hit-testable root, blocked activation, and never lift on hover (A31). On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.",
       "id": "j3listrow",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -1885,8 +2037,8 @@
         }
       },
       "methods": {},
-      "keyboard": "A static activity row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls such as Retry in actions remain independent tab stops. Disabled rows set inert and aria-disabled and are skipped.",
-      "accessibility": "Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.",
+      "keyboard": "A static activity row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls such as Retry in actions remain independent tab stops, and on coarse pointers the mobile actions toggle (.j3-row-more) draws J3Button's focus ring. Disabled rows set aria-disabled on the hit-testable root and disable/inert inner controls so they are skipped.",
+      "accessibility": "Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current=\"true\" (and Highlight/HighlightText under forced-colors). Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.",
       "id": "j3activityrow",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",

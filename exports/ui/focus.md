@@ -38,6 +38,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3LoadingIndicator | none | no focusable element of its own |
 | J3Progress | The retry button on a failed item | J3Button's ring |
 | J3RouteProgress | none | no focusable element of its own |
+| J3Money | none | no focusable element of its own |
+| J3CurrencyCoin | none | no focusable element of its own |
 | J3List | The reorder grip (when sortable) | J3Button's ring |
 | J3ListRow | The row action overlay (when interactive, href, or activate is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ListRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |

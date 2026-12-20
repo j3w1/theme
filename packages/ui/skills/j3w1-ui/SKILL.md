@@ -38,6 +38,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3loadingindicator brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3loadingindicator.md)
 - [j3progress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3progress.md)
 - [j3routeprogress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3routeprogress.md)
+- [j3money brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3money.md)
+- [j3currencycoin brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3currencycoin.md)
 - [j3list brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3list.md)
 - [j3listrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3listrow.md)
 - [j3activityrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3activityrow.md)

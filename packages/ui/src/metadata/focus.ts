@@ -86,6 +86,8 @@ export const focusRings = {
     { part: "The retry button on a failed item", selector: ".j3-progress-item-actions > .j3-button", ring: "J3Button" },
   ],
   J3RouteProgress: [],
+  J3Money: [],
+  J3CurrencyCoin: [],
   J3List: [
     { part: "The reorder grip (when sortable)", selector: ".j3-sort-grip", ring: "J3Button" },
   ],
