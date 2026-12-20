@@ -107,7 +107,11 @@ createApp(() => [
   box("J3Tabs", h(J3Tabs, { label: "Views", modelValue: "Overview", items: ["Overview", { label: "Review", disabled: true }, "Logs"] })),
   box("J3AppBar", [
     h(J3AppBar, { brand: "App" }),
-    h(J3AppBar, { brand: "Workspace header", style: "width: 180px; margin-top: 8px" }),
+    h(
+      J3AppBar,
+      { style: "width: 166px; margin-top: 8px" },
+      { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
+    ),
   ]),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
