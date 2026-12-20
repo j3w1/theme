@@ -1,10 +1,11 @@
 // J3CommandPalette against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C2 row 20 (Navigation > Commands): Active match and Empty results in #states.
 // All 120/120 captures have equal computed values and equal part rects (0 value or rect differences):
-// 90/120 exact 0 changed px, 15/120 fractional-DPR A48 raster-only, 8/120 strict A26.2 pins (1-2 px at
-// maxChannelDelta 1 <= 3 on DPR-2 rounded <kbd> corners), and 7/120 integer-DPR >3-delta Skia subpixel AA
-// captures left unpinned pending an Analyst ruling (A26.2: never pin >3 delta without an Analyst ruling).
-const A26_2 = "A26.2 (A61.1 / A66): equal computed values and rects; 1-2 antialiased <kbd> border-radius corner pixels (maxChannelDelta 1 <= 3) at DPR 2; removal trigger: Chromium Skia raster alignment or P5 harness update";
+// 90/120 exact 0 changed px, 15/120 fractional-DPR A48 raster-only, 8/120 permanent A26.2 pins (1-2 px at
+// maxChannelDelta 1 <= 3 on DPR-2 rounded <kbd> corners), and 7/120 permanent A67 pins (integer-DPR Skia
+// antialiasing of identical SVG/border geometry; full-precision rects equal in both builds, a67-glyph-rects.json).
+const A26_2 = "A26.2 (permanent, A61.1 / A66): equal computed values and rects; 1-2 antialiased <kbd> border-radius corner pixels (maxChannelDelta 1 <= 3) at DPR 2";
+const A67 = "A67 (permanent): Skia antialiasing of identical SVG or border geometry at integer DPR; glyph/kbd-corner pixels only (measured full-precision rects equal in both builds, a67-glyph-rects.json)";
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample.palette-state > .j3-command`;
 const kit = "#parity-command-palette";
 
@@ -82,6 +83,25 @@ export default {
         "w1024-dpr2-s0.8": { v138Size: "714x354", kitSize: "714x354", v138Sha256: "9b85d12d06264898eb2f72851bd70afb29c649bcdf7d5c586ee11858191029ed", kitSha256: "a30f19d1beea0fcca3eaeffc56c42175aade03743be4040e8b99cfadf5ae9898", changed: 1, maxChannelDelta: 1 },
         "w1024-dpr2-s1": { v138Size: "714x362", kitSize: "714x362", v138Sha256: "3b4ac20ce5a32a7bcc329c3a7f193066f220166172d72064a24eac06ca67bfe8", kitSha256: "7634aaad0e4214a20c2a4182bc6cc65514a9d884f90b7326d3f5cce4c324df9a", changed: 2, maxChannelDelta: 1 },
         "w1024-dpr2-s2": { v138Size: "714x482", kitSize: "714x482", v138Sha256: "dcaf52e1c5ad53a481d62e12bbe3a011f0b1270ce3d5de01966e06dd9533e984", kitSha256: "cdb83e4dc5175c4795c5389be601434a5916cbf7962959700e2bd79c538a86a8", changed: 2, maxChannelDelta: 1 },
+      },
+    },
+    {
+      ruling: A67,
+      state: "activeMatch",
+      pixels: {
+        "w1440-dpr1-s2": { v138Size: "367x237", kitSize: "367x237", v138Sha256: "4e730e8ae003ff8931827d8cc8a635a72ca49d742955cbfe59bc1c4e271b3fb2", kitSha256: "ce7cdf16cc1a4ee42cb779fb17f02680f41b132a79dc8df103548bea34569119", changed: 11, maxChannelDelta: 33 },
+        "w1280-dpr1-s2": { v138Size: "367x237", kitSize: "367x237", v138Sha256: "2f4744d308a017066b867fd5d77a9eea71fda382f653a4144707189f4f305ffc", kitSha256: "d51eb3bdbba6231e1ad19c0f0955dd5db43443aa3f8e99cefb9c0f0e52c3fadf", changed: 11, maxChannelDelta: 33 },
+        "w1024-dpr1-s2": { v138Size: "357x237", kitSize: "357x237", v138Sha256: "1541b57ffa2a82def892f2a6c123bd21a54dc13d2df396a6ee006ab69c38f138", kitSha256: "1dcac1e5bf6df3dfd32a8fa02d96b1d7d2a84ac7c5b15535eabc80201336bdfd", changed: 7, maxChannelDelta: 29 },
+        "w412-touch-dpr2-s0.8": { v138Size: "740x418", kitSize: "740x418", v138Sha256: "fcb36c1dbb4b405a51ca408125fecae273b3ad47deaf5941878e8ecbd80794d3", kitSha256: "13df25ec182cad436ac39fb7e6fb764ee8959d4e8aa3d43fc603fd2ed7177026", changed: 20, maxChannelDelta: 11 },
+      },
+    },
+    {
+      ruling: A67,
+      state: "emptyResults",
+      pixels: {
+        "w1440-dpr2-s0.8": { v138Size: "734x354", kitSize: "734x354", v138Sha256: "2801faceffea9c31e86d03835b0209d904b375c19b982af178985859eae61d8b", kitSha256: "65aa7579f73fdefa43abe6d46446bfa53f76301a078d4bfadb0b15024763d340", changed: 19, maxChannelDelta: 11 },
+        "w1280-dpr2-s0.8": { v138Size: "734x354", kitSize: "734x354", v138Sha256: "2801faceffea9c31e86d03835b0209d904b375c19b982af178985859eae61d8b", kitSha256: "65aa7579f73fdefa43abe6d46446bfa53f76301a078d4bfadb0b15024763d340", changed: 19, maxChannelDelta: 11 },
+        "w412-dpr2-s2": { v138Size: "732x466", kitSize: "732x466", v138Sha256: "eaf6af903594ddd43ae8a836932f39d787e685ca3a07071792348882f45a78e7", kitSha256: "e9b22dd4f1590a3b8b81fe222efc0f7368bc74721325cfb92a0f6438d97a7b7e", changed: 81, maxChannelDelta: 13 },
       },
     },
   ],
