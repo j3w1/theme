@@ -199,7 +199,7 @@ function shadowRootsOf(node: Element | null): ShadowRoot[] {
   return [...roots];
 }
 
-export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true) {
+export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true, anchorOverride?: Target) {
   const anchor = shallowRef<HTMLElement | null>(null);
   const id = useOverlay(open, trigger, panel, close, anchor);
   let framed = false;
@@ -266,7 +266,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
   onMounted(() => watch([open, panel], ([shown, el], _, cleanup) => {
     if (!shown || !el) return;
     ended = false;
-    const head = headOf(trigger.value);
+    const head = anchorOverride?.value ?? headOf(trigger.value);
     anchor.value = head;
     framed = isFramedTrigger(head);
     // Shown first, so the panel lies above it. Its events pass through the panel, so useOverlay counts them inside.

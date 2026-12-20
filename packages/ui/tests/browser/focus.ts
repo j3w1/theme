@@ -15,6 +15,7 @@ import { J3CopyButton } from "../../src/index";
 import { J3ToggleButton } from "../../src/index";
 import { J3ButtonGroup } from "../../src/index";
 import { J3Select } from "../../src/index";
+import { J3InlineEdit, J3TagInput } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Splitter } from "../../src/index";
@@ -90,6 +91,10 @@ createApp(() => [
     h(J3Button, null, () => "Back"), h(J3Button, { disabled: true }, () => "Next"),
   ])),
   box("J3Select", h(J3Select, { label: "Supplier", options: ["Lin", "Chen", "Yu"], modelValue: "Lin" })),
+  // One bound tag keeps its remove button mounted after a mouse click, like J3TextField's clear button.
+  box("J3TagInput", h(J3TagInput, { label: "Labels", modelValue: ["Review"], "onUpdate:modelValue": () => undefined })),
+  // Controlled editing: false keeps the read-mode trigger mounted during the mouse-ring check.
+  box("J3InlineEdit", h(J3InlineEdit, { label: "Name", modelValue: "Release", editing: false })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
