@@ -21,21 +21,27 @@ For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version
 
 1. At your pinned revision, read `exports/ui/components.json` and the briefs in
    `exports/ui/briefs/`.
-2. Install `@j3w1/ui` at an exact pinned version and commit the lockfile:
-   - Starting at the `5.0.0` release (Job F), install `@j3w1/ui@<version>` from
-     npm (each GitHub release also carries the same `.tgz` digest and
-     `release.json` provenance metadata).
-   - Before `5.0.0` is published, build and pack `@j3w1/ui` locally
-     (`pnpm --filter @j3w1/ui build && pnpm run ui:pack`) and install the
-     resulting `.tgz` tarball.
-3. Preview and apply Vite or Nuxt wiring (`package.json`, `@j3w1/ui/styles.css`
-   import, and the `AGENTS.md` reuse-rules marker block):
+2. Install and wire `@j3w1/ui` at an exact pinned version and commit the lockfile:
+   - **Starting at the `5.0.0` release (Job F):** install `@j3w1/ui@<version>`
+     from npm (each GitHub release also carries the same `.tgz` digest and
+     `release.json` provenance metadata), then preview and apply Vite or Nuxt
+     wiring (`package.json` exact npm pin, `@j3w1/ui/styles.css` import, and
+     the `AGENTS.md` reuse-rules marker block):
 
-   ```sh
-   j3w1-ui init          # dry run (no files written)
-   j3w1-ui init --apply  # write changes idempotently
-   ```
-4. Check consumer code for native controls, off-palette colours, core style
+     ```sh
+     j3w1-ui init          # dry run (no files written)
+     j3w1-ui init --apply  # write changes idempotently
+     ```
+
+   - **Before `5.0.0` is published:** build and pack `@j3w1/ui` locally
+     (`pnpm --filter @j3w1/ui build && pnpm run ui:pack`), then either:
+     - serve the `.tgz` from a local npm registry (`@j3w1:registry=...`) so
+       `j3w1-ui init --apply`'s exact npm version pin resolves cleanly; or
+     - install the `.tgz` tarball directly (`file:.../j3w1-ui-<version>.tgz`)
+       and import `@j3w1/ui/styles.css` once in your app entry (do not run
+       `j3w1-ui init --apply` against a `file:` dependency, because `init`
+       always pins the exact npm registry version).
+3. Check consumer code for native controls, off-palette colours, core style
    copies and hard-coded durations before finishing:
 
    ```sh

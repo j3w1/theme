@@ -7,8 +7,11 @@ const STYLES_IMPORT_SPEC = "@j3w1/ui/styles.css";
 const NUXT_CONFIGS = ["nuxt.config.ts", "nuxt.config.js", "nuxt.config.mjs", "nuxt.config.cjs"];
 const VITE_CONFIGS = ["vite.config.ts", "vite.config.js", "vite.config.mjs", "vite.config.cjs"];
 const VITE_ENTRIES = ["src/main.ts", "src/main.js", "src/main.mts", "src/main.mjs", "main.ts", "main.js"];
-const LOCAL_RESOLVE_EXTS = ["", ".ts", ".js", ".mts", ".mjs", ".css", ".scss", ".less"];
+const LOCAL_RESOLVE_EXTS = ["", ".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".vue", ".css", ".scss", ".less"];
+const LOCAL_INDEX_FILES = ["index.ts", "index.tsx", "index.js", "index.jsx", "index.mts", "index.mjs"];
 const STYLESHEET_EXTS = new Set([".css", ".scss", ".less"]);
+const INACTIVE_ASSET_QUERIES = new Set(["raw", "inline", "url", "worker", "sharedworker", "init"]);
+const UTF8_DECODER = new TextDecoder("utf-8", { fatal: true });
 
 const REGEX_PRECEDING_KEYWORDS = new Set([
   "return", "case", "throw", "in", "of", "typeof", "void", "delete",
@@ -27,7 +30,16 @@ function isInsideRoot(realRoot, candidate) {
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
-async function assertSafePath(realRoot, targetPath) {
+async function assertSafePath(realRoot, targetPath, rootIdentity = null) {
+  if (rootIdentity) {
+    const rootStat = await fs.lstat(realRoot).catch((error) => {
+      throw new InitError(`Cannot inspect application root ${realRoot}: ${error.message}`);
+    });
+    if (rootStat.isSymbolicLink() || !rootStat.isDirectory()
+      || rootStat.dev !== rootIdentity.dev || rootStat.ino !== rootIdentity.ino) {
+      throw new InitError(`Application root identity changed concurrently: ${realRoot}`);
+    }
+  }
   const resolved = path.resolve(realRoot, targetPath);
   if (!isInsideRoot(realRoot, resolved)) {
     throw new InitError(`Refusing path outside application root: ${targetPath}`);
@@ -59,33 +71,71 @@ async function assertSafePath(realRoot, targetPath) {
   return resolved;
 }
 
-async function readSnapshotIfExists(realRoot, filePath) {
-  const safePath = await assertSafePath(realRoot, filePath);
+function decodeStrictUtf8(bytes, relLabel) {
   try {
-    const stat = await fs.lstat(safePath);
-    if (stat.isSymbolicLink()) {
-      throw new InitError(`Refusing symlink target: ${path.relative(realRoot, safePath)}`);
-    }
-    if (!stat.isFile()) {
-      throw new InitError(`Expected a regular file at ${path.relative(realRoot, safePath)}`);
-    }
-    const bytes = await fs.readFile(safePath);
-    return {
-      existed: true,
-      bytes,
-      text: bytes.toString("utf8"),
-      mode: stat.mode & 0o7777,
-    };
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return { existed: false, bytes: null, text: null, mode: null };
-    }
-    if (error instanceof InitError) throw error;
-    throw new InitError(`Could not read ${path.relative(realRoot, safePath)}: ${error.message}`);
+    return UTF8_DECODER.decode(bytes);
+  } catch {
+    throw new InitError(`Refusing non-UTF-8 file (cannot preserve encoding safely): ${relLabel}`);
   }
 }
 
-async function detectFrameworkAsync(realRoot, explicitFramework) {
+async function readSnapshotIfExists(realRoot, filePath, rootIdentity = null) {
+  const safePath = await assertSafePath(realRoot, filePath, rootIdentity);
+  const relLabel = path.relative(realRoot, safePath) || path.basename(safePath);
+  try {
+    const stat = await fs.lstat(safePath);
+    if (stat.isSymbolicLink()) {
+      throw new InitError(`Refusing symlink target: ${relLabel}`);
+    }
+    if (!stat.isFile()) {
+      throw new InitError(`Expected a regular file at ${relLabel}`);
+    }
+    const handle = await fs.open(safePath, "r");
+    let bytes;
+    let postStat;
+    try {
+      bytes = await handle.readFile();
+      postStat = await handle.stat();
+    } finally {
+      await handle.close();
+    }
+    if (postStat.dev !== stat.dev || postStat.ino !== stat.ino) {
+      throw new InitError(`Concurrent replacement detected while reading ${relLabel}`);
+    }
+    const text = decodeStrictUtf8(bytes, relLabel);
+    const parentStat = await fs.lstat(path.dirname(safePath)).catch(() => null);
+    return {
+      fullPath: safePath,
+      existed: true,
+      bytes,
+      text,
+      mode: postStat.mode & 0o7777,
+      dev: postStat.dev,
+      ino: postStat.ino,
+      parentDev: parentStat?.dev ?? null,
+      parentIno: parentStat?.ino ?? null,
+    };
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      const parentStat = await fs.lstat(path.dirname(safePath)).catch(() => null);
+      return {
+        fullPath: safePath,
+        existed: false,
+        bytes: null,
+        text: null,
+        mode: null,
+        dev: null,
+        ino: null,
+        parentDev: parentStat?.dev ?? null,
+        parentIno: parentStat?.ino ?? null,
+      };
+    }
+    if (error instanceof InitError) throw error;
+    throw new InitError(`Could not read ${relLabel}: ${error.message}`);
+  }
+}
+
+async function detectFrameworkAsync(realRoot, explicitFramework, pkgSnap) {
   if (explicitFramework) {
     if (explicitFramework !== "vite" && explicitFramework !== "nuxt") {
       throw new InitError(`Unsupported framework "${explicitFramework}". Expected "vite" or "nuxt".`);
@@ -95,15 +145,14 @@ async function detectFrameworkAsync(realRoot, explicitFramework) {
   for (const file of NUXT_CONFIGS) {
     if (existsSync(path.join(realRoot, file))) return "nuxt";
   }
-  const pkgSnap = await readSnapshotIfExists(realRoot, path.join(realRoot, "package.json"));
-  if (pkgSnap.existed) {
+  if (pkgSnap?.existed) {
     let pkg;
     try {
       pkg = JSON.parse(pkgSnap.text);
     } catch (error) {
       throw new InitError(`Could not parse package.json: ${error.message}`);
     }
-    const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.optionalDependencies };
     if (deps.nuxt || deps.nuxt3) return "nuxt";
     if (deps.vite || deps["@vitejs/plugin-vue"]) return "vite";
   }
@@ -167,7 +216,8 @@ function planPackageJson(existingRaw, framework, pinnedVersion) {
 
   const currentDep = pkg.dependencies?.["@j3w1/ui"];
   const inDevDeps = pkg.devDependencies && Object.prototype.hasOwnProperty.call(pkg.devDependencies, "@j3w1/ui");
-  if (currentDep === pinnedVersion && !inDevDeps) {
+  const inOptDeps = pkg.optionalDependencies && Object.prototype.hasOwnProperty.call(pkg.optionalDependencies, "@j3w1/ui");
+  if (currentDep === pinnedVersion && !inDevDeps && !inOptDeps) {
     return {
       action: "unchanged",
       content: existingRaw,
@@ -189,10 +239,20 @@ function planPackageJson(existingRaw, framework, pinnedVersion) {
       updated.devDependencies = nextDev;
     }
   }
+  if (inOptDeps) {
+    const nextOpt = { ...pkg.optionalDependencies };
+    delete nextOpt["@j3w1/ui"];
+    if (Object.keys(nextOpt).length === 0) {
+      delete updated.optionalDependencies;
+    } else {
+      updated.optionalDependencies = nextOpt;
+    }
+  }
   const newline = existingRaw.includes("\r\n") ? "\r\n" : "\n";
   const content = `${JSON.stringify(updated, null, 2).replaceAll("\n", newline)}${newline}`;
-  const reason = inDevDeps
-    ? `Pin @j3w1/ui (${pinnedVersion}) in dependencies and remove duplicate from devDependencies`
+  const removedFrom = [inDevDeps ? "devDependencies" : null, inOptDeps ? "optionalDependencies" : null].filter(Boolean);
+  const reason = removedFrom.length > 0
+    ? `Pin @j3w1/ui (${pinnedVersion}) in dependencies and remove duplicate from ${removedFrom.join(" and ")}`
     : currentDep
       ? `Update @j3w1/ui in package.json from ${currentDep} to ${pinnedVersion}`
       : `Add @j3w1/ui (${pinnedVersion}) to package.json dependencies`;
@@ -229,6 +289,35 @@ function matchClosingTagAt(lower, idx, tagName) {
   return lower[j] === ">" ? j + 1 : -1;
 }
 
+const HTML_NAMED_ENTITIES = new Map([
+  ["amp", "&"], ["AMP", "&"],
+  ["lt", "<"], ["LT", "<"],
+  ["gt", ">"], ["GT", ">"],
+  ["quot", '"'], ["QUOT", '"'],
+  ["apos", "'"],
+  ["num", "#"],
+  ["sol", "/"],
+  ["colon", ":"],
+  ["quest", "?"],
+  ["equals", "="],
+  ["percnt", "%"],
+  ["period", "."],
+]);
+
+function decodeHtmlEntities(str) {
+  return str.replace(/&(?:#x([0-9a-fA-F]+);?|#([0-9]+);?|([A-Za-z][A-Za-z0-9]+);)/g, (match, hex, dec, named) => {
+    if (hex) {
+      const cp = Number.parseInt(hex, 16);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
+    }
+    if (dec) {
+      const cp = Number.parseInt(dec, 10);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : match;
+    }
+    return HTML_NAMED_ENTITIES.get(named) ?? match;
+  });
+}
+
 function parseHtmlAttributes(attrText) {
   const attrs = new Map();
   let i = 0;
@@ -250,12 +339,12 @@ function parseHtmlAttributes(attrText) {
         i += 1;
         const valStart = i;
         while (i < n && attrText[i] !== quote) i += 1;
-        value = attrText.slice(valStart, i);
+        value = decodeHtmlEntities(attrText.slice(valStart, i));
         if (attrText[i] === quote) i += 1;
       } else {
         const valStart = i;
         while (i < n && !/[\s"'=<>`]/.test(attrText[i])) i += 1;
-        value = attrText.slice(valStart, i);
+        value = decodeHtmlEntities(attrText.slice(valStart, i));
       }
     }
     if (!attrs.has(name)) attrs.set(name, value);
@@ -271,6 +360,17 @@ function resolveModuleSrcFromHtml(rawSrc) {
   if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(trimmed)) {
     throw new InitError(`Unsupported remote or non-local module script src in index.html: ${trimmed}`);
   }
+  // Reject explicit parent-directory traversal segments before URL normalization collapses them.
+  const withoutQuery = trimmed.split(/[?#]/)[0];
+  let decodedRawPath;
+  try {
+    decodedRawPath = decodeURIComponent(withoutQuery);
+  } catch {
+    throw new InitError(`Could not decode module script src in index.html: ${trimmed}`);
+  }
+  if (decodedRawPath.split(/[\\/]/).includes("..")) {
+    throw new InitError(`Refusing path outside application root in index.html: ${trimmed}`);
+  }
   let parsed;
   try {
     parsed = new URL(trimmed, "http://j3w1.local/");
@@ -284,14 +384,28 @@ function resolveModuleSrcFromHtml(rawSrc) {
   return decoded;
 }
 
-// Real HTML opening-tag scanner: skips comments, quoted attributes (including `>`), and raw script/style bodies.
-function findModuleScriptSrcInHtml(html) {
+const HTML_RAW_SKIP_TAGS = new Set(["style", "textarea", "title", "iframe", "noscript"]);
+
+// Real HTML opening-tag scanner: skips comments, inert <template> content, quoted attributes, and raw bodies.
+function findModuleScriptInHtml(html) {
   const lower = asciiLower(html);
   let i = 0;
+  let templateDepth = 0;
+  let hasInlineModule = false;
   while (i < html.length) {
     if (lower.startsWith("<!--", i)) {
       const end = html.indexOf("-->", i + 4);
       i = end === -1 ? html.length : end + 3;
+      continue;
+    }
+    if (html[i] === "<" && html[i + 1] === "/") {
+      const closeTemplate = matchClosingTagAt(lower, i, "template");
+      if (closeTemplate !== -1) {
+        if (templateDepth > 0) templateDepth -= 1;
+        i = closeTemplate;
+        continue;
+      }
+      i += 2;
       continue;
     }
     if (html[i] === "<" && /[a-zA-Z]/.test(html[i + 1] ?? "")) {
@@ -303,10 +417,21 @@ function findModuleScriptSrcInHtml(html) {
       const attrText = html.slice(nameEnd, tagEnd);
       const selfClosing = html[tagEnd - 1] === "/";
 
+      if (tag === "template" && !selfClosing) {
+        templateDepth += 1;
+        i = tagEnd + 1;
+        continue;
+      }
+
       if (tag === "script") {
-        const attrs = parseHtmlAttributes(attrText);
-        if ((attrs.get("type") ?? "").toLowerCase() === "module" && attrs.has("src")) {
-          return resolveModuleSrcFromHtml(attrs.get("src"));
+        if (templateDepth === 0) {
+          const attrs = parseHtmlAttributes(attrText);
+          if ((attrs.get("type") ?? "").trim().toLowerCase() === "module") {
+            if (attrs.has("src")) {
+              return { src: resolveModuleSrcFromHtml(attrs.get("src")), hasInlineModule };
+            }
+            hasInlineModule = true;
+          }
         }
         if (!selfClosing) {
           let cursor = tagEnd + 1;
@@ -318,7 +443,7 @@ function findModuleScriptSrcInHtml(html) {
           i = cursor;
           continue;
         }
-      } else if ((tag === "style" || tag === "textarea" || tag === "title") && !selfClosing) {
+      } else if (HTML_RAW_SKIP_TAGS.has(tag) && !selfClosing) {
         let cursor = tagEnd + 1;
         while (cursor < html.length) {
           const closeAfter = matchClosingTagAt(lower, cursor, tag);
@@ -334,26 +459,35 @@ function findModuleScriptSrcInHtml(html) {
     }
     i += 1;
   }
-  return null;
+  return { src: null, hasInlineModule };
 }
 
-async function resolveViteEntry(realRoot) {
+async function resolveViteEntry(realRoot, rootIdentity, inputSnapshots) {
   const htmlPath = path.join(realRoot, "index.html");
-  const htmlSnap = await readSnapshotIfExists(realRoot, htmlPath);
+  const htmlSnap = await readSnapshotIfExists(realRoot, htmlPath, rootIdentity);
+  inputSnapshots.set(htmlSnap.fullPath, htmlSnap);
   if (htmlSnap.existed) {
-    const rel = findModuleScriptSrcInHtml(htmlSnap.text);
-    if (rel !== null) {
-      await assertSafePath(realRoot, path.join(realRoot, rel));
-      return { relPath: rel, htmlSnap };
+    const { src, hasInlineModule } = findModuleScriptInHtml(htmlSnap.text);
+    if (src !== null) {
+      await assertSafePath(realRoot, path.join(realRoot, src), rootIdentity);
+      return { relPath: src, htmlSnap, shouldScaffoldHtml: false };
     }
+    if (hasInlineModule) {
+      throw new InitError(
+        `index.html uses an inline <script type="module"> without a src attribute; add \`import "${STYLES_IMPORT_SPEC}";\` manually or move the entry to an external module script.`,
+      );
+    }
+    throw new InitError(
+      `index.html has no <script type="module" src="..."> entry; add one or import "${STYLES_IMPORT_SPEC}" manually.`,
+    );
   }
   for (const rel of VITE_ENTRIES) {
     if (existsSync(path.join(realRoot, rel))) {
-      await assertSafePath(realRoot, path.join(realRoot, rel));
-      return { relPath: rel, htmlSnap };
+      await assertSafePath(realRoot, path.join(realRoot, rel), rootIdentity);
+      return { relPath: rel, htmlSnap, shouldScaffoldHtml: false };
     }
   }
-  return { relPath: "src/main.ts", htmlSnap };
+  return { relPath: "src/main.ts", htmlSnap, shouldScaffoldHtml: true };
 }
 
 const CONTROL_PAREN_KEYWORDS = new Set(["if", "while", "for", "with"]);
@@ -363,22 +497,58 @@ function tokenizeJs(source) {
   const tokens = [];
   const templateBraceDepths = [];
   const parenIsControlStack = [];
+  const braceKindStack = [];
   let braceDepth = 0;
   let i = 0;
   const n = source.length;
+
+  const endsExpression = (tok) => {
+    if (!tok) return false;
+    if (tok.type === "ident" || tok.type === "number" || tok.type === "string" || tok.type === "template_tail" || tok.type === "regex") {
+      if (tok.type === "ident") {
+        const prevPrev = tokens[tokens.length - 2];
+        const isMember = prevPrev && prevPrev.type === "punct" && prevPrev.value === ".";
+        if (!isMember && REGEX_PRECEDING_KEYWORDS.has(tok.value)) return false;
+      }
+      return true;
+    }
+    if (tok.type === "punct") {
+      if (tok.value === ")") return !tok.afterControl;
+      if (tok.value === "}") return !tok.isBlock;
+      return tok.value === "]" || tok.value === "}$";
+    }
+    return false;
+  };
 
   const canStartRegex = () => {
     const prev = tokens[tokens.length - 1];
     if (!prev) return true;
     if (prev.type === "punct") {
       if (prev.value === ")") return Boolean(prev.afterControl);
-      return prev.value !== "]" && prev.value !== "}" && prev.value !== "}$";
+      if (prev.value === "}") return Boolean(prev.isBlock);
+      if (prev.value === "++" || prev.value === "--") return !prev.isPostfix;
+      return prev.value !== "]" && prev.value !== "}$";
     }
     if (prev.type === "other") return true;
     if (prev.type === "ident") {
       const prevPrev = tokens[tokens.length - 2];
       if (prevPrev && prevPrev.type === "punct" && prevPrev.value === ".") return false;
       return REGEX_PRECEDING_KEYWORDS.has(prev.value);
+    }
+    return false;
+  };
+
+  const isStatementBlockOpen = () => {
+    const prev = tokens[tokens.length - 1];
+    if (!prev) return true;
+    if (prev.type === "punct") {
+      if (prev.value === ";" || prev.value === "{") return true;
+      if (prev.value === "}") return Boolean(prev.isBlock);
+      if (prev.value === ")") return true;
+      return false;
+    }
+    if (prev.type === "ident") {
+      return prev.value === "else" || prev.value === "try" || prev.value === "finally" || prev.value === "do";
     }
     return false;
   };
@@ -478,8 +648,10 @@ function tokenizeJs(source) {
       continue;
     }
     if (ch === "{") {
+      const isBlock = isStatementBlockOpen();
       braceDepth += 1;
-      tokens.push({ type: "punct", value: "{", start: i, end: i + 1 });
+      braceKindStack.push(isBlock ? "block" : "object");
+      tokens.push({ type: "punct", value: "{", isBlock, start: i, end: i + 1 });
       i += 1;
       continue;
     }
@@ -494,8 +666,15 @@ function tokenizeJs(source) {
         continue;
       }
       if (braceDepth > 0) braceDepth -= 1;
-      tokens.push({ type: "punct", value: "}", start: i, end: i + 1 });
+      const kind = braceKindStack.length > 0 ? braceKindStack.pop() : "block";
+      tokens.push({ type: "punct", value: "}", isBlock: kind === "block", start: i, end: i + 1 });
       i += 1;
+      continue;
+    }
+    if ((ch === "+" && source[i + 1] === "+") || (ch === "-" && source[i + 1] === "-")) {
+      const isPostfix = endsExpression(tokens[tokens.length - 1]);
+      tokens.push({ type: "punct", value: ch + ch, isPostfix, start: i, end: i + 2 });
+      i += 2;
       continue;
     }
     if (ch === "(") {
@@ -630,6 +809,66 @@ function extractCssTopLevelImports(source, allowLineComments = false) {
   return specs;
 }
 
+function hasInactiveAssetQuery(specifier) {
+  const qIdx = specifier.indexOf("?");
+  if (qIdx === -1) return false;
+  const queryPart = specifier.slice(qIdx + 1).split("#")[0];
+  for (const param of queryPart.split("&")) {
+    const key = param.split("=")[0].trim().toLowerCase();
+    if (INACTIVE_ASSET_QUERIES.has(key)) return true;
+  }
+  return false;
+}
+
+function extractVueSfcImports(source) {
+  const specs = [];
+  const lower = asciiLower(source);
+  let i = 0;
+  while (i < source.length) {
+    if (lower.startsWith("<!--", i)) {
+      const end = source.indexOf("-->", i + 4);
+      i = end === -1 ? source.length : end + 3;
+      continue;
+    }
+    if (source[i] === "<" && /[a-zA-Z]/.test(source[i + 1] ?? "")) {
+      const tagEnd = findTagEnd(source, i + 1);
+      if (tagEnd === -1) break;
+      let nameEnd = i + 1;
+      while (nameEnd < tagEnd && !/[\s/>]/.test(source[nameEnd])) nameEnd += 1;
+      const tag = lower.slice(i + 1, nameEnd);
+      const attrText = source.slice(nameEnd, tagEnd);
+      const selfClosing = source[tagEnd - 1] === "/";
+      if ((tag === "script" || tag === "style") && !selfClosing) {
+        let cursor = tagEnd + 1;
+        let closeStart = source.length;
+        while (cursor < source.length) {
+          const closeAfter = matchClosingTagAt(lower, cursor, tag);
+          if (closeAfter !== -1) {
+            closeStart = cursor;
+            cursor = closeAfter;
+            break;
+          }
+          cursor += 1;
+        }
+        const body = source.slice(tagEnd + 1, closeStart);
+        const attrs = parseHtmlAttributes(attrText);
+        if (tag === "script") {
+          specs.push(...extractJsImportSpecifiers(body));
+        } else if (!attrs.has("scoped") && !attrs.has("module")) {
+          const lang = (attrs.get("lang") ?? "").trim().toLowerCase();
+          specs.push(...extractCssTopLevelImports(body, lang === "scss" || lang === "less"));
+        }
+        i = cursor;
+        continue;
+      }
+      i = tagEnd + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return specs;
+}
+
 function extractJsImportSpecifiers(source) {
   const tokens = tokenizeJs(source);
   const specs = [];
@@ -641,11 +880,19 @@ function extractJsImportSpecifiers(source) {
       else if ((t.value === "}" || t.value === "]" || t.value === ")" || t.value === "}$") && depth > 0) depth -= 1;
       continue;
     }
-    if (depth !== 0 || t.type !== "ident" || t.value !== "import") continue;
+    if (depth !== 0 || t.type !== "ident" || (t.value !== "import" && t.value !== "export")) continue;
+    const isImport = t.value === "import";
     const next = tokens[i + 1];
     if (!next) continue;
-    if (next.type === "punct" && (next.value === "(" || next.value === ".")) continue;
-    if (next.type === "string" && next.quote !== "`") {
+    if (isImport && next.type === "punct" && (next.value === "(" || next.value === ".")) continue;
+    // Skip TypeScript erased type-only imports/re-exports: `import type ...` / `export type ...`
+    if (next.type === "ident" && next.value === "type") {
+      const afterType = tokens[i + 2];
+      const isTypeOnly = afterType && !(afterType.type === "ident" && afterType.value === "from")
+        && !(afterType.type === "punct" && (afterType.value === "," || afterType.value === "="));
+      if (isTypeOnly) continue;
+    }
+    if (isImport && next.type === "string" && next.quote !== "`") {
       specs.push(next.value.trim());
       i += 1;
       continue;
@@ -669,24 +916,61 @@ function extractJsImportSpecifiers(source) {
   return specs;
 }
 
-async function resolveLocalImport(realRoot, fromFile, specifier) {
-  if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
+async function resolveLocalImport(realRoot, fromFile, specifier, allowNuxtAliases = false) {
+  if (hasInactiveAssetQuery(specifier)) return null;
   const cleanSpec = specifier.split(/[?#]/)[0];
-  const baseDir = path.dirname(fromFile);
-  for (const ext of LOCAL_RESOLVE_EXTS) {
-    const candidate = path.resolve(baseDir, cleanSpec + ext);
-    if (!isInsideRoot(realRoot, candidate)) return null;
-    try {
-      const stat = await fs.lstat(candidate);
-      if (stat.isFile()) return candidate;
-    } catch {
-      // try next extension
+  if (!cleanSpec) return null;
+
+  const baseCandidates = [];
+  if (cleanSpec.startsWith("./") || cleanSpec.startsWith("../")) {
+    baseCandidates.push(path.resolve(path.dirname(fromFile), cleanSpec));
+  } else if (cleanSpec.startsWith("/")) {
+    baseCandidates.push(path.resolve(realRoot, cleanSpec.replace(/^\/+/, "")));
+  } else if (allowNuxtAliases && (cleanSpec.startsWith("~/") || cleanSpec.startsWith("@/"))) {
+    const sub = cleanSpec.slice(2);
+    baseCandidates.push(path.resolve(realRoot, sub));
+    baseCandidates.push(path.resolve(realRoot, "app", sub));
+  } else if (allowNuxtAliases && (cleanSpec.startsWith("~~/") || cleanSpec.startsWith("@@/"))) {
+    baseCandidates.push(path.resolve(realRoot, cleanSpec.slice(3)));
+  } else {
+    return null;
+  }
+
+  for (const base of baseCandidates) {
+    for (const ext of LOCAL_RESOLVE_EXTS) {
+      const candidate = base + ext;
+      if (!isInsideRoot(realRoot, candidate)) continue;
+      try {
+        const stat = await fs.lstat(candidate);
+        if (stat.isFile()) return candidate;
+      } catch {
+        // try next extension
+      }
+    }
+    if (isInsideRoot(realRoot, base)) {
+      try {
+        const dirStat = await fs.lstat(base);
+        if (dirStat.isDirectory()) {
+          for (const idxFile of LOCAL_INDEX_FILES) {
+            const candidate = path.join(base, idxFile);
+            if (!isInsideRoot(realRoot, candidate)) continue;
+            try {
+              const stat = await fs.lstat(candidate);
+              if (stat.isFile()) return candidate;
+            } catch {
+              // try next index file
+            }
+          }
+        }
+      } catch {
+        // not a directory
+      }
     }
   }
   return null;
 }
 
-async function hasActiveStylesheetImport(realRoot, entryFullPath, entryContent) {
+async function hasActiveStylesheetImport(realRoot, entryFullPath, entryContent, rootIdentity = null, inputSnapshots = null, allowNuxtAliases = false) {
   const visited = new Set();
   const queue = [{ fullPath: entryFullPath, content: entryContent }];
   while (queue.length > 0) {
@@ -696,13 +980,19 @@ async function hasActiveStylesheetImport(realRoot, entryFullPath, entryContent) 
     const ext = path.extname(fullPath).toLowerCase();
     const specs = STYLESHEET_EXTS.has(ext)
       ? extractCssTopLevelImports(content, ext === ".scss" || ext === ".less")
-      : extractJsImportSpecifiers(content);
+      : ext === ".vue"
+        ? extractVueSfcImports(content)
+        : extractJsImportSpecifiers(content);
     for (const spec of specs) {
-      if (spec === STYLES_IMPORT_SPEC) return true;
-      const target = await resolveLocalImport(realRoot, fullPath, spec);
+      if (hasInactiveAssetQuery(spec)) continue;
+      if (spec.split(/[?#]/)[0] === STYLES_IMPORT_SPEC) return true;
+      const target = await resolveLocalImport(realRoot, fullPath, spec, allowNuxtAliases);
       if (!target || visited.has(target)) continue;
-      const snap = await readSnapshotIfExists(realRoot, target).catch(() => ({ existed: false }));
+      const snap = await readSnapshotIfExists(realRoot, target, rootIdentity).catch(() => ({ existed: false }));
       if (snap.existed) {
+        if (inputSnapshots && !inputSnapshots.has(snap.fullPath)) {
+          inputSnapshots.set(snap.fullPath, snap);
+        }
         queue.push({ fullPath: target, content: snap.text });
       }
     }
@@ -710,7 +1000,7 @@ async function hasActiveStylesheetImport(realRoot, entryFullPath, entryContent) 
   return false;
 }
 
-async function planViteEntry(realRoot, relPath, existingRaw) {
+async function planViteEntry(realRoot, relPath, existingRaw, rootIdentity = null, inputSnapshots = null) {
   const importLine = `import "${STYLES_IMPORT_SPEC}";`;
   if (existingRaw === null) {
     return {
@@ -721,7 +1011,7 @@ async function planViteEntry(realRoot, relPath, existingRaw) {
     };
   }
   const fullPath = path.join(realRoot, relPath);
-  if (await hasActiveStylesheetImport(realRoot, fullPath, existingRaw)) {
+  if (await hasActiveStylesheetImport(realRoot, fullPath, existingRaw, rootIdentity, inputSnapshots, false)) {
     return {
       relPath,
       action: "unchanged",
@@ -807,8 +1097,41 @@ function findNuxtConfigObject(tokens) {
 function findTopLevelProperty(tokens, openIdx, closeIdx, propName) {
   let depth = 0;
   let atPropStart = true;
+  let matched = null;
+  let lastSpreadIdx = -1;
   for (let i = openIdx + 1; i < closeIdx; i += 1) {
     const t = tokens[i];
+    if (depth === 0 && atPropStart) {
+      // Detect object spread `...expr`
+      if (t.type === "punct" && t.value === "."
+        && tokens[i + 1]?.type === "punct" && tokens[i + 1].value === "."
+        && tokens[i + 2]?.type === "punct" && tokens[i + 2].value === ".") {
+        lastSpreadIdx = i;
+        atPropStart = false;
+        i += 2;
+        continue;
+      }
+      // Detect statically computed string key `["css"]` / `['css']` / `` [`css`] ``
+      if (t.type === "punct" && t.value === "["
+        && tokens[i + 1]?.type === "string" && tokens[i + 1].value === propName
+        && tokens[i + 2]?.type === "punct" && tokens[i + 2].value === "]"
+        && tokens[i + 3]?.type === "punct" && tokens[i + 3].value === ":") {
+        matched = { keyIdx: i, colonIdx: i + 3, valueIdx: i + 4, shorthand: false };
+        atPropStart = false;
+        i += 3;
+        continue;
+      }
+      const isMatch = (t.type === "ident" || t.type === "string") && t.value === propName;
+      if (isMatch) {
+        const next = tokens[i + 1];
+        if (next?.type === "punct" && next.value === ":") {
+          matched = { keyIdx: i, colonIdx: i + 1, valueIdx: i + 2, shorthand: false };
+        } else if (t.type === "ident" && (!next || (next.type === "punct" && (next.value === "," || next.value === "}")))) {
+          matched = { keyIdx: i, shorthand: true };
+        }
+      }
+      atPropStart = false;
+    }
     if (t.type === "punct") {
       if (t.value === "{" || t.value === "[" || t.value === "(" || t.value === "${") {
         depth += 1;
@@ -824,21 +1147,8 @@ function findTopLevelProperty(tokens, openIdx, closeIdx, propName) {
         continue;
       }
     }
-    if (depth === 0 && atPropStart) {
-      const isMatch = (t.type === "ident" || t.type === "string") && t.value === propName;
-      if (isMatch) {
-        const next = tokens[i + 1];
-        if (next?.type === "punct" && next.value === ":") {
-          return { keyIdx: i, colonIdx: i + 1, valueIdx: i + 2, shorthand: false };
-        }
-        if (t.type === "ident" && (!next || (next.type === "punct" && (next.value === "," || next.value === "}")))) {
-          return { keyIdx: i, shorthand: true };
-        }
-      }
-      atPropStart = false;
-    }
   }
-  return null;
+  return { prop: matched, lastSpreadIdx };
 }
 
 function unwrapParens(elemTokens) {
@@ -870,7 +1180,7 @@ function resolveNuxtConfig(realRoot) {
   return "nuxt.config.ts";
 }
 
-function planNuxtConfig(relPath, existingRaw) {
+async function planNuxtConfig(realRoot, relPath, existingRaw, rootIdentity = null, inputSnapshots = null) {
   if (existingRaw === null) {
     const content = [
       "export default defineNuxtConfig({",
@@ -895,9 +1205,14 @@ function planNuxtConfig(relPath, existingRaw) {
   }
 
   const newline = existingRaw.includes("\r\n") ? "\r\n" : "\n";
-  const cssProp = findTopLevelProperty(tokens, configObj.openIdx, configObj.closeIdx, "css");
+  const { prop: cssProp, lastSpreadIdx } = findTopLevelProperty(tokens, configObj.openIdx, configObj.closeIdx, "css");
 
   if (!cssProp) {
+    if (lastSpreadIdx !== -1) {
+      throw new InitError(
+        `Top-level object spread in ${relPath} may override css; add "${STYLES_IMPORT_SPEC}" to your effective Nuxt css array manually.`,
+      );
+    }
     const insertAt = tokens[configObj.openIdx].end;
     const rest = existingRaw.slice(insertAt);
     const insertion = rest.startsWith("\r\n") || rest.startsWith("\n")
@@ -909,6 +1224,12 @@ function planNuxtConfig(relPath, existingRaw) {
       content: existingRaw.slice(0, insertAt) + insertion + rest,
       summary: `Add css: ["${STYLES_IMPORT_SPEC}"] to ${relPath}`,
     };
+  }
+
+  if (lastSpreadIdx > cssProp.keyIdx) {
+    throw new InitError(
+      `Trailing object spread in ${relPath} may override css; add "${STYLES_IMPORT_SPEC}" to your effective Nuxt css array manually.`,
+    );
   }
 
   if (cssProp.shorthand) {
@@ -958,15 +1279,41 @@ function planNuxtConfig(relPath, existingRaw) {
   }
   if (currentElem.length > 0) elements.push(currentElem);
 
+  const configFullPath = path.join(realRoot, relPath);
   for (const elem of elements) {
     const inner = unwrapParens(elem);
-    if (inner.length === 1 && inner[0].type === "string" && inner[0].value === STYLES_IMPORT_SPEC) {
-      return {
-        relPath,
-        action: "unchanged",
-        content: existingRaw,
-        summary: `${relPath} already lists ${STYLES_IMPORT_SPEC}`,
-      };
+    if (inner.length === 1 && inner[0].type === "string") {
+      const val = inner[0].value.trim();
+      if (val === STYLES_IMPORT_SPEC) {
+        return {
+          relPath,
+          action: "unchanged",
+          content: existingRaw,
+          summary: `${relPath} already lists ${STYLES_IMPORT_SPEC}`,
+        };
+      }
+      // Check whether a local global stylesheet in css[] already imports @j3w1/ui/styles.css transitively.
+      const target = await resolveLocalImport(realRoot, configFullPath, val, true);
+      if (target) {
+        const snap = await readSnapshotIfExists(realRoot, target, rootIdentity).catch(() => ({ existed: false }));
+        if (snap.existed) {
+          if (inputSnapshots && !inputSnapshots.has(snap.fullPath)) {
+            inputSnapshots.set(snap.fullPath, snap);
+          }
+          if (await hasActiveStylesheetImport(realRoot, target, snap.text, rootIdentity, inputSnapshots, true)) {
+            return {
+              relPath,
+              action: "unchanged",
+              content: existingRaw,
+              summary: `${relPath} already imports ${STYLES_IMPORT_SPEC} via ${val}`,
+            };
+          }
+        }
+      }
+    } else if (inner.some((tok) => tok.type === "string" && tok.value.trim() === STYLES_IMPORT_SPEC)) {
+      throw new InitError(
+        `${relPath} references "${STYLES_IMPORT_SPEC}" inside a dynamic or conditional css array expression; register it unconditionally.`,
+      );
     }
   }
 
@@ -1151,12 +1498,15 @@ export async function planInit(options = {}) {
     throw new InitError(`Target path is not a directory: ${dir}`);
   }
   const realRoot = await fs.realpath(dir);
+  const rootStat = await fs.lstat(realRoot);
+  const rootIdentity = { dev: rootStat.dev, ino: rootStat.ino };
+  const inputSnapshots = new Map();
 
-  const framework = await detectFrameworkAsync(realRoot, options.framework);
+  const pkgPath = await assertSafePath(realRoot, path.join(realRoot, "package.json"), rootIdentity);
+  const pkgSnap = await readSnapshotIfExists(realRoot, pkgPath, rootIdentity);
+  const framework = await detectFrameworkAsync(realRoot, options.framework, pkgSnap);
   const pinnedVersion = metadata.package.version;
 
-  const pkgPath = await assertSafePath(realRoot, path.join(realRoot, "package.json"));
-  const pkgSnap = await readSnapshotIfExists(realRoot, pkgPath);
   const pkgPlan = planPackageJson(pkgSnap.text, framework, pinnedVersion);
 
   const steps = [
@@ -1165,32 +1515,40 @@ export async function planInit(options = {}) {
 
   if (framework === "nuxt") {
     const rel = resolveNuxtConfig(realRoot);
-    const full = await assertSafePath(realRoot, path.join(realRoot, rel));
-    const cfgSnap = await readSnapshotIfExists(realRoot, full);
-    const stylesPlan = planNuxtConfig(rel, cfgSnap.text);
+    const full = await assertSafePath(realRoot, path.join(realRoot, rel), rootIdentity);
+    const cfgSnap = await readSnapshotIfExists(realRoot, full, rootIdentity);
+    const stylesPlan = await planNuxtConfig(realRoot, rel, cfgSnap.text, rootIdentity, inputSnapshots);
     steps.push({ relPath: stylesPlan.relPath, fullPath: full, snapshot: cfgSnap, action: stylesPlan.action, content: stylesPlan.content, summary: stylesPlan.summary });
   } else {
-    const { relPath, htmlSnap } = await resolveViteEntry(realRoot);
-    const full = await assertSafePath(realRoot, path.join(realRoot, relPath));
-    const entrySnap = await readSnapshotIfExists(realRoot, full);
-    const stylesPlan = await planViteEntry(realRoot, relPath, entrySnap.text);
+    const { relPath, htmlSnap, shouldScaffoldHtml } = await resolveViteEntry(realRoot, rootIdentity, inputSnapshots);
+    const full = await assertSafePath(realRoot, path.join(realRoot, relPath), rootIdentity);
+    const entrySnap = await readSnapshotIfExists(realRoot, full, rootIdentity);
+    const stylesPlan = await planViteEntry(realRoot, relPath, entrySnap.text, rootIdentity, inputSnapshots);
     steps.push({ relPath: stylesPlan.relPath, fullPath: full, snapshot: entrySnap, action: stylesPlan.action, content: stylesPlan.content, summary: stylesPlan.summary });
-    if (!htmlSnap.existed && !pkgSnap.existed) {
-      const htmlPath = await assertSafePath(realRoot, path.join(realRoot, "index.html"));
+    if (shouldScaffoldHtml) {
+      const htmlPath = await assertSafePath(realRoot, path.join(realRoot, "index.html"), rootIdentity);
       const htmlPlan = planEmptyViteIndexHtml(relPath);
-      // Carry the earlier absent htmlSnap so an index.html created in the meantime is never clobbered.
+      inputSnapshots.delete(htmlSnap.fullPath);
       steps.push({ relPath: htmlPlan.relPath, fullPath: htmlPath, snapshot: htmlSnap, action: htmlPlan.action, content: htmlPlan.content, summary: htmlPlan.summary });
     }
   }
 
-  const agentsPath = await assertSafePath(realRoot, path.join(realRoot, "AGENTS.md"));
-  const agentsSnap = await readSnapshotIfExists(realRoot, agentsPath);
+  const agentsPath = await assertSafePath(realRoot, path.join(realRoot, "AGENTS.md"), rootIdentity);
+  const agentsSnap = await readSnapshotIfExists(realRoot, agentsPath, rootIdentity);
   const agentsPlan = applyManagedAgentsSection(agentsSnap.text, metadata.agents);
   steps.push({ relPath: "AGENTS.md", fullPath: agentsPath, snapshot: agentsSnap, ...agentsPlan });
+
+  for (const step of steps) {
+    if (step.action === "unchanged" && !inputSnapshots.has(step.fullPath)) {
+      inputSnapshots.set(step.fullPath, step.snapshot);
+    }
+  }
 
   const pendingChanges = steps.filter((s) => s.action !== "unchanged").length;
   return {
     dir: realRoot,
+    rootIdentity,
+    inputSnapshots: [...inputSnapshots.values()],
     framework,
     packageSpec: pinnedVersion,
     pendingChanges,
@@ -1201,8 +1559,8 @@ export async function planInit(options = {}) {
   };
 }
 
-async function ensureDirTracked(realRoot, dirPath, createdDirs) {
-  await assertSafePath(realRoot, dirPath);
+async function ensureDirTracked(realRoot, dirPath, createdDirs, rootIdentity = null) {
+  await assertSafePath(realRoot, dirPath, rootIdentity);
   const missing = [];
   let cursor = dirPath;
   while (!existsSync(cursor)) {
@@ -1212,31 +1570,41 @@ async function ensureDirTracked(realRoot, dirPath, createdDirs) {
     cursor = parent;
   }
   for (const d of missing.reverse()) {
+    await assertSafePath(realRoot, path.dirname(d), rootIdentity);
     await fs.mkdir(d);
     createdDirs.push(d);
   }
 }
 
-async function assertMatchesExpected(fullPath, expectedExisted, expectedBytes, expectedMode) {
+async function assertMatchesExpected(fullPath, expected, realRoot = null, rootIdentity = null) {
+  if (realRoot) {
+    await assertSafePath(realRoot, fullPath, rootIdentity);
+  }
   let stat;
   try {
     stat = await fs.lstat(fullPath);
   } catch (error) {
     if (error.code === "ENOENT") {
-      if (expectedExisted) {
+      if (expected.existed) {
         throw new Error(`concurrent deletion detected on ${fullPath}`);
       }
       return;
     }
     throw error;
   }
-  if (!expectedExisted) {
+  if (!expected.existed) {
     throw new Error(`concurrent file creation detected on ${fullPath}`);
   }
   if (stat.isSymbolicLink()) {
     throw new Error(`refusing to overwrite symbolic link: ${fullPath}`);
   }
-  if (typeof expectedMode === "number" && (stat.mode & 0o7777) !== expectedMode) {
+  if (typeof expected.dev === "number" && stat.dev !== expected.dev) {
+    throw new Error(`concurrent replacement detected on ${fullPath}`);
+  }
+  if (typeof expected.ino === "number" && stat.ino !== expected.ino) {
+    throw new Error(`concurrent replacement detected on ${fullPath}`);
+  }
+  if (typeof expected.mode === "number" && (stat.mode & 0o7777) !== expected.mode) {
     throw new Error(`concurrent permission change detected on ${fullPath}`);
   }
   const handle = await fs.open(fullPath, "r");
@@ -1246,10 +1614,10 @@ async function assertMatchesExpected(fullPath, expectedExisted, expectedBytes, e
     if (postStat.ino !== stat.ino || postStat.dev !== stat.dev) {
       throw new Error(`concurrent replacement detected on ${fullPath}`);
     }
-    if (typeof expectedMode === "number" && (postStat.mode & 0o7777) !== expectedMode) {
+    if (typeof expected.mode === "number" && (postStat.mode & 0o7777) !== expected.mode) {
       throw new Error(`concurrent permission change detected on ${fullPath}`);
     }
-    if (!current.equals(expectedBytes)) {
+    if (!current.equals(expected.bytes)) {
       throw new Error(`concurrent edit detected on ${fullPath}`);
     }
   } finally {
@@ -1257,8 +1625,11 @@ async function assertMatchesExpected(fullPath, expectedExisted, expectedBytes, e
   }
 }
 
-async function writeAtomicChecked(filePath, content, preserveMode, expectedExisted, expectedBytes, expectedMode = preserveMode) {
-  if (expectedExisted) {
+async function writeAtomicChecked(filePath, content, preserveMode, expected, realRoot = null, rootIdentity = null) {
+  if (realRoot) {
+    await assertSafePath(realRoot, filePath, rootIdentity);
+  }
+  if (expected.existed) {
     await fs.access(filePath, fsConstants.W_OK);
   }
   const dir = path.dirname(filePath);
@@ -1280,18 +1651,20 @@ async function writeAtomicChecked(filePath, content, preserveMode, expectedExist
     } finally {
       await handle.close();
     }
-    if (!expectedExisted) {
+    if (!expected.existed) {
+      if (realRoot) await assertSafePath(realRoot, filePath, rootIdentity);
       // Atomic no-clobber publish after full staging: avoids partial files on ENOSPC and fails with EEXIST on races.
       await fs.link(tmp, filePath);
     } else {
-      // Revalidate bytes, inode, and mode immediately before rename.
-      await assertMatchesExpected(filePath, true, expectedBytes, expectedMode);
+      // Revalidate containment, device, inode, mode, and bytes immediately before rename.
+      await assertMatchesExpected(filePath, expected, realRoot, rootIdentity);
       await fs.rename(tmp, filePath);
       publishedByRename = true;
     }
     return {
       writtenMode: stagedStat.mode & 0o7777,
       writtenIno: stagedStat.ino,
+      writtenDev: stagedStat.dev,
     };
   } finally {
     if (!publishedByRename) {
@@ -1314,46 +1687,53 @@ export async function runInit(options = {}) {
   }
 
   const writes = plan.steps.filter((s) => s.action !== "unchanged");
+  const writePaths = new Set(writes.map((s) => s.fullPath));
+  const readOnlyInputs = (plan.inputSnapshots ?? []).filter((s) => !writePaths.has(s.fullPath));
   const createdDirs = [];
   const applied = [];
 
   try {
+    for (const inputSnap of readOnlyInputs) {
+      await assertMatchesExpected(inputSnap.fullPath, inputSnap, plan.dir, plan.rootIdentity);
+    }
     for (const step of writes) {
-      await assertSafePath(plan.dir, step.fullPath);
+      await assertSafePath(plan.dir, step.fullPath, plan.rootIdentity);
       const snap = {
         fullPath: step.fullPath,
         existed: step.snapshot.existed,
         original: step.snapshot.bytes,
         mode: step.snapshot.mode,
+        dev: step.snapshot.dev,
+        ino: step.snapshot.ino,
         written: Buffer.from(step.content, "utf8"),
       };
-      await assertMatchesExpected(snap.fullPath, snap.existed, snap.original, snap.mode);
-      await ensureDirTracked(plan.dir, path.dirname(step.fullPath), createdDirs);
-      const published = await writeAtomicChecked(snap.fullPath, step.content, snap.mode, snap.existed, snap.original);
+      await assertMatchesExpected(snap.fullPath, step.snapshot, plan.dir, plan.rootIdentity);
+      await ensureDirTracked(plan.dir, path.dirname(step.fullPath), createdDirs, plan.rootIdentity);
+      const published = await writeAtomicChecked(snap.fullPath, step.content, snap.mode, step.snapshot, plan.dir, plan.rootIdentity);
       snap.writtenMode = published.writtenMode;
       snap.writtenIno = published.writtenIno;
+      snap.writtenDev = published.writtenDev;
       applied.push(snap);
+    }
+    // Revalidate read-only planning inputs after writes so a concurrent edit to index.html or transitive CSS rolls back cleanly.
+    for (const inputSnap of readOnlyInputs) {
+      await assertMatchesExpected(inputSnap.fullPath, inputSnap, plan.dir, plan.rootIdentity);
     }
   } catch (error) {
     const rollbackErrors = [];
     for (const snap of applied.reverse()) {
       try {
-        const curStat = await fs.lstat(snap.fullPath).catch(() => null);
-        if (curStat === null) {
-          rollbackErrors.push(`${snap.fullPath}: skipped rollback because file was deleted concurrently`);
-          continue;
-        }
-        if (curStat.ino !== snap.writtenIno) {
-          rollbackErrors.push(`${snap.fullPath}: skipped rollback because file was replaced concurrently`);
-          continue;
-        }
-        const current = await fs.readFile(snap.fullPath).catch(() => null);
-        if (current === null || !current.equals(snap.written) || (curStat.mode & 0o7777) !== snap.writtenMode) {
-          rollbackErrors.push(`${snap.fullPath}: skipped rollback because file was modified concurrently`);
-          continue;
-        }
+        await assertSafePath(plan.dir, snap.fullPath, plan.rootIdentity);
+        const expectedPublished = {
+          existed: true,
+          bytes: snap.written,
+          mode: snap.writtenMode,
+          dev: snap.writtenDev,
+          ino: snap.writtenIno,
+        };
+        await assertMatchesExpected(snap.fullPath, expectedPublished, plan.dir, plan.rootIdentity);
         if (snap.existed) {
-          await writeAtomicChecked(snap.fullPath, snap.original, snap.mode, true, snap.written, snap.writtenMode);
+          await writeAtomicChecked(snap.fullPath, snap.original, snap.mode, expectedPublished, plan.dir, plan.rootIdentity);
         } else {
           await fs.unlink(snap.fullPath);
         }
@@ -1362,7 +1742,12 @@ export async function runInit(options = {}) {
       }
     }
     for (const d of createdDirs.reverse()) {
-      await fs.rmdir(d).catch(() => {});
+      try {
+        await assertSafePath(plan.dir, d, plan.rootIdentity);
+        await fs.rmdir(d);
+      } catch {
+        // leave non-empty or concurrently changed directories intact
+      }
     }
     const detail = rollbackErrors.length > 0
       ? ` Rollback issues: ${rollbackErrors.join("; ")}`

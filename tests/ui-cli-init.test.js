@@ -191,6 +191,16 @@ test("j3w1-ui init rejects HTML entry traversal, remote URLs, and symlink escape
   const remote = runCli(["init", "--dir", dir, "--apply"]);
   assert.equal(remote.status, 2);
 
+  // Explicit parent-directory traversal in index.html script src
+  const travDir = makeTmpDir(t, "j3w1-trav-");
+  writeFiles(travDir, {
+    "package.json": JSON.stringify({ name: "trav", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="../escape.ts"></script></body></html>\n',
+  });
+  const trav = runCli(["init", "--dir", travDir, "--apply"]);
+  assert.equal(trav.status, 2);
+  assert.match(trav.stderr, /outside application root/i);
+
   // Symlink parent directory escape
   const symDir = makeTmpDir(t, "j3w1-symlink-");
   writeFiles(symDir, {
@@ -332,14 +342,15 @@ test("j3w1-ui init regression tests for a2.1-a2.5 (unquoted HTML attrs, data-src
   });
   assert.equal(runCli(["init", "--dir", sliceDir, "--apply"]).status, 2);
 
+  // a1.11: conditional reference to @j3w1/ui/styles.css in Nuxt css array is rejected rather than duplicated
   const condDir = makeTmpDir(t, "j3w1-a2-cond-");
   writeFiles(condDir, {
     "package.json": JSON.stringify({ name: "a2-cd", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
     "nuxt.config.ts": 'export default defineNuxtConfig({ css: [process.env.X ? "@j3w1/ui/styles.css" : "~/assets/a.css"] });\n',
   });
   const condRes = runCli(["init", "--dir", condDir, "--apply", "--json"]);
-  assert.equal(condRes.status, 0, condRes.stderr);
-  assert.match(readFileSync(path.join(condDir, "nuxt.config.ts"), "utf8"), /, "@j3w1\/ui\/styles\.css"\]/);
+  assert.equal(condRes.status, 2);
+  assert.match(condRes.stderr, /conditional|dynamic/i);
 
   // a2.4: Nuxt comment-only css array preserves the owner's comment and line breaks
   const commentArrDir = makeTmpDir(t, "j3w1-a2-comment-arr-");
@@ -455,20 +466,27 @@ test("j3w1-ui init regression tests for a3.1-a3.5 and a3.14 (quoted > in script 
     "src/main.ts": 'console.log("orig");\n',
     "AGENTS.md": "# Original\n",
   });
-  const origReadFile = fsPromises.readFile;
+  const origOpen1 = fsPromises.open;
   let injected1 = false;
-  fsPromises.readFile = async function patchedRead(filePath, ...rest) {
-    const out = await origReadFile.call(this, filePath, ...rest);
-    if (!injected1 && String(filePath).endsWith("AGENTS.md")) {
-      injected1 = true;
-      writeFileSync(filePath, "# Edited concurrently after plan read\n", "utf8");
+  fsPromises.open = async function patchedOpen1(filePath, flags, ...rest) {
+    const handle = await origOpen1.call(this, filePath, flags, ...rest);
+    if (!injected1 && flags === "r" && String(filePath).endsWith("AGENTS.md")) {
+      const origHandleRead = handle.readFile.bind(handle);
+      handle.readFile = async function patchedHandleRead1(...args) {
+        const out = await origHandleRead(...args);
+        if (!injected1) {
+          injected1 = true;
+          writeFileSync(filePath, "# Edited concurrently after plan read\n", "utf8");
+        }
+        return out;
+      };
     }
-    return out;
+    return handle;
   };
   try {
     await assert.rejects(() => runInit({ dir: concDir1, apply: true }), /concurrent edit detected/i);
   } finally {
-    fsPromises.readFile = origReadFile;
+    fsPromises.open = origOpen1;
   }
   assert.equal(readFileSync(path.join(concDir1, "AGENTS.md"), "utf8"), "# Edited concurrently after plan read\n");
   assert.equal(readFileSync(path.join(concDir1, "src/main.ts"), "utf8"), 'console.log("orig");\n');
@@ -503,7 +521,7 @@ test("j3w1-ui regression tests for a4.1-a4.10 (atomic no-clobber create, mode co
   const nuxtDir = makeTmpDir(t, "j3w1-a4-nuxt-");
   writeFiles(nuxtDir, {
     "package.json": JSON.stringify({ name: "a4-nuxt", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
-    "nuxt.config.ts": 'export default defineNuxtConfig({\n  n: 12 / 2,\n  css: [`custom-${(1), "@j3w1/ui/styles.css", "name"}`],\n});\n',
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  n: 12 / 2,\n  css: [`custom-${(1), "other", "name"}`],\n});\n',
   });
   const nuxtRes = runCli(["init", "--dir", nuxtDir, "--apply", "--json"]);
   assert.equal(nuxtRes.status, 0, nuxtRes.stderr);
@@ -541,20 +559,24 @@ test("j3w1-ui regression tests for a4.1-a4.10 (atomic no-clobber create, mode co
     "AGENTS.md": "# Owner\n",
   });
   chmodSync(path.join(modeDir, "src/main.ts"), 0o644);
-  const origReadFile = fsPromises.readFile;
+  const origOpenA4 = fsPromises.open;
+  let a4Opens = 0;
   let chmodded = false;
-  fsPromises.readFile = async function patchedRead(filePath, ...rest) {
-    const out = await origReadFile.call(this, filePath, ...rest);
-    if (!chmodded && String(filePath).endsWith("src/main.ts")) {
-      chmodded = true;
-      chmodSync(filePath, 0o600);
+  fsPromises.open = async function patchedOpenA4(filePath, flags, ...rest) {
+    const handle = await origOpenA4.call(this, filePath, flags, ...rest);
+    if (!chmodded && flags === "r" && String(filePath).endsWith("src/main.ts")) {
+      a4Opens += 1;
+      if (a4Opens >= 2) {
+        chmodded = true;
+        chmodSync(filePath, 0o600);
+      }
     }
-    return out;
+    return handle;
   };
   try {
     await assert.rejects(() => runInit({ dir: modeDir, apply: true }), /concurrent permission change/i);
   } finally {
-    fsPromises.readFile = origReadFile;
+    fsPromises.open = origOpenA4;
   }
   assert.equal(statSync(path.join(modeDir, "src/main.ts")).mode & 0o777, 0o600);
 });
@@ -606,19 +628,23 @@ test("j3w1-ui init regression tests for a5.1-a5.4 and --dry-run/--apply conflict
   });
   chmodSync(path.join(postReadModeDir, "src/main.ts"), 0o644);
   const origOpen = fsPromises.open;
+  let mainReadOpens = 0;
   let postReadChmodded = false;
   fsPromises.open = async function patchedOpen(filePath, flags, ...rest) {
     const handle = await origOpen.call(this, filePath, flags, ...rest);
     if (!postReadChmodded && flags === "r" && String(filePath).endsWith("src/main.ts")) {
-      const origHandleReadFile = handle.readFile.bind(handle);
-      handle.readFile = async function patchedHandleRead(...args) {
-        const bytes = await origHandleReadFile(...args);
-        if (!postReadChmodded) {
-          postReadChmodded = true;
-          chmodSync(filePath, 0o600);
-        }
-        return bytes;
-      };
+      mainReadOpens += 1;
+      if (mainReadOpens >= 2) {
+        const origHandleReadFile = handle.readFile.bind(handle);
+        handle.readFile = async function patchedHandleRead(...args) {
+          const bytes = await origHandleReadFile(...args);
+          if (!postReadChmodded) {
+            postReadChmodded = true;
+            chmodSync(filePath, 0o600);
+          }
+          return bytes;
+        };
+      }
     }
     return handle;
   };
@@ -629,23 +655,27 @@ test("j3w1-ui init regression tests for a5.1-a5.4 and --dry-run/--apply conflict
   }
   assert.equal(statSync(path.join(postReadModeDir, "src/main.ts")).mode & 0o777, 0o600);
 
-  // a5.2 + a5.3: absent file uses staged temp + fs.link + fs.unlink; concurrent replacement right after link
-  // is NOT treated as init's own inode during rollback (so another writer's file is preserved)
+  // a5.2 + a5.3 + a1.15: publish-time fs.link EEXIST collision on AGENTS.md (injected AFTER preflight,
+  // right before fs.link) triggers rollback of src/main.ts while preserving a concurrent replacement of src/main.ts
   const linkRaceDir = makeTmpDir(t, "j3w1-a5-link-");
   writeFiles(linkRaceDir, {
     "package.json": JSON.stringify({ name: "a5-link", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
     "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
   });
-  // Make AGENTS.md unwritable later by making a directory at AGENTS.md so step 3 fails and triggers rollback of step 2 (src/main.ts)
   const origLink = fsPromises.link;
   let linkCalledForMain = false;
+  let linkAttemptedForAgents = false;
   let replacedByOtherWriter = false;
   fsPromises.link = async function patchedLink(existingPath, newPath) {
+    if (String(newPath).endsWith("AGENTS.md")) {
+      linkAttemptedForAgents = true;
+      // Inject file AFTER preflight and staging, immediately before fs.link(tmp, AGENTS.md) so fs.link itself hits EEXIST.
+      writeFileSync(newPath, "# Concurrent AGENTS\n", "utf8");
+      return origLink.call(this, existingPath, newPath);
+    }
     const out = await origLink.call(this, existingPath, newPath);
     if (String(newPath).endsWith("src/main.ts")) {
       linkCalledForMain = true;
-      // Simulate another writer atomically replacing src/main.ts immediately after publish,
-      // before runInit records or rolls back.
       const otherTmp = path.join(path.dirname(newPath), "other-writer.tmp");
       writeFileSync(otherTmp, 'import "@j3w1/ui/styles.css";\n// other writer\n', "utf8");
       const { renameSync } = await import("node:fs");
@@ -654,22 +684,13 @@ test("j3w1-ui init regression tests for a5.1-a5.4 and --dry-run/--apply conflict
     }
     return out;
   };
-  // Force failure on AGENTS.md write after src/main.ts is linked by chmodding root dir read-only when AGENTS.md is opened?
-  // Simpler: create AGENTS.md concurrently right after src/main.ts links so AGENTS.md link fails with EEXIST!
-  const origLink2 = fsPromises.link;
-  fsPromises.link = async function patchedLink2(existingPath, newPath) {
-    const out = await origLink2.call(this, existingPath, newPath);
-    if (String(newPath).endsWith("src/main.ts")) {
-      writeFileSync(path.join(linkRaceDir, "AGENTS.md"), "# Concurrent AGENTS\n", "utf8");
-    }
-    return out;
-  };
   try {
-    await assert.rejects(() => runInit({ dir: linkRaceDir, apply: true }), /Init failed while writing files/i);
+    await assert.rejects(() => runInit({ dir: linkRaceDir, apply: true }), /EEXIST/i);
   } finally {
     fsPromises.link = origLink;
   }
   assert.equal(linkCalledForMain, true, "absent target must be published via atomic fs.link after staging");
+  assert.equal(linkAttemptedForAgents, true, "AGENTS.md collision must happen at fs.link publish time");
   assert.equal(replacedByOtherWriter, true);
   assert.equal(
     readFileSync(path.join(linkRaceDir, "src/main.ts"), "utf8"),
@@ -681,4 +702,167 @@ test("j3w1-ui init regression tests for a5.1-a5.4 and --dry-run/--apply conflict
     "# Concurrent AGENTS\n",
     "atomic fs.link must not clobber concurrently created AGENTS.md",
   );
+});
+
+test("j3w1-ui init regression tests for D3-02 a1.1-a1.13 (snapshots, inline module, HTML entities/template, Vite edges/queries/types, lexer block/++, Nuxt spread/computed/transitive, optionalDeps, non-UTF-8)", async (t) => {
+  // a1.5: inline <script type="module"> in index.html is rejected instead of writing a dead src/main.ts
+  const inlineDir = makeTmpDir(t, "j3w1-d302-inline-");
+  writeFiles(inlineDir, {
+    "package.json": JSON.stringify({ name: "inline", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module">console.log("inline");</script></body></html>\n',
+  });
+  const inlineRes = runCli(["init", "--dir", inlineDir, "--apply"]);
+  assert.equal(inlineRes.status, 2);
+  assert.match(inlineRes.stderr, /inline/i);
+  assert.equal(existsSync(path.join(inlineDir, "src/main.ts")), false);
+
+  // a1.5: Vite app with only package.json (no index.html and no src/main.*) scaffolds BOTH index.html and src/main.ts
+  const pkgOnlyDir = makeTmpDir(t, "j3w1-d302-pkgonly-");
+  writeFiles(pkgOnlyDir, {
+    "package.json": JSON.stringify({ name: "pkgonly", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+  });
+  const pkgOnlyRes = runCli(["init", "--dir", pkgOnlyDir, "--apply", "--json"]);
+  assert.equal(pkgOnlyRes.status, 0, pkgOnlyRes.stderr);
+  assert.equal(existsSync(path.join(pkgOnlyDir, "index.html")), true);
+  assert.equal(existsSync(path.join(pkgOnlyDir, "src/main.ts")), true);
+
+  // a1.6: HTML entities in script src and inert <template><script type="module"></template> skipped
+  const htmlEntDir = makeTmpDir(t, "j3w1-d302-htmlent-");
+  writeFiles(htmlEntDir, {
+    "package.json": JSON.stringify({ name: "htmlent", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><template><script type="module" src="/src/inert.ts"></script></template><script type="module" src="&#47;src&#47;real.ts"></script></body></html>\n',
+    "src/real.ts": 'console.log("real");\n',
+  });
+  const htmlEntRes = runCli(["init", "--dir", htmlEntDir, "--apply", "--json"]);
+  assert.equal(htmlEntRes.status, 0, htmlEntRes.stderr);
+  assert.equal(existsSync(path.join(htmlEntDir, "src/inert.ts")), false);
+  assert.ok(readFileSync(path.join(htmlEntDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a1.7: directory index (./startup -> startup/index.ts), root-relative (/src/reexport.ts), export from, and Vue unscoped <style>
+  const graphEdgesDir = makeTmpDir(t, "j3w1-d302-edges-");
+  writeFiles(graphEdgesDir, {
+    "package.json": JSON.stringify({ name: "edges", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'import "./startup";\n',
+    "src/startup/index.ts": 'export * from "/src/reexport";\n',
+    "src/reexport.ts": 'export { default } from "./App.vue";\n',
+    "src/App.vue": '<template><div/></template>\n<style>@import "@j3w1/ui/styles.css";</style>\n',
+  });
+  const edgesRes = runCli(["init", "--dir", graphEdgesDir, "--apply", "--json"]);
+  assert.equal(edgesRes.status, 0, edgesRes.stderr);
+  assert.equal(readFileSync(path.join(graphEdgesDir, "src/main.ts"), "utf8"), 'import "./startup";\n');
+
+  // a1.8: ?raw / ?inline CSS imports and TypeScript `import type` are NOT counted as active global CSS wiring
+  const inactiveDir = makeTmpDir(t, "j3w1-d302-inactive-");
+  writeFiles(inactiveDir, {
+    "package.json": JSON.stringify({ name: "inactive", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'import type { Foo } from "./types";\nimport rawCss from "./theme.css?raw";\nimport inlineCss from "./theme.css?inline";\nconsole.log(rawCss, inlineCss);\n',
+    "src/types.ts": 'import "@j3w1/ui/styles.css";\nexport type Foo = string;\n',
+    "src/theme.css": '@import "@j3w1/ui/styles.css";\n',
+  });
+  const inactiveRes = runCli(["init", "--dir", inactiveDir, "--apply", "--json"]);
+  assert.equal(inactiveRes.status, 0, inactiveRes.stderr);
+  assert.ok(readFileSync(path.join(inactiveDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a1.9: statement block `}` followed by regex `/foo(/;` and postfix `i++ / 2` division
+  const lexDir = makeTmpDir(t, "j3w1-d302-lex-");
+  writeFiles(lexDir, {
+    "package.json": JSON.stringify({ name: "lex", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": '{ const x = 1; }\n/\\(/;\nconst y = i++ / 2;\nimport "@j3w1/ui/styles.css";\n',
+  });
+  const lexRes = runCli(["init", "--dir", lexDir, "--apply", "--json"]);
+  assert.equal(lexRes.status, 0, lexRes.stderr);
+  assert.equal(readFileSync(path.join(lexDir, "src/main.ts"), "utf8"), '{ const x = 1; }\n/\\(/;\nconst y = i++ / 2;\nimport "@j3w1/ui/styles.css";\n');
+
+  // a1.10: Nuxt statically computed ["css"] updated; trailing object spread rejected
+  const nuxtCompDir = makeTmpDir(t, "j3w1-d302-nuxtcomp-");
+  writeFiles(nuxtCompDir, {
+    "package.json": JSON.stringify({ name: "nuxtcomp", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  ["css"]: ["~/assets/a.css"],\n});\n',
+  });
+  const nuxtCompRes = runCli(["init", "--dir", nuxtCompDir, "--apply", "--json"]);
+  assert.equal(nuxtCompRes.status, 0, nuxtCompRes.stderr);
+  assert.match(readFileSync(path.join(nuxtCompDir, "nuxt.config.ts"), "utf8"), /"@j3w1\/ui\/styles\.css"/);
+
+  const nuxtSpreadDir = makeTmpDir(t, "j3w1-d302-nuxtspread-");
+  writeFiles(nuxtSpreadDir, {
+    "package.json": JSON.stringify({ name: "nuxtspread", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: ["~/assets/a.css"],\n  ...extraConfig,\n});\n',
+  });
+  assert.equal(runCli(["init", "--dir", nuxtSpreadDir, "--apply"]).status, 2);
+
+  // a1.11: Nuxt local global stylesheet ~/assets/base.css already importing @j3w1/ui/styles.css -> unchanged
+  const nuxtTransDir = makeTmpDir(t, "j3w1-d302-nuxttrans-");
+  writeFiles(nuxtTransDir, {
+    "package.json": JSON.stringify({ name: "nuxttrans", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: ["~/assets/base.css"],\n});\n',
+    "assets/base.css": '@import "@j3w1/ui/styles.css";\n',
+  });
+  const nuxtTransRes = runCli(["init", "--dir", nuxtTransDir, "--apply", "--json"]);
+  assert.equal(nuxtTransRes.status, 0, nuxtTransRes.stderr);
+  assert.equal(readFileSync(path.join(nuxtTransDir, "nuxt.config.ts"), "utf8"), 'export default defineNuxtConfig({\n  css: ["~/assets/base.css"],\n});\n');
+
+  // a1.12: optionalDependencies["@j3w1/ui"] is removed and pinned in dependencies
+  const optDepDir = makeTmpDir(t, "j3w1-d302-optdep-");
+  writeFiles(optDepDir, {
+    "package.json": JSON.stringify({
+      name: "optdep",
+      private: true,
+      devDependencies: { vite: "^8.0.0" },
+      optionalDependencies: { "@j3w1/ui": "^4.0.0" },
+    }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'import "@j3w1/ui/styles.css";\n',
+  });
+  const optDepRes = runCli(["init", "--dir", optDepDir, "--apply", "--json"]);
+  assert.equal(optDepRes.status, 0, optDepRes.stderr);
+  const optPkg = JSON.parse(readFileSync(path.join(optDepDir, "package.json"), "utf8"));
+  assert.equal(optPkg.optionalDependencies, undefined);
+  assert.equal(optPkg.dependencies["@j3w1/ui"], JSON.parse(readFileSync(metadataPath, "utf8")).package.version);
+
+  // a1.13: invalid UTF-8 AGENTS.md is rejected before any writes
+  const badUtf8Dir = makeTmpDir(t, "j3w1-d302-utf8-");
+  writeFiles(badUtf8Dir, {
+    "package.json": JSON.stringify({ name: "utf8", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'console.log("ok");\n',
+  });
+  const badBytes = Buffer.from([0x23, 0x20, 0xff, 0xfe, 0x0a]);
+  writeFileSync(path.join(badUtf8Dir, "AGENTS.md"), badBytes);
+  const badUtf8Res = runCli(["init", "--dir", badUtf8Dir, "--apply"]);
+  assert.equal(badUtf8Res.status, 2);
+  assert.match(badUtf8Res.stderr, /UTF-8/i);
+  assert.deepEqual(readFileSync(path.join(badUtf8Dir, "AGENTS.md")), badBytes);
+
+  // a1.3: concurrent edit to read-only index.html during apply triggers rollback
+  const { promises: fsPromises } = await import("node:fs");
+  const { runInit } = await import("../packages/ui/cli/init.mjs");
+  const htmlRaceDir = makeTmpDir(t, "j3w1-d302-htmlrace-");
+  writeFiles(htmlRaceDir, {
+    "package.json": JSON.stringify({ name: "htmlrace", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'console.log("orig");\n',
+  });
+  const origRename = fsPromises.rename;
+  let mutatedHtml = false;
+  fsPromises.rename = async function patchedRename(srcPath, destPath) {
+    const out = await origRename.call(this, srcPath, destPath);
+    if (!mutatedHtml && String(destPath).endsWith("src/main.ts")) {
+      mutatedHtml = true;
+      writeFileSync(
+        path.join(htmlRaceDir, "index.html"),
+        '<!doctype html><html><body><script type="module" src="/src/other.ts"></script></body></html>\n',
+        "utf8",
+      );
+    }
+    return out;
+  };
+  try {
+    await assert.rejects(() => runInit({ dir: htmlRaceDir, apply: true }), /concurrent edit detected/i);
+  } finally {
+    fsPromises.rename = origRename;
+  }
+  assert.equal(readFileSync(path.join(htmlRaceDir, "src/main.ts"), "utf8"), 'console.log("orig");\n');
 });
