@@ -31,6 +31,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* A78 keeps the label element; in a joined row a plain J3Button's label is a block so its own text
+     paints the ellipsis (an inline-flex label turns bare text into an anonymous flex item, which never
+     does). Grouped toggles keep the flex label: their .j3-toggle-label block owns the ellipsis. */
+  .j3-button-group > .j3-button:not(.j3-toggle-button, .j3-button--icon-only) > .j3-button-label {
+    display: block;
+    text-align: center;
+  }
+  .j3-button-group > .j3-button:not(.j3-toggle-button, .j3-button--icon-only) > .j3-button-label > [data-j3-cmp="J3Icon"] {
+    vertical-align: middle;
+    margin-inline-end: var(--v5-size-control-icon-gap);
+  }
   .j3-button-group > .j3-button:focus-visible > .j3-button-label {
     white-space: normal;
     overflow-wrap: anywhere;

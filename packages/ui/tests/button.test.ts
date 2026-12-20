@@ -200,6 +200,19 @@ describe("J3Button label (A78)", () => {
     expect(label.element.nextElementSibling).toBe(button.get("button > svg.j3-button-arc").element);
   });
 
+  it("lets a grouped plain button's label paint its own ellipsis (#430 review a3)", () => {
+    // text-overflow paints only on a block container's own inline content; an inline-flex label
+    // wraps bare text in an anonymous flex item, which hard-clips instead.
+    const styles = readUiStyles();
+    const label = styles.match(/\n  \.j3-button-group > \.j3-button:not\(\.j3-toggle-button, \.j3-button--icon-only\) > \.j3-button-label \{([^}]+)\}/)?.[1];
+    expect(label).toBeDefined();
+    expect(label).toContain("display: block;");
+    expect(label).toContain("text-align: center;");
+    const icon = styles.match(/\n  \.j3-button-group > \.j3-button:not\(\.j3-toggle-button, \.j3-button--icon-only\) > \.j3-button-label > \[data-j3-cmp="J3Icon"\] \{([^}]+)\}/)?.[1];
+    expect(icon).toContain("margin-inline-end: var(--v5-size-control-icon-gap);");
+    expect(icon).toContain("vertical-align: middle;");
+  });
+
   it("inherits the button line, centres the content and clips it like v1.38", () => {
     const block = readUiStyles().match(/\n  \.j3-button > \.j3-button-label \{([^}]+)\}/)?.[1];
     expect(block).toBeDefined();
