@@ -1,0 +1,34 @@
+name: parity
+
+# Placeholder workflow on main so GitHub Actions registers workflow_dispatch for
+# .github/workflows/parity.yml (#408). The real hosted parity job lives on v5
+# and topic branches and runs from the --ref passed to `gh workflow run`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      components:
+        description: "Comma-separated parity component IDs (e.g. j3radiogroup). Leave blank for components changed since origin/v5."
+        required: false
+        default: ""
+        type: string
+      ref:
+        description: "Git ref or commit SHA in this repository to test (defaults to the dispatched commit)."
+        required: false
+        default: ""
+        type: string
+      scales:
+        description: "Comma-separated text scales (default 0.8,1,2; use 0.8,1,1.15,1.3,2 for full Job C)."
+        required: false
+        default: "0.8,1,2"
+        type: string
+
+permissions: {}
+
+jobs:
+  ui-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Placeholder notice
+        run: echo "The real parity job lives on the dispatched ref (pass --ref v5 or your topic branch)."
