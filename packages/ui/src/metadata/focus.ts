@@ -84,6 +84,8 @@ export const focusRings = {
     { part: "The retry button on a failed item", selector: ".j3-progress-item-actions > .j3-button", ring: "J3Button" },
   ],
   J3RouteProgress: [],
+  J3Money: [],
+  J3CurrencyCoin: [],
   // C5 components (C5 coordinator).
   J3BarcodeLabel: [],
 } as const satisfies Record<string, readonly J3FocusPart[]>;

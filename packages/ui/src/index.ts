@@ -32,6 +32,8 @@ import J3Skeleton from "./components/J3Skeleton.vue";
 import J3LoadingIndicator from "./components/J3LoadingIndicator.vue";
 import J3Progress from "./components/J3Progress.vue";
 import J3RouteProgress from "./components/J3RouteProgress.vue";
+import J3Money from "./components/J3Money.vue";
+import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 // C5 components: imports (C5 coordinator).
 import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
@@ -62,6 +64,11 @@ export { J3Progress };
 export type { J3ProgressEvents, J3ProgressItem, J3ProgressProps, J3ProgressSlots } from "./components/J3Progress.vue";
 export { J3RouteProgress };
 export type { J3RouteProgressProps, J3RouteProgressState } from "./components/J3RouteProgress.vue";
+export { J3Money };
+export { J3_PRIVACY_KEY } from "./primitives/money";
+export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
+export { J3CurrencyCoin };
+export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3BarcodeLabel, J3BarcodeError };
 export type {
@@ -128,6 +135,8 @@ export const components: {
   readonly J3LoadingIndicator: typeof J3LoadingIndicator;
   readonly J3Progress: typeof J3Progress;
   readonly J3RouteProgress: typeof J3RouteProgress;
+  readonly J3Money: typeof J3Money;
+  readonly J3CurrencyCoin: typeof J3CurrencyCoin;
   // C5 components (C5 coordinator).
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
 } = {
@@ -161,6 +170,8 @@ export const components: {
   J3LoadingIndicator,
   J3Progress,
   J3RouteProgress,
+  J3Money,
+  J3CurrencyCoin,
   // C5 components (C5 coordinator).
   J3BarcodeLabel,
 };
@@ -217,6 +228,8 @@ declare module "vue" {
     J3LoadingIndicator: typeof J3LoadingIndicator;
     J3Progress: typeof J3Progress;
     J3RouteProgress: typeof J3RouteProgress;
+    J3Money: typeof J3Money;
+    J3CurrencyCoin: typeof J3CurrencyCoin;
     // C5 components (C5 coordinator).
     J3BarcodeLabel: typeof J3BarcodeLabel;
   }
