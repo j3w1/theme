@@ -92,6 +92,12 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 title line on canvas (decorative; D-058) | — | ui | `color.v5.title-line` #7d1310 | `color.v5.canvas` #000000 | 1.97 | 3 | waived: color.v5.title-line is a one-device-pixel decorative structural line under section, dialog, drawer, card, panel and level-2 page titles; the title text and its heading level carry the meaning, so the line is never the only boundary or channel (D-058) |
 | v5 time underline on canvas (decorative; D-059) | — | ui | `color.v5.time-rule` #9e231f | `color.v5.canvas` #000000 | 2.71 | 3 | waived: color.v5.time-rule is the 1 px decorative underline under every J3RelativeTime, a cue that the time has a tooltip; the text in color.v5.text, the tooltip and the datetime attribute carry the time, so the underline is never the only channel (D-059) |
 | v5 header strip label: subtle on strip (D-060) | — | text | `color.v5.subtle` #bd787d | `color.v5.strip` #0d0707 | 5.85 | 4.5 | pass |
+| v5 chosen item label: heading on on-hover (D-062) | — | text | `color.v5.heading` #f4eeee | `color.v5.on-hover` #4a1614 | 12.93 | 4.5 | pass |
+| v5 chosen item label: bright on on-hover (D-062) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.on-hover` #4a1614 | 7.75 | 4.5 | pass |
+| v5 chosen item label: text on on-hover (D-062) | — | text | `color.v5.text` #e99499 | `color.v5.on-hover` #4a1614 | 6.47 | 4.5 | pass |
+| v5 chosen item label: heading on on-press (D-062) | — | text | `color.v5.heading` #f4eeee | `color.v5.on-press` #3a1110 | 14.44 | 4.5 | pass |
+| v5 chosen item label: bright on on-press (D-062) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.on-press` #3a1110 | 8.66 | 4.5 | pass |
+| v5 chosen item label: text on on-press (D-062) | — | text | `color.v5.text` #e99499 | `color.v5.on-press` #3a1110 | 7.23 | 4.5 | pass |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 popover text: text on the canvas surface (J3Popover, overlay look) | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 4.5 | pass |
