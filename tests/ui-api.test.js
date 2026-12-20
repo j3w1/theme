@@ -51,7 +51,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3PlatformMark",
     "J3BarcodeLabel",
     // C6 components (C5/C6 coordinator).
-    "J3DiffView", "J3Terminal",
+    "J3Code", "J3DiffView", "J3Terminal",
     "J3LogViewer", "J3JsonViewer", "J3Diagnostics",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);

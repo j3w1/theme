@@ -51,6 +51,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Code",
+      "id": "j3code",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3CommandPalette",
       "id": "j3commandpalette",
       "import": "@j3w1/ui"
@@ -1258,6 +1263,23 @@
     "j3-chip--warn",
     "j3-chip-remove",
     "j3-cluster",
+    "j3-code",
+    "j3-code--copy-result",
+    "j3-code--folded",
+    "j3-code--inline",
+    "j3-code--wide",
+    "j3-code--wrapped",
+    "j3-code-actions",
+    "j3-code-bar",
+    "j3-code-fold",
+    "j3-code-fold-controls",
+    "j3-code-label",
+    "j3-code-line",
+    "j3-code-line--highlighted",
+    "j3-code-live",
+    "j3-code-scroll",
+    "j3-code-tab",
+    "j3-code-tabs",
     "j3-command-palette",
     "j3-command-palette--inline",
     "j3-command-palette-body",

@@ -89,14 +89,18 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-sky`
+- `--color-v5-syntax-bracket`
 - `--color-v5-syntax-comment`
 - `--color-v5-syntax-function`
 - `--color-v5-syntax-keyword`
 - `--color-v5-syntax-number`
+- `--color-v5-syntax-operator`
 - `--color-v5-syntax-plain`
 - `--color-v5-syntax-property`
 - `--color-v5-syntax-punctuation`
 - `--color-v5-syntax-string`
+- `--color-v5-syntax-tag`
+- `--color-v5-syntax-type`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--v5-size-gap`
@@ -110,6 +114,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Code
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
 - J3CodeEditor
 - J3EditorSearch
