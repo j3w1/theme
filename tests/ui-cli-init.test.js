@@ -666,6 +666,7 @@ test("j3w1-ui init regression tests for a5.1-a5.4 and --dry-run/--apply conflict
   let linkCalledForMain = false;
   let linkAttemptedForAgents = false;
   let replacedByOtherWriter = false;
+  let replacedIno = null;
   fsPromises.link = async function patchedLink(existingPath, newPath) {
     if (String(newPath).endsWith("AGENTS.md")) {
       linkAttemptedForAgents = true;
@@ -676,8 +677,13 @@ test("j3w1-ui init regression tests for a5.1-a5.4 and --dry-run/--apply conflict
     const out = await origLink.call(this, existingPath, newPath);
     if (String(newPath).endsWith("src/main.ts")) {
       linkCalledForMain = true;
+      // a2.13: replace src/main.ts with IDENTICAL bytes and mode but a DIFFERENT inode so only inode checks protect it.
+      const exactBytes = readFileSync(newPath);
+      const exactMode = statSync(newPath).mode & 0o777;
       const otherTmp = path.join(path.dirname(newPath), "other-writer.tmp");
-      writeFileSync(otherTmp, 'import "@j3w1/ui/styles.css";\n// other writer\n', "utf8");
+      writeFileSync(otherTmp, exactBytes);
+      chmodSync(otherTmp, exactMode);
+      replacedIno = statSync(otherTmp).ino;
       const { renameSync } = await import("node:fs");
       renameSync(otherTmp, newPath);
       replacedByOtherWriter = true;
@@ -693,9 +699,9 @@ test("j3w1-ui init regression tests for a5.1-a5.4 and --dry-run/--apply conflict
   assert.equal(linkAttemptedForAgents, true, "AGENTS.md collision must happen at fs.link publish time");
   assert.equal(replacedByOtherWriter, true);
   assert.equal(
-    readFileSync(path.join(linkRaceDir, "src/main.ts"), "utf8"),
-    'import "@j3w1/ui/styles.css";\n// other writer\n',
-    "rollback must preserve concurrent writer replacement because inode was captured from staged fd before publish",
+    statSync(path.join(linkRaceDir, "src/main.ts")).ino,
+    replacedIno,
+    "rollback must preserve concurrent replacement with identical bytes/mode because staged inode differs",
   );
   assert.equal(
     readFileSync(path.join(linkRaceDir, "AGENTS.md"), "utf8"),
@@ -738,15 +744,15 @@ test("j3w1-ui init regression tests for D3-02 a1.1-a1.13 (snapshots, inline modu
   assert.equal(existsSync(path.join(htmlEntDir, "src/inert.ts")), false);
   assert.ok(readFileSync(path.join(htmlEntDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 
-  // a1.7: directory index (./startup -> startup/index.ts), root-relative (/src/reexport.ts), export from, and Vue unscoped <style>
+  // a1.7: directory index (./startup -> startup/index.js/ts), root-relative (/src/reexport.ts), export from, and CSS @import
   const graphEdgesDir = makeTmpDir(t, "j3w1-d302-edges-");
   writeFiles(graphEdgesDir, {
     "package.json": JSON.stringify({ name: "edges", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
     "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
     "src/main.ts": 'import "./startup";\n',
     "src/startup/index.ts": 'export * from "/src/reexport";\n',
-    "src/reexport.ts": 'export { default } from "./App.vue";\n',
-    "src/App.vue": '<template><div/></template>\n<style>@import "@j3w1/ui/styles.css";</style>\n',
+    "src/reexport.ts": 'import "./global.css";\nexport const ready = true;\n',
+    "src/global.css": '@import "@j3w1/ui/styles.css";\n',
   });
   const edgesRes = runCli(["init", "--dir", graphEdgesDir, "--apply", "--json"]);
   assert.equal(edgesRes.status, 0, edgesRes.stderr);
@@ -793,16 +799,27 @@ test("j3w1-ui init regression tests for D3-02 a1.1-a1.13 (snapshots, inline modu
   });
   assert.equal(runCli(["init", "--dir", nuxtSpreadDir, "--apply"]).status, 2);
 
-  // a1.11: Nuxt local global stylesheet ~/assets/base.css already importing @j3w1/ui/styles.css -> unchanged
-  const nuxtTransDir = makeTmpDir(t, "j3w1-d302-nuxttrans-");
-  writeFiles(nuxtTransDir, {
-    "package.json": JSON.stringify({ name: "nuxttrans", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
-    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: ["~/assets/base.css"],\n});\n',
-    "assets/base.css": '@import "@j3w1/ui/styles.css";\n',
+  // a2.10 + a2.11: Nuxt dynamic computed key [cssKey], getter `get css()`, and later conditional kit ref are all rejected
+  const nuxtDynKeyDir = makeTmpDir(t, "j3w1-d302-nuxtdyn-");
+  writeFiles(nuxtDynKeyDir, {
+    "package.json": JSON.stringify({ name: "nuxtdyn", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: ["~/assets/a.css"],\n  [cssKey]: [],\n});\n',
   });
-  const nuxtTransRes = runCli(["init", "--dir", nuxtTransDir, "--apply", "--json"]);
-  assert.equal(nuxtTransRes.status, 0, nuxtTransRes.stderr);
-  assert.equal(readFileSync(path.join(nuxtTransDir, "nuxt.config.ts"), "utf8"), 'export default defineNuxtConfig({\n  css: ["~/assets/base.css"],\n});\n');
+  assert.equal(runCli(["init", "--dir", nuxtDynKeyDir, "--apply"]).status, 2);
+
+  const nuxtGetterDir = makeTmpDir(t, "j3w1-d302-nuxtget-");
+  writeFiles(nuxtGetterDir, {
+    "package.json": JSON.stringify({ name: "nuxtget", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: ["~/assets/a.css"],\n  get css() { return []; },\n});\n',
+  });
+  assert.equal(runCli(["init", "--dir", nuxtGetterDir, "--apply"]).status, 2);
+
+  const nuxtLaterCondDir = makeTmpDir(t, "j3w1-d302-nuxtlater-");
+  writeFiles(nuxtLaterCondDir, {
+    "package.json": JSON.stringify({ name: "nuxtlater", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.ts": 'export default defineNuxtConfig({\n  css: ["@j3w1/ui/styles.css", cond ? "@j3w1/ui/styles.css" : "./x.css"],\n});\n',
+  });
+  assert.equal(runCli(["init", "--dir", nuxtLaterCondDir, "--apply"]).status, 2);
 
   // a1.12: optionalDependencies["@j3w1/ui"] is removed and pinned in dependencies
   const optDepDir = makeTmpDir(t, "j3w1-d302-optdep-");
@@ -865,4 +882,108 @@ test("j3w1-ui init regression tests for D3-02 a1.1-a1.13 (snapshots, inline modu
     fsPromises.rename = origRename;
   }
   assert.equal(readFileSync(path.join(htmlRaceDir, "src/main.ts"), "utf8"), 'console.log("orig");\n');
+});
+
+test("j3w1-ui init regression tests for D3-02 a2.1-a2.11 (BOM, &#X2f;, <iframe/>, ASI export, function expr /, print @import, nuxt.config.ts race, replaced dir)", async (t) => {
+  // a2.4: UTF-8 BOM in AGENTS.md is preserved byte-for-byte on apply
+  const bomDir = makeTmpDir(t, "j3w1-d302-bom-");
+  writeFiles(bomDir, {
+    "package.json": JSON.stringify({ name: "bom", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'import "@j3w1/ui/styles.css";\n',
+  });
+  writeFileSync(path.join(bomDir, "AGENTS.md"), Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("# Owner BOM\n", "utf8")]));
+  const bomRes = runCli(["init", "--dir", bomDir, "--apply", "--json"]);
+  assert.equal(bomRes.status, 0, bomRes.stderr);
+  const bomOut = readFileSync(path.join(bomDir, "AGENTS.md"));
+  assert.deepEqual(bomOut.subarray(0, 3), Buffer.from([0xef, 0xbb, 0xbf]), "UTF-8 BOM must be preserved");
+  assert.match(bomOut.toString("utf8"), /<!-- ui-rules:start -->/);
+
+  // a2.6: uppercase &#X2f; entity in script src AND <iframe/> stays open until </iframe>
+  const htmlA2Dir = makeTmpDir(t, "j3w1-d302-htmla2-");
+  writeFiles(htmlA2Dir, {
+    "package.json": JSON.stringify({ name: "htmla2", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><iframe/><script type="module" src="/src/fake.ts"></script></iframe><script type="module" src="&#X2f;src&#X2f;real.ts"></script></body></html>\n',
+    "src/real.ts": 'console.log("real");\n',
+  });
+  const htmlA2Res = runCli(["init", "--dir", htmlA2Dir, "--apply", "--json"]);
+  assert.equal(htmlA2Res.status, 0, htmlA2Res.stderr);
+  assert.equal(existsSync(path.join(htmlA2Dir, "src/fake.ts")), false);
+  assert.ok(readFileSync(path.join(htmlA2Dir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a2.7 + a2.9: semicolon-free `export const` followed by `import`, and `const x = function() {} / 2;` before same-line import
+  const jsA2Dir = makeTmpDir(t, "j3w1-d302-jsa2-");
+  writeFiles(jsA2Dir, {
+    "package.json": JSON.stringify({ name: "jsa2", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'export const n = function() {} / 2\nimport "@j3w1/ui/styles.css";\n',
+  });
+  const jsA2Res = runCli(["init", "--dir", jsA2Dir, "--apply", "--json"]);
+  assert.equal(jsA2Res.status, 0, jsA2Res.stderr);
+  assert.equal(readFileSync(path.join(jsA2Dir, "src/main.ts"), "utf8"), 'export const n = function() {} / 2\nimport "@j3w1/ui/styles.css";\n');
+
+  // a2.11: `@import "@j3w1/ui/styles.css" print;` is NOT global CSS wiring
+  const printDir = makeTmpDir(t, "j3w1-d302-print-");
+  writeFiles(printDir, {
+    "package.json": JSON.stringify({ name: "print", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'import "./print.css";\n',
+    "src/print.css": '@import "@j3w1/ui/styles.css" print;\n',
+  });
+  const printRes = runCli(["init", "--dir", printDir, "--apply", "--json"]);
+  assert.equal(printRes.status, 0, printRes.stderr);
+  assert.ok(readFileSync(path.join(printDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a2.2: replaced created directory (different inode) is NOT removed on rollback
+  const { promises: fsPromises } = await import("node:fs");
+  const { runInit } = await import("../packages/ui/cli/init.mjs");
+  const dirRaceRoot = makeTmpDir(t, "j3w1-d302-dirrace-");
+  writeFiles(dirRaceRoot, {
+    "package.json": JSON.stringify({ name: "dirrace", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+  });
+  const origLink = fsPromises.link;
+  let replacedDirIno = null;
+  fsPromises.link = async function patchedLinkDir(existingPath, newPath) {
+    if (String(newPath).endsWith("AGENTS.md")) {
+      // Remove init's created src/main.ts and src/, then recreate a brand new empty src/ with a different inode.
+      const srcDir = path.join(dirRaceRoot, "src");
+      rmSync(srcDir, { recursive: true, force: true });
+      mkdirSync(srcDir);
+      replacedDirIno = statSync(srcDir).ino;
+      writeFileSync(newPath, "# Concurrent AGENTS\n", "utf8");
+      return origLink.call(this, existingPath, newPath);
+    }
+    return origLink.call(this, existingPath, newPath);
+  };
+  try {
+    await assert.rejects(() => runInit({ dir: dirRaceRoot, apply: true }), /EEXIST/i);
+  } finally {
+    fsPromises.link = origLink;
+  }
+  assert.equal(existsSync(path.join(dirRaceRoot, "src")), true, "rollback must not remove a replaced directory");
+  assert.equal(statSync(path.join(dirRaceRoot, "src")).ino, replacedDirIno);
+
+  // a2.3: creating higher-priority nuxt.config.ts during apply targeting nuxt.config.js is detected and rolled back
+  const nuxtProbeDir = makeTmpDir(t, "j3w1-d302-nuxtprobe-");
+  writeFiles(nuxtProbeDir, {
+    "package.json": JSON.stringify({ name: "nuxtprobe", private: true, devDependencies: { nuxt: "^3.16.0" } }, null, 2) + "\n",
+    "nuxt.config.js": "export default defineNuxtConfig({});\n",
+  });
+  const origRename = fsPromises.rename;
+  let createdTs = false;
+  fsPromises.rename = async function patchedRenameNuxt(srcPath, destPath) {
+    const out = await origRename.call(this, srcPath, destPath);
+    if (!createdTs && String(destPath).endsWith("nuxt.config.js")) {
+      createdTs = true;
+      writeFileSync(path.join(nuxtProbeDir, "nuxt.config.ts"), "export default defineNuxtConfig({});\n", "utf8");
+    }
+    return out;
+  };
+  try {
+    await assert.rejects(() => runInit({ dir: nuxtProbeDir, apply: true }), /concurrent file creation/i);
+  } finally {
+    fsPromises.rename = origRename;
+  }
+  assert.equal(readFileSync(path.join(nuxtProbeDir, "nuxt.config.js"), "utf8"), "export default defineNuxtConfig({});\n");
 });
