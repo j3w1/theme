@@ -84,6 +84,8 @@ export const focusRings = {
     { part: "The retry button on a failed item", selector: ".j3-progress-item-actions > .j3-button", ring: "J3Button" },
   ],
   J3RouteProgress: [],
+  J3Money: [],
+  J3CurrencyCoin: [],
   J3EmptyState: [
     { part: "The inline details toggle button", selector: "button.j3-empty-state-details-toggle", ring: { offset: -1 } },
     { part: "The inline Retry button", selector: "button.j3-empty-state-retry", ring: "J3Button" },
