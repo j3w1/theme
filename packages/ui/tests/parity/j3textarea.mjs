@@ -1,14 +1,10 @@
 // J3Textarea against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
-// Inventory row 9 draws Default, Focus, Read-only, Invalid and Disabled (38%) in the page's States card. Ruling A15:
-// rules scoped to docs-page containers never define the component; the Default specimen is compared in place at rest.
-// This description covers what the tool can drive today (rest). It cannot yet express, and text-field.spec.mjs measures
-// against v1.38 instead (Dec 19, run c106):
-// - Read-only, Invalid and Disabled: every state gets the same kit props;
-// - Focus: the tool focuses the state's root, which for a field is not focusable, and parts are shared by all states;
-// - the width: the v1.38 specimen stretches to its .state-render cell and the fixture holder sizes the kit to content;
-// - the label: on the States card a page rule (.state-render .bare-label > label) takes v1.38's label out of the flow
-//   and clips it, so the specimen is 64 px tall without it; the kit fixture cannot apply that page layout.
-const specimen = "#states .state-unit:nth-child(1) > .state-render > .j3-field";
+// Inventory row 9 draws Default, Focus, Read-only, Invalid and Disabled (38%) in the page's States card. Ruling A15
+// and A73.3: kit.width "container" matches each .state-render cell's content width. On the States card v1.38 wraps
+// each specimen in .bare-label (.bare-label > label clips the label out of flow so the rendered control is 64 px tall
+// without a visible label); the kit omits the visible label prop to match that page layout, and compares Focus via
+// real keyboard focus on unit 1 and A18 B2 via real pointer hover on Disabled.
+const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-field`;
 const kit = '[data-j3-cmp="J3Textarea"]:has(#parity-textarea)';
 
 export default {
@@ -18,13 +14,17 @@ export default {
   kit: {
     fixture: "/tests/browser/parity.ts",
     component: "J3Textarea",
-    props: { id: "parity-textarea" },
-    // The label and value of the v1.38 specimen.
-    copy: { label: { part: "label", text: true }, modelValue: { part: "control", attribute: "value" } },
+    props: { id: "parity-textarea", modelValue: "Plain notes." },
+    width: "container",
   },
-  parts: { root: ":scope", label: ":scope > label", box: ":scope > div", control: ":scope textarea" },
+  parts: { root: ":scope", box: ":scope > div", control: ":scope textarea" },
   states: {
-    rest: { inventory: "Default", drive: "rest", v138: specimen, kit },
+    rest: { inventory: "Default", drive: "rest", v138: unit(1), kit },
+    focus: { inventory: "Focus", drive: "focus", target: "control", v138: unit(1), kit },
+    readonly: { inventory: "Read-only", drive: "rest", v138: unit(3), kit, props: { modelValue: "Immutable log.", readonly: true } },
+    invalid: { inventory: "Invalid", drive: "rest", v138: unit(4), kit, props: { modelValue: "", error: "Summary required." } },
+    disabled: { inventory: "Disabled (38%)", drive: "rest", v138: unit(5), kit, props: { modelValue: "Locked text.", disabled: true } },
+    "disabled-hover": { inventory: "Disabled (38%)", drive: "hover", v138: unit(5), kit, props: { modelValue: "Locked text.", disabled: true } },
   },
   allow: [],
 };
