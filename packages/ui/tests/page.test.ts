@@ -172,11 +172,11 @@ it("hydrates a page with its header, scroll area and footer without mismatches",
   host.remove();
 });
 
-it("writes every font size and text line height of the page blocks in rem or unitless, as D-056 requires", () => {
+it("writes every font size and text line height of the page blocks as D-061 rem products, tokens or unitless leadings", () => {
   const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
   const start = css.indexOf("/* J3Page, from v1.38");
   const header = css.indexOf("/* J3PageHeader, from v1.38", start);
-  const end = css.indexOf("\n}\n", header);
+  const end = css.indexOf("\n}", header);
   expect([start, header, end].every(index => index > 0)).toBe(true);
   const block = css.slice(start, end);
   const tokens = readFileSync(path.join(pkgRoot, "../../exports/tokens.css"), "utf8");
@@ -188,6 +188,13 @@ it("writes every font size and text line height of the page blocks in rem or uni
   };
   const declarations = [...block.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(([, property, value]) => [property, value.trim(), resolve(value.trim())]);
   expect(declarations.length).toBeGreaterThanOrEqual(10);
-  const wrong = declarations.filter(([property, , value]) => !(/^\d*\.?\d+rem$/.test(value) || (property === "line-height" && /^\d*\.?\d+$/.test(value))));
+  // Every declaration is either a resolved v5 token (rem or unitless leading) or an exact calc(<v1.38-rem> * 0.8125)
+  // product per D-061; bare rounded rem literals (such as 1.125rem or 1rem) fail.
+  const wrong = declarations.filter(([property, raw, resolved]) => {
+    if (raw.startsWith("var(")) {
+      return !(/^\d*\.?\d+rem$/.test(resolved) || (property === "line-height" && /^\d*\.?\d+$/.test(resolved)));
+    }
+    return !/^calc\(\d*\.?\d+rem \* 0\.8125\)$/.test(raw);
+  });
   expect(wrong).toEqual([]);
 });

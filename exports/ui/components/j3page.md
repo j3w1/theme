@@ -62,3 +62,4 @@ Import from `@j3w1/ui`.
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-lg`
+- `--v5-type-font-panel`

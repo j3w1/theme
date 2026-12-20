@@ -18,6 +18,9 @@ const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3Page" && input.component !== "J3PageHeader") {
   throw new Error(`parity-page.ts mounts J3Page or J3PageHeader, not ${input.component}`);
 }
+// Hide the harness's own wide button row before reading innerWidth: on a mobile/touch viewport (isMobile: true),
+// Chromium expands the layout viewport to fit visible content wider than 412 px.
+document.getElementById("app")?.setAttribute("hidden", "");
 // status and statusState make J3Page's status line; action is J3PageHeader's action label; cell is the v1.38 content
 // width by viewport ("412-touch" on a touch screen).
 const { status, statusState, action, cell, ...props } = input.props as {
@@ -36,7 +39,6 @@ if (input.component === "J3Page") {
   content = () => h(J3PageHeader, props, { actions: () => h(J3Button, null, () => action) });
 }
 
-document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "parity";
 target.style.cssText = "position: fixed; inset: 0; margin: 0";

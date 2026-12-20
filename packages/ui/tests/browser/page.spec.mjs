@@ -231,36 +231,44 @@ test("J3Page and J3PageHeader text follows the reader's text size at 0.8 and 2 (
   }
 });
 
-// v1.38's title line under a level 2 header (.j3-page-head:has(>div>h2)::after): full width, 1 px at bottom 0 in the
-// title-line colour, scaled to one device pixel from 2 dppx. D-058 names the colour role.
+// The level 2 title line (.j3-page-header:has(> .j3-page-header-text > h2)::after): full width, bottom 0, height
+// var(--hair) in the title-line colour (D-058), following the --hair resolution steps (A29) with no scaleY transform.
 const TITLE_LINE = "rgb(125, 19, 16)"; // v5 title line
+// The --hair step (tokens.css, A29) and Chromium's 1/64 px LayoutUnit height for ::after at each DPR.
+const HAIR_STEPS = [
+  [1, "1px", "1px"],
+  [1.25, "0.8px", "0.796875px"],
+  [1.5, "0.666667px", "0.65625px"],
+  [1.75, "0.571429px", "0.5625px"],
+  [2, "0.5px", "0.5px"],
+  [3, "0.334px", "0.328125px"],
+];
 const titleLine = (locator) => locator.evaluate(el => {
   const after = getComputedStyle(el, "::after");
   return {
     content: after.content, position: after.position, bottom: after.bottom, left: after.left, right: after.right, height: after.height,
-    width: after.width, background: after.backgroundColor, transform: after.transform, origin: after.transformOrigin,
+    width: after.width, background: after.backgroundColor, transform: after.transform,
     pointer: after.pointerEvents, own: getComputedStyle(el).position, header: `${el.getBoundingClientRect().width}px`,
+    hair: getComputedStyle(document.documentElement).getPropertyValue("--hair").trim(),
   };
 });
 
-for (const dpr of [1, 2, 3]) {
+for (const [dpr, hair, height] of HAIR_STEPS) {
   test.describe(`at device pixel ratio ${dpr}`, () => {
     test.use({ deviceScaleFactor: dpr });
 
-    test(`J3PageHeader level 2 draws v1.38's one-device-pixel title line across its width (${dpr} dppx)`, verification({
+    test(`J3PageHeader level 2 draws its title line on --hair across its width (${dpr} dppx)`, verification({
       component: "j3pageheader", category: "appearance",
       states: ["default"], variants: ["level-2"],
-      note: `Chromium computed style of the header's ::after at 1440 × 1000 and device scale factor ${dpr}: the title line is a 1 px absolute bar at bottom 0 across the header's full width in the v5 title-line colour, scaled from the bottom by 0.5 at 2 dppx and 0.3334 at 3 dppx so it stays one device pixel; levels 1, 3 and 4 draw none. No manual display claim.`,
+      note: `Chromium computed style of the header's ::after at 1440 × 1000 and device scale factor ${dpr}: the title line is an absolute bar at bottom 0 across the header's full width in the v5 title-line colour (D-058) whose height follows --hair (${hair}, A29) with no scaleY transform; levels 1, 3 and 4 draw none. No manual display claim.`,
     }), async ({ page }) => {
       const root = await fixture(page, 1440);
       expect(await page.evaluate(() => devicePixelRatio)).toBe(dpr);
       const header = root.locator("#header > .j3-page-header");
       const line = await titleLine(header);
       expect(line).toEqual({
-        content: '""', position: "absolute", bottom: "0px", left: "0px", right: "0px", height: "1px", width: line.header,
-        background: TITLE_LINE, transform: { 1: "none", 2: "matrix(1, 0, 0, 0.5, 0, 0)", 3: "matrix(1, 0, 0, 0.3334, 0, 0)" }[dpr],
-        // The origin is set with the scale (bottom edge); without a scale it stays the default centre.
-        origin: `${parseFloat(line.header) / 2}px ${dpr === 1 ? 0.5 : 1}px`, pointer: "none", own: "relative", header: line.header,
+        content: '""', position: "absolute", bottom: "0px", left: "0px", right: "0px", height, width: line.header,
+        background: TITLE_LINE, transform: "none", pointer: "none", own: "relative", header: line.header, hair,
       });
       for (const other of ["#page > .j3-page-header", "#level-3 > .j3-page-header", "#level-4 > .j3-page-header", "#loose"]) {
         expect((await titleLine(root.locator(other))).content, other).toBe("none");
