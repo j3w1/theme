@@ -113,21 +113,18 @@ export function readReference(file) {
   return bytes;
 }
 
-// Kit props set the component's API. They never restyle it or attach handlers, in any spelling that Vue or the DOM
-// accepts: Vue falls an unknown prop through to the root as an attribute, and the DOM lower-cases attribute names, so
-// Style, CLASS and className restyle as surely as style and class. Handlers: a Vue listener (onClick, onUpdate:x,
-// on-click) or a DOM handler attribute (onclick). A prop such as online stays allowed. A description marks its kit with
-// an id prop, never a class (#214 review a3 and its scope cut).
-const DOM_EVENTS = new Set(["abort", "animationend", "animationiteration", "animationstart", "auxclick", "beforeinput", "blur",
-  "change", "click", "contextmenu", "dblclick", "focus", "focusin", "focusout", "input", "keydown", "keypress", "keyup",
-  "load", "mousedown", "mouseenter", "mouseleave", "mousemove", "mouseout", "mouseover", "mouseup", "pointercancel",
-  "pointerdown", "pointerenter", "pointerleave", "pointermove", "pointerout", "pointerover", "pointerup", "scroll",
-  "select", "submit", "touchcancel", "touchend", "touchmove", "touchstart", "transitionend", "wheel", "error"]);
-export const restylingKeys = props => Object.keys(props).filter(key => {
-  const lower = key.toLowerCase();
-  return ["style", "class", "classname"].includes(lower) || /^on[^a-z]/.test(key) ||
-    (lower.startsWith("on") && DOM_EVENTS.has(lower.slice(2)));
-});
+// A description sets only the component's declared API (#214 reviews a3 and a4). Vue falls any undeclared key through to
+// the root: style and class in any spelling, a binding prefix (^style sets the attribute, .style the property), data-*
+// attributes the kit styles by, and every on… handler, which can run before the capture. A list of forbidden keys
+// cannot be complete, so the tool takes the component's declared props from its generated contract
+// (exports/ui/contracts/<id>.json) and refuses every other key. id is the one attribute a description may set: the
+// kit's hook (a class hook is refused). A copy name is a declared prop, or slot (the default slot's text).
+export const declaredProps = componentName => {
+  const file = path.join(repoRoot, "exports/ui/contracts", `${String(componentName).toLowerCase()}.json`);
+  if (!existsSync(file)) return null;
+  return new Set(Object.keys(JSON.parse(readFileSync(file, "utf8")).component?.props ?? {}));
+};
+export const undeclaredKeys = (props, declared, extra = ["id"]) => Object.keys(props).filter(key => !extra.includes(key) && !declared.has(key));
 
 /** One component's description from packages/ui/tests/parity/<id>.mjs, checked. */
 export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/tests/parity")) {
@@ -151,11 +148,18 @@ export function validateComponent(spec, id) {
   const reserved = Object.keys(spec.parts).filter(name => RESERVED_PARTS.includes(name));
   if (reserved.length) fail(`part name ${reserved.join(", ")} is reserved for the tool's input facts; rename the part`);
   if (spec.kit.width !== undefined && !WIDTH_MODES.includes(spec.kit.width)) fail(`kit.width must be one of ${WIDTH_MODES.join(", ")}`);
+  const declared = declaredProps(spec.kit.component);
+  if (!declared) fail(`kit.component ${spec.kit.component} has no contract in exports/ui/contracts; run pnpm run generate`);
+  const undeclared = (where, props, extra) => {
+    const keys = undeclaredKeys(props, declared, extra);
+    if (keys.length) fail(`${where} ${keys.join(", ")} are not ${spec.kit.component} props: a description sets only declared props and an id hook`);
+  };
   if (spec.kit.props !== undefined) {
     if (!plain(spec.kit.props)) fail("kit.props must be a plain object");
-    const restyling = restylingKeys(spec.kit.props);
-    if (restyling.length) fail(`kit.props ${restyling.join(", ")} would restyle the kit or attach handlers`);
+    undeclared("kit.props", spec.kit.props);
   }
+  if (spec.kit.copy !== undefined && !plain(spec.kit.copy)) fail("kit.copy must be a plain object");
+  undeclared("kit.copy", spec.kit.copy ?? {}, ["slot"]);
   for (const [name, copy] of Object.entries(spec.kit.copy ?? {})) {
     if (!spec.parts[copy.part] || (typeof copy.attribute !== "string" && copy.text !== true)) {
       fail(`kit.copy.${name} names no part attribute or text`);
@@ -173,8 +177,7 @@ export function validateComponent(spec, id) {
     // Per-state kit props, merged over kit.props for this state only; a copied v1.38 value keeps its own name.
     if ("props" in state) {
       if (!plain(state.props)) fail(`state ${name} props must be a plain object`);
-      const restyling = restylingKeys(state.props);
-      if (restyling.length) fail(`state ${name} props ${restyling.join(", ")} would restyle the kit or attach handlers`);
+      undeclared(`state ${name} props`, state.props);
       const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
       if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
     }

@@ -292,30 +292,43 @@ test("a description may not name a part input, which holds the tool's input fact
   assert.throws(() => validateComponent(spec, "j3field"), /part name input is reserved for the tool's input facts/);
 });
 
-test("kit props and per-state props set the component's API, never its style, class or handlers, in any spelling (#214 review a2.6, a3.1)", () => {
-  const refused = ["style", "Style", "STYLE", "class", "CLASS", "className", "classname", "onClick", "onUpdate:modelValue", "on-click", "onclick", "onPointerDown", "onpointerdown"];
+test("a description sets only the component's declared props and an id hook, never another attribute (#214 reviews a2.6, a3.1, a4.1)", () => {
+  // Every key Vue would fall through to the root: style and class in any spelling, a binding prefix, data-* attributes,
+  // and DOM or Vue handlers, listed or not.
+  const refused = ["style", "Style", "class", "CLASS", "className", "^style", ".style", "^class", ".className", "data-density",
+    "data-j3-in-row", "onClick", "onUpdate:modelValue", "on-click", "onclick", "^onclick", "onpointerrawupdate", "oncopy",
+    "ontoggle", "ondrag", "innerHTML", "textContent", "online", "hidden", "title"];
   for (const key of refused) {
     const value = /style/i.test(key) ? "padding: 0 5px" : "x";
     const inState = field();
     inState.states.invalid.props = { error: "Name is required", [key]: value };
-    assert.throws(() => validateComponent(inState, "j3field"), new RegExp(`state invalid props ${key.replace(/[:]/g, "\\$&")} would restyle the kit or attach handlers`), `state ${key}`);
+    assert.throws(() => validateComponent(inState, "j3field"), /state invalid props .* are not J3Field props/, `state ${key}`);
     const inKit = field();
     inKit.kit.props = { id: "parity-field", [key]: value };
-    assert.throws(() => validateComponent(inKit, "j3field"), new RegExp(`kit.props ${key.replace(/[:]/g, "\\$&")} would restyle the kit or attach handlers`), `kit ${key}`);
+    assert.throws(() => validateComponent(inKit, "j3field"), /kit.props .* are not J3Field props/, `kit ${key}`);
+    const copied = field();
+    copied.kit.copy[key] = { part: "root", attribute: "style" };
+    assert.throws(() => validateComponent(copied, "j3field"), /kit.copy .* are not J3Field props/, `copy ${key}`);
   }
   // A class hook is refused too: a description marks its kit with an id prop (#214 scope cut).
   const hook = field();
   hook.kit.props = { class: "parity-textfield" };
-  assert.throws(() => validateComponent(hook, "j3field"), /kit.props class would restyle the kit/);
+  assert.throws(() => validateComponent(hook, "j3field"), /kit.props class are not J3Field props/);
   for (const props of [null, [], "x"]) {
     const broken = field();
     broken.kit.props = props;
     assert.throws(() => validateComponent(broken, "j3field"), /kit.props must be a plain object/, String(props));
   }
-  // Props whose names only start with "on" are the component's API.
+  // A component with no generated contract cannot be checked, so it is refused.
+  const unknown = field();
+  unknown.kit.component = "J3Nothing";
+  assert.throws(() => validateComponent(unknown, "j3field"), /kit.component J3Nothing has no contract in exports\/ui\/contracts/);
+  // Declared props, the id hook and the slot copy are the component's API.
   const spec = field();
-  spec.kit.props = { id: "parity-field", online: true };
-  spec.states.invalid.props = { error: "Name is required", once: true, open: false, online: false };
+  spec.kit.props = { id: "parity-field", label: "Name", count: 3 };
+  spec.kit.slot = "main";
+  spec.kit.copy.slot = { part: "message", text: true };
+  spec.states.invalid.props = { error: "Name is required", required: true, disabled: false };
   validateComponent(spec, "j3field");
 });
 
@@ -436,6 +449,13 @@ test("every capture records B6's facts, and a pixel pin may pin the largest chan
   const moved = at(3);
   moved.pixels.v138Sha256 = "b".repeat(64);
   assert.equal(judge([moved], both, ["rest"]).pass, false);
+  // The difference and the summary name both crops' hashes, which a full B6 pin needs (#214 review a3 A2, a4 A2).
+  assert.equal(moved.unexpected[0].v138Sha256, "b".repeat(64));
+  assert.equal(moved.unexpected[0].kitSha256, "f".repeat(64));
+  const printed = summaryMarkdown({ component: { kit: { component: "J3Thumbnail" }, route: "/components/j3thumbnail/", v138: { hash: "j3thumbnail" } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3thumbnail"]), states: ["rest"], captures: [moved],
+    verdict: { pass: false, problems: [] } });
+  assert.match(printed, new RegExp(`v1\\.38 sha256 ${"b".repeat(64)}, kit sha256 ${"f".repeat(64)}`));
   for (const v138Sha256 of ["abc", "A".repeat(64)]) {
     const spec = { ...structuredClone(await loadComponent("j3thumbnail")), allow: [{ ruling: "B6", pixels: { "w1440-dpr1-s2": pin({ v138Sha256 }) } }] };
     assert.throws(() => validateComponent(spec, "j3thumbnail"), /v138Sha256 must be 64 hex digits/, v138Sha256);

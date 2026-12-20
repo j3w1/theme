@@ -159,11 +159,12 @@ A description may also use these options; without them a run is the same as befo
 
 - a state's `props`, a plain object merged over `kit.props` for that state only (for example J3Field's Invalid
   `{ error: "…" }` or a Disabled `{ disabled: true }`). Values in `kit.copy` still come from v1.38 and win; a state
-  prop that is also a copy name is refused. `kit.props` and a state's `props` set the component's API, never its look
-  or its listeners: `style`, `class` and `className` in any letter case are refused (Vue falls an unknown prop through
-  as an attribute, and the DOM lower-cases its name), and so are handlers, both Vue listeners (`onClick`,
-  `onUpdate:modelValue`, `on-click`) and DOM handler attributes (`onclick`). A description marks its kit with an `id`
-  prop, never a class hook.
+  prop that is also a copy name is refused. `kit.props`, a state's `props` and the `kit.copy` names set only the
+  component's declared props, read from its generated contract (`exports/ui/contracts/<id>.json`); a component
+  without one is refused. Every other key is refused, because Vue falls it through to the root, where it could restyle
+  the kit or run code before the capture: `style` and `class` in any spelling, a binding prefix (`^style`, `.style`),
+  `data-*` attributes and every handler. The one attribute allowed is `id`, the kit's hook (a class hook is refused);
+  the one extra copy name is `slot`, the default slot's text.
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
   so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);
