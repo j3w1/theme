@@ -22,6 +22,8 @@ import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
 import J3Checkbox, { type J3CheckboxProps } from "./components/J3Checkbox.vue";
 import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
 // C2 components: imports (C2 coordinator).
+import J3Text from "./components/J3Text.vue";
+import J3RelativeTime from "./components/J3RelativeTime.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -30,6 +32,10 @@ export { J3Fieldset, type J3FieldsetProps };
 export { J3Checkbox, type J3CheckboxProps };
 export { J3Switch, type J3SwitchProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
+export { J3Text };
+export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
+export { J3RelativeTime };
+export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -72,6 +78,8 @@ export const components: {
   readonly J3Checkbox: typeof J3Checkbox;
   readonly J3Switch: typeof J3Switch;
   // C2 components (C2 coordinator).
+  readonly J3Text: typeof J3Text;
+  readonly J3RelativeTime: typeof J3RelativeTime;
 } = {
   J3Button,
   J3Cluster,
@@ -93,6 +101,8 @@ export const components: {
   J3Checkbox,
   J3Switch,
   // C2 components (C2 coordinator).
+  J3Text,
+  J3RelativeTime,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -137,5 +147,7 @@ declare module "vue" {
     J3Checkbox: typeof J3Checkbox;
     J3Switch: typeof J3Switch;
     // C2 components (C2 coordinator).
+    J3Text: typeof J3Text;
+    J3RelativeTime: typeof J3RelativeTime;
   }
 }
