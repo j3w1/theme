@@ -20,6 +20,8 @@ import { vJ3Scroll } from "./scroll";
 import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3Field.vue";
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
 // C2 components: imports (C2 coordinator).
+import J3Text from "./components/J3Text.vue";
+import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3SkipLink, { type J3SkipLinkProps } from "./components/J3SkipLink.vue";
 import J3Breadcrumbs, { type J3BreadcrumbItem, type J3BreadcrumbsProps } from "./components/J3Breadcrumbs.vue";
 
@@ -28,6 +30,10 @@ export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3Scro
 export { J3Field, type J3FieldControl, type J3FieldProps };
 export { J3Fieldset, type J3FieldsetProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
+export { J3Text };
+export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
+export { J3RelativeTime };
+export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 export { J3SkipLink, type J3SkipLinkProps };
 export { J3Breadcrumbs, type J3BreadcrumbItem, type J3BreadcrumbsProps };
 export type { J3IconProps } from "./components/J3Icon.vue";
@@ -70,6 +76,8 @@ export const components: {
   readonly J3Field: typeof J3Field;
   readonly J3Fieldset: typeof J3Fieldset;
   // C2 components (C2 coordinator).
+  readonly J3Text: typeof J3Text;
+  readonly J3RelativeTime: typeof J3RelativeTime;
   readonly J3SkipLink: typeof J3SkipLink;
   readonly J3Breadcrumbs: typeof J3Breadcrumbs;
 } = {
@@ -91,6 +99,8 @@ export const components: {
   J3Field,
   J3Fieldset,
   // C2 components (C2 coordinator).
+  J3Text,
+  J3RelativeTime,
   J3SkipLink,
   J3Breadcrumbs,
 };
@@ -135,6 +145,8 @@ declare module "vue" {
     J3Field: typeof J3Field;
     J3Fieldset: typeof J3Fieldset;
     // C2 components (C2 coordinator).
+    J3Text: typeof J3Text;
+    J3RelativeTime: typeof J3RelativeTime;
     J3SkipLink: typeof J3SkipLink;
     J3Breadcrumbs: typeof J3Breadcrumbs;
   }

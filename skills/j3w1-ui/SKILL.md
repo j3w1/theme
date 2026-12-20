@@ -27,6 +27,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)
 - [j3tooltip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3tooltip.md)
 - [j3popover brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3popover.md)
+- [j3text brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3text.md)
+- [j3relativetime brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3relativetime.md)
 - [j3skiplink brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3skiplink.md)
 - [j3breadcrumbs brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3breadcrumbs.md)
 

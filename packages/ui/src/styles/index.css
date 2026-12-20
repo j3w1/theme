@@ -29,6 +29,9 @@
     background-color: var(--color-surface-canvas);
     font-family: var(--mono);
     font-size: var(--v5-type-font-panel);
+    /* v1.38's body line height, 1.384615rem on its 13 px root kept as that product (A25): 18 px on its 13 px text at
+       the default text size, inherited by text that sets none. */
+    line-height: calc(1.384615rem * 0.8125);
     font-synthesis: none;
   }
 
@@ -57,6 +60,9 @@
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-field, .j3-fieldset)[data-j3-selectable="all"]) { user-select: all; }
   /* C2 selectable roots (C2 coordinator): the same three rules for C2 root classes. */
+  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-text, .j3-relative-time)[data-j3-selectable="all"]) { user-select: all; }
   :where(:is(.j3-skip-link, .j3-breadcrumbs)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-skip-link, .j3-breadcrumbs)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-skip-link, .j3-breadcrumbs)[data-j3-selectable="all"]) { user-select: all; }
@@ -101,8 +107,8 @@
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);
     /* The label line, 22 px at a 16 px root, fills the box inside its frame (24 px less two 1 px borders) and scales
-       with the text, as v1.38's 1.692308rem at its 13 px root does (A16). */
-    line-height: 1.375rem;
+       with the text, as v1.38's 1.692308rem at its 13 px root does: 1.692308rem * 0.8125 (D-061). */
+    line-height: 1.37500025rem;
     vertical-align: middle;
     text-decoration: none;
     cursor: pointer;
@@ -641,7 +647,7 @@
    all four sides, 8 px padding, square corners, no shadow, at least the trigger's width and at most 320 px less 6 px
    viewport margins. The popup primitive places it: a framed trigger shares its border with the panel and takes the
    control border while open; a frameless one opens 2 px clear. On a coarse pointer it is a bottom sheet over a dim
-   backdrop. The content scrolls inside its scroll area, never past the viewport. */
+   backdrop, and a press on the dim only closes it. The content scrolls inside its scroll area, never past the viewport. */
 @layer j3.components {
   .j3-popover { display: inline-flex; align-items: center; vertical-align: middle; }
   .j3-popover > .j3-popover-trigger { display: contents; }
@@ -695,6 +701,22 @@
   }
   /* The sheet dims the page like every dialog and drawer, with the v5 backdrop role (D-055). */
   .j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }
+  /* The browser lets presses pass through a popover's ::backdrop, so the dim also takes them on the sheet's scrim: a
+     transparent popover shown just under the panel that covers the viewport. It keeps taking presses while the sheet
+     fades out. */
+  .j3-popover > .j3-popover-panel > .j3-popover-scrim {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+  }
+  .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-popover-scrim,
+  .j3-popover > .j3-popover-panel > .j3-popover-scrim:not(:popover-open) { display: none; }
   /* It rises 2 px into place as it fades in, and leaves with a fade and a 4 px move away from its side; under reduced
      motion it appears and goes at once. */
   .j3-popover > .j3-popover-panel:popover-open { animation: j3-popover-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }
@@ -793,11 +815,63 @@
 
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 
+/* J3Text: one short line of text on the approved type roles (type.sizes). It sets no margin, and only its kind sets a
+   size: h1 to h4 are 22 / 18 / 15 / 13 px at 1.3 and bold, small is the 11 / 16 px caption, strong is bold, em italic,
+   code and pre the mono face (pre keeps its spaces); span, p, strong, em, code and pre take their size and line height
+   from where they sit. The normal tone is the rest body in v5 text rose, except that a normal heading takes v5
+   heading, the same ink as bright; violet is v5 violet, and the status tones colour any kind: ok v5 green, warn v5 gold, danger
+   v5 danger, info v5 sky, quiet v5 muted. These are v1.38's final cascade (A15), measured in Chromium at 1440 px in the
+   page's 13 / 18 px body; the text browser spec pins the measured values. Text sizes and line heights are rem (px / 16,
+   D-056). truncate is nowrap, hidden, ellipsis, min-width 0. */
+@layer j3.components {
+  .j3-text { margin: 0; color: var(--color-v5-text); }
+  .j3-text:is(h1, h2, h3, h4) { font-weight: 700; line-height: var(--v5-type-leading-heading); }
+  h1.j3-text { font-size: var(--v5-type-font-h1); }
+  h2.j3-text { font-size: var(--v5-type-font-h2); }
+  h3.j3-text { font-size: var(--v5-type-font-h3); }
+  h4.j3-text { font-size: var(--v5-type-font-h4); }
+  small.j3-text { font-size: var(--v5-type-font-caption); line-height: 1rem; }
+  strong.j3-text { font-weight: 700; }
+  em.j3-text { font-style: italic; }
+  .j3-text:is(code, pre) { font-family: var(--v5-type-mono); }
+  pre.j3-text { white-space: pre; }
+  .j3-text--normal:is(h1, h2, h3, h4) { color: var(--color-v5-heading); }
+  .j3-text--bright { color: var(--color-v5-heading); }
+  .j3-text--violet { color: var(--color-v5-violet); }
+  .j3-text--ok { color: var(--color-v5-green); }
+  .j3-text--warn { color: var(--color-v5-gold); }
+  .j3-text--danger { color: var(--color-v5-danger); }
+  .j3-text--info { color: var(--color-v5-sky); }
+  .j3-text--quiet { color: var(--color-v5-muted); }
+  .j3-text--truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+/* J3RelativeTime: an elapsed time in a <time> element, in a J3Tooltip that shows its short local time. v1.38's final
+   cascade (A15), measured in Chromium at 1440 px including the late pin block (line 800 of the pinned v1.38 docs page): the time is
+   v5 text rose at 12 / 18 px, weight 400, tabular figures, with a 1 px v5 time-rule line under it (D-059) (19 px tall
+   with the rule) and no padding; keyboard focus draws the 1 px solid v5 focus ring 2 px outside its edge, never after
+   a mouse press. The text browser spec pins the measured values. Its text size and line height are rem (12 / 16 and
+   18 / 16, D-056), written as J3Tooltip's 12 px is, since 12 px has no v5 type role. */
+@layer j3.components {
+  .j3-relative-time > .j3-relative-time-label {
+    padding: 0;
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-time-rule);
+    color: var(--color-v5-text);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    outline: 0;
+  }
+  .j3-relative-time > .j3-relative-time-label:focus:not(:focus-visible) { outline: 0; }
+  .j3-relative-time > .j3-relative-time-label:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+}
+
 /* J3SkipLink: v1.38's skip link (C2 row 12), its final computed cascade measured in Chromium in its own context (A15):
    absolute at 4 px from the top-left of its positioned ancestor, above the page, and clipped to nothing with no pointer
    events until it has focus. Focused: a 24 px box, 0 / 10 px padding, a 1 px v5 control frame on the v5 primary fill,
    12 px / 18 px bold v5 heading text, and the link focus ring (1 px solid v5 focus red, 2 px outside). The fill and frame
-   change with v5.motion-quick, as v1.38's links do. Text sizes are rem (A16). */
+   change over the v5 quick motion (100 ms), as v1.38's links do. Text sizes are v1.38's rem times 0.8125 (D-061). */
 @layer j3.components {
   .j3-skip-link {
     position: absolute;
@@ -815,9 +889,9 @@
     background-color: var(--color-v5-message-own);
     color: var(--color-v5-heading);
     font-family: var(--v5-type-mono);
-    font-size: 0.75rem;
+    font-size: calc(0.923077rem * 0.8125);
     font-weight: var(--font-weight-bold);
-    line-height: 1.125rem;
+    line-height: calc(1.384615rem * 0.8125);
     letter-spacing: normal;
     text-decoration: none;
     box-shadow: none;
@@ -848,11 +922,11 @@
 
 /* J3Breadcrumbs: v1.38's trail (C2 row 14), its final computed cascade measured in Chromium (A15). One wrapping row of
    levels, 4 px between lines and 8 px between items, aligned on their text baseline, in 11 px / 18 px mono v5 muted;
-   links in v5 link with no underline; the current page bold in v5 heading; a 10 px chevron between levels in the row's
+   links in v5 link, underlined by v1.38's reading-link strip at 60 %, full on hover and focus; the current page bold in v5 heading; a 10 px chevron between levels in the row's
    colour. Links take the link focus ring: 1 px solid v5 focus red, 2 px outside. The collapse button is a tertiary
    icon-only J3Button drawn as v1.38's trail draws it: a 24 px square with no frame, its 18 px three-dot glyph in v5 icon,
    v5 text at rest, the v5 selected fill with v5 heading on hover and keyboard focus, and J3Button's own ring. A trail
-   with the button centres its levels on the button's line. Text sizes are rem (A16). */
+   with the button centres its levels on the button's line. Text sizes are v1.38's rem times 0.8125 (D-061). */
 @layer j3.components {
   .j3-breadcrumbs {
     display: block;
@@ -861,7 +935,7 @@
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-caption);
     font-weight: var(--font-weight-regular);
-    line-height: 1.125rem;
+    line-height: calc(1.384615rem * 0.8125);
     letter-spacing: normal;
   }
   .j3-breadcrumbs > .j3-breadcrumbs-list {
