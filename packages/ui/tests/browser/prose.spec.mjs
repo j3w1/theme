@@ -303,9 +303,10 @@ test("J3Prose still styles its own slotted HTML that uses the v-j3-selectable di
 test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hover and focus, ↗ on external links", verification({
   component: "j3prose", category: "appearance",
   states: ["rest", "hover", "focus-visible", "pressed"], variants: ["internal", "external", "slot"],
-  note: "Chromium computed style against v1.38's measured link (#f73f35, no text decoration, 0.2em block padding, an underline gradient on the ink at 60 % then 100 %, size calc(100% - 3.25px) × 8 px at 1.625 px / calc(50% + 11.8px)); the ↗ is a 1em box 0.25em after the text; external links open in a new tab with rel noopener noreferrer; the active link is at 0.8 opacity. Plain links in the default slot take the same look.",
+  note: "Chromium computed style against v1.38's measured link (#f73f35, no text decoration, 0.2em block padding on desktop, an underline gradient on the ink at 60 % then 100 %, size calc(100% - 3.25px) × 8 px at 1.625 px / calc(50% + 11.8px); at narrow viewports up to 800 px or coarse pointers, v1.38 html:5340-5346 sets paragraph and list link padding to 0 and ink background-position to 1.625 px / calc(100% + 7px)); the ↗ is a 1em box 0.25em after the text; external links open in a new tab with rel noopener noreferrer; the active link is at 0.8 opacity. Plain links in the default slot take the same look.",
 }), async ({ page }) => {
   const root = await fixture(page);
+  const narrow = (page.viewportSize()?.width ?? 1280) <= 800;
   const sample = root.locator("#sample");
   const link = await colour(root, "--color-v5-link");
   const faint = await colour(root, "--color-v5-link", 60);
@@ -313,11 +314,11 @@ test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hov
   const ink = internal.locator(".j3-prose-ink");
   await expect(internal).toHaveCSS("color", link);
   await expect(internal).toHaveCSS("text-decoration-line", "none");
-  await expect(internal).toHaveCSS("padding-top", "2.6px");
-  await expect(ink).toHaveCSS("padding-bottom", "2.6px");
+  await expect.soft(internal).toHaveCSS("padding-top", narrow ? "0px" : "2.6px");
+  await expect.soft(ink).toHaveCSS("padding-bottom", narrow ? "0px" : "2.6px");
   await expect(ink).toHaveCSS("background-image", `linear-gradient(${faint} 0px, ${faint} 1px, rgba(0, 0, 0, 0) 1px)`);
   await expect(ink).toHaveCSS("background-size", "calc(100% - 3.25px) 8px");
-  await expect(ink).toHaveCSS("background-position", "1.625px calc(50% + 11.8px)");
+  await expect.soft(ink).toHaveCSS("background-position", narrow ? "1.625px calc(100% + 7px)" : "1.625px calc(50% + 11.8px)");
   await internal.hover();
   await expect(ink).toHaveCSS("background-image", `linear-gradient(${link} 0px, ${link} 1px, rgba(0, 0, 0, 0) 1px)`);
   await expect(internal).toHaveCSS("color", link);
@@ -493,16 +494,41 @@ test.describe("J3Prose phone table", () => {
   test("J3Prose distributes columns around the sticky first column on touch", verification({
     component: "j3prose", category: "reflow",
     states: ["standard"], variants: ["markdown", "touch"],
-    note: "Chromium at 412 CSS px with a coarse pointer. The first column wraps within the v1.38 mobile.css bounds and the second starts 193.25 px into the 362 px usage table.",
+    note: "Chromium at 412 CSS px with a coarse pointer. The table viewport contains inline overscroll (v1.38 html:5184) while leaving block overscroll auto, the first column wraps within the v1.38 html:5351 bounds, and the second starts 193.25 px into the 362 px usage table.",
   }), async ({ page }) => {
     const root = await fixture(page);
     // Use the same 362px content width as the v1.38 touch usage frame, not the harness body.
     await root.locator("#sample-box").evaluate(el => { el.style.width = "362px"; });
+    const viewport = root.locator("#sample .j3-prose-table > .j3-scroll-area-viewport");
+    await expect(viewport).toHaveCSS("overscroll-behavior-x", "contain");
+    await expect(viewport).toHaveCSS("overscroll-behavior-y", "auto");
     const table = root.locator("#sample table");
     const first = table.locator("th").first();
     await expect(first).toHaveCSS("white-space", "normal");
     await expect(first).toHaveCSS("overflow-wrap", "break-word");
     expect((await box(first)).width).toBe(193.25);
+  });
+  test("J3Prose paragraph and list links drop padding and shift the underline on touch", verification({
+    component: "j3prose", category: "reflow",
+    states: ["standard"], variants: ["markdown", "slot", "touch"],
+    note: "Chromium at 412 CSS px and at 1024 CSS px with a coarse pointer (v1.38 html:5340-5346, mobile.js:50): paragraph and list links (both Markdown and plain slotted links) drop padding to 0, set white-space normal and overflow-wrap anywhere, and place the underline at 1.625px calc(100% + 7px).",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    for (const width of [412, 1024]) {
+      await page.setViewportSize({ width, height: 915 });
+      const internal = root.locator("#sample a.j3-prose-link").first();
+      const ink = internal.locator(".j3-prose-ink");
+      await expect.soft(internal, `internal padding-top at ${width}`).toHaveCSS("padding-top", "0px");
+      await expect.soft(internal, `internal padding-bottom at ${width}`).toHaveCSS("padding-bottom", "0px");
+      await expect.soft(internal, `internal overflow-wrap at ${width}`).toHaveCSS("overflow-wrap", "anywhere");
+      await expect.soft(ink, `ink padding-top at ${width}`).toHaveCSS("padding-top", "0px");
+      await expect.soft(ink, `ink padding-bottom at ${width}`).toHaveCSS("padding-bottom", "0px");
+      await expect.soft(ink, `ink background-position at ${width}`).toHaveCSS("background-position", "1.625px calc(100% + 7px)");
+      const plain = root.locator("#slot a").first();
+      await expect.soft(plain, `slot padding-top at ${width}`).toHaveCSS("padding-top", "0px");
+      await expect.soft(plain, `slot padding-bottom at ${width}`).toHaveCSS("padding-bottom", "0px");
+      await expect.soft(plain, `slot background-position at ${width}`).toHaveCSS("background-position", "1.625px calc(100% + 7px)");
+    }
   });
 });
 

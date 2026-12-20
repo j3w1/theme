@@ -1036,6 +1036,19 @@
       background-repeat: no-repeat;
       background-origin: content-box;
     }
+    /* v1.38 html:5340-5346. Paragraph and list links drop block padding and move the underline on phones and narrow viewports. */
+    @media (pointer: coarse), (max-width: 800px) {
+      :scope.j3-prose :is(p, li) a[href]:is(.j3-prose-link, :not([class])),
+      :scope.j3-prose :is(p, li) a[href].j3-prose-link .j3-prose-ink {
+        display: inline;
+        vertical-align: baseline;
+        padding: 0;
+        margin-block: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        background-position: 0.125em calc(100% + 7px);
+      }
+    }
     :scope.j3-prose .j3-prose-out {
       display: inline-block;
       width: 1em;
@@ -1079,8 +1092,9 @@
     /* One flexible column, the last: the others fit their content on one line. */
     :scope.j3-prose :is(th, td):not(:last-child) { width: 1px; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
     :scope.j3-prose :is(th, td):last-child { min-width: 10ch; }
-    /* v1.38 html:5351. Let the sticky first column share the available width on touch. */
+    /* v1.38 html:5184 and html:5351. Keep horizontal table swipes from chaining and let the sticky first column share the width on touch. */
     @media (pointer: coarse) {
+      :scope.j3-prose .j3-prose-table > .j3-scroll-area-viewport { overscroll-behavior-inline: contain; }
       :scope.j3-prose .j3-prose-table :is(th, td):first-child:not(:last-child) {
         width: auto;
         min-width: min(12ch, 38vw);

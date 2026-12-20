@@ -38,6 +38,16 @@ const markdownPixels = {
   "w1600-dpr1.5-s1": { v138Size: "972x662", kitSize: "972x665", changed: 26191, kitSha256: "790fb9b30253de5a32e851b1e7e68d91edbfb49d85c7b0e54f8a3d2448413164" },
   "w1600-dpr2-s1": { v138Size: "1296x882", kitSize: "1296x886", changed: 40440, kitSha256: "cad8ee4346d434c2d878773795b0c20f32f21cae468177e481e465339829e66a" },
   "w1600-dpr2-s2": { v138Size: "1484x1478", kitSize: "1484x1482", changed: 59434, kitSha256: "fa2c27a7a21c2b8a2cbf814c205fbd1a7638c90bc949212d6ad889e19382ff75" },
+  "w412-dpr1-s0.8": { v138Size: "374x398", kitSize: "374x400", changed: 6745, kitSha256: "44a4941a02a6eb0d585c2ac8cfc5d6c454c639d4e2e3e2ac6a8349d01b07aa2d" },
+  "w412-dpr1-s1": { v138Size: "374x462", kitSize: "374x464", changed: 7478, kitSha256: "cf38dc93df28dc3c0aa8d3f7b590ab465ff0bb8a8ead3dde1f5c0ea17f0d7869" },
+  "w412-dpr1.5-s0.8": { v138Size: "561x597", kitSize: "561x600", changed: 16111, kitSha256: "ff597c5ede1761b5cd00ba143b71bdfc6650e6945ce6f5540e104616f841c559" },
+  "w412-dpr2-s0.8": { v138Size: "748x796", kitSize: "748x800", changed: 24734, kitSha256: "aa98dfa41209c618fe709d221cecb813b908770c7e073e7d0d00056bb0f67b20" },
+  "w412-dpr2-s1": { v138Size: "748x924", kitSize: "748x928", changed: 27288, kitSha256: "5df7814d8d11ff17cdb81142790111793c27dc31d9a56b8e281a6c7c28ab5ff8" },
+  "w412-touch-dpr1-s0.8": { v138Size: "370x398", kitSize: "370x400", changed: 6697, kitSha256: "5723e90cad23344def4ee89e25163e6d83866fdc58ea798e6b2f35c4f46b6e30" },
+  "w412-touch-dpr1-s1": { v138Size: "370x462", kitSize: "370x464", changed: 7430, kitSha256: "0163635dce0dcb1345cd89b6e5e85290d28db598ed2cb7c5fe95b93d6df59f17" },
+  "w412-touch-dpr1.5-s0.8": { v138Size: "555x597", kitSize: "555x600", changed: 15978, kitSha256: "a55256acfa311c51f68989112749730c633f8a3565bee25eb57ded1e46f225db" },
+  "w412-touch-dpr1.5-s1": { v138Size: "555x693", kitSize: "555x696", changed: 17476, kitSha256: "377c0346a49f99d098cc9b1cf80a67a8f5185285ff1f26e3d0d920ee03c8612f" },
+  "w412-touch-dpr2-s1": { v138Size: "740x924", kitSize: "740x928", changed: 27096, kitSha256: "c02a5f6fedf34dda67c8ffa12bdbe6f5b3de978968b78c506cd220825c80b72d" },
 };
 
 export default {
