@@ -35,3 +35,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Chip | The remove button (when removable is set) | 1 px solid v5 focus red, 0 px outside its edge |
 | J3Avatar | none | no focusable element of its own |
+| J3Skeleton | none | no focusable element of its own |
+| J3LoadingIndicator | none | no focusable element of its own |
+| J3Progress | The retry button on a failed item | J3Button's ring |
+| J3RouteProgress | none | no focusable element of its own |
