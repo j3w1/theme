@@ -2417,6 +2417,16 @@
       "surface": "outside-terminal",
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
+    "color.v5.on-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.on-hover: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.on-press": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.on-press: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

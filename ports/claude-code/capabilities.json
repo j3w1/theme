@@ -2385,6 +2385,16 @@
       "surface": "outside-claude",
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.on-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.on-hover: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.on-press": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.on-press: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-claude",

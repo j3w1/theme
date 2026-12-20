@@ -432,6 +432,8 @@
     --color-v5-title-line: #7d1310;
     --color-v5-time-rule: #9e231f;
     --color-v5-strip: #0d0707;
+    --color-v5-on-hover: #4a1614;
+    --color-v5-on-press: #3a1110;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
     --color-v5-violet: #d9a6ff;
@@ -768,6 +770,8 @@
     --title-line: #7d1310;
     --time-rule: var(--wine-750);
     --strip: var(--wine-100);
+    --on-hover: var(--wine-425);
+    --on-press: var(--wine-375);
     --sky: var(--sky-200);
     --gold: var(--gold-200);
     --violet: var(--violet-200);

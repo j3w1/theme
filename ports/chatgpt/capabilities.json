@@ -2409,6 +2409,16 @@
       "surface": "interface-colours",
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
+    "color.v5.on-hover": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.on-hover: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.on-press": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.on-press: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
     "color.v5.sky": {
       "state": "unsupported",
       "surface": "interface-colours",
