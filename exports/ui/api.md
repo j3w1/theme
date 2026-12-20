@@ -314,6 +314,42 @@ Import from `@j3w1/ui`.
 | `copy` | `value: string` |
 | `error` | `error: unknown` |
 
+## J3ToggleButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` |
+| `label` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+| `icon` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | — |
+| `loading` | `boolean` | No | `false` |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: boolean` |
+| `click` | `event: MouseEvent` |
+
+## J3ButtonGroup
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.

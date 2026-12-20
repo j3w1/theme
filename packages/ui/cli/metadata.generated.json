@@ -31,6 +31,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ButtonGroup",
+      "id": "j3buttongroup",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Checkbox",
       "id": "j3checkbox",
       "import": "@j3w1/ui"
@@ -213,6 +218,11 @@
     {
       "name": "J3Thumbnail",
       "id": "j3thumbnail",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3ToggleButton",
+      "id": "j3togglebutton",
       "import": "@j3w1/ui"
     },
     {
@@ -1172,6 +1182,8 @@
     "j3-button--secondary",
     "j3-button--tertiary",
     "j3-button-arc",
+    "j3-button-group",
+    "j3-button-label",
     "j3-change-arrow",
     "j3-change-arrow--flat",
     "j3-change-pill",
@@ -1518,6 +1530,8 @@
     "j3-thumbnail--contain",
     "j3-thumbnail--fallback",
     "j3-thumbnail-image",
+    "j3-toggle-button",
+    "j3-toggle-label",
     "j3-tooltip",
     "j3-tooltip-tip",
     "j3-virtual-list",
