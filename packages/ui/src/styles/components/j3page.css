@@ -1,0 +1,29 @@
+/* J3Page, from v1.38's layout source: the page frame, a main landmark. Text follows v1.38's page context: 13 px on 18 px at the
+   16 px default, in rem (D-056/D-061: 1rem * 0.8125 via --v5-type-font-panel, line-height 1.384615rem * 0.8125), in the v5 text
+   colour. On touch the one column may shrink below its content, as on v1.38 phones. */
+@layer j3.components {
+  .j3-page {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-lg);
+    padding: var(--v5-size-space-lg);
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-page > .j3-page-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    padding-top: var(--v5-size-gap);
+  }
+  @media (pointer: coarse) {
+    .j3-page { grid-template-columns: minmax(0, 1fr); }
+  }
+}

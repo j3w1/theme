@@ -230,7 +230,8 @@ it("hydrates a page with its header, scroll area and footer without mismatches",
 });
 
 it("writes every font size and text line height of the page blocks as D-061 rem products, tokens or unitless leadings", () => {
-  const css = readFileSync(path.join(pkgRoot, "src/styles/index.css"), "utf8");
+  // A60: the page blocks live in their own stylesheets, read in their cascade order.
+  const css = ["j3page", "j3pageheader"].map(id => "\n" + readFileSync(path.join(pkgRoot, `src/styles/components/${id}.css`), "utf8")).join("");
   const start = css.indexOf("/* J3Page, from v1.38");
   const header = css.indexOf("/* J3PageHeader, from v1.38", start);
   const end = css.indexOf("\n}", header);
