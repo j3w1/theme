@@ -23,9 +23,12 @@ import J3Checkbox, { type J3CheckboxProps } from "./components/J3Checkbox.vue";
 import J3Switch, { type J3SwitchProps } from "./components/J3Switch.vue";
 import J3RadioGroup, { type J3RadioGroupOrientation, type J3RadioGroupProps } from "./components/J3RadioGroup.vue";
 import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps } from "./components/J3Segmented.vue";
+import J3FileInput, { type J3FileInputFile, type J3FileInputProps } from "./components/J3FileInput.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
+import J3Page from "./components/J3Page.vue";
+import J3PageHeader from "./components/J3PageHeader.vue";
 import J3CommandPalette from "./components/J3CommandPalette.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
@@ -58,11 +61,16 @@ export { J3Switch, type J3SwitchProps };
 export { J3RadioGroup, type J3RadioGroupOrientation, type J3RadioGroupProps };
 export type { J3ChoiceItem, J3ChoiceOption, J3ChoiceValue } from "./primitives/options";
 export { J3Segmented, type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps };
+export { J3FileInput, type J3FileInputFile, type J3FileInputProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
 export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
+export { J3Page };
+export type { J3PageProps } from "./components/J3Page.vue";
+export { J3PageHeader };
+export type { J3PageHeaderLevel, J3PageHeaderProps } from "./components/J3PageHeader.vue";
 export { J3CommandPalette };
 export type {
   J3CommandPaletteEvents,
@@ -170,9 +178,12 @@ export const components: {
   readonly J3Switch: typeof J3Switch;
   readonly J3RadioGroup: typeof J3RadioGroup;
   readonly J3Segmented: typeof J3Segmented;
+  readonly J3FileInput: typeof J3FileInput;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
+  readonly J3Page: typeof J3Page;
+  readonly J3PageHeader: typeof J3PageHeader;
   readonly J3CommandPalette: typeof J3CommandPalette;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
@@ -215,9 +226,12 @@ export const components: {
   J3Switch,
   J3RadioGroup,
   J3Segmented,
+  J3FileInput,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
+  J3Page,
+  J3PageHeader,
   J3CommandPalette,
   // C3 components (C3 coordinator).
   J3Badge,
@@ -285,9 +299,12 @@ declare module "vue" {
     J3Switch: typeof J3Switch;
     J3RadioGroup: typeof J3RadioGroup;
     J3Segmented: typeof J3Segmented;
+    J3FileInput: typeof J3FileInput;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
+    J3Page: typeof J3Page;
+    J3PageHeader: typeof J3PageHeader;
     J3CommandPalette: typeof J3CommandPalette;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;

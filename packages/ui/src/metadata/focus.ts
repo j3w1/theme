@@ -73,11 +73,20 @@ export const focusRings = {
   J3Segmented: [
     { part: "The group's one tab stop: the chosen segment, else the first enabled segment", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
   ],
+  J3FileInput: [
+    { part: "The native file input, with the ring drawn on Browse or Choose file", selector: ".j3-file-input-picker input", ring: "J3Button" },
+    { part: "A shortened file name", selector: ".j3-file-input-name > [tabindex]", ring: { offset: 2 } },
+    { part: "Remove file", selector: ".j3-file-input .j3-button[aria-label]", ring: "J3Button" },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  J3Page: [
+    { part: "Its scroll area's viewport, when height is set and the content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3PageHeader: [],
   // While closed J3CommandPalette renders no trigger or page tab stop; when open its Close button uses J3Button's
   // 2 px ring, Clear uses a -1 px inset ring, the search box highlights its border in v5 active red, and overflowing
   // results use J3ScrollArea's -3 px ring (verified in packages/ui/tests/browser/command-palette.spec.mjs).

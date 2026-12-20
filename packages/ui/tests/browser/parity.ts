@@ -9,7 +9,7 @@ import { assertParityProps } from "./parity-guard";
 // string becomes the default slot's text. With a width (a description's kit.width), the holder takes that measured
 // v1.38 width and lays the component out as the docs page's one-column States card does (A15: the container width is
 // page layout, so the kit takes the same width); without one, the holder sizes the component to its content.
-type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
+type Box = { x: number; y: number; width: number; height: number; top: number; left: number; scrollWidth?: number; scrollHeight?: number };
 type ParityInput = {
   component: string; props: Record<string, unknown>; slot?: string; at: { x: number; y: number }; scroller: Box | null;
   width?: number | null;
@@ -42,7 +42,10 @@ void nextTick(() => {
   Object.assign(scroller.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
   const content = document.getElementById("parity-content")!;
   content.style.cssText = "position: relative";
-  Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
+  Object.assign(content.style, {
+    width: `${Math.max(0, box.left + box.width, Number.isFinite(box.scrollWidth) ? box.scrollWidth! : 0)}px`,
+    height: `${Math.max(0, box.top + box.height, Number.isFinite(box.scrollHeight) ? box.scrollHeight! : 0)}px`,
+  });
   const holder = document.getElementById("parity-at")!;
   holder.style.cssText = typeof input.width === "number" ?
     `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px` :
