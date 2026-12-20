@@ -159,6 +159,8 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   await expect(small).toHaveCSS("font-size", "11px");
   expect(await box(small.locator("svg"))).toEqual({ width: 8, height: 8 });
   expect(await box(tinted.locator("svg"))).toEqual({ width: 9, height: 9 });
+  await expect(tinted.locator("svg")).toHaveCSS("aspect-ratio", "auto");
+  await expect(small.locator("svg")).toHaveCSS("aspect-ratio", "auto");
   // The glyph follows the root text size (D-061/A34: v1.38 root rem * 0.8125).
   await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
   expect(await box(tinted.locator("svg"))).toEqual({ width: 18, height: 18 });

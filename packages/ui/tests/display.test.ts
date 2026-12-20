@@ -174,3 +174,15 @@ it("renders the display parts on the server and hydrates without mismatch warnin
   app.unmount();
   host.remove();
 });
+
+it("sizes .j3-status-glyph width from the SVG aspect ratio without aspect-ratio: 1 (A47)", () => {
+  const css = readFileSync(
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"),
+    "utf8",
+  );
+  const match = css.match(/\.j3-status-glyph\s*\{([^}]*)\}/);
+  expect(match, ".j3-status-glyph rule must exist in styles/index.css").not.toBeNull();
+  const body = match![1];
+  expect(body).toMatch(/\bwidth\s*:\s*auto\b/);
+  expect(body).not.toMatch(/\baspect-ratio\s*:/);
+});
