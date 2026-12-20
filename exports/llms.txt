@@ -74,6 +74,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3EmptyState](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3emptystate.md)
 - [J3ErrorState](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3errorstate.md)
 - [J3WaitState](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3waitstate.md)
+- [J3Timeline](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3timeline.md)
+- [J3Board](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3board.md)
 - [J3PlatformMark](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3platformmark.md)
 - [J3BarcodeLabel](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3barcodelabel.md)
 - [J3Code](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3code.md)

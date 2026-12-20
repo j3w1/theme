@@ -1158,6 +1158,39 @@ Import from `@j3w1/ui`.
 | `close` | — |
 | `retry` | — |
 
+## J3Timeline
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3TimelineItem[]` | No | — |
+| `current` | `string \| number` | No | — |
+| `day` | `boolean` | No | `false` |
+| `progress` | `boolean` | No | `false` |
+| `stepper` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3TimelineItem }` |
+
+## J3Board
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `columns` | `readonly J3BoardColumn[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `move` | `payload: J3BoardMovePayload` |
+| `update:columns` | `columns: J3BoardColumn[]` |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.

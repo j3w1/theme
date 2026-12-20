@@ -66,6 +66,8 @@ import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
+import J3Timeline from "./components/J3Timeline.vue";
+import J3Board from "./components/J3Board.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -162,6 +164,23 @@ export { J3ErrorState };
 export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
+export { J3Timeline };
+export type {
+  J3TimelineItem,
+  J3TimelineItemObject,
+  J3TimelineNodeState,
+  J3TimelineProps,
+  J3TimelineSlots,
+} from "./components/J3Timeline.vue";
+export { J3Board };
+export type {
+  J3BoardColumn,
+  J3BoardEvents,
+  J3BoardMovePayload,
+  J3BoardProps,
+  J3BoardSlots,
+  J3BoardTask,
+} from "./components/J3Board.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -299,6 +318,8 @@ export const components: {
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
+  readonly J3Timeline: typeof J3Timeline;
+  readonly J3Board: typeof J3Board;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -368,6 +389,8 @@ export const components: {
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
+  J3Timeline,
+  J3Board,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -462,6 +485,8 @@ declare module "vue" {
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
+    J3Timeline: typeof J3Timeline;
+    J3Board: typeof J3Board;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

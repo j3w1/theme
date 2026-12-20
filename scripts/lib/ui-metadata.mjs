@@ -44,6 +44,8 @@ import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/s
 import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
 import { currencyCoinMetadata, moneyMetadata } from "../../packages/ui/src/metadata/money.ts";
 import { emptyStateMetadata, errorStateMetadata, waitStateMetadata } from "../../packages/ui/src/metadata/states.ts";
+import { timelineMetadata } from "../../packages/ui/src/metadata/timeline.ts";
+import { boardMetadata } from "../../packages/ui/src/metadata/board.ts";
 // C5 components: metadata imports (C5 coordinator).
 import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
@@ -337,6 +339,16 @@ const records = [
     name: "J3WaitState", ...waitStateMetadata,
     keyboard: "Adds no tab stop when rendered without actions or details. Optional details toggle, Retry and Dismiss buttons are reachable by Tab and activated with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
     accessibility: "Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the wrapping status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure (decision 287). Optional technical details currently render through a private internal inline toggle (not exported) that matches v1.38's disclosure layout (11.5 px / 1.6 mono inline code inside the indented disclosure body) and will be swapped for J3Disclosure when the C2-10 slice lands. Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Timeline", ...timelineMetadata,
+    keyboard: "Adds no tab stop of its own. Controls placed inside the #item slot keep their own keyboard order and focus rings.",
+    accessibility: "Renders an ordered list (ol) of milestones or scheduled work with 13 / 18 px mono typography (D-061 rem products). The active step matched by current sets aria-current=\"step\" with bold v5 heading text; progress and stepper modes draw 10 px circular progress nodes (money-in ✓ for done, accent dot with a 2 px canvas inner ring for current, hollow edge ring and muted text for pending), horizontal stepper mode connects adjacent steps with 1 px v5 line rules, meta lines render as muted 11 / 16 px rows under the title in a subgrid, and day mode plots bounded 0–24 hour accent bars on 4 px v5 track lanes (aria-hidden). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Board", ...boardMetadata,
+    keyboard: "Each enabled task card is a native tertiary J3Button in source order drawing J3Button's 2 px v5 focus ring on keyboard focus only. Pressing ArrowLeft or ArrowRight moves the focused task to the adjacent column when capacity allows, emits move and update:columns, announces the result in the role status live region, and restores focus to the moved task. Pressing Escape during a pointer drag cancels the drag without moving. On coarse pointers, per-task ← and → buttons provide single-tap column moves without dragging and are disabled at the first or last column.",
+    accessibility: "Renders a role group container named by label (default \"Work board\") with stage sections carrying bold 13 / 18 px heading titles over a 1 px v5 line rule and a J3Status count chip (warning at or above limit, idle below limit, formatted with en-US grouping as n or n / limit). Empty stages render a \"No tasks\" note, and a trailing role status live region announces guidance, capacity refusals (\"<column> is at its limit.\") and completed moves (\"<task> moved to <column>.\"). On coarse pointers, columns snap inside a horizontal J3ScrollArea rail while task buttons switch touch-action to pan-x pan-y pinch-zoom so scrolling stays smooth. disabled and enclosing disabled fieldsets lock all keyboard moves, drags and move buttons with 38 % opacity and not-allowed cursors. Selection follows the provider and defaults to on for content.",
   },
   // C5 components (C5 coordinator).
   {

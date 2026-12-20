@@ -1,0 +1,160 @@
+/* J3Board (C3 row 11): multi-column work-stage board with WIP status headers, draggable/keyboard-movable task
+   buttons, drop-target highlight, coarse-pointer horizontal scroll rail and ←/→ move buttons from v1.38 final
+   cascade (A15). Text sizes and line heights follow D-061 (v1.38 rem * 0.8125). */
+@layer j3.components {
+  .j3-board {
+    display: grid;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-board .j3-board-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(182px, 100%), 1fr));
+    gap: var(--v5-size-space-12);
+    min-width: 0;
+  }
+
+  .j3-board .j3-board-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-4);
+    min-height: 112px;
+  }
+
+  .j3-board .j3-board-column--target {
+    background-color: var(--color-v5-hover);
+  }
+
+  .j3-board .j3-board-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-4) var(--v5-size-gap);
+    padding: var(--v5-size-space-6) var(--v5-size-space-8);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+
+  .j3-board .j3-board-title {
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: calc(1.384615rem * 0.8125);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-board .j3-board-entry {
+    min-width: 0;
+  }
+
+  .j3-board .j3-board-entry > button.j3-board-task {
+    display: flex;
+    justify-content: flex-start;
+    text-align: start;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 40px;
+    padding: var(--v5-size-space-8);
+    white-space: normal;
+    line-height: calc(1.384615rem * 0.8125);
+    color: var(--color-v5-text);
+    touch-action: none;
+  }
+
+  .j3-board .j3-board-entry > button.j3-board-task:not(:disabled) {
+    cursor: grab;
+  }
+
+  .j3-board .j3-board-entry > button.j3-board-task:not(:disabled):active {
+    cursor: grabbing;
+  }
+
+  @media (hover: hover) {
+    .j3-board .j3-board-entry > button.j3-board-task:hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-board .j3-board-task-body {
+    display: grid;
+    justify-items: start;
+    gap: var(--v5-size-space-4);
+    line-height: inherit;
+    white-space: normal;
+    min-width: 0;
+  }
+
+  .j3-board .j3-board-task-id,
+  .j3-board > .j3-board-hint {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-board .j3-board-empty {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    color: var(--color-v5-text);
+  }
+
+  .j3-board .j3-board-moves {
+    display: none;
+  }
+
+  .j3-board .j3-board-moves > button.j3-board-move {
+    line-height: calc(1.384615rem * 0.8125);
+    color: var(--color-v5-text);
+  }
+
+  @media (hover: hover) {
+    .j3-board .j3-board-moves > button.j3-board-move:hover:not(:disabled) {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .j3-board .j3-board-columns {
+      display: flex;
+      gap: var(--v5-size-space-12);
+      padding: var(--v5-size-space-4) 0;
+    }
+
+    .j3-board .j3-board-column {
+      flex: 0 0 min(80%, 280px);
+      scroll-snap-align: start;
+    }
+
+    .j3-board .j3-board-scroll > .j3-scroll-area-viewport {
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-inline: contain;
+    }
+
+    .j3-board .j3-board-scroll > .j3-scroll-area-viewport > .j3-scroll-area-content {
+      width: 100%;
+    }
+
+    .j3-board .j3-board-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--v5-size-gap);
+      align-items: center;
+    }
+
+    .j3-board .j3-board-moves {
+      display: flex;
+      gap: var(--v5-size-gap);
+    }
+
+    .j3-board .j3-board-entry > button.j3-board-task {
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+  }
+}
