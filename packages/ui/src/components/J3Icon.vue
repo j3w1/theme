@@ -15,15 +15,16 @@ const selectable = useSelectable("chrome", () => props.selectable);
 const custom = useIcon(() => props.name);
 const uid = useId();
 const path = computed(() => Object.hasOwn(paths, props.name) ? paths[props.name as keyof typeof paths] : undefined);
-const numericSize = computed(() => (props.size && props.size > 0 && Number.isFinite(props.size) ? props.size : 14));
-const size = computed(() => props.size && props.size > 0 && Number.isFinite(props.size) ? props.size + "px" : undefined);
+const validSize = computed(() => (props.size && props.size > 0 && Number.isFinite(props.size) ? props.size : 0));
+const size = computed(() => (validSize.value ? `${validSize.value}px` : undefined));
 // Preserve the pinned SVG bytes without depending on a public asset URL.
 const markUrl = computed(() => "data:image/svg+xml," + encodeURIComponent(mark));
 const brandNode = computed(() => {
   if (props.name === "j3w1" || custom.value || path.value) return null;
   const renderer = getAppBrandRenderer(appContext);
-  const safeKey = props.name.toLowerCase().replace(/[^a-z0-9-]/g, "_") || "m";
-  return renderer ? renderer(props.name, numericSize.value, Boolean(props.brand), `j3-icon-${safeKey}-${uid}-`) : null;
+  return renderer
+    ? renderer(props.name, validSize.value || 14, Boolean(props.brand), `j3-icon-${props.name.toLowerCase().replace(/[^a-z0-9-]/g, "_") || "m"}-${uid}-`)
+    : null;
 });
 const fallbackGrid = computed(() => {
   if (props.name === "j3w1" || custom.value || path.value || brandNode.value) return false;

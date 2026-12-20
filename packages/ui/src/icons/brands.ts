@@ -4,6 +4,7 @@ import {
   hasInjectionContext,
   inject,
   shallowReactive,
+  warn,
   type App,
   type InjectionKey,
   type VNode,
@@ -251,6 +252,43 @@ interface ParsedSvg {
   readonly rootHasXmlns: boolean;
 }
 
+const XML_CONTROL_RE = /[\x00-\x08\x0B\x0C\x0E-\x1F]/;
+
+function isLegalXmlChar(codePoint: number): boolean {
+  return (
+    codePoint === 0x9 ||
+    codePoint === 0xa ||
+    codePoint === 0xd ||
+    (codePoint >= 0x20 && codePoint <= 0xd7ff) ||
+    (codePoint >= 0xe000 && codePoint <= 0xfffd) ||
+    (codePoint >= 0x10000 && codePoint <= 0x10ffff)
+  );
+}
+
+function validateXmlText(text: string): void {
+  if (XML_CONTROL_RE.test(text)) {
+    throw new TypeError("Illegal XML control character in SVG");
+  }
+  let idx = text.indexOf("&");
+  while (idx >= 0) {
+    const semi = text.indexOf(";", idx + 1);
+    if (semi < 0) throw new TypeError("Unescaped '&' in SVG");
+    const ref = text.slice(idx + 1, semi);
+    if (ref === "amp" || ref === "lt" || ref === "gt" || ref === "quot" || ref === "apos") {
+      // Valid XML 1.0 predefined entity.
+    } else if (/^#[0-9]+$/.test(ref)) {
+      const cp = Number.parseInt(ref.slice(1), 10);
+      if (!isLegalXmlChar(cp)) throw new TypeError(`Illegal XML character reference &${ref};`);
+    } else if (/^#x[0-9A-Fa-f]+$/.test(ref)) {
+      const cp = Number.parseInt(ref.slice(2), 16);
+      if (!isLegalXmlChar(cp)) throw new TypeError(`Illegal XML character reference &${ref};`);
+    } else {
+      throw new TypeError(`Invalid XML entity reference &${ref};`);
+    }
+    idx = text.indexOf("&", semi + 1);
+  }
+}
+
 function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
   let i = 0;
   let hasXmlns = false;
@@ -260,7 +298,7 @@ function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
     while (i < len && /\s/.test(attrSource[i])) i += 1;
     if (i >= len) break;
     const nameStart = i;
-    if (!/[A-Za-z_]/.test(attrSource[i])) {
+    if (!/[A-Za-z_:]/.test(attrSource[i])) {
       throw new TypeError("Invalid SVG attribute name");
     }
     i += 1;
@@ -277,11 +315,13 @@ function parseTagAttributes(attrSource: string): { hasXmlns: boolean } {
     }
     const quote = attrSource[i];
     i += 1;
+    const valStart = i;
     while (i < len && attrSource[i] !== quote) {
       if (attrSource[i] === "<") throw new TypeError(`Invalid '<' inside SVG attribute ${attrName}`);
       i += 1;
     }
     if (i >= len) throw new TypeError(`Unclosed quote in SVG attribute ${attrName}`);
+    validateXmlText(attrSource.slice(valStart, i));
     i += 1;
     if (i < len && !/\s/.test(attrSource[i])) {
       throw new TypeError(`Missing whitespace after SVG attribute ${attrName}`);
@@ -304,27 +344,42 @@ function validateSvgMarkup(svg: string): ParsedSvg {
   while (i < trimmed.length) {
     const lt = trimmed.indexOf("<", i);
     if (lt < 0) {
-      if (rootClosed && trimmed.slice(i).trim()) throw new TypeError("Unexpected trailing content after </svg>");
+      const tail = trimmed.slice(i);
+      if (rootClosed && tail.trim()) throw new TypeError("Unexpected trailing content after </svg>");
+      validateXmlText(tail);
       break;
     }
-    if (rootClosed && trimmed.slice(i, lt).trim()) {
+    const textBetween = trimmed.slice(i, lt);
+    if (rootClosed && textBetween.trim()) {
       throw new TypeError("Unexpected trailing content after </svg>");
     }
+    if (textBetween.includes("]]>")) throw new TypeError("Unexpected ']]>' in SVG text");
+    validateXmlText(textBetween);
     if (trimmed.startsWith("<!--", lt)) {
       const end = trimmed.indexOf("-->", lt + 4);
       if (end < 0) throw new TypeError("Unclosed SVG comment");
+      const commentBody = trimmed.slice(lt + 4, end);
+      if (commentBody.includes("--") || commentBody.endsWith("-") || XML_CONTROL_RE.test(commentBody)) {
+        throw new TypeError("Invalid SVG comment");
+      }
       i = end + 3;
       continue;
     }
     if (trimmed.startsWith("<![CDATA[", lt)) {
       const end = trimmed.indexOf("]]>", lt + 9);
       if (end < 0) throw new TypeError("Unclosed SVG CDATA section");
+      if (XML_CONTROL_RE.test(trimmed.slice(lt + 9, end))) {
+        throw new TypeError("Illegal XML control character in CDATA");
+      }
       i = end + 3;
       continue;
     }
     if (trimmed.startsWith("<?", lt)) {
       const end = trimmed.indexOf("?>", lt + 2);
       if (end < 0) throw new TypeError("Unclosed SVG processing instruction");
+      if (XML_CONTROL_RE.test(trimmed.slice(lt + 2, end))) {
+        throw new TypeError("Illegal XML control character in processing instruction");
+      }
       i = end + 2;
       continue;
     }
@@ -342,26 +397,28 @@ function validateSvgMarkup(svg: string): ParsedSvg {
       }
     }
     if (gt < 0 || quote) throw new TypeError("Malformed SVG tag");
-    const raw = trimmed.slice(lt + 1, gt).trim();
-    if (!raw) throw new TypeError("Empty SVG tag");
+    const raw = trimmed.slice(lt + 1, gt);
+    if (!raw || /^\s/.test(raw)) throw new TypeError("Invalid whitespace at start of SVG tag");
     if (raw.startsWith("!")) {
       i = gt + 1;
       continue;
     }
     if (raw.startsWith("/")) {
-      const closeName = raw.slice(1).trim();
-      if (!/^[A-Za-z_][\w:.-]*$/.test(closeName)) throw new TypeError("Invalid SVG closing tag");
+      // XML 1.0 ETag: '</' Name S? '>' — no whitespace allowed between '/' and Name.
+      const closeMatch = /^\/([A-Za-z_:][\w:.-]*)\s*$/.exec(raw);
+      if (!closeMatch) throw new TypeError("Invalid SVG closing tag");
+      const closeName = closeMatch[1];
       const openName = stack.pop();
-      // XML tag names are case-sensitive.
       if (!openName || openName !== closeName) {
         throw new TypeError(`Mismatched SVG closing tag </${closeName}>`);
       }
       if (stack.length === 0) rootClosed = true;
     } else {
       if (rootClosed) throw new TypeError("Multiple root elements in SVG");
+      // XML 1.0 EmptyElemTag ends strictly with '/>' (no whitespace between '/' and '>').
       const selfClosing = raw.endsWith("/");
-      const body = selfClosing ? raw.slice(0, -1).trim() : raw;
-      const nameMatch = /^([A-Za-z_][\w:.-]*)(?:\s([\s\S]*))?$/.exec(body);
+      const body = selfClosing ? raw.slice(0, -1) : raw;
+      const nameMatch = /^([A-Za-z_:][\w:.-]*)(?:(\s[\s\S]*))?$/.exec(body);
       if (!nameMatch) throw new TypeError("Invalid SVG opening tag");
       const tagName = nameMatch[1];
       const attrInfo = parseTagAttributes(nameMatch[2] ?? "");
@@ -393,23 +450,27 @@ function toSvgDataUrl(svg: string): string {
 
 export const J3_MARKS_KEY: InjectionKey<Map<string, RegisteredMarkEntry>> = /*#__PURE__*/ Symbol("j3-platform-marks");
 
+let builtInAliwangwang: RegisteredMarkEntry | null = null;
 let defaultRegisteredMarks: Map<string, RegisteredMarkEntry> | null = null;
 const appContextMarks = /*#__PURE__*/ new WeakMap<object, Map<string, RegisteredMarkEntry>>();
 
-function createMarksStore(includeBuiltIn: boolean): Map<string, RegisteredMarkEntry> {
-  const store = shallowReactive(new Map<string, RegisteredMarkEntry>());
-  if (includeBuiltIn) {
-    store.set("aliwangwang", {
+function getBuiltInAliwangwang(): RegisteredMarkEntry {
+  if (!builtInAliwangwang) {
+    builtInAliwangwang = {
       url: toSvgDataUrl(maskSvg("aliwangwang")),
       color: TOKEN_BRAND_COLOURS.aliwangwang,
-    });
+    };
   }
-  return store;
+  return builtInAliwangwang;
+}
+
+function createMarksStore(): Map<string, RegisteredMarkEntry> {
+  return shallowReactive(new Map<string, RegisteredMarkEntry>());
 }
 
 function getDefaultRegisteredMarks(): Map<string, RegisteredMarkEntry> {
   if (!defaultRegisteredMarks) {
-    defaultRegisteredMarks = createMarksStore(true);
+    defaultRegisteredMarks = createMarksStore();
   }
   return defaultRegisteredMarks;
 }
@@ -417,7 +478,7 @@ function getDefaultRegisteredMarks(): Map<string, RegisteredMarkEntry> {
 function getAppContextStore(appContext: object, create: boolean): Map<string, RegisteredMarkEntry> | null {
   let store = appContextMarks.get(appContext);
   if (!store && create) {
-    store = createMarksStore(false);
+    store = createMarksStore();
     appContextMarks.set(appContext, store);
   }
   return store ?? null;
@@ -427,7 +488,7 @@ function getAppContextStore(appContext: object, create: boolean): Map<string, Re
 export function installAppMarksStore(app: App): void {
   const ctx = (app as App & { _context?: object })._context;
   if (!ctx && typeof app.provide !== "function") return;
-  const store = ctx ? getAppContextStore(ctx, true)! : createMarksStore(false);
+  const store = ctx ? getAppContextStore(ctx, true)! : createMarksStore();
   if (typeof app.provide === "function") {
     app.provide(J3_MARKS_KEY, store);
   }
@@ -441,9 +502,12 @@ function resolveWriteStore(app?: App): Map<string, RegisteredMarkEntry> {
   if (hasInjectionContext()) {
     const injected = inject(J3_MARKS_KEY, null);
     if (injected) return injected;
+    const ctx = getCurrentInstance()?.appContext;
+    if (ctx) return getAppContextStore(ctx, true)!;
+    // Inside app.runWithContext without UI.install: never leak into the shared default store.
+    warn("registerMarks: call app.use(UI) before app.runWithContext or pass the app as registerMarks(entries, app).");
+    return createMarksStore();
   }
-  const ctx = getCurrentInstance()?.appContext;
-  if (ctx) return getAppContextStore(ctx, true)!;
   return getDefaultRegisteredMarks();
 }
 
@@ -479,15 +543,27 @@ export function getRegisteredMark(
   name: string,
   appStore?: Map<string, RegisteredMarkEntry> | null,
   appContext?: object | null,
+  isSsr = false,
 ): RegisteredMarkEntry | undefined {
   if (!name) return undefined;
   const key = name.toLowerCase();
-  if (appStore?.has(key)) return appStore.get(key);
-  if (appContext) {
-    const ctxStore = getAppContextStore(appContext, false);
-    if (ctxStore?.has(key)) return ctxStore.get(key);
+  if (appStore) {
+    const found = appStore.get(key);
+    if (found) return found;
+    return key === "aliwangwang" ? getBuiltInAliwangwang() : undefined;
   }
-  return getDefaultRegisteredMarks().get(key);
+  if (appContext) {
+    // Always initialise and track the per-app store on first lookup so later registerMarks(entries, app)
+    // or sibling setup() registrations update already-mounted marks reactively.
+    const ctxStore = getAppContextStore(appContext, true)!;
+    const found = ctxStore.get(key);
+    if (found) return found;
+  }
+  if (!isSsr) {
+    const found = getDefaultRegisteredMarks().get(key);
+    if (found) return found;
+  }
+  return key === "aliwangwang" ? getBuiltInAliwangwang() : undefined;
 }
 
 export function hasBrandMark(name: string): boolean {

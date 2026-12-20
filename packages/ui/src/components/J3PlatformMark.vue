@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, inject, useAttrs, useId, type CSSProperties } from "vue";
+import { computed, getCurrentInstance, inject, ssrContextKey, useAttrs, useId, type CSSProperties } from "vue";
 import { useSelectable } from "../config";
 import {
   ensureBrandRenderer,
@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<J3PlatformMarkProps>(), platformMarkDefau
 const appContext = getCurrentInstance()?.appContext;
 ensureBrandRenderer(appContext);
 const appMarksStore = inject(J3_MARKS_KEY, null);
+const isSsr = inject(ssrContextKey, null) !== null;
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 const uid = useId();
@@ -58,7 +59,7 @@ function getPassthroughAttrs(): Record<string, unknown> {
 const resolvedSize = computed(() => platformMarkSize(props.size));
 const fallbackIconSize = computed(() => Math.max(1, Math.round((resolvedSize.value * 14) / 16)));
 
-const registered = computed(() => getRegisteredMark(key.value, appMarksStore, appContext));
+const registered = computed(() => getRegisteredMark(key.value, appMarksStore, appContext, isSsr));
 const builtin = computed(() =>
   registered.value ? null : resolveBrandSvg(key.value, resolvedSize.value, props.brand, `j3-mark-${safeIdKey.value}-${uid}-`),
 );

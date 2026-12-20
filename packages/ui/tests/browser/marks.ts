@@ -2,7 +2,7 @@ import { createApp, h } from "vue";
 import UI, { J3Chip, J3Cluster, J3PlatformMark, J3Provider, J3Stack, registerMarks } from "../../src/index";
 import { BRAND_REGISTER_NAMES } from "../../src/icons/brands";
 
-registerMarks({
+const DEMO_MARKS = {
   north: {
     svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
     color: "#ffa2a7",
@@ -15,14 +15,14 @@ registerMarks({
     svg: '<svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>',
     color: "#d9a6ff",
   },
-});
+};
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "marks";
 target.style.cssText = "padding: 24px";
 document.getElementById("app")?.setAttribute("hidden", "");
 
-createApp(() => h(J3Provider, null, () => h(J3Stack, { gap: 16 }, () => [
+const app = createApp(() => h(J3Provider, null, () => h(J3Stack, { gap: 16 }, () => [
   // App-registered marks inside J3Chip (matching v1.38 #j3platformmark) + pre-registered aliwangwang.
   h(J3Cluster, { id: "marks-registered", gap: 8, wrap: true }, () => [
     h(J3Chip, null, () => [h(J3PlatformMark, { id: "mark-north", platform: "north" }), "north"]),
@@ -65,4 +65,6 @@ createApp(() => h(J3Provider, null, () => h(J3Stack, { gap: 16 }, () => [
       h(J3PlatformMark, { key: name, "data-register-mark": name, platform: name }),
     ),
   ),
-]))).use(UI).mount(target);
+]))).use(UI);
+registerMarks(DEMO_MARKS, app);
+app.mount(target);

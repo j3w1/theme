@@ -6,11 +6,11 @@ import UI, { J3Chip, J3PlatformMark, J3Provider, registerMarks } from "../../src
 // no custom parityInputs for P5 (#221).
 export const parityInputs: readonly string[] = [];
 
-registerMarks({
+const PARITY_MARKS = {
   north: { svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>', color: "#ffa2a7" },
   east: { svg: '<svg viewBox="0 0 16 16"><path d="M3 1 15 8 3 15V10L8 8 3 6Z"/></svg>', color: "#07c160" },
   studio: { svg: '<svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>', color: "#d9a6ff" },
-});
+};
 
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
@@ -25,7 +25,7 @@ if (input) {
   const target = document.body.appendChild(document.createElement("section"));
   target.id = "parity";
   target.style.cssText = "position: fixed; inset: 0; margin: 0";
-  createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
+  const app = createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
     h("div", { id: "parity-scroller" }, [
       h("div", { id: "parity-content" }, [
         h("div", { id: "parity-at" }, [
@@ -37,7 +37,9 @@ if (input) {
         ]),
       ]),
     ]),
-  ])).use(UI).mount(target);
+  ])).use(UI);
+  registerMarks(PARITY_MARKS, app);
+  app.mount(target);
 
   void nextTick(() => {
     const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { createApp, createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Icon, J3PlatformMark, J3Provider, registerMarks } from "../src/index";
 import { resetBrandWarningsForTest } from "../src/icons/brand-registry";
@@ -163,10 +163,20 @@ it("registerMarks validates complete SVG, injects xmlns, preserves aliwangwang, 
   expect(() => registerMarks({ bad1: { svg: "<path d='M0 0'/>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad2: { svg: "<svg viewBox='0 0 16 16'>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad3: { svg: "" } })).toThrow(TypeError);
-  // Reject malformed SVG with an unclosed child element, case mismatch, or unquoted attribute.
+  // Reject malformed SVG with unclosed elements, case mismatch, unquoted/duplicate attrs, illegal tag whitespace, or unescaped '&'.
   expect(() => registerMarks({ bad4: { svg: '<svg viewBox="0 0 16 16"><g><path d="M0 0"/></svg>' } })).toThrow(TypeError);
   expect(() => registerMarks({ bad5: { svg: "<svg><g></G></svg>" } })).toThrow(TypeError);
   expect(() => registerMarks({ bad6: { svg: "<svg><path d=M0 /></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad7: { svg: "<svg><g></ g></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad8: { svg: "<svg><rect / ></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad9: { svg: '<svg aria-label="A & B"><rect/></svg>' } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad10: { svg: "<svg><text>A & B</text></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad11: { svg: "<svg><!-- a -- b --></svg>" } })).toThrow(TypeError);
+  expect(() => registerMarks({ bad12: { svg: '<svg a="1" a="2"></svg>' } })).toThrow(TypeError);
+  // Valid XML entities and numeric references are accepted.
+  expect(() => registerMarks({
+    "valid-entities": { svg: '<svg aria-label="A &amp; B &#38; &#x26;" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>' },
+  })).not.toThrow();
   // Quoted '>' in a root attribute must not truncate xmlns detection; text resembling xmlns in a value must not suppress injection.
   registerMarks({
     "quoted-gt": {
@@ -451,4 +461,74 @@ it("registerMarks isolates per-app registrations across SSR apps and hydrates un
   expect(plainHtmlA).toContain("j3-platform-mark--masked");
   const plainHtmlB = await renderToString(createSSRApp(PlainMarkApp));
   expect(plainHtmlB).not.toContain("j3-platform-mark--masked");
+
+  // Uninstalled appA.runWithContext and top-level 1-arg registerMarks must NEVER leak into unrelated SSR or installed apps.
+  const UninstalledLeakApp = defineComponent({ render: () => h(J3PlatformMark, { platform: "no-leak-runwithcontext" }) });
+  const leakWarnings: string[] = [];
+  const uninstalledA = createSSRApp(UninstalledLeakApp);
+  uninstalledA.config.warnHandler = (msg) => leakWarnings.push(msg);
+  uninstalledA.runWithContext(() => {
+    registerMarks({
+      "no-leak-runwithcontext": {
+        svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>',
+        color: "#ffa2a7",
+      },
+    });
+  });
+  expect(leakWarnings.length).toBeGreaterThan(0);
+  const installedBHtml = await renderToString(createSSRApp(UninstalledLeakApp).use(UI));
+  expect(installedBHtml).not.toContain("j3-platform-mark--masked");
+
+  registerMarks({
+    "top-level-only-client": {
+      svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>',
+      color: "#ffa2a7",
+    },
+  });
+  const TopLevelLeakApp = defineComponent({ render: () => h(J3PlatformMark, { platform: "top-level-only-client" }) });
+  expect(await renderToString(createSSRApp(TopLevelLeakApp).use(UI))).not.toContain("j3-platform-mark--masked");
+  expect(await renderToString(createSSRApp(TopLevelLeakApp))).not.toContain("j3-platform-mark--masked");
+});
+
+it("J3PlatformMark updates reactively on first late registerMarks(entries, app) and later sibling setup without UI.install", async () => {
+  const host1 = document.createElement("div");
+  const lateApp = createApp(() => h(J3PlatformMark, { platform: "late-app-brand" }));
+  lateApp.mount(host1);
+  expect(host1.querySelector(".j3-platform-mark--masked")).toBeNull();
+  registerMarks(
+    {
+      "late-app-brand": {
+        svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>',
+        color: "#ffa2a7",
+      },
+    },
+    lateApp,
+  );
+  await nextTick();
+  expect(host1.querySelector(".j3-platform-mark--masked")).not.toBeNull();
+  lateApp.unmount();
+
+  const showRegistrar = ref(false);
+  const Registrar = defineComponent({
+    setup() {
+      registerMarks({
+        "sibling-setup-brand": {
+          svg: '<svg viewBox="0 0 16 16"><rect width="16" height="16"/></svg>',
+          color: "#07c160",
+        },
+      });
+      return () => h("span");
+    },
+  });
+  const host2 = document.createElement("div");
+  const siblingApp = createApp(() => h("div", [
+    h(J3PlatformMark, { platform: "sibling-setup-brand" }),
+    showRegistrar.value ? h(Registrar) : null,
+  ]));
+  siblingApp.mount(host2);
+  expect(host2.querySelector(".j3-platform-mark--masked")).toBeNull();
+  showRegistrar.value = true;
+  await nextTick();
+  expect(host2.querySelector(".j3-platform-mark--masked")).not.toBeNull();
+  siblingApp.unmount();
 });

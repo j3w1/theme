@@ -13,54 +13,8 @@ export type BrandRenderer = (
   idPrefix: string,
 ) => VNode | null;
 
-const KNOWN_BRAND_NAMES: ReadonlySet<string> = /*#__PURE__*/ new Set([
-  "1688",
-  "1688-app",
-  "alipay",
-  "aliwangwang",
-  "amazon-pay",
-  "american-express",
-  "android",
-  "app-store",
-  "apple",
-  "apple-pay",
-  "barcode",
-  "bitcoin",
-  "cb",
-  "cirrus",
-  "container",
-  "discover",
-  "facebook",
-  "github",
-  "google-pay",
-  "google-play",
-  "instagram",
-  "ios",
-  "jd",
-  "maestro",
-  "mastercard",
-  "microsoft-store",
-  "payoneer",
-  "paypal",
-  "pinduoduo",
-  "plin",
-  "skrill",
-  "sol",
-  "stripe",
-  "taobao",
-  "telegram",
-  "tiktok",
-  "tmall",
-  "visa",
-  "visa-electron",
-  "wechat",
-  "whatsapp",
-  "windows",
-  "x",
-  "xiaohongshu",
-  "xoom",
-  "yape",
-]);
+const KNOWN_BRANDS =
+  "|1688|1688-app|alipay|aliwangwang|amazon-pay|american-express|android|app-store|apple|apple-pay|barcode|bitcoin|cb|cirrus|container|discover|facebook|github|google-pay|google-play|instagram|ios|jd|maestro|mastercard|microsoft-store|payoneer|paypal|pinduoduo|plin|skrill|sol|stripe|taobao|telegram|tiktok|tmall|visa|visa-electron|wechat|whatsapp|windows|x|xiaohongshu|xoom|yape|";
 
 const appRenderers = /*#__PURE__*/ new WeakMap<object, ShallowRef<BrandRenderer | null>>();
 const appWarnings = /*#__PURE__*/ new WeakMap<object, Set<string>>();
@@ -68,10 +22,7 @@ const fallbackWarnings = /*#__PURE__*/ new Set<string>();
 
 function rendererSlot(appContext: object): ShallowRef<BrandRenderer | null> {
   let slot = appRenderers.get(appContext);
-  if (!slot) {
-    slot = shallowRef<BrandRenderer | null>(null);
-    appRenderers.set(appContext, slot);
-  }
+  if (!slot) appRenderers.set(appContext, (slot = shallowRef<BrandRenderer | null>(null)));
   return slot;
 }
 
@@ -79,37 +30,24 @@ export function registerAppBrandRenderer(
   appContext: object | null | undefined,
   renderer: BrandRenderer | null,
 ): void {
-  if (!appContext) return;
-  rendererSlot(appContext).value = renderer;
+  if (appContext) rendererSlot(appContext).value = renderer;
 }
 
 export function getAppBrandRenderer(appContext: object | null | undefined): BrandRenderer | null {
-  if (!appContext) return null;
-  return rendererSlot(appContext).value;
+  return appContext ? rendererSlot(appContext).value : null;
 }
 
 export function isKnownBrandName(name: string): boolean {
-  return Boolean(name) && KNOWN_BRAND_NAMES.has(name.toLowerCase());
+  return Boolean(name) && KNOWN_BRANDS.includes(`|${name.toLowerCase()}|`);
 }
 
 export function warnUnregisteredBrand(name: string, appContext?: object | null): void {
   const key = name.toLowerCase();
-  let seen: Set<string>;
-  if (appContext) {
-    let bucket = appWarnings.get(appContext);
-    if (!bucket) {
-      bucket = new Set<string>();
-      appWarnings.set(appContext, bucket);
-    }
-    seen = bucket;
-  } else {
-    seen = fallbackWarnings;
-  }
+  let seen = appContext ? appWarnings.get(appContext) : fallbackWarnings;
+  if (!seen) appWarnings.set(appContext!, (seen = new Set()));
   if (seen.has(key)) return;
   seen.add(key);
-  warn(
-    `J3Icon: brand mark "${name}" is not registered in this app; install UI with app.use(UI) or render J3PlatformMark to enable brand artwork. Falling back to grid glyph.`,
-  );
+  warn(`J3Icon: brand "${name}" needs app.use(UI) or J3PlatformMark; using grid fallback.`);
 }
 
 export function resetBrandWarningsForTest(appContext?: object | null): void {
