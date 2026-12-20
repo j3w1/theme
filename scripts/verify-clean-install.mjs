@@ -51,7 +51,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C1 components (C1 coordinator).
   J3Field: 3 * 1024, // measured 2503 B
   J3Fieldset: 3 * 1024, // measured 2043 B
-  J3Checkbox: 3 * 1024, // measured 2905 B
+  J3Checkbox: 4 * 1024, // measured 2905 B (+10 % = 3196 B, next KiB)
   J3Switch: 3 * 1024, // measured 2509 B
   // C2 components (C2 coordinator).
 };
