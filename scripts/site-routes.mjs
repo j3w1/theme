@@ -4,25 +4,49 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRouteTable } from "../site/lib/routes.mjs";
 
+export function parseArgs(argv) {
+  let asJson = false;
+  let outPath = null;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--json") {
+      asJson = true;
+    } else if (arg === "--out") {
+      if (outPath !== null) {
+        throw new Error("Duplicate --out option");
+      }
+      const next = argv[i + 1];
+      if (!next || next.startsWith("-") || !next.trim()) {
+        throw new Error("Missing or invalid path after --out");
+      }
+      outPath = next;
+      i += 1;
+    } else {
+      throw new Error(`Unknown argument: ${arg}`);
+    }
+  }
+  return { asJson, outPath };
+}
+
 async function main(argv) {
-  const asJson = argv.includes("--json");
-  const outIdx = argv.indexOf("--out");
-  const outPath = outIdx >= 0 ? argv[outIdx + 1] : null;
-  if (outIdx >= 0 && !outPath) {
-    console.error("Missing path after --out");
+  let options;
+  try {
+    options = parseArgs(argv);
+  } catch (error) {
+    console.error(error.message);
     process.exit(1);
   }
 
   const report = await buildRouteTable();
   const jsonText = `${JSON.stringify(report, null, 2)}\n`;
 
-  if (outPath) {
-    const resolved = path.resolve(process.cwd(), outPath);
+  if (options.outPath) {
+    const resolved = path.resolve(process.cwd(), options.outPath);
     await fs.mkdir(path.dirname(resolved), { recursive: true });
     await fs.writeFile(resolved, jsonText, "utf8");
   }
 
-  if (asJson) {
+  if (options.asJson) {
     process.stdout.write(jsonText);
     return;
   }

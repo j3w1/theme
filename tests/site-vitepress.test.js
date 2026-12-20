@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { parse } from "parse5";
-import { exists, readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
+import { exists, listFiles, readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
 import { PORTS } from "../scripts/ci/shards.mjs";
+import { anchorFor, SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
 
 const REQUIRED_DOC_IDS = [
@@ -45,16 +47,6 @@ const REQUIRED_DOC_IDS = [
 
 const DROPPED_4X_IDS = ["without-vue", "writing", "decisions"];
 
-const COMPONENT_ANCHORS = [
-  "example",
-  "usage",
-  "examples",
-  "states",
-  "accessibility",
-  "api",
-  "related",
-];
-
 const textOf = (node) =>
   node.nodeName === "#text"
     ? node.value
@@ -68,10 +60,16 @@ test("Astro entry points are retired and VitePress scaffold scripts are configur
     undefined,
     "@astrojs/markdown-remark devDependency must be removed",
   );
-  assert.ok(pkg.devDependencies.vitepress, "vitepress devDependency must be declared");
-  for (const scriptName of ["dev", "preview", "site:dev", "site:build", "site:preview"]) {
+  assert.match(
+    pkg.devDependencies.vitepress ?? "",
+    /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/,
+    "vitepress must be pinned to an exact version without range prefixes",
+  );
+  for (const scriptName of ["dev", "preview", "site:dev", "site:build", "site:preview", "site:routes"]) {
     assert.ok(pkg.scripts[scriptName], `package.json missing script ${scriptName}`);
-    assert.match(pkg.scripts[scriptName], /\bvitepress\b/, `${scriptName} must invoke vitepress`);
+    if (scriptName !== "site:routes") {
+      assert.match(pkg.scripts[scriptName], /\bvitepress\b/, `${scriptName} must invoke vitepress`);
+    }
     assert.doesNotMatch(pkg.scripts[scriptName], /\bastro\b/, `${scriptName} must not invoke astro`);
   }
 
@@ -90,10 +88,13 @@ test("Astro entry points are retired and VitePress scaffold scripts are configur
 
   for (const required of [
     "site/.vitepress/config.mts",
+    "site/.vitepress/env.d.ts",
     "site/.vitepress/theme/index.ts",
     "site/.vitepress/theme/Layout.vue",
     "site/.vitepress/theme/placeholder.css",
     "site/lib/routes.mjs",
+    "site/pages/[route].md",
+    "site/pages/[route].paths.mjs",
     "scripts/site-routes.mjs",
   ]) {
     assert.equal(await exists(required), true, `missing VitePress scaffold file: ${required}`);
@@ -118,6 +119,28 @@ test("VitePress placeholder layout uses tokens only and never sets :root font-si
       /81\.25%/,
       `${file} must not set 81.25% root font-size (A16)`,
     );
+  }
+});
+
+test("anchors come exclusively from scripts/lib/anchors.mjs with no hand-coded page anchor literals", async () => {
+  assert.deepEqual(
+    [...SITE_COMPONENT_SECTIONS],
+    ["example", "usage", "examples", "states", "accessibility", "api", "related"],
+  );
+  assert.equal(anchorFor.siteCategory("Data display"), "cat-data-display");
+  assert.equal(anchorFor.siteSection("Start here"), "start-here");
+  assert.equal(anchorFor.componentSection("accessibility"), "accessibility");
+  assert.throws(() => anchorFor.componentSection("unknown-section"), /Unknown component section anchor/);
+  assert.throws(() => anchorFor.siteSection("---"), /Invalid site section anchor name/);
+
+  const routesSource = await readText("site/lib/routes.mjs");
+  assert.match(routesSource, /from "\.\.\/\.\.\/scripts\/lib\/anchors\.mjs"/);
+
+  const pageFiles = await listFiles("site/pages", { filter: (f) => f.endsWith(".md") });
+  assert.ok(pageFiles.length > 0);
+  for (const pageFile of pageFiles) {
+    const text = await readText(pageFile);
+    assert.doesNotMatch(text, /\{#[^}]+\}/, `${pageFile} must not hand-code anchor IDs`);
   }
 });
 
@@ -178,7 +201,7 @@ test("canonical route table covers all docs, shipped D1 components, and permanen
     assert.equal(route.path, `/components/${comp.id}/`);
     assert.equal(route.url, comp.docsUrl);
     assert.equal(route.markdownUrl, comp.markdownUrl);
-    assert.deepEqual(route.anchors, COMPONENT_ANCHORS);
+    assert.deepEqual(route.anchors, [...SITE_COMPONENT_SECTIONS]);
   }
 
   const portRoutes = report.routes.filter((r) => r.kind === "app-theme");
@@ -188,12 +211,35 @@ test("canonical route table covers all docs, shipped D1 components, and permanen
     assert.ok(route, `missing app-theme route for port ${port}`);
   }
 
+  const chatgptRoute = portRoutes.find((r) => r.path === "/app-themes/chatgpt/");
+  assert.match(chatgptRoute.description, /Appearance/i);
+  assert.match(chatgptRoute.description, /preset/i);
+  assert.doesNotMatch(chatgptRoute.description, /user stylesheet/i);
+
   assert.equal(report.counts.total, report.routes.length);
   assert.equal(report.counts.components, componentsExport.components.length);
   assert.equal(report.counts.appThemes, PORTS.length);
 });
 
-test("route report CLI is deterministic and free of timestamps or commit hashes", () => {
+test("canonical route table rejects missing or empty component docsUrl and markdownUrl", async () => {
+  const { buildRouteTable } = await import("../site/lib/routes.mjs");
+  const baseComponents = await readJson("exports/ui/components.json");
+  const sample = baseComponents.components[0];
+
+  for (const bad of [
+    { ...sample, docsUrl: undefined },
+    { ...sample, docsUrl: "" },
+    { ...sample, markdownUrl: undefined },
+    { ...sample, markdownUrl: "" },
+  ]) {
+    await assert.rejects(
+      buildRouteTable({ componentsExport: { ...baseComponents, components: [bad] } }),
+      /Route URL mismatch|Markdown twin URL mismatch/,
+    );
+  }
+});
+
+test("route report CLI is deterministic, free of timestamps or commit hashes, and validates arguments", async (t) => {
   const first = spawnSync(process.execPath, ["scripts/site-routes.mjs", "--json"], {
     cwd: repoRoot,
     encoding: "utf8",
@@ -209,6 +255,38 @@ test("route report CLI is deterministic and free of timestamps or commit hashes"
   assert.equal(parsed.schemaVersion, 1);
   assert.ok(parsed.routes.length >= REQUIRED_DOC_IDS.length + PORTS.length);
   assert.doesNotMatch(first.stdout, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/, "route report must not embed timestamps");
+  assert.doesNotMatch(first.stdout, /\b[0-9a-f]{40}\b/i, "route report must not embed commit hashes");
+  const headShort = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).stdout.trim();
+  if (headShort) {
+    assert.equal(first.stdout.includes(headShort), false, "route report must not embed current short HEAD SHA");
+  }
+
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-routes-cli-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  const scriptPath = path.join(repoRoot, "scripts/site-routes.mjs");
+  for (const badArgs of [
+    ["--out", "--json"],
+    ["--out"],
+    ["--unknown"],
+    ["--out", "a.json", "--out", "b.json"],
+    ["positional"],
+  ]) {
+    const res = spawnSync(process.execPath, [scriptPath, ...badArgs], {
+      cwd: scratch,
+      encoding: "utf8",
+    });
+    assert.notEqual(res.status, 0, `expected non-zero exit for args: ${badArgs.join(" ")}`);
+  }
+  assert.deepEqual(await fs.readdir(scratch), [], "malformed CLI invocations must not write any files");
+
+  const outFile = path.join(scratch, "nested", "routes.json");
+  const good = spawnSync(process.execPath, [scriptPath, "--out", outFile, "--json"], {
+    cwd: scratch,
+    encoding: "utf8",
+  });
+  assert.equal(good.status, 0, good.stderr);
+  assert.equal(await fs.readFile(outFile, "utf8"), good.stdout);
 });
 
 test("VitePress builds and prerenders static HTML for every canonical route under /theme/", async () => {
@@ -253,6 +331,10 @@ test("VitePress builds and prerenders static HTML for every canonical route unde
     }
     assert.deepEqual(badAssetPaths, [], `${route.outputHtml}: root-absolute links outside /theme/`);
   }
+
+  const chatgptHtml = await fs.readFile(path.join(repoRoot, "dist/app-themes/chatgpt/index.html"), "utf8");
+  assert.match(chatgptHtml, /Appearance/i);
+  assert.doesNotMatch(chatgptHtml, /user stylesheet/i);
 
   const assetsDir = path.join(repoRoot, "dist", "assets");
   const assetEntries = await fs.readdir(assetsDir);

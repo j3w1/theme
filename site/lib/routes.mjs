@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import manifestJson from "../../theme.json" with { type: "json" };
 import { PORTS } from "../../scripts/ci/shards.mjs";
+import { anchorFor, SITE_COMPONENT_SECTIONS } from "../../scripts/lib/anchors.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -27,43 +28,48 @@ export const TOP_TABS = Object.freeze([
   { label: "Playground", id: "playground", path: "/playground/" },
 ]);
 
-export const COMPONENT_ANCHORS = Object.freeze([
-  "example",
-  "usage",
-  "examples",
-  "states",
-  "accessibility",
-  "api",
-  "related",
-]);
+const COMPONENT_SECTION_TITLES = Object.freeze({
+  example: "Example",
+  usage: "Usage",
+  examples: "Examples",
+  states: "States",
+  accessibility: "Accessibility",
+  api: "API",
+  related: "Related",
+});
 
-export const COMPONENT_SECTIONS = Object.freeze([
-  { id: "example", title: "Example" },
-  { id: "usage", title: "Usage" },
-  { id: "examples", title: "Examples" },
-  { id: "states", title: "States" },
-  { id: "accessibility", title: "Accessibility" },
-  { id: "api", title: "API" },
-  { id: "related", title: "Related" },
-]);
+export const COMPONENT_ANCHORS = Object.freeze(
+  SITE_COMPONENT_SECTIONS.map((id) => anchorFor.componentSection(id)),
+);
+
+export const COMPONENT_SECTIONS = Object.freeze(
+  COMPONENT_ANCHORS.map((id) => ({
+    id,
+    title: COMPONENT_SECTION_TITLES[id],
+  })),
+);
+
+const section = (name, title) => ({ id: anchorFor.siteSection(name), title });
 
 // Canonical component tree order (v1.38 nav.js + spec docs.pages).
-export const COMPONENT_TREE = Object.freeze([
-  { name: "Layout", slug: "cat-layout", kit: false, subgroups: ["Page", "Arrange", "Surface"] },
-  { name: "Text and content", slug: "cat-text-and-content", kit: false, subgroups: ["Text", "Icons and marks"] },
-  { name: "Actions", slug: "cat-actions", kit: false, subgroups: ["Buttons", "Links"] },
-  { name: "Forms", slug: "cat-forms", kit: false, subgroups: ["Text entry", "Choices", "Pickers and ranges", "Form structure"] },
-  { name: "Navigation", slug: "cat-navigation", kit: false, subgroups: ["App shell", "In the page", "Commands"] },
-  { name: "Data display", slug: "cat-data-display", kit: false, subgroups: ["Labels and status", "Values", "Lists", "Tables"] },
-  { name: "Charts", slug: "cat-charts", kit: false, subgroups: ["Trends", "Comparisons", "Flows and pipelines", "Schedules", "Status"] },
-  { name: "Feedback", slug: "cat-feedback", kit: false, subgroups: ["Messages", "Progress", "States"] },
-  { name: "Overlays", slug: "cat-overlays", kit: false, subgroups: ["Dialogs", "Floating"] },
-  { name: "Finance", slug: "cat-finance", kit: true, subgroups: ["Amounts", "Markets", "Ledger", "Planning"] },
-  { name: "Documents and media", slug: "cat-documents-and-media", kit: true, subgroups: ["Files", "Viewers", "Media"] },
-  { name: "Messaging", slug: "cat-messaging", kit: true, subgroups: ["Conversations"] },
-  { name: "Docs kit", slug: "cat-docs-kit", kit: true, subgroups: ["Navigation", "Page content"] },
-  { name: "Developer tools", slug: "cat-developer-tools", kit: true, subgroups: ["Code", "Runtime", "Settings"] },
-]);
+export const COMPONENT_TREE = Object.freeze(
+  [
+    { name: "Layout", kit: false, subgroups: ["Page", "Arrange", "Surface"] },
+    { name: "Text and content", kit: false, subgroups: ["Text", "Icons and marks"] },
+    { name: "Actions", kit: false, subgroups: ["Buttons", "Links"] },
+    { name: "Forms", kit: false, subgroups: ["Text entry", "Choices", "Pickers and ranges", "Form structure"] },
+    { name: "Navigation", kit: false, subgroups: ["App shell", "In the page", "Commands"] },
+    { name: "Data display", kit: false, subgroups: ["Labels and status", "Values", "Lists", "Tables"] },
+    { name: "Charts", kit: false, subgroups: ["Trends", "Comparisons", "Flows and pipelines", "Schedules", "Status"] },
+    { name: "Feedback", kit: false, subgroups: ["Messages", "Progress", "States"] },
+    { name: "Overlays", kit: false, subgroups: ["Dialogs", "Floating"] },
+    { name: "Finance", kit: true, subgroups: ["Amounts", "Markets", "Ledger", "Planning"] },
+    { name: "Documents and media", kit: true, subgroups: ["Files", "Viewers", "Media"] },
+    { name: "Messaging", kit: true, subgroups: ["Conversations"] },
+    { name: "Docs kit", kit: true, subgroups: ["Navigation", "Page content"] },
+    { name: "Developer tools", kit: true, subgroups: ["Code", "Runtime", "Settings"] },
+  ].map((cat) => ({ ...cat, slug: anchorFor.siteCategory(cat.name) })),
+);
 
 const DOC_PAGES = Object.freeze([
   {
@@ -76,8 +82,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "overview", title: "Overview" },
-      { id: "start", title: "Start here" },
+      section("overview", "Overview"),
+      section("start", "Start here"),
     ],
   },
   {
@@ -90,8 +96,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "principles-at-a-glance", title: "Principles at a glance" },
-      { id: "identity-in-one-screen", title: "Identity in one screen" },
+      section("principles-at-a-glance", "Principles at a glance"),
+      section("identity-in-one-screen", "Identity in one screen"),
     ],
   },
   {
@@ -104,7 +110,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "design-principles", title: "Design principles" },
+      section("design-principles", "Design principles"),
     ],
   },
   {
@@ -117,8 +123,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "install-the-package", title: "Install the package" },
-      { id: "import-styles", title: "Import styles" },
+      section("install-the-package", "Install the package"),
+      section("import-styles", "Import styles"),
     ],
   },
   {
@@ -131,8 +137,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "provider-setup", title: "Provider setup" },
-      { id: "using-components", title: "Using components" },
+      section("provider-setup", "Provider setup"),
+      section("using-components", "Using components"),
     ],
   },
   {
@@ -145,8 +151,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "agent-prompt", title: "Copy-ready prompt" },
-      { id: "machine-readable-files", title: "Machine-readable files" },
+      section("agent-prompt", "Copy-ready prompt"),
+      section("machine-readable-files", "Machine-readable files"),
     ],
   },
   {
@@ -159,8 +165,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "templates", title: "Templates" },
-      { id: "setup", title: "VitePress setup" },
+      section("templates", "Templates"),
+      section("setup", "VitePress setup"),
     ],
   },
   {
@@ -173,9 +179,9 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "canvas-and-text", title: "Canvas and text" },
-      { id: "red-for-interaction", title: "Red for interaction" },
-      { id: "status-colours", title: "Status colours" },
+      section("canvas-and-text", "Canvas and text"),
+      section("red-for-interaction", "Red for interaction"),
+      section("status-colours", "Status colours"),
     ],
   },
   {
@@ -188,9 +194,9 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "type-scale", title: "Type scale" },
-      { id: "numerals", title: "Numerals" },
-      { id: "fonts", title: "Fonts" },
+      section("type-scale", "Type scale"),
+      section("numerals", "Numerals"),
+      section("fonts", "Fonts"),
     ],
   },
   {
@@ -203,8 +209,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "scale", title: "Spacing scale" },
-      { id: "shapes", title: "Shapes" },
+      section("scale", "Spacing scale"),
+      section("shapes", "Shapes"),
     ],
   },
   {
@@ -217,8 +223,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "durations", title: "Durations" },
-      { id: "reduced-motion", title: "Reduced motion" },
+      section("durations", "Durations"),
+      section("reduced-motion", "Reduced motion"),
     ],
   },
   {
@@ -231,8 +237,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Icons",
     sections: [
-      { id: "icon-set", title: "Icon set" },
-      { id: "sizing-and-stroke", title: "Sizing and stroke" },
+      section("icon-set", "Icon set"),
+      section("sizing-and-stroke", "Sizing and stroke"),
     ],
   },
   {
@@ -245,8 +251,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "indicator-behaviour", title: "Indicator behaviour" },
-      { id: "scroll-memory", title: "Scroll memory" },
+      section("indicator-behaviour", "Indicator behaviour"),
+      section("scroll-memory", "Scroll memory"),
     ],
   },
   {
@@ -259,8 +265,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Accessibility",
     tab: "Docs",
     sections: [
-      { id: "keyboard", title: "Keyboard" },
-      { id: "visual-and-motion", title: "Visual and motion" },
+      section("keyboard", "Keyboard"),
+      section("visual-and-motion", "Visual and motion"),
     ],
   },
   {
@@ -273,8 +279,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Accessibility",
     tab: "Docs",
     sections: [
-      { id: "contrast-targets", title: "Contrast targets" },
-      { id: "approved-exceptions", title: "Approved exceptions" },
+      section("contrast-targets", "Contrast targets"),
+      section("approved-exceptions", "Approved exceptions"),
     ],
   },
   {
@@ -287,8 +293,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Accessibility",
     tab: "Docs",
     sections: [
-      { id: "focus-rings", title: "Focus rings" },
-      { id: "selection-rules", title: "Selection rules" },
+      section("focus-rings", "Focus rings"),
+      section("selection-rules", "Selection rules"),
     ],
   },
   {
@@ -301,7 +307,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Tokens",
     sections: [
-      { id: "token-groups", title: "Token groups" },
+      section("token-groups", "Token groups"),
     ],
   },
   {
@@ -314,7 +320,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Components",
     sections: [
-      { id: "overview", title: "Overview" },
+      section("overview", "Overview"),
       ...COMPONENT_TREE.map((cat) => ({ id: cat.slug, title: cat.name })),
     ],
   },
@@ -328,7 +334,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "validation-and-recovery", title: "Validation and recovery" },
+      section("validation-and-recovery", "Validation and recovery"),
     ],
   },
   {
@@ -341,7 +347,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "filtering-and-selection", title: "Filtering and selection" },
+      section("filtering-and-selection", "Filtering and selection"),
     ],
   },
   {
@@ -354,7 +360,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "conversation-flow", title: "Conversation flow" },
+      section("conversation-flow", "Conversation flow"),
     ],
   },
   {
@@ -367,7 +373,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "panel-isolation", title: "Panel isolation" },
+      section("panel-isolation", "Panel isolation"),
     ],
   },
   {
@@ -380,7 +386,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "finance-composition", title: "Finance composition" },
+      section("finance-composition", "Finance composition"),
     ],
   },
   {
@@ -393,7 +399,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Editor and terminal",
     tab: "Docs",
     sections: [
-      { id: "syntax-roles", title: "Syntax roles" },
+      section("syntax-roles", "Syntax roles"),
     ],
   },
   {
@@ -406,7 +412,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Editor and terminal",
     tab: "Docs",
     sections: [
-      { id: "language-samples", title: "Language samples" },
+      section("language-samples", "Language samples"),
     ],
   },
   {
@@ -419,7 +425,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Editor and terminal",
     tab: "Docs",
     sections: [
-      { id: "chrome-layout", title: "Chrome layout" },
+      section("chrome-layout", "Chrome layout"),
     ],
   },
   {
@@ -432,7 +438,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Editor and terminal",
     tab: "Docs",
     sections: [
-      { id: "diff-markers", title: "Diff markers" },
+      section("diff-markers", "Diff markers"),
     ],
   },
   {
@@ -445,7 +451,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Editor and terminal",
     tab: "Docs",
     sections: [
-      { id: "terminal-output", title: "Terminal output" },
+      section("terminal-output", "Terminal output"),
     ],
   },
   {
@@ -458,7 +464,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: "Editor and terminal",
     tab: "Docs",
     sections: [
-      { id: "role-mapping", title: "Role mapping" },
+      section("role-mapping", "Role mapping"),
     ],
   },
   {
@@ -471,8 +477,8 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "App themes",
     sections: [
-      { id: "overview", title: "Overview" },
-      { id: "supported-apps", title: "Supported apps" },
+      section("overview", "Overview"),
+      section("supported-apps", "Supported apps"),
     ],
   },
   {
@@ -485,7 +491,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Docs",
     sections: [
-      { id: "releases", title: "Releases" },
+      section("releases", "Releases"),
     ],
   },
   {
@@ -498,7 +504,7 @@ const DOC_PAGES = Object.freeze([
     subgroup: null,
     tab: "Playground",
     sections: [
-      { id: "interactive-playground", title: "Interactive playground" },
+      section("interactive-playground", "Interactive playground"),
     ],
   },
 ]);
@@ -506,19 +512,19 @@ const DOC_PAGES = Object.freeze([
 const PORT_META = Object.freeze({
   windows: {
     title: "Windows",
-    description: "Windows Terminal colour scheme and desktop system controls.",
+    description: "Windows 11 native, Windhawk and Windows Terminal colour scheme.",
   },
   telegram: {
     title: "Telegram",
-    description: "Telegram Desktop and Android conversation themes built from the canonical palette.",
+    description: "Telegram Android and Desktop themes built from the canonical palette.",
   },
   orca: {
     title: "Orca",
-    description: "Orca workspace tabs, sidebar navigation and terminal theme.",
+    description: "Orca app, editor and terminal theme.",
   },
   obsidian: {
     title: "Obsidian",
-    description: "Obsidian notes, reading mode and fenced code stylesheet.",
+    description: "Obsidian theme stylesheet for notes, reading mode and fenced code.",
   },
   ghostty: {
     title: "Ghostty",
@@ -526,19 +532,19 @@ const PORT_META = Object.freeze({
   },
   warp: {
     title: "Warp",
-    description: "Warp terminal YAML theme for command blocks and output.",
+    description: "Warp terminal theme YAML (also compatible with Orca Import from YAML).",
   },
   "claude-code": {
     title: "Claude Code",
-    description: "Claude Code terminal palette for tool results and inline patches.",
+    description: "Claude Code custom terminal palette for tool output and diffs.",
   },
   codex: {
     title: "Codex",
-    description: "Codex terminal palette for streamed output and code blocks.",
+    description: "Codex CLI tmTheme palette for streamed output and code blocks.",
   },
   chatgpt: {
     title: "ChatGPT",
-    description: "ChatGPT user stylesheet for conversations and embedded code blocks.",
+    description: "ChatGPT desktop Appearance dark-theme presets imported via Settings > Appearance preset strings or manual values.",
   },
 });
 
@@ -555,9 +561,9 @@ const PORT_ORDER = Object.freeze([
 ]);
 
 const PORT_SECTIONS = Object.freeze([
-  { id: "overview", title: "Overview" },
-  { id: "install", title: "Install" },
-  { id: "verification", title: "Verification" },
+  section("overview", "Overview"),
+  section("install", "Install"),
+  section("verification", "Verification"),
 ]);
 
 function normalizeRoutePath(routePath) {
@@ -583,9 +589,10 @@ function makeRouteEntry({
   const slug = normalizedPath === "/" ? "" : normalizedPath.slice(1, -1);
   const fullPath = `${siteBase}${slug ? `${slug}/` : ""}`;
   const outputHtml = slug ? `${slug}/index.html` : "index.html";
+  const routeParam = slug ? `${slug}/index` : "index";
   const markdownPath = slug ? `${slug}.md` : "index.md";
   const markdownFullPath = `${siteBase}${markdownPath}`;
-  const anchors = sections.map((section) => section.id);
+  const anchors = sections.map((entry) => entry.id);
   return {
     id,
     kind,
@@ -599,6 +606,7 @@ function makeRouteEntry({
     fullPath,
     url: `${siteOrigin}${fullPath}`,
     outputHtml,
+    routeParam,
     markdownPath,
     markdownFullPath,
     markdownUrl: `${siteOrigin}${markdownFullPath}`,
@@ -630,11 +638,11 @@ function componentSortKey(component) {
   ];
 }
 
-export async function buildDetailedRoutes() {
+export async function buildDetailedRoutes(inputs = {}) {
   const [manifest, uiPkg, componentsExport] = await Promise.all([
-    readJson("theme.json"),
-    readJson("packages/ui/package.json"),
-    readJson("exports/ui/components.json"),
+    inputs.manifest ? Promise.resolve(inputs.manifest) : readJson("theme.json"),
+    inputs.uiPkg ? Promise.resolve(inputs.uiPkg) : readJson("packages/ui/package.json"),
+    inputs.componentsExport ? Promise.resolve(inputs.componentsExport) : readJson("exports/ui/components.json"),
   ]);
 
   const siteUrlObj = new URL(manifest.site.url);
@@ -693,11 +701,11 @@ export async function buildDetailedRoutes() {
         }),
         importPath: comp.import || uiPkg.name,
       };
-      if (comp.docsUrl && comp.docsUrl !== entry.url) {
-        throw new Error(`Route URL mismatch for ${comp.name}: expected ${comp.docsUrl}, got ${entry.url}`);
+      if (comp.docsUrl !== entry.url) {
+        throw new Error(`Route URL mismatch for ${comp.name}: expected ${entry.url}, got ${JSON.stringify(comp.docsUrl)}`);
       }
-      if (comp.markdownUrl && comp.markdownUrl !== entry.markdownUrl) {
-        throw new Error(`Markdown twin URL mismatch for ${comp.name}: expected ${comp.markdownUrl}, got ${entry.markdownUrl}`);
+      if (comp.markdownUrl !== entry.markdownUrl) {
+        throw new Error(`Markdown twin URL mismatch for ${comp.name}: expected ${entry.markdownUrl}, got ${JSON.stringify(comp.markdownUrl)}`);
       }
       return entry;
     });
@@ -744,7 +752,7 @@ export async function buildDetailedRoutes() {
   };
 }
 
-export async function buildRouteTable() {
+export async function buildRouteTable(inputs = {}) {
   const {
     version,
     packageName,
@@ -754,7 +762,7 @@ export async function buildRouteTable() {
     componentEntries,
     portEntries,
     orderedRoutes,
-  } = await buildDetailedRoutes();
+  } = await buildDetailedRoutes(inputs);
 
   return {
     schemaVersion: 1,
@@ -773,19 +781,37 @@ export async function buildRouteTable() {
       components: componentEntries.length,
       appThemes: portEntries.length,
     },
-    routes: orderedRoutes.map(({ sections: _sections, importPath: _importPath, port: _port, ...route }) => route),
+    routes: orderedRoutes.map(
+      ({ sections: _sections, importPath: _importPath, port: _port, routeParam: _routeParam, ...route }) => route,
+    ),
   };
 }
 
-export function renderPlaceholderMarkdown(route) {
+export function renderPlaceholderMarkdown(route, { portEntries = [] } = {}) {
   const lines = [
     `# ${route.title}`,
     "",
     route.description,
     "",
   ];
-  for (const section of route.sections) {
-    lines.push(`## ${section.title} {#${section.id}}`, "", `Placeholder section for \`${route.path}\`.`, "");
+  for (const entry of route.sections) {
+    lines.push(`## ${entry.title} {#${entry.id}}`, "");
+    if (route.id === "home" && entry.id === anchorFor.siteSection("start")) {
+      lines.push(
+        "- [Introduction](/introduction/)",
+        "- [Components](/components/)",
+        "- [Token reference](/tokens/)",
+        "- [App themes](/app-themes/)",
+        "",
+      );
+    } else if (route.id === "app-themes" && entry.id === anchorFor.siteSection("supported-apps")) {
+      for (const portRoute of portEntries) {
+        lines.push(`- [${portRoute.title}](${portRoute.path})`);
+      }
+      lines.push("");
+    } else {
+      lines.push(`Placeholder section for \`${route.path}\`.`, "");
+    }
   }
   return `${lines.join("\n").trimEnd()}\n`;
 }
