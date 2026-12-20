@@ -392,8 +392,8 @@ export function validateComponent(spec, id) {
         fail(`allow entry "${entry.ruling}" mixes shift with a value`);
       }
       const shiftDesc = Object.getOwnPropertyDescriptor(entry, "shift");
-      if (!shiftDesc || !("value" in shiftDesc)) {
-        fail(`allow entry "${entry.ruling}" shift must be a plain data property`);
+      if (!shiftDesc || !("value" in shiftDesc) || !shiftDesc.enumerable) {
+        fail(`allow entry "${entry.ruling}" shift must be an enumerable plain data property`);
       }
       const parsedShift = parseShift(shiftDesc.value);
       if (parsedShift.error) fail(`allow entry "${entry.ruling}" shift ${parsedShift.error}`);
@@ -488,12 +488,6 @@ export const kitProps = (component, state, copied = {}) => ({ ...component.kit.p
 
 /** The kit holder's width for a capture, from the v1.38 widths measured in it, or null without kit.width. */
 export const holderWidth = (component, widths) => component.kit.width ? widths[component.kit.width] : null;
-
-/** The kit scroller content size matching v1.38's scrollable dimensions even when scrollTop/scrollLeft are 0 (A59b). */
-export const scrollerContentSize = box => ({
-  width: Math.max((box.left ?? 0) + box.width, Number.isFinite(box.scrollWidth) ? box.scrollWidth : 0),
-  height: Math.max((box.top ?? 0) + box.height, Number.isFinite(box.scrollHeight) ? box.scrollHeight : 0),
-});
 
 /**
  * The smallest CSS step that is a whole number of device pixels and that layout holds exactly (1/64 px units): 1 at
@@ -876,16 +870,21 @@ export function judge(captures, allow, statesRun, options = {}) {
         if (isShiftEntry(allow[i]) && applies(allow[i], capture)) shiftIndices.push(i);
       }
       if (shiftIndices.length > 0) {
-        // A54: declared 1-device-pixel shift compare runs before pixel pins (a pin cannot bypass a shift declaration)
-        // and never falls through to A48. Always computes from this call's PNG pair.
-        let shiftMatched = false;
+        // A54: declared 1-device-pixel shift compare runs before pixel pins (a pin cannot bypass a shift declaration),
+        // evaluates EVERY matching shift entry for this capture (never breaks early on the first pass), and never
+        // falls through to A48. Always computes fresh from this call's PNG pair.
         const pair = images?.get(capture);
         const callShiftCache = new Map();
+        const passedShifts = [];
+        let allShiftsPassed = true;
         for (const sIdx of shiftIndices) {
           const entry = allow[sIdx];
           const shiftDesc = Object.getOwnPropertyDescriptor(entry, "shift");
-          const parsedShift = shiftDesc && "value" in shiftDesc ? parseShift(shiftDesc.value) : { error: "invalid shift" };
-          if (parsedShift.error) continue;
+          const parsedShift = shiftDesc && "value" in shiftDesc && shiftDesc.enumerable ? parseShift(shiftDesc.value) : { error: "invalid shift" };
+          if (parsedShift.error) {
+            allShiftsPassed = false;
+            continue;
+          }
           const { dx, dy } = parsedShift;
           const key = `${dx},${dy}`;
           let res = callShiftCache.get(key) ?? null;
@@ -908,19 +907,21 @@ export function judge(captures, allow, statesRun, options = {}) {
           };
           const cleanGeometry = capture.unexpected.length === 0 && capture.differences.length === 0 &&
             capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true;
-          const exactZero = Boolean(res) && !res.sizeMismatch && expectedOverlap > 0 && res.comparedPixels === expectedOverlap &&
+          const exactZero = Number.isSafeInteger(capture.pixels.changed) && capture.pixels.changed > 0 &&
+            Boolean(res) && !res.sizeMismatch && expectedOverlap > 0 && res.comparedPixels === expectedOverlap &&
             res.changed === 0 && res.maxChannelDelta === 0 &&
             res.v138Size === capture.pixels.v138Size && res.kitSize === capture.pixels.kitSize;
           if (cleanGeometry && exactZero) {
             attempt.pass = true;
-            capture.shiftAttempts.push(attempt);
+            passedShifts.push({ sIdx, entry, dx, dy, comparedPixels: res.comparedPixels });
+          } else {
+            allShiftsPassed = false;
+          }
+          capture.shiftAttempts.push(attempt);
+        }
+        if (allShiftsPassed && passedShifts.length === shiftIndices.length) {
+          for (const { sIdx, entry, dx, dy, comparedPixels } of passedShifts) {
             used.add(sIdx);
-            capture.shifted = {
-              dx, dy, ruling: entry.ruling,
-              unshiftedChanged: capture.pixels.changed,
-              shiftedChanged: 0,
-              comparedPixels: res.comparedPixels,
-            };
             capture.allowed.push({
               part: "crop", property: "shift", dx, dy,
               unshiftedChanged: capture.pixels.changed, changed: 0,
@@ -929,12 +930,18 @@ export function judge(captures, allow, statesRun, options = {}) {
               ...(capture.pixels.kitSha256 ? { kitSha256: capture.pixels.kitSha256 } : {}),
               ruling: entry.ruling,
             });
-            shiftMatched = true;
-            break;
+            if (!capture.shifted) {
+              capture.shifted = {
+                dx, dy, ruling: entry.ruling,
+                unshiftedChanged: capture.pixels.changed,
+                shiftedChanged: 0,
+                comparedPixels,
+              };
+            }
           }
-          capture.shiftAttempts.push(attempt);
+        } else {
+          capture.unexpected.push({ ...difference, shiftAttempts: capture.shiftAttempts });
         }
-        if (!shiftMatched) capture.unexpected.push({ ...difference, shiftAttempts: capture.shiftAttempts });
       } else if (index >= 0) {
         used.add(index);
         usedPins.add(`${index} ${profileName(capture.profile)}`);

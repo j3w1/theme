@@ -1358,21 +1358,10 @@ test("A59(a): A48 accepts declared exact rectDelta allowances (+4 px passes, und
   }
 });
 
-// Issue #354: A54 declared one-device-pixel shift compare + A59(b) scroller content size preservation.
-test("A54 + A59(b): declared 1-device-pixel shift passes at 0 changed px, 2-px shift fails with counts, report lists shifted compares, and scroller keeps scrollHeight at scrollTop 0 (#354)", () => {
+// Issue #354: A54 declared one-device-pixel shift compare.
+test("A54: declared 1-device-pixel shift passes at 0 changed px, 2-px shift and overlapping conflicts fail with counts, and report lists shifted compares (#354)", () => {
   assert.equal(typeof parityLib.diffShiftedImages, "function");
   assert.equal(typeof parityLib.summarizeShiftCompares, "function");
-  assert.equal(typeof parityLib.scrollerContentSize, "function");
-
-  // A59(b): scroller content preserves v1.38 scrollWidth/scrollHeight even when scrollTop and scrollLeft are 0.
-  assert.deepEqual(
-    parityLib.scrollerContentSize({ width: 1000, height: 860, top: 0, left: 0, scrollWidth: 1000, scrollHeight: 4776 }),
-    { width: 1000, height: 4776 },
-  );
-  assert.deepEqual(
-    parityLib.scrollerContentSize({ width: 784, height: 860, top: 38, left: 0 }),
-    { width: 784, height: 898 },
-  );
 
   // Fabricate a 16x16 dark image with a white 4x4 block at (6, 6)..(9, 9).
   const makeBoxPng = (bx, by, { width = 16, height = 16, tweakPixel = null } = {}) => {
@@ -1519,6 +1508,21 @@ test("A54 + A59(b): declared 1-device-pixel shift passes at 0 changed px, 2-px s
   assert.equal(judge([reusedCap], allowDown, ["examples"], { images: new Map([[reusedCap, { v138: basePng, kit: shift1Down }]]) }).pass, true);
   reusedCap.pixels = { ...reusedCap.pixels, changed: 16, kitSha256: "3".repeat(64) };
   assert.equal(judge([reusedCap], allowDown, ["examples"], { images: new Map([[reusedCap, { v138: basePng, kit: shift2Down }]]) }).pass, false);
+
+  // Overlapping shift declarations in the same scope must ALL pass on every covered capture, in any declaration order (#354 a2.1).
+  const down1440 = { ruling: "A54 down 1440", state: "examples", width: 1440, dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } };
+  const rightBoth = { ruling: "A54 right both", state: "examples", dpr: 1.5, scale: 2, shift: { dx: 1, dy: 0 } };
+  for (const order of [[down1440, rightBoth], [rightBoth, down1440]]) {
+    const c1440 = mkShiftCap({ width: 1440 });
+    const c1280 = mkShiftCap({ width: 1280 });
+    const overlapVerdict = judge([c1440, c1280], order, ["examples"], {
+      images: new Map([[c1440, { v138: basePng, kit: shift1Down }], [c1280, { v138: basePng, kit: shift1Right }]]),
+    });
+    assert.equal(overlapVerdict.pass, false);
+    assert.equal(c1440.status, "FAIL");
+    assert.equal(c1440.shiftAttempts.length, 2);
+    assert.equal(c1440.shiftAttempts.some(a => a.dx === 1 && a.dy === 0 && a.pass === false && a.shiftedChanged > 0), true);
+  }
 
   // Not-comparable crop inside a shift scope is always refused, even when another state in scope passed (#354 a1.4).
   const scopeAll = [{ ruling: "A54 all states", width: 412, dpr: 1.5, scale: 2, shift: { dx: 0, dy: 1 } }];
