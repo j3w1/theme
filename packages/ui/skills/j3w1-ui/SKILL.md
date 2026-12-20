@@ -32,5 +32,17 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3text brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3text.md)
 - [j3relativetime brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3relativetime.md)
 - [j3sidebarnav brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3sidebarnav.md)
+- [j3badge brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3badge.md)
+- [j3chip brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chip.md)
+- [j3avatar brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3avatar.md)
+- [j3skeleton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3skeleton.md)
+- [j3loadingindicator brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3loadingindicator.md)
+- [j3progress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3progress.md)
+- [j3routeprogress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3routeprogress.md)
+- [j3money brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3money.md)
+- [j3currencycoin brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3currencycoin.md)
+- [j3emptystate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3emptystate.md)
+- [j3errorstate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3errorstate.md)
+- [j3waitstate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3waitstate.md)
 
 Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
