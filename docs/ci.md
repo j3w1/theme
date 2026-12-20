@@ -226,12 +226,19 @@ description is refused otherwise:
   contradict its own pin names;
 - a rect-delta entry (A59a) has `part`, `property` (`x`, `y`, `width` or `height`) and a non-zero finite `rectDelta`
   (exact unrounded `kit - v138`), optionally scoped by `state`, `width`, fractional `dpr`, `scale` or `touch`, with no
-  `v138`/`kit` values or `pixels`. It applies only inside A48 fractional-DPR `raster-only` classification.
+  `v138`/`kit` values or `pixels`. It applies only inside A48 fractional-DPR `raster-only` classification;
+- a shift-compare entry (A54 / A36a) has `shift: { dx, dy }` (whole device pixels, exactly one pixel horizontally or
+  vertically: `|dx| + |dy| === 1`), optionally scoped by `state`, `width`, `dpr`, `scale` or `touch`, with no
+  `part`, `property`, `v138`/`kit`, `pixels` or `rectDelta`. The tool compares `v1.38`'s crop shifted by `{ dx, dy }`
+  against `kit`'s crop on the overlapping region with zero tolerance (`valuesEqual === true`, `rectsEqual === true`,
+  matching crop sizes and `0` changed pixels after the shift pass; any other result fails with both unshifted and
+  shifted counts and never falls through to A48). Every attempted shift compare is listed in `summary.md` (`## Shifted
+  compares (A54)`) and `summary.json` (`shiftedCompares`).
 
 Any other value, crop size, kit image, count or channel delta, or a profile the entry does not pin, fails. A stale allowance
 (including a pinned profile that ran without a difference), a missing specimen or zero comparable captures fail; a pin for a
-profile the run did not capture is not exercised, and a `rectDelta` entry is exercised only when a matching comparable fractional-DPR
-capture runs. Two tool-managed statuses apply without hand-authored pins:
+profile the run did not capture is not exercised, a `rectDelta` entry is exercised only when a matching comparable fractional-DPR
+capture runs, and a `shift` entry is exercised only when a matching comparable capture runs. Two tool-managed statuses apply without hand-authored pins:
 
 - **Not comparable (A32.4):** when the `v1.38` reference crop with its 4 px margin exceeds the viewport width or
   height (for example tall 412 px scale-2 prose captures), the capture gets status `not comparable (crop exceeds

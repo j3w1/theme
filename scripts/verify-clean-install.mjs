@@ -63,9 +63,12 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
+  J3FileInput: 14 * 1024, // measured 12275 B
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  J3Page: 16 * 1024, // measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
+  J3PageHeader: 10 * 1024, // measured 8516 B (+10 % = 9368 B, next KiB; count renders through J3Badge -> J3Button + J3Icon)
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -484,10 +487,17 @@ export default defineConfig({
       <J3Field label="Publish" error="Choose when to publish." required><J3RadioGroup :items="[1, 2]" /></J3Field>
       <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
       <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
+      <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <J3Page title="Batch review" description="5 orders awaiting sign-off" :count="5" :height="200" role="region" aria-label="Batch review">
+        <template #actions><button type="button">Export</button></template>
+        <p>Order 4471</p>
+        <template #footer><button type="button">Sign off</button></template>
+      </J3Page>
+      <J3PageHeader title="Shipments" :count="8" :level="2"><template #leading><J3Icon name="incoming" /></template></J3PageHeader>
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -568,9 +578,12 @@ import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
+import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+import type { J3PageProps } from "@j3w1/ui";
+import type { J3PageHeaderLevel, J3PageHeaderProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -649,6 +662,10 @@ export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
 export const segmentedProps: J3SegmentedProps = { modelValue: 1, label: "View", items: [1, { label: "Open", value: "open", count: 12 }], disabled: false };
 // @ts-expect-error J3Segmented has no error of its own; a J3Field's error marks it invalid.
 export const segmentedError: J3SegmentedProps = { error: "Pick one." };
+export const upload: J3FileInputFile = Object.assign(new File([], "notes.md"), { progress: 50 });
+export const fileInputProps: J3FileInputProps = { label: "Notes", modelValue: [upload], accept: ".md", multiple: true, maxFiles: 3, maxBytes: 1024, compact: false, required: true };
+// @ts-expect-error File names alone are not files.
+export const badUpload: J3FileInputProps = { modelValue: ["notes.md"] };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -660,6 +677,13 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+export const pageProps: J3PageProps = { title: "Batch review", description: "5 orders", count: 5, compact: false, height: "50vh" };
+// @ts-expect-error J3Page height is pixels or a CSS length, never a boolean.
+export const pageHeight: J3PageProps = { height: true };
+export const pageHeaderLevel: J3PageHeaderLevel = 3;
+export const pageHeaderProps: J3PageHeaderProps = { title: "Shipments", description: "8 in transit", count: 8, level: 2 };
+// @ts-expect-error J3PageHeader draws heading levels 1 to 6.
+export const pageHeaderDeep: J3PageHeaderProps = { level: 7 };
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";

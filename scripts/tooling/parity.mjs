@@ -16,7 +16,8 @@ import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualCl
 import {
   captureFacts, checkOutput, compareValues, cropBox, declaredProps, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, matrixName, NOT_COMPARABLE_OVERFLOW, parseArgs, profileName, profiles, readReference,
-  rectDeltas, Refusal, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly, summaryMarkdown, targetOf, wholePixelShift,
+  rectDeltas, Refusal, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
+  summarizeShiftCompares, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -582,8 +583,9 @@ async function run(argv) {
     rmSync(cacheDir, { recursive: true, force: true });
   }
   const matrix = matrixName(options, stateNames, Object.keys(component.states));
-  const verdict = judge(captures, component.allow, stateNames);
+  const verdict = judge(captures, component.allow, stateNames, { images: artifacts });
   const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames, matrix });
+  const shiftedCompares = summarizeShiftCompares(captures);
   for (const capture of captures) {
     const dir = path.join(out, capture.state, profileName(capture.profile));
     mkdirSync(dir, { recursive: true });
@@ -603,7 +605,7 @@ async function run(argv) {
   writeFileSync(path.join(out, "summary.md"), summary);
   writeFileSync(path.join(out, "summary.json"), JSON.stringify({
     component: component.id, environment, matrix,
-    pass: verdict.pass, problems: verdict.problems, rasterOnly,
+    pass: verdict.pass, problems: verdict.problems, rasterOnly, shiftedCompares,
     captures: captures.map(({ record, ...rest }) => { void record; return rest; }),
   }, null, 2) + "\n");
   process.stdout.write(summary);
