@@ -90,34 +90,41 @@ export function syncGitHubRelease({ tag, assets, exec = execFileSync }) {
   const remoteAssets = Array.isArray(existing.assets) ? existing.assets : [];
   const uploaded = [];
   const skipped = [];
+  const missing = [];
 
+  // Pass 1: verify every existing remote asset before uploading any missing asset (fail closed).
   for (const asset of assets) {
+    const found = remoteAssets.find((item) => item.name === asset.name);
+    if (!found) {
+      missing.push(asset);
+      continue;
+    }
     const expectedHex = createHash("sha256").update(readFileSync(asset.path)).digest("hex");
     const expectedDigest = `sha256:${expectedHex}`;
-    const found = remoteAssets.find((item) => item.name === asset.name);
-    if (found) {
-      let actualDigest = typeof found.digest === "string" && found.digest ? found.digest : null;
-      if (!actualDigest) {
-        const downloaded = exec("gh", ["release", "download", tag, "-p", asset.name, "-O", "-"], {
-          cwd: repoRoot,
-          maxBuffer: 64 * 1024 * 1024,
-          stdio: ["ignore", "pipe", "pipe"],
-        });
-        actualDigest = `sha256:${createHash("sha256").update(downloaded).digest("hex")}`;
-      }
-      assert.equal(
-        actualDigest,
-        expectedDigest,
-        `Existing GitHub release asset ${asset.name} on ${tag} has mismatched digest (${actualDigest} !== ${expectedDigest})`,
-      );
-      skipped.push(asset.name);
-    } else {
-      exec("gh", ["release", "upload", tag, asset.path], {
+    let actualDigest = typeof found.digest === "string" && found.digest ? found.digest : null;
+    if (!actualDigest) {
+      const downloaded = exec("gh", ["release", "download", tag, "-p", asset.name, "-O", "-"], {
         cwd: repoRoot,
-        stdio: "inherit",
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "pipe"],
       });
-      uploaded.push(asset.name);
+      actualDigest = `sha256:${createHash("sha256").update(downloaded).digest("hex")}`;
     }
+    assert.equal(
+      actualDigest,
+      expectedDigest,
+      `Existing GitHub release asset ${asset.name} on ${tag} has mismatched digest (${actualDigest} !== ${expectedDigest})`,
+    );
+    skipped.push(asset.name);
+  }
+
+  // Pass 2: upload only missing assets (no --clobber) after all existing assets verified.
+  for (const asset of missing) {
+    exec("gh", ["release", "upload", tag, asset.path], {
+      cwd: repoRoot,
+      stdio: "inherit",
+    });
+    uploaded.push(asset.name);
   }
 
   let publishedDraft = false;
@@ -190,6 +197,11 @@ if (isMain) {
     });
     console.log(state);
     process.exit(0);
+  }
+
+  if (syncGh && dryRun) {
+    console.error("Cannot combine --sync-github-release with --dry-run (dry-run is read-only).");
+    process.exit(2);
   }
 
   if (syncGh) {

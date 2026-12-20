@@ -190,7 +190,36 @@ test("syncGitHubRelease verifies existing asset digests, uploads only missing as
       /mismatched digest/,
     );
     assert.equal(calls3.length, 1);
+
+    // Case 4 (a3.1): first asset missing, second asset exists with mismatched digest -> zero uploads, fails closed.
+    const calls4 = [];
+    assert.throws(
+      () => syncGitHubRelease({
+        tag: "v5.0.0",
+        assets,
+        exec: (cmd, args) => {
+          calls4.push([cmd, ...args]);
+          if (args[0] === "release" && args[1] === "view") {
+            return JSON.stringify({ isDraft: false, assets: [{ name: "release.json", digest: "sha256:bad0" }] });
+          }
+          return "";
+        },
+      }),
+      /mismatched digest/,
+    );
+    assert.equal(calls4.length, 1, "Must verify all existing assets before uploading any missing asset");
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("release-dry-run CLI rejects --sync-github-release combined with --dry-run before any GitHub call (a3.2)", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const res = spawnSync(
+    process.execPath,
+    ["scripts/ci/release-dry-run.mjs", "--sync-github-release", "--dry-run", "--tag", "v5.0.0"],
+    { encoding: "utf8" },
+  );
+  assert.notEqual(res.status, 0, "Expected non-zero exit for conflicting --sync-github-release and --dry-run");
+  assert.match(res.stderr, /Cannot combine --sync-github-release with --dry-run/);
 });
