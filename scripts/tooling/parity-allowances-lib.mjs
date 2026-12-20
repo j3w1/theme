@@ -337,29 +337,152 @@ export async function collectAllowances({ dir = DEFAULT_PARITY_DIR, root = repoR
   return { filesChecked: files.length, entries, schemaErrors, commentOnlyErrors };
 }
 
-export function defaultCheckIssueState(issueNumber, { repoName = DEFAULT_REPO } = {}) {
+const REPO_NAME_RE = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+const GITHUB_REST_TIMEOUT_MS = 15_000;
+
+function redactToken(text, token) {
+  const clean = String(text ?? "").trim().split("\n")[0];
+  if (!token) return clean;
+  return clean.replaceAll(token, "[redacted]");
+}
+
+const CLOSED_ISSUE_STATES = new Set(["OPEN", "CLOSED", "UNKNOWN", "ERROR"]);
+
+function normalizeIssueState(rawState) {
+  const upper = typeof rawState === "string" ? rawState.trim().toUpperCase() : "";
+  return CLOSED_ISSUE_STATES.has(upper) ? upper : "UNKNOWN";
+}
+
+function sanitizeIssueResult(result, token) {
+  const out = {
+    issue: Number.isInteger(result.issue) && result.issue > 0 ? result.issue : null,
+    state: normalizeIssueState(result.state),
+    title: typeof result.title === "string" ? redactToken(result.title, token) : null,
+    url: typeof result.url === "string" ? redactToken(result.url, token) : null,
+  };
+  if (result.error !== undefined) {
+    out.error = redactToken(result.error, token);
+  }
+  return out;
+}
+
+function isValidRepoName(repoName) {
+  if (typeof repoName !== "string" || !REPO_NAME_RE.test(repoName)) return false;
+  const [owner, repo] = repoName.split("/");
+  return owner !== "." && owner !== ".." && repo !== "." && repo !== "..";
+}
+
+async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env }) {
+  const token = String(env?.GH_TOKEN ?? "").trim();
+  const safeIssue = Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
+  if (!isValidRepoName(repoName)) {
+    return sanitizeIssueResult(
+      { issue: safeIssue, state: "ERROR", title: null, url: null, error: "invalid repo name" },
+      token,
+    );
+  }
+  if (safeIssue === null) {
+    return sanitizeIssueResult(
+      { issue: null, state: "ERROR", title: null, url: null, error: "invalid issue number" },
+      token,
+    );
+  }
+  if (typeof fetchImpl !== "function") {
+    return sanitizeIssueResult(
+      { issue: safeIssue, state: "ERROR", title: null, url: null, error: "gh is absent and fetch is unavailable" },
+      token,
+    );
+  }
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "j3w1-theme-parity-allowances",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
   try {
-    const raw = execFileSync(
+    const response = await fetchImpl(`https://api.github.com/repos/${repoName}/issues/${safeIssue}`, {
+      headers,
+      redirect: "error",
+      signal: AbortSignal.timeout(GITHUB_REST_TIMEOUT_MS),
+    });
+    if (!response?.ok) {
+      return sanitizeIssueResult(
+        { issue: safeIssue, state: "ERROR", title: null, url: null, error: `GitHub REST HTTP ${response?.status ?? "unknown"}` },
+        token,
+      );
+    }
+    const parsed = await response.json();
+    if (!parsed || typeof parsed !== "object" || typeof parsed.state !== "string" || !parsed.state.trim()) {
+      return sanitizeIssueResult(
+        { issue: safeIssue, state: "ERROR", title: null, url: null, error: "GitHub REST response missing issue state" },
+        token,
+      );
+    }
+    return sanitizeIssueResult(
+      {
+        issue: safeIssue,
+        state: parsed.state,
+        title: null,
+        url: null,
+      },
+      token,
+    );
+  } catch (error) {
+    return sanitizeIssueResult(
+      {
+        issue: safeIssue,
+        state: "ERROR",
+        title: null,
+        url: null,
+        error: redactToken(error?.message ?? error, token) || "GitHub REST issue lookup failed",
+      },
+      token,
+    );
+  }
+}
+
+export async function defaultCheckIssueState(
+  issueNumber,
+  {
+    repoName = DEFAULT_REPO,
+    execFile = execFileSync,
+    fetchImpl = globalThis.fetch,
+    env = process.env,
+  } = {},
+) {
+  const token = String(env?.GH_TOKEN ?? "").trim();
+  const safeIssue = Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
+  try {
+    const raw = execFile(
       "gh",
       ["issue", "view", String(issueNumber), "--repo", repoName, "--json", "state,title,url"],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
     const parsed = JSON.parse(raw);
-    return {
-      issue: issueNumber,
-      state: String(parsed?.state ?? "UNKNOWN").toUpperCase(),
-      title: typeof parsed?.title === "string" ? parsed.title : null,
-      url: typeof parsed?.url === "string" ? parsed.url : null,
-    };
+    return sanitizeIssueResult(
+      {
+        issue: safeIssue,
+        state: parsed?.state,
+        title: typeof parsed?.title === "string" ? parsed.title : null,
+        url: typeof parsed?.url === "string" ? parsed.url : null,
+      },
+      token,
+    );
   } catch (error) {
-    const stderr = String(error?.stderr ?? error?.message ?? "").trim().split("\n")[0];
-    return {
-      issue: issueNumber,
-      state: "ERROR",
-      title: null,
-      url: null,
-      error: stderr || "gh issue view failed",
-    };
+    if (error?.code === "ENOENT") {
+      return fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env });
+    }
+    const stderr = redactToken(error?.stderr ?? error?.message ?? "", token);
+    return sanitizeIssueResult(
+      {
+        issue: safeIssue,
+        state: "ERROR",
+        title: null,
+        url: null,
+        error: stderr || "gh issue view failed",
+      },
+      token,
+    );
   }
 }
 
