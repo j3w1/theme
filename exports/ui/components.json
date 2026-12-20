@@ -916,6 +916,131 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3segmented.md"
     },
     {
+      "name": "J3FileInput",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "J3FileInputFile[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "readonly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "required": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "accept": {
+          "required": false,
+          "type": "string"
+        },
+        "maxBytes": {
+          "required": false,
+          "type": "number"
+        },
+        "maxFiles": {
+          "required": false,
+          "type": "number"
+        },
+        "hint": {
+          "required": false,
+          "type": "string"
+        },
+        "dragging": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "multiple": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "progress": {
+          "required": false,
+          "type": "readonly number[]"
+        },
+        "compact": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "files: J3FileInputFile[]"
+          ]
+        },
+        "reject": {
+          "payload": [
+            "file: File"
+          ]
+        },
+        "remove": {
+          "payload": [
+            "file: J3FileInputFile"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab reaches the visually hidden native file input. Enter or Space opens the chooser. Its keyboard ring appears on Browse or, in compact mode, Choose file. Tab also reaches a shortened name to show the full name and each Remove button. Disabled and readonly pickers are skipped. Paste files while the picker has focus.",
+      "accessibility": "Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. A polite status announces each accepted selection, including replacements with the same filename. Each row has its full filename and describes any upload error. Each rejected file emits reject and has an alert explaining the directory, format, size or count restriction. A zero maxFiles allows no files. A zero maxBytes allows only empty files. The native selection is ready for submission when update:modelValue fires. Readonly keeps selected files in form data while disabled excludes them. An uncancelled reset of the owning form clears the selection and rejection messages, including when the form attribute names the owner. One known limit affects native resets in the same task as a pending FileList update (#315). Cleared files can reappear or join the next selection. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.",
+      "id": "j3fileinput",
+      "group": "Forms > Pickers and ranges",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-motion-motion-fast",
+        "--v5-size-hair",
+        "--v5-size-progress-height",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3fileinput/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3fileinput.md"
+    },
+    {
       "name": "J3VirtualList",
       "props": {
         "items": {
