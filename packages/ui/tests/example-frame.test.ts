@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3Status } from "../src/index";
 import * as mainEntry from "../src/index";
 import { J3ExampleFrame } from "../src/docs";
@@ -236,6 +236,53 @@ describe("J3ExampleFrame", () => {
     expect(folded.find(".j3-code--folded").exists()).toBe(true);
     await folded.find("button.j3-code-expand").trigger("click");
     expect(folded.find('button[aria-label="Full screen"]').exists()).toBe(true);
+  });
+
+  it("restores focus to toggle and closes open J3Code fullscreen dialog when externally collapsed (a3.3)", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+
+    // Ordinary external collapse while focus is inside the source panel.
+    const ordinary = mount(J3ExampleFrame, {
+      attachTo: host,
+      props: { code: '<J3Status state="ok" />', expanded: true },
+    });
+    const copyBtn = ordinary.find(".j3-example-frame-code button").element as HTMLButtonElement;
+    copyBtn.focus();
+    expect(document.activeElement).toBe(copyBtn);
+    await ordinary.setProps({ expanded: false });
+    await nextTick();
+    expect(document.activeElement).toBe(ordinary.find("button.j3-example-frame-toggle").element);
+    ordinary.unmount();
+
+    // Fullscreen external collapse closes J3Code's <dialog> and returns focus to the toggle button.
+    const modal = mount(J3ExampleFrame, {
+      attachTo: host,
+      props: { code: '<J3Status state="ok" />', expanded: true },
+    });
+    const dialog = modal.find("dialog").element as HTMLDialogElement;
+    const closeSpy = vi.fn(() => {
+      dialog.removeAttribute("open");
+    });
+    Object.defineProperty(dialog, "showModal", {
+      configurable: true,
+      value: () => {
+        dialog.setAttribute("open", "");
+      },
+    });
+    Object.defineProperty(dialog, "close", { configurable: true, value: closeSpy });
+
+    await modal.find("button.j3-code-screen").trigger("click");
+    await nextTick();
+    expect(dialog.hasAttribute("open")).toBe(true);
+
+    await modal.setProps({ expanded: false });
+    await nextTick();
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(dialog.hasAttribute("open")).toBe(false);
+    expect(document.activeElement).toBe(modal.find("button.j3-example-frame-toggle").element);
+    modal.unmount();
+    host.remove();
   });
 
   it("exports J3ExampleFrame from @j3w1/ui/docs only and keeps it out of @j3w1/ui main entry", () => {

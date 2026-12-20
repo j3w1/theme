@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   exampleFrameDefaults,
@@ -27,6 +27,8 @@ defineSlots<J3ExampleFrameSlots>();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const sourceId = useId();
 const shown = ref(Boolean(props.expanded));
+const rootEl = ref<HTMLDivElement | null>(null);
+const panelEl = ref<HTMLDivElement | null>(null);
 const linkEl = ref<HTMLAnchorElement | null>(null);
 
 watch(
@@ -34,6 +36,35 @@ watch(
   (value) => {
     shown.value = Boolean(value);
   },
+);
+
+watch(
+  shown,
+  (next, prev) => {
+    if (!prev || next) return;
+    const panel = panelEl.value;
+    if (!panel) return;
+    const active = typeof document !== "undefined" ? document.activeElement : null;
+    const hadFocus = Boolean(active instanceof Node && panel.contains(active));
+    let closedModal = false;
+    for (const dialog of panel.querySelectorAll("dialog")) {
+      if (dialog.open || dialog.hasAttribute("open")) {
+        closedModal = true;
+        if (typeof dialog.close === "function") {
+          dialog.close();
+        } else {
+          dialog.removeAttribute("open");
+        }
+        dialog.dispatchEvent(new Event("close"));
+      }
+    }
+    if (hadFocus || closedModal) {
+      void nextTick(() => {
+        rootEl.value?.querySelector<HTMLButtonElement>(".j3-example-frame-toggle")?.focus();
+      });
+    }
+  },
+  { flush: "pre" },
 );
 
 // Tight-crop the Playground arrow SVG viewBox to its ink bounds + half 1.8 stroke (v1.38 parts.js).
@@ -65,6 +96,7 @@ function onToggle(): void {
 
 <template>
   <div
+    ref="rootEl"
     class="j3-example-frame"
     data-j3-cmp="J3ExampleFrame"
     :data-j3-selectable="String(resolvedSelectable)"
@@ -89,6 +121,7 @@ function onToggle(): void {
     </div>
     <div
       :id="sourceId"
+      ref="panelEl"
       v-show="shown"
       class="j3-example-frame-code"
     >

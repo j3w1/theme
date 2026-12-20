@@ -27,20 +27,13 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--v5-size-space-8);
-    height: 32px;
+    min-height: 32px;
     padding: 0 var(--v5-size-space-12);
     border-top: var(--v5-size-hair) solid var(--color-v5-line);
     border-right: 0;
     border-bottom: 0;
     border-left: 0;
     user-select: none;
-  }
-
-  @media (pointer: coarse) {
-    .j3-example-frame > .j3-example-frame-bar {
-      height: auto;
-      min-height: 32px;
-    }
   }
 
   /* Toggle button overrides inside the example bar (v1.38 reading rules). */

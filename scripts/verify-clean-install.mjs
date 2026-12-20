@@ -101,7 +101,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
-  J3ExampleFrame: 21 * 1024, // measured 19414 B from @j3w1/ui/docs (+10 % = 21356 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
+  J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
 };
 
 // Components exported from an optional subpath instead of the main @j3w1/ui entry (e.g. docs kit).

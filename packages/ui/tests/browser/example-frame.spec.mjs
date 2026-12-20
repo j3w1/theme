@@ -131,12 +131,12 @@ test("J3ExampleFrame matches v5 token styles, keyboard toggle, and focus rings",
   await expect(reducedArrow).toHaveCSS("transform", "none");
 });
 
-test("J3ExampleFrame has zero horizontal overflow at 1440 px and 412 px and hydrates SSR cleanly", verification({
+test("J3ExampleFrame has zero horizontal overflow at 1440 px and 412 px, grows bar cleanly at 200% text zoom, and hydrates SSR cleanly", verification({
   component: "j3exampleframe",
   category: "reflow",
-  states: ["desktop-1440", "mobile-412", "ssr-hydrate"],
+  states: ["desktop-1440", "mobile-412", "zoom-200", "ssr-hydrate"],
   variants: ["collapsed", "expanded"],
-  note: "Chromium viewport reflow at 1440 px and 412 px plus real Vue SSR renderToString + client hydration with zero warnings or errors.",
+  note: "Chromium viewport reflow at 1440 px and 412 px (including 200% text zoom confirming bar grows so Playground link never overlaps the source panel) plus real Vue SSR renderToString + client hydration with zero warnings or errors.",
 }), async ({ page }) => {
   await fixture(page);
   for (const width of [1440, 412]) {
@@ -144,6 +144,23 @@ test("J3ExampleFrame has zero horizontal overflow at 1440 px and 412 px and hydr
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow at ${width} px`).toBeLessThanOrEqual(0);
   }
+
+  // 200% text zoom reflow (a3.1): bar grows with wrapped contents so link never overlaps the expanded source panel.
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    const expanded = page.locator("#example-frame-fixture #ef-expanded");
+    const linkBox = await expanded.locator("a.j3-example-frame-link").boundingBox();
+    const panelBox = await expanded.locator("> .j3-example-frame-code").boundingBox();
+    expect(linkBox, `link box at ${width}px 200% zoom`).not.toBeNull();
+    expect(panelBox, `panel box at ${width}px 200% zoom`).not.toBeNull();
+    expect(linkBox.y + linkBox.height, `link must stay above source panel at ${width}px 200% zoom`).toBeLessThanOrEqual(panelBox.y + 1);
+  }
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "";
+  });
 
   const warnings = [];
   page.on("console", (msg) => {
