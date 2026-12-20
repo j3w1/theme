@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Prose brief
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 Import `J3Prose` from `@j3w1/ui`.
 

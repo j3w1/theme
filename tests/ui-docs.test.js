@@ -80,8 +80,30 @@ test("every inventory entry rejects missing required tokens", async () => {
 const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
 const title = `${pkg.name} ${pkg.version}`;
 
+test("generated UI headers use @j3w1/ui package version and never emit 4.0.0 (A49.3)", async () => {
+  const catalogue = await readJson("exports/ui/components.json");
+  assert.equal(catalogue.version, pkg.version);
+  for (const file of ["exports/ui/api.md", "exports/ui/focus.md", "exports/llms-full.txt"]) {
+    const header = (await readText(file)).split("\n").slice(0, 6).join("\n");
+    assert.ok(!header.includes("4.0.0"), `${file} header must not contain 4.0.0:\n${header}`);
+    assert.ok(header.includes(`Theme ${pkg.version}`), `${file} header must include Theme ${pkg.version}`);
+  }
+  for (const name of names) {
+    const id = name.toLowerCase();
+    for (const file of [`exports/ui/components/${id}.md`, `exports/ui/briefs/${id}.md`]) {
+      const header = (await readText(file)).split("\n").slice(0, 4).join("\n");
+      assert.ok(!header.includes("4.0.0"), `${file} header must not contain 4.0.0:\n${header}`);
+      assert.ok(header.includes(`Theme ${pkg.version}`), `${file} header must include Theme ${pkg.version}`);
+    }
+    const contract = await readJson(`exports/ui/contracts/${id}.json`);
+    assert.equal(contract.version, pkg.version, `exports/ui/contracts/${id}.json version must match ${pkg.version}`);
+  }
+});
+
 test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
-  const { components } = await readJson("exports/ui/components.json");
+  const catalogue = await readJson("exports/ui/components.json");
+  assert.equal(catalogue.version, pkg.version, "components.json top-level version must match @j3w1/ui package version (A49.3)");
+  const { components } = catalogue;
   assert.deepEqual(components.map((item) => item.name), names);
   const api = await readText("exports/ui/api.md");
   for (const item of components) {
@@ -94,7 +116,7 @@ test("catalogue and Markdown twins share the public API, examples and usage note
     const example = await readText(`packages/ui/examples/${item.name}.vue`);
     const section = api.split(`## ${item.name}\n`)[1].split("\n## ")[0].trim();
     assert.equal(await readText(pathOf(item.name)), [
-      `# ${title} — ${item.name}`, "", `Theme ${manifest.version} · ${item.group}`, "",
+      `# ${title} — ${item.name}`, "", `Theme ${pkg.version} · ${item.group}`, "",
       `[Documentation](${url})`, "", "## Example", "", "```vue", example.trimEnd(), "```", "",
       "## Keyboard", "", item.keyboard, "", "## Accessibility", "", item.accessibility, "",
       ...focusSection(item.name),
