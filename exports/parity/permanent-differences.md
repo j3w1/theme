@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **40** across **9** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **42** across **10** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
@@ -32,6 +32,8 @@ Permanent entries: **40** across **9** components. Temporary issue-triggered all
 | `j3segmented/a77-focus-w1024-dpr2-s2-glyph-edge` | J3Segmented | A77, A67 | Skia glyph antialiasing at integer DPR | states: focus; w 1024; DPR 2; s 2; pointer | 1 | `focus/w1024-dpr2-s2` · v1.38 `38ca8ea464a568f3b7504a04372c428e338ab43871110fac2f38550fd1ad3a81` · kit `d3d56840c785d342f6e2db2d694550b90bd07117cac10e2c2f251195c55bcb06` |
 | `j3segmented/a77-hover-w1024-dpr2-s2-glyph-edge` | J3Segmented | A77, A67 | Skia glyph antialiasing at integer DPR | states: hover; w 1024; DPR 2; s 2; pointer | 1 | `hover/w1024-dpr2-s2` · v1.38 `a4be45edb47d02daffe94a03a5ee8f61b9918cd88c5ec81168d33df94dc8a081` · kit `1b94d8e8f37d3a67b47e83d7d6e5209c81f2c1348fd3fdb6ccf1447537afa9c0` |
 | `j3segmented/a77-pressed-w1024-dpr2-s2-glyph-edge` | J3Segmented | A77, A67 | Skia glyph antialiasing at integer DPR | states: pressed; w 1024; DPR 2; s 2; pointer | 1 | `pressed/w1024-dpr2-s2` · v1.38 `b7ea81a6160cb74ccff2baa9572edcf577f54fc6db107ef4acdbd309db8af78c` · kit `62b84ce3d86181e1fe263a2cc6fe6ef8819f5952e832bc4fcccd6f7ad269998b` |
+| `j3select/a70-1-trigger-hover-fill` | J3Select | A70.1 | The v1.38 picker inherits a row hover fill. The select keeps its canvas fill and the same active border. | states: hover; all widths; all DPRs; all scales; pointer | 100 | value pin (`trigger.background-color`: `rgb(13, 7, 7)` -> `rgb(0, 0, 0)`) |
+| `j3select/a70-1-trigger-hover-fill-pixels` | J3Select | A70.1 | The v1.38 picker inherits a row hover fill. The select keeps its canvas fill and the same active border. | states: hover; all widths; all DPRs; all scales; pointer | 100 | named allowance (no pinned crops) |
 | `j3terminal/a41-exit-0-root-color` | J3Terminal | A41, A50 | Terminal root uses color.v5.terminal-text (#f6c1c3) matching every rendered line instead of v1.38's unused #f2d6d8 root colour (0 changed pixels). | states: exit-0; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`root.color`: `rgb(242, 214, 216)` -> `rgb(246, 193, 195)`) |
 | `j3terminal/a41-exit-1-root-color` | J3Terminal | A41, A50 | Terminal root uses color.v5.terminal-text (#f6c1c3) matching every rendered line instead of v1.38's unused #f2d6d8 root colour (0 changed pixels). | states: exit-1; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`root.color`: `rgb(242, 214, 216)` -> `rgb(246, 193, 195)`) |
 | `j3terminal/a50-running-wrap-line-height-s0-8` | J3Terminal | A50, A15, A25 | Running terminal wrapper inherits J3Provider body line-height instead of v1.38's docs article .j3-prose 1.6 line-height; wrapper holds no direct text (0 changed pixels). | states: running; all widths; all DPRs; s 0.8; pointer+touch | 24 | value pin (`root.line-height`: `16.64px` -> `14.4px`) |

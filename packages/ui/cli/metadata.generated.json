@@ -176,6 +176,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Select",
+      "id": "j3select",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Skeleton",
       "id": "j3skeleton",
       "import": "@j3w1/ui"
@@ -280,7 +285,7 @@
     {
       "tag": "select",
       "type": null,
-      "kit": null
+      "kit": "J3Select"
     },
     {
       "tag": "textarea",
@@ -1434,6 +1439,24 @@
     "j3-segmented-rail",
     "j3-segmented-text",
     "j3-segmented-thumb",
+    "j3-select",
+    "j3-select-content",
+    "j3-select-divider",
+    "j3-select-end",
+    "j3-select-error",
+    "j3-select-filter",
+    "j3-select-icon",
+    "j3-select-keys",
+    "j3-select-label",
+    "j3-select-option",
+    "j3-select-placeholder",
+    "j3-select-popup",
+    "j3-select-search",
+    "j3-select-text",
+    "j3-select-tick",
+    "j3-select-trigger",
+    "j3-select-trigger--ghost",
+    "j3-select-value",
     "j3-selectable",
     "j3-skeleton",
     "j3-skeleton--avatar",
