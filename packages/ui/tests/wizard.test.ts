@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { readUiStyles } from "./helpers/styles";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { J3Button, J3Wizard } from "../src/index";
 
@@ -159,4 +159,57 @@ it("keeps wizard type and line heights in rem (A16, D-061)", () => {
   const text = rules.flatMap(([, body]) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
   for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
+});
+
+it("hands focus to a native input button in the actions slot before falling back to the body", async () => {
+  const wizard = mount(J3Wizard, {
+    attachTo: document.body,
+    props: { steps, modelValue: 1, disabled: true },
+    slots: { actions: () => h("input", { type: "button", value: "Save draft" }) },
+  });
+  const back = wizard.findAll("button")[0].element;
+  const saveDraft = wizard.get('input[type="button"]').element as HTMLInputElement;
+  back.focus();
+  expect(document.activeElement).toBe(back);
+  await wizard.setProps({ modelValue: 0 });
+  await nextTick();
+  expect(back.disabled).toBe(true);
+  expect(document.activeElement).toBe(saveDraft);
+  wizard.unmount();
+});
+
+it.each(["open", "closed"] as const)("hands focus to an available action inside a %s shadow root without stealing external focus", async mode => {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const shadow = host.attachShadow({ mode });
+  const container = document.createElement("div");
+  shadow.appendChild(container);
+  const wizard = mount(J3Wizard, {
+    attachTo: container,
+    props: { steps, modelValue: 1 },
+  });
+  const [back, next] = wizard.findAll("button").map(b => b.element);
+  back.focus();
+  expect(shadow.activeElement).toBe(back);
+  await wizard.setProps({ modelValue: 0 });
+  await nextTick();
+  expect(back.disabled).toBe(true);
+  expect(shadow.activeElement).toBe(next);
+
+  // Moving focus outside the shadow root in the same update must not be stolen back.
+  const external = document.createElement("button");
+  external.textContent = "Outside";
+  document.body.appendChild(external);
+  await wizard.setProps({ modelValue: 1 });
+  back.focus();
+  expect(shadow.activeElement).toBe(back);
+  const update = wizard.setProps({ modelValue: 0 });
+  external.focus();
+  await update;
+  await nextTick();
+  expect(document.activeElement).toBe(external);
+
+  wizard.unmount();
+  external.remove();
+  host.remove();
 });

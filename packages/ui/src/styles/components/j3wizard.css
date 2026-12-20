@@ -57,7 +57,9 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .j3-wizard > .j3-wizard-body { padding: var(--v5-size-space-12); min-width: 0; outline: none; }
+  .j3-wizard > .j3-wizard-body { padding: var(--v5-size-space-12); min-width: 0; }
+  .j3-wizard > .j3-wizard-body:focus { outline: none; }
+  .j3-wizard > .j3-wizard-body:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -1px; }
   .j3-wizard > .j3-wizard-body strong { color: var(--color-v5-heading); }
   .j3-wizard > .j3-wizard-actions {
     padding: var(--v5-size-space-8) var(--v5-size-space-12);

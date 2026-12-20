@@ -144,5 +144,6 @@ test("a disabled Next hands focus to Back, then to the content when both actions
   await expect(back).toBeDisabled();
   await expect(next).toBeDisabled();
   await expect(wizard.locator(".j3-wizard-body")).toBeFocused();
-  await expect(wizard.locator(".j3-wizard-body")).toHaveCSS("outline-style", "none");
+  await expect(wizard.locator(".j3-wizard-body")).toHaveCSS("outline", "1px solid " + active);
+  await expect(wizard.locator(".j3-wizard-body")).toHaveCSS("outline-offset", "-1px");
 });

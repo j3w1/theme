@@ -26,16 +26,27 @@ const actions = useTemplateRef<HTMLDivElement>("actions");
 // Capture focus before native disabled takes it away. A busy primary stays focusable.
 watch([backDisabled, forwardDisabled], async () => {
   const row = actions.value;
-  const focused = row?.querySelector("button:focus");
-  if (!row || !focused) return;
+  if (!row) return;
+  const root = row.getRootNode() as Document | ShadowRoot;
+  const active = root.activeElement;
+  const focused = active instanceof HTMLElement && row.contains(active) && active.matches("button")
+    ? active
+    : row.querySelector<HTMLElement>("button:focus");
+  if (!focused) return;
   await nextTick();
   const doc = row.ownerDocument;
-  if (!focused.matches(":disabled") || (doc.activeElement !== doc.body && doc.activeElement !== focused)) return;
-  const available = row.querySelectorAll<HTMLElement>('button:enabled, a[href], [tabindex="0"]');
+  const inRoot = root.activeElement;
+  const stayedOrLost = inRoot === focused
+    || ((inRoot === null || inRoot === doc.body)
+      && (doc.activeElement === doc.body || doc.activeElement === null || ("host" in root && doc.activeElement === root.host)));
+  if (!focused.matches(":disabled") || !stayedOrLost) return;
+  const available = row.querySelectorAll<HTMLElement>(
+    'button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="reset"]:not(:disabled), a[href], [tabindex="0"]',
+  );
   for (const action of available) {
     if (action.matches(':disabled, [aria-disabled="true"]')) continue;
     action.focus();
-    if (doc.activeElement === action) return;
+    if (root.activeElement === action) return;
   }
   body.value?.focus();
 });
