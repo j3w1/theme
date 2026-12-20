@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "parse5";
 import { PNG } from "pngjs";
 import { attribute } from "../../scripts/lib/markup.mjs";
+import { buildRedirectContext } from "./redirects.mjs";
 import { buildRouteTable, SITE_BASE, SITE_URL } from "./routes.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -1348,9 +1349,11 @@ export async function buildSeoReport(distDir) {
   const routeSummaries = [];
   let validSocialImages = 0;
 
-  // Enumerate all built HTML files and fail closed on any unexpected HTML page outside routes + 404.html (a2.6).
+  // Enumerate all built HTML files and fail closed on any unexpected HTML page outside canonical routes, generated redirects, and 404.html (a2.6).
+  const { redirects } = await buildRedirectContext();
   const expectedHtmlFiles = new Set([
     ...routeTable.routes.map((r) => r.outputHtml),
+    ...redirects.map((r) => r.outputHtml),
     "404.html",
   ]);
   try {

@@ -6,9 +6,14 @@ import test from "node:test";
 import {
   assertComponentBudget,
   BASELINE_CORE_GZIP_BYTES,
+  BASELINE_STYLES_GZIP_BYTES,
   COMPONENT_GZIP_BUDGET_BYTES,
   formatCoreSizeReport,
+  formatSingleImportTotalReport,
+  formatStylesSizeReport,
   reportCoreGzipSize,
+  reportStylesGzipSize,
+  STYLES_STAR16_TARGET_BYTES,
 } from "../scripts/verify-clean-install.mjs";
 
 test("whole-entry core JS size report prints bytes and delta (with clean-checkout baseline fallback) without gating even above 60 KiB (A46)", () => {
@@ -58,5 +63,35 @@ test("per-component single-import budgets still fail when exceeded (A46)", () =>
   assert.throws(
     () => assertComponentBudget("J3Status", statusBudget + 1),
     /J3Status single-import size 3073 B gzip exceeds its 3072 B budget/,
+  );
+});
+
+test("whole-file styles.css size report prints bytes, delta, and star-16 flag without gating even above 20 KiB or 60 KiB (A51)", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-styles-report-"));
+  try {
+    const stateFile = path.join(tmpDir, "styles-size-last.json");
+    const printed = [];
+    reportStylesGzipSize(22_000, stateFile, (msg) => printed.push(msg));
+    reportStylesGzipSize(24_500, stateFile, (msg) => printed.push(msg));
+    reportStylesGzipSize(STYLES_STAR16_TARGET_BYTES + 100, stateFile, (msg) => printed.push(msg));
+    assert.deepEqual(printed, [
+      `Styles dist/styles.css size (report-only, A51): 22000 B gzip (delta +${22_000 - BASELINE_STYLES_GZIP_BYTES} B vs previous ${BASELINE_STYLES_GZIP_BYTES} B)`,
+      "Styles dist/styles.css size (report-only, A51): 24500 B gzip (delta +2500 B vs previous 22000 B)",
+      `Styles dist/styles.css size (report-only, A51): ${STYLES_STAR16_TARGET_BYTES + 100} B gzip (delta +${STYLES_STAR16_TARGET_BYTES + 100 - 24_500} B vs previous 24500 B) [FLAG: exceeds star-16 target ${STYLES_STAR16_TARGET_BYTES} B (60 KiB) gzip — notify lead]`,
+    ]);
+    assert.equal(
+      formatStylesSizeReport(20_500, 20_500),
+      "Styles dist/styles.css size (report-only, A51): 20500 B gzip (delta +0 B vs previous 20500 B)",
+    );
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("single-import total report prints styles.css plus each component single-import JS without gating (A51)", () => {
+  const line = formatSingleImportTotalReport(19_633, { J3Button: 7222, J3Status: 2297 });
+  assert.equal(
+    line,
+    'Component single-import totals (styles.css + JS, report-only, A51): {"J3Button":26855,"J3Status":21930}',
   );
 });

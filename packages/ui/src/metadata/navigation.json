@@ -12,6 +12,8 @@
   { "id": "j3fieldset", "group": "Forms > Form structure", "route": "/components/j3fieldset/" },
   { "id": "j3checkbox", "group": "Forms > Choices", "route": "/components/j3checkbox/" },
   { "id": "j3switch", "group": "Forms > Choices", "route": "/components/j3switch/" },
+  { "id": "j3radiogroup", "group": "Forms > Choices", "route": "/components/j3radiogroup/" },
+  { "id": "j3segmented", "group": "Forms > Choices", "route": "/components/j3segmented/" },
   { "id": "j3virtuallist", "group": "Data display > Lists", "route": "/components/j3virtuallist/" },
   { "id": "j3status", "group": "Data display > Labels and status", "route": "/components/j3status/" },
   { "id": "j3thumbnail", "group": "Documents and media > Files", "route": "/components/j3thumbnail/" },
@@ -27,5 +29,10 @@
   { "id": "j3progress", "group": "Feedback > Progress", "route": "/components/j3progress/" },
   { "id": "j3routeprogress", "group": "Feedback > Progress", "route": "/components/j3routeprogress/" },
   { "id": "j3money", "group": "Finance > Amounts", "route": "/components/j3money/" },
-  { "id": "j3currencycoin", "group": "Finance > Amounts", "route": "/components/j3currencycoin/" }
+  { "id": "j3currencycoin", "group": "Finance > Amounts", "route": "/components/j3currencycoin/" },
+  { "id": "j3emptystate", "group": "Feedback > States", "route": "/components/j3emptystate/" },
+  { "id": "j3errorstate", "group": "Feedback > States", "route": "/components/j3errorstate/" },
+  { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" },
+  { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
+  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" }
 ]

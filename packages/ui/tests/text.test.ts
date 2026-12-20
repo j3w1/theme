@@ -1,3 +1,4 @@
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -342,7 +343,7 @@ it("J3Text's docs give a normal heading the same heading ink as bright, with no 
 });
 
 it("J3Text and J3RelativeTime write every text size and text line height in rem (D-061), so they follow the reader's text size", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = readUiStyles();
   const blocks = ["/* J3Text:", "/* J3RelativeTime:"].map(start => {
     const from = css.indexOf(start);
     expect(from).toBeGreaterThan(-1);
@@ -357,7 +358,7 @@ it("J3Text and J3RelativeTime write every text size and text line height in rem 
 });
 
 it("J3RelativeTime draws its underline with the D-059 time-rule role, never the scrollbar thumb role (D-052)", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = readUiStyles();
   const from = css.indexOf("/* J3RelativeTime:");
   expect(from).toBeGreaterThan(-1);
   const block = css.slice(from, css.indexOf("\n}\n", from)).replace(/\/\*[\s\S]*?\*\//g, "");

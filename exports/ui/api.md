@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — Component API
 
-Theme 4.0.0
+Theme 5.0.0-alpha.0
 
 ## J3Provider
 
@@ -223,6 +223,49 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `update:modelValue` | `value: boolean` |
+
+## J3RadioGroup
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — |
+| `items` | `readonly J3ChoiceItem[]` | No | — |
+| `options` | `readonly J3ChoiceItem[]` | No | — |
+| `label` | `string` | No | — |
+| `legend` | `string` | No | — |
+| `hint` | `string` | No | — |
+| `error` | `string` | No | — |
+| `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` |
+| `disabled` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ChoiceItem; active: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3ChoiceItem` |
+
+## J3Segmented
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — |
+| `label` | `string` | No | — |
+| `items` | `readonly J3SegmentedItem[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
 
 ## J3VirtualList
 
@@ -502,3 +545,117 @@ Import from `@j3w1/ui`.
 | `size` | `number` | No | `24` |
 | `showCode` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
+
+## J3EmptyState
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"idle"` |
+| `inline` | `boolean` | No | `false` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
+## J3ErrorState
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"error"` |
+| `inline` | `boolean` | No | `false` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+| `boundary` | `boolean` | No | `false` |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+| `error` | `err: unknown` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `reset` | — | `void` |
+
+## J3WaitState
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` |
+| `inline` | `boolean` | No | `false` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
+## J3DiffView
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `readonly J3DiffLine[]` | No | — |
+| `label` | `string` | No | `"Difference"` |
+| `language` | `string` | No | — |
+| `split` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { line: J3DiffLine }` |
+
+## J3Terminal
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `readonly J3TerminalLine[]` | No | — |
+| `label` | `string` | No | `"Terminal"` |
+| `height` | `number` | No | `240` |
+| `cursor` | `boolean` | No | `false` |
+| `running` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `line` | `scope: { line: J3TerminalLine; index: number }` |

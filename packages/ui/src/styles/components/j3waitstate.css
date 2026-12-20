@@ -1,0 +1,175 @@
+/* J3WaitState: Waiting notice framed in v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px min-height and
+   11.5 px / 1.5 UI font (v1.38 html:454/945-950/1227/2616/3654), centred both ways per slice ruling (decision 287;
+   v1.38 html:4491 targeted the wrong selector and missed the wait notice). Optional details use a private inline
+   disclosure matching v1.38 J3Disclosure (html:4666-4685, 524) until C2-10 lands (lead ruling msg_1ad6f1070ecf). */
+@layer j3.components {
+  .j3-wait-state {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    min-height: 56px;
+    padding: var(--v5-size-space-8) var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-canvas);
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .j3-wait-state--inline {
+    flex-direction: row;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-wait-state--quiet { color: var(--color-v5-muted); }
+  .j3-wait-state--warn { color: var(--color-v5-gold); }
+  .j3-wait-state--ok { color: var(--color-v5-green); }
+  .j3-wait-state--danger { color: var(--color-v5-danger); }
+  .j3-wait-state--info { color: var(--color-v5-sky); }
+
+  .j3-wait-state .j3-wait-state-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    gap: var(--v5-size-space-4);
+    align-content: start;
+    justify-items: center;
+    color: inherit;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-wait-state--inline .j3-wait-state-copy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: min(32ch, 100%);
+  }
+
+  .j3-wait-state .j3-wait-state-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-wait-state .j3-wait-state-title > .j3-status {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .j3-wait-state .j3-wait-state-message {
+    color: var(--color-v5-rose);
+  }
+
+  .j3-wait-state .j3-wait-state-details {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    text-align: start;
+  }
+
+  .j3-wait-state .j3-wait-state-details-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-12);
+    width: 100%;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: transparent;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-motion-fast);
+  }
+
+  @media (hover: hover) {
+    .j3-wait-state .j3-wait-state-details-toggle:hover {
+      background-color: var(--color-v5-selected);
+    }
+  }
+
+  .j3-wait-state .j3-wait-state-details-toggle:focus:not(:focus-visible) { outline: 0; }
+  .j3-wait-state .j3-wait-state-details-toggle:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .j3-wait-state .j3-wait-state-details-toggle:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
+  .j3-wait-state .j3-wait-state-details-label { overflow-wrap: anywhere; }
+
+  .j3-wait-state .j3-wait-state-details-chev {
+    display: inline-block;
+    flex: none;
+    color: var(--color-v5-rose);
+    font-size: calc(1.230769rem * 0.8125);
+    line-height: 1;
+    transition: transform var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-wait-state .j3-wait-state-details--open > .j3-wait-state-details-toggle > .j3-wait-state-details-chev {
+    transform: rotate(90deg);
+  }
+
+  .j3-wait-state .j3-wait-state-details-body {
+    min-width: 0;
+    padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
+    color: var(--color-v5-rose);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+  }
+
+  .j3-wait-state .j3-wait-state-details-body[hidden] { display: none; }
+
+  .j3-wait-state .j3-wait-state-details-code {
+    display: inline;
+    padding: 0;
+    background-color: transparent;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-wait-state .j3-wait-state-details-chev { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-wait-state .j3-wait-state-details-chev { transition: none; }
+}

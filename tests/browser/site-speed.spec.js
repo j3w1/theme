@@ -12,14 +12,16 @@ let scratchDir = "";
 let builtDistDir = "";
 
 test.beforeAll(async () => {
+  const { withVitePressBuildLock } = await import("../../site/lib/build-lock.mjs");
   scratchDir = await fs.mkdtemp(path.join(tmpdir(), "site-speed-browser-"));
   builtDistDir = path.join(scratchDir, "dist");
   const cacheDir = path.join(scratchDir, "cache");
-  // site/.vitepress/config.mts acquires and releases the build lock internally.
-  const res = spawnSync(
-    "pnpm",
-    ["exec", "vitepress", "build", "site", "--outDir", builtDistDir, "--cacheDir", cacheDir],
-    { cwd: repoRoot, encoding: "utf8" },
+  const res = await withVitePressBuildLock(() =>
+    spawnSync(
+      "pnpm",
+      ["exec", "vitepress", "build", "site", "--outDir", builtDistDir, "--cacheDir", cacheDir],
+      { cwd: repoRoot, encoding: "utf8" },
+    ),
   );
   expect(res.status, `vitepress build failed:\n${res.stdout}\n${res.stderr}`).toBe(0);
 });

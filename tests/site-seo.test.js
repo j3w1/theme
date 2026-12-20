@@ -69,13 +69,16 @@ function extractHeadMeta(html) {
 }
 
 async function runSiteBuild(outDir) {
+  const { withVitePressBuildLock } = await import("../site/lib/build-lock.mjs");
   const args = outDir
     ? ["exec", "vitepress", "build", "site", "--outDir", outDir]
     : ["run", "site:build"];
-  const res = spawnSync("pnpm", args, {
-    cwd: repoRoot,
-    encoding: "utf8",
-  });
+  const res = await withVitePressBuildLock(() =>
+    spawnSync("pnpm", args, {
+      cwd: repoRoot,
+      encoding: "utf8",
+    }),
+  );
   assert.equal(res.status, 0, `pnpm ${args.join(" ")} failed:\n${res.stdout}\n${res.stderr}`);
 }
 
