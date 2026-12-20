@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3MessageBubble brief
 
-Theme 4.0.0 · Messaging > Conversations
+Theme 5.0.0-alpha.0 · Messaging > Conversations
 
 Import `J3MessageBubble` from `@j3w1/ui`.
 

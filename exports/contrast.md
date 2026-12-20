@@ -697,10 +697,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | header rule (decorative) | — | ui | `color.border.strong` #9e231f | `color.surface.default` #0d0707 | 2.58 | 1 | pass |
 | panel edge and toolbar separator (decorative) | — | ui | `color.border.default` #482b2b | `color.surface.default` #0d0707 | 1.58 | 1 | pass |
 | row, toolbar and footer rules (decorative) | — | ui | `color.border.divider` #482b2b | `color.surface.default` #0d0707 | 1.58 | 1 | pass |
-| form-builder default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| form-builder default border | default | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
-| Editor text | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| Definition status | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
 | i3-window-frame default text | default | text | `color.text.muted` #d4868b | `color.surface.chrome` #000000 | 7.58 | 4.5 | pass |
 | i3-window-frame focus-visible text | focus-visible | text | `color.text.bright` #ffa2a7 | `color.surface.chrome-alt` #140b0b | 10.14 | 4.5 | pass |
 | i3-window-frame focus-visible outline | focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.surface.chrome-alt` #140b0b | 10.14 | 3 | pass |
