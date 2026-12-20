@@ -205,11 +205,15 @@ export async function withVitePressBuildLock(fn, options = {}) {
 
         const recovered = await tryRecoverDeadLock(lockDir, orphanGraceMs, isPidAlive);
 
-        if (Date.now() >= deadline) {
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) {
           throw new Error(`Timed out after ${timeoutMs}ms waiting for VitePress build lock: ${lockDir}`);
         }
         if (recovered) continue;
-        await sleep(pollMs);
+        await sleep(Math.min(pollMs, remaining));
+        if (Date.now() >= deadline) {
+          throw new Error(`Timed out after ${timeoutMs}ms waiting for VitePress build lock: ${lockDir}`);
+        }
       }
     }
 

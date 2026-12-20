@@ -784,6 +784,37 @@ test("withVitePressBuildLock serializes concurrent callers, recovers stale locks
   );
   assert.ok(Date.now() - blockedStart < 1000, "deadline timeout must return promptly");
 
+  // 4e. Waiter whose pollMs exceeds timeoutMs must cap sleep and never enter callback after deadline (a6.1)
+  const capLockDir = path.join(scratch, "deadline-cap.lock");
+  let waiterEntered = false;
+  let releaseHolder;
+  const holderReady = new Promise((resolve) => {
+    releaseHolder = resolve;
+  });
+  const holderPromise = withVitePressBuildLock(
+    async () => {
+      releaseHolder();
+      await new Promise((r) => setTimeout(r, 120));
+    },
+    { lockDir: capLockDir, pollMs: 10, timeoutMs: 5000 },
+  );
+  await holderReady;
+  const capStart = Date.now();
+  await assert.rejects(
+    withVitePressBuildLock(
+      async () => {
+        waiterEntered = true;
+      },
+      { lockDir: capLockDir, pollMs: 400, timeoutMs: 50 },
+    ),
+    /Timed out/,
+    "waiter with pollMs > timeoutMs must time out instead of entering callback after holder releases past deadline",
+  );
+  const capElapsed = Date.now() - capStart;
+  await holderPromise;
+  assert.equal(waiterEntered, false, "timed-out waiter must never execute callback");
+  assert.ok(capElapsed < 250, `sleep must be capped at remaining timeout budget, elapsed=${capElapsed}ms`);
+
   // 5. Two parallel real VitePress builds serialized by withVitePressBuildLock both succeed cleanly
   const outA = path.join(scratch, "dist-a");
   const cacheA = path.join(scratch, "cache-a");
