@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3segmented/)
 
+Switch between a small set of mutually exclusive views.
+
 ## Example
 
 ```vue
@@ -29,6 +31,25 @@ const filter = ref<J3ChoiceValue>("open");
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Use the arrow keys to change views. Keep each label short.
+
+### Do and don't
+
+- Do: Keep labels 1–2 words so options stay balanced.
+- Don't: Don’t cram 8+ long sentences into a segmented control; use J3Select.
+
+### On phones
+
+Keep options together and wrap between choices when space runs out.
+
+## States
+
+- Default
+- Disabled option (38%)
+- Disabled group
 
 ## Keyboard
 
@@ -83,3 +104,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)

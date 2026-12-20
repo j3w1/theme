@@ -9,12 +9,17 @@
  * - the scroll area's .viewport: -3 px (inside, so a ring on a clipped viewport is never cut off);
  * - the thumbnail's button.j3-thumb: 2 px (outside, the default);
  * - J3Button's button.btn: 2 px for secondary, tertiary and danger, and 1 px for primary, whose frame turns
- *   transparent while the ring shows (theme.css:1512).
+ *   transparent while the ring shows (theme.css:1512);
+ * - the text field's clear button (.input-box > .btn.icon-only): -1 px (inside).
+ *
+ * A field's own control draws no ring (spec focus.ring, field.look): the frame its part names, the field's box, turns
+ * its 1 px border v5 active red on any focus, keyboard or pointer, inside the same box (v1.38 .input-box:focus-within
+ * and .j3-scroll-input:focus-within, outline none).
  *
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
  */
-export type J3FocusRing = { offset: number } | null | "J3Button" | "J3ScrollArea";
+export type J3FocusRing = { offset: number } | { frame: string } | null | "J3Button" | "J3ScrollArea";
 
 export interface J3FocusPart {
   /** What the part is, for the docs. */
@@ -63,6 +68,13 @@ export const focusRings = {
   J3Switch: [
     { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
   ],
+  J3TextField: [
+    { part: "The input", selector: ".j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The clear ×, while there is a value to clear", selector: ".j3-text-field-clear", ring: { offset: -1 } },
+  ],
+  J3Textarea: [
+    { part: "The textarea", selector: ".j3-textarea-input", ring: { frame: ".j3-textarea-box" } },
+  ],
   // v1.38 html:1480 (.j3-rad[role=radio]:focus-visible, outline-offset 1px !important), measured on the real J3RadioGroup
   // under Tab: the ring goes around the whole row. One tab stop: the chosen row, else the first enabled one.
   J3RadioGroup: [
@@ -78,10 +90,23 @@ export const focusRings = {
     { part: "A shortened file name", selector: ".j3-file-input-name > [tabindex]", ring: { offset: 2 } },
     { part: "Remove file", selector: ".j3-file-input .j3-button[aria-label]", ring: "J3Button" },
   ],
+  J3CopyButton: [
+    { part: "The copy button, icon-only or labelled", selector: "button.j3-button", ring: { offset: 2 } },
+    { part: "The value viewport when it scrolls", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3ToggleButton: [
+    { part: "The standalone toggle", selector: "button.j3-toggle-button", ring: { offset: 1 } },
+  ],
+  J3ButtonGroup: [
+    { part: "Each enabled button, including a busy button or toggle", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
+  ],
+  J3Splitter: [
+    { part: "The divider", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
   J3Page: [
     { part: "Its scroll area's viewport, when height is set and the content scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },

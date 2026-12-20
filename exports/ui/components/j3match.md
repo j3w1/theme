@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3match/)
 
+Highlight search words inside a result while keeping its original spelling.
+
 ## Example
 
 ```vue
@@ -17,6 +19,20 @@ import { J3Match } from "@j3w1/ui";
   <p><J3Match text="Café delivery · Lima" query="" /></p>
 </template>
 ```
+
+## Usage
+
+Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged.
+
+### On phones
+
+The highlight follows the text when a search result wraps.
+
+## States
+
+- Two words
+- No match
+- Empty query
 
 ## Keyboard
 
@@ -43,3 +59,9 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-heading`
+
+## Related
+
+- J3SearchField
+- J3DataTable
+- J3Tree

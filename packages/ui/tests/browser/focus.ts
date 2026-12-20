@@ -6,10 +6,15 @@ import UI, {
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
+import { J3Textarea, J3TextField } from "../../src/index";
 import { J3RadioGroup, J3Segmented } from "../../src/index";
 import { J3FileInput } from "../../src/index";
+import { J3CopyButton } from "../../src/index";
+import { J3ToggleButton } from "../../src/index";
+import { J3ButtonGroup } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
+import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -54,13 +59,22 @@ createApp(() => [
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
   box("J3Checkbox", h(J3Checkbox, { label: "Wrap long lines" })),
   box("J3Switch", h(J3Switch, { label: "Auto-save", modelValue: true })),
+  // A field draws no ring: its frame turns red on any focus. The bound value stays, so the clear × stays after a press.
+  box("J3TextField", h(J3TextField, { label: "Tag", modelValue: "v5.0.0", "onUpdate:modelValue": () => undefined, clearable: true })),
+  box("J3Textarea", h(J3Textarea, { label: "Notes", modelValue: "Plain notes." })),
   // Each group is one tab stop: the chosen option; the disabled option and the others are skipped.
   box("J3RadioGroup", h(J3RadioGroup, { legend: "Sort order", modelValue: "Oldest first", items: ["Newest first", "Oldest first", { label: "Manual order (locked)", disabled: true }] })),
   box("J3Segmented", h(J3Segmented, { label: "View", modelValue: "New", items: ["All", "New", { label: "Changed", disabled: true }] })),
   box("J3FileInput", h(J3FileInput, { label: "Attachment", modelValue: [new File([], "release-notes-for-the-current-version.txt")], "onUpdate:modelValue": () => {} })),
+  box("J3CopyButton", h(J3CopyButton, { value: "Copy a long command ".repeat(8), label: "Copy command" })),
+  box("J3ToggleButton", h(J3ToggleButton, { label: "Check" })),
+  box("J3ButtonGroup", h(J3ButtonGroup, { label: "History" }, () => [
+    h(J3Button, null, () => "Back"), h(J3Button, { disabled: true }, () => "Next"),
+  ])),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
+  box("J3Splitter", h(J3Splitter, { modelValue: 40 }, { first: () => "Orders", second: () => "Order 14" })),
   // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
   box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
   box("J3PageHeader", h(J3PageHeader, { title: "Shipments", level: 2 })),
