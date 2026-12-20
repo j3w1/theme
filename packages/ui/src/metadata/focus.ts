@@ -90,6 +90,16 @@ export const focusRings = {
     { part: "A shortened file name", selector: ".j3-file-input-name > [tabindex]", ring: { offset: 2 } },
     { part: "Remove file", selector: ".j3-file-input .j3-button[aria-label]", ring: "J3Button" },
   ],
+  J3CopyButton: [
+    { part: "The copy button, icon-only or labelled", selector: "button.j3-button", ring: { offset: 2 } },
+    { part: "The value viewport when it scrolls", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  J3ToggleButton: [
+    { part: "The standalone toggle", selector: "button.j3-toggle-button", ring: { offset: 1 } },
+  ],
+  J3ButtonGroup: [
+    { part: "Each enabled button, including a busy button or toggle", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
