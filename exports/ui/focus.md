@@ -37,6 +37,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileInput | Remove file | J3Button's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Splitter | The divider | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3PageHeader | none | no focusable element of its own |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |

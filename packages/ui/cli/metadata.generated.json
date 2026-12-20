@@ -171,6 +171,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Splitter",
+      "id": "j3splitter",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Stack",
       "id": "j3stack",
       "import": "@j3w1/ui"
@@ -1409,6 +1414,11 @@
     "j3-skeleton-avatar",
     "j3-skeleton-line",
     "j3-skeleton-lines",
+    "j3-splitter",
+    "j3-splitter--stack",
+    "j3-splitter-handle",
+    "j3-splitter-handle--dragging",
+    "j3-splitter-pane",
     "j3-stack",
     "j3-status",
     "j3-status--boxed",
