@@ -224,9 +224,16 @@ onBeforeUnmount(() => {
   window.removeEventListener("submit", onWindowSubmit, true);
 });
 
+let lastSelfCommit: string | undefined;
+
 watch(
   () => model.value,
-  () => {
+  (next) => {
+    if (lastSelfCommit !== undefined && next === lastSelfCommit) {
+      lastSelfCommit = undefined;
+      return;
+    }
+    lastSelfCommit = undefined;
     draft.value = undefined;
     bad.value = false;
   },
@@ -315,7 +322,10 @@ function commit(keepEditing = false): void {
     draft.value = undefined;
     if (hiddenInput.value) hiddenInput.value.value = normalized;
     if (model.value === normalized) emit("update:modelValue", normalized);
-    else model.value = normalized;
+    else {
+      lastSelfCommit = normalized;
+      model.value = normalized;
+    }
   } else {
     draft.value = normalized;
   }
