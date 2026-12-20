@@ -1147,3 +1147,47 @@ test("j3w1-ui init regression tests for D3-02 a6.1-a6.4 (untrimmed encoding, Mat
   assert.equal(dirSymRes.status, 0, dirSymRes.stderr);
   assert.equal(readFileSync(path.join(dirSymDir, "src/main.ts"), "utf8"), 'import "./widget";\n');
 });
+
+test("j3w1-ui init regression tests for D3-02 a7.1-a7.4 (foreign CDATA, mrow parent, nested annotation-xml encoding, unclosed mtext before /math, slash-closed RCDATA title)", (t) => {
+  // a7.1 + a7.3: foreign CDATA and <annotation-xml><mrow><svg> are skipped, and unclosed <mtext> unwinds at </math>
+  const cdataDir = makeTmpDir(t, "j3w1-d302-a7cdata-");
+  writeFiles(cdataDir, {
+    "package.json": JSON.stringify({ name: "a7cdata", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": [
+      "<!doctype html><html><body>",
+      '<math><annotation-xml encoding="application/xml"><![CDATA[<svg><foreignObject><script type="module" src="/src/fake1.ts"></script></foreignObject></svg>]]></annotation-xml></math>',
+      '<math><annotation-xml encoding="application/xml"><mrow><svg><foreignObject><script type="module" src="/src/fake2.ts"></script></foreignObject></svg></mrow></annotation-xml></math>',
+      '<math><mtext>label</math><script type="module" src="/src/real1.ts"></script>',
+      "</body></html>",
+      "",
+    ].join("\n"),
+    "src/real1.ts": 'console.log("real1");\n',
+  });
+  const cdataRes = runCli(["init", "--dir", cdataDir, "--apply", "--json"]);
+  assert.equal(cdataRes.status, 0, cdataRes.stderr);
+  assert.equal(existsSync(path.join(cdataDir, "src/fake1.ts")), false);
+  assert.equal(existsSync(path.join(cdataDir, "src/fake2.ts")), false);
+  assert.ok(readFileSync(path.join(cdataDir, "src/real1.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a7.2: nested <annotation-xml encoding="text/html"> inside <annotation-xml encoding="application/xml"> finds HTML module
+  const nestedAnnDir = makeTmpDir(t, "j3w1-d302-a7ann-");
+  writeFiles(nestedAnnDir, {
+    "package.json": JSON.stringify({ name: "a7ann", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><math><annotation-xml encoding="application/xml"><annotation-xml encoding="text/html"><script type="module" src="/src/nested.ts"></script></annotation-xml></annotation-xml></math></body></html>\n',
+    "src/nested.ts": 'console.log("nested");\n',
+  });
+  const nestedAnnRes = runCli(["init", "--dir", nestedAnnDir, "--apply", "--json"]);
+  assert.equal(nestedAnnRes.status, 0, nestedAnnRes.stderr);
+  assert.ok(readFileSync(path.join(nestedAnnDir, "src/nested.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a7.4: slash-closed RCDATA </title/> inside SVG <title> closes inner <title> and finds following module script
+  const titleSlashDir = makeTmpDir(t, "j3w1-d302-a7title-");
+  writeFiles(titleSlashDir, {
+    "package.json": JSON.stringify({ name: "a7title", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><svg><title><title>label</title/><script type="module" src="/src/after-title.ts"></script></title></svg></body></html>\n',
+    "src/after-title.ts": 'console.log("after-title");\n',
+  });
+  const titleSlashRes = runCli(["init", "--dir", titleSlashDir, "--apply", "--json"]);
+  assert.equal(titleSlashRes.status, 0, titleSlashRes.stderr);
+  assert.ok(readFileSync(path.join(titleSlashDir, "src/after-title.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+});
