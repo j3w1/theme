@@ -11,7 +11,7 @@ const fixture = async page => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/focus.ts").then(() => undefined));
   const root = page.locator("#focus-rings");
-  await expect(root.locator('[data-c0="J3Button"] button')).toBeVisible();
+  await expect(root.locator('[data-c0="J3Button"] button').first()).toBeVisible();
   // The scroll area and the virtual list become tab stops once they have measured content that scrolls.
   for (const name of ["J3ScrollArea", "J3VirtualList"]) {
     await expect(root.locator(`[data-c0="${name}"] .j3-scroll-area-viewport`)).toHaveAttribute("tabindex", "0");
@@ -41,7 +41,6 @@ const expectedStops = page => page.evaluate(({ rings, references }) => {
   const found = [];
   for (const box of document.querySelectorAll("#focus-rings [data-c0]")) {
     const name = box.dataset.c0;
-    if (name === "J3Button") { found.push([box.querySelector("button"), "J3Button reference"]); continue; }
     for (const { selector, ring } of rings[name]) {
       if (ring === null) continue;
       for (const el of box.querySelectorAll(selector)) if (el.checkVisibility()) found.push([el, `${name} ${selector}`]);
@@ -70,7 +69,7 @@ const walk = async page => {
     if (name === "body" || stops.includes(name)) break;
     stops.push(name);
   }
-  return stops.map(name => (name === "J3Button unlisted button.j3-button.j3-button--secondary" ? "J3Button reference" : name));
+  return stops;
 };
 
 const tabTo = async (page, part) => {
@@ -110,11 +109,11 @@ const expectNoMouseRing = async (page, part, label) => {
 test("Every component in the focus table draws the ring its table entry gives, on keyboard focus only", verification({
   component: "c0", category: "keyboard",
   states: ["focus-visible"], variants: ["default", "open"],
-  note: "Chromium: one instance of each component in the focus table. Tabbing the whole page stops at exactly the table's listed parts and nothing else in any of them; opening the popover by keyboard focuses its panel, and Tab inside it stops at exactly the listed open parts. Each part with an offset computes a 1 px solid #e53935 outline at exactly that offset (v1.38's values: the scroll area viewport -3 px, the thumbnail 2 px); a part named after another component computes that component's ring; a mouse press leaves no ring; a programmatic target (tabindex -1) computes no outline. Not Firefox or WebKit.",
+  note: "Chromium: one instance of each component in the focus table. Tabbing the whole page stops at exactly the table's listed parts and nothing else in any of them; opening the popover by keyboard focuses its panel, and Tab inside it stops at exactly the listed open parts. Each part with an offset computes a 1 px solid #e53935 outline at exactly that offset (v1.38's values: the scroll area viewport -3 px, the thumbnail 2 px, J3Button 2 px, a primary J3Button 1 px); a part named after another component computes that component's ring; a mouse press leaves no ring; a programmatic target (tabindex -1) computes no outline. Not Firefox or WebKit.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const names = await root.locator("[data-c0]").evaluateAll(boxes => boxes.map(box => box.dataset.c0));
-  expect(names.filter(name => name !== "J3Button").sort()).toEqual(Object.keys(focusRings).sort());
+  expect(names.sort()).toEqual(Object.keys(focusRings).sort());
 
   // The reference rings other parts are compared with.
   const references = {};
@@ -168,7 +167,7 @@ test("Every component in the focus table draws the ring its table entry gives, o
   }
   await page.keyboard.press("Tab");
   // The next stop is outside the popover: the reference J3Button after it, never another part of a C0 component.
-  expect(await focusedName(page), "no other tab stop inside the open panel").toBe("J3Button unlisted button.j3-button.j3-button--secondary");
+  expect(await focusedName(page), "no other tab stop inside the open panel").toBe("J3Button button.j3-button:not(.j3-button--primary)");
   await page.keyboard.press("Shift+Tab");
   for (const { name, selector, ring } of open) {
     const part = partOf(root, name, selector);
