@@ -32,6 +32,7 @@ ordered by topic.
 | D-013 | Consumption eligibility is separate from approval | proposed | 2026-09-07 | — |
 | D-028 | Merge gates and the deployment gate are different suites | accepted | 2026-09-11 | owner (explicit verification-split instruction) |
 | D-031 | Select the checks a change needs; shard the deployment matrix | accepted | 2026-09-26 | owner (explicit CI renovation request, plan approval) |
+| D-076 | Parity: delta-1 raster-only at integer DPR | accepted | 2026-12-20 | owner (j3w1, card theme-parity-delta1 "Allow delta 1 with those limits", Analyst A74) |
 
 ### Colour foundation
 
@@ -72,6 +73,12 @@ ordered by topic.
 | D-067 | color.v5.diff-word-add | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-068 | color.v5.diff-word-remove | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-069 | color.v5.terminal-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A41) |
+| D-070 | color.v5.typing-pill | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-071 | color.v5.latest-count | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-072 | color.v5.media-scrim | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A43) |
+| D-073 | color.v5.data-rule | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49) |
+| D-074 | color.v5.toggle-rest | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A49) |
+| D-075 | color.v5.tool-frame | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A72) |
 
 ### Typography and density
 
@@ -1560,3 +1567,55 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 `e94a5c9d49a06e0a03600cd47868d0127480b12bbae4e8a63028b9588d2410ea`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A41).
+
+## D-070 color.v5.typing-pill
+
+**Decision.** `color.v5.typing-pill` = `#0d0707` (ramp wine-100): the fill of the J3MessageList typing indicator pill and the typing name pill, with a 1 px line frame. Bright text on it is 10.45:1 (passes). Same hex as strip, zebra and hover, but a different meaning (rule 212). Source: `design/docs-site-v1.38.html:1789`, `:1622`. Census v15 row 104 (v18 row 104, `VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
+
+## D-071 color.v5.latest-count
+
+**Decision.** `color.v5.latest-count` = `#9e1d1a`: the unread count badge on J3MessageList's jump-to-latest button, with heading `#f4eeee` text (6.92:1, passes). Source: `design/docs-site-v1.38.html:1787`. Census row 105 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
+
+## D-072 color.v5.media-scrim
+
+**Decision.** `color.v5.media-scrim` = `rgb(0 0 0 / 55%)`: the scrim over the last J3MessageBubble media tile showing "+N". It is not the modal backdrop (65 %, D-055). The "+N" text uses `color.v5.heading` `#f4eeee` instead of v1.38's `#fff` (rules 162/163: no pure-white mass), a permanent allowed difference (A43.4). Source: `design/docs-site-v1.38.html:2743`. Census row 106 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
+
+## D-073 color.v5.data-rule
+
+**Decision.** `color.v5.data-rule` = ramp step `wine-300` (`#241414`), the quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as `.j3-time-filter-wrap` at `design/docs-site-v1.38.html:4616`). Its own role, separate from `color.v5.track` (progress/slider/skeleton rail) at the same hex, so each can change independently.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Analyst A45 established `color.v5.data-rule` for quiet `#241414` 1 px rules inside data displays, finance and viewers, and Analyst A49 widened it to picker popup separators including `.j3-time-filter-wrap`. Rejected: borrowing `color.v5.track` for borders or changing `#241414` to hairline (`#1a1010`), divider (`#2a1a1a`) or line (`#482b2b`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A45, widened A49).
+
+## D-074 color.v5.toggle-rest
+
+**Decision.** `color.v5.toggle-rest` = ramp step `wine-100` (`#0d0707`), the resting fill of an unchosen toggle chip (`J3TimePicker` circular 32 px day chips first; `design/docs-site-v1.38.html:4651`, `SPEC-5.0-final-v2.md:758`). Its own role, separate from `color.v5.hover` (pointer lift) and `color.v5.strip` (header strips) at the same hex, so each can change independently. Label text `color.v5.text` (`#e99499`) on it is `8.72:1` (>= 4.5:1, passes).
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Unchosen day chips rest on `#0d0707` rather than canvas black (`#000000`), and pointer hover must stay decoupled from resting toggle fills per Analyst A49. Rejected: reusing `color.v5.hover` or `color.v5.strip`.
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A49).
+
+## D-075 color.v5.tool-frame
+
+**Decision.** `color.v5.tool-frame` = `#1f1212`: the 1 px frame of a tool strip (a search, find or command bar on a tool surface): J3EditorSearch `.j3-find` and J3Toolbar `.j3-row.toolbar`. It is not `color.v5.track` (`#241414`, the tool panel frames) or the hairline (`#1a1010`). It is decorative structure (1.15:1 on black); the controls inside keep their own 3:1 boundaries. Source: `design/docs-site-v1.38.html:841`, `:769`; SPEC-5.0.md:339. Census v18 row 109 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A72).
+
+## D-076 Parity: delta-1 raster-only at integer DPR
+
+**Decision.** At integer DPR (1, 2), a parity capture passes as raster-only when all of these hold:
+- computed values and rects are equal for every measured part;
+- every changed pixel differs by at most 1 per channel;
+- changed pixels are at most 1 % of the capture and at most 2,000;
+- it is reported with A48.4 counts: status, count, max delta, both shas, and the count change against the previous run on the same Chromium build.
+
+A delta of 2–3 at integer DPR stays an exact pin, and above 3 goes to the Analyst. Non-integer DPR keeps A48. The tool is #426 (parity-lib.mjs).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, Telegram card oq-ce4b77edd037a33147a9640a theme-parity-delta1, verified update 250261474: "Allow delta 1 with those limits"; Analyst A74).
