@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfigWithTheme } from "vitepress";
+import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
 import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
 
 interface SiteThemeConfig {
@@ -30,6 +31,12 @@ export default defineConfigWithTheme<SiteThemeConfig>({
   ],
   themeConfig: {
     tabs: TOP_TABS,
+  },
+  transformHead(context) {
+    return agentFilesTransformHead(context);
+  },
+  async buildEnd(siteConfig) {
+    await emitAgentFiles({ distDir: siteConfig.outDir });
   },
   vite: {
     publicDir: path.join(siteDir, "public"),
