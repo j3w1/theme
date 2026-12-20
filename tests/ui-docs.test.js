@@ -18,6 +18,7 @@ const names = [
   // C3 components (C3 coordinator).
   "J3Badge", "J3Chip", "J3Avatar",
   "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
+  "J3Money", "J3CurrencyCoin",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -52,6 +53,8 @@ const requiredTokens = {
   J3LoadingIndicator: ["--v5-size-gap", "--color-v5-text", "--v5-type-font-ui", "--v5-type-leading-ui", "--color-v5-track", "--color-v5-accent", "--v5-motion-busy-turn"], // C3 row 32
   J3Progress: ["--color-v5-text", "--v5-type-font-ui", "--v5-type-leading-ui", "--v5-size-gap", "--v5-size-space-16", "--v5-type-font-caption", "--v5-size-progress-height", "--color-v5-track", "--color-v5-accent", "--v5-motion-progress-slide", "--v5-motion-motion-fast", "--v5-size-hair", "--color-v5-line", "--color-v5-heading", "--color-v5-muted"], // C3 row 30
   J3RouteProgress: ["--v5-motion-collapse-time", "--v5-motion-motion-ease", "--color-v5-accent", "--v5-motion-motion-regular", "--v5-motion-motion-fast", "--color-v5-danger"], // C3 row 31
+  J3Money: ["--color-v5-money-neutral", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label", "--color-v5-money-note", "--color-v5-canvas", "--color-v5-surface", "--color-v5-hover", "--color-v5-line", "--color-v5-text", "--v5-type-font-lead", "--v5-type-font-caption", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6"], // C3 row 37
+  J3CurrencyCoin: ["--v5-size-hair", "--color-v5-line", "--color-v5-rose", "--color-v5-canvas", "--color-v5-money-in", "--color-v5-accent", "--color-v5-money-out", "--color-v5-violet", "--color-v5-bright", "--color-v5-heading"], // C3 row 38
 };
 
 function assertTokens(name, tokens) {
@@ -134,6 +137,7 @@ test("the focus table covers every shipped component in it and only them", async
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
+    "J3Money", "J3CurrencyCoin",
   ];
   const listed = [...c0, ...c1, ...c2, ...c3].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);
