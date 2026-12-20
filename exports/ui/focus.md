@@ -40,4 +40,14 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RouteProgress | none | no focusable element of its own |
 | J3Money | none | no focusable element of its own |
 | J3CurrencyCoin | none | no focusable element of its own |
+| J3EmptyState | The inline details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3EmptyState | The inline Retry button | J3Button's ring |
+| J3EmptyState | The inline Dismiss button | J3Button's ring |
+| J3ErrorState | The Retry button (primary J3Button) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3ErrorState | The inline Retry button (tertiary J3Button) | J3Button's ring |
+| J3ErrorState | The Show details toggle button | J3Button's ring |
+| J3ErrorState | The Dismiss button | J3Button's ring |
+| J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3WaitState | The Retry button | J3Button's ring |
+| J3WaitState | The Dismiss button | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |

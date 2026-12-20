@@ -426,8 +426,11 @@ function getAppContextStore(appContext: object, create: boolean): Map<string, Re
 /** Provides an isolated per-app custom-mark store during UI.install(app) so SSR apps never share registrations. */
 export function installAppMarksStore(app: App): void {
   const ctx = (app as App & { _context?: object })._context;
+  if (!ctx && typeof app.provide !== "function") return;
   const store = ctx ? getAppContextStore(ctx, true)! : createMarksStore(false);
-  app.provide(J3_MARKS_KEY, store);
+  if (typeof app.provide === "function") {
+    app.provide(J3_MARKS_KEY, store);
+  }
 }
 
 function resolveWriteStore(app?: App): Map<string, RegisteredMarkEntry> {
