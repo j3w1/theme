@@ -119,10 +119,46 @@ export function readReference(file) {
 // cannot be complete, so the tool takes the component's declared props from its generated contract
 // (exports/ui/contracts/<id>.json) and refuses every other key. id is the one attribute a description may set: the
 // kit's hook (a class hook is refused). A copy name is a declared prop, or slot (the default slot's text).
+// A component's own fixture (parity-text.ts and the like) may take inputs of its own, which it consumes before it
+// mounts the component; it names them in its source as `export const parityInputs = ["v138Class", ...]`, reviewed
+// with the fixture. A description key is a declared prop, the id hook or one of those inputs, nothing else. Every
+// value a description passes is data: no function, no class instance and no Vue internal (__v_ key) at any depth, so a
+// VNode-shaped object cannot mount an element, and the slot is text (#214 review a5).
+/** The inputs a fixture names in its own source; [] when it names none. */
+export const fixtureInputs = fixture => {
+  const file = path.join(repoRoot, "packages/ui", fixture);
+  if (!existsSync(file)) throw new Refusal(`The kit fixture ${fixture} does not exist`);
+  const found = /export const parityInputs\s*=\s*\[([^\]]*)\]/.exec(readFileSync(file, "utf8"));
+  if (!found) return [];
+  const names = [...found[1].matchAll(/["']([^"']*)["']/g)].map(match => match[1]);
+  const bad = names.filter(name => !/^[A-Za-z][A-Za-z0-9]*$/.test(name));
+  if (bad.length) throw new Refusal(`The kit fixture ${fixture} names inputs that are not plain names: ${bad.join(", ")}`);
+  return names;
+};
 export const declaredProps = componentName => {
   const file = path.join(repoRoot, "exports/ui/contracts", `${String(componentName).toLowerCase()}.json`);
   if (!existsSync(file)) return null;
-  return new Set(Object.keys(JSON.parse(readFileSync(file, "utf8")).component?.props ?? {}));
+  let contract;
+  try { contract = JSON.parse(readFileSync(file, "utf8")).component; } catch (error) {
+    throw new Refusal(`The contract ${path.relative(repoRoot, file)} does not parse (${error.message}); run pnpm run generate`);
+  }
+  if (contract?.name !== componentName) return null;
+  return new Set(Object.keys(contract.props ?? {}));
+};
+/** The path of the first value in a description's input that is not plain data, or null. */
+export const notData = (value, where) => {
+  if (value === null || ["string", "number", "boolean"].includes(typeof value)) return null;
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) { const found = notData(item, `${where}[${index}]`); if (found) return found; }
+    return null;
+  }
+  if (!plain(value)) return where;
+  for (const [key, item] of Object.entries(value)) {
+    if (key.startsWith("__v")) return `${where}.${key}`;
+    const found = notData(item, `${where}.${key}`);
+    if (found) return found;
+  }
+  return null;
 };
 export const undeclaredKeys = (props, declared, extra = ["id"]) => Object.keys(props).filter(key => !extra.includes(key) && !declared.has(key));
 
@@ -149,11 +185,18 @@ export function validateComponent(spec, id) {
   if (reserved.length) fail(`part name ${reserved.join(", ")} is reserved for the tool's input facts; rename the part`);
   if (spec.kit.width !== undefined && !WIDTH_MODES.includes(spec.kit.width)) fail(`kit.width must be one of ${WIDTH_MODES.join(", ")}`);
   const declared = declaredProps(spec.kit.component);
-  if (!declared) fail(`kit.component ${spec.kit.component} has no contract in exports/ui/contracts; run pnpm run generate`);
-  const undeclared = (where, props, extra) => {
-    const keys = undeclaredKeys(props, declared, extra);
-    if (keys.length) fail(`${where} ${keys.join(", ")} are not ${spec.kit.component} props: a description sets only declared props and an id hook`);
+  if (!declared) fail(`kit.component ${spec.kit.component} has no contract in exports/ui/contracts (none named ${spec.kit.component}); run pnpm run generate`);
+  const inputs = fixtureInputs(spec.kit.fixture);
+  const undeclared = (where, props, extra = ["id"]) => {
+    const keys = undeclaredKeys(props, declared, [...extra, ...inputs]);
+    if (keys.length) {
+      fail(`${where} ${keys.join(", ")} are not ${spec.kit.component} props: a description sets only declared props, an id hook and its fixture's parityInputs (a prop added since the last pnpm run generate needs it)`);
+    }
   };
+  const data = (where, value) => { const found = notData(value, where); if (found) fail(`${found} is not plain data`); };
+  data("kit.props", spec.kit.props ?? {});
+  data("kit.copy", spec.kit.copy ?? {});
+  if (spec.kit.slot !== undefined && typeof spec.kit.slot !== "string") fail("kit.slot must be a string, the default slot's text");
   if (spec.kit.props !== undefined) {
     if (!plain(spec.kit.props)) fail("kit.props must be a plain object");
     undeclared("kit.props", spec.kit.props);
@@ -178,6 +221,7 @@ export function validateComponent(spec, id) {
     if ("props" in state) {
       if (!plain(state.props)) fail(`state ${name} props must be a plain object`);
       undeclared(`state ${name} props`, state.props);
+      data(`state ${name} props`, state.props);
       const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
       if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
     }

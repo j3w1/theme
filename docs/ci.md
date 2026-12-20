@@ -164,7 +164,11 @@ A description may also use these options; without them a run is the same as befo
   without one is refused. Every other key is refused, because Vue falls it through to the root, where it could restyle
   the kit or run code before the capture: `style` and `class` in any spelling, a binding prefix (`^style`, `.style`),
   `data-*` attributes and every handler. The one attribute allowed is `id`, the kit's hook (a class hook is refused);
-  the one extra copy name is `slot`, the default slot's text.
+  the one extra copy name is `slot`, the default slot's text. A component's own fixture may take inputs it consumes
+  before it mounts the component (parity-text.ts turns `v138Class` into a tone); it names them in its source as
+  `export const parityInputs = ["v138Class"]`, reviewed with the fixture, and a description may set those names too.
+  Every value is plain data: no function, no class instance and no Vue internal (a `__v_` key) at any depth, so a
+  VNode-shaped object cannot mount an element; `kit.slot` is text. A component name must match its contract's name.
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
   so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);

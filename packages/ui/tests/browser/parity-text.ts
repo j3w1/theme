@@ -11,4 +11,5 @@ if (!classes.includes("j3-text") || tones.length !== 1) throw new Error(`No sing
 input.props = { ...props, tone: tones[0] };
 await import("./parity.ts");
 
-export {};
+// The one input this fixture takes and consumes above (scripts/tooling/parity-lib.mjs reads it).
+export const parityInputs = ["v138Class"];

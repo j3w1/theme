@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
-  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, wholePixelShift,
+  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, fixtureInputs, wholePixelShift,
   wholePixelStep,
 } from "../scripts/tooling/parity-lib.mjs";
 
@@ -330,6 +330,59 @@ test("a description sets only the component's declared props and an id hook, nev
   spec.kit.copy.slot = { part: "message", text: true };
   spec.states.invalid.props = { error: "Name is required", required: true, disabled: false };
   validateComponent(spec, "j3field");
+});
+
+test("a description passes only plain data: a slot is text, and no value holds a function or a Vue internal (#214 review a5)", () => {
+  // A VNode-shaped object in the slot or a prop would mount a real <style> or <script> inside the kit.
+  const vnode = { __v_isVNode: true, type: "style", children: ".j3-kbd{padding:0 5px!important}", props: null };
+  for (const slot of [vnode, ["Ctrl", vnode], 3, null]) {
+    const spec = field();
+    spec.kit.slot = slot;
+    assert.throws(() => validateComponent(spec, "j3field"), /kit.slot must be a string/, JSON.stringify(slot));
+  }
+  const places = [
+    [spec => { spec.kit.props.label = vnode; }, /kit.props.label.__v_isVNode is not plain data/],
+    [spec => { spec.kit.props.label = { nested: [{ __v_skip: true }] }; }, /kit.props.label.nested\[0\].__v_skip is not plain data/],
+    [spec => { spec.states.invalid.props.error = () => "x"; }, /state invalid props.error is not plain data/],
+    [spec => { spec.kit.props.label = new Date(0); }, /kit.props.label is not plain data/],
+    [spec => { spec.kit.copy.label.extra = vnode; }, /kit.copy.label.extra.__v_isVNode is not plain data/],
+  ];
+  for (const [change, refusal] of places) {
+    const spec = field();
+    change(spec);
+    assert.throws(() => validateComponent(spec, "j3field"), refusal, String(refusal));
+  }
+  // A component's own fixture may take inputs of its own, named in its source as parityInputs (parity-text.ts takes
+  // v138Class); the same data rule holds for them, and any other key is still refused.
+  assert.deepEqual(fixtureInputs("/tests/browser/parity-text.ts"), ["v138Class"]);
+  assert.deepEqual(fixtureInputs("/tests/browser/parity.ts"), []);
+  assert.throws(() => fixtureInputs("/tests/browser/parity-none.ts"), /The kit fixture \/tests\/browser\/parity-none.ts does not exist/);
+  const own = field();
+  own.kit.fixture = "/tests/browser/parity-text.ts";
+  own.kit.copy.v138Class = { part: "root", attribute: "class" };
+  validateComponent(own, "j3field");
+  const leaked = field();
+  leaked.kit.fixture = "/tests/browser/parity-text.ts";
+  leaked.kit.props = { id: "parity-field", style: "padding: 0 5px" };
+  assert.throws(() => validateComponent(leaked, "j3field"), /kit.props style are not J3Field props/);
+  const vnodeInput = field();
+  vnodeInput.kit.fixture = "/tests/browser/parity-text.ts";
+  vnodeInput.kit.props = { id: "parity-field", v138Class: vnode };
+  assert.throws(() => validateComponent(vnodeInput, "j3field"), /kit.props.v138Class.__v_isVNode is not plain data/);
+});
+
+test("the contract is the named component's own, read whole; a copy names a declared prop or the slot (#214 review a5)", () => {
+  const upper = field();
+  upper.kit.component = "J3FIELD";
+  assert.throws(() => validateComponent(upper, "j3field"), /no contract in exports\/ui\/contracts \(none named J3FIELD\)/);
+  const id = field();
+  id.kit.copy.id = { part: "root", attribute: "id" };
+  assert.throws(() => validateComponent(id, "j3field"), /kit.copy id are not J3Field props/);
+  for (const copy of [null, [], "x"]) {
+    const broken = field();
+    broken.kit.copy = copy;
+    assert.throws(() => validateComponent(broken, "j3field"), /kit.copy must be a plain object/, String(copy));
+  }
 });
 
 test("pixel pins are strict: no null or empty pixels, no scope that contradicts a pin, kitSha256 in every pin (#214, #193 a4)", async () => {
