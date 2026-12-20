@@ -272,7 +272,7 @@
     }
 
     .j3-dialog[open]:not(.j3-dialog--inline) > .j3-dialog-content {
-      max-height: var(--_j3-view-height, 85dvh);
+      max-height: calc(var(--_j3-view-height, 85dvh) - 2px);
       min-height: 0;
       display: flex;
       flex-direction: column;
@@ -297,16 +297,21 @@
       :has(form, input:not([type="hidden"]), textarea)
     ) > .j3-dialog-content {
       height: 100%;
+      max-height: 100%;
       max-width: 100vw;
     }
 
     .j3-dialog[open]:not(.j3-dialog--inline) .j3-dialog-body {
+      display: flex;
+      flex-direction: column;
       min-height: 0;
       flex: 1 1 auto;
     }
 
     .j3-dialog[open]:not(.j3-dialog--inline) .j3-dialog-body > .j3-scroll-area-viewport {
-      height: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: auto;
       max-height: 100%;
       overflow-y: auto;
       overscroll-behavior: contain;

@@ -19,9 +19,9 @@ const A87_1_CLOSE_CAUSE =
 const A87_1_CANCEL_CAUSE =
   "Footer Cancel uses shipped secondary J3Button text color (rgb(233, 148, 153)) instead of v1.38 dialog-context override (rgb(255, 162, 167)) until #450 lands.";
 const A87_2_RULING =
-  "A87.2: v1.38 defect: modal content overflows its frame at high text scale (star 156, WCAG 1.4.4); kit constrains content to the frame with nothing clipped, close button inside frame and reachable, and scrollable body (verified in dialog-drawer.spec.mjs)";
+  "A87.2: v1.38 defect: modal content overflows its frame at high text scale (star 156, WCAG 1.4.4); kit constrains content to the frame and wraps titles without clipping, keeping close and footer buttons inside the frame and the body scrollable (verified in dialog-drawer.spec.mjs)";
 const A87_2_CAUSE =
-  "v1.38 modal content overflows its 300 px frame at text scale 2 (360 px desktop / 352 px at 412 px) while kit clamps content cleanly to 298 px inside the frame (WCAG 1.4.4).";
+  "v1.38 modal content overflows its 300 px frame at text scale 2 (360 px desktop / 352 px at 412 px) while kit clamps content cleanly to 298 px and wraps the title without clipping (72 px header/title height, +32 px frame height; WCAG 1.4.4).";
 const A67_A77_CLOSE_CAUSE =
   "Skia antialiasing of identical close-icon SVG glyph tips at DPR 2 (y=39..62, x=530..553; closeGlyph rects equal).";
 const A32_5_SPINNER_CAUSE =
@@ -59,7 +59,6 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
     { id: `a87-1-close-border-${side}-color`, ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: `border-${side}-color`, v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
   ]),
   { id: "a87-1-close-color", ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
-  { id: "a87-1-close-glyph-color", ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "closeGlyph", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
   { id: "a87-1-standard-cancel-color", ruling: A87_1_RULING, cause: A87_1_CANCEL_CAUSE, removalTrigger: 450, state: "standard", part: "cancel", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
   {
     id: "a87-1-standard-cancel-integer-dpr-pixels",
@@ -127,7 +126,7 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
     removalTrigger: 450,
     state: "standard",
     pixels: {
-      "w1024-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 514, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "562dc7431cefc6832878bce702852e06b636cc288695e3243ba23af0b2b9df5c" },
+      "w1024-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
       "w1024-dpr1.25-s1": { v138Size: "385x175", kitSize: "385x175", changed: 565, v138Sha256: "e57212615e714432a5f425666e5e0dd3627359d365fd77a3bd9af4ea8fc5e682", kitSha256: "61d4a9781af36d6505e848f06e45fff9e00af7fdfc97d41d216be09a7b549ad7" },
       "w1024-dpr1.25-s1.15": { v138Size: "385x178", kitSize: "385x178", changed: 639, v138Sha256: "93e91ba8a018d8ae1468d82b014ab9c96e5451d38234261e0f7fb80e903ab0dd", kitSha256: "48695c876a9ec516d9762e509976c48f0d1af46a679816c727df3371efcc00c6" },
       "w1024-dpr1.25-s1.3": { v138Size: "385x210", kitSize: "385x210", changed: 726, v138Sha256: "56e30a64953784cf000f72d62b0dabaeb3cc3fcc94b7bd6e460b0e69ba1077e8", kitSha256: "8374c25ddeaf40e5bb0f306cdb2ba3de680a7f0a81be63a0b6d570ff2559866f" },
@@ -137,7 +136,7 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
       "w1024-dpr1.5-s1.15": { v138Size: "462x213", kitSize: "462x213", changed: 811, v138Sha256: "2fade7caf0cde8f0b606a9a61620f0027b6ca560aa6deb563ce2d7405b3bb80a", kitSha256: "79bddebf4ff3f0d9039dd7e85f0c557b7230bb2fdb83ed09fafd23366a905d12" },
       "w1024-dpr1.5-s1.3": { v138Size: "462x252", kitSize: "462x252", changed: 908, v138Sha256: "3b005fbd07882899197fa8b16dbcb84a222b0b7a62919709f87ccc16a6c4a8c7", kitSha256: "e64760126b8212d594590f3dde2e7f26863fb4574ca4f29d5993c2c206b20923" },
       "w1024-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
-      "w1280-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 514, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "562dc7431cefc6832878bce702852e06b636cc288695e3243ba23af0b2b9df5c" },
+      "w1280-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
       "w1280-dpr1.25-s1": { v138Size: "385x175", kitSize: "385x175", changed: 565, v138Sha256: "e57212615e714432a5f425666e5e0dd3627359d365fd77a3bd9af4ea8fc5e682", kitSha256: "61d4a9781af36d6505e848f06e45fff9e00af7fdfc97d41d216be09a7b549ad7" },
       "w1280-dpr1.25-s1.15": { v138Size: "385x178", kitSize: "385x178", changed: 639, v138Sha256: "93e91ba8a018d8ae1468d82b014ab9c96e5451d38234261e0f7fb80e903ab0dd", kitSha256: "48695c876a9ec516d9762e509976c48f0d1af46a679816c727df3371efcc00c6" },
       "w1280-dpr1.25-s1.3": { v138Size: "385x210", kitSize: "385x210", changed: 726, v138Sha256: "56e30a64953784cf000f72d62b0dabaeb3cc3fcc94b7bd6e460b0e69ba1077e8", kitSha256: "8374c25ddeaf40e5bb0f306cdb2ba3de680a7f0a81be63a0b6d570ff2559866f" },
@@ -147,7 +146,7 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
       "w1280-dpr1.5-s1.15": { v138Size: "462x213", kitSize: "462x213", changed: 811, v138Sha256: "00f93847ff9e5aa2e29b3caf153fbd59deecea0752cc256abc376938b31cfcfe", kitSha256: "81c46166cb7291df5ecf968d6a2973c61c2f2b8c99957de2726ec87dbfc099cd" },
       "w1280-dpr1.5-s1.3": { v138Size: "462x252", kitSize: "462x252", changed: 908, v138Sha256: "3b005fbd07882899197fa8b16dbcb84a222b0b7a62919709f87ccc16a6c4a8c7", kitSha256: "e64760126b8212d594590f3dde2e7f26863fb4574ca4f29d5993c2c206b20923" },
       "w1280-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
-      "w1440-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 514, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "562dc7431cefc6832878bce702852e06b636cc288695e3243ba23af0b2b9df5c" },
+      "w1440-dpr1.25-s0.8": { v138Size: "385x170", kitSize: "385x170", changed: 520, v138Sha256: "72aa7b43795a4e9a32ce5ee1ef85f3403050a37453959b01872800e5d9cc7df9", kitSha256: "c966f1ecef5069b22cfac3780f2bb66d9dcbac9795ae8007efc1e0134dbd0048" },
       "w1440-dpr1.25-s1": { v138Size: "385x175", kitSize: "385x175", changed: 565, v138Sha256: "e57212615e714432a5f425666e5e0dd3627359d365fd77a3bd9af4ea8fc5e682", kitSha256: "61d4a9781af36d6505e848f06e45fff9e00af7fdfc97d41d216be09a7b549ad7" },
       "w1440-dpr1.25-s1.15": { v138Size: "385x178", kitSize: "385x178", changed: 639, v138Sha256: "93e91ba8a018d8ae1468d82b014ab9c96e5451d38234261e0f7fb80e903ab0dd", kitSha256: "48695c876a9ec516d9762e509976c48f0d1af46a679816c727df3371efcc00c6" },
       "w1440-dpr1.25-s1.3": { v138Size: "385x210", kitSize: "385x210", changed: 726, v138Sha256: "56e30a64953784cf000f72d62b0dabaeb3cc3fcc94b7bd6e460b0e69ba1077e8", kitSha256: "8374c25ddeaf40e5bb0f306cdb2ba3de680a7f0a81be63a0b6d570ff2559866f" },
@@ -157,7 +156,7 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
       "w1440-dpr1.5-s1.15": { v138Size: "462x213", kitSize: "462x213", changed: 811, v138Sha256: "00f93847ff9e5aa2e29b3caf153fbd59deecea0752cc256abc376938b31cfcfe", kitSha256: "81c46166cb7291df5ecf968d6a2973c61c2f2b8c99957de2726ec87dbfc099cd" },
       "w1440-dpr1.5-s1.3": { v138Size: "462x252", kitSize: "462x252", changed: 908, v138Sha256: "3b005fbd07882899197fa8b16dbcb84a222b0b7a62919709f87ccc16a6c4a8c7", kitSha256: "e64760126b8212d594590f3dde2e7f26863fb4574ca4f29d5993c2c206b20923" },
       "w1440-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 1506, v138Sha256: "6ee9d2a7b13326561963465b86a451c52964bd88387d932b7d9d69229d1ab0fc", kitSha256: "d8e8d141c680618d935587f243f039716327e9073afd034f919a0d965cbf4550" },
-      "w412-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 524, v138Sha256: "d4f8c260636fa0be9901fae2e0e29daf404e7d8451c2e5a7445e16d95a9ddd1f", kitSha256: "35972553a3e8e2803d17d9bb1cb0f640fba15a098d91e335fc9a204cbe80b051" },
+      "w412-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 530, v138Sha256: "d4f8c260636fa0be9901fae2e0e29daf404e7d8451c2e5a7445e16d95a9ddd1f", kitSha256: "34f5d0e81b0addafdc9984e58a60f1b45e2c91b29e889652193a787b4b100529" },
       "w412-dpr1.25-s1": { v138Size: "385x165", kitSize: "385x165", changed: 575, v138Sha256: "96fc0f47ba5c5a29557f506458e3d0050cf90c1702c84974b15cb6b850ad2173", kitSha256: "e68de8cc1d11e4e51cf58a16812732e1e409787a95a5a9d56ca43a8c6848ac63" },
       "w412-dpr1.25-s1.15": { v138Size: "385x168", kitSize: "385x168", changed: 649, v138Sha256: "e5dc79136a5169135261f29f059877678658b590897b614d7a3c42da14c7b6e0", kitSha256: "9a95945bc5f69fc4f745493c3360bbd228e2cf042a456e091b87460381039a8d" },
       "w412-dpr1.25-s1.3": { v138Size: "385x200", kitSize: "385x200", changed: 736, v138Sha256: "9183ca43b297f38b2185e81c71a115803ec3734e66b6d23c3fc1ebc8c2370fba", kitSha256: "ac2044460387a1b99051ea90b93b14bff91bfcacaa9d8183a2449d975194bfa0" },
@@ -167,7 +166,7 @@ const A87_1_ENTRIES = buildA87DialogButtonEntries([
       "w412-dpr1.5-s1.15": { v138Size: "462x201", kitSize: "462x201", changed: 823, v138Sha256: "a16026cc809ee1ea63cf701f6c0f5ec20cb96bf3b0dd8f657fd7bf084de67842", kitSha256: "3eb013bbfd25a6cefd6c21f2b2bd6aa46fe2d635f8c4680031633d8d328e644d" },
       "w412-dpr1.5-s1.3": { v138Size: "462x240", kitSize: "462x240", changed: 920, v138Sha256: "9ac2c4ae4110843782ed8de2e549f9f2cf20ce3bc3da2d716e46888f3833d2e8", kitSha256: "2a6ddadbacbaadf88cfa08229cc68b5b004a27957622377c5de3cb4e2bb6aed7" },
       "w412-dpr1.5-s2": { v138Size: "462x279", kitSize: "462x279", changed: 1446, v138Sha256: "d02f4b1e45ab7d63c40d412842a9e78b8eea8d6acc222e723c96a8abf8537145", kitSha256: "0fa4321ae34318cba3a49b1eca904db5cfac6350f3363d7b9e66152e3bc3995e" },
-      "w412-touch-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 1047, v138Sha256: "dc3b6cce7babf62bf1f14b0dbc811b50afec53d1ebb3fffaae6f70db7d9124aa", kitSha256: "184b957053af97730bbbda63905071bdc1708816a9f8e0b72d795fc4218222eb" },
+      "w412-touch-dpr1.25-s0.8": { v138Size: "385x160", kitSize: "385x160", changed: 1053, v138Sha256: "dc3b6cce7babf62bf1f14b0dbc811b50afec53d1ebb3fffaae6f70db7d9124aa", kitSha256: "233a975cfffc0f05bfbaf4cab0c424699efb07d2133c77aa7c7227413d9ebdfb" },
       "w412-touch-dpr1.25-s1": { v138Size: "385x165", kitSize: "385x165", changed: 575, v138Sha256: "d63e183e134f9021cf1431857a5a03c0ff680dcc7abffeb4200aff5d87e29b46", kitSha256: "967ef99ed69c5a65e0ca6236d3c0c5ea4c8c939e98749cbc21bf3374515546ac" },
       "w412-touch-dpr1.25-s1.15": { v138Size: "385x168", kitSize: "385x168", changed: 649, v138Sha256: "1b5d0d04804abf8fb499c9b26fe8e6cf90637460e8181833172c84df68513822", kitSha256: "1d0d89222be99f41865875c2cecea0f9a1da2fc8164f212a9391930acf94b212" },
       "w412-touch-dpr1.25-s1.3": { v138Size: "385x200", kitSize: "385x200", changed: 736, v138Sha256: "1d1cc2173f5821bea6cb9a7409c06e47168ba605bad3a205696e1235bb8d6036", kitSha256: "053cdc9724e656eb6297e0f4a5931fe475b33e0de37702e844a1c4de4eb300fe" },
@@ -292,6 +291,12 @@ export default {
     ]),
     { id: "a87-2-submitting-title-width-desktop-s2", ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "submitting", scale: 2, touch: false, part: "title", property: "width", v138: 288, kit: 226 },
     { id: "a87-2-submitting-title-width-w412-s2", ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "submitting", width: 412, scale: 2, touch: false, part: "title", property: "width", v138: 288, kit: 234 },
+    { id: "a87-2-submitting-root-height-desktop-s2", ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "submitting", scale: 2, touch: false, part: "root", property: "height", v138: 186, kit: 218 },
+    { id: "a87-2-submitting-content-height-desktop-s2", ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "submitting", scale: 2, touch: false, part: "content", property: "height", v138: 184, kit: 216 },
+    { id: "a87-2-submitting-root-height-w412-s2", ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "submitting", width: 412, scale: 2, touch: false, part: "root", property: "height", v138: 178, kit: 210 },
+    { id: "a87-2-submitting-content-height-w412-s2", ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "submitting", width: 412, scale: 2, touch: false, part: "content", property: "height", v138: 176, kit: 208 },
+    { id: "a87-2-submitting-header-height-s2", ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "submitting", scale: 2, touch: false, part: "header", property: "height", v138: 40, kit: 72 },
+    { id: "a87-2-submitting-title-height-s2", ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "submitting", scale: 2, touch: false, part: "title", property: "height", v138: 36, kit: 72 },
     {
       id: "a87-2-submitting-overflow-integer-dpr-pixels",
       ruling: A87_2_RULING,
@@ -299,31 +304,31 @@ export default {
       removalTrigger: "permanent",
       state: "submitting",
       pixels: {
-        "w1024-dpr1-s2": { v138Size: "308x194", kitSize: "308x194", changed: 3831, v138Sha256: "5133761f22eb72afd35b75759a7e370578f04ee22b683efaafc6d3ad9eb7166c", kitSha256: "5111a266ae1b07b25fb9ad43d67a20283422a9de543beda3e54653925110fc2d" },
-        "w1024-dpr2-s2": { v138Size: "616x388", kitSize: "616x388", changed: 14399, v138Sha256: "a0bf4dff431d7ed0cbc0bddd8ec26623f6d7c9a263e0c7e95935711f35073aa4", kitSha256: "a1836466510ca39b20b7a5c33077092bdaaf268cbe927e374510e5acfaf97506" },
-        "w1280-dpr1-s2": { v138Size: "308x194", kitSize: "308x194", changed: 3831, v138Sha256: "5133761f22eb72afd35b75759a7e370578f04ee22b683efaafc6d3ad9eb7166c", kitSha256: "5111a266ae1b07b25fb9ad43d67a20283422a9de543beda3e54653925110fc2d" },
-        "w1280-dpr2-s2": { v138Size: "616x388", kitSize: "616x388", changed: 14399, v138Sha256: "a0bf4dff431d7ed0cbc0bddd8ec26623f6d7c9a263e0c7e95935711f35073aa4", kitSha256: "a1836466510ca39b20b7a5c33077092bdaaf268cbe927e374510e5acfaf97506" },
-        "w1440-dpr1-s2": { v138Size: "308x194", kitSize: "308x194", changed: 3831, v138Sha256: "5133761f22eb72afd35b75759a7e370578f04ee22b683efaafc6d3ad9eb7166c", kitSha256: "5111a266ae1b07b25fb9ad43d67a20283422a9de543beda3e54653925110fc2d" },
-        "w1440-dpr2-s2": { v138Size: "616x388", kitSize: "616x388", changed: 14399, v138Sha256: "a0bf4dff431d7ed0cbc0bddd8ec26623f6d7c9a263e0c7e95935711f35073aa4", kitSha256: "a1836466510ca39b20b7a5c33077092bdaaf268cbe927e374510e5acfaf97506" },
-        "w412-dpr1-s2": { v138Size: "308x186", kitSize: "308x186", changed: 3659, v138Sha256: "297c2bf0434e59899c00b1cf393e528f0f4073c70673fb18cb7772c5b39d54ea", kitSha256: "4fab33a1edc690cd2aec714833a8ca9bfd06b706e1254d8923bc9d612682ae00" },
-        "w412-dpr2-s2": { v138Size: "616x372", kitSize: "616x372", changed: 13589, v138Sha256: "db4b1d941feee16c5e060f59a4b73d26900a566765626a2d20f6eea1c38a58c8", kitSha256: "d6a42dda7e9d4d97c2292985b022ec37ad1ad38f59cd93dda41c3cc8d005ecb2" },
+        "w1024-dpr1-s2": { v138Size: "308x194", kitSize: "308x226", changed: 21456, v138Sha256: "5133761f22eb72afd35b75759a7e370578f04ee22b683efaafc6d3ad9eb7166c", kitSha256: "eb33d84a169b3ebcb78070f9092af16dd5cca03208cb48cff8868efed292e199" },
+        "w1024-dpr2-s2": { v138Size: "616x388", kitSize: "616x452", changed: 79208, v138Sha256: "a0bf4dff431d7ed0cbc0bddd8ec26623f6d7c9a263e0c7e95935711f35073aa4", kitSha256: "9c87350c79a66909ecb89d58ebb52bce7e0ee8d783ca7ff2ae9b9c0523ebc44d" },
+        "w1280-dpr1-s2": { v138Size: "308x194", kitSize: "308x226", changed: 21456, v138Sha256: "5133761f22eb72afd35b75759a7e370578f04ee22b683efaafc6d3ad9eb7166c", kitSha256: "eb33d84a169b3ebcb78070f9092af16dd5cca03208cb48cff8868efed292e199" },
+        "w1280-dpr2-s2": { v138Size: "616x388", kitSize: "616x452", changed: 79208, v138Sha256: "a0bf4dff431d7ed0cbc0bddd8ec26623f6d7c9a263e0c7e95935711f35073aa4", kitSha256: "9c87350c79a66909ecb89d58ebb52bce7e0ee8d783ca7ff2ae9b9c0523ebc44d" },
+        "w1440-dpr1-s2": { v138Size: "308x194", kitSize: "308x226", changed: 21456, v138Sha256: "5133761f22eb72afd35b75759a7e370578f04ee22b683efaafc6d3ad9eb7166c", kitSha256: "eb33d84a169b3ebcb78070f9092af16dd5cca03208cb48cff8868efed292e199" },
+        "w1440-dpr2-s2": { v138Size: "616x388", kitSize: "616x452", changed: 79208, v138Sha256: "a0bf4dff431d7ed0cbc0bddd8ec26623f6d7c9a263e0c7e95935711f35073aa4", kitSha256: "9c87350c79a66909ecb89d58ebb52bce7e0ee8d783ca7ff2ae9b9c0523ebc44d" },
+        "w412-dpr1-s2": { v138Size: "308x186", kitSize: "308x218", changed: 21513, v138Sha256: "297c2bf0434e59899c00b1cf393e528f0f4073c70673fb18cb7772c5b39d54ea", kitSha256: "59d5d2ef6c03a780af9e17f308b4ed9cb3c367d84d1db86af1aa16e8b8bb710b" },
+        "w412-dpr2-s2": { v138Size: "616x372", kitSize: "616x436", changed: 79748, v138Sha256: "db4b1d941feee16c5e060f59a4b73d26900a566765626a2d20f6eea1c38a58c8", kitSha256: "8a64b0ecd034e1f8f8dbddb3d1b55b8c051f630e363c8474c53c61368f6c2466" },
       },
     },
     {
       id: "a87-2-a29-submitting-overflow-fractional-dpr-pixels",
       ruling: `${A87_2_RULING}; ${A29_TITLE}`,
-      cause: "v1.38 modal content overflows its 300 px frame at scale 2 (A87.2) combined with unscaled v1.38 header::after title line at fractional DPR (A29).",
+      cause: "v1.38 modal content overflows its 300 px frame at scale 2 while kit wraps the title without clipping (A87.2), combined with unscaled v1.38 header::after title line at fractional DPR (A29).",
       removalTrigger: "permanent",
       state: "submitting",
       pixels: {
-        "w1024-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x243", changed: 6553, v138Sha256: "06df95912fea4efb51520008c5c6bef084daaeb9f389a3d8a348ba7174a300f7", kitSha256: "6d931a478502290e6f63e15b4365a95e68d2c612c47f12eacd8dce8895ccb1af" },
-        "w1024-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 8886, v138Sha256: "481cb3b2db1d6c69297212dc7e8c170ac101501ae39c92f009e35b4c5a91fde9", kitSha256: "3808157db893d8d4b399f71b469f0a0f75be3dd92d028061672a5b46cd0c6377" },
-        "w1280-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x243", changed: 6553, v138Sha256: "06df95912fea4efb51520008c5c6bef084daaeb9f389a3d8a348ba7174a300f7", kitSha256: "6d931a478502290e6f63e15b4365a95e68d2c612c47f12eacd8dce8895ccb1af" },
-        "w1280-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 8886, v138Sha256: "481cb3b2db1d6c69297212dc7e8c170ac101501ae39c92f009e35b4c5a91fde9", kitSha256: "cba7873b47afb2f143cd272ea5c6e23b5fe04f3afe0c2725f8cdd412387fbb0d" },
-        "w1440-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x243", changed: 6553, v138Sha256: "06df95912fea4efb51520008c5c6bef084daaeb9f389a3d8a348ba7174a300f7", kitSha256: "6d931a478502290e6f63e15b4365a95e68d2c612c47f12eacd8dce8895ccb1af" },
-        "w1440-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x291", changed: 8886, v138Sha256: "481cb3b2db1d6c69297212dc7e8c170ac101501ae39c92f009e35b4c5a91fde9", kitSha256: "cba7873b47afb2f143cd272ea5c6e23b5fe04f3afe0c2725f8cdd412387fbb0d" },
-        "w412-dpr1.25-s2": { v138Size: "385x233", kitSize: "385x233", changed: 6220, v138Sha256: "cfff79cb365aa87a302ab05c2e7c2d256603cb0ca049ddbbe061a4fd3344243b", kitSha256: "67672450e387b821fa34b75db7c6bc592ebb0d415af817c22fe25d73db7ecfa3" },
-        "w412-dpr1.5-s2": { v138Size: "462x279", kitSize: "462x279", changed: 8553, v138Sha256: "1a25a1810a7eccb7fdd1638d592ea9db5309caf4bf0aaee6e0170e0f7b1086cd", kitSha256: "c6566260e4a4a08b297cf9fc73fe634ca1d7dc135525e63ec113cae8462a6941" },
+        "w1024-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x283", changed: 34075, v138Sha256: "06df95912fea4efb51520008c5c6bef084daaeb9f389a3d8a348ba7174a300f7", kitSha256: "b4d4b417795fb91980f199ddc4c34075f044b8c604d4053107b57d37454ebbed" },
+        "w1024-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x339", changed: 47000, v138Sha256: "481cb3b2db1d6c69297212dc7e8c170ac101501ae39c92f009e35b4c5a91fde9", kitSha256: "2c9889bbc6d086990128eeb6392ef55de17c20c39e4aed9b1f0aa0bf5fc06113" },
+        "w1280-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x283", changed: 34075, v138Sha256: "06df95912fea4efb51520008c5c6bef084daaeb9f389a3d8a348ba7174a300f7", kitSha256: "b4d4b417795fb91980f199ddc4c34075f044b8c604d4053107b57d37454ebbed" },
+        "w1280-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x339", changed: 47000, v138Sha256: "481cb3b2db1d6c69297212dc7e8c170ac101501ae39c92f009e35b4c5a91fde9", kitSha256: "c3b697abddd4282b0050d1b54898d2ab1909e3c34b97e2efe3a0545f3b8125bf" },
+        "w1440-dpr1.25-s2": { v138Size: "385x243", kitSize: "385x283", changed: 34075, v138Sha256: "06df95912fea4efb51520008c5c6bef084daaeb9f389a3d8a348ba7174a300f7", kitSha256: "b4d4b417795fb91980f199ddc4c34075f044b8c604d4053107b57d37454ebbed" },
+        "w1440-dpr1.5-s2": { v138Size: "462x291", kitSize: "462x339", changed: 47000, v138Sha256: "481cb3b2db1d6c69297212dc7e8c170ac101501ae39c92f009e35b4c5a91fde9", kitSha256: "c3b697abddd4282b0050d1b54898d2ab1909e3c34b97e2efe3a0545f3b8125bf" },
+        "w412-dpr1.25-s2": { v138Size: "385x233", kitSize: "385x273", changed: 34179, v138Sha256: "cfff79cb365aa87a302ab05c2e7c2d256603cb0ca049ddbbe061a4fd3344243b", kitSha256: "03dc372e4970037308284c09c46f6ac8c148e21d9406d6f494ee80bd503183b9" },
+        "w412-dpr1.5-s2": { v138Size: "462x279", kitSize: "462x327", changed: 47515, v138Sha256: "1a25a1810a7eccb7fdd1638d592ea9db5309caf4bf0aaee6e0170e0f7b1086cd", kitSha256: "b13b8c5a062e2c45a55817d9e6140b5991c5d33f9f2cd34fdf578249eba3e794" },
       },
     },
     {
