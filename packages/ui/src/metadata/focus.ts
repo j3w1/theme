@@ -240,6 +240,10 @@ export const focusRings = {
   J3Terminal: [
     { part: "Its scroll area's viewport, when the terminal scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
+  J3ExampleFrame: [
+    { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
+    { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;
