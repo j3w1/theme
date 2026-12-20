@@ -1354,7 +1354,7 @@ describe("J3Chart (C3-05)", () => {
     const hbarsRule = css.match(/\.j3-hbars\s*\{[^}]*\}/)?.[0] ?? "";
     const hbarRule = css.match(/\.j3-hbar\s*\{[^}]*\}/)?.[0] ?? "";
     expect(hbarsRule).toContain("display: grid");
-    expect(hbarsRule).toContain("grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto");
+    expect(hbarsRule).toContain("grid-template-columns: fit-content(36%) minmax(min(48px, 25%), 1fr) fit-content(24%)");
     expect(hbarRule).toContain("grid-column: 1 / -1");
     expect(hbarRule).toContain("grid-template-columns: subgrid");
 
@@ -1645,5 +1645,342 @@ describe("J3Chart (C3-05)", () => {
       expect(Number(m![1])).toBeGreaterThan(0);
     }
     tm.unmount();
+  });
+
+  // --- Red-first regression tests for review a8 (a8.1 – a8.9) ---
+
+  it("a8.1: preserves forecast cap and colour role on scalar grouped items while keeping normalized value consistent", async () => {
+    const w = mount(J3Chart, {
+      props: {
+        items: [{ label: "A", value: 7, forecast: 12, color: "gold" }],
+        type: "grouped",
+        label: "Scalar grouped",
+      },
+    });
+    const bar = w.find('svg.j3-point rect[data-bar="0-0"]');
+    const cap = w.find("svg.j3-point rect.j3-forecast-cap");
+    expect(bar.exists()).toBe(true);
+    expect(cap.exists()).toBe(true);
+    expect(bar.attributes("fill")).toBe("var(--color-v5-gold)");
+    expect(cap.attributes("fill")).toBe("var(--color-v5-gold)");
+
+    const barY = Number(bar.attributes("y"));
+    const barH = Number(bar.attributes("height"));
+    const capY = Number(cap.attributes("y"));
+    const capH = Number(cap.attributes("height"));
+    expect(barH).toBeGreaterThan(0);
+    expect(capH).toBeGreaterThan(0);
+    expect(capY + capH).toBeCloseTo(barY, 2);
+    expect(barH / (barH + capH)).toBeCloseTo(7 / 12, 2);
+
+    await w.find("svg.j3-point").trigger("focus");
+    expect(w.find("figcaption output").text()).toBe("A · Series 1 · 7");
+
+    await w.find("button.j3-plot-toggle").trigger("click");
+    expect(w.findAll("table.j3-plot-table thead th").map((th) => th.text())).toEqual(["Period", "Series 1"]);
+    expect(w.findAll("table.j3-plot-table tbody tr").map((tr) => tr.findAll("td").map((td) => td.text()))).toEqual([
+      ["A", "7"],
+    ]);
+    w.unmount();
+  });
+
+  it("a8.2: renders explicit source reading alongside custom gauge detail without substring detection in aria-valuetext", () => {
+    const w = mount(J3Chart, {
+      props: {
+        items: [{ value: 120, detail: "Target 1,120" }],
+        type: "gauge",
+        max: 1,
+        compact: true,
+        label: "Over-range compact gauge",
+      },
+    });
+    const meter = w.find('[role="meter"]');
+    expect(meter.exists()).toBe(true);
+    expect(meter.attributes("aria-valuemin")).toBe("0");
+    expect(meter.attributes("aria-valuemax")).toBe("1");
+    expect(meter.attributes("aria-valuenow")).toBe("1");
+    expect(meter.attributes("aria-valuetext")).toBe("120 · Target 1,120");
+    const texts = meter.findAll("text").map((t) => t.text());
+    expect(texts).toContain("100%");
+    expect(texts).toContain("120 · Target 1,120");
+    w.unmount();
+  });
+
+  it("a8.3: bounds hbar label and value columns and reserves positive track width on narrow long-label fixtures", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/components/j3chart.css"), "utf8");
+    const hbarsRule = css.match(/\.j3-hbars\s*\{[^}]*\}/)?.[0] ?? "";
+    const hbarNameRule = css.match(/\.j3-hbar-name\s*\{[^}]*\}/)?.[0] ?? "";
+    const hbarValueRule = css.match(/\.j3-hbar-value\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(hbarsRule).toContain("grid-template-columns: fit-content(36%) minmax(min(48px, 25%), 1fr) fit-content(24%)");
+    expect(hbarNameRule).toContain("min-width: 0");
+    expect(hbarNameRule).toContain("overflow-wrap: anywhere");
+    expect(hbarValueRule).toContain("min-width: 0");
+    expect(hbarValueRule).toContain("overflow-wrap: anywhere");
+
+    const w = mount(J3Chart, {
+      props: {
+        items: [
+          { label: "Short", value: 50 },
+          { label: "ExtremelyLongUnbrokenCategoryLabelThatMustNotCollapseTheSharedTrackColumn", value: 100 },
+        ],
+        type: "hbar",
+        compact: true,
+        label: "Narrow long-label hbar",
+      },
+    });
+    expect(w.findAll("button.j3-hbar")).toHaveLength(2);
+    expect(w.findAll(".j3-hbar-name")).toHaveLength(2);
+    expect(w.findAll(".j3-hbar-track")).toHaveLength(2);
+    expect(w.findAll(".j3-hbar-value").map((el) => el.text())).toEqual(["50", "100"]);
+    const widths = w.findAll(".j3-hbar-track > i").map((el) => {
+      const m = el.attributes("style")?.match(/width:\s*([\d.]+)%/);
+      return m ? Number(m[1]) : 0;
+    });
+    expect(widths[0]).toBeCloseTo(50, 1);
+    expect(widths[1]).toBeCloseTo(100, 1);
+    w.unmount();
+  });
+
+  it("a8.4: excludes zero-rendered-arc donut slices from drawing, hit-testing, keyboard stops, and enabled legend buttons", async () => {
+    const w = mount(J3Chart, {
+      props: {
+        items: [
+          { label: "Tiny", value: Number.MIN_VALUE },
+          { label: "Huge", value: Number.MAX_VALUE },
+        ],
+        type: "donut",
+        label: "Underflow slice donut",
+      },
+    });
+    const svg = w.find("svg.j3-point");
+    const circles = svg.findAll("circle");
+    expect(circles).toHaveLength(1);
+    expect(circles[0]!.attributes("stroke-dasharray")).toBe("100 0");
+
+    expect(svg.attributes("role")).toBe("slider");
+    expect(svg.attributes("aria-valuemin")).toBe("1");
+    expect(svg.attributes("aria-valuemax")).toBe("1");
+    expect(svg.attributes("aria-valuenow")).toBe("1");
+    expect(svg.attributes("aria-valuetext")).toContain("Huge");
+    expect(svg.attributes("aria-valuetext")).not.toContain("Tiny");
+
+    await svg.trigger("focus");
+    await svg.trigger("keydown", { key: "Enter" });
+    await svg.trigger("keydown", { key: "ArrowRight" });
+    await svg.trigger("keydown", { key: " " });
+    expect(w.emitted("select")).toHaveLength(2);
+    expect(w.emitted("select")![0]![1]).toBe(1);
+    expect(w.emitted("select")![1]![1]).toBe(1);
+
+    // Clicking at 12 o'clock (theta === 0) must still hit the drawn slice (index 1), never the zero-length slice (index 0)
+    vi.spyOn(svg.element, "getBoundingClientRect").mockReturnValue({
+      left: 0, top: 0, width: 160, height: 160, right: 160, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+    });
+    svg.element.dispatchEvent(new MouseEvent("click", { clientX: 80, clientY: 20, bubbles: true }));
+    expect(w.emitted("select")).toHaveLength(3);
+    expect(w.emitted("select")![2]![1]).toBe(1);
+
+    const btns = w.findAll(".j3-donut-key button");
+    expect(btns).toHaveLength(2);
+    expect(btns[0]!.attributes("disabled")).toBeDefined();
+    expect(btns[1]!.attributes("disabled")).toBeUndefined();
+    await btns[0]!.trigger("click");
+    expect(w.emitted("select")).toHaveLength(3);
+    await btns[1]!.trigger("click");
+    expect(w.emitted("select")).toHaveLength(4);
+    expect(w.emitted("select")![3]![1]).toBe(1);
+    w.unmount();
+  });
+
+  it("a8.5: cancels active pointer drag on ResizeObserver container width changes (coreWidth and plotWidth)", async () => {
+    const observers: Array<{ cb: ResizeObserverCallback; targets: Element[] }> = [];
+    const origRO = globalThis.ResizeObserver;
+    class ControllableRO {
+      cb: ResizeObserverCallback;
+      targets: Element[] = [];
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+        observers.push(this);
+      }
+      observe(el: Element) {
+        this.targets.push(el);
+      }
+      unobserve(el: Element) {
+        this.targets = this.targets.filter((t) => t !== el);
+      }
+      disconnect() {
+        this.targets = [];
+      }
+    }
+    const triggerResize = (el: Element, width: number) => {
+      for (const obs of observers) {
+        if (obs.targets.includes(el)) {
+          obs.cb(
+            [{ target: el, contentRect: { width } } as unknown as ResizeObserverEntry],
+            obs as unknown as ResizeObserver,
+          );
+        }
+      }
+    };
+
+    vi.stubGlobal("ResizeObserver", ControllableRO);
+    try {
+      // 1. Core chart: coreWidth resize mid-drag cancels drag and suppresses pointerup + click select
+      const core = mount(J3Chart, {
+        props: { items: [14, 27], type: "bar", compact: true, label: "Resize core drag" },
+      });
+      await core.vm.$nextTick();
+      const figure = core.find("figure.j3-chart").element;
+      const svg = core.find("svg.j3-point");
+      vi.spyOn(svg.element, "getBoundingClientRect").mockReturnValue({
+        left: 0, top: 0, width: 200, height: 44, right: 200, bottom: 44, x: 0, y: 0, toJSON: () => ({}),
+      });
+      svg.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 31, clientX: 40, clientY: 20, bubbles: true }));
+      triggerResize(figure, 320);
+      await core.vm.$nextTick();
+      svg.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 31, clientX: 40, clientY: 20, bubbles: true }));
+      svg.element.dispatchEvent(new MouseEvent("click", { clientX: 40, clientY: 20, bubbles: true }));
+      expect(core.emitted("select")).toBeUndefined();
+      core.unmount();
+
+      // 2. Special chart: plotWidth resize mid-drag cancels drag and suppresses pointerup + click select
+      const special = mount(J3Chart, {
+        props: {
+          items: [{ label: "Open", value: 42 }, { label: "Fee", value: -7 }],
+          type: "waterfall",
+          label: "Resize special drag",
+        },
+      });
+      await special.vm.$nextTick();
+      const plotHost = special.find(".j3-plot").element;
+      const body = special.find('.j3-plot-body[role="slider"]');
+      vi.spyOn(body.element, "getBoundingClientRect").mockReturnValue({
+        left: 0, top: 0, width: 480, height: 184, right: 480, bottom: 184, x: 0, y: 0, toJSON: () => ({}),
+      });
+      body.element.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 32, clientX: 120, clientY: 80, bubbles: true }));
+      triggerResize(plotHost, 320);
+      await special.vm.$nextTick();
+      body.element.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 32, clientX: 120, clientY: 80, bubbles: true }));
+      body.element.dispatchEvent(new MouseEvent("click", { clientX: 120, clientY: 80, bubbles: true }));
+      expect(special.emitted("select")).toBeUndefined();
+      special.unmount();
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
+  it("a8.6: renders matching direct plot and legend series badges when 10-series stacked/grouped or 8-series sparse multi-line wrap encodings", () => {
+    const tenSeries = Array.from({ length: 10 }, (_, idx) => `Series ${idx + 1}`);
+    const tenItems: J3ChartItem[] = [{ label: "Q1", bars: Array.from({ length: 10 }, () => 10) }];
+
+    // 1. 10-series stacked chart: wrapped indices 1 and 9 carry distinct matching plot and legend badges ("2" vs "10")
+    const stacked = mount(J3Chart, {
+      props: { items: tenItems, type: "stacked", series: tenSeries, label: "Ten stacked" },
+    });
+    const stackedKeyBadges = stacked.findAll(".j3-plot-key .j3-plot-series-index").map((el) => el.text());
+    expect(stackedKeyBadges).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+    const stackedPlotBadges = stacked.findAll("svg.j3-plot-svg text.j3-plot-series-badge");
+    expect(stackedPlotBadges).toHaveLength(10);
+    for (const badge of stackedPlotBadges) {
+      expect(badge.attributes("aria-hidden")).toBe("true");
+    }
+    expect(stacked.find('svg.j3-plot-svg text.j3-plot-series-badge[data-series="1"]').text()).toBe("2");
+    expect(stacked.find('svg.j3-plot-svg text.j3-plot-series-badge[data-series="9"]').text()).toBe("10");
+    expect(stacked.find('.j3-plot-key .j3-plot-series-index[data-series="1"]').text()).toBe("2");
+    expect(stacked.find('.j3-plot-key .j3-plot-series-index[data-series="9"]').text()).toBe("10");
+    stacked.unmount();
+
+    // 2. 10-series grouped chart: matching plot and legend badges
+    const grouped = mount(J3Chart, {
+      props: { items: tenItems, type: "grouped", series: tenSeries, label: "Ten grouped" },
+    });
+    expect(grouped.findAll(".j3-plot-key .j3-plot-series-index").map((el) => el.text())).toEqual([
+      "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
+    ]);
+    const groupedPlotBadges = grouped.findAll("svg.j3-point text.j3-plot-series-badge");
+    expect(groupedPlotBadges).toHaveLength(10);
+    expect(grouped.find('svg.j3-point text.j3-plot-series-badge[data-series="1"]').text()).toBe("2");
+    expect(grouped.find('svg.j3-point text.j3-plot-series-badge[data-series="9"]').text()).toBe("10");
+    grouped.unmount();
+
+    // 3. 8-series sparse multi-line chart (zero connecting polylines): wrapped indices 1 and 7 carry distinct badges ("2" vs "8")
+    const eightSeries = Array.from({ length: 8 }, (_, idx) => `Line ${idx + 1}`);
+    const sparseEightItems: J3ChartItem[] = Array.from({ length: 8 }, (_, row) => ({
+      label: `P${row + 1}`,
+      bars: Array.from({ length: 8 }, (_, col) => (col === row ? 10 + row * 5 : null)),
+    }));
+    const multi = mount(J3Chart, {
+      props: { items: sparseEightItems, type: "multi-line", series: eightSeries, label: "Eight sparse multi-line" },
+    });
+    expect(multi.findAll("svg.j3-plot-svg polyline")).toHaveLength(0);
+    expect(multi.findAll(".j3-plot-key .j3-plot-series-index").map((el) => el.text())).toEqual([
+      "1", "2", "3", "4", "5", "6", "7", "8",
+    ]);
+    const multiPlotBadges = multi.findAll("svg.j3-plot-svg text.j3-plot-series-badge");
+    expect(multiPlotBadges).toHaveLength(8);
+    for (const badge of multiPlotBadges) {
+      expect(badge.attributes("aria-hidden")).toBe("true");
+    }
+    expect(multi.find('svg.j3-plot-svg text.j3-plot-series-badge[data-series="1"]').text()).toBe("2");
+    expect(multi.find('svg.j3-plot-svg text.j3-plot-series-badge[data-series="7"]').text()).toBe("8");
+    expect(multi.find('.j3-plot-key .j3-plot-series-index[data-series="1"]').text()).toBe("2");
+    expect(multi.find('.j3-plot-key .j3-plot-series-index[data-series="7"]').text()).toBe("8");
+    multi.unmount();
+  });
+
+  it("a8.7: normalizes treemap weights per sibling group so positive rows fill >= 1 and zero tiles stay strictly minimal", () => {
+    const parseGrow = (style?: string): number => {
+      const m = style?.match(/flex-grow:\s*([^;]+)/);
+      expect(m).toBeTruthy();
+      return Number(m![1]);
+    };
+
+    const mixed = mount(J3Chart, {
+      props: { items: [100, 0, 20, 10], type: "treemap", label: "Mixed treemap" },
+    });
+    const mixedRows = mixed.findAll(".j3-treemap > div");
+    expect(mixedRows).toHaveLength(2);
+    const rowGrows = mixedRows.map((r) => parseGrow(r.attributes("style")));
+    expect(rowGrows[0]! + rowGrows[1]!).toBeGreaterThanOrEqual(1);
+    expect(rowGrows[0]! / rowGrows[1]!).toBeCloseTo(100 / 30, 2);
+
+    const row0Tiles = mixedRows[0]!.findAll("button").map((t) => parseGrow(t.attributes("style")));
+    const row1Tiles = mixedRows[1]!.findAll("button").map((t) => parseGrow(t.attributes("style")));
+    // Tile 100 must be vastly larger than zero tile (never equal to 1)
+    expect(row0Tiles[0]!).toBe(1);
+    expect(row0Tiles[1]!).toBeLessThan(0.01);
+    expect(row0Tiles[0]! / row0Tiles[1]!).toBeGreaterThanOrEqual(100);
+    // Row 2 ([20, 10]) must preserve 2:1 ratio AND sum >= 1 so flexbox fills full width
+    expect(row1Tiles[0]! / row1Tiles[1]!).toBeCloseTo(2, 5);
+    expect(row1Tiles[0]! + row1Tiles[1]!).toBeGreaterThanOrEqual(1);
+    mixed.unmount();
+
+    const extreme = mount(J3Chart, {
+      props: { items: [Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE], type: "treemap", label: "Max treemap" },
+    });
+    const extremeRows = extreme.findAll(".j3-treemap > div");
+    const extremeRowGrows = extremeRows.map((r) => parseGrow(r.attributes("style")));
+    expect(extremeRowGrows.every((g) => Number.isFinite(g) && g > 0)).toBe(true);
+    expect(extremeRowGrows[0]! + extremeRowGrows[1]!).toBeGreaterThanOrEqual(1);
+
+    const extremeRow0 = extremeRows[0]!.findAll("button").map((t) => parseGrow(t.attributes("style")));
+    const extremeRow1 = extremeRows[1]!.findAll("button").map((t) => parseGrow(t.attributes("style")));
+    expect(extremeRow0).toEqual([1, 1]);
+    expect(extremeRow1).toEqual([1]);
+    expect(extremeRow0[0]! + extremeRow0[1]!).toBeGreaterThanOrEqual(1);
+    expect(extremeRow1[0]!).toBeGreaterThanOrEqual(1);
+    extreme.unmount();
+  });
+
+  it("a8.8 / a8.9: removes unused chartDefaults export and qualifies donut focus selectors", async () => {
+    const chartsMeta = await import("../src/metadata/charts");
+    expect("chartDefaults" in chartsMeta).toBe(false);
+
+    const { focusRings } = await import("../src/metadata/focus");
+    const donutSelectors = focusRings.J3Chart.map((entry) => entry.selector);
+    expect(donutSelectors).toContain('figure.j3-chart--donut > svg.j3-point[role="slider"]');
+    expect(donutSelectors).toContain(".j3-donut-key > .j3-button:not(:disabled)");
   });
 });

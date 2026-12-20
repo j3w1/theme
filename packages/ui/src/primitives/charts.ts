@@ -74,6 +74,34 @@ export function seriesMarkerShape(seriesIndex: number): SeriesMarkerShape {
   return SERIES_MARKER_SHAPES[seriesIndex % SERIES_MARKER_SHAPES.length]!;
 }
 
+/** True when bar series exceed unique solid + hatch pattern encodings (1 + BAR_PATTERN_COUNT = 9). */
+export function needsBarSeriesBadges(seriesCount: number): boolean {
+  return seriesCount > BAR_PATTERN_COUNT + 1;
+}
+
+/** True when line series exceed unique base marker shapes (SERIES_MARKER_SHAPES.length = 6). */
+export function needsLineSeriesBadges(seriesCount: number): boolean {
+  return seriesCount > SERIES_MARKER_SHAPES.length;
+}
+
+/** Normalizes non-negative sibling weights so positive items preserve exact ratios, sum >= 1, never overflow, and zero fallbacks stay strictly minimal. */
+export function normalizeFlexWeights(rawWeights: readonly number[]): number[] {
+  let maxPos = 0;
+  for (let i = 0; i < rawWeights.length; i++) {
+    const w = rawWeights[i]!;
+    if (Number.isFinite(w) && w > maxPos) maxPos = w;
+  }
+  if (maxPos <= 0) return rawWeights.map(() => 1);
+  let minPosScaled = Infinity;
+  const scaled = rawWeights.map((w) => {
+    const s = Number.isFinite(w) && w > 0 ? w / maxPos : 0;
+    if (s > 0 && s < minPosScaled) minPosScaled = s;
+    return s;
+  });
+  const zeroWeight = Number.isFinite(minPosScaled) ? Math.min(0.001, minPosScaled * 0.1) : 0.001;
+  return scaled.map((s) => (s > 0 ? s : zeroWeight));
+}
+
 export function finiteNumber(raw: unknown): number | null {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
   if (typeof raw === "string") {
@@ -197,7 +225,7 @@ export function seriesValues(x: J3ChartItem): readonly J3ChartValueEntry[] {
   if (isItemObject(x)) {
     if (x.bars) return x.bars;
     if (x.values) return x.values;
-    return [x.value !== undefined ? x.value : x];
+    return [x];
   }
   return [x as J3ChartValueEntry];
 }
@@ -715,12 +743,12 @@ export function renderExtraChart(
         ? `${numberText(Math.floor(rawPct))}%`
         : `${Math.floor(frac * 100)}%`;
     const customDetail = isItemObject(first) && first.detail ? first.detail : null;
-    const detail = customDetail || (!hasValue ? "—" : `${numberText(fv)} / ${withUnit(maximum, unit)}`);
-    const valueText = !hasValue
-      ? undefined
-      : customDetail && !customDetail.includes(numberText(fv))
+    const detail = !hasValue
+      ? customDetail || "—"
+      : customDetail
         ? `${withUnit(fv, unit)} · ${customDetail}`
-        : detail;
+        : `${numberText(fv)} / ${withUnit(maximum, unit)}`;
+    const valueText = !hasValue ? undefined : detail;
     const baseLabel = p.label || "Gauge";
     const svgAttrs = hasValue
       ? {
@@ -1287,6 +1315,9 @@ export function drawSpecialSeries(
     resolveSeriesColor(series[j]) ||
     PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!;
 
+  const showStackedBadges = stack && needsBarSeriesBadges(seriesCount);
+  const showLineBadges = type === "multi-line" && needsLineSeriesBadges(seriesCount);
+
   const bar = (
     i: number,
     from: number,
@@ -1296,6 +1327,7 @@ export function drawSpecialSeries(
     xx = x(i),
     seriesIndex = 0,
     withPattern = false,
+    withBadge = false,
   ) => {
     const rx = hist ? 0 : Math.min(3, w / 3);
     const bx = xx - w / 2;
@@ -1331,10 +1363,34 @@ export function drawSpecialSeries(
         }),
       );
     }
+    if (withBadge) {
+      nodes.push(
+        h(
+          "text",
+          {
+            class: "j3-plot-series-badge",
+            x: bx + bw / 2,
+            y: by + bh / 2,
+            "text-anchor": "middle",
+            "dominant-baseline": "central",
+            "font-size": 9,
+            fill: "var(--color-v5-heading)",
+            stroke: "var(--color-v5-canvas)",
+            "stroke-width": 2.5,
+            "paint-order": "stroke",
+            "aria-hidden": "true",
+            "data-plot-index": i,
+            "data-series": seriesIndex,
+            "data-series-badge": String(seriesIndex + 1),
+          },
+          String(seriesIndex + 1),
+        ),
+      );
+    }
     return nodes;
   };
 
-  const drawLine = (j: number, color: string) => {
+  const drawLine = (j: number, color: string, withBadge = false) => {
     const dash = seriesDashPattern(j);
     let segment: string[] = [];
     const flush = () => {
@@ -1368,13 +1424,37 @@ export function drawSpecialSeries(
           "data-plot-index": i,
         }),
       );
+      if (withBadge) {
+        const badgeY = cy < 20 ? cy + 12 : cy - 7;
+        marks.push(
+          h(
+            "text",
+            {
+              class: "j3-plot-series-badge",
+              x: bounded(cx, width - 8, 8),
+              y: badgeY,
+              "text-anchor": "middle",
+              "font-size": 9,
+              fill: "var(--color-v5-heading)",
+              stroke: "var(--color-v5-canvas)",
+              "stroke-width": 2.5,
+              "paint-order": "stroke",
+              "aria-hidden": "true",
+              "data-plot-index": i,
+              "data-series": j,
+              "data-series-badge": String(j + 1),
+            },
+            String(j + 1),
+          ),
+        );
+      }
     }
     flush();
   };
 
   if (type === "multi-line") {
     for (let j = 0; j < seriesCount; j++) {
-      drawLine(j, seriesColor(j));
+      drawLine(j, seriesColor(j), showLineBadges);
     }
   } else {
     for (let i = 0; i < items.length; i++) {
@@ -1425,7 +1505,7 @@ export function drawSpecialSeries(
         const segs = stackedSegments[i]!;
         for (let k = 0; k < segs.length; k++) {
           const seg = segs[k]!;
-          marks.push(...bar(i, seg.from, seg.to, seriesColor(seg.j), step * 0.58, x(i), seg.j, seg.j >= 1));
+          marks.push(...bar(i, seg.from, seg.to, seriesColor(seg.j), step * 0.58, x(i), seg.j, seg.j >= 1, showStackedBadges));
         }
       } else {
         const val = bars[i]?.[0] ?? null;

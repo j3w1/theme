@@ -235,8 +235,8 @@ export const focusRings = {
     { part: "The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
     { part: "A horizontal bar row (hbar)", selector: "button.j3-hbar", ring: { offset: -1 } },
     { part: "A treemap tile (treemap)", selector: ".j3-treemap button", ring: { offset: -1 } },
-    { part: "The interactive donut surface (role slider)", selector: "figure.j3-chart--donut > svg.j3-point", ring: { offset: -2 } },
-    { part: "A donut legend item button (donut)", selector: ".j3-donut-key > .j3-button", ring: "J3Button" },
+    { part: "The interactive donut surface (role slider, when at least one drawable slice exists)", selector: 'figure.j3-chart--donut > svg.j3-point[role="slider"]', ring: { offset: -2 } },
+    { part: "Each enabled donut legend item button (donut)", selector: ".j3-donut-key > .j3-button:not(:disabled)", ring: "J3Button" },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],

@@ -176,26 +176,6 @@ export interface J3ChartSlots {
   detail?(props: J3ChartDetailSlotProps): unknown;
 }
 
-export const chartDefaults = {
-  items: undefined,
-  label: undefined,
-  type: "line" as J3ChartType,
-  max: undefined,
-  forecastFrom: undefined,
-  unit: undefined,
-  height: undefined,
-  compact: false,
-  grouped: false,
-  series: undefined,
-  values: undefined,
-  showValues: undefined,
-  axis: false,
-  track: false,
-  loading: false,
-  error: undefined,
-  selectable: undefined,
-} as const;
-
 const CHART_TYPE_UNION =
   '"line" | "bar" | "area" | "forecast" | "sparkline" | "scatter" | "grouped" | "grouped-bar" | "donut" | "treemap" | "hbar" | "gauge" | "multi-line" | "combo" | "waterfall" | "stacked" | "histogram" | "candlestick"';
 

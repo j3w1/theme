@@ -58,6 +58,30 @@
     overflow: visible;
   }
 
+  .j3-plot-series-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding-inline: 3px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-plot-svg .j3-plot-series-badge,
+  .j3-chart .j3-plot-series-badge {
+    fill: var(--color-v5-heading);
+    stroke: var(--color-v5-canvas);
+    font-size: 9px;
+    pointer-events: none;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
   .j3-plot-body {
     position: relative;
     min-width: 0;
@@ -339,7 +363,7 @@
 
   .j3-hbars {
     display: grid;
-    grid-template-columns: minmax(8ch, auto) minmax(0, 1fr) auto;
+    grid-template-columns: fit-content(36%) minmax(min(48px, 25%), 1fr) fit-content(24%);
     gap: var(--v5-size-space-8);
     min-width: 0;
   }
@@ -402,7 +426,16 @@
     outline-offset: -1px;
   }
 
+  .j3-hbar-name {
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
   .j3-hbar-value {
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
     color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
     text-align: end;
@@ -531,6 +564,17 @@
     .j3-plot-mark:not([data-series="0"]) {
       fill: Canvas;
       stroke: CanvasText;
+    }
+
+    .j3-plot-series-index {
+      border-color: CanvasText;
+      color: CanvasText;
+    }
+
+    .j3-plot-svg .j3-plot-series-badge,
+    .j3-chart .j3-plot-series-badge {
+      fill: CanvasText;
+      stroke: Canvas;
     }
   }
 }

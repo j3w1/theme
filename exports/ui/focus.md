@@ -95,8 +95,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Chart | The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Chart | A horizontal bar row (hbar) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Chart | A treemap tile (treemap) | 1 px solid v5 focus red, 1 px inside its edge |
-| J3Chart | The interactive donut surface (role slider) | 1 px solid v5 focus red, 2 px inside its edge |
-| J3Chart | A donut legend item button (donut) | J3Button's ring |
+| J3Chart | The interactive donut surface (role slider, when at least one drawable slice exists) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Chart | Each enabled donut legend item button (donut) | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |

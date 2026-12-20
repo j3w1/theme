@@ -52,7 +52,7 @@ Tap a mark to inspect it. Switch to the table for exact values.
 
 ## Keyboard
 
-Tab reaches the View as table toggle button (a tertiary J3Button) and the chart surface (role slider), or horizontal bar rows, treemap tiles, and donut legend buttons on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks, announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.
+Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.
 
 ## Accessibility
 
@@ -66,8 +66,8 @@ Renders one shared chart foundation with a warm-only series palette (no blue in 
 - The special-plot slider surface (multi-line, combo, waterfall, stacked, histogram, candlestick): 1 px solid v5 focus red, 2 px outside its edge.
 - A horizontal bar row (hbar): 1 px solid v5 focus red, 1 px inside its edge.
 - A treemap tile (treemap): 1 px solid v5 focus red, 1 px inside its edge.
-- The interactive donut surface (role slider): 1 px solid v5 focus red, 2 px inside its edge.
-- A donut legend item button (donut): J3Button's ring.
+- The interactive donut surface (role slider, when at least one drawable slice exists): 1 px solid v5 focus red, 2 px inside its edge.
+- Each enabled donut legend item button (donut): J3Button's ring.
 
 ## API
 

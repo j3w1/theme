@@ -20,7 +20,6 @@ import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 import { moneyFill, numberText } from "../primitives/money";
 import {
-  BAR_PATTERN_COUNT,
   EXTRA_CHART_TYPES,
   SPECIAL_CHART_TYPES,
   bounded,
@@ -36,6 +35,9 @@ import {
   itemLabel,
   itemMissing,
   navigation,
+  needsBarSeriesBadges,
+  needsLineSeriesBadges,
+  normalizeFlexWeights,
   normalizePlotData,
   numeric,
   paintSeries,
@@ -288,7 +290,7 @@ export default /* @__PURE__ */ defineComponent({
       { flush: "post" },
     );
 
-    // Cancel active pointer transactions whenever any plotted data, geometry input, loading/error, or chart mode changes (a2.8, a4.7, a6.7).
+    // Cancel active pointer transactions whenever any plotted data, geometry input, measured container width, loading/error, or chart mode changes (a2.8, a4.7, a6.7, a8.5).
     watch(
       () =>
         exactPlottedSnapshot([
@@ -309,6 +311,8 @@ export default /* @__PURE__ */ defineComponent({
           Boolean(props.error),
           props.error,
           tableView.value,
+          coreWidth.value,
+          plotWidth.value,
         ]),
       () => {
         if (coreDrag.cancel()) coreSuppressClick = true;
@@ -403,15 +407,23 @@ export default /* @__PURE__ */ defineComponent({
       }
       const maximum = domainMax;
 
-      const drawableDonutIndices: number[] =
+      const donutArcLengths: number[] =
         donut && donutScaledTotal > 0
-          ? cells.reduce<number[]>((acc, entry, idx) => {
-              if (entry.num !== null && entry.num > 0) acc.push(idx);
-              return acc;
-            }, [])
+          ? cells.map((entry) => {
+              const segVal = Math.max(0, entry.num ?? 0);
+              if (segVal <= 0) return 0;
+              const len = (100 * (segVal / donutScale)) / donutScaledTotal;
+              return Number.isFinite(len) && len > 0 ? Math.min(100, len) : 0;
+            })
           : [];
+      const drawableDonutIndices: number[] = donut
+        ? donutArcLengths.reduce<number[]>((acc, len, idx) => {
+            if (len > 0) acc.push(idx);
+            return acc;
+          }, [])
+        : [];
       const isDrawableDonutIndex = (k: number): boolean =>
-        !donut || (donutScaledTotal > 0 && k >= 0 && k < cells.length && (cells[k]!.num ?? 0) > 0);
+        !donut || (k >= 0 && k < donutArcLengths.length && donutArcLengths[k]! > 0);
 
       const activeIndex = donut
         ? drawableDonutIndices.includes(cursor.value)
@@ -425,7 +437,7 @@ export default /* @__PURE__ */ defineComponent({
         return isItemObject(item) && item.label ? item.label : String(i + 1);
       };
       const description = ({ i, j, v, num }: { i: number; j: number; v: J3ChartValueEntry; num: number | null }): string => {
-        const vLabel = isValueObject(v) ? v.label : undefined;
+        const vLabel = isValueObject(v) && v !== data[i] ? v.label : undefined;
         const sLabel = group ? vLabel || seriesName(seriesList[j], j) : null;
         return [name(i), sLabel, num === null ? "No data" : withUnit(num, unit)]
           .filter(Boolean)
@@ -466,20 +478,31 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       if (props.type === "treemap") {
-        let maxWeight = 0;
+        let globalMaxPos = 0;
         const rawIndexed = data.map((v, idx) => {
           const num = normalized.bars[idx]?.[0] ?? finiteValue(v);
           const rawWeight = Math.max(0, num ?? 0);
-          if (rawWeight > maxWeight) maxWeight = rawWeight;
+          if (rawWeight > globalMaxPos) globalMaxPos = rawWeight;
           return { v, idx, num, rawWeight };
         });
-        const weightScale = maxWeight > 0 ? maxWeight : 1;
-        const indexed = rawIndexed.map((entry) => ({
-          ...entry,
-          weight: entry.rawWeight / weightScale,
-        }));
         const mid = Math.ceil(n / 2);
-        const rows = [indexed.slice(0, mid), indexed.slice(mid)].filter((r) => r.length);
+        const rawRows = [rawIndexed.slice(0, mid), rawIndexed.slice(mid)].filter((r) => r.length);
+        const rowRawTotals = rawRows.map((row) =>
+          globalMaxPos > 0
+            ? row.reduce<number>((acc, entry) => acc + entry.rawWeight / globalMaxPos, 0)
+            : 0,
+        );
+        const rowFlexWeights = normalizeFlexWeights(rowRawTotals);
+        const rows = rawRows.map((row, rowIdx) => {
+          const tileFlexWeights = normalizeFlexWeights(row.map((entry) => entry.rawWeight));
+          return {
+            rowWeight: rowFlexWeights[rowIdx]!,
+            tiles: row.map((entry, tileIdx) => ({
+              ...entry,
+              weight: tileFlexWeights[tileIdx]!,
+            })),
+          };
+        });
         return h(
           "figure",
           {
@@ -495,16 +518,16 @@ export default /* @__PURE__ */ defineComponent({
                 class: "j3-treemap",
                 style: props.height ? { height: `${props.height}px` } : undefined,
               },
-              rows.map((row) =>
+              rows.map(({ rowWeight, tiles }) =>
                 h(
                   "div",
-                  { style: { flexGrow: row.reduce<number>((acc, entry) => acc + entry.weight, 0) || 1 } },
-                  row.map(({ v, idx, num, weight }) =>
+                  { style: { flexGrow: rowWeight } },
+                  tiles.map(({ v, idx, num, weight }) =>
                     h(
                       "button",
                       {
                         type: "button",
-                        style: { flexGrow: weight || 1, "--_j3-series": paintSeries(v, idx) },
+                        style: { flexGrow: weight, "--_j3-series": paintSeries(v, idx) },
                         onFocus: () => {
                           cursor.value = idx;
                         },
@@ -572,16 +595,17 @@ export default /* @__PURE__ */ defineComponent({
         const px = ((e.clientX - r.left) * w) / (r.width || 1);
         const py = ((e.clientY - r.top) * ht) / (r.height || 1);
         if (donut) {
-          if (donutScaledTotal <= 0) return -1;
+          if (!drawableDonutIndices.length) return -1;
+          const arcTotal = drawableDonutIndices.reduce((sum, idx) => sum + donutArcLengths[idx]!, 0);
+          if (arcTotal <= 0) return -1;
           let theta =
-            (((Math.atan2(py - 80, px - 80) + Math.PI * 2.5) % (2 * Math.PI)) / (2 * Math.PI)) * donutScaledTotal;
+            (((Math.atan2(py - 80, px - 80) + Math.PI * 2.5) % (2 * Math.PI)) / (2 * Math.PI)) * arcTotal;
           let fallback = -1;
-          for (let idx = 0; idx < data.length; idx++) {
-            const raw = finiteValue(data[idx]);
-            if (raw === null || raw <= 0) continue;
-            const sv = raw / donutScale;
+          for (let pos = 0; pos < drawableDonutIndices.length; pos++) {
+            const idx = drawableDonutIndices[pos]!;
+            const len = donutArcLengths[idx]!;
             fallback = idx;
-            theta -= sv;
+            theta -= len;
             if (theta <= 0) return idx;
           }
           return fallback;
@@ -691,7 +715,8 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       let acc = 0;
-      if (donut && donutScaledTotal <= 0) {
+      const showGroupedBadges = group && needsBarSeriesBadges(Math.max(count, seriesList.length));
+      if (donut && !drawableDonutIndices.length) {
         chart.push(
           h("circle", {
             cx: 80,
@@ -721,27 +746,24 @@ export default /* @__PURE__ */ defineComponent({
             group ? seriesList[j] : undefined,
           );
         if (donut) {
-          if (donutScaledTotal > 0) {
-            const segVal = Math.max(0, num ?? 0);
-            if (segVal > 0) {
-              const len = Math.max(0, Math.min(100, (100 * (segVal / donutScale)) / donutScaledTotal));
-              chart.push(
-                h("circle", {
-                  cx: 80,
-                  cy: 80,
-                  r: 60,
-                  pathLength: 100,
-                  stroke: ink,
-                  opacity: selected && !hot ? 0.55 : 1,
-                  fill: "none",
-                  "stroke-width": 32,
-                  "stroke-dasharray": `${len} ${Math.max(0, 100 - len)}`,
-                  "stroke-dashoffset": -acc,
-                  transform: "rotate(-90 80 80)",
-                }),
-              );
-              acc += len;
-            }
+          const len = donutArcLengths[k] ?? 0;
+          if (len > 0) {
+            chart.push(
+              h("circle", {
+                cx: 80,
+                cy: 80,
+                r: 60,
+                pathLength: 100,
+                stroke: ink,
+                opacity: selected && !hot ? 0.55 : 1,
+                fill: "none",
+                "stroke-width": 32,
+                "stroke-dasharray": `${len} ${Math.max(0, 100 - len)}`,
+                "stroke-dashoffset": -acc,
+                transform: "rotate(-90 80 80)",
+              }),
+            );
+            acc += len;
           }
           continue;
         }
@@ -809,6 +831,30 @@ export default /* @__PURE__ */ defineComponent({
                   }),
                 );
               }
+            }
+            if (showGroupedBadges) {
+              chart.push(
+                h(
+                  "text",
+                  {
+                    class: "j3-plot-series-badge",
+                    x: start + ww / 2,
+                    y: barTop + barHeight / 2,
+                    "text-anchor": "middle",
+                    "dominant-baseline": "central",
+                    "font-size": 9,
+                    fill: "var(--color-v5-heading)",
+                    stroke: "var(--color-v5-canvas)",
+                    "stroke-width": 2.5,
+                    "paint-order": "stroke",
+                    "aria-hidden": "true",
+                    "data-bar": `${i}-${j}`,
+                    "data-series": j,
+                    "data-series-badge": String(j + 1),
+                  },
+                  String(j + 1),
+                ),
+              );
             }
           }
           const forecastNum = vObj ? finiteNumber(vObj.forecast) : null;
@@ -1323,24 +1369,41 @@ export default /* @__PURE__ */ defineComponent({
             ? renderTableFallback(title, columns, rows)
             : [
                 legend.length
-                  ? h(
-                      "div",
-                      { class: "j3-plot-key" },
-                      legend.map((v, j) => {
-                        const showIndexBadge = v.kind === "bar" && legend.length > BAR_PATTERN_COUNT + 1;
-                        return h("span", [
-                          renderLegendSwatch(
-                            {
-                              ...v,
-                              color: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!,
-                            },
-                            patternId,
-                          ),
-                          showIndexBadge ? h("small", { class: "j3-plot-series-index" }, `#${j + 1}`) : null,
-                          v.label,
-                        ]);
-                      }),
-                    )
+                  ? (() => {
+                      const barLegendCount = legend.filter((entry) => entry.kind === "bar").length;
+                      const lineLegendCount = legend.filter((entry) => entry.kind === "line").length;
+                      return h(
+                        "div",
+                        { class: "j3-plot-key" },
+                        legend.map((v, j) => {
+                          const showIndexBadge =
+                            v.kind === "bar"
+                              ? needsBarSeriesBadges(barLegendCount)
+                              : needsLineSeriesBadges(lineLegendCount);
+                          return h("span", [
+                            renderLegendSwatch(
+                              {
+                                ...v,
+                                color: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!,
+                              },
+                              patternId,
+                            ),
+                            showIndexBadge
+                              ? h(
+                                  "small",
+                                  {
+                                    class: "j3-plot-series-index",
+                                    "data-series": v.seriesIndex,
+                                    "data-series-badge": String(v.seriesIndex + 1),
+                                  },
+                                  String(v.seriesIndex + 1),
+                                )
+                              : null,
+                            v.label,
+                          ]);
+                        }),
+                      );
+                    })()
                   : null,
                 h("div", { class: "j3-plot-body", ...bodyAttrs }, [
                   special
