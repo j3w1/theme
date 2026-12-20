@@ -49,21 +49,24 @@ const progressValue = computed<number | undefined>(() => {
 
 const determinate = computed(() => progressValue.value !== undefined);
 
+const ratio = computed(() => {
+  if (!determinate.value || effectiveMax.value <= 0) return 0;
+  return clampProgress(progressValue.value! / effectiveMax.value, 1, 0);
+});
+
 const readout = computed(() => {
   if (!determinate.value) return props.loadingText;
   const val = progressValue.value!;
   if (useItems.value) {
     return `${textOf(val, config.value.locale)}/${textOf(effectiveMax.value, config.value.locale)} ${props.label || "sent"}`;
   }
-  return progressWithUnit(val, props.unit, config.value.locale);
+  const displayValue = props.unit === "%" ? Math.round(ratio.value * 100) : val;
+  return progressWithUnit(displayValue, props.unit, config.value.locale);
 });
 
 const fillStyle = computed(() => {
   if (!determinate.value) return undefined;
-  const pct = effectiveMax.value > 0
-    ? clampProgress((100 * progressValue.value!) / effectiveMax.value, 100, 0)
-    : 0;
-  return { width: `${pct}%` };
+  return { width: `${ratio.value * 100}%` };
 });
 
 const barLabel = computed(() => props.label || props.caption || "Progress");

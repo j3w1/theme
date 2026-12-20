@@ -620,3 +620,88 @@ it("J3Progress treats explicit empty items=[] as determinate 0/0 breakdown on cl
   expect(ssrEmpty).not.toContain('aria-valuetext="Loading"');
   expect(ssrEmpty).toContain("0/0 uploaded");
 });
+
+it("J3RouteProgress preserves host-owned aria-busy=false and later host writes on main (a4.1)", async () => {
+  const main = document.body.appendChild(document.createElement("main"));
+  main.dataset.page = "host-owned";
+  main.setAttribute("aria-busy", "false");
+
+  const route = mount(J3RouteProgress, { props: { loading: true }, attachTo: document.body });
+  await nextTick();
+  // Host already owned aria-busy="false": J3RouteProgress must not overwrite it.
+  expect(main.getAttribute("aria-busy")).toBe("false");
+  await route.setProps({ loading: false });
+  await nextTick();
+  expect(main.getAttribute("aria-busy")).toBe("false");
+  route.unmount();
+  expect(main.getAttribute("aria-busy")).toBe("false");
+  main.remove();
+
+  // When main had no aria-busy, J3RouteProgress acquires it, but respects a later host write.
+  const main2 = document.body.appendChild(document.createElement("main"));
+  main2.dataset.page = "host-later";
+  const route2 = mount(J3RouteProgress, { props: { loading: true }, attachTo: document.body });
+  await nextTick();
+  expect(main2.getAttribute("aria-busy")).toBe("true");
+  main2.setAttribute("aria-busy", "false");
+  await route2.setProps({ loading: false });
+  await nextTick();
+  expect(main2.getAttribute("aria-busy")).toBe("false");
+  route2.unmount();
+  expect(main2.getAttribute("aria-busy")).toBe("false");
+  main2.remove();
+});
+
+it("J3RouteProgress lets loading=false and state=idle complete/cancel even with retained positive progress (a4.2)", async () => {
+  vi.useFakeTimers();
+  const main = document.body.appendChild(document.createElement("main"));
+  main.dataset.page = "stale-progress";
+
+  const w1 = mount(J3RouteProgress, { props: { loading: true, progress: 50 }, attachTo: document.body });
+  await nextTick();
+  expect(w1.attributes("data-state")).toBe("loading");
+  expect(main.getAttribute("aria-busy")).toBe("true");
+
+  await w1.setProps({ loading: false });
+  await nextTick();
+  expect(w1.attributes("data-state")).toBe("finishing");
+  expect(main.getAttribute("aria-busy")).toBeNull();
+  expect(w1.get(".j3-route-progress-sr").text()).toBe("Loaded");
+  vi.advanceTimersByTime(300);
+  await nextTick();
+  expect(w1.attributes("data-state")).toBe("idle");
+  w1.unmount();
+
+  const w2 = mount(J3RouteProgress, { props: { state: "loading", progress: 50 }, attachTo: document.body });
+  await nextTick();
+  expect(w2.attributes("data-state")).toBe("loading");
+  await w2.setProps({ state: "idle" });
+  await nextTick();
+  expect(w2.attributes("data-state")).toBe("idle");
+  expect(main.getAttribute("aria-busy")).toBeNull();
+  w2.unmount();
+  main.remove();
+});
+
+it("J3Progress normalizes default % readout for non-100 max and avoids huge-value overflow (a4.3)", async () => {
+  const over200 = mount(J3Progress, { props: { value: 250, max: 200 } });
+  const bar = over200.get('[role="progressbar"]');
+  expect(bar.attributes("aria-valuemax")).toBe("200");
+  expect(bar.attributes("aria-valuenow")).toBe("200");
+  expect(bar.get(".j3-progress-fill").attributes("style")).toBe("width: 100%;");
+  expect(over200.get(".j3-progress-readout").text()).toBe("100%");
+
+  const quarter = mount(J3Progress, { props: { value: 50, max: 200 } });
+  expect(quarter.get('[role="progressbar"]').attributes("aria-valuenow")).toBe("50");
+  expect(quarter.get(".j3-progress-readout").text()).toBe("25%");
+  expect(quarter.get(".j3-progress-fill").attributes("style")).toBe("width: 25%;");
+
+  // Custom units keep the clamped raw value.
+  const custom = mount(J3Progress, { props: { value: 250, max: 200, unit: "files" } });
+  expect(custom.get(".j3-progress-readout").text()).toBe("200 files");
+
+  // Very large finite values must not overflow value * 100 before dividing by max.
+  const huge = mount(J3Progress, { props: { value: Number.MAX_VALUE / 2, max: Number.MAX_VALUE } });
+  expect(huge.get(".j3-progress-fill").attributes("style")).toBe("width: 50%;");
+  expect(huge.get(".j3-progress-readout").text()).toBe("50%");
+});

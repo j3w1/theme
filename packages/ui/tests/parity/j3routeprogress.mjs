@@ -2,8 +2,9 @@
 // Inventory C3 row 31: on #j3routeprogress, the live J3RouteProgress specimen sits inside #example .route-bar-host
 // (idle at rest, inline, 2 px tall, opacity 0); #states renders J3Progress .held-route placeholders instead of
 // J3RouteProgress itself. With P5 (#221) kit.width: "container", parity-progress.ts sizes the relative host to the
-// v1.38 host's measured width across viewports. Active explicit-progress, trickle, finishing, error and reduced-motion
-// transitions are verified in progress.spec.mjs.
+// v1.38 host's measured width across viewports. Because the v1.38 #example specimen is idle at rest and parity.mjs has
+// no click-drive for its external trigger button, active and trickle lack paired v1.38 visual captures here (their
+// active, trickle, finishing, error and reduced-motion phases are verified behaviourally in progress.spec.mjs).
 const host = "#example .usage-spec[data-example=J3RouteProgress] .route-bar-host > .j3-route-progress";
 const kit = "#parity-route-progress";
 

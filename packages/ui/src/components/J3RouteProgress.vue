@@ -1,11 +1,8 @@
 <script lang="ts">
-interface BusyEntry {
-  owners: Set<symbol>;
-  hadBusy: boolean;
-  prevValue: string | null;
-}
-
-const busyMains = new WeakMap<Element, BusyEntry>();
+// Reference-count route-owned aria-busy per main element. Only claims elements
+// that did not already have a host-owned aria-busy attribute, and on release
+// only removes aria-busy if it still holds the "true" mark set by the route.
+const busyMains = new WeakMap<Element, Set<symbol>>();
 </script>
 
 <script setup lang="ts">
@@ -69,13 +66,14 @@ function releaseMainBusy() {
   if (!activeMain) return;
   const main = activeMain;
   activeMain = null;
-  const entry = busyMains.get(main);
-  if (!entry) return;
-  entry.owners.delete(owner);
-  if (entry.owners.size === 0) {
-    if (entry.hadBusy && entry.prevValue !== null) main.setAttribute("aria-busy", entry.prevValue);
-    else main.removeAttribute("aria-busy");
+  const owners = busyMains.get(main);
+  if (!owners) return;
+  owners.delete(owner);
+  if (owners.size === 0) {
     busyMains.delete(main);
+    if (main.getAttribute("aria-busy") === "true") {
+      main.removeAttribute("aria-busy");
+    }
   }
 }
 
@@ -88,20 +86,15 @@ function setMainBusy(busy: boolean) {
   const main = root.value?.closest("main") ?? document.querySelector("main[data-page]");
   if (activeMain && activeMain !== main) releaseMainBusy();
   if (!main) return;
-  let entry = busyMains.get(main);
-  if (!entry) {
-    entry = {
-      owners: new Set<symbol>(),
-      hadBusy: main.hasAttribute("aria-busy"),
-      prevValue: main.getAttribute("aria-busy"),
-    };
-    busyMains.set(main, entry);
-  } else if (entry.owners.size === 0) {
-    entry.hadBusy = main.hasAttribute("aria-busy");
-    entry.prevValue = main.getAttribute("aria-busy");
+  let owners = busyMains.get(main);
+  if (!owners) {
+    // Preserve host-owned aria-busy (whether "true" or "false"); do not overwrite or claim it.
+    if (main.hasAttribute("aria-busy")) return;
+    owners = new Set<symbol>();
+    busyMains.set(main, owners);
+    main.setAttribute("aria-busy", "true");
   }
-  entry.owners.add(owner);
-  main.setAttribute("aria-busy", "true");
+  owners.add(owner);
   activeMain = main;
 }
 
@@ -198,7 +191,18 @@ watch(
     } else if (st === "finish") {
       if (!prev || prevSt !== "finish") finish();
       else setMainBusy(false);
-    } else if (st === "loading" || loading || isPositiveProgress(prog)) {
+    } else if (st === "idle") {
+      if (phase.value !== "idle" || (prevSt && prevSt !== "idle") || prevLoading || isPositiveProgress(prevProg)) reset();
+      else setMainBusy(false);
+    } else if (!loading && prevLoading && st !== "loading") {
+      finish();
+    } else if (prevSt === "loading" && st === undefined && !loading && prog === prevProg) {
+      reset();
+    } else if (
+      st === "loading" ||
+      loading ||
+      (isPositiveProgress(prog) && (!prev || prog !== prevProg || phase.value === "loading"))
+    ) {
       if (hasExplicitProgress(prog)) {
         clearTimers();
         phase.value = "loading";
@@ -211,11 +215,6 @@ watch(
       } else if (mounted.value) {
         setMainBusy(!inline);
       }
-    } else if (st === "idle") {
-      if (phase.value !== "idle" || (prevSt && prevSt !== "idle") || prevLoading || isPositiveProgress(prevProg)) reset();
-      else setMainBusy(false);
-    } else if (!loading && prevLoading) {
-      finish();
     } else if (prevSt === "loading" || isPositiveProgress(prevProg)) {
       reset();
     } else {
