@@ -186,6 +186,16 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Range",
+      "id": "j3range",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3RangeSlider",
+      "id": "j3rangeslider",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3RelativeTime",
       "id": "j3relativetime",
       "import": "@j3w1/ui"
@@ -325,7 +335,7 @@
     {
       "tag": "input",
       "type": "range",
-      "kit": null
+      "kit": "J3Range"
     },
     {
       "tag": "input",
@@ -1562,6 +1572,31 @@
     "j3-radio-group-list",
     "j3-radio-label",
     "j3-radio-mark",
+    "j3-range",
+    "j3-range--disabled",
+    "j3-range--has-error",
+    "j3-range--in-field",
+    "j3-range--readonly",
+    "j3-range-error",
+    "j3-range-fill",
+    "j3-range-name",
+    "j3-range-output",
+    "j3-range-slider",
+    "j3-range-slider--disabled",
+    "j3-range-slider--has-error",
+    "j3-range-slider--in-field",
+    "j3-range-slider--readonly",
+    "j3-range-slider-error",
+    "j3-range-slider-fill",
+    "j3-range-slider-name",
+    "j3-range-slider-output",
+    "j3-range-slider-sr",
+    "j3-range-slider-thumb",
+    "j3-range-slider-thumb--top",
+    "j3-range-slider-track",
+    "j3-range-sr",
+    "j3-range-thumb",
+    "j3-range-track",
     "j3-range-word",
     "j3-relative-time",
     "j3-relative-time-label",
