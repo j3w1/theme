@@ -14,7 +14,7 @@ const TINY_PNG = Buffer.from([
   0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
 ]);
 
-test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright image, uses deploy-key sparse checkout, uploads isolated upload dir, and never gates release-gate", () => {
+test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright image, uses deploy-key sparse checkout, stages upload dir, and never gates release-gate", () => {
   assert.ok(existsSync(PARITY_WORKFLOW), `${PARITY_WORKFLOW} must exist`);
   const raw = readFileSync(PARITY_WORKFLOW, "utf8");
   const workflow = parseYaml(raw);
@@ -225,6 +225,7 @@ test("hosted-parity.mjs resolves shared fixtures, strips GITHUB_OUTPUT/secrets, 
           : [{ status: "pass", pass: true }, { status: "raster-only", pass: true }],
       }));
       writeFileSync(path.join(compOut, "summary.md"), `# ${comp}\n`);
+      writeFileSync(path.join(capDir, "values.json"), JSON.stringify({ state: "error", values: { root: { color: "rgb(240, 113, 120)" } } }));
       writeFileSync(path.join(capDir, "diff.png"), TINY_PNG);
       writeFileSync(path.join(capDir, "v138.png"), TINY_PNG);
       writeFileSync(path.join(capDir, "kit.png"), TINY_PNG);
@@ -276,8 +277,9 @@ test("hosted-parity.mjs resolves shared fixtures, strips GITHUB_OUTPUT/secrets, 
   assert.equal(result.exitCode, 1);
   assert.equal(readFileSync(outputPath, "utf8").trim(), "has_artifacts=true");
 
-  // Only allowlisted diff/summary/allowance artifacts entered uploadDir; raw v138.png, kit.png, and stray HTML were excluded.
+  // Only allowlisted summary/per-capture values.json/diff.png/allowance artifacts entered uploadDir; raw v138.png, kit.png, and stray HTML were excluded.
   assert.ok(result.uploadedFiles.includes("j3radiogroup/error/w1440-dpr1-s1/diff.png"));
+  assert.ok(result.uploadedFiles.includes("j3radiogroup/error/w1440-dpr1-s1/values.json"), "per-capture values.json must be uploaded (a3.1)");
   assert.ok(result.uploadedFiles.includes("j3radiogroup/summary.json"));
   assert.ok(result.uploadedFiles.includes("allowances.json"));
   assert.ok(result.uploadedFiles.includes("parity-report.json"));

@@ -186,7 +186,9 @@ export function verifyStagedReference(referenceFile, expectedSha256 = REFERENCE_
 }
 
 // Strip reference secrets, runner orchestration paths, and GitHub Actions workflow-command
-// channels (GITHUB_OUTPUT, GITHUB_ENV, etc.) from target-ref subprocesses (a1.1, a2.2).
+// channels from child processes as accidental-leak hygiene (a1.1, a2.2). The real trust
+// boundary is GitHub Actions workflow_dispatch write access on trusted repository refs;
+// same-UID subprocesses in a single container are not OS-sandboxed against hostile code.
 export function cleanChildEnv(baseEnv = process.env, { includeGhToken = false } = {}) {
   const env = {};
   for (const [key, value] of Object.entries(baseEnv)) {
@@ -383,11 +385,17 @@ function isAllowedUploadPath(relPosix, componentSet) {
   if (relPosix === "parity-report.json" || relPosix === "allowances.json") return true;
   const parts = relPosix.split("/");
   if (parts.length < 2 || !componentSet.has(parts[0])) return false;
-  if (parts.length === 2 && (parts[1] === "summary.json" || parts[1] === "summary.md" || parts[1] === "values.json")) {
+  if (parts.length === 2 && (parts[1] === "summary.json" || parts[1] === "summary.md")) {
     return true;
   }
-  // Only diff.png per-capture images are uploaded; raw v138.png / kit.png captures stay out of artifacts.
-  if (parts.length === 4 && parts[3] === "diff.png" && /^[A-Za-z0-9_.-]+$/.test(parts[1]) && /^[A-Za-z0-9_.-]+$/.test(parts[2])) {
+  // Per-capture artifacts written by scripts/tooling/parity.mjs live at <component>/<state>/<profile>/{values.json,diff.png}.
+  // Raw v138.png / kit.png captures stay out of uploaded artifacts.
+  if (
+    parts.length === 4 &&
+    (parts[3] === "diff.png" || parts[3] === "values.json") &&
+    /^[A-Za-z0-9_.-]+$/.test(parts[1]) &&
+    /^[A-Za-z0-9_.-]+$/.test(parts[2])
+  ) {
     return true;
   }
   return false;
@@ -413,8 +421,10 @@ function validateArtifactBytes(relPosix, bytes, referenceSha256) {
   }
 }
 
-// Copy only allowlisted, validated summary/diff/allowance artifacts into a separate upload
-// directory that target-ref subprocesses never see (a2.2).
+// Copy only allowlisted, validated summary/values/diff/allowance artifacts into a separate
+// upload staging directory so normal runs never accidentally upload docs-site-v1.38.html or
+// raw v138.png/kit.png captures (defense-in-depth hygiene; same-UID container runs trust
+// collaborator-dispatched repository refs rather than enforcing an OS sandbox).
 export function stageUploadArtifacts({
   outDir,
   uploadDir,
