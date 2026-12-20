@@ -60,9 +60,7 @@
       "--v5-motion-motion-ease",
       "--v5-motion-motion-fast",
       "--v5-motion-motion-regular",
-      "--v5-size-gutter",
       "--v5-size-hair",
-      "--v5-size-option-inset",
       "--v5-type-font-ui"
     ],
     "keyboard": "The default trigger is a button: Tab to it and press Enter or Space to open or close the panel. Opening moves focus to the first input, menu item or option in the panel, else its first button or link, else the panel itself. Tab moves through the panel natively. Escape closes the top open popover and returns focus to its trigger, as the close function the default slot receives does; a press outside the panel and the whole trigger closes it and leaves focus where the press put it, so a toggle that is not the trigger's first control still closes what it opened.",

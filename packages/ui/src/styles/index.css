@@ -1065,8 +1065,8 @@
    lift when disabled (A31), v5 danger text on danger items, and v5 hover + bold v5 heading text on current/checked items.
    Leading icons sit at 14 px in a 16 px slot (--v5-size-check-slot, v5 icon colour) only when an item carries an icon or
    check (the pickers rule); trailing J3Kbd caps are 16 px tall on a 14 px line (calc(1.076923rem * 0.8125), D-061) with 4 px
-   gap and 8 px leading space; submenu chevrons are 12 px in v5 bright; dividers are a 1 device-pixel v5 line
-   (--v5-size-hair, A29) with 2 px vertical margin. */
+   gap and 8 px leading space; submenu chevrons are 12 px in v5 bright; dividers are a 1 px v5 line (--v5-size-hair)
+   with 2 px vertical margin. */
 @layer j3.components {
   .j3-menu {
     display: inline-flex;
@@ -1079,15 +1079,15 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .j3-menu > .j3-popover > .j3-popover-panel:not([data-sheet]) {
+  .j3-menu .j3-popover-panel:not([data-sheet]) {
     padding: var(--v5-size-option-inset);
     font-size: var(--v5-type-font-ui);
     line-height: calc(1.230769rem * 0.8125);
   }
-  .j3-menu > .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-scroll-area > .j3-scroll-area-viewport {
+  .j3-menu .j3-popover-panel:not([data-sheet]) .j3-scroll-area-viewport {
     max-height: min(240px, 48dvh);
   }
-  .j3-menu > .j3-popover > .j3-popover-panel > .j3-scroll-area:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content {
+  .j3-menu .j3-popover-panel:has(.j3-scroll-area-gutter) .j3-scroll-area-content {
     padding-inline-end: var(--v5-size-gutter);
   }
   .j3-menu .j3-menu-list {

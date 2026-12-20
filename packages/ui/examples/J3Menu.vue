@@ -7,8 +7,8 @@ const items: J3MenuEntry[] = [
   { label: "Duplicate", value: "duplicate", icon: "copy", keys: ["D"] },
   { label: "Export as", value: "export", submenu: true },
   { divider: true },
-  { label: "Archive (locked)", value: "archive", disabled: true },
-  { label: "Delete", value: "delete", icon: "trash", danger: true },
+  { label: "Archive (locked)", value: "archive", icon: "lock", disabled: true },
+  { label: "Delete", value: "delete", icon: "close", danger: true },
 ];
 const last = ref("");
 function onSelect(item: J3MenuItem) {

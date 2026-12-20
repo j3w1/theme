@@ -57,7 +57,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
-  J3Menu: 24 * 1024, // measured pending first pack
+  J3Menu: 20 * 1024, // measured 18617 B (#274), +10 % to the next KiB: opens through J3Popover and uses J3Button, J3Icon and J3Kbd
 };
 
 const COMPACT_DENSITY = {

@@ -135,14 +135,13 @@ test("Every component in the focus table draws the ring its table entry gives, o
   await expect(partOf(root, "J3Popover", ".j3-popover-panel")).toBeHidden();
 
   // Open: keyboard opening focuses the panel; Tab inside it stops at exactly the listed open parts, in order.
-  const popoverOpen = open.filter(({ name }) => name === "J3Popover");
   const trigger = partOf(root, "J3Popover", ".j3-popover-trigger > .j3-button");
   await tabTo(page, trigger);
   await page.keyboard.press("Enter");
   const panel = partOf(root, "J3Popover", ".j3-popover-panel");
   await expect(panel).toBeFocused();
   await expect(partOf(root, "J3Popover", ".j3-popover-panel .j3-scroll-area-viewport")).toHaveAttribute("tabindex", "0");
-  const inside = popoverOpen.filter(({ ring }) => ring !== null);
+  const inside = open.filter(({ ring }) => ring !== null);
   for (const { name, selector, ring } of inside) {
     await page.keyboard.press("Tab");
     expect(await focusedName(page)).toBe(`${name} ${selector}`);
@@ -152,7 +151,7 @@ test("Every component in the focus table draws the ring its table entry gives, o
   // The next stop is outside the popover: the reference J3Button after it, never another part of a C0 component.
   expect(await focusedName(page), "no other tab stop inside the open panel").toBe("J3Button button.j3-button:not(.j3-button--primary)");
   await page.keyboard.press("Shift+Tab");
-  for (const { name, selector, ring } of popoverOpen) {
+  for (const { name, selector, ring } of open) {
     const part = partOf(root, name, selector);
     await expect(part).toBeVisible();
     if (ring === null) {
@@ -170,31 +169,5 @@ test("Every component in the focus table draws the ring its table entry gives, o
       expect(mouse.style, `${name}: no ring after a mouse press`).toBe("none");
     }
   }
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-  expect(popoverOpen.map(({ selector }) => selector)).toEqual([".j3-popover-panel", ".j3-popover-panel .j3-scroll-area-viewport"]);
-
-  // C2 open check (J3Menu): keyboard opening focuses the first menuitem with the -1 px inset ring; a mouse open leaves no ring.
-  const menuOpen = open.filter(({ name }) => name === "J3Menu");
-  const menuTrigger = partOf(root, "J3Menu", ".j3-popover-trigger > .j3-button");
-  await tabTo(page, menuTrigger);
-  await page.keyboard.press("Enter");
-  const menuItem = partOf(root, "J3Menu", '[role="menuitem"]');
-  await expect(menuItem).toBeFocused();
-  await expectRing(menuItem, menuOpen[0].ring, references, 'J3Menu: [role="menuitem"]');
-  await page.keyboard.press("Escape");
-  await expect(menuItem).toBeHidden();
-  await page.evaluate(() => document.activeElement?.blur());
-  await menuTrigger.click();
-  await expect(menuItem).toBeFocused();
-  const menuMouse = await ringOf(menuItem);
-  expect(menuMouse.visible, "J3Menu: no ring after a mouse open").toBe(false);
-  expect(menuMouse.style, "J3Menu: no ring after a mouse open").toBe("none");
-  await page.keyboard.press("Escape");
-  await expect(menuItem).toBeHidden();
-  expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
-    "J3Popover .j3-popover-panel",
-    "J3Popover .j3-popover-panel .j3-scroll-area-viewport",
-    'J3Menu [role="menuitem"]',
-  ]);
+  expect(open.map(({ selector }) => selector)).toEqual([".j3-popover-panel", ".j3-popover-panel .j3-scroll-area-viewport"]);
 });

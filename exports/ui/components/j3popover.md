@@ -78,7 +78,5 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
-- `--v5-size-gutter`
 - `--v5-size-hair`
-- `--v5-size-option-inset`
 - `--v5-type-font-ui`

@@ -1249,9 +1249,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
-- `--v5-size-gutter`
 - `--v5-size-hair`
-- `--v5-size-option-inset`
 - `--v5-type-font-ui`
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Text
@@ -1396,8 +1394,8 @@ const items: J3MenuEntry[] = [
   { label: "Duplicate", value: "duplicate", icon: "copy", keys: ["D"] },
   { label: "Export as", value: "export", submenu: true },
   { divider: true },
-  { label: "Archive (locked)", value: "archive", disabled: true },
-  { label: "Delete", value: "delete", icon: "trash", danger: true },
+  { label: "Archive (locked)", value: "archive", icon: "lock", disabled: true },
+  { label: "Delete", value: "delete", icon: "close", danger: true },
 ];
 const last = ref("");
 function onSelect(item: J3MenuItem) {
