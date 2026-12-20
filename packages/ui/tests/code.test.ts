@@ -29,6 +29,29 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(parsed![1].some((t) => t.italic && t.color === "var(--j3-code-token-comment)")).toBe(true);
   });
 
+  it("maps quote delimiters, const bindings, parameters, primitives and functions to approved star262 roles (A71)", async () => {
+    const jsonRes = await highlightCode('{ "order": "R22", "boxes": [4, 8] }', "json");
+    expect(jsonRes.html).toContain('color:var(--j3-code-token-property)"> "order"</span>');
+    expect(jsonRes.html).toContain('color:var(--j3-code-token-string)"> "R22"</span>');
+    expect(jsonRes.html).not.toContain("--j3-code-token-punctuation");
+
+    const tsRes = await highlightCode(
+      "const count = ref(18)\nfunction collect(boxes: number) { count.value -= boxes }",
+      "ts",
+    );
+    expect(tsRes.html).toContain('color:var(--j3-code-foreground)"> count </span>');
+    expect(tsRes.html).toContain('color:var(--j3-code-token-function)"> ref</span>');
+    expect(tsRes.html).toContain('color:var(--j3-code-token-function)"> collect</span>');
+    expect(tsRes.html).toContain('color:var(--j3-code-foreground)">boxes</span>');
+    expect(tsRes.html).toContain('color:var(--j3-code-token-type)"> number</span>');
+    expect(tsRes.html).toContain('color:var(--j3-code-token-property)">value</span>');
+
+    const vueRes = await highlightCode('<J3Status state="ok" label="Delivered" />', "vue");
+    expect(vueRes.html).toContain('color:var(--j3-code-token-string)">"ok"</span>');
+    expect(vueRes.html).toContain('color:var(--j3-code-token-string)">"Delivered"</span>');
+    expect(vueRes.html).not.toContain("--j3-code-token-punctuation");
+  });
+
   it("highlights supported languages with Shiki when installed", async () => {
     expect(await isShikiAvailable()).toBe(true);
     const result = await highlightCode("const count: number = 1;", "ts");
