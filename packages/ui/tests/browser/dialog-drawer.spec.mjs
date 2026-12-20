@@ -183,7 +183,7 @@ test("J3Dialog covers Standard and Submitting states, focus trap, focus return, 
 
 test("J3Drawer covers right and left full-height sides on desktop, phone bottom sheet, persistent guard, focus trap/return, and A14 focus rings", verification({
   component: "j3drawer",
-  category: "layout",
+  category: "reflow",
   states: ["right-side", "left-side", "phone-bottom-sheet", "phone-left-nav", "persistent", "focus-visible"],
   variants: ["desktop-1440", "phone-412"],
   note: "Chromium desktop 1440x900 full-height 320 px right and left drawers with D-055 backdrop, v5 control frame, Tab focus trap, A14 focus rings on Close (2 px), Reset (2 px) and Apply (1 px), focus return to opener, and persistent guard; phone 412x915 right drawer becomes a full-width bottom sheet anchored at the bottom while left drawer stays a full-height slide-in side panel.",
@@ -448,7 +448,7 @@ test("J3Dialog and J3Drawer disable modal, backdrop and footer divider motion un
 
 test("J3Dialog and J3Drawer hydrate cleanly from SSR for every state (standard, submitting, right, left, phone bottom sheet) without mismatch warnings", verification({
   component: "j3dialog",
-  category: "ssr",
+  category: "rendering",
   states: ["standard", "submitting", "right-side", "left-side", "phone-bottom-sheet", "closed", "open"],
   variants: ["ssr-hydration", "desktop-1440", "phone-412"],
   note: "Chromium SSR renderToString + client hydration of specimen, live-closed, live-open (J3Dialog standard & submitting; J3Drawer right & left), and phone 412x915 bottom sheet with zero Vue hydration/mismatch warnings or runtime errors.",
@@ -506,7 +506,7 @@ test("J3Dialog and J3Drawer hydrate cleanly from SSR for every state (standard, 
 
 test("J3Dialog and J3Drawer keep close buttons inside the frame, clip nothing horizontally, and scroll overflowing bodies at high text scales (A87.2 / WCAG 1.4.4)", verification({
   component: "j3dialog",
-  category: "layout",
+  category: "reflow",
   states: ["submitting", "right-side", "left-side", "open"],
   variants: ["text-scale-130", "text-scale-200", "desktop-1440", "phone-412"],
   note: "Chromium high text scale proof for ruling A87.2 (WCAG 1.4.4): at 130 % and 200 % root font size on 1440x900 and 412x915 viewports (and at the 300 px dialog / 120 px drawer specimen widths), J3Dialog and J3Drawer keep root/content/header/footer unclipped horizontally, keep the header close button inside the frame and hit-test reachable, and scroll overflowing dialog and drawer bodies.",
