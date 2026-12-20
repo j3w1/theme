@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, h, nextTick, onBeforeUpdate, onMounted, reactive, ref, useId, useTemplateRef, watch, type VNode } from "vue";
+import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, reactive, ref, useId, useTemplateRef, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   isCaption, isGroup, itemLabel, itemValue, sidebarNavDefaults,
@@ -99,6 +99,7 @@ const key = useAreaKey(() => props.scrollKey ?? "", () => {
   scrollMemory.reread();
   groupMemory.read();
   if (!restore(true)) {
+    pendingRestore = null;
     resetOpen();
     openBranch();
     remember();
@@ -110,6 +111,16 @@ const groupMemory = useSidebarMemory(key);
 const currentStored = (): J3SidebarNavValue | null => (current.value == null ? null : current.value);
 let mounted = false;
 let skipNextCurrent = false;
+let navToken = 0;
+// Kept while a restored snapshot waits for late-arriving groups (e.g. delayed async remount with groups: []).
+let pendingRestore: ReadonlySet<string> | null = null;
+
+function applyPendingRestore() {
+  if (!pendingRestore) return;
+  for (const path of Object.keys(tree.value.defaults)) {
+    if (!(path in open)) open[path] = pendingRestore.has(path);
+  }
+}
 
 function remember() {
   if (!mounted || !key()) return;
@@ -137,7 +148,10 @@ function restore(fromHistory: boolean): boolean {
     return false;
   }
   resetOpen();
-  for (const path of Object.keys(tree.value.defaults)) open[path] = saved.groups.includes(path);
+  const savedSet = new Set(saved.groups);
+  const paths = Object.keys(tree.value.defaults);
+  for (const path of paths) open[path] = savedSet.has(path);
+  pendingRestore = paths.length ? null : savedSet;
   return true;
 }
 
@@ -155,13 +169,21 @@ function reveal() {
 onMounted(() => {
   mounted = true;
   if (!restore(true)) {
+    pendingRestore = null;
     openBranch();
     void nextTick(reveal);
     remember();
   }
 });
+onBeforeUnmount(() => {
+  mounted = false;
+});
 // Back, Forward, a reload or a new key read the entry's record again.
-watch(() => groupMemory.state.value, () => restore(true));
+watch(() => groupMemory.state.value, () => {
+  if (!restore(true)) pendingRestore = null;
+});
+// Late-arriving groups inherit the restored disclosure intent until the user or route changes it.
+watch(tree, applyPendingRestore);
 watch([current, branchKey], ([nextCurrent, nextBranch], [prevCurrent, prevBranch]) => {
   if (skipNextCurrent) {
     skipNextCurrent = false;
@@ -174,10 +196,15 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [prevCurrent, prevBranch
       groupMemory.read();
       if (restore(false)) return;
     }
+    pendingRestore = null;
     openBranch();
     remember();
     void nextTick(reveal);
   } else if (nextBranch !== prevBranch) {
+    if (pendingRestore) {
+      applyPendingRestore();
+      return;
+    }
     // Open only when the active item's branch actually changed (e.g. newly available data), not on an equal rerender.
     openBranch();
     remember();
@@ -189,6 +216,7 @@ function toggle(path: string, button: HTMLElement) {
   const next = !isOpen(path);
   // Collapsing keeps focus on the title, so it never stays on a row that is now hidden.
   if (!next) button.focus({ preventScroll: true });
+  pendingRestore = null;
   open[path] = next;
   remember();
 }
@@ -229,7 +257,16 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
       }
       // A link opened in a new tab or window stays native and changes nothing here.
       if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button)) return;
-      link?.onClick?.(event);
+      const navigation = link?.onClick?.(event);
+      // Keep the source entry's snapshot intact until a guarded/async router navigation commits.
+      if (navigation && typeof (navigation as PromiseLike<unknown>).then === "function") {
+        const token = ++navToken;
+        void Promise.resolve(navigation).then((failure) => {
+          if (!failure && mounted && token === navToken) choose(item);
+        }, () => {});
+        return;
+      }
+      navToken += 1;
       choose(item);
     },
   }, (slots.item?.({ item }) as VNode[] | undefined) ?? [

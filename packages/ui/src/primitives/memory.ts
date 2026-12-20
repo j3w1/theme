@@ -49,6 +49,25 @@ let listening = false;
 const entryId = () =>
   (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation?.currentEntry?.key ?? window.history.state;
 
+// Our own replaceState writes produce a new history.state object for the same entry.
+// Track those transitions so entry identity and fallback owners follow the current object.
+const aliases = new WeakMap<object, object>();
+function latestState(entry: unknown): unknown {
+  let cur = entry;
+  while (cur !== null && typeof cur === "object" && aliases.has(cur)) cur = aliases.get(cur);
+  return cur;
+}
+
+interface EntryTarget {
+  entry: unknown;
+  owner: object;
+  field: string;
+}
+
+function currentOwner(target: EntryTarget): object {
+  return target.owner === target.entry ? (latestState(target.owner) as object) : target.owner;
+}
+
 function remember(owner: object, field: string, value: unknown) {
   const entries = fallback.get(owner) ?? new Map<string, unknown>();
   entries.set(field, value);
@@ -75,8 +94,11 @@ function flush() {
   const state = window.history.state;
   // The entry changed before the write went out: keep the values for that entry
   // in the document cache instead of writing them onto the new one.
-  if (entryId() !== pendingEntry || !(state == null || record(state))) {
-    for (const [, { owner, field, value }] of writes) remember(owner, field, value);
+  if (latestState(pendingEntry) !== entryId() || !(state == null || record(state))) {
+    for (const [, { owner, field, value }] of writes) {
+      const liveOwner = owner === pendingEntry ? (latestState(owner) as object) : owner;
+      remember(liveOwner, field, value);
+    }
     return;
   }
   const next: Record<string, unknown> = { ...state };
@@ -87,6 +109,9 @@ function flush() {
     // Handled below like a dropped write.
   }
   const stored = window.history.state;
+  if (state !== null && typeof state === "object" && stored !== null && typeof stored === "object" && state !== stored && latestState(stored) !== state) {
+    aliases.set(state, stored);
+  }
   for (const [key, { owner, field, value }] of writes) {
     if (record(stored) && JSON.stringify(stored[key]) === JSON.stringify(value)) fallback.get(owner)?.delete(field);
     else remember(owner, field, value);
@@ -141,7 +166,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   let mounted = false;
   const keyOf = () => (typeof name === "string" ? name : name());
   // Where this caller last read or wrote, to keep what it showed there on leaving.
-  let seen: { entry: unknown; owner: object; field: string } | null = null;
+  let seen: EntryTarget | null = null;
   function read() {
     const key = keyOf();
     if (!mounted) return;
@@ -155,7 +180,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const { owner, field } = cacheAddress(key, state, routerKey);
     seen = { entry: entryId(), owner, field };
     const waiting = pending.get(key);
-    if (waiting && entryId() === pendingEntry) {
+    if (waiting && entryId() === latestState(pendingEntry)) {
       stored.value = true;
       value.value = parse(waiting.value);
       return;
@@ -169,7 +194,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const key = keyOf();
     if (!mounted || !key) return;
     const clean = parse(next);
-    if (pending.size && entryId() !== pendingEntry) flush();
+    if (pending.size && latestState(pendingEntry) !== entryId()) flush();
     if (!pending.size) pendingEntry = entryId();
     const { owner, field } = cacheAddress(key, window.history.state, routerKey);
     seen = { entry: entryId(), owner, field };
@@ -178,6 +203,22 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     value.value = clean;
     schedule(!!options.urgent);
     window.dispatchEvent(new CustomEvent(changed, { detail: key }));
+  }
+  function target(): EntryTarget | null {
+    return seen ? { ...seen } : null;
+  }
+  // Bind a snapshot to the specific entry whose state the DOM still shows, so a
+  // release right after traversal never overwrites the destination entry.
+  function saveFor(dest: EntryTarget, next: T) {
+    const key = keyOf();
+    if (!mounted || !key) return;
+    const clean = parse(next);
+    if (latestState(dest.entry) === entryId()) {
+      save(clean);
+      return;
+    }
+    if (pending.size && latestState(pendingEntry) !== entryId()) flush();
+    remember(currentOwner(dest), dest.field, clean);
   }
   // Leaving an entry, even one this caller never wrote (a push it stayed on),
   // keeps what it showed there in the document, so a traversal back finds it.
@@ -192,7 +233,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   };
   // Without the Navigation API only an entry this caller last read or wrote is known.
   const traverse = () => {
-    if (!navigationApi() && seen && seen.entry !== entryId()) keep(seen.owner, seen.field);
+    if (!navigationApi() && seen && latestState(seen.entry) !== entryId()) keep(currentOwner(seen), seen.field);
     read();
   };
   const sync = (event: Event) => {
@@ -215,7 +256,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, stored, save, read, restore: () => save(parse(null)) };
+  return { state: value, stored, save, saveFor, target, read, restore: () => save(parse(null)) };
 }
 
 // id may be a string or a function. A string id always prefixes `j3:sidebar:${id}` (including an empty string,
@@ -261,13 +302,16 @@ export function useScrollMemory(
     if (!next) return;
     const el = next;
     let applied: Position | undefined;
+    let appliedState: Position | undefined;
+    let appliedTarget: EntryTarget | null = null;
     let frame = 0;
     const cancel = () => {
       cancelAnimationFrame(frame);
       frame = 0;
     };
-    const stop = watch(entry.state, ({ top, left }) => {
+    const stop = watch(entry.state, (state) => {
       cancel();
+      const { top, left } = state;
       const started = performance.now();
       const apply = () => {
         frame = 0;
@@ -277,32 +321,53 @@ export function useScrollMemory(
         // A smaller pane can clamp either axis. Remember what the browser
         // applied so its queued scroll event cannot overwrite the shared value.
         applied = { top: el.scrollTop, left: el.scrollLeft };
+        appliedState = state;
+        appliedTarget = entry.target();
         if (applied.top !== before.top || applied.left !== before.left) onApply?.();
         const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
         if (!reached && el.isConnected && performance.now() - started < RETRY) frame = requestAnimationFrame(() => el.isConnected && apply());
       };
       apply();
     }, { immediate: true, flush: "post" });
-    const save = () => {
-      if (!applied) return;
+    const onScroll = () => {
+      if (!applied || !appliedState) return;
+      // Do not save a departing DOM offset onto the destination while a post-flush restore is queued.
+      if (appliedState !== entry.state.value) return;
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
       cancel();
-      entry.save({
-        top: top === applied.top ? entry.state.value.top : top,
-        left: left === applied.left ? entry.state.value.left : left,
-      });
+      const next = {
+        top: top === applied.top ? appliedState.top : top,
+        left: left === applied.left ? appliedState.left : left,
+      };
+      entry.save(next);
+      applied = { top, left };
+      appliedState = entry.state.value;
+      appliedTarget = entry.target();
     };
-    snapshot = save;
+    const releaseSnapshot = () => {
+      if (!applied || !appliedState || !appliedTarget) return;
+      const { scrollTop: top, scrollLeft: left } = el;
+      if (top === applied.top && left === applied.left) return;
+      cancel();
+      const next = {
+        top: top === applied.top ? appliedState.top : top,
+        left: left === applied.left ? appliedState.left : left,
+      };
+      entry.saveFor(appliedTarget, next);
+      applied = { top, left };
+      appliedState = next;
+    };
+    snapshot = releaseSnapshot;
     const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
-    el.addEventListener("scroll", save, { passive: true });
+    el.addEventListener("scroll", onScroll, { passive: true });
     for (const type of inputs) el.addEventListener(type, cancel, { passive: true });
     cleanup(() => {
       snapshot = () => {};
       element = null;
       stop();
       cancel();
-      el.removeEventListener("scroll", save);
+      el.removeEventListener("scroll", onScroll);
       for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));

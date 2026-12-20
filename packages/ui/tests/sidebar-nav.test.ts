@@ -518,7 +518,7 @@ it("clears the current item when a bound v-model is cleared instead of falling b
   expect(emptyBound.emitted("update:modelValue")).toEqual([["Tasks"]]);
 });
 
-it("supports vue-router to items when $router is present, falls back to a button with a dev warning when absent, and gives href precedence", async () => {
+it("supports vue-router to items when $router is present, renders safe string to as a native anchor without a router, and gives href precedence", async () => {
   const push = vi.fn();
   const resolve = vi.fn((to: string | Record<string, unknown>) => ({
     href: typeof to === "string" ? `/app${to}` : `/named/${String(to.name)}`,
@@ -571,15 +571,355 @@ it("supports vue-router to items when $router is present, falls back to a button
   await both.trigger("click");
   expect(push).not.toHaveBeenCalled();
 
-  // Without $router: item with to and no href renders as a button and warns in dev; href still wins without warning.
+  // Without $router: a safe string to renders a native anchor without warning; an unsafe string or object to renders
+  // a button (object warns in dev); href still wins.
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const noRouter = mount(J3SidebarNav, {
-    props: { items: [{ label: "RouteOnly", to: "/releases" }, { label: "HrefWins", to: "/ignored", href: "/explicit" }] },
+    props: {
+      items: [
+        { label: "RouteOnly", to: "/releases" },
+        { label: "ExternalTo", to: "https://example.com/r" },
+        { label: "UnsafeTo", to: "javascript:alert(1)" },
+        { label: "NamedNoRouter", to: { name: "audit" } },
+        { label: "HrefWins", to: "/ignored", href: "/explicit" },
+      ],
+    },
   });
-  const [routeOnly, hrefWins] = noRouter.findAll(".j3-sidebar-nav-item");
-  expect(routeOnly.element.tagName).toBe("BUTTON");
-  expect(routeOnly.attributes("type")).toBe("button");
+  const [routeOnly, externalTo, unsafeTo, namedNoRouter, hrefWins] = noRouter.findAll(".j3-sidebar-nav-item");
+  expect(routeOnly.element.tagName).toBe("A");
+  expect(routeOnly.attributes("href")).toBe("/releases");
+  expect(routeOnly.attributes("target")).toBeUndefined();
+  expect(externalTo.element.tagName).toBe("A");
+  expect(externalTo.attributes()).toMatchObject({ href: "https://example.com/r", target: "_blank", rel: "noopener noreferrer" });
+  expect(unsafeTo.element.tagName).toBe("BUTTON");
+  expect(unsafeTo.attributes("type")).toBe("button");
+  expect(unsafeTo.attributes("href")).toBeUndefined();
+  expect(namedNoRouter.element.tagName).toBe("BUTTON");
+  expect(namedNoRouter.attributes("type")).toBe("button");
   expect(hrefWins.element.tagName).toBe("A");
   expect(hrefWins.attributes("href")).toBe("/explicit");
   expect(warn.mock.calls.some((args) => /router/i.test(String(args[0])))).toBe(true);
+});
+
+it("keeps the source entry snapshot intact while a guarded router.push is pending, then restores it on Back", async () => {
+  const routedGroups: J3SidebarNavGroup[] = [
+    { id: "work", label: "Work", items: [{ label: "Overview", value: "overview", to: "/overview" }] },
+    { id: "settings", label: "Settings", items: [{ label: "Account", value: "account", to: "/account" }] },
+  ];
+
+  // Controlled mode (v-model synced with a router whose beforeEach guard suspends navigation).
+  history.pushState({ current: "/overview" }, "", "/overview");
+  let releaseGuard: ((allow: boolean) => void) | null = null;
+  const boundCurrent = ref<string | number | undefined>("overview");
+  const guardedRouter = {
+    resolve: (to: string | { path?: string }) => ({ href: typeof to === "string" ? to : (to.path ?? "") }),
+    push: (to: string | { path?: string }) => new Promise<Record<string, unknown> | undefined>((resolve) => {
+      releaseGuard = (allow: boolean) => {
+        if (!allow) {
+          resolve({ type: 4 });
+          return;
+        }
+        const path = typeof to === "string" ? to : (to.path ?? "/");
+        history.pushState({ current: path }, "", path);
+        boundCurrent.value = path === "/account" ? "account" : "overview";
+        resolve(undefined);
+      };
+    }),
+  };
+  const BoundHost = defineComponent({
+    setup: () => () => h(J3SidebarNav, {
+      groups: routedGroups,
+      modelValue: boundCurrent.value,
+      "onUpdate:modelValue": (value: string | number) => { boundCurrent.value = value; },
+      scrollKey: "router/guarded-bound",
+    }),
+  });
+  const bound = mount(BoundHost, {
+    attachTo: document.body,
+    global: { config: { globalProperties: { $router: guardedRouter } } },
+  });
+  await nextTick();
+  // On Overview, close Work.
+  await titleOf(bound, "Work").trigger("click");
+  expect(titleOf(bound, "Work").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:router/guarded-bound"]).toEqual({ groups: ["/settings"], current: "overview", top: 0 });
+
+  // Click Account: router.push is pending in beforeEach guard.
+  const accountRow = bound.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Account")!;
+  accountRow.element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  await nextTick();
+  // Source history entry (Overview) MUST NOT be overwritten while navigation is pending.
+  expect(boundCurrent.value).toBe("overview");
+  expect(history.state.current).toBe("/overview");
+  expect(history.state["j3:sidebar:router/guarded-bound"]).toEqual({ groups: ["/settings"], current: "overview", top: 0 });
+
+  // Abort once: source entry stays intact and model stays on overview.
+  releaseGuard!(false);
+  await Promise.resolve();
+  await nextTick();
+  expect(boundCurrent.value).toBe("overview");
+  expect(history.state["j3:sidebar:router/guarded-bound"]).toEqual({ groups: ["/settings"], current: "overview", top: 0 });
+
+  // Click Account again and release the guard to commit navigation.
+  accountRow.element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  await nextTick();
+  expect(history.state["j3:sidebar:router/guarded-bound"]).toEqual({ groups: ["/settings"], current: "overview", top: 0 });
+  releaseGuard!(true);
+  await Promise.resolve();
+  await nextTick();
+  expect(boundCurrent.value).toBe("account");
+  expect(history.state.current).toBe("/account");
+  expect(history.state["j3:sidebar:router/guarded-bound"]).toEqual({ groups: ["/settings"], current: "account", top: 0 });
+
+  // Go Back to Overview: Work stays closed and Overview's original closed snapshot is preserved.
+  const backed = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+  history.back();
+  await backed;
+  boundCurrent.value = "overview";
+  await nextTick();
+  expect(titleOf(bound, "Work").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:router/guarded-bound"]).toEqual({ groups: ["/settings"], current: "overview", top: 0 });
+  bound.unmount();
+
+  // Unbound mode with a guarded push and Back.
+  history.pushState({ current: "/overview-u" }, "", "/overview-u");
+  let releaseUnbound: ((allow: boolean) => void) | null = null;
+  const unboundRouter = {
+    resolve: (to: string | { path?: string }) => ({ href: typeof to === "string" ? to : (to.path ?? "") }),
+    push: (to: string | { path?: string }) => new Promise<Record<string, unknown> | undefined>((resolve) => {
+      releaseUnbound = (allow: boolean) => {
+        if (!allow) {
+          resolve({ type: 4 });
+          return;
+        }
+        const path = typeof to === "string" ? to : (to.path ?? "/");
+        history.pushState({ current: path }, "", path);
+        resolve(undefined);
+      };
+    }),
+  };
+  const unbound = mount(J3SidebarNav, {
+    props: { groups: routedGroups, scrollKey: "router/guarded-unbound" },
+    attachTo: document.body,
+    global: { config: { globalProperties: { $router: unboundRouter } } },
+  });
+  await nextTick();
+  await titleOf(unbound, "Work").trigger("click");
+  expect(history.state["j3:sidebar:router/guarded-unbound"]).toEqual({ groups: ["/settings"], current: null, top: 0 });
+
+  const uAccount = unbound.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Account")!;
+  uAccount.element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  await nextTick();
+  expect(history.state["j3:sidebar:router/guarded-unbound"]).toEqual({ groups: ["/settings"], current: null, top: 0 });
+  releaseUnbound!(true);
+  await Promise.resolve();
+  await nextTick();
+  expect(history.state["j3:sidebar:router/guarded-unbound"]).toEqual({ groups: ["/settings"], current: "account", top: 0 });
+
+  const backedU = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+  history.back();
+  await backedU;
+  await nextTick();
+  expect(titleOf(unbound, "Work").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:router/guarded-unbound"]).toEqual({ groups: ["/settings"], current: null, top: 0 });
+  unbound.unmount();
+});
+
+it("keeps saved disclosure intent across a delayed-data remount in both controlled and unbound modes", async () => {
+  const twoGroups: J3SidebarNavGroup[] = [
+    { id: "work", label: "Work", items: [{ label: "Overview", value: "overview" }] },
+    { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile" }] },
+  ];
+
+  // Controlled mode: close Settings on Overview, unmount, remount with groups: [], then supply original groups.
+  history.replaceState({ router: "delayed-c" }, "");
+  const c1 = mount(J3SidebarNav, {
+    props: { groups: twoGroups, modelValue: "overview", scrollKey: "delayed/controlled" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await titleOf(c1, "Settings").trigger("click");
+  expect(titleOf(c1, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:delayed/controlled"]).toEqual({ groups: ["/work"], current: "overview", top: 0 });
+  c1.unmount();
+
+  const c2 = mount(J3SidebarNav, {
+    props: { groups: [], modelValue: "overview", scrollKey: "delayed/controlled" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await c2.setProps({ groups: twoGroups });
+  await nextTick();
+  expect(titleOf(c2, "Work").attributes("aria-expanded")).toBe("true");
+  expect(titleOf(c2, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:delayed/controlled"]).toEqual({ groups: ["/work"], current: "overview", top: 0 });
+  c2.unmount();
+
+  // Controlled mode with even the active Work group closed: delayed groups must not reopen Work either.
+  history.replaceState({ router: "delayed-c2" }, "");
+  const c3 = mount(J3SidebarNav, {
+    props: { groups: twoGroups, modelValue: "overview", scrollKey: "delayed/controlled-all-closed" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await titleOf(c3, "Settings").trigger("click");
+  await titleOf(c3, "Work").trigger("click");
+  expect(history.state["j3:sidebar:delayed/controlled-all-closed"]).toEqual({ groups: [], current: "overview", top: 0 });
+  c3.unmount();
+
+  const c4 = mount(J3SidebarNav, {
+    props: { groups: [], modelValue: "overview", scrollKey: "delayed/controlled-all-closed" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await c4.setProps({ groups: twoGroups });
+  await nextTick();
+  expect(titleOf(c4, "Work").attributes("aria-expanded")).toBe("false");
+  expect(titleOf(c4, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:delayed/controlled-all-closed"]).toEqual({ groups: [], current: "overview", top: 0 });
+  c4.unmount();
+
+  // Unbound mode (with current item selected): close Settings, unmount, remount with groups: [], then supply groups.
+  history.replaceState({ router: "delayed-u" }, "");
+  const u1 = mount(J3SidebarNav, {
+    props: { groups: twoGroups, scrollKey: "delayed/unbound" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await u1.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Overview")!.trigger("click");
+  await titleOf(u1, "Settings").trigger("click");
+  expect(history.state["j3:sidebar:delayed/unbound"]).toEqual({ groups: ["/work"], current: "overview", top: 0 });
+  u1.unmount();
+
+  const u2 = mount(J3SidebarNav, {
+    props: { groups: [], scrollKey: "delayed/unbound" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await u2.setProps({ groups: twoGroups });
+  await nextTick();
+  expect(u2.get('[aria-current="page"]').text()).toBe("Overview");
+  expect(titleOf(u2, "Work").attributes("aria-expanded")).toBe("true");
+  expect(titleOf(u2, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:delayed/unbound"]).toEqual({ groups: ["/work"], current: "overview", top: 0 });
+  u2.unmount();
+
+  // Unbound mode (no current item): close Settings, unmount, remount with groups: [], then supply groups.
+  history.replaceState({ router: "delayed-unull" }, "");
+  const u3 = mount(J3SidebarNav, {
+    props: { groups: twoGroups, scrollKey: "delayed/unbound-null" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await titleOf(u3, "Settings").trigger("click");
+  expect(history.state["j3:sidebar:delayed/unbound-null"]).toEqual({ groups: ["/work"], current: null, top: 0 });
+  u3.unmount();
+
+  const u4 = mount(J3SidebarNav, {
+    props: { groups: [], scrollKey: "delayed/unbound-null" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await u4.setProps({ groups: twoGroups });
+  await nextTick();
+  expect(titleOf(u4, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:delayed/unbound-null"]).toEqual({ groups: ["/work"], current: null, top: 0 });
+  u4.unmount();
+});
+
+it("binds the pre-release scroll snapshot to the departing entry on traversal plus unmount in the same update", async () => {
+  // Listener registered AFTER mount (unmounts after useEntry's traverse queues post-flush restore).
+  history.pushState({ page: "overview" }, "", "#a5-3-overview");
+  const nav1 = mount(J3SidebarNav, {
+    props: { groups, modelValue: "overview", scrollKey: "traverse/unmount-after" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await nextTick();
+  nav1.get("nav").element.scrollTop = 80;
+  await nav1.get("nav").trigger("scroll");
+  await nextTick();
+  expect(history.state["j3:scroll:traverse/unmount-after"]).toEqual({ top: 80, left: 0 });
+
+  history.pushState({ page: "account" }, "", "#a5-3-account");
+  nav1.get("nav").element.scrollTop = 140;
+  await nav1.get("nav").trigger("scroll");
+  await nextTick();
+  expect(history.state["j3:scroll:traverse/unmount-after"]).toEqual({ top: 140, left: 0 });
+
+  // Move Account's DOM scrollTop to 150 without firing a scroll event, then traverse back and unmount in popstate.
+  nav1.get("nav").element.scrollTop = 150;
+  const done1 = new Promise<void>((resolve) => {
+    window.addEventListener("popstate", () => {
+      nav1.unmount();
+      resolve();
+    }, { once: true });
+  });
+  history.back();
+  await done1;
+  await nextTick();
+  expect(history.state["j3:scroll:traverse/unmount-after"]).toEqual({ top: 80, left: 0 });
+
+  // Remounting on Overview restores 80, and traversing forward to Account restores 150.
+  const verify1 = mount(J3SidebarNav, {
+    props: { groups, modelValue: "overview", scrollKey: "traverse/unmount-after" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await nextTick();
+  expect(verify1.get("nav").element.scrollTop).toBe(80);
+  const fwd1 = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+  history.forward();
+  await fwd1;
+  await nextTick();
+  await nextTick();
+  expect(verify1.get("nav").element.scrollTop).toBe(150);
+  verify1.unmount();
+
+  // Listener registered BEFORE mount (unmounts before useEntry's traverse even runs).
+  history.pushState({ page: "overview2" }, "", "#a5-3-overview-2");
+  let unmountBefore: (() => void) | null = null;
+  const done2 = new Promise<void>((resolve) => {
+    const onPop = () => {
+      if (!unmountBefore) return;
+      window.removeEventListener("popstate", onPop);
+      unmountBefore();
+      resolve();
+    };
+    window.addEventListener("popstate", onPop);
+  });
+  const nav2 = mount(J3SidebarNav, {
+    props: { groups, modelValue: "overview", scrollKey: "traverse/unmount-before" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await nextTick();
+  nav2.get("nav").element.scrollTop = 80;
+  await nav2.get("nav").trigger("scroll");
+  await nextTick();
+
+  history.pushState({ page: "account2" }, "", "#a5-3-account-2");
+  nav2.get("nav").element.scrollTop = 140;
+  await nav2.get("nav").trigger("scroll");
+  await nextTick();
+  nav2.get("nav").element.scrollTop = 150;
+  unmountBefore = () => nav2.unmount();
+  history.back();
+  await done2;
+  await nextTick();
+  expect(history.state["j3:scroll:traverse/unmount-before"]).not.toEqual({ top: 150, left: 0 });
+  const verify2 = mount(J3SidebarNav, {
+    props: { groups, modelValue: "overview", scrollKey: "traverse/unmount-before" },
+    attachTo: document.body,
+  });
+  await nextTick();
+  await nextTick();
+  expect(verify2.get("nav").element.scrollTop).toBe(80);
+  const fwd2 = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+  history.forward();
+  await fwd2;
+  await nextTick();
+  await nextTick();
+  expect(verify2.get("nav").element.scrollTop).toBe(150);
+  verify2.unmount();
 });

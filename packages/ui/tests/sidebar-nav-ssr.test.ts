@@ -34,20 +34,33 @@ it("renders a keyed J3SidebarNav and items with to on the server without window 
   expect(html).toContain('href="/explicit"');
   expect(html).toContain('aria-current="page"');
 
-  // Without a router on SSR, items with to and no href render as buttons and warn in dev.
+  // Without a router on SSR, a safe string to renders a native anchor without warning; an object to or unsafe URL
+  // renders a button (object warns in dev); explicit href still wins.
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const withoutRouter = createSSRApp(() => h(J3SidebarNav, {
     label: "Workspace",
-    items: [{ label: "Overview", to: "/overview" }, { label: "Explicit", to: "/ignored", href: "/explicit" }],
+    items: [
+      { label: "Overview", to: "/overview" },
+      { label: "External", to: "https://example.com/docs" },
+      { label: "Unsafe", to: "javascript:alert(1)" },
+      { label: "Named", to: { name: "releases" } },
+      { label: "Explicit", to: "/ignored", href: "/explicit" },
+    ],
     scrollKey: "ssr/flat",
   })).use(UI);
   const fallbackHtml = await renderToString(withoutRouter);
-  expect(fallbackHtml).toContain("<button");
+  expect(fallbackHtml).toContain('href="/overview"');
+  expect(fallbackHtml).toContain('href="https://example.com/docs"');
+  expect(fallbackHtml).toContain('target="_blank"');
+  expect(fallbackHtml).toContain('rel="noopener noreferrer"');
   expect(fallbackHtml).toContain('href="/explicit"');
-  expect(fallbackHtml).not.toContain('href="/overview"');
+  expect(fallbackHtml).toContain("<button");
+  expect(fallbackHtml).not.toContain("javascript:");
   expect(warn.mock.calls.some((args) => /router/i.test(String(args[0])))).toBe(true);
   warn.mockRestore();
 
-  // Direct routeLink call in SSR without window.
+  // Direct routeLink call in SSR without window: safe string to and explicit href both resolve to anchors.
   expect(routeLink(undefined, "/safe")).toEqual({ href: "/safe" });
+  expect(routeLink("/overview")).toEqual({ href: "/overview" });
+  expect(routeLink("javascript:alert(1)")).toBeNull();
 });

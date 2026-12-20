@@ -18,7 +18,7 @@ export interface J3SidebarNavLink {
   id?: string;
   /** A link destination: the item is a link. Without one, or with a refused URL, it is a button. Wins over to when both are given. */
   href?: string;
-  /** A vue-router location: with $router on the app the item is a link whose plain left clicks call router.push(to). */
+  /** A vue-router location: with $router on the app the item is a link whose plain left clicks call router.push(to); without a router, a safe string renders a native anchor. */
   to?: J3RouteLocation;
   /** A J3Icon name drawn before the label. */
   icon?: string;
