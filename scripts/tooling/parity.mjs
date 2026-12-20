@@ -16,7 +16,7 @@ import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualCl
 import {
   captureFacts, checkOutput, compareValues, cropBox, declaredProps, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, matrixName, NOT_COMPARABLE_OVERFLOW, parseArgs, profileName, profiles, readReference,
-  rectDeltas, Refusal, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly, summaryMarkdown, targetOf, wholePixelShift,
+  rectDeltas, Refusal, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -366,7 +366,10 @@ async function captureV138(browser, { origin, reference, fonts, component, state
         if (!/(auto|scroll|overlay)/.test(style.overflowX + style.overflowY)) continue;
         if (node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth) continue;
         const { x, y } = node.getBoundingClientRect();
-        return { x: x + node.clientLeft, y: y + node.clientTop, width: node.clientWidth, height: node.clientHeight, top: node.scrollTop, left: node.scrollLeft };
+        return {
+          x: x + node.clientLeft, y: y + node.clientTop, width: node.clientWidth, height: node.clientHeight,
+          top: node.scrollTop, left: node.scrollLeft, scrollWidth: node.scrollWidth, scrollHeight: node.scrollHeight,
+        };
       }
       return null;
     }, state.v138);
@@ -435,11 +438,21 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
       await Promise.all([...(document.querySelector(selector)?.querySelectorAll("img") ?? [])].map(image => image.decode()));
     }, state.kit);
     await loadPartFonts(page, state.kit, component.parts);
-    // Put the kit root exactly where the v1.38 root sits, so both crops share the same sub-pixel phase.
-    const placed = await page.evaluate(({ selector, at }) => {
+    // Put the kit root exactly where the v1.38 root sits, and preserve v1.38's scrollable dimensions on #parity-content
+    // even when scrollTop/scrollLeft are 0 (A59b), so both crops share the same composited scroll layer and sub-pixel phase.
+    const contentSize = scroller ? scrollerContentSize(scroller) : null;
+    const placed = await page.evaluate(({ selector, at, scroller, contentSize }) => {
       const root = document.querySelector(selector);
       const holder = document.getElementById("parity-at");
       if (!root || !holder) throw new Error(`Kit ${selector} is missing`);
+      const scrollerEl = document.getElementById("parity-scroller");
+      const contentEl = document.getElementById("parity-content");
+      if (scroller && contentSize && scrollerEl && contentEl) {
+        contentEl.style.width = `${contentSize.width}px`;
+        contentEl.style.height = `${contentSize.height}px`;
+        scrollerEl.scrollTop = scroller.top;
+        scrollerEl.scrollLeft = scroller.left;
+      }
       // Correct by the measured offset from the exact numbers the fixture recorded, never from the style text,
       // which Chromium serialises to six significant digits.
       const now = root.getBoundingClientRect();
@@ -451,7 +464,7 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
       }
       const { x, y } = root.getBoundingClientRect();
       return { x, y };
-    }, { selector: state.kit, at });
+    }, { selector: state.kit, at, scroller, contentSize });
     if (Math.abs(placed.x - at.x) > 1e-3 || Math.abs(placed.y - at.y) > 1e-3) {
       throw new Error(`Kit root could not be placed at ${at.x}, ${at.y} (got ${placed.x}, ${placed.y})`);
     }
