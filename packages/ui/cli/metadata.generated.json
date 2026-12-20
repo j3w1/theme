@@ -106,6 +106,16 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Page",
+      "id": "j3page",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3PageHeader",
+      "id": "j3pageheader",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3PlatformMark",
       "id": "j3platformmark",
       "import": "@j3w1/ui"
@@ -1276,6 +1286,13 @@
     "j3-money-sym",
     "j3-money-val",
     "j3-money-val--masked",
+    "j3-page",
+    "j3-page-footer",
+    "j3-page-header",
+    "j3-page-header-actions",
+    "j3-page-header-description",
+    "j3-page-header-text",
+    "j3-page-header-title",
     "j3-platform-mark",
     "j3-platform-mark--brand-1688",
     "j3-platform-mark--brand-aliwangwang",

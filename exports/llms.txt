@@ -41,6 +41,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Popover](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3popover.md)
 - [J3Text](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3text.md)
 - [J3RelativeTime](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3relativetime.md)
+- [J3Page](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3page.md)
+- [J3PageHeader](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3pageheader.md)
 - [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)
 - [J3Chip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chip.md)
 - [J3Avatar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3avatar.md)
