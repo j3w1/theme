@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 54,
+    "shippedComponents": 58,
     "pages": 41,
     "total": 194
   },
@@ -2395,14 +2395,10 @@
       "onPhones": "Search in the sheet and tap several rows before dismissing it.",
       "doAndDont": {
         "do": [
-          "Cap visible chips with",
-          "maxChips",
-          "so the trigger never grows past two rows."
+          "Give each option a unique key and a short label so selected chips stay readable."
         ],
         "dont": [
-          "Don’t use native",
-          "`<select multiple>`",
-          "; always use the custom multi-select listbox."
+          "Use a native multiple select for a searchable list."
         ]
       },
       "states": [
@@ -2415,10 +2411,10 @@
         "j3radiogroup",
         "j3switch"
       ],
-      "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3multiselect/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3multiselect.md"
     },
     {
       "id": "j3nodechip",
@@ -2899,9 +2895,9 @@
         "j3colorfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3range/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3range.md"
     },
     {
       "id": "j3rangeslider",
@@ -2927,9 +2923,9 @@
         "j3colorfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3rangeslider/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3rangeslider.md"
     },
     {
       "id": "j3reconcile",
@@ -3890,9 +3886,9 @@
         "j3range"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3timepicker/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3timepicker.md"
     },
     {
       "id": "j3timerange",

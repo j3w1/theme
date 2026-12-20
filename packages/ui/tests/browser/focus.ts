@@ -15,6 +15,9 @@ import { J3CopyButton } from "../../src/index";
 import { J3ToggleButton } from "../../src/index";
 import { J3ButtonGroup } from "../../src/index";
 import { J3Select } from "../../src/index";
+import { J3TimePicker } from "../../src/index";
+import { J3Range, J3RangeSlider } from "../../src/index";
+import { J3Multiselect } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Splitter } from "../../src/index";
@@ -90,6 +93,10 @@ createApp(() => [
     h(J3Button, null, () => "Back"), h(J3Button, { disabled: true }, () => "Next"),
   ])),
   box("J3Select", h(J3Select, { label: "Supplier", options: ["Lin", "Chen", "Yu"], modelValue: "Lin" })),
+  box("J3TimePicker", h(J3TimePicker, { label: "Start", modelValue: "09:00" })),
+  box("J3Range", h(J3Range, { label: "Preview volume", modelValue: 40 })),
+  box("J3RangeSlider", h(J3RangeSlider, { label: "Reply delay", modelValue: [20, 70], unit: "s" })),
+  box("J3Multiselect", h(J3Multiselect, { label: "Topics", options: ["Releases", "Guides"] })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
