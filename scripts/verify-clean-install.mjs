@@ -79,6 +79,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3EmptyState: 10 * 1024, // measured 8982 B (composes J3Button, J3Icon and J3Status)
   J3ErrorState: 9 * 1024, // measured 8363 B (composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
+  // C6 components (C5/C6 coordinator).
+  J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
+  J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
 };
 
 const COMPACT_DENSITY = {
@@ -499,6 +502,9 @@ export default defineConfig({
       <J3ErrorState boundary @error="(err: unknown) => err"><p>Protected</p></J3ErrorState>
       <J3ErrorState title="Could not load metrics" inline retry closable />
       <J3WaitState state="waiting" title="Awaiting confirmation" message="Lin is reviewing the shipment." details="job_id=4471" retry closable />
+      <!-- C6 components (C5/C6 coordinator). -->
+      <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
+      <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -568,6 +574,9 @@ import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
 import type { J3ErrorStateProps } from "@j3w1/ui";
 import type { J3WaitStateProps } from "@j3w1/ui";
+// C6 components: one import type statement each (C5/C6 coordinator).
+import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
+import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -689,6 +698,17 @@ export const badErrorBoundary: J3ErrorStateProps = { boundary: "yes" };
 export const waitStateProps: J3WaitStateProps = { title: "Awaiting confirmation", message: "Reviewing.", state: "waiting", details: "step 2", retry: true, closable: true, inline: false };
 // @ts-expect-error J3WaitState state is a closed list.
 export const badWaitState: J3WaitStateProps = { state: "sleeping" };
+// C6 components: props checks (C5/C6 coordinator).
+export const diffKind: J3DiffLineKind = "change";
+export const diffLine: J3DiffLine = { kind: diffKind, line: 13, text: "workers = 4", mark: "4" };
+export const diffViewProps: J3DiffViewProps = { lines: [diffLine], label: "Patch", language: "ts", split: true, selectable: "all" };
+// @ts-expect-error J3DiffLine kind values are a closed list.
+export const invalidDiffKind: J3DiffLine = { kind: "modified", text: "x" };
+export const terminalTone: J3TerminalTone = "strikethrough";
+export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
+export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
+// @ts-expect-error J3Terminal height is a number.
+export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

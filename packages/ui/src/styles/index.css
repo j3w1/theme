@@ -73,6 +73,10 @@
   :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-empty-state, .j3-error-state, .j3-wait-state, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-empty-state, .j3-error-state, .j3-wait-state, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-badge, .j3-chip, .j3-avatar, .j3-skeleton, .j3-loading-indicator, .j3-progress, .j3-route-progress, .j3-empty-state, .j3-error-state, .j3-wait-state, .j3-money, .j3-money-hero, .j3-currency-coin)[data-j3-selectable="all"]) { user-select: all; }
+  /* C6 selectable roots (C5/C6 coordinator): the same three rules for C6 root classes. */
+  :where(:is(.j3-diff-view, .j3-terminal, .j3-terminal--wrap)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-diff-view, .j3-terminal, .j3-terminal--wrap)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-diff-view, .j3-terminal, .j3-terminal--wrap)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-provider, .j3-selectable, .j3-stack, .j3-cluster, .j3-grid, .j3-scroll-area) :is(input, textarea, [contenteditable]:not([contenteditable="false"])),
   :is(input, textarea, [contenteditable]:not([contenteditable="false"])).j3-selectable {
     user-select: text;
@@ -2763,4 +2767,277 @@
     .j3-wait-state .j3-wait-state-details-chev { transition: none; }
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-wait-state .j3-wait-state-details-chev { transition: none; }
+}
+
+/* C6 components (C5/C6 coordinator): each in its own @layer j3.components block. */
+/* J3DiffView: unified and split diff viewer on v5 canvas with 1 px track frame, 3 ch / 1 ch / 1 fr row grid,
+   12 / 20 px tabular mono rows (D-061 rem products), word marks on D-067 and D-068 roles, removed text on
+   D-066 role, and lazy syntax colours mapped onto v5 syntax roles. */
+@layer j3.components {
+  .j3-diff-view {
+    --j3-code-background: transparent;
+    --j3-code-foreground: var(--color-v5-syntax-plain);
+    --j3-code-token-constant: var(--color-v5-syntax-number);
+    --j3-code-token-string: var(--color-v5-syntax-string);
+    --j3-code-token-string-expression: var(--color-v5-syntax-string);
+    --j3-code-token-comment: var(--color-v5-syntax-comment);
+    --j3-code-token-keyword: var(--color-v5-syntax-keyword);
+    --j3-code-token-parameter: var(--color-v5-syntax-property);
+    --j3-code-token-function: var(--color-v5-syntax-function);
+    --j3-code-token-punctuation: var(--color-v5-syntax-punctuation);
+    --j3-code-token-link: var(--color-v5-sky);
+    --j3-code-token-inserted: var(--color-v5-green);
+    --j3-code-token-deleted: var(--color-v5-danger);
+    --j3-code-token-changed: var(--color-v5-gold);
+  }
+  .j3-diff-view:not(.j3-diff-view--split) {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.461538rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+    overflow-wrap: anywhere;
+  }
+  .j3-diff-view:not(.j3-diff-view--split) > .j3-scroll-area-viewport {
+    flex: 0 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: inherit;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .j3-diff-view:not(.j3-diff-view--split) .j3-scroll-area-content {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .j3-diff-view .j3-diff-line {
+    display: grid;
+    grid-template-columns: 3ch 1ch minmax(0, 1fr);
+    gap: var(--v5-size-gap);
+    align-items: start;
+    width: 100%;
+    min-width: 0;
+    padding: 0 var(--v5-size-space-8);
+    border: 0;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.538462rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  @media (pointer: coarse) {
+    .j3-diff-view .j3-diff-line {
+      grid-template-columns: minmax(3ch, max-content) minmax(1ch, max-content) minmax(0, 1fr);
+    }
+  }
+  .j3-diff-view .j3-diff-line--add {
+    background-color: var(--color-v5-diff-add);
+    color: var(--color-v5-green);
+  }
+  .j3-diff-view .j3-diff-line--remove {
+    background-color: var(--color-v5-diff-remove);
+    color: var(--color-v5-diff-remove-text);
+  }
+  .j3-diff-view .j3-diff-line--change {
+    background-color: var(--color-v5-diff-change);
+    color: var(--color-v5-bright);
+  }
+  .j3-diff-view .j3-diff-line > .j3-diff-num {
+    border-right: var(--v5-size-hair) solid var(--color-v5-line);
+    padding-right: var(--v5-size-space-4);
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.538462rem * 0.8125);
+    text-align: right;
+  }
+  .j3-diff-view .j3-diff-line > .j3-diff-marker { font-weight: 700; }
+  .j3-diff-view .j3-diff-text { min-width: 0; }
+  .j3-diff-view .j3-diff-word {
+    padding: 0 var(--v5-size-space-2);
+    border-radius: 2px;
+    background-color: transparent;
+    color: var(--color-v5-heading);
+  }
+  .j3-diff-view .j3-diff-line--add .j3-diff-word,
+  .j3-diff-view .j3-diff-word--add { background-color: var(--color-v5-diff-word-add); }
+  .j3-diff-view .j3-diff-line--remove .j3-diff-word,
+  .j3-diff-view .j3-diff-word--remove { background-color: var(--color-v5-diff-word-remove); }
+  .j3-diff-view--split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--v5-size-space-12);
+    max-width: 100%;
+    min-width: 0;
+  }
+  .j3-diff-view--split > .j3-diff-side {
+    display: grid;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+  .j3-diff-view--split > .j3-diff-side > .j3-diff-side-label {
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  @media (max-width: 540px) {
+    .j3-diff-view--split { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+/* J3Terminal: read-only session transcript inside J3ScrollArea on v5 canvas with 1 px track frame, 10 / 12 px
+   padding, 12 / 18 px tabular mono lines (D-061 rem products), self-drawn ANSI and session tones, 7 ch level
+   column with 8 px end margin, block cursor and 3 px bottom indeterminate running progress bar. */
+@layer j3.components {
+  .j3-terminal--wrap {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .j3-terminal {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    min-width: 0;
+    padding: var(--v5-size-space-10) var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-terminal-text);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+    text-decoration-line: none;
+    overflow-wrap: anywhere;
+  }
+  .j3-terminal > .j3-scroll-area-viewport {
+    flex: 0 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: inherit;
+  }
+  .j3-terminal .j3-scroll-area-content { padding-right: var(--v5-size-gutter); }
+  .j3-terminal .j3-terminal-line {
+    display: block;
+    min-width: 0;
+    min-height: 18px;
+    color: var(--color-v5-terminal-text);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    font-variant-numeric: tabular-nums;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .j3-terminal .j3-terminal-line small { color: var(--color-v5-muted); }
+  .j3-terminal .j3-terminal-t-user { color: var(--color-v5-text); }
+  .j3-terminal .j3-terminal-t-path { color: var(--color-v5-heading); }
+  .j3-terminal .j3-terminal-t-branch,
+  .j3-terminal .j3-terminal-t-dim,
+  .j3-terminal .j3-terminal-t-skip { color: var(--color-v5-muted); }
+  .j3-terminal .j3-terminal-t-sigil { color: var(--color-v5-accent); }
+  .j3-terminal .j3-terminal-t-cmd,
+  .j3-terminal .j3-terminal-t-hi { color: var(--color-v5-heading); }
+  .j3-terminal .j3-terminal-t-add,
+  .j3-terminal .j3-terminal-t-ok { color: var(--color-v5-money-in); }
+  .j3-terminal .j3-terminal-t-del { color: var(--color-v5-money-out); }
+  .j3-terminal .j3-terminal-t-fail,
+  .j3-terminal .j3-terminal-t-err { color: var(--color-v5-money-out); font-weight: 700; }
+  .j3-terminal .j3-terminal-t-warn { color: var(--color-v5-gold); font-weight: 700; }
+  .j3-terminal .j3-terminal-t-error { color: var(--color-v5-danger); }
+  .j3-terminal .j3-terminal-t-key { color: var(--color-v5-syntax-property); white-space: nowrap; }
+  .j3-terminal .j3-terminal-t-str { color: var(--color-v5-syntax-string); }
+  .j3-terminal .j3-terminal-t-num { color: var(--color-v5-syntax-number); white-space: nowrap; }
+  .j3-terminal .j3-terminal-t-bool { color: var(--color-v5-syntax-number); }
+  .j3-terminal .j3-terminal-t-link { color: var(--color-v5-sky); text-decoration: underline; }
+  .j3-terminal .j3-terminal-t-bold { color: var(--color-v5-heading); font-weight: 700; }
+  .j3-terminal .j3-terminal-t-italic { font-style: italic; }
+  .j3-terminal .j3-terminal-t-underline { text-decoration: underline; }
+  .j3-terminal .j3-terminal-t-strikethrough { text-decoration: line-through; }
+  .j3-terminal .j3-terminal-t-inverse {
+    padding: 0 var(--v5-size-space-2);
+    background-color: var(--color-v5-text);
+    color: var(--color-v5-canvas);
+  }
+  .j3-terminal .j3-terminal-t-select {
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+  }
+  .j3-terminal .j3-terminal-bar {
+    display: inline-block;
+    width: 120px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background-color: var(--color-v5-track);
+    vertical-align: middle;
+  }
+  .j3-terminal .j3-terminal-bar > i {
+    display: block;
+    height: 100%;
+    background-color: var(--color-v5-accent);
+  }
+  .j3-terminal .j3-terminal-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    background-color: var(--color-v5-bright);
+    vertical-align: -3px;
+  }
+  .j3-terminal .j3-terminal-level {
+    display: inline-block;
+    flex: none;
+    min-width: 7ch;
+    margin-inline-end: var(--v5-size-space-8);
+    white-space: nowrap;
+  }
+  .j3-terminal .j3-terminal-level--ok { color: var(--color-v5-green); }
+  .j3-terminal .j3-terminal-level--warning { color: var(--color-v5-gold); }
+  .j3-terminal .j3-terminal-level--error { color: var(--color-v5-danger); }
+  .j3-terminal .j3-terminal-level--info { color: var(--color-v5-sky); }
+  .j3-terminal .j3-terminal-level--muted { color: var(--color-v5-muted); }
+  .j3-terminal--wrap > .j3-terminal-run {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    left: 1px;
+    height: var(--v5-size-progress-height);
+    overflow: hidden;
+    background-color: var(--color-v5-track);
+    pointer-events: none;
+  }
+  .j3-terminal--wrap > .j3-terminal-run > i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 30%;
+    background-color: var(--color-v5-active);
+    animation: j3-terminal-run var(--v5-motion-progress-slide) ease-in-out infinite;
+  }
+  @keyframes j3-terminal-run {
+    from { left: -30%; }
+    to { left: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-terminal--wrap > .j3-terminal-run > i {
+      animation: none;
+      left: 0;
+      width: 100%;
+      opacity: 0.6;
+    }
+  }
+  .j3-provider[data-j3-motion="reduce"] .j3-terminal--wrap > .j3-terminal-run > i {
+    animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.6;
+  }
 }
