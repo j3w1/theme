@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
@@ -341,19 +342,26 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
   assert.deepEqual(focusedOpts, { preventScroll: true });
 });
 
-test("built site emits valid redirect pages and real prerendered 404.html under dist/", async () => {
+test("built site emits valid redirect pages and real prerendered 404.html under dist/", async (t) => {
   const { buildRedirectContext } = await import("../site/lib/redirects.mjs");
   const { redirects } = await buildRedirectContext();
 
-  const build = spawnSync("pnpm", ["run", "site:build"], {
+  const outDir = await fs.mkdtemp(path.join(tmpdir(), "site-links-dist-"));
+  const cacheDir = await fs.mkdtemp(path.join(tmpdir(), "site-links-cache-"));
+  t.after(async () => {
+    await fs.rm(outDir, { recursive: true, force: true });
+    await fs.rm(cacheDir, { recursive: true, force: true });
+  });
+
+  const build = spawnSync("pnpm", ["exec", "vitepress", "build", "site", "--outDir", outDir, "--cacheDir", cacheDir], {
     cwd: repoRoot,
     encoding: "utf8",
   });
-  assert.equal(build.status, 0, `pnpm run site:build failed:\n${build.stdout}\n${build.stderr}`);
+  assert.equal(build.status, 0, `vitepress build failed:\n${build.stdout}\n${build.stderr}`);
 
-  // Crawl every generated redirect HTML in dist/
+  // Crawl every generated redirect HTML in the built output
   for (const entry of redirects) {
-    const htmlPath = path.join(repoRoot, "dist", entry.outputHtml);
+    const htmlPath = path.join(outDir, entry.outputHtml);
     const html = await fs.readFile(htmlPath, "utf8");
     assert.match(html, /^<!doctype html>/i, `${entry.outputHtml}: missing doctype`);
     assert.doesNotMatch(html, /\/_astro\//, `${entry.outputHtml}: leftover _astro reference`);
@@ -407,7 +415,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
   }
 
   // Execute the built inline redirect scripts in Node VM to verify query/hash preservation & translation
-  const refDoc = parse(await fs.readFile(path.join(repoRoot, "dist/reference/index.html"), "utf8"));
+  const refDoc = parse(await fs.readFile(path.join(outDir, "reference/index.html"), "utf8"));
   const refScript = extractInlineScripts(refDoc)[0];
   assert.equal(
     runRedirectScript(refScript, { pathname: "/theme/reference/", search: "?q=1", hash: "" }),
@@ -426,7 +434,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     "/theme/introduction/?q=1#custom-anchor",
   );
 
-  const btnDoc = parse(await fs.readFile(path.join(repoRoot, "dist/components/button/index.html"), "utf8"));
+  const btnDoc = parse(await fs.readFile(path.join(outDir, "components/button/index.html"), "utf8"));
   const btnScript = extractInlineScripts(btnDoc)[0];
   assert.equal(
     runRedirectScript(btnScript, { pathname: "/theme/components/button/", search: "?tab=vue", hash: "#do-and-dont" }),
@@ -437,7 +445,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     "/theme/components/j3button/?tab=vue#api",
   );
 
-  const winPortDoc = parse(await fs.readFile(path.join(repoRoot, "dist/ports/windows/index.html"), "utf8"));
+  const winPortDoc = parse(await fs.readFile(path.join(outDir, "ports/windows/index.html"), "utf8"));
   const winPortScript = extractInlineScripts(winPortDoc)[0];
   assert.equal(
     runRedirectScript(winPortScript, { pathname: "/theme/ports/windows/", search: "?v=5", hash: "#install" }),
@@ -445,7 +453,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
   );
 
   // Verify real prerendered dist/404.html
-  const notFoundHtml = await fs.readFile(path.join(repoRoot, "dist/404.html"), "utf8");
+  const notFoundHtml = await fs.readFile(path.join(outDir, "404.html"), "utf8");
   assert.match(notFoundHtml, /^<!doctype html>/i, "dist/404.html: missing doctype");
   assert.doesNotMatch(notFoundHtml, /\/_astro\//, "dist/404.html: leftover _astro reference");
 
