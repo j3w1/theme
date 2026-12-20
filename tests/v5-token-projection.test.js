@@ -118,7 +118,27 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
       profiles.push(rule);
     }
   }
-  assert.deepEqual(overrides, media);
+  // Issue #262 (A29) adds the 1.25, 1.5 and 1.75 dppx --hair steps in CSS
+  // (v1.38 set --hair to 1/devicePixelRatio at runtime, so the frozen static
+  // media fixture only carries 2dppx and 3dppx).
+  const a29Media = {
+    "(min-resolution: 1.25dppx)": { "--hair": "0.8px" },
+    "(min-resolution: 1.5dppx)": { "--hair": "0.666667px" },
+    "(min-resolution: 1.75dppx)": { "--hair": "0.571429px" },
+  };
+  for (const query of Object.keys(a29Media)) {
+    assert.ok(!Object.hasOwn(media, query), `the frozen bundle does not set ${query}`);
+  }
+  const expectedMedia = { ...media, ...a29Media };
+  assert.deepEqual(overrides, expectedMedia);
+  assert.deepEqual(Object.keys(overrides), [
+    "(width > 1440px)",
+    "(min-resolution: 1.25dppx)",
+    "(min-resolution: 1.5dppx)",
+    "(min-resolution: 1.75dppx)",
+    "(min-resolution: 2dppx)",
+    "(min-resolution: 3dppx)",
+  ]);
 
   const overlays = Object.entries(resolved.profiles).filter(([id]) => id !== resolved.defaultProfile);
   assert.equal(profiles.length, overlays.length);
