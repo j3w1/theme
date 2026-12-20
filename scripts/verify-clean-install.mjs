@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Clean-install proof for @j3w1/ui:
    1. Inspects the packed tarball (no workspace:* specifiers, zero runtime deps,
-      optional shiki peer, core gzip JS <= 60 KB, Shiki absent from core, clean
-      index.d.ts without CSS side-effect import, tokens.css density contract).
+      optional shiki peer, whole-entry core gzip JS reported only per A46,
+      Shiki absent from core, clean index.d.ts without CSS side-effect import,
+      styles.css <= 20 KB gzip, tokens.css density contract).
    2. Creates a fresh Vite + Vue 3.5 + TypeScript app in os.tmpdir() outside
       the workspace and installs the packed tarball.
    3. Runs vue-tsc --noEmit with skipLibCheck: false (including GlobalComponents
@@ -25,7 +26,9 @@ import { execPnpmSync } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CORE_GZIP_BUDGET_BYTES = 60 * 1024;
+const CORE_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/core-size-last.json");
+// Last recorded whole-entry dist/index.js gzip size on v5 (5f8ea23e), used as fallback on clean CI checkouts.
+export const BASELINE_CORE_GZIP_BYTES = 33119;
 // styles.css, gzip level 9. A placeholder until Job E sets the final budget from the whole package (lead, #181).
 const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
 // What a single named import of each component in the focus table costs a consumer: the component re-exported alone from
@@ -33,7 +36,7 @@ const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
 // the size does not depend on where the tarball sits, then gzip level 9. Each budget is the size
 // measured from the first production pack plus 10 %, rounded up to the next KiB (#181). A budget catches
 // accidental growth; any later raise needs its reason in the pull request.
-const COMPONENT_GZIP_BUDGET_BYTES = {
+export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C0 components.
   J3Cluster: 3 * 1024, // measured 2042 B
   J3Grid: 3 * 1024, // measured 2233 B
@@ -65,8 +68,10 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3LoadingIndicator: 3 * 1024, // measured 2305 B
   J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
   J3RouteProgress: 4 * 1024, // measured 3255 B
+  J3Money: 6 * 1024, // measured 5330 B
+  J3CurrencyCoin: 3 * 1024, // measured 2273 B
   // C5 components (C5 coordinator).
-  J3PlatformMark: 31 * 1024, // measured 28603 B (+10 % = 31464 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths) and J3Icon grid fallback
+  J3PlatformMark: 32 * 1024, // measured 29414 B (+10 % = 32356 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 brand registry, and J3Icon grid fallback
 };
 
 const COMPACT_DENSITY = {
@@ -84,6 +89,50 @@ const COMFORTABLE_DENSITY = {
   "--density-icon": "16px",
   "--density-gap": "4px",
 };
+
+export function formatCoreSizeReport(bytes, previousBytes = null) {
+  if (typeof previousBytes === "number" && Number.isFinite(previousBytes)) {
+    const diff = bytes - previousBytes;
+    const sign = diff >= 0 ? "+" : "";
+    return `Core dist/index.js size (report-only, A46): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)`;
+  }
+  return `Core dist/index.js size (report-only, A46): ${bytes} B gzip (delta n/a, first run)`;
+}
+
+export function reportCoreGzipSize(
+  bytes,
+  statePath = CORE_SIZE_REPORT_FILE,
+  log = console.log,
+  fallbackPrevious = BASELINE_CORE_GZIP_BYTES,
+) {
+  let previous = fallbackPrevious;
+  if (statePath && existsSync(statePath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(statePath, "utf8"));
+      if (typeof parsed?.gzipBytes === "number" && Number.isFinite(parsed.gzipBytes)) {
+        previous = parsed.gzipBytes;
+      }
+    } catch {
+      // Fall back to committed baseline if state file is unreadable or corrupt.
+    }
+  }
+  const line = formatCoreSizeReport(bytes, previous);
+  log(line);
+  if (statePath) {
+    try {
+      mkdirSync(path.dirname(statePath), { recursive: true });
+      writeFileSync(statePath, JSON.stringify({ gzipBytes: bytes }, null, 2) + "\n");
+    } catch {
+      // Reporting-state persistence is best-effort and must never abort the proof.
+    }
+  }
+  return line;
+}
+
+export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET_BYTES[name]) {
+  assert.ok(typeof budget === "number" && budget > 0, `Missing budget for ${name}`);
+  assert.ok(size <= budget, `${name} single-import size ${size} B gzip exceeds its ${budget} B budget`);
+}
 
 function resolveTarball(argv) {
   const idx = argv.indexOf("--tarball");
@@ -127,7 +176,7 @@ function assertDensityContract(tokensCss) {
 }
 
 const skill = "skills/j3w1-ui/SKILL.md";
-function verifyTarballContract(tarball) {
+export function verifyTarballContract(tarball) {
   assert.deepEqual(readTarEntry(tarball, `package/${skill}`), readFileSync(path.join(repoRoot, skill)), skill);
   const pkgRaw = readTarEntry(tarball, "package/package.json").toString("utf8");
   assert.doesNotMatch(pkgRaw, /workspace:/, "packed package.json must not contain workspace:* specifiers");
@@ -150,10 +199,8 @@ function verifyTarballContract(tarball) {
 
   const coreJs = readTarEntry(tarball, "package/dist/index.js");
   const gzipped = gzipSync(coreJs, { level: 9 });
-  assert.ok(
-    gzipped.length <= CORE_GZIP_BUDGET_BYTES,
-    `core dist/index.js gzipped size ${gzipped.length} exceeds ${CORE_GZIP_BUDGET_BYTES} bytes`,
-  );
+  // A46: whole-entry dist/index.js size is reported only (never gated) until Job F sets the 5.0 RC budget.
+  reportCoreGzipSize(gzipped.length);
   assert.doesNotMatch(coreJs.toString("utf8"), /shiki/i, "core dist/index.js must not reference shiki");
 
   const indexDts = readTarEntry(tarball, "package/dist/index.d.ts").toString("utf8");
@@ -172,7 +219,7 @@ function verifyTarballContract(tarball) {
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, budget ${CORE_GZIP_BUDGET_BYTES} B; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B)`);
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, budget ${STYLES_GZIP_BUDGET_BYTES} B)`);
 }
 
 function writeApp(dir, tarball) {
@@ -314,6 +361,9 @@ export default defineConfig({
       <J3LoadingIndicator size="sm" label="Checking status" />
       <J3Progress caption="Packing tarball" label="Packing release" :value="68" @retry="(item) => item.label" />
       <J3RouteProgress inline :loading="false" state="idle" label="Opening route" />
+      <J3Money :amount="1240" signed code />
+      <J3Money :amount="1234567.89" currency="CNY" size="hero" kind="balance" code :change="{ pct: 2.4, amount: 1240 }" :sparkline="[118200, 121300, 126480.5]" />
+      <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
       <!-- C5 components (C5 coordinator). -->
       <J3PlatformMark platform="aliwangwang" />
       <J3PlatformMark name="telegram" :size="20" :brand="true" />
@@ -379,6 +429,9 @@ import type { J3SkeletonProps } from "@j3w1/ui";
 import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
 import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
 import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
+import { J3_PRIVACY_KEY } from "@j3w1/ui";
+import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
+import type { J3CurrencyCoinProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 
@@ -475,6 +528,16 @@ export const routeProgressState: J3RouteProgressState = "finish";
 export const routeProgressProps: J3RouteProgressProps = { loading: true, state: "loading", label: "Opening", inline: true, progress: 54 };
 // @ts-expect-error J3RouteProgress state is a closed list.
 export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
+export const privacyKey = J3_PRIVACY_KEY;
+export const moneySize: J3MoneySize = "hero";
+export const moneyKind: J3MoneyKind = "balance";
+export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };
+export const moneyProps: J3MoneyProps = { amount: 1240, currency: "PEN", size: moneySize, kind: moneyKind, code: true, change: moneyChange, sparkline: [10, 20] };
+// @ts-expect-error J3Money sizes are a closed list.
+export const giantMoney: J3MoneyProps = { amount: 100, size: "xl" };
+export const coinProps: J3CurrencyCoinProps = { code: "USD", quote: "CNY", size: 24, showCode: false };
+// @ts-expect-error J3CurrencyCoin size is a number.
+export const textCoinSize: J3CurrencyCoinProps = { code: "USD", size: "24px" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
@@ -646,7 +709,7 @@ function verifyComponentBudgets(dir) {
     assert.doesNotMatch(code.toString("utf8"), /\bfrom\s*["']@j3w1\/ui/, `${name} must be bundled, not re-imported`);
     assert.doesNotMatch(code.toString("utf8"), /node_modules|^\s+(?:const|let|var|function|return|import|export)\b/m, `${name} must be measured fully minified, without comments or indentation`);
     sizes[name] = gzipSync(code, { level: 9 }).length;
-    assert.ok(sizes[name] <= budget, `${name} single-import size ${sizes[name]} B gzip exceeds its ${budget} B budget`);
+    assertComponentBudget(name, sizes[name], budget);
   }
   console.log(`Component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
 }
@@ -697,4 +760,7 @@ async function main(argv) {
   }
 }
 
-await main(process.argv.slice(2));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  await main(process.argv.slice(2));
+}

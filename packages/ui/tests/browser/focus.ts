@@ -11,6 +11,7 @@ import { J3RelativeTime, J3Text } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
+import { J3CurrencyCoin, J3Money } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 
@@ -57,6 +58,8 @@ createApp(() => [
   box("J3LoadingIndicator", h(J3LoadingIndicator, { label: "Checking status" })),
   box("J3Progress", h(J3Progress, { label: "uploaded", items: [{ id: "failed-1", label: "tokens.css", state: "failed" }] })),
   box("J3RouteProgress", h("div", { style: "position: relative; height: 8px" }, [h(J3RouteProgress, { inline: true, progress: 54 })])),
+  box("J3Money", h(J3Money, { amount: 1240, signed: true })),
+  box("J3CurrencyCoin", h(J3CurrencyCoin, { code: "USD", quote: "CNY", size: 24 })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
 ]).use(UI).mount(target);
