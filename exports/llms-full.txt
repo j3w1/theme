@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Provider
 
-Theme 4.0.0 · Layout > Page
+Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3provider/)
 
@@ -65,7 +65,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3ScrollArea
 
-Theme 4.0.0 · Layout > Page
+Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3scrollarea/)
 
@@ -136,7 +136,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Stack
 
-Theme 4.0.0 · Layout > Arrange
+Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3stack/)
 
@@ -190,7 +190,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Cluster
 
-Theme 4.0.0 · Layout > Arrange
+Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3cluster/)
 
@@ -244,7 +244,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Grid
 
-Theme 4.0.0 · Layout > Arrange
+Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3grid/)
 
@@ -301,7 +301,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Icon
 
-Theme 4.0.0 · Text and content > Icons and marks
+Theme 5.0.0-alpha.0 · Text and content > Icons and marks
 
 [Documentation](https://j3w1.github.io/theme/components/j3icon/)
 
@@ -352,7 +352,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Kbd
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3kbd/)
 
@@ -417,7 +417,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Match
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3match/)
 
@@ -463,7 +463,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Button
 
-Theme 4.0.0 · Actions > Buttons
+Theme 5.0.0-alpha.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3button/)
 
@@ -563,7 +563,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Field
 
-Theme 4.0.0 · Forms > Form structure
+Theme 5.0.0-alpha.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3field/)
 
@@ -633,7 +633,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Fieldset
 
-Theme 4.0.0 · Forms > Form structure
+Theme 5.0.0-alpha.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3fieldset/)
 
@@ -703,7 +703,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Checkbox
 
-Theme 4.0.0 · Forms > Choices
+Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3checkbox/)
 
@@ -798,7 +798,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Switch
 
-Theme 4.0.0 · Forms > Choices
+Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3switch/)
 
@@ -880,9 +880,201 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-ui`
 - `--v5-type-mono`
 
+# @j3w1/ui 5.0.0-alpha.0 — J3RadioGroup
+
+Theme 5.0.0-alpha.0 · Forms > Choices
+
+[Documentation](https://j3w1.github.io/theme/components/j3radiogroup/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3Field, J3RadioGroup, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
+
+// The value is a J3ChoiceValue: an item's value, else its text.
+const sort = ref<J3ChoiceValue>("Newest first");
+// The error appears once a publish is attempted without a choice.
+const publish = ref<J3ChoiceValue>();
+const error = computed(() => (publish.value ? "" : "Choose when to publish."));
+const layout = ref<J3ChoiceValue>("compact");
+</script>
+
+<template>
+  <J3Stack>
+    <J3RadioGroup
+      v-model="sort"
+      label="Sort order"
+      :items="['Newest first', 'Oldest first', { label: 'Manual order (locked)', disabled: true }]"
+      hint="Arrow keys move and choose. Tab leaves the group."
+    />
+    <!-- Inside a J3Field the field's label names the group and its line describes it. -->
+    <J3Field label="Publish" :error="error" required>
+      <J3RadioGroup v-model="publish" :items="[{ label: 'Release now', value: 'now' }, { label: 'Schedule for later', value: 'later' }]" />
+    </J3Field>
+    <J3RadioGroup
+      v-model="layout"
+      legend="Diff layout"
+      orientation="horizontal"
+      :items="[{ label: 'Compact', value: 'compact' }, { label: 'Split', value: 'split' }, { label: 'Raw', value: 'raw' }]"
+    />
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The group is one tab stop: the chosen option, else the first enabled one. The arrow keys choose the next or previous enabled option and move focus to it, wrapping at either end (Down and Right go forward, Up and Left back); Home and End choose the first and last. Disabled options are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses an option. Focus follows the option value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled option or the first enabled one. Recovery leaves selection and any new focus outside the group alone.
+
+## Accessibility
+
+A fieldset named by its legend (legend, else label) around a radiogroup of buttons with role radio, each aria-checked true or false and named by its text or the item slot. The legend names the radiogroup. Without a legend, supply aria-label or aria-labelledby. The help or error line describes the group. An error adds a × line under the options, announced (role alert), and sets aria-invalid; its × is hidden. required sets aria-required. Inside a J3Field the group drops its legend and takes the field's id, its label as the name, its help or error line as the description, and its invalid, required and disabled state. Clicking the field label focuses the group’s Tab stop. A disabled group exposes aria-disabled and disables every option, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value and select with the item. The look is v1.38's final computed cascade, measured in Chromium: v5 text at 13 / 18 px; the legend in v5 muted at 12 / 18 px, 4 px above the rows; rows at least 24 px high with 4 px right padding (horizontal: one wrapping row with 16 px between options), each a 16 px round mark in a 1 px v5 control frame on the v5 canvas, 8 px before the label at 12 / 18 px; the chosen mark has a 2 px frame and an 8 px v5 control dot that grows in over v5.motion-fast (not under reduced motion); the help in v5 subtle at 11 / 16 px, 4 px under the rows. Invalid turns the legend and the line v5 danger and every mark's frame v5 active. Disabled fades a row to v5.state.disabled-opacity with a v5 disabled-border frame and no fill, with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 1 px around the whole row, never after a mouse press. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The group's one tab stop: the chosen row, else the first enabled row: 1 px solid v5 focus red, 1 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — |
+| `items` | `readonly J3ChoiceItem[]` | No | — |
+| `options` | `readonly J3ChoiceItem[]` | No | — |
+| `label` | `string` | No | — |
+| `legend` | `string` | No | — |
+| `hint` | `string` | No | — |
+| `error` | `string` | No | — |
+| `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` |
+| `disabled` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ChoiceItem; active: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3ChoiceItem` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-disabled-border`
+- `--color-v5-focus`
+- `--color-v5-muted`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-quick`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Segmented
+
+Theme 5.0.0-alpha.0 · Forms > Choices
+
+[Documentation](https://j3w1.github.io/theme/components/j3segmented/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Field, J3Segmented, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
+
+// The value is a J3ChoiceValue: an item's value, else its text.
+const view = ref<J3ChoiceValue>("Compact");
+const filter = ref<J3ChoiceValue>("open");
+</script>
+
+<template>
+  <J3Stack>
+    <J3Segmented v-model="view" label="View" :items="['Compact', 'Wide', 'List']" />
+    <!-- Counts follow the label; a disabled segment is skipped by the arrow keys. Inside a J3Field the field's label names it. -->
+    <J3Field label="Issues" hint="Archived issues are read-only.">
+      <J3Segmented
+        v-model="filter"
+        :items="[{ label: 'Open', value: 'open', count: 12 }, { label: 'Closed', value: 'closed', count: 1480 }, { label: 'Archived', value: 'archived', disabled: true }]"
+      />
+    </J3Field>
+  </J3Stack>
+</template>
+```
+
+## Keyboard
+
+The group is one tab stop: the chosen segment, else the first enabled one. The arrow keys choose the next or previous enabled segment and move focus to it, wrapping at either end; Home and End choose the first and last. Disabled segments are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses a segment. Focus follows the segment value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled segment or the first enabled one. Recovery leaves selection and any new focus outside the group alone.
+
+## Accessibility
+
+A radiogroup named by label, aria-label or aria-labelledby. Each button has role radio, aria-checked true or false and a name from its text and count. Inside a J3Field it takes the field's id, its label as the name (aria-labelledby), its help or error line as the description, and its invalid (aria-invalid), required (aria-required) and disabled state. Clicking the field label focuses the group’s Tab stop. An invalid field turns the frame v5 active. A disabled group exposes aria-disabled and disables every segment, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value. The look is v1.38's final computed cascade, measured in Chromium: a row at least 24 px high in a 1 px v5 structure frame on the v5 canvas. Segments grow with the text from a minimum height of 22 px, with 8 px side padding and the label centred at 11.5 / 22 px in v5 muted, each reserving its bold width; the chosen segment on one v5 select thumb that slides between segments over v5.motion-regular (not under reduced motion), in v5 heading at 700. A slight v5 structure hairline, inset to 60 % of the height with a 12 % to 88 % gradient, divides resting neighbours and hides beside a chosen, hovered or pressed segment. Hover on another segment fills it v5 selected with v5 bright text (hover pointers only), and a press fills it v5 select; hover and press deepen the thumb (v1.38's wine-425 and wine-375, drawn with the v5 roles that hold those values). Disabled fades a segment to v5.state.disabled-opacity with the not-allowed cursor and no hover change; a disabled chosen segment fades the thumb too. Keyboard focus draws the 1 px solid v5 focus ring 1 px inside the segment, above its neighbours, never after a mouse press. When the segments do not fit they wrap into balanced rows (3 as 1 + 1 + 1, 4 as 2 + 2, 5 as 3 + 2, 6 as 3 + 3); on a coarse pointer the intact group scrolls sideways in a J3ScrollArea named by the label, else Choices. Known limits in #277 (Segmented layout updates) include pointer changes and automatic direction changes. The group reads (pointer: coarse) once at mount and keeps that layout until remounted. Changing text under an inherited dir=auto can leave the thumb out of place. The thumb and rows are measured after mount, so server and client renders match; until then the chosen segment fills itself. Selection follows the provider and defaults to off for chrome.
+
+## Focus ring
+
+- The group's one tab stop: the chosen segment, else the first enabled segment: 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — |
+| `label` | `string` | No | — |
+| `items` | `readonly J3SegmentedItem[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-select`
+- `--color-v5-selected`
+- `--color-v5-structure`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-quick`
+- `--v5-motion-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
 # @j3w1/ui 5.0.0-alpha.0 — J3VirtualList
 
-Theme 4.0.0 · Data display > Lists
+Theme 5.0.0-alpha.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3virtuallist/)
 
@@ -956,7 +1148,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Status
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3status/)
 
@@ -1029,7 +1221,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Thumbnail
 
-Theme 4.0.0 · Documents and media > Files
+Theme 5.0.0-alpha.0 · Documents and media > Files
 
 [Documentation](https://j3w1.github.io/theme/components/j3thumbnail/)
 
@@ -1103,7 +1295,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Tooltip
 
-Theme 4.0.0 · Overlays > Floating
+Theme 5.0.0-alpha.0 · Overlays > Floating
 
 [Documentation](https://j3w1.github.io/theme/components/j3tooltip/)
 
@@ -1171,7 +1363,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Popover
 
-Theme 4.0.0 · Overlays > Floating
+Theme 5.0.0-alpha.0 · Overlays > Floating
 
 [Documentation](https://j3w1.github.io/theme/components/j3popover/)
 
@@ -1255,7 +1447,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Text
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3text/)
 
@@ -1324,7 +1516,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3RelativeTime
 
-Theme 4.0.0 · Text and content > Text
+Theme 5.0.0-alpha.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3relativetime/)
 
@@ -1379,7 +1571,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Page
 
-Theme 4.0.0 · Layout > Page
+Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3page/)
 
@@ -1446,7 +1638,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3PageHeader
 
-Theme 4.0.0 · Layout > Page
+Theme 5.0.0-alpha.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3pageheader/)
 
@@ -1520,7 +1712,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3badge/)
 
@@ -1600,7 +1792,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Chip
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3chip/)
 
@@ -1719,7 +1911,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Avatar
 
-Theme 4.0.0 · Data display > Labels and status
+Theme 5.0.0-alpha.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3avatar/)
 
@@ -1778,7 +1970,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Skeleton
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3skeleton/)
 
@@ -1829,7 +2021,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3LoadingIndicator
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3loadingindicator/)
 
@@ -1883,7 +2075,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Progress
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3progress/)
 
@@ -1970,7 +2162,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3RouteProgress
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3routeprogress/)
 
@@ -2055,7 +2247,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Money
 
-Theme 4.0.0 · Finance > Amounts
+Theme 5.0.0-alpha.0 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3money/)
 
@@ -2142,7 +2334,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3CurrencyCoin
 
-Theme 4.0.0 · Finance > Amounts
+Theme 5.0.0-alpha.0 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3currencycoin/)
 
@@ -2201,7 +2393,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3EmptyState
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3emptystate/)
 
@@ -2293,7 +2485,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3ErrorState
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3errorstate/)
 
@@ -2400,7 +2592,7 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3WaitState
 
-Theme 4.0.0 · Feedback > States
+Theme 5.0.0-alpha.0 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3waitstate/)
 
