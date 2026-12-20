@@ -122,6 +122,13 @@ it("uses the compact chip height as a minimum so scaled lines can grow", () => {
   wrapper.unmount();
 });
 
+it("sizes the chip's line box from its own font so it stays 18 px wherever v1.38's chip holds the text (A81)", () => {
+  applyMultiselectStyles();
+  const wrapper = mount(J3Multiselect, { props, attachTo: document.body });
+  expect(getComputedStyle(wrapper.get(".j3-chip").element).lineHeight).toBe("1");
+  wrapper.unmount();
+});
+
 it("uses removable J3Chips, keeps filtered selections and clears all without select", async () => {
   const wrapper = mount(J3Multiselect, { props: { ...props, modelValue: ["Rose", "Red"], searchable: true, open: true } });
   expect(wrapper.findAllComponents(J3Chip).map(chip => chip.text())).toEqual(["Red", "Rose"]);
