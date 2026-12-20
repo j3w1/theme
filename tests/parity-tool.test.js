@@ -292,14 +292,30 @@ test("a description may not name a part input, which holds the tool's input fact
   assert.throws(() => validateComponent(spec, "j3field"), /part name input is reserved for the tool's input facts/);
 });
 
-test("per-state props set the component's API, never its style, class or handlers (#214 review a2.6)", () => {
-  for (const key of ["style", "class", "onClick", "onUpdate:modelValue"]) {
-    const spec = field();
-    spec.states.invalid.props = { error: "Name is required", [key]: key === "style" ? "width: 999px" : "x" };
-    assert.throws(() => validateComponent(spec, "j3field"), new RegExp(`props ${key.replace(/[:]/g, "\\$&")} would restyle the kit or attach handlers`), key);
+test("kit props and per-state props set the component's API, never its style, class or handlers, in any spelling (#214 review a2.6, a3.1)", () => {
+  const refused = ["style", "Style", "STYLE", "class", "CLASS", "className", "classname", "onClick", "onUpdate:modelValue", "on-click", "onclick", "onPointerDown", "onpointerdown"];
+  for (const key of refused) {
+    const value = /style/i.test(key) ? "padding: 0 5px" : "x";
+    const inState = field();
+    inState.states.invalid.props = { error: "Name is required", [key]: value };
+    assert.throws(() => validateComponent(inState, "j3field"), new RegExp(`state invalid props ${key.replace(/[:]/g, "\\$&")} would restyle the kit or attach handlers`), `state ${key}`);
+    const inKit = field();
+    inKit.kit.props = { id: "parity-field", [key]: value };
+    assert.throws(() => validateComponent(inKit, "j3field"), new RegExp(`kit.props ${key.replace(/[:]/g, "\\$&")} would restyle the kit or attach handlers`), `kit ${key}`);
   }
+  // A class hook is refused too: a description marks its kit with an id prop (#214 scope cut).
+  const hook = field();
+  hook.kit.props = { class: "parity-textfield" };
+  assert.throws(() => validateComponent(hook, "j3field"), /kit.props class would restyle the kit/);
+  for (const props of [null, [], "x"]) {
+    const broken = field();
+    broken.kit.props = props;
+    assert.throws(() => validateComponent(broken, "j3field"), /kit.props must be a plain object/, String(props));
+  }
+  // Props whose names only start with "on" are the component's API.
   const spec = field();
-  spec.states.invalid.props = { error: "Name is required", once: true, open: false };
+  spec.kit.props = { id: "parity-field", online: true };
+  spec.states.invalid.props = { error: "Name is required", once: true, open: false, online: false };
   validateComponent(spec, "j3field");
 });
 

@@ -113,6 +113,22 @@ export function readReference(file) {
   return bytes;
 }
 
+// Kit props set the component's API. They never restyle it or attach handlers, in any spelling that Vue or the DOM
+// accepts: Vue falls an unknown prop through to the root as an attribute, and the DOM lower-cases attribute names, so
+// Style, CLASS and className restyle as surely as style and class. Handlers: a Vue listener (onClick, onUpdate:x,
+// on-click) or a DOM handler attribute (onclick). A prop such as online stays allowed. A description marks its kit with
+// an id prop, never a class (#214 review a3 and its scope cut).
+const DOM_EVENTS = new Set(["abort", "animationend", "animationiteration", "animationstart", "auxclick", "beforeinput", "blur",
+  "change", "click", "contextmenu", "dblclick", "focus", "focusin", "focusout", "input", "keydown", "keypress", "keyup",
+  "load", "mousedown", "mouseenter", "mouseleave", "mousemove", "mouseout", "mouseover", "mouseup", "pointercancel",
+  "pointerdown", "pointerenter", "pointerleave", "pointermove", "pointerout", "pointerover", "pointerup", "scroll",
+  "select", "submit", "touchcancel", "touchend", "touchmove", "touchstart", "transitionend", "wheel", "error"]);
+export const restylingKeys = props => Object.keys(props).filter(key => {
+  const lower = key.toLowerCase();
+  return ["style", "class", "classname"].includes(lower) || /^on[^a-z]/.test(key) ||
+    (lower.startsWith("on") && DOM_EVENTS.has(lower.slice(2)));
+});
+
 /** One component's description from packages/ui/tests/parity/<id>.mjs, checked. */
 export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/tests/parity")) {
   const file = path.join(dir, `${id}.mjs`);
@@ -135,6 +151,11 @@ export function validateComponent(spec, id) {
   const reserved = Object.keys(spec.parts).filter(name => RESERVED_PARTS.includes(name));
   if (reserved.length) fail(`part name ${reserved.join(", ")} is reserved for the tool's input facts; rename the part`);
   if (spec.kit.width !== undefined && !WIDTH_MODES.includes(spec.kit.width)) fail(`kit.width must be one of ${WIDTH_MODES.join(", ")}`);
+  if (spec.kit.props !== undefined) {
+    if (!plain(spec.kit.props)) fail("kit.props must be a plain object");
+    const restyling = restylingKeys(spec.kit.props);
+    if (restyling.length) fail(`kit.props ${restyling.join(", ")} would restyle the kit or attach handlers`);
+  }
   for (const [name, copy] of Object.entries(spec.kit.copy ?? {})) {
     if (!spec.parts[copy.part] || (typeof copy.attribute !== "string" && copy.text !== true)) {
       fail(`kit.copy.${name} names no part attribute or text`);
@@ -152,8 +173,7 @@ export function validateComponent(spec, id) {
     // Per-state kit props, merged over kit.props for this state only; a copied v1.38 value keeps its own name.
     if ("props" in state) {
       if (!plain(state.props)) fail(`state ${name} props must be a plain object`);
-      // Props set the component's API; they never restyle it or attach handlers.
-      const restyling = Object.keys(state.props).filter(key => ["style", "class"].includes(key) || /^on[A-Z]/.test(key));
+      const restyling = restylingKeys(state.props);
       if (restyling.length) fail(`state ${name} props ${restyling.join(", ")} would restyle the kit or attach handlers`);
       const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
       if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
@@ -355,6 +375,7 @@ export function judge(captures, allow, statesRun) {
       const index = allow.findIndex(entry => entry.pixels && applies(entry, capture) && pixelMatches(entry, capture));
       const difference = {
         part: "crop", property: "pixels", v138: capture.pixels.v138Size, kit: capture.pixels.kitSize, changed: capture.pixels.changed,
+        ...(capture.pixels.v138Sha256 ? { v138Sha256: capture.pixels.v138Sha256 } : {}),
         ...(capture.pixels.kitSha256 ? { kitSha256: capture.pixels.kitSha256 } : {}),
         ...(capture.pixels.maxChannelDelta !== undefined ? { maxChannelDelta: capture.pixels.maxChannelDelta } : {}),
       };
@@ -418,7 +439,8 @@ export function summaryMarkdown({ component, options, states, allStates = Object
   for (const c of captures) {
     const unexpected = c.error ? `error: ${c.error}` :
       c.unexpected.map(d => d.property === "pixels" ?
-        `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""}` +
+        `pixels: ${d.changed} changed (${d.v138} vs ${d.kit}${d.v138Sha256 ? `, v1.38 sha256 ${d.v138Sha256}` : ""}` +
+          `${d.kitSha256 ? `, kit sha256 ${d.kitSha256}` : ""}` +
           `${d.maxChannelDelta !== undefined ? `, max channel delta ${d.maxChannelDelta}` : ""})` :
         `${d.part} ${d.property}: ${d.v138} vs ${d.kit}`).join("; ");
     const allowed = (c.allowed ?? []).map(d => `${d.part} ${d.property} (${d.ruling})`).join("; ");
