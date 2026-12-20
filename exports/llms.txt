@@ -30,6 +30,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Button](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3button.md)
 - [J3Field](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3field.md)
 - [J3Fieldset](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3fieldset.md)
+- [J3Checkbox](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3checkbox.md)
+- [J3Switch](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3switch.md)
 - [J3RadioGroup](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3radiogroup.md)
 - [J3Segmented](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3segmented.md)
 - [J3VirtualList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3virtuallist.md)
@@ -39,6 +41,9 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Popover](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3popover.md)
 - [J3Text](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3text.md)
 - [J3RelativeTime](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3relativetime.md)
+- [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)
+- [J3Chip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chip.md)
+- [J3Avatar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3avatar.md)
 
 ## Data
 

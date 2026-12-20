@@ -10,10 +10,13 @@ const names = [
   "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
   // C1 components (C1 coordinator).
   "J3Field", "J3Fieldset",
+  "J3Checkbox", "J3Switch",
   "J3RadioGroup", "J3Segmented",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
   "J3Text", "J3RelativeTime",
+  // C3 components (C3 coordinator).
+  "J3Badge", "J3Chip", "J3Avatar",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -28,6 +31,8 @@ const requiredTokens = {
   // C1 components (C1 coordinator).
   J3Field: ["--v5-size-space-4", "--v5-size-space-8", "--color-v5-text", "--color-v5-muted", "--color-v5-active", "--color-v5-danger", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C1 row 26
   J3Fieldset: ["--v5-size-space-12", "--v5-size-space-4", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel"], // C1 row 27
+  J3Checkbox: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-control", "--color-v5-canvas", "--color-v5-bright", "--color-v5-primary", "--color-v5-danger", "--color-v5-active", "--color-v5-track", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-quick", "--v5-motion-slow", "--v5-motion-motion-ease"], // C1 row 14
+  J3Switch: ["--v5-size-space-2", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-control", "--color-v5-canvas", "--color-v5-primary", "--color-v5-bright", "--color-v5-heading", "--color-v5-track", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease", "--v5-motion-busy-turn"], // C1 row 16
   J3RadioGroup: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-16", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-muted", "--color-v5-subtle", "--color-v5-control", "--color-v5-canvas", "--color-v5-bright", "--color-v5-danger", "--color-v5-active", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono", "--v5-motion-quick", "--v5-motion-motion-ease"], // C1 row 15
   J3Segmented: ["--color-v5-active", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-structure", "--color-v5-canvas", "--color-v5-text", "--color-v5-muted", "--color-v5-heading", "--color-v5-select", "--color-v5-selected", "--color-v5-bright", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease"], // C1 row 17
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
@@ -38,6 +43,10 @@ const requiredTokens = {
   // C2 components (C2 coordinator).
   J3Text: ["--color-v5-text", "--color-v5-heading", "--color-v5-violet", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-muted", "--v5-type-font-h1", "--v5-type-font-h2", "--v5-type-font-h3", "--v5-type-font-h4", "--v5-type-font-caption", "--v5-type-leading-heading", "--v5-type-mono"], // C2 row 6
   J3RelativeTime: ["--color-v5-text", "--color-v5-time-rule", "--color-v5-focus", "--v5-size-hair"], // C2 row 8
+  // C3 components (C3 coordinator).
+  J3Badge: ["--color-v5-canvas", "--color-v5-line", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-sky", "--color-v5-accent", "--color-v5-track", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-4", "--v5-type-font-caption", "--v5-type-mono"], // C3 row 1
+  J3Chip: ["--color-v5-canvas", "--color-v5-line", "--color-v5-edge", "--color-v5-text", "--color-v5-heading", "--color-v5-raised", "--color-v5-hover", "--color-v5-ghost-hover", "--color-v5-select", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-selected", "--color-v5-chip-remove", "--color-v5-accent", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-chip-height", "--v5-size-hair", "--v5-type-font-caption", "--v5-type-font-h3", "--v5-type-mono"], // C3 row 2
+  J3Avatar: ["--color-v5-canvas", "--color-v5-line", "--color-v5-heading", "--color-v5-muted", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--v5-size-hair", "--v5-type-mono"], // C3 row 3
 };
 
 function assertTokens(name, tokens) {
@@ -99,13 +108,18 @@ test("the focus table covers every shipped component in it and only them", async
     // C1 components (C1 coordinator).
     "J3Button",
     "J3Field", "J3Fieldset",
+    "J3Checkbox", "J3Switch",
     "J3RadioGroup", "J3Segmented",
   ];
   const c2 = [
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime",
   ];
-  const listed = [...c0, ...c1, ...c2].sort();
+  const c3 = [
+    // C3 components (C3 coordinator).
+    "J3Badge", "J3Chip", "J3Avatar",
+  ];
+  const listed = [...c0, ...c1, ...c2, ...c3].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);
   const table = await readText("exports/ui/focus.md");
   for (const name of listed) assert.match(table, new RegExp(`^\\| ${name} \\|`, "m"));
