@@ -18,6 +18,11 @@ const emit = defineEmits<J3NumberFieldEvents>();
 const slots = defineSlots<J3NumberFieldSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 const attrs = useControlAttrs();
+const controlAttrs = computed(() => {
+  const { onInput: _onInput, ...rest } = attrs.control.value;
+  void _onInput;
+  return rest;
+});
 const input = useTemplateRef<HTMLInputElement>("input");
 
 // v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
@@ -50,16 +55,20 @@ const wiring = useFieldControl({
 }, "J3NumberField");
 const locked = computed(() => wiring.value.disabled || props.readonly || Boolean(configurationError.value));
 
+function syncNative(el: HTMLInputElement | null = input.value) {
+  if (!el) return;
+  if (el.value !== draft.value) el.value = draft.value;
+  el.setCustomValidity(configurationError.value ?? (valid.value ? "" : rangeMessage.value));
+}
+watch(input, el => syncNative(el), { flush: "sync" });
 watch(value, next => {
   // A parent echo must leave the sign and decimal point intact while typing e.g. −0.3.
   if (next !== read.value) draft.value = numberText(next);
   problem.value = false;
 });
-watch([valid, input, configurationError, rangeMessage], ([next, el, error, range], [previous]) => {
-  // Wait for pre-flush model sync and DOM patching so a synchronous requestSubmit inside onValidity always reads
-  // the settled input value and custom validity (including simultaneous parent prop updates like max + modelValue).
-  if (el && el.value !== draft.value) el.value = draft.value;
-  el?.setCustomValidity(error ?? (next ? "" : range));
+watch([draft, valid, configurationError, rangeMessage], () => syncNative());
+watch(valid, (next, previous) => {
+  // Emit post-flush after every field's pre-flush model/validity sync and DOM patch have settled.
   if (next !== previous) emit("validity", next);
 }, { flush: "post" });
 
@@ -72,10 +81,15 @@ function remember(event: InputEvent) {
 }
 function typed(event: Event) {
   const target = event.target as HTMLInputElement;
-  if (locked.value) { target.value = draft.value; return; }
-  draft.value = /^[−-]?[\d,]*(?:\.\d*)?$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
-  if (read.value !== undefined) { model.value = read.value; problem.value = false; }
-  target.setCustomValidity(configurationError.value ?? (valid.value ? "" : rangeMessage.value));
+  if (locked.value) { target.value = draft.value; }
+  else {
+    draft.value = /^[−-]?[\d,]*(?:\.\d*)?$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
+    syncNative(target);
+    if (read.value !== undefined) { model.value = read.value; problem.value = false; }
+  }
+  const forwarded = attrs.control.value.onInput;
+  if (Array.isArray(forwarded)) for (const fn of forwarded) (fn as (e: Event) => void)(event);
+  else if (typeof forwarded === "function") (forwarded as (e: Event) => void)(event);
 }
 function validate() {
   problem.value = !valid.value;
@@ -83,9 +97,10 @@ function validate() {
 }
 function set(next: number | undefined) {
   if (locked.value || next === undefined) return;
-  model.value = next;
   draft.value = numberText(next);
   problem.value = false;
+  syncNative();
+  model.value = next;
 }
 function adjust(direction: number, large = false) {
   set(point(numberText(value.value), direction * (large ? 10 : 1)));
@@ -179,7 +194,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
       <input
         ref="input"
         class="j3-number-field-input"
-        v-bind="attrs.control.value"
+        v-bind="controlAttrs"
         :id="wiring.id"
         type="text"
         :inputmode="decimal ? 'decimal' : 'numeric'"

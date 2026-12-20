@@ -478,6 +478,36 @@ test("J3NumberField submits the updated model when parent changes max and modelV
   await expect(form.locator("output")).toHaveText("4");
 });
 
+test("J3NumberField keeps native validity synchronized across onInput, onUpdate:modelValue, and exposed increment()", verification({
+  component: "j3numberfield", category: "rendering",
+  states: ["invalid", "filled"], variants: ["native-form"],
+  note: "Chromium native requestSubmit inside forwarded onInput, onUpdate:modelValue, and immediately after exposed increment().",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const form = root.locator("form");
+  const input = form.locator("input");
+  await root.locator("#form-bind-model").click();
+  await expect(input).toHaveValue("2");
+
+  // Forwarded onInput must see invalid customValidity before calling requestSubmit (a8.5).
+  await form.evaluate(el => { el.dataset.submitOnInput = ""; });
+  await input.fill("11");
+  await expect(form.getByRole("alert")).toBeVisible();
+  expect(await form.locator("output").textContent()).toBe("");
+  await form.evaluate(el => { delete el.dataset.submitOnInput; });
+
+  // Exposed increment() followed synchronously by requestSubmit must submit 3 (a8.3).
+  await root.locator("#form-increment-and-submit").click();
+  await expect(input).toHaveValue("3");
+  await expect(form.locator("output")).toHaveText("3");
+
+  // Typing 11 then 8 with requestSubmit inside onUpdate:modelValue must submit 8 (a8.2).
+  await form.evaluate(el => { el.dataset.submitOnModel = ""; });
+  await input.fill("11");
+  await input.fill("8");
+  await expect(form.locator("output")).toHaveText("3|8");
+});
+
 test("J3NumberField release below max stops the hold and accepts later Space and click", verification({
   component: "j3numberfield", category: "keyboard",
   states: ["pressed", "focus"], variants: ["hold"],

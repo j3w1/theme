@@ -10,6 +10,7 @@ const field = (id: string, props: Record<string, unknown>) => cell(h(J3NumberFie
 // The keyboard journey's value is live, so each step shows in the model.
 const workers = ref(5);
 const form = ref<HTMLFormElement>();
+const formField = ref<{ increment(): void; decrement(): void }>();
 const formMax = ref(10);
 const formStep = ref(2);
 const formModel = ref<number | undefined>(undefined);
@@ -53,8 +54,18 @@ createApp(() => h(J3Provider, null, () => [
     submitted.value.push(String(new FormData(event.target as HTMLFormElement).get("workers")));
   } }, [
     h(J3NumberField, {
+      ref: formField,
       name: "workers", label: "Team size", min: 0, max: formMax.value, step: formStep.value,
-      ...(formModel.value === undefined ? {} : { modelValue: formModel.value, "onUpdate:modelValue": (value: number) => { formModel.value = value; } }),
+      ...(formModel.value === undefined ? {} : {
+        modelValue: formModel.value,
+        "onUpdate:modelValue": (value: number) => {
+          formModel.value = value;
+          if (form.value?.hasAttribute("data-submit-on-model")) form.value.requestSubmit();
+        },
+      }),
+      onInput() {
+        if (form.value?.hasAttribute("data-submit-on-input")) form.value.requestSubmit();
+      },
       onValidity() {
         if (form.value?.hasAttribute("data-submit-on-validity")) form.value.requestSubmit();
       },
@@ -65,5 +76,6 @@ createApp(() => h(J3Provider, null, () => [
   h("div", { id: "form-parent-controls" }, [
     h("button", { id: "form-bind-model", type: "button", onClick: () => { formStep.value = 1; formMax.value = 10; formModel.value = 2; } }, "Bind model"),
     h("button", { id: "form-widen-and-set", type: "button", onClick: () => { formMax.value = 20; formModel.value = 4; } }, "Widen and set"),
+    h("button", { id: "form-increment-and-submit", type: "button", onClick: () => { formField.value?.increment(); form.value?.requestSubmit(); } }, "Increment and submit"),
   ]),
 ])).use(UI).mount(target);

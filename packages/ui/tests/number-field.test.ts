@@ -3,7 +3,7 @@ import { renderToString } from "@vue/server-renderer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, onMounted, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Field, J3Fieldset, J3NumberField } from "../src/index";
 
@@ -426,4 +426,157 @@ it("applies simultaneous max and modelValue updates before reporting validity to
   await nextTick();
   expect(input.element.value).toBe("35");
   expect(seen).toHaveLength(countBefore);
+});
+
+it("blocks form submission during parent onMounted when initial modelValue is out of range (a8.1)", () => {
+  const submitted: string[] = [];
+  let customErrorDuringMount: boolean | undefined;
+  const formRef = ref<HTMLFormElement>();
+  const Host = defineComponent(() => {
+    onMounted(() => {
+      const form = formRef.value!;
+      const input = form.querySelector("input")!;
+      customErrorDuringMount = input.validity.customError;
+      if (form.checkValidity()) submitted.push(String(new FormData(form).get("workers")));
+    });
+    return () => h("form", { ref: formRef }, [
+      h(J3NumberField, { name: "workers", label: "Workers", min: 0, max: 10, modelValue: 11 }),
+    ]);
+  });
+  const wrapper = mount(Host, { attachTo: document.body });
+  expect(customErrorDuringMount).toBe(true);
+  expect(submitted).toEqual([]);
+  wrapper.unmount();
+});
+
+it("clears native custom validity before emitting update:modelValue when typing recovers an invalid draft (a8.2)", async () => {
+  const model = ref(2);
+  const snapshots: Array<{ customError: boolean; value: string; formValue: string }> = [];
+  const formRef = ref<HTMLFormElement>();
+  const Host = defineComponent(() => () => h("form", { ref: formRef }, [
+    h(J3NumberField, {
+      name: "workers",
+      label: "Workers",
+      min: 0,
+      max: 10,
+      modelValue: model.value,
+      "onUpdate:modelValue": (next: number) => {
+        model.value = next;
+        const form = formRef.value!;
+        const input = form.querySelector("input")!;
+        snapshots.push({
+          customError: input.validity.customError,
+          value: input.value,
+          formValue: String(new FormData(form).get("workers")),
+        });
+      },
+    }),
+  ]));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const input = wrapper.get("input");
+  await input.setValue("11");
+  expect(input.element.validity.customError).toBe(true);
+  await input.setValue("8");
+  expect(snapshots).toEqual([{ customError: false, value: "8", formValue: "8" }]);
+  wrapper.unmount();
+});
+
+it("updates native input value and custom validity before exposed increment() returns (a8.3)", async () => {
+  const model = ref(2);
+  const fieldRef = ref<{ increment(): void; decrement(): void }>();
+  const formRef = ref<HTMLFormElement>();
+  const Host = defineComponent(() => () => h("form", { ref: formRef }, [
+    h(J3NumberField, {
+      ref: fieldRef,
+      name: "workers",
+      label: "Workers",
+      min: 0,
+      max: 10,
+      modelValue: model.value,
+      "onUpdate:modelValue": (next: number) => { model.value = next; },
+    }),
+  ]));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const input = wrapper.get("input");
+  await input.setValue("11");
+  expect(input.element.validity.customError).toBe(true);
+  fieldRef.value!.increment();
+  const form = formRef.value!;
+  expect(input.element.value).toBe("3");
+  expect(input.element.validity.customError).toBe(false);
+  expect(form.checkValidity()).toBe(true);
+  expect(String(new FormData(form).get("workers"))).toBe("3");
+  wrapper.unmount();
+});
+
+it("applies sibling field native custom validity before a post-flush validity listener submits the form (a8.4)", async () => {
+  const workersMax = ref(10);
+  const workersModel = ref(2);
+  const retriesMin = ref(0);
+  const retriesModel = ref(2);
+  const formRef = ref<HTMLFormElement>();
+  const submissions: Array<{ valid: boolean; workers: string; retries: string }> = [];
+  const Host = defineComponent(() => () => h("form", { ref: formRef }, [
+    h(J3NumberField, {
+      name: "workers",
+      label: "Workers",
+      min: 0,
+      max: workersMax.value,
+      modelValue: workersModel.value,
+      "onUpdate:modelValue": (next: number) => { workersModel.value = next; },
+      onValidity(valid: boolean) {
+        if (!valid) return;
+        const form = formRef.value!;
+        const data = new FormData(form);
+        submissions.push({
+          valid: form.checkValidity(),
+          workers: String(data.get("workers")),
+          retries: String(data.get("retries")),
+        });
+      },
+    }),
+    h(J3NumberField, {
+      name: "retries",
+      label: "Retries",
+      min: retriesMin.value,
+      max: 10,
+      modelValue: retriesModel.value,
+      "onUpdate:modelValue": (next: number) => { retriesModel.value = next; },
+    }),
+  ]));
+  const wrapper = mount(Host, { attachTo: document.body });
+  const [workersInput] = wrapper.findAll("input");
+  await workersInput.setValue("11");
+  workersMax.value = 20;
+  workersModel.value = 4;
+  retriesMin.value = 3;
+  await nextTick();
+  expect(submissions).toEqual([{ valid: false, workers: "4", retries: "2" }]);
+  wrapper.unmount();
+});
+
+it("applies native custom validity before invoking a forwarded onInput listener (a8.5)", async () => {
+  const seenInOnInput: Array<{ customError: boolean; formValid: boolean; value: string }> = [];
+  const formRef = ref<HTMLFormElement>();
+  const Host = defineComponent(() => () => h("form", { ref: formRef }, [
+    h(J3NumberField, {
+      name: "workers",
+      label: "Workers",
+      min: 0,
+      max: 10,
+      modelValue: 2,
+      onInput(event: Event) {
+        const target = event.target as HTMLInputElement;
+        seenInOnInput.push({
+          customError: target.validity.customError,
+          formValid: formRef.value!.checkValidity(),
+          value: target.value,
+        });
+      },
+    }),
+  ]));
+  const wrapper = mount(Host, { attachTo: document.body });
+  await wrapper.get("input").setValue("11");
+  expect(seenInOnInput).toEqual([{ customError: true, formValid: false, value: "11" }]);
+  wrapper.unmount();
 });
