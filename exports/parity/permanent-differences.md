@@ -2,7 +2,7 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **59** across **11** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **60** across **11** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
@@ -26,6 +26,7 @@ Permanent entries: **59** across **11** components. Temporary issue-triggered al
 | `j3codeeditor/a73-view-line-height-s1-15` | J3CodeEditor | A73, A15, A25, A50.1, A53 | Docs prose wrapper inherits line-height:1.6 instead of J3Provider body line-height; container holds no direct text (0 changed pixels). | states: editable, readonly; all widths; all DPRs; s 1.15; pointer+touch | 48 | value pin (`view.line-height`: `23.92px` -> `20.7px`) |
 | `j3codeeditor/a73-view-line-height-s1-3` | J3CodeEditor | A73, A15, A25, A50.1, A53 | Docs prose wrapper inherits line-height:1.6 instead of J3Provider body line-height; container holds no direct text (0 changed pixels). | states: editable, readonly; all widths; all DPRs; s 1.3; pointer+touch | 48 | value pin (`view.line-height`: `27.04px` -> `23.4px`) |
 | `j3codeeditor/a73-view-line-height-s2` | J3CodeEditor | A73, A15, A25, A50.1, A53 | Docs prose wrapper inherits line-height:1.6 instead of J3Provider body line-height; container holds no direct text (0 changed pixels). | states: editable, readonly; all widths; all DPRs; s 2; pointer+touch | 48 | value pin (`view.line-height`: `41.6px` -> `36px`) |
+| `j3codeeditor/a80-editor-line-height-s0-8` | J3CodeEditor | A80 | A80: caret aligned with v1.38's painted rows (transparent input layer, 0 changed pixels). | states: editable, readonly; all widths; all DPRs; s 0.8; pointer+touch | 48 | value pin (`editor.line-height`: `16px` -> `20px`) |
 | `j3commandpalette/a26-2-active-match-kbd-corners` | J3CommandPalette | A26.2 | Skia antialiasing of identical <kbd> border-radius corners at DPR 2 (maxChannelDelta 1 <= 3) | states: activeMatch; w 412; DPR 2; s 0.8/2; pointer | 2 | `activeMatch/w412-dpr2-s0.8` · v1.38 `899c3f60074a1145f5e25297c350bc1b6ca85e4afe74da22d2d50e1e045a5432` · kit `795f71d4783ca75af4aefed4f1df0d85fcd2416a46773ef8bfd78d25f3047896` |
 | `j3commandpalette/a26-2-empty-results-kbd-corners` | J3CommandPalette | A26.2 | Skia antialiasing of identical <kbd> border-radius corners at DPR 2 (maxChannelDelta 1 <= 3) | states: emptyResults; w 1024/1280/1440; DPR 2; s 0.8/1/2; pointer | 6 | `emptyResults/w1024-dpr2-s0.8` · v1.38 `9b85d12d06264898eb2f72851bd70afb29c649bcdf7d5c586ee11858191029ed` · kit `a30f19d1beea0fcca3eaeffc56c42175aade03743be4040e8b99cfadf5ae9898` |
 | `j3commandpalette/a67-active-match-skia-aa` | J3CommandPalette | A67 | Skia antialiasing of identical SVG or border geometry at integer DPR | states: activeMatch; w 412/1024/1280/1440; DPR 1/2; s 0.8/2; pointer+touch | 4 | `activeMatch/w1440-dpr1-s2` · v1.38 `4e730e8ae003ff8931827d8cc8a635a72ca49d742955cbfe59bc1c4e271b3fb2` · kit `ce7cdf16cc1a4ee42cb779fb17f02680f41b132a79dc8df103548bea34569119` |

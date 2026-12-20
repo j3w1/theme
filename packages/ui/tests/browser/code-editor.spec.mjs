@@ -82,12 +82,12 @@ test("J3CodeEditor matches v1.38 computed styles for Editable, Read-only, active
   await expect(editable.locator(".j3-code-editor-row--info .j3-code-editor-code-text")).toHaveCSS("text-decoration-style", "dotted");
   await expect(editable.locator(".j3-code-editor-indent").first()).toHaveCSS("color", V138.line);
 
-  // Scale 0.8: painted row height matches 16 px textarea/paint line-height (no vertical caret drift).
+  // Scale 0.8 (Analyst A80): painted rows stay at least 20 px and textarea line-height aligns the caret to 20 px (no vertical drift).
   await page.evaluate(() => { document.documentElement.style.fontSize = "80%"; });
-  expect(await styleOf(textarea, ["line-height"])).toEqual({ "line-height": "16px" });
+  expect(await styleOf(textarea, ["line-height"])).toEqual({ "line-height": "20px" });
   expect(await styleOf(editable.locator(".j3-code-editor-row").first(), ["min-height", "height"])).toEqual({
-    "min-height": "16px",
-    height: "16px",
+    "min-height": "20px",
+    height: "20px",
   });
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 

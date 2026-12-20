@@ -149,6 +149,7 @@
     appearance: none;
     resize: none;
     overflow: hidden;
+    line-height: max(20px, calc(1.538462rem * 0.8125));
     background: transparent;
     color: transparent;
     caret-color: var(--color-v5-bright);
@@ -209,7 +210,7 @@
 
   .j3-code-editor .j3-code-editor-row {
     position: relative;
-    min-height: calc(1.538462rem * 0.8125);
+    min-height: 20px;
   }
 
   .j3-code-editor .j3-code-editor-row--active {
