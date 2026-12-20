@@ -1,0 +1,77 @@
+/* J3Wizard (C1 row 28). A15: the step list has an 8 px gap on both axes outside the docs prose.
+   The glyphs are text as in v1.38. D-061 keeps its rem products. A14 and A18 B2 are supplied by J3Button. */
+@layer j3.components {
+  .j3-wizard {
+    display: grid;
+    align-items: start;
+    align-content: start;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 520px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-wizard > .j3-wizard-steps,
+  .j3-wizard > .j3-wizard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    margin: 0;
+  }
+  .j3-wizard > .j3-wizard-steps {
+    padding: var(--v5-size-space-10) var(--v5-size-space-12);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+    list-style: none;
+    color: var(--color-v5-muted);
+  }
+  .j3-wizard .j3-wizard-step {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    white-space: nowrap;
+  }
+  .j3-wizard .j3-wizard-step[aria-current] { color: var(--color-v5-heading); font-weight: 700; }
+  .j3-wizard .j3-wizard-step--done { color: var(--color-v5-text); }
+  .j3-wizard .j3-wizard-mark {
+    width: var(--v5-size-space-12);
+    min-width: 0.9em;
+    text-align: center;
+    line-height: calc(0.923077rem * 0.8125);
+  }
+  .j3-wizard .j3-wizard-step[aria-current] > .j3-wizard-mark { color: var(--color-v5-active); }
+  .j3-wizard .j3-wizard-step--done > .j3-wizard-mark { color: var(--color-v5-money-in); }
+  .j3-wizard .j3-wizard-line {
+    flex: 0 1 var(--v5-size-space-24);
+    min-width: var(--v5-size-space-12);
+    height: var(--v5-size-hair);
+    background: var(--color-v5-line);
+  }
+  .j3-wizard .j3-wizard-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .j3-wizard > .j3-wizard-body { padding: var(--v5-size-space-12); min-width: 0; }
+  .j3-wizard > .j3-wizard-body:focus { outline: none; }
+  .j3-wizard > .j3-wizard-body:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: -1px; }
+  .j3-wizard > .j3-wizard-body strong { color: var(--color-v5-heading); }
+  .j3-wizard > .j3-wizard-actions {
+    padding: var(--v5-size-space-8) var(--v5-size-space-12);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(var(--v5-type-font-ui) * var(--v5-type-leading-ui));
+  }
+  .j3-wizard .j3-wizard-gap { flex: 1; }
+
+  @media (forced-colors: active) {
+    .j3-wizard > .j3-wizard-body:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
