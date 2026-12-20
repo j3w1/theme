@@ -1568,3 +1568,44 @@ test("A54: declared 1-device-pixel shift passes at 0 changed px, 2-px shift and 
     assert.throws(() => validateComponent(broken, "j3field"), Refusal, "bad allow refused");
   }
 });
+
+test("stale-value checks respect exercised profile scopes while preserving exact match and stale detection (#284 a4.5)", () => {
+  const allow = [
+    { ruling: "scale 0.8 back line-height", scale: 0.8, part: "back", property: "line-height", v138: "14.4px", kit: "17.6px" },
+    { ruling: "scale 1 back line-height", scale: 1, part: "back", property: "line-height", v138: "18px", kit: "22px" },
+    { ruling: "scale 2 back line-height", scale: 2, part: "back", property: "line-height", v138: "36px", kit: "44px" },
+    { ruling: "narrow touch root height", width: 412, touch: true, dpr: 2, scale: 1, part: "root", property: "height", v138: 124, kit: 132 },
+  ];
+  const s1Diff = { part: "back", property: "line-height", v138: "18px", kit: "22px" };
+  const s1Cap = width => ({
+    state: "first",
+    profile: { width, touch: false, dpr: 1, scale: 1 },
+    differences: [s1Diff],
+    pixels: { changed: 0, v138Size: "8x8", kitSize: "8x8" },
+  });
+
+  // Default scale-1 run exercises only the scale-1 entry; unexercised scale 0.8, scale 2, and touch/dpr2 entries are not stale.
+  let verdict = judge([1440, 1280, 1024, 412].map(s1Cap), allow, ["first"]);
+  assert.equal(verdict.pass, true, verdict.problems.join("; "));
+  assert.deepEqual(verdict.problems, []);
+
+  // An exercised entry whose profile ran still fails as stale when it matches no difference.
+  verdict = judge([{ ...s1Cap(1440), differences: [] }], allow, ["first"]);
+  assert.equal(verdict.pass, false);
+  assert.deepEqual(verdict.problems, ['Stale allow-list entry: "scale 1 back line-height" matched no difference']);
+
+  // An exercised entry still rejects wrong values.
+  verdict = judge([{ ...s1Cap(1440), differences: [{ part: "back", property: "line-height", v138: "18px", kit: "24px" }] }], allow, ["first"]);
+  assert.equal(verdict.pass, false);
+
+  // When scale 2 runs without its expected difference, the scale-2 entry IS caught as stale.
+  const s2NoDiff = {
+    state: "first",
+    profile: { width: 1440, touch: false, dpr: 1, scale: 2 },
+    differences: [],
+    pixels: { changed: 0, v138Size: "8x8", kitSize: "8x8" },
+  };
+  verdict = judge([s1Cap(1440), s2NoDiff], allow, ["first"]);
+  assert.equal(verdict.pass, false);
+  assert.deepEqual(verdict.problems, ['Stale allow-list entry: "scale 2 back line-height" matched no difference']);
+});
