@@ -191,6 +191,98 @@ test("J3AppBar version stamp keyboard focus ring, compact/tight steps, and fallb
   await expect(moreBtn).toBeFocused();
 });
 
+test("J3AppBar More popover version note reflows inside the panel at 240 px fallback with long appVersion and 200 % text", verification({
+  component: "j3appbar", category: "reflow",
+  states: ["fallback", "open"], variants: ["240px-long-version-200%"],
+  note: "Chromium: opening the fallback More popover at 240 px with appVersion='China v21.1 Production workspace release 2026.12.20' and 200 % text wraps the full version note cleanly inside the panel (scrollWidth <= clientWidth).",
+}), async ({ page }) => {
+  const root = await openFixture(page);
+  await page.evaluate(() => window.setRootScale(2));
+  try {
+    const host = root.locator('[data-id="overflow-long"]');
+    const row = host.locator(".j3-app-bar-row");
+    await expect(row).toHaveAttribute("data-fit", /^(fallback|fallback-dense)$/);
+    const moreBtn = host.locator(".j3-app-bar-stamp-fallback button.j3-button");
+    await expect(moreBtn).toBeVisible();
+    await moreBtn.click();
+
+    const panel = host.locator(".j3-popover-panel");
+    const note = host.locator(".j3-app-bar-version-note");
+    await expect(panel).toBeVisible();
+    await expect(note).toBeVisible();
+    await expect(note).toContainText("China v21.1 Production workspace release 2026.12.20");
+
+    const metrics = await host.evaluate(el => {
+      const panelEl = el.querySelector(".j3-popover-panel");
+      const noteEl = el.querySelector(".j3-app-bar-version-note");
+      const panelRect = panelEl.getBoundingClientRect();
+      const noteRect = noteEl.getBoundingClientRect();
+      const cs = getComputedStyle(noteEl);
+      return {
+        scrollWidth: noteEl.scrollWidth,
+        clientWidth: noteEl.clientWidth,
+        whiteSpace: cs.whiteSpace,
+        noteLeft: noteRect.left,
+        noteRight: noteRect.right,
+        noteTop: noteRect.top,
+        noteBottom: noteRect.bottom,
+        panelLeft: panelRect.left,
+        panelRight: panelRect.right,
+        panelTop: panelRect.top,
+        panelBottom: panelRect.bottom,
+      };
+    });
+    expect(metrics.whiteSpace).toBe("normal");
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+    expect(metrics.noteLeft).toBeGreaterThanOrEqual(metrics.panelLeft - 0.5);
+    expect(metrics.noteRight).toBeLessThanOrEqual(metrics.panelRight + 0.5);
+    expect(metrics.noteTop).toBeGreaterThanOrEqual(metrics.panelTop - 0.5);
+    expect(metrics.noteBottom).toBeLessThanOrEqual(metrics.panelBottom + 0.5);
+
+    await page.keyboard.press("Escape");
+    await expect(note).toBeHidden();
+  } finally {
+    await page.evaluate(() => window.setRootScale(1));
+  }
+});
+
+test("J3AppBar with bottomTabs and #route anchors the route bar immediately below the bar on desktop", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["bottom-tabs", "route-navigating"], variants: ["desktop"],
+  note: "Chromium desktop: J3AppBar with bottomTabs, #tabs, and inline J3RouteProgress in #route inside a positioned 900 px main places the 2 px route bar immediately below the header's bottom border.",
+}), async ({ page }) => {
+  const root = await openFixture(page);
+  const host = root.locator('[data-id="bottom-tabs-route"]');
+  const header = host.locator("header.j3-app-bar");
+  const progress = host.locator('[role="progressbar"]');
+  await expect(header).toBeVisible();
+  await expect(progress).toHaveAttribute("aria-valuenow", "58");
+
+  const geom = await host.evaluate(el => {
+    const mainRect = el.getBoundingClientRect();
+    const headerEl = el.querySelector("header.j3-app-bar");
+    const headerRect = headerEl.getBoundingClientRect();
+    const progressRect = el.querySelector('[role="progressbar"]').getBoundingClientRect();
+    return {
+      headerDisplay: getComputedStyle(headerEl).display,
+      mainBottom: mainRect.bottom,
+      headerBottom: headerRect.bottom,
+      headerLeft: headerRect.left,
+      headerRight: headerRect.right,
+      progressTop: progressRect.top,
+      progressHeight: progressRect.height,
+      progressLeft: progressRect.left,
+      progressRight: progressRect.right,
+    };
+  });
+  expect(geom.headerDisplay).toBe("flex");
+  expect(geom.progressHeight).toBe(2);
+  expect(Math.abs(geom.progressTop - geom.headerBottom)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(geom.progressLeft - geom.headerLeft)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(geom.progressRight - geom.headerRight)).toBeLessThanOrEqual(0.5);
+  expect(geom.mainBottom - geom.progressTop).toBeGreaterThan(500);
+});
+
 test("J3AppBar contains controls inside 320 px with long and 200 % text in both LTR and RTL without inline tabs", verification({
   component: "j3appbar", category: "reflow",
   states: ["compact", "fallback", "wrap"], variants: ["ltr-320-200%", "rtl-320-200%"],
@@ -275,6 +367,59 @@ test.describe("J3AppBar phone coarse pointer and bottomTabs", () => {
     expect(before.delta).toBeLessThanOrEqual(1);
     expect(after.delta).toBeLessThanOrEqual(1);
     expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(1);
+  });
+
+  test("coarse pointer with bottomTabs and #route keeps a positioned top-bar box so the route line sits immediately below the bar", verification({
+    component: "j3appbar", category: "reflow",
+    states: ["bottom-tabs", "route-navigating"], variants: ["phone-touch"],
+    note: "Chromium 412x915 touch (pointer: coarse): J3AppBar with bottomTabs, #tabs, and inline J3RouteProgress in #route inside a positioned 900 px main keeps header display:contents for sticky bottomTabs while anchoring the 2 px route bar immediately below the positioned .j3-app-bar-chrome top box.",
+  }), async ({ page }) => {
+    const root = await openFixture(page);
+    const host = root.locator('[data-id="bottom-tabs-route"]');
+    const header = host.locator("header.j3-app-bar");
+    const chrome = host.locator(".j3-app-bar-chrome");
+    const nav = host.locator('nav.j3-bottom-tabs[aria-label="Main destinations"]');
+    const progress = host.locator('[role="progressbar"]');
+    await expect(chrome).toBeVisible();
+    await expect(nav).toBeVisible();
+    await expect(progress).toHaveAttribute("aria-valuenow", "58");
+
+    const geom = await host.evaluate(el => {
+      const mainRect = el.getBoundingClientRect();
+      const headerEl = el.querySelector("header.j3-app-bar");
+      const chromeEl = el.querySelector(".j3-app-bar-chrome");
+      const navEl = el.querySelector("nav.j3-bottom-tabs");
+      const chromeRect = chromeEl.getBoundingClientRect();
+      const progressRect = el.querySelector('[role="progressbar"]').getBoundingClientRect();
+      const fillRect = el.querySelector(".j3-route-progress-fill").getBoundingClientRect();
+      return {
+        headerDisplay: getComputedStyle(headerEl).display,
+        chromePosition: getComputedStyle(chromeEl).position,
+        chromeDisplay: getComputedStyle(chromeEl).display,
+        navPosition: getComputedStyle(navEl).position,
+        navBottom: getComputedStyle(navEl).bottom,
+        mainBottom: mainRect.bottom,
+        chromeBottom: chromeRect.bottom,
+        chromeLeft: chromeRect.left,
+        chromeRight: chromeRect.right,
+        progressTop: progressRect.top,
+        progressHeight: progressRect.height,
+        progressLeft: progressRect.left,
+        progressRight: progressRect.right,
+        fillTop: fillRect.top,
+      };
+    });
+    expect(geom.headerDisplay).toBe("contents");
+    expect(geom.chromePosition).toBe("relative");
+    expect(geom.chromeDisplay).toBe("flex");
+    expect(geom.navPosition).toBe("sticky");
+    expect(geom.navBottom).toBe("0px");
+    expect(geom.progressHeight).toBe(2);
+    expect(Math.abs(geom.progressTop - geom.chromeBottom)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(geom.fillTop - geom.chromeBottom)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(geom.progressLeft - geom.chromeLeft)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(geom.progressRight - geom.chromeRight)).toBeLessThanOrEqual(0.5);
+    expect(geom.mainBottom - geom.progressTop).toBeGreaterThan(500);
   });
 
   test("coarse pointer 320 px at 200 % text keeps the full version stamp inside the row in both LTR and RTL", verification({
@@ -369,5 +514,13 @@ test("J3AppBar hydrates SSR markup with zero hydration warnings and interactive 
   const logsTab = page.locator('#ssr-app-bar [role="tab"]').nth(1);
   await logsTab.click();
   await expect(page.locator("#ssr-selected")).toHaveText("Logs");
+  await page.keyboard.press("Tab");
+  const stamp = page.locator("#ssr-app-bar small.j3-app-bar-version");
+  await expect(stamp).toBeFocused();
+  const tip = page.locator("#ssr-app-bar .j3-tooltip-tip");
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText("Dev v4.0");
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
   expect(warnings).toEqual([]);
 });

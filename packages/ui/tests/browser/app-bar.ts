@@ -18,6 +18,7 @@ const routeProgress = ref<number | undefined>(58);
 const routeState = ref<"idle" | "loading" | "finish" | "error" | undefined>(undefined);
 const narrowWidth = ref(640);
 const bottomTab = ref<string | number>("Queue");
+const bottomRouteTab = ref<string | number>("Queue");
 
 host.setNarrowWidth = (px: number) => {
   narrowWidth.value = px;
@@ -80,6 +81,16 @@ createApp(() =>
         },
       ),
     ]),
+    h("div", { "data-id": "overflow-long", style: "width: 240px; max-width: 100%" }, [
+      h(
+        J3AppBar,
+        { brand: "Workspace", appVersion: "China v21.1 Production workspace release 2026.12.20" },
+        {
+          actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+          agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+        },
+      ),
+    ]),
     h("div", { "data-id": "reflow-ltr", dir: "ltr", style: "width: 320px; max-width: 100%" }, [
       h(
         J3AppBar,
@@ -126,6 +137,35 @@ createApp(() =>
           },
         ),
         h("div", { "data-id": "scroll-body", style: "flex: 0 0 900px" }, "Scrollable workspace content"),
+      ],
+    ),
+    h(
+      "main",
+      {
+        "data-id": "bottom-tabs-route",
+        style: "position: relative; width: 640px; max-width: 100%; min-height: 900px; display: flex; flex-direction: column",
+      },
+      [
+        h(
+          J3AppBar,
+          { brand: "j3w1 / app", bottomTabs: true },
+          {
+            tabs: () =>
+              h(J3Tabs, {
+                label: "Route bottom destinations",
+                items: ["Queue", "Shipments", "Reports"],
+                modelValue: bottomRouteTab.value,
+                "onUpdate:modelValue": (v: string | number) => { bottomRouteTab.value = v; },
+              }),
+            route: () =>
+              h(J3RouteProgress, {
+                inline: true,
+                progress: 58,
+                label: "Route",
+              }),
+          },
+        ),
+        h("div", { "data-id": "bottom-tabs-route-body", style: "flex: 1 0 700px" }, "Main workspace content"),
       ],
     ),
   ]),

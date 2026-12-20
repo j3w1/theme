@@ -2,10 +2,12 @@
 
 Generated from `packages/ui/tests/parity/*.mjs` for `@j3w1/ui` `5.0.0-alpha.0` (A61.1).
 
-Permanent entries: **87** across **16** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
+Permanent entries: **89** across **17** components. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.
 
 | Entry | Component | Ruling | Plain difference | Scope | Count | Paired before / after |
 |---|---|---|---|---|---|---|
+| `j3appbar/a84-2-route-navigating-bar` | J3AppBar | A84.2, A15 | v1.38 appbar.js has no built-in route bar; the docs States card simulates one as a top overlay while J3AppBar mounts J3RouteProgress immediately below the bar's bottom border unchanged. | states: route-navigating; w 412/1024/1280/1440; all DPRs; all scales; pointer+touch | 100 | named allowance (no pinned crops) |
+| `j3appbar/a86-1-stale-v138-tab-ink-s0-8` | J3AppBar | A86.1 | At text scale 0.8 each tab shrinks from 44 to 40 px inside the 88 px tab strip; v1.38's navigation.js:181 observes only the root and viewport, so its tab ink stays at the stale 44 px, while J3Tabs re-measures each tab and draws 40 px | states: idle, route-navigating, focus; w 412/1024/1280/1440; all DPRs; s 0.8; pointer+touch | 60 | named allowance (no pinned crops) |
 | `j3button/a18-b2-disabled-danger-hover-color` | J3Button | A18 | Disabled danger button keeps its rest danger label colour under hover instead of v1.38's leaked rose hover colour. | states: disabled-danger-hover; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`root.color`: `rgb(233, 148, 153)` -> `rgb(240, 113, 120)`) |
 | `j3button/a18-b2-disabled-icon-only-hover-color` | J3Button | A18 | Disabled icon-only secondary button keeps its rest label colour under hover instead of v1.38's leaked rose hover colour. | states: disabled-icon-only-hover; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`root.color`: `rgb(233, 148, 153)` -> `rgb(255, 162, 167)`) |
 | `j3button/a18-b2-disabled-secondary-hover-color` | J3Button | A18 | Disabled secondary button keeps its rest label colour under hover instead of v1.38's leaked rose hover colour. | states: disabled-secondary-hover; all widths; all DPRs; all scales; pointer+touch | 120 | value pin (`root.color`: `rgb(233, 148, 153)` -> `rgb(255, 162, 167)`) |

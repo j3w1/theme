@@ -1227,6 +1227,7 @@
   "coreClasses": [
     "j3-app-bar",
     "j3-app-bar-brand",
+    "j3-app-bar-chrome",
     "j3-app-bar-end",
     "j3-app-bar-place",
     "j3-app-bar-route",

@@ -3,6 +3,8 @@
 // each with brand "app" and inline J3Tabs ("Work", "Logs"). Focus on the version stamp is driven by real keyboard
 // input on the Idle specimen.
 import pkg from "../../package.json" with { type: "json" };
+import j3buttonContract from "../../../../exports/ui/contracts/j3button.json" with { type: "json" };
+import j3tabsContract from "../../../../exports/ui/contracts/j3tabs.json" with { type: "json" };
 
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render .appbar-usage > .j3-app-bar`;
 const kit = "#parity-app-bar";
@@ -10,9 +12,27 @@ const kit = "#parity-app-bar";
 const A84_1_RULING = "A84.1: v1.38 docs sample displays \"theme 5.0.0\" while @j3w1/ui stamps its real prerelease package version";
 const A84_1_CAUSE = "v1.38 docs sample shows \"theme 5.0.0\", and the kit stamps its real prerelease package version.";
 const A84_1_FOCUS_CAUSE = "v1.38 docs sample shows \"theme 5.0.0\", and the kit stamps its real prerelease package version; the focus ring and anchored J3Tooltip text and position widen with the prerelease stamp.";
+const A84_2_RULING = "A84.2 / A15: docs States-card route-bar simulation";
+const A84_2_CAUSE = "v1.38 appbar.js has no built-in route bar; the docs States card simulates one as a top overlay while J3AppBar mounts J3RouteProgress immediately below the bar's bottom border unchanged.";
 const A84_1_AND_2_RULING = "A84.1 and A84.2 / A15: prerelease version stamp plus docs States-card route-bar simulation";
 const A84_1_AND_2_CAUSE = "A84.1: v1.38 docs sample shows \"theme 5.0.0\", and the kit stamps its real prerelease package version. A84.2 / A15: docs States-card simulation — v1.38 appbar.js has no route bar, and J3RouteProgress stays under the bar unchanged.";
 const PRERELEASE_RE = /^\d+\.\d+\.\d+-[0-9A-Za-z.-]+(?:\+[0-9A-Za-z.-]+)?$/;
+const DENSITY_PROP_RE = /(?:density|dense|compact)/i;
+export const DEFAULT_DENSE_CONTRACTS = [j3buttonContract, j3tabsContract];
+
+export function assertA86DenseHooksAbsent(contracts = DEFAULT_DENSE_CONTRACTS) {
+  if (!Array.isArray(contracts) || !contracts.length) {
+    throw new Error("A86.2 (#448) self-check requires J3Button and J3Tabs contracts");
+  }
+  for (const contract of contracts) {
+    const name = contract?.component?.name ?? "unknown";
+    const propNames = Object.keys(contract?.component?.props ?? {});
+    const match = propNames.find((prop) => DENSITY_PROP_RE.test(prop));
+    if (match) {
+      throw new Error(`A86.2 (#448) is stale: remove it (${name} now exposes density prop "${match}")`);
+    }
+  }
+}
 
 const STAMP_WIDTH_SCALES = [
   { scale: 0.8, slug: "s0-8", v138: 55, kit: 95 },
@@ -343,11 +363,12 @@ const ROUTE_NAVIGATING_S08_PIXELS = {
         "w412-touch-dpr2-s0.8": { v138Size: "740x88", kitSize: "740x88", v138Sha256: "459e1fdc4db467aa3d2fa5bd134fa9b053ebc613ba8a423211ed939b1ecbbad0", kitSha256: "95cbb444bc42082d5881c38b58ed5045d5362ce74455c27c39b30ed92710b95d", changed: 5864 },
 };
 
-export function buildAppBarAllow(packageVersion) {
+export function buildAppBarAllow(packageVersion, contracts = DEFAULT_DENSE_CONTRACTS) {
   const version = String(packageVersion ?? "").trim();
   if (!PRERELEASE_RE.test(version)) {
     throw new Error(`A84.1 is stale: remove it (package version "${version}" has no prerelease part)`);
   }
+  assertA86DenseHooksAbsent(contracts);
   const widthEntries = [];
   for (const part of ["end", "version"]) {
     for (const { scale, slug, v138, kit: kitWidth } of STAMP_WIDTH_SCALES) {
@@ -367,6 +388,24 @@ export function buildAppBarAllow(packageVersion) {
     }
   }
   return [
+    {
+      id: "a84-2-route-navigating-bar",
+      kind: "named",
+      ruling: A84_2_RULING,
+      cause: A84_2_CAUSE,
+      removalTrigger: "permanent",
+      scope: { states: ["route-navigating"], widths: [412, 1024, 1280, 1440] },
+      count: 100,
+    },
+    {
+      id: "a86-1-stale-v138-tab-ink-s0-8",
+      kind: "named",
+      ruling: A86_1,
+      cause: A86_1_CAUSE,
+      removalTrigger: "permanent",
+      scope: { states: ["idle", "route-navigating", "focus"], widths: [412, 1024, 1280, 1440], scales: [0.8] },
+      count: 60,
+    },
     ...widthEntries,
     {
       id: "a84-1-idle-stamp-pixels",
@@ -470,6 +509,21 @@ export default {
       target: "version",
       v138: unit(1),
       kit,
+    },
+    "example-dense": {
+      inventory: "Example bar reaching tight, fallback and fallback-dense fit steps (Usage.vue:369)",
+      drive: "rest",
+      v138: "#example .appbar-usage > .j3-app-bar",
+      kit,
+      props: {
+        brand: "j3w1 / app",
+        tabsLabel: "App sections",
+        tabs: ["Overview", "Releases", "Settings"],
+        activeTab: "Overview",
+        statusText: "✓ 5.0.0",
+        searchAction: true,
+        routeProgress: 62,
+      },
     },
   },
   allow: buildAppBarAllow(pkg.version),

@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUpdated, provide, ref, shallowRef } from "vue";
+import {
+  computed,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  provide,
+  ref,
+  shallowRef,
+  type FunctionalComponent,
+} from "vue";
 import { version as pkgVersion } from "../../package.json";
 import { useSelectable } from "../config";
 import {
@@ -28,6 +38,12 @@ const props = withDefaults(defineProps<J3AppBarProps>(), appBarDefaults);
 defineSlots<J3AppBarSlots>();
 
 const selectable = useSelectable("chrome", () => props.selectable);
+
+// Wraps the top-bar chrome only when bottomTabs splits #tabs into a sticky phone nav, so coarse pointers
+// keep a positioned top-bar box for #route even when <header> uses display: contents.
+const TopChrome: FunctionalComponent<{ wrap: boolean }> = (p, { slots }) =>
+  p.wrap ? h("div", { class: "j3-app-bar-chrome" }, slots.default?.()) : slots.default?.();
+TopChrome.props = ["wrap"];
 
 const bar = ref<HTMLElement | null>(null);
 const menu = shallowRef<HTMLElement | null>(null);
@@ -178,57 +194,60 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="j3-app-bar" data-j3-cmp="J3AppBar" :data-j3-selectable="String(selectable)">
-    <div ref="bar" class="j3-app-bar-row" v-bind="rowAttrs">
-      <slot v-if="$slots.brand" name="brand" />
-      <strong v-else-if="brand" class="j3-app-bar-brand">{{ brand }}</strong>
-      <slot />
-      <slot v-if="$slots.agents" name="actions" />
-      <div class="j3-app-bar-end">
-        <span class="j3-app-bar-stamp-host">
-          <J3Tooltip :text="full">
-            <small class="j3-app-bar-version" tabindex="0" :aria-label="full">
-              <span class="j3-app-bar-stamp-full">{{ full }}</span>
-              <span class="j3-app-bar-stamp-short">{{ short }}</span>
-            </small>
-          </J3Tooltip>
-        </span>
-        <slot v-if="$slots.agents" name="agents" />
-        <slot v-else-if="$slots.actions" name="actions" />
-        <span class="j3-app-bar-stamp-fallback">
-          <J3Popover label="More">
-            <template #trigger="{ toggle, open }">
-              <J3Button variant="tertiary" aria-label="More" :aria-expanded="String(open)" @click="toggle">
-                <template #icon>
-                  <svg
-                    class="j3-app-bar-more-icon"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.35"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <circle cx="3.5" cy="8" r="1.1" />
-                    <circle cx="8" cy="8" r="1.1" />
-                    <circle cx="12.5" cy="8" r="1.1" />
-                  </svg>
-                </template>
-              </J3Button>
-            </template>
-            <small class="j3-app-bar-version-note">{{ full }}</small>
-          </J3Popover>
-        </span>
+    <TopChrome :wrap="Boolean(bottomTabs && $slots.tabs)">
+      <div ref="bar" class="j3-app-bar-row" v-bind="rowAttrs">
+        <slot v-if="$slots.brand" name="brand" />
+        <strong v-else-if="brand" class="j3-app-bar-brand">{{ brand }}</strong>
+        <slot />
+        <slot v-if="$slots.agents" name="actions" />
+        <div class="j3-app-bar-end">
+          <span class="j3-app-bar-stamp-host">
+            <J3Tooltip :text="full">
+              <small class="j3-app-bar-version" tabindex="0" :aria-label="full">
+                <span class="j3-app-bar-stamp-full">{{ full }}</span>
+                <span class="j3-app-bar-stamp-short">{{ short }}</span>
+              </small>
+            </J3Tooltip>
+          </span>
+          <slot v-if="$slots.agents" name="agents" />
+          <slot v-else-if="$slots.actions" name="actions" />
+          <span class="j3-app-bar-stamp-fallback">
+            <J3Popover label="More">
+              <template #trigger="{ toggle, open }">
+                <J3Button variant="tertiary" aria-label="More" :aria-expanded="String(open)" @click="toggle">
+                  <template #icon>
+                    <svg
+                      class="j3-app-bar-more-icon"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <circle cx="3.5" cy="8" r="1.1" />
+                      <circle cx="8" cy="8" r="1.1" />
+                      <circle cx="12.5" cy="8" r="1.1" />
+                    </svg>
+                  </template>
+                </J3Button>
+              </template>
+              <small class="j3-app-bar-version-note">{{ full }}</small>
+            </J3Popover>
+          </span>
+        </div>
       </div>
-    </div>
-    <div v-if="$slots.place" class="j3-app-bar-place"><slot name="place" /></div>
+      <div v-if="$slots.place" class="j3-app-bar-place"><slot name="place" /></div>
+      <div v-if="bottomTabs && $slots.tabs && $slots.route" class="j3-app-bar-route"><slot name="route" /></div>
+    </TopChrome>
     <nav v-if="bottomTabs && $slots.tabs" class="j3-bottom-tabs" aria-label="Main destinations">
       <slot name="tabs" />
     </nav>
     <slot v-else name="tabs" />
-    <div v-if="$slots.route" class="j3-app-bar-route"><slot name="route" /></div>
+    <div v-if="!(bottomTabs && $slots.tabs) && $slots.route" class="j3-app-bar-route"><slot name="route" /></div>
   </header>
 </template>

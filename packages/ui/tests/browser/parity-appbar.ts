@@ -1,12 +1,12 @@
 import { createApp, h, nextTick } from "vue";
-import UI, { J3AppBar, J3Provider, J3RouteProgress, J3Tabs } from "../../src/index";
+import UI, { J3AppBar, J3Button, J3Provider, J3RouteProgress, J3Tabs, J3Text } from "../../src/index";
 import { assertParityProps } from "./parity-guard";
 
 // Kit side of the J3AppBar v1.38 parity description (packages/ui/tests/parity/j3appbar.mjs); no spec imports it.
 // Mounts J3AppBar with inline J3Tabs inside a box matching the v1.38 .appbar-usage container width (kit.width "container",
-// page layout per A15). For the route-navigating state, mounts inline J3RouteProgress in J3AppBar's #route slot
-// (spec shell.app-bar / A84.2: immediately below the header's bottom border, never covering it).
-export const parityInputs = ["tabs", "activeTab", "tabsLabel", "routeProgress"];
+// page layout per A15). For route-navigating and example-dense states, mounts inline J3RouteProgress in J3AppBar's #route
+// slot (spec shell.app-bar / A84.2: immediately below the header's bottom border, never covering it) and optional example actions.
+export const parityInputs = ["tabs", "activeTab", "tabsLabel", "routeProgress", "statusText", "searchAction"];
 
 type Box = {
   x: number;
@@ -26,6 +26,8 @@ type ParityInput = {
     activeTab?: string;
     tabsLabel?: string;
     routeProgress?: number | null;
+    statusText?: string | null;
+    searchAction?: boolean;
   };
   at: { x: number; y: number };
   scroller: Box | null;
@@ -39,7 +41,14 @@ if (input) {
     throw new Error(`parity-appbar.ts mounts J3AppBar, not ${input.component}`);
   }
   const props = assertParityProps(input.component, input.props);
-  const { tabs = ["Work", "Logs"], activeTab = "Work", tabsLabel = "Sections", routeProgress = null } = input.inputs;
+  const {
+    tabs = ["Work", "Logs"],
+    activeTab = "Work",
+    tabsLabel = "Sections",
+    routeProgress = null,
+    statusText = null,
+    searchAction = false,
+  } = input.inputs;
 
   document.getElementById("app")?.setAttribute("hidden", "");
   const target = document.body.appendChild(document.createElement("section"));
@@ -49,6 +58,14 @@ if (input) {
   const barNode = () =>
     h(J3AppBar, props, {
       default: () => h(J3Tabs, { label: tabsLabel, items: tabs, modelValue: activeTab }),
+      ...(statusText || searchAction
+        ? {
+            actions: () => [
+              ...(statusText ? [h(J3Text, { tone: "ok", text: statusText })] : []),
+              ...(searchAction ? [h(J3Button, { variant: "tertiary", icon: "search", "aria-label": "Search" })] : []),
+            ],
+          }
+        : {}),
       ...(typeof routeProgress === "number"
         ? { route: () => h(J3RouteProgress, { inline: true, progress: routeProgress, label: "Route" }) }
         : {}),

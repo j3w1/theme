@@ -544,6 +544,52 @@ it("opens fallback More popover on trigger click and displays the full version n
   wrapper.unmount();
 });
 
+it("keeps a positioned .j3-app-bar-chrome box for #route when bottomTabs splits #tabs under a coarse pointer", () => {
+  const wrapper = mount(() =>
+    h(J3Provider, null, () =>
+      h(
+        J3AppBar,
+        { brand: "j3w1 / app", bottomTabs: true },
+        {
+          tabs: () => h(J3Tabs, { label: "Bottom destinations", items: ["Queue", "Shipments"], modelValue: "Queue" }),
+          route: () => h(J3RouteProgress, { inline: true, progress: 58, label: "Route" }),
+        },
+      ),
+    ),
+  );
+  const header = wrapper.find("header.j3-app-bar");
+  const chrome = header.find(":scope > .j3-app-bar-chrome");
+  expect(chrome.exists()).toBe(true);
+  expect(chrome.find(":scope > .j3-app-bar-row").exists()).toBe(true);
+  expect(chrome.find(":scope > .j3-app-bar-route").exists()).toBe(true);
+  expect(chrome.find('[role="progressbar"]').attributes("aria-valuenow")).toBe("58");
+  expect(header.find(":scope > nav.j3-bottom-tabs").exists()).toBe(true);
+
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const nextComponent = css.indexOf("/* J3", start + 12);
+  const block = nextComponent > start ? css.slice(start, nextComponent) : css.slice(start);
+  const coarseIdx = block.indexOf("@media (pointer: coarse)");
+  expect(coarseIdx).toBeGreaterThanOrEqual(0);
+  const coarseBlock = block.slice(coarseIdx);
+  expect(block).toMatch(/\.j3-app-bar\s*>\s*\.j3-app-bar-chrome\s*\{[^}]*display:\s*contents/s);
+  expect(coarseBlock).toMatch(
+    /\.j3-app-bar:has\(\.j3-bottom-tabs\)\s*>\s*\.j3-app-bar-chrome\s*\{[^}]*position:\s*relative[^}]*display:\s*flex/s,
+  );
+});
+
+it("allows .j3-app-bar-version-note inside the More popover to wrap and reflow instead of clipping", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const nextComponent = css.indexOf("/* J3", start + 12);
+  const block = nextComponent > start ? css.slice(start, nextComponent) : css.slice(start);
+  const match = block.match(/\.j3-app-bar-version-note\s*\{[^}]+\}/s);
+  expect(match).not.toBeNull();
+  expect(match![0]).toMatch(/white-space:\s*normal/);
+  expect(match![0]).toMatch(/overflow-wrap:\s*anywhere/);
+  expect(match![0]).not.toMatch(/white-space:\s*nowrap/);
+});
+
 it("composes cleanly with J3RouteProgress and hydrates SSR markup without warnings", async () => {
   const warnings: string[] = [];
   const App = defineComponent({
@@ -604,31 +650,59 @@ it("uses only approved v5 tokens and D-061 rem products with zero literal colour
   expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
 });
 
-it("fails A84.1 parity self-check when package version has no prerelease part and builds A84 entries for prerelease versions", async () => {
+it("fails A84.1 and A86.2 (#448) parity self-checks when triggers resolve and builds permanent named + temporary entries", async () => {
   const parityFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "parity/j3appbar.mjs");
   const mod = existsSync(parityFile)
     ? ((await import(/* @vite-ignore */ parityFile)) as {
-        buildAppBarAllow?: (version: string) => Array<Record<string, unknown>>;
+        buildAppBarAllow?: (
+          version: string,
+          contracts?: ReadonlyArray<{ component: { name: string; props: Record<string, unknown> } }>,
+        ) => Array<Record<string, unknown>>;
+        assertA86DenseHooksAbsent?: (
+          contracts?: ReadonlyArray<{ component: { name: string; props: Record<string, unknown> } }>,
+        ) => void;
+        DEFAULT_DENSE_CONTRACTS?: ReadonlyArray<{ component: { name: string; props: Record<string, unknown> } }>;
       })
     : {};
   expect(typeof mod.buildAppBarAllow).toBe("function");
+  expect(typeof mod.assertA86DenseHooksAbsent).toBe("function");
   const build = mod.buildAppBarAllow!;
+  const assertDense = mod.assertA86DenseHooksAbsent!;
 
   expect(() => build("5.0.0")).toThrow(/A84\.1 is stale/);
   expect(() => build("5.0.0+build.1")).toThrow(/A84\.1 is stale/);
   expect(() => build("")).toThrow(/A84\.1 is stale/);
 
+  // A86.2 (#448) self-check fails as stale once J3Button or J3Tabs exposes a density prop
+  expect(() => assertDense(mod.DEFAULT_DENSE_CONTRACTS)).not.toThrow();
+  expect(() =>
+    assertDense([
+      { component: { name: "J3Button", props: { variant: {}, density: { type: '"default" | "dense"' } } } },
+      { component: { name: "J3Tabs", props: { items: {} } } },
+    ]),
+  ).toThrow(/A86\.2 \(#448\) is stale.*J3Button.*density/);
+  expect(() =>
+    build("5.0.0-alpha.0", [
+      { component: { name: "J3Button", props: { variant: {} } } },
+      { component: { name: "J3Tabs", props: { items: {}, compact: { type: "boolean" } } } },
+    ]),
+  ).toThrow(/A86\.2 \(#448\) is stale.*J3Tabs.*compact/);
+
   const entries = build("5.0.0-alpha.0");
-  expect(entries).toHaveLength(16);
-  const widthEntries = entries.filter((e) => e.property === "width");
+  const permanentNamed = entries.filter((e) => e.kind === "named" && e.removalTrigger === "permanent");
+  expect(permanentNamed.map((e) => ({ id: e.id, count: e.count }))).toEqual([
+    { id: "a84-2-route-navigating-bar", count: 100 },
+    { id: "a86-1-stale-v138-tab-ink-s0-8", count: 60 },
+  ]);
+  const widthEntries = entries.filter((e) => e.property === "width" && e.removalTrigger === 319);
   expect(widthEntries).toHaveLength(10);
-  expect(widthEntries.every((e) => e.removalTrigger === 319 && (e.part === "end" || e.part === "version"))).toBe(true);
-  const pixelEntries = entries.filter((e) => typeof e.pixels === "object" && e.pixels !== null);
-  expect(pixelEntries).toHaveLength(6);
-  const s08 = pixelEntries.filter((e) => String(e.id).endsWith("-s0-8-pixels"));
+  expect(widthEntries.every((e) => e.part === "end" || e.part === "version")).toBe(true);
+  const pixelEntries319 = entries.filter((e) => typeof e.pixels === "object" && e.pixels !== null && e.removalTrigger === 319);
+  expect(pixelEntries319).toHaveLength(6);
+  const s08 = pixelEntries319.filter((e) => String(e.id).endsWith("-s0-8-pixels"));
   expect(s08).toHaveLength(3);
-  expect(s08.every((e) => String(e.ruling).includes("A86.1") && String(e.ruling).includes("A84.1") && e.count === 20 && e.removalTrigger === 319)).toBe(true);
-  const routeEntry = pixelEntries.find((e) => e.id === "a84-1-a84-2-route-navigating-pixels");
+  expect(s08.every((e) => String(e.ruling).includes("A86.1") && String(e.ruling).includes("A84.1") && e.count === 20)).toBe(true);
+  const routeEntry = pixelEntries319.find((e) => e.id === "a84-1-a84-2-route-navigating-pixels");
   expect(routeEntry).toBeDefined();
   expect(String(routeEntry?.ruling)).toContain("A84.1");
   expect(String(routeEntry?.ruling)).toContain("A84.2");
