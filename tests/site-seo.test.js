@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -38,27 +39,31 @@ const textOf = (node) =>
 
 function extractHeadMeta(html) {
   const doc = parse(html);
+  const htmlEl = (doc.childNodes ?? []).find((n) => n.tagName === "html");
+  const headEl = (htmlEl?.childNodes ?? []).find((n) => n.tagName === "head");
   let title = "";
   let canonical = null;
   const metaByName = new Map();
   const metaByProperty = new Map();
   const jsonLdBlocks = [];
 
-  walkMarkup(doc, (node) => {
-    if (node.tagName === "title" && !title) {
+  for (const node of headEl?.childNodes ?? []) {
+    const tag = node.tagName;
+    if (!tag || tag === "template" || tag === "style" || tag === "noscript") continue;
+    if (tag === "title" && !title) {
       title = textOf(node).trim();
-    } else if (node.tagName === "link" && attribute(node, "rel") === "canonical") {
+    } else if (tag === "link" && attribute(node, "rel") === "canonical") {
       canonical = attribute(node, "href") ?? null;
-    } else if (node.tagName === "meta") {
+    } else if (tag === "meta") {
       const name = attribute(node, "name");
       const prop = attribute(node, "property");
       const content = attribute(node, "content");
       if (name && content !== undefined) metaByName.set(name, content);
       if (prop && content !== undefined) metaByProperty.set(prop, content);
-    } else if (node.tagName === "script" && attribute(node, "type") === "application/ld+json") {
+    } else if (tag === "script" && attribute(node, "type") === "application/ld+json") {
       jsonLdBlocks.push(textOf(node).trim());
     }
-  });
+  }
 
   return { title, canonical, metaByName, metaByProperty, jsonLdBlocks };
 }
@@ -154,29 +159,60 @@ test("site:build emits complete SEO metadata, deterministic 1200x630 social PNGs
     assert.equal(head.metaByName.get("twitter:description"), description, `${route.outputHtml}: twitter:description`);
     assert.equal(head.metaByName.get("twitter:image"), expectedOgImage, `${route.outputHtml}: twitter:image`);
 
-    // JSON-LD checks
+    // JSON-LD checks (Schema.org @graph; breadcrumb belongs on WebPage, never TechArticle)
     assert.equal(head.jsonLdBlocks.length, 1, `${route.outputHtml}: expected exactly one JSON-LD script`);
     const ld = JSON.parse(head.jsonLdBlocks[0]);
     assert.equal(ld["@context"], "https://schema.org", `${route.outputHtml}: JSON-LD @context`);
-    assert.equal(ld.url, route.url, `${route.outputHtml}: JSON-LD url`);
-    assert.ok(typeof ld.name === "string" && ld.name.length > 0, `${route.outputHtml}: JSON-LD name`);
-    assert.equal(ld.description, description, `${route.outputHtml}: JSON-LD description`);
+    assert.ok(Array.isArray(ld["@graph"]) && ld["@graph"].length >= 2, `${route.outputHtml}: JSON-LD must emit @graph`);
+
+    const byType = (type) => ld["@graph"].find((node) => node?.["@type"] === type);
+    const webPage = byType("WebPage");
+    const breadcrumbList = byType("BreadcrumbList");
+    assert.ok(webPage, `${route.outputHtml}: JSON-LD @graph missing WebPage`);
+    assert.ok(breadcrumbList, `${route.outputHtml}: JSON-LD @graph missing BreadcrumbList`);
+    assert.equal(webPage["@id"], `${route.url}#webpage`, `${route.outputHtml}: WebPage @id`);
+    assert.equal(webPage.url, route.url, `${route.outputHtml}: WebPage url`);
+    assert.ok(typeof webPage.name === "string" && webPage.name.length > 0, `${route.outputHtml}: WebPage name`);
+    assert.equal(webPage.description, description, `${route.outputHtml}: WebPage description`);
+    assert.equal(
+      webPage.breadcrumb?.["@id"],
+      breadcrumbList["@id"],
+      `${route.outputHtml}: WebPage.breadcrumb must reference BreadcrumbList @id`,
+    );
+    assert.ok(
+      Array.isArray(breadcrumbList.itemListElement) &&
+        breadcrumbList.itemListElement.length >= (route.kind === "home" ? 1 : 2),
+      `${route.outputHtml}: JSON-LD BreadcrumbList item count`,
+    );
+    assert.equal(
+      breadcrumbList.itemListElement.at(-1).item,
+      route.url,
+      `${route.outputHtml}: last breadcrumb must point to route.url`,
+    );
+
     if (route.kind === "home") {
-      assert.equal(ld["@type"], "WebSite", `${route.outputHtml}: home JSON-LD @type must be WebSite`);
+      const webSite = byType("WebSite");
+      assert.ok(webSite, `${route.outputHtml}: home JSON-LD @graph missing WebSite`);
+      assert.equal(webSite.url, route.url, `${route.outputHtml}: WebSite url`);
+      assert.equal(webSite.description, description, `${route.outputHtml}: WebSite description`);
+      assert.equal(byType("TechArticle"), undefined, `${route.outputHtml}: home must not emit TechArticle`);
     } else {
-      assert.ok(
-        ld["@type"] === "TechArticle" || ld["@type"] === "WebPage",
-        `${route.outputHtml}: expected TechArticle or WebPage JSON-LD @type, got ${ld["@type"]}`,
+      const article = byType("TechArticle");
+      assert.ok(article, `${route.outputHtml}: non-home JSON-LD @graph missing TechArticle`);
+      assert.equal(article.url, route.url, `${route.outputHtml}: TechArticle url`);
+      assert.equal(article.description, description, `${route.outputHtml}: TechArticle description`);
+      assert.equal(
+        article.mainEntityOfPage?.["@id"],
+        `${route.url}#webpage`,
+        `${route.outputHtml}: TechArticle.mainEntityOfPage must reference WebPage @id`,
       );
-      assert.equal(ld.isPartOf?.["@type"], "WebSite", `${route.outputHtml}: JSON-LD isPartOf`);
-      assert.equal(ld.isPartOf?.url, routeTable.site.url, `${route.outputHtml}: JSON-LD isPartOf.url`);
-      assert.equal(ld.breadcrumb?.["@type"], "BreadcrumbList", `${route.outputHtml}: JSON-LD BreadcrumbList`);
-      assert.ok(
-        Array.isArray(ld.breadcrumb?.itemListElement) && ld.breadcrumb.itemListElement.length >= 2,
-        `${route.outputHtml}: JSON-LD BreadcrumbList must have >= 2 items`,
+      assert.equal(article.isPartOf?.["@type"], "WebSite", `${route.outputHtml}: TechArticle isPartOf`);
+      assert.equal(article.isPartOf?.url, routeTable.site.url, `${route.outputHtml}: TechArticle isPartOf.url`);
+      assert.equal(
+        Object.prototype.hasOwnProperty.call(article, "breadcrumb"),
+        false,
+        `${route.outputHtml}: TechArticle must NOT contain breadcrumb property`,
       );
-      const lastCrumb = ld.breadcrumb.itemListElement.at(-1);
-      assert.equal(lastCrumb.item, route.url, `${route.outputHtml}: last breadcrumb must point to route.url`);
     }
 
     // Social PNG checks
@@ -285,18 +321,237 @@ test("buildSeoReport fails on injected duplicate title, missing canonical, or in
       `expected invalid JSON-LD error, got: ${JSON.stringify(report.errors)}`,
     );
   }
+
+  // 4. Extra HTML file outside canonical route table (a2.6)
+  {
+    const dir = await copyDist("extra-html");
+    await fs.writeFile(
+      path.join(dir, "review-probe.html"),
+      "<!doctype html><html><head><title>Probe</title></head><body>probe</body></html>",
+      "utf8",
+    );
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /review-probe\.html/i.test(e)),
+      `expected unexpected HTML file error for review-probe.html, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 5. Canonical link injected into 404.html (a2.6)
+  {
+    const dir = await copyDist("404-canonical");
+    const target = path.join(dir, "404.html");
+    const html = await fs.readFile(target, "utf8");
+    const mutated = html.replace(
+      "</head>",
+      '  <link rel="canonical" href="https://j3w1.github.io/theme/404.html">\n  </head>',
+    );
+    await fs.writeFile(target, mutated, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /404\.html.*canonical/i.test(e)),
+      `expected 404.html canonical error, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 6. Duplicate <title> within one page <head> (a2.7)
+  {
+    const dir = await copyDist("dup-head-title");
+    const target = path.join(dir, "introduction", "index.html");
+    const html = await fs.readFile(target, "utf8");
+    const mutated = html.replace(
+      "</title>",
+      "</title>\n    <title>Duplicate Title | j3w1/theme</title>",
+    );
+    await fs.writeFile(target, mutated, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /introduction\/index\.html.*<title>/i.test(e)),
+      `expected duplicate <title> error, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 7. Duplicate conflicting og:title within one page <head> (a2.7)
+  {
+    const dir = await copyDist("dup-og-title");
+    const target = path.join(dir, "introduction", "index.html");
+    const html = await fs.readFile(target, "utf8");
+    const mutated = html.replace(
+      /(<meta\b[^>]*property="og:title"[^>]*>)/i,
+      '$1\n    <meta property="og:title" content="Conflicting OG Title">',
+    );
+    await fs.writeFile(target, mutated, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /introduction\/index\.html.*og:title/i.test(e)),
+      `expected duplicate og:title error, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 8. Canonical moved inside inert <template> (a2.7)
+  {
+    const dir = await copyDist("template-canonical");
+    const target = path.join(dir, "introduction", "index.html");
+    const html = await fs.readFile(target, "utf8");
+    const canonicalMatch = html.match(/<link\b[^>]*rel="canonical"[^>]*>/i);
+    assert.ok(canonicalMatch, "expected canonical link in built HTML");
+    const mutated = html
+      .replace(canonicalMatch[0], "")
+      .replace("</body>", `<template>${canonicalMatch[0]}</template></body>`);
+    await fs.writeFile(target, mutated, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /introduction\/index\.html.*canonical/i.test(e)),
+      `expected missing active canonical error when hidden in <template>, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 9. Malformed </url> in sitemap.xml (a2.8)
+  {
+    const dir = await copyDist("bad-sitemap");
+    const target = path.join(dir, "sitemap.xml");
+    const xml = await fs.readFile(target, "utf8");
+    const mutated = xml.replace("</url>", "</ur>");
+    await fs.writeFile(target, mutated, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /sitemap\.xml/i.test(e)),
+      `expected malformed sitemap.xml error, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 10. Missing User-agent: group in robots.txt (a2.8)
+  {
+    const dir = await copyDist("bad-robots");
+    const target = path.join(dir, "robots.txt");
+    const robots = await fs.readFile(target, "utf8");
+    const mutated = robots.replace(/^User-agent:.*\r?\n/m, "");
+    await fs.writeFile(target, mutated, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /robots\.txt.*user-agent/i.test(e)),
+      `expected missing User-agent error in robots.txt, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
+
+  // 11. breadcrumb placed directly on TechArticle in JSON-LD (a2.9)
+  {
+    const dir = await copyDist("article-breadcrumb");
+    const target = path.join(dir, "introduction", "index.html");
+    const html = await fs.readFile(target, "utf8");
+    const scriptRe = /(<script\b[^>]*type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/i;
+    const match = html.match(scriptRe);
+    assert.ok(match, "expected JSON-LD script block");
+    const ld = JSON.parse(match[2]);
+    if (Array.isArray(ld["@graph"])) {
+      const article = ld["@graph"].find((n) => n?.["@type"] === "TechArticle");
+      assert.ok(article, "expected TechArticle in @graph");
+      article.breadcrumb = { "@id": "https://j3w1.github.io/theme/introduction/#breadcrumb" };
+    } else {
+      ld["@type"] = "TechArticle";
+      ld.breadcrumb = { "@type": "BreadcrumbList", itemListElement: [] };
+    }
+    const mutated = html.replace(scriptRe, `$1${JSON.stringify(ld)}$3`);
+    await fs.writeFile(target, mutated, "utf8");
+    const report = await buildSeoReport(dir);
+    assert.equal(report.ok, false);
+    assert.ok(
+      report.errors.some((e) => /TechArticle.*breadcrumb/i.test(e)),
+      `expected TechArticle breadcrumb rejection, got: ${JSON.stringify(report.errors)}`,
+    );
+  }
 });
 
-test("lighthouserc.json is valid JSON with sampled canonical routes and calibrated budgets", async () => {
+test("acquireVitePressBuildLock never steals aged live-PID locks and verifies token on release (a2.5)", async (t) => {
+  const { acquireVitePressBuildLock } = await import("../site/lib/seo.mjs");
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "vp-lock-test-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+
+  // 1. Aged lock (> 120s) owned by a live PID must NOT be stolen
+  const agedLockDir = path.join(scratch, "aged-live.lock");
+  await fs.mkdir(agedLockDir, { recursive: true });
+  const agedOwnerFile = path.join(agedLockDir, "owner.json");
+  const agedOwner = { pid: process.pid, token: "live-holder-token" };
+  await fs.writeFile(agedOwnerFile, `${JSON.stringify(agedOwner)}\n`, "utf8");
+  const tenMinutesAgo = new Date(Date.now() - 600_000);
+  await fs.utimes(agedOwnerFile, tenMinutesAgo, tenMinutesAgo);
+  await fs.utimes(agedLockDir, tenMinutesAgo, tenMinutesAgo);
+
+  await assert.rejects(
+    acquireVitePressBuildLock({ lockDir: agedLockDir, timeoutMs: 220, pollIntervalMs: 25 }),
+    /Timed out waiting for VitePress build lock/,
+    "aged lock held by live PID must not be stolen",
+  );
+  const preservedOwner = JSON.parse(await fs.readFile(agedOwnerFile, "utf8"));
+  assert.deepEqual(preservedOwner, agedOwner, "live holder's owner.json must remain intact");
+
+  // 2. Release with mismatched token must NOT delete another holder's lock
+  const tokenLockDir = path.join(scratch, "token-check.lock");
+  const release = await acquireVitePressBuildLock({ lockDir: tokenLockDir, timeoutMs: 1000, pollIntervalMs: 25 });
+  const ownerFile = path.join(tokenLockDir, "owner.json");
+  const ownData = JSON.parse(await fs.readFile(ownerFile, "utf8"));
+  assert.equal(ownData.pid, process.pid);
+  assert.ok(typeof ownData.token === "string" && ownData.token.length >= 16);
+
+  const foreignOwner = { pid: process.pid, token: "foreign-holder-token" };
+  await fs.writeFile(ownerFile, `${JSON.stringify(foreignOwner)}\n`, "utf8");
+  release();
+
+  const afterMismatch = JSON.parse(await fs.readFile(ownerFile, "utf8"));
+  assert.deepEqual(afterMismatch, foreignOwner, "release with mismatched token must not delete foreign lock");
+
+  // 3. Dead PID lock is reclaimed and matching release removes lockDir
+  const deadLockDir = path.join(scratch, "dead-pid.lock");
+  await fs.mkdir(deadLockDir, { recursive: true });
+  await fs.writeFile(
+    path.join(deadLockDir, "owner.json"),
+    `${JSON.stringify({ pid: 999_999, token: "dead-holder-token" })}\n`,
+    "utf8",
+  );
+  const releaseDead = await acquireVitePressBuildLock({
+    lockDir: deadLockDir,
+    timeoutMs: 1000,
+    pollIntervalMs: 25,
+    isPidAlive: () => false,
+  });
+  const reclaimedOwner = JSON.parse(await fs.readFile(path.join(deadLockDir, "owner.json"), "utf8"));
+  assert.equal(reclaimedOwner.pid, process.pid);
+  assert.notEqual(reclaimedOwner.token, "dead-holder-token");
+  releaseDead();
+  await assert.rejects(fs.stat(deadLockDir), { code: "ENOENT" });
+});
+
+test("lighthouserc.json is valid JSON with base-aware server, sampled canonical routes, filesystem upload, and calibrated budgets", async () => {
   const { SAMPLED_SPEED_ROUTES, SPEED_BUDGETS } = await import("../site/lib/seo.mjs");
   const lh = await readJson("lighthouserc.json");
 
-  assert.equal(lh.ci?.collect?.staticDistDir, "./dist");
+  assert.equal(lh.ci?.collect?.staticDistDir, undefined, "staticDistDir must not be used for /theme/ base path");
+  assert.equal(lh.ci?.collect?.startServerCommand, "node tests/browser/serve-dist.mjs 4185");
+  assert.ok(
+    typeof lh.ci?.collect?.startServerReadyPattern === "string" &&
+      new RegExp(lh.ci.collect.startServerReadyPattern).test("serving dist at http://localhost:4185/theme/"),
+    "startServerReadyPattern must match serve-dist.mjs stdout",
+  );
+
   const urls = lh.ci?.collect?.url;
   assert.ok(Array.isArray(urls), "lighthouserc.json ci.collect.url must be an array");
-  const urlPaths = urls.map((u) => (u.startsWith("http") ? new URL(u).pathname : u));
-  assert.deepEqual(urlPaths, EXPECTED_SAMPLED_ROUTES);
+  assert.deepEqual(
+    urls,
+    EXPECTED_SAMPLED_ROUTES.map((p) => `http://localhost:4185${p}`),
+  );
   assert.deepEqual([...SAMPLED_SPEED_ROUTES], EXPECTED_SAMPLED_ROUTES);
+
+  assert.deepEqual(lh.ci?.upload, {
+    target: "filesystem",
+    outputDir: ".cache/lhci",
+  });
 
   const assertions = lh.ci?.assert?.assertions;
   assert.ok(assertions && typeof assertions === "object", "lighthouserc.json must define assertions");
@@ -305,6 +560,10 @@ test("lighthouserc.json is valid JSON with sampled canonical routes and calibrat
     "categories:accessibility",
     "categories:best-practices",
     "categories:seo",
+    "first-contentful-paint",
+    "largest-contentful-paint",
+    "cumulative-layout-shift",
+    "total-blocking-time",
     "resource-summary:document:size",
     "resource-summary:stylesheet:size",
     "resource-summary:script:size",
@@ -317,10 +576,120 @@ test("lighthouserc.json is valid JSON with sampled canonical routes and calibrat
   assert.equal(assertions["categories:accessibility"][1].minScore, SPEED_BUDGETS.lighthouse.categories.accessibility);
   assert.equal(assertions["categories:best-practices"][1].minScore, SPEED_BUDGETS.lighthouse.categories.bestPractices);
   assert.equal(assertions["categories:seo"][1].minScore, SPEED_BUDGETS.lighthouse.categories.seo);
+  assert.equal(assertions["first-contentful-paint"][1].maxNumericValue, SPEED_BUDGETS.lighthouse.metricsMs.firstContentfulPaint);
+  assert.equal(assertions["largest-contentful-paint"][1].maxNumericValue, SPEED_BUDGETS.lighthouse.metricsMs.largestContentfulPaint);
+  assert.equal(assertions["cumulative-layout-shift"][1].maxNumericValue, SPEED_BUDGETS.lighthouse.cumulativeLayoutShift);
+  assert.equal(assertions["total-blocking-time"][1].maxNumericValue, SPEED_BUDGETS.lighthouse.metricsMs.totalBlockingTime);
   assert.equal(assertions["resource-summary:document:size"][1].maxNumericValue, SPEED_BUDGETS.lighthouse.transferBytes.document);
   assert.equal(assertions["resource-summary:stylesheet:size"][1].maxNumericValue, SPEED_BUDGETS.lighthouse.transferBytes.stylesheet);
   assert.equal(assertions["resource-summary:script:size"][1].maxNumericValue, SPEED_BUDGETS.lighthouse.transferBytes.script);
   assert.equal(assertions["resource-summary:total:size"][1].maxNumericValue, SPEED_BUDGETS.lighthouse.transferBytes.total);
+  assert.ok(SPEED_BUDGETS.observedFirstPack && typeof SPEED_BUDGETS.observedFirstPack === "object");
+  const obs = SPEED_BUDGETS.observedFirstPack;
+  assert.ok(obs.maxFcpMs > 0 && obs.maxFcpMs < SPEED_BUDGETS.lighthouse.metricsMs.firstContentfulPaint);
+  assert.ok(obs.maxLcpMs > 0 && obs.maxLcpMs < SPEED_BUDGETS.lighthouse.metricsMs.largestContentfulPaint);
+  assert.ok(obs.maxCls >= 0 && obs.maxCls <= SPEED_BUDGETS.lighthouse.cumulativeLayoutShift);
+  assert.ok(obs.maxTbtMs >= 0 && obs.maxTbtMs < SPEED_BUDGETS.lighthouse.metricsMs.totalBlockingTime);
+  assert.ok(obs.maxInteractionLatencyMs > 0 && obs.maxInteractionLatencyMs < SPEED_BUDGETS.lab.interactionLatencyBudgetMs);
+  assert.ok(obs.maxTransferBytes.document > 0 && obs.maxTransferBytes.document < SPEED_BUDGETS.lighthouse.transferBytes.document);
+  assert.ok(obs.maxTransferBytes.stylesheet > 0 && obs.maxTransferBytes.stylesheet < SPEED_BUDGETS.lighthouse.transferBytes.stylesheet);
+  assert.ok(obs.maxTransferBytes.script > 0 && obs.maxTransferBytes.script < SPEED_BUDGETS.lighthouse.transferBytes.script);
+  assert.ok(obs.maxTransferBytes.total > 0 && obs.maxTransferBytes.total < SPEED_BUDGETS.lighthouse.transferBytes.total);
+});
+
+async function allocateFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const addr = srv.address();
+      const port = typeof addr === "object" && addr ? addr.port : 0;
+      srv.close((err) => (err ? reject(err) : resolve(port)));
+    });
+  });
+}
+
+test("tests/browser/serve-dist.mjs serves all 6 lighthouserc.json /theme/ URLs and their CSS/JS/OG assets with HTTP 200 (a2.1)", async (t) => {
+  await runSiteBuild();
+  const lh = await readJson("lighthouserc.json");
+  const port = await allocateFreePort();
+  const readyPattern = new RegExp(
+    String(lh.ci?.collect?.startServerReadyPattern ?? "http://localhost:4185/theme/").replace(/4185/g, String(port)),
+  );
+
+  const serverProc = spawn(process.execPath, ["tests/browser/serve-dist.mjs", String(port)], {
+    cwd: repoRoot,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  t.after(() => {
+    if (!serverProc.killed) serverProc.kill("SIGTERM");
+  });
+
+  await new Promise((resolve, reject) => {
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => {
+      reject(new Error(`Timed out waiting for serve-dist.mjs ready output. stdout=${stdout} stderr=${stderr}`));
+    }, 10_000);
+    serverProc.stdout.on("data", (chunk) => {
+      stdout += chunk.toString("utf8");
+      if (readyPattern.test(stdout)) {
+        clearTimeout(timer);
+        resolve();
+      }
+    });
+    serverProc.stderr.on("data", (chunk) => {
+      stderr += chunk.toString("utf8");
+    });
+    serverProc.once("exit", (code) => {
+      clearTimeout(timer);
+      reject(new Error(`serve-dist.mjs exited prematurely (${code}). stdout=${stdout} stderr=${stderr}`));
+    });
+  });
+
+  // Root outside /theme/ must 404
+  const outside = await fetch(`http://localhost:${port}/`);
+  assert.equal(outside.status, 404, "root / outside /theme/ must return 404");
+
+  const checkedAssets = new Set();
+  for (const rawUrl of lh.ci.collect.url) {
+    const parsedUrl = new URL(rawUrl);
+    const localUrl = `http://localhost:${port}${parsedUrl.pathname}`;
+    const res = await fetch(localUrl);
+    assert.equal(res.status, 200, `${localUrl} must return HTTP 200`);
+    assert.match(res.headers.get("content-type") ?? "", /text\/html/i, `${localUrl} must return text/html`);
+
+    const html = await res.text();
+    const doc = parse(html);
+    const assetPaths = new Set();
+    walkMarkup(doc, (node) => {
+      if (node.tagName === "link") {
+        const rel = attribute(node, "rel") ?? "";
+        const href = attribute(node, "href") ?? "";
+        if ((/\bstylesheet\b|\bmodulepreload\b/i.test(rel)) && href.startsWith("/theme/")) {
+          assetPaths.add(href);
+        }
+      } else if (node.tagName === "script") {
+        const src = attribute(node, "src") ?? "";
+        if (src.startsWith("/theme/")) {
+          assetPaths.add(src);
+        }
+      } else if (node.tagName === "meta" && attribute(node, "property") === "og:image") {
+        const ogUrl = attribute(node, "content") ?? "";
+        if (ogUrl.startsWith("http")) {
+          assetPaths.add(new URL(ogUrl).pathname);
+        }
+      }
+    });
+
+    assert.ok(assetPaths.size >= 3, `${localUrl} should reference CSS, JS, and OG assets`);
+    for (const assetPath of assetPaths) {
+      if (checkedAssets.has(assetPath)) continue;
+      checkedAssets.add(assetPath);
+      const assetRes = await fetch(`http://localhost:${port}${assetPath}`);
+      assert.equal(assetRes.status, 200, `linked asset ${assetPath} (from ${parsedUrl.pathname}) must return HTTP 200`);
+    }
+  }
 });
 
 test("scripts/site-speed.mjs --budgets --json verifies built dist budgets deterministically and rejects malformed flags", async (t) => {
@@ -389,6 +758,151 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
   );
   assert.equal(good.status, 0, good.stderr);
   assert.equal(await fs.readFile(outFile, "utf8"), good.stdout);
+});
+
+test("scripts/site-speed.mjs --measure records real Chromium lab metrics, trusted nav clicks, and fails closed without nav links (a2.2, a2.3)", async (t) => {
+  const { measureInteractionLatency } = await import("../scripts/site-speed.mjs");
+  const distDir = await ensureBuiltSite();
+
+  const report = await measureInteractionLatency({ distDir });
+  assert.equal(report.ok, true, `measure violations: ${JSON.stringify(report.violations)}`);
+  assert.equal(report.violations.length, 0);
+  assert.deepEqual(report.fieldINP, { status: "not_measured", value: null });
+  assert.equal(report.measured.routes.length, EXPECTED_SAMPLED_ROUTES.length);
+
+  for (const r of report.measured.routes) {
+    assert.ok(typeof r.fcpMs === "number" && Number.isFinite(r.fcpMs) && r.fcpMs >= 0, `${r.route}: fcpMs`);
+    assert.ok(typeof r.lcpMs === "number" && Number.isFinite(r.lcpMs) && r.lcpMs >= 0, `${r.route}: lcpMs`);
+    assert.ok(typeof r.cls === "number" && Number.isFinite(r.cls) && r.cls >= 0, `${r.route}: cls`);
+    assert.ok(typeof r.tbtMs === "number" && Number.isFinite(r.tbtMs) && r.tbtMs >= 0, `${r.route}: tbtMs`);
+    assert.ok(r.transferBytes && typeof r.transferBytes === "object", `${r.route}: transferBytes`);
+    assert.ok(r.transferBytes.document > 0, `${r.route}: transferBytes.document`);
+    assert.ok(r.transferBytes.stylesheet > 0, `${r.route}: transferBytes.stylesheet`);
+    assert.ok(r.transferBytes.script > 0, `${r.route}: transferBytes.script`);
+    assert.ok(r.transferBytes.total >= r.transferBytes.document, `${r.route}: transferBytes.total`);
+    assert.ok(
+      typeof r.labInteractionLatencyMs === "number" &&
+        Number.isFinite(r.labInteractionLatencyMs) &&
+        r.labInteractionLatencyMs >= 0,
+      `${r.route}: labInteractionLatencyMs`,
+    );
+    assert.equal(r.interactionVerified, true, `${r.route}: trusted interaction must be verified`);
+    assert.ok(
+      typeof r.interactionTargetRoute === "string" &&
+        r.interactionTargetRoute.startsWith("/theme/") &&
+        r.interactionTargetRoute !== r.route,
+      `${r.route}: interactionTargetRoute must navigate to a different /theme/ route`,
+    );
+  }
+
+  // Fail closed when a page has no real navigation links (no inert body fallback)
+  const noNavDist = await fs.mkdtemp(path.join(tmpdir(), "site-speed-nonav-"));
+  t.after(() => fs.rm(noNavDist, { recursive: true, force: true }));
+  await fs.cp(distDir, noNavDist, { recursive: true });
+  const tokensHtmlPath = path.join(noNavDist, "tokens", "index.html");
+  const tokensHtml = await fs.readFile(tokensHtmlPath, "utf8");
+  const strippedHtml = tokensHtml
+    .replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, "<header></header>")
+    .replace(/<a\b[^>]*href="\/theme\/[^"]*"[^>]*>/gi, "<span>")
+    .replace(/<\/a>/gi, "</span>")
+    .replace(/<script\b[^>]*src="\/theme\/assets\/[^"]*"[^>]*><\/script>/gi, "");
+  await fs.writeFile(tokensHtmlPath, strippedHtml, "utf8");
+
+  const failReport = await measureInteractionLatency({
+    distDir: noNavDist,
+    routes: ["/theme/tokens/"],
+  });
+  assert.equal(failReport.ok, false, "measure must fail closed when no real navigation link exists");
+  assert.ok(
+    failReport.violations.some((v) => /tokens.*interactive|navigation|link/i.test(v)),
+    `expected interactive navigation violation, got: ${JSON.stringify(failReport.violations)}`,
+  );
+});
+
+test("scripts/site-speed.mjs always closes HTTP server when browser.close() rejects and preserves primary error (a2.4)", async () => {
+  const { measureInteractionLatency } = await import("../scripts/site-speed.mjs");
+  const distDir = await ensureBuiltSite();
+
+  // Case 1: browser.close() rejects after route loop -> server still closes, close error surfaces
+  {
+    let capturedOrigin = null;
+    const closeError = new Error("injected browser.close() failure");
+    const fakeLaunch = async () => ({
+      newContext: async () => ({
+        newPage: async () => ({
+          addInitScript: async () => {},
+          goto: async (url) => {
+            capturedOrigin = new URL(url).origin;
+            const res = await fetch(url);
+            assert.equal(res.status, 200, "loopback HTTP server must be live before close");
+            return { status: () => res.status };
+          },
+          waitForFunction: async () => {},
+          evaluate: async () => ({
+            fcpMs: 10,
+            lcpMs: 12,
+            cls: 0,
+            tbtMs: 0,
+            transferBytes: { document: 4000, stylesheet: 33000, script: 98000, total: 136000 },
+            navCandidate: null,
+          }),
+          locator: () => ({
+            first: () => ({ click: async () => {} }),
+          }),
+        }),
+        close: async () => {},
+      }),
+      close: async () => {
+        throw closeError;
+      },
+    });
+
+    await assert.rejects(
+      measureInteractionLatency({ distDir, routes: ["/theme/"], launchBrowser: fakeLaunch }),
+      (err) => err === closeError,
+      "browser.close() rejection must surface when no primary error occurred",
+    );
+    assert.ok(capturedOrigin, "test must have hit the real loopback HTTP listener");
+    await assert.rejects(
+      fetch(`${capturedOrigin}/theme/`),
+      "loopback HTTP server must be closed after browser.close() rejects",
+    );
+  }
+
+  // Case 2: primary measurement error AND browser.close() rejection -> primary error preserved AND server still closes
+  {
+    let capturedOrigin = null;
+    const primaryError = new Error("primary measurement failure");
+    const closeError = new Error("secondary browser.close() failure");
+    const fakeLaunch = async () => ({
+      newContext: async () => ({
+        newPage: async () => ({
+          addInitScript: async () => {},
+          goto: async (url) => {
+            capturedOrigin = new URL(url).origin;
+            const res = await fetch(url);
+            assert.equal(res.status, 200);
+            throw primaryError;
+          },
+        }),
+        close: async () => {},
+      }),
+      close: async () => {
+        throw closeError;
+      },
+    });
+
+    await assert.rejects(
+      measureInteractionLatency({ distDir, routes: ["/theme/"], launchBrowser: fakeLaunch }),
+      (err) => err === primaryError,
+      "primary measurement error must be preserved even when browser.close() also rejects",
+    );
+    assert.ok(capturedOrigin, "test must have hit the real loopback HTTP listener");
+    await assert.rejects(
+      fetch(`${capturedOrigin}/theme/`),
+      "loopback HTTP server must be closed when both measurement and browser.close() throw",
+    );
+  }
 });
 
 test("scripts/ci/select.mjs routes D2-04 SEO/speed files to core-only proofs", async () => {

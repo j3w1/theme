@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "parse5";
 import { PNG } from "pngjs";
-import { attribute, walkMarkup } from "../../scripts/lib/markup.mjs";
+import { attribute } from "../../scripts/lib/markup.mjs";
 import { buildRouteTable, SITE_BASE, SITE_URL } from "./routes.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -26,6 +26,19 @@ export const SAMPLED_SPEED_ROUTES = Object.freeze([
 export const SPEED_BUDGETS = Object.freeze({
   schemaVersion: 1,
   calibrationBasis: "vitepress-first-pack",
+  observedFirstPack: Object.freeze({
+    maxFcpMs: 236,
+    maxLcpMs: 236,
+    maxCls: 0,
+    maxTbtMs: 5,
+    maxInteractionLatencyMs: 89.6,
+    maxTransferBytes: Object.freeze({
+      document: 7896,
+      stylesheet: 33466,
+      script: 126375,
+      total: 165655,
+    }),
+  }),
   gzipBytes: Object.freeze({
     html: 16384,
     css: 32768,
@@ -41,16 +54,16 @@ export const SPEED_BUDGETS = Object.freeze({
       seo: 0.95,
     }),
     metricsMs: Object.freeze({
-      firstContentfulPaint: 1800,
-      largestContentfulPaint: 2500,
-      totalBlockingTime: 200,
+      firstContentfulPaint: 1000,
+      largestContentfulPaint: 1500,
+      totalBlockingTime: 150,
     }),
     cumulativeLayoutShift: 0.05,
     transferBytes: Object.freeze({
-      document: 32768,
-      stylesheet: 131072,
-      script: 262144,
-      total: 524288,
+      document: 24576,
+      stylesheet: 98304,
+      script: 229376,
+      total: 393216,
     }),
   }),
   lab: Object.freeze({
@@ -339,31 +352,34 @@ function buildBreadcrumbs(route, byPath, siteUrl) {
       item: siteUrl,
     },
   ];
-  if (route.kind === "component") {
-    const compIndex = byPath.get("/components/");
+  if (route.kind !== "home") {
+    if (route.kind === "component") {
+      const compIndex = byPath.get("/components/");
+      items.push({
+        "@type": "ListItem",
+        position: 2,
+        name: compIndex?.title || "Components",
+        item: compIndex?.url || `${siteUrl}components/`,
+      });
+    } else if (route.kind === "app-theme") {
+      const appIndex = byPath.get("/app-themes/");
+      items.push({
+        "@type": "ListItem",
+        position: 2,
+        name: appIndex?.title || "App themes",
+        item: appIndex?.url || `${siteUrl}app-themes/`,
+      });
+    }
     items.push({
       "@type": "ListItem",
-      position: 2,
-      name: compIndex?.title || "Components",
-      item: compIndex?.url || `${siteUrl}components/`,
-    });
-  } else if (route.kind === "app-theme") {
-    const appIndex = byPath.get("/app-themes/");
-    items.push({
-      "@type": "ListItem",
-      position: 2,
-      name: appIndex?.title || "App themes",
-      item: appIndex?.url || `${siteUrl}app-themes/`,
+      position: items.length + 1,
+      name: route.title,
+      item: route.url,
     });
   }
-  items.push({
-    "@type": "ListItem",
-    position: items.length + 1,
-    name: route.title,
-    item: route.url,
-  });
   return {
     "@type": "BreadcrumbList",
+    "@id": `${route.url}#breadcrumb`,
     itemListElement: items,
   };
 }
@@ -371,40 +387,76 @@ function buildBreadcrumbs(route, byPath, siteUrl) {
 export function buildJsonLd(route, { siteUrl = SITE_URL, pageTitle, pageDescription, ogImageUrl, byPath = new Map() }) {
   const description = pageDescription || route.description;
   const image = ogImageUrl || socialImageUrl(route, siteUrl);
+  const websiteId = `${siteUrl}#website`;
+  const webPageId = `${route.url}#webpage`;
+  const breadcrumbNode = buildBreadcrumbs(route, byPath, siteUrl);
 
   if (route.kind === "home") {
+    const homeName = pageTitle || SITE_NAME;
     return {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: pageTitle || SITE_NAME,
-      url: route.url,
-      description,
-      image,
-      inLanguage: "en",
-      version: route.version,
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": websiteId,
+          name: homeName,
+          url: route.url,
+          description,
+          image,
+          inLanguage: "en",
+          version: route.version,
+        },
+        {
+          "@type": "WebPage",
+          "@id": webPageId,
+          url: route.url,
+          name: homeName,
+          description,
+          image,
+          inLanguage: "en",
+          isPartOf: { "@id": websiteId },
+          breadcrumb: { "@id": breadcrumbNode["@id"] },
+        },
+        breadcrumbNode,
+      ],
     };
   }
 
-  const pageType =
-    route.kind === "components-index" || route.kind === "app-themes-index"
-      ? "WebPage"
-      : "TechArticle";
+  const webSiteRef = {
+    "@type": "WebSite",
+    "@id": websiteId,
+    name: SITE_NAME,
+    url: siteUrl,
+  };
 
   return {
     "@context": "https://schema.org",
-    "@type": pageType,
-    url: route.url,
-    name: route.title,
-    headline: route.title,
-    description,
-    image,
-    inLanguage: "en",
-    isPartOf: {
-      "@type": "WebSite",
-      name: SITE_NAME,
-      url: siteUrl,
-    },
-    breadcrumb: buildBreadcrumbs(route, byPath, siteUrl),
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": webPageId,
+        url: route.url,
+        name: route.title,
+        description,
+        image,
+        inLanguage: "en",
+        isPartOf: webSiteRef,
+        breadcrumb: { "@id": breadcrumbNode["@id"] },
+      },
+      breadcrumbNode,
+      {
+        "@type": "TechArticle",
+        "@id": `${route.url}#article`,
+        url: route.url,
+        name: route.title,
+        headline: route.title,
+        description,
+        image,
+        inLanguage: "en",
+        mainEntityOfPage: { "@id": webPageId },
+        isPartOf: webSiteRef,
+      },
+    ],
   };
 }
 
@@ -503,47 +555,114 @@ export function renderRobotsTxt(siteBase = SITE_BASE, siteUrl = SITE_URL) {
   ].join("\n");
 }
 
+function defaultIsPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    if (err?.code === "ESRCH") return false;
+    if (err?.code === "EPERM") return true;
+    return true;
+  }
+}
+
+async function readLockOwner(ownerFile) {
+  try {
+    const parsed = JSON.parse(await fs.readFile(ownerFile, "utf8"));
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      Number.isInteger(parsed.pid) &&
+      parsed.pid > 0 &&
+      typeof parsed.token === "string" &&
+      parsed.token.length > 0
+    ) {
+      return { pid: parsed.pid, token: parsed.token };
+    }
+  } catch {
+    // Missing or unreadable metadata.
+  }
+  return null;
+}
+
 /**
  * Serializes concurrent `vitepress build` runs in the same worktree so they
  * cannot race on VitePress's shared `site/.vitepress/.temp` directory.
+ * @param {{ lockDir?: string, timeoutMs?: number, pollIntervalMs?: number, staleWithoutMetadataMs?: number, isPidAlive?: (pid: number) => boolean }} [options]
  * @returns {Promise<() => void>}
  */
-export async function acquireVitePressBuildLock() {
-  const lockDir = path.join(rootDir, ".cache", "vitepress-build.lock");
-  const pidFile = path.join(lockDir, "pid");
+export async function acquireVitePressBuildLock(options = {}) {
+  const {
+    lockDir = path.join(rootDir, ".cache", "vitepress-build.lock"),
+    timeoutMs = 60_000,
+    pollIntervalMs = 75,
+    staleWithoutMetadataMs = 120_000,
+    isPidAlive = defaultIsPidAlive,
+  } = options;
+  const ownerFile = path.join(lockDir, "owner.json");
+  const token = crypto.randomUUID();
   await fs.mkdir(path.dirname(lockDir), { recursive: true });
 
-  const deadline = Date.now() + 60_000;
+  const deadline = Date.now() + timeoutMs;
   while (true) {
     try {
       await fs.mkdir(lockDir);
-      await fs.writeFile(pidFile, `${process.pid}\n`, "utf8");
+      const tmpOwnerFile = path.join(lockDir, `.owner.${token}.tmp`);
+      try {
+        await fs.writeFile(tmpOwnerFile, `${JSON.stringify({ pid: process.pid, token })}\n`, "utf8");
+        await fs.rename(tmpOwnerFile, ownerFile);
+      } catch (writeErr) {
+        await fs.rm(lockDir, { recursive: true, force: true }).catch(() => {});
+        throw writeErr;
+      }
       break;
     } catch (error) {
       if (error?.code !== "EEXIST") throw error;
-      let stale = false;
-      try {
-        const ownerPid = Number.parseInt(await fs.readFile(pidFile, "utf8"), 10);
-        if (Number.isInteger(ownerPid) && ownerPid > 0) {
-          try {
-            process.kill(ownerPid, 0);
-          } catch (killErr) {
-            if (killErr?.code === "ESRCH") stale = true;
+      let shouldReclaim = false;
+      let deadOwnerToken = null;
+      const owner = await readLockOwner(ownerFile);
+      if (owner) {
+        // NEVER reclaim a lock while its recorded PID is alive, regardless of mtime/age.
+        if (!isPidAlive(owner.pid)) {
+          shouldReclaim = true;
+          deadOwnerToken = owner.token;
+        }
+      } else {
+        // No valid owner.json yet: only reclaim orphaned empty dir older than staleWithoutMetadataMs.
+        try {
+          const stat = await fs.stat(lockDir);
+          if (Date.now() - stat.mtimeMs > staleWithoutMetadataMs) {
+            const recheck = await readLockOwner(ownerFile);
+            if (!recheck) {
+              shouldReclaim = true;
+            }
+          }
+        } catch {
+          // Lock was just released.
+        }
+      }
+
+      if (shouldReclaim) {
+        if (deadOwnerToken !== null) {
+          const current = await readLockOwner(ownerFile);
+          if (current && current.token === deadOwnerToken) {
+            await fs.rm(lockDir, { recursive: true, force: true });
+            continue;
+          }
+        } else {
+          const current = await readLockOwner(ownerFile);
+          if (!current) {
+            await fs.rm(lockDir, { recursive: true, force: true });
+            continue;
           }
         }
-        const stat = await fs.stat(lockDir);
-        if (Date.now() - stat.mtimeMs > 120_000) stale = true;
-      } catch {
-        // Lock owner is mid-create or just released.
       }
-      if (stale) {
-        await fs.rm(lockDir, { recursive: true, force: true });
-        continue;
-      }
+
       if (Date.now() >= deadline) {
         throw new Error(`Timed out waiting for VitePress build lock: ${lockDir}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, 75));
+      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
     }
   }
 
@@ -551,10 +670,15 @@ export async function acquireVitePressBuildLock() {
   const releaseSync = () => {
     if (released) return;
     released = true;
+    process.off("exit", releaseSync);
     try {
+      const current = JSON.parse(fsSync.readFileSync(ownerFile, "utf8"));
+      if (current?.token !== token) {
+        return;
+      }
       fsSync.rmSync(lockDir, { recursive: true, force: true });
     } catch {
-      // Best-effort cleanup on exit.
+      // Lock already removed or ownership cannot be verified; never delete blindly.
     }
   };
   process.once("exit", releaseSync);
@@ -594,31 +718,238 @@ const textOf = (node) =>
     ? node.value
     : (node.childNodes ?? []).map(textOf).join("");
 
+const INERT_OR_RAW_TAGS = new Set(["template", "style", "noscript"]);
+
+function hasRelToken(node, token) {
+  const rel = attribute(node, "rel");
+  if (!rel) return false;
+  return rel.trim().toLowerCase().split(/\s+/).includes(token);
+}
+
+function pushMapArray(map, key, value) {
+  let list = map.get(key);
+  if (!list) {
+    list = [];
+    map.set(key, list);
+  }
+  list.push(value);
+}
+
+function findDirectChildByTag(node, tagName) {
+  for (const child of node?.childNodes ?? []) {
+    if (child.tagName === tagName) return child;
+  }
+  return null;
+}
+
+function collectActiveCanonicalLinks(node, out) {
+  if (!node || INERT_OR_RAW_TAGS.has(node.tagName) || node.tagName === "script") return;
+  if (node.tagName === "link" && hasRelToken(node, "canonical")) {
+    out.push(attribute(node, "href") ?? "");
+  }
+  for (const child of node.childNodes ?? []) {
+    collectActiveCanonicalLinks(child, out);
+  }
+}
+
 function extractHtmlSeo(html) {
   const doc = parse(html);
-  let title = "";
+  const htmlEl = findDirectChildByTag(doc, "html");
+  const headEl = findDirectChildByTag(htmlEl, "head");
+  const bodyEl = findDirectChildByTag(htmlEl, "body");
+
+  const titles = [];
   const canonicals = [];
   const metaByName = new Map();
   const metaByProperty = new Map();
   const jsonLdScripts = [];
 
-  walkMarkup(doc, (node) => {
-    if (node.tagName === "title" && !title) {
-      title = textOf(node).trim();
-    } else if (node.tagName === "link" && attribute(node, "rel") === "canonical") {
+  // Traverse ONLY direct active <head> children; skip <template>, <style>, <noscript>, and non-JSON-LD <script>.
+  for (const node of headEl?.childNodes ?? []) {
+    const tag = node.tagName;
+    if (!tag || INERT_OR_RAW_TAGS.has(tag)) continue;
+    if (tag === "title") {
+      titles.push(textOf(node).trim());
+    } else if (tag === "link" && hasRelToken(node, "canonical")) {
       canonicals.push(attribute(node, "href") ?? "");
-    } else if (node.tagName === "meta") {
-      const name = attribute(node, "name");
-      const prop = attribute(node, "property");
-      const content = attribute(node, "content");
-      if (name && content !== undefined) metaByName.set(name, content);
-      if (prop && content !== undefined) metaByProperty.set(prop, content);
-    } else if (node.tagName === "script" && attribute(node, "type") === "application/ld+json") {
-      jsonLdScripts.push(textOf(node).trim());
+    } else if (tag === "meta") {
+      const rawName = attribute(node, "name");
+      const rawProp = attribute(node, "property");
+      const content = attribute(node, "content") ?? "";
+      if (rawName) pushMapArray(metaByName, rawName.trim().toLowerCase(), content);
+      if (rawProp) pushMapArray(metaByProperty, rawProp.trim().toLowerCase(), content);
+    } else if (tag === "script") {
+      const type = (attribute(node, "type") ?? "").trim().toLowerCase();
+      if (type === "application/ld+json") {
+        jsonLdScripts.push(textOf(node).trim());
+      }
     }
-  });
+  }
 
-  return { title, canonicals, metaByName, metaByProperty, jsonLdScripts };
+  const bodyCanonicals = [];
+  if (bodyEl) collectActiveCanonicalLinks(bodyEl, bodyCanonicals);
+
+  return { titles, canonicals, bodyCanonicals, metaByName, metaByProperty, jsonLdScripts };
+}
+
+async function listDistHtmlFiles(distDir) {
+  const htmlFiles = [];
+  const walk = async (dir, relPrefix) => {
+    const entries = await fs.readdir(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        if (rel === "og" || rel === "assets") continue;
+        await walk(path.join(dir, entry.name), rel);
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".html")) {
+        htmlFiles.push(rel);
+      }
+    }
+  };
+  await walk(distDir, "");
+  return htmlFiles.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+const ALLOWED_JSONLD_TYPES = new Set(["WebSite", "WebPage", "BreadcrumbList", "TechArticle"]);
+
+function validateJsonLdGraph(ld, route, description, siteUrl, errors) {
+  if (!ld || typeof ld !== "object" || Array.isArray(ld)) {
+    errors.push(`${route.outputHtml}: JSON-LD root must be an object`);
+    return null;
+  }
+  if (ld["@context"] !== "https://schema.org") {
+    errors.push(`${route.outputHtml}: JSON-LD @context must be https://schema.org`);
+  }
+  if (ld["@type"] === "TechArticle" && Object.prototype.hasOwnProperty.call(ld, "breadcrumb")) {
+    errors.push(`${route.outputHtml}: JSON-LD TechArticle must not contain breadcrumb property`);
+  }
+
+  const graph = ld["@graph"];
+  if (!Array.isArray(graph) || graph.length < 2) {
+    errors.push(`${route.outputHtml}: JSON-LD must emit a @graph array with WebPage and BreadcrumbList nodes`);
+    return ld["@type"] ?? null;
+  }
+
+  const nodesByType = new Map();
+  for (const node of graph) {
+    const type = node?.["@type"];
+    if (typeof type !== "string" || !ALLOWED_JSONLD_TYPES.has(type)) {
+      errors.push(`${route.outputHtml}: JSON-LD @graph contains unsupported @type ${JSON.stringify(type)}`);
+      continue;
+    }
+    if (type === "TechArticle" && Object.prototype.hasOwnProperty.call(node, "breadcrumb")) {
+      errors.push(`${route.outputHtml}: JSON-LD TechArticle must not contain breadcrumb property`);
+    }
+    pushMapArray(nodesByType, type, node);
+  }
+
+  for (const [type, list] of nodesByType.entries()) {
+    if (list.length > 1) {
+      errors.push(`${route.outputHtml}: JSON-LD @graph has duplicate ${type} nodes (${list.length})`);
+    }
+  }
+
+  const webPage = nodesByType.get("WebPage")?.[0] ?? null;
+  const breadcrumb = nodesByType.get("BreadcrumbList")?.[0] ?? null;
+  const webSite = nodesByType.get("WebSite")?.[0] ?? null;
+  const techArticle = nodesByType.get("TechArticle")?.[0] ?? null;
+  const expectedWebPageId = `${route.url}#webpage`;
+  const expectedBreadcrumbId = `${route.url}#breadcrumb`;
+
+  if (!webPage) {
+    errors.push(`${route.outputHtml}: JSON-LD @graph missing WebPage node`);
+  } else {
+    if (webPage["@id"] !== expectedWebPageId) {
+      errors.push(`${route.outputHtml}: JSON-LD WebPage @id mismatch (expected ${expectedWebPageId}, got ${JSON.stringify(webPage["@id"])})`);
+    }
+    if (webPage.url !== route.url) {
+      errors.push(`${route.outputHtml}: JSON-LD WebPage url mismatch (expected ${route.url}, got ${JSON.stringify(webPage.url)})`);
+    }
+    if (typeof webPage.name !== "string" || !webPage.name.trim()) {
+      errors.push(`${route.outputHtml}: JSON-LD WebPage missing name`);
+    }
+    if (webPage.description !== description) {
+      errors.push(`${route.outputHtml}: JSON-LD WebPage description mismatch`);
+    }
+    const pageCrumbRef = webPage.breadcrumb?.["@id"];
+    const hasValidInlineCrumb =
+      webPage.breadcrumb?.["@type"] === "BreadcrumbList" &&
+      Array.isArray(webPage.breadcrumb?.itemListElement);
+    if (pageCrumbRef !== expectedBreadcrumbId && !hasValidInlineCrumb) {
+      errors.push(`${route.outputHtml}: JSON-LD WebPage breadcrumb must reference ${expectedBreadcrumbId}`);
+    }
+  }
+
+  if (!breadcrumb) {
+    errors.push(`${route.outputHtml}: JSON-LD @graph missing BreadcrumbList node`);
+  } else {
+    if (breadcrumb["@id"] !== expectedBreadcrumbId) {
+      errors.push(`${route.outputHtml}: JSON-LD BreadcrumbList @id mismatch (expected ${expectedBreadcrumbId}, got ${JSON.stringify(breadcrumb["@id"])})`);
+    }
+    const crumbs = breadcrumb.itemListElement;
+    const minCrumbs = route.kind === "home" ? 1 : 2;
+    if (!Array.isArray(crumbs) || crumbs.length < minCrumbs) {
+      errors.push(`${route.outputHtml}: JSON-LD BreadcrumbList must have at least ${minCrumbs} item(s)`);
+    } else {
+      for (let i = 0; i < crumbs.length; i += 1) {
+        if (crumbs[i]?.["@type"] !== "ListItem" || crumbs[i]?.position !== i + 1) {
+          errors.push(`${route.outputHtml}: JSON-LD BreadcrumbList item ${i + 1} has invalid ListItem/position`);
+        }
+      }
+      if (crumbs[0]?.item !== siteUrl) {
+        errors.push(`${route.outputHtml}: JSON-LD BreadcrumbList first item must match ${siteUrl}`);
+      }
+      if (crumbs.at(-1)?.item !== route.url) {
+        errors.push(`${route.outputHtml}: JSON-LD BreadcrumbList last item must match ${route.url}`);
+      }
+    }
+  }
+
+  if (route.kind === "home") {
+    if (!webSite) {
+      errors.push(`${route.outputHtml}: home JSON-LD @graph must include WebSite node`);
+    } else {
+      if (webSite.url !== route.url) {
+        errors.push(`${route.outputHtml}: JSON-LD WebSite url mismatch (expected ${route.url}, got ${JSON.stringify(webSite.url)})`);
+      }
+      if (typeof webSite.name !== "string" || !webSite.name.trim()) {
+        errors.push(`${route.outputHtml}: JSON-LD WebSite missing name`);
+      }
+      if (webSite.description !== description) {
+        errors.push(`${route.outputHtml}: JSON-LD WebSite description mismatch`);
+      }
+    }
+    if (techArticle) {
+      errors.push(`${route.outputHtml}: home JSON-LD @graph must not include TechArticle node`);
+    }
+    return "WebSite";
+  }
+
+  if (!techArticle) {
+    errors.push(`${route.outputHtml}: non-home JSON-LD @graph must include TechArticle node`);
+  } else {
+    if (techArticle.url !== route.url) {
+      errors.push(`${route.outputHtml}: JSON-LD TechArticle url mismatch (expected ${route.url}, got ${JSON.stringify(techArticle.url)})`);
+    }
+    if (typeof techArticle.name !== "string" || !techArticle.name.trim()) {
+      errors.push(`${route.outputHtml}: JSON-LD TechArticle missing name`);
+    }
+    if (typeof techArticle.headline !== "string" || !techArticle.headline.trim()) {
+      errors.push(`${route.outputHtml}: JSON-LD TechArticle missing headline`);
+    }
+    if (techArticle.description !== description) {
+      errors.push(`${route.outputHtml}: JSON-LD TechArticle description mismatch`);
+    }
+    if (techArticle.mainEntityOfPage?.["@id"] !== expectedWebPageId) {
+      errors.push(
+        `${route.outputHtml}: JSON-LD TechArticle mainEntityOfPage must reference ${expectedWebPageId}`,
+      );
+    }
+    if (techArticle.isPartOf?.["@type"] !== "WebSite" || techArticle.isPartOf?.url !== siteUrl) {
+      errors.push(`${route.outputHtml}: JSON-LD TechArticle isPartOf must reference WebSite ${siteUrl}`);
+    }
+  }
+  return "TechArticle";
 }
 
 export async function buildSeoReport(distDir) {
@@ -628,6 +959,33 @@ export async function buildSeoReport(distDir) {
   const seenDescriptions = new Map();
   const routeSummaries = [];
   let validSocialImages = 0;
+
+  // Enumerate all built HTML files and fail closed on any unexpected HTML page outside routes + 404.html (a2.6).
+  const expectedHtmlFiles = new Set([
+    ...routeTable.routes.map((r) => r.outputHtml),
+    "404.html",
+  ]);
+  try {
+    const discoveredHtmlFiles = await listDistHtmlFiles(distDir);
+    for (const relHtml of discoveredHtmlFiles) {
+      if (!expectedHtmlFiles.has(relHtml)) {
+        errors.push(`${relHtml}: unexpected HTML file outside canonical route table`);
+      }
+    }
+  } catch (error) {
+    errors.push(`dist: unable to enumerate HTML files (${error.message})`);
+  }
+
+  // Explicitly validate 404.html as a non-canonical page (a2.6).
+  try {
+    const notFoundHtml = await fs.readFile(path.join(distDir, "404.html"), "utf8");
+    const notFoundSeo = extractHtmlSeo(notFoundHtml);
+    if (notFoundSeo.canonicals.length > 0 || notFoundSeo.bodyCanonicals.length > 0) {
+      errors.push(`404.html: non-canonical 404 page must not emit <link rel="canonical">`);
+    }
+  } catch (error) {
+    errors.push(`404.html: missing or unreadable (${error.message})`);
+  }
 
   for (const route of routeTable.routes) {
     const htmlPath = path.join(distDir, route.outputHtml);
@@ -640,20 +998,28 @@ export async function buildSeoReport(distDir) {
     }
 
     const head = extractHtmlSeo(html);
-    const description = head.metaByName.get("description") ?? "";
+    const title = head.titles.length === 1 ? head.titles[0] : "";
+    const descriptionValues = head.metaByName.get("description") ?? [];
+    const description = descriptionValues.length === 1 ? descriptionValues[0] : "";
     const slug = socialImageSlug(route);
     const expectedOgImage = socialImageUrl(route, routeTable.site.url);
     const expectedOgType = route.kind === "home" ? "website" : "article";
 
-    if (!head.title) {
+    if (head.titles.length !== 1) {
+      errors.push(`${route.outputHtml}: expected exactly 1 <title> in <head>, found ${head.titles.length}`);
+    } else if (!title) {
       errors.push(`${route.outputHtml}: missing <title>`);
-    } else if (seenTitles.has(head.title)) {
-      errors.push(`${route.outputHtml}: duplicate <title> "${head.title}" (also on ${seenTitles.get(head.title)})`);
+    } else if (seenTitles.has(title)) {
+      errors.push(`${route.outputHtml}: duplicate <title> "${title}" (also on ${seenTitles.get(title)})`);
     } else {
-      seenTitles.set(head.title, route.outputHtml);
+      seenTitles.set(title, route.outputHtml);
     }
 
-    if (!description) {
+    if (descriptionValues.length !== 1) {
+      errors.push(
+        `${route.outputHtml}: expected exactly 1 <meta name="description"> in <head>, found ${descriptionValues.length}`,
+      );
+    } else if (!description) {
       errors.push(`${route.outputHtml}: missing <meta name="description">`);
     } else if (seenDescriptions.has(description)) {
       errors.push(
@@ -665,14 +1031,14 @@ export async function buildSeoReport(distDir) {
 
     if (head.canonicals.length !== 1 || head.canonicals[0] !== route.url) {
       errors.push(
-        `${route.outputHtml}: canonical link mismatch (expected ${route.url}, got ${JSON.stringify(head.canonicals)})`,
+        `${route.outputHtml}: canonical link mismatch (expected 1 active <head> link for ${route.url}, got ${JSON.stringify(head.canonicals)})`,
       );
     }
 
     const expectedOg = {
       "og:type": expectedOgType,
       "og:site_name": SITE_NAME,
-      "og:title": head.title,
+      "og:title": title,
       "og:description": description,
       "og:url": route.url,
       "og:image": expectedOgImage,
@@ -680,66 +1046,41 @@ export async function buildSeoReport(distDir) {
       "og:image:height": String(SOCIAL_IMAGE_HEIGHT),
     };
     for (const [prop, expected] of Object.entries(expectedOg)) {
-      const actual = head.metaByProperty.get(prop);
-      if (actual !== expected) {
-        errors.push(`${route.outputHtml}: ${prop} mismatch (expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)})`);
+      const values = head.metaByProperty.get(prop) ?? [];
+      if (values.length !== 1) {
+        errors.push(`${route.outputHtml}: expected exactly 1 ${prop} in <head>, found ${values.length}`);
+      } else if (values[0] !== expected) {
+        errors.push(`${route.outputHtml}: ${prop} mismatch (expected ${JSON.stringify(expected)}, got ${JSON.stringify(values[0])})`);
       }
     }
-    if (!head.metaByProperty.get("og:image:alt")) {
-      errors.push(`${route.outputHtml}: missing og:image:alt`);
+    const ogAltValues = head.metaByProperty.get("og:image:alt") ?? [];
+    if (ogAltValues.length !== 1 || !ogAltValues[0].trim()) {
+      errors.push(`${route.outputHtml}: expected exactly 1 non-empty og:image:alt in <head>, found ${ogAltValues.length}`);
     }
 
     const expectedTwitter = {
       "twitter:card": "summary_large_image",
-      "twitter:title": head.title,
+      "twitter:title": title,
       "twitter:description": description,
       "twitter:image": expectedOgImage,
     };
     for (const [name, expected] of Object.entries(expectedTwitter)) {
-      const actual = head.metaByName.get(name);
-      if (actual !== expected) {
-        errors.push(`${route.outputHtml}: ${name} mismatch (expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)})`);
+      const values = head.metaByName.get(name) ?? [];
+      if (values.length !== 1) {
+        errors.push(`${route.outputHtml}: expected exactly 1 ${name} in <head>, found ${values.length}`);
+      } else if (values[0] !== expected) {
+        errors.push(`${route.outputHtml}: ${name} mismatch (expected ${JSON.stringify(expected)}, got ${JSON.stringify(values[0])})`);
       }
     }
 
-    // Validate JSON-LD
+    // Validate JSON-LD @graph
     let jsonLdType = null;
     if (head.jsonLdScripts.length !== 1) {
-      errors.push(`${route.outputHtml}: expected 1 JSON-LD script block, found ${head.jsonLdScripts.length}`);
+      errors.push(`${route.outputHtml}: expected 1 JSON-LD script block in <head>, found ${head.jsonLdScripts.length}`);
     } else {
       try {
         const ld = JSON.parse(head.jsonLdScripts[0]);
-        jsonLdType = ld?.["@type"] ?? null;
-        if (ld?.["@context"] !== "https://schema.org") {
-          errors.push(`${route.outputHtml}: JSON-LD @context must be https://schema.org`);
-        }
-        if (ld?.url !== route.url) {
-          errors.push(`${route.outputHtml}: JSON-LD url mismatch (expected ${route.url}, got ${JSON.stringify(ld?.url)})`);
-        }
-        if (typeof ld?.name !== "string" || !ld.name.trim()) {
-          errors.push(`${route.outputHtml}: JSON-LD missing name`);
-        }
-        if (ld?.description !== description) {
-          errors.push(`${route.outputHtml}: JSON-LD description mismatch`);
-        }
-        if (route.kind === "home") {
-          if (ld?.["@type"] !== "WebSite") {
-            errors.push(`${route.outputHtml}: home JSON-LD @type must be WebSite`);
-          }
-        } else {
-          if (ld?.["@type"] !== "TechArticle" && ld?.["@type"] !== "WebPage") {
-            errors.push(`${route.outputHtml}: JSON-LD @type must be TechArticle or WebPage, got ${JSON.stringify(ld?.["@type"])}`);
-          }
-          if (ld?.isPartOf?.["@type"] !== "WebSite" || ld?.isPartOf?.url !== routeTable.site.url) {
-            errors.push(`${route.outputHtml}: JSON-LD isPartOf must reference WebSite ${routeTable.site.url}`);
-          }
-          const crumbs = ld?.breadcrumb?.itemListElement;
-          if (ld?.breadcrumb?.["@type"] !== "BreadcrumbList" || !Array.isArray(crumbs) || crumbs.length < 2) {
-            errors.push(`${route.outputHtml}: JSON-LD missing valid BreadcrumbList`);
-          } else if (crumbs.at(-1)?.item !== route.url) {
-            errors.push(`${route.outputHtml}: JSON-LD BreadcrumbList last item must match ${route.url}`);
-          }
-        }
+        jsonLdType = validateJsonLdGraph(ld, route, description, routeTable.site.url, errors);
       } catch (error) {
         errors.push(`${route.outputHtml}: invalid JSON-LD (${error.message})`);
       }
@@ -762,50 +1103,70 @@ export async function buildSeoReport(distDir) {
     routeSummaries.push({
       id: route.id,
       path: route.path,
-      title: head.title,
+      title,
       canonical: head.canonicals[0] ?? null,
       ogImage: expectedOgImage,
       jsonLdType,
     });
   }
 
-  // Validate sitemap.xml
+  // Validate sitemap.xml strictly against canonical XML structure & deterministic output (a2.8)
   let sitemapUrls = [];
   try {
     const sitemap = await fs.readFile(path.join(distDir, "sitemap.xml"), "utf8");
-    if (!sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) {
-      errors.push("sitemap.xml: invalid XML declaration or urlset root");
-    }
+    const expectedSitemap = renderSitemapXml(routeTable.routes);
     if (/<lastmod>/i.test(sitemap)) {
       errors.push("sitemap.xml: must not contain <lastmod> timestamps");
     }
-    if (!sitemap.trimEnd().endsWith("</urlset>")) {
-      errors.push("sitemap.xml: missing closing </urlset>");
+    const lines = sitemap.split("\n");
+    const hasTrailingNewline = lines.at(-1) === "";
+    const contentLines = hasTrailingNewline ? lines.slice(0, -1) : lines;
+    const validHeader =
+      contentLines[0] === '<?xml version="1.0" encoding="UTF-8"?>' &&
+      contentLines[1] === '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' &&
+      contentLines.at(-1) === "</urlset>";
+    if (!validHeader) {
+      errors.push("sitemap.xml: invalid XML declaration or urlset wrapper");
+    } else {
+      let malformedEntry = false;
+      for (const line of contentLines.slice(2, -1)) {
+        const match = /^  <url><loc>([^<]+)<\/loc><\/url>$/.exec(line);
+        if (!match) {
+          malformedEntry = true;
+          break;
+        }
+        sitemapUrls.push(match[1]);
+      }
+      if (malformedEntry) {
+        errors.push("sitemap.xml: malformed <url><loc>...</loc></url> XML element");
+      }
     }
-    sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    const expectedUrls = routeTable.routes
-      .map((r) => r.url)
-      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-    if (
-      sitemapUrls.length !== expectedUrls.length ||
-      sitemapUrls.some((url, idx) => url !== expectedUrls[idx])
-    ) {
-      errors.push("sitemap.xml: URL list does not match sorted canonical route table");
+    if (sitemap !== expectedSitemap) {
+      errors.push("sitemap.xml: content does not match deterministic canonical sitemap output");
     }
   } catch (error) {
     errors.push(`sitemap.xml: missing or unreadable (${error.message})`);
   }
 
-  // Validate robots.txt
+  // Validate robots.txt strictly with User-agent: * group and exact deterministic output (a2.8)
   try {
     const robots = await fs.readFile(path.join(distDir, "robots.txt"), "utf8");
-    const expectedAllow = `Allow: ${routeTable.site.base}`;
-    const expectedSitemap = `Sitemap: ${routeTable.site.url}sitemap.xml`;
-    if (!robots.split(/\r?\n/).includes(expectedAllow)) {
-      errors.push(`robots.txt: missing "${expectedAllow}"`);
+    const expectedRobots = renderRobotsTxt(routeTable.site.base, routeTable.site.url);
+    const lines = robots.split(/\r?\n/).filter((line) => line.trim().length > 0);
+    const userAgentIdx = lines.indexOf("User-agent: *");
+    const allowIdx = lines.indexOf(`Allow: ${routeTable.site.base}`);
+    const sitemapIdx = lines.indexOf(`Sitemap: ${routeTable.site.url}sitemap.xml`);
+    if (userAgentIdx === -1) {
+      errors.push('robots.txt: missing "User-agent: *" group');
     }
-    if (!robots.split(/\r?\n/).includes(expectedSitemap)) {
-      errors.push(`robots.txt: missing "${expectedSitemap}"`);
+    if (allowIdx === -1 || (userAgentIdx !== -1 && allowIdx < userAgentIdx)) {
+      errors.push(`robots.txt: missing "Allow: ${routeTable.site.base}" inside User-agent: * group`);
+    }
+    if (sitemapIdx === -1) {
+      errors.push(`robots.txt: missing "Sitemap: ${routeTable.site.url}sitemap.xml"`);
+    }
+    if (robots !== expectedRobots) {
+      errors.push("robots.txt: content does not match deterministic canonical robots.txt output");
     }
   } catch (error) {
     errors.push(`robots.txt: missing or unreadable (${error.message})`);

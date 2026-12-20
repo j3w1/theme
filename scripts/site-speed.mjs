@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { parse } from "parse5";
 import { attribute, walkMarkup } from "./lib/markup.mjs";
-import { listen, serveTree } from "./tooling/static-server.mjs";
+import { listen, send, serveTree } from "./tooling/static-server.mjs";
 import { buildRouteTable, SITE_BASE } from "../site/lib/routes.mjs";
 import { SAMPLED_SPEED_ROUTES, socialImageSlug, SPEED_BUDGETS } from "../site/lib/seo.mjs";
 
@@ -214,9 +214,54 @@ export async function evaluateBudgets({ distDir = path.join(rootDir, "dist") } =
   };
 }
 
-export async function measureInteractionLatency({ distDir = path.join(rootDir, "dist") } = {}) {
+async function loadLighthouseBudgets(lighthousercPath) {
+  const lh = JSON.parse(await fs.readFile(lighthousercPath, "utf8"));
+  const assertions = lh?.ci?.assert?.assertions ?? {};
+  const maxOf = (key, fallback) => {
+    const entry = assertions[key];
+    const value = Array.isArray(entry) ? entry[1]?.maxNumericValue : undefined;
+    return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+  };
+  return {
+    fcpMs: maxOf("first-contentful-paint", SPEED_BUDGETS.lighthouse.metricsMs.firstContentfulPaint),
+    lcpMs: maxOf("largest-contentful-paint", SPEED_BUDGETS.lighthouse.metricsMs.largestContentfulPaint),
+    cls: maxOf("cumulative-layout-shift", SPEED_BUDGETS.lighthouse.cumulativeLayoutShift),
+    tbtMs: maxOf("total-blocking-time", SPEED_BUDGETS.lighthouse.metricsMs.totalBlockingTime),
+    transferBytes: {
+      document: maxOf("resource-summary:document:size", SPEED_BUDGETS.lighthouse.transferBytes.document),
+      stylesheet: maxOf("resource-summary:stylesheet:size", SPEED_BUDGETS.lighthouse.transferBytes.stylesheet),
+      script: maxOf("resource-summary:script:size", SPEED_BUDGETS.lighthouse.transferBytes.script),
+      total: maxOf("resource-summary:total:size", SPEED_BUDGETS.lighthouse.transferBytes.total),
+    },
+    interactionLatencyMs: SPEED_BUDGETS.lab.interactionLatencyBudgetMs,
+  };
+}
+
+async function defaultLaunchBrowser() {
   const { chromium } = await import("@playwright/test");
-  const server = serveTree({ root: distDir, base: SITE_BASE });
+  return chromium.launch({ headless: true });
+}
+
+export async function measureInteractionLatency({
+  distDir = path.join(rootDir, "dist"),
+  routes = SAMPLED_SPEED_ROUTES,
+  lighthousercPath = path.join(rootDir, "lighthouserc.json"),
+  launchBrowser = defaultLaunchBrowser,
+} = {}) {
+  const [routeTable, lhBudgets] = await Promise.all([
+    buildRouteTable(),
+    loadLighthouseBudgets(lighthousercPath),
+  ]);
+  const titlesByFullPath = Object.fromEntries(routeTable.routes.map((r) => [r.fullPath, r.title]));
+
+  const notFound = async (res) => {
+    try {
+      send(res, 404, "text/html; charset=utf-8", await fs.readFile(path.join(distDir, "404.html")));
+    } catch {
+      send(res, 404, null, "404");
+    }
+  };
+  const server = serveTree({ root: distDir, base: SITE_BASE, notFound });
   await listen(server, 0, "127.0.0.1", "site-speed");
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
@@ -225,54 +270,354 @@ export async function measureInteractionLatency({ distDir = path.join(rootDir, "
   const violations = [];
   const results = [];
   let browser;
+  let primaryError = null;
+  let browserCloseError = null;
+  let serverCloseError = null;
 
   try {
-    browser = await chromium.launch({ headless: true });
-    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await context.newPage();
+    try {
+      browser = await launchBrowser();
 
-    for (const fullPath of SAMPLED_SPEED_ROUTES) {
-      const targetUrl = `${origin}${fullPath}`;
-      const response = await page.goto(targetUrl, { waitUntil: "load" });
-      if (!response || response.status() !== 200) {
-        violations.push(`${fullPath}: unexpected HTTP status ${response?.status() ?? "none"}`);
-        continue;
+      for (const fullPath of routes) {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+        let routeError = null;
+        try {
+          const page = await context.newPage();
+          await page.addInitScript(() => {
+            const state = {
+              fcpMs: null,
+              lcpMs: null,
+              cls: 0,
+              longTasks: [],
+            };
+            window.__j3SpeedMetrics = state;
+            try {
+              new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) {
+                  if (entry.name === "first-contentful-paint") {
+                    state.fcpMs = entry.startTime;
+                  }
+                }
+              }).observe({ type: "paint", buffered: true });
+            } catch {}
+            try {
+              new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) {
+                  state.lcpMs = entry.startTime;
+                }
+              }).observe({ type: "largest-contentful-paint", buffered: true });
+            } catch {}
+            try {
+              new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) {
+                  if (!entry.hadRecentInput) {
+                    state.cls += entry.value;
+                  }
+                }
+              }).observe({ type: "layout-shift", buffered: true });
+            } catch {}
+            try {
+              new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) {
+                  state.longTasks.push({ startTime: entry.startTime, duration: entry.duration });
+                }
+              }).observe({ type: "longtask", buffered: true });
+            } catch {}
+          });
+
+          const targetUrl = `${origin}${fullPath}`;
+          const response = await page.goto(targetUrl, { waitUntil: "networkidle" });
+          if (!response || response.status() !== 200) {
+            violations.push(`${fullPath}: unexpected HTTP status ${response?.status() ?? "none"}`);
+            continue;
+          }
+
+          const collected = await page.evaluate(
+            async ({ currentPath, siteBase, routeTitles }) => {
+              await new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              );
+              const state = window.__j3SpeedMetrics ?? {
+                fcpMs: null,
+                lcpMs: null,
+                cls: 0,
+                longTasks: [],
+              };
+
+              const paintEntries = performance.getEntriesByName("first-contentful-paint");
+              const rawFcp = state.fcpMs ?? paintEntries[0]?.startTime ?? null;
+              const rawLcp = state.lcpMs;
+              const rawCls = state.cls ?? 0;
+              const rawTbt = (state.longTasks ?? []).reduce(
+                (sum, task) => sum + Math.max(0, (task.duration ?? 0) - 50),
+                0,
+              );
+
+              const navEntry = performance.getEntriesByType("navigation")[0];
+              const documentBytes = Math.round(
+                (navEntry?.transferSize || navEntry?.encodedBodySize || 0),
+              );
+              let stylesheetBytes = 0;
+              let scriptBytes = 0;
+              let otherResourceBytes = 0;
+              for (const entry of performance.getEntriesByType("resource")) {
+                const size = Math.round(entry.transferSize || entry.encodedBodySize || 0);
+                let pathname = "";
+                try {
+                  pathname = new URL(entry.name, window.location.origin).pathname;
+                } catch {}
+                if (pathname.endsWith(".css")) {
+                  stylesheetBytes += size;
+                } else if (pathname.endsWith(".js") || pathname.endsWith(".mjs")) {
+                  scriptBytes += size;
+                } else {
+                  otherResourceBytes += size;
+                }
+              }
+              const totalBytes = documentBytes + stylesheetBytes + scriptBytes + otherResourceBytes;
+
+              const currentH1 = document.querySelector("main#main h1")?.textContent?.trim() ?? "";
+              let navCandidate = null;
+              for (const [scopeSelector, scope] of [
+                ["header", document.querySelector("header")],
+                ["main#main", document.querySelector("main#main")],
+              ]) {
+                if (!scope || navCandidate) continue;
+                const anchors = scope.querySelectorAll("a[href]");
+                for (const anchor of anchors) {
+                  const rawHref = anchor.getAttribute("href");
+                  if (!rawHref || rawHref.startsWith("#")) continue;
+                  let resolved;
+                  try {
+                    resolved = new URL(anchor.href, window.location.origin);
+                  } catch {
+                    continue;
+                  }
+                  if (resolved.origin !== window.location.origin) continue;
+                  if (!resolved.pathname.startsWith(siteBase)) continue;
+                  if (resolved.pathname === currentPath) continue;
+                  const targetTitle = routeTitles[resolved.pathname];
+                  if (!targetTitle || targetTitle === currentH1) continue;
+                  const rect = anchor.getBoundingClientRect();
+                  if (rect.width <= 0 || rect.height <= 0) continue;
+                  navCandidate = {
+                    selector: `${scopeSelector} a[href=${JSON.stringify(rawHref)}]`,
+                    targetPathname: resolved.pathname,
+                    targetTitle,
+                  };
+                  break;
+                }
+              }
+
+              return {
+                fcpMs: rawFcp === null ? null : Math.round(rawFcp * 100) / 100,
+                lcpMs: rawLcp === null ? null : Math.round(rawLcp * 100) / 100,
+                cls: Math.round(rawCls * 10000) / 10000,
+                tbtMs: Math.round(rawTbt * 100) / 100,
+                transferBytes: {
+                  document: documentBytes,
+                  stylesheet: stylesheetBytes,
+                  script: scriptBytes,
+                  total: totalBytes,
+                },
+                navCandidate,
+              };
+            },
+            { currentPath: fullPath, siteBase: SITE_BASE, routeTitles: titlesByFullPath },
+          );
+
+          const { fcpMs, lcpMs, cls, tbtMs, transferBytes, navCandidate } = collected;
+          let labInteractionLatencyMs = null;
+          let interactionVerified = false;
+          let interactionTargetRoute = navCandidate?.targetPathname ?? null;
+
+          if (!navCandidate) {
+            violations.push(
+              `${fullPath}: no real interactive navigation link found in <header> or <main>`,
+            );
+          } else {
+            try {
+              await page.evaluate(
+                ({ expectedPath, expectedTitle }) => {
+                  const tracker = { trustedClickStart: null };
+                  tracker.done = new Promise((resolve, reject) => {
+                    let settled = false;
+                    const timeoutId = setTimeout(() => {
+                      if (settled) return;
+                      settled = true;
+                      observer.disconnect();
+                      reject(
+                        new Error(
+                          `Timed out waiting for navigation to ${expectedPath} with h1 "${expectedTitle}"`,
+                        ),
+                      );
+                    }, 5000);
+                    const finishIfReady = () => {
+                      if (settled || tracker.trustedClickStart === null) return;
+                      if (
+                        window.location.pathname === expectedPath &&
+                        document.querySelector("main#main h1")?.textContent?.trim() ===
+                          expectedTitle
+                      ) {
+                        settled = true;
+                        observer.disconnect();
+                        clearTimeout(timeoutId);
+                        requestAnimationFrame(() =>
+                          requestAnimationFrame(() => {
+                            const end = performance.now();
+                            resolve({
+                              latencyMs:
+                                Math.round(Math.max(0, end - tracker.trustedClickStart) * 100) /
+                                100,
+                              trusted: true,
+                            });
+                          }),
+                        );
+                      }
+                    };
+                    const observer = new MutationObserver(finishIfReady);
+                    observer.observe(document.documentElement, {
+                      childList: true,
+                      subtree: true,
+                      characterData: true,
+                    });
+                    window.addEventListener("popstate", finishIfReady);
+                    window.addEventListener(
+                      "click",
+                      (event) => {
+                        if (event.isTrusted && tracker.trustedClickStart === null) {
+                          tracker.trustedClickStart = performance.now();
+                          finishIfReady();
+                        }
+                      },
+                      { capture: true },
+                    );
+                  });
+                  window.__j3Interaction = tracker;
+                },
+                {
+                  expectedPath: navCandidate.targetPathname,
+                  expectedTitle: navCandidate.targetTitle,
+                },
+              );
+
+              const linkLocator = page.locator(navCandidate.selector).first();
+              await linkLocator.click();
+              const outcome = await page.evaluate(() => window.__j3Interaction.done);
+              if (!outcome?.trusted || typeof outcome.latencyMs !== "number") {
+                throw new Error("Trusted click interaction did not complete");
+              }
+              labInteractionLatencyMs = outcome.latencyMs;
+              interactionVerified = true;
+            } catch (interactionErr) {
+              violations.push(
+                `${fullPath}: trusted interactive navigation to ${navCandidate.targetPathname} failed (${interactionErr.message})`,
+              );
+            }
+          }
+
+          if (fcpMs === null) {
+            violations.push(`${fullPath}: missing first-contentful-paint measurement`);
+          } else if (fcpMs > lhBudgets.fcpMs) {
+            violations.push(
+              `${fullPath}: first-contentful-paint (${fcpMs}ms) exceeds budget (${lhBudgets.fcpMs}ms)`,
+            );
+          }
+
+          if (lcpMs === null) {
+            violations.push(`${fullPath}: missing largest-contentful-paint measurement`);
+          } else if (lcpMs > lhBudgets.lcpMs) {
+            violations.push(
+              `${fullPath}: largest-contentful-paint (${lcpMs}ms) exceeds budget (${lhBudgets.lcpMs}ms)`,
+            );
+          }
+
+          if (cls > lhBudgets.cls) {
+            violations.push(
+              `${fullPath}: cumulative-layout-shift (${cls}) exceeds budget (${lhBudgets.cls})`,
+            );
+          }
+
+          if (tbtMs > lhBudgets.tbtMs) {
+            violations.push(
+              `${fullPath}: total-blocking-time (${tbtMs}ms) exceeds budget (${lhBudgets.tbtMs}ms)`,
+            );
+          }
+
+          for (const [kind, actual, maxAllowed] of [
+            ["document", transferBytes.document, lhBudgets.transferBytes.document],
+            ["stylesheet", transferBytes.stylesheet, lhBudgets.transferBytes.stylesheet],
+            ["script", transferBytes.script, lhBudgets.transferBytes.script],
+            ["total", transferBytes.total, lhBudgets.transferBytes.total],
+          ]) {
+            if (actual > maxAllowed) {
+              violations.push(
+                `${fullPath}: transferBytes.${kind} (${actual}) exceeds budget (${maxAllowed})`,
+              );
+            }
+          }
+
+          if (
+            labInteractionLatencyMs !== null &&
+            labInteractionLatencyMs > lhBudgets.interactionLatencyMs
+          ) {
+            violations.push(
+              `${fullPath}: lab interaction latency (${labInteractionLatencyMs}ms) exceeds budget (${lhBudgets.interactionLatencyMs}ms)`,
+            );
+          }
+
+          results.push({
+            route: fullPath,
+            fcpMs,
+            lcpMs,
+            cls,
+            tbtMs,
+            transferBytes,
+            labInteractionLatencyMs,
+            interactionTargetRoute,
+            interactionVerified,
+          });
+        } catch (err) {
+          routeError = err;
+          throw err;
+        } finally {
+          try {
+            await context.close();
+          } catch (ctxCloseErr) {
+            if (!routeError) throw ctxCloseErr;
+          }
+        }
       }
-
-      const latencyMs = await page.evaluate(async () => {
-        const target =
-          document.querySelector("header nav a") ||
-          document.querySelector("a[href='#main']") ||
-          document.body;
-        const start = performance.now();
-        target.focus?.();
-        target.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
-        target.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        return Math.round((performance.now() - start) * 100) / 100;
-      });
-
-      if (latencyMs > SPEED_BUDGETS.lab.interactionLatencyBudgetMs) {
-        violations.push(
-          `${fullPath}: lab interaction latency (${latencyMs}ms) exceeds budget (${SPEED_BUDGETS.lab.interactionLatencyBudgetMs}ms)`,
-        );
+    } catch (err) {
+      primaryError = err;
+    } finally {
+      if (browser) {
+        try {
+          await browser.close();
+        } catch (closeErr) {
+          browserCloseError = closeErr;
+        }
       }
-
-      results.push({
-        route: fullPath,
-        labInteractionLatencyMs: latencyMs,
-      });
     }
   } finally {
-    await browser?.close();
-    await new Promise((resolve) => server.close(resolve));
+    try {
+      await new Promise((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
+      });
+    } catch (closeErr) {
+      serverCloseError = closeErr;
+    }
   }
+
+  if (primaryError) throw primaryError;
+  if (browserCloseError) throw browserCloseError;
+  if (serverCloseError) throw serverCloseError;
 
   return {
     schemaVersion: 1,
     mode: "measure",
     ok: violations.length === 0,
-    sampledRoutes: [...SAMPLED_SPEED_ROUTES],
+    sampledRoutes: [...routes],
     budgets: SPEED_BUDGETS,
     fieldINP: { ...UNMEASURED_FIELD_INP },
     measured: {
@@ -295,7 +640,9 @@ function formatTextReport(report) {
         `${r.route} | html=${r.htmlGzipBytes}B css=${r.cssGzipBytes}B js=${r.jsGzipBytes}B total=${r.totalGzipBytes}B og=${r.socialImageBytes}B`,
       );
     } else {
-      lines.push(`${r.route} | labInteractionLatencyMs=${r.labInteractionLatencyMs}ms`);
+      lines.push(
+        `${r.route} | fcp=${r.fcpMs}ms lcp=${r.lcpMs}ms cls=${r.cls} tbt=${r.tbtMs}ms doc=${r.transferBytes?.document}B css=${r.transferBytes?.stylesheet}B js=${r.transferBytes?.script}B total=${r.transferBytes?.total}B click=${r.labInteractionLatencyMs}ms -> ${r.interactionTargetRoute}`,
+      );
     }
   }
   if (report.violations.length > 0) {
