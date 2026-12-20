@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   exampleFrameDefaults,
@@ -27,9 +27,61 @@ defineSlots<J3ExampleFrameSlots>();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const sourceId = useId();
 const shown = ref(Boolean(props.expanded));
-const rootEl = ref<HTMLDivElement | null>(null);
+const barEl = ref<HTMLDivElement | null>(null);
 const panelEl = ref<HTMLDivElement | null>(null);
 const linkEl = ref<HTMLAnchorElement | null>(null);
+let collapsedDialogObserver: MutationObserver | null = null;
+
+function stopCollapsedDialogObserver(): void {
+  collapsedDialogObserver?.disconnect();
+  collapsedDialogObserver = null;
+}
+
+function focusOwnToggle(): void {
+  barEl.value?.querySelector<HTMLButtonElement>(":scope > .j3-example-frame-toggle")?.focus();
+}
+
+function closePanelDialogs(panel: HTMLElement): boolean {
+  let closedModal = false;
+  for (const dialog of panel.querySelectorAll("dialog")) {
+    if (dialog.open || dialog.hasAttribute("open")) {
+      closedModal = true;
+      if (typeof dialog.close === "function") {
+        dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+        dialog.dispatchEvent(new Event("close"));
+      }
+    }
+  }
+  return closedModal;
+}
+
+function watchCollapsedDialogs(panel: HTMLElement): void {
+  stopCollapsedDialogObserver();
+  if (typeof MutationObserver === "undefined") return;
+  collapsedDialogObserver = new MutationObserver(() => {
+    if (shown.value) {
+      stopCollapsedDialogObserver();
+      return;
+    }
+    if (closePanelDialogs(panel)) {
+      focusOwnToggle();
+      void nextTick(() => {
+        if (!shown.value) focusOwnToggle();
+      });
+    }
+  });
+  collapsedDialogObserver.observe(panel, {
+    attributes: true,
+    attributeFilter: ["open"],
+    subtree: true,
+  });
+}
+
+onBeforeUnmount(() => {
+  stopCollapsedDialogObserver();
+});
 
 watch(
   () => props.expanded,
@@ -41,28 +93,33 @@ watch(
 watch(
   shown,
   (next, prev) => {
-    if (!prev || next) return;
+    if (next) {
+      stopCollapsedDialogObserver();
+      return;
+    }
+    if (!prev) return;
     const panel = panelEl.value;
     if (!panel) return;
     const active = typeof document !== "undefined" ? document.activeElement : null;
     const hadFocus = Boolean(active instanceof Node && panel.contains(active));
-    let closedModal = false;
-    for (const dialog of panel.querySelectorAll("dialog")) {
-      if (dialog.open || dialog.hasAttribute("open")) {
-        closedModal = true;
-        if (typeof dialog.close === "function") {
-          dialog.close();
-        } else {
-          dialog.removeAttribute("open");
+    const closedModal = closePanelDialogs(panel);
+    watchCollapsedDialogs(panel);
+    const finalizeCollapse = (): void => {
+      if (shown.value) return;
+      const closedLate = closePanelDialogs(panel);
+      if (hadFocus || closedModal || closedLate) {
+        focusOwnToggle();
+        if (closedLate) {
+          void nextTick(() => {
+            if (!shown.value) focusOwnToggle();
+          });
         }
-        dialog.dispatchEvent(new Event("close"));
       }
-    }
-    if (hadFocus || closedModal) {
-      void nextTick(() => {
-        rootEl.value?.querySelector<HTMLButtonElement>(".j3-example-frame-toggle")?.focus();
-      });
-    }
+    };
+    void nextTick(() => {
+      finalizeCollapse();
+      void nextTick(finalizeCollapse);
+    });
   },
   { flush: "pre" },
 );
@@ -96,13 +153,12 @@ function onToggle(): void {
 
 <template>
   <div
-    ref="rootEl"
     class="j3-example-frame"
     data-j3-cmp="J3ExampleFrame"
     :data-j3-selectable="String(resolvedSelectable)"
   >
     <slot><span>Live example</span></slot>
-    <div class="j3-example-frame-bar">
+    <div ref="barEl" class="j3-example-frame-bar">
       <J3Button
         class="j3-example-frame-toggle"
         variant="tertiary"

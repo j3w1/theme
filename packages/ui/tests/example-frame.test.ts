@@ -255,14 +255,19 @@ describe("J3ExampleFrame", () => {
     expect(document.activeElement).toBe(ordinary.find("button.j3-example-frame-toggle").element);
     ordinary.unmount();
 
-    // Fullscreen external collapse closes J3Code's <dialog> and returns focus to the toggle button.
+    // Fullscreen external collapse closes J3Code's <dialog>, fires close exactly once, and returns focus to own toggle (a3.3, a4.3).
     const modal = mount(J3ExampleFrame, {
       attachTo: host,
       props: { code: '<J3Status state="ok" />', expanded: true },
     });
     const dialog = modal.find("dialog").element as HTMLDialogElement;
+    let closeEvents = 0;
+    dialog.addEventListener("close", () => {
+      closeEvents += 1;
+    });
     const closeSpy = vi.fn(() => {
       dialog.removeAttribute("open");
+      dialog.dispatchEvent(new Event("close"));
     });
     Object.defineProperty(dialog, "showModal", {
       configurable: true,
@@ -278,10 +283,67 @@ describe("J3ExampleFrame", () => {
 
     await modal.setProps({ expanded: false });
     await nextTick();
+    await nextTick();
     expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(closeEvents).toBe(1);
     expect(dialog.hasAttribute("open")).toBe(false);
     expect(document.activeElement).toBe(modal.find("button.j3-example-frame-toggle").element);
     modal.unmount();
+
+    // Same-tick fullscreen click + parent collapse leaves the dialog closed with one close notification and focus on own toggle (a4.1).
+    const raced = mount(J3ExampleFrame, {
+      attachTo: host,
+      props: { code: '<J3Status state="ok" />', expanded: true },
+    });
+    const racedDialog = raced.find("dialog").element as HTMLDialogElement;
+    let racedCloseEvents = 0;
+    racedDialog.addEventListener("close", () => {
+      racedCloseEvents += 1;
+    });
+    Object.defineProperty(racedDialog, "showModal", {
+      configurable: true,
+      value: () => {
+        racedDialog.setAttribute("open", "");
+      },
+    });
+    Object.defineProperty(racedDialog, "close", {
+      configurable: true,
+      value: () => {
+        racedDialog.removeAttribute("open");
+        racedDialog.dispatchEvent(new Event("close"));
+      },
+    });
+    const screenBtn = raced.find("button.j3-code-screen");
+    (screenBtn.element as HTMLButtonElement).focus();
+    const clickPromise = screenBtn.trigger("click");
+    const collapsePromise = raced.setProps({ expanded: false });
+    await Promise.all([clickPromise, collapsePromise]);
+    await nextTick();
+    await nextTick();
+    expect(racedDialog.hasAttribute("open")).toBe(false);
+    expect(racedCloseEvents).toBe(1);
+    expect(document.activeElement).toBe(raced.find("button.j3-example-frame-toggle").element);
+    raced.unmount();
+
+    // Nested J3ExampleFrame inside default slot: collapsing the outer frame focuses the outer toggle, never the nested toggle (a4.2).
+    const nested = mount(J3ExampleFrame, {
+      attachTo: host,
+      props: { code: '<J3Status state="ok" />', expanded: true },
+      slots: {
+        default: () => h(J3ExampleFrame, { code: '<J3Status state="info" />' }),
+      },
+    });
+    const outerBar = nested.element.querySelector(":scope > .j3-example-frame-bar") as HTMLElement;
+    const outerToggle = outerBar.querySelector(":scope > .j3-example-frame-toggle") as HTMLButtonElement;
+    const outerCodePanel = nested.element.querySelector(":scope > .j3-example-frame-code") as HTMLElement;
+    const outerCopyBtn = outerCodePanel.querySelector("button") as HTMLButtonElement;
+    outerCopyBtn.focus();
+    expect(document.activeElement).toBe(outerCopyBtn);
+    await nested.setProps({ expanded: false });
+    await nextTick();
+    await nextTick();
+    expect(document.activeElement).toBe(outerToggle);
+    nested.unmount();
     host.remove();
   });
 
