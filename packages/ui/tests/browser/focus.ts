@@ -4,7 +4,9 @@ import UI, {
   J3Thumbnail, J3Tooltip, J3VirtualList,
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
+import { J3Field, J3Fieldset } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
+import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Prose } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
@@ -32,9 +34,14 @@ createApp(() => [
   box("J3Thumbnail", h(J3Thumbnail, { src: image, alt: "Receipt" })),
   // Enough content that the open panel's own scroll area scrolls, so its viewport is a tab stop.
   box("J3Popover", h(J3Popover, { label: "Shipment" }, { default: () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Carton ${index + 1} shipped.`)) })),
-  box("J3Button", h(J3Button, null, () => "Reference")),
+  box("J3Button", [h(J3Button, null, () => "Reference"), h(J3Button, { variant: "primary", style: "margin-left: 16px" }, () => "Primary")]),
   // C1 components (C1 coordinator).
+  // Neither adds a tab stop of its own: the field holds a control that takes no focus, the fieldset only text.
+  box("J3Field", h(J3Field, { label: "Branch", hint: "Protected default." }, { default: ({ id }: { id: string }) => h("output", { id }, "main") })),
+  box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
   // C2 components (C2 coordinator).
+  box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
+  box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
   // A link and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
   box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose).\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
 ]).use(UI).mount(target);

@@ -76,6 +76,7 @@ ordered by topic.
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-061 | v5 text sizes keep v1.38's computed rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 
 ### Interaction and components
 
@@ -1442,5 +1443,28 @@ hover lift cannot move every strip. The value is row 24 of the Analyst's value
 census v7 (`VALUE-CENSUS-v7.md`, sha256
 `be3138678834b7b18dd2e692baeb49d75848be0405c7978361c0ba0973117d09`).
 Rejected: reusing `color.v5.hover`, for the reason above.
+
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+
+## D-061 v5 text sizes keep v1.38's computed rem
+
+**Decision.** Every v5 text size and text line-height is v1.38's rem value
+times 0.8125 (13/16), kept as that product, e.g. `v5.type.font-ui` =
+`calc(0.884615rem * 0.8125)` (11.499995 px at the 16 px default) with its
+J3Button line `calc(1.692308rem * 0.8125)` (22.000004 px). They are not
+rounded to px/16. Source: `design/docs-site-v1.38.html:159`
+(`--font-ui: 0.884615rem`) on the 81.25 % root (`:5137`). Reason: at px/16 the
+serialised values match but Chromium rasterises the glyphs differently
+(J3Button 580 of 2340 captures, J3Kbd at scale 1.3); the computed value is the
+component's value (A15). Amends D-056/A16's "px / 16" rule; everything else in
+D-056 stands (the kit never sets the root; borders, rings, icons, spacing and
+heights stay px). Covers C0's J3Provider base line (`1.384615rem * 0.8125`).
+Census v8 row 94 (`VALUE-CENSUS-v8.md`, sha256
+`17f43f575751a3efd83b299936cd3e6bca933f2055ab67fe2f470dcbd002fee7`).
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). At px/16 the
+kit's 11.5 px differs from v1.38's computed 11.499995 px by a fraction Chromium
+renders as different glyph pixels. Keeping v1.38's own rem product removes the
+gap for every text component at once.
 
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).

@@ -101,7 +101,7 @@ portability:
     - Qt QComboBox stylesheet with the drop-down subcontrol; QListView for multiple.
     - "Terminal UI: the value in a bordered box with a ▾ glyph; a bordered list for multiple."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [combobox, multiselect, text-field, field, menu]
+related: [combobox, multiselect, text-field, menu]
 specimens: [settings-panel, admin-form, filterable-table]
 keywords: [select, dropdown, option, optgroup, listbox, multiple, choice]
 sources: [j3w1-web]
