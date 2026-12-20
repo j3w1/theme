@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-CENIU2ouismXVThWJDRfYpif+FsTlj8w5eK1zKyUIDs=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-2gfA28kfgnF32AnhQzjUnYjEsfFUYKbtOYZFqcKfnuA=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -320,6 +320,8 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.toggle-rest` | `--color-v5-toggle-rest` | `#0d0707` | approved | use |
 | `color.v5.device-bezel` | `--color-v5-device-bezel` | `#5a1714` | approved | use |
 | `color.v5.remote-scrim` | `--color-v5-remote-scrim` | `rgb(0 0 0 / 78%)` | approved | use |
+| `color.v5.explorer-selected` | `--color-v5-explorer-selected` | `#4a1010` | approved | use |
+| `color.v5.explorer-selected-border` | `--color-v5-explorer-selected-border` | `#b23a32` | approved | use |
 | `color.v5.sky` | `--color-v5-sky` | `#82b4ff` | approved | use |
 | `color.v5.gold` | `--color-v5-gold` | `#f2c672` | approved | use |
 | `color.v5.violet` | `--color-v5-violet` | `#d9a6ff` | approved | use |

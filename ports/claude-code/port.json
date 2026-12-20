@@ -4,7 +4,7 @@
   "displayName": "Claude Code (custom theme)",
   "status": "experimental",
   "themeVersion": "4.0.0",
-  "tokenDigest": "sha256-CENIU2ouismXVThWJDRfYpif+FsTlj8w5eK1zKyUIDs=",
+  "tokenDigest": "sha256-2gfA28kfgnF32AnhQzjUnYjEsfFUYKbtOYZFqcKfnuA=",
   "profile": "default",
   "format": "claude-theme-json",
   "targetVersions": [

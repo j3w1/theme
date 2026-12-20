@@ -2449,6 +2449,16 @@
       "surface": "outside-codex",
       "reason": "color.v5.remote-scrim: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
+    "color.v5.explorer-selected": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.explorer-selected: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
+    "color.v5.explorer-selected-border": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.explorer-selected-border: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-codex",
