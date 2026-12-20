@@ -551,7 +551,9 @@ export const busySwitch: J3SwitchProps = { busy: true };
 export const wizardSteps: J3WizardStep[] = ["Prepare", { label: "Verify" }];
 export const wizardProps: J3WizardProps = { steps: wizardSteps, modelValue: 0, busy: true, finishLabel: "Publish" };
 // @ts-expect-error J3Wizard uses a zero-based numeric step index.
-export const badWizardIndex: J3WizardProps = { modelValue: "Verify" };
+export const badWizardIndex: J3WizardProps = { steps: wizardSteps, modelValue: "Verify" };
+// @ts-expect-error J3Wizard requires steps even when the index defaults to zero.
+export const missingWizardSteps: J3WizardProps = {};
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -701,7 +703,7 @@ async function verifyRealBrowserMount(distDir) {
     assert.equal(await provider.getAttribute("data-j3-selectable"), "true");
     assert.equal(await provider.getAttribute("lang"), "en");
 
-    const primary = page.locator("button.j3-button--primary");
+    const primary = page.locator("button.j3-button--primary").filter({ hasText: /^Save proof \(/ });
     assert.equal((await primary.textContent())?.trim(), "Save proof (0)");
     assert.equal(await primary.getAttribute("data-j3-selectable"), "true");
 

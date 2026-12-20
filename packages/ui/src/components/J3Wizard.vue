@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import { wizardDefaults, type J3WizardEvents, type J3WizardProps, type J3WizardSlots, type J3WizardStep } from "../metadata/wizard";
 import J3Button from "./J3Button.vue";
@@ -10,18 +10,49 @@ const props = withDefaults(defineProps<J3WizardProps>(), wizardDefaults);
 const emit = defineEmits<J3WizardEvents>();
 defineSlots<J3WizardSlots>();
 const selectable = useSelectable("content", () => props.selectable);
-const current = computed(() => props.steps[props.modelValue]);
-const hasNext = computed(() => props.modelValue + 1 < props.steps.length);
-const forwardLabel = computed(() => hasNext.value ? props.nextLabel : props.finishLabel);
+// Never silently select a different step when the parent's list shrinks.
+const currentIndex = computed(() => {
+  const index = props.modelValue;
+  return Number.isInteger(index) && index >= 0 && index < props.steps.length ? index : -1;
+});
+const current = computed(() => props.steps[currentIndex.value]);
+const last = computed(() => currentIndex.value >= 0 && currentIndex.value === props.steps.length - 1);
+const forwardLabel = computed(() => last.value ? props.finishLabel : props.nextLabel);
+const backDisabled = computed(() => currentIndex.value <= 0 || props.busy);
+const forwardDisabled = computed(() => currentIndex.value < 0 || props.disabled);
+const body = useTemplateRef<HTMLDivElement>("body");
+const actions = useTemplateRef<HTMLDivElement>("actions");
+
+// Capture focus before native disabled takes it away. A busy primary stays focusable.
+watch([backDisabled, forwardDisabled], async () => {
+  const row = actions.value;
+  const focused = row?.querySelector("button:focus");
+  if (!row || !focused) return;
+  await nextTick();
+  const doc = row.ownerDocument;
+  if (!focused.matches(":disabled") || (doc.activeElement !== doc.body && doc.activeElement !== focused)) return;
+  const available = row.querySelectorAll<HTMLElement>('button:enabled, a[href], [tabindex="0"]');
+  for (const action of available) {
+    if (action.matches(':disabled, [aria-disabled="true"]')) continue;
+    action.focus();
+    if (doc.activeElement === action) return;
+  }
+  body.value?.focus();
+});
 
 function label(step: J3WizardStep) {
   return typeof step === "object" ? step.label ?? step.title ?? step.name ?? String(step) : String(step);
 }
 
-// The parent can validate a proposed index before updating the model. Keep the same button focused on step changes.
+// The parent can validate a proposed index before updating the model.
+function back() {
+  if (!backDisabled.value) emit("update:modelValue", currentIndex.value - 1);
+}
+
 function forward() {
-  if (hasNext.value) emit("update:modelValue", props.modelValue + 1);
-  else emit("finish");
+  if (forwardDisabled.value || props.busy) return;
+  if (last.value) emit("finish");
+  else emit("update:modelValue", currentIndex.value + 1);
 }
 </script>
 
@@ -30,24 +61,26 @@ function forward() {
     <ol class="j3-wizard-steps">
       <template v-for="(step, index) in steps" :key="index">
         <li v-if="index" class="j3-wizard-line" aria-hidden="true" />
-        <li class="j3-wizard-step" :class="{ 'j3-wizard-step--done': index < modelValue }" :aria-current="index === modelValue ? 'step' : undefined">
-          <span class="j3-wizard-mark" aria-hidden="true">{{ index < modelValue ? '✓' : index === modelValue ? '●' : '○' }}</span>
+        <li class="j3-wizard-step" :class="{ 'j3-wizard-step--done': index < currentIndex }" :aria-current="index === currentIndex ? 'step' : undefined">
+          <span class="j3-wizard-mark" aria-hidden="true">{{ index < currentIndex ? '✓' : index === currentIndex ? '●' : '○' }}</span>
           <span>{{ index + 1 }}. {{ label(step) }}</span>
-          <span v-if="index < modelValue" class="j3-wizard-sr"> (done)</span>
+          <span v-if="index < currentIndex" class="j3-wizard-sr"> (done)</span>
         </li>
       </template>
     </ol>
-    <!-- v1.38 marks the current item but has no live announcement. Announce just the active step and busy action. -->
+    <!-- Keep each polite announcement independent so clearing busy never repeats the step. -->
     <span class="j3-wizard-sr" aria-live="polite" aria-atomic="true">
-      <template v-if="current !== undefined">Step {{ modelValue + 1 }} of {{ steps.length }}: {{ label(current) }}</template>
-      <template v-if="busy && !disabled"> {{ forwardLabel }} in progress</template>
+      <template v-if="current !== undefined">Step {{ currentIndex + 1 }} of {{ steps.length }}: {{ label(current) }}</template>
     </span>
-    <div class="j3-wizard-body"><slot :index="modelValue" :step="current" /></div>
-    <div class="j3-wizard-actions">
-      <J3Button variant="tertiary" :disabled="!modelValue || busy" @click="emit('update:modelValue', modelValue - 1)">{{ backLabel }}</J3Button>
+    <span class="j3-wizard-sr" role="status">
+      <template v-if="busy && !forwardDisabled">{{ forwardLabel }} in progress</template>
+    </span>
+    <div ref="body" class="j3-wizard-body" tabindex="-1"><slot :index="currentIndex" :step="current" /></div>
+    <div ref="actions" class="j3-wizard-actions">
+      <J3Button variant="tertiary" :disabled="backDisabled" @click="back">{{ backLabel }}</J3Button>
       <span class="j3-wizard-gap" />
       <slot name="actions" />
-      <J3Button variant="primary" :disabled="disabled" :loading="busy" @click="forward">{{ forwardLabel }}</J3Button>
+      <J3Button variant="primary" :disabled="forwardDisabled" :loading="busy" @click="forward">{{ forwardLabel }}</J3Button>
     </div>
   </section>
 </template>

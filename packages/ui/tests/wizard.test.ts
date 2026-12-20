@@ -35,6 +35,68 @@ it("requests one step at a time and emits finish only on the last step", async (
   wizard.unmount();
 });
 
+it.each([
+  { steps: [], modelValue: 0 },
+  { steps, modelValue: -2 },
+  { steps, modelValue: steps.length + 1 },
+  { steps, modelValue: 0.5 },
+])("has no current step or navigation for $modelValue in $steps", async props => {
+  const wizard = mount(J3Wizard, {
+    props,
+    slots: { default: ({ index, step }) => h("strong", `${index} ${step}`) },
+  });
+  const [back, next] = wizard.findAll("button");
+  await back.trigger("click");
+  await next.trigger("click");
+  expect(wizard.emitted("update:modelValue")).toBeUndefined();
+  expect(wizard.emitted("finish")).toBeUndefined();
+  expect(back.element.disabled).toBe(true);
+  expect(next.element.disabled).toBe(true);
+  expect(next.text()).toBe("Next");
+  expect(wizard.find("[aria-current], .j3-wizard-step--done").exists()).toBe(false);
+  expect(wizard.get("[aria-live]").text()).toBe("");
+  expect(wizard.get("strong").text()).toBe("-1 undefined");
+  wizard.unmount();
+});
+
+it("waits for a valid controlled index after the list shrinks", async () => {
+  const wizard = mount(J3Wizard, { props: { steps, modelValue: 2 } });
+  const [back, forward] = wizard.findAll("button");
+  await wizard.setProps({ steps: ["Prepare"] });
+  await forward.trigger("click");
+  await back.trigger("click");
+  expect(wizard.emitted("finish")).toBeUndefined();
+  expect(wizard.emitted("update:modelValue")).toBeUndefined();
+  expect(wizard.find("[aria-current]").exists()).toBe(false);
+  await wizard.setProps({ modelValue: 0 });
+  expect(wizard.get("[aria-current]").text()).toContain("1. Prepare");
+  expect(back.element.disabled).toBe(true);
+  expect(forward.text()).toBe("Finish");
+  await forward.trigger("click");
+  expect(wizard.emitted("finish")).toEqual([[]]);
+  wizard.unmount();
+});
+
+it("updates the step and busy announcements independently across ticks", async () => {
+  const wizard = mount(J3Wizard, { props: { steps } });
+  const step = wizard.get("[aria-live=polite]");
+  await wizard.setProps({ busy: true });
+  expect(step.text()).toBe("Step 1 of 3: Prepare");
+  const busy = wizard.get("[role=status]");
+  expect(busy.text()).toBe("Next in progress");
+  await wizard.setProps({ modelValue: 1 });
+  expect(step.text()).toBe("Step 2 of 3: Verify");
+  expect(busy.text()).toBe("Next in progress");
+  await wizard.setProps({ busy: false });
+  expect(step.text()).toBe("Step 2 of 3: Verify");
+  expect(busy.text()).toBe("");
+  await wizard.setProps({ modelValue: 2 });
+  await wizard.setProps({ busy: true });
+  expect(step.text()).toBe("Step 3 of 3: Send");
+  expect(busy.text()).toBe("Finish in progress");
+  wizard.unmount();
+});
+
 it("renders the indexed step, named actions and custom labels, with content selection", async () => {
   const wizard = mount(J3Wizard, {
     props: { steps, modelValue: 1, backLabel: "Previous", nextLabel: "Continue", finishLabel: "Publish", selectable: "all" },

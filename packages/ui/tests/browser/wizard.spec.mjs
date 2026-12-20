@@ -111,6 +111,14 @@ test("Tab skips the step list and disabled Back, and step updates preserve butto
   await page.keyboard.press("Space");
   await expect(back).toBeFocused();
   await expect(live).toHaveText("Step 2 of 3: Verify");
+  await page.keyboard.press("Enter");
+  await expect(back).toBeDisabled();
+  await expect(next).toBeFocused();
+  await expect(live).toHaveText("Step 1 of 3: Prepare");
+  await page.keyboard.press("Enter");
+  await expect(live).toHaveText("Step 2 of 3: Verify");
+  await page.keyboard.press("Shift+Tab");
+  await expect(back).toBeFocused();
   await next.click();
   await expect(finish).toHaveCSS("outline-style", "none");
   await page.keyboard.press("Tab");
@@ -118,4 +126,23 @@ test("Tab skips the step list and disabled Back, and step updates preserve butto
   await expect(busy).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(busy).toBeFocused();
+});
+
+test("a disabled Next hands focus to Back, then to the content when both actions are disabled", verification({
+  component: "j3wizard", category: "keyboard", states: ["first", "current", "disabled"], variants: ["default"],
+  note: "Chromium keyboard focus after the parent accepts the step but blocks further progress.",
+}), async ({ page }) => {
+  await fixture(page);
+  const wizard = page.getByRole("region", { name: "Incomplete" });
+  const next = wizard.getByRole("button", { name: "Next" });
+  const back = wizard.getByRole("button", { name: "Back" });
+  await next.focus();
+  await page.keyboard.press("Enter");
+  await expect(next).toBeDisabled();
+  await expect(back).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(back).toBeDisabled();
+  await expect(next).toBeDisabled();
+  await expect(wizard.locator(".j3-wizard-body")).toBeFocused();
+  await expect(wizard.locator(".j3-wizard-body")).toHaveCSS("outline-style", "none");
 });

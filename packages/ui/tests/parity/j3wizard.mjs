@@ -1,8 +1,10 @@
 // C1 row 28, the three real #j3wizard States specimens. P5 gives the kit the same parent content width and
 // the step and busy props from each specimen. No held states. The arc only exists while busy, so the crop
 // compares its paint and wizard.spec.mjs measures the SVG. A14 and A18 B2 are covered by real input there.
-// A15: html:6533 removes the step list's row gap under the docs prose. Outside it html:1899 gives 8 px on
-// both axes. Back is v1.38's ghost (html:281) versus J3Button tertiary. Report differences without allowances.
+// A58.1 covers only Back's line height. A58.2 accounts for one extra 8 px gap at scale 1 and two at scale 2.
+// The tool measures the list and frame heights, not row-gap. At scale 0.8 the steps fit on one row.
+const back = "Analyst A58.1, temporary, removal trigger #357. Back uses J3Button tertiary for v1.38 ghost. The wizard never styles it.";
+const rows = "Analyst A58.2, permanent. Keep the component's 8 px row gap (html:1899). The docs prose sets row-gap: 0 (html:6533).";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-wizard`;
 const kit = "#parity-wizard";
 export default {
@@ -28,5 +30,13 @@ export default {
     busy: { inventory: "Busy Next (12 px arc)", drive: "rest", v138: unit(2), kit, props: { modelValue: 1, busy: true } },
     final: { inventory: "Final step", drive: "rest", v138: unit(3), kit, props: { modelValue: 2 } },
   },
-  allow: [],
+  allow: [
+    { ruling: back, scale: 0.8, part: "back", property: "line-height", v138: "14.4px", kit: "17.6px" },
+    { ruling: back, scale: 1, part: "back", property: "line-height", v138: "18px", kit: "22px" },
+    { ruling: back, scale: 2, part: "back", property: "line-height", v138: "36px", kit: "44px" },
+    { ruling: rows, scale: 1, part: "steps", property: "height", v138: 57, kit: 65 },
+    { ruling: rows, scale: 1, part: "root", property: "height", v138: 124, kit: 132 },
+    { ruling: rows, scale: 2, part: "steps", property: "height", v138: 129, kit: 145 },
+    { ruling: rows, scale: 2, part: "root", property: "height", v138: 196, kit: 212 },
+  ],
 };
