@@ -529,6 +529,58 @@ Import from `@j3w1/ui`.
 | `select` | `option: J3SelectItem` |
 | `update:open` | `open: boolean` |
 
+## J3Range
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `number` | No | — |
+| `label` | `string` | No | — |
+| `min` | `number` | No | `0` |
+| `max` | `number` | No | `100` |
+| `step` | `number` | No | `1` |
+| `unit` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: number` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3RangeSlider
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `readonly [number, number]` | No | — |
+| `label` | `string` | No | — |
+| `min` | `number` | No | `0` |
+| `max` | `number` | No | `100` |
+| `step` | `number` | No | `1` |
+| `unit` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: [number, number]` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | `thumb?: "min" \| "max"` | `void` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.

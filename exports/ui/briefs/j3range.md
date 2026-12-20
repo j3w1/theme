@@ -1,0 +1,11 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Range brief
+
+Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
+
+Import `J3Range` from `@j3w1/ui`.
+
+Tab reaches the slider handle unless disabled; a read-only slider keeps its tab stop and ignores edits. ArrowRight and ArrowUp increase by one step, ArrowLeft and ArrowDown decrease by one step, Shift with any arrow or PageUp and PageDown move ten steps, and Home and End jump to min and max. Pressing Escape during a pointer drag cancels the drag and restores the value from before it.
+
+A native button with role slider exposing aria-valuemin, aria-valuemax, aria-valuenow and aria-valuetext (formatted with en-US grouping, a true minus sign and the optional unit). Give it a label, aria-label or aria-labelledby, or place it alone in a J3Field so the field's label names it through its for and id, its help or error line describes it, and its invalid, required and disabled states reach the handle; without a name, development builds warn. Its own error shows under the row in v5 danger with a hidden × glyph, role alert, aria-invalid and aria-describedby. Inside a disabled J3Fieldset it is disabled. The look follows v1.38's final cascade (field.range): a 24 px inline-flex row with 8 px gaps, v5 text label at 12 / 18 px mono, a 148 px track (shrinking to 64 px) with 6 px side margins, a 6 px black rail framed in 1 px v5 control red (3 px radius), a 4 px v5 control fill, a 14 px round v5 bright handle framed in 1 px v5 active red, and a tabular-nums v5 heading readout. Keyboard focus draws a 1 px solid v5 focus ring 1 px outside the handle and clears its border, never after a mouse press. Disabled dims the whole row once to 38 % with a not-allowed cursor, v5 accent fill and v5 heading handle border, unchanged under the pointer. On coarse pointers the track allows vertical page scrolling (touch-action pan-y pinch-zoom). Forced colours draw the rail, fill, handle, focus ring and disabled state in system colours. Selection follows the provider and defaults to on for content while the track stays non-selectable.
+
+[Example and API](../components/j3range.md) · [JSON contract](../contracts/j3range.json) · [Documentation](https://j3w1.github.io/theme/components/j3range/)

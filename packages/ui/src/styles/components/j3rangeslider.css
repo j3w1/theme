@@ -1,0 +1,185 @@
+/* J3RangeSlider (C1 row 24, spec field-range rule): two-handle interval slider matching v1.38's final cascade (A15).
+   D-061 rem products keep text at 12 / 18 px at scale 1 and scale with reader text size; rail, fill and handles stay px.
+   A14: 1 px solid v5 focus ring at 1 px offset with transparent handle border on keyboard focus only.
+   A18 (B2): disabled dims the whole control once to 38 % with no hover change. */
+@layer j3.components {
+  .j3-range-slider {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0;
+    gap: var(--v5-size-space-8);
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    text-decoration-line: none;
+  }
+  .j3-range-slider.j3-range-slider--has-error {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: var(--v5-size-space-4);
+  }
+  .j3-range-slider > .j3-range-slider-name {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .j3-range-slider > .j3-range-slider-track {
+    position: relative;
+    box-sizing: border-box;
+    width: 148px;
+    min-width: 64px;
+    flex: 1 1 148px;
+    height: var(--v5-size-control-height);
+    margin: 0 var(--v5-size-space-6);
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  .j3-range-slider > .j3-range-slider-track::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 0;
+    right: 0;
+    height: var(--v5-size-space-6);
+    box-sizing: border-box;
+    background-color: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 3px;
+  }
+  .j3-range-slider > .j3-range-slider-track > .j3-range-slider-fill {
+    position: absolute;
+    top: var(--v5-size-space-10);
+    height: var(--v5-size-space-4);
+    border-radius: var(--v5-size-space-2);
+    background-color: var(--color-v5-control);
+    pointer-events: none;
+  }
+  .j3-range-slider > .j3-range-slider-track > .j3-range-slider-thumb {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    box-sizing: border-box;
+    width: var(--v5-size-icon-size);
+    height: var(--v5-size-icon-size);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    border: var(--v5-size-hair) solid var(--color-v5-active);
+    border-radius: 50%;
+    background-color: var(--color-v5-bright);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  .j3-range-slider > .j3-range-slider-track > .j3-range-slider-thumb.j3-range-slider-thumb--top {
+    z-index: 2;
+  }
+  .j3-range-slider > .j3-range-slider-track > .j3-range-slider-thumb:focus:not(:focus-visible),
+  .j3-range-slider > .j3-range-slider-track > .j3-range-slider-thumb[data-j3-pointer-focus]:focus {
+    outline: none;
+  }
+  .j3-range-slider > .j3-range-slider-track > .j3-range-slider-thumb:focus-visible:not([data-j3-pointer-focus]) {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 1px;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .j3-range-slider > .j3-range-slider-output {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-v5-heading);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-decoration-line: none;
+  }
+  .j3-range-slider > .j3-range-slider-error {
+    flex: 0 0 100%;
+    color: var(--color-v5-danger);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-range-slider.j3-range-slider--readonly > .j3-range-slider-track,
+  .j3-range-slider.j3-range-slider--readonly > .j3-range-slider-track > .j3-range-slider-thumb {
+    cursor: default;
+  }
+  .j3-range-slider.j3-range-slider--disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    border: 0;
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+  .j3-range-slider.j3-range-slider--disabled > .j3-range-slider-name,
+  .j3-range-slider.j3-range-slider--disabled > .j3-range-slider-track,
+  .j3-range-slider.j3-range-slider--disabled > .j3-range-slider-output {
+    cursor: not-allowed;
+  }
+  .j3-range-slider.j3-range-slider--disabled > .j3-range-slider-track > .j3-range-slider-fill {
+    background-color: var(--color-v5-accent);
+  }
+  .j3-range-slider.j3-range-slider--disabled > .j3-range-slider-track > .j3-range-slider-thumb:disabled {
+    opacity: 1;
+    border-color: var(--color-v5-heading);
+    background-color: var(--color-v5-bright);
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    .j3-range-slider > .j3-range-slider-track,
+    .j3-range-slider > .j3-range-slider-track > .j3-range-slider-thumb {
+      touch-action: pan-y pinch-zoom;
+    }
+  }
+  @media (forced-colors: active) {
+    .j3-range-slider > .j3-range-slider-track::before {
+      background-color: Canvas;
+      border-color: CanvasText;
+    }
+    .j3-range-slider > .j3-range-slider-track > .j3-range-slider-fill {
+      background-color: Highlight;
+    }
+    .j3-range-slider > .j3-range-slider-track > .j3-range-slider-thumb {
+      background-color: HighlightText;
+      border-color: Highlight;
+    }
+    .j3-range-slider > .j3-range-slider-track > .j3-range-slider-thumb:focus-visible {
+      outline-color: Highlight;
+    }
+    .j3-range-slider.j3-range-slider--disabled {
+      opacity: 1;
+      color: GrayText;
+    }
+    .j3-range-slider.j3-range-slider--disabled > .j3-range-slider-track::before,
+    .j3-range-slider.j3-range-slider--disabled > .j3-range-slider-track > .j3-range-slider-thumb:disabled {
+      border-color: GrayText;
+    }
+    .j3-range-slider.j3-range-slider--disabled > .j3-range-slider-track > .j3-range-slider-fill {
+      background-color: GrayText;
+    }
+  }
+}
