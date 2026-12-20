@@ -430,6 +430,7 @@ function resolveModuleSrcFromHtml(rawSrc) {
 const HTML_RAW_SKIP_TAGS = new Set(["style", "textarea", "title", "iframe", "noscript"]);
 
 const SVG_HTML_INTEGRATION_TAGS = new Set(["foreignobject", "desc", "title"]);
+const MATHML_TEXT_INTEGRATION_TAGS = new Set(["mi", "mo", "mn", "ms", "mtext"]);
 const MATHML_HTML_ENCODINGS = new Set(["text/html", "application/xhtml+xml"]);
 
 // Real HTML opening-tag scanner: skips comments, inert <template> content, tracks HTML/SVG/MathML namespaces
@@ -483,7 +484,8 @@ function findModuleScriptInHtml(html) {
           i = tagEnd + 1;
           continue;
         }
-        if (top.tag && tag === top.tag && !selfClosing) {
+        // Do not short-circuit HTML raw-text elements (e.g. HTML <title> inside SVG <title> integration point).
+        if (top.tag && tag === top.tag && !selfClosing && !HTML_RAW_SKIP_TAGS.has(tag)) {
           top.depth += 1;
           i = tagEnd + 1;
           continue;
@@ -499,11 +501,26 @@ function findModuleScriptInHtml(html) {
           i = tagEnd + 1;
           continue;
         }
-        if (top.ns === "math" && tag === "annotation-xml" && !selfClosing) {
-          const attrs = parseHtmlAttributes(attrText);
-          const enc = (attrs.get("encoding") ?? "").trim().toLowerCase();
-          if (MATHML_HTML_ENCODINGS.has(enc)) {
-            nsStack.push({ ns: "html", tag: "annotation-xml", depth: 0 });
+        if (top.ns === "math" && !selfClosing) {
+          if (tag === "svg" && (top.tag === "annotation-xml" || MATHML_TEXT_INTEGRATION_TAGS.has(top.tag))) {
+            nsStack.push({ ns: "svg", tag: "svg", depth: 0 });
+            i = tagEnd + 1;
+            continue;
+          }
+          if (MATHML_TEXT_INTEGRATION_TAGS.has(tag)) {
+            nsStack.push({ ns: "math", tag, depth: 0 });
+            i = tagEnd + 1;
+            continue;
+          }
+          if (tag === "annotation-xml") {
+            const attrs = parseHtmlAttributes(attrText);
+            // HTML5 compares annotation-xml encoding ASCII case-insensitively without trimming whitespace.
+            const enc = asciiLower(attrs.get("encoding") ?? "");
+            if (MATHML_HTML_ENCODINGS.has(enc)) {
+              nsStack.push({ ns: "html", tag: "annotation-xml", depth: 0 });
+            } else {
+              nsStack.push({ ns: "math", tag: "annotation-xml", depth: 0 });
+            }
             i = tagEnd + 1;
             continue;
           }
@@ -1084,10 +1101,15 @@ async function resolveLocalImport(realRoot, fromFile, specifier) {
     if (!isInsideRoot(realRoot, candidate)) continue;
     try {
       const stat = await fs.lstat(candidate);
-      if (stat.isFile() || stat.isSymbolicLink()) {
-        // Stop fallback at the winning file or symlink (matching Vite);
-        // only scan supported JS/TS/CSS extensions (symlinks still rejected by readSnapshotIfExists).
+      if (stat.isFile()) {
         return SUPPORTED_SCAN_EXTS.has(path.extname(candidate).toLowerCase()) ? candidate : null;
+      }
+      if (stat.isSymbolicLink()) {
+        // Only stop file fallback when the symlink resolves to a regular file (directory or dangling symlinks continue fallback).
+        const targetStat = await fs.stat(candidate).catch(() => null);
+        if (targetStat?.isFile()) {
+          return SUPPORTED_SCAN_EXTS.has(path.extname(candidate).toLowerCase()) ? candidate : null;
+        }
       }
     } catch {
       // try next extension

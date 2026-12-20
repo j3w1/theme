@@ -1110,3 +1110,40 @@ test("j3w1-ui init regression tests for D3-02 a3.4-a3.9 (package.json BOM, <svg>
     assert.equal(runCli(["init", "--dir", nuxtMethDir, "--apply"]).status, 2, `expected rejection for ${snippet}`);
   }
 });
+
+test("j3w1-ui init regression tests for D3-02 a6.1-a6.4 (untrimmed encoding, MathML->SVG foreignObject, nested SVG+HTML title RCDATA, dir symlink fallback)", (t) => {
+  // a6.1 + a6.2 + a6.3: untrimmed `encoding=" text/html "` is NOT an HTML integration point;
+  // nested HTML <title> inside SVG <title> is RCDATA; MathML <mtext><svg><foreignObject> finds the real module script
+  const nsDir = makeTmpDir(t, "j3w1-d302-a6ns-");
+  writeFiles(nsDir, {
+    "package.json": JSON.stringify({ name: "a6ns", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": [
+      "<!doctype html><html><body>",
+      '<math><annotation-xml encoding=" text/html "><script type="module" src="/src/fake1.ts"/></annotation-xml></math>',
+      '<svg><title><title><script type="module" src="/src/fake2.ts"></script></title></title></svg>',
+      '<math><mtext><svg><foreignObject><script type="module" src="/src/real.ts"></script></foreignObject></svg></mtext></math>',
+      "</body></html>",
+      "",
+    ].join("\n"),
+    "src/real.ts": 'console.log("real");\n',
+  });
+  const nsRes = runCli(["init", "--dir", nsDir, "--apply", "--json"]);
+  assert.equal(nsRes.status, 0, nsRes.stderr);
+  assert.equal(existsSync(path.join(nsDir, "src/fake1.ts")), false);
+  assert.equal(existsSync(path.join(nsDir, "src/fake2.ts")), false);
+  assert.ok(readFileSync(path.join(nsDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a6.4: symlink to a directory (`./widget` -> dir) falls through to `./widget.ts`
+  const dirSymDir = makeTmpDir(t, "j3w1-d302-a6sym-");
+  writeFiles(dirSymDir, {
+    "package.json": JSON.stringify({ name: "a6sym", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><script type="module" src="/src/main.ts"></script></body></html>\n',
+    "src/main.ts": 'import "./widget";\n',
+    "src/widget.ts": 'import "@j3w1/ui/styles.css";\n',
+    "src/widget-dir/placeholder.txt": "ok\n",
+  });
+  symlinkSync(path.join(dirSymDir, "src/widget-dir"), path.join(dirSymDir, "src/widget"));
+  const dirSymRes = runCli(["init", "--dir", dirSymDir, "--apply", "--json"]);
+  assert.equal(dirSymRes.status, 0, dirSymRes.stderr);
+  assert.equal(readFileSync(path.join(dirSymDir, "src/main.ts"), "utf8"), 'import "./widget";\n');
+});
