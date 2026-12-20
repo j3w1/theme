@@ -102,8 +102,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 diff added word mark: heading on diff-word-add (D-067) | — | text | `color.v5.heading` #f4eeee | `color.v5.diff-word-add` #1f5a32 | 7.13 | 4.5 | pass |
 | v5 diff removed word mark: heading on diff-word-remove (D-068) | — | text | `color.v5.heading` #f4eeee | `color.v5.diff-word-remove` #7a1f1c | 8.97 | 4.5 | pass |
 | v5 terminal output text: terminal-text on canvas (D-069) | — | text | `color.v5.terminal-text` #f6c1c3 | `color.v5.canvas` #000000 | 13.34 | 4.5 | pass |
-| v5 typing indicator dots: bright on typing-pill (D-070) | — | ui | `color.v5.bright` #ffa2a7 | `color.v5.typing-pill` #0d0707 | 10.45 | 3 | pass |
-| v5 jump-to-latest unread count: heading on latest-count (D-071) | — | text | `color.v5.heading` #f4eeee | `color.v5.latest-count` #9e1d1a | 6.92 | 4.5 | pass |
+| v5 unchosen toggle chip label: text on toggle-rest (D-074) | — | text | `color.v5.text` #e99499 | `color.v5.toggle-rest` #0d0707 | 8.72 | 4.5 | pass |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 popover text: text on the canvas surface (J3Popover, overlay look) | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 4.5 | pass |
@@ -780,28 +779,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | Control boundary | — | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | Button label | — | text | `color.action.secondary.text` #ffa2a7 | `color.surface.default` #0d0707 | 10.45 | 4.5 | pass |
 | Button label on hover | — | text | `color.action.secondary.text` #ffa2a7 | `color.action.secondary.hover-bg` #630f0d | 6.84 | 4.5 | pass |
-| number-field default text | default | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
-| number-field default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
-| number-field hover text | hover | text | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 4.5 | pass |
-| number-field hover border | hover | ui | `color.border.control` #c81a1a | `color.interaction.hover.bg` #1c1010 | 3.20 | 3 | pass |
-| number-field focus-visible text | focus-visible | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
-| number-field focus-visible border | focus-visible | ui | `color.border.active` #e53935 | `color.surface.input` #000000 | 4.97 | 3 | pass |
-| number-field focus-visible outline | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.surface.input` #000000 | 4.97 | 3 | pass |
-| number-field invalid text | invalid | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
-| number-field invalid border | invalid | ui | `color.status.danger.border` #e53935 | `color.surface.input` #000000 | 4.97 | 3 | pass |
-| number-field invalid+focus-visible text | invalid+focus-visible | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
-| number-field invalid+focus-visible border | invalid+focus-visible | ui | `color.status.danger.border` #e53935 | `color.surface.input` #000000 | 4.97 | 3 | pass |
-| number-field invalid+focus-visible outline | invalid+focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.surface.input` #000000 | 10.98 | 3 | pass |
-| number-field read-only text | read-only | text | `color.text.default` #e99499 | `color.surface.canvas` #000000 | 9.16 | 4.5 | pass |
-| unit affix on the input surface | — | text | `color.text.muted` #d4868b | `color.surface.input` #000000 | 7.58 | 4.5 | pass |
-| stepper glyphs on the input surface | — | text | `color.action.tertiary.text` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
-| stepper glyphs on their hover fill | hover | text | `color.action.tertiary.text` #e99499 | `color.action.tertiary.hover-bg` #1c0a09 | 8.35 | 4.5 | pass |
-| validation message on the panel surface | — | text | `color.status.danger.text` #f07178 | `color.surface.default` #0d0707 | 6.98 | 4.5 | pass |
-| help text on the panel surface | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| disabled text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
-| disabled border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
-| affix and stepper dividers (decorative) | — | ui | `color.border.divider` #482b2b | `color.surface.input` #000000 | 1.66 | 1 | pass |
-| read-only bottom edge (decorative; the field has no box) | read-only | ui | `color.border.divider` #482b2b | `color.surface.canvas` #000000 | 1.66 | 1 | pass |
 | pagination default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
 | pagination hover text | hover | text | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 4.5 | pass |
 | pagination focus-visible text | focus-visible | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
@@ -887,11 +864,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | kbd hint edge (decorative) | — | ui | `color.border.default` #482b2b | `color.surface.input` #000000 | 1.66 | 1 | pass |
 | disabled text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
 | disabled border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
-| segmented-control default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| segmented-control default border | default | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
-| Primary content | — | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
-| Supporting content | — | text | `color.text.muted` #d4868b | `color.surface.default` #0d0707 | 7.22 | 4.5 | pass |
-| Control boundary | — | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | select default text | default | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | select default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |
 | select hover text | hover | text | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 4.5 | pass |

@@ -1,0 +1,378 @@
+/* Single typed source reader and deterministic renderer for Theme 5.0 page text
+   (D2-07, #373). Reads packages/ui/src/metadata/page-text.json (all 153 components
+   and all 41 doc/index/app-theme pages) for both D1 metadata exports
+   (scripts/lib/ui-metadata.mjs -> components.json, pages.json, contracts, twins, llms)
+   and the VitePress site (site/lib/routes.mjs, site/pages/[route].paths.mjs,
+   site/lib/agent-files.mjs). */
+
+import { z } from "zod";
+import { readJson } from "./fs.mjs";
+
+export const PAGE_TEXT_PATH = "packages/ui/src/metadata/page-text.json";
+
+const FORBIDDEN_PATTERNS = [
+  { label: "4.0.0 version", re: /\bv?4\.0\.0\b/i },
+  { label: "4.x migration wording", re: /moving from 4|\b4\.x\b/i },
+  { label: "internal decision id", re: /\bD-\d{3}\b/ },
+  { label: "internal mockup version", re: /\bv1\.\d+\b/i },
+  { label: "internal work-item label", re: /\bC\d-\d{2}\b/ },
+  { label: "[NEW] marker", re: /\[NEW\]/i },
+  { label: "Without Vue", re: /\bWithout\s+Vue\b/i },
+  { label: "Figma", re: /\bFigma\b/i },
+  { label: "ISO timestamp literal", re: /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/ },
+];
+
+export const componentPageTextFieldsSchema = (zod = z) => {
+  const text = zod.string().min(1);
+  return {
+    purpose: text,
+    usage: text,
+    onPhones: text,
+    doAndDont: zod.object({
+      do: zod.array(text),
+      dont: zod.array(text),
+    }).strict(),
+    states: zod.array(text).min(1),
+    related: zod.array(zod.string().regex(/^[a-z0-9-]+$/)),
+    change: text.nullable(),
+  };
+};
+
+export const componentPageTextSchema = (zod = z) =>
+  zod.object({
+    id: zod.string().regex(/^j3[a-z0-9]+$/),
+    name: zod.string().regex(/^J3[A-Za-z0-9]+$/),
+    group: zod.string().min(1),
+    ...componentPageTextFieldsSchema(zod),
+  }).strict();
+
+export const docPageSectionSchema = (zod = z) =>
+  zod.object({
+    id: zod.string().regex(/^[a-z0-9-]+$/),
+    title: zod.string().min(1),
+    paragraphs: zod.array(zod.string().min(1)),
+    bullets: zod.array(zod.string().min(1)),
+  }).strict();
+
+export const docPageTextSchema = (zod = z) =>
+  zod.object({
+    id: zod.string().regex(/^[a-z0-9-]+$/),
+    title: zod.string().min(1),
+    description: zod.string().min(1),
+    sections: zod.array(docPageSectionSchema(zod)).min(1),
+    related: zod.array(zod.string().regex(/^[a-z0-9-]+$/)),
+  }).strict();
+
+export const pageTextSchema = (zod = z) =>
+  zod.object({
+    schemaVersion: zod.literal(1),
+    components: zod.record(zod.string().regex(/^j3[a-z0-9]+$/), componentPageTextSchema(zod)),
+    pages: zod.record(zod.string().regex(/^[a-z0-9-]+$/), docPageTextSchema(zod)),
+  }).strict();
+
+function assertCleanStrings(value, where) {
+  if (typeof value === "string") {
+    for (const { label, re } of FORBIDDEN_PATTERNS) {
+      if (re.test(value)) {
+        throw new Error(`page-text.json ${where} contains forbidden ${label}: ${JSON.stringify(value.slice(0, 80))}`);
+      }
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, idx) => assertCleanStrings(item, `${where}[${idx}]`));
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) {
+      assertCleanStrings(v, `${where}.${k}`);
+    }
+  }
+}
+
+export function validatePageText(raw) {
+  const parsed = pageTextSchema(z).parse(raw);
+  const compIds = Object.keys(parsed.components);
+  const pageIds = Object.keys(parsed.pages);
+
+  const sortedCompIds = [...compIds].sort();
+  if (compIds.some((id, i) => id !== sortedCompIds[i])) {
+    throw new Error("page-text.json components keys must be sorted alphabetically");
+  }
+  const sortedPageIds = [...pageIds].sort();
+  if (pageIds.some((id, i) => id !== sortedPageIds[i])) {
+    throw new Error("page-text.json pages keys must be sorted alphabetically");
+  }
+
+  const allIds = new Set([...compIds, ...pageIds]);
+  for (const [key, comp] of Object.entries(parsed.components)) {
+    if (comp.id !== key) throw new Error(`page-text.json component key ${key} mismatches id ${comp.id}`);
+    if (comp.name.toLowerCase() !== key) {
+      throw new Error(`page-text.json component ${key} mismatches name ${comp.name}`);
+    }
+    for (const rel of comp.related) {
+      if (!allIds.has(rel)) {
+        throw new Error(`page-text.json component ${key} references unknown related id ${rel}`);
+      }
+    }
+  }
+  for (const [key, page] of Object.entries(parsed.pages)) {
+    if (page.id !== key) throw new Error(`page-text.json page key ${key} mismatches id ${page.id}`);
+    for (const rel of page.related) {
+      if (!allIds.has(rel)) {
+        throw new Error(`page-text.json page ${key} references unknown related id ${rel}`);
+      }
+    }
+  }
+
+  assertCleanStrings(parsed, "root");
+  return parsed;
+}
+
+export async function loadPageText(file = PAGE_TEXT_PATH) {
+  return validatePageText(await readJson(file));
+}
+
+export function getComponentPageText(pageText, id) {
+  const key = String(id ?? "").toLowerCase();
+  if (!Object.hasOwn(pageText.components, key)) {
+    throw new Error(`Missing page-text.json entry for component ${id}`);
+  }
+  const { purpose, usage, onPhones, doAndDont, states, related, change } = pageText.components[key];
+  return { purpose, usage, onPhones, doAndDont, states, related, change };
+}
+
+export function getDocPageText(pageText, id) {
+  const key = String(id ?? "");
+  if (!Object.hasOwn(pageText.pages, key)) {
+    throw new Error(`Missing page-text.json entry for page ${id}`);
+  }
+  return pageText.pages[key];
+}
+
+export function routePathForId(id) {
+  if (id === "home") return "/";
+  if (id.startsWith("j3")) return `/components/${id}/`;
+  if (id.startsWith("app-") && id !== "app-themes") return `/app-themes/${id.slice(4)}/`;
+  return `/${id}/`;
+}
+
+export function labelForId(pageText, id) {
+  if (Object.hasOwn(pageText.components, id)) return pageText.components[id].name;
+  if (Object.hasOwn(pageText.pages, id)) return pageText.pages[id].title;
+  return id;
+}
+
+function formatRelatedItem(id, { pageText, shippedIds, siteUrl }) {
+  const label = labelForId(pageText, id);
+  const isDocPage = Object.hasOwn(pageText.pages, id);
+  const isShippedComponent = shippedIds ? shippedIds.has(id) : false;
+  if (isDocPage || isShippedComponent) {
+    const relPath = routePathForId(id);
+    const href = siteUrl ? `${siteUrl.replace(/\/$/, "")}${relPath}` : relPath;
+    return `- [${label}](${href})`;
+  }
+  return `- ${label}`;
+}
+
+/**
+ * Deterministic Markdown sections for a component twin (exports/ui/components/<id>.md).
+ * Returns { usageLines, statesLines, relatedLines, changeLines } so scripts/lib/ui-metadata.mjs
+ * inserts them cleanly without duplicating formatting logic.
+ */
+export function renderComponentTwinText(item, { pageText, shippedIds, siteUrl } = {}) {
+  const usageLines = ["## Usage", "", item.usage, ""];
+  if (item.doAndDont.do.length || item.doAndDont.dont.length) {
+    usageLines.push("### Do and don't", "");
+    for (const entry of item.doAndDont.do) usageLines.push(`- Do: ${entry}`);
+    for (const entry of item.doAndDont.dont) usageLines.push(`- Don't: ${entry}`);
+    usageLines.push("");
+  }
+  usageLines.push("### On phones", "", item.onPhones, "");
+
+  const statesLines = [
+    "## States",
+    "",
+    ...item.states.map((state) => `- ${state}`),
+    "",
+  ];
+
+  const relatedLines = item.related.length
+    ? [
+        "## Related",
+        "",
+        ...item.related.map((relId) =>
+          pageText ? formatRelatedItem(relId, { pageText, shippedIds, siteUrl }) : `- ${relId}`,
+        ),
+        "",
+      ]
+    : [];
+
+  const changeLines = item.change
+    ? ["## Change note", "", item.change, ""]
+    : [];
+
+  return { usageLines, statesLines, relatedLines, changeLines };
+}
+
+function escapeVitePressProse(text) {
+  // Preserve inline backtick code spans; escape raw HTML-like tags and Vue mustache
+  // delimiters outside code spans so VitePress never treats prose as Vue elements.
+  return String(text)
+    .split(/(`[^`]*`)/g)
+    .map((part, idx) =>
+      idx % 2 === 1
+        ? part
+        : part
+            .replace(/<([/?!]?[A-Za-z][^>]*)>/g, "&lt;$1&gt;")
+            .replace(/\{\{/g, "&#123;&#123;")
+            .replace(/\}\}/g, "&#125;&#125;"),
+    )
+    .join("");
+}
+
+/**
+ * Deterministic Markdown renderer for any VitePress route (doc, index, app-theme, or component)
+ * reading exclusively from page-text.json (zero duplicated text in site/).
+ */
+export function renderRouteMarkdown(route, { pageText, portEntries = [], shippedIds = null } = {}) {
+  if (!pageText) {
+    throw new Error("renderRouteMarkdown requires pageText from loadPageText()");
+  }
+
+  if (route.kind === "component") {
+    const comp = getComponentPageText(pageText, route.id);
+    const { usageLines, statesLines, relatedLines, changeLines } = renderComponentTwinText(comp, {
+      pageText,
+      shippedIds,
+    });
+    const lines = [
+      `# ${route.title}`,
+      "",
+      escapeVitePressProse(comp.purpose),
+      "",
+      "## Example {#example}",
+      "",
+      `Import \`${route.title}\` from \`${route.importPath || "@j3w1/ui"}\`.`,
+      "",
+      "## Usage {#usage}",
+      "",
+      ...usageLines.slice(2).map(escapeVitePressProse),
+      "## Examples {#examples}",
+      "",
+      `Use \`${route.title}\` with the props documented in the API reference below.`,
+      "",
+      "## States {#states}",
+      "",
+      ...statesLines.slice(2).map(escapeVitePressProse),
+      "## Accessibility {#accessibility}",
+      "",
+      `Follow keyboard and screen-reader rules in the \`${route.title}\` component contract.`,
+      "",
+      "## API {#api}",
+      "",
+      `See \`exports/ui/contracts/${route.id}.json\` for the typed prop, slot, event, and method contract.`,
+      "",
+      "## Related {#related}",
+      "",
+      ...(relatedLines.length ? relatedLines.slice(2) : ["- [Components](/components/)", ""]),
+      ...changeLines.map(escapeVitePressProse),
+    ];
+    return `${lines.join("\n").trimEnd()}\n`;
+  }
+
+  const doc = getDocPageText(pageText, route.id);
+  const sectionById = Object.fromEntries(doc.sections.map((s) => [s.id, s]));
+  const lines = [
+    `# ${doc.title}`,
+    "",
+    escapeVitePressProse(doc.description),
+    "",
+  ];
+
+  for (const entry of route.sections) {
+    lines.push(`## ${entry.title} {#${entry.id}}`, "");
+    const content = Object.hasOwn(sectionById, entry.id) ? sectionById[entry.id] : null;
+    if (content) {
+      for (const p of content.paragraphs) {
+        lines.push(escapeVitePressProse(p), "");
+      }
+      if (content.bullets.length) {
+        for (const b of content.bullets) lines.push(`- ${escapeVitePressProse(b)}`);
+        lines.push("");
+      }
+    }
+    if (route.id === "home" && entry.id === "start") {
+      lines.push(
+        "- [Introduction](/introduction/)",
+        "- [Components](/components/)",
+        "- [Token reference](/tokens/)",
+        "- [App themes](/app-themes/)",
+        "",
+      );
+    } else if (route.id === "app-themes" && entry.id === "supported-apps") {
+      for (const portRoute of portEntries) {
+        lines.push(`- [${portRoute.title}](${portRoute.path})`);
+      }
+      lines.push("");
+    }
+  }
+
+  if (doc.related.length) {
+    lines.push("## Related", "");
+    for (const relId of doc.related) {
+      lines.push(formatRelatedItem(relId, { pageText, shippedIds }));
+    }
+    lines.push("");
+  }
+
+  return `${lines.join("\n").trimEnd()}\n`;
+}
+
+/**
+ * Build deterministic exports/ui/pages.json covering all 153 components' page text
+ * and all 41 doc/index/app-theme pages (no timestamps, sorted keys).
+ * Only currently shipped components (present in shippedIds) advertise live docsUrl
+ * and markdownUrl; unshipped components record shipped: false with null URLs so
+ * pages.json never advertises 404 routes.
+ */
+export function buildPagesExport({ pageText, pkg, manifest, shippedIds = new Set() }) {
+  const siteUrl = String(manifest.site.url);
+  const shippedSet = shippedIds instanceof Set ? shippedIds : new Set(shippedIds);
+  const components = Object.values(pageText.components).map((comp) => {
+    const shipped = shippedSet.has(comp.id);
+    const routePath = routePathForId(comp.id);
+    const docsUrl = shipped ? new URL(routePath.slice(1), siteUrl).href : null;
+    return {
+      ...comp,
+      shipped,
+      docsUrl,
+      markdownUrl: docsUrl ? `${docsUrl.slice(0, -1)}.md` : null,
+    };
+  });
+  const pages = Object.values(pageText.pages).map((page) => {
+    const routePath = routePathForId(page.id);
+    const docsUrl = routePath === "/" ? siteUrl : new URL(routePath.slice(1), siteUrl).href;
+    const markdownUrl = routePath === "/" ? `${siteUrl}index.md` : `${docsUrl.slice(0, -1)}.md`;
+    return {
+      ...page,
+      path: routePath,
+      docsUrl,
+      markdownUrl,
+    };
+  });
+
+  return {
+    schemaVersion: 1,
+    package: { name: pkg.name, version: pkg.version },
+    version: pkg.version,
+    counts: {
+      components: components.length,
+      shippedComponents: components.filter((c) => c.shipped).length,
+      pages: pages.length,
+      total: components.length + pages.length,
+    },
+    components,
+    pages,
+  };
+}

@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Messaging > Conversations
 
 [Documentation](https://j3w1.github.io/theme/components/j3messagebubble/)
 
+Represent one message, its translation and its delivery state.
+
 ## Example
 
 ```vue
@@ -29,6 +31,27 @@ const state = ref<"failed" | "sending">("failed");
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Keep delivery metadata inside the bubble. A failed message offers Retry. Interactive or image content uses square corners.
+
+### Do and don't
+
+- Do: Use
+- Do: square
+- Do: whenever a bubble embeds buttons, fields, or cards.
+- Don't: Don’t repeat sender avatar and name on every consecutive bubble in the same group.
+
+### On phones
+
+Time and delivery state stay inside the bubble and sender notes wrap.
+
+## States
+
+- Incoming (#0d0707)
+- Sent and read
+- Square (controls)
 
 ## Keyboard
 
@@ -136,3 +159,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-leading-reading`
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3ChatRow
+- [J3MessageList](https://j3w1.github.io/theme/components/j3messagelist/)
+- J3Composer

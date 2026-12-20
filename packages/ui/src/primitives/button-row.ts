@@ -1,5 +1,8 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 
+// Joined buttons have a separate label box even during SSR, before row measurement.
+export const buttonGroupKey = Symbol("j3-button-group");
+
 // v1.38's row look (ui.js useButtonRow, A18 B1): a button that shares a line with other controls quiets its label.
 // Each row container has one ResizeObserver and one MutationObserver, shared by its buttons and released with the last.
 // A line break inside a row container does not make one of its buttons standalone.
@@ -8,7 +11,7 @@ const rowContainers = ".j3-cluster,.j3-button-group,.j3-split-button,[role=toolb
 const wrappers = ".j3-popover-trigger,.j3-popover,.j3-tooltip";
 const controls = "button,a[href],[role=button],[role=tab]";
 // Controls inside a field or an open overlay are not actions in the surrounding row.
-const elsewhere = ".j3-field,.j3-popover-panel,.j3-hovercard";
+const elsewhere = ".j3-field,.j3-inline-edit,.j3-popover-panel,.j3-hovercard";
 
 interface Row {
   members: Map<HTMLElement, Ref<boolean>>;

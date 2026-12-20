@@ -15,17 +15,17 @@
       "scripts/lib/recipe-css.mjs": "sha256-pYVBZWuIylisk1RECCR78awarge02KZZwVi9+nyBwlw=",
       "scripts/lib/recipe-markup.mjs": "sha256-pxTFKTEWI1f86ScNw0e2ZfSFkdba5Zs6a7GhmMbIUUQ=",
       "scripts/lib/markup.mjs": "sha256-VbP1LaVzZwTrklUjCiwB7kN/feI9Zg29+Nt1ANkDF0k=",
-      "spec/components/text-field.md": "sha256-CYqZaMWULFYgp4OKG8q6aXxsRyrJSXOk82mcgi1f0Ro=",
+      "spec/components/text-field.md": "sha256-JQpyE6gxGSiFIh70YOJTeM/UiFNkMNFYvTqRexIJ/L4=",
       "spec/components/text-field.demo.html": "sha256-ZB5xDObbSUC3QCuqccJpd3EmQ5YJQhJ74BCTur+xwa4=",
       "site/src/styles/recipe-foundation.css": "sha256-SUmvPxZ7TNZA79xx7u87QonwpwCDBRcRzTnrTOfV8k8=",
       "site/src/styles/partials/field.css": "sha256-WTZb/N3/3OT12dHJbvImC02NJBaOkGX8rQ+alodB3S0=",
       "site/src/styles/components/text-field.css": "sha256-7+qdAGWDYb/DiCLCXFkZQza4ZD7o1ZpPmdqR69w8TrU=",
       "LICENSE.md": "sha256-Ih5+DpqcNXGWJX6BbYgpt6psmJi9lGcXGJzuiU7elE0=",
       "tokens/primitives.tokens.json": "sha256-MGN+lKCyUm+N1z7lcs+71FhOTd3yGOBXHWM6cY3fN04=",
-      "tokens/semantic.tokens.json": "sha256-XG3jp4K6acChghJCf9erx8ateXPuizcogpvLobNbS3I=",
+      "tokens/semantic.tokens.json": "sha256-eFlVjCRngqfXGJSSYSwJ+kGPB3ODYXSPsSM+LXq3c+4=",
       "tokens/foundations.tokens.json": "sha256-6LdGDZ7piz9PdHr6BobNhSQTARLlSpya8rz0N9V5eGY="
     },
-    "digest": "sha256-5TAx3XsIFtNHg6soKIVTFh/AEBy2NerBxwPvSdoIACc=",
+    "digest": "sha256-LY+cQy7huUil0hPoEFAmy2rvuOzEjKAiZbyaz/lVXM8=",
     "revisionPolicy": "Resolve these paths at the same pinned commit as this manifest. The hosted source viewer identifies its supplying commit; generated source files contain content digests, never a floating revision claim."
   },
   "dependencies": {
@@ -359,6 +359,6 @@
     "example.html": "sha256-9Scb3OuqAvTehG3p1ZCLXsk19yDS0joKqHmLyvo6nd8=",
     "two-instances.html": "sha256-+pCrhwEeXS+rJvnq/UtykCXOwiUNsgobLLMYfI7oha0=",
     "LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "README.md": "sha256-aqQDqgfYwJ0SIsmyM2n30Bq9quBh7JZSo6Eh0Q7c2yE="
+    "README.md": "sha256-o3c4gRtAFg/SfBwzmpqw7Ke5Ko9kNJXjZ1aiC2Bzfwg="
   }
 }

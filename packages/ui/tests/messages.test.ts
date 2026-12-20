@@ -407,10 +407,12 @@ describe("J3MessageList", () => {
   });
 
   it("CSS contract: message styles use zero literal colours and zero px font-size or line-height", () => {
-    const css = repoFile("packages/ui/src/styles/index.css");
-    const marker = css.indexOf("/* J3MessageBubble");
-    expect(marker).toBeGreaterThan(-1);
-    const block = css.slice(marker);
+    const block =
+      repoFile("packages/ui/src/styles/components/j3messagebubble.css") +
+      "\n" +
+      repoFile("packages/ui/src/styles/components/j3messagelist.css");
+    expect(block).toContain("/* J3MessageBubble");
+    expect(block).toContain("/* J3MessageList");
     expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     expect(block).not.toMatch(/\b(?:font-size|line-height)\s*:\s*[^;]*\b\d+(?:\.\d+)?px\b/i);
     expect(block).toContain("@media (prefers-reduced-motion: reduce)");
@@ -579,7 +581,7 @@ describe("J3MessageList", () => {
       ).toBe(expected);
     }
 
-    const css = repoFile("packages/ui/src/styles/index.css");
+    const css = repoFile("packages/ui/src/styles/components/j3messagebubble.css");
     const quoteRule = css.match(/\.j3-message-bubble \.j3-message-bubble-quote-text > span\s*\{[^}]*\}/);
     expect(quoteRule).not.toBeNull();
     expect(quoteRule![0]).not.toContain("user-select");

@@ -112,3 +112,11 @@ The package includes `skills/j3w1-ui/SKILL.md`. Its copy matches the file at
 the same path in the repository root. Run `pnpm run generate` to update both
 copies from the shared UI rules and navigation. The pack and clean-install
 checks verify the packaged skill against the repository copy.
+
+## Third-party artwork attribution
+
+The Android robot mark shipped in `J3PlatformMark` is adapted from work created
+and shared by Google and used according to terms described in the
+[Creative Commons Attribution 3.0 licence](https://creativecommons.org/licenses/by/3.0/)
+(Google, CC BY 3.0, adapted). Preserve this credit when redistributing the
+artwork.

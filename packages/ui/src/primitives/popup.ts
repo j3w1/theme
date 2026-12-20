@@ -199,7 +199,7 @@ function shadowRootsOf(node: Element | null): ShadowRoot[] {
   return [...roots];
 }
 
-export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true) {
+export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: Target, close: () => void, focus = true, anchorOverride?: Target) {
   const anchor = shallowRef<HTMLElement | null>(null);
   const id = useOverlay(open, trigger, panel, close, anchor);
   let framed = false;
@@ -259,6 +259,11 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     if (place.joined) {
       if (joined !== head) unjoin();
       head.dataset.j3Join = place.side;
+      // A composite frame can keep its own seam. Only paint the overhangs on its panel.
+      if (head.matches(".j3-multiselect-trigger")) {
+        el.style.setProperty("--_j3-over-left", Math.max(0, r.left - place.left) + "px");
+        el.style.setProperty("--_j3-over-right", Math.max(0, place.left + box.width - r.right) + "px");
+      }
       joined = head;
     } else unjoin();
   }
@@ -266,7 +271,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
   onMounted(() => watch([open, panel], ([shown, el], _, cleanup) => {
     if (!shown || !el) return;
     ended = false;
-    const head = headOf(trigger.value);
+    const head = anchorOverride?.value ?? headOf(trigger.value);
     anchor.value = head;
     framed = isFramedTrigger(head);
     // Shown first, so the panel lies above it. Its events pass through the panel, so useOverlay counts them inside.

@@ -2429,20 +2429,15 @@
       "surface": "unsupported",
       "reason": "color.v5.terminal-text: Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.v5.typing-pill": {
+    "color.v5.data-rule": {
       "state": "unsupported",
       "surface": "unsupported",
-      "reason": "color.v5.typing-pill: Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "color.v5.data-rule: Outside Windows visual adapter scope; preserve host semantics."
     },
-    "color.v5.latest-count": {
+    "color.v5.toggle-rest": {
       "state": "unsupported",
       "surface": "unsupported",
-      "reason": "color.v5.latest-count: Outside Windows visual adapter scope; preserve host semantics."
-    },
-    "color.v5.media-scrim": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "color.v5.media-scrim: Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "color.v5.toggle-rest: Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.sky": {
       "state": "unsupported",

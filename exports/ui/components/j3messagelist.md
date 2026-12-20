@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Messaging > Conversations
 
 [Documentation](https://j3w1.github.io/theme/components/j3messagelist/)
 
+Group a chronological conversation by day and sender.
+
 ## Example
 
 ```vue
@@ -33,6 +35,24 @@ const transcript: J3MessageItem[] = [
   />
 </template>
 ```
+
+## Usage
+
+Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message.
+
+### Do and don't
+
+- Do: Use J3MessageList for thread chrome and grouping, and J3MessageBubble for individual message layouts.
+- Don't: Don’t hijack user scroll position when the user has scrolled up to read earlier messages (show jump-to-latest instead).
+
+### On phones
+
+Day labels stick while messages scroll. Tap the latest control to return to the end.
+
+## States
+
+- Typing indicator
+- Jump to latest
 
 ## Keyboard
 
@@ -113,3 +133,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-reading`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3ChatRow
+- [J3MessageBubble](https://j3w1.github.io/theme/components/j3messagebubble/)
+- J3Composer
