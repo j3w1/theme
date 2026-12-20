@@ -91,6 +91,8 @@ export default /* @__PURE__ */ defineComponent({
     const savedTabindex = new Map<Element, string | null>();
     let observer: MutationObserver | null = null;
     let syncing = false;
+    let pendingRescan = false;
+    let unmounted = false;
     let hadActions = false;
 
     const CONTROL_SELECTOR =
@@ -162,6 +164,7 @@ export default /* @__PURE__ */ defineComponent({
       syncing = true;
       try {
         if (!props.disabled) {
+          pendingRescan = false;
           stopObserving();
           for (const [el, prev] of savedTabindex) {
             // Only restore when our "-1" suppression is still in place; if the owner wrote
@@ -176,6 +179,7 @@ export default /* @__PURE__ */ defineComponent({
         // Attach observer BEFORE suppression writes and blur so synchronous mutations from
         // blur handlers or custom-element attributeChangedCallbacks are preserved and re-scanned.
         ensureObserving(root);
+        let morePending = false;
         for (let pass = 0; pass < 8; pass += 1) {
           let needsRescan = false;
           const current = new Set(root.querySelectorAll<Element>(CONTROL_SELECTOR));
@@ -209,7 +213,20 @@ export default /* @__PURE__ */ defineComponent({
             (activeEl as HTMLElement).blur();
             if (drainConsumerMutations()) needsRescan = true;
           }
-          if (!needsRescan) break;
+          if (!needsRescan) {
+            morePending = false;
+            break;
+          }
+          morePending = true;
+        }
+        if (morePending && !pendingRescan) {
+          pendingRescan = true;
+          queueMicrotask(() => {
+            pendingRescan = false;
+            if (!unmounted && props.disabled && rootRef.value) {
+              syncDisabledControls();
+            }
+          });
         }
       } finally {
         syncing = false;
@@ -237,6 +254,8 @@ export default /* @__PURE__ */ defineComponent({
       syncDisabledControls();
     });
     onBeforeUnmount(() => {
+      unmounted = true;
+      pendingRescan = false;
       stopObserving();
       syncing = true;
       for (const [el, prev] of savedTabindex) restoreTabindex(el, prev);

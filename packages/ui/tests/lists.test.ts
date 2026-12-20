@@ -873,4 +873,59 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
       w2.unmount();
     }
   });
+
+  it("a9.1: carries pending disabled-control suppression forward when a finite synchronous chain crosses the 8-pass limit", async () => {
+    const wrapper = mount(J3ListRow, {
+      props: { title: "Row", disabled: true },
+      slots: { leading: () => h("div", { id: "chain-host" }) },
+      attachTo: document.body,
+    });
+    try {
+      const host = wrapper.get("#chain-host").element as HTMLElement;
+      const CHAIN_LEN = 10; // crosses the 8-pass synchronous limit (items 0..9 -> final button #10)
+      const nodes: HTMLElement[] = [];
+
+      const attachStep = (idx: number) => {
+        const el = document.createElement(idx === CHAIN_LEN ? "button" : "div");
+        el.id = `chain-node-${idx}`;
+        if (idx < CHAIN_LEN) {
+          el.setAttribute("tabindex", "0");
+          const origSetAttr = el.setAttribute.bind(el);
+          el.setAttribute = (name: string, value: string) => {
+            origSetAttr(name, value);
+            if (name === "tabindex" && value === "-1" && !document.getElementById(`chain-node-${idx + 1}`)) {
+              attachStep(idx + 1);
+            }
+          };
+        } else {
+          (el as HTMLButtonElement).type = "button";
+          el.textContent = "Final chain button";
+        }
+        nodes.push(el);
+        host.appendChild(el);
+      };
+
+      attachStep(0);
+      // Wait for MutationObserver + queued continuation microtask(s) to settle.
+      await new Promise((r) => setTimeout(r, 0));
+
+      expect(nodes).toHaveLength(CHAIN_LEN + 1);
+      for (const node of nodes) {
+        expect(node.getAttribute("tabindex"), `${node.id} must be suppressed`).toBe("-1");
+      }
+      const finalBtn = document.getElementById(`chain-node-${CHAIN_LEN}`) as HTMLButtonElement;
+      expect(finalBtn).not.toBeNull();
+      expect(finalBtn.getAttribute("tabindex")).toBe("-1");
+
+      // Re-enabling restores every control's original tabindex (null for the final native button, "0" for intermediate divs).
+      await wrapper.setProps({ disabled: false });
+      await nextTick();
+      for (let i = 0; i < CHAIN_LEN; i += 1) {
+        expect(nodes[i].getAttribute("tabindex")).toBe("0");
+      }
+      expect(finalBtn.getAttribute("tabindex")).toBeNull();
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });
