@@ -415,40 +415,43 @@ function parsePatternAst(pattern: string, ignoreCase: boolean): AstNode | null {
     }
     const reParts: string[] = [];
     let itemCount = 0;
-    while (pos < pattern.length && pattern[pos] !== "]") {
-      itemCount += 1;
-      if (itemCount > MAX_CLASS_ITEMS) return null;
 
-      let startChar: string | null = null;
+    function readClassAtom(): { kind: "shorthand"; esc: string } | { kind: "char"; ch: string } | null {
       if (pattern[pos] === "\\") {
         const escChar = pattern[pos + 1];
         const decoded = readEscape(pattern, pos + 1, true);
         if (!decoded) return null;
         pos = decoded.nextPos;
         if (decoded.value.kind === "shorthand") {
-          reParts.push(`\\${escChar}`);
-          continue;
+          return { kind: "shorthand", esc: escChar };
         }
         if (decoded.value.kind !== "literal" || decoded.value.text.length !== 1) return null;
-        startChar = decoded.value.text;
-      } else {
-        startChar = pattern[pos++];
+        return { kind: "char", ch: decoded.value.text };
       }
+      return { kind: "char", ch: pattern[pos++] };
+    }
+
+    while (pos < pattern.length && pattern[pos] !== "]") {
+      itemCount += 1;
+      if (itemCount > MAX_CLASS_ITEMS) return null;
+
+      const first = readClassAtom();
+      if (!first) return null;
       if (pattern[pos] === "-" && pos + 1 < pattern.length && pattern[pos + 1] !== "]") {
         pos += 1; // skip '-'
-        let endChar: string;
-        if (pattern[pos] === "\\") {
-          const decoded = readEscape(pattern, pos + 1, true);
-          if (!decoded || decoded.value.kind !== "literal" || decoded.value.text.length !== 1) return null;
-          pos = decoded.nextPos;
-          endChar = decoded.value.text;
+        const second = readClassAtom();
+        if (!second) return null;
+        if (first.kind === "char" && second.kind === "char") {
+          if (first.ch.charCodeAt(0) > second.ch.charCodeAt(0)) return null;
+          reParts.push(`${encodeClassUnit(first.ch)}-${encodeClassUnit(second.ch)}`);
         } else {
-          endChar = pattern[pos++];
+          // Annex B ClassRanges: a hyphen adjacent to a shorthand (\d, \w, \s) is literal and consumes both atoms.
+          reParts.push(first.kind === "shorthand" ? `\\${first.esc}` : encodeClassUnit(first.ch));
+          reParts.push(encodeClassUnit("-"));
+          reParts.push(second.kind === "shorthand" ? `\\${second.esc}` : encodeClassUnit(second.ch));
         }
-        if (startChar.charCodeAt(0) > endChar.charCodeAt(0)) return null;
-        reParts.push(`${encodeClassUnit(startChar)}-${encodeClassUnit(endChar)}`);
       } else {
-        reParts.push(encodeClassUnit(startChar));
+        reParts.push(first.kind === "shorthand" ? `\\${first.esc}` : encodeClassUnit(first.ch));
       }
     }
     if (pos >= pattern.length || pattern[pos] !== "]") return null;
@@ -603,44 +606,16 @@ function canMatchEmpty(node: AstNode): boolean {
   }
 }
 
-/**
- * Transforms an AST into an equivalent non-empty-only AST preserving exact left-to-right / greedy / lazy
- * branch priority, matching ECMAScript RepeatMatcher's rule that optional iterations must consume >= 1 char.
- */
-function stripEmpty(node: AstNode): AstNode | null {
-  switch (node.kind) {
-    case "empty":
-    case "anchor":
-      return null;
-    case "char":
-      return node;
-    case "alt": {
-      const branches: AstNode[] = [];
-      for (const b of node.branches) {
-        const ne = stripEmpty(b);
-        if (ne) branches.push(ne);
-      }
-      if (!branches.length) return null;
-      return branches.length === 1 ? branches[0] : { kind: "alt", branches };
-    }
-    case "repeat": {
-      if (node.max === 0) return null;
-      const inner = stripEmpty(node.node);
-      if (!inner) return null;
-      if (node.min <= 1 && node.max === 1) return inner;
-      return { kind: "repeat", node: inner, min: Math.max(1, node.min), max: node.max, lazy: node.lazy };
-    }
-    case "concat": {
-      if (!canMatchEmpty(node)) return node;
-      const branches: AstNode[] = [];
-      for (let i = 0; i < node.items.length; i += 1) {
-        const ne = stripEmpty(node.items[i]);
-        if (!ne) continue;
-        const tail = node.items.slice(i + 1);
-        branches.push(tail.length ? { kind: "concat", items: [ne, ...tail] } : ne);
-      }
-      if (!branches.length) return null;
-      return branches.length === 1 ? branches[0] : { kind: "alt", branches };
+function isJsRegexSyntaxValid(pattern: string, ignoreCase: boolean): boolean {
+  try {
+    new RegExp(pattern, ignoreCase ? "i" : "");
+    return true;
+  } catch {
+    try {
+      new RegExp(pattern, ignoreCase ? "iu" : "u");
+      return true;
+    } catch {
+      return false;
     }
   }
 }
@@ -653,12 +628,8 @@ interface Frag {
 /** Compiles an editor search regular expression into a bounded Pike VM NFA, returning null if invalid or oversized. */
 export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWord: boolean): CompiledEditorRegex | null {
   if (!pattern || pattern.length > MAX_PATTERN_LENGTH) return null;
-  // Validate against JS RegExp syntax first so invalid patterns (e.g. a{1}{2}) are rejected cleanly.
-  try {
-    new RegExp(pattern, ignoreCase ? "i" : "");
-  } catch {
-    return null;
-  }
+  // Validate against JS RegExp syntax first (including Unicode-mode \u{...} ranges) so invalid patterns are rejected cleanly.
+  if (!isJsRegexSyntaxValid(pattern, ignoreCase)) return null;
   const inner = parsePatternAst(pattern, ignoreCase);
   if (!inner) return null;
   const root: AstNode = wholeWord
@@ -680,6 +651,41 @@ export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWo
   const patch = (outs: Array<(target: number) => void>, target: number): void => {
     for (const fn of outs) fn(target);
   };
+
+  /**
+   * Emits a 2-layer NFA fragment (Layer 0 = 0 chars consumed, Layer 1 = >=1 char consumed) for an
+   * optional repeat iteration. Preserves exact assertions, lazy/greedy branch order, and nested
+   * repeats while rejecting empty completion of the iteration per ECMAScript RepeatMatcher.
+   */
+  function emitNonEmpty(node: AstNode): Frag {
+    const startIdx = states.length;
+    const inner = emit(node);
+    if (overflow) return { start: 0, outs: [] };
+    const endIdx = states.length;
+    const count = endIdx - startIdx;
+    const l0Base = states.length;
+    const remap0 = (id: number): number => (id >= startIdx && id < endIdx ? l0Base + (id - startIdx) : id);
+    const outs: Array<(target: number) => void> = [...inner.outs];
+    for (let i = 0; i < count; i += 1) {
+      const src = states[startIdx + i];
+      if (src.kind === "char") {
+        // Consuming a char transitions from Layer 0 into Layer 1 (or directly to fragment exit if src.out === -1).
+        const copy: NfaState = { kind: "char", test: src.test, out: src.out };
+        addState(copy);
+        if (src.out === -1) {
+          outs.push((t) => { copy.out = t; });
+        }
+      } else if (src.kind === "split") {
+        addState({ kind: "split", out1: remap0(src.out1), out2: remap0(src.out2) });
+      } else if (src.kind === "anchor") {
+        addState({ kind: "anchor", anchor: src.anchor, out: remap0(src.out) });
+      } else {
+        addState({ kind: "match" });
+      }
+      if (overflow) return { start: 0, outs: [] };
+    }
+    return { start: l0Base + (inner.start - startIdx), outs };
+  }
 
   function emit(node: AstNode): Frag {
     if (overflow) return { start: 0, outs: [] };
@@ -726,33 +732,34 @@ export function compileEditorRegex(pattern: string, ignoreCase: boolean, wholeWo
           parts.push(emit(node.node));
           if (overflow) return { start: 0, outs: [] };
         }
-        const optBody = canMatchEmpty(node.node) ? stripEmpty(node.node) : node.node;
-        if (optBody) {
-          if (node.max === Infinity) {
-            const body = emit(optBody);
+        if (node.max === Infinity) {
+          const body = canMatchEmpty(node.node) ? emitNonEmpty(node.node) : emit(node.node);
+          const split: NfaState = node.lazy
+            ? { kind: "split", out1: -1, out2: body.start }
+            : { kind: "split", out1: body.start, out2: -1 };
+          const splitId = addState(split);
+          patch(body.outs, splitId);
+          parts.push({
+            start: splitId,
+            outs: [node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
+          });
+        } else {
+          let tail: Frag | null = null;
+          for (let i = node.max - 1; i >= node.min; i -= 1) {
+            const body = canMatchEmpty(node.node) ? emitNonEmpty(node.node) : emit(node.node);
+            if (tail) patch(body.outs, tail.start);
             const split: NfaState = node.lazy
               ? { kind: "split", out1: -1, out2: body.start }
               : { kind: "split", out1: body.start, out2: -1 };
             const splitId = addState(split);
-            patch(body.outs, splitId);
-            parts.push({
+            const exitOut = node.lazy ? (t: number) => { split.out1 = t; } : (t: number) => { split.out2 = t; };
+            tail = {
               start: splitId,
-              outs: [node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
-            });
-          } else {
-            for (let i = node.min; i < node.max; i += 1) {
-              const body = emit(optBody);
-              const split: NfaState = node.lazy
-                ? { kind: "split", out1: -1, out2: body.start }
-                : { kind: "split", out1: body.start, out2: -1 };
-              const splitId = addState(split);
-              parts.push({
-                start: splitId,
-                outs: [...body.outs, node.lazy ? (t) => { split.out1 = t; } : (t) => { split.out2 = t; }],
-              });
-              if (overflow) return { start: 0, outs: [] };
-            }
+              outs: tail ? [...tail.outs, exitOut] : [...body.outs, exitOut],
+            };
+            if (overflow) return { start: 0, outs: [] };
           }
+          if (tail) parts.push(tail);
         }
         if (!parts.length) return emit({ kind: "empty" });
         let acc = parts[0];
@@ -829,14 +836,19 @@ export function executeEditorRegexWithStatus(
     }
   }
 
-  // Code-unit "gi" (never "u"): matches our UTF-16 code-unit NFA and guarantees lastIndex
-  // never moves backwards onto a high surrogate when `from` lands on a low surrogate.
+  // Unicode "giu" preserves the VM's full Unicode case folding (e.g. k/K, s/ſ); nextCandidateStart
+  // advances past low surrogates of valid surrogate pairs so candidate offsets stay strictly monotonic.
   let prefixRe: RegExp | null = null;
   if (literalPrefix && ignoreCase) {
+    const escapedPrefix = escapeLiteralForRegex(literalPrefix);
     try {
-      prefixRe = new RegExp(escapeLiteralForRegex(literalPrefix), "gi");
+      prefixRe = new RegExp(escapedPrefix, "giu");
     } catch {
-      prefixRe = null;
+      try {
+        prefixRe = new RegExp(escapedPrefix, "gi");
+      } catch {
+        prefixRe = null;
+      }
     }
   }
 
@@ -848,9 +860,27 @@ export function executeEditorRegexWithStatus(
       return idx === -1 ? source.length + 1 : idx;
     }
     if (prefixRe) {
-      prefixRe.lastIndex = from;
-      const found = prefixRe.exec(source);
-      return found && found.index >= from ? found.index : source.length + 1;
+      let searchFrom = from;
+      if (
+        prefixRe.unicode &&
+        searchFrom > 0 &&
+        searchFrom < source.length &&
+        source.charCodeAt(searchFrom) >= 0xdc00 &&
+        source.charCodeAt(searchFrom) <= 0xdfff &&
+        source.charCodeAt(searchFrom - 1) >= 0xd800 &&
+        source.charCodeAt(searchFrom - 1) <= 0xdbff
+      ) {
+        searchFrom += 1;
+      }
+      prefixRe.lastIndex = searchFrom;
+      let found = prefixRe.exec(source);
+      while (found && found.index < from) {
+        const nextPos = Math.max(prefixRe.lastIndex, from + 1);
+        if (nextPos > source.length) return source.length + 1;
+        prefixRe.lastIndex = nextPos;
+        found = prefixRe.exec(source);
+      }
+      return found ? found.index : source.length + 1;
     }
     return from;
   }
@@ -942,14 +972,7 @@ export function searchEditorMatches(
     const compiled = compileEditorRegex(query, !matchCase, wholeWord);
     if (!compiled) {
       // Distinguish syntax-invalid patterns from valid JS regexes declined by compile-time engine limits (e.g. a{101}).
-      let syntaxValid = false;
-      try {
-        new RegExp(query, matchCase ? "" : "i");
-        syntaxValid = true;
-      } catch {
-        syntaxValid = false;
-      }
-      return { matches: [], incomplete: syntaxValid };
+      return { matches: [], incomplete: isJsRegexSyntaxValid(query, !matchCase) };
     }
     return executeEditorRegexWithStatus(source, compiled, maxSteps);
   }

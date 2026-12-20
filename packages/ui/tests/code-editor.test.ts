@@ -604,6 +604,18 @@ describe("J3CodeEditor", () => {
     expect(searchEditorMatches("a\nb", "[^]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
     expect(searchEditorMatches("abc", "[]", [".*"])).toEqual({ matches: [], incomplete: false });
 
+    // a6.1..a6.4: Unicode case-fold prefix scan, exact 2-layer non-empty repeat semantics, Annex B class hyphens, and \u{...} ranges.
+    expect(searchEditorMatches("K", "k", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
+    expect(searchEditorMatches("ſ", "s", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
+    expect(searchEditorMatches("😀K", "k", [".*"])).toEqual({ matches: [[2, 1]], incomplete: false });
+    expect(searchEditorMatches("ba", "(?:\\ba?)*", [".*"])).toEqual({ matches: [], incomplete: false });
+    expect(searchEditorMatches("aa", "(?:a??a?)?", [".*"])).toEqual({ matches: [[0, 1], [1, 1]], incomplete: false });
+    expect(searchEditorMatches("a", "(?:(?:a?){2})*", [".*"])).toEqual({ matches: [[0, 1]], incomplete: false });
+    expect(searchEditorMatches("0-./", "[\\d--/]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [3, 1]], incomplete: false });
+    expect(searchEditorMatches("0-abz", "[\\d-a-z]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1], [4, 1]], incomplete: false });
+    expect(searchEditorMatches("a-0b", "[a-\\d]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
+    expect(searchEditorMatches("abcd", "[\\u{61}-\\u{63}]", [".*"])).toEqual({ matches: [[0, 1], [1, 1], [2, 1]], incomplete: false });
+
     // a5.5: syntactically valid regex exceeding compile-time limits reports incomplete=true ("Search limit reached"),
     // distinct from genuinely invalid syntax (incomplete=false).
     const overLimit = searchEditorMatches("a".repeat(600), "a{101}", [".*"]);
