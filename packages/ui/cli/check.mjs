@@ -138,9 +138,13 @@ function findTagEnd(source, startIdx) {
 function matchClosingTagAt(lower, idx, tagName) {
   const prefix = `</${tagName}`;
   if (!lower.startsWith(prefix, idx)) return -1;
-  let j = idx + prefix.length;
-  while (j < lower.length && /\s/.test(lower[j])) j += 1;
-  return lower[j] === ">" ? j + 1 : -1;
+  const after = lower[idx + prefix.length];
+  if (after === ">") return idx + prefix.length + 1;
+  if (after && /[\s/]/.test(after)) {
+    const closeGt = lower.indexOf(">", idx + prefix.length + 1);
+    return closeGt === -1 ? -1 : closeGt + 1;
+  }
+  return -1;
 }
 
 function isTagStartAt(source, idx) {
@@ -307,11 +311,11 @@ function scanDocumentBlocks(source, isVue, extractTopTemplates = isVue) {
       if (extractTopTemplates && tag === "template" && !selfClosing) {
         const contentStart = tagEnd + 1;
         const startLine = lineAt(lineStarts, contentStart);
-        // Track each template-shaped opener (`"template"` directive vs PascalCase `"Template"` component)
-        // so `</Template>` only closes its matching component and never closes an enclosing `<template>`.
-        const templateStack = ["template"];
+        // Every non-self-closing template-shaped opener (`<template>`, `<Template>`, `<TEMPLATE>`) increments depth,
+        // and every case-insensitive `</template...>` closer decrements it (matching Vue 3.5's SFC parser).
+        let depth = 1;
         let cursor = contentStart;
-        while (cursor < source.length && templateStack.length > 0) {
+        while (cursor < source.length && depth > 0) {
           if (lower.startsWith("<!--", cursor)) {
             const end = source.indexOf("-->", cursor + 4);
             cursor = end === -1 ? source.length : end + 3;
@@ -325,21 +329,11 @@ function scanDocumentBlocks(source, isVue, extractTopTemplates = isVue) {
           if (source[cursor] === "<") {
             const closeAfter = matchClosingTagAt(lower, cursor, "template");
             if (closeAfter !== -1) {
-              const rawCloseName = source.slice(cursor + 2, cursor + 10);
-              const top = templateStack[templateStack.length - 1];
-              if (templateStack.length === 1) {
-                if (rawCloseName === "template") {
-                  templateStack.pop();
-                  templates.push({ content: source.slice(contentStart, cursor), startLine });
-                  cursor = closeAfter;
-                  break;
-                }
-              } else if (top !== "template") {
-                if (rawCloseName === top) {
-                  templateStack.pop();
-                }
-              } else if (rawCloseName === "template" || rawCloseName === "TEMPLATE") {
-                templateStack.pop();
+              depth -= 1;
+              if (depth === 0) {
+                templates.push({ content: source.slice(contentStart, cursor), startLine });
+                cursor = closeAfter;
+                break;
               }
               cursor = closeAfter;
               continue;
@@ -352,7 +346,7 @@ function scanDocumentBlocks(source, isVue, extractTopTemplates = isVue) {
               const nestedRawTag = source.slice(cursor + 1, nestedNameEnd);
               const nestedSelfClosing = isSelfClosingTag(source, nestedNameEnd, nestedEnd, isVue);
               if (asciiLower(nestedRawTag) === "template" && !nestedSelfClosing) {
-                templateStack.push(nestedRawTag === "template" ? "template" : nestedRawTag);
+                depth += 1;
               } else if (RAW_TEXT_MASK_INNER_TAGS.has(nestedRawTag) && !nestedSelfClosing) {
                 let rawCursor = nestedEnd + 1;
                 while (rawCursor < source.length) {

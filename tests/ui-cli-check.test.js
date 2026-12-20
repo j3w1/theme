@@ -484,3 +484,26 @@ test("j3w1-ui check regression test for D3-01 a5.1 (PascalCase <Template> compon
   const btn = report.findings.find((f) => f.file === "src/A5.vue" && f.line === 5 && f.rule === "native-control");
   assert.ok(btn, "line 5 native <button> after nested <Template> must be reported");
 });
+
+test("j3w1-ui check regression tests for D3-01 a6.1-a6.3 (mixed-case nested </tEmPlAtE>, root </TEMPLATE>, and </template x> trailing text)", (t) => {
+  const dir = makeTmpDir(t, "j3w1-d301-a6-");
+  writeFiles(dir, {
+    "src/MixedCase.vue": [
+      "<template>",
+      '  <template v-if="true"><span /></tEmPlAtE>',
+      '  <template v-if="true"><span>ok</span></template x>',
+      "  <button>Native control</button>",
+      "</TEMPLATE>",
+      "<style scoped>",
+      ".bad { color: #123456; }",
+      "</style>",
+      "",
+    ].join("\n"),
+  });
+
+  const res = runCli(["check", "--dir", dir, "--json"]);
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  assert.ok(report.findings.find((f) => f.file === "src/MixedCase.vue" && f.line === 4 && f.rule === "native-control"));
+  assert.ok(report.findings.find((f) => f.file === "src/MixedCase.vue" && f.line === 7 && f.rule === "palette-color"));
+});
