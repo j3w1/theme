@@ -1,5 +1,8 @@
 import type { J3Selectable } from "../config";
+import type { J3RouteLocation } from "../primitives/route-link";
 import type { ComponentMetadata } from "./component";
+
+export type { J3RouteLocation };
 
 // J3SidebarNav: the public sidebar from the frozen v1.38 kit (sidebar.js J3SidebarNav). A flat list (items) draws
 // v1.38's framed list of rows; groups draw v1.38's sectioned sidebar with disclosure titles, captions and nested groups.
@@ -13,8 +16,10 @@ export interface J3SidebarNavLink {
   /** What v-model holds when this item is current; defaults to id, then label. */
   value?: J3SidebarNavValue;
   id?: string;
-  /** A link destination: the item is a link. Without one, or with a refused URL, it is a button. */
+  /** A link destination: the item is a link. Without one, or with a refused URL, it is a button. Wins over to when both are given. */
   href?: string;
+  /** A vue-router location: with $router on the app the item is a link whose plain left clicks call router.push(to). */
+  to?: J3RouteLocation;
   /** A J3Icon name drawn before the label. */
   icon?: string;
   /** A count after the label, in a group only (a flat list's count waits for J3Badge). */

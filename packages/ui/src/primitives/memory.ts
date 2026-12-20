@@ -2,7 +2,7 @@ import { onActivated, onMounted, onBeforeUnmount, shallowRef, watch, type Ref } 
 
 interface Sidebar {
   groups: readonly string[];
-  current: string | null;
+  current: string | number | null;
   top: number;
 }
 interface Position { top: number; left: number }
@@ -137,23 +137,33 @@ const navigationApi = () => (window as Window & { navigation?: Navigation }).nav
 // empty key reads and writes nothing.
 function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T, routerKey?: () => string, options: EntryOptions<T> = {}) {
   const value = shallowRef<T>(parse(null));
+  const stored = shallowRef(false);
   let mounted = false;
   const keyOf = () => (typeof name === "string" ? name : name());
   // Where this caller last read or wrote, to keep what it showed there on leaving.
   let seen: { entry: unknown; owner: object; field: string } | null = null;
   function read() {
     const key = keyOf();
-    if (!mounted || !key) return;
+    if (!mounted) return;
+    if (!key) {
+      stored.value = false;
+      value.value = parse(null);
+      seen = null;
+      return;
+    }
     const state = window.history.state;
     const { owner, field } = cacheAddress(key, state, routerKey);
     seen = { entry: entryId(), owner, field };
     const waiting = pending.get(key);
     if (waiting && entryId() === pendingEntry) {
+      stored.value = true;
       value.value = parse(waiting.value);
       return;
     }
     const cached = fallback.get(owner)?.get(field);
-    value.value = parse(cached ?? (record(state) ? state[key] : null));
+    const raw = cached !== undefined ? cached : (record(state) ? state[key] : undefined);
+    stored.value = record(raw);
+    value.value = parse(raw ?? null);
   }
   function save(next: T) {
     const key = keyOf();
@@ -164,6 +174,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const { owner, field } = cacheAddress(key, window.history.state, routerKey);
     seen = { entry: entryId(), owner, field };
     pending.set(key, { value: clean, owner, field });
+    stored.value = true;
     value.value = clean;
     schedule(!!options.urgent);
     window.dispatchEvent(new CustomEvent(changed, { detail: key }));
@@ -204,17 +215,19 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, save, read, restore: () => save(parse(null)) };
+  return { state: value, stored, save, read, restore: () => save(parse(null)) };
 }
 
-// id may be a function, resolved on every read and write; an empty id keeps nothing (J3SidebarNav passes its
-// held scrollKey, so its open groups follow the same key as its scroll position).
+// id may be a string or a function. A string id always prefixes `j3:sidebar:${id}` (including an empty string,
+// leaving string calls unchanged). A function id is resolved on every read and write, and an empty function
+// result ("") resolves to "" so nothing is read or kept (J3SidebarNav passes its held scrollKey, so its open
+// groups follow the same key as its scroll position).
 export function useSidebarMemory(id: string | (() => string), routerKey?: () => string) {
   return useEntry<Sidebar>(typeof id === "string" ? `j3:sidebar:${id}` : () => (id() ? `j3:sidebar:${id()}` : ""), (data) => {
     const item = record(data) ? data : {};
     return {
       groups: Array.isArray(item.groups) ? item.groups.filter((g): g is string => typeof g === "string") : [],
-      current: typeof item.current === "string" ? item.current : null,
+      current: typeof item.current === "string" || finite(item.current) ? item.current : null,
       top: finite(item.top) ? item.top : 0,
     };
   }, routerKey, { urgent: true });
@@ -223,8 +236,10 @@ export function useSidebarMemory(id: string | (() => string), routerKey?: () => 
 // onApply lets a caller tell that scroll event apart from one the reader caused.
 // Content can arrive after mount, so a position the element cannot reach yet
 // is retried each frame for up to 1.5 s, until the reader scrolls or presses.
-// id may be a function, resolved on every read and write; an empty id keeps
-// nothing. The returned restore also carries reread, for a changed key.
+// id may be a string (always prefixed `j3:scroll:${id}`, including an empty string)
+// or a function resolved on every read and write where an empty function result ("")
+// keeps nothing. The returned restore also carries reread (for a changed key) and
+// save (to snapshot the latest scroll position before unmount or key release).
 const RETRY = 1500;
 export function useScrollMemory(
   id: string | (() => string),
@@ -233,6 +248,7 @@ export function useScrollMemory(
   onApply?: () => void,
 ) {
   let element: HTMLElement | null = null;
+  let snapshot = () => {};
   const shown = () => (element?.isConnected ? { top: element.scrollTop, left: element.scrollLeft } : undefined);
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
@@ -244,7 +260,7 @@ export function useScrollMemory(
     element = next ?? null;
     if (!next) return;
     const el = next;
-    let applied: Position;
+    let applied: Position | undefined;
     let frame = 0;
     const cancel = () => {
       cancelAnimationFrame(frame);
@@ -268,6 +284,7 @@ export function useScrollMemory(
       apply();
     }, { immediate: true, flush: "post" });
     const save = () => {
+      if (!applied) return;
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
       cancel();
@@ -276,10 +293,12 @@ export function useScrollMemory(
         left: left === applied.left ? entry.state.value.left : left,
       });
     };
+    snapshot = save;
     const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
     el.addEventListener("scroll", save, { passive: true });
     for (const type of inputs) el.addEventListener(type, cancel, { passive: true });
     cleanup(() => {
+      snapshot = () => {};
       element = null;
       stop();
       cancel();
@@ -287,5 +306,5 @@ export function useScrollMemory(
       for (const type of inputs) el.removeEventListener(type, cancel);
     });
   }, { immediate: true }));
-  return Object.assign(entry.restore, { reread: entry.read });
+  return Object.assign(entry.restore, { reread: entry.read, save: () => snapshot() });
 }

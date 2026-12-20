@@ -401,7 +401,7 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
-export const sidebarItems: J3SidebarNavItem[] = ["Overview", { label: "Releases", value: 3, href: "/releases", icon: "folder", count: 3 }, { label: "Billing", disabled: true }];
+export const sidebarItems: J3SidebarNavItem[] = ["Overview", { label: "Releases", value: 3, href: "/releases", icon: "folder", count: 3 }, { label: "Audit", to: { name: "audit" } }, { label: "Billing", disabled: true }];
 export const sidebarGroups: J3SidebarNavGroup[] = [{ id: "work", label: "Work", open: true, items: [{ caption: "Today" }, ...sidebarItems, { id: "more", label: "More", items: ["Archive"] }] }];
 export const sidebarProps: J3SidebarNavProps = { label: "Workspace", groups: sidebarGroups, modelValue: 3, scrollKey: "app/sidebar" };
 // @ts-expect-error A J3SidebarNav group needs its stable id.

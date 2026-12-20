@@ -23,8 +23,8 @@ import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3SidebarNav, {
-  type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup, type J3SidebarNavItem, type J3SidebarNavLink,
-  type J3SidebarNavProps, type J3SidebarNavValue,
+  type J3RouteLocation, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup, type J3SidebarNavItem,
+  type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
 } from "./components/J3SidebarNav.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
@@ -37,8 +37,8 @@ export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vu
 export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 export {
-  J3SidebarNav, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup, type J3SidebarNavItem,
-  type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
+  J3SidebarNav, type J3RouteLocation, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup,
+  type J3SidebarNavItem, type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
 };
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";

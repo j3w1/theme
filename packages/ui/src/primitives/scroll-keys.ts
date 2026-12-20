@@ -14,6 +14,8 @@ interface Holder {
   key: string;
   /** Runs when the area gets a key after it asked for it. */
   got: () => void;
+  /** Runs while the area still holds its key, just before releasing it on unmount or key change. */
+  beforeRelease?: () => void;
 }
 
 const held = new Map<string, Holder>();
@@ -31,6 +33,7 @@ function give(holder: Holder, key: string) {
 
 function release(holder: Holder) {
   const key = holder.key;
+  if (key && held.get(key) === holder) holder.beforeRelease?.();
   holder.key = "";
   if (!key || held.get(key) !== holder) return;
   held.delete(key);
@@ -55,9 +58,10 @@ function unwait(holder: Holder) {
  * Hold name() for this area while mounted. Returns the key, empty when the name
  * is empty or another mounted area holds it. onChange runs whenever the area
  * gets a key after mount: a changed name, or a key handed on by another area.
+ * onBeforeRelease runs while the key is still held, right before release on unmount or key change.
  */
-export function useAreaKey(name: () => string, onChange: () => void) {
-  const holder: Holder = { want: "", key: "", got: onChange };
+export function useAreaKey(name: () => string, onChange: () => void, onBeforeRelease?: () => void) {
+  const holder: Holder = { want: "", key: "", got: onChange, beforeRelease: onBeforeRelease };
   function ask(next: string): boolean {
     holder.want = next;
     if (!next) return false;

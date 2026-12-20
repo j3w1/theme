@@ -30,12 +30,13 @@ const query = new URLSearchParams(location.search);
 const scrollKey = query.get("key") || undefined;
 const page = ref(query.get("current") || "p3-6");
 const pick = ref<string | number>("Labels");
-(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick };
+const openScroll = ref(true);
+(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick, openScroll };
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "sidebar";
 document.getElementById("app")?.setAttribute("hidden", "");
-const cell = (id: string, child: unknown, style = "") => h("div", { id, style: `padding: 8px; ${style}` }, [child as never]);
+const cell = (id: string, child: unknown, style = "") => h("div", { id, style: `padding: 8px; ${style}` }, child == null ? [] : [child as never]);
 createApp(() => h(J3Provider, null, () => [
   h("div", { id: "states", style: "display: flex; gap: 24px; align-items: start" }, [
     cell("state-active", h(J3SidebarNav, { label: "Views", items: [{ label: "Overview" }, "Tasks"], modelValue: "Overview" })),
@@ -45,10 +46,10 @@ createApp(() => h(J3Provider, null, () => [
   cell("examples", h(J3SidebarNav, { label: "Project", items: ["Labels", "Orders", "Receipts"], modelValue: pick.value, "onUpdate:modelValue": (v: string | number) => (pick.value = v) })),
   cell("usage", h(J3SidebarNav, { label: "Workspace", groups: usage, modelValue: "Overview" }), "width: 143px"),
   cell("docs", h(J3SidebarNav, { label: "Pages", groups: docs, modelValue: "J3Page" }), "width: 243px"),
-  cell("scroll", h(J3SidebarNav, {
+  cell("scroll", openScroll.value ? h(J3SidebarNav, {
     label: "Long", groups: many, modelValue: page.value, scrollKey, style: "height: 200px",
     "onUpdate:modelValue": (v: string | number) => (page.value = String(v)),
-  }), "width: 240px"),
+  }) : null, "width: 240px"),
   h("div", { id: "journey", style: "padding: 8px; width: 240px" }, [
     h("button", { id: "before", type: "button" }, "Before"),
     h(J3SidebarNav, { label: "Journey", groups: usage, modelValue: "Overview" }),

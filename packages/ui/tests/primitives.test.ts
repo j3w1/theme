@@ -244,3 +244,53 @@ it("does not save clamped restoration events from a smaller pane", async () => {
     small.unmount();
   }
 });
+
+it("resolves function keys on every read and write in useSidebarMemory, keeps nothing for an empty function result, and leaves string calls unchanged", () => {
+  history.replaceState({ router: "fn" }, "");
+  let currentKey = "alpha";
+  const Dynamic = defineComponent({
+    setup: () => ({ sidebar: useSidebarMemory(() => currentKey) }),
+    render: () => h("nav"),
+  });
+  const wrapper = mount(Dynamic);
+  try {
+    wrapper.vm.sidebar.save({ groups: ["/a"], current: "a1", top: 0 });
+    expect(history.state["j3:sidebar:alpha"]).toEqual({ groups: ["/a"], current: "a1", top: 0 });
+
+    // Switch function key to beta: read sees empty state, save writes under beta without touching alpha.
+    currentKey = "beta";
+    wrapper.vm.sidebar.read();
+    expect(wrapper.vm.sidebar.state.value).toEqual({ groups: [], current: null, top: 0 });
+    wrapper.vm.sidebar.save({ groups: ["/b"], current: 2, top: 0 });
+    expect(history.state["j3:sidebar:beta"]).toEqual({ groups: ["/b"], current: 2, top: 0 });
+    expect(history.state["j3:sidebar:alpha"]).toEqual({ groups: ["/a"], current: "a1", top: 0 });
+
+    // Empty function result keeps nothing: writes nothing and reads empty state.
+    currentKey = "";
+    wrapper.vm.sidebar.read();
+    expect(wrapper.vm.sidebar.state.value).toEqual({ groups: [], current: null, top: 0 });
+    wrapper.vm.sidebar.save({ groups: ["/ignored"], current: "ignored", top: 5 });
+    expect(Object.keys(history.state).sort()).toEqual(["j3:sidebar:alpha", "j3:sidebar:beta", "router"]);
+    expect(history.state["j3:sidebar:"]).toBeUndefined();
+
+    // Switching back to alpha reads alpha's saved record again.
+    currentKey = "alpha";
+    wrapper.vm.sidebar.read();
+    expect(wrapper.vm.sidebar.state.value).toEqual({ groups: ["/a"], current: "a1", top: 0 });
+  } finally {
+    wrapper.unmount();
+  }
+
+  // String calls are unchanged, including an explicit empty string which prefixes j3:sidebar:.
+  const FixedEmpty = defineComponent({
+    setup: () => ({ sidebar: useSidebarMemory("") }),
+    render: () => h("nav"),
+  });
+  const fixed = mount(FixedEmpty);
+  try {
+    fixed.vm.sidebar.save({ groups: ["/fixed"], current: "f", top: 0 });
+    expect(history.state["j3:sidebar:"]).toEqual({ groups: ["/fixed"], current: "f", top: 0 });
+  } finally {
+    fixed.unmount();
+  }
+});

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onMounted, reactive, ref, useId, useTemplateRef, watch, type VNode } from "vue";
+import { computed, getCurrentInstance, h, nextTick, onBeforeUpdate, onMounted, reactive, ref, useId, useTemplateRef, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   isCaption, isGroup, itemLabel, itemValue, sidebarNavDefaults,
@@ -7,14 +7,14 @@ import {
   type J3SidebarNavItem, type J3SidebarNavProps, type J3SidebarNavSlots, type J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
 import { useScrollMemory, useSidebarMemory } from "../primitives/memory";
+import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
-import { linkAttrs } from "../primitives/url";
 import { vJ3Scroll } from "../scroll";
 import J3Icon from "./J3Icon.vue";
 
 export type {
-  J3SidebarNavCaption, J3SidebarNavEntry, J3SidebarNavGroup, J3SidebarNavItem, J3SidebarNavLink, J3SidebarNavProps,
-  J3SidebarNavValue,
+  J3RouteLocation, J3SidebarNavCaption, J3SidebarNavEntry, J3SidebarNavGroup, J3SidebarNavItem, J3SidebarNavLink,
+  J3SidebarNavProps, J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
 
 const props = withDefaults(defineProps<J3SidebarNavProps>(), sidebarNavDefaults);
@@ -24,10 +24,22 @@ const selectable = useSelectable("chrome", () => props.selectable);
 const root = useTemplateRef<HTMLElement>("root");
 // useId is the same on the server and the client, so each title's aria-controls hydrates unchanged.
 const uid = useId();
+const instance = getCurrentInstance();
 
-// Unset modelValue leaves the current item here; a bound v-model owns it.
+// Tell a bound modelValue (even when empty/cleared to undefined) apart from unbound mode: only an unbound nav
+// falls back to local state.
 const own = ref<J3SidebarNavValue>();
-const current = computed(() => props.modelValue ?? own.value);
+const propTick = ref(0);
+onBeforeUpdate(() => { propTick.value += 1; });
+const isBound = () => {
+  const raw = instance?.vnode.props;
+  return !!raw && ("modelValue" in raw || "model-value" in raw);
+};
+const current = computed<J3SidebarNavValue | undefined>(() => {
+  void propTick.value;
+  const boundValue = props.modelValue;
+  return isBound() ? (boundValue ?? undefined) : own.value;
+});
 
 interface Node {
   kind: "item" | "caption" | "group";
@@ -62,11 +74,20 @@ const tree = computed(() => {
   return { nodes: walk(props.groups ?? [], []), defaults, paths };
 });
 const active = computed(() => (current.value == null ? undefined : tree.value.paths.get(current.value)));
+const branchKey = computed(() => (active.value ? active.value.parents.join("\0") : ""));
+// Flat items use the same first-match policy as grouped items so repeated destinations never mark two rows current.
+const flatCurrent = computed(() => {
+  if (props.groups || current.value == null) return -1;
+  return (props.items ?? []).findIndex((item) => itemValue(item) === current.value);
+});
 
 // Open groups: what the reader opened and closed, over the defaults. The current item's branch opens, also on the
 // server, so the first render and hydration agree.
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
+const resetOpen = () => {
+  for (const path of Object.keys(open)) delete open[path];
+};
 const openBranch = () => {
   for (const path of active.value?.parents ?? []) open[path] = true;
 };
@@ -77,22 +98,45 @@ openBranch();
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   scrollMemory.reread();
   groupMemory.read();
-});
+  if (!restore(true)) {
+    resetOpen();
+    openBranch();
+    remember();
+    void nextTick(reveal);
+  }
+}, () => scrollMemory.save());
 const scrollMemory = useScrollMemory(key, root);
 const groupMemory = useSidebarMemory(key);
-const currentText = () => (current.value == null ? null : String(current.value));
+const currentStored = (): J3SidebarNavValue | null => (current.value == null ? null : current.value);
 let mounted = false;
+let skipNextCurrent = false;
 
 function remember() {
   if (!mounted || !key()) return;
   const groups = Object.keys(tree.value.defaults).filter(isOpen);
-  groupMemory.save({ groups, current: currentText(), top: 0 });
+  groupMemory.save({ groups, current: currentStored(), top: 0 });
 }
 
-/** A record kept for this entry and this current item restores its open groups; returns whether one did. */
-function restore(): boolean {
+/**
+ * Applies a stored history snapshot for this entry when valid, returning whether one applied.
+ * In controlled mode, the stored current (preserving string vs number type, and allowing null) must match the bound
+ * model. In uncontrolled mode, a snapshot coming from history restores both the saved current item and disclosures.
+ */
+function restore(fromHistory: boolean): boolean {
+  if (!key() || !groupMemory.stored.value) return false;
   const saved = groupMemory.state.value;
-  if (!key() || saved.current === null || saved.current !== currentText()) return false;
+  if (isBound()) {
+    if (saved.current !== currentStored()) return false;
+  } else if (fromHistory) {
+    const next = saved.current ?? undefined;
+    if (own.value !== next) {
+      skipNextCurrent = true;
+      own.value = next;
+    }
+  } else if (saved.current !== currentStored()) {
+    return false;
+  }
+  resetOpen();
   for (const path of Object.keys(tree.value.defaults)) open[path] = saved.groups.includes(path);
   return true;
 }
@@ -110,20 +154,36 @@ function reveal() {
 
 onMounted(() => {
   mounted = true;
-  if (!restore()) {
+  if (!restore(true)) {
     openBranch();
     void nextTick(reveal);
+    remember();
   }
-  remember();
 });
 // Back, Forward, a reload or a new key read the entry's record again.
-watch(() => groupMemory.state.value, () => restore());
-watch(current, () => {
-  openBranch();
-  remember();
-  void nextTick(reveal);
+watch(() => groupMemory.state.value, () => restore(true));
+watch([current, branchKey], ([nextCurrent, nextBranch], [prevCurrent, prevBranch]) => {
+  if (skipNextCurrent) {
+    skipNextCurrent = false;
+    return;
+  }
+  if (nextCurrent !== prevCurrent) {
+    // Reconcile the entry's history snapshot with the updated model before opening, revealing or writing:
+    // on Back/Forward the router may update modelValue after popstate.
+    if (isBound() && key()) {
+      groupMemory.read();
+      if (restore(false)) return;
+    }
+    openBranch();
+    remember();
+    void nextTick(reveal);
+  } else if (nextBranch !== prevBranch) {
+    // Open only when the active item's branch actually changed (e.g. newly available data), not on an equal rerender.
+    openBranch();
+    remember();
+    void nextTick(reveal);
+  }
 });
-watch(tree, openBranch);
 
 function toggle(path: string, button: HTMLElement) {
   const next = !isOpen(path);
@@ -133,15 +193,12 @@ function toggle(path: string, button: HTMLElement) {
   remember();
 }
 
-function choose(event: MouseEvent, item: J3SidebarNavItem, link: boolean, off: boolean) {
-  if (off) {
-    event.preventDefault();
-    return;
-  }
-  // A link opened in a new tab or window stays native and changes nothing here.
-  if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button)) return;
+function choose(item: J3SidebarNavItem) {
   const value = itemValue(item);
-  own.value = value;
+  if (!isBound()) {
+    skipNextCurrent = false;
+    own.value = value;
+  }
   emit("update:modelValue", value);
   emit("select", item);
 }
@@ -154,18 +211,27 @@ const meta = (count: number | undefined) => count == null ? null
 function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path?: string): VNode {
   const entry = typeof item === "string" ? undefined : item;
   const off = !!entry?.disabled;
-  const link = off ? null : linkAttrs(entry?.href);
+  const link = off ? null : routeLink(entry?.to, entry?.href);
   return h(link ? "a" : "button", {
     key: path,
     href: link?.href,
-    target: link?.external ? "_blank" : undefined,
-    rel: link?.external ? "noopener noreferrer" : undefined,
+    target: link?.target,
+    rel: link?.rel,
     type: link ? undefined : "button",
     class: "j3-sidebar-nav-item",
     "aria-current": isCurrent ? "page" : undefined,
     disabled: off || undefined,
     "aria-disabled": off ? "true" : undefined,
-    onClick: (event: MouseEvent) => choose(event, item, !!link, off),
+    onClick: (event: MouseEvent) => {
+      if (off) {
+        event.preventDefault();
+        return;
+      }
+      // A link opened in a new tab or window stays native and changes nothing here.
+      if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button)) return;
+      link?.onClick?.(event);
+      choose(item);
+    },
   }, (slots.item?.({ item }) as VNode[] | undefined) ?? [
     entry?.icon ? h(J3Icon, { name: entry.icon, size: 14 }) : null,
     h("span", { class: "j3-sidebar-nav-label" }, itemLabel(item)),
@@ -196,7 +262,10 @@ function draw(nodes: Node[]): VNode[] {
         disabled: group.disabled || undefined,
         "aria-expanded": String(opened),
         "aria-controls": node.dom,
-        onClick: (event: MouseEvent) => toggle(node.path, event.currentTarget as HTMLElement),
+        onClick: (event: MouseEvent) => {
+          if (group.disabled) return;
+          toggle(node.path, event.currentTarget as HTMLElement);
+        },
       }, [
         nested ? arrow : null,
         group.icon ? h(J3Icon, { name: group.icon, size: 12 }) : null,
@@ -208,9 +277,10 @@ function draw(nodes: Node[]): VNode[] {
         id: node.dom,
         class: "j3-sidebar-nav-rows",
         hidden: !opened,
-        // Escape inside a group collapses it and returns focus to its title.
+        // Escape inside an enabled group collapses it and returns focus to its title. A disabled group stays inert
+        // and lets Escape bubble to the nearest eligible ancestor so focus never stays in hidden rows.
         onKeydown: (event: KeyboardEvent) => {
-          if (event.key !== "Escape") return;
+          if (event.key !== "Escape" || group.disabled) return;
           event.preventDefault();
           event.stopPropagation();
           toggle(node.path, (event.currentTarget as HTMLElement).previousElementSibling as HTMLElement);
@@ -222,7 +292,7 @@ function draw(nodes: Node[]): VNode[] {
 
 const Rows = () => (props.groups
   ? draw(tree.value.nodes)
-  : (props.items ?? []).map((item, index) => leaf(item, current.value != null && itemValue(item) === current.value, false, `/item/${index}`)));
+  : (props.items ?? []).map((item, index) => leaf(item, index === flatCurrent.value, false, `/item/${index}`)));
 </script>
 
 <template>

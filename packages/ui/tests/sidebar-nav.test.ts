@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3SidebarNav, type J3SidebarNavGroup } from "../src/index";
 import { safeUrl } from "../src/primitives/url";
@@ -253,4 +253,333 @@ it("writes every J3SidebarNav text size and line height as v1.38's rem times 0.8
     expect(declaration.replace(/calc\(\d+\.\d{6}rem \* 0\.8125\)/g, ""), declaration).not.toMatch(/\d(?:\.\d+)?rem/);
   }
   expect(text.filter((declaration) => declaration.includes("rem * 0.8125")).length).toBe(6);
+});
+
+it("preserves destination disclosures on Back when the router updates modelValue after popstate", async () => {
+  history.replaceState({ router: "a" }, "");
+  const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "app/back" }, attachTo: document.body });
+  await nextTick();
+  // On Entry A (overview): close Settings AND deliberately close the active Workspace group.
+  await titleOf(wrapper, "Settings").trigger("click");
+  await titleOf(wrapper, "Workspace").trigger("click");
+  expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(titleOf(wrapper, "Workspace").attributes("aria-expanded")).toBe("false");
+  const entryA = structuredClone(history.state);
+  expect(entryA["j3:sidebar:app/back"]).toEqual({ groups: [], current: "overview", top: 0 });
+
+  // Navigate forward to Entry B (profile): Settings opens, Entry B records it.
+  history.pushState({ router: "b" }, "");
+  await wrapper.setProps({ modelValue: "profile" });
+  await nextTick();
+  expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("true");
+  expect(history.state["j3:sidebar:app/back"]).toEqual({ groups: ["/settings"], current: "profile", top: 0 });
+
+  // Press Back: popstate fires BEFORE the router updates modelValue back to "overview".
+  history.replaceState(structuredClone(entryA), "");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  await nextTick();
+  // Router now updates modelValue on the next tick.
+  await wrapper.setProps({ modelValue: "overview" });
+  await nextTick();
+  expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(titleOf(wrapper, "Workspace").attributes("aria-expanded")).toBe("false");
+  expect(history.state["j3:sidebar:app/back"]).toEqual({ groups: [], current: "overview", top: 0 });
+  wrapper.unmount();
+});
+
+it("restores valid snapshots with no current item and restores the saved current item in uncontrolled mode", async () => {
+  // Case A: uncontrolled nav with no selected item (current: null) keeps closed groups across remount.
+  history.replaceState({ router: "u1" }, "");
+  const noCurrent = mount(J3SidebarNav, { props: { groups, scrollKey: "uncontrolled/null" }, attachTo: document.body });
+  await nextTick();
+  await titleOf(noCurrent, "Settings").trigger("click");
+  await titleOf(noCurrent, "Workspace").trigger("click");
+  expect(history.state["j3:sidebar:uncontrolled/null"]).toEqual({ groups: [], current: null, top: 0 });
+  noCurrent.unmount();
+
+  const remountNull = mount(J3SidebarNav, { props: { groups, scrollKey: "uncontrolled/null" }, attachTo: document.body });
+  await nextTick();
+  expect(titleOf(remountNull, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(titleOf(remountNull, "Workspace").attributes("aria-expanded")).toBe("false");
+  expect(remountNull.findAll('[aria-current="page"]')).toHaveLength(0);
+  remountNull.unmount();
+
+  // Case B: uncontrolled nav restores the saved current item AND disclosures on remount.
+  history.replaceState({ router: "u2" }, "");
+  const picked = mount(J3SidebarNav, { props: { groups, scrollKey: "uncontrolled/picked" }, attachTo: document.body });
+  await nextTick();
+  const overview = picked.findAll(".j3-sidebar-nav-item").find((row) => row.text() === "Overview")!;
+  await overview.trigger("click");
+  await titleOf(picked, "Settings").trigger("click");
+  expect(picked.get('[aria-current="page"]').text()).toBe("Overview");
+  picked.unmount();
+
+  const remountPicked = mount(J3SidebarNav, { props: { groups, scrollKey: "uncontrolled/picked" }, attachTo: document.body });
+  await nextTick();
+  expect(remountPicked.get('[aria-current="page"]').text()).toBe("Overview");
+  expect(titleOf(remountPicked, "Settings").attributes("aria-expanded")).toBe("false");
+  remountPicked.unmount();
+});
+
+it("keeps the value type of numeric and string current values in history records and matching", async () => {
+  const typedGroups: J3SidebarNavGroup[] = [
+    { id: "work", label: "Work", items: [{ label: "Num One", value: 1 }, { label: "Str One", value: "1" }] },
+    { id: "other", label: "Other", items: [{ label: "Two", value: 2 }] },
+  ];
+  history.replaceState({ router: "t1" }, "");
+  const first = mount(J3SidebarNav, { props: { groups: typedGroups, modelValue: 1, scrollKey: "typed/current" }, attachTo: document.body });
+  await nextTick();
+  await titleOf(first, "Other").trigger("click");
+  expect(history.state["j3:sidebar:typed/current"].current).toBe(1);
+  expect(typeof history.state["j3:sidebar:typed/current"].current).toBe("number");
+  const savedForNumber = structuredClone(history.state);
+  first.unmount();
+
+  // String "1" must NOT match the numeric 1 snapshot: Other starts at its default (open).
+  const asString = mount(J3SidebarNav, { props: { groups: typedGroups, modelValue: "1", scrollKey: "typed/current" }, attachTo: document.body });
+  await nextTick();
+  expect(titleOf(asString, "Other").attributes("aria-expanded")).toBe("true");
+  expect(history.state["j3:sidebar:typed/current"].current).toBe("1");
+  expect(typeof history.state["j3:sidebar:typed/current"].current).toBe("string");
+  asString.unmount();
+
+  // Numeric 1 restores the numeric 1 snapshot cleanly.
+  history.replaceState(savedForNumber, "");
+  const asNumber = mount(J3SidebarNav, { props: { groups: typedGroups, modelValue: 1, scrollKey: "typed/current" }, attachTo: document.body });
+  await nextTick();
+  expect(titleOf(asNumber, "Other").attributes("aria-expanded")).toBe("false");
+  asNumber.unmount();
+});
+
+it("starts from defaults and the active branch when switching to an unused scrollKey", async () => {
+  history.replaceState({ router: "k1" }, "");
+  const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "nav/a" }, attachTo: document.body });
+  await nextTick();
+  // Mutate disclosures under nav/a: close Settings, open Archive.
+  await titleOf(wrapper, "Settings").trigger("click");
+  await titleOf(wrapper, "Archive").trigger("click");
+  expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("false");
+  expect(titleOf(wrapper, "Archive").attributes("aria-expanded")).toBe("true");
+
+  // Switch to an unused key nav/b: defaults (Workspace open, Settings open, Archive closed) + active branch.
+  await wrapper.setProps({ scrollKey: "nav/b" });
+  await nextTick();
+  expect(titleOf(wrapper, "Workspace").attributes("aria-expanded")).toBe("true");
+  expect(titleOf(wrapper, "Settings").attributes("aria-expanded")).toBe("true");
+  expect(titleOf(wrapper, "Archive").attributes("aria-expanded")).toBe("false");
+  wrapper.unmount();
+});
+
+it("keeps a deliberately closed active group closed on equal groups rerender, but opens newly available active branches", async () => {
+  const wrapper = mount(J3SidebarNav, { props: { groups: structuredClone(groups), modelValue: "overview" }, attachTo: document.body });
+  await titleOf(wrapper, "Workspace").trigger("click");
+  expect(titleOf(wrapper, "Workspace").attributes("aria-expanded")).toBe("false");
+
+  // Parent rerenders with a fresh equal groups array: deliberately closed active group stays closed.
+  await wrapper.setProps({ groups: structuredClone(groups) });
+  await nextTick();
+  expect(titleOf(wrapper, "Workspace").attributes("aria-expanded")).toBe("false");
+  wrapper.unmount();
+
+  // Newly available data: groups starts empty, then arrives with the active item in nested Archive.
+  const asyncNav = mount(J3SidebarNav, { props: { groups: [], modelValue: "y2024" }, attachTo: document.body });
+  await asyncNav.setProps({ groups: structuredClone(groups) });
+  await nextTick();
+  expect(titleOf(asyncNav, "Workspace").attributes("aria-expanded")).toBe("true");
+  expect(titleOf(asyncNav, "Archive").attributes("aria-expanded")).toBe("true");
+  asyncNav.unmount();
+});
+
+it("snapshots the latest scroll position before unmount without a scroll event, while keeping clamp protections", async () => {
+  history.replaceState({ router: "s1" }, "");
+  const drawer = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "drawer/rapid" }, attachTo: document.body });
+  await nextTick();
+  await nextTick();
+  // Same-task scroll and close (no scroll event dispatched before unmount).
+  drawer.get("nav").element.scrollTop = 480;
+  drawer.unmount();
+  expect(history.state["j3:scroll:drawer/rapid"]).toEqual({ top: 480, left: 0 });
+
+  const reopened = mount(J3SidebarNav, { props: { groups, modelValue: "overview", scrollKey: "drawer/rapid" }, attachTo: document.body });
+  await nextTick();
+  await nextTick();
+  expect(reopened.get("nav").element.scrollTop).toBe(480);
+  reopened.unmount();
+
+  // Clamp protection: a smaller pane clamped at 100 must not overwrite stored 900/500 on unmount,
+  // and scrolling one axis before unmount preserves the other clamped axis.
+  history.replaceState({ "j3:scroll:drawer/clamped": { top: 900, left: 500 } }, "");
+  const clamped = mount(J3SidebarNav, { props: { groups, modelValue: "overview" }, attachTo: document.body });
+  const el = clamped.get("nav").element;
+  for (const axis of ["scrollTop", "scrollLeft"] as const) {
+    let applied = 0;
+    Object.defineProperty(el, axis, {
+      get: () => applied,
+      set: (value: number) => { applied = Math.min(value, 100); },
+      configurable: true,
+    });
+  }
+  await clamped.setProps({ scrollKey: "drawer/clamped" });
+  await nextTick();
+  await nextTick();
+  expect(el.scrollTop).toBe(100);
+  expect(el.scrollLeft).toBe(100);
+  clamped.unmount();
+  expect(history.state["j3:scroll:drawer/clamped"]).toEqual({ top: 900, left: 500 });
+
+  // Scrolling top to 45 before unmount without a scroll event saves top: 45 while keeping clamped left: 500.
+  const partial = mount(J3SidebarNav, { props: { groups, modelValue: "overview" }, attachTo: document.body });
+  const pel = partial.get("nav").element;
+  for (const axis of ["scrollTop", "scrollLeft"] as const) {
+    let applied = 0;
+    Object.defineProperty(pel, axis, {
+      get: () => applied,
+      set: (value: number) => { applied = Math.min(value, 100); },
+      configurable: true,
+    });
+  }
+  await partial.setProps({ scrollKey: "drawer/clamped" });
+  await nextTick();
+  await nextTick();
+  pel.scrollTop = 45;
+  partial.unmount();
+  expect(history.state["j3:scroll:drawer/clamped"]).toEqual({ top: 45, left: 500 });
+});
+
+it("keeps a disabled disclosure inert on Escape and delegates to the nearest eligible ancestor", async () => {
+  // Top-level disabled open group: Escape does nothing and keeps focus on the visible row.
+  const topLocked = mount(J3SidebarNav, {
+    props: { groups: [{ id: "locked", label: "Locked", disabled: true, open: true, items: ["Alpha"] }] },
+    attachTo: document.body,
+  });
+  const alpha = topLocked.get(".j3-sidebar-nav-item");
+  (alpha.element as HTMLElement).focus();
+  await alpha.trigger("keydown", { key: "Escape" });
+  expect(titleOf(topLocked, "Locked").attributes("aria-expanded")).toBe("true");
+  expect(topLocked.get(".j3-sidebar-nav-rows").attributes("hidden")).toBeUndefined();
+  expect(document.activeElement).toBe(alpha.element);
+  topLocked.unmount();
+
+  // Disabled nested open group inside an enabled parent: Escape collapses the enabled parent and focuses its title.
+  const nestedLocked = mount(J3SidebarNav, {
+    props: {
+      groups: [{
+        id: "outer", label: "Outer", open: true, items: [
+          { id: "inner", label: "Inner", disabled: true, open: true, items: ["Beta"] },
+        ],
+      }],
+    },
+    attachTo: document.body,
+  });
+  const beta = nestedLocked.get(".j3-sidebar-nav-item");
+  (beta.element as HTMLElement).focus();
+  await beta.trigger("keydown", { key: "Escape" });
+  expect(titleOf(nestedLocked, "Inner").attributes("aria-expanded")).toBe("true");
+  expect(titleOf(nestedLocked, "Outer").attributes("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(titleOf(nestedLocked, "Outer").element);
+  nestedLocked.unmount();
+});
+
+it("marks only the first matching destination aria-current page in a flat nav", () => {
+  const wrapper = mount(J3SidebarNav, {
+    props: {
+      items: [{ id: "dup", label: "First" }, { id: "other", label: "Other" }, { id: "dup", label: "Second" }],
+      modelValue: "dup",
+    },
+  });
+  const current = wrapper.findAll('[aria-current="page"]');
+  expect(current).toHaveLength(1);
+  expect(current[0].text()).toBe("First");
+});
+
+it("clears the current item when a bound v-model is cleared instead of falling back to the last click", async () => {
+  const selected = ref<string | number | undefined>("Overview");
+  const Host = defineComponent({
+    setup: () => () => h(J3SidebarNav, {
+      items: ["Overview", "Tasks"],
+      modelValue: selected.value,
+      "onUpdate:modelValue": (value: string | number) => { selected.value = value; },
+    }),
+  });
+  const wrapper = mount(Host);
+  const rows = wrapper.findAll(".j3-sidebar-nav-item");
+  await rows[1].trigger("click");
+  expect(selected.value).toBe("Tasks");
+  expect(wrapper.findAll('[aria-current="page"]').map((row) => row.text())).toEqual(["Tasks"]);
+
+  selected.value = undefined;
+  await nextTick();
+  expect(wrapper.findAll('[aria-current="page"]')).toHaveLength(0);
+
+  // A bound empty model whose parent does not update stays empty on click.
+  const emptyBound = mount(J3SidebarNav, { props: { items: ["Overview", "Tasks"], modelValue: undefined } });
+  await emptyBound.findAll(".j3-sidebar-nav-item")[1].trigger("click");
+  expect(emptyBound.findAll('[aria-current="page"]')).toHaveLength(0);
+  expect(emptyBound.emitted("update:modelValue")).toEqual([["Tasks"]]);
+});
+
+it("supports vue-router to items when $router is present, falls back to a button with a dev warning when absent, and gives href precedence", async () => {
+  const push = vi.fn();
+  const resolve = vi.fn((to: string | Record<string, unknown>) => ({
+    href: typeof to === "string" ? `/app${to}` : `/named/${String(to.name)}`,
+  }));
+  const $router = { resolve, push };
+  const wrapper = mount(J3SidebarNav, {
+    props: {
+      items: [
+        { label: "Releases", to: "/releases" },
+        { label: "Named", to: { name: "audit" } },
+        { label: "Both", to: "/ignored", href: "/explicit" },
+        { label: "Locked", to: "/locked", disabled: true },
+      ],
+    },
+    global: { config: { globalProperties: { $router } } },
+  });
+  const [releases, named, both, locked] = wrapper.findAll(".j3-sidebar-nav-item");
+  expect(releases.element.tagName).toBe("A");
+  expect(releases.attributes("href")).toBe("/app/releases");
+  expect(named.element.tagName).toBe("A");
+  expect(named.attributes("href")).toBe("/named/audit");
+  expect(both.element.tagName).toBe("A");
+  expect(both.attributes("href")).toBe("/explicit");
+  expect(locked.element.tagName).toBe("BUTTON");
+
+  // Modified click stays native: no router.push, no select/model update.
+  await releases.trigger("click", { ctrlKey: true });
+  await releases.trigger("click", { metaKey: true });
+  await releases.trigger("click", { button: 1 });
+  expect(push).not.toHaveBeenCalled();
+  expect(wrapper.emitted("select")).toBeUndefined();
+
+  // Plain left click prevents default, calls router.push(to), and updates model/select.
+  const plain = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+  releases.element.dispatchEvent(plain);
+  await nextTick();
+  expect(plain.defaultPrevented).toBe(true);
+  expect(push).toHaveBeenCalledWith("/releases");
+  expect(wrapper.emitted("update:modelValue")).toEqual([["Releases"]]);
+
+  // Object route also calls router.push with the original object.
+  const objClick = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+  named.element.dispatchEvent(objClick);
+  await nextTick();
+  expect(objClick.defaultPrevented).toBe(true);
+  expect(push).toHaveBeenLastCalledWith({ name: "audit" });
+
+  // href wins: clicking Both does NOT call router.push.
+  push.mockClear();
+  await both.trigger("click");
+  expect(push).not.toHaveBeenCalled();
+
+  // Without $router: item with to and no href renders as a button and warns in dev; href still wins without warning.
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const noRouter = mount(J3SidebarNav, {
+    props: { items: [{ label: "RouteOnly", to: "/releases" }, { label: "HrefWins", to: "/ignored", href: "/explicit" }] },
+  });
+  const [routeOnly, hrefWins] = noRouter.findAll(".j3-sidebar-nav-item");
+  expect(routeOnly.element.tagName).toBe("BUTTON");
+  expect(routeOnly.attributes("type")).toBe("button");
+  expect(hrefWins.element.tagName).toBe("A");
+  expect(hrefWins.attributes("href")).toBe("/explicit");
+  expect(warn.mock.calls.some((args) => /router/i.test(String(args[0])))).toBe(true);
 });

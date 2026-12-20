@@ -135,17 +135,39 @@ test("J3SidebarNav Hover: a real pointer lifts the row to #0d0707 in heading, th
 test("J3SidebarNav Disabled: the row fades to 38 % with a not-allowed cursor and takes no lift", verification({
   component: "j3sidebarnav", category: "appearance",
   states: ["disabled"], variants: ["items"],
-  note: "Chromium computed style against the measured v1.38 values (inventory row 11, Disabled (38%)): opacity 0.38, cursor not-allowed, no fill, v5 text, disabled and aria-disabled. Under the pointer v1.38's flat rule (.j3-side > :is(a, button):hover) lifts a disabled row (bg rgb(13, 7, 7), heading); the kit keeps it unlit, as its own grouped rows and spec button.states do: reported, not an inventory state. No manual screen reader claim.",
+  note: "Chromium computed style against the measured v1.38 values (inventory row 11, Disabled (38%)): opacity 0.38, cursor not-allowed, no fill, v5 text, disabled and aria-disabled. A31 rules that v1.38's flat-row hover lift (.j3-side > :is(a, button):hover) is a mockup leak and a disabled flat row keeps its rest look under the pointer. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nav = root.locator("#state-disabled nav");
   const m = await measure(nav, { off: "button:nth-child(1)", current: "button:nth-child(2)" });
   expect(m.off).toMatchObject({ ...ROW, y: 7, background: V138.none, color: V138.text, fontWeight: "400", opacity: "0.38", cursor: "not-allowed" });
   expect(m.current).toMatchObject({ ...ROW, y: 31, background: V138.hover, color: V138.heading, fontWeight: "700", border: `0px none ${V138.heading}` });
-  await expect(nav.locator("button").first()).toBeDisabled();
-  await expect(nav.locator("button").first()).toHaveAttribute("aria-disabled", "true");
-  await nav.locator("button").first().hover({ force: true });
-  expect(await look(nav.locator("button").first())).toEqual({ background: V138.none, color: V138.text, fontWeight: "400", opacity: "0.38", cursor: "not-allowed" });
+  const disabledRow = nav.locator("button").first();
+  await expect(disabledRow).toBeDisabled();
+  await expect(disabledRow).toHaveAttribute("aria-disabled", "true");
+  const rest = await look(disabledRow);
+  await disabledRow.hover({ force: true });
+  const hovered = await look(disabledRow);
+  expect(hovered).toEqual(rest);
+  expect(hovered).toEqual({ background: V138.none, color: V138.text, fontWeight: "400", opacity: "0.38", cursor: "not-allowed" });
+});
+
+test("J3SidebarNav A31: hovering a disabled flat row changes neither background, colour nor font weight", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["disabled"], variants: ["items"],
+  note: "Chromium, real pointer moved onto a disabled flat row (ruling A31): background, color and fontWeight are identical at rest and under :hover. A touch screen has no hover. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const disabledRow = root.locator("#state-disabled nav > button:disabled");
+  await disabledRow.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  const atRest = await look(disabledRow);
+  const box = await disabledRow.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  expect(await disabledRow.evaluate(el => el.matches(":hover"))).toBe(true);
+  const onHover = await look(disabledRow);
+  expect({ background: onHover.background, color: onHover.color, fontWeight: onHover.fontWeight })
+    .toEqual({ background: atRest.background, color: atRest.color, fontWeight: atRest.fontWeight });
 });
 
 test("J3SidebarNav groups: v1.38's Usage sidebar, its titles, arrows, caption, count, current and disabled rows", verification({
@@ -324,6 +346,26 @@ test("J3SidebarNav memory: with a scrollKey the scroll position and open groups 
   await page.reload();
   root = await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined)).then(() => page.locator("#sidebar"));
   await expect(group2()).toHaveAttribute("aria-expanded", "true");
+});
+
+test("J3SidebarNav rapid close: scrolling and unmounting in the same task keeps the latest position", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["restore"], variants: ["groups", "scroll-key"],
+  note: "Chromium, same-task scrollTop change and unmount before the queued scroll event fires (matching v1.38 nav-v138.mjs drawer rapid close): reopening the keyed nav restores the exact scrollTop. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page, "?key=app/rapid-drawer");
+  const nav = root.locator("#scroll nav");
+  await expect.poll(() => nav.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    const view = document.querySelector("#scroll nav");
+    view.scrollTop = 480;
+    window.sidebarCases.openScroll.value = false;
+  });
+  await expect(nav).toHaveCount(0);
+  expect(await page.evaluate(() => history.state?.["j3:scroll:app/rapid-drawer"]?.top)).toBe(480);
+  await page.evaluate(() => { window.sidebarCases.openScroll.value = true; });
+  await expect(nav).toHaveCount(1);
+  await expect.poll(() => nav.evaluate(el => el.scrollTop)).toBe(480);
 });
 
 test("J3SidebarNav on a phone: under a coarse pointer the flat rows sit 4 px apart and keep their size", verification({
