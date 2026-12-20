@@ -75,10 +75,11 @@ test("J3Menu matches v1.38 computed styles for panel, rest, hover, keyboard focu
   const danger = items.nth(4);
   const divider = panel.locator('[role="separator"]');
 
-  // Rest item (mouse opened, so no :focus-visible ring)
+  // Rest item (mouse opened, so no :focus-visible ring; outline-width stays 3px medium, matching v1.38)
   expect(await styleOf(first, [
     "height", "padding-top", "padding-right", "padding-bottom", "padding-left",
     "gap", "background-color", "color", "font-size", "line-height", "cursor", "opacity",
+    "outline-style", "outline-width",
   ])).toEqual({
     height: "24px",
     "padding-top": "4px",
@@ -92,6 +93,8 @@ test("J3Menu matches v1.38 computed styles for panel, rest, hover, keyboard focu
     "line-height": "16px",
     cursor: "pointer",
     opacity: "1",
+    "outline-style": "none",
+    "outline-width": "3px",
   });
 
   // Hover (#0d0707 lift + heading text)

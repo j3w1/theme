@@ -28,6 +28,10 @@ const layers = () => h("svg", {
 
 const items = (input.props.items ?? []) as readonly J3MenuEntry[];
 const props = { ...input.props, items, open: true };
+// States cards set docs-only .open-sample.menu-state .j3-fly .j3-options { min-width: 150px } (156 px panel);
+// sizing the invisible anchor lets J3Popover's real min-width = anchor.width match that container floor without
+// adding docs-page min-width to J3Menu's component CSS (A15).
+const anchorWidth = typeof input.inputs?.anchorWidth === "number" ? input.inputs.anchorWidth : 1;
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
@@ -38,7 +42,7 @@ createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
     h("div", { id: "parity-content" }, [
       h("div", { id: "parity-at" }, [
         h(J3Menu, props as never, {
-          default: () => h("span", { "aria-hidden": "true", style: "display: block; width: 1px; height: 1px" }),
+          default: () => h("span", { "aria-hidden": "true", style: `display: block; width: ${anchorWidth}px; height: 1px` }),
         }),
       ]),
     ]),
@@ -73,4 +77,4 @@ void nextTick(() => {
   }));
 });
 
-export const parityInputs: string[] = [];
+export const parityInputs = ["anchorWidth"];

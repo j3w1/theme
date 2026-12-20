@@ -2,12 +2,12 @@
 // Inventory row 19 (Navigation > Commands) lists two states in the page's States card: Hover (#0d0707 lift) and
 // Disabled (38%), plus the Example's full five-item menu (with leading icons, J3Kbd shortcuts, submenu chevron,
 // divider, disabled row and danger row). Ruling A15: the States card draws static open-sample copies (.open-sample,
-// inert) whose .open-sample.menu-state .j3-fly .j3-options rule sets min-width: 150px (and .open-sample sets
-// min-width: 160px on the Example); those are docs-page container layout, not component rules, so the kit renders
-// at its own natural content width without adopting v1.38's container min-width. The Hover card is a held copy
-// (.state-render.hold-hover), so the kit reaches hover by real pointer input on the item (target: "item"); on touch
-// profiles hover is not reachable (A25 F) and the kit opens as the P1 bottom sheet (data-sheet) instead of a desktop
-// anchored panel.
+// inert) whose docs-only .open-sample.menu-state .j3-fly .j3-options rule sets min-width: 150px (156 px panel);
+// parity-menu.ts passes that width through the anchorWidth fixture input (parityInputs) so J3Popover's real
+// min-width = anchor.width matches the specimen floor while J3Menu's component CSS keeps no docs-page min-width.
+// The Hover card is a held copy (.state-render.hold-hover), so the kit reaches hover by real pointer input on the
+// item (target: "item"); on touch profiles hover is not reachable (A25 F) and the kit opens as the P1 bottom sheet
+// (data-sheet) instead of a desktop anchored panel.
 const stateFly = n => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample .j3-fly`;
 const exampleFly = "#example .usage-spec[data-example=J3Menu] > .open-sample .j3-fly";
 const kit = "#parity-menu .j3-popover-panel";
@@ -36,6 +36,7 @@ export default {
       kit,
       props: {
         label: "Actions",
+        anchorWidth: 156,
         items: [{ label: "Rename", value: "rename", icon: "edit", keys: ["F2"] }],
       },
     },
@@ -46,6 +47,7 @@ export default {
       kit,
       props: {
         label: "Actions",
+        anchorWidth: 156,
         items: [{ label: "Paste", value: "paste", icon: "copy", keys: ["Ctrl", "V"], disabled: true }],
       },
     },

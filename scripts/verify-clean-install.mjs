@@ -57,7 +57,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
-  J3Menu: 20 * 1024, // measured 18617 B (#274), +10 % to the next KiB: opens through J3Popover and uses J3Button, J3Icon and J3Kbd
+  J3Menu: 21 * 1024, // measured 18870 B (#274), +10 % to the next KiB: opens through J3Popover and uses J3Button, J3Icon and J3Kbd
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
