@@ -174,18 +174,58 @@ for (const component of ["j3radiogroup", "j3segmented"]) {
     await page.setViewportSize({ width: 320, height: 740 });
     await fixture(page);
     const group = page.locator('[data-id="long"]');
-    if (segmented) await expect(group).toHaveClass(/j3-segmented--wrapped/);
-    else await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-    const rows = await group.locator("button").evaluateAll(buttons => buttons.map(button => {
-      const range = document.createRange();
-      range.selectNodeContents(button.querySelector(".j3-segmented-text") ?? button);
-      const text = range.getBoundingClientRect();
-      const box = button.getBoundingClientRect();
-      return { fits: text.top >= box.top && text.bottom <= box.bottom && text.left >= box.left && text.right <= box.right,
-        height: box.height };
-    }));
-    expect(rows.every(row => row.fits)).toBe(true);
-    expect(rows[segmented ? 0 : 1].height).toBeGreaterThan(24);
+    if (segmented) {
+      await expect(group).toHaveClass(/j3-segmented--wrapped/);
+      const rows = await group.locator("button").evaluateAll(buttons => buttons.map(button => {
+        const range = document.createRange();
+        range.selectNodeContents(button.querySelector(".j3-segmented-text") ?? button);
+        const text = range.getBoundingClientRect();
+        const box = button.getBoundingClientRect();
+        return { fits: text.top >= box.top && text.bottom <= box.bottom && text.left >= box.left && text.right <= box.right,
+          height: box.height };
+      }));
+      expect(rows.every(row => row.fits)).toBe(true);
+      expect(rows[0].height).toBeGreaterThan(24);
+    } else {
+      // A68/A69 (approved Rule 8 update): single-line radio rows stay 24 px with the label centred at 200% text;
+      // wrapped long labels at 320 px grow to 24 + (lines - 1) * line-height so no row's lines overlap the next row.
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      const rows = await group.locator("button").evaluateAll(buttons => buttons.map(button => {
+        const label = button.querySelector(".j3-radio-label");
+        const box = button.getBoundingClientRect();
+        const labelBox = label.getBoundingClientRect();
+        const style = getComputedStyle(button);
+        const lineHeight = parseFloat(style.lineHeight);
+        const fontSize = parseFloat(style.fontSize);
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const text = range.getBoundingClientRect();
+        const lines = Math.round(labelBox.height / lineHeight);
+        const halfLeading = (lineHeight - fontSize) / 2;
+        return {
+          height: box.height,
+          lineHeight,
+          lines,
+          rowCenter: (box.top + box.bottom) / 2,
+          labelCenter: (labelBox.top + labelBox.bottom) / 2,
+          horizontalFits: text.left >= box.left && text.right <= box.right,
+          firstLineTop: labelBox.top + halfLeading,
+          lastLineBottom: labelBox.bottom - halfLeading,
+        };
+      }));
+      expect(rows.every(row => row.horizontalFits)).toBe(true);
+      expect(rows[0].lines).toBe(1);
+      expect(rows[0].height).toBe(24);
+      expect(Math.abs(rows[0].labelCenter - rows[0].rowCenter)).toBeLessThanOrEqual(0.5);
+      expect(rows[1].lines).toBeGreaterThan(1);
+      for (const row of rows) {
+        const expected = 24 + (row.lines - 1) * row.lineHeight;
+        expect(Math.abs(row.height - expected)).toBeLessThanOrEqual(1);
+      }
+      for (let i = 0; i < rows.length - 1; i++) {
+        expect(rows[i].lastLineBottom).toBeLessThanOrEqual(rows[i + 1].firstLineTop + 0.5);
+      }
+    }
     expect(await group.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth)).toBe(true);
   });
 }
