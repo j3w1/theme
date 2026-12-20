@@ -429,3 +429,37 @@ test("j3w1-ui check regression tests for D3-01 a3.1-a3.7 (exact-case &NUM;, Pasc
   assert.equal(find("src/A3.vue", 9, "hardcoded-duration"), undefined);
   assert.ok(find("src/A3.vue", 10, "hardcoded-duration"));
 });
+
+test("j3w1-ui check regression tests for D3-01 a4.1-a4.4 (nested </TEMPLATE>, hash/at-keyword escaped gradient, 1-250ms & 1-.01ms signed dimensions, var(\\2d\\2d red))", (t) => {
+  const dir = makeTmpDir(t, "j3w1-d301-a4-");
+  writeFiles(dir, {
+    "src/A4.vue": [
+      "<template>",
+      '  <template v-if="active"><span>ok</span></TEMPLATE>',
+      "  <button>Native after uppercase nested closer</button>",
+      "</template>",
+      "<style scoped>",
+      ".a { color: red; }",
+      ".b { --h: #\\6c inear-gradient(red,blue); --at: @\\6c inear-gradient(red,blue); }",
+      ".c { --sequence: 1-250ms; --other: 1-.01ms; }",
+      ".d { --grad: linear-gradient(var(\\2d\\2d red), var(--other)); }",
+      "</style>",
+      "",
+    ].join("\n"),
+  });
+
+  const res = runCli(["check", "--dir", dir, "--json"]);
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  const find = (file, line, rule) => report.findings.find((f) => f.file === file && f.line === line && f.rule === rule);
+
+  // a4.1: nested </TEMPLATE> restores depth; following <button> and <style> color: red are both caught
+  assert.ok(find("src/A4.vue", 3, "native-control"));
+  assert.ok(find("src/A4.vue", 6, "palette-color"));
+  // a4.2: hash and at-keyword tokens are NOT gradient calls
+  assert.equal(find("src/A4.vue", 7, "palette-color"), undefined);
+  // a4.3: 1-250ms and 1-.01ms both produce hardcoded-duration warnings
+  assert.equal(report.findings.filter((f) => f.file === "src/A4.vue" && f.line === 8 && f.rule === "hardcoded-duration").length, 2);
+  // a4.4: var(\2d\2d red) is skipped as a custom-property identifier
+  assert.equal(find("src/A4.vue", 9, "palette-color"), undefined);
+});

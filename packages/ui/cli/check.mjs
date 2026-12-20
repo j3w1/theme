@@ -321,8 +321,11 @@ function scanDocumentBlocks(source, isVue, extractTopTemplates = isVue) {
             continue;
           }
           if (source[cursor] === "<") {
-            // Exact-case `</template>` in Vue so `</Template>` never closes the SFC `<template>`.
-            const closeAfter = matchClosingTagAt(source, cursor, "template");
+            // Top-level SFC `<template>` closes only on exact-case `</template>` (so `</Template>` never closes it);
+            // nested `<template v-if>` closes case-insensitively per Vue's HTML template parser.
+            const closeAfter = depth === 1
+              ? matchClosingTagAt(source, cursor, "template")
+              : matchClosingTagAt(lower, cursor, "template");
             if (closeAfter !== -1) {
               depth -= 1;
               if (depth === 0) {
@@ -589,9 +592,33 @@ function scanCssIdentEnd(text, start) {
   return j;
 }
 
+function isCssIdentStartChar(code) {
+  return (code >= 65 && code <= 90) // A-Z
+    || (code >= 97 && code <= 122) // a-z
+    || code === 95 // _
+    || code >= 0x80; // non-ASCII
+}
+
+// CSS Syntax Level 3 "would start an ident sequence" (https://www.w3.org/TR/css-syntax-3/#would-start-an-identifier).
+function startsCssIdent(text, i) {
+  const n = text.length;
+  if (i >= n) return false;
+  const ch = text[i];
+  if (ch === "\\") return i + 1 < n && text[i + 1] !== "\n" && text[i + 1] !== "\r";
+  if (isCssIdentStartChar(text.charCodeAt(i))) return true;
+  if (ch === "-") {
+    if (i + 1 >= n) return false;
+    const next = text[i + 1];
+    if (next === "-") return true;
+    if (next === "\\") return i + 2 < n && text[i + 2] !== "\n" && text[i + 2] !== "\r";
+    return isCssIdentStartChar(text.charCodeAt(i + 1));
+  }
+  return false;
+}
+
 function stripVarTokenNamesPreserveFallbacks(value) {
   // Linear escape-aware `var(--custom-ident` stripper: skips complete CSS custom-property identifiers
-  // (including `\20 ` hex escapes) while preserving `, fallback)` arguments and newlines.
+  // (including `\20 ` and `\2d\2d` hex escapes) while preserving `, fallback)` arguments and newlines.
   const units = value.split("");
   const n = value.length;
   let i = 0;
@@ -602,11 +629,13 @@ function stripVarTokenNamesPreserveFallbacks(value) {
       if (fnEnd > i && value[fnEnd] === "(" && decodeCssIdent(value.slice(i, fnEnd)).toLowerCase() === "var") {
         let j = fnEnd + 1;
         while (j < n && /\s/.test(value[j])) j += 1;
-        if (value[j] === "-" && value[j + 1] === "-") {
+        if (startsCssIdent(value, j)) {
           const identEnd = scanCssIdentEnd(value, j);
-          maskUtf16Range(units, i, identEnd);
-          i = identEnd;
-          continue;
+          if (decodeCssIdent(value.slice(j, identEnd)).startsWith("--")) {
+            maskUtf16Range(units, i, identEnd);
+            i = identEnd;
+            continue;
+          }
         }
       }
       i = Math.max(fnEnd, i + 1);
@@ -708,6 +737,11 @@ function checkColorDeclaration(prop, rawValue, baseLine, relFile, ctx, findings)
     let i = 0;
     const n = masked.length;
     while (i < n) {
+      // Skip hash tokens (`#\6c inear-gradient(...)`) and at-keyword tokens (`@\6c inear-gradient(...)`) whole.
+      if (masked[i] === "#" || masked[i] === "@") {
+        i = Math.max(scanCssIdentEnd(masked, i + 1), i + 1);
+        continue;
+      }
       if (isCssIdentChar(masked.charCodeAt(i)) || masked[i] === "\\") {
         const nameStart = i;
         const nameEnd = scanCssIdentEnd(masked, i);
@@ -798,8 +832,8 @@ function checkDurationDeclaration(prop, rawValue, baseLine, relFile, ctx, findin
         }
       }
       const numStr = masked.slice(start, i);
-      // If followed by a CSS identifier, read the COMPLETE unit identifier (decoding escapes like `250\6d s`).
-      if (i < n && (isCssIdentChar(masked.charCodeAt(i)) || masked[i] === "\\")) {
+      // Require CSS "would start an identifier" before consuming a dimension unit (so `1-250ms` leaves `-250ms` as its own signed dimension).
+      if (startsCssIdent(masked, i)) {
         const unitStart = i;
         const unitEnd = scanCssIdentEnd(masked, unitStart);
         const unit = decodeCssIdent(masked.slice(unitStart, unitEnd)).toLowerCase();
