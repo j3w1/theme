@@ -135,15 +135,22 @@ Import from `@j3w1/ui`.
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
 | `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
 
 | Slot | Props |
 | --- | --- |
 | `default` | — |
+| `icon` | — |
 
 | Event | Payload |
 | --- | --- |
 | `click` | `event: MouseEvent` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
 
 ## J3Field
 
@@ -346,3 +353,29 @@ Import from `@j3w1/ui`.
 | Event | Payload |
 | --- | --- |
 | `update:open` | `open: boolean` |
+
+## J3Text
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string \| number` | No | — |
+| `kind` | `"span" \| "h1" \| "h2" \| "h3" \| "h4" \| "p" \| "strong" \| "small" \| "code" \| "pre" \| "em"` | No | `"span"` |
+| `tone` | `"normal" \| "bright" \| "violet" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"normal"` |
+| `truncate` | `boolean` | No | `false` |
+| `lang` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## J3RelativeTime
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `time` | `string \| number \| Date` | Yes | — |
+| `selectable` | `boolean \| "all"` | No | — |

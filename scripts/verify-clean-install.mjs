@@ -35,25 +35,28 @@ const STYLES_GZIP_BUDGET_BYTES = 20 * 1024;
 // accidental growth; any later raise needs its reason in the pull request.
 const COMPONENT_GZIP_BUDGET_BYTES = {
   // C0 components.
-  J3Cluster: 3 * 1024, // measured 1979 B
-  J3Grid: 3 * 1024, // measured 2175 B
-  J3Icon: 7 * 1024, // measured 5848 B
-  J3Kbd: 3 * 1024, // measured 1925 B
-  J3Match: 3 * 1024, // measured 2492 B
-  J3Popover: 12 * 1024, // measured 10843 B
-  J3Provider: 3 * 1024, // measured 2194 B
-  J3ScrollArea: 9 * 1024, // measured 7886 B
-  J3Stack: 3 * 1024, // measured 1986 B
-  J3Status: 3 * 1024, // measured 2655 B
-  J3Thumbnail: 3 * 1024, // measured 2338 B
-  J3Tooltip: 4 * 1024, // measured 3416 B
-  J3VirtualList: 10 * 1024, // measured 9074 B
+  J3Cluster: 3 * 1024, // measured 2042 B
+  J3Grid: 3 * 1024, // measured 2233 B
+  J3Icon: 7 * 1024, // measured 5915 B
+  J3Kbd: 3 * 1024, // measured 1992 B
+  J3Match: 3 * 1024, // measured 2556 B
+  J3Popover: 18 * 1024, // measured 16018 B (#200), +10 % to the next KiB: its default trigger is a J3Button, whose icon prop brings J3Icon's path data and whose row look adds the row observers; in a real app J3Icon's data is shared with J3Icon itself
+  J3Provider: 3 * 1024, // measured 2261 B
+  J3ScrollArea: 9 * 1024, // measured 7960 B
+  J3Stack: 3 * 1024, // measured 2051 B
+  J3Status: 3 * 1024, // measured 2720 B
+  J3Thumbnail: 3 * 1024, // measured 2403 B
+  J3Tooltip: 4 * 1024, // measured 3486 B
+  J3VirtualList: 10 * 1024, // measured 9140 B
   // C1 components (C1 coordinator).
-  J3Field: 3 * 1024, // measured 2503 B
-  J3Fieldset: 3 * 1024, // measured 2043 B
+  J3Button: 9 * 1024, // measured 7647 B, the row look included
+  J3Field: 3 * 1024, // measured 2531 B
+  J3Fieldset: 3 * 1024, // measured 2069 B
   J3TextField: 8 * 1024, // measured 7365 B
   J3Textarea: 9 * 1024, // measured 8186 B
   // C2 components (C2 coordinator).
+  J3Text: 3 * 1024, // measured 2556 B
+  J3RelativeTime: 6 * 1024, // measured 4838 B
 };
 
 const COMPACT_DENSITY = {
@@ -274,6 +277,9 @@ export default defineConfig({
       <J3Tooltip text="Copy the digest" shortcut="C" :open="false"><button type="button">Copy</button></J3Tooltip>
       <J3Popover label="Details" :open="false" @update:open="(open: boolean) => open"><template #trigger="{ toggle, open }"><button type="button" :aria-expanded="open" @click="toggle">Details</button></template><template #default="{ close }"><button type="button" @click="close">Done</button></template></J3Popover>
       <!-- C1 components (C1 coordinator). -->
+      <J3Button variant="danger" icon="trash" :loading="false" type="submit">Delete</J3Button>
+      <J3Button variant="secondary" icon="save" aria-label="Save" loading />
+      <J3Button variant="tertiary"><template #icon><J3Icon name="download" :size="16" /></template>Download</J3Button>
       <J3Fieldset legend="Release target" :disabled="false">
         <J3Field label="Tag" hint="Pushed with the release." required :count="6" :max="40">
           <template #default="{ id, describedBy, invalid, required, disabled }"><input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" value="v5.0.0" /></template>
@@ -282,6 +288,9 @@ export default defineConfig({
       <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
       <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
       <!-- C2 components (C2 coordinator). -->
+      <J3Text kind="h2" tone="bright" text="Shipment 4471" />
+      <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
+      <J3RelativeTime :time="new Date(0)" selectable="all" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -327,11 +336,14 @@ createApp(App).use(J3w1UI).mount("#app");
     "src/public-api.ts",
     `import type { J3Button, J3GridProps, J3IconProps, J3KbdProps, J3LayoutJustify, J3MatchProps, J3Provider, J3ProviderProps, J3StatusProps, J3ThumbnailProps, J3TooltipProps, J3PopoverProps, J3VirtualListProps } from "@j3w1/ui";
 // C1 components: one import type statement each (C1 coordinator).
+import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
 import type { J3TextFieldProps, J3TextFieldType } from "@j3w1/ui";
 import type { J3TextareaProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
+import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
+import type { J3RelativeTimeProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -362,6 +374,15 @@ export const popoverProps: J3PopoverProps = { label: "Details", open: undefined,
 // @ts-expect-error J3Popover open is a boolean.
 export const openText: J3PopoverProps = { open: "yes" };
 // C1 components: props checks (C1 coordinator).
+export const buttonProps: J3ButtonProps = { variant: "danger", type: "submit", loading: true, icon: "trash", disabled: false, selectable: false };
+export const buttonLevels: J3ButtonVariant[] = ["primary", "secondary", "tertiary", "danger"];
+// @ts-expect-error J3Button levels are a closed list; v1.38's internal ghost is tertiary.
+export const ghostButton: J3ButtonProps = { variant: "ghost" };
+// @ts-expect-error J3Button loading is a boolean.
+export const loadingText: J3ButtonProps = { loading: "yes" };
+export function focusButton(button: InstanceType<typeof J3Button>) {
+  button.focus();
+}
 export const fieldProps: J3FieldProps = { label: "Tag", hint: "Pushed with the release.", error: "", required: true, disabled: false, count: 6, max: 40 };
 export const fieldControl: J3FieldControl = { id: "v-0", labelId: "v-0-label", describedBy: undefined, invalid: false, required: true, disabled: false };
 // @ts-expect-error J3Field needs its label.
@@ -377,6 +398,16 @@ export const textareaProps: J3TextareaProps = { modelValue: "", label: "Notes", 
 // @ts-expect-error J3Textarea rows is a number.
 export const rowsText: J3TextareaProps = { rows: "4" };
 // C2 components: props checks (C2 coordinator).
+export const textKind: J3TextKind = "small";
+export const textTone: J3TextTone = "violet";
+export const textProps: J3TextProps = { text: 1280.5, kind: "h3", tone: "failed", truncate: true, lang: "zh" };
+// @ts-expect-error J3Text kinds are a closed list.
+export const textDiv: J3TextProps = { kind: "div" };
+// @ts-expect-error J3Text tones are a closed list.
+export const textRed: J3TextProps = { tone: "red" };
+export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
+// @ts-expect-error J3RelativeTime needs its time.
+export const missingTime: J3RelativeTimeProps = {};
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.
@@ -480,12 +511,12 @@ async function verifyRealBrowserMount(distDir) {
     assert.equal(styles.densityHeight, "24px", "compact density must be the default");
 
     const comfortableHeight = await page
-      .locator('[data-test="comfortable-zone"] button.j3-button')
+      .locator('[data-test="comfortable-zone"] button.j3-button').first()
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--density-control-height").trim());
     assert.equal(comfortableHeight, "32px", "data-density=comfortable must opt in to 32px controls");
 
     // Verify nested provider in GlobalUsage inherited selectable=true.
-    const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button');
+    const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button').first();
     assert.equal(await globalButton.getAttribute("data-j3-selectable"), "true");
 
     // The globally registered v-j3-scroll draws its overlay beside the element and hides the native bar.
