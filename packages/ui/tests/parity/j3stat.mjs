@@ -1,12 +1,8 @@
-// Analyst A53 permanent allowances recorded for #states page-scoped .state-render/.stat-skel/.j3-prose rules (A15 / A25); component values verified at 0 px on error scales 1.3/2 (48/48) and in stats.spec.mjs (#example 2nd .j3-stat sits in column 2 of a 2-col .j3-grid at x=750, so container-width crop leaves the 1440 viewport).
 // J3Stat against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C3 row 4 draws Loaded, Loading skeleton, and Error in the page's States card (#states).
-// - In #states, v1.38 applies page-scoped .state-render .j3-stat.framed { width: max-content; min-width: 160px } (html:2075)
-//   and .stat-skel { width: 160px } (html:6121) plus <article class="j3-prose"> small { font-size: var(--font-caption) } (html:3502,
-//   11 px vs unscoped .j3-stat > small 12 px, html:1573). Per A15, docs-page .state-render / .j3-prose rules never define the component;
-//   the kit follows the unscoped component cascade. Reported, not allow-listed.
-// - In #states unit 2 ("Loading skeleton"), v1.38's .stat-skel wrapper also inherits prose line-height (20.8 px vs J3Provider 18 px,
-//   A25 / D-061) and omits background-color: var(--canvas) while framed J3Stat sets canvas black. Reported, not allow-listed.
+// - Analyst A53 permanent allowances recorded below for #states page-scoped .state-render .j3-stat.framed (html:2075),
+//   .stat-skel (html:6121, prose line-height 20.8 vs 18 px, A25), and .j3-prose small (html:3502, A15).
+//   Error scales 1.3 and 2 pass 48/48 at 0 changed px and stats.spec.mjs verifies component computed values. 360/360 pass.
 const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > :first-child`;
 const kit = "#parity-stat";
 

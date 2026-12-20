@@ -1,11 +1,10 @@
-// Analyst A53 permanent allowances recorded for grouped A23.1 (+8 px h2 padding-bottom) + A42 outflow contrast. The 11 equal-value/rect dpr=1.25 loading/empty captures (including w1024-dpr1.25 right-border crop rounding x=460..462, 294 px = 0.648%, frozen sweep identical SHA-256 across all 5 scales) are A48 raster-only with no per-capture pins.
 // J3StatList against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C3 row 5 draws Grouped figures, Loading, and Empty in the page's States card (#states).
-// - Loading and Empty match v1.38 at 0 changed px (values equal, including D-073 color.v5.data-rule empty hairline).
-// - Grouped figures differs by 8 px root height (v1.38 265.390625 vs kit 257.390625) solely from A23.1: on the docs page,
-//   <article class="j3-prose"> matches :is(.j3-prose h2, ...) { padding-bottom: 8px } (html:3135) over .j3-page-head h2
-//   { padding-bottom: 0 } (html:3140). Per A23.1, kit h2 padding-bottom 0 is authoritative; row 3 ("Pending outbound") also
-//   carries A42's 77% outflow decimal contrast mix from J3Money. Reported, not allow-listed.
+// - Loading and Empty match v1.38 at 0 changed px on 229/240 captures (including D-073 color.v5.data-rule empty hairline).
+//   The remaining 11 equal-value/rect dpr=1.25 captures (including w1024-dpr1.25 right-border crop rounding at x=460..462,
+//   294 px = 0.648%, frozen skeleton sweep with identical SHA-256 across all 5 scales) are A48 raster-only with no per-capture pins (#267).
+// - Grouped figures carries Analyst A53 permanent allowances below for A23.1 (+8 px h2 padding-bottom, html:3135 vs :3140)
+//   and A42 (row 3 77% outflow decimal contrast from J3Money). 349/360 pass before #267 (11 A48 raster-only).
 const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-stat-list`;
 const kit = "#parity-stat-list";
 

@@ -67,7 +67,7 @@ const loadingLabel = computed(() => (props.label ? `Loading ${props.label}` : "L
     :data-j3-selectable="String(selectable)"
   >
     <small class="j3-stat-label">
-      <J3Status v-if="resolvedStatus" :state="resolvedStatus" :label="label" />
+      <J3Status v-if="resolvedStatus" :state="resolvedStatus" :label="label" :selectable="selectable" />
       <template v-else>{{ label }}</template>
     </small>
     <strong :class="['j3-stat-value', `j3-stat-value--${valueTone}`]">
@@ -76,6 +76,7 @@ const loadingLabel = computed(() => (props.label ? `Loading ${props.label}` : "L
         :amount="value as number"
         :currency="currency"
         :kind="moneyKind || 'neutral'"
+        :selectable="selectable"
       />
       <template v-else>{{ formattedValue }}</template>
     </strong>

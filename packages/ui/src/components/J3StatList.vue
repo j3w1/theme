@@ -91,6 +91,7 @@ function isGroupBreak(index: number): boolean {
             :kind="item.kind || 'neutral'"
             :signed="Boolean(item.signed)"
             :code="Boolean(item.code)"
+            :selectable="selectable"
           />
           <span v-else :class="item.tone ? `j3-sl-tone-${item.tone}` : undefined">{{ numberText(item.value) }}</span>
         </span>

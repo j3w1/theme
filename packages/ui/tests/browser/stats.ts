@@ -43,6 +43,21 @@ createApp(() =>
           h(J3DescriptionList, { id: "dl-loading-reduced", loading: true }),
         ]),
       ),
+      // Long framed error and 63-char unbroken metric identifier for 412 px / 200% reflow coverage (a2.3).
+      h("div", { id: "stat-reflow-stress", style: "display: grid; gap: 12px; width: 100%; min-width: 0" }, [
+        h(J3Stat, {
+          id: "s-error-long",
+          framed: true,
+          label: "Settlement feed",
+          error: "The settlement feed could not be reached. Refresh to try again.",
+        }),
+        h(J3Stat, {
+          id: "s-value-long",
+          framed: true,
+          label: "Batch identifier",
+          value: "tx_20261220_settlement_clearing_batch_9f8e7d6c5b4a3210fedcba987",
+        }),
+      ]),
       // J3StatList inventory states (C3 row 5).
       h("div", { id: "stat-list-states", style: "display: grid; gap: 16px; max-width: 480px; width: 100%" }, [
         h(J3StatList, { id: "sl-grouped", title: "Treasury snapshot", items: TREASURY_ITEMS }),

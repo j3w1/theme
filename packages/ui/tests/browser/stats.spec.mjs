@@ -234,6 +234,10 @@ test(
     });
     const scaledOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(scaledOverflow, "412px at 200% text scale").toBeLessThanOrEqual(0);
+    for (const id of ["#s-error-long", "#s-value-long"]) {
+      const boxOverflow = await page.locator(id).evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(boxOverflow, `${id} overflow at 412px 200% text scale`).toBeLessThanOrEqual(0);
+    }
   },
 );
 
@@ -252,11 +256,11 @@ test(
     const axe = await new AxeBuilder({ page }).include("#stats").analyze();
     expect(axe.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.html) }))).toEqual([]);
 
-    // Reduced motion stops skeleton sweep animations.
+    // Reduced motion stops skeleton sweep animations on .j3-skeleton (a2.5).
     for (const selector of [
-      "#s-loading-reduced .j3-skeleton-line",
-      "#sl-loading-reduced .j3-skeleton-line",
-      "#dl-loading-reduced .j3-skeleton-line",
+      "#s-loading-reduced .j3-skeleton",
+      "#sl-loading-reduced .j3-skeleton",
+      "#dl-loading-reduced .j3-skeleton",
     ]) {
       await expect(root.locator(selector).first()).toHaveCSS("animation-name", "none");
     }

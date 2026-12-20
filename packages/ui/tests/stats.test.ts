@@ -370,3 +370,24 @@ it("J3Stat, J3StatList, and J3DescriptionList render identically on SSR and hydr
   expect(error).not.toHaveBeenCalled();
   client.unmount();
 });
+
+it("J3Stat and J3StatList forward resolved selectable overrides to nested J3Status and J3Money children (a2.1, a2.2)", () => {
+  for (const mode of [false, "all"] as const) {
+    const stat = mount(J3Stat, {
+      props: { label: "Available", status: "ok", value: 120.5, currency: "USD", selectable: mode },
+    });
+    expect(stat.attributes("data-j3-selectable")).toBe(String(mode));
+    expect(stat.get(".j3-status").attributes("data-j3-selectable")).toBe(String(mode));
+    expect(stat.get(".j3-money").attributes("data-j3-selectable")).toBe(String(mode));
+
+    const list = mount(J3StatList, {
+      props: {
+        title: "Treasury",
+        items: [{ label: "Cash", amount: 500, currency: "USD", kind: "balance" }],
+        selectable: mode,
+      },
+    });
+    expect(list.attributes("data-j3-selectable")).toBe(String(mode));
+    expect(list.get(".j3-money").attributes("data-j3-selectable")).toBe(String(mode));
+  }
+});
