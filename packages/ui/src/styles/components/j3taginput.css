@@ -77,6 +77,8 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    padding: 1px;
+    margin: -1px;
   }
   .j3-tag-input .j3-tag-input-input {
     flex: 1 1 0%;

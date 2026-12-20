@@ -49,6 +49,8 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    padding: 1px;
+    margin: -1px;
   }
   @media (hover: hover) {
     .j3-inline-edit > .j3-inline-edit-trigger:hover:not(:disabled) {
