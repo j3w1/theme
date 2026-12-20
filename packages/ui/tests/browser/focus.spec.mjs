@@ -41,8 +41,8 @@ const expectedStops = page => page.evaluate(({ rings, references }) => {
   const found = [];
   for (const box of document.querySelectorAll("#focus-rings [data-c0]")) {
     const name = box.dataset.c0;
-    for (const { selector, ring } of rings[name]) {
-      if (ring === null) continue;
+    for (const { selector, ring, tabStop } of rings[name]) {
+      if (ring === null || tabStop === false) continue;
       for (const el of box.querySelectorAll(selector)) if (el.checkVisibility()) found.push([el, `${name} ${selector}`]);
     }
   }
@@ -156,8 +156,8 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   const closed = [];
   const open = [];
   for (const [name, parts] of Object.entries(focusRings)) {
-    for (const { selector, ring } of parts) {
-      (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring });
+    for (const { selector, ring, tabStop } of parts) {
+      (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring, tabStop });
     }
   }
 
@@ -171,8 +171,14 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   }
   expect(references.J3ScrollArea).toEqual({ visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: "-3px" });
 
-  for (const { name, selector, ring } of closed) {
+  for (const { name, selector, ring, tabStop } of closed) {
     if (ring === null) continue;
+    if (tabStop === false) {
+      const part = partOf(root, name, selector);
+      await expect(part).toHaveAttribute("tabindex", "-1");
+      await expectNoMouseRing(page, part, name);
+      continue;
+    }
     const part = partOf(root, name, selector);
     if (isFrame(ring)) {
       // A field's frame paints on its box, not as an outline on the stop the walk read, so it is checked on the part.

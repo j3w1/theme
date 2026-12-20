@@ -25,6 +25,7 @@ import J3TextField, { type J3TextFieldProps, type J3TextFieldType, type J3TextIn
 import J3Textarea, { type J3TextareaProps } from "./components/J3Textarea.vue";
 import J3NumberField, { type J3NumberFieldProps } from "./components/J3NumberField.vue";
 import J3SearchField, { type J3SearchFieldProps } from "./components/J3SearchField.vue";
+import J3Wizard, { type J3WizardProps, type J3WizardStep } from "./components/J3Wizard.vue";
 import J3RadioGroup, { type J3RadioGroupOrientation, type J3RadioGroupProps } from "./components/J3RadioGroup.vue";
 import J3Segmented, { type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps } from "./components/J3Segmented.vue";
 import J3FileInput, { type J3FileInputFile, type J3FileInputProps } from "./components/J3FileInput.vue";
@@ -72,6 +73,7 @@ export { J3TextField, type J3TextFieldProps, type J3TextFieldType, type J3TextIn
 export { J3Textarea, type J3TextareaProps };
 export { J3NumberField, type J3NumberFieldProps };
 export { J3SearchField, type J3SearchFieldProps };
+export { J3Wizard, type J3WizardProps, type J3WizardStep };
 export { J3RadioGroup, type J3RadioGroupOrientation, type J3RadioGroupProps };
 export type { J3ChoiceItem, J3ChoiceOption, J3ChoiceValue } from "./primitives/options";
 export { J3Segmented, type J3SegmentedItem, type J3SegmentedOption, type J3SegmentedProps };
@@ -204,6 +206,7 @@ export const components: {
   readonly J3Textarea: typeof J3Textarea;
   readonly J3NumberField: typeof J3NumberField;
   readonly J3SearchField: typeof J3SearchField;
+  readonly J3Wizard: typeof J3Wizard;
   readonly J3RadioGroup: typeof J3RadioGroup;
   readonly J3Segmented: typeof J3Segmented;
   readonly J3FileInput: typeof J3FileInput;
@@ -262,6 +265,7 @@ export const components: {
   J3Textarea,
   J3NumberField,
   J3SearchField,
+  J3Wizard,
   J3RadioGroup,
   J3Segmented,
   J3FileInput,
@@ -345,6 +349,7 @@ declare module "vue" {
     J3Textarea: typeof J3Textarea;
     J3NumberField: typeof J3NumberField;
     J3SearchField: typeof J3SearchField;
+    J3Wizard: typeof J3Wizard;
     J3RadioGroup: typeof J3RadioGroup;
     J3Segmented: typeof J3Segmented;
     J3FileInput: typeof J3FileInput;
