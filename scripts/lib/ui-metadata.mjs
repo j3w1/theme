@@ -19,6 +19,8 @@ import { focusRings } from "../../packages/ui/src/metadata/focus.ts";
 import { fieldMetadata, fieldsetMetadata } from "../../packages/ui/src/metadata/field.ts";
 // C2 components: metadata imports (C2 coordinator).
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
+// C3 components: metadata imports (C3 coordinator).
+import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -114,6 +116,27 @@ const records = [
     name: "J3RelativeTime", ...relativeTimeMetadata,
     keyboard: "The time is one tab stop. Focusing it shows its short local time in the tooltip at once; Escape hides the tooltip, and leaving the time hides it.",
     accessibility: "Renders a time element whose datetime attribute holds the exact instant in ISO 8601 and whose text is the elapsed time in whole minutes: Now (also for a future time), then 3 min ago under an hour, 4 hr ago under a day, the weekday and 24-hour time (Wed 19:02) under six days, then the month and day (Nov 3). Hovering for 500 ms, focusing or tapping the time shows a J3Tooltip with the short local time: the weekday and 24-hour time (Thu 07:57) under six days, the month, day and time (Nov 3, 19:02) from six days; while shown the time is described by it. Times are shown in the provider's timeZone, else in the reader's own zone; a zone Intl does not know counts as none, and development builds warn once about it. The wording is English by default, the weekday and 24-hour time as en-GB writes them and the month and day as en-US does, also for an English provider locale. When the provider locale is not English, the label and tooltip use that language through Intl: the weekday, time and date from Intl.DateTimeFormat, and Now, minutes and hours from Intl.RelativeTimeFormat (numeric auto, short), so de-DE shows vor 3 Min. and Do., 07:57. The label reads the clock and the reader's zone only once mounted. The server and the hydrating first render show the short date and time in the provider's timeZone (Dec 31, 07:57) or, with none, in UTC marked so (Dec 31, 23:57 UTC); both depend only on time, the zone and the locale, so hydration matches as long as the time prop is the same on the server and the client; pass a fixed instant from your data, never a Date.now() read while rendering. Server-rendered apps should set the provider timeZone so the first label is in their zone. On mount it shows the relative label and reads the clock again every 30 s, and the timer stops when it unmounts. A time that names no instant shows Unknown time with no tooltip and no tab stop. The time is v5 text rose at 12 px on an 18 px line with tabular figures and a 1 px v5 time-rule line under it; keyboard focus draws the one 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press. Selection follows the provider and defaults to on for content.",
+  },
+  // C3 components (C3 coordinator).
+  {
+    name: "J3Skeleton", ...skeletonMetadata,
+    keyboard: "The placeholder adds no tab stop.",
+    accessibility: "Exposes role status with aria-label (default \"Loading\") to name the loading region while reserving the height of upcoming content. Draws 10 px pill lines in v1.38's repeating widths (86 %, 100 %, 67 %, 73 %) separated by 7 px gaps, and an optional 28 px circular avatar placeholder hidden from assistive technology with an 8 px gap. Uses color.v5.skeleton (#160b0b, D-057) as the base with one synchronized color.v5.track (#241414) sweep band locked to the block's inline-size container over a 2 s linear cycle (1.6 s sweep from 0 % to 80 %, then 0.4 s rest); under prefers-reduced-motion or a provider with motion reduce the sweep stops and leaves a static base. Empty data is never shown as a skeleton. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3LoadingIndicator", ...loadingIndicatorMetadata,
+    keyboard: "The indicator adds no tab stop.",
+    accessibility: "Exposes role status with a decorative spinning ring (aria-hidden) and a visible text label (default \"Loading\"); pass an empty string for icon-only placement inside a busy toast or control that supplies its own name. The ring draws a solid color.v5.accent top arc on color.v5.track sides, turning once every v5.motion-busy-turn (650 ms), at 16 px (default md), 12 px inline (sm, 1.5 px stroke) or 24 px block (lg), paired with v5.type.font-ui (11.5 px) text on 1.5 leading in v5 text rose with an 8 px gap. Under prefers-reduced-motion or a provider with motion reduce the ring stops turning and stays static. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Progress", ...progressMetadata,
+    keyboard: "The progress bar adds no tab stop. When items includes a failed entry, its Retry J3Button is one tab stop and activates with Enter or Space.",
+    accessibility: "Renders a native progressbar role with aria-label (label, else caption, else \"Progress\"), aria-valuemin 0 and aria-valuemax (max, or item count when items are given). When value or items are provided, aria-valuenow reports the completed count and the 3 px pill fill in color.v5.accent on color.v5.track clamps to 0–100 % with tabular readout text; without value or items, it runs an indeterminate 30 % bar sliding over v5.motion-progress-slide (1.1 s) and exposes loadingText (default \"Loading\") via aria-valuetext and the visible readout. Under prefers-reduced-motion or a provider with motion reduce, the indeterminate bar stops centred and determinate transitions stop. caption switches to a 416 px grid with a 12 / 18 px heading row and 11 / 16 px tabular readout (aria-hidden so screen readers read the progressbar values once). Passing items renders per-item status rows with a Retry J3Button on failed items that emits retry(item), or the #item slot. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3RouteProgress", ...routeProgressMetadata,
+    keyboard: "The progress bar adds no tab stop and takes no pointer events.",
+    accessibility: "Draws a 2 px line in color.v5.accent pinned at top 40 px under the app bar (or inline at bottom 0 of a positioned host) with zero layout shift, exposed as role progressbar with aria-label (default \"Page loading\"), aria-valuemin 0 and aria-valuemax 100; while idle it sets aria-hidden true and omits aria-valuenow. Starting via loading or state \"loading\" trickles from 14 % toward 90 % every 180 ms (or holds explicit progress) and sets aria-busy true on main[data-page] when not inline. Finishing fills to 100 %, clears aria-busy, announces \"Loaded\" in a polite live region, and fades in place over 200 ms; state \"error\" turns the fill color.v5.danger, clears aria-busy, announces \"Navigation failed\", and fades in place. Under prefers-reduced-motion or a provider with motion reduce, trickle stops at a static 48 % and transitions disable. All timers and aria-busy clean up on unmount and no timers start on the server. Selection follows the provider and defaults to on for content.",
   },
 ];
 

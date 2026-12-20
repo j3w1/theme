@@ -1,0 +1,323 @@
+import { mount } from "@vue/test-utils";
+import { createSSRApp, h, nextTick } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, expect, it, vi } from "vitest";
+import UI, {
+  J3LoadingIndicator,
+  J3Progress,
+  J3Provider,
+  J3RouteProgress,
+  J3Skeleton,
+  type J3ProgressItem,
+} from "../src/index";
+
+const repoFile = (file: string) =>
+  readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  document.body.innerHTML = "";
+});
+
+it("J3Skeleton renders default 3 lines with v1.38 widths, role=status, aria-label and selectable", () => {
+  const wrapper = mount(J3Skeleton);
+  expect(wrapper.attributes("role")).toBe("status");
+  expect(wrapper.attributes("aria-label")).toBe("Loading");
+  expect(wrapper.attributes("data-j3-cmp")).toBe("J3Skeleton");
+  expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+  expect(wrapper.classes()).toEqual(["j3-skeleton"]);
+  expect(wrapper.find("i.j3-skeleton-avatar").exists()).toBe(false);
+  const lines = wrapper.findAll(".j3-skeleton-line");
+  expect(lines).toHaveLength(3);
+  expect(lines.map(el => el.attributes("style"))).toEqual([
+    "width: 86%;",
+    "width: 100%;",
+    "width: 67%;",
+  ]);
+});
+
+it("J3Skeleton cycles line widths [86, 100, 67, 73]%, handles avatar, custom label, 0 lines and selectable", () => {
+  const wrapper = mount(J3Skeleton, {
+    props: { lines: 5, avatar: true, label: "Loading profile", selectable: false },
+  });
+  expect(wrapper.classes()).toContain("j3-skeleton--avatar");
+  expect(wrapper.attributes("aria-label")).toBe("Loading profile");
+  expect(wrapper.attributes("data-j3-selectable")).toBe("false");
+  const avatar = wrapper.find("i.j3-skeleton-avatar");
+  expect(avatar.exists()).toBe(true);
+  expect(avatar.attributes("aria-hidden")).toBe("true");
+  expect(wrapper.findAll(".j3-skeleton-line").map(el => el.attributes("style"))).toEqual([
+    "width: 86%;",
+    "width: 100%;",
+    "width: 67%;",
+    "width: 73%;",
+    "width: 86%;",
+  ]);
+
+  const zero = mount(J3Skeleton, { props: { lines: 0, label: "" } });
+  expect(zero.findAll(".j3-skeleton-line")).toHaveLength(0);
+  expect(zero.attributes("aria-label")).toBe("Loading");
+});
+
+it("J3LoadingIndicator renders role=status, spinning ring, default label, empty icon-only label and sizes", () => {
+  const def = mount(J3LoadingIndicator);
+  expect(def.element.tagName).toBe("SPAN");
+  expect(def.attributes("role")).toBe("status");
+  expect(def.attributes("data-j3-cmp")).toBe("J3LoadingIndicator");
+  expect(def.attributes("data-j3-selectable")).toBe("true");
+  expect(def.classes()).toEqual(["j3-loading-indicator"]);
+  expect(def.text()).toBe("Loading");
+  const ring = def.find("i.j3-loading-indicator-ring");
+  expect(ring.exists()).toBe(true);
+  expect(ring.attributes("aria-hidden")).toBe("true");
+
+  const custom = mount(J3LoadingIndicator, { props: { label: "Checking status", size: "sm", selectable: false } });
+  expect(custom.classes()).toEqual(["j3-loading-indicator", "j3-loading-indicator--sm"]);
+  expect(custom.text()).toBe("Checking status");
+  expect(custom.attributes("data-j3-selectable")).toBe("false");
+
+  const large = mount(J3LoadingIndicator, { props: { label: "Syncing", size: "lg" } });
+  expect(large.classes()).toEqual(["j3-loading-indicator", "j3-loading-indicator--lg"]);
+
+  const iconOnly = mount(J3LoadingIndicator, { props: { label: "" } });
+  expect(iconOnly.find("i.j3-loading-indicator-ring").exists()).toBe(true);
+  expect(iconOnly.text()).toBe("");
+});
+
+it("J3Progress renders determinate bar, clamps width, formats units and respects locale", () => {
+  const wrapper = mount(J3Progress, { props: { label: "Packing release", value: 68 } });
+  expect(wrapper.attributes("data-j3-cmp")).toBe("J3Progress");
+  expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+  const bar = wrapper.get('[role="progressbar"]');
+  expect(bar.classes()).toContain("j3-progress-track--determinate");
+  expect(bar.attributes("aria-label")).toBe("Packing release");
+  expect(bar.attributes("aria-valuemin")).toBe("0");
+  expect(bar.attributes("aria-valuemax")).toBe("100");
+  expect(bar.attributes("aria-valuenow")).toBe("68");
+  expect(bar.attributes("aria-valuetext")).toBeUndefined();
+  expect(bar.get(".j3-progress-fill").attributes("style")).toBe("width: 68%;");
+  expect(wrapper.get(".j3-progress-readout").text()).toBe("68%");
+
+  const over = mount(J3Progress, { props: { value: 150, max: 100 } });
+  expect(over.get(".j3-progress-fill").attributes("style")).toBe("width: 100%;");
+  const under = mount(J3Progress, { props: { value: -10, max: 100 } });
+  expect(under.get(".j3-progress-fill").attributes("style")).toBe("width: 0%;");
+
+  const bytes = mount(J3Provider, {
+    props: { locale: "en-US" },
+    slots: { default: () => h(J3Progress, { value: 1200, max: 2000, unit: "MB" }) },
+  });
+  expect(bytes.get(".j3-progress-readout").text()).toBe("1,200 MB");
+  expect(bytes.get(".j3-progress-fill").attributes("style")).toBe("width: 60%;");
+});
+
+it("J3Progress renders indeterminate bar with loadingText and caption layout", () => {
+  const indet = mount(J3Progress, { props: { label: "Working" } });
+  const bar = indet.get('[role="progressbar"]');
+  expect(bar.classes()).not.toContain("j3-progress-track--determinate");
+  expect(bar.attributes("aria-valuenow")).toBeUndefined();
+  expect(bar.attributes("aria-valuetext")).toBe("Loading");
+  expect(bar.get(".j3-progress-fill").attributes("style")).toBeUndefined();
+  expect(indet.get(".j3-progress-readout").text()).toBe("Loading");
+
+  const captioned = mount(J3Progress, {
+    props: { caption: "Packing tarball", loadingText: "Preparing", selectable: "all" },
+  });
+  expect(captioned.classes()).toContain("j3-progress--caption");
+  expect(captioned.attributes("data-j3-selectable")).toBe("all");
+  expect(captioned.get(".j3-progress-head > span").text()).toBe("Packing tarball");
+  const headReadout = captioned.get(".j3-progress-head > small");
+  expect(headReadout.text()).toBe("Preparing");
+  expect(headReadout.attributes("aria-hidden")).toBe("true");
+  const capBar = captioned.get('[role="progressbar"]');
+  expect(capBar.attributes("aria-label")).toBe("Packing tarball");
+  expect(capBar.attributes("aria-valuetext")).toBe("Preparing");
+});
+
+it("J3Progress renders items breakdown, emits retry on failed item, and supports #item slot", async () => {
+  const items: J3ProgressItem[] = [
+    { id: "a", label: "index.js", state: "sent" },
+    { id: "b", label: "styles.css", state: "sending" },
+    { id: "c", label: "tokens.css", state: "failed" },
+    { id: "d", label: "manifest.json", state: "marked" },
+  ];
+  const wrapper = mount(J3Progress, { props: { label: "uploaded", items } });
+  const bar = wrapper.get('[role="progressbar"]');
+  expect(bar.attributes("aria-valuemax")).toBe("4");
+  expect(bar.attributes("aria-valuenow")).toBe("2");
+  expect(bar.get(".j3-progress-fill").attributes("style")).toBe("width: 50%;");
+  expect(wrapper.get(".j3-progress-readout").text()).toBe("2/4 uploaded");
+
+  const rows = wrapper.findAll(".j3-progress-item");
+  expect(rows).toHaveLength(4);
+  expect(wrapper.findAll(".j3-progress-item-actions button")).toHaveLength(1);
+  await wrapper.get(".j3-progress-item-actions button").trigger("click");
+  expect(wrapper.emitted("retry")).toEqual([[items[2]]]);
+
+  const slotted = mount(J3Progress, {
+    props: { items },
+    slots: {
+      item: ({ item, index }: { item: J3ProgressItem; index: number }) =>
+        h("div", { class: "custom-row" }, `${index}:${item.label}`),
+    },
+  });
+  expect(slotted.findAll(".custom-row").map(el => el.text())).toEqual([
+    "0:index.js",
+    "1:styles.css",
+    "2:tokens.css",
+    "3:manifest.json",
+  ]);
+});
+
+it("J3RouteProgress starts idle, trickles on loading, finishes with Loaded + fade, and handles error", async () => {
+  vi.useFakeTimers();
+  const main = document.body.appendChild(document.createElement("main"));
+  main.dataset.page = "demo";
+
+  const wrapper = mount(J3RouteProgress, { props: { label: "Opening route" }, attachTo: document.body });
+  expect(wrapper.attributes("role")).toBe("progressbar");
+  expect(wrapper.attributes("aria-label")).toBe("Opening route");
+  expect(wrapper.attributes("aria-hidden")).toBe("true");
+  expect(wrapper.attributes("aria-valuenow")).toBeUndefined();
+  expect(wrapper.attributes("data-state")).toBe("idle");
+  expect(wrapper.classes()).toEqual(["j3-route-progress"]);
+  expect(main.getAttribute("aria-busy")).toBeNull();
+
+  await wrapper.setProps({ loading: true });
+  expect(wrapper.attributes("data-state")).toBe("loading");
+  expect(wrapper.attributes("aria-hidden")).toBeUndefined();
+  expect(wrapper.attributes("aria-valuenow")).toBe("14");
+  expect(wrapper.classes()).toContain("j3-route-progress--visible");
+  expect(main.getAttribute("aria-busy")).toBe("true");
+
+  await vi.advanceTimersByTimeAsync(180 * 3);
+  const trickled = Number(wrapper.attributes("aria-valuenow"));
+  expect(trickled).toBeGreaterThan(14);
+  expect(trickled).toBeLessThanOrEqual(90);
+
+  await wrapper.setProps({ loading: false });
+  expect(wrapper.attributes("data-state")).toBe("finishing");
+  expect(wrapper.attributes("aria-valuenow")).toBe("100");
+  expect(wrapper.get(".j3-route-progress-sr").text()).toBe("Loaded");
+  expect(main.getAttribute("aria-busy")).toBeNull();
+
+  await vi.advanceTimersByTimeAsync(80);
+  expect(wrapper.attributes("data-state")).toBe("fading");
+  expect(wrapper.classes()).toContain("j3-route-progress--fading");
+
+  await vi.advanceTimersByTimeAsync(200);
+  expect(wrapper.attributes("data-state")).toBe("idle");
+  expect(wrapper.attributes("aria-hidden")).toBe("true");
+
+  await wrapper.setProps({ state: "error" });
+  expect(wrapper.attributes("data-state")).toBe("error");
+  expect(wrapper.classes()).toContain("j3-route-progress--error");
+  expect(wrapper.attributes("aria-valuenow")).toBe("100");
+  expect(wrapper.get(".j3-route-progress-sr").text()).toBe("Navigation failed");
+  await vi.advanceTimersByTimeAsync(320);
+  expect(wrapper.attributes("data-state")).toBe("fading");
+  await vi.advanceTimersByTimeAsync(200);
+  expect(wrapper.attributes("data-state")).toBe("idle");
+  wrapper.unmount();
+});
+
+it("J3RouteProgress supports inline, explicit progress, reduced motion, reset and unmount cleanup", async () => {
+  vi.useFakeTimers();
+  const main = document.body.appendChild(document.createElement("main"));
+  main.dataset.page = "demo";
+
+  const inline = mount(J3RouteProgress, { props: { inline: true, loading: true, progress: 54 }, attachTo: document.body });
+  expect(inline.classes()).toContain("j3-route-progress--inline");
+  expect(inline.attributes("aria-valuenow")).toBe("54");
+  expect(main.getAttribute("aria-busy")).toBeNull();
+  inline.unmount();
+
+  const setIntervalSpy = vi.spyOn(globalThis, "setInterval");
+  const reduced = mount(J3Provider, {
+    props: { motion: "reduce" },
+    slots: { default: () => h(J3RouteProgress, { loading: true }) },
+    attachTo: document.body,
+  });
+  await nextTick();
+  const bar = reduced.get(".j3-route-progress");
+  expect(bar.attributes("aria-valuenow")).toBe("48");
+  expect(setIntervalSpy).not.toHaveBeenCalled();
+  expect(main.getAttribute("aria-busy")).toBe("true");
+  reduced.unmount();
+  expect(main.getAttribute("aria-busy")).toBeNull();
+  expect(vi.getTimerCount()).toBe(0);
+
+  const active = mount(J3RouteProgress, { props: { state: "loading" }, attachTo: document.body });
+  expect(main.getAttribute("aria-busy")).toBe("true");
+  expect(vi.getTimerCount()).toBeGreaterThan(0);
+  await active.setProps({ state: "idle" });
+  expect(active.attributes("data-state")).toBe("idle");
+  expect(main.getAttribute("aria-busy")).toBeNull();
+  expect(vi.getTimerCount()).toBe(0);
+
+  await active.setProps({ state: "loading" });
+  expect(main.getAttribute("aria-busy")).toBe("true");
+  active.unmount();
+  expect(main.getAttribute("aria-busy")).toBeNull();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("all four components render on SSR with zero server timers and hydrate without mismatch", async () => {
+  vi.useFakeTimers();
+  const setIntervalSpy = vi.spyOn(globalThis, "setInterval");
+  const clearIntervalSpy = vi.spyOn(globalThis, "clearInterval");
+  const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+  const tree = () =>
+    h(J3Provider, null, () => [
+      h(J3Skeleton, { lines: 3, avatar: true, label: "Loading rows" }),
+      h(J3LoadingIndicator, { label: "Checking status", size: "md" }),
+      h(J3Progress, { caption: "Packing", value: 68 }),
+      h(J3Progress, { label: "Working" }),
+      h(J3RouteProgress, { inline: true, loading: true, label: "Opening route" }),
+    ]);
+
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  expect(setIntervalSpy).not.toHaveBeenCalled();
+  // Exclude Vitest/Vue internal timeouts; J3RouteProgress timers are 0, 80, 200 or 320 ms.
+  expect(setTimeoutSpy.mock.calls.filter(([, ms]) => Number(ms) < 1000)).toEqual([]);
+  expect(html).toContain('data-j3-cmp="J3Skeleton"');
+  expect(html).toContain('data-j3-cmp="J3LoadingIndicator"');
+  expect(html).toContain('data-j3-cmp="J3Progress"');
+  expect(html).toContain('data-j3-cmp="J3RouteProgress"');
+  expect(html).toContain('aria-valuenow="14"');
+
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const timersBeforeMount = vi.getTimerCount();
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await nextTick();
+  expect(
+    [...warn.mock.calls, ...error.mock.calls].map(String).filter(text => /hydrat|mismatch/i.test(text)),
+  ).toEqual([]);
+  expect(setIntervalSpy).toHaveBeenCalledTimes(1);
+  app.unmount();
+  expect(clearIntervalSpy).toHaveBeenCalledWith(setIntervalSpy.mock.results[0]!.value);
+  expect(vi.getTimerCount()).toBe(timersBeforeMount);
+});
+
+it("C3 progress/skeleton CSS uses approved v5 tokens, zero literal colours, and D-061 rem text sizes", () => {
+  const css = repoFile("packages/ui/src/styles/index.css");
+  const start = css.indexOf("/* C3 components (C3 coordinator):");
+  expect(start).toBeGreaterThan(-1);
+  const block = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");
+  expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+  const textProps = [...block.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(m => `${m[1]}: ${m[2]}`);
+  expect(textProps.filter(entry => /\dpx/.test(entry))).toEqual([]);
+  expect(block).toContain("var(--color-v5-skeleton)");
+  expect(block).toContain("var(--color-v5-track)");
+  expect(block).toContain("var(--color-v5-accent)");
+  expect(block).toContain("var(--color-v5-danger)");
+  expect(block).toContain("j3-skeleton-sweep 2s linear infinite");
+});

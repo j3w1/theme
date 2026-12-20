@@ -272,7 +272,6 @@ the sources.
 | `icon-button` | actions | R1 | yes | yes | — |
 | `link` | actions | R1 | yes | yes | yes |
 | `list` | display | R1 | yes | yes | — |
-| `loading-indicator` | feedback | R1 | yes | yes | — |
 | `menu` | navigation | R1 | yes | yes | yes |
 | `multiselect` | forms-advanced | R2 | yes | yes | — |
 | `number-field` | forms-basic | R1 | yes | yes | — |

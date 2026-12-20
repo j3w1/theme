@@ -55,6 +55,11 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
+  // C3 components (C3 coordinator).
+  J3Skeleton: 3 * 1024, // measured 2436 B
+  J3LoadingIndicator: 3 * 1024, // measured 2305 B
+  J3Progress: 11 * 1024, // measured 9703 B, includes J3Status and J3Button for failed item Retry
+  J3RouteProgress: 4 * 1024, // measured 3255 B
 };
 
 const COMPACT_DENSITY = {
@@ -287,6 +292,11 @@ export default defineConfig({
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
       <J3RelativeTime :time="new Date(0)" selectable="all" />
+      <!-- C3 components (C3 coordinator). -->
+      <J3Skeleton :lines="3" avatar label="Loading card" />
+      <J3LoadingIndicator size="sm" label="Checking status" />
+      <J3Progress caption="Packing tarball" label="Packing release" :value="68" @retry="(item) => item.label" />
+      <J3RouteProgress inline :loading="false" state="idle" label="Opening route" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -338,6 +348,11 @@ import type { J3FieldsetProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
+// C3 components: one import type statement each (C3 coordinator).
+import type { J3SkeletonProps } from "@j3w1/ui";
+import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
+import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
+import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -395,6 +410,22 @@ export const textRed: J3TextProps = { tone: "red" };
 export const relativeTimeProps: J3RelativeTimeProps = { time: "2026-01-01T00:00:00Z", selectable: false };
 // @ts-expect-error J3RelativeTime needs its time.
 export const missingTime: J3RelativeTimeProps = {};
+// C3 components: props checks (C3 coordinator).
+export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
+// @ts-expect-error J3Skeleton lines is a number.
+export const skeletonLinesText: J3SkeletonProps = { lines: "four" };
+export const loadingIndicatorSize: J3LoadingIndicatorSize = "sm";
+export const loadingIndicatorProps: J3LoadingIndicatorProps = { label: "", size: "lg", selectable: true };
+// @ts-expect-error J3LoadingIndicator sizes are a closed list.
+export const loadingIndicatorHuge: J3LoadingIndicatorProps = { size: "xl" };
+export const progressItem: J3ProgressItem = { id: "a", label: "index.js", state: "failed" };
+export const progressProps: J3ProgressProps = { caption: "Packing", value: 68, max: 100, unit: "%", items: [progressItem], loadingText: "Working" };
+// @ts-expect-error J3Progress value is a number.
+export const progressStringValue: J3ProgressProps = { value: "68%" };
+export const routeProgressState: J3RouteProgressState = "finish";
+export const routeProgressProps: J3RouteProgressProps = { loading: true, state: "loading", label: "Opening", inline: true, progress: 54 };
+// @ts-expect-error J3RouteProgress state is a closed list.
+export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

@@ -22,6 +22,11 @@ import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
+// C3 components: imports (C3 coordinator).
+import J3Skeleton from "./components/J3Skeleton.vue";
+import J3LoadingIndicator from "./components/J3LoadingIndicator.vue";
+import J3Progress from "./components/J3Progress.vue";
+import J3RouteProgress from "./components/J3RouteProgress.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -32,6 +37,15 @@ export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
 export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
+// C3 components: one export statement each, with its types (C3 coordinator).
+export { J3Skeleton };
+export type { J3SkeletonProps } from "./components/J3Skeleton.vue";
+export { J3LoadingIndicator };
+export type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "./components/J3LoadingIndicator.vue";
+export { J3Progress };
+export type { J3ProgressEvents, J3ProgressItem, J3ProgressProps, J3ProgressSlots } from "./components/J3Progress.vue";
+export { J3RouteProgress };
+export type { J3RouteProgressProps, J3RouteProgressState } from "./components/J3RouteProgress.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -74,6 +88,11 @@ export const components: {
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
+  // C3 components (C3 coordinator).
+  readonly J3Skeleton: typeof J3Skeleton;
+  readonly J3LoadingIndicator: typeof J3LoadingIndicator;
+  readonly J3Progress: typeof J3Progress;
+  readonly J3RouteProgress: typeof J3RouteProgress;
 } = {
   J3Button,
   J3Cluster,
@@ -95,6 +114,11 @@ export const components: {
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
+  // C3 components (C3 coordinator).
+  J3Skeleton,
+  J3LoadingIndicator,
+  J3Progress,
+  J3RouteProgress,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -139,5 +163,10 @@ declare module "vue" {
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
+    // C3 components (C3 coordinator).
+    J3Skeleton: typeof J3Skeleton;
+    J3LoadingIndicator: typeof J3LoadingIndicator;
+    J3Progress: typeof J3Progress;
+    J3RouteProgress: typeof J3RouteProgress;
   }
 }

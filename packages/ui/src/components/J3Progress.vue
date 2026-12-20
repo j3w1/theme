@@ -1,0 +1,109 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { useJ3Config, useSelectable } from "../config";
+import J3Button from "./J3Button.vue";
+import J3Status from "./J3Status.vue";
+import {
+  clampProgress,
+  progressDefaults,
+  progressDoneCount,
+  progressItemState,
+  progressWithUnit,
+  type J3ProgressEvents,
+  type J3ProgressItem,
+  type J3ProgressProps,
+  type J3ProgressSlots,
+} from "../metadata/progress";
+import { textOf } from "../metadata/text";
+
+export type { J3ProgressEvents, J3ProgressItem, J3ProgressProps, J3ProgressSlots } from "../metadata/progress";
+
+const props = withDefaults(defineProps<J3ProgressProps>(), progressDefaults);
+const emit = defineEmits<J3ProgressEvents>();
+defineSlots<J3ProgressSlots>();
+
+const config = useJ3Config();
+const selectable = useSelectable("content", () => props.selectable);
+
+const itemList = computed(() => props.items ?? []);
+const hasItems = computed(() => itemList.value.length > 0);
+const progressValue = computed(() => (hasItems.value ? progressDoneCount(itemList.value) : props.value));
+const effectiveMax = computed(() => (hasItems.value ? itemList.value.length : props.max || 1));
+const determinate = computed(() => progressValue.value != null);
+
+const readout = computed(() => {
+  if (!determinate.value) return props.loadingText;
+  const val = progressValue.value!;
+  if (hasItems.value) {
+    return `${textOf(val, config.value.locale)}/${textOf(effectiveMax.value, config.value.locale)} ${props.label || "sent"}`;
+  }
+  return progressWithUnit(val, props.unit, config.value.locale);
+});
+
+const fillStyle = computed(() => {
+  if (!determinate.value) return undefined;
+  const pct = clampProgress((100 * progressValue.value!) / effectiveMax.value, 100, 0);
+  return { width: `${pct}%` };
+});
+
+const barLabel = computed(() => props.label || props.caption || "Progress");
+
+function itemKey(item: J3ProgressItem, index: number): string | number {
+  return item.id ?? item.key ?? index;
+}
+</script>
+
+<template>
+  <div
+    :class="['j3-progress', { 'j3-progress--caption': Boolean(caption) }]"
+    data-j3-cmp="J3Progress"
+    :data-j3-selectable="String(selectable)"
+  >
+    <template v-if="caption">
+      <div class="j3-progress-head">
+        <span>{{ caption }}</span>
+        <small aria-hidden="true">{{ readout }}</small>
+      </div>
+      <div
+        :class="['j3-progress-track', { 'j3-progress-track--determinate': determinate }]"
+        role="progressbar"
+        :aria-label="barLabel"
+        :aria-valuemin="0"
+        :aria-valuemax="effectiveMax"
+        :aria-valuenow="determinate ? progressValue : undefined"
+        :aria-valuetext="determinate ? undefined : loadingText"
+      >
+        <i class="j3-progress-fill" :style="fillStyle" />
+      </div>
+    </template>
+    <div v-else class="j3-progress-line">
+      <div
+        :class="['j3-progress-track', { 'j3-progress-track--determinate': determinate }]"
+        role="progressbar"
+        :aria-label="barLabel"
+        :aria-valuemin="0"
+        :aria-valuemax="effectiveMax"
+        :aria-valuenow="determinate ? progressValue : undefined"
+        :aria-valuetext="determinate ? undefined : loadingText"
+      >
+        <i class="j3-progress-fill" :style="fillStyle" />
+      </div>
+      <small class="j3-progress-readout">{{ readout }}</small>
+    </div>
+
+    <template v-for="(item, index) in itemList" :key="itemKey(item, index)">
+      <slot name="item" :item="item" :index="index">
+        <div class="j3-progress-item">
+          <J3Status :state="progressItemState(item.state)" />
+          <div class="j3-progress-item-content">
+            <strong>{{ item.label }}</strong>
+            <small>{{ item.state }}</small>
+          </div>
+          <div v-if="item.state === 'failed'" class="j3-progress-item-actions">
+            <J3Button @click="emit('retry', item)">Retry</J3Button>
+          </div>
+        </div>
+      </slot>
+    </template>
+  </div>
+</template>
