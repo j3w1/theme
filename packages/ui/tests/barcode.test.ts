@@ -424,7 +424,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       .toThrow(/Text does not fit|Canvas 2D context is unavailable/);
   });
 
-  it("rejects huge finite textScale immediately without stalling textBox or codeLayout", () => {
+  it("rejects unsupported pixel dimensions and huge textScale without stalling textBox or codeLayout", () => {
+    const measuredCodes: string[] = [];
     const fakeCtx = {
       font: "700 20px Arial",
       fillStyle: "#000",
@@ -444,22 +445,64 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       stroke: vi.fn(),
       fillText: vi.fn(),
       drawImage: vi.fn(),
-      measureText: (t: string) => ({
-        width: t.length * 4,
-        actualBoundingBoxLeft: 0,
-        actualBoundingBoxRight: t.length * 4,
-        actualBoundingBoxAscent: 8,
-        actualBoundingBoxDescent: 2,
-        alphabeticBaseline: 0,
-      }),
+      measureText(t: string) {
+        if (t === "NP00012345A") measuredCodes.push(this.font);
+        return {
+          width: t.length * 4,
+          actualBoundingBoxLeft: 0,
+          actualBoundingBoxRight: t.length * 4,
+          actualBoundingBoxAscent: 8,
+          actualBoundingBoxDescent: 2,
+          alphabeticBaseline: 0,
+        };
+      },
     };
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeCtx as unknown as CanvasRenderingContext2D);
     const canvas = document.createElement("canvas");
+
+    // Extreme finite widthMm + textScale would overflow safe-integer font fitting if pixel dimensions were unbounded.
+    expect(() =>
+      drawLabel(canvas, {
+        kind: "barcode",
+        code: "NP00012345A",
+        name: "Taza",
+        widthMm: 1525219073802847.8,
+        textScale: 2e15,
+      }),
+    ).toThrow("Label pixel dimensions must be between 1 and 16384 px.");
+
+    // Sub-pixel dimensions that round to 0 px are also rejected before drawing.
+    expect(() =>
+      drawLabel(canvas, {
+        kind: "barcode",
+        code: "NP00012345A",
+        name: "Taza",
+        widthMm: 0.0001,
+        dpi: 1,
+      }),
+    ).toThrow("Label pixel dimensions must be between 1 and 16384 px.");
+
+    // textBox rejects immediately when minSize exceeds the clamped box cap.
     expect(() => drawLabel(canvas, { kind: "barcode", code: "NP00012345A", name: "Taza", textScale: 1e20 }))
       .toThrow("Text does not fit this label. Shorten it or increase the label size.");
+
+    // Directly exercise codeLayout with an oversized textScale that passes the mark header textBox (fitInk: true).
+    // On a 100x60 mm @ 300 dpi mark label (1181x709 px), codeLayout runs after the header textBox and clamps fontSize to maxFitPx.
+    expect(() =>
+      drawLabel(canvas, {
+        kind: "mark",
+        code: "NP00012345A",
+        category: "Taza",
+        widthMm: 100,
+        heightMm: 60,
+        textScale: 8,
+      }),
+    ).toThrow("Text does not fit this label. Shorten it or increase the label size.");
+    expect(measuredCodes.length).toBeGreaterThan(0);
+    expect(measuredCodes.length).toBeLessThan(5000);
   });
 
-  it("ignores superseded logo decodes (A -> B -> A) in toSVG and keeps completed print dimensions during pending logo decode", async () => {
+  it("ignores superseded logo decodes (A -> B -> A), preserves newer same-source promises on stale rejection, and keeps completed print dimensions during pending decode", async () => {
     const fakeCtx = {
       font: "700 20px Arial",
       fillStyle: "#000",
@@ -494,7 +537,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
 
     const logoA = placeholderLogo;
     const logoB = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2210%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%225%22%20r%3D%224%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E";
-    let resolveB!: () => void;
+    const logoC = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2210%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E";
+    const logoBDeferreds: Array<{ resolve: () => void; reject: (err: Error) => void }> = [];
     const OrigImage = globalThis.Image;
     class ControlledImage {
       src = "";
@@ -504,8 +548,8 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       naturalHeight = 1;
       decode() {
         if (this.src === logoB) {
-          return new Promise<void>((resolve) => {
-            resolveB = resolve;
+          return new Promise<void>((resolve, reject) => {
+            logoBDeferreds.push({ resolve, reject });
           });
         }
         return Promise.resolve();
@@ -520,27 +564,50 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
       const vm = wrapper.vm as unknown as { render: () => Promise<void>; toSVG: () => string };
       await vm.render();
       expect(wrapper.get("figure.j3-barcode-label").attributes("style")).toContain("--print-w: 40mm");
+      expect(wrapper.get("figure.j3-barcode-label").attributes("style")).toContain("--print-h: 20mm");
       expect(vm.toSVG()).toContain(logoA);
 
-      // Start deferred decode for logoB alongside a 60 mm width update: completed 40 mm print dimensions stay intact while pending.
-      await wrapper.setProps({ logo: logoB, widthMm: 60 });
-      const pendingB = vm.render();
+      // Start deferred decode #1 for logoB alongside width + height updates: completed 40x20 mm print dimensions stay intact while pending.
+      await wrapper.setProps({ logo: logoB, widthMm: 60, heightMm: 35 });
+      const pendingB1 = vm.render();
       expect(wrapper.get("figure.j3-barcode-label").attributes("style")).toContain("--print-w: 40mm");
+      expect(wrapper.get("figure.j3-barcode-label").attributes("style")).toContain("--print-h: 20mm");
 
-      // Switch back to logoA before logoB settles, then resolve logoB: stale decode must NOT clobber logoA in toSVG().
-      await wrapper.setProps({ logo: logoA, widthMm: 40 });
+      // Switch back to logoA before logoB settles, then resolve logoB #1: stale decode must NOT clobber logoA in toSVG().
+      await wrapper.setProps({ logo: logoA, widthMm: 40, heightMm: 20 });
       await vm.render();
-      resolveB();
-      await pendingB;
+      logoBDeferreds[0].resolve();
+      await pendingB1;
       expect(vm.toSVG()).toContain(logoA);
       expect(vm.toSVG()).not.toContain(logoB);
+
+      // Start deferred decode #2 for logoB, then switch to distinct uncached logoC and back to logoB (starting decode #3).
+      // Rejecting the stale decode #2 must NOT clear the newer same-source pending promise (#3).
+      await wrapper.setProps({ logo: logoB });
+      const staleB2 = vm.render();
+      await wrapper.setProps({ logo: logoC });
+      await vm.render();
+      await wrapper.setProps({ logo: logoB });
+      const activeB3 = vm.render();
+      expect(logoBDeferreds.length).toBe(3);
+
+      logoBDeferreds[1].reject(new Error("stale decode failure"));
+      await staleB2;
+
+      // Overlapping render for the same logoB must reuse active decode #3 instead of starting a 4th decode.
+      const joinedB3 = vm.render();
+      expect(logoBDeferreds.length).toBe(3);
+
+      logoBDeferreds[2].resolve();
+      await Promise.all([activeB3, joinedB3]);
+      expect(vm.toSVG()).toContain(logoB);
       wrapper.unmount();
     } finally {
       vi.stubGlobal("Image", OrigImage);
     }
   });
 
-  it("labelSVG serializes valid XML for CODE128 control characters while keeping exact bar geometry", () => {
+  it("labelSVG serializes valid XML for control characters, U+FFFE/U+FFFF and lone surrogates while keeping valid surrogate pairs and bar geometry", () => {
     const fakeCtx = {
       font: "700 20px Arial",
       fillStyle: "#000",
@@ -571,12 +638,22 @@ describe("J3BarcodeLabel component, exports, src fallback, and SSR", () => {
     };
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeCtx as unknown as CanvasRenderingContext2D);
 
-    const svg = labelSVG({ kind: "barcode", code: "A\x01B", name: "Taza\x02roja", dpi: 300 });
-    expect(/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(svg)).toBe(false);
+    const svg = labelSVG({ kind: "barcode", code: "A\x01B", name: "Taza\x02\uFFFE\uFFFF\uD800-\uDC00\uD83D\uDCE6roja", dpi: 300 });
+    expect(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/.test(svg)).toBe(false);
+    expect(/[\uD800-\uDFFF]/.test(svg.replace(/\uD83D\uDCE6/g, ""))).toBe(false);
     expect(svg).toContain('data-code="AB"');
+    expect(svg).toContain("TAZA-\uD83D\uDCE6ROJA");
     const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
     expect(parsed.querySelector("parsererror")).toBeNull();
     expect(parsed.documentElement.tagName.toLowerCase()).toBe("svg");
+
+    // Also verify valid code + U+FFFF in name (a4.2 repro) strips U+FFFF cleanly.
+    const svg2 = labelSVG({ kind: "barcode", code: "NP00012345A", name: "Taza\uFFFFroja", dpi: 300 });
+    expect(svg2.includes("\uFFFF")).toBe(false);
+    expect(svg2).toContain('data-code="NP00012345A"');
+    expect(svg2).toContain("TAZAROJA");
+    const parsed2 = new DOMParser().parseFromString(svg2, "image/svg+xml");
+    expect(parsed2.querySelector("parsererror")).toBeNull();
   });
 
   it("retains a deferred logo decode across overlapping renders with the same logo", async () => {

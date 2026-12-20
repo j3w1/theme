@@ -384,6 +384,8 @@ export function normalizeLabel({ kind, code, name, category, pattern }: J3Barcod
 }
 
 // ── Drawing (port of v1.38 barcode.js) ──
+const MAX_CANVAS_PX = 16384;
+
 interface TextBoxOptions {
   size: number;
   minSize?: number;
@@ -407,8 +409,8 @@ function textBox(
   ctx.textBaseline = "middle";
   let lines = [value];
   const minPx = Math.ceil(minSize);
-  const maxFitPx = Math.ceil(Math.max(width, height) * 4);
-  if (minPx > maxFitPx) {
+  const maxFitPx = Math.min(Math.ceil(Math.max(width, height) * 4), MAX_CANVAS_PX * 4);
+  if (!Number.isSafeInteger(minPx) || minPx > maxFitPx) {
     throw new Error("Text does not fit this label. Shorten it or increase the label size.");
   }
   let fontSize = Math.min(Math.floor(size), maxFitPx);
@@ -485,7 +487,10 @@ function codeLayout(
   const { kind, code } = model;
   const box = scaleBox(LABEL_FIELDS[kind].code, width, height);
   const minimum = Math.ceil(height * (kind === "mark" ? 0.11 : 0.065));
-  const maxFitPx = Math.ceil(Math.max(box[2], box[3]) * 4);
+  const maxFitPx = Math.min(Math.ceil(Math.max(box[2], box[3]) * 4), MAX_CANVAS_PX * 4);
+  if (!Number.isSafeInteger(minimum) || minimum > maxFitPx) {
+    throw new Error("Text does not fit this label. Shorten it or increase the label size.");
+  }
   let fontSize = Math.min(Math.floor(height * (kind === "mark" ? 0.182 : 0.12) * settings[kind].textScale), maxFitPx);
   let metrics!: TextMetrics;
   let design!: ReturnType<typeof designMetrics>;
@@ -650,11 +655,33 @@ function drawMark(
 
 // ── SVG output: records the exact canvas drawing calls so SVG matches the screen artwork ──
 const ESC_MAP: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-// Strip XML 1.0 illegal control characters while preserving barcode bar encoding.
-const esc = (t: unknown) =>
-  String(t)
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
-    .replace(/[&<>"]/g, (c) => ESC_MAP[c]);
+// Strip all XML 1.0-invalid characters (illegal C0 controls, U+FFFE/U+FFFF, lone surrogates)
+// while preserving valid astral pairs and barcode bar encoding.
+function esc(t: unknown): string {
+  const s = String(t);
+  let out = "";
+  for (let i = 0; i < s.length; i += 1) {
+    const code = s.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        out += s[i] + s[i + 1];
+        i += 1;
+      }
+      continue;
+    }
+    if (
+      (code >= 0xdc00 && code <= 0xdfff)
+      || code === 0xfffe
+      || code === 0xffff
+      || (code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d)
+    ) {
+      continue;
+    }
+    out += ESC_MAP[s[i]] ?? s[i];
+  }
+  return out;
+}
 
 function recorder(ctx: CanvasRenderingContext2D, images: Map<CanvasImageSource, string>) {
   const out: string[] = [];
@@ -674,7 +701,7 @@ function recorder(ctx: CanvasRenderingContext2D, images: Map<CanvasImageSource, 
   const handlers: Record<string, (...args: never[]) => unknown> = {
     fillRect(x: number, y: number, w: number, h: number) {
       ctx.fillRect(x, y, w, h);
-      out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${String(ctx.fillStyle)}"/>`);
+      out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${esc(ctx.fillStyle)}"/>`);
     },
     beginPath() {
       ctx.beginPath();
@@ -699,11 +726,11 @@ function recorder(ctx: CanvasRenderingContext2D, images: Map<CanvasImageSource, 
     },
     fill() {
       ctx.fill();
-      out.push(`<path d="${path.join("")}" fill="${String(ctx.fillStyle)}"/>`);
+      out.push(`<path d="${path.join("")}" fill="${esc(ctx.fillStyle)}"/>`);
     },
     stroke() {
       ctx.stroke();
-      out.push(`<path d="${path.join("")}" fill="none" stroke="${String(ctx.strokeStyle)}" stroke-width="${ctx.lineWidth}"/>`);
+      out.push(`<path d="${path.join("")}" fill="none" stroke="${esc(ctx.strokeStyle)}" stroke-width="${ctx.lineWidth}"/>`);
     },
     fillText(text: string, x: number, y: number) {
       ctx.fillText(text, x, y);
@@ -719,7 +746,7 @@ function recorder(ctx: CanvasRenderingContext2D, images: Map<CanvasImageSource, 
       out.push(
         `<text x="${x - shift}" y="${base}" textLength="${m.width}" lengthAdjust="spacing"`
         + ` font-family="${esc(f.family)}" font-weight="${f.weight}" font-size="${f.size}"`
-        + `${f.style ? ' font-style="italic"' : ""} fill="${String(ctx.fillStyle)}" text-anchor="start"`
+        + `${f.style ? ' font-style="italic"' : ""} fill="${esc(ctx.fillStyle)}" text-anchor="start"`
         + `${ctx.fontKerning === "none" ? ' style="font-kerning:none"' : ""}>${esc(text)}</text>`,
       );
     },
@@ -802,6 +829,13 @@ export function drawLabel(
   }
   const width = Math.round((settings[model.kind].widthMm * dpi) / 25.4);
   const height = Math.round((settings[model.kind].heightMm * dpi) / 25.4);
+  if (
+    !Number.isSafeInteger(width) || !Number.isSafeInteger(height)
+    || width < 1 || height < 1
+    || width > MAX_CANVAS_PX || height > MAX_CANVAS_PX
+  ) {
+    throw new Error(`Label pixel dimensions must be between 1 and ${MAX_CANVAS_PX} px.`);
+  }
   canvas.width = width;
   canvas.height = height;
   const raw = canvas.getContext("2d");
