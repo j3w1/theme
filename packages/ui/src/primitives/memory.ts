@@ -207,8 +207,10 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   return { state: value, save, read, restore: () => save(parse(null)) };
 }
 
-export function useSidebarMemory(id: string, routerKey?: () => string) {
-  return useEntry<Sidebar>(`j3:sidebar:${id}`, (data) => {
+// id may be a function, resolved on every read and write; an empty id keeps nothing (J3SidebarNav passes its
+// held scrollKey, so its open groups follow the same key as its scroll position).
+export function useSidebarMemory(id: string | (() => string), routerKey?: () => string) {
+  return useEntry<Sidebar>(typeof id === "string" ? `j3:sidebar:${id}` : () => (id() ? `j3:sidebar:${id()}` : ""), (data) => {
     const item = record(data) ? data : {};
     return {
       groups: Array.isArray(item.groups) ? item.groups.filter((g): g is string => typeof g === "string") : [],

@@ -56,6 +56,13 @@ export const focusRings = {
   J3Field: [],
   J3Fieldset: [],
   // C2 components (C2 coordinator).
+  // J3SidebarNav: v1.38's final cascade (A15): a flat list's row (.j3-side > button) rings 2 px outside, as J3Button;
+  // every row of a list of groups (.docnav button, a) rings 3 px inside (html body .docnav *:focus-visible).
+  J3SidebarNav: [
+    { part: "An item of a flat list (items)", selector: ".j3-sidebar-nav:not(.j3-sidebar-nav--groups) > .j3-sidebar-nav-item", ring: { offset: 2 } },
+    { part: "An item in a group", selector: ".j3-sidebar-nav-rows .j3-sidebar-nav-item", ring: { offset: -3 } },
+    { part: "A group's title, the button that opens and closes it", selector: ".j3-sidebar-nav-title", ring: { offset: -3 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

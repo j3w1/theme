@@ -53,6 +53,7 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Field: 3 * 1024, // measured 2531 B
   J3Fieldset: 3 * 1024, // measured 2069 B
   // C2 components (C2 coordinator).
+  J3SidebarNav: 16 * 1024, // measured 14778 B, J3Icon, v-j3-scroll and the scroll memory included
 };
 
 const COMPACT_DENSITY = {
@@ -282,6 +283,10 @@ export default defineConfig({
         </J3Field>
       </J3Fieldset>
       <!-- C2 components (C2 coordinator). -->
+      <J3SidebarNav label="Workspace" model-value="queue" scroll-key="consumer/sidebar" :groups="[{ id: 'work', label: 'Work', icon: 'folder', count: 2, items: [{ caption: 'Today' }, { label: 'Queue', value: 'queue', href: '#queue' }, { label: 'Billing', disabled: true }] }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
+        <template #item="{ item }">{{ typeof item === "string" ? item : item.label }}</template>
+      </J3SidebarNav>
+      <J3SidebarNav label="Project" :items="['Labels', { label: 'Orders', value: 2 }]" :model-value="2" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -331,6 +336,7 @@ import type { J3ButtonProps, J3ButtonVariant } from "@j3w1/ui";
 import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
+import type { J3SidebarNavGroup, J3SidebarNavItem, J3SidebarNavProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -378,6 +384,13 @@ export const fieldsetProps: J3FieldsetProps = { legend: "Release target", disabl
 // @ts-expect-error J3Fieldset disabled is a boolean.
 export const lockedText: J3FieldsetProps = { legend: "Release target", disabled: "yes" };
 // C2 components: props checks (C2 coordinator).
+export const sidebarItems: J3SidebarNavItem[] = ["Overview", { label: "Releases", value: 3, href: "/releases", icon: "folder", count: 3 }, { label: "Billing", disabled: true }];
+export const sidebarGroups: J3SidebarNavGroup[] = [{ id: "work", label: "Work", open: true, items: [{ caption: "Today" }, ...sidebarItems, { id: "more", label: "More", items: ["Archive"] }] }];
+export const sidebarProps: J3SidebarNavProps = { label: "Workspace", groups: sidebarGroups, modelValue: 3, scrollKey: "app/sidebar" };
+// @ts-expect-error A J3SidebarNav group needs its stable id.
+export const unkeyedGroup: J3SidebarNavGroup = { label: "Work", items: [] };
+// @ts-expect-error J3SidebarNav scrollKey is a string.
+export const numericKey: J3SidebarNavProps = { scrollKey: 1 };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

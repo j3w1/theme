@@ -1,0 +1,348 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+// v1.38's final computed values for J3SidebarNav, measured in Chromium (Playwright's bundled build) from
+// design/docs-site-v1.38.html (sha256 84219155…) at 1440 x 900, route #j3sidebarnav: the States card's three flat
+// lists, the Examples list, the Usage list of groups (its nav, 127 px wide in its cell) and the page's own docs
+// sidebar for a nested group (227 px), read with getComputedStyle and getBoundingClientRect relative to the nav's own
+// box; hover, focus and press by real pointer and keyboard input. Pinned here, so a changed token or rule fails.
+const V138 = {
+  text: "rgb(233, 148, 153)", // v5 text and v5 rose (same value)
+  heading: "rgb(244, 238, 238)", // v5 heading: the current and hovered row
+  hover: "rgb(13, 7, 7)", // v5 hover: the #0d0707 lift
+  track: "rgb(36, 20, 20)", // v5 track: a flat list's frame
+  canvas: "rgb(0, 0, 0)", // v5 canvas: a flat list's fill
+  subtle: "rgb(189, 120, 125)", // v5 subtle: captions and counts
+  muted: "rgb(212, 134, 139)", // v5 muted: a closed group's arrow
+  active: "rgb(229, 57, 53)", // v5 active: an open arrow and a group icon; also v5 focus, the ring
+  none: "rgba(0, 0, 0, 0)",
+};
+
+const fixture = async (page, query = "") => {
+  await page.goto(`/tests/browser/harness.html${query}`);
+  await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+  const root = page.locator("#sidebar");
+  await expect(root.locator("#state-active nav")).toBeVisible();
+  return root;
+};
+
+/** Each listed part's box relative to the nav, with the computed values the tests compare. */
+const measure = (nav, parts) => nav.evaluate((root, parts) => {
+  const origin = root.getBoundingClientRect();
+  const read = el => {
+    const s = getComputedStyle(el);
+    const box = el.getBoundingClientRect();
+    return {
+      x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height,
+      display: s.display, align: s.alignItems, justify: s.justifyContent, gap: s.columnGap, padding: s.padding, margin: s.margin,
+      border: `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`, background: s.backgroundColor, color: s.color,
+      fontSize: s.fontSize, lineHeight: s.lineHeight, fontWeight: s.fontWeight, letterSpacing: s.letterSpacing,
+      transform: s.textTransform, rotate: s.transform, opacity: s.opacity, cursor: s.cursor, textAlign: s.textAlign,
+      shadow: s.boxShadow, radius: s.borderTopLeftRadius, clip: s.clipPath,
+    };
+  };
+  return Object.fromEntries(Object.entries(parts).map(([name, selector]) => [name, read(selector ? root.querySelector(selector) : root)]));
+}, parts);
+
+const look = locator => locator.evaluate(el => {
+  const s = getComputedStyle(el);
+  return { background: s.backgroundColor, color: s.color, fontWeight: s.fontWeight, opacity: s.opacity, cursor: s.cursor };
+});
+const ring = locator => locator.evaluate(el => {
+  const s = getComputedStyle(el);
+  return { visible: el.matches(":focus-visible"), style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset };
+});
+const colour = (root, name) => root.evaluate((el, name) => {
+  const probe = el.appendChild(document.createElement("i"));
+  probe.style.color = `var(${name})`;
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}, name);
+const tabTo = async (page, part) => {
+  await page.locator("#before").focus();
+  for (let step = 0; step < 30; step += 1) {
+    await page.keyboard.press("Tab");
+    if (await part.evaluate(el => el === document.activeElement)) return;
+  }
+  throw new Error("Tab never reached the part");
+};
+
+const FLAT = {
+  display: "block", width: 168, padding: "6px 0px", border: `1px solid ${V138.track}`, background: V138.canvas, color: V138.text,
+  fontSize: "13px", lineHeight: "18px", fontWeight: "400", radius: "0px",
+};
+const ROW = {
+  x: 1, width: 166, height: 24, display: "flex", align: "center", padding: "0px 10px 0px 26px", border: `0px none ${V138.text}`,
+  fontSize: "12px", lineHeight: "18px", textAlign: "left", cursor: "pointer", shadow: "none", radius: "0px", opacity: "1",
+};
+
+test("J3SidebarNav Active row: v1.38's flat list with the current row on the #0d0707 lift", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["active-row"], variants: ["items"],
+  note: "Chromium computed style and layout against the measured v1.38 values (inventory row 11, Active row; shell.sidebar): the States card's Views list (Overview current) and the Examples list (Labels current). Text widths depend on the installed mono face and are not compared. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const m = await measure(root.locator("#state-active nav"), { nav: "", current: "button:nth-child(1)", other: "button:nth-child(2)" });
+  expect(m.nav).toMatchObject({ ...FLAT, height: 62 });
+  expect(m.current).toMatchObject({ ...ROW, y: 7, background: V138.hover, color: V138.heading, fontWeight: "700", border: `0px none ${V138.heading}` });
+  expect(m.other).toMatchObject({ ...ROW, y: 31, background: V138.none, color: V138.text, fontWeight: "400" });
+  const examples = await measure(root.locator("#examples nav"), { nav: "", last: "button:nth-child(3)" });
+  expect(examples.nav).toMatchObject({ ...FLAT, height: 86 });
+  expect(examples.last).toMatchObject({ ...ROW, y: 55 });
+  // The pinned values are the v5 roles.
+  for (const [value, role] of [[V138.hover, "--color-v5-hover"], [V138.heading, "--color-v5-heading"], [V138.track, "--color-v5-track"], [V138.text, "--color-v5-text"], [V138.canvas, "--color-v5-canvas"]]) {
+    expect(value).toBe(await colour(root, role));
+  }
+});
+
+test("J3SidebarNav Hover: a real pointer lifts the row to #0d0707 in heading, the current row keeps 700", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["hover", "pressed"], variants: ["items", "groups"],
+  note: "Chromium, real mouse move and held button over each row (inventory row 11, Hover (#0d0707 lift)): v1.38 measured bg rgb(13, 7, 7), heading text, weight unchanged; the same while pressed; a disabled grouped row takes no lift. A touch screen has no hover. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const overview = root.locator("#state-hover nav > button").first();
+  expect(await look(overview)).toMatchObject({ background: V138.none, color: V138.text, fontWeight: "400" });
+  await overview.hover();
+  expect(await look(overview)).toEqual({ background: V138.hover, color: V138.heading, fontWeight: "400", opacity: "1", cursor: "pointer" });
+  await page.mouse.down();
+  expect(await look(overview)).toEqual({ background: V138.hover, color: V138.heading, fontWeight: "400", opacity: "1", cursor: "pointer" });
+  await page.mouse.up();
+  const current = root.locator("#state-hover nav > button").nth(1);
+  await current.hover();
+  expect(await look(current)).toEqual({ background: V138.hover, color: V138.heading, fontWeight: "700", opacity: "1", cursor: "pointer" });
+  // Groups: a title and an item lift the same way, and keep it while pressed; a disabled item does not.
+  const usage = root.locator("#usage nav");
+  // The item first: pressing the title closes its group.
+  for (const part of [usage.locator(".j3-sidebar-nav-item").nth(1), usage.locator(".j3-sidebar-nav-title").first()]) {
+    await part.hover();
+    const weight = (await look(part)).fontWeight;
+    expect(await look(part)).toEqual({ background: V138.hover, color: V138.heading, fontWeight: weight, opacity: "1", cursor: "pointer" });
+    await page.mouse.down();
+    expect(await look(part)).toMatchObject({ background: V138.hover, color: V138.heading });
+    await page.mouse.up();
+  }
+  await page.mouse.move(0, 0);
+  // The press closed the Workspace group; open it again for the disabled row.
+  await usage.locator(".j3-sidebar-nav-title").first().click();
+  await page.mouse.move(0, 0);
+  const billing = usage.locator(".j3-sidebar-nav-item:disabled");
+  await billing.hover({ force: true });
+  expect(await look(billing)).toEqual({ background: V138.none, color: V138.text, fontWeight: "400", opacity: "0.38", cursor: "default" });
+});
+
+test("J3SidebarNav Disabled: the row fades to 38 % with a not-allowed cursor and takes no lift", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["disabled"], variants: ["items"],
+  note: "Chromium computed style against the measured v1.38 values (inventory row 11, Disabled (38%)): opacity 0.38, cursor not-allowed, no fill, v5 text, disabled and aria-disabled. Under the pointer v1.38's flat rule (.j3-side > :is(a, button):hover) lifts a disabled row (bg rgb(13, 7, 7), heading); the kit keeps it unlit, as its own grouped rows and spec button.states do: reported, not an inventory state. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const nav = root.locator("#state-disabled nav");
+  const m = await measure(nav, { off: "button:nth-child(1)", current: "button:nth-child(2)" });
+  expect(m.off).toMatchObject({ ...ROW, y: 7, background: V138.none, color: V138.text, fontWeight: "400", opacity: "0.38", cursor: "not-allowed" });
+  expect(m.current).toMatchObject({ ...ROW, y: 31, background: V138.hover, color: V138.heading, fontWeight: "700", border: `0px none ${V138.heading}` });
+  await expect(nav.locator("button").first()).toBeDisabled();
+  await expect(nav.locator("button").first()).toHaveAttribute("aria-disabled", "true");
+  await nav.locator("button").first().hover({ force: true });
+  expect(await look(nav.locator("button").first())).toEqual({ background: V138.none, color: V138.text, fontWeight: "400", opacity: "0.38", cursor: "not-allowed" });
+});
+
+test("J3SidebarNav groups: v1.38's Usage sidebar, its titles, arrows, caption, count, current and disabled rows", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["active-row", "disabled", "open", "closed"], variants: ["groups"],
+  note: "Chromium computed style and layout against the measured v1.38 Usage specimen (Usage.vue: Workspace with a folder icon, a Reports caption, Overview current, Releases with count 3, Billing disabled; Settings closed), nav 127 px wide (shell.sidebar, shell.sidebar-tree, nav.disclosure). Text widths are not compared. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const nav = root.locator("#usage nav");
+  const m = await measure(nav, {
+    nav: "", title: ".j3-sidebar-nav-title", icon: '.j3-sidebar-nav-title > [data-j3-cmp="J3Icon"]', arrow: ".j3-sidebar-nav-arrow",
+    caption: ".j3-sidebar-nav-caption", current: '[aria-current="page"]', count: ".j3-sidebar-nav-count", off: ".j3-sidebar-nav-item:disabled",
+    closed: ".j3-sidebar-nav-group:nth-child(2) > .j3-sidebar-nav-title", closedArrow: ".j3-sidebar-nav-group:nth-child(2) .j3-sidebar-nav-arrow",
+  });
+  expect(m.nav).toMatchObject({ display: "block", width: 127, height: 194, padding: "8px 0px 16px", border: `0px none ${V138.text}`, background: V138.none, fontSize: "12px", lineHeight: "16px" });
+  const title = { x: 0, width: 127, height: 28, display: "flex", align: "center", gap: "8px", padding: "0px 12px", background: V138.none, color: V138.text, fontSize: "11.5px", lineHeight: "16px", fontWeight: "700", cursor: "pointer", textAlign: "start" };
+  expect(m.title).toMatchObject({ ...title, y: 8 });
+  expect(m.icon).toMatchObject({ x: 12, y: 16, width: 12, height: 12, color: V138.active });
+  expect(m.arrow).toMatchObject({ x: 103, y: 16, width: 12, height: 12, background: V138.active, rotate: "matrix(0, 1, -1, 0, 0, 0)", clip: "polygon(3px 2px, 9px 6px, 3px 10px)" });
+  expect(m.caption).toMatchObject({ x: 0, y: 40, width: 127, height: 14, display: "flex", align: "center", justify: "space-between", padding: "0px 8px 0px 24px", margin: "4px 0px", color: V138.subtle, fontSize: "10px", lineHeight: "14px", fontWeight: "700", letterSpacing: "1px", transform: "uppercase" });
+  const row = { x: 0, width: 127, height: 28, display: "flex", align: "center", gap: "8px", padding: "0px 12px 0px 32px", fontSize: "12px", lineHeight: "16px", cursor: "pointer", textAlign: "start", shadow: "none" };
+  expect(m.current).toMatchObject({ ...row, y: 58, background: V138.hover, color: V138.heading, fontWeight: "700" });
+  expect(m.count).toMatchObject({ y: 92, height: 16, color: V138.subtle, fontSize: "11px", lineHeight: "16px", fontWeight: "400" });
+  expect(m.count.x + m.count.width).toBe(115);
+  expect(m.off).toMatchObject({ ...row, y: 114, background: V138.none, color: V138.text, fontWeight: "400", opacity: "0.38", cursor: "default" });
+  expect(m.closed).toMatchObject({ ...title, y: 146 });
+  expect(m.closedArrow).toMatchObject({ x: 103, y: 154, background: V138.muted, rotate: "matrix(1, 0, 0, 1, 0, 0)" });
+  await expect(nav.locator(".j3-sidebar-nav-group:nth-child(2) > .j3-sidebar-nav-rows")).toBeHidden();
+  for (const [value, role] of [[V138.subtle, "--color-v5-subtle"], [V138.muted, "--color-v5-muted"], [V138.active, "--color-v5-active"]]) {
+    expect(value).toBe(await colour(root, role));
+  }
+});
+
+test("J3SidebarNav nested group: v1.38's docs sidebar subgroup, its arrow first, captions and 48 px items", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["active-row", "open", "closed"], variants: ["groups", "nested", "links"],
+  note: "Chromium computed style and layout against v1.38's own docs sidebar (nav Pages, 227 px): Components with a count, an Overview link, the open Layout subgroup holding the current J3Page link, the closed Text and content subgroup. Text widths are not compared. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const nav = root.locator("#docs nav");
+  const nested = ".j3-sidebar-nav-group--nested";
+  const m = await measure(nav, {
+    title: ".j3-sidebar-nav-title", count: ".j3-sidebar-nav-title .j3-sidebar-nav-count", link: ".j3-sidebar-nav-rows > a.j3-sidebar-nav-item",
+    sub: `${nested} > .j3-sidebar-nav-title`, subArrow: `${nested} .j3-sidebar-nav-arrow`, subCount: `${nested} .j3-sidebar-nav-count`,
+    firstCaption: `${nested} .j3-sidebar-nav-caption`, caption: `${nested} .j3-sidebar-nav-caption:nth-of-type(2)`, current: '[aria-current="page"]',
+    closed: `${nested}:nth-child(3) > .j3-sidebar-nav-title`, closedArrow: `${nested}:nth-child(3) .j3-sidebar-nav-arrow`,
+  });
+  expect(m.title).toMatchObject({ y: 8, width: 227, height: 28, padding: "0px 12px", fontSize: "11.5px", fontWeight: "700", color: V138.text });
+  expect(m.count).toMatchObject({ height: 16, color: V138.subtle, fontSize: "11px", fontWeight: "400" });
+  expect(m.link).toMatchObject({ y: 36, height: 28, padding: "0px 12px 0px 32px", fontSize: "11.5px", lineHeight: "16px", fontWeight: "400", color: V138.text, background: V138.none });
+  expect(m.sub).toMatchObject({ y: 64, width: 227, height: 28, gap: "8px", padding: "0px 12px 0px 28px", fontSize: "11.5px", fontWeight: "700", color: V138.text });
+  expect(m.subArrow).toMatchObject({ x: 28, y: 72, width: 12, height: 12, background: V138.active, rotate: "matrix(0, 1, -1, 0, 0, 0)" });
+  expect(m.subCount).toMatchObject({ height: 16, color: V138.subtle, fontSize: "11px", fontWeight: "400" });
+  expect(m.subCount.x + m.subCount.width).toBe(215);
+  expect(m.firstCaption).toMatchObject({ y: 96, height: 14, padding: "0px 8px 0px 40px", margin: "4px 0px", color: V138.subtle, fontSize: "10px" });
+  expect(m.current).toMatchObject({ y: 114, height: 28, padding: "0px 12px 0px 48px", fontSize: "11.5px", fontWeight: "700", color: V138.heading, background: V138.hover });
+  expect(m.caption).toMatchObject({ y: 158, padding: "0px 8px 0px 40px", margin: "16px 0px 4px" });
+  expect(m.closed).toMatchObject({ padding: "0px 12px 0px 28px" });
+  expect(m.closedArrow).toMatchObject({ x: 28, background: V138.active, rotate: "none" });
+});
+
+test("J3SidebarNav focus: a flat row rings 2 px outside, a grouped row and title 3 px inside, on keyboard focus only", verification({
+  component: "j3sidebarnav", category: "keyboard",
+  states: ["focus-visible"], variants: ["items", "groups"],
+  note: "Chromium, Tab from a button before the nav (v1.38 measured by Shift+Tab then Tab: .j3-side > button 1px solid rgb(229, 57, 53) offset 2px; .docnav button and a offset -3px). A mouse press leaves no ring. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const journey = root.locator("#journey");
+  const title = journey.locator(".j3-sidebar-nav-title").first();
+  const item = journey.locator(".j3-sidebar-nav-rows .j3-sidebar-nav-item").first();
+  const flat = journey.locator('nav[aria-label="Flat"] > .j3-sidebar-nav-item').first();
+  for (const [part, offset] of [[title, "-3px"], [item, "-3px"], [flat, "2px"]]) {
+    await tabTo(page, part);
+    expect(await ring(part)).toEqual({ visible: true, style: "solid", width: "1px", color: V138.active, offset });
+  }
+  await page.locator("#after").focus();
+  await flat.click();
+  expect((await ring(flat)).style).toBe("none");
+});
+
+test("J3SidebarNav keyboard: Tab through every visible control, Enter and Space toggle, Escape closes and returns focus", verification({
+  component: "j3sidebarnav", category: "keyboard",
+  states: ["open", "closed", "disabled"], variants: ["groups", "items", "links"],
+  note: "Chromium, real keys (v1.38 sidebar.js and its usage notes: Tab moves through visible controls, no roving focus; Enter or Space toggles a group or selects a button; Enter follows a link; Escape collapses the nearest group and returns focus to its button). Disabled rows are skipped. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const journey = root.locator("#journey");
+  await page.locator("#before").focus();
+  const stops = [];
+  for (let step = 0; step < 12; step += 1) {
+    await page.keyboard.press("Tab");
+    const name = await page.evaluate(() => document.activeElement.textContent.trim());
+    stops.push(name);
+    if (name === "After") break;
+  }
+  // Settings starts closed, so its rows are not stops; Billing and Two are disabled.
+  expect(stops).toEqual(["Workspace", "Overview", "Releases3", "Settings", "One", "Three", "After"]);
+  const workspace = journey.locator(".j3-sidebar-nav-title").first();
+  const settings = journey.locator(".j3-sidebar-nav-title").nth(1);
+  await settings.focus();
+  await page.keyboard.press("Enter");
+  await expect(settings).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Space");
+  await expect(settings).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press(" ");
+  await expect(settings).toHaveAttribute("aria-expanded", "true");
+  // Escape from a row inside a group closes that group and returns focus to its title.
+  await journey.locator(".j3-sidebar-nav-item").filter({ hasText: "Releases" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(workspace).toHaveAttribute("aria-expanded", "false");
+  await expect(workspace).toBeFocused();
+  await expect(journey.locator(".j3-sidebar-nav-rows").first()).toBeHidden();
+  // Enter on a button item makes it current; Enter on a link follows it.
+  await page.keyboard.press("Enter");
+  await journey.locator(".j3-sidebar-nav-item").filter({ hasText: "Overview" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(journey.locator('[aria-current="page"]').first()).toHaveText("Overview");
+  await journey.locator('nav[aria-label="Flat"] > .j3-sidebar-nav-item').first().focus();
+  await page.keyboard.press("Enter");
+  await expect(journey.locator('nav[aria-label="Flat"] [aria-current="page"]')).toHaveText("One");
+  await journey.locator('nav[aria-label="Flat"] a').focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe("#three");
+  await expect(journey.locator('nav[aria-label="Flat"] [aria-current="page"]')).toHaveText("Three");
+  await expect(root.locator('nav[aria-label="Journey"]')).toHaveRole("navigation");
+});
+
+test("J3SidebarNav scroll: the list of groups scrolls through v-j3-scroll and reveals the current item by the smallest scroll", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["reveal", "scroll"], variants: ["groups"],
+  note: "Chromium, real component in a 200 px tall nav of 4 groups of 12 items, Page 4.7 current: the nav is the scroller (overflow-y auto) with v-j3-scroll's overlay as its next sibling and the native bar hidden; on mount the current row's bottom meets the view's bottom (the smallest scroll, as v1.38's place()). Choosing an item out of view scrolls it in the same way. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const nav = root.locator("#scroll nav");
+  await expect(nav).toHaveCSS("overflow-y", "auto");
+  await expect(root.locator("#scroll nav + .j3-scroll-overlay")).toHaveCount(1);
+  await expect(nav).toHaveClass(/\bj3-scroll\b/);
+  const edges = () => nav.evaluate(view => {
+    const row = view.querySelector('[aria-current="page"]').getBoundingClientRect();
+    const box = view.getBoundingClientRect();
+    return { top: view.scrollTop, rowBottom: Math.round(row.bottom), viewBottom: Math.round(box.bottom), rowTop: Math.round(row.top), viewTop: Math.round(box.top) };
+  });
+  await expect.poll(async () => (await edges()).top).toBeGreaterThan(0);
+  const placed = await edges();
+  expect(placed.rowBottom).toBe(placed.viewBottom);
+  // A current item above the view scrolls up until its top meets the view's top.
+  await page.evaluate(() => (window.sidebarCases.page.value = "p0-2"));
+  await expect.poll(async () => { const e = await edges(); return e.rowTop - e.viewTop; }).toBe(0);
+});
+
+test("J3SidebarNav memory: with a scrollKey the scroll position and open groups survive a reload; without one nothing is kept", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["restore"], variants: ["groups", "scroll-key"],
+  note: "Chromium, real component and reload (A8: memory by scrollKey only, history entry state, the same keys and memory as J3ScrollArea): with scrollKey app/sidebar the nav is scrolled to 120 and Group 2 is closed, then the page reloads; without a scrollKey the same steps leave history.state without a sidebar record and the reload shows the defaults. No manual screen reader claim.",
+}), async ({ page }) => {
+  let root = await fixture(page, "?key=app/sidebar");
+  let nav = root.locator("#scroll nav");
+  const group2 = () => root.locator("#scroll .j3-sidebar-nav-title").nth(1);
+  await group2().click();
+  await expect(group2()).toHaveAttribute("aria-expanded", "false");
+  await nav.evaluate(el => (el.scrollTop = 120));
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:app/sidebar"]?.top)).toBe(120);
+  expect(await page.evaluate(() => history.state["j3:sidebar:app/sidebar"].groups)).toEqual(["/g0", "/g2", "/g3"]);
+  await page.reload();
+  root = await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined)).then(() => page.locator("#sidebar"));
+  nav = root.locator("#scroll nav");
+  await expect(group2()).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(() => nav.evaluate(el => el.scrollTop)).toBe(120);
+  // Without a key: the reload shows the defaults and the revealed current item again.
+  root = await fixture(page);
+  nav = root.locator("#scroll nav");
+  await group2().click();
+  await nav.evaluate(el => (el.scrollTop = 30));
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => Object.keys(history.state ?? {}).filter(key => key.startsWith("j3:")))).toEqual([]);
+  await page.reload();
+  root = await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined)).then(() => page.locator("#sidebar"));
+  await expect(group2()).toHaveAttribute("aria-expanded", "true");
+});
+
+test("J3SidebarNav on a phone: under a coarse pointer the flat rows sit 4 px apart and keep their size", verification({
+  component: "j3sidebarnav", category: "reflow",
+  states: ["active-row"], variants: ["items", "touch"],
+  note: "Chromium in a touch context (hasTouch and isMobile, 412 x 915, so pointer: coarse matches), as v1.38 measured on the same profile: the flat list is a one-column grid with 4 px between rows (66 px tall for two rows against 62 px), rows still 24 px tall and 166 px wide. Placement and spacing only. No manual screen reader claim.",
+}), async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
+  try {
+    const page = await context.newPage();
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    const m = await measure(root.locator("#state-active nav"), { nav: "", first: "button:nth-child(1)", second: "button:nth-child(2)" });
+    expect(m.nav).toMatchObject({ display: "grid", gap: "4px", width: 168, height: 66 });
+    expect(m.first).toMatchObject({ x: 1, y: 7, width: 166, height: 24 });
+    expect(m.second).toMatchObject({ x: 1, y: 35, width: 166, height: 24 });
+    // A list of groups is unchanged.
+    expect((await measure(root.locator("#usage nav"), { nav: "" })).nav).toMatchObject({ display: "block", height: 194 });
+  } finally {
+    await context.close();
+  }
+});
