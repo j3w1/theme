@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3radiogroup/)
 
+Show all mutually exclusive choices together.
+
 ## Example
 
 ```vue
@@ -40,6 +42,25 @@ const layout = ref<J3ChoiceValue>("compact");
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.
+
+### Do and don't
+
+- Do: Stack options vertically by default; keep labels short and parallel.
+- Don't: Don’t use a horizontal row when labels wrap onto two lines or exceed four choices.
+
+### On phones
+
+Options wrap between labels so each choice stays together.
+
+## States
+
+- Focus and error states
+- Focus outline around the row
+- Error state
 
 ## Keyboard
 
@@ -103,3 +124,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
+- [J3Segmented](https://j3w1.github.io/theme/components/j3segmented/)

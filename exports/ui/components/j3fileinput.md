@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
 
 [Documentation](https://j3w1.github.io/theme/components/j3fileinput/)
 
+Choose, drop or paste local files and reject unsupported types before transfer.
+
 ## Example
 
 ```vue
@@ -20,6 +22,25 @@ const files = ref<J3FileInputFile[]>([]);
   </J3Field>
 </template>
 ```
+
+## Usage
+
+The model receives File objects. The caller owns upload progress and retry. This preview never transfers a file.
+
+### Do and don't
+
+- Do: Show per-file 3 px solid red progress bars and clear size/type limits before drop.
+- Don't: Don’t render browser-default “Choose File · No file chosen” chrome.
+
+### On phones
+
+Tap Browse to open the device picker. Selected names wrap inside the list.
+
+## States
+
+- Idle drop card
+- Drag-over glow
+- Disabled (38%)
 
 ## Keyboard
 
@@ -91,3 +112,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
 - `--v5-type-mono`
+
+## Related
+
+- J3DatePicker
+- J3TimePicker
+- J3ColorField

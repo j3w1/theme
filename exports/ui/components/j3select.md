@@ -4,6 +4,8 @@ Theme 5.0.0-alpha.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3select/)
 
+Choose one option from a named list.
+
 ## Example
 
 ```vue
@@ -24,6 +26,25 @@ const options: J3SelectOption<number>[] = [
   <J3Select v-model="supplier" v-model:open="open" label="Supplier" :options="options" searchable />
 </template>
 ```
+
+## Usage
+
+Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.
+
+### Do and don't
+
+- Do: Use J3Select searchable with scoped swatch slots.
+- Don't: Never emit a native HTML `<select>` (OS blue popup breaks theme).
+
+### On phones
+
+Choose from a bottom sheet. Longer lists include a search field.
+
+## States
+
+- Default
+- Invalid
+- Disabled (38%)
 
 ## Keyboard
 
@@ -91,3 +112,9 @@ Import from `@j3w1/ui`.
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
+
+## Related
+
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
