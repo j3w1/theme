@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3DescriptionList
 
-Theme 4.0.0 · Data display > Lists
+Theme 5.0.0-alpha.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3descriptionlist/)
+
+Pair stable labels with facts about one record.
 
 ## Example
 
@@ -22,6 +24,24 @@ const facts = {
   <J3DescriptionList :items="facts" selectable="all" />
 </template>
 ```
+
+## Usage
+
+Use a table for comparisons across multiple records. Long values wrap within the second column.
+
+### Do and don't
+
+- Do: Set selectable="all" on hashes, commit SHAs and file paths.
+- Don't: Don’t use a multi-column table for a single record’s key-value fields.
+
+### On phones
+
+Keep values with their labels and let long descriptions wrap.
+
+## States
+
+- Default (selectable="all" on hashes)
+- Loading skeleton
 
 ## Keyboard
 
@@ -60,3 +80,9 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-12`
 - `--v5-size-space-16`
 - `--v5-size-space-8`
+
+## Related
+
+- J3List
+- J3ListRow
+- J3ActivityRow

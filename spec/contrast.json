@@ -546,12 +546,9 @@
       "bg": "color.v5.canvas"
     },
     {
-      "label": "v5 data rule on canvas (decorative; D-073)",
-      "fg": "color.v5.data-rule",
-      "bg": "color.v5.canvas",
-      "min": 3,
-      "kind": "ui",
-      "waiver": "color.v5.data-rule is a quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rules and viewer dividers); the surrounding text, spacing and card framing carry structure and meaning, so the rule is never the only boundary or channel (D-073)"
+      "label": "v5 unchosen toggle chip label: text on toggle-rest (D-074)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.toggle-rest"
     },
     {
       "label": "v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look)",

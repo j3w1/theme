@@ -2434,6 +2434,11 @@
       "surface": "unsupported",
       "reason": "color.v5.data-rule: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.toggle-rest": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.toggle-rest: Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.v5.sky": {
       "state": "unsupported",
       "surface": "unsupported",

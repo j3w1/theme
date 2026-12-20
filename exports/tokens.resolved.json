@@ -10495,10 +10495,34 @@
           },
           "css": "#241414",
           "aliasOf": "color.primitive.ramp.wine-300",
-          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rule, viewer dividers, and .j3-stat/.j3-chart base borders); separate from color.v5.track (progress/slider rails and skeleton sweep) at the same hex (D-073).",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-073",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.toggle-rest": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role toggle-rest aliasing ramp step wine-100 (#0d0707): resting fill of an unchosen toggle chip (J3TimePicker circular day chips first); its own role, separate from color.v5.hover and color.v5.strip at the same hex; label color.v5.text 8.72:1 on it passes (D-074).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-074",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -25666,10 +25690,34 @@
           },
           "css": "#241414",
           "aliasOf": "color.primitive.ramp.wine-300",
-          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rule, viewer dividers, and .j3-stat/.j3-chart base borders); separate from color.v5.track (progress/slider rails and skeleton sweep) at the same hex (D-073).",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-073",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.toggle-rest": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role toggle-rest aliasing ramp step wine-100 (#0d0707): resting fill of an unchosen toggle chip (J3TimePicker circular day chips first); its own role, separate from color.v5.hover and color.v5.strip at the same hex; label color.v5.text 8.72:1 on it passes (D-074).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-074",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -40913,10 +40961,34 @@
           },
           "css": "#241414",
           "aliasOf": "color.primitive.ramp.wine-300",
-          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rule, viewer dividers, and .j3-stat/.j3-chart base borders); separate from color.v5.track (progress/slider rails and skeleton sweep) at the same hex (D-073).",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-073",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.toggle-rest": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role toggle-rest aliasing ramp step wine-100 (#0d0707): resting fill of an unchosen toggle chip (J3TimePicker circular day chips first); its own role, separate from color.v5.hover and color.v5.strip at the same hex; label color.v5.text 8.72:1 on it passes (D-074).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-074",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

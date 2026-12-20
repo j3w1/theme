@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Stack
 
-Theme 4.0.0 · Layout > Arrange
+Theme 5.0.0-alpha.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3stack/)
+
+Space a vertical sequence of controls or messages.
 
 ## Example
 
@@ -19,6 +21,18 @@ import { J3Button, J3Stack } from "@j3w1/ui";
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Follow reading order. Set gap once on the stack and keep the children free of extra margins.
+
+### On phones
+
+Stack items vertically so labels can expand without a fixed width.
+
+## States
+
+- The component has one state; the examples above show it.
 
 ## Keyboard
 
@@ -51,3 +65,8 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--v5-size-gap`
+
+## Related
+
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

@@ -2434,6 +2434,11 @@
       "surface": "outside-terminal",
       "reason": "color.v5.data-rule: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only."
     },
+    "color.v5.toggle-rest": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.toggle-rest: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

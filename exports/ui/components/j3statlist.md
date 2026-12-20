@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3StatList
 
-Theme 4.0.0 · Data display > Values
+Theme 5.0.0-alpha.0 · Data display > Values
 
 [Documentation](https://j3w1.github.io/theme/components/j3statlist/)
+
+Show a vertical list of key-value figures with inset dividers between groups only.
 
 ## Example
 
@@ -24,6 +26,20 @@ const items: readonly J3StatListItem[] = [
   <J3StatList title="Treasury snapshot" :items="items" />
 </template>
 ```
+
+## Usage
+
+Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections.
+
+### On phones
+
+Long labels wrap while the numeric column remains aligned.
+
+## States
+
+- Grouped figures
+- Loading
+- Empty
 
 ## Keyboard
 
@@ -70,3 +86,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-8`
 - `--v5-type-font-h2`
 - `--v5-type-leading-heading`
+
+## Related
+
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)

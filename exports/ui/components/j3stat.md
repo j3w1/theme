@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Stat
 
-Theme 4.0.0 · Data display > Values
+Theme 5.0.0-alpha.0 · Data display > Values
 
 [Documentation](https://j3w1.github.io/theme/components/j3stat/)
+
+Give one high-priority number a label and a short qualifier.
 
 ## Example
 
@@ -19,6 +21,25 @@ import { J3Grid, J3Stat } from "@j3w1/ui";
   </J3Grid>
 </template>
 ```
+
+## Usage
+
+Put the unit or time period next to the value. Keep comparisons in a chart or table.
+
+### Do and don't
+
+- Do: Keep value concise with unit and signed delta.
+- Don't: Don’t colour a bare number green or red without + / − or ▲ / ▼.
+
+### On phones
+
+The value stays with its label. Place multiple metrics in a wrapping grid.
+
+## States
+
+- Loaded
+- Loading skeleton
+- Error
 
 ## Keyboard
 
@@ -73,3 +94,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-4`
+
+## Related
+
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)

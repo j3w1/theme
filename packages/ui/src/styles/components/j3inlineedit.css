@@ -1,0 +1,219 @@
+/* J3InlineEdit (C1 row 13): click-to-edit single value with optional origin chip, Enter to save and Escape to cancel
+   (field look and inline edit rules). Rebuilt from v1.38's final computed cascade (A15) with D-061 rem text metrics
+   (A16), v5 roles only, and A18 B2 disabled parity. Composes shipped J3TextField, J3Button, J3Chip and J3Tooltip:
+   read mode shows a 24 px tertiary trigger with an edit icon (subtle v5 line border on hover); edit mode lays out the
+   field's label, 24 px input box, error line and 24 px Save (primary) + Cancel (secondary) buttons on an 8 px grid,
+   wrapping below 380 px so the input stays full-width and Save/Cancel sit on the row beneath. */
+@layer j3.components {
+  .j3-inline-edit {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    width: fit-content;
+    padding: 0 var(--v5-size-space-6);
+    border: var(--v5-size-hair) solid transparent;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    box-shadow: none;
+  }
+  .j3-inline-edit:not(.j3-inline-edit--editing):is(.j3-inline-edit--invalid, :has(> .j3-inline-edit-origin-tip)) {
+    flex-wrap: wrap;
+    row-gap: var(--v5-size-space-4);
+  }
+  .j3-inline-edit > .j3-inline-edit-error {
+    display: block;
+    flex-basis: 100%;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-v5-danger);
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+  /* Scoped trigger hover frame and disabled heading ink matching v1.38 inline-edit read trigger. */
+  .j3-inline-edit > .j3-inline-edit-trigger {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .j3-inline-edit > .j3-inline-edit-trigger > .j3-inline-edit-value {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 1px;
+    margin: -1px;
+  }
+  @media (hover: hover) {
+    .j3-inline-edit > .j3-inline-edit-trigger:hover:not(:disabled) {
+      border-color: var(--color-v5-line);
+    }
+  }
+  .j3-inline-edit > .j3-inline-edit-trigger:disabled {
+    color: var(--color-v5-heading);
+  }
+  /* Origin chip + tooltip wrapper (v1.38 html:1529, 2944-2946). */
+  .j3-inline-edit > .j3-inline-edit-origin-tip {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: min(15ch, 100%);
+    align-self: center;
+  }
+  .j3-inline-edit .j3-inline-edit-origin {
+    min-width: 0;
+    max-width: 100%;
+    height: var(--v5-size-control-height);
+    align-self: center;
+  }
+  .j3-inline-edit .j3-inline-edit-origin-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Edit mode grid (v1.38 html:1429-1436, 1528-1535, 1882-1892, 2946-2950). */
+  .j3-inline-edit.j3-inline-edit--editing {
+    display: grid;
+    grid-template-columns: minmax(64px, 180px) minmax(min-content, 1fr);
+    grid-template-rows: auto var(--v5-size-control-height) auto;
+    align-items: center;
+    gap: 0 var(--v5-size-space-8);
+    width: 100%;
+    max-width: 420px;
+    container-type: inline-size;
+  }
+  .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field {
+    display: contents;
+  }
+  .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-label {
+    grid-area: 1 / 1 / 2 / -1;
+    min-width: 0;
+    margin: 0 0 var(--v5-size-space-4);
+    overflow-wrap: anywhere;
+  }
+  .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-box {
+    grid-area: 2 / 1;
+    min-width: 0;
+  }
+  .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-error {
+    grid-area: 3 / 1 / 4 / -1;
+    min-width: 0;
+    margin-top: var(--v5-size-space-4);
+    overflow-wrap: anywhere;
+  }
+  .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+    grid-area: 2 / 2;
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .j3-inline-edit.j3-inline-edit--editing .j3-inline-edit-save,
+  .j3-inline-edit.j3-inline-edit--editing .j3-inline-edit-cancel {
+    height: var(--v5-size-control-height);
+    margin: 0;
+  }
+  .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) {
+    grid-template-columns: auto minmax(52px, 180px) minmax(min-content, 1fr);
+    grid-template-rows: auto;
+  }
+  .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-origin-tip {
+    grid-area: 2 / 1;
+  }
+  .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-label {
+    grid-column: 2 / -1;
+  }
+  .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-box {
+    grid-column: 2;
+  }
+  .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-error {
+    grid-column: 2 / -1;
+  }
+  .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-actions {
+    grid-column: 3;
+  }
+
+  /* Narrow container (<= 13 rem without origin, <= 21 rem with origin) or <= 380 px viewport:
+     stack input full-width and place Save/Cancel beneath so narrow slots and 200 % text never overflow. */
+  @container (max-width: 13rem) {
+    .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-label {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-box {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-error {
+      grid-area: 3 / 1 / 4 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-actions {
+      grid-area: 4 / 1 / 5 / -1;
+      flex-wrap: wrap;
+    }
+  }
+  @container (max-width: 21rem) {
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-origin-tip {
+      grid-area: 1 / 1 / 2 / -1;
+      margin-bottom: var(--v5-size-space-4);
+      justify-self: start;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-label {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-box {
+      grid-area: 3 / 1 / 4 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-error {
+      grid-area: 4 / 1 / 5 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-actions {
+      grid-area: 5 / 1 / 6 / -1;
+      flex-wrap: wrap;
+    }
+  }
+  @media (max-width: 380px) {
+    .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-label {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-box {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-field > .j3-text-field-error {
+      grid-area: 3 / 1 / 4 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing > .j3-inline-edit-actions {
+      grid-area: 4 / 1 / 5 / -1;
+      flex-wrap: wrap;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-origin-tip {
+      grid-area: 1 / 1 / 2 / -1;
+      margin-bottom: var(--v5-size-space-4);
+      justify-self: start;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-label {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-box {
+      grid-area: 3 / 1 / 4 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-field > .j3-text-field-error {
+      grid-area: 4 / 1 / 5 / -1;
+    }
+    .j3-inline-edit.j3-inline-edit--editing:has(.j3-inline-edit-origin) > .j3-inline-edit-actions {
+      grid-area: 5 / 1 / 6 / -1;
+      flex-wrap: wrap;
+    }
+  }
+}

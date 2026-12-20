@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3CurrencyCoin
 
-Theme 4.0.0 · Finance > Amounts
+Theme 5.0.0-alpha.0 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3currencycoin/)
+
+Mark a currency in a circular badge, or overlap two coins for an FX pair.
 
 ## Example
 
@@ -19,6 +21,20 @@ import { J3Cluster, J3CurrencyCoin } from "@j3w1/ui";
   </J3Cluster>
 </template>
 ```
+
+## Usage
+
+Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark.
+
+### On phones
+
+The front coin keeps its cut ring. Short codes fit inside the circular mark.
+
+## States
+
+- Single · USD
+- Pair · USD / CNY
+- Code fallback · XTS / XXX
 
 ## Keyboard
 
@@ -56,3 +72,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-rose`
 - `--color-v5-violet`
 - `--v5-size-hair`
+
+## Related
+
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- J3BalanceHero
+- J3AmountField

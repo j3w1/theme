@@ -4,7 +4,7 @@
     "name": "@j3w1/ui",
     "version": "5.0.0-alpha.0"
   },
-  "version": "4.0.0",
+  "version": "5.0.0-alpha.0",
   "component": {
     "id": "j3loadingindicator",
     "name": "J3LoadingIndicator",
@@ -38,6 +38,28 @@
       "--v5-type-font-ui",
       "--v5-type-leading-ui"
     ],
+    "purpose": "Explain a short wait when a percentage would be misleading.",
+    "usage": "Name the operation and replace the indicator with the result. Reduced motion leaves a static arc.",
+    "onPhones": "The compact indicator keeps its text label and honours reduced motion.",
+    "doAndDont": {
+      "do": [
+        "Match ring size to context (12 px inline, 16 px default, 24 px block) and omit ellipses."
+      ],
+      "dont": [
+        "Don’t append ellipsis characters to loading labels or put a second spinner inside a busy J3Button."
+      ]
+    },
+    "states": [
+      "12 px inline",
+      "16 px default",
+      "24 px block"
+    ],
+    "related": [
+      "j3progress",
+      "j3routeprogress",
+      "j3skeleton"
+    ],
+    "change": null,
     "keyboard": "The indicator adds no tab stop.",
     "accessibility": "Exposes role status with a decorative spinning ring (aria-hidden) and a visible text label (default \"Loading\"); pass an empty string for icon-only placement inside a busy toast or control that supplies its own name. The ring draws a solid color.v5.accent top arc on color.v5.track sides, turning once every v5.motion-busy-turn (650 ms), at 16 px (default md), 12 px inline (sm, 1.5 px stroke) or 24 px block (lg), paired with v5.type.font-ui (11.5 px) text on 1.5 leading in v5 text rose with an 8 px gap. Under prefers-reduced-motion or a provider with motion reduce the ring stops turning and stays static. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3loadingindicator/",

@@ -1,9 +1,7 @@
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3CurrencyCoin, J3Money, J3Provider } from "../src/index";
 import {
@@ -11,7 +9,6 @@ import {
   solSymbol,
 } from "../src/primitives/money";
 
-const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
 
 afterEach(() => {
   vi.useRealTimers();
@@ -339,7 +336,7 @@ it("J3Money and J3CurrencyCoin render deterministically on the server and hydrat
 });
 
 it("J3Money uses rem (D-061) for text sizes/line-heights and zero literal colours in styles", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = readUiStyles();
   const from = css.indexOf("/* J3Money:");
   expect(from).toBeGreaterThan(-1);
   const block = css.slice(from);
@@ -518,7 +515,7 @@ it("a2.5: J3Money isolates the formatted numeric run LTR with dir=ltr and unicod
   expect(standard.find(".j3-money-num").attributes("dir")).toBe("ltr");
   const hero = mount(J3Money, { props: { amount: -318.5, size: "hero", change: { pct: -1.2 } } });
   expect(hero.find(".j3-money-num").attributes("dir")).toBe("ltr");
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = readUiStyles();
   const block = css.slice(css.indexOf("/* J3Money:"));
   expect(block).toMatch(/\.j3-money-num\s*\{[^}]*direction:\s*ltr;/);
   expect(block).toMatch(/\.j3-money-num\s*\{[^}]*unicode-bidi:\s*isolate;/);
@@ -576,7 +573,7 @@ it("a4.1: exports J3_PRIVACY_KEY from package root and keeps SSR/hydration deter
 });
 
 it("a4.2 & a4.4: masked/disabled/non-finite CSS suppresses flash tint and transition immediately, and disabled code chip keeps v1.38 hover", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = readUiStyles();
   const block = css.slice(css.indexOf("/* J3Money:"));
   expect(block).toMatch(/\.j3-money--masked,\s*\.j3-money--no-flash,\s*\.j3-money\[aria-disabled="true"\]\s*\{[^}]*background(?:-color)?:\s*transparent;[^}]*transition:\s*none;/);
   expect(block).not.toContain('.j3-money:not([aria-disabled="true"]) > .j3-money-code:hover');

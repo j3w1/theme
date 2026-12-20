@@ -4,7 +4,7 @@
     "name": "@j3w1/ui",
     "version": "5.0.0-alpha.0"
   },
-  "version": "4.0.0",
+  "version": "5.0.0-alpha.0",
   "component": {
     "id": "j3stack",
     "name": "J3Stack",
@@ -42,6 +42,21 @@
     "tokens": [
       "--v5-size-gap"
     ],
+    "purpose": "Space a vertical sequence of controls or messages.",
+    "usage": "Follow reading order. Set gap once on the stack and keep the children free of extra margins.",
+    "onPhones": "Stack items vertically so labels can expand without a fixed width.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "The component has one state; the examples above show it."
+    ],
+    "related": [
+      "j3cluster",
+      "j3grid"
+    ],
+    "change": null,
     "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
     "accessibility": "Arranges children in one column without adding a role or landmark. Reading and focus order follow the source. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3stack/",

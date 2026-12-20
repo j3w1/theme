@@ -2450,6 +2450,11 @@
       "surface": "developer-surfaces",
       "reason": "color.v5.data-rule: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
     },
+    "color.v5.toggle-rest": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "color.v5.toggle-rest: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",

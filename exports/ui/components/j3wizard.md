@@ -1,0 +1,121 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Wizard
+
+Theme 5.0.0-alpha.0 · Forms > Form structure
+
+[Documentation](https://j3w1.github.io/theme/components/j3wizard/)
+
+Break a sequential task into a small number of named steps.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3Field, J3Wizard } from "@j3w1/ui";
+
+const index = ref(0);
+const tag = ref("");
+const published = ref("");
+</script>
+
+<template>
+  <J3Wizard v-model="index" aria-label="Publish release" :steps="['Choose tag', 'Review']"
+    :disabled="!tag.trim()" finish-label="Publish" @finish="published = tag">
+    <template #default="{ index: active }">
+      <J3Field v-if="active === 0" label="Release tag" required>
+        <template #default="{ id, required }">
+          <input :id="id" v-model="tag" :required="required" />
+        </template>
+      </J3Field>
+      <strong v-else>Publish {{ tag }}?</strong>
+    </template>
+    <template #actions>
+      <J3Button variant="secondary" @click="index = 0; tag = ''">Reset</J3Button>
+    </template>
+  </J3Wizard>
+  <p role="status">{{ published ? 'Published ' + published : '' }}</p>
+</template>
+```
+
+## Usage
+
+The model is a zero-based step index. Next advances one step. The final action emits finish so the parent can validate and save.
+
+### Do and don't
+
+- Do: Keep wizards to 3–6 clear steps and preserve inputs with KeepAlive.
+- Don't: Don’t drop user inputs when clicking Back.
+
+### On phones
+
+Complete one step at a time. Navigation controls stay within the current column.
+
+## States
+
+- Step 1 (Back disabled)
+- Busy Next (12 px arc)
+- Final step
+
+## Keyboard
+
+Tab moves through the step content, Back when enabled, any extra actions and Next or Finish. Enter and Space activate the focused button. Focus stays on the button while it remains enabled. If it becomes disabled, focus moves to an available action or, if none is available, to the step content. Back has a 2 px focus offset, the primary action 1 px, and the step body fallback 1 px inside its edge (tabindex -1, out of Tab order), all with a 1 px solid v5 focus ring on keyboard focus only (Highlight under forced colours).
+
+## Accessibility
+
+Name the section with aria-label or aria-labelledby. The ordered list marks the current step with aria-current=step and a solid dot, completed steps with a check and hidden done text, and future steps with an open circle. Separate polite live regions announce the step number, total and name, and the busy action. Supply the required steps prop as an array of strings, numbers or objects with label, title or name. Bind the zero-based index with v-model. The default slot receives the index and original step. An empty list or invalid index leaves no current step and disables both navigation buttons. The slot then receives index -1 and step undefined. Use the actions slot before the primary button. Back is disabled on the first step. disabled blocks only the forward action. busy disables Back and keeps the primary action focused with aria-busy, aria-disabled and a 12 px arc. Finish emits finish without changing the index. The 520 px maximum width frame has a 1 px v5 line on canvas, 13 px text on an 18 px line, 10 by 12 px list padding, 8 px gaps, 12 px body padding and 8 by 12 px action padding. Selection defaults to on for content.
+
+## Focus ring
+
+- Back: 1 px solid v5 focus red, 2 px outside its edge.
+- Next or Finish: 1 px solid v5 focus red, 1 px outside its edge.
+- The step body, focused when all actions become disabled (tabindex -1, out of Tab order): 1 px solid v5 focus red, 1 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `steps` | `readonly J3WizardStep[]` | Yes | — |
+| `modelValue` | `number` | No | `0` |
+| `disabled` | `boolean` | No | `false` |
+| `busy` | `boolean` | No | `false` |
+| `backLabel` | `string` | No | `"Back"` |
+| `nextLabel` | `string` | No | `"Next"` |
+| `finishLabel` | `string` | No | `"Finish"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | `scope: { index: number; step: J3WizardStep \| undefined }` |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `index: number` |
+| `finish` | — |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-muted`
+- `--color-v5-text`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-24`
+- `--v5-size-space-8`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Field](https://j3w1.github.io/theme/components/j3field/)
+- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)

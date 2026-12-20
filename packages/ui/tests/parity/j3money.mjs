@@ -28,7 +28,10 @@ export default {
   },
   allow: [
     {
+      id: "a42-outflow-decimal-pixels",
       ruling: A42,
+      cause: "Outflow decimals use 77% colour mix (#b9575c, 4.58:1) instead of v1.38's 75% (#b4555a, 4.39:1) to meet the 4.5:1 text contrast floor (D-048).",
+      removalTrigger: "permanent",
       state: "outflow",
       pixels: {
         "w1440-dpr1-s1": { v138Size: "242x28", kitSize: "242x28", v138Sha256: "bcba1a9c0014953332aa7db819de0b139a5671363eba62a900e3904a44abf2e3", kitSha256: "7558b2ec83c7e746dc28532358adb5a906a613f434220233677d16545a7b6616", changed: 84 },

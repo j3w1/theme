@@ -41,8 +41,8 @@ const expectedStops = page => page.evaluate(({ rings, references }) => {
   const found = [];
   for (const box of document.querySelectorAll("#focus-rings [data-c0]")) {
     const name = box.dataset.c0;
-    for (const { selector, ring } of rings[name]) {
-      if (ring === null) continue;
+    for (const { selector, ring, tabStop } of rings[name]) {
+      if (ring === null || tabStop === false) continue;
       for (const el of box.querySelectorAll(selector)) if (el.checkVisibility()) found.push([el, `${name} ${selector}`]);
     }
   }
@@ -59,32 +59,80 @@ const fromStart = page => page.evaluate(() => {
   anchor.remove();
 });
 
-/** Tabs from the start of the page to the end, naming every stop. */
-const walk = async page => {
+/** Tabs from the start of the page to the end once, recording every stop name, its computed ring, and any
+    reference ring matched along the way (linear in the number of stops). */
+const walkWithRings = async (page, maxSteps = 60) => {
   await fromStart(page);
   const stops = [];
-  for (let step = 0; step < 60; step += 1) {
+  const ringsByStop = new Map();
+  const references = {};
+  for (let step = 0; step < maxSteps; step += 1) {
     await page.keyboard.press("Tab");
-    const name = await focusedName(page);
-    if (name === "body" || stops.includes(name)) break;
-    stops.push(name);
+    const hit = await page.evaluate(({ rings, refSelectors }) => {
+      const el = document.activeElement;
+      const box = el?.closest("[data-c0]");
+      let name;
+      if (!box) {
+        name = el === document.body || !el ? "body" : `outside ${el.tagName.toLowerCase()}`;
+      } else {
+        const c0 = box.dataset.c0;
+        const listed = (rings[c0] ?? []).find(({ selector }) => [...box.querySelectorAll(selector)].includes(el));
+        name = listed ? `${c0} ${listed.selector}` : `${c0} unlisted ${el.tagName.toLowerCase()}.${[...el.classList].join(".")}`;
+      }
+      const style = el ? getComputedStyle(el) : null;
+      const ring = el
+        ? { visible: el.matches(":focus-visible"), style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor, offset: style.outlineOffset }
+        : null;
+      const matchedRefs = [];
+      for (const [refName, selector] of Object.entries(refSelectors)) {
+        if (el && document.querySelector(selector) === el) matchedRefs.push(refName);
+      }
+      return { name, ring, matchedRefs };
+    }, { rings: focusRings, refSelectors: REFERENCES });
+    if (hit.name === "body" || stops.includes(hit.name)) break;
+    stops.push(hit.name);
+    ringsByStop.set(hit.name, hit.ring);
+    for (const refName of hit.matchedRefs) {
+      if (!(refName in references)) references[refName] = hit.ring;
+    }
   }
-  return stops;
+  return { stops, ringsByStop, references };
 };
 
-const tabTo = async (page, part) => {
+const tabTo = async (page, part, maxSteps = 60) => {
   await fromStart(page);
-  for (let step = 0; step < 60; step += 1) {
+  for (let step = 0; step < maxSteps; step += 1) {
     await page.keyboard.press("Tab");
     if (await part.evaluate(el => el === document.activeElement)) return;
   }
   throw new Error("Tab never reached the part");
 };
 
+/** A field's frame: the box its part names turns v5 active red on focus, and neither the box nor the part draws an outline. */
+const frameOf = (part, selector) => part.evaluate((el, selector) => {
+  const style = getComputedStyle(el.closest(selector));
+  return {
+    border: style.borderTopColor, width: style.borderWidth, style: style.borderStyle,
+    frame: style.outlineStyle, part: getComputedStyle(el).outlineStyle,
+  };
+}, selector);
+
+const isFrame = ring => ring !== null && typeof ring === "object" && "frame" in ring;
+
+const expectedRing = (ring, references) => (
+  typeof ring === "string" ? references[ring]
+    : { visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: `${ring.offset}px` }
+);
+
 const expectRing = async (part, ring, references, label) => {
-  const expected = typeof ring === "string" ? references[ring]
-    : { visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: `${ring.offset}px` };
-  expect(await ringOf(part), label).toEqual(expected);
+  if (isFrame(ring)) {
+    // The frame's colour eases in over v5.motion-fast, so it is read once it settles.
+    await expect.poll(() => frameOf(part, ring.frame), { message: label }).toEqual({
+      border: FOCUS_RED, width: "1px", style: "solid", frame: "none", part: "none",
+    });
+    return;
+  }
+  expect(await ringOf(part), label).toEqual(expectedRing(ring, references));
 };
 
 const expectNoMouseRing = async (page, part, label) => {
@@ -95,53 +143,73 @@ const expectNoMouseRing = async (page, part, label) => {
   expect(mouse.style, `${label}: no ring after a mouse press`).toBe("none");
 };
 
-test("Every component in the focus table draws the ring its table entry gives, on keyboard focus only", verification({
+test("Focus table outlines appear only on keyboard focus, while field frames turn red on Tab and pointer focus and reset on blur", verification({
   component: "c0", category: "keyboard",
-  states: ["focus-visible"], variants: ["default", "open"],
-  note: "Chromium: one instance of each component in the focus table. Tabbing the whole page stops at exactly the table's listed parts and nothing else in any of them; opening the popover by keyboard focuses its panel, and Tab inside it stops at exactly the listed open parts. Each part with an offset computes a 1 px solid #e53935 outline at exactly that offset (v1.38's values: the scroll area viewport -3 px, the thumbnail 2 px, J3Button 2 px, a primary J3Button 1 px); a part named after another component computes that component's ring; a mouse press leaves no ring; a programmatic target (tabindex -1) computes no outline. Not Firefox or WebKit.",
+  states: ["focus-visible", "focus", "blur"], variants: ["default", "open"],
+  note: "Chromium covers one instance of each focus table entry. Tab reaches exactly the listed stops. Opening the popover by keyboard focuses its panel, then Tab reaches its listed open parts. Outline entries match the 1 px solid #e53935 ring at their listed offset or the named component's ring. A mouse press leaves those entries without a ring. Programmatic targets draw no outline. For frame entries, Tab focuses the native control and turns the frame solid red (#e53935, 1 px). The red clears on blur. A mouse click focuses the control and restores the same frame. Neither the frame nor the control draws an outline on focus. Firefox and WebKit are outside this test.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const names = await root.locator("[data-c0]").evaluateAll(boxes => boxes.map(box => box.dataset.c0));
   expect(names.sort()).toEqual(Object.keys(focusRings).sort());
 
-  // The reference rings other parts are compared with.
-  const references = {};
-  for (const [name, selector] of Object.entries(REFERENCES)) {
-    const reference = page.locator(selector).first();
-    await tabTo(page, reference);
-    references[name] = await ringOf(reference);
-  }
-  expect(references.J3ScrollArea).toEqual({ visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: "-3px" });
-
-  // Closed: the page's tab stops are exactly the listed parts that are rendered.
-  expect(await walk(page)).toEqual(await expectedStops(page));
   // Which parts are rendered while closed is decided before any press, since pressing the trigger opens the panel.
   const closed = [];
   const open = [];
   for (const [name, parts] of Object.entries(focusRings)) {
-    for (const { selector, ring } of parts) {
-      (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring });
+    for (const { selector, ring, tabStop } of parts) {
+      (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring, tabStop });
     }
   }
-  for (const { name, selector, ring } of closed) {
+
+  // Closed: walk the Tab order once forward, checking the exact stop list, reference rings, and every closed part's ring.
+  const expected = await expectedStops(page);
+  const maxSteps = Math.max(60, expected.length + 16);
+  const { stops, ringsByStop, references } = await walkWithRings(page, maxSteps);
+  expect(stops).toEqual(expected);
+  for (const name of Object.keys(REFERENCES)) {
+    expect(references[name], `reference ring ${name} must be reached in the Tab walk`).toBeDefined();
+  }
+  expect(references.J3ScrollArea).toEqual({ visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: "-3px" });
+
+  for (const { name, selector, ring, tabStop } of closed) {
     if (ring === null) continue;
+    if (tabStop === false) {
+      const part = partOf(root, name, selector);
+      await expect(part).toHaveAttribute("tabindex", "-1");
+      await expectNoMouseRing(page, part, name);
+      continue;
+    }
     const part = partOf(root, name, selector);
-    await tabTo(page, part);
-    await expectRing(part, ring, references, `${name}: ${selector}`);
-    await expectNoMouseRing(page, part, name);
+    if (isFrame(ring)) {
+      // A field's frame paints on its box, not as an outline on the stop the walk read, so it is checked on the part.
+      // It shows however focus arrives (spec focus.ring): after Tab, and again after a mouse press.
+      await tabTo(page, part, maxSteps);
+      await expectRing(part, ring, references, `${name}: ${selector}`);
+      await page.evaluate(() => document.activeElement?.blur());
+      // The frame must clear when focus leaves, or a frame that is always red would pass.
+      await expect.poll(() => frameOf(part, ring.frame).then(({ border }) => border), { message: `${name}: ${selector} frame clears on blur` }).not.toBe(FOCUS_RED);
+      await part.click();
+      await expect(part).toBeFocused();
+      await expectRing(part, ring, references, `${name}: ${selector} after a mouse press`);
+    } else {
+      expect(ringsByStop.get(`${name} ${selector}`), `${name}: ${selector}`).toEqual(expectedRing(ring, references));
+      await expectNoMouseRing(page, part, name);
+    }
     await page.keyboard.press("Escape");
   }
   expect(closed.filter(({ ring }) => ring === null), "every programmatic target is checked while open").toEqual([]);
   await expect(partOf(root, "J3Popover", ".j3-popover-panel")).toBeHidden();
 
-  // Open: keyboard opening focuses the panel; Tab inside it stops at exactly the listed open parts, in order.
+  // Open: keyboard opening focuses the popover panel; Tab inside it stops at exactly the listed open parts, in order.
+  const openPopover = open.filter(({ name }) => name === "J3Popover");
+  const openPalette = open.filter(({ name }) => name === "J3CommandPalette");
   const trigger = partOf(root, "J3Popover", ".j3-popover-trigger > .j3-button");
-  await tabTo(page, trigger);
+  await tabTo(page, trigger, maxSteps);
   await page.keyboard.press("Enter");
   const panel = partOf(root, "J3Popover", ".j3-popover-panel");
   await expect(panel).toBeFocused();
   await expect(partOf(root, "J3Popover", ".j3-popover-panel .j3-scroll-area-viewport")).toHaveAttribute("tabindex", "0");
-  const inside = open.filter(({ ring }) => ring !== null);
+  const inside = openPopover.filter(({ ring }) => ring !== null);
   for (const { name, selector, ring } of inside) {
     await page.keyboard.press("Tab");
     expect(await focusedName(page)).toBe(`${name} ${selector}`);
@@ -151,7 +219,7 @@ test("Every component in the focus table draws the ring its table entry gives, o
   // The next stop is outside the popover: the reference J3Button after it, never another part of a C0 component.
   expect(await focusedName(page), "no other tab stop inside the open panel").toBe("J3Button button.j3-button:not(.j3-button--primary)");
   await page.keyboard.press("Shift+Tab");
-  for (const { name, selector, ring } of open) {
+  for (const { name, selector, ring } of openPopover) {
     const part = partOf(root, name, selector);
     await expect(part).toBeVisible();
     if (ring === null) {
@@ -169,5 +237,57 @@ test("Every component in the focus table draws the ring its table entry gives, o
       expect(mouse.style, `${name}: no ring after a mouse press`).toBe("none");
     }
   }
-  expect(open.map(({ selector }) => selector)).toEqual([".j3-popover-panel", ".j3-popover-panel .j3-scroll-area-viewport"]);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+
+  // Open J3CommandPalette: input receives initial focus (active border on its search box, no input outline),
+  // typing reveals Clear while keeping overflowing results scrollable, and Tab cycles through every listed part.
+  await page.evaluate(() => window.__setFocusPaletteOpen(true));
+  const paletteInput = partOf(root, "J3CommandPalette", "input.j3-command-palette-input");
+  await expect(paletteInput).toBeFocused();
+  await page.keyboard.type("Command");
+  const paletteClear = partOf(root, "J3CommandPalette", "button.j3-command-palette-clear");
+  const paletteViewport = partOf(root, "J3CommandPalette", ".j3-command-palette-scroll > .j3-scroll-area-viewport");
+  const paletteClose = partOf(root, "J3CommandPalette", "button.j3-command-palette-close");
+  await expect(paletteClear).toBeVisible();
+  await expect(paletteViewport).toHaveAttribute("tabindex", "0");
+
+  const paletteCycle = [
+    openPalette.find(({ selector }) => selector === "button.j3-command-palette-clear"),
+    openPalette.find(({ selector }) => selector === ".j3-command-palette-scroll > .j3-scroll-area-viewport"),
+    openPalette.find(({ selector }) => selector === "button.j3-command-palette-close"),
+    openPalette.find(({ selector }) => selector === "input.j3-command-palette-input"),
+  ];
+  for (const entry of paletteCycle) {
+    expect(entry, "every J3CommandPalette open part is listed in focusRings").toBeDefined();
+    await page.keyboard.press("Tab");
+    expect(await focusedName(page)).toBe(`J3CommandPalette ${entry.selector}`);
+    const part = partOf(root, "J3CommandPalette", entry.selector);
+    if (entry.ring && typeof entry.ring === "object" && "border" in entry.ring) {
+      expect((await ringOf(part)).style, `J3CommandPalette: ${entry.selector} draws no outline`).toBe("none");
+      await expect(partOf(root, "J3CommandPalette", entry.ring.target)).toHaveCSS("border-top-color", FOCUS_RED);
+    } else {
+      await expectRing(part, entry.ring, references, `J3CommandPalette: ${entry.selector}`);
+    }
+  }
+  // Clicking non-interactive group chrome inside the scroll viewport focuses it without a keyboard ring.
+  const groupHeader = root.locator('[data-c0="J3CommandPalette"] .j3-command-palette-group').first();
+  const groupBox = await groupHeader.boundingBox();
+  await page.mouse.click(groupBox.x + groupBox.width / 2, groupBox.y + groupBox.height / 2);
+  await expect(paletteViewport).toBeFocused();
+  const vpMouse = await ringOf(paletteViewport);
+  expect(vpMouse.visible, "J3CommandPalette viewport: no ring after a mouse press").toBe(false);
+  expect(vpMouse.style, "J3CommandPalette viewport: no ring after a mouse press").toBe("none");
+  await page.keyboard.press("Escape");
+  await expect(paletteClose).toBeHidden();
+
+  expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
+    "J3Popover .j3-popover-panel",
+    "J3Popover .j3-popover-panel .j3-scroll-area-viewport",
+    "J3CommandPalette button.j3-command-palette-close",
+    "J3CommandPalette input.j3-command-palette-input",
+    "J3CommandPalette button.j3-command-palette-clear",
+    "J3CommandPalette .j3-command-palette-body > .j3-scroll-area-viewport",
+    "J3CommandPalette .j3-command-palette-scroll > .j3-scroll-area-viewport",
+  ]);
 });

@@ -1,8 +1,10 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3Progress
 
-Theme 4.0.0 · Feedback > Progress
+Theme 5.0.0-alpha.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3progress/)
+
+Show a measured fraction or an indeterminate wait in a thin track.
 
 ## Example
 
@@ -30,6 +32,25 @@ function retryItem(target: J3ProgressItem) {
   </J3Stack>
 </template>
 ```
+
+## Usage
+
+Supply a numeric value only when progress is known. For several files, pass items and handle each retry separately.
+
+### Do and don't
+
+- Do: Use solid #f73f35 fills on 3 px round-ended tracks with tabular percentages.
+- Don't: Don’t add white leading-edge glows, gradients, or loading ellipses.
+
+### On phones
+
+The caption wraps above the bar while the reading stays with its unit.
+
+## States
+
+- Determinate (68%)
+- Indeterminate (30% slide)
+- RouteProgress (2 px)
 
 ## Keyboard
 
@@ -84,3 +105,9 @@ Import from `@j3w1/ui`.
 - `--v5-type-font-caption`
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
+
+## Related
+
+- [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
+- [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)
+- [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)
