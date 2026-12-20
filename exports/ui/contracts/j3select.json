@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3select",
+    "name": "J3Select",
+    "import": "@j3w1/ui",
+    "group": "Forms > Choices",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "options": {
+        "type": "readonly J3SelectItem[]",
+        "required": false
+      },
+      "modelValue": {
+        "type": "string | number | object",
+        "required": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "placeholder": {
+        "type": "string",
+        "required": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "searchable": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "icon": {
+        "type": "string",
+        "required": false
+      },
+      "variant": {
+        "type": "string",
+        "required": false
+      },
+      "open": {
+        "type": "boolean",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {
+      "trigger": {
+        "props": [
+          "scope: { open: boolean; toggle: () => void }"
+        ]
+      },
+      "option": {
+        "props": [
+          "scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string | number) => VNodeChild }"
+        ]
+      }
+    },
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: string | number | object"
+        ]
+      },
+      "select": {
+        "payload": [
+          "option: J3SelectItem"
+        ]
+      },
+      "update:open": {
+        "payload": [
+          "open: boolean"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-disabled-border",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-rose",
+      "--color-v5-selected",
+      "--color-v5-text",
+      "--v5-size-control-height",
+      "--v5-size-hair",
+      "--v5-size-space-16",
+      "--v5-size-space-2",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "keyboard": "Tab reaches the trigger. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. Type a prefix to move without choosing. Enter or Space chooses the focused option. Escape cancels. Both paths return focus to the trigger. In the filter, Down moves to the first enabled match and Enter chooses it.",
+    "accessibility": "Use label or place the select in a J3Field. The trigger names the current choice and exposes aria-expanded and aria-controls for the open listbox. One enabled option takes Tab focus. The chosen option has aria-selected and a check. Options can be strings, numbers or objects. Supply a unique value, id or key and a label, title or name. The model receives the key before select emits the original item. Bind v-model:open to control the popup. A custom trigger gets open and toggle and must provide its own accessible name and expanded state. The option slot gets option, selected, query and highlight. The default trigger has a 2 px outside focus offset and options draw the ring 1 px inside. Disabled controls fade to 38%. Errors appear below the trigger and describe it. On phones the popover opens a bottom sheet with search for five or more options. Set searchable to show the filter for any list. The trigger and rows stay 24 px tall.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3select/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3select.md"
+  }
+}

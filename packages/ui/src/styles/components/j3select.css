@@ -1,0 +1,156 @@
+@layer j3.components {
+  .j3-select {
+    display: grid;
+    align-content: start;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    gap: var(--v5-size-space-4);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / 1.5 var(--v5-type-mono);
+  }
+  .j3-select > .j3-select-popup { min-width: 0; line-height: 0; }
+  .j3-select .j3-select-label, .j3-select .j3-select-placeholder { color: var(--color-v5-muted); }
+  .j3-select .j3-select-error { color: var(--color-v5-danger); }
+
+  .j3-select .j3-select-trigger, .j3-select .j3-select-option, .j3-select .j3-select-filter button {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    appearance: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-v5-text);
+    font: inherit;
+    height: var(--v5-size-control-height);
+    outline: none;
+    cursor: pointer;
+  }
+  .j3-select .j3-select-trigger {
+    min-width: 112px;
+    max-width: 100%;
+    padding: 0 var(--v5-size-space-8);
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    background: var(--color-v5-canvas);
+    line-height: 1.37500025rem;
+  }
+  .j3-select .j3-select-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    gap: var(--v5-size-space-8);
+    width: 100%;
+    line-height: 1.1249996875rem;
+  }
+  .j3-select .j3-select-value, .j3-select .j3-select-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .j3-select .j3-select-value:not(.j3-select-placeholder), .j3-select-content > .j3-select-icon { color: var(--color-v5-heading); }
+  .j3-select .j3-select-end {
+    display: grid;
+    place-items: center;
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--color-v5-rose);
+  }
+  .j3-select .j3-select-trigger--ghost { min-width: 0; border-color: transparent; background: none; }
+  @media (hover: hover) {
+    .j3-select .j3-select-trigger:not(:disabled):hover { background: var(--color-v5-hover); }
+    .j3-select .j3-select-trigger:not(:disabled):hover .j3-select-end { color: var(--color-v5-bright); }
+    .j3-select .j3-select-option:not(:disabled):hover, .j3-select .j3-select-filter button:hover {
+      color: var(--color-v5-heading);
+      background: var(--color-v5-hover);
+    }
+  }
+  .j3-select .j3-select-trigger:enabled:not(.j3-select-trigger--ghost):is([aria-invalid="true"], [aria-expanded="true"]) {
+    border-color: var(--color-v5-active);
+  }
+  .j3-select .j3-select-trigger[aria-expanded="true"]:enabled .j3-select-end {
+    color: var(--color-v5-active);
+    transform: rotate(180deg);
+  }
+  .j3-select .j3-select-trigger:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  .j3-select .j3-select-trigger:focus-visible:not([aria-expanded="true"]) { border-color: transparent; }
+  .j3-select .j3-select-trigger:disabled, .j3-select .j3-select-option:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+    background: none;
+    border-color: var(--color-v5-disabled-border);
+  }
+
+  /* The popup owns placement, the sheet and scrolling. Keep the filter above a scrolling list. */
+  .j3-select > .j3-select-popup > .j3-popover-panel:not([data-sheet]) { padding: var(--v5-size-space-2); }
+  .j3-select .j3-popover-panel:not([data-sheet]) .j3-scroll-area-viewport { max-height: min(240px, 48dvh); }
+  .j3-select .j3-select-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--v5-size-space-4);
+    background: var(--color-v5-canvas);
+  }
+  .j3-select [data-sheet] .j3-select-search { padding-inline: 0; }
+  .j3-select .j3-select-filter {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    padding: 0 var(--v5-size-space-8);
+    gap: var(--v5-size-space-4);
+    height: 34px;
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    color: var(--color-v5-muted);
+  }
+  .j3-select .j3-select-filter:has(button) { padding-inline-end: 0; }
+  .j3-select .j3-select-filter button {
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .j3-select .j3-select-filter:focus-within { border-color: var(--color-v5-active); }
+  .j3-select .j3-select-filter input {
+    min-width: 0;
+    flex: 1;
+    font: inherit;
+    line-height: normal;
+    background: none;
+    padding: 0;
+    border: 0;
+    outline: none;
+    color: var(--color-v5-heading);
+    user-select: text;
+  }
+  .j3-select .j3-select-search + [role="listbox"] > .j3-select-option { scroll-margin-top: 42px; }
+  .j3-select .j3-select-option {
+    width: 100%;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    gap: var(--v5-size-space-4);
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    line-height: 0.9999998125rem;
+  }
+  .j3-select .j3-select-option[aria-selected="true"] {
+    background: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+  .j3-select .j3-select-option:focus-visible:enabled, .j3-select .j3-select-filter button:focus-visible {
+    background: var(--color-v5-selected);
+    color: var(--color-v5-heading);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  .j3-select .j3-select-tick { display: grid; place-items: center; flex: 0 0 var(--v5-size-space-16); }
+  .j3-select .j3-select-option small { margin-inline-start: auto; color: var(--color-v5-muted); }
+  .j3-select .j3-select-keys { display: flex; margin-inline-start: auto; gap: var(--v5-size-space-4); }
+  .j3-select .j3-select-divider { border-top: var(--v5-size-hair) solid var(--color-v5-line); }
+}
