@@ -17,10 +17,11 @@ type ParityInput = {
 };
 
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
-if (input.component !== "J3RouteProgress") {
-  throw new Error(`parity-progress.ts renders J3RouteProgress, not ${input.component}`);
+const componentName = input.component;
+if (componentName !== "J3RouteProgress") {
+  throw new Error(`parity-progress.ts renders J3RouteProgress, not ${componentName}`);
 }
-assertParityProps(input.component, input.props);
+const props = assertParityProps(componentName, input.props);
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
@@ -32,7 +33,7 @@ createApp(() =>
       h("div", { id: "parity-content" }, [
         h("div", { id: "parity-at" }, [
           h("div", { id: "parity-route-host", style: "position: relative; width: 100%; height: 2px" }, [
-            h(J3RouteProgress, input.props),
+            h(J3RouteProgress, props),
           ]),
         ]),
       ]),

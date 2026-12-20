@@ -172,8 +172,8 @@ export const fixtureInputs = (fixture, root = path.join(repoRoot, "packages/ui")
     if ((node.specifiers ?? []).some(spec => (spec.exported?.name ?? spec.exported?.value) === "parityInputs")) {
       refuse("must declare parityInputs as export const parityInputs = [...]");
     }
-    if ((node.declaration?.type === "FunctionDeclaration" || node.declaration?.type === "ClassDeclaration") &&
-      node.declaration.id?.name === "parityInputs") {
+    if (node.declaration && node.declaration.type !== "VariableDeclaration" &&
+      (node.declaration.id?.name ?? node.declaration.id?.value) === "parityInputs") {
       refuse("must declare parityInputs as export const parityInputs = [...]");
     }
     for (const declaration of node.declaration?.declarations ?? []) {
@@ -614,8 +614,23 @@ export function judge(captures, allow, statesRun) {
 const signed = n => (n > 0 ? `+${n}` : String(n));
 const plural = (n, word) => `${n} ${word}${Math.abs(n) === 1 ? "" : "s"}`;
 
+/** Validates that a loaded JSON value has the structure of a parity summary.json (A48). */
+function previousSummaryProblem(parsed) {
+  if (!plain(parsed)) return "expected a JSON object";
+  if (typeof parsed.component !== "string" || !parsed.component) return "missing string component";
+  if (!plain(parsed.environment) || typeof parsed.environment.browser !== "string" || !parsed.environment.browser) {
+    return "missing environment.browser";
+  }
+  if (!Array.isArray(parsed.captures)) return "missing captures array";
+  for (let i = 0; i < parsed.captures.length; i++) {
+    const item = parsed.captures[i];
+    if (!plain(item) || typeof item.state !== "string") return `captures[${i}] is not a capture summary`;
+  }
+  return null;
+}
+
 /** Summarises A48 raster-only captures per component and state, with same-Chromium delta against a previous run. */
-export function summarizeRasterOnly(captures, { componentId, browser, previous } = {}) {
+export function summarizeRasterOnly(captures, { componentId, browser, previous, states } = {}) {
   const list = captures.filter(c => c.status === "raster-only");
   const totalChanged = list.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
   let compared = false;
@@ -626,17 +641,18 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous }
   let previousTotalChanged = 0;
   if (previous) {
     const prevBrowser = previous.environment?.browser;
+    const prevCaptures = Array.isArray(previous.captures) ? previous.captures : null;
     if (previous.component && componentId && previous.component !== componentId) {
       comparisonNote = `previous run was for ${previous.component}, not ${componentId}`;
-    } else if (!browser || !prevBrowser) {
+    } else if (!browser || !prevBrowser || !prevCaptures) {
       comparisonNote = "previous or current run has no recorded Chromium version";
     } else if (prevBrowser !== browser) {
       comparisonNote = `previous run used Chromium ${prevBrowser}, not ${browser}`;
     } else {
       compared = true;
       comparisonNote = `vs previous Chromium ${browser}`;
-      for (const prev of previous.captures ?? []) {
-        if (prev.status !== "raster-only") continue;
+      for (const prev of prevCaptures) {
+        if (prev?.status !== "raster-only") continue;
         const pName = typeof prev.profile === "string" ? prev.profile : profileName(prev.profile);
         const changed = prev.pixels?.changed ?? 0;
         previousCount += 1;
@@ -649,7 +665,11 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous }
       }
     }
   }
-  const stateNames = [...new Set([...list.map(c => c.state), ...(compared ? [...prevByState.keys()] : [])])];
+  const stateNames = [...new Set([
+    ...(states ?? []),
+    ...captures.map(c => c.state),
+    ...(compared ? [...prevByState.keys()] : []),
+  ])];
   const byState = {};
   for (const state of stateNames) {
     const items = list.filter(c => c.state === state);
@@ -708,7 +728,8 @@ export function loadPreviousSummary(previousArg, { outDir, componentId, browser 
     }
     try {
       const parsed = JSON.parse(readFileSync(file, "utf8"));
-      if (!plain(parsed)) throw new Error("expected a JSON object");
+      const problem = previousSummaryProblem(parsed);
+      if (problem) throw new Error(problem);
       return parsed;
     } catch (error) {
       throw new Refusal(`Cannot read --previous ${file}: ${error.message}`);
@@ -728,7 +749,8 @@ export function loadPreviousSummary(previousArg, { outDir, componentId, browser 
     if (!existsSync(file)) continue;
     try {
       const parsed = JSON.parse(readFileSync(file, "utf8"));
-      if (parsed?.component !== componentId || parsed?.environment?.browser !== browser) continue;
+      if (previousSummaryProblem(parsed)) continue;
+      if (parsed.component !== componentId || parsed.environment.browser !== browser) continue;
       const mtime = statSync(file).mtimeMs;
       if (mtime > newestMtime) { newestMtime = mtime; newest = parsed; }
     } catch {
@@ -753,7 +775,7 @@ export function matrixName(options, states, allStates = states) {
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous }) {
   const passCount = captures.filter(c => c.pass).length;
-  const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous });
+  const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states });
   const notComparable = captures.filter(c => Boolean(c.notComparable));
   const failCount = captures.filter(c => !c.pass && !c.notComparable).length;
   const resultParts = [`${passCount} of ${captures.length} captures pass`];
@@ -793,7 +815,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     const statusLabel = c.status ?? (c.pass ? "pass" : "FAIL");
     lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${values} | ${cell(pixels)} | ${cell(allowed) || "–"} | ${cell(unexpected) || "–"} | ${statusLabel} |`);
   }
-  if (rasterSummary.count > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
+  if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
     const idLabel = component.id ?? component.kit.component;
     const compDelta = rasterSummary.compared ?
       `${rasterSummary.comparisonNote}: ${signed(rasterSummary.deltaCount)} ${Math.abs(rasterSummary.deltaCount) === 1 ? "capture" : "captures"}, ${signed(rasterSummary.deltaChanged)} changed px` :

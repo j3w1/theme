@@ -378,6 +378,34 @@ async function captureV138(browser, { origin, reference, fonts, component, state
   }
 }
 
+/** Hands split props and fixture inputs to the browser page with a frozen declared-props list (#267 R1, A3). */
+export async function mountFixtureInPage(page, { component, state, copy, at, scroller, width, declared }) {
+  // The state's props over kit.props, then the copied values; one named slot becomes the default slot's text.
+  const { slot = component.kit.slot, ...copied } = copy;
+  // A fixture's own inputs travel apart from the props, so a fixture that forwards its props cannot pass one on.
+  const { props, inputs } = splitInputs(kitProps(component, state, copied), fixtureInputs(component.kit.fixture));
+  try {
+    await page.evaluate(async ({ input, fixture, declaredProps: allowed }) => {
+      Object.defineProperty(window, "__parityDeclaredProps", {
+        value: Object.freeze([...allowed]),
+        writable: false,
+        configurable: false,
+      });
+      window.parityInput = input;
+      await import(fixture);
+    }, { input: { component: component.kit.component, props, inputs, slot, at, scroller, width }, fixture: component.kit.fixture, declaredProps: [...declared] });
+  } catch (error) {
+    const refusal = await page.evaluate(() => window.__parityRefusal ?? null).catch(() => null);
+    const text = refusal ?? String(error.message ?? error);
+    const marker = text.indexOf("PARITY_REFUSAL: ");
+    if (refusal || marker >= 0) {
+      const detail = refusal ?? text.slice(marker + "PARITY_REFUSAL: ".length).split("\n")[0];
+      throw new Refusal(`Parity mount refused for ${component.kit.component}: ${detail}`);
+    }
+    throw error;
+  }
+}
+
 async function captureKit(browser, { origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared }) {
   const ctx = await context(browser, profile, origin);
   const blocked = [];
@@ -397,30 +425,7 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
     await page.goto("/tests/browser/harness.html");
     await page.addStyleTag({ url: `${KIT_FONTS}fonts.css` });
     await page.addStyleTag({ content: KIT_MOTION_CSS });
-    // The state's props over kit.props, then the copied values; one named slot becomes the default slot's text.
-    const { slot = component.kit.slot, ...copied } = copy;
-    // A fixture's own inputs travel apart from the props, so a fixture that forwards its props cannot pass one on.
-    const { props, inputs } = splitInputs(kitProps(component, state, copied), fixtureInputs(component.kit.fixture));
-    try {
-      await page.evaluate(async ({ input, fixture, declaredProps: allowed }) => {
-        Object.defineProperty(window, "__parityDeclaredProps", {
-          value: Object.freeze([...allowed]),
-          writable: false,
-          configurable: false,
-        });
-        window.parityInput = input;
-        await import(fixture);
-      }, { input: { component: component.kit.component, props, inputs, slot, at, scroller, width }, fixture: component.kit.fixture, declaredProps: [...declared] });
-    } catch (error) {
-      const refusal = await page.evaluate(() => window.__parityRefusal ?? null).catch(() => null);
-      const text = refusal ?? String(error.message ?? error);
-      const marker = text.indexOf("PARITY_REFUSAL: ");
-      if (refusal || marker >= 0) {
-        const detail = refusal ?? text.slice(marker + "PARITY_REFUSAL: ".length).split("\n")[0];
-        throw new Refusal(`Parity mount refused for ${component.kit.component}: ${detail}`);
-      }
-      throw error;
-    }
+    await mountFixtureInPage(page, { component, state, copy, at, scroller, width, declared });
     await page.locator('#parity[data-parity-ready="true"]').waitFor({ state: "attached", timeout: 15_000 });
     await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
     const root = await prepare(page, profile.scale);
@@ -559,7 +564,7 @@ async function run(argv) {
   }
   const previous = explicitPrevious ?? loadPreviousSummary(null, { outDir: out, componentId: component.id, browser: environment.browser });
   const verdict = judge(captures, component.allow, stateNames);
-  const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous });
+  const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames });
   for (const capture of captures) {
     const dir = path.join(out, capture.state, profileName(capture.profile));
     mkdirSync(dir, { recursive: true });

@@ -604,13 +604,15 @@ test("reserved input names are compared case-insensitively and unsupported named
     'export const { parityInputs } = { parityInputs: ["x"] };\n',
     'export const [parityInputs] = [["x"]];\n',
     'export * as parityInputs from "./other";\n',
+    'export enum parityInputs { A = "a" }\n',
+    'export namespace parityInputs { export const x = 1; }\n',
   ]) {
     assert.throws(() => fixtureInputs(fixture("unsupported.ts", unsupported), root),
       /must declare parityInputs as export const/, unsupported);
   }
 });
 
-test("prop/input collision, J3Text input read and CLI-to-fixture split routing are covered (#267 A3)", t => {
+test("prop/input collision, J3Text input read and CLI-to-fixture split routing are covered (#267 A3)", async t => {
   const root = mkdtempSync(path.join(os.tmpdir(), "parity-a3-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const badFixture = path.join(repo, "packages/ui/tests/browser", `__scratch-collision-${process.pid}.ts`);
@@ -623,21 +625,81 @@ test("prop/input collision, J3Text input read and CLI-to-fixture split routing a
   const textFixture = readFileSync(path.join(repo, "packages/ui/tests/browser/parity-text.ts"), "utf8");
   assert.match(textFixture, /\binput\.inputs\b/);
   assert.doesNotMatch(textFixture, /\binput\.props\.v138Class\b/);
-  // The CLI hands split props and inputs separately to the fixture.
-  const cliSource = readFileSync(tool, "utf8");
-  assert.match(cliSource, /const\s*\{\s*props,\s*inputs\s*\}\s*=\s*splitInputs\(/);
-  assert.match(cliSource, /__parityDeclaredProps/);
+  // Real CLI handoff: call mountFixtureInPage from parity.mjs directly and assert the exact outbound payload.
+  const { mountFixtureInPage } = await import(new URL("../scripts/tooling/parity.mjs", import.meta.url));
+  const j3text = await loadComponent("j3text");
+  const declared = parityLib.declaredProps("J3Text");
+  let handed = null;
+  const fakePage = {
+    async evaluate(_fn, arg) {
+      handed = arg;
+    },
+  };
+  await mountFixtureInPage(fakePage, {
+    component: j3text,
+    state: j3text.states[Object.keys(j3text.states)[0]],
+    copy: { slot: "Copied text", v138Class: "j3-text bright" },
+    at: { x: 10, y: 20 },
+    scroller: null,
+    width: null,
+    declared,
+  });
+  assert.equal(handed.fixture, "/tests/browser/parity-text.ts");
+  assert.equal(handed.input.component, "J3Text");
+  assert.equal(handed.input.slot, "Copied text");
+  assert.deepEqual(handed.input.inputs, { v138Class: "j3-text bright" });
+  assert.equal("v138Class" in handed.input.props, false, "fixture input must not leak into props");
+  assert.equal(handed.input.props.id, j3text.kit.props.id);
+  assert.ok(handed.declaredProps.includes("tone"));
+  // A PARITY_REFUSAL error raised during page.evaluate is mapped to Refusal (exit 2).
+  const refusingPage = {
+    async evaluate(fn, arg) {
+      if (arg !== undefined) throw new Error("PARITY_REFUSAL: mount props style are not J3Text props");
+      return "mount props style are not J3Text props";
+    },
+  };
+  await assert.rejects(
+    () => mountFixtureInPage(refusingPage, {
+      component: j3text,
+      state: j3text.states[Object.keys(j3text.states)[0]],
+      copy: { slot: "Copied text", v138Class: "j3-text bright" },
+      at: { x: 10, y: 20 },
+      scroller: null,
+      width: null,
+      declared,
+    }),
+    error => error instanceof Refusal && /Parity mount refused for J3Text: mount props style/.test(error.message),
+  );
 });
 
-test("mount-boundary guard refuses undeclared keys and non-plain data, and all committed parity descriptions validate (#267 R1)", async () => {
+test("mount-boundary guard refuses undeclared keys, freezes a single-read clone, and all committed parity descriptions validate (#267 R1)", async () => {
   const guardPath = path.join(repo, "packages/ui/tests/browser/parity-guard.ts");
   assert.equal(existsSync(guardPath), true, "parity-guard.ts must exist");
-  const { validateMountProps } = await import(new URL("../packages/ui/tests/browser/parity-guard.ts", import.meta.url));
-  const declared = new Set(["label", "error", "disabled"]);
+  const { validateMountProps, cloneValidatedMountProps } = await import(new URL("../packages/ui/tests/browser/parity-guard.ts", import.meta.url));
+  const declared = new Set(["label", "error", "disabled", "meta"]);
   assert.equal(validateMountProps("J3Field", { id: "parity-field", label: "Name" }, declared), null);
   assert.match(String(validateMountProps("J3Field", { id: "parity-field", style: "padding: 0 5px" }, declared)), /style.*not J3Field props/);
   assert.match(String(validateMountProps("J3Field", { id: "parity-field", class: "hack" }, declared)), /class.*not J3Field props/);
   assert.match(String(validateMountProps("J3Field", { id: "parity-field", label: { __v_isVNode: true } }, declared)), /__v_isVNode is not plain data/);
+  // Single-read frozen snapshot: mutating the original object or invoking a stateful props getter cannot bypass mount.
+  let reads = 0;
+  const statefulInput = {};
+  Object.defineProperty(statefulInput, "props", {
+    get() { return ++reads === 1 ? { id: "parity-field", label: "Safe", meta: { tag: "a" } } : { id: "parity-field", style: "padding: 0 5px" }; },
+  });
+  const snap = cloneValidatedMountProps("J3Field", statefulInput.props, declared);
+  assert.equal(reads, 1);
+  assert.equal(snap.ok, true);
+  assert.equal(Object.isFrozen(snap.props), true);
+  assert.equal(Object.isFrozen(snap.props.meta), true);
+  assert.deepEqual(snap.props, { id: "parity-field", label: "Safe", meta: { tag: "a" } });
+  // Shared mount fixtures read input.props only once (into assertParityProps) and pass the checked snapshot to h().
+  for (const fixtureFile of ["packages/ui/tests/browser/parity.ts", "packages/ui/tests/browser/parity-progress.ts"]) {
+    const src = readFileSync(path.join(repo, fixtureFile), "utf8");
+    const propReads = src.match(/\binput\.props\b/g) ?? [];
+    assert.equal(propReads.length, 1, `${fixtureFile} must read input.props once, found ${propReads.length}`);
+    assert.match(src, /const\s+props\s*=\s*assertParityProps\(/, `${fixtureFile} must capture assertParityProps return`);
+  }
   const parityDir = path.join(repo, "packages/ui/tests/parity");
   const files = readdirSync(parityDir).filter(f => f.endsWith(".mjs")).sort();
   assert.ok(files.length > 0);
@@ -765,13 +827,53 @@ test("A48: fractional-DPR raster-only status enforces DPR, values/rects equality
     previous: previousSame,
   });
   assert.match(mdDiffBrowser, /previous run used Chromium 136\.0\.7103\.25, not 137\.0\.0\.1/);
-  // --previous refuses absent, invalid or non-object JSON files; sibling auto-discovery finds newest matching Chromium.
+  // Zero-count and mixed runs still report every state's count and same-Chromium delta in JSON and Markdown.
+  const exactRest = capture("rest", []);
+  const exactHover = capture("hover", []);
+  const zeroVerdict = judge([exactRest, exactHover], [], ["rest", "hover"]);
+  const previousZero = { component: "j3button", environment: { browser: "136.0.7103.25" }, captures: [] };
+  const zeroSummary = parityLib.summarizeRasterOnly([exactRest, exactHover], {
+    componentId: "j3button", browser: "136.0.7103.25", previous: previousZero, states: ["rest", "hover"],
+  });
+  assert.equal(zeroSummary.count, 0);
+  assert.equal(zeroSummary.deltaCount, 0);
+  assert.deepEqual(Object.keys(zeroSummary.byState), ["rest", "hover"]);
+  assert.deepEqual(zeroSummary.byState.rest, { count: 0, totalChanged: 0, deltaCount: 0, deltaChanged: 0 });
+  assert.deepEqual(zeroSummary.byState.hover, { count: 0, totalChanged: 0, deltaCount: 0, deltaChanged: 0 });
+  const mdZero = summaryMarkdown({
+    component: { id: "j3button", kit: { component: "J3Button" }, route: "/components/j3button/", v138: { hash: "j3button" }, states: { rest: {}, hover: {} } },
+    options: parseArgs(["--v138", "a", "--out", "o", "--component", "j3button"]),
+    states: ["rest", "hover"],
+    captures: [exactRest, exactHover],
+    verdict: zeroVerdict,
+    browser: "136.0.7103.25",
+    previous: previousZero,
+  });
+  assert.match(mdZero, /## Raster-only captures \(A48\)/);
+  assert.match(mdZero, /j3button: 0 raster-only captures \(0 changed px\); vs previous Chromium 136\.0\.7103\.25: 0 captures, 0 changed px/);
+  assert.match(mdZero, /state rest: 0 captures, 0 changed px \(vs previous: 0 captures, 0 changed px\)/);
+  assert.match(mdZero, /state hover: 0 captures, 0 changed px \(vs previous: 0 captures, 0 changed px\)/);
+  const mixedRest = mk({ state: "rest", dpr: 1.5, changed: 20, maxChannelDelta: 50 });
+  const mixedHover = capture("hover", []);
+  const mixedVerdict = judge([mixedRest, mixedHover], [], ["rest", "hover"]);
+  const mixedSummary = parityLib.summarizeRasterOnly([mixedRest, mixedHover], {
+    componentId: "j3button", browser: "136.0.7103.25", previous: previousZero, states: ["rest", "hover"],
+  });
+  assert.deepEqual(Object.keys(mixedSummary.byState), ["rest", "hover"]);
+  assert.equal(mixedSummary.byState.hover.count, 0);
+  // --previous refuses absent, invalid, non-object or malformed JSON files (such as values.json); sibling auto-discovery ignores them.
   const prevRoot = mkdtempSync(path.join(os.tmpdir(), "parity-prev-"));
   try {
     assert.throws(() => parityLib.loadPreviousSummary(path.join(prevRoot, "missing.json")), Refusal);
     const badJson = path.join(prevRoot, "bad.json");
     writeFileSync(badJson, "[]\n");
     assert.throws(() => parityLib.loadPreviousSummary(badJson), Refusal);
+    const valuesLike = path.join(prevRoot, "values.json");
+    writeFileSync(valuesLike, JSON.stringify({ component: "j3button", state: "rest", environment: { browser: "136.0.7103.25" } }));
+    assert.throws(() => parityLib.loadPreviousSummary(valuesLike), Refusal);
+    const objectCaptures = path.join(prevRoot, "bad-captures.json");
+    writeFileSync(objectCaptures, JSON.stringify({ component: "j3button", environment: { browser: "136.0.7103.25" }, captures: {} }));
+    assert.throws(() => parityLib.loadPreviousSummary(objectCaptures), Refusal);
     const run1 = path.join(prevRoot, "run1");
     const run2 = path.join(prevRoot, "run2");
     mkdirSync(run1, { recursive: true });

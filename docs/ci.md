@@ -220,9 +220,10 @@ Any other value, crop size, kit image, count or channel delta, or a profile the 
 (including a pinned profile that ran without a difference), a missing specimen or zero comparable captures fail; a pin for a
 profile the run did not capture is not exercised. Two tool-managed statuses apply without hand-authored pins:
 
-- **Not comparable (A32.4):** when a crop with its 4 px margin exceeds the viewport width or height (for example tall
-  412 px scale-2 prose captures), the capture gets status `not comparable (crop exceeds viewport)`. It is reported
-  apart from passes and failures, never counts as a pass, and cannot be pinned in `allow`.
+- **Not comparable (A32.4):** when the `v1.38` reference crop with its 4 px margin exceeds the viewport width or
+  height (for example tall 412 px scale-2 prose captures), the capture gets status `not comparable (crop exceeds
+  viewport)`. It is reported apart from passes and failures, never counts as a pass, and cannot be pinned in `allow`.
+  If the `v1.38` crop fits and only the kit crop overflows the viewport, the capture still fails as a regression.
 - **Fractional-DPR raster-only (A48):** when a capture at a non-integer DPR (`1.25` or `1.5`; DPR `1` and `2` stay
   exact) has no matching explicit pin, `valuesEqual === true` and `rectsEqual === true` for every measured part, and
   changed pixels are at most 1 % of the capture and at most 2,000 px (any channel delta up to 255), it passes with

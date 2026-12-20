@@ -15,9 +15,11 @@ type ParityInput = {
   width?: number | null;
 };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
-const component = (kit as unknown as Record<string, Component | undefined>)[input.component];
-if (!component || !input.component.startsWith("J3")) throw new Error(`No shipped component ${input.component}`);
-assertParityProps(input.component, input.props);
+const componentName = input.component;
+const component = (kit as unknown as Record<string, Component | undefined>)[componentName];
+if (!component || !componentName.startsWith("J3")) throw new Error(`No shipped component ${componentName}`);
+const props = assertParityProps(componentName, input.props);
+const slot = input.slot;
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
@@ -26,7 +28,7 @@ target.style.cssText = "position: fixed; inset: 0; margin: 0";
 createApp(() => h(kit.J3Provider, { style: "position: absolute; inset: 0" }, () => [
   h("div", { id: "parity-scroller" }, [
     h("div", { id: "parity-content" }, [
-      h("div", { id: "parity-at" }, [h(component, input.props, input.slot === undefined ? undefined : () => input.slot)]),
+      h("div", { id: "parity-at" }, [h(component, props, slot === undefined ? undefined : () => slot)]),
     ]),
   ]),
 ])).use(UI).mount(target);
