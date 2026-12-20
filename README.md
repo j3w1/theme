@@ -29,6 +29,8 @@
 
 ## Quick start
 
+Starting with `5.0.0`, `@j3w1/ui` is published to npm (see [`docs/release.md`](docs/release.md)).
+
 ```sh
 pnpm add @j3w1/ui
 ```

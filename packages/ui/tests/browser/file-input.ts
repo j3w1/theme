@@ -1,0 +1,63 @@
+import { createApp, h, ref } from "vue";
+import UI, { J3Field, J3FileInput, J3Provider } from "../../src/index";
+
+const files = ref<File[]>([]);
+const types = { accept: ".png,.svg,.json", maxBytes: 10485760 };
+const target = document.body.appendChild(document.createElement("section"));
+target.id = "files";
+document.getElementById("app")?.setAttribute("hidden", "");
+createApp(() => h(J3Provider, null, () => [
+  h("button", { id: "before" }, "Before"),
+  h(J3FileInput, { ...types, "aria-label": "Artwork", name: "art", modelValue: files.value,
+    "onUpdate:modelValue": (next: File[]) => {
+      if (document.body.hasAttribute("data-decline")) return;
+      // A parent may accept by updating its own array in place rather than replacing it.
+      if (document.body.hasAttribute("data-in-place")) files.value.splice(0, files.value.length, ...next);
+      else files.value = next;
+    } }),
+  h(J3FileInput, { ...types, label: "Locked", disabled: true }),
+  h(J3Field, { label: "Report", required: true, error: "Attach a report" }, () => h(J3FileInput, { compact: true })),
+  h("button", { id: "after" }, "After"),
+  h(J3FileInput, { label: "Single", compact: true }),
+  h(J3FileInput, { label: "Notes", multiple: true, progress: [30, 100], maxFiles: 2, accept: ".txt" }),
+])).use(UI).mount(target);
+
+// Exercise a controlled picker in its form and with an explicit, separate form owner.
+export function mountForm(external = false) {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "upload";
+  const selection = ref<File[]>([]);
+  const readonly = ref(false);
+  const names = (form: HTMLFormElement) => (new FormData(form).getAll("docs") as File[]).map(f => f.name).join(",");
+  const picker = () => h(J3FileInput, {
+    id: "documents", label: "Documents", name: "docs", form: external ? "owner" : undefined,
+    required: true, multiple: true, readonly: readonly.value, modelValue: selection.value,
+    "onUpdate:modelValue": (next: File[]) => {
+      const form = host.querySelector("form")!;
+      form.dataset.update = names(form);
+      delete form.dataset.submitted;
+      form.requestSubmit();
+      if (!host.hasAttribute("data-ignore")) selection.value = next;
+    },
+  });
+  createApp(() => h(J3Provider, null, () => [
+    h("form", { id: "owner", onSubmit(event: SubmitEvent) {
+      event.preventDefault();
+      const form = event.target as HTMLFormElement;
+      form.dataset.submitted = names(form);
+    } }, [external ? null : picker(), h("button", { type: "reset" }, "Reset")]),
+    external ? picker() : null,
+    h("button", { onClick: () => { readonly.value = true; } }, "Lock"),
+    h("button", { onClick: () => { selection.value = [new File([], "parent.txt")]; } }, "Replace"),
+  ])).use(UI).mount(host);
+}
+
+// A failed row in each writing direction: its error starts under the file name.
+export function mountRowErrors() {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "row-errors";
+  const failed = () => [Object.assign(new File(["x"], "report.txt"), { error: "The server refused this file" })];
+  createApp(() => h(J3Provider, null, () => (["ltr", "rtl"] as const).map(dir =>
+    h("div", { dir, "data-dir": dir }, [h(J3FileInput, { label: `Upload ${dir}`, multiple: true, modelValue: failed() })]),
+  ))).use(UI).mount(host);
+}

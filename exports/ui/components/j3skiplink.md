@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3SkipLink
 
-Theme 4.0.0 · Navigation > App shell
+Theme 5.0.0-alpha.0 · Navigation > App shell
 
 [Documentation](https://j3w1.github.io/theme/components/j3skiplink/)
 

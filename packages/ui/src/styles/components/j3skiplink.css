@@ -1,0 +1,52 @@
+/* J3SkipLink: v1.38's skip link (C2 row 12), its final computed cascade measured in Chromium in its own context (A15):
+   absolute at 4 px from the top-left of its positioned ancestor, above the page, and clipped to nothing with no pointer
+   events until it has focus. Focused: a 24 px box, 0 / 10 px padding, a 1 px v5 control frame on the v5 primary fill,
+   12 px / 18 px bold v5 heading text, and the link focus ring (1 px solid v5 focus red, 2 px outside). The fill and frame
+   change over the v5 quick motion (100 ms), as v1.38's links do. Text sizes are v1.38's rem times 0.8125 (D-061). */
+@layer j3.components {
+  .j3-skip-link {
+    position: absolute;
+    top: var(--v5-size-space-4);
+    left: var(--v5-size-space-4);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--v5-size-control-height);
+    max-width: 100%;
+    padding: 0 var(--v5-size-space-10);
+    border: 0 none;
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-message-own);
+    color: var(--color-v5-heading);
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: var(--font-weight-bold);
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    text-decoration: none;
+    box-shadow: none;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-quick),
+      border-color var(--v5-motion-quick),
+      color var(--v5-motion-quick);
+  }
+  .j3-skip-link:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .j3-skip-link:focus {
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    background-color: var(--color-v5-primary);
+  }
+  .j3-skip-link:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  /* A refused destination: the text without a link, never shown (it takes no focus). */
+  .j3-skip-link--plain {
+    color: inherit;
+    cursor: default;
+  }
+}

@@ -27,15 +27,23 @@ test("UI API tables and catalogue regenerate together and report drift without w
     // C1 components (C1 coordinator).
     "J3Field", "J3Fieldset",
     "J3Checkbox", "J3Switch",
+    "J3RadioGroup", "J3Segmented",
+    "J3FileInput",
     "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime",
     "J3SkipLink", "J3Breadcrumbs",
+    "J3Page", "J3PageHeader",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
     "J3Money", "J3CurrencyCoin",
     "J3EmptyState", "J3ErrorState", "J3WaitState",
+    // C5 components (C5 coordinator).
+    "J3PlatformMark",
+    "J3BarcodeLabel",
+    // C6 components (C5/C6 coordinator).
+    "J3DiffView", "J3Terminal",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);
@@ -55,7 +63,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
   const tables = await read(api);
   assert.ok(tables.startsWith(`# ${pkg.name} ${pkg.version} `));
   assert.deepEqual(JSON.parse(await read(json)).package, pkg);
-  assert.ok(tables.includes("Theme 1.0.0"));
+  assert.ok(tables.includes(`Theme ${pkg.version}`));
   assert.ok(tables.includes('| `variant` | `"primary" \\| "secondary" \\| "tertiary" \\| "danger"` | No | `"secondary"` |'));
   assert.ok(tables.includes('| `disabled` | `boolean` | No | `false` |'));
   assert.ok(tables.includes('| `click` | `event: MouseEvent` |'));

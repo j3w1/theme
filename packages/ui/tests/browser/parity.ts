@@ -1,5 +1,6 @@
 import { createApp, h, nextTick, type Component } from "vue";
 import UI, * as kit from "../../src/index";
+import { assertParityProps } from "./parity-guard";
 
 // The kit side of the v1.38 parity tool (scripts/tooling/parity.mjs); no spec imports it. It mounts one shipped
 // component, unstyled by the fixture, with the props the tool passes, on the provider canvas. Its root sits at the
@@ -8,14 +9,17 @@ import UI, * as kit from "../../src/index";
 // string becomes the default slot's text. With a width (a description's kit.width), the holder takes that measured
 // v1.38 width and lays the component out as the docs page's one-column States card does (A15: the container width is
 // page layout, so the kit takes the same width); without one, the holder sizes the component to its content.
-type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
+type Box = { x: number; y: number; width: number; height: number; top: number; left: number; scrollWidth?: number; scrollHeight?: number };
 type ParityInput = {
   component: string; props: Record<string, unknown>; slot?: string; at: { x: number; y: number }; scroller: Box | null;
   width?: number | null;
 };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
-const component = (kit as unknown as Record<string, Component | undefined>)[input.component];
-if (!component || !input.component.startsWith("J3")) throw new Error(`No shipped component ${input.component}`);
+const componentName = input.component;
+const component = (kit as unknown as Record<string, Component | undefined>)[componentName];
+if (!component || !componentName.startsWith("J3")) throw new Error(`No shipped component ${componentName}`);
+const props = assertParityProps(componentName, input.props);
+const slot = input.slot;
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
@@ -24,7 +28,7 @@ target.style.cssText = "position: fixed; inset: 0; margin: 0";
 createApp(() => h(kit.J3Provider, { style: "position: absolute; inset: 0" }, () => [
   h("div", { id: "parity-scroller" }, [
     h("div", { id: "parity-content" }, [
-      h("div", { id: "parity-at" }, [h(component, input.props, input.slot === undefined ? undefined : () => input.slot)]),
+      h("div", { id: "parity-at" }, [h(component, props, slot === undefined ? undefined : () => slot)]),
     ]),
   ]),
 ])).use(UI).mount(target);
@@ -38,7 +42,10 @@ void nextTick(() => {
   Object.assign(scroller.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
   const content = document.getElementById("parity-content")!;
   content.style.cssText = "position: relative";
-  Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
+  Object.assign(content.style, {
+    width: `${Math.max(0, box.left + box.width, Number.isFinite(box.scrollWidth) ? box.scrollWidth! : 0)}px`,
+    height: `${Math.max(0, box.top + box.height, Number.isFinite(box.scrollHeight) ? box.scrollHeight! : 0)}px`,
+  });
   const holder = document.getElementById("parity-at")!;
   holder.style.cssText = typeof input.width === "number" ?
     `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px` :

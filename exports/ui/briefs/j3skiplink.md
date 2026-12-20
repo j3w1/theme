@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — J3SkipLink brief
 
-Theme 4.0.0 · Navigation > App shell
+Theme 5.0.0-alpha.0 · Navigation > App shell
 
 Import `J3SkipLink` from `@j3w1/ui`.
 
