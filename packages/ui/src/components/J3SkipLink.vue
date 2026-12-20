@@ -1,9 +1,9 @@
 <script lang="ts">
-import { defineComponent, h, type PropType } from "vue";
+import { defineComponent, h, onBeforeUnmount, type PropType } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
 import { externalLinkChildren } from "../primitives/external-link";
 import { linkAttrs } from "../primitives/url";
-import { skipLinkDefaults } from "../metadata/skip-link";
+import { SKIP_LINK_HREF, SKIP_LINK_LABEL } from "../metadata/skip-link";
 
 export type { J3SkipLinkProps } from "../metadata/skip-link";
 
@@ -40,13 +40,18 @@ function focusTarget(target: HTMLElement): void {
 export default /* @__PURE__ */ defineComponent({
   name: "J3SkipLink",
   props: {
-    href: { type: String, default: skipLinkDefaults.href },
-    label: { type: String, default: skipLinkDefaults.label },
-    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: skipLinkDefaults.selectable },
+    href: { type: String, default: SKIP_LINK_HREF },
+    label: { type: String, default: SKIP_LINK_LABEL },
+    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
   emits: { click: (event: MouseEvent) => event instanceof Event },
   setup(props, { emit }) {
     const selectable = useSelectable("chrome", () => props.selectable);
+    const cleanups = new Set<() => void>();
+    onBeforeUnmount(() => {
+      for (const cleanup of cleanups) cleanup();
+      cleanups.clear();
+    });
 
     function onClick(event: MouseEvent): void {
       emit("click", event);
@@ -55,16 +60,24 @@ export default /* @__PURE__ */ defineComponent({
       const link = event.currentTarget as HTMLAnchorElement;
       const href = link.getAttribute("href") ?? "";
       // Observe the event after bubbling propagation completes (so an ancestor's @click.prevent cancels focus too),
-      // with a microtask fallback for stopPropagation() or non-bubbling clicks.
+      // with a macrotask fallback for stopPropagation() or non-bubbling clicks so a native microtask checkpoint
+      // between listeners cannot move focus before an ancestor runs.
       const host: EventTarget | null = link.isConnected
         ? (event.composed ? link.ownerDocument?.defaultView : null) ?? link.getRootNode()
         : link.getRootNode();
-      const listenerTarget = host && host !== link ? host : null;
+      const listenerTarget = event.bubbles && host && host !== link ? host : null;
       let settled = false;
-      const apply = () => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const cleanup = () => {
         if (settled) return;
         settled = true;
+        clearTimeout(timer);
         listenerTarget?.removeEventListener("click", onBubble);
+        cleanups.delete(cleanup);
+      };
+      const apply = () => {
+        if (settled) return;
+        cleanup();
         if (event.defaultPrevented) return;
         const target = destination(link, href);
         // The browser still follows the link: the address gets the fragment and the page scrolls to the target.
@@ -73,13 +86,14 @@ export default /* @__PURE__ */ defineComponent({
       const onBubble = (seen: Event) => {
         if (seen === event) apply();
       };
+      timer = setTimeout(apply, 0);
+      cleanups.add(cleanup);
       listenerTarget?.addEventListener("click", onBubble);
-      queueMicrotask(apply);
     }
 
     return () => {
-      const text = props.label || skipLinkDefaults.label;
-      const link = linkAttrs(props.href || skipLinkDefaults.href);
+      const text = props.label || SKIP_LINK_LABEL;
+      const link = linkAttrs(props.href || SKIP_LINK_HREF);
       const common = { "data-j3-cmp": "J3SkipLink", "data-j3-selectable": String(selectable.value) };
       // A refused destination (javascript:, data: and the like) renders the text without a link, as v1.38 does.
       if (!link) return h("span", { class: ["j3-skip-link", "j3-skip-link--plain"], ...common }, text);

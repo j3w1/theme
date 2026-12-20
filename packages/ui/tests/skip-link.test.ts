@@ -168,10 +168,146 @@ describe("J3SkipLink", () => {
     const stopOnlyAnchor = stoppedOnly.get("a").element as HTMLAnchorElement;
     stopOnlyAnchor.focus();
     await stoppedOnly.get("a").trigger("click");
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     expect(ancestorStopOnly).toHaveBeenCalledTimes(1);
     expect(stopOnlyEvents[0]!.defaultPrevented).toBe(false);
     expect(document.activeElement).toBe(main);
     stoppedOnly.unmount();
+  });
+
+  it("defers focus past native microtask checkpoints between listeners so an ancestor @click.prevent still cancels it", async () => {
+    document.body.innerHTML = '<div id="app"></div><main id="main">Main</main>';
+    const main = document.getElementById("main")!;
+    const captured = new Map<EventTarget, EventListenerOrEventListenerObject[]>();
+    const track = (target: EventTarget, type: string, listener: EventListenerOrEventListenerObject | null) => {
+      if (type !== "click" || !listener) return;
+      const list = captured.get(target) ?? [];
+      if (!list.includes(listener)) list.push(listener);
+      captured.set(target, list);
+    };
+    const untrack = (target: EventTarget, type: string, listener: EventListenerOrEventListenerObject | null) => {
+      if (type !== "click" || !listener) return;
+      const list = captured.get(target);
+      if (!list) return;
+      const idx = list.indexOf(listener);
+      if (idx >= 0) list.splice(idx, 1);
+    };
+    const spyOnTarget = (obj: { addEventListener: EventTarget["addEventListener"]; removeEventListener: EventTarget["removeEventListener"] }) => {
+      const origAdd = obj.addEventListener;
+      const origRemove = obj.removeEventListener;
+      const add = vi.spyOn(obj, "addEventListener").mockImplementation(function (
+        this: EventTarget,
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) {
+        track(this, type, listener);
+        return origAdd.call(this, type, listener, options);
+      });
+      const remove = vi.spyOn(obj, "removeEventListener").mockImplementation(function (
+        this: EventTarget,
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | EventListenerOptions,
+      ) {
+        untrack(this, type, listener);
+        return origRemove.call(this, type, listener, options);
+      });
+      return () => { add.mockRestore(); remove.mockRestore(); };
+    };
+    const restoreProto = spyOnTarget(Object.getPrototypeOf(Node.prototype));
+    const restoreWindow = spyOnTarget(window);
+
+    const createClick = (target: EventTarget) => {
+      const event = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
+      Object.defineProperty(event, "target", { value: target });
+      return event;
+    };
+    const invoke = (target: EventTarget, event: MouseEvent) => {
+      for (const listener of [...(captured.get(target) ?? [])]) {
+        Object.defineProperty(event, "currentTarget", { value: target, configurable: true });
+        if (typeof listener === "function") listener.call(target, event);
+        else listener.handleEvent(event);
+      }
+    };
+    const microtaskCheckpoint = async () => {
+      await new Promise<void>((resolve) => queueMicrotask(resolve));
+      await Promise.resolve();
+    };
+    const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 2));
+
+    // Replay HTML native click order: anchor listener -> microtask checkpoint -> ancestor @click.prevent -> window bubble.
+    const ancestorPrevent = vi.fn();
+    const wrapper = mount({
+      components: { J3SkipLink },
+      template: '<section @click.prevent="onSection"><J3SkipLink href="#main" /></section>',
+      methods: { onSection: ancestorPrevent },
+    }, { attachTo: "#app" });
+    await nextTask();
+    const section = wrapper.get("section").element;
+    const anchor = wrapper.get("a").element as HTMLAnchorElement;
+    anchor.focus();
+    const cancelledEvent = createClick(anchor);
+    invoke(anchor, cancelledEvent);
+    await microtaskCheckpoint();
+    invoke(section, cancelledEvent);
+    await microtaskCheckpoint();
+    invoke(window, cancelledEvent);
+    await nextTask();
+    expect(ancestorPrevent).toHaveBeenCalledTimes(1);
+    expect(cancelledEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(anchor);
+    expect(main.hasAttribute("tabindex")).toBe(false);
+    wrapper.unmount();
+
+    // Also when the ancestor stops propagation and cancels (@click.stop.prevent), so window bubble never fires.
+    const ancestorStopPrevent = vi.fn();
+    const stoppedWrapper = mount({
+      components: { J3SkipLink },
+      template: '<section @click.stop.prevent="onSection"><J3SkipLink href="#main" /></section>',
+      methods: { onSection: ancestorStopPrevent },
+    }, { attachTo: "#app" });
+    await nextTask();
+    const stoppedSection = stoppedWrapper.get("section").element;
+    const stoppedAnchor = stoppedWrapper.get("a").element as HTMLAnchorElement;
+    stoppedAnchor.focus();
+    const stoppedEvent = createClick(stoppedAnchor);
+    invoke(stoppedAnchor, stoppedEvent);
+    await microtaskCheckpoint();
+    invoke(stoppedSection, stoppedEvent);
+    await nextTask();
+    expect(ancestorStopPrevent).toHaveBeenCalledTimes(1);
+    expect(stoppedEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(stoppedAnchor);
+    expect(main.hasAttribute("tabindex")).toBe(false);
+    stoppedWrapper.unmount();
+
+    // Without preventDefault, the same native order still focuses #main once dispatch completes.
+    const ancestorAllow = vi.fn();
+    const allowedWrapper = mount({
+      components: { J3SkipLink },
+      template: '<section @click="onSection"><J3SkipLink href="#main" /></section>',
+      methods: { onSection: ancestorAllow },
+    }, { attachTo: "#app" });
+    await nextTask();
+    const allowedSection = allowedWrapper.get("section").element;
+    const allowedAnchor = allowedWrapper.get("a").element as HTMLAnchorElement;
+    allowedAnchor.focus();
+    const allowedEvent = createClick(allowedAnchor);
+    invoke(allowedAnchor, allowedEvent);
+    await microtaskCheckpoint();
+    expect(document.activeElement).toBe(allowedAnchor);
+    invoke(allowedSection, allowedEvent);
+    await microtaskCheckpoint();
+    invoke(window, allowedEvent);
+    await nextTask();
+    expect(ancestorAllow).toHaveBeenCalledTimes(1);
+    expect(allowedEvent.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(main);
+    allowedWrapper.unmount();
+
+    restoreWindow();
+    restoreProto();
   });
 
   it("draws the shared external-link arrow and accessible suffix on external hrefs only (client and SSR)", async () => {

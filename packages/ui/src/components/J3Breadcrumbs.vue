@@ -5,7 +5,7 @@ import { useSelectable, type J3Selectable } from "../config";
 import { externalLinkChildren } from "../primitives/external-link";
 import { routeLink } from "../primitives/route-link";
 import {
-  BREADCRUMBS, breadcrumbLabel, breadcrumbsDefaults, type J3BreadcrumbItem, type J3BreadcrumbsSlots,
+  BREADCRUMBS, breadcrumbLabel, type J3BreadcrumbItem, type J3BreadcrumbsSlots,
 } from "../metadata/breadcrumbs";
 
 export type { J3BreadcrumbItem, J3BreadcrumbsProps, J3BreadcrumbsSlots, J3RouteLocation } from "../metadata/breadcrumbs";
@@ -32,7 +32,7 @@ export default /* @__PURE__ */ defineComponent({
   name: "J3Breadcrumbs",
   props: {
     items: { type: Array as PropType<readonly J3BreadcrumbItem[]>, required: true },
-    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: breadcrumbsDefaults.selectable },
+    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
   emits: { select: (item: J3BreadcrumbItem) => item !== undefined },
   slots: Object as SlotsType<J3BreadcrumbsSlots>,

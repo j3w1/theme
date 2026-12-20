@@ -32,7 +32,7 @@ export interface J3BreadcrumbsEvents {
 }
 
 /** Words and geometry from the frozen v1.38 J3Breadcrumbs and its stylesheet; none of these is a colour. */
-export const BREADCRUMBS = Object.freeze({
+export const BREADCRUMBS = /* @__PURE__ */ Object.freeze({
   /** The landmark's name. */
   label: "Breadcrumb",
   /** The J3Icon drawn between levels, and its size in pixels (v1.38 .j3-crumbs>svg). */

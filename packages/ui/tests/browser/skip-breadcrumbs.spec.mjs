@@ -138,6 +138,27 @@ test("J3SkipLink moves focus to its target: a target that cannot take focus gets
   await expect(target).not.toHaveAttribute("tabindex");
 });
 
+test("J3SkipLink leaves focus alone on a real click cancelled by an ancestor @click.prevent", verification({
+  component: "j3skiplink", category: "keyboard",
+  states: ["focused"], variants: ["default"],
+  note: "Real trusted pointer click in Chromium on a focused J3SkipLink whose ancestor calls event.preventDefault(): native microtask checkpoints between the anchor listener and ancestor listener must not move focus to #skip-target or add tabindex=-1, and location.hash stays empty. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const cancelledLink = root.locator("#skip-cancelled");
+  const target = root.locator("#skip-target");
+  await cancelledLink.focus();
+  await expect(cancelledLink).toBeFocused();
+  await expect(cancelledLink).toHaveCSS("clip-path", "none");
+  await expect(cancelledLink).toHaveCSS("pointer-events", "auto");
+  await cancelledLink.click();
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 20)));
+  await expect(page.locator("#cancelled-count")).toHaveText("1");
+  await expect(cancelledLink).toBeFocused();
+  await expect(target).not.toBeFocused();
+  await expect(target).not.toHaveAttribute("tabindex");
+  expect(await page.evaluate(() => location.hash)).toBe("");
+});
+
 test("J3Breadcrumbs Default trail: a labelled nav of an ordered list, muted 11 px mono, links in v5 link, the current page bold", verification({
   component: "j3breadcrumbs", category: "appearance",
   states: ["default-trail"], variants: ["default"],

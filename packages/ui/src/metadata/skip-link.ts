@@ -15,9 +15,12 @@ export interface J3SkipLinkEvents {
   click: [event: MouseEvent];
 }
 
+export const SKIP_LINK_HREF = "#main";
+export const SKIP_LINK_LABEL = "Skip to content";
+
 export const skipLinkDefaults = {
-  href: "#main",
-  label: "Skip to content",
+  href: SKIP_LINK_HREF,
+  label: SKIP_LINK_LABEL,
   selectable: undefined,
 } as const satisfies Partial<J3SkipLinkProps>;
 

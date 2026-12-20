@@ -23,6 +23,9 @@ target.id = "skip-crumbs";
 document.getElementById("app")?.setAttribute("hidden", "");
 const picked = document.body.appendChild(document.createElement("output"));
 picked.id = "picked";
+const cancelledCount = document.body.appendChild(document.createElement("output"));
+cancelledCount.id = "cancelled-count";
+cancelledCount.value = "0";
 createApp(() => h(J3Provider, null, () => [
   h("div", { id: "shell", style: "position: relative; width: 400px; padding: 32px 8px 8px" }, [
     h(J3SkipLink, { id: "skip", href: "#skip-target", label: "Skip to content" }),
@@ -38,5 +41,15 @@ createApp(() => h(J3Provider, null, () => [
   ]),
   h("div", { style: "width: 734px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 8px" }, [
     h(J3Breadcrumbs, { id: "crumbs-external", items: externalTrail, "aria-label": "External breadcrumb" }),
+  ]),
+  h("div", {
+    id: "cancelled-shell",
+    style: "position: relative; width: 400px; padding: 32px 8px 8px",
+    onClick: (event: MouseEvent) => {
+      event.preventDefault();
+      cancelledCount.value = String(Number(cancelledCount.value || "0") + 1);
+    },
+  }, [
+    h(J3SkipLink, { id: "skip-cancelled", href: "#skip-target", label: "Skip cancelled link" }),
   ]),
 ])).use(UI).mount(target);
