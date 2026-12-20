@@ -33,6 +33,7 @@
   { "id": "j3emptystate", "group": "Feedback > States", "route": "/components/j3emptystate/" },
   { "id": "j3errorstate", "group": "Feedback > States", "route": "/components/j3errorstate/" },
   { "id": "j3waitstate", "group": "Feedback > States", "route": "/components/j3waitstate/" },
+  { "id": "j3barcodelabel", "group": "Documents and media > Media", "route": "/components/j3barcodelabel/" },
   { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
   { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" }
 ]

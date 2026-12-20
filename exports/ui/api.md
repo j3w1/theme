@@ -627,6 +627,42 @@ Import from `@j3w1/ui`.
 | `close` | — |
 | `retry` | — |
 
+## J3BarcodeLabel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `kind` | `"barcode" \| "mark"` | No | `"barcode"` |
+| `code` | `string` | No | `"NP00012345"` |
+| `pattern` | `string \| RegExp` | No | — |
+| `name` | `string` | No | — |
+| `category` | `string` | No | — |
+| `website` | `string` | No | `"northpier.example"` |
+| `destination` | `string` | No | `"LIM, PE"` |
+| `symbology` | `"CODE128"` | No | `"CODE128"` |
+| `widthMm` | `number` | No | — |
+| `heightMm` | `number` | No | — |
+| `textScale` | `number` | No | `1` |
+| `language` | `"zh" \| "es" \| "en"` | No | `"zh"` |
+| `dpi` | `number` | No | `300` |
+| `logo` | `string \| Blob \| ImageBitmap` | No | — |
+| `label` | `string` | No | — |
+| `displayWidth` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+| `src` | `string` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `error` | `message: string` |
+| `render` | `result: J3BarcodeRenderResult` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `render` | — | `Promise<void>` |
+| `toBlob` | — | `Promise<Blob \| null>` |
+| `toSVG` | — | `string` |
+
 ## J3DiffView
 
 Import from `@j3w1/ui`.
