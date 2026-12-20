@@ -32,6 +32,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileInput | The native file input, with the ring drawn on Browse or Choose file | J3Button's ring |
 | J3FileInput | A shortened file name | 1 px solid v5 focus red, 2 px outside its edge |
 | J3FileInput | Remove file | J3Button's ring |
+| J3CopyButton | The copy button, icon-only or labelled | 1 px solid v5 focus red, 2 px outside its edge |
+| J3CopyButton | The value viewport when it scrolls | J3ScrollArea's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Page | Its scroll area's viewport, when height is set and the content scrolls (tabindex 0) | J3ScrollArea's ring |

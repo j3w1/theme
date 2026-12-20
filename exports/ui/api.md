@@ -295,6 +295,25 @@ Import from `@j3w1/ui`.
 | `reject` | `file: File` |
 | `remove` | `file: J3FileInputFile` |
 
+## J3CopyButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `text` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `label` | `string` | No | `"Copy"` |
+| `showLabel` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `state` | `"copied" \| "error"` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `copy` | `value: string` |
+| `error` | `error: unknown` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.

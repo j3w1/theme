@@ -27,6 +27,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3radiogroup brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3radiogroup.md)
 - [j3segmented brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3segmented.md)
 - [j3fileinput brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fileinput.md)
+- [j3copybutton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3copybutton.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)
 - [j3thumbnail brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3thumbnail.md)
