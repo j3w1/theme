@@ -55,11 +55,29 @@ export const focusRings = {
   ],
   J3Field: [],
   J3Fieldset: [],
+  // v1.38 html:1006 (.j3-check [role=checkbox]:focus-visible), measured on the real J3Checkbox under Tab.
+  J3Checkbox: [
+    { part: "The row's button: the box and its label", selector: "button.j3-checkbox-control", ring: { offset: 1 } },
+  ],
+  // v1.38 html:3453 (.toggle[role=switch]:focus-visible, outline-offset 2px !important), measured on the real J3Switch.
+  J3Switch: [
+    { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
     { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
   ],
+  // C3 components (C3 coordinator).
+  J3Badge: [
+    { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },
+    { part: "The remove button (when removable)", selector: ".j3-badge-remove", ring: "J3Button" },
+  ],
+  J3Chip: [
+    { part: "A toggle chip (when pressed is set)", selector: "button.j3-chip", ring: { offset: 2 } },
+    { part: "The remove button (when removable is set)", selector: "button.j3-chip-remove", ring: { offset: 0 } },
+  ],
+  J3Avatar: [],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;
