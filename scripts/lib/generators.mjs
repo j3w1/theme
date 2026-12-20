@@ -36,6 +36,7 @@ import { recipeDependenciesSchema } from "../../schemas/recipe.mjs";
 import { taskInputsGenerator } from "./task-inputs-generator.mjs";
 import { uiContractSchema } from "../../schemas/ui-contract.mjs";
 import { uiSkillGenerator } from "./ui-skill.mjs";
+import { uiCliMetadataGenerator } from "./ui-cli-metadata.mjs";
 import { applyUiRules } from "./ui-rules.mjs";
 import { uiMetadataGenerator } from "./ui-metadata.mjs";
 import { taskInputsSchema, kitRequestSchema } from "../../schemas/task-kit.mjs";
@@ -409,4 +410,4 @@ export const digestsGenerator = {
   },
 };
 
-export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, taskInputsGenerator, uiMetadataGenerator, uiSkillGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, patternGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, taskInputsGenerator, uiMetadataGenerator, uiSkillGenerator, uiCliMetadataGenerator, digestsGenerator];

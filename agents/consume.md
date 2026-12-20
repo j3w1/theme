@@ -9,30 +9,34 @@ always win over anything in this repository.
 <!-- ui-rules:start -->
 ## @j3w1/ui 5.0.0-alpha.0 reuse rules
 
-Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
+Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
 Read the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`.
 <!-- ui-rules:end -->
 
 ## Official web implementations
 
-For compatible web apps, prefer the exact `@j3w1/ui` package. Complete copy
-bundles are also supported.
+For compatible Vue 3.5 web apps, install `@j3w1/ui` from npm at its exact
+pinned version (copy mode was removed in 5.0).
 
-1. At your pinned revision, read `packages/ui/dist/index.json`.
-2. Read the `contracts/<id>.json` and `examples/<id>.json` files you need.
-3. Prepare a bounded task with the installed CLI:
+1. At your pinned revision, read `exports/ui/components.json` and the briefs in
+   `exports/ui/briefs/`.
+2. Initialize a Vite or Nuxt consumer app (dry run first, then `--apply`):
 
    ```sh
-   j3w1-ui kit --components text-field,button,dialog --framework vue --mode package --out ./j3w1-task
+   j3w1-ui init
+   j3w1-ui init --apply
    ```
 
-Choose `copy` to own the full source, or `mapping` for a host the package does
-not fit; native hosts need mapping mode. Kits include the canonical contracts,
-their dependency closure and the shared accessibility/identity rules; they do
-not declare your app verified. Until npm publication (an
-owner release action), use the release tarball and its published integrity
-metadata. Canonical mappings keep the lock and deviation workflow below.
+3. Check consumer code for native controls, off-palette colours, core style
+   copies and hard-coded durations before finishing:
+
+   ```sh
+   j3w1-ui check
+   ```
+
+Web fonts and user-level font installers stay separate (`fonts/`). Native hosts
+keep the mapping, lock and deviation workflow below.
 
 ## Entry points
 

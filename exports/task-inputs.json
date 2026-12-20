@@ -1660,7 +1660,7 @@
     "z.toast": []
   },
   "files": {
-    "agents/consume.md": "sha256-HHJItf5vOYj1ayZLwhdBBfPEv68Is5UuZk32xRbWRno=",
+    "agents/consume.md": "sha256-uN6bTbN8SKUMndMTp7oMm4sqDBlKNQrOE2hPKDFnb8c=",
     "exports/components/admin-form.json": "sha256-kHisOGJqo3f3IN/TenZ503s4iCnsMH8zFDnc9zOPDVQ=",
     "exports/components/alert.json": "sha256-1EStNz/3E3yy+JSRmDh23YW61gFdhI4/5O6ecDJ3WaQ=",
     "exports/components/avatar.json": "sha256-YVCf+Yn6dso2dgppPQC86mrKvh2l9LUz6V9Z8dIK0ps=",
@@ -1755,7 +1755,7 @@
     "exports/recipes/text-field/template.html": "sha256-IlSlLS7sPC3MLqIdxMRQUP4sFnn/58lwM3AFALtdY3c=",
     "exports/recipes/text-field/tokens.css": "sha256-0gFFEGEdjD7b8sZ7+Y4iIP94xuaZxxxnPnnzkhYKLTc=",
     "exports/recipes/text-field/two-instances.html": "sha256-+pCrhwEeXS+rJvnq/UtykCXOwiUNsgobLLMYfI7oha0=",
-    "exports/theme.compact.md": "sha256-JGWCa/9il7lIRKan+y1g8snYpceuj4D6ntpwklIuO5A=",
+    "exports/theme.compact.md": "sha256-Ag6KvQ2p1tmUiSNMWo+cAaLNZY4ATJmLG2wCSEJqnjo=",
     "exports/tokens.resolved.json": "sha256-GLbUEKcTKIs0kUIxLFW1sCb+AO2Nk0rtyWfbVBMt2e8=",
     "LICENSE.md": "sha256-Ih5+DpqcNXGWJX6BbYgpt6psmJi9lGcXGJzuiU7elE0=",
     "schemas/json/theme.lock.schema.json": "sha256-y6m+IekX0jzgI6Rhel1Vx33fgz8RIT5A2OPyBL0qlXw=",

@@ -41,4 +41,4 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3money brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3money.md)
 - [j3currencycoin brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3currencycoin.md)
 
-Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).
+Run `j3w1-ui check` before finishing consumer work.
