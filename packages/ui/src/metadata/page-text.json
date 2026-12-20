@@ -2126,14 +2126,10 @@
       "onPhones": "Search in the sheet and tap several rows before dismissing it.",
       "doAndDont": {
         "do": [
-          "Cap visible chips with",
-          "maxChips",
-          "so the trigger never grows past two rows."
+          "Give each option a unique key and a short label so selected chips stay readable."
         ],
         "dont": [
-          "Don’t use native",
-          "`<select multiple>`",
-          "; always use the custom multi-select listbox."
+          "Use a native multiple select for a searchable list."
         ]
       },
       "states": [
@@ -2146,7 +2142,7 @@
         "j3radiogroup",
         "j3switch"
       ],
-      "change": null
+      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it."
     },
     "j3nodechip": {
       "id": "j3nodechip",

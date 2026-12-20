@@ -103,6 +103,9 @@ export const focusRings = {
   J3Select: [
     { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
   ],
+  J3Multiselect: [
+    { part: "The multiple selection trigger", selector: ".j3-multiselect-trigger", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [

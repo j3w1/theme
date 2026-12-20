@@ -259,6 +259,11 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     if (place.joined) {
       if (joined !== head) unjoin();
       head.dataset.j3Join = place.side;
+      // A composite frame can keep its own seam. Only paint the overhangs on its panel.
+      if (head.hasAttribute("data-j3-framed-chips")) {
+        el.style.setProperty("--_j3-over-left", Math.max(0, r.left - place.left) + "px");
+        el.style.setProperty("--_j3-over-right", Math.max(0, place.left + box.width - r.right) + "px");
+      }
       joined = head;
     } else unjoin();
   }

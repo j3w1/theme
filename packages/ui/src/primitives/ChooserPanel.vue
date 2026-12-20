@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import { numberText } from "./money";
+import type { useChooser } from "./chooser";
+import type { FieldControlWiring } from "./field-control";
+import type { J3SelectSlots } from "../metadata/select";
+import J3Icon from "../components/J3Icon.vue";
+import J3Kbd from "../components/J3Kbd.vue";
+import J3Match from "../components/J3Match.vue";
+
+type Chooser = ReturnType<typeof useChooser>;
+type Row = Chooser["rows"]["value"][number];
+const props = defineProps<{
+  chooser: Chooser;
+  wiring: FieldControlWiring;
+  listId: string;
+  label?: string;
+  labelId?: string;
+  selectable: boolean | "all";
+  multiple?: boolean;
+  canClear?: boolean;
+  clear?: () => void;
+  pick: (row: Row) => void;
+}>();
+defineSlots<Pick<J3SelectSlots, "option">>();
+const { searchable, query, filter, rows, current, hasOptions, rowKey, chosen, highlight, optionKey, filterKey } = props.chooser;
+
+function onKey(event: KeyboardEvent, row: Row) {
+  // Reserve Space on a multi option for native button activation, even with a filter.
+  if (props.multiple && event.key === " ") return;
+  optionKey(event, row);
+}
+</script>
+
+<template>
+  <div v-if="searchable" class="j3-select-search">
+    <div class="j3-select-filter">
+      <J3Icon name="search" :size="multiple ? 16 : 18" />
+      <input
+        ref="filter" v-model="query" type="text" :placeholder="multiple ? 'Filter ' + (label || 'options').toLowerCase() : undefined"
+        aria-label="Filter options" :aria-controls="listId"
+        autocomplete="off" @keydown="filterKey($event, pick)"
+      />
+      <span v-if="!multiple" role="status">{{ rows.length }}</span>
+      <button v-if="query" type="button" aria-label="Clear filter" @click="query = ''; filter?.focus()">
+        <J3Icon name="close" :size="18" />
+      </button>
+    </div>
+    <button v-if="multiple" type="button" class="j3-multiselect-clear" :disabled="!canClear" @click="clear">Clear</button>
+  </div>
+  <div
+    v-if="hasOptions" :id="listId" :ref="chooser.list" role="listbox" :aria-multiselectable="multiple || undefined" :aria-label="label || 'Options'" :aria-labelledby="labelId"
+    :aria-required="wiring.required || undefined" :aria-invalid="wiring.invalid || undefined"
+  >
+    <template v-for="(row, index) in rows" :key="rowKey(row, index)">
+      <div v-if="row.divider" role="separator" class="j3-select-divider"></div>
+      <button
+        v-else type="button" role="option" class="j3-select-option" :disabled="row.disabled"
+        :aria-selected="chosen(row)" :aria-label="searchable ? row.text : undefined"
+        :tabindex="row === current ? 0 : -1" @click="pick(row)" @keydown="onKey($event, row)"
+      >
+        <span v-if="multiple" class="j3-select-tick j3-multiselect-box" aria-hidden="true">
+          <J3Icon v-if="chosen(row)" name="check" :size="14" />
+        </span>
+        <span v-else class="j3-select-tick" aria-hidden="true">
+          <J3Icon v-if="chosen(row) || (typeof row.item === 'object' && row.item.checked)" name="check" :size="14" />
+          <J3Icon v-else-if="typeof row.item === 'object' && row.item.icon" :name="row.item.icon" :size="14" />
+        </span>
+        <slot name="option" :option="row.item" :selected="chosen(row)" :query="query" :highlight="highlight">
+          <J3Match class="j3-select-text" :text="row.text" :query="query" :selectable="selectable" />
+        </slot>
+        <small v-if="row.count != null">{{ numberText(row.count) }}</small>
+        <span v-if="row.keys" class="j3-select-keys"><J3Kbd v-for="key in row.keys" :key="key">{{ key }}</J3Kbd></span>
+      </button>
+    </template>
+  </div>
+  <span v-else :id="listId" role="status">No matches</span>
+</template>

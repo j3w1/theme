@@ -1,0 +1,131 @@
+import { mount } from "@vue/test-utils";
+import { renderToString } from "@vue/server-renderer";
+import { createSSRApp, h, nextTick, reactive, shallowRef, toRaw } from "vue";
+import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from "vitest";
+import { components, J3Chip, J3Field, J3Fieldset, J3Multiselect, J3Select, type J3MultiselectProps } from "../src/index";
+import { readUiStyles } from "./helpers/styles";
+
+beforeEach(() => {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 20, 112, 24));
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
+
+it("retains the focused Tab stop when a raw object key becomes a proxy after insertion", async () => {
+  const key = {};
+  const options = shallowRef([{ label: "Red", value: key }]);
+  const wrapper = mount(() => h(J3Select, { label: "Colour", options: options.value, open: true }), { attachTo: document.body });
+  const red = wrapper.get<HTMLButtonElement>("[role=option]").element;
+  red.focus();
+  options.value = [{ label: "Rose", value: {} }, { label: "Red", value: reactive(key) }];
+  await nextTick();
+  expect(document.activeElement === red).toBe(true);
+  expect(red.tabIndex).toBe(0);
+  wrapper.unmount();
+});
+
+const props = { label: "Colours", options: ["Red", "Rose", "-", { label: "Mint", disabled: true }], modelValue: ["Red"] };
+it("registers an array model and toggles only enabled choices without closing or mutating the input", async () => {
+  expect(J3Multiselect).toBeDefined();
+  expect(components.J3Multiselect).toBe(J3Multiselect);
+  expectTypeOf<J3MultiselectProps<number>["modelValue"]>().toEqualTypeOf<readonly number[] | undefined>();
+  const wrapper = mount(J3Multiselect, { props });
+  await wrapper.get("[aria-haspopup]").trigger("click");
+  expect(wrapper.get("[role=listbox]").attributes("aria-multiselectable")).toBe("true");
+  expect(wrapper.findAll("[role=separator]")).toHaveLength(1);
+  const rows = wrapper.findAll("[role=option]");
+  expect(rows.map(row => row.attributes("aria-selected"))).toEqual(["true", "false", "false"]);
+  await rows[1].trigger("click");
+  await rows[0].trigger("click");
+  await rows[2].trigger("click");
+  expect(wrapper.emitted("update:modelValue")).toEqual([[["Red", "Rose"]], [[]]]);
+  expect(wrapper.emitted("select")).toEqual([["Rose"], ["Red"]]);
+  expect(wrapper.emitted("update:open")).toEqual([[true]]);
+  expect(props.modelValue).toEqual(["Red"]);
+  wrapper.unmount();
+});
+
+it("uses removable J3Chips, keeps filtered selections and clears all without select", async () => {
+  const wrapper = mount(J3Multiselect, { props: { ...props, modelValue: ["Rose", "Red"], searchable: true, open: true } });
+  expect(wrapper.findAllComponents(J3Chip).map(chip => chip.text())).toEqual(["Red", "Rose"]);
+  await wrapper.get('[aria-label="Remove Red"]').trigger("click");
+  expect(wrapper.emitted("update:modelValue")).toEqual([[["Rose"]]]);
+  await wrapper.get("input").setValue("xyz");
+  expect(wrapper.get("[role=status]").text()).toBe("No matches");
+  await wrapper.get(".j3-multiselect-clear").trigger("click");
+  expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([[]]);
+  expect(wrapper.emitted("select")).toBeUndefined();
+  await wrapper.setProps({ modelValue: [] });
+  expect(wrapper.get(".j3-multiselect-clear").attributes("disabled")).toBeDefined();
+  expect(wrapper.get("[aria-haspopup]").text()).toBe("Choose");
+  wrapper.unmount();
+});
+
+it("passes trigger and option scopes and compares proxied object keys by identity", async () => {
+  const key = {};
+  const wrapper = mount(J3Multiselect, {
+    props: { label: "City", searchable: true, options: [{ label: "Líma", value: key }, "York"], modelValue: [reactive(key)] },
+    slots: {
+      trigger: ({ open, toggle }) => h("button", { onClick: toggle }, String(open)),
+      option: ({ selected, query, highlight, option }) => h("span", [String(selected), query, highlight(typeof option === "object" ? option.label! : option)]),
+    },
+  });
+  await wrapper.get("button").trigger("click");
+  expect(wrapper.get("button").text()).toBe("true");
+  await wrapper.get("input").setValue("lim");
+  expect(wrapper.get("[role=option]").text()).toBe("truelimLíma");
+  expect(wrapper.get("mark").text()).toBe("Lím");
+  await wrapper.get("input").trigger("keydown", { key: "Enter" });
+  expect(wrapper.emitted("update:modelValue")).toEqual([[[]]]);
+  await wrapper.setProps({ modelValue: [] });
+  await wrapper.get("[role=option]").trigger("click");
+  const [values] = wrapper.emitted<[object[]]>("update:modelValue")!.at(-1)!;
+  expect(toRaw(values[0])).toBe(key);
+  wrapper.unmount();
+});
+
+it("hydrates field ids, the error, description, required state and chips", async () => {
+  const render = () => h(J3Field, { label: "Palette", hint: "Pick two", required: true },
+    () => h(J3Multiselect, { ...props, error: "Another colour" }));
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = await renderToString(createSSRApp(render));
+  const trigger = host.querySelector<HTMLButtonElement>("[aria-haspopup]")!;
+  expect(trigger).toBeTruthy();
+  const warn = vi.spyOn(console, "warn");
+  const error = vi.spyOn(console, "error");
+  const app = createSSRApp(render);
+  app.mount(host);
+  expect(host.querySelector("[aria-haspopup]")).toBe(trigger);
+  expect(trigger.id).toBe(host.querySelector("label")?.htmlFor);
+  expect(trigger.getAttribute("aria-labelledby")).toContain(trigger.id + "-label");
+  expect(trigger.getAttribute("aria-describedby")).toBe(trigger.id + "-message " + trigger.id + "-error");
+  expect(trigger.getAttribute("aria-invalid")).toBe("true");
+  expect(host.querySelector(".j3-chip")?.textContent).toBe("Red");
+  trigger.click();
+  await nextTick();
+  expect(host.querySelector("[role=listbox]")?.getAttribute("aria-required")).toBe("true");
+  expect(warn).not.toHaveBeenCalled();
+  expect(error).not.toHaveBeenCalled();
+  app.unmount();
+});
+
+it("disables the trigger and removals through the control, field and fieldset", () => {
+  const wrapper = mount(() => [
+    h(J3Multiselect, { ...props, disabled: true, open: true }),
+    h(J3Field, { label: "Palette", disabled: true }, () => h(J3Multiselect, props)),
+    h(J3Fieldset, { legend: "Artwork", disabled: true }, () => h(J3Multiselect, props)),
+  ]);
+  expect(wrapper.findAll("button:disabled")).toHaveLength(6);
+  expect(wrapper.find("[role=listbox]").exists()).toBe(false);
+});
+
+it("uses scalable text for the multi trigger, chips and list", () => {
+  const blocks = readUiStyles().match(/[^{}]*\.j3-multiselect[^{}]*\{[^{}]*\}/g) ?? [];
+  const text = blocks.flatMap(rule => rule.match(/\b(?:font(?:-size)?|line-height)\s*:[^;}]+/g) ?? []);
+  expect(text.length).toBeGreaterThan(0);
+  for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
+});

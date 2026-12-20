@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { parseAst } from "vite";
 
+export const decodePng = bytes => PNG.sync.read(bytes);
 export const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 export const REFERENCE_SHA256 = "84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10";
 
@@ -852,8 +853,8 @@ export function diffShiftedImages(v138Png, kitPng, shift) {
   const parsed = parseShift(shift);
   if (parsed.error) throw new Refusal(`Invalid shift: ${parsed.error}`);
   const { dx, dy } = parsed;
-  const a = PNG.sync.read(v138Png);
-  const b = PNG.sync.read(kitPng);
+  const a = decodePng(v138Png);
+  const b = decodePng(kitPng);
   const v138Size = `${a.width}x${a.height}`;
   const kitSize = `${b.width}x${b.height}`;
   if (a.width !== b.width || a.height !== b.height) {
