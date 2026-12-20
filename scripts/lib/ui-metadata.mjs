@@ -22,6 +22,8 @@ import { checkboxMetadata, switchMetadata } from "../../packages/ui/src/metadata
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
 // C3 components: metadata imports (C3 coordinator).
 import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/src/metadata/labels.ts";
+// C5 components: metadata imports (C5 coordinator).
+import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -143,6 +145,12 @@ const records = [
     name: "J3Avatar", ...avatarMetadata,
     keyboard: "The avatar adds no tab stop.",
     accessibility: "Renders a circular span sized in rem from size (default 28 px) so it scales with root text size; draws a 1 px v5 line frame on v5 canvas with bold 12 / 12 px v5 heading initials (first two characters of name, or ? when unset). An informative portrait requires name (or an explicit aria-label or aria-labelledby): with name or presence it exposes role img and aria-label combining them with a middot (e.g. Ana · online), with only caller aria-label or aria-labelledby it exposes role img with that caller name, and without any name it is hidden from assistive technology as decorative (aria-hidden true, no role img). When src is provided it renders a covering image with empty alt and falls back to initials if the image fails to load (including a server-rendered image that already failed before hydration), resetting when src changes. Optional presence renders an 8 px bottom-right dot framed by a 1 px v5 canvas cutout ring, distinguished by both colour and shape: online filled v5 green, away half v5 gold, busy v5 danger with a horizontal v5 canvas bar, and offline a hollow v5 muted ring. Selection follows the provider and defaults to on for content.",
+  },
+  // C5 components (C5 coordinator).
+  {
+    name: "J3PlatformMark", ...platformMarkMetadata,
+    keyboard: "The platform mark adds no tab stop.",
+    accessibility: "Identifies a source platform or payment brand while preserving its approved brand colour. Pair the mark with a visible text name when several platforms share one list. Renders a 16 px square inline-grid (customisable via size) with isolation isolate, role img, and aria-label set to the platform or name prop (or aria-hidden true when unnamed and no caller aria-label or aria-labelledby is supplied). App-registered marks added via registerMarks({ name: { svg, color } }) validate complete SVG markup, inject the SVG namespace when absent, and render as centred contain CSS masks isolated from surrounding text tone; aliwangwang is pre-registered in its brand blue. Built-in brand marks render inline SVG with SSR-safe scoped gradient and mask IDs from useId(). With brand true (default), built-in and registered marks render in their real brand colours; with brand false, marks switch to currentColor (monochrome variants where provided) while black-and-white marks (tiktok, apple, x, github, ios, apple-pay) stay white and j3w1 retains its active-red dots. Unknown or missing marks fall back to J3Icon grid. Artwork provenance, versions, licences and the Android CC BY 3.0 attribution are recorded in docs/brand-sources.md. Selection follows the provider and defaults to on for content.",
   },
 ];
 

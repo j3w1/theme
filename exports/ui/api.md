@@ -411,3 +411,15 @@ Import from `@j3w1/ui`.
 | `size` | `number` | No | `28` |
 | `presence` | `"online" \| "away" \| "busy" \| "offline"` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
+
+## J3PlatformMark
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `platform` | `string` | No | — |
+| `name` | `string` | No | — |
+| `size` | `number` | No | `16` |
+| `brand` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |

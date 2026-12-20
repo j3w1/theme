@@ -1,0 +1,70 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3PlatformMark
+
+Theme 4.0.0 · Text and content > Icons and marks
+
+[Documentation](https://j3w1.github.io/theme/components/j3platformmark/)
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Chip, J3Cluster, J3PlatformMark, registerMarks } from "@j3w1/ui";
+
+registerMarks({
+  north: {
+    svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
+    color: "#ffa2a7",
+  },
+});
+</script>
+
+<template>
+  <J3Cluster>
+    <J3Chip><J3PlatformMark platform="north" /> north</J3Chip>
+    <J3Chip><J3PlatformMark platform="aliwangwang" /> AliWangwang</J3Chip>
+    <J3Chip><J3PlatformMark platform="telegram" /> Telegram</J3Chip>
+    <J3Chip><J3PlatformMark platform="wechat" :brand="false" /> WeChat mono</J3Chip>
+    <J3Chip><J3PlatformMark platform="github" :brand="false" /> GitHub</J3Chip>
+  </J3Cluster>
+</template>
+```
+
+## Keyboard
+
+The platform mark adds no tab stop.
+
+## Accessibility
+
+Identifies a source platform or payment brand while preserving its approved brand colour. Pair the mark with a visible text name when several platforms share one list. Renders a 16 px square inline-grid (customisable via size) with isolation isolate, role img, and aria-label set to the platform or name prop (or aria-hidden true when unnamed and no caller aria-label or aria-labelledby is supplied). App-registered marks added via registerMarks({ name: { svg, color } }) validate complete SVG markup, inject the SVG namespace when absent, and render as centred contain CSS masks isolated from surrounding text tone; aliwangwang is pre-registered in its brand blue. Built-in brand marks render inline SVG with SSR-safe scoped gradient and mask IDs from useId(). With brand true (default), built-in and registered marks render in their real brand colours; with brand false, marks switch to currentColor (monochrome variants where provided) while black-and-white marks (tiktok, apple, x, github, ios, apple-pay) stay white and j3w1 retains its active-red dots. Unknown or missing marks fall back to J3Icon grid. Artwork provenance, versions, licences and the Android CC BY 3.0 attribution are recorded in docs/brand-sources.md. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `platform` | `string` | No | — |
+| `name` | `string` | No | — |
+| `size` | `number` | No | `16` |
+| `brand` | `boolean` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-1688-brand`
+- `--color-v5-active`
+- `--color-v5-facebook`
+- `--color-v5-instagram`
+- `--color-v5-jd`
+- `--color-v5-pinduoduo`
+- `--color-v5-taobao`
+- `--color-v5-telegram`
+- `--color-v5-wechat`
+- `--color-v5-whatsapp`
+- `--color-v5-xiaohongshu`
+- `--v5-size-space-16`
+- `--v5-type-mono`

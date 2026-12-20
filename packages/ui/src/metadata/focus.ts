@@ -78,6 +78,8 @@ export const focusRings = {
     { part: "The remove button (when removable is set)", selector: "button.j3-chip-remove", ring: { offset: 0 } },
   ],
   J3Avatar: [],
+  // C5 components (C5 coordinator).
+  J3PlatformMark: [],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

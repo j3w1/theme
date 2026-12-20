@@ -61,6 +61,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
   J3Avatar: 3 * 1024, // measured 2504 B
+  // C5 components (C5 coordinator).
+  J3PlatformMark: 31 * 1024, // measured 28603 B (+10 % = 31464 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths) and J3Icon grid fallback
 };
 
 const COMPACT_DENSITY = {
@@ -304,6 +306,10 @@ export default defineConfig({
       <J3Chip label="USD" variant="unit" />
       <J3Avatar name="Ana" :size="32" presence="online" />
       <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
+      <!-- C5 components (C5 coordinator). -->
+      <J3PlatformMark platform="aliwangwang" />
+      <J3PlatformMark name="telegram" :size="20" :brand="true" />
+      <J3PlatformMark platform="github" :brand="false" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -361,6 +367,8 @@ import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
 import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
+// C5 components: one import type statement each (C5 coordinator).
+import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -440,6 +448,12 @@ export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
+// C5 components: props checks (C5 coordinator).
+export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
+export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };
+export const registerMarksCheck: typeof registerMarks = registerMarks;
+// @ts-expect-error J3PlatformMark size is a number.
+export const platformMarkStringSize: J3PlatformMarkProps = { platform: "telegram", size: "16px" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

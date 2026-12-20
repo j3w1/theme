@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3platformmark",
+    "name": "J3PlatformMark",
+    "import": "@j3w1/ui",
+    "group": "Text and content > Icons and marks",
+    "props": {
+      "platform": {
+        "type": "string",
+        "required": false
+      },
+      "name": {
+        "type": "string",
+        "required": false
+      },
+      "size": {
+        "type": "number",
+        "required": false,
+        "default": 16
+      },
+      "brand": {
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-1688-brand",
+      "--color-v5-active",
+      "--color-v5-facebook",
+      "--color-v5-instagram",
+      "--color-v5-jd",
+      "--color-v5-pinduoduo",
+      "--color-v5-taobao",
+      "--color-v5-telegram",
+      "--color-v5-wechat",
+      "--color-v5-whatsapp",
+      "--color-v5-xiaohongshu",
+      "--v5-size-space-16",
+      "--v5-type-mono"
+    ],
+    "keyboard": "The platform mark adds no tab stop.",
+    "accessibility": "Identifies a source platform or payment brand while preserving its approved brand colour. Pair the mark with a visible text name when several platforms share one list. Renders a 16 px square inline-grid (customisable via size) with isolation isolate, role img, and aria-label set to the platform or name prop (or aria-hidden true when unnamed and no caller aria-label or aria-labelledby is supplied). App-registered marks added via registerMarks({ name: { svg, color } }) validate complete SVG markup, inject the SVG namespace when absent, and render as centred contain CSS masks isolated from surrounding text tone; aliwangwang is pre-registered in its brand blue. Built-in brand marks render inline SVG with SSR-safe scoped gradient and mask IDs from useId(). With brand true (default), built-in and registered marks render in their real brand colours; with brand false, marks switch to currentColor (monochrome variants where provided) while black-and-white marks (tiktok, apple, x, github, ios, apple-pay) stay white and j3w1 retains its active-red dots. Unknown or missing marks fall back to J3Icon grid. Artwork provenance, versions, licences and the Android CC BY 3.0 attribution are recorded in docs/brand-sources.md. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3platformmark/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3platformmark.md"
+  }
+}
