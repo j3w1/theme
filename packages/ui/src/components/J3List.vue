@@ -53,10 +53,19 @@ function startDrag(event: PointerEvent, index: number): void {
   const grip = event.currentTarget as HTMLElement | null;
   const listEl = grip?.closest(".j3-list");
   if (!listEl) return;
-  if (index < 0 || index >= listItems.value.length) return;
+  const startSnapshot = listItems.value.slice();
+  if (index < 0 || index >= startSnapshot.length) return;
+  const isUnchanged = (): boolean => {
+    const current = listItems.value;
+    return current.length === startSnapshot.length && current.every((item, i) => item === startSnapshot[i]);
+  };
   const pointerId = event.pointerId;
   const started = capture(event, {
     move: (ev) => {
+      if (!isUnchanged()) {
+        target.value = -1;
+        return;
+      }
       const rows = Array.from(listEl.children);
       if (!rows.length) {
         target.value = -1;
@@ -65,7 +74,10 @@ function startDrag(event: PointerEvent, index: number): void {
       const next = rows.findIndex((row) => ev.clientY < row.getBoundingClientRect().bottom);
       target.value = next < 0 ? rows.length - 1 : next;
     },
-    commit: () => reorder(index, target.value),
+    commit: () => {
+      if (!isUnchanged()) return;
+      reorder(index, target.value);
+    },
     finish: () => {
       if (activePointerId === pointerId) activePointerId = null;
       target.value = -1;
@@ -81,14 +93,16 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
   if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
   event.preventDefault();
   const to = index + (event.key === "ArrowUp" ? -1 : 1);
-  const prevItems = listItems.value;
-  if (to < 0 || to >= prevItems.length) return;
-  const movedItem = prevItems[index];
+  const prevOrder = listItems.value.slice();
+  if (to < 0 || to >= prevOrder.length) return;
+  const movedItem = prevOrder[index];
   const movedLabel = listItemLabel(movedItem);
   reorder(index, to);
   void nextTick(() => {
     const current = listItems.value;
-    if (current === prevItems || to >= current.length) return;
+    if (to >= current.length) return;
+    const changed = current.length !== prevOrder.length || current.some((item, i) => item !== prevOrder[i]);
+    if (!changed) return;
     const atTarget = current[to];
     if (atTarget !== movedItem && listItemLabel(atTarget) !== movedLabel) return;
     const grip = listRef.value?.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[to];

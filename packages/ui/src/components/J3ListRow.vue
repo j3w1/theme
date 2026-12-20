@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { getCurrentInstance } from "vue";
 import {
   rowDefaults,
   type J3ListRowEvents,
   type J3ListRowProps,
   type J3ListRowSlots,
 } from "../metadata/lists";
+import { useHasActivateListener } from "../primitives/row";
 import RowCore from "./RowCore.vue";
 
 export type { J3ListRowEvents, J3ListRowProps, J3ListRowSlots } from "../metadata/lists";
@@ -14,18 +14,14 @@ const props = withDefaults(defineProps<J3ListRowProps>(), rowDefaults);
 const emit = defineEmits<J3ListRowEvents>();
 defineSlots<J3ListRowSlots>();
 
-const instance = getCurrentInstance();
-function hasActivate(): boolean {
-  const handler = instance?.vnode.props?.onActivate;
-  return Array.isArray(handler) ? handler.length > 0 : typeof handler === "function";
-}
+const hasActivate = useHasActivateListener();
 </script>
 
 <template>
   <RowCore
     v-bind="props"
     kind="list"
-    :has-activate="hasActivate()"
+    :has-activate="hasActivate"
     @activate="emit('activate', $event)"
     @select="emit('select')"
   >

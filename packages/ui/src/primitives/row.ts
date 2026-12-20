@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
+import { getCurrentInstance, onBeforeUnmount, onMounted, ref, type Ref, type VNode } from "vue";
 
 // Shared list/row interaction primitives ported from v1.38 drag.js and mobile.js.
 
@@ -96,11 +96,23 @@ export function useRowActions(): J3RowActionsController {
   let startY = 0;
   let media: MediaQueryList | null = null;
 
+  const detachWindowTouch = (): void => {
+    if (typeof window !== "undefined") {
+      window.removeEventListener("touchstart", onWindowTouchstart, true);
+    }
+  };
+
+  const onWindowTouchstart = (): void => {
+    touchId = null;
+    detachWindowTouch();
+  };
+
   const refresh = (): void => {
     phone.value = Boolean(media?.matches);
     if (!phone.value) {
       expanded.value = false;
       touchId = null;
+      detachWindowTouch();
     }
   };
 
@@ -113,21 +125,27 @@ export function useRowActions(): J3RowActionsController {
 
   onBeforeUnmount(() => {
     media?.removeEventListener?.("change", refresh);
+    detachWindowTouch();
   });
 
   const onTouchstart = (event: TouchEvent): void => {
     if (!phone.value || event.touches.length !== 1) {
       touchId = null;
+      detachWindowTouch();
       return;
     }
     const finger = event.touches[0];
     touchId = finger.identifier;
     startX = finger.clientX;
     startY = finger.clientY;
+    if (typeof window !== "undefined") {
+      window.addEventListener("touchstart", onWindowTouchstart, { capture: true, passive: true });
+    }
   };
 
   const onTouchcancel = (): void => {
     touchId = null;
+    detachWindowTouch();
   };
 
   const onTouchend = (event: TouchEvent): void => {
@@ -141,6 +159,7 @@ export function useRowActions(): J3RowActionsController {
     }
     if (!finger) return;
     touchId = null;
+    detachWindowTouch();
     if (event.touches.length > 0) return;
     const dx = finger.clientX - startX;
     const dy = finger.clientY - startY;
@@ -167,6 +186,34 @@ export function useRowActions(): J3RowActionsController {
   };
 
   return { phone, expanded, onTouchstart, onTouchend, onTouchcancel, toggle, collapse };
+}
+
+function hasActivateProp(vnode: VNode | null | undefined): boolean {
+  const handler = vnode?.props?.onActivate;
+  return Array.isArray(handler) ? handler.length > 0 : typeof handler === "function";
+}
+
+/**
+ * Reactively tracks whether an `activate` listener is bound on the current component instance,
+ * including transitions between `undefined` and a function under a stable prop key set where
+ * Vue's `shouldUpdateComponent` skips re-rendering and only reassigns `instance.vnode`.
+ */
+export function useHasActivateListener(): Ref<boolean> {
+  const instance = getCurrentInstance();
+  const active = ref(hasActivateProp(instance?.vnode));
+  if (instance) {
+    let current = instance.vnode;
+    Object.defineProperty(instance, "vnode", {
+      configurable: true,
+      enumerable: true,
+      get: () => current,
+      set(next: VNode) {
+        current = next;
+        active.value = hasActivateProp(next);
+      },
+    });
+  }
+  return active;
 }
 
 /** Extracts display label from a list item (v1.38 parts.js label). */

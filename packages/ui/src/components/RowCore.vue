@@ -4,7 +4,10 @@ import {
   defineComponent,
   Fragment,
   h,
+  onBeforeUnmount,
+  onMounted,
   onUpdated,
+  ref,
   Text,
   type PropType,
   type VNode,
@@ -84,10 +87,44 @@ export default /* @__PURE__ */ defineComponent({
     const config = useJ3Config();
     const selectable = useSelectable("content", () => props.selectable);
     const rowActions = useRowActions();
+    const rootRef = ref<HTMLElement | null>(null);
+    const inertedControls = new Set<HTMLElement>();
     let hadActions = false;
 
+    const CONTROL_SELECTOR =
+      'button:not(.j3-row-action):not(.j3-row-more), input, select, textarea, a[href]:not(.j3-row-action), [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])';
+
+    function syncDisabledControls(): void {
+      const root = rootRef.value;
+      if (!root) return;
+      if (!props.disabled) {
+        for (const el of inertedControls) el.inert = false;
+        inertedControls.clear();
+        return;
+      }
+      const current = new Set(root.querySelectorAll<HTMLElement>(CONTROL_SELECTOR));
+      for (const el of inertedControls) {
+        if (!current.has(el)) {
+          el.inert = false;
+          inertedControls.delete(el);
+        }
+      }
+      for (const el of current) {
+        if (!el.inert) {
+          el.inert = true;
+          inertedControls.add(el);
+        }
+      }
+    }
+
+    onMounted(syncDisabledControls);
     onUpdated(() => {
       if (!hadActions && rowActions.expanded.value) rowActions.collapse();
+      syncDisabledControls();
+    });
+    onBeforeUnmount(() => {
+      for (const el of inertedControls) el.inert = false;
+      inertedControls.clear();
     });
 
     function onActionClick(event: MouseEvent): void {
@@ -131,30 +168,34 @@ export default /* @__PURE__ */ defineComponent({
       const leading = slots.leading
         ? slots.leading()
         : props.state
-          ? h(J3Status, { state: props.state })
+          ? h(
+              J3Status,
+              props.selectable !== undefined
+                ? { state: props.state, selectable: props.selectable }
+                : { state: props.state },
+            )
           : null;
 
-      const content = h(
-        "div",
-        { class: "j3-row-content", inert: props.disabled ? true : undefined },
-        [
-          slots.default ? slots.default() : h("strong", props.title),
-          slots.meta ? slots.meta() : props.meta ? h("small", props.meta) : null,
-          props.detail ? h("span", props.detail) : null,
-        ],
-      );
+      const content = h("div", { class: "j3-row-content" }, [
+        slots.default ? slots.default() : h("strong", props.title),
+        slots.meta ? slots.meta() : props.meta ? h("small", props.meta) : null,
+        props.detail ? h("span", props.detail) : null,
+      ]);
 
       const trailing = slots.trailing
         ? slots.trailing()
-        : h(
-            "div",
-            { class: "j3-end", inert: props.disabled ? true : undefined },
-            [
-              formattedValue !== undefined ? formattedValue : null,
-              props.time ? h("small", props.time) : null,
-              hasCount ? h(J3Badge, { label: props.count }) : null,
-            ],
-          );
+        : h("div", { class: "j3-end" }, [
+            formattedValue !== undefined ? formattedValue : null,
+            props.time ? h("small", props.time) : null,
+            hasCount
+              ? h(
+                  J3Badge,
+                  props.selectable !== undefined
+                    ? { label: props.count, selectable: props.selectable }
+                    : { label: props.count },
+                )
+              : null,
+          ]);
 
       const action = actionable
         ? link
@@ -203,6 +244,7 @@ export default /* @__PURE__ */ defineComponent({
       return h(
         "div",
         {
+          ref: rootRef,
           class: [
             "j3-data-row",
             kindClass,

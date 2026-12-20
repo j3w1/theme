@@ -205,9 +205,9 @@ describe("J3ListRow", () => {
       slots: { actions: () => h(J3Button, null, () => "Inspect") },
     });
     expect(disabledBtn.attributes("aria-disabled")).toBe("true");
-    // a2.11: disabled root must remain hit-testable (not inert) so cursor: not-allowed applies
+    // a2.11 + a4.5: disabled root stays hit-testable (not inert), static text stays accessible to AT, and actions/slotted controls are inert
     expect(disabledBtn.attributes("inert")).toBeUndefined();
-    expect(disabledBtn.get(".j3-row-content").attributes("inert")).toBeDefined();
+    expect(disabledBtn.get(".j3-row-content").attributes("inert")).toBeUndefined();
     expect(disabledBtn.get(".j3-row-actions").attributes("inert")).toBeDefined();
     const btn = disabledBtn.get("button.j3-row-action");
     expect(btn.attributes("disabled")).toBeDefined();
@@ -715,5 +715,195 @@ describe("SSR, hydration, and CSS token contract", () => {
     expect(providerReduce![0]).not.toContain("var(--");
     // a2.14: select and label elevated above .j3-row-action overlay
     expect(slice).toMatch(/:is\([^)]*\bselect\b[^)]*\blabel\b[^)]*\):not\(\.j3-row-action\)/);
+  });
+});
+
+describe("Review a4 regressions (a4.1-a4.6, a4.10-a4.11)", () => {
+  it("a4.1 & a4.2: J3ListRow and J3ActivityRow reactively add/remove .j3-row-action when onActivate changes under a stable key", async () => {
+    for (const Cmp of [J3ListRow, J3ActivityRow]) {
+      const enabled = ref(false);
+      let clicks = 0;
+      const handler = () => { clicks += 1; };
+      const Host = defineComponent({
+        setup() {
+          return () =>
+            h(Cmp, {
+              title: "Row",
+              onActivate: enabled.value ? handler : undefined,
+            });
+        },
+      });
+      const wrapper = mount(Host);
+      expect(wrapper.find(".j3-row-action").exists()).toBe(false);
+
+      enabled.value = true;
+      await nextTick();
+      expect(wrapper.find("button.j3-row-action").exists()).toBe(true);
+      await wrapper.get("button.j3-row-action").trigger("click");
+      expect(clicks).toBe(1);
+
+      enabled.value = false;
+      await nextTick();
+      expect(wrapper.find(".j3-row-action").exists()).toBe(false);
+      wrapper.unmount();
+    }
+  });
+
+  it("a4.3: J3List preserves grip focus when parent mutates a reactive string array in place via splice", async () => {
+    const items = ref(["Alpha", "Beta", "Gamma"]);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(J3List, {
+            items: items.value,
+            sortable: true,
+            onReorder: ({ from, to }: { from: number; to: number }) => {
+              const [moved] = items.value.splice(from, 1);
+              items.value.splice(to, 0, moved);
+            },
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const grips = wrapper.findAll("button.j3-sort-grip");
+    (grips[0].element as HTMLElement).focus();
+    await grips[0].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(items.value).toEqual(["Beta", "Alpha", "Gamma"]);
+    expect((document.activeElement as HTMLElement | null)?.getAttribute("aria-label")).toBe("Move Alpha");
+    wrapper.unmount();
+  });
+
+  it("a4.4: J3List cancels pointer drag when the list mutates mid-drag even if both indices remain in bounds", async () => {
+    const items = ref([
+      { id: "a", label: "A" },
+      { id: "b", label: "B" },
+      { id: "c", label: "C" },
+      { id: "d", label: "D" },
+    ]);
+    const reorders: unknown[] = [];
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(J3List, {
+            items: items.value,
+            sortable: true,
+            onReorder: (payload: unknown) => reorders.push(payload),
+          });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const setRects = () => {
+      wrapper.findAll(".j3-sort-row").forEach((row, idx) => {
+        row.element.getBoundingClientRect = () => ({
+          top: idx * 40,
+          bottom: (idx + 1) * 40,
+          left: 0,
+          right: 200,
+          width: 200,
+          height: 40,
+          x: 0,
+          y: idx * 40,
+          toJSON: () => ({}),
+        });
+      });
+    };
+    setRects();
+    const grip1 = wrapper.findAll("button.j3-sort-grip")[1].element as HTMLElement;
+    let captured: number | null = null;
+    grip1.setPointerCapture = (id: number) => { captured = id; };
+    grip1.hasPointerCapture = (id: number) => captured === id;
+    grip1.releasePointerCapture = () => { captured = null; };
+    grip1.dispatchEvent(new PointerEvent("pointerdown", { button: 0, pointerId: 11, clientY: 60, bubbles: true }));
+    grip1.dispatchEvent(new PointerEvent("pointermove", { pointerId: 11, clientY: 100, bubbles: true }));
+    // Remove item A while dragging B (idx 1 -> target 2 remain valid indices on [B, C, D]!)
+    items.value = items.value.slice(1);
+    await nextTick();
+    setRects();
+    grip1.dispatchEvent(new PointerEvent("pointerup", { pointerId: 11, clientY: 100, bubbles: true }));
+    await nextTick();
+    expect(reorders).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it("a4.5: disabled rows make slotted controls in leading/trailing/actions inert while keeping static text accessible", async () => {
+    const disabled = ref(true);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            J3ListRow,
+            { title: "Frozen order", meta: "Read-only details", value: "$84", disabled: disabled.value },
+            {
+              leading: () => h("input", { type: "checkbox", id: "lead-cb" }),
+              trailing: () => h("select", { id: "trail-sel" }, [h("option", { value: "a" }, "A")]),
+            },
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    // Static text containers must NOT be inert (AT can still read title/meta)
+    expect(wrapper.get(".j3-row-content").attributes("inert")).toBeUndefined();
+    expect((wrapper.get(".j3-row-content").element as HTMLElement).inert).not.toBe(true);
+    // Slotted interactive controls in leading & trailing MUST be inert
+    expect((wrapper.get("#lead-cb").element as HTMLElement).inert).toBe(true);
+    expect((wrapper.get("#trail-sel").element as HTMLElement).inert).toBe(true);
+
+    // Toggling disabled back to false restores them cleanly
+    disabled.value = false;
+    await nextTick();
+    expect((wrapper.get("#lead-cb").element as HTMLElement).inert).toBe(false);
+    expect((wrapper.get("#trail-sel").element as HTMLElement).inert).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("a4.6: forced-colors active rule scopes HighlightText away from active+disabled rows", () => {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(path.join(dir, "../src/styles/index.css"), "utf8");
+    const fcStart = css.indexOf("@media (forced-colors: active)", css.indexOf("/* J3List, J3ListRow, J3ActivityRow"));
+    expect(fcStart).toBeGreaterThan(-1);
+    const fcBlock = css.slice(fcStart, css.indexOf("}\n}", fcStart) + 3);
+    expect(fcBlock).toContain('.j3-list-row--active:not([aria-disabled="true"])');
+    expect(fcBlock).toContain('.j3-activity-row--active:not([aria-disabled="true"])');
+  });
+
+  it("a4.10: RowCore forwards explicit selectable override to built-in J3Status and J3Badge while keeping defaults when omitted", () => {
+    const explicit = mount(J3ActivityRow, {
+      props: { title: "Job", state: "failed", count: 3, selectable: false },
+    });
+    expect(explicit.get('[data-j3-cmp="J3Status"]').attributes("data-j3-selectable")).toBe("false");
+    expect(explicit.get('[data-j3-cmp="J3Badge"]').attributes("data-j3-selectable")).toBe("false");
+
+    const omitted = mount(J3ActivityRow, {
+      props: { title: "Job", state: "failed", count: 3 },
+    });
+    expect(omitted.get('[data-j3-cmp="J3Status"]').attributes("data-j3-selectable")).toBe("true");
+    expect(omitted.get('[data-j3-cmp="J3Badge"]').attributes("data-j3-selectable")).toBe("false");
+  });
+
+  it("a4.11: a second finger starting and ending outside the row cancels an in-progress swipe", async () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = (() => ({
+      matches: true,
+      media: "(pointer: coarse)",
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      const wrapper = mount(J3ListRow, {
+        props: { title: "Swipe row" },
+        slots: { actions: () => h(J3Button, null, () => "Archive") },
+        attachTo: document.body,
+      });
+      const makeTouch = (id: number, x: number) => ({ identifier: id, clientX: x, clientY: 10 }) as Touch;
+      await wrapper.trigger("touchstart", { touches: [makeTouch(1, 200)] });
+      // Second finger taps outside the row and lifts before finger 1 ends
+      window.dispatchEvent(new Event("touchstart", { bubbles: true }));
+      await wrapper.trigger("touchend", { touches: [], changedTouches: [makeTouch(1, 100)] });
+      expect(wrapper.find(".j3-row-actions").exists()).toBe(false);
+      wrapper.unmount();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
   });
 });

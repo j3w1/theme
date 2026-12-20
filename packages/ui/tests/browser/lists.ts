@@ -177,6 +177,32 @@ createApp({
             leading: () => h(J3Icon, { name: "file" }),
           },
         ),
+        h(J3ListRow, {
+          id: "row-active-disabled",
+          title: "Selected frozen shipment",
+          meta: "Active and disabled specimen",
+          value: "$140",
+          interactive: true,
+          active: true,
+          disabled: true,
+        }),
+        h(
+          J3ListRow,
+          {
+            id: "row-disabled-controls",
+            title: "Frozen batch routing",
+            meta: "Disabled slotted controls",
+            disabled: true,
+          },
+          {
+            leading: () => h("input", { id: "row-disabled-lead-check", type: "checkbox", "aria-label": "Frozen pick" }),
+            trailing: () =>
+              h("select", { id: "row-disabled-trailing-select", "aria-label": "Frozen priority" }, [
+                h("option", { value: "normal" }, "Normal"),
+                h("option", { value: "urgent" }, "Urgent"),
+              ]),
+          },
+        ),
         h(
           J3ListRow,
           {

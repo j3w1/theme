@@ -205,6 +205,7 @@ test(
     await expect(disabledRow).toHaveCSS("opacity", "0.38");
     await expect(disabledRow).toHaveCSS("cursor", "not-allowed");
     await expect(disabledRow).toHaveCSS("border-top-color", V138.disabledBorder);
+    await disabledRow.scrollIntoViewIfNeeded();
     const dBox = await disabledRow.boundingBox();
     const rowDisabledHit = await page.evaluate(({ x, y }) => {
       const el = document.elementFromPoint(x, y);
@@ -216,12 +217,47 @@ test(
     await page.mouse.click(dBox.x + dBox.width / 2, dBox.y + dBox.height / 2);
     await expect(root.locator("#lists-event")).not.toHaveText("disabled-activated");
 
-    // Nested <label> for leading checkbox and <select> stay above .j3-row-action without triggering row activate/select (a2.14)
+    // Nested <label> for leading checkbox and <select> stay above .j3-row-action without triggering row activate/select (a2.14, a4.12)
     await root.locator("#row-lead-label").click();
     await expect(root.locator("#row-lead-check")).toBeChecked();
     await expect(root.locator("#lists-event")).toHaveText("none");
+    await root.locator("#row-trailing-select").scrollIntoViewIfNeeded();
+    const selBox = await root.locator("#row-trailing-select").boundingBox();
+    const selHitId = await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.id ?? null,
+      { x: selBox.x + selBox.width / 2, y: selBox.y + selBox.height / 2 },
+    );
+    expect(selHitId, "trailing select must hit-test above .j3-row-action overlay").toBe("row-trailing-select");
     await root.locator("#row-trailing-select").selectOption("urgent");
     await expect(root.locator("#lists-event")).toHaveText("select:urgent");
+
+    // Disabled row keeps static text exposed while slotted leading/trailing controls are inert and unreachable (a4.5)
+    await expect(root.locator("#row-disabled-controls .j3-row-content")).not.toHaveAttribute("inert", "");
+    const disabledControlsInert = await page.evaluate(() => {
+      const cb = document.getElementById("row-disabled-lead-check");
+      const sel = document.getElementById("row-disabled-trailing-select");
+      cb?.focus();
+      const cbFocused = document.activeElement === cb;
+      sel?.focus();
+      const selFocused = document.activeElement === sel;
+      return { cbInert: cb?.inert, selInert: sel?.inert, cbFocused, selFocused };
+    });
+    expect(disabledControlsInert).toEqual({ cbInert: true, selInert: true, cbFocused: false, selFocused: false });
+
+    // Forced-colors active+disabled row does not force HighlightText onto transparent background (a4.6)
+    await page.emulateMedia({ forcedColors: "active" });
+    const fcStyles = await page.evaluate(() => {
+      const activeEnabled = getComputedStyle(document.querySelector("#row-active-standalone"));
+      const activeDisabled = getComputedStyle(document.querySelector("#row-active-disabled"));
+      return {
+        enabledBg: activeEnabled.backgroundColor,
+        enabledColor: activeEnabled.color,
+        disabledBg: activeDisabled.backgroundColor,
+        disabledColor: activeDisabled.color,
+      };
+    });
+    expect(fcStyles.disabledColor).not.toBe(fcStyles.disabledBg);
+    await page.emulateMedia({ forcedColors: "none" });
 
     // Safe vs refused href
     const safeLink = root.locator("#row-link-safe a.j3-row-action");
@@ -261,6 +297,7 @@ test(
     const activityDisabled = root.locator("#activity-disabled");
     await expect(activityDisabled).toHaveCSS("opacity", "0.38");
     await expect(activityDisabled).toHaveCSS("cursor", "not-allowed");
+    await activityDisabled.scrollIntoViewIfNeeded();
     const adBox = await activityDisabled.boundingBox();
     const activityDisabledHit = await page.evaluate(({ x, y }) => {
       const el = document.elementFromPoint(x, y);
