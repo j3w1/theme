@@ -310,7 +310,7 @@ test("oversized group members show their full label and inset ring on keyboard f
 test("grouped icons stay centred beside their text with the icon gap (#430 reviews a3, a4)", verification({
   component: "j3buttongroup", category: "appearance", variants: ["button", "icon", "custom-icon", "no-provider"],
   states: ["default"],
-  note: "Chromium at 1440 CSS px: a J3Icon and a custom SVG in J3Button's icon slot. Geometry only; no manual check.",
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports: a J3Icon and a custom SVG in J3Button's icon slot. Geometry only; no manual check.",
 }), async ({ page }) => {
   const button = await fixture(page);
   for (const name of ["Store", "Custom"]) {

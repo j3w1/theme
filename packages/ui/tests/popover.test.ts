@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { J3Popover, J3Provider } from "../src/index";
+import { J3Button, J3ButtonGroup, J3Popover, J3Provider } from "../src/index";
 import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
 
 const view = { x: 0, y: 0, width: 800, height: 600 };
@@ -487,4 +487,26 @@ it("draws the overlay look from v5 roles only", () => {
   expect(css).not.toContain(":disabled > .j3-button-label > .j3-popover-chevron");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet] { translate: none !important; }");
   expect(css.slice(css.indexOf("/* J3Popover:"))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+});
+
+it("keeps its trigger's chevron state styling inside a J3ButtonGroup (#430 review a5)", async () => {
+  // A popover is not a joined-row member: its trigger keeps the chevron beside the label, where the
+  // hover, open and rotation selectors match, and buttons in its panel get no grouped text box either.
+  const row = mount(J3ButtonGroup, {
+    props: { label: "Row" },
+    slots: { default: () => [h(J3Button, null, () => "Save"), h(J3Popover, { label: "More", open: true }, () => h(J3Button, null, () => "Inside"))] },
+    attachTo: document.body,
+  });
+  await nextTick();
+  const chevron = row.get(".j3-popover-chevron").element;
+  expect(chevron.parentElement?.classList.contains("j3-button-label")).toBe(true);
+  expect(chevron.matches('.j3-popover [aria-expanded="true"] > .j3-button-label > .j3-popover-chevron')).toBe(true);
+  const trigger = chevron.closest("button");
+  expect(trigger?.querySelector(".j3-button-text")).toBeNull();
+  const inside = [...document.querySelectorAll(".j3-popover-panel button")];
+  expect(inside.length).toBe(1);
+  expect(inside[0].querySelector(".j3-button-text")).toBeNull();
+  const member = row.findAll("button").find(button => button.text() === "Save");
+  expect(member?.find(".j3-button-label > .j3-button-text").exists()).toBe(true);
+  row.unmount();
 });
