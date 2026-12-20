@@ -263,7 +263,7 @@ test("J3RadioGroup row height stays 24 px at text scale 0.8, 1 and 2 for enabled
         expect(row.computedHeight, `computedHeight at scale ${scale} (disabled=${row.disabled})`).toBe("24px");
         expect(Math.abs(row.labelCenter - row.rowCenter), `label centred at scale ${scale} (disabled=${row.disabled})`).toBeLessThanOrEqual(0.5);
       } else {
-        const expected = 24 + (row.lines - 1) * row.lineHeight;
+        const expected = row.lineHeight > 24 ? 24 + (row.lines - 1) * row.lineHeight : Math.max(24, row.lines * row.lineHeight);
         expect(Math.abs(row.boxHeight - expected), `wrapped boxHeight at scale ${scale} (lines=${row.lines})`).toBeLessThanOrEqual(1);
       }
     }

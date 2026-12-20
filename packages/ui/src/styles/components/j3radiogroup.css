@@ -68,7 +68,7 @@
      multi-line labels grow by each extra line so lines never overlap adjacent rows (WCAG 1.4.4). */
   .j3-radio-group .j3-radio-label {
     min-width: 0;
-    margin-block: min(0px, calc((var(--v5-size-control-height) - 1lh) / 2));
+    margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px));
   }
   .j3-radio-group .j3-radio:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);

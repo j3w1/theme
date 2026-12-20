@@ -230,5 +230,5 @@ it("keeps single-line J3RadioGroup rows 24 px at every text scale while allowing
   expect(row).not.toMatch(/\n    height:/);
   const label = css.match(/\n  \.j3-radio-group \.j3-radio-label \{([^}]*)\}/)?.[1] ?? "";
   expect(label).toMatch(/\n    min-width: 0;/);
-  expect(label).toMatch(/\n    margin-block: min\(0px, calc\(\(var\(--v5-size-control-height\) - 1lh\) \/ 2\)\);/);
+  expect(label).toMatch(/\n    margin-block: min\(0px, round\(down, \(var\(--v5-size-control-height\) - 1lh\) \/ 2, 0\.125px\)\);/);
 });
