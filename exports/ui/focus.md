@@ -25,7 +25,30 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Button | A primary button, whose frame clears while the ring shows | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Field | none | no focusable element of its own |
 | J3Fieldset | none | no focusable element of its own |
+| J3Checkbox | The row's button: the box and its label | 1 px solid v5 focus red, 1 px outside its edge |
+| J3Switch | The switch row: the track and its label | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Breadcrumbs | Each level's link, or the parent link or button on a coarse pointer | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Badge | The remove button (when removable) | J3Button's ring |
+| J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Chip | The remove button (when removable is set) | 1 px solid v5 focus red, 0 px outside its edge |
+| J3Avatar | none | no focusable element of its own |
+| J3Skeleton | none | no focusable element of its own |
+| J3LoadingIndicator | none | no focusable element of its own |
+| J3Progress | The retry button on a failed item | J3Button's ring |
+| J3RouteProgress | none | no focusable element of its own |
+| J3Money | none | no focusable element of its own |
+| J3CurrencyCoin | none | no focusable element of its own |
+| J3EmptyState | The inline details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3EmptyState | The inline Retry button | J3Button's ring |
+| J3EmptyState | The inline Dismiss button | J3Button's ring |
+| J3ErrorState | The Retry button (primary J3Button) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3ErrorState | The inline Retry button (tertiary J3Button) | J3Button's ring |
+| J3ErrorState | The Show details toggle button | J3Button's ring |
+| J3ErrorState | The Dismiss button | J3Button's ring |
+| J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3WaitState | The Retry button | J3Button's ring |
+| J3WaitState | The Dismiss button | J3Button's ring |

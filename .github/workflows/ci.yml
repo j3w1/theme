@@ -185,7 +185,7 @@ jobs:
     needs: [check]
     runs-on: ubuntu-24.04
     container:
-      image: &visual-image mcr.microsoft.com/playwright:v1.65.2-noble@sha256:3f936b2fe433744e8e63bb238a2659b9eb1fdd201d7aa65e4c43f2a84726f97c
+      image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
     env:
       VISUAL_RUNNER_IMAGE: *visual-image
     timeout-minutes: 15

@@ -5,9 +5,15 @@ import UI, {
 } from "../../src/index";
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
+import { J3Checkbox, J3Switch } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
+// C3 components: one import statement each (C3 coordinator).
+import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
+import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
+import { J3CurrencyCoin, J3Money } from "../../src/index";
+import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -39,6 +45,8 @@ createApp(() => [
   // Neither adds a tab stop of its own: the field holds a control that takes no focus, the fieldset only text.
   box("J3Field", h(J3Field, { label: "Branch", hint: "Protected default." }, { default: ({ id }: { id: string }) => h("output", { id }, "main") })),
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
+  box("J3Checkbox", h(J3Checkbox, { label: "Wrap long lines" })),
+  box("J3Switch", h(J3Switch, { label: "Auto-save", modelValue: true })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -55,4 +63,20 @@ createApp(() => [
     { label: "Theme", href: "#focus-crumb-theme" },
     { label: "J3TimePicker" },
   ] })),
+  // C3 components (C3 coordinator).
+  box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
+  box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
+  box("J3Avatar", h(J3Avatar, { name: "Ana", size: 28, presence: "online" })),
+  box("J3Skeleton", h(J3Skeleton, { lines: 3 })),
+  box("J3LoadingIndicator", h(J3LoadingIndicator, { label: "Checking status" })),
+  box("J3Progress", h(J3Progress, { label: "uploaded", items: [{ id: "failed-1", label: "tokens.css", state: "failed" }] })),
+  box("J3RouteProgress", h("div", { style: "position: relative; height: 8px" }, [h(J3RouteProgress, { inline: true, progress: 54 })])),
+  box("J3Money", h(J3Money, { amount: 1240, signed: true })),
+  box("J3CurrencyCoin", h(J3CurrencyCoin, { code: "USD", quote: "CNY", size: 24 })),
+  box("J3EmptyState", h(J3EmptyState, { title: "No documents", inline: true, details: "filter=active", retry: true, closable: true })),
+  box("J3ErrorState", [
+    h(J3ErrorState, { title: "Request failed", message: "Check the connection.", details: "504 Gateway Timeout", retry: true, closable: true }),
+    h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
+  ]),
+  box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
 ]).use(UI).mount(target);
