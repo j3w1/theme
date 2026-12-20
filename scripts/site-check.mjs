@@ -2,7 +2,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { repoRoot } from "./lib/fs.mjs";
-import { checkAgentDrift, checkAnchors, checkDocsLint } from "../site/lib/agent-files.mjs";
 
 export function parseArgs(argv) {
   let asJson = false;
@@ -10,6 +9,9 @@ export function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--json") {
+      if (asJson) {
+        throw new Error("Duplicate --json option");
+      }
       asJson = true;
     } else if (arg === "--dist") {
       if (distDir !== null) {
@@ -29,6 +31,7 @@ export function parseArgs(argv) {
 }
 
 export async function runSiteChecks(distDir) {
+  const { checkAgentDrift, checkAnchors, checkDocsLint } = await import("../site/lib/agent-files.mjs");
   const resolvedDist = distDir ? path.resolve(process.cwd(), distDir) : path.join(repoRoot, "dist");
   const [agentDrift, docsLint, anchors] = await Promise.all([
     checkAgentDrift(resolvedDist),
@@ -40,6 +43,7 @@ export async function runSiteChecks(distDir) {
   return {
     ok,
     errorCount,
+    inheritedD1WarningsCount: docsLint.inheritedD1WarningsCount,
     checks: {
       agentDrift,
       docsLint,
@@ -68,7 +72,11 @@ async function main(argv) {
       ["anchor-check (anchors)", report.checks.anchors],
     ];
     for (const [label, result] of entries) {
-      process.stdout.write(`${result.ok ? "PASS" : "FAIL"} ${label}\n`);
+      const warningSuffix =
+        result.check === "docs-lint"
+          ? ` (inheritedD1Warnings: ${result.inheritedD1Warnings.length})`
+          : "";
+      process.stdout.write(`${result.ok ? "PASS" : "FAIL"} ${label}${warningSuffix}\n`);
       for (const err of result.errors) {
         process.stdout.write(`  - [${err.rule}] ${err.file}: ${err.message}\n`);
       }

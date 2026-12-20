@@ -59,20 +59,28 @@ function getMarkdownAlternateLinks(html) {
   return links;
 }
 
-test("site:build emits Markdown twins, alternate links, llms.txt, llms-full.txt, and components.json", async () => {
+test("VitePress programmatic build (isolated outDir) emits Markdown twins, alternate links, llms.txt, llms-full.txt, and projected components.json", async () => {
   const routeTable = await buildRouteTable();
   const uiPkg = await readJson("packages/ui/package.json");
-  const d1ComponentsBytes = await fs.readFile(path.join(repoRoot, "exports/ui/components.json"));
-
-  // 1. dist/components.json must match D1 exports/ui/components.json byte-for-byte.
-  const builtComponentsBytes = await fs.readFile(path.join(distDir, "components.json"));
-  assert.equal(
-    builtComponentsBytes.equals(d1ComponentsBytes),
-    true,
-    "dist/components.json must match exports/ui/components.json byte-for-byte",
+  const d1ComponentsJson = await readJson("exports/ui/components.json");
+  const expectedComponentsBytes = Buffer.from(
+    `${JSON.stringify({ ...d1ComponentsJson, version: uiPkg.version }, null, 2)}\n`,
+    "utf8",
   );
 
+  // 1. dist/components.json projects top-level version to package.version deterministically (never 4.0.0).
+  const builtComponentsBytes = await fs.readFile(path.join(distDir, "components.json"));
+  assert.equal(
+    builtComponentsBytes.equals(expectedComponentsBytes),
+    true,
+    "dist/components.json must match projected exports/ui/components.json (version -> package.version) byte-for-byte",
+  );
+  const builtComponentsJson = JSON.parse(builtComponentsBytes.toString("utf8"));
+  assert.equal(builtComponentsJson.version, uiPkg.version, "dist/components.json top-level version must match package.version");
+  assert.notEqual(builtComponentsJson.version, "4.0.0", "dist/components.json must not carry 4.0.0");
+
   // 2. Every canonical route has a .md twin and an exact <link rel="alternate" type="text/markdown"> in <head>.
+  const escapeRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   for (const route of routeTable.routes) {
     const htmlPath = path.join(distDir, route.outputHtml);
     const html = await fs.readFile(htmlPath, "utf8");
@@ -86,22 +94,34 @@ test("site:build emits Markdown twins, alternate links, llms.txt, llms-full.txt,
     const twinPath = path.join(distDir, route.markdownPath);
     const twinText = await fs.readFile(twinPath, "utf8");
     assert.match(twinText, /^---\n/, `${route.markdownPath}: missing frontmatter opening`);
-    assert.match(twinText, new RegExp(`^title: ${JSON.stringify(route.title).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"));
-    assert.match(twinText, new RegExp(`^path: ${JSON.stringify(route.path).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"));
-    assert.match(twinText, new RegExp(`^url: ${JSON.stringify(route.url).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"));
-    assert.match(twinText, new RegExp(`^version: ${JSON.stringify(uiPkg.version).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"));
-    assert.doesNotMatch(twinText, /\b4\.0\.0\b/, `${route.markdownPath} must not contain 4.0.0`);
+    assert.match(twinText, new RegExp(`^title: ${escapeRe(JSON.stringify(route.title))}$`, "m"));
+    assert.match(twinText, new RegExp(`^path: ${escapeRe(JSON.stringify(route.path))}$`, "m"));
+    assert.match(twinText, new RegExp(`^url: ${escapeRe(JSON.stringify(route.url))}$`, "m"));
+    assert.match(twinText, new RegExp(`^package: ${escapeRe(JSON.stringify(uiPkg.name))}$`, "m"));
+    assert.match(twinText, new RegExp(`^version: ${escapeRe(JSON.stringify(uiPkg.version))}$`, "m"));
+    assert.match(
+      twinText,
+      new RegExp(`^# ${escapeRe(uiPkg.name)} ${escapeRe(uiPkg.version)} — ${escapeRe(route.title)}$`, "m"),
+      `${route.markdownPath} must carry @j3w1/ui <version> — <title> heading (A2)`,
+    );
+    assert.doesNotMatch(twinText, /\bv?4\.0\.0\b/i, `${route.markdownPath} must not contain 4.0.0`);
 
     if (route.kind === "component") {
-      assert.match(
-        twinText,
-        new RegExp(`^# ${uiPkg.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} ${uiPkg.version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} — ${route.title}$`, "m"),
-        `${route.markdownPath} must source heading from D1 component doc`,
-      );
       assert.match(twinText, /^## Example$/m, `${route.markdownPath} must include D1 Example section`);
       assert.match(twinText, /^## API$/m, `${route.markdownPath} must include D1 API section`);
+    } else {
+      for (const anchor of route.anchors) {
+        assert.match(
+          twinText,
+          new RegExp(`^## .+ \\{#${escapeRe(anchor)}\\}$`, "m"),
+          `${route.markdownPath} must retain explicit canonical heading ID {#${anchor}}`,
+        );
+      }
     }
   }
+
+  const homeTwin = await fs.readFile(path.join(distDir, "index.md"), "utf8");
+  assert.match(homeTwin, /^## Start here \{#start\}$/m, "index.md must retain ## Start here {#start}");
 
   // 3. dist/llms.txt names @j3w1/ui <version>, includes shared reuse rules, links to llms-full.txt & components.json,
   //    and lists every canonical route twin in exact sidebar order.
@@ -159,6 +179,22 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
 
   const lint = await checkDocsLint(distDir);
   assert.equal(lint.ok, true, `checkDocsLint failed:\n${JSON.stringify(lint.errors, null, 2)}`);
+  assert.ok(Array.isArray(lint.inheritedD1Warnings), "checkDocsLint must expose inheritedD1Warnings array");
+  assert.equal(
+    lint.inheritedD1WarningsCount,
+    lint.inheritedD1Warnings.length,
+    "checkDocsLint must report inheritedD1WarningsCount matching inheritedD1Warnings.length",
+  );
+  assert.ok(
+    lint.inheritedD1Warnings.length > 0,
+    "clean build must surface non-zero inheritedD1Warnings from verbatim D1 component docs (never silent pass)",
+  );
+  for (const warning of lint.inheritedD1Warnings) {
+    assert.ok(
+      warning.file.startsWith("components/") || warning.file === "llms-full.txt",
+      `inheritedD1Warnings must only come from verbatim D1 component sources, got ${warning.file}`,
+    );
+  }
 
   const anchors = await checkAnchors(distDir);
   assert.equal(anchors.ok, true, `checkAnchors failed:\n${JSON.stringify(anchors.errors, null, 2)}`);
@@ -212,13 +248,21 @@ test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified 
     assert.ok(res.errors.some((e) => e.file === "llms-full.txt"), "must report llms-full.txt drift");
   }
 
-  // Modified components.json
+  // Modified components.json (including unprojected D1 components.json carrying "version": "4.0.0")
   {
     const { copyDir } = await copyDist(t);
     await fs.writeFile(path.join(copyDir, "components.json"), "{}\n", "utf8");
     const res = await checkAgentDrift(copyDir);
     assert.equal(res.ok, false, "must fail on modified components.json");
     assert.ok(res.errors.some((e) => e.file === "components.json"), "must report components.json drift");
+  }
+  {
+    const { copyDir } = await copyDist(t);
+    const rawD1 = await fs.readFile(path.join(repoRoot, "exports/ui/components.json"));
+    await fs.writeFile(path.join(copyDir, "components.json"), rawD1);
+    const res = await checkAgentDrift(copyDir);
+    assert.equal(res.ok, false, "must fail when dist/components.json carries unprojected 4.0.0 version");
+    assert.ok(res.errors.some((e) => e.file === "components.json"), "must report components.json projection drift");
   }
 
   // Missing alternate link in HTML
@@ -232,18 +276,64 @@ test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified 
     assert.equal(res.ok, false, "must fail on missing alternate markdown link");
     assert.ok(res.errors.some((e) => e.file === "introduction/index.html"), "must report missing link in HTML");
   }
+
+  // Alternate link hidden inside inert <template> in <head> must NOT satisfy checkAgentDrift (a2.7)
+  {
+    const { copyDir } = await copyDist(t);
+    const introHtmlPath = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(introHtmlPath, "utf8");
+    const wrapped = html.replace(
+      /(<link[^>]*type="text\/markdown"[^>]*>)/i,
+      "<template>$1</template>",
+    );
+    await fs.writeFile(introHtmlPath, wrapped, "utf8");
+    const res = await checkAgentDrift(copyDir);
+    assert.equal(res.ok, false, "inert <template><link rel='alternate'></template> must not count as active link");
+    assert.ok(res.errors.some((e) => e.file === "introduction/index.html"), "must report introduction/index.html");
+  }
+
+  // 404.html advertising /theme/404.md when 404.md does not exist must fail (a2.7)
+  {
+    const { copyDir } = await copyDist(t);
+    const notFoundPath = path.join(copyDir, "404.html");
+    const html = await fs.readFile(notFoundPath, "utf8");
+    const patched = html.replace(
+      "</head>",
+      '<link rel="alternate" type="text/markdown" href="/theme/404.md"></head>',
+    );
+    await fs.writeFile(notFoundPath, patched, "utf8");
+    const res = await checkAgentDrift(copyDir);
+    assert.equal(res.ok, false, "404.html advertising missing /theme/404.md must fail checkAgentDrift");
+    assert.ok(res.errors.some((e) => e.file === "404.html"), "must report 404.html broken alternate link");
+  }
+
+  // Symlink entry inside dist/ must fail closed (a2.5)
+  {
+    const { copyDir } = await copyDist(t);
+    await fs.symlink(path.join(copyDir, "introduction.md"), path.join(copyDir, "orphan.md"));
+    const res = await checkAgentDrift(copyDir);
+    assert.equal(res.ok, false, "symlink orphan.md in dist/ must fail checkAgentDrift");
+    assert.ok(res.errors.some((e) => e.file === "orphan.md"), "must report symlink orphan.md");
+  }
 });
 
-test("checkDocsLint rejects 4.0.0, D-042, Without Vue, Figma, New badges, and raw theme colour literals", async (t) => {
+test("checkDocsLint rejects stale/internal labels, split inline HTML, reader attributes, semantic New badges, PostCSS colour literals, symlinks, empty dist, and absent themeDir", async (t) => {
   const { checkDocsLint } = await import("../site/lib/agent-files.mjs");
 
   const markdownCases = [
     ["4.0.0 version mention", "introduction.md", "\nSee version 4.0.0.\n"],
+    ["prefixed v4.0.0 version mention", "introduction.md", "\nSee v4.0.0.\n"],
+    ["internal mockup v1.38 in site doc twin", "introduction.md", "\nMatches v1.38 layout.\n"],
+    ["internal work label C1-02 in site doc twin", "introduction.md", "\nTracked in C1-02.\n"],
     ["decision number D-042", "introduction.md", "\nPer D-042 we keep this.\n"],
     ["Without Vue reference", "install.md", "\nUse Without Vue mode.\n"],
     ["Figma reference", "colour.md", "\nOpen the Figma kit.\n"],
     ["[NEW] badge", "principles.md", "\n[NEW] Feature\n"],
     ["> New callout badge", "principles.md", "\n> New component\n"],
+    ["injected non-verbatim v1.38 in component twin", "components/j3button.md", "\nSite-authored note mentioning v1.38.\n"],
+    ["injected non-verbatim C1-02 in component twin", "components/j3button.md", "\nSite-authored note mentioning C1-02.\n"],
+    ["injected v4.0.0 in component twin", "components/j3button.md", "\nSite-authored note mentioning v4.0.0.\n"],
+    ["injected non-verbatim v1.38 in llms-full.txt", "llms-full.txt", "\nSite-authored note mentioning v1.38.\n"],
   ];
 
   for (const [label, relFile, injection] of markdownCases) {
@@ -257,9 +347,19 @@ test("checkDocsLint rejects 4.0.0, D-042, Without Vue, Figma, New badges, and ra
   const htmlCases = [
     ["badge-new class in HTML", "introduction/index.html", '<span class="badge-new">New</span>'],
     ["data-new attribute in HTML", "introduction/index.html", '<span data-new="true">Badge</span>'],
+    ["semantic badge class with New text (a2.3)", "introduction/index.html", '<span class="badge">New</span>'],
+    ["semantic j3-badge class with New text (a2.3)", "introduction/index.html", '<span class="j3-badge">New</span>'],
     ["4.0.0 in HTML", "introduction/index.html", "<p>Release 4.0.0</p>"],
+    ["v4.0.0 in HTML (a2.2)", "introduction/index.html", "<p>Release v4.0.0</p>"],
+    ["v1.38 in HTML (a2.2)", "introduction/index.html", "<p>Follows v1.38</p>"],
+    ["C1-02 in HTML (a2.2)", "introduction/index.html", "<p>Waits for C1-02</p>"],
     ["D-042 in HTML", "introduction/index.html", "<p>Decision D-042</p>"],
     ["Without Vue in HTML", "introduction/index.html", "<p>Without Vue guide</p>"],
+    ["split inline <b>4.</b>0.0 (a2.3)", "introduction/index.html", "<p>Version <b>4.</b>0.0</p>"],
+    ["split inline <span>D-</span>042 (a2.3)", "introduction/index.html", "<p>Per <span>D-</span>042</p>"],
+    ["img[alt*='Figma'] attribute (a2.3)", "introduction/index.html", '<img src="/theme/favicon.svg" alt="Open Figma preview">'],
+    ["aria-label Without Vue attribute (a2.3)", "introduction/index.html", '<button aria-label="Without Vue mode">Go</button>'],
+    ["title 4.0.0 attribute (a2.3)", "introduction/index.html", '<a href="#principles-at-a-glance" title="Version 4.0.0">Link</a>'],
   ];
 
   for (const [label, relFile, snippet] of htmlCases) {
@@ -272,15 +372,60 @@ test("checkDocsLint rejects 4.0.0, D-042, Without Vue, Figma, New badges, and ra
     assert.ok(res.errors.some((e) => e.file === relFile), `must report ${relFile} for ${label}`);
   }
 
-  // Raw colour literal in themeDir
-  {
+  // Raw colour literals in themeDir via PostCSS (a2.4): hex, named colour, oklch, Vue <style>
+  for (const [label, fileName, content] of [
+    ["hex literal in CSS", "bad.css", ".x { color: #e53935; }\n"],
+    ["named colour rebeccapurple in CSS", "bad-named.css", ".x { color: rebeccapurple; }\n"],
+    ["oklch() literal in CSS", "bad-oklch.css", ".x { background: oklch(62% 0.1 34); }\n"],
+    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-surface-canvas) 80%, white); }\n"],
+    ["named colour inside Vue <style>", "Bad.vue", "<template><div /></template>\n<style>.x { color: rebeccapurple; }</style>\n"],
+  ]) {
     const { scratch, copyDir } = await copyDist(t);
     const fakeThemeDir = path.join(scratch, "theme");
     await fs.mkdir(fakeThemeDir, { recursive: true });
-    await fs.writeFile(path.join(fakeThemeDir, "bad.css"), ".x { color: #e53935; }\n", "utf8");
+    await fs.writeFile(path.join(fakeThemeDir, fileName), content, "utf8");
     const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
-    assert.equal(res.ok, false, "checkDocsLint must fail on raw hex colour literal in theme dir");
-    assert.ok(res.errors.some((e) => e.file.endsWith("bad.css")), "must report bad.css");
+    assert.equal(res.ok, false, `checkDocsLint must reject ${label}`);
+    assert.ok(res.errors.some((e) => e.file.endsWith(fileName) && e.rule === "raw-colour-literal"), `must report ${fileName} for ${label}`);
+  }
+
+  // Selector matching hex-like ID (#face) with token values and allowed CSS keywords MUST be accepted (a2.4)
+  {
+    const { scratch, copyDir } = await copyDist(t);
+    const fakeThemeDir = path.join(scratch, "theme-good");
+    await fs.mkdir(fakeThemeDir, { recursive: true });
+    await fs.writeFile(
+      path.join(fakeThemeDir, "good.css"),
+      "#face { color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
+      "utf8",
+    );
+    const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
+    assert.equal(res.ok, true, `selector #face with token values must be accepted, got:\n${JSON.stringify(res.errors, null, 2)}`);
+  }
+
+  // Absent themeDir must fail closed (a2.5)
+  {
+    const { scratch, copyDir } = await copyDist(t);
+    const missingThemeDir = path.join(scratch, "does-not-exist");
+    const res = await checkDocsLint(copyDir, { themeDir: missingThemeDir });
+    assert.equal(res.ok, false, "absent themeDir must fail checkDocsLint");
+  }
+
+  // Empty dist/ must fail closed (a2.5)
+  {
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-empty-dist-"));
+    t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+    const res = await checkDocsLint(scratch);
+    assert.equal(res.ok, false, "empty dist/ must fail checkDocsLint");
+  }
+
+  // Symlink inside dist/ must fail closed (a2.5)
+  {
+    const { copyDir } = await copyDist(t);
+    await fs.symlink(path.join(copyDir, "introduction.md"), path.join(copyDir, "orphan.md"));
+    const res = await checkDocsLint(copyDir);
+    assert.equal(res.ok, false, "symlink inside dist/ must fail checkDocsLint");
+    assert.ok(res.errors.some((e) => e.file === "orphan.md"), "must report symlink orphan.md");
   }
 });
 
@@ -331,12 +476,111 @@ test("checkAnchors rejects broken internal links and missing #fragment anchors",
     assert.equal(res.ok, false, "checkAnchors must fail on broken cross-page #missing-anchor");
     assert.ok(res.errors.some((e) => e.file === "index.html" && e.message.includes("#missing-anchor")));
   }
+
+  // Same-origin broken absolute URL (a2.6)
+  {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(full, "utf8");
+    await fs.writeFile(
+      full,
+      html.replace("</main>", '<a href="https://j3w1.github.io/theme/does-not-exist/">Broken abs</a></main>'),
+      "utf8",
+    );
+    const res = await checkAnchors(copyDir);
+    assert.equal(res.ok, false, "checkAnchors must fail on same-origin broken absolute URL");
+    assert.ok(res.errors.some((e) => e.file === "introduction/index.html" && e.message.includes("does-not-exist")));
+  }
+
+  // Protocol-relative broken same-origin URL (a2.6)
+  {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(full, "utf8");
+    await fs.writeFile(
+      full,
+      html.replace("</main>", '<a href="//j3w1.github.io/theme/does-not-exist/">Broken proto-rel</a></main>'),
+      "utf8",
+    );
+    const res = await checkAnchors(copyDir);
+    assert.equal(res.ok, false, "checkAnchors must fail on protocol-relative broken same-origin URL");
+    assert.ok(res.errors.some((e) => e.file === "introduction/index.html" && e.message.includes("does-not-exist")));
+  }
+
+  // Valid relative path resolving inside /theme/ (../../theme/contrast/), empty #, and query-only ?foo=1 (a2.6)
+  {
+    const { copyDir } = await copyDist(t);
+    const introFull = path.join(copyDir, "introduction/index.html");
+    const introHtml = await fs.readFile(introFull, "utf8");
+    await fs.writeFile(
+      introFull,
+      introHtml.replace(
+        "</main>",
+        '<a href="../../theme/contrast/">Contrast</a><a href="#">Top</a><a href="?foo=1">Query self</a></main>',
+      ),
+      "utf8",
+    );
+    // Non-index document in a subdirectory without sub/index.html verifies ?foo=1 resolves to current document, not parent dir.
+    const subDoc = path.join(copyDir, "sub/standalone.html");
+    await fs.mkdir(path.dirname(subDoc), { recursive: true });
+    await fs.writeFile(
+      subDoc,
+      '<!doctype html><html><body><main id="main"><a href="?foo=1">Self</a></main></body></html>',
+      "utf8",
+    );
+    const res = await checkAnchors(copyDir);
+    assert.equal(
+      res.ok,
+      true,
+      `valid ../../theme/contrast/, empty #, and query-only ?foo=1 must pass checkAnchors:\n${JSON.stringify(res.errors, null, 2)}`,
+    );
+  }
+
+  // Inert <template> id must NOT satisfy #fragment anchor check (a2.7)
+  {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(full, "utf8");
+    await fs.writeFile(
+      full,
+      html.replace("</main>", '<template><div id="template-only"></div></template><a href="#template-only">Template id</a></main>'),
+      "utf8",
+    );
+    const res = await checkAnchors(copyDir);
+    assert.equal(res.ok, false, "id inside inert <template> must not satisfy #template-only");
+    assert.ok(res.errors.some((e) => e.file === "introduction/index.html" && e.message.includes("#template-only")));
+  }
+
+  // Empty dist/ and symlink inside dist/ must fail closed in checkAnchors (a2.5)
+  {
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-empty-anchors-"));
+    t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+    const res = await checkAnchors(scratch);
+    assert.equal(res.ok, false, "empty dist/ must fail checkAnchors");
+  }
+  {
+    const { copyDir } = await copyDist(t);
+    await fs.symlink(path.join(copyDir, "introduction.md"), path.join(copyDir, "orphan.md"));
+    const res = await checkAnchors(copyDir);
+    assert.equal(res.ok, false, "symlink inside dist/ must fail checkAnchors");
+    assert.ok(res.errors.some((e) => e.file === "orphan.md"), "must report symlink orphan.md");
+  }
 });
 
-test("scripts/site-check.mjs CLI passes on clean dist, fails on broken dist, and rejects malformed flags", async (t) => {
+test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warnings count, fails on broken dist, and rejects malformed flags before loading agent-files", async (t) => {
   const { parseArgs } = await import("../scripts/site-check.mjs");
   assert.deepEqual(parseArgs([]), { asJson: false, distDir: null });
   assert.deepEqual(parseArgs(["--json"]), { asJson: true, distDir: null });
+  assert.throws(() => parseArgs(["--json", "--json"]), /Duplicate --json/);
+  assert.throws(() => parseArgs(["--dist", "a", "--dist", "b"]), /Duplicate --dist/);
+
+  // Deferred import check: site-check.mjs must not statically import ../site/lib/agent-files.mjs (a2.8)
+  const cliSource = await fs.readFile(siteCheckScript, "utf8");
+  assert.doesNotMatch(
+    cliSource,
+    /^\s*import\s+[^;]*["']\.\.\/site\/lib\/agent-files\.mjs["']/m,
+    "scripts/site-check.mjs must defer importing ../site/lib/agent-files.mjs until after parseArgs succeeds",
+  );
 
   const pass = spawnSync(process.execPath, [siteCheckScript, "--dist", distDir, "--json"], {
     cwd: repoRoot,
@@ -348,6 +592,26 @@ test("scripts/site-check.mjs CLI passes on clean dist, fails on broken dist, and
   assert.equal(report.checks.agentDrift.ok, true);
   assert.equal(report.checks.docsLint.ok, true);
   assert.equal(report.checks.anchors.ok, true);
+  assert.ok(
+    report.checks.docsLint.inheritedD1WarningsCount > 0,
+    "site-check.mjs --json must report inheritedD1WarningsCount",
+  );
+  assert.equal(
+    report.checks.docsLint.inheritedD1WarningsCount,
+    report.checks.docsLint.inheritedD1Warnings.length,
+  );
+
+  // Plain text output must also print inheritedD1Warnings count (a2.2)
+  const passText = spawnSync(process.execPath, [siteCheckScript, "--dist", distDir], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  assert.equal(passText.status, 0, `site-check.mjs text output failed:\n${passText.stdout}\n${passText.stderr}`);
+  assert.match(
+    passText.stdout,
+    new RegExp(`inheritedD1Warnings\\D*${report.checks.docsLint.inheritedD1WarningsCount}`),
+    `site-check.mjs text output must print inheritedD1Warnings count (${report.checks.docsLint.inheritedD1WarningsCount}), got:\n${passText.stdout}`,
+  );
 
   // Fails with non-zero exit on broken copy
   const { copyDir } = await copyDist(t);
@@ -361,20 +625,23 @@ test("scripts/site-check.mjs CLI passes on clean dist, fails on broken dist, and
   assert.equal(failReport.ok, false);
   assert.equal(failReport.checks.agentDrift.ok, false);
 
-  // Rejects malformed flags strictly before reading/writing
-  for (const badArgs of [
-    ["--dist", "--json"],
-    ["--dist"],
-    ["--dist", "   "],
-    ["--unknown"],
-    ["--dist", "a", "--dist", "b"],
-    ["positional"],
+  // Rejects malformed flags strictly with stderr diagnostics before reading/writing (a2.8)
+  for (const [badArgs, expectedPattern] of [
+    [["--json", "--json"], /Duplicate --json/i],
+    [["--dist", "--json"], /Missing or invalid/i],
+    [["--dist"], /Missing or invalid/i],
+    [["--dist", "   "], /Missing or invalid/i],
+    [["--unknown"], /Unknown argument/i],
+    [["--dist", "a", "--dist", "b"], /Duplicate --dist/i],
+    [["positional"], /Unknown argument/i],
   ]) {
     const res = spawnSync(process.execPath, [siteCheckScript, ...badArgs], {
       cwd: repoRoot,
       encoding: "utf8",
     });
     assert.notEqual(res.status, 0, `expected non-zero exit for malformed args: ${badArgs.join(" ")}`);
+    assert.equal(res.stdout, "", `malformed args must not write stdout: ${badArgs.join(" ")}`);
+    assert.match(res.stderr, expectedPattern, `expected stderr diagnostic for malformed args: ${badArgs.join(" ")}`);
   }
 });
 
