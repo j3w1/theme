@@ -158,12 +158,12 @@ const rows = computed(() => files.value.map((file, i) => {
 </script>
 
 <template>
-  <!-- v1.38's field root supplies selection and keeps picker actions out of the A18 B1 row scan. -->
   <div
     :class="['j3-field', 'j3-file-input', { 'j3-file-input--disabled': disabled }]"
     data-j3-cmp="J3FileInput" :data-j3-selectable="String(selectable)" v-bind="attrs.root.value"
     @paste="add($event.clipboardData?.files)"
   >
+    <!-- v1.38's field root supplies selection and keeps picker actions out of the A18 B1 row scan. -->
     <label v-if="!wiring.inField && label" class="j3-file-input-label" :for="wiring.id">{{ label }}</label>
     <div
       :class="['j3-file-input-drop', {
