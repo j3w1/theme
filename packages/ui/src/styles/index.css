@@ -2698,6 +2698,9 @@
     overflow-wrap: anywhere;
     color: var(--color-v5-rose);
     font-family: var(--v5-type-font-sans);
+    font-optical-sizing: none;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
     font-size: var(--v5-type-font-ui);
     line-height: var(--v5-type-leading-ui);
     user-select: text;
@@ -2838,9 +2841,11 @@
   .j3-message-bubble .j3-message-bubble-text {
     display: block;
     font-family: var(--v5-type-font-sans);
+    font-optical-sizing: none;
     font-size: var(--v5-type-font-reading);
     line-height: 1.42857;
     font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -2861,6 +2866,9 @@
     margin: var(--v5-size-space-4) 0 0;
     color: var(--color-v5-rose);
     font-family: var(--v5-type-font-sans);
+    font-optical-sizing: none;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.384615rem * 0.8125);
   }
@@ -2888,8 +2896,12 @@
     margin-block: 0;
     display: flex;
     align-items: baseline;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: var(--v5-size-space-4);
     font-size: var(--v5-type-font-caption);
+    white-space: normal;
     color: var(--color-v5-muted);
   }
   .j3-message-bubble--own .j3-message-bubble-actions > .j3-message-bubble-meta--in-actions {

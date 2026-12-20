@@ -414,5 +414,8 @@ describe("J3MessageList", () => {
     expect(block).toContain("@media (prefers-reduced-motion: reduce)");
     expect(block).toContain(':where(.j3-provider[data-j3-motion="reduce"])');
     expect(block).toContain("@media (forced-colors: active)");
+    expect(block).toContain("font-optical-sizing: none;");
+    expect(block).toContain(".j3-message-bubble-meta--in-actions");
+    expect(block).toContain("white-space: normal;");
   });
 });
