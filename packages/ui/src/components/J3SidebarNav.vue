@@ -6,7 +6,7 @@ import {
   type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavEvents, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavProps, type J3SidebarNavSlots, type J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
-import { useScrollMemory, useSidebarMemory } from "../primitives/memory";
+import { useSidebarMemory, useSidebarScrollMemory } from "../primitives/memory";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
 import { vJ3Scroll } from "../scroll";
@@ -106,7 +106,7 @@ const key = useAreaKey(() => props.scrollKey ?? "", () => {
     void nextTick(reveal);
   }
 }, () => scrollMemory.save());
-const scrollMemory = useScrollMemory(key, root);
+const scrollMemory = useSidebarScrollMemory(key, root);
 const groupMemory = useSidebarMemory(key);
 const currentStored = (): J3SidebarNavValue | null => (current.value == null ? null : current.value);
 let mounted = false;
