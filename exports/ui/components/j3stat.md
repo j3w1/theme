@@ -1,0 +1,100 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3Stat
+
+Theme 5.0.0-alpha.0 · Data display > Values
+
+[Documentation](https://j3w1.github.io/theme/components/j3stat/)
+
+Give one high-priority number a label and a short qualifier.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Grid, J3Stat } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Grid :min="160" :gap="12">
+    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week" />
+    <J3Stat framed label="Available cash" :value="84240.5" currency="USD" money-kind="balance" detail="+2.4% today" />
+    <J3Stat framed label="Feed status" error="Unavailable" />
+  </J3Grid>
+</template>
+```
+
+## Usage
+
+Put the unit or time period next to the value. Keep comparisons in a chart or table.
+
+### Do and don't
+
+- Do: Keep value concise with unit and signed delta.
+- Don't: Don’t colour a bare number green or red without + / − or ▲ / ▼.
+
+### On phones
+
+The value stays with its label. Place multiple metrics in a wrapping grid.
+
+## States
+
+- Loaded
+- Loading skeleton
+- Error
+
+## Keyboard
+
+The stat block adds no tab stop. Interactive content placed in the default slot keeps its own keyboard order.
+
+## Accessibility
+
+Pairs one metric label with a bold tabular figure and an optional qualifier or trailing slot content. When status is set (warn maps to warning, fail maps to failed), the label renders a J3Status with both glyph and word and propagates the status tone to the figure; without status, tone tints the figure (ok v5 green, warn v5 gold, danger v5 danger, info v5 status-info, quiet v5 muted, default v5 heading). Passing currency with a finite numeric value delegates formatting and spoken text to J3Money (default kind neutral); otherwise finite numbers format with comma grouping and a true minus sign. detail highlights gain prefixes (+, ↑, ▲) in v5 money-in green and loss prefixes (−, ↓, ▼ or a leading hyphen) in v5 money-out red without relying on colour alone. error exposes role alert with a 14 px warning J3Icon beside the message in place of the figure (and an active-red border when framed), and loading sets aria-busy true with a two-line J3Skeleton placeholder. Framed cards sit on v5 canvas with a 1 px v5 line border and 12 px padding. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `value` | `string \| number` | No | — |
+| `detail` | `string` | No | — |
+| `tone` | `"normal" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — |
+| `status` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — |
+| `currency` | `string` | No | — |
+| `moneyKind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — |
+| `framed` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-money-label`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-status-info`
+- `--color-v5-text`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-4`
+
+## Related
+
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)

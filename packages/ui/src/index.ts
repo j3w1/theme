@@ -71,6 +71,9 @@ import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
 import J3EmptyState from "./components/J3EmptyState.vue";
 import J3ErrorState from "./components/J3ErrorState.vue";
 import J3WaitState from "./components/J3WaitState.vue";
+import J3Stat from "./components/J3Stat.vue";
+import J3StatList from "./components/J3StatList.vue";
+import J3DescriptionList from "./components/J3DescriptionList.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -173,6 +176,18 @@ export { J3ErrorState };
 export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from "./components/J3ErrorState.vue";
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
+export { J3Stat };
+export type { J3StatProps, J3StatResolvedTone, J3StatSlots, J3StatTone } from "./components/J3Stat.vue";
+export { J3StatList };
+export type { J3StatListItem, J3StatListProps, J3StatListTone } from "./components/J3StatList.vue";
+export { J3DescriptionList };
+export type {
+  J3DescriptionListItem,
+  J3DescriptionListItems,
+  J3DescriptionListNormalizedItem,
+  J3DescriptionListProps,
+  J3DescriptionListSlots,
+} from "./components/J3DescriptionList.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -311,6 +326,9 @@ export const components: {
   readonly J3EmptyState: typeof J3EmptyState;
   readonly J3ErrorState: typeof J3ErrorState;
   readonly J3WaitState: typeof J3WaitState;
+  readonly J3Stat: typeof J3Stat;
+  readonly J3StatList: typeof J3StatList;
+  readonly J3DescriptionList: typeof J3DescriptionList;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -381,6 +399,9 @@ export const components: {
   J3EmptyState,
   J3ErrorState,
   J3WaitState,
+  J3Stat,
+  J3StatList,
+  J3DescriptionList,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -476,6 +497,9 @@ declare module "vue" {
     J3EmptyState: typeof J3EmptyState;
     J3ErrorState: typeof J3ErrorState;
     J3WaitState: typeof J3WaitState;
+    J3Stat: typeof J3Stat;
+    J3StatList: typeof J3StatList;
+    J3DescriptionList: typeof J3DescriptionList;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;
