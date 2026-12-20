@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 64,
+    "shippedComponents": 67,
     "pages": 41,
     "total": 194
   },
@@ -1023,9 +1023,9 @@
         "j3activityrow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3descriptionlist/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3descriptionlist.md"
     },
     {
       "id": "j3diagnostics",
@@ -3477,9 +3477,9 @@
         "j3statlist"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3stat/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3stat.md"
     },
     {
       "id": "j3statlist",
@@ -3501,9 +3501,9 @@
         "j3stat"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3statlist/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3statlist.md"
     },
     {
       "id": "j3status",
