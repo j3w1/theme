@@ -201,8 +201,9 @@ the `visual.mjs` environment) with near-zero transitions (0.01 ms, no delay), so
 mid-transition frame; `kit.holder` records both. The v1.38 specimen is moved to the nearest point that is a whole number of device pixels and that layout holds
 exactly, in steps of 1 CSS px at DPR 1, 4 at 1.25, 2 at 1.5 and 0.5 at 2 (so a move can reach 2 CSS px), by a
 relative offset on its nearest ancestor that is already `position: relative` (the States card is), which moves only
-paint, and the kit root is placed at the same point, so the same content cannot rasterise differently by sub-pixel
-position; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
+paint, and the kit root is placed at the same point inside a scroller preserving `v1.38`'s `scrollWidth` and
+`scrollHeight` even when `scrollTop`/`scrollLeft` are 0 (A59b), so both crops share the same composited scroll layer
+and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
 capture records `facts` in `values.json` and `summary.json`: whether the computed values are equal, whether every
 listed part's rect is equal (`rectDifferences` names the others), and `maxChannelDelta`, the largest per-channel
 colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255.
@@ -225,12 +226,19 @@ description is refused otherwise:
   contradict its own pin names;
 - a rect-delta entry (A59a) has `part`, `property` (`x`, `y`, `width` or `height`) and a non-zero finite `rectDelta`
   (exact unrounded `kit - v138`), optionally scoped by `state`, `width`, fractional `dpr`, `scale` or `touch`, with no
-  `v138`/`kit` values or `pixels`. It applies only inside A48 fractional-DPR `raster-only` classification.
+  `v138`/`kit` values or `pixels`. It applies only inside A48 fractional-DPR `raster-only` classification;
+- a shift-compare entry (A54 / A36a) has `shift: { dx, dy }` (whole device pixels, exactly one pixel horizontally or
+  vertically: `|dx| + |dy| === 1`), optionally scoped by `state`, `width`, `dpr`, `scale` or `touch`, with no
+  `part`, `property`, `v138`/`kit`, `pixels` or `rectDelta`. The tool compares `v1.38`'s crop shifted by `{ dx, dy }`
+  against `kit`'s crop on the overlapping region with zero tolerance (`valuesEqual === true`, `rectsEqual === true`,
+  matching crop sizes and `0` changed pixels after the shift pass; any other result fails with both unshifted and
+  shifted counts and never falls through to A48). Every attempted shift compare is listed in `summary.md` (`## Shifted
+  compares (A54)`) and `summary.json` (`shiftedCompares`).
 
 Any other value, crop size, kit image, count or channel delta, or a profile the entry does not pin, fails. A stale allowance
 (including a pinned profile that ran without a difference), a missing specimen or zero comparable captures fail; a pin for a
-profile the run did not capture is not exercised, and a `rectDelta` entry is exercised only when a matching comparable fractional-DPR
-capture runs. Two tool-managed statuses apply without hand-authored pins:
+profile the run did not capture is not exercised, a `rectDelta` entry is exercised only when a matching comparable fractional-DPR
+capture runs, and a `shift` entry is exercised only when a matching comparable capture runs. Two tool-managed statuses apply without hand-authored pins:
 
 - **Not comparable (A32.4):** when the `v1.38` reference crop with its 4 px margin exceeds the viewport width or
   height (for example tall 412 px scale-2 prose captures), the capture gets status `not comparable (crop exceeds
