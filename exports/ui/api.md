@@ -610,6 +610,35 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `focus` | `thumb?: "min" \| "max"` | `void` |
 
+## J3Multiselect
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `options` | `readonly J3SelectItem[]` | No | — |
+| `modelValue` | `readonly J3SelectValue[]` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `placeholder` | `string` | No | — |
+| `error` | `string` | No | — |
+| `searchable` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
+| `variant` | `string` | No | — |
+| `open` | `boolean` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `trigger` | `scope: { open: boolean; toggle: () => void }` |
+| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: J3SelectValue[]` |
+| `select` | `option: J3SelectItem` |
+| `update:open` | `open: boolean` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
