@@ -11,7 +11,6 @@
     { "id": "select", "family": "forms-basic", "priority": "R1" },
     { "id": "checkbox", "family": "forms-basic", "priority": "R1" },
     { "id": "radio-group", "family": "forms-basic", "priority": "R1" },
-    { "id": "switch", "family": "forms-basic", "priority": "R1" },
     { "id": "range", "family": "forms-basic", "priority": "R2" },
     { "id": "number-field", "family": "forms-basic", "priority": "R1" },
     { "id": "search-field", "family": "forms-basic", "priority": "R1" },
