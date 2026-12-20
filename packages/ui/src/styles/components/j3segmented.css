@@ -1,6 +1,6 @@
-/* J3Segmented: one of a few short choices in a joined group (the group, selected and choices rules). A 24 px minimum row in a
-   1 px v5 structure frame on the v5 canvas; each segment is at least 22 px with 8 px side padding, its label centred at 11.5 /
-   22 px in v5 muted, reserving its bold width. The chosen segment sits on one v5 select thumb that slides between
+/* J3Segmented: one of a few short choices in a joined group (the group, selected and choices rules). A fixed 24 px row (auto
+   height when wrapped) in a 1 px v5 structure frame on the v5 canvas; each unwrapped segment is 22 px nowrap (auto height from
+   a 22 px minimum when wrapped) with 8 px side padding, its label centred at 11.5 / 22 px in v5 muted, reserving its bold width. The chosen segment sits on one v5 select thumb that slides between
    segments over the v5 regular motion and is drawn in v5 heading at 700; until the thumb is placed the chosen segment
    fills itself. A slight v5 structure hairline (a 12 % to 88 % gradient, 60 % of the height) divides resting
    neighbours and hides beside a filled one. Hover on another segment fills it v5 selected with v5 bright text (hover
