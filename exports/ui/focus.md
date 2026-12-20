@@ -30,6 +30,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3TextField | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3TextField | The clear ×, while there is a value to clear | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Textarea | The textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3NumberField | The input (the − and + buttons sit outside the tab order) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3SearchField | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3SearchField | The clear ×, while there is a query to clear | 1 px solid v5 focus red, 1 px inside its edge |
 | J3RadioGroup | The group's one tab stop: the chosen row, else the first enabled row | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Segmented | The group's one tab stop: the chosen segment, else the first enabled segment | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileInput | The native file input, with the ring drawn on Browse or Choose file | J3Button's ring |

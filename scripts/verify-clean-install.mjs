@@ -63,6 +63,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
   J3TextField: 8 * 1024, // measured 7365 B
   J3Textarea: 9 * 1024, // measured 8186 B
+  J3NumberField: 10 * 1024, // measured 8749 B
+  J3SearchField: 9 * 1024, // measured 7648 B
   J3RadioGroup: 4 * 1024, // measured 3556 B
   J3Segmented: 11 * 1024, // measured 9908 B (J3ScrollArea, the coarse-pointer rail, included)
   J3FileInput: 14 * 1024, // measured 12275 B
@@ -502,6 +504,8 @@ export default defineConfig({
       <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
       <J3TextField model-value="theme" label="Repository" type="url" placeholder="name" clearable :loading="false" error="" @update:model-value="(value: string) => value.length"><template #suffix>.git</template></J3TextField>
       <J3Field label="Notes" hint="Plain text."><J3Textarea model-value="" :rows="3" :max-length="500" lang="en" @update:model-value="(value: string) => value.length" @submit="(value: string) => value.length" /></J3Field>
+      <J3NumberField :model-value="5" label="Workers" :min="0" :max="10" :step="1" @update:model-value="(value: number) => value + 1" @validity="(valid: boolean) => !valid" />
+      <J3Field label="Filter"><J3SearchField model-value="red" placeholder="Find a token" :count="12" :loading="false" @update:model-value="(value: string) => value.length" @search="(value: string) => value.length" /></J3Field>
       <J3RadioGroup model-value="now" legend="Publish" :items="['now', { label: 'Schedule for later', value: 'later', disabled: true }]" hint="Arrow keys move and choose." orientation="horizontal" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item">
         <template #item="{ item, active }">{{ active ? "▸ " : "" }}{{ typeof item === "object" ? item.label : item }}</template>
       </J3RadioGroup>
@@ -612,6 +616,8 @@ import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
 import type { J3TextFieldProps, J3TextFieldType } from "@j3w1/ui";
 import type { J3TextareaProps } from "@j3w1/ui";
+import type { J3NumberFieldProps } from "@j3w1/ui";
+import type { J3SearchFieldProps } from "@j3w1/ui";
 import type { J3ChoiceItem, J3RadioGroupProps } from "@j3w1/ui";
 import type { J3SegmentedProps } from "@j3w1/ui";
 import type { J3FileInputFile, J3FileInputProps } from "@j3w1/ui";
@@ -705,6 +711,14 @@ export const numberType: J3TextFieldProps = { type: "number" };
 export const textareaProps: J3TextareaProps = { modelValue: "", label: "Notes", rows: 4, maxLength: 500, lang: "en", readonly: false, disabled: false, required: false, error: "" };
 // @ts-expect-error J3Textarea rows is a number.
 export const rowsText: J3TextareaProps = { rows: "4" };
+export const numberFieldProps: J3NumberFieldProps = { modelValue: 5, label: "Workers", min: 0, max: 10, step: 1, readonly: false, disabled: false, required: false, error: "" };
+// @ts-expect-error J3NumberField needs min and max.
+export const numberFieldUnbounded: J3NumberFieldProps = { modelValue: 5, label: "Workers" };
+// @ts-expect-error J3NumberField's v-model is a number.
+export const numberFieldText: J3NumberFieldProps = { modelValue: "5", min: 0, max: 10 };
+export const searchFieldProps: J3SearchFieldProps = { modelValue: "red", label: "Search tokens", placeholder: "Find a token", readonly: false, disabled: false, required: false, loading: true, count: 12, error: "" };
+// @ts-expect-error J3SearchField count is a number.
+export const searchCountText: J3SearchFieldProps = { count: "12" };
 export const radioGroupProps: J3RadioGroupProps = { modelValue: "now", items: ["now", { label: "Later", value: 2, disabled: true }], legend: "Publish", hint: "Choose one.", error: "", orientation: "vertical", disabled: false, required: true };
 // @ts-expect-error J3RadioGroup orientation is vertical or horizontal.
 export const diagonal: J3RadioGroupProps = { orientation: "diagonal" };
