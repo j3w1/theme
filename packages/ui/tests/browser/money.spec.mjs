@@ -182,26 +182,30 @@ test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero m
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 });
 
-test("a2.1: SSR and delayed hydration mask clear digits and hero change pill when sessionStorage j3-privacy=1 or J3_PRIVACY_KEY is provided", verification({
+test("a2.1/a4.1: SSR + independent client hydration with J3_PRIVACY_KEY and sessionStorage j3-privacy=1 + pre-hydration guard", verification({
   component: "j3money", category: "rendering",
   states: ["masked", "hero"], variants: ["ssr", "hydration", "session-privacy", "injected-privacy"],
-  note: "Chromium SSR renderToString + delayed client hydration proving sessionStorage j3-privacy=1 and provided J3_PRIVACY_KEY never leak clear digits or hero change pill before or after hydration, with zero hydration mismatch warnings.",
+  note: "Chromium SSR renderToString + delayed client hydration proving (a) exported J3_PRIVACY_KEY masks both server HTML and hydrated DOM with zero clear digits and zero mismatches, and (b) independent server-without-storage HTML + client-only sessionStorage j3-privacy=1 with data-j3-privacy=1 pre-hydration guard hides clear amounts before hydration and hydrates with zero Vue mismatch warnings into masked state.",
 }), async ({ page }) => {
-  // (b) sessionStorage privacy set before SSR and hydration.
+  // (a) Independent server render (empty storage) -> client sets sessionStorage j3-privacy=1 + data-j3-privacy=1 before hydration.
   const warnings = [];
   page.on("console", message => { if (["warning", "error"].includes(message.type())) warnings.push(message.text()); });
   await page.goto("/tests/browser/harness.html");
-  await page.evaluate(() => { sessionStorage.setItem("j3-privacy", "1"); });
+  await page.evaluate(() => { sessionStorage.removeItem("j3-privacy"); delete document.documentElement.dataset.j3Privacy; });
   await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
 
-  const ssrHtml = await page.evaluate(() => window.ssrHtml);
-  expect(ssrHtml).toContain("••••");
-  expect(ssrHtml).not.toContain("1,240");
-  expect(ssrHtml).not.toContain("1,234,567");
-  expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
+  // Client environment has j3-privacy=1 and pre-hydration html[data-j3-privacy="1"] before JS hydrates.
+  await page.evaluate(() => {
+    sessionStorage.setItem("j3-privacy", "1");
+    document.documentElement.dataset.j3Privacy = "1";
+  });
+  await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveCSS("visibility", "hidden");
+  await expect(page.locator("#ssr-hero .j3-change-pill")).toHaveCSS("visibility", "hidden");
 
   await page.evaluate(() => window.hydrate());
   await page.waitForFunction(() => window.ssrHydrated === true);
+  await expect(page.locator("#ssr-inflow")).toHaveClass(/j3-money--masked/);
+  await expect(page.locator("#ssr-inflow")).toHaveAttribute("data-money", "neutral");
   await expect(page.locator("#ssr-inflow .j3-money-mask")).toHaveText("••••");
   await expect(page.locator("#ssr-hero .j3-money-mask")).toHaveText("••••");
   expect(await page.locator("#money-ssr").innerHTML()).not.toContain("1,240");
@@ -209,11 +213,12 @@ test("a2.1: SSR and delayed hydration mask clear digits and hero change pill whe
   expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 
-  // (c) Provided J3_PRIVACY_KEY=ref(true) with empty sessionStorage.
+  // (b) Exported J3_PRIVACY_KEY=ref(true) with empty sessionStorage masks server HTML directly.
   warnings.length = 0;
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => {
     sessionStorage.removeItem("j3-privacy");
+    delete document.documentElement.dataset.j3Privacy;
     window.providePrivacy = true;
   });
   await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
@@ -264,6 +269,11 @@ test("a2.2: J3Money and J3CurrencyCoin pass axe-core with zero violations and ex
   expect(await downPill.locator(".j3-money-sr").evaluate(el => el.textContent)).toBe("Down ");
   await expect(downPill.locator(".j3-change-pill-text")).toHaveText("$120.00 (4.20%)");
   await expect(downPill).toHaveText("Down $120.00 (4.20%)");
+
+  // Accessibility-tree assertions for spoken amount and hero change pill (a4.5).
+  await expect(root.locator("#m-inflow")).toMatchAriaSnapshot("- text: plus 1,240.00 US dollars");
+  await expect(root.locator("#m-masked")).toMatchAriaSnapshot("- text: masked amount");
+  await expect(downPill).toMatchAriaSnapshot("- text: Down $120.00 (4.20%)");
 });
 
 test("a2.5: J3Money keeps sign < symbol < integer < fraction left-to-right inside dir=rtl while preserving host RTL for code", verification({
@@ -341,4 +351,26 @@ test("a2.9: ancestor [aria-disabled=true] dims inflow to money-note and hovering
   const chip = root.locator("#m-list-code .j3-money-code");
   await chip.hover();
   await expect(chip).toHaveCSS("background-color", V138.hover);
+
+  // a4.4: disabled J3Money code chip keeps v1.38 .j3-chip.unit hover fill on hover-capable pointers.
+  const disabledChip = root.locator("#m-disabled-code .j3-money-code");
+  await disabledChip.hover();
+  await expect(disabledChip).toHaveCSS("background-color", V138.hover);
+
+  // a4.2: masking or disabling during a live flash clears computed background-color immediately (no 600 ms fade).
+  const live = root.locator("#m-live");
+  await page.evaluate(() => window.setLiveAmount(200));
+  await expect(live).toHaveClass(/j3-money--flash-up/);
+  const flashBg = await live.evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(flashBg).not.toBe("rgba(0, 0, 0, 0)");
+  await page.evaluate(() => window.setLiveMasked(true));
+  await expect(live).toHaveCSS("transition-property", "none");
+  await expect(live).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  await page.evaluate(() => { window.setLiveMasked(false); });
+  await page.evaluate(() => window.setLiveAmount(50));
+  await expect(live).toHaveClass(/j3-money--flash-down/);
+  await page.evaluate(() => window.setLiveDisabled(true));
+  await expect(live).toHaveCSS("transition-property", "none");
+  await expect(live).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });

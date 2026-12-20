@@ -367,19 +367,23 @@ it("J3Money uses rem (D-061) for text sizes/line-heights and zero literal colour
   expect(sizes.filter(s => /\dpx/.test(s))).toEqual([]);
 });
 
-it("a2.1: renderToString reads sessionStorage j3-privacy=1 synchronously without leaking clear digits or hero change pill", async () => {
-  sessionStorage.setItem("j3-privacy", "1");
-  vi.resetModules();
-  const { default: FreshUI, J3Money: FreshMoney, J3Provider: FreshProvider } = await import("../src/index");
+it("a2.1: server render with masked or exported J3_PRIVACY_KEY emits zero clear digits or hero change pill", async () => {
+  const { default: FreshUI, J3Money: FreshMoney, J3Provider: FreshProvider, J3_PRIVACY_KEY: RootPrivacyKey } = await import("../src/index");
   const html = await renderToString(
-    createSSRApp(() =>
-      h(FreshProvider, null, () => [
-        h(FreshMoney, { amount: 1240, signed: true }),
-        h(FreshMoney, {
-          amount: 1234567.89, currency: "CNY", size: "hero", kind: "balance", code: true,
-          change: { pct: 2.4, amount: 1240, currency: "CNY" }, sparkline: [100, 120, 140],
-        }),
-      ]),
+    createSSRApp(
+      defineComponent({
+        setup() {
+          provide(RootPrivacyKey, ref(true));
+          return () =>
+            h(FreshProvider, null, () => [
+              h(FreshMoney, { amount: 1240, signed: true }),
+              h(FreshMoney, {
+                amount: 1234567.89, currency: "CNY", size: "hero", kind: "balance", code: true,
+                change: { pct: 2.4, amount: 1240, currency: "CNY" }, sparkline: [100, 120, 140],
+              }),
+            ]);
+        },
+      }),
     ).use(FreshUI),
   );
   expect(html).toContain("••••");
@@ -550,4 +554,59 @@ it("a2.8: J3CurrencyCoin clamps negative finite sizes to 16px while 0, undefined
   expect(htmlZero).toContain("width:24px");
   const htmlNaN = await renderToString(createSSRApp(() => h(J3CurrencyCoin, { code: "USD", size: Number.NaN })).use(UI));
   expect(htmlNaN).toContain("width:24px");
+});
+
+it("a4.1: exports J3_PRIVACY_KEY from package root and hydrates cleanly when only client has j3-privacy=1", async () => {
+  const pkgRoot = await import("../src/index");
+  expect((pkgRoot as Record<string, unknown>).J3_PRIVACY_KEY).toBe(J3_PRIVACY_KEY);
+
+  // Server render without sessionStorage (clear HTML) -> client hydration with j3-privacy=1 set in sessionStorage.
+  sessionStorage.clear();
+  resetPrivacyMode();
+  const tree = () => h(J3Provider, null, () => [
+    h(J3Money, { amount: 1240, signed: true }),
+    h(J3Money, { amount: 1240, size: "hero", change: { pct: 2.4, amount: 1240 } }),
+  ]);
+  const serverHtml = await renderToString(createSSRApp(tree).use(UI));
+
+  sessionStorage.setItem("j3-privacy", "1");
+  resetPrivacyMode();
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = serverHtml;
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await nextTick();
+  const mismatches = [...warn.mock.calls, ...error.mock.calls].map(String).filter(s => /hydrat|mismatch/i.test(s));
+  expect(mismatches).toEqual([]);
+  const firstMoney = host.querySelector(".j3-money")!;
+  expect(firstMoney.classList.contains("j3-money--masked")).toBe(true);
+  expect(firstMoney.getAttribute("data-money")).toBe("neutral");
+  expect(firstMoney.querySelector(".j3-money-mask")?.textContent).toBe("••••");
+  expect(firstMoney.querySelector(".j3-money-num")?.textContent).not.toContain("1,240");
+  expect(host.querySelector(".j3-change-pill")).toBeNull();
+  app.unmount();
+  host.remove();
+  sessionStorage.clear();
+  resetPrivacyMode();
+});
+
+it("a4.2 & a4.4: masked/disabled CSS suppresses flash tint and transition immediately, and disabled code chip keeps v1.38 hover", () => {
+  const css = repoFile("packages/ui/src/styles/index.css");
+  const block = css.slice(css.indexOf("/* J3Money:"));
+  expect(block).toMatch(/\.j3-money--masked,\s*\.j3-money\[aria-disabled="true"\]\s*\{[^}]*background(?:-color)?:\s*transparent;[^}]*transition:\s*none;/);
+  expect(block).not.toContain('.j3-money:not([aria-disabled="true"]) > .j3-money-code:hover');
+  expect(block).toContain(".j3-money > .j3-money-code:hover");
+});
+
+it("a4.3: miniSparkline emits only finite SVG coordinates for extreme finite endpoints with NaN", async () => {
+  const spark = miniSparkline([-Number.MAX_VALUE, Number.NaN, Number.MAX_VALUE]);
+  expect(spark).not.toBeNull();
+  const mounted = mount({ render: () => spark! });
+  expect(mounted.html()).not.toMatch(/NaN|Infinity/);
+  const ssrHtml = await renderToString(
+    createSSRApp(() => h(J3Money, { amount: 500, size: "hero", sparkline: [-Number.MAX_VALUE, Number.NaN, Number.MAX_VALUE] })).use(UI),
+  );
+  expect(ssrHtml).not.toMatch(/NaN|Infinity/);
 });

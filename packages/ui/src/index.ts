@@ -41,6 +41,7 @@ export { J3RelativeTime };
 export type { J3RelativeTimeProps } from "./components/J3RelativeTime.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
 export { J3Money };
+export { J3_PRIVACY_KEY, usePrivacyMode } from "./primitives/money";
 export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
 export { J3CurrencyCoin };
 export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";

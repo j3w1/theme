@@ -1099,6 +1099,10 @@
   .j3-money--tint { padding: 0 var(--v5-size-space-6); }
   .j3-money--flash-up { background: color-mix(in srgb, var(--color-v5-money-in) 22%, transparent); transition: none; }
   .j3-money--flash-down { background: color-mix(in srgb, var(--color-v5-money-out) 22%, transparent); transition: none; }
+  .j3-money--masked,
+  .j3-money[aria-disabled="true"] { background-color: transparent; transition: none; }
+  [data-j3-privacy="1"] .j3-money-num,
+  [data-j3-privacy="1"] .j3-money-hero-meta > .j3-change-pill { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) {
     .j3-money--flash-up,
     .j3-money--flash-down { background: transparent; }
@@ -1174,7 +1178,7 @@
     white-space: nowrap;
   }
   @media (hover: hover) {
-    .j3-money:not([aria-disabled="true"]) > .j3-money-code:hover {
+    .j3-money > .j3-money-code:hover {
       background-color: var(--color-v5-hover);
     }
   }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, ref, watch, type Ref, type VNode } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch, type Ref, type VNode } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { moneyDefaults, type J3MoneyProps, type J3MoneySize } from "../metadata/money";
 import {
@@ -15,9 +15,13 @@ const selectable = useSelectable("content", () => props.selectable);
 
 const injectedPrivacy = inject<Ref<boolean> | null>(J3_PRIVACY_KEY, null) ?? inject<Ref<boolean> | null>("j3-privacy", null);
 const { masked: sessionPrivacy } = usePrivacyMode();
-if (!injectedPrivacy) {
-  syncPrivacyFromStorage();
-}
+const mounted = ref(false);
+onMounted(() => {
+  mounted.value = true;
+  if (!injectedPrivacy) {
+    syncPrivacyFromStorage();
+  }
+});
 
 const SIZES: ReadonlySet<string> = new Set<J3MoneySize>(["row", "list", "card", "hero"]);
 const resolvedSize = computed<J3MoneySize>(() => SIZES.has(props.size) ? props.size : "list");
@@ -25,7 +29,9 @@ const numericAmount = computed(() => (typeof props.amount === "number" && Number
 const currencyCode = computed(() => String(props.currency || "USD").toUpperCase());
 const locale = computed(() => props.locale || config.value.locale || "en");
 
-const isMasked = computed(() => Boolean(props.masked || (injectedPrivacy ? injectedPrivacy.value : sessionPrivacy.value)));
+const isMasked = computed(() =>
+  Boolean(props.masked || (injectedPrivacy ? injectedPrivacy.value : (mounted.value ? sessionPrivacy.value : false))),
+);
 const resolvedMovement = computed(() => movement(numericAmount.value, props.kind));
 const parts = computed(() => formatMoneyParts(numericAmount.value, currencyCode.value, locale.value, resolvedMovement.value));
 

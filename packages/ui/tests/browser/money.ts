@@ -2,12 +2,18 @@ import { createApp, h, ref } from "vue";
 import UI, { J3CurrencyCoin, J3Money, J3Provider } from "../../src/index";
 
 const liveAmount = ref(100);
+const liveMasked = ref(false);
+const liveDisabled = ref(false);
 const reducedAmount = ref(100);
 const state = window as unknown as {
   setLiveAmount: (n: number) => void;
+  setLiveMasked: (v: boolean) => void;
+  setLiveDisabled: (v: boolean) => void;
   setReducedAmount: (n: number) => void;
 };
 state.setLiveAmount = (n: number) => { liveAmount.value = n; };
+state.setLiveMasked = (v: boolean) => { liveMasked.value = v; };
+state.setLiveDisabled = (v: boolean) => { liveDisabled.value = v; };
 state.setReducedAmount = (n: number) => { reducedAmount.value = n; };
 
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -35,7 +41,8 @@ createApp(() => h(J3Provider, null, () => h("div", { id: "body", style: "padding
     h(J3Money, { id: "m-masked", amount: 1240, masked: true }),
     h(J3Money, { id: "m-unmasked", amount: 1240 }),
     h(J3Money, { id: "m-tint", amount: 88, tint: true, note: "fee" }),
-    h(J3Money, { id: "m-live", amount: liveAmount.value }),
+    h(J3Money, { id: "m-live", amount: liveAmount.value, masked: liveMasked.value, disabled: liveDisabled.value }),
+    h(J3Money, { id: "m-disabled-code", amount: 120, currency: "USD", disabled: true, code: true }),
     h(J3Provider, { motion: "reduce" }, () => h(J3Money, { id: "m-reduced", amount: reducedAmount.value })),
     // Regression fixtures for a2.2, a2.5, a2.6, a2.7, a2.9.
     h(J3Money, {

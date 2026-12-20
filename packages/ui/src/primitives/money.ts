@@ -194,11 +194,19 @@ export function miniSparkline(points: readonly number[] = [], { width = 76, heig
   if (finite.length < 2) return null;
   const min = Math.min(...finite);
   const max = Math.max(...finite);
-  const span = max - min || 1;
+  const rawSpan = max - min;
+  const normalize = (v: number): number => {
+    if (max === min) return 0;
+    if (Number.isFinite(rawSpan) && rawSpan > 0) return Math.max(0, Math.min(1, (v - min) / rawSpan));
+    const halfMin = min / 2;
+    const halfSpan = max / 2 - halfMin;
+    if (Number.isFinite(halfSpan) && halfSpan > 0) return Math.max(0, Math.min(1, (v / 2 - halfMin) / halfSpan));
+    return 0;
+  };
   const pad = 2;
   const coords = finite.map((v, i) => [
     +(pad + (i / (finite.length - 1)) * (width - pad * 2)).toFixed(1),
-    +(height - pad - ((v - min) / span) * (height - pad * 2)).toFixed(1),
+    +(height - pad - normalize(v) * (height - pad * 2)).toFixed(1),
   ] as const);
   const line = `M${coords.map(c => c.join(" ")).join(" L")}`;
   const last = coords[coords.length - 1]!;
@@ -306,26 +314,37 @@ function readStoredPrivacy(): boolean {
   return false;
 }
 
-const sessionPrivacy = ref(readStoredPrivacy());
+function applyPrivacyDocumentAttr(masked: boolean): void {
+  if (typeof document === "undefined") return;
+  if (masked) document.documentElement.dataset.j3Privacy = "1";
+  else delete document.documentElement.dataset.j3Privacy;
+}
+
+const sessionPrivacy = ref(false);
 let privacyExplicit = false;
 
 export function syncPrivacyFromStorage(): void {
   if (privacyExplicit) return;
-  sessionPrivacy.value = readStoredPrivacy();
+  const stored = readStoredPrivacy();
+  sessionPrivacy.value = stored;
+  applyPrivacyDocumentAttr(stored);
 }
 
 export function resetPrivacyMode(): void {
   privacyExplicit = false;
-  sessionPrivacy.value = readStoredPrivacy();
+  sessionPrivacy.value = false;
+  applyPrivacyDocumentAttr(false);
 }
 
 export function usePrivacyMode() {
   function set(value: boolean): void {
     privacyExplicit = true;
-    sessionPrivacy.value = Boolean(value);
+    const next = Boolean(value);
+    sessionPrivacy.value = next;
+    applyPrivacyDocumentAttr(next);
     try {
       if (typeof sessionStorage !== "undefined") {
-        sessionStorage.setItem("j3-privacy", value ? "1" : "0");
+        sessionStorage.setItem("j3-privacy", next ? "1" : "0");
       }
     } catch {
       // Ignore storage access errors.
