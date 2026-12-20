@@ -91,6 +91,11 @@ const RETAINED_TOP_LEVEL_STYLES = new Set([
   "site/src/styles/tokens.generated.css",
 ]);
 
+const LEGACY_STYLE_IMPORT_RE =
+  /(?:(?:from\s+|import\s*\(\s*|import\s+|require\s*\(\s*|@import\s+(?:url\s*\(\s*)?)[`'"]|href\s*=\s*[`'"])[^`'"\n)]*src\/styles\//;
+
+const VITEPRESS_SOURCE_RE = /\.(?:m?[jt]sx?|cjs|vue|css|scss|less|md|html)$/;
+
 test("VitePress site never imports from site/src/styles and retired 4.x Astro leftovers are absent (D2-08)", async () => {
   const { existsSync } = await import("node:fs");
   const path = await import("node:path");
@@ -112,10 +117,10 @@ test("VitePress site never imports from site/src/styles and retired 4.x Astro le
 
   const vitepressFiles = [
     ...(await listFiles("site/.vitepress", {
-      filter: (f) => !f.includes("/cache/") && !f.includes("/dist/") && /\.(?:m?[jt]s|vue|css|md)$/.test(f),
+      filter: (f) => !f.includes("/cache/") && !f.includes("/dist/") && VITEPRESS_SOURCE_RE.test(f),
     })),
-    ...(await listFiles("site/lib", { filter: (f) => /\.(?:m?[jt]s|css)$/.test(f) })),
-    ...(await listFiles("site/pages", { filter: (f) => /\.(?:m?[jt]s|vue|md)$/.test(f) })),
+    ...(await listFiles("site/lib", { filter: (f) => VITEPRESS_SOURCE_RE.test(f) })),
+    ...(await listFiles("site/pages", { filter: (f) => VITEPRESS_SOURCE_RE.test(f) })),
   ];
   assert.ok(vitepressFiles.length > 0, "expected VitePress source files under site/");
 
@@ -123,8 +128,22 @@ test("VitePress site never imports from site/src/styles and retired 4.x Astro le
     const text = await readText(file);
     assert.doesNotMatch(
       text,
-      /(?:from\s+["']|import\s*\(\s*["']|import\s+["']|@import\s+(?:url\()?["']?)[^"'\n]*src\/styles\//,
+      LEGACY_STYLE_IMPORT_RE,
       `${file} must not import from legacy site/src/styles/`,
     );
   }
+
+  // Self-check that the guard catches CSS @import, static/dynamic ES imports, and template-literal imports.
+  for (const sample of [
+    '@import "../src/styles/themed-controls.css";',
+    '@import url("../src/styles/tokens.generated.css");',
+    'import "../src/styles/base.css";',
+    'import { x } from "../../src/styles/site.css";',
+    'const s = await import(`../src/styles/base.css`);',
+    '<link rel="stylesheet" href="../src/styles/chrome.css">',
+  ]) {
+    assert.match(sample, LEGACY_STYLE_IMPORT_RE, `Guard must match ${sample}`);
+  }
+  assert.ok(VITEPRESS_SOURCE_RE.test("site/pages/local.css"));
+  assert.ok(VITEPRESS_SOURCE_RE.test("site/lib/Widget.vue"));
 });
