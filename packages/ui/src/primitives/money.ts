@@ -320,7 +320,7 @@ function applyPrivacyDocumentAttr(masked: boolean): void {
   else delete document.documentElement.dataset.j3Privacy;
 }
 
-const sessionPrivacy = ref(false);
+const sessionPrivacy = ref(readStoredPrivacy());
 let privacyExplicit = false;
 
 export function syncPrivacyFromStorage(): void {
@@ -332,11 +332,15 @@ export function syncPrivacyFromStorage(): void {
 
 export function resetPrivacyMode(): void {
   privacyExplicit = false;
-  sessionPrivacy.value = false;
-  applyPrivacyDocumentAttr(false);
+  const stored = readStoredPrivacy();
+  sessionPrivacy.value = stored;
+  applyPrivacyDocumentAttr(stored);
 }
 
 export function usePrivacyMode() {
+  if (!privacyExplicit) {
+    sessionPrivacy.value = readStoredPrivacy();
+  }
   function set(value: boolean): void {
     privacyExplicit = true;
     const next = Boolean(value);

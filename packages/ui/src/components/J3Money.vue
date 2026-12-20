@@ -133,9 +133,13 @@ const heroSparkNode = computed(() => {
 });
 const hasHeroMeta = computed(() => resolvedSize.value === "hero" && Boolean(heroChangeNode.value || heroSparkNode.value));
 
-const moneyAttrs = computed<Record<string, string>>(() => ({
+const moneyAttrs = computed<Record<string, string | undefined>>(() => ({
   "data-money": dataMoney.value,
   "data-size": resolvedSize.value,
+  "data-j3-hydrated": mounted.value ? "1" : undefined,
+}));
+const heroAttrs = computed<Record<string, string | undefined>>(() => ({
+  "data-j3-hydrated": mounted.value ? "1" : undefined,
 }));
 
 const RenderNode = (p: { node: VNode | null }) => p.node;
@@ -147,6 +151,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
     class="j3-money-hero"
     data-j3-cmp="J3Money"
     :data-j3-selectable="String(selectable)"
+    v-bind="heroAttrs"
   >
     <span
       :class="moneyClasses"

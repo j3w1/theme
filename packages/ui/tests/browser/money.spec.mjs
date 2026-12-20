@@ -200,7 +200,11 @@ test("a2.1/a4.1: SSR + independent client hydration with J3_PRIVACY_KEY and sess
     document.documentElement.dataset.j3Privacy = "1";
   });
   await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveCSS("visibility", "hidden");
-  await expect(page.locator("#ssr-hero .j3-change-pill")).toHaveCSS("visibility", "hidden");
+  await expect(page.locator("#ssr-inflow .j3-money-sr")).toHaveCSS("display", "none");
+  await expect(page.locator("#ssr-hero .j3-change-pill")).toHaveCSS("display", "none");
+  // Pre-hydration accessibility tree must expose neither the clear spoken amount nor the hero change text (a5.1).
+  expect(await page.locator("#ssr-inflow").ariaSnapshot()).not.toContain("1,240");
+  expect(await page.locator("#ssr-hero").ariaSnapshot()).not.toContain("2.40%");
 
   await page.evaluate(() => window.hydrate());
   await page.waitForFunction(() => window.ssrHydrated === true);
@@ -226,9 +230,22 @@ test("a2.1/a4.1: SSR + independent client hydration with J3_PRIVACY_KEY and sess
   expect(injectedHtml).toContain("••••");
   expect(injectedHtml).not.toContain("1,240");
   expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
+  // (c) Scoped J3_PRIVACY_KEY=ref(false) stays visible after hydration even while session privacy + data-j3-privacy=1 are active (a5.2).
+  warnings.length = 0;
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => {
+    sessionStorage.setItem("j3-privacy", "1");
+    document.documentElement.dataset.j3Privacy = "1";
+    window.providePrivacy = false;
+  });
+  await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
   await page.evaluate(() => window.hydrate());
   await page.waitForFunction(() => window.ssrHydrated === true);
-  expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
+  await expect(page.locator("#ssr-inflow")).toHaveAttribute("data-j3-hydrated", "1");
+  await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveCSS("visibility", "visible");
+  await expect(page.locator("#ssr-inflow .j3-money-sr")).not.toHaveCSS("display", "none");
+  await expect(page.locator("#ssr-hero .j3-change-pill")).not.toHaveCSS("display", "none");
+  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: plus 1,240.00 US dollars");
   expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
 });
 
@@ -338,10 +355,10 @@ test("a2.7: wide hero change pill reflows inside 320 px at 200% text scale with 
   expect(pillRect.right).toBeLessThanOrEqual(wrapRect.right + 0.5);
 });
 
-test("a2.9: ancestor [aria-disabled=true] dims inflow to money-note and hovering .j3-money-code applies v5-hover", verification({
+test("a2.9/a4.2/a4.4: ancestor [aria-disabled=true] dims inflow, code chip hover applies v5-hover (including disabled), and masking/disabling interrupts live flash immediately", verification({
   component: "j3money", category: "appearance",
-  states: ["disabled", "hover"], variants: ["ancestor-disabled", "code"],
-  note: "Chromium computed-style parity check against v1.38 final cascade for [aria-disabled=true] .j3-money[data-money] and .j3-money-code:hover.",
+  states: ["disabled", "hover", "masked", "flash"], variants: ["ancestor-disabled", "code", "disabled-code", "flash-interrupt"],
+  note: "Chromium computed-style parity check against v1.38 final cascade for [aria-disabled=true] .j3-money[data-money], .j3-money-code:hover (enabled and disabled), and immediate flash suppression (background transparent, transition none) when masked or disabled mid-flash.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const ancestorDisabled = root.locator("#m-disabled-ancestor-inflow");

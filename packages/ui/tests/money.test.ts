@@ -610,3 +610,47 @@ it("a4.3: miniSparkline emits only finite SVG coordinates for extreme finite end
   );
   expect(ssrHtml).not.toMatch(/NaN|Infinity/);
 });
+
+it("a5.1–a5.4: pre-hydration guard hides sr-only/pill until hydrated, keeps scoped ref(false) visible, and usePrivacyMode reads storage without J3Money mounted", async () => {
+  // a5.3: usePrivacyMode initializes from saved sessionStorage even with no J3Money mounted, so toggle flips 1 -> 0.
+  sessionStorage.setItem("j3-privacy", "1");
+  resetPrivacyMode();
+  const mode = usePrivacyMode();
+  expect(mode.masked.value).toBe(true);
+  mode.toggle();
+  expect(mode.masked.value).toBe(false);
+  expect(sessionStorage.getItem("j3-privacy")).toBe("0");
+  sessionStorage.clear();
+  resetPrivacyMode();
+
+  // a5.1 & a5.2: pre-hydration CSS scopes strictly to :not([data-j3-hydrated="1"]) and hides .j3-money-sr + .j3-change-pill with display:none.
+  const css = repoFile("packages/ui/src/styles/index.css");
+  const block = css.slice(css.indexOf("/* J3Money:"));
+  expect(block).toContain('.j3-money:not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-sr');
+  expect(block).toContain('.j3-money-hero:not([data-j3-hydrated="1"]) > .j3-money-hero-meta > .j3-change-pill');
+  expect(block).toContain('.j3-money:not([data-j3-hydrated="1"]) > .j3-money-val > .j3-money-num');
+
+  // Mounted J3Money (both simple and hero) stamps data-j3-hydrated="1", so scoped J3_PRIVACY_KEY=ref(false) is unguarded after mount.
+  sessionStorage.setItem("j3-privacy", "1");
+  resetPrivacyMode();
+  const ScopedUnmasked = defineComponent({
+    setup() {
+      provide(J3_PRIVACY_KEY, ref(false));
+      return () => h(J3Provider, null, () => [
+        h(J3Money, { amount: 1240, signed: true }),
+        h(J3Money, { amount: 1240, size: "hero", change: { pct: 2.4, amount: 1240 } }),
+      ]);
+    },
+  });
+  const ssrScoped = await renderToString(createSSRApp(ScopedUnmasked).use(UI));
+  expect(ssrScoped).not.toContain("data-j3-hydrated");
+  const w = mount(ScopedUnmasked);
+  await nextTick();
+  expect(w.find(".j3-money").attributes("data-j3-hydrated")).toBe("1");
+  expect(w.find(".j3-money-hero").attributes("data-j3-hydrated")).toBe("1");
+  expect(w.find(".j3-money").classes()).not.toContain("j3-money--masked");
+  expect(w.find(".j3-change-pill").exists()).toBe(true);
+  w.unmount();
+  sessionStorage.clear();
+  resetPrivacyMode();
+});
