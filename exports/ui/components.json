@@ -1392,6 +1392,140 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3avatar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3avatar.md"
+    },
+    {
+      "name": "J3BarcodeLabel",
+      "props": {
+        "kind": {
+          "required": false,
+          "type": "\"barcode\" | \"mark\"",
+          "default": "barcode"
+        },
+        "code": {
+          "required": false,
+          "type": "string",
+          "default": "NP00012345"
+        },
+        "pattern": {
+          "required": false,
+          "type": "string | RegExp"
+        },
+        "name": {
+          "required": false,
+          "type": "string"
+        },
+        "category": {
+          "required": false,
+          "type": "string"
+        },
+        "website": {
+          "required": false,
+          "type": "string",
+          "default": "northpier.example"
+        },
+        "destination": {
+          "required": false,
+          "type": "string",
+          "default": "LIM, PE"
+        },
+        "symbology": {
+          "required": false,
+          "type": "\"CODE128\"",
+          "default": "CODE128"
+        },
+        "widthMm": {
+          "required": false,
+          "type": "number"
+        },
+        "heightMm": {
+          "required": false,
+          "type": "number"
+        },
+        "textScale": {
+          "required": false,
+          "type": "number",
+          "default": 1
+        },
+        "language": {
+          "required": false,
+          "type": "\"zh\" | \"es\" | \"en\"",
+          "default": "zh"
+        },
+        "dpi": {
+          "required": false,
+          "type": "number",
+          "default": 300
+        },
+        "logo": {
+          "required": false,
+          "type": "string | Blob | ImageBitmap"
+        },
+        "label": {
+          "required": false,
+          "type": "string"
+        },
+        "displayWidth": {
+          "required": false,
+          "type": "number"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        },
+        "src": {
+          "required": false,
+          "type": "string"
+        }
+      },
+      "slots": {},
+      "events": {
+        "error": {
+          "payload": [
+            "message: string"
+          ]
+        },
+        "render": {
+          "payload": [
+            "result: J3BarcodeRenderResult"
+          ]
+        }
+      },
+      "methods": {
+        "render": {
+          "parameters": [],
+          "returns": "Promise<void>"
+        },
+        "toBlob": {
+          "parameters": [],
+          "returns": "Promise<Blob | null>"
+        },
+        "toSVG": {
+          "parameters": [],
+          "returns": "string"
+        }
+      },
+      "keyboard": "The barcode label adds no tab stop. Put print, download or export controls in the surrounding view.",
+      "accessibility": "Renders a figure holding a print-resolution canvas with role img and an accessible name from label (else \"Barcode label <code>\" or \"Carton mark <code>\"). The white printed artefact uses D-064 color.v5.print-surface inside a 1 px v5 line outline at a 3 px offset, and prints at exact widthMm by heightMm while hiding the on-screen 11 px v5 rose metadata caption. Encodes real CODE128 bars with a zero-dependency auto-mode encoder (JsBarcode 3.12.3 MIT); label canvas typography keeps Arial and Microsoft YaHei per the carton-label font exception. Generic ASCII CODE128 validation accepts an optional pattern RegExp or anchored pattern string; invalid input or a dpi outside 1 to 1,200 draws nothing, emits error with the message, and announces it in a 12 px v5 danger figcaption with role alert. Exposed methods toBlob() (writes a PNG pHYs chunk, e.g. 300 dpi = 11,811 px/m, and returns null when no label is drawn) and toSVG() (self-contained SVG with mm dimensions, bars, text and cropped logo data URL) reject or throw J3BarcodeError (code invalid-dpi) on out-of-range dpi. logo accepts only local data (a data:image/... URL, an image Blob or File, or an ImageBitmap) and never fetches remote URLs. When src is set, renders an img.j3-print-label with alt from label (else \"Barcode\"). Selection follows the provider and defaults to on for content.",
+      "id": "j3barcodelabel",
+      "group": "Documents and media > Media",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-danger",
+        "--color-v5-line",
+        "--color-v5-print-surface",
+        "--color-v5-rose",
+        "--print-h",
+        "--print-w",
+        "--v5-size-hair",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-leading-reading",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3barcodelabel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3barcodelabel.md"
     }
   ]
 }

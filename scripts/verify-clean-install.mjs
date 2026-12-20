@@ -61,6 +61,8 @@ const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
   J3Avatar: 3 * 1024, // measured 2504 B
+  // C5 components (C5 coordinator).
+  J3BarcodeLabel: 11 * 1024, // measured 9345 B (+10 % = 10280 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
 };
 
 const COMPACT_DENSITY = {
@@ -304,6 +306,8 @@ export default defineConfig({
       <J3Chip label="USD" variant="unit" />
       <J3Avatar name="Ana" :size="32" presence="online" />
       <J3Popover label="Filters" :count="3"><p>Active</p></J3Popover>
+      <!-- C5 components (C5 coordinator). -->
+      <J3BarcodeLabel kind="barcode" code="NP00012345A" name="Taza de cerámica roja 350 ml" category="陶瓷杯" language="zh" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -361,6 +365,8 @@ import type { J3RelativeTimeProps } from "@j3w1/ui";
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
 import type { J3AvatarPresence, J3AvatarProps } from "@j3w1/ui";
+// C5 components: one import type statement each (C5 coordinator).
+import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -440,6 +446,17 @@ export const avatarPresence: J3AvatarPresence = "online";
 export const avatarProps: J3AvatarProps = { name: "Ana", src: "/ana.png", size: 32, presence: "away", selectable: false };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
+// C5 components: props checks (C5 coordinator).
+export const barcodeKind: J3BarcodeLabelKind = "mark";
+export const barcodeLanguage: J3BarcodeLanguage = "es";
+export const barcodeSymbology: J3BarcodeSymbology = "CODE128";
+export const barcodeProps: J3BarcodeLabelProps = { kind: "barcode", code: "NP00012345A", pattern: /^NP\d+[A-Z]?$/, name: "Taza", category: "陶瓷杯", language: "zh", dpi: 300, selectable: true };
+export type BarcodeErrorCode = J3BarcodeError["code"];
+export type BarcodeMethods = J3BarcodeLabelMethods;
+// @ts-expect-error J3BarcodeLabel supports CODE128 symbology only.
+export const barcodeEan: J3BarcodeLabelProps = { symbology: "EAN13" };
+// @ts-expect-error J3BarcodeLabel kind is barcode or mark only.
+export const barcodePoster: J3BarcodeLabelProps = { kind: "poster" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

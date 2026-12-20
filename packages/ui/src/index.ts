@@ -28,6 +28,9 @@ import J3RelativeTime from "./components/J3RelativeTime.vue";
 import J3Badge from "./components/J3Badge.vue";
 import J3Chip from "./components/J3Chip.vue";
 import J3Avatar from "./components/J3Avatar.vue";
+// C5 components: imports (C5 coordinator).
+import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
+import { J3BarcodeError } from "./primitives/barcode";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -47,6 +50,20 @@ export { J3Chip };
 export type { J3ChipEvents, J3ChipProps, J3ChipSlots, J3ChipTone, J3ChipVariant } from "./components/J3Chip.vue";
 export { J3Avatar };
 export type { J3AvatarPresence, J3AvatarProps } from "./components/J3Avatar.vue";
+// C5 components: one export statement each, with its types (C5 coordinator).
+export { J3BarcodeLabel, J3BarcodeError };
+export type {
+  J3BarcodeErrorCode,
+  J3BarcodeGeometry,
+  J3BarcodeLabelEvents,
+  J3BarcodeLabelKind,
+  J3BarcodeLabelMethods,
+  J3BarcodeLabelProps,
+  J3BarcodeLanguage,
+  J3BarcodeLogoSource,
+  J3BarcodeRenderResult,
+  J3BarcodeSymbology,
+} from "./components/J3BarcodeLabel.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -95,6 +112,8 @@ export const components: {
   readonly J3Badge: typeof J3Badge;
   readonly J3Chip: typeof J3Chip;
   readonly J3Avatar: typeof J3Avatar;
+  // C5 components (C5 coordinator).
+  readonly J3BarcodeLabel: typeof J3BarcodeLabel;
 } = {
   J3Button,
   J3Cluster,
@@ -122,6 +141,8 @@ export const components: {
   J3Badge,
   J3Chip,
   J3Avatar,
+  // C5 components (C5 coordinator).
+  J3BarcodeLabel,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -172,5 +193,7 @@ declare module "vue" {
     J3Badge: typeof J3Badge;
     J3Chip: typeof J3Chip;
     J3Avatar: typeof J3Avatar;
+    // C5 components (C5 coordinator).
+    J3BarcodeLabel: typeof J3BarcodeLabel;
   }
 }
