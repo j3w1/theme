@@ -5,10 +5,13 @@ import UI, * as kit from "../../src/index";
 // component, unstyled by the fixture, with the props the tool passes, on the provider canvas. Its root sits at the
 // viewport point where the v1.38 specimen sits, inside a scroller at the same place and scroll offset as the v1.38
 // specimen's own scroller, so both crops rasterise in the same kind of layer at the same sub-pixel phase. A slot
-// string becomes the default slot's text.
+// string becomes the default slot's text. With a width (a description's kit.width), the holder takes that measured
+// v1.38 width and lays the component out as the docs page's one-column States card does (A15: the container width is
+// page layout, so the kit takes the same width); without one, the holder sizes the component to its content.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
   component: string; props: Record<string, unknown>; slot?: string; at: { x: number; y: number }; scroller: Box | null;
+  width?: number | null;
 };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 const component = (kit as unknown as Record<string, Component | undefined>)[input.component];
@@ -37,7 +40,9 @@ void nextTick(() => {
   content.style.cssText = "position: relative";
   Object.assign(content.style, { width: `${box.left + box.width}px`, height: `${box.top + box.height}px` });
   const holder = document.getElementById("parity-at")!;
-  holder.style.cssText = "position: absolute; display: flex; align-items: flex-start";
+  holder.style.cssText = typeof input.width === "number" ?
+    `position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; width: ${input.width}px` :
+    "position: absolute; display: flex; align-items: flex-start";
   holder.dataset.x = String(input.at.x - box.x + box.left);
   holder.dataset.y = String(input.at.y - box.y + box.top);
   holder.style.left = `${holder.dataset.x}px`;
