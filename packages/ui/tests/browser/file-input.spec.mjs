@@ -123,6 +123,34 @@ test("a drop joins a native pick, keeps required file data and announces progres
   await expect(input).toBeFocused();
 });
 
+test("successive same-name drops update the persistent polite status", verification({
+  component: "j3fileinput", category: "structure", states: ["chosen", "replaced"],
+  variants: ["single"], note: "Chromium FileList and live region mutations. No screen reader pass.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const picker = root.locator(".j3-file-input").first();
+  const status = picker.getByRole("status");
+  await expect(status).toHaveAttribute("aria-live", "polite");
+  await picker.locator(".j3-file-input-drop").dispatchEvent("drop", { dataTransfer: await transfer(page, "same.png") });
+  await expect(status).toHaveText("Selected same.png");
+  for (const content of ["second", "third"]) {
+    const result = await status.evaluate(async (region, content) => {
+      const picker = region.closest(".j3-file-input");
+      let changed = false;
+      const observer = new MutationObserver(() => { changed = true; });
+      observer.observe(region, { childList: true, characterData: true, subtree: true });
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([content], "same.png"));
+      picker.querySelector(".j3-file-input-drop").dispatchEvent(new DragEvent("drop", { dataTransfer }));
+      const text = await picker.querySelector("input").files[0].text();
+      observer.disconnect();
+      return { text, changed, mounted: region.isConnected };
+    }, content);
+    expect(result).toEqual({ text: content, changed: true, mounted: true });
+    await expect(status).toHaveText("Selected same.png");
+  }
+});
+
 async function formFixture(page, external = false) {
   await fixture(page);
   await page.evaluate(async outside => (await import("/tests/browser/file-input.ts")).mountForm(outside), external);
@@ -192,6 +220,33 @@ for (const external of [false, true]) {
   });
 }
 
+test("a cancelled reset preserves a rejection with an empty FileList", verification({
+  component: "j3fileinput", category: "structure", states: ["rejected", "reset"],
+  variants: ["single"], note: "Chromium native form reset and rejection alert. No file chooser.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const picker = root.locator(".j3-file-input").first();
+  const input = picker.getByLabel("Artwork");
+  await input.evaluate(el => {
+    const form = document.body.appendChild(document.createElement("form"));
+    form.id = "art-form";
+    el.setAttribute("form", form.id);
+  });
+  await picker.locator(".j3-file-input-drop").dispatchEvent("drop", { dataTransfer: await transfer(page, "bad.txt") });
+  const alert = picker.getByRole("alert");
+  await expect(alert).toContainText("bad.txt");
+  expect(await input.evaluate(el => el.files.length)).toBe(0);
+  await input.evaluate(async el => {
+    el.form.addEventListener("reset", event => event.preventDefault(), { once: true });
+    el.form.reset();
+    // Let the deferred reset handler run before checking that the alert survived.
+    await new Promise(resolve => setTimeout(resolve));
+  });
+  await expect(alert).toContainText("bad.txt");
+  await input.evaluate(el => el.form.reset());
+  await expect(alert).toHaveCount(0);
+});
+
 test("readonly keeps parent files in the form and blocks label, keyboard, drop and removal", verification({
   component: "j3fileinput", category: "keyboard", states: ["readonly", "chosen"],
   variants: ["controlled"], note: "Chromium chooser events and native FormData. No upload.",
@@ -247,6 +302,15 @@ test("forced colours keep the visible Browse ring", verification({
   await expect(browse).toHaveCSS("outline-style", "solid");
   await expect(browse).toHaveCSS("outline-width", "1px");
   await expect(browse).toHaveCSS("outline-offset", "2px");
+  const highlight = await root.evaluate(el => {
+    const sample = el.appendChild(document.createElement("span"));
+    sample.style.color = "Highlight";
+    const color = getComputedStyle(sample).color;
+    sample.remove();
+    return color;
+  });
+  await expect(browse).toHaveCSS("outline-color", highlight);
+  await expect(root.getByLabel("Artwork")).toHaveCSS("outline-color", highlight);
 });
 
 test("reduced motion stops the drag lift", verification({

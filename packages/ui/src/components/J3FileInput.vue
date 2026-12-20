@@ -26,6 +26,8 @@ const browseAttrs: ButtonHTMLAttributes = { tabindex: -1 };
 const model = useModel(props, "modelValue");
 const files = computed(() => model.value ?? []);
 const status = computed(() => files.value.length ? "Selected " + files.value.map(file => file.name).join(", ") : "");
+// Replace the message inside the mounted live region even when the filenames repeat.
+const selectionId = ref(0);
 const over = ref(false);
 watch(locked, () => { over.value = false; });
 const drag = computed(() => !locked.value && (over.value || props.dragging));
@@ -83,8 +85,10 @@ function add(incoming?: FileList | null, items?: DataTransferItemList) {
       emit("reject", file);
     } else if (props.multiple || !accepted.length) accepted.push(file);
   }
-  if (accepted.length > before) update(accepted);
-  else syncFiles(files.value);
+  if (accepted.length > before) {
+    selectionId.value++;
+    update(accepted);
+  } else syncFiles(files.value);
 }
 
 // Native validation, form submission and the announced selection must also follow drops, removals and parent updates.
@@ -199,7 +203,7 @@ const rows = computed(() => files.value.map((file, i) => {
       </template>
       <small v-else-if="compact && hintText" :id="wiring.id + '-hint'">{{ hintText }}</small>
     </div>
-    <span class="j3-file-input-status" role="status" aria-live="polite">{{ status }}</span>
+    <span class="j3-file-input-status" role="status" aria-live="polite"><span :key="selectionId">{{ status }}</span></span>
     <div v-if="!compact && files.length" class="j3-file-input-list" role="list">
       <div v-for="({ file, done, percent }, i) in rows" :key="i" :class="['j3-file-input-row', { 'j3-file-input-row--error': file.error }]"
         role="listitem" :aria-label="file.name" :aria-describedby="file.error ? wiring.id + '-file-error-' + i : undefined">

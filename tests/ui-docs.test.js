@@ -59,6 +59,11 @@ test("every inventory entry rejects missing required tokens", async () => {
 const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
 const title = `${pkg.name} ${pkg.version}`;
 
+test("J3FileInput documents the same-task reset limit", async () => {
+  const { component } = await readJson("exports/ui/contracts/j3fileinput.json");
+  assert.match(component.accessibility, /reset.*same task.*FileList.*#315/i);
+});
+
 test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
   const { components } = await readJson("exports/ui/components.json");
   assert.deepEqual(components.map((item) => item.name), names);

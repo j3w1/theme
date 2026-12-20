@@ -895,6 +895,13 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
+  @media (forced-colors: active) {
+    .j3-file-input .j3-file-input-picker input:focus-visible,
+    .j3-file-input .j3-file-input-picker input:focus-visible + button,
+    .j3-file-input .j3-file-input-name > [tabindex]:focus-visible {
+      outline-color: Highlight;
+    }
+  }
   .j3-file-input .j3-file-input-drop.j3-file-input-drop--compact {
     display: inline-flex;
     flex-wrap: wrap;
