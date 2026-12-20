@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
 import {
   checkNpmPublicationState,
+  syncGitHubRelease,
   verifyMainReachability,
   verifyVersionAlignment,
 } from "../scripts/ci/release-dry-run.mjs";
@@ -39,7 +43,7 @@ test("packages/ui ships LICENSE.md and THIRD-PARTY-NOTICES.md covering all requi
 
 test("release docs document SemVer boundaries, synchronized theme.json bump, and A37 npm distribution starting at 5.0.0", () => {
   const doc = readFileSync("docs/release.md", "utf8");
-  for (const phrase of ["Vue component API", "Design tokens", "CLI", "trusted publishing", "id-token: write", "NPM_BOOTSTRAP_TOKEN", "theme.json"]) {
+  for (const phrase of ["Vue component API", "Design tokens", "CLI", "trusted publishing", "id-token: write", "NPM_BOOTSTRAP_TOKEN", "theme.json", "node scripts/ci/release-dry-run.mjs --dry-run"]) {
     assert.ok(doc.includes(phrase), `docs/release.md missing: ${phrase}`);
   }
   const consume = readFileSync("agents/consume.md", "utf8");
@@ -60,7 +64,8 @@ test("release job binds registry-url for bootstrap token auth and handles idempo
   assert.match(publishStep.run, /--check-npm-state/);
   const ghStep = release.steps.find((s) => s.run?.includes("gh release create"));
   assert.match(ghStep.run, /gh release view/);
-  assert.match(ghStep.run, /gh release upload/);
+  assert.match(ghStep.run, /--sync-github-release/);
+  assert.doesNotMatch(ghStep.run, /--clobber/, "GitHub retry must never unconditionally --clobber published assets");
 });
 
 test("verifyVersionAlignment enforces one-version contract in live mode and allows dry-run mismatches", () => {
@@ -110,4 +115,82 @@ test("checkNpmPublicationState distinguishes absent, matching integrity, and mis
     () => checkNpmPublicationState({ name: "@j3w1/ui", version: "5.0.0", expectedIntegrity: "sha512-abc", exec: () => '"sha512-other"\n' }),
     /different integrity/,
   );
+});
+
+test("syncGitHubRelease verifies existing asset digests, uploads only missing assets without --clobber, publishes drafts, and fails on mismatch", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-gh-sync-"));
+  try {
+    const tgzPath = path.join(tmpDir, "j3w1-ui-5.0.0.tgz");
+    const jsonPath = path.join(tmpDir, "release.json");
+    writeFileSync(tgzPath, "tarball-bytes");
+    writeFileSync(jsonPath, '{"version":"5.0.0"}\n');
+    const tgzSha = `sha256:${createHash("sha256").update("tarball-bytes").digest("hex")}`;
+    const jsonSha = `sha256:${createHash("sha256").update('{"version":"5.0.0"}\n').digest("hex")}`;
+    const assets = [
+      { name: "j3w1-ui-5.0.0.tgz", path: tgzPath },
+      { name: "release.json", path: jsonPath },
+    ];
+
+    // Case 1: draft release with 1 matching asset and 1 missing -> skips matching, uploads missing without --clobber, publishes draft.
+    const calls1 = [];
+    const res1 = syncGitHubRelease({
+      tag: "v5.0.0",
+      assets,
+      exec: (cmd, args) => {
+        calls1.push([cmd, ...args]);
+        if (args[0] === "release" && args[1] === "view") {
+          return JSON.stringify({ isDraft: true, assets: [{ name: "j3w1-ui-5.0.0.tgz", digest: tgzSha }] });
+        }
+        return "";
+      },
+    });
+    assert.deepEqual(res1, { uploaded: ["release.json"], skipped: ["j3w1-ui-5.0.0.tgz"], publishedDraft: true });
+    assert.deepEqual(calls1, [
+      ["gh", "release", "view", "v5.0.0", "--json", "isDraft,assets"],
+      ["gh", "release", "upload", "v5.0.0", jsonPath],
+      ["gh", "release", "edit", "v5.0.0", "--draft=false"],
+    ]);
+
+    // Case 2: published release with both matching assets -> no upload, no edit.
+    const calls2 = [];
+    const res2 = syncGitHubRelease({
+      tag: "v5.0.0",
+      assets,
+      exec: (cmd, args) => {
+        calls2.push([cmd, ...args]);
+        if (args[0] === "release" && args[1] === "view") {
+          return JSON.stringify({
+            isDraft: false,
+            assets: [
+              { name: "j3w1-ui-5.0.0.tgz", digest: tgzSha },
+              { name: "release.json", digest: jsonSha },
+            ],
+          });
+        }
+        return "";
+      },
+    });
+    assert.deepEqual(res2, { uploaded: [], skipped: ["j3w1-ui-5.0.0.tgz", "release.json"], publishedDraft: false });
+    assert.equal(calls2.length, 1);
+
+    // Case 3: digest mismatch on existing asset -> fails closed, no upload, no edit.
+    const calls3 = [];
+    assert.throws(
+      () => syncGitHubRelease({
+        tag: "v5.0.0",
+        assets,
+        exec: (cmd, args) => {
+          calls3.push([cmd, ...args]);
+          if (args[0] === "release" && args[1] === "view") {
+            return JSON.stringify({ isDraft: true, assets: [{ name: "j3w1-ui-5.0.0.tgz", digest: "sha256:0000" }] });
+          }
+          return "";
+        },
+      }),
+      /mismatched digest/,
+    );
+    assert.equal(calls3.length, 1);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

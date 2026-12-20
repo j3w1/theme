@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,6 +69,69 @@ export function checkNpmPublicationState({ name, version, expectedIntegrity, exe
   return "matched";
 }
 
+/**
+ * Idempotently reconcile an existing GitHub release on retry:
+ * - For each expected asset, verify digest of any existing asset (from GitHub's
+ *   `digest` field or by downloading the asset if absent). Skip matching assets,
+ *   upload only missing assets (never `--clobber`), and fail closed on any digest
+ *   mismatch.
+ * - If the existing release is still a draft (`isDraft === true`), publish it
+ *   (`gh release edit <tag> --draft=false`) only after every expected asset is
+ *   verified or uploaded.
+ */
+export function syncGitHubRelease({ tag, assets, exec = execFileSync }) {
+  assert.ok(tag, "syncGitHubRelease requires --tag");
+  const viewRaw = exec("gh", ["release", "view", tag, "--json", "isDraft,assets"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const existing = JSON.parse(viewRaw);
+  const remoteAssets = Array.isArray(existing.assets) ? existing.assets : [];
+  const uploaded = [];
+  const skipped = [];
+
+  for (const asset of assets) {
+    const expectedHex = createHash("sha256").update(readFileSync(asset.path)).digest("hex");
+    const expectedDigest = `sha256:${expectedHex}`;
+    const found = remoteAssets.find((item) => item.name === asset.name);
+    if (found) {
+      let actualDigest = typeof found.digest === "string" && found.digest ? found.digest : null;
+      if (!actualDigest) {
+        const downloaded = exec("gh", ["release", "download", tag, "-p", asset.name, "-O", "-"], {
+          cwd: repoRoot,
+          maxBuffer: 64 * 1024 * 1024,
+          stdio: ["ignore", "pipe", "pipe"],
+        });
+        actualDigest = `sha256:${createHash("sha256").update(downloaded).digest("hex")}`;
+      }
+      assert.equal(
+        actualDigest,
+        expectedDigest,
+        `Existing GitHub release asset ${asset.name} on ${tag} has mismatched digest (${actualDigest} !== ${expectedDigest})`,
+      );
+      skipped.push(asset.name);
+    } else {
+      exec("gh", ["release", "upload", tag, asset.path], {
+        cwd: repoRoot,
+        stdio: "inherit",
+      });
+      uploaded.push(asset.name);
+    }
+  }
+
+  let publishedDraft = false;
+  if (existing.isDraft === true) {
+    exec("gh", ["release", "edit", tag, "--draft=false"], {
+      cwd: repoRoot,
+      stdio: "inherit",
+    });
+    publishedDraft = true;
+  }
+
+  return { uploaded, skipped, publishedDraft };
+}
+
 export function verifyReleasePack({ pkgDir, tag = null, dryRun = false, mainRef = "origin/main", exec = execFileSync }) {
   const releasePath = path.join(pkgDir, "release.json");
   assert.ok(existsSync(releasePath), `Missing release metadata: ${releasePath}`);
@@ -111,6 +175,7 @@ if (isMain) {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
   const checkNpm = args.includes("--check-npm-state");
+  const syncGh = args.includes("--sync-github-release");
   const dirIdx = args.indexOf("--dir");
   const pkgDir = dirIdx >= 0 ? path.resolve(args[dirIdx + 1]) : path.join(repoRoot, ".cache/packages");
   const tagIdx = args.indexOf("--tag");
@@ -124,6 +189,23 @@ if (isMain) {
       expectedIntegrity: release.integrity,
     });
     console.log(state);
+    process.exit(0);
+  }
+
+  if (syncGh) {
+    const releasePath = path.join(pkgDir, "release.json");
+    const release = JSON.parse(readFileSync(releasePath, "utf8"));
+    const tarballPath = path.join(pkgDir, release.file);
+    const result = syncGitHubRelease({
+      tag,
+      assets: [
+        { name: release.file, path: tarballPath },
+        { name: "release.json", path: releasePath },
+      ],
+    });
+    console.log(
+      `GitHub release ${tag} reconciled: skipped=[${result.skipped.join(", ")}] uploaded=[${result.uploaded.join(", ")}] publishedDraft=${result.publishedDraft}`,
+    );
     process.exit(0);
   }
 

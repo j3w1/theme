@@ -37,9 +37,9 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   binds trusted publishing immediately after, and revokes/deletes the bootstrap
   token before Job F closes. No secret is stored in the repository.
 - **Dry-run:** `vars.NPM_PUBLISH_DRY_RUN == 'true'` (or running
-  `node scripts/ci/release-dry-run.mjs`) verifies the single pack, digest,
-  notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command without
-  publishing to npm or creating a GitHub release.
+  `node scripts/ci/release-dry-run.mjs --dry-run`) verifies the single pack,
+  digest, notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command
+  without publishing to npm or creating a GitHub release.
 
 ## Staged GitHub repository About (A13, applied at 5.0.0 release only)
 
