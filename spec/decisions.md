@@ -72,6 +72,7 @@ ordered by topic.
 | D-067 | color.v5.diff-word-add | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-068 | color.v5.diff-word-remove | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-069 | color.v5.terminal-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A41) |
+| D-074 | color.v5.toggle-rest | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A49) |
 
 ### Typography and density
 
@@ -1560,3 +1561,11 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 `e94a5c9d49a06e0a03600cd47868d0127480b12bbae4e8a63028b9588d2410ea`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A41).
+
+## D-074 color.v5.toggle-rest
+
+**Decision.** `color.v5.toggle-rest` = ramp step `wine-100` (`#0d0707`), the resting fill of an unchosen toggle chip (`J3TimePicker` circular 32 px day chips first; `design/docs-site-v1.38.html:4651`, `SPEC-5.0-final-v2.md:758`). Its own role, separate from `color.v5.hover` (pointer lift) and `color.v5.strip` (header strips) at the same hex, so each can change independently. Label text `color.v5.text` (`#e99499`) on it is `8.72:1` (>= 4.5:1, passes).
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Unchosen day chips rest on `#0d0707` rather than canvas black (`#000000`), and pointer hover must stay decoupled from resting toggle fills per Analyst A49. Rejected: reusing `color.v5.hover` or `color.v5.strip`.
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A49).

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "4.0.0",
+  "component": {
+    "id": "j3timepicker",
+    "name": "J3TimePicker",
+    "import": "@j3w1/ui",
+    "group": "Forms > Pickers and ranges",
+    "props": {
+      "modelValue": {
+        "type": "string",
+        "required": false
+      },
+      "mode": {
+        "type": "\"time\" | \"duration\" | \"range\"",
+        "required": false,
+        "default": "time"
+      },
+      "use24h": {
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
+      "minuteStep": {
+        "type": "number",
+        "required": false,
+        "default": 30
+      },
+      "options": {
+        "type": "readonly (string | { value?: string; label?: string })[]",
+        "required": false
+      },
+      "start": {
+        "type": "string",
+        "required": false,
+        "default": "22:00"
+      },
+      "end": {
+        "type": "string",
+        "required": false,
+        "default": "07:00"
+      },
+      "days": {
+        "type": "readonly number[]",
+        "required": false
+      },
+      "showDays": {
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
+      "label": {
+        "type": "string",
+        "required": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "readonly": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "required": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: string"
+        ]
+      },
+      "update:start": {
+        "payload": [
+          "value: string"
+        ]
+      },
+      "update:end": {
+        "payload": [
+          "value: string"
+        ]
+      },
+      "update:days": {
+        "payload": [
+          "value: number[]"
+        ]
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-control",
+      "--color-v5-danger",
+      "--color-v5-data-rule",
+      "--color-v5-disabled-border",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-frame-hover",
+      "--color-v5-heading",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-on-hover",
+      "--color-v5-on-press",
+      "--color-v5-primary",
+      "--color-v5-raised",
+      "--color-v5-rose",
+      "--color-v5-selected",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--color-v5-toggle-rest",
+      "--density-control-height",
+      "--density-control-padding-x",
+      "--radius-none",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-fast",
+      "--v5-size-control-height",
+      "--v5-size-control-padding",
+      "--v5-size-gutter",
+      "--v5-size-hair",
+      "--v5-size-key-radius",
+      "--v5-size-option-height",
+      "--v5-size-space-10",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "keyboard": "Tab reaches the time trigger button (and in range mode, the seven circular day chips before the Start and End triggers). Enter or Space on the trigger opens the attached popover and moves focus into the filter input; type to jump (for example \"10p\", \"22\" or \"14:30\"), ArrowDown and ArrowUp move the highlighted option, Enter selects it and returns focus to the trigger, and Escape closes without changing the value and returns focus to the trigger. Inside the listbox, ArrowDown, ArrowUp, Home and End move focus between options. In range mode, Enter or Space toggles each day chip independently. Disabled controls are skipped; readonly controls keep their tab stops and ignore edits.",
+    "accessibility": "Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that brightens on hover and rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider (D-073) and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and a right-aligned check with no reserved left slot. mode=\"time\" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60) and inserts an off-step modelValue in sorted order. mode=\"duration\" reuses the same filterable popup for preset or custom duration options. mode=\"range\" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest (D-074) with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on D-062 v5 on-hover and v5 on-press), followed by \"from\" [Start] \"to\" [End] pickers and a \"next day\" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state) and disabled J3Fieldset. error draws a v5 active border and a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly at full strength. Keyboard focus draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3timepicker/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3timepicker.md"
+  }
+}

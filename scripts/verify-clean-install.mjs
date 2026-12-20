@@ -57,6 +57,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Fieldset: 3 * 1024, // measured 2069 B
   J3Checkbox: 4 * 1024, // measured 2942 to 2983 B across hosts (+10 % = 3282 B, next KiB)
   J3Switch: 3 * 1024, // measured 2519 to 2563 B across hosts (+10 % = 2820 B)
+  J3TimePicker: 22 * 1024, // measured 20007 B (+10 % = 22008 B, next KiB; composes J3Popover and J3ScrollArea)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -344,6 +345,9 @@ export default defineConfig({
       <J3Checkbox indeterminate label="All exports" error="Confirm the checklist before publishing." readonly required />
       <J3Field label="Terms" hint="Required before publishing."><J3Checkbox label="I accept" /></J3Field>
       <J3Switch :model-value="false" label="Auto-save" loading @update:model-value="(value: boolean) => value" />
+      <J3TimePicker model-value="09:30" label="Start time" :minute-step="30" @update:model-value="(value: string) => value" />
+      <J3TimePicker mode="duration" model-value="1 h" label="Break reminder" />
+      <J3TimePicker mode="range" label="Quiet hours" start="22:00" end="07:00" :days="[1, 2, 3, 4, 5]" @update:days="(days: number[]) => days.length" />
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -412,6 +416,7 @@ import type { J3FieldControl, J3FieldProps } from "@j3w1/ui";
 import type { J3FieldsetProps } from "@j3w1/ui";
 import type { J3CheckboxProps } from "@j3w1/ui";
 import type { J3SwitchProps } from "@j3w1/ui";
+import type { J3TimePickerMode, J3TimePickerOption, J3TimePickerProps } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -478,6 +483,26 @@ export const checkedText: J3CheckboxProps = { modelValue: "yes" };
 export const switchProps: J3SwitchProps = { modelValue: false, label: "Auto-save", disabled: false, loading: true };
 // @ts-expect-error J3Switch has no busy prop; loading is its name, as on v1.38, J3Button and J3TextField.
 export const busySwitch: J3SwitchProps = { busy: true };
+export const timePickerMode: J3TimePickerMode = "range";
+export const timePickerOption: J3TimePickerOption = { value: "30m", label: "30 min" };
+export const timePickerProps: J3TimePickerProps = {
+  modelValue: "14:15",
+  mode: timePickerMode,
+  use24h: true,
+  minuteStep: 30,
+  options: [timePickerOption],
+  start: "22:00",
+  end: "07:00",
+  days: [1, 2, 3, 4, 5],
+  showDays: true,
+  label: "Quiet hours",
+  disabled: false,
+  readonly: false,
+  required: false,
+  error: "",
+};
+// @ts-expect-error J3TimePicker mode is a closed list.
+export const badTimePickerMode: J3TimePickerProps = { mode: "clock" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";

@@ -63,6 +63,10 @@ export const focusRings = {
   J3Switch: [
     { part: "The switch row: the track and its label", selector: "button.j3-switch", ring: { offset: 2 } },
   ],
+  // v1.38 html:1451+late focus rule (.btn.j3-clock:focus-visible, outline-offset 2px), measured on the real J3TimePicker.
+  J3TimePicker: [
+    { part: "The time trigger button", selector: "button.j3-time-picker-trigger", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
