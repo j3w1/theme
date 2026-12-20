@@ -12,7 +12,7 @@ export interface J3StateBaseProps {
   title?: string;
   /** Supporting sentence shown under the title (or as inline J3ErrorState's title fallback when title is omitted); replaced by the default slot when provided. */
   message?: string;
-  /** Status state determining the tone and (for status-chip layouts: inline J3EmptyState and J3WaitState) the status glyph; J3ErrorState always renders the danger warning icon in both block and inline layouts. */
+  /** Status state determining the tone and status glyph for status-chip layouts (inline J3EmptyState and J3WaitState); J3ErrorState always renders its danger warning icon and fixed danger visual tone in both block and inline layouts. */
   state?: J3StatusState;
   /** Renders the compact single-row inline form instead of the block card. */
   inline?: boolean;

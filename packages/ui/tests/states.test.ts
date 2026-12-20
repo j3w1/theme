@@ -438,6 +438,25 @@ it("J3ErrorState boundary + inline exposes captured message and stack, honours e
   expect(inlineBoundary.find("pre.j3-error-state-details").text()).toContain("Boundary child failed");
   expect(inlineBoundary.find("button.j3-error-state-retry").exists()).toBe(true);
 
+  // a5.1: captured default-slot error with boundary=false and retry=false also auto-enables Retry.
+  const nonBoundaryErrors: unknown[] = [];
+  const nonBoundaryRetries: number[] = [];
+  const nonBoundary = mount(J3ErrorState, {
+    props: {
+      inline: true,
+      onError: (err: unknown) => nonBoundaryErrors.push(err),
+      onRetry: () => nonBoundaryRetries.push(1),
+    },
+    slots: { default: () => h(ThrowingChild) },
+  });
+  await nextTick();
+  expect(nonBoundaryErrors).toHaveLength(1);
+  expect(nonBoundary.find(".j3-error-state-message").text()).toBe("Boundary child failed");
+  expect(nonBoundary.find("button.j3-error-state-toggle").exists()).toBe(true);
+  expect(nonBoundary.find("button.j3-error-state-retry").exists()).toBe(true);
+  await nonBoundary.get("button.j3-error-state-retry").trigger("click");
+  expect(nonBoundaryRetries).toHaveLength(1);
+
   // a4.3: explicit empty details="" suppresses captured stack fallback.
   const emptyDetailsBoundary = mount(J3ErrorState, {
     props: { boundary: true, details: "" },

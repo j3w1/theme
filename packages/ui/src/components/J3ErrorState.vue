@@ -44,7 +44,7 @@ const heading = computed(() => props.title || ERROR_FALLBACK_TITLE);
 const inlineFallbackHeading = computed(() => props.title || capturedMessage.value || props.message || ERROR_FALLBACK_TITLE);
 const resolvedMessage = computed(() => (hasCapturedError.value ? (capturedMessage.value || props.message) : props.message));
 const resolvedDetails = computed(() => (props.details !== undefined ? props.details : capturedDetails.value));
-const showRetry = computed(() => props.retry || (props.boundary && hasCapturedError.value));
+const showRetry = computed(() => props.retry || hasCapturedError.value);
 
 const reset = () => {
   hasCapturedError.value = false;

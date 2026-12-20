@@ -339,23 +339,29 @@ test("state components have zero horizontal overflow at 1440 px, 412 px and 200%
     }
   }
 
-  // 200% text scale at 412 px.
-  await page.setViewportSize({ width: 412, height: 900 });
-  const root = await fixture(page);
-  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
-  const scaled = await root.evaluate(() => {
-    const emptyLong = document.getElementById("empty-inline-long");
-    const waitLong = document.getElementById("wait-long");
-    const waitInlineLong = document.getElementById("wait-inline-long");
-    return {
-      docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      emptyOverflow: emptyLong.scrollWidth - emptyLong.clientWidth,
-      waitOverflow: waitLong.scrollWidth - waitLong.clientWidth,
-      waitInlineOverflow: waitInlineLong.scrollWidth - waitInlineLong.clientWidth,
-    };
-  });
-  expect(scaled.docOverflow, "doc overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
-  expect(scaled.emptyOverflow, "empty-inline-long overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
-  expect(scaled.waitOverflow, "wait-long overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
-  expect(scaled.waitInlineOverflow, "wait-inline-long overflow at 412px 200% text scale").toBeLessThanOrEqual(0);
+  // 200% text scale at 1440 px and 412 px (measure 32ch cap and overflow after scaling).
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    const root = await fixture(page);
+    await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+    const docOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(docOverflow, `doc overflow at ${width}px 200% text scale`).toBeLessThanOrEqual(0);
+    for (const [id, titleSel] of targets) {
+      const m = await root.locator(id).evaluate((el, sel) => {
+        const title = el.querySelector(sel);
+        const probe = document.createElement("span");
+        probe.style.cssText = "position:absolute;visibility:hidden;width:32ch;";
+        title.parentElement.appendChild(probe);
+        const max32ch = probe.getBoundingClientRect().width;
+        probe.remove();
+        return {
+          titleWidth: title.getBoundingClientRect().width,
+          max32ch,
+          rootOverflow: el.scrollWidth - el.clientWidth,
+        };
+      }, titleSel);
+      expect(m.rootOverflow, `${id} overflow at ${width}px 200% text scale`).toBeLessThanOrEqual(0);
+      expect(m.titleWidth, `${id} title <= 32ch at ${width}px 200% text scale`).toBeLessThanOrEqual(m.max32ch + 1);
+    }
+  }
 });
