@@ -1568,3 +1568,28 @@ test("A54: declared 1-device-pixel shift passes at 0 changed px, 2-px shift and 
     assert.throws(() => validateComponent(broken, "j3field"), Refusal, "bad allow refused");
   }
 });
+
+// Issue #395: A59(b) preserve v1.38 scrollWidth/scrollHeight on #parity-content at scrollTop === 0.
+test("A59(b): scrollerContentSize preserves v1.38 scrollWidth/scrollHeight at scrollTop 0 so kit composites like v1.38 (#395)", () => {
+  assert.equal(typeof parityLib.scrollerContentSize, "function");
+  // Scrollable v1.38 viewport at scrollTop 0 keeps full scrollHeight (> clientHeight) instead of collapsing to height.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 1000, height: 860, top: 0, left: 0, scrollWidth: 1000, scrollHeight: 4776 }),
+    { width: 1000, height: 4776 },
+  );
+  // Horizontal-only scroller at scrollLeft 0 keeps full scrollWidth (> clientWidth).
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 1000, height: 860, top: 0, left: 0, scrollWidth: 1600, scrollHeight: 860 }),
+    { width: 1600, height: 860 },
+  );
+  // Legacy box without scrollWidth/scrollHeight falls back to left + width and top + height.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 784, height: 860, top: 38, left: 0 }),
+    { width: 784, height: 898 },
+  );
+  // Non-finite or negative values never produce NaN or negative sizes.
+  assert.deepEqual(
+    parityLib.scrollerContentSize({ width: 412, height: 860, top: Number.NaN, left: 0, scrollWidth: -10, scrollHeight: Infinity }),
+    { width: 412, height: 860 },
+  );
+});
