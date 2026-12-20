@@ -95,7 +95,7 @@ portability:
     - Qt QWizard; the side widget lists steps, the current one bold with the indicator.
     - "Terminal UI: a breadcrumb line of steps above the form, the current one underlined."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-STATE-MATRIX]
-related: [button, fieldset, tabs, breadcrumbs, progress, admin-form]
+related: [button, tabs, breadcrumbs, progress, admin-form]
 specimens: [admin-form, settings-panel]
 keywords: [wizard, stepper, steps, multi-step, assistant, onboarding, form]
 sources: [j3w1-web]

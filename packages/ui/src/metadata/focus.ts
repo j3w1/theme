@@ -7,7 +7,9 @@
  * Offsets are v1.38's exact values, measured in Chromium from the final cascade of the v1.38 distribution's
  * theme.css (checked against its SHA256SUMS) with v1.38's markup for each part:
  * - the scroll area's .viewport: -3 px (inside, so a ring on a clipped viewport is never cut off);
- * - the thumbnail's button.j3-thumb: 2 px (outside, the default).
+ * - the thumbnail's button.j3-thumb: 2 px (outside, the default);
+ * - J3Button's button.btn: 2 px for secondary, tertiary and danger, and 1 px for primary, whose frame turns
+ *   transparent while the ring shows (theme.css:1512).
  *
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
@@ -47,7 +49,17 @@ export const focusRings = {
     { part: "Its scroll area's viewport, when the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   // C1 components (C1 coordinator).
+  J3Button: [
+    { part: "The button (secondary, tertiary and danger)", selector: "button.j3-button:not(.j3-button--primary)", ring: { offset: 2 } },
+    { part: "A primary button, whose frame clears while the ring shows", selector: "button.j3-button--primary", ring: { offset: 1 } },
+  ],
+  J3Field: [],
+  J3Fieldset: [],
   // C2 components (C2 coordinator).
+  J3Text: [],
+  J3RelativeTime: [
+    { part: "The time (tabindex 0)", selector: "time.j3-relative-time-label", ring: { offset: 2 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

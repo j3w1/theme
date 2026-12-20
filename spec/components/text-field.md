@@ -110,7 +110,7 @@ portability:
     - Qt QLineEdit stylesheet; invalid through a dynamic property selector.
     - "Terminal UI: 1-cell border glyphs; focus as dashed box-drawing; invalid as a 2-cell double line."
 fixtures: [FX-LONG, FX-320, FX-360, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [textarea, select, combobox, search-field, number-field, field]
+related: [textarea, select, combobox, search-field, number-field]
 specimens: [admin-form, settings-panel]
 keywords: [input, textbox, form, entry, password, search, number, affix, validation]
 sources: [j3w1-web]

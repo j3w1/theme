@@ -84,7 +84,7 @@ portability:
     - Qt has no switch; a QCheckBox with a custom indicator, documented.
     - "Terminal UI: [ |  ] and [  |#] glyph pairs with the on state inverted."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [checkbox, radio-group, icon-button, field]
+related: [checkbox, radio-group, icon-button]
 specimens: [settings-panel]
 keywords: [switch, toggle, on, off, aria-checked, setting, immediate]
 sources: [j3w1-web]
