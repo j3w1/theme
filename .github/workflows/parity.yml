@@ -1,0 +1,105 @@
+name: parity
+
+# Hosted v1.38 parity matrix (A48 raster-only, serial per component, one worker).
+# Dispatched on demand via workflow_dispatch; never a required check and never gates release-gate.
+
+on:
+  workflow_dispatch:
+    inputs:
+      components:
+        description: "Comma-separated parity component IDs (e.g. j3radiogroup). Leave blank for components changed since origin/v5."
+        required: false
+        default: ""
+        type: string
+      ref:
+        description: "Git ref or commit SHA to test (defaults to the dispatched commit)."
+        required: false
+        default: ""
+        type: string
+      scales:
+        description: "Comma-separated text scales (default 0.8,1,2; use 0.8,1,1.15,1.3,2 for full Job C)."
+        required: false
+        default: "0.8,1,2"
+        type: string
+      states:
+        description: "Optional comma-separated subset of state names (leave blank for all states)."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  ui-parity:
+    runs-on: ubuntu-24.04
+    container:
+      image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    env:
+      VISUAL_RUNNER_IMAGE: *visual-image
+    timeout-minutes: 45
+    steps:
+      - name: Checkout workflow revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Stage hosted parity runner outside the workspace
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/j3w1-parity-runner"
+          cp scripts/ci/hosted-parity.mjs "$RUNNER_TEMP/j3w1-parity-runner/hosted-parity.mjs"
+      - name: Checkout requested target ref
+        if: inputs.ref != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - id: store
+        shell: bash
+        run: |
+          echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+          echo "runtime=${VISUAL_RUNNER_IMAGE:-$ImageOS}-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.store.outputs.runtime }}-${{ github.event_name }}-${{ github.ref_type }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json') }}
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+          system-deps: "false"
+      - name: Build @j3w1/ui
+        run: pnpm --filter @j3w1/ui build
+      - name: Run hosted parity matrix and allowance report
+        id: parity
+        env:
+          PARITY_COMPONENTS: ${{ inputs.components }}
+          PARITY_SCALES: ${{ inputs.scales }}
+          PARITY_STATES: ${{ inputs.states }}
+          PARITY_OUT: ${{ runner.temp }}/j3w1-parity-out
+          PARITY_REF_DIR: ${{ runner.temp }}/j3w1-parity-ref
+          V138_REFERENCE_URL: ${{ vars.V138_REFERENCE_URL }}
+          V138_REFERENCE_TOKEN: ${{ secrets.V138_REFERENCE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: node "$RUNNER_TEMP/j3w1-parity-runner/hosted-parity.mjs"
+      - name: Upload parity summary, diffs, and allowance report
+        if: always() && steps.parity.outputs.has_artifacts == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: parity-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/j3w1-parity-out/
+          retention-days: 14
+          if-no-files-found: error

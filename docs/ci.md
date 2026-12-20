@@ -149,8 +149,29 @@ version together when upgrading Playwright.
 
 `pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
 with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
-`84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. CI does not run it, because the repository does
-not hold that page. [parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
+`84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. The repository does not hold that page;
+instead, the hosted on-demand workflow [`.github/workflows/parity.yml`](../.github/workflows/parity.yml) (`ui-parity`,
+`workflow_dispatch` only, never in `release-gate`) runs the P5 A48 raster-only matrix on GitHub Actions using the
+same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per component with one worker. Changes to
+`.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
+without making `ui-parity` a required check.
+
+To dispatch a hosted parity run and inspect its artifacts:
+
+```sh
+gh workflow run parity.yml --ref v5 -f components=j3radiogroup -f ref=<commit-or-branch> -f scales=0.8,1,2
+gh run download <run-id> -n parity-report-<run-id>-1
+```
+
+Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to
+`origin/v5`), `ref` (target git ref or SHA; defaults to the dispatched commit), `scales` (default `0.8,1,2`; pass
+`0.8,1,1.15,1.3,2` for full Job C), and optional `states`. The runner fetches `docs-site-v1.38.html` from private
+storage configured via repository variable `vars.V138_REFERENCE_URL` and read-only secret
+`secrets.V138_REFERENCE_TOKEN`, verifies SHA-256 `84219155...` before writing it to `$RUNNER_TEMP/j3w1-parity-ref`
+(disjoint from the upload directory so the HTML is never uploaded), and uploads `parity-report.json`, `allowances.json`,
+and per-component `summary.json`, `summary.md`, `values.json`, and capture diffs from `$RUNNER_TEMP/j3w1-parity-out`.
+
+[parity.mjs](../scripts/tooling/parity.mjs) renders each inventory state of the
 [description](../packages/ui/tests/parity/j3thumbnail.mjs) on that page and on the kit fixture
 `packages/ui/tests/browser/parity.ts`, driven by a real pointer, Tab or held button, and both sides must reach the
 driven state. Both run in the `visual.mjs` environment, with the real `fonts/fonts.css` faces checked against
