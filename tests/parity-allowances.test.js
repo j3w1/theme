@@ -701,3 +701,159 @@ export default {
     "negation in block comment must not suppress later affirmative allowance",
   );
 });
+
+test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN only when gh is absent (ENOENT) (#421)", async () => {
+  const { defaultCheckIssueState } = await import(libPath);
+
+  // 1. When gh is present and succeeds, fetch is never called.
+  let fetchCalled = 0;
+  const fromGh = await defaultCheckIssueState(296, {
+    repoName: "j3w1/theme",
+    execFile: () => JSON.stringify({ state: "open", title: "C6-01 J3Code", url: "https://github.com/j3w1/theme/issues/296" }),
+    fetchImpl: async () => {
+      fetchCalled++;
+      throw new Error("fetch must not run when gh succeeds");
+    },
+    env: { GH_TOKEN: "fake-token-must-not-leak" },
+  });
+  assert.equal(fetchCalled, 0);
+  assert.deepEqual(fromGh, {
+    issue: 296,
+    state: "OPEN",
+    title: "C6-01 J3Code",
+    url: "https://github.com/j3w1/theme/issues/296",
+  });
+
+  // 2. When gh is present but exits non-zero (non-ENOENT), fetch is NOT called.
+  fetchCalled = 0;
+  const nonEnoent = await defaultCheckIssueState(296, {
+    repoName: "j3w1/theme",
+    execFile: () => {
+      const err = new Error("Command failed");
+      err.code = 1;
+      err.stderr = "gh auth failed\n";
+      throw err;
+    },
+    fetchImpl: async () => {
+      fetchCalled++;
+      throw new Error("fetch must not run on non-ENOENT gh error");
+    },
+    env: { GH_TOKEN: "fake-token-must-not-leak" },
+  });
+  assert.equal(fetchCalled, 0);
+  assert.equal(nonEnoent.state, "ERROR");
+  assert.match(nonEnoent.error, /gh auth failed/);
+
+  // 3. When gh is absent (ENOENT), falls back to GitHub REST with Bearer GH_TOKEN, redirect:error, and AbortSignal.
+  const calls = [];
+  const enoentExec = () => {
+    const err = new Error("spawnSync gh ENOENT");
+    err.code = "ENOENT";
+    throw err;
+  };
+  const fromRestOpen = await defaultCheckIssueState(296, {
+    repoName: "j3w1/theme",
+    execFile: enoentExec,
+    fetchImpl: async (url, init) => {
+      calls.push({ url, init });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          state: "open",
+          title: "Theme 5.0 C6-01: J3Code",
+          html_url: "https://github.com/j3w1/theme/issues/296",
+        }),
+      };
+    },
+    env: { GH_TOKEN: "fake-test-token-123" },
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://api.github.com/repos/j3w1/theme/issues/296");
+  assert.equal(calls[0].init.redirect, "error");
+  assert.equal(calls[0].init.headers.Accept, "application/vnd.github+json");
+  assert.equal(calls[0].init.headers["X-GitHub-Api-Version"], "2022-11-28");
+  assert.equal(calls[0].init.headers.Authorization, "Bearer fake-test-token-123");
+  assert.ok(calls[0].init.signal, "expected AbortSignal timeout on REST fetch");
+  assert.deepEqual(fromRestOpen, {
+    issue: 296,
+    state: "OPEN",
+    title: "Theme 5.0 C6-01: J3Code",
+    url: "https://github.com/j3w1/theme/issues/296",
+  });
+
+  // 4. CLOSED state and omitted Authorization when GH_TOKEN is absent.
+  const unauthCalls = [];
+  const fromRestClosed = await defaultCheckIssueState(337, {
+    repoName: "j3w1/theme",
+    execFile: enoentExec,
+    fetchImpl: async (url, init) => {
+      unauthCalls.push({ url, init });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          state: "closed",
+          title: "Backfill v138Sha256",
+          html_url: "https://github.com/j3w1/theme/issues/337",
+        }),
+      };
+    },
+    env: {},
+  });
+  assert.equal(unauthCalls.length, 1);
+  assert.equal("Authorization" in unauthCalls[0].init.headers, false);
+  assert.equal(fromRestClosed.state, "CLOSED");
+  assert.equal(fromRestClosed.url, "https://github.com/j3w1/theme/issues/337");
+
+  // 5. HTTP error from REST returns ERROR with status and never leaks GH_TOKEN.
+  const secretToken = "fake-secret-token-xyz";
+  const httpErr = await defaultCheckIssueState(999999, {
+    repoName: "j3w1/theme",
+    execFile: enoentExec,
+    fetchImpl: async () => ({ ok: false, status: 404, json: async () => ({ message: "Not Found" }) }),
+    env: { GH_TOKEN: secretToken },
+  });
+  assert.equal(httpErr.state, "ERROR");
+  assert.match(httpErr.error, /HTTP 404/);
+  assert.equal(httpErr.error.includes(secretToken), false);
+
+  // 6. Malformed repoName (including dot-segments) is rejected before calling fetch.
+  fetchCalled = 0;
+  for (const invalid of ["j3w1/theme/../../evil", "j3w1/..", "../theme", ""]) {
+    const badRepo = await defaultCheckIssueState(296, {
+      repoName: invalid,
+      execFile: enoentExec,
+      fetchImpl: async () => {
+        fetchCalled++;
+        throw new Error("fetch must not run on invalid repoName");
+      },
+      env: { GH_TOKEN: secretToken },
+    });
+    assert.equal(badRepo.state, "ERROR");
+    assert.match(badRepo.error, /invalid repo/i);
+  }
+  assert.equal(fetchCalled, 0);
+
+  // 7. Network failure in fetch returns ERROR without leaking GH_TOKEN.
+  const netErr = await defaultCheckIssueState(296, {
+    repoName: "j3w1/theme",
+    execFile: enoentExec,
+    fetchImpl: async () => {
+      throw new Error(`network failure with ${secretToken}`);
+    },
+    env: { GH_TOKEN: secretToken },
+  });
+  assert.equal(netErr.state, "ERROR");
+  assert.equal(netErr.error.includes(secretToken), false);
+
+  // 8. Missing state in REST payload returns ERROR cleanly.
+  const malformed = await defaultCheckIssueState(296, {
+    repoName: "j3w1/theme",
+    execFile: enoentExec,
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ title: "No state" }) }),
+    env: {},
+  });
+  assert.equal(malformed.state, "ERROR");
+  assert.match(malformed.error, /missing issue state/i);
+});

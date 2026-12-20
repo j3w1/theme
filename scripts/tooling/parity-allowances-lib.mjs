@@ -337,9 +337,91 @@ export async function collectAllowances({ dir = DEFAULT_PARITY_DIR, root = repoR
   return { filesChecked: files.length, entries, schemaErrors, commentOnlyErrors };
 }
 
-export function defaultCheckIssueState(issueNumber, { repoName = DEFAULT_REPO } = {}) {
+const REPO_NAME_RE = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+const GITHUB_REST_TIMEOUT_MS = 15_000;
+
+function redactToken(text, token) {
+  const clean = String(text ?? "").trim().split("\n")[0];
+  if (!token) return clean;
+  return clean.replaceAll(token, "[redacted]");
+}
+
+function isValidRepoName(repoName) {
+  if (typeof repoName !== "string" || !REPO_NAME_RE.test(repoName)) return false;
+  const [owner, repo] = repoName.split("/");
+  return owner !== "." && owner !== ".." && repo !== "." && repo !== "..";
+}
+
+async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env }) {
+  const token = String(env?.GH_TOKEN ?? "").trim();
+  if (!isValidRepoName(repoName)) {
+    return { issue: issueNumber, state: "ERROR", title: null, url: null, error: `invalid repo name: ${String(repoName)}` };
+  }
+  if (!Number.isInteger(issueNumber) || issueNumber <= 0) {
+    return { issue: issueNumber, state: "ERROR", title: null, url: null, error: `invalid issue number: ${String(issueNumber)}` };
+  }
+  if (typeof fetchImpl !== "function") {
+    return { issue: issueNumber, state: "ERROR", title: null, url: null, error: "gh is absent and fetch is unavailable" };
+  }
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "j3w1-theme-parity-allowances",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
   try {
-    const raw = execFileSync(
+    const response = await fetchImpl(`https://api.github.com/repos/${repoName}/issues/${issueNumber}`, {
+      headers,
+      redirect: "error",
+      signal: AbortSignal.timeout(GITHUB_REST_TIMEOUT_MS),
+    });
+    if (!response?.ok) {
+      return {
+        issue: issueNumber,
+        state: "ERROR",
+        title: null,
+        url: null,
+        error: `GitHub REST HTTP ${response?.status ?? "unknown"}`,
+      };
+    }
+    const parsed = await response.json();
+    if (!parsed || typeof parsed !== "object" || typeof parsed.state !== "string" || !parsed.state.trim()) {
+      return {
+        issue: issueNumber,
+        state: "ERROR",
+        title: null,
+        url: null,
+        error: "GitHub REST response missing issue state",
+      };
+    }
+    return {
+      issue: issueNumber,
+      state: parsed.state.trim().toUpperCase(),
+      title: typeof parsed.title === "string" ? parsed.title : null,
+      url: typeof parsed.html_url === "string" ? parsed.html_url : null,
+    };
+  } catch (error) {
+    return {
+      issue: issueNumber,
+      state: "ERROR",
+      title: null,
+      url: null,
+      error: redactToken(error?.message ?? error, token) || "GitHub REST issue lookup failed",
+    };
+  }
+}
+
+export async function defaultCheckIssueState(
+  issueNumber,
+  {
+    repoName = DEFAULT_REPO,
+    execFile = execFileSync,
+    fetchImpl = globalThis.fetch,
+    env = process.env,
+  } = {},
+) {
+  try {
+    const raw = execFile(
       "gh",
       ["issue", "view", String(issueNumber), "--repo", repoName, "--json", "state,title,url"],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
@@ -352,7 +434,11 @@ export function defaultCheckIssueState(issueNumber, { repoName = DEFAULT_REPO } 
       url: typeof parsed?.url === "string" ? parsed.url : null,
     };
   } catch (error) {
-    const stderr = String(error?.stderr ?? error?.message ?? "").trim().split("\n")[0];
+    if (error?.code === "ENOENT") {
+      return fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env });
+    }
+    const token = String(env?.GH_TOKEN ?? "").trim();
+    const stderr = redactToken(error?.stderr ?? error?.message ?? "", token);
     return {
       issue: issueNumber,
       state: "ERROR",
