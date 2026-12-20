@@ -6,6 +6,7 @@ import UI, {
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
+import { J3RadioGroup, J3Segmented } from "../../src/index";
 import { J3ToggleButton } from "../../src/index";
 import { J3ButtonGroup } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
@@ -48,6 +49,9 @@ createApp(() => [
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
   box("J3Checkbox", h(J3Checkbox, { label: "Wrap long lines" })),
   box("J3Switch", h(J3Switch, { label: "Auto-save", modelValue: true })),
+  // Each group is one tab stop: the chosen option; the disabled option and the others are skipped.
+  box("J3RadioGroup", h(J3RadioGroup, { legend: "Sort order", modelValue: "Oldest first", items: ["Newest first", "Oldest first", { label: "Manual order (locked)", disabled: true }] })),
+  box("J3Segmented", h(J3Segmented, { label: "View", modelValue: "New", items: ["All", "New", { label: "Changed", disabled: true }] })),
   box("J3ToggleButton", h(J3ToggleButton, { label: "Check" })),
   box("J3ButtonGroup", h(J3ButtonGroup, { label: "History" }, () => [
     h(J3Button, null, () => "Back"), h(J3Button, { disabled: true }, () => "Next"),
