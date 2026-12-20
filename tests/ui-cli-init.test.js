@@ -1223,3 +1223,71 @@ test("j3w1-ui init regression tests for D3-02 a8.1-a8.3 (foreignObject CDATA, mt
   assert.equal(mtextSpanRes.status, 0, mtextSpanRes.stderr);
   assert.ok(readFileSync(path.join(mtextSpanDir, "src/main.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
 });
+
+test("j3w1-ui init regression tests for D3-02 a9.1-a9.4 (HTML div boundary for CDATA/foreign close, mtext->span->mglyph, mtext noembed/xmp, unquoted apostrophe in closing tag)", (t) => {
+  // a9.1: `<svg><foreignObject><div><![CDATA[x><script ...>]]>` ends bogus comment at `x>` and finds first module
+  const divCdataDir = makeTmpDir(t, "j3w1-d302-a9cdata-");
+  writeFiles(divCdataDir, {
+    "package.json": JSON.stringify({ name: "a9cdata", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><svg><foreignObject><div><![CDATA[x><script type="module" src="/src/first.ts"></script>]]></div></foreignObject></svg><script type="module" src="/src/second.ts"></script></body></html>\n',
+    "src/first.ts": 'console.log("first");\n',
+    "src/second.ts": 'console.log("second");\n',
+  });
+  const divCdataRes = runCli(["init", "--dir", divCdataDir, "--apply", "--json"]);
+  assert.equal(divCdataRes.status, 0, divCdataRes.stderr);
+  assert.ok(readFileSync(path.join(divCdataDir, "src/first.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+  assert.equal(readFileSync(path.join(divCdataDir, "src/second.ts"), "utf8"), 'console.log("second");\n');
+
+  // a9.1b: `<svg><foreignObject><div><math><mrow></foreignObject>` must not pop foreignObject across HTML div
+  const divMathDir = makeTmpDir(t, "j3w1-d302-a9divmath-");
+  writeFiles(divMathDir, {
+    "package.json": JSON.stringify({ name: "a9divmath", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><svg><foreignObject><div><math><mrow></foreignObject><script type="module" src="/src/fake.ts"></script></mrow></math></div></foreignObject></svg><script type="module" src="/src/real.ts"></script></body></html>\n',
+    "src/real.ts": 'console.log("real");\n',
+  });
+  const divMathRes = runCli(["init", "--dir", divMathDir, "--apply", "--json"]);
+  assert.equal(divMathRes.status, 0, divMathRes.stderr);
+  assert.equal(existsSync(path.join(divMathDir, "src/fake.ts")), false);
+  assert.ok(readFileSync(path.join(divMathDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a9.2: `<math><mtext><span><mglyph><script ...>` AND `<math><mtext><mtext></mtext><script ...>`
+  const mglyphDir = makeTmpDir(t, "j3w1-d302-a9mglyph-");
+  writeFiles(mglyphDir, {
+    "package.json": JSON.stringify({ name: "a9mglyph", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><math><mtext><span><mglyph><script type="module" src="/src/mg.ts"></script></mglyph></span></mtext></math></body></html>\n',
+    "src/mg.ts": 'console.log("mg");\n',
+  });
+  const mglyphRes = runCli(["init", "--dir", mglyphDir, "--apply", "--json"]);
+  assert.equal(mglyphRes.status, 0, mglyphRes.stderr);
+  assert.ok(readFileSync(path.join(mglyphDir, "src/mg.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  const nestedMtextDir = makeTmpDir(t, "j3w1-d302-a9mtext-");
+  writeFiles(nestedMtextDir, {
+    "package.json": JSON.stringify({ name: "a9mtext", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": '<!doctype html><html><body><math><mtext><mtext></mtext><script type="module" src="/src/in-mtext.ts"></script></mtext></math></body></html>\n',
+    "src/in-mtext.ts": 'console.log("in-mtext");\n',
+  });
+  const nestedMtextRes = runCli(["init", "--dir", nestedMtextDir, "--apply", "--json"]);
+  assert.equal(nestedMtextRes.status, 0, nestedMtextRes.stderr);
+  assert.ok(readFileSync(path.join(nestedMtextDir, "src/in-mtext.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+
+  // a9.3 + a9.4: `<noembed>`/`<xmp>` raw text skipped inside `<math><mtext>`, and `</textarea data-x=foo'bar>` closes at `>`
+  const rawDir = makeTmpDir(t, "j3w1-d302-a9raw-");
+  writeFiles(rawDir, {
+    "package.json": JSON.stringify({ name: "a9raw", private: true, devDependencies: { vite: "^8.0.0" } }, null, 2) + "\n",
+    "index.html": [
+      "<!doctype html><html><body>",
+      '<math><mtext><noembed><script type="module" src="/src/fake1.ts"></script></noembed><xmp><script type="module" src="/src/fake2.ts"></script></xmp></mtext></math>',
+      "<textarea>text</textarea data-x=foo'bar>",
+      '<script type="module" src="/src/real.ts"></script>',
+      "</body></html>",
+      "",
+    ].join("\n"),
+    "src/real.ts": 'console.log("real");\n',
+  });
+  const rawRes = runCli(["init", "--dir", rawDir, "--apply", "--json"]);
+  assert.equal(rawRes.status, 0, rawRes.stderr);
+  assert.equal(existsSync(path.join(rawDir, "src/fake1.ts")), false);
+  assert.equal(existsSync(path.join(rawDir, "src/fake2.ts")), false);
+  assert.ok(readFileSync(path.join(rawDir, "src/real.ts"), "utf8").startsWith('import "@j3w1/ui/styles.css";\n'));
+});

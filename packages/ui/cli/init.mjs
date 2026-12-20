@@ -310,16 +310,51 @@ function asciiLower(str) {
   return str.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32));
 }
 
-function findTagEnd(source, startIdx) {
-  let quote = "";
+function findTagEnd(source, startIdx, inTagName = true) {
+  let state = inTagName ? "tag_name" : "before_attr_name";
   for (let i = startIdx; i < source.length; i += 1) {
     const ch = source[i];
-    if (quote) {
-      if (ch === quote) quote = "";
-      continue;
+    switch (state) {
+      case "tag_name":
+        if (ch === ">") return i;
+        if (/[\t\n\f\r /]/.test(ch)) state = "before_attr_name";
+        break;
+      case "before_attr_name":
+        if (ch === ">") return i;
+        if (/[\t\n\f\r /]/.test(ch)) break;
+        state = "attr_name";
+        break;
+      case "attr_name":
+        if (ch === ">") return i;
+        if (/[\t\n\f\r ]/.test(ch)) state = "after_attr_name";
+        else if (ch === "/") state = "before_attr_name";
+        else if (ch === "=") state = "before_attr_value";
+        break;
+      case "after_attr_name":
+        if (ch === ">") return i;
+        if (/[\t\n\f\r ]/.test(ch)) break;
+        if (ch === "/") state = "before_attr_name";
+        else if (ch === "=") state = "before_attr_value";
+        else state = "attr_name";
+        break;
+      case "before_attr_value":
+        if (ch === ">") return i;
+        if (/[\t\n\f\r ]/.test(ch)) break;
+        if (ch === '"') state = "attr_value_double";
+        else if (ch === "'") state = "attr_value_single";
+        else state = "attr_value_unquoted";
+        break;
+      case "attr_value_double":
+        if (ch === '"') state = "before_attr_name";
+        break;
+      case "attr_value_single":
+        if (ch === "'") state = "before_attr_name";
+        break;
+      case "attr_value_unquoted":
+        if (ch === ">") return i;
+        if (/[\t\n\f\r ]/.test(ch)) state = "before_attr_name";
+        break;
     }
-    if (ch === '"' || ch === "'") quote = ch;
-    else if (ch === ">") return i;
   }
   return -1;
 }
@@ -330,7 +365,7 @@ function matchClosingTagAt(lower, idx, tagName) {
   const after = lower[idx + prefix.length];
   if (after === ">") return idx + prefix.length + 1;
   if (after && /[\t\n\f\r /]/.test(after)) {
-    const closeGt = findTagEnd(lower, idx + prefix.length + 1);
+    const closeGt = findTagEnd(lower, idx + prefix.length + 1, false);
     return closeGt === -1 ? lower.length : closeGt + 1;
   }
   return -1;
@@ -431,7 +466,11 @@ function resolveModuleSrcFromHtml(rawSrc) {
   return decoded;
 }
 
-const HTML_RAW_SKIP_TAGS = new Set(["style", "textarea", "title", "iframe", "noscript"]);
+const HTML_RAW_SKIP_TAGS = new Set(["style", "textarea", "title", "iframe", "noscript", "noembed", "xmp"]);
+const HTML_VOID_TAGS = new Set([
+  "area", "base", "br", "col", "embed", "hr", "img", "input",
+  "link", "meta", "param", "source", "track", "wbr",
+]);
 
 const SVG_HTML_INTEGRATION_TAGS = new Set(["foreignobject", "desc", "title"]);
 const MATHML_TEXT_INTEGRATION_TAGS = new Set(["mi", "mo", "mn", "ms", "mtext"]);
@@ -443,7 +482,7 @@ function findModuleScriptInHtml(html) {
   const lower = asciiLower(html);
   let i = 0;
   let templateDepth = 0;
-  const nsStack = [{ childNs: "html", elemNs: "html", tag: null, depth: 0, mathText: false }];
+  const nsStack = [{ childNs: "html", elemNs: "html", tag: null, mathText: false }];
   let hasInlineModule = false;
   while (i < html.length) {
     const top = nsStack[nsStack.length - 1];
@@ -457,6 +496,12 @@ function findModuleScriptInHtml(html) {
     if (inForeignElem && html.startsWith("<![CDATA[", i)) {
       const end = html.indexOf("]]>", i + 9);
       i = end === -1 ? html.length : end + 3;
+      continue;
+    }
+    if (!inForeignElem && html[i] === "<" && html[i + 1] === "!") {
+      // HTML DOCTYPE or bogus comment (including `<![CDATA[...` in HTML mode) ends at the first `>`.
+      const end = html.indexOf(">", i + 2);
+      i = end === -1 ? html.length : end + 1;
       continue;
     }
     if (html[i] === "<" && html[i + 1] === "/") {
@@ -480,9 +525,19 @@ function findModuleScriptInHtml(html) {
               break;
             }
           }
-        } else if (nsStack.length > 1 && top.tag === closeTag) {
-          if (top.depth > 0) top.depth -= 1;
-          else nsStack.pop();
+        } else if (nsStack.length > 1) {
+          if (top.elemNs !== "html") {
+            if (top.tag === closeTag) nsStack.pop();
+          } else {
+            // Unwind HTML descendants within the current integration point without crossing the foreign boundary.
+            for (let k = nsStack.length - 1; k >= 1; k -= 1) {
+              if (nsStack[k].elemNs !== "html") break;
+              if (nsStack[k].tag === closeTag) {
+                nsStack.length = k;
+                break;
+              }
+            }
+          }
         }
         i = closeAfter;
         continue;
@@ -501,18 +556,12 @@ function findModuleScriptInHtml(html) {
 
       if (!inForeignChildren) {
         if (top.mathText && (tag === "mglyph" || tag === "malignmark") && !selfClosing) {
-          nsStack.push({ childNs: "math", elemNs: "math", tag, depth: 0, mathText: false });
+          nsStack.push({ childNs: "math", elemNs: "math", tag, mathText: false });
           i = tagEnd + 1;
           continue;
         }
         if ((tag === "svg" || tag === "math") && !selfClosing) {
-          nsStack.push({ childNs: tag, elemNs: tag, tag, depth: 0, mathText: false });
-          i = tagEnd + 1;
-          continue;
-        }
-        // Do not short-circuit HTML raw-text elements (e.g. HTML <title> inside SVG <title> integration point).
-        if (top.tag && tag === top.tag && !selfClosing && !HTML_RAW_SKIP_TAGS.has(tag)) {
-          top.depth += 1;
+          nsStack.push({ childNs: tag, elemNs: tag, tag, mathText: false });
           i = tagEnd + 1;
           continue;
         }
@@ -522,18 +571,18 @@ function findModuleScriptInHtml(html) {
           continue;
         }
         if (top.childNs === "svg" && SVG_HTML_INTEGRATION_TAGS.has(tag)) {
-          nsStack.push({ childNs: "html", elemNs: "svg", tag, depth: 0, mathText: false });
+          nsStack.push({ childNs: "html", elemNs: "svg", tag, mathText: false });
           i = tagEnd + 1;
           continue;
         }
         if (top.childNs === "math") {
           if (tag === "svg" && top.tag === "annotation-xml") {
-            nsStack.push({ childNs: "svg", elemNs: "svg", tag: "svg", depth: 0, mathText: false });
+            nsStack.push({ childNs: "svg", elemNs: "svg", tag: "svg", mathText: false });
             i = tagEnd + 1;
             continue;
           }
           if (MATHML_TEXT_INTEGRATION_TAGS.has(tag)) {
-            nsStack.push({ childNs: "html", elemNs: "math", tag, depth: 0, mathText: true });
+            nsStack.push({ childNs: "html", elemNs: "math", tag, mathText: true });
             i = tagEnd + 1;
             continue;
           }
@@ -545,7 +594,6 @@ function findModuleScriptInHtml(html) {
               childNs: MATHML_HTML_ENCODINGS.has(enc) ? "html" : "math",
               elemNs: "math",
               tag: "annotation-xml",
-              depth: 0,
               mathText: false,
             });
             i = tagEnd + 1;
@@ -553,7 +601,7 @@ function findModuleScriptInHtml(html) {
           }
         }
         // Push every non-self-closing foreign element so top.tag is always the actual direct parent.
-        nsStack.push({ childNs: top.childNs, elemNs: top.childNs, tag, depth: 0, mathText: false });
+        nsStack.push({ childNs: top.childNs, elemNs: top.childNs, tag, mathText: false });
         i = tagEnd + 1;
         continue;
       }
@@ -591,7 +639,7 @@ function findModuleScriptInHtml(html) {
           i = tagEnd + 1;
           continue;
         }
-        // HTML raw-text elements (style, textarea, title, iframe, noscript) are never self-closing.
+        // HTML raw-text elements (style, textarea, title, iframe, noscript, noembed, xmp) are never self-closing.
         let cursor = tagEnd + 1;
         while (cursor < html.length) {
           const closeAfter = matchClosingTagAt(lower, cursor, tag);
@@ -602,6 +650,10 @@ function findModuleScriptInHtml(html) {
         continue;
       }
 
+      if (!inForeignChildren && nsStack.length > 1 && !HTML_VOID_TAGS.has(tag)) {
+        // Track ordinary non-void HTML descendants inside foreign integration points so CDATA, mathText, and foreign close tags see the HTML boundary.
+        nsStack.push({ childNs: "html", elemNs: "html", tag, mathText: false });
+      }
       i = tagEnd + 1;
       continue;
     }
