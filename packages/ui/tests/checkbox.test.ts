@@ -188,3 +188,8 @@ it("keeps class and style on the root and gives every other attribute to the che
   expect(labelled.get("button").attributes("aria-labelledby")).toBe("name");
   expect(labelled.get("button").attributes("aria-describedby")).toBe(`${labelled.get(".j3-checkbox-error").attributes("id")} more`);
 });
+
+it("keeps a consumer's aria-invalid and aria-required on the checkbox (#219 review a4 A-3)", () => {
+  const wrapper = mount(J3Checkbox, { props: { label: "Agree" }, attrs: { "aria-invalid": "true", "aria-required": "true" } });
+  expect(wrapper.get("button").attributes()).toMatchObject({ "aria-invalid": "true", "aria-required": "true" });
+});

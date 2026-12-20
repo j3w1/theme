@@ -211,14 +211,6 @@ const axNode = async (page, selector) => {
   return { role: node.role?.value, name: node.name?.value, ignored: node.ignored, live: property("live"), busy: Boolean(property("busy")) };
 };
 
-/** Every unignored node of Chromium's accessibility tree with the given role and name. */
-const axCount = async (page, role, name) => {
-  const cdp = await page.context().newCDPSession(page);
-  const { nodes } = await cdp.send("Accessibility.getFullAXTree");
-  await cdp.detach();
-  return nodes.filter(node => !node.ignored && node.role?.value === role && node.name?.value === name).length;
-};
-
 /** The busy thumb's animations and its transform over several frames: a ring that stands still reads the same each time. */
 const stillness = thumb => thumb.evaluate(async el => {
   const frame = () => new Promise(resolve => requestAnimationFrame(() => resolve(getComputedStyle(el).transform)));
@@ -271,22 +263,17 @@ test("J3Switch under forced colours: on and off differ in the thumb's place and 
   expect(busy.thumb.borders[1]).not.toBe(busy.track.background);
 });
 
-test("J3Switch loading announces a polite status named Saving beside the switch, which leaves when loading ends", verification({
+test("J3Switch loading is aria-busy on the one switch button and keeps its name; it adds no element (#219 review a4 F1)", verification({
   component: "j3switch", category: "structure",
   states: ["busy", "on"], variants: ["default"],
-  note: "Chromium's own accessibility tree through CDP (ruling R-b3): while loading, a status (live polite) named Saving sits beside the switch, outside its aria-busy subtree, as J3TextField's busy arc is a status named Checking; the switch keeps aria-busy and its own name. When loading ends the status leaves the tree. No manual screen reader claim.",
+  note: "Chromium's own accessibility tree through CDP: a loading switch is a switch named by its label with busy true, and the button is the component's only element, so v-show and refs reach it. A spoken busy word is follow-up #236 (cut from #219). No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  await expect(root.locator("#states .j3-switch-status")).toHaveCount(1);
-  expect(await axNode(page, "#states .j3-switch-status")).toMatchObject({ role: "status", name: "Saving", ignored: false, live: "polite" });
+  const busy = at(root, "busy");
+  // #states mounts four switches (on, off, disabled, busy): one element each.
+  await expect(root.locator("#states > *")).toHaveCount(4);
   expect(await axNode(page, "[data-id='busy']")).toMatchObject({ role: "switch", name: "Syncing", busy: true });
-  await expect(root.locator("[data-id='busy'] .j3-switch-status")).toHaveCount(0);
-  const saving = await axCount(page, "status", "Saving");
   await page.evaluate(() => window.setSwitchLoading("busy", false));
-  await expect(root.locator("#states .j3-switch-status")).toHaveCount(0);
-  await expect(at(root, "busy")).not.toHaveAttribute("aria-busy", /./);
-  expect(await axCount(page, "status", "Saving")).toBe(saving - 1);
+  await expect(busy).not.toHaveAttribute("aria-busy", /./);
   expect(await axNode(page, "[data-id='busy']")).toMatchObject({ role: "switch", name: "Syncing", busy: false });
-  await page.evaluate(() => window.setSwitchLoading("busy", true));
-  await expect(root.locator("#states .j3-switch-status")).toHaveCount(1);
 });

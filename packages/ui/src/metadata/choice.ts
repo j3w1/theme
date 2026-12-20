@@ -64,7 +64,7 @@ export interface J3SwitchProps {
   label?: string;
   /** Keeps the switch visible, out of the tab order and unchangeable, faded to 38 %. */
   disabled?: boolean;
-  /** Turns the thumb into a turning ring and ignores presses until the change is saved; sets aria-busy and announces a polite status named Saving. */
+  /** Turns the thumb into a turning ring and ignores presses until the change is saved; sets aria-busy. */
   loading?: boolean;
   selectable?: J3Selectable;
 }

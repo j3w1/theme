@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, nextTick, ref } from "vue";
+import { createSSRApp, h, nextTick, ref, vShow, withDirectives } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Field, J3Fieldset, J3Provider, J3Switch } from "../src/index";
 
@@ -15,7 +15,7 @@ afterEach(() => {
 it("renders a switch button with the track, the thumb and the label, and no On or Off word", async () => {
   const wrapper = mount(J3Switch, { props: { label: "Auto-save" } });
   const button = wrapper.get("button");
-  expect(button.element.tagName).toBe("BUTTON");
+  expect(wrapper.element.tagName).toBe("BUTTON");
   expect(button.classes()).toContain("j3-switch");
   expect(button.attributes()).toMatchObject({ type: "button", role: "switch", "aria-checked": "false" });
   expect(button.attributes("aria-busy")).toBeUndefined();
@@ -139,16 +139,24 @@ it("keeps its own state when unbound and follows the parent when bound, as defin
   expect(bound.get("button").attributes("aria-checked")).toBe("true");
 });
 
-it("announces loading through a polite status named Saving beside the switch, outside its busy subtree (R-b3)", async () => {
-  const wrapper = mount(J3Switch, { props: { label: "Syncing", loading: true, modelValue: true }, attrs: { class: "extra", "data-row": "1" } });
-  const button = wrapper.get("button");
-  expect(button.attributes()).toMatchObject({ "aria-busy": "true", "data-row": "1" });
-  expect(button.classes()).toEqual(expect.arrayContaining(["j3-switch", "extra"]));
-  const status = wrapper.get(".j3-switch-status");
-  expect(status.attributes()).toMatchObject({ role: "status", "aria-label": "Saving" });
-  expect(status.attributes("data-row")).toBeUndefined();
-  expect(button.find(".j3-switch-status").exists()).toBe(false);
-  await wrapper.setProps({ loading: false });
-  expect(wrapper.find(".j3-switch-status").exists()).toBe(false);
-  expect(button.attributes("aria-busy")).toBeUndefined();
+it("is one root, the switch button, so v-show, Transition and a template ref reach it (#219 review a4 F1)", async () => {
+  const shown = ref(true);
+  const switchRef = ref<InstanceType<typeof J3Switch> | null>(null);
+  const wrapper = mount(() => withDirectives(h(J3Switch, { ref: switchRef, label: "Auto-save", loading: true }), [[vShow, shown.value]]));
+  expect(wrapper.element.tagName).toBe("BUTTON");
+  expect(switchRef.value?.$el).toBeInstanceOf(HTMLButtonElement);
+  expect(wrapper.get("button").attributes("aria-busy")).toBe("true");
+  shown.value = false;
+  await nextTick();
+  expect((wrapper.element as HTMLElement).style.display).toBe("none");
+});
+
+it("keeps a consumer's aria-invalid and aria-required, and joins its aria-describedby to the field's (#219 review a4 A-3)", () => {
+  const alone = mount(J3Switch, { props: { label: "Sync" }, attrs: { "aria-invalid": "true", "aria-required": "true", "aria-describedby": "note" } });
+  expect(alone.get("button").attributes()).toMatchObject({ "aria-invalid": "true", "aria-required": "true", "aria-describedby": "note" });
+  const inField = mount(() => h(J3Field, { label: "Sync", hint: "Saved on change." }, () => [h(J3Switch, { "aria-describedby": "note" })]));
+  const ids = inField.get("button").attributes("aria-describedby")?.split(" ") ?? [];
+  expect(ids).toHaveLength(2);
+  expect(ids[1]).toBe("note");
+  expect(inField.find(`#${ids[0]}`).text()).toContain("Saved on change.");
 });

@@ -953,17 +953,6 @@
     cursor: not-allowed;
   }
   /* While loading, the polite status named Saving beside the switch: announced, never drawn or laid out. */
-  .j3-switch-status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    border: 0;
-    white-space: nowrap;
-  }
   @keyframes j3-switch-turn { to { transform: rotate(1turn); } }
   /* The same selector as the busy rule it cancels, so it wins on specificity as well as order. */
   @media (prefers-reduced-motion: reduce) {

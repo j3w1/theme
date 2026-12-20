@@ -6,8 +6,9 @@ import { useField, useFieldsetDisabled } from "../primitives/field";
 
 export type { J3SwitchProps } from "../metadata/choice";
 
-// Every attribute goes to the switch button. While loading, a polite status named Saving sits beside it, outside its
-// aria-busy subtree, as J3TextField's busy arc announces Checking; it leaves when loading ends.
+// The switch button is the one root, so v-show, Transition and a template ref reach it. Every attribute goes to it; a
+// consumer's aria-invalid and aria-required stand unless the field sets them, and its aria-describedby joins the field's.
+// While loading, aria-busy is set and the thumb turns (a spoken busy word is #236).
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<J3SwitchProps>(), switchDefaults);
 defineEmits<J3SwitchEvents>();
@@ -37,9 +38,9 @@ function toggle(): void {
     :data-j3-selectable="String(selectable)"
     :aria-checked="model"
     :aria-busy="loading ? 'true' : undefined"
-    :aria-invalid="field?.invalid ? 'true' : undefined"
-    :aria-describedby="field?.describedBy ?? ($attrs['aria-describedby'] as string | undefined)"
-    :aria-required="field?.required ? 'true' : undefined"
+    :aria-invalid="field?.invalid ? 'true' : ($attrs['aria-invalid'] as string | undefined)"
+    :aria-describedby="[field?.describedBy, $attrs['aria-describedby']].filter(Boolean).join(' ') || undefined"
+    :aria-required="field?.required ? 'true' : ($attrs['aria-required'] as string | undefined)"
     :aria-labelledby="field && label ? `${field.labelId} ${labelId}` : ($attrs['aria-labelledby'] as string | undefined)"
     :disabled="disabled"
     @click="toggle"
@@ -47,5 +48,4 @@ function toggle(): void {
     <span class="j3-switch-track" aria-hidden="true"><i class="j3-switch-thumb" /></span>
     <span v-if="label" :id="labelId" class="j3-switch-label">{{ label }}</span>
   </button>
-  <span v-if="loading" class="j3-switch-status" role="status" aria-label="Saving"></span>
 </template>
