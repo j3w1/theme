@@ -493,13 +493,16 @@ it("fails A84.1 parity self-check when package version has no prerelease part an
   expect(() => build("")).toThrow(/A84\.1 is stale/);
 
   const entries = build("5.0.0-alpha.0");
-  expect(entries).toHaveLength(13);
+  expect(entries).toHaveLength(16);
   const widthEntries = entries.filter((e) => e.property === "width");
   expect(widthEntries).toHaveLength(10);
   expect(widthEntries.every((e) => e.removalTrigger === 319 && (e.part === "end" || e.part === "version"))).toBe(true);
   const pixelEntries = entries.filter((e) => typeof e.pixels === "object" && e.pixels !== null);
-  expect(pixelEntries).toHaveLength(3);
-  const routeEntry = pixelEntries.find((e) => e.state === "route-navigating");
+  expect(pixelEntries).toHaveLength(6);
+  const s08 = pixelEntries.filter((e) => String(e.id).endsWith("-s0-8-pixels"));
+  expect(s08).toHaveLength(3);
+  expect(s08.every((e) => String(e.ruling).includes("A86.1") && String(e.ruling).includes("A84.1") && e.count === 20 && e.removalTrigger === 319)).toBe(true);
+  const routeEntry = pixelEntries.find((e) => e.id === "a84-1-a84-2-route-navigating-pixels");
   expect(routeEntry).toBeDefined();
   expect(String(routeEntry?.ruling)).toContain("A84.1");
   expect(String(routeEntry?.ruling)).toContain("A84.2");

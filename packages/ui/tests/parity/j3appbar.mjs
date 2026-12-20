@@ -271,6 +271,78 @@ const ROUTE_NAVIGATING_PIXELS = {
         "w412-touch-dpr2-s2": { v138Size: "740x172", kitSize: "740x172", v138Sha256: "0d68d08be8222d91087eed5951ca42cd5ad50a74274f1cd39f76795f9ce4ab2d", kitSha256: "31e75b7e5b25461010afb68813d6b9bd8f4a907832cb2649182edb0cd86f5009", changed: 10152 },
 };
 
+const A86_1 = "A86.1: v1.38 tab ink not re-measured after a font-size change";
+const A86_1_CAUSE = "At text scale 0.8 each tab shrinks from 44 to 40 px inside the 88 px tab strip; v1.38's navigation.js:181 observes only the root and viewport, so its tab ink stays at the stale 44 px, while J3Tabs re-measures each tab and draws 40 px";
+
+const IDLE_S08_PIXELS = {
+        "w1024-dpr1-s0.8": { v138Size: "357x44", kitSize: "357x44", v138Sha256: "3e8f78620ca1f0c296a2ae43c273cb98fb979978b9e1fff79183f4a8ce5a5442", kitSha256: "33bd9445a3a6e36bfa7e1aa4321749539403f6f86f8ba85ac852c857c61546ee", changed: 397 },
+        "w1024-dpr1.25-s0.8": { v138Size: "446x55", kitSize: "446x55", v138Sha256: "508c88a907dac7d7f94ca7abfbb3bccb3a3ced7e71e78a1a06f14442ae0ad23b", kitSha256: "61d8612645f0a718495a1cb3fddb89bce720e6ba1e8863c6a617af075b0ee895", changed: 511 },
+        "w1024-dpr1.5-s0.8": { v138Size: "536x66", kitSize: "536x66", v138Sha256: "d58c5fd61c20541621e68974d135c446e507b2140f8c6aa81a806b93e1b4e5fc", kitSha256: "29e1fd7cb8a56e9990e635850d896ac9147ab6087c96529f981ae79a43f4ed22", changed: 778 },
+        "w1024-dpr2-s0.8": { v138Size: "714x88", kitSize: "714x88", v138Sha256: "3bc59103f42927b3be2b04f1591f22e926917a77f8b5395e856a1181b158a3be", kitSha256: "eb57e6ffefa738684d99185b30b5ea3f087cfbfd69e9643b5a4e317013c3e972", changed: 1224 },
+        "w1280-dpr1-s0.8": { v138Size: "367x44", kitSize: "367x44", v138Sha256: "95edfc547455c273c9e4d86d7a1c258ac933e38c3382daa569c044f175d25eea", kitSha256: "c167be64b67e49bdfa20f1588033f5a6bb3b1cd55efb5578983a77df18632881", changed: 397 },
+        "w1280-dpr1.25-s0.8": { v138Size: "459x55", kitSize: "459x55", v138Sha256: "bd6aee19a74ba932cd40162155f19491c59d5c9de0e4353493f53b5ca3b58c67", kitSha256: "f7c8ac1e7a3c5fe57ddac14e75e66c930a70e27d8c1f3fc0098fd851ba02f95e", changed: 511 },
+        "w1280-dpr1.5-s0.8": { v138Size: "551x66", kitSize: "551x66", v138Sha256: "957a9e5df517300e53c3f9f2753074c16f505d5d853c0461b360f8767334ded3", kitSha256: "42065fc684796ea14f42050f286681f1b715a6caa3b9b76e4edf388f8bf841e7", changed: 778 },
+        "w1280-dpr2-s0.8": { v138Size: "734x88", kitSize: "734x88", v138Sha256: "e50695ff245cd1f41c4219a8030cfddff1701f21643bdcbfbb3e9102c2060c41", kitSha256: "cee41ac02c36491020ae0dd68e38705e7f2774b16ad72f33dc214241561d806c", changed: 1224 },
+        "w1440-dpr1-s0.8": { v138Size: "367x44", kitSize: "367x44", v138Sha256: "95edfc547455c273c9e4d86d7a1c258ac933e38c3382daa569c044f175d25eea", kitSha256: "c167be64b67e49bdfa20f1588033f5a6bb3b1cd55efb5578983a77df18632881", changed: 397 },
+        "w1440-dpr1.25-s0.8": { v138Size: "459x55", kitSize: "459x55", v138Sha256: "bd6aee19a74ba932cd40162155f19491c59d5c9de0e4353493f53b5ca3b58c67", kitSha256: "f7c8ac1e7a3c5fe57ddac14e75e66c930a70e27d8c1f3fc0098fd851ba02f95e", changed: 511 },
+        "w1440-dpr1.5-s0.8": { v138Size: "551x66", kitSize: "551x66", v138Sha256: "957a9e5df517300e53c3f9f2753074c16f505d5d853c0461b360f8767334ded3", kitSha256: "42065fc684796ea14f42050f286681f1b715a6caa3b9b76e4edf388f8bf841e7", changed: 778 },
+        "w1440-dpr2-s0.8": { v138Size: "734x88", kitSize: "734x88", v138Sha256: "e50695ff245cd1f41c4219a8030cfddff1701f21643bdcbfbb3e9102c2060c41", kitSha256: "cee41ac02c36491020ae0dd68e38705e7f2774b16ad72f33dc214241561d806c", changed: 1224 },
+        "w412-dpr1-s0.8": { v138Size: "366x44", kitSize: "366x44", v138Sha256: "e992f58c5379d8002e9879434e6c71f66132130e657665127435b9fa47b7c484", kitSha256: "e094443db5e13ddd0717c6ffbd706851450b693f74ebb7566a062a7d860fbcc9", changed: 397 },
+        "w412-dpr1.25-s0.8": { v138Size: "458x55", kitSize: "458x55", v138Sha256: "9c69cba676ee505ff52eda5df1929017c452fbf523cb1bfed6c432bb2855a750", kitSha256: "1189711241f29bed7ded35a787c2406826ce1da4066dfaf1fe3bb7d205f233c1", changed: 511 },
+        "w412-dpr1.5-s0.8": { v138Size: "549x66", kitSize: "549x66", v138Sha256: "7bffabdbdc02bba781f3dfe2544b1b9fdb3423c5046fb0acc9586040fd11ec3d", kitSha256: "7ce001476e0cde0871074076f0a0ebd32bdfa5bcc9e3ce348bb5d2337593efca", changed: 776 },
+        "w412-dpr2-s0.8": { v138Size: "732x88", kitSize: "732x88", v138Sha256: "c7c7cba10ff83b5449b5a2411871c37f70949a84079fbb0cacd2179898e461d0", kitSha256: "0c2e5da8f347145358757610be0229b42d22531948d1cb006dab4ef86d7db7b6", changed: 1224 },
+        "w412-touch-dpr1-s0.8": { v138Size: "370x44", kitSize: "370x44", v138Sha256: "53be75ffe0de4ef38df4238866a049866d3ba45fe90092c4d04ba15a22d852f2", kitSha256: "41958afdf4b64df21be8803a65c069c93d1af9eb28979adde4a10c6a608ef436", changed: 397 },
+        "w412-touch-dpr1.25-s0.8": { v138Size: "463x55", kitSize: "463x55", v138Sha256: "eee1481e2d2268d6bd83329d7fa4e2916b5b7b4f0259e939d70dfaa938c0473c", kitSha256: "588af9cedbf7bf01f120819e6f216be7b2b690f222fc07b50cee8f66b6eb9461", changed: 511 },
+        "w412-touch-dpr1.5-s0.8": { v138Size: "555x66", kitSize: "555x66", v138Sha256: "99928ee57eed891a3c9fc4af398cb0b976770da59f30fdca982e695454177e41", kitSha256: "32229f73062b470e192e2f0d2517c581561c68a7c2e202e1141b70bc8cc232b7", changed: 776 },
+        "w412-touch-dpr2-s0.8": { v138Size: "740x88", kitSize: "740x88", v138Sha256: "010c9f7a6da3845832d9f38d4f8c64ff1b8571446783765a0266b8a2f4d92474", kitSha256: "866ff93264dce6946e3e7a88cae81f590d98252116a46b8d7c99e1aef1a1106f", changed: 1224 },
+};
+
+const FOCUS_S08_PIXELS = {
+        "w1024-dpr1-s0.8": { v138Size: "357x44", kitSize: "357x44", v138Sha256: "c43fafdd4293fba7d9328fb8216c2b922cb54622601da24321d48a388f2c71ee", kitSha256: "5826de47c71bf6fd68b69cee2cee49240300762f720a10e573f0fb8119d89c3e", changed: 612 },
+        "w1024-dpr1.25-s0.8": { v138Size: "446x55", kitSize: "446x55", v138Sha256: "4a408d3a74317622c839184df12896241f7e2bdb492969782eb8b63c45e243f4", kitSha256: "895100926e40989cadc7de1d6fadb676d60a4de38bf17d54c569a57671201698", changed: 1044 },
+        "w1024-dpr1.5-s0.8": { v138Size: "536x66", kitSize: "536x66", v138Sha256: "a25546ed9707de0bf26e8bb93247318a786b3e4a715b64f748eba5d22b5d02aa", kitSha256: "49386dbbb33592db65adfbb59c66b811c4c4d36d007c962199169ff625a0dac9", changed: 1426 },
+        "w1024-dpr2-s0.8": { v138Size: "714x88", kitSize: "714x88", v138Sha256: "a2a733d48135ffcdd2dbe0c97886b37a36238d726e2f4300cbe4bb439df26731", kitSha256: "e5d2f402df1b82d7f062c4d0e8be7d3a44a2acbda9d75761b87033b3406c00d2", changed: 2103 },
+        "w1280-dpr1-s0.8": { v138Size: "367x44", kitSize: "367x44", v138Sha256: "f5c5dc283e26432d9aa0874596429f749c288ec75e6ca1d0b4084772cde161e5", kitSha256: "cce13b5b2fb41c16fa23e3831c81507587ea2d9af68c152f955946306e4a1456", changed: 612 },
+        "w1280-dpr1.25-s0.8": { v138Size: "459x55", kitSize: "459x55", v138Sha256: "f2118eb7fe206264bcad1a96bb5df5c8b8112d207423f91eb5e58003afae5060", kitSha256: "1fac32aa67de0d0004ee9a1d922e520066d6b5a1e5d17f887a1f351b9cc3d9cb", changed: 1054 },
+        "w1280-dpr1.5-s0.8": { v138Size: "551x66", kitSize: "551x66", v138Sha256: "2e27f8162e7462867a995c7e759efaa83774345bb5ac9c3e96b7cfac93492bb2", kitSha256: "01b2cbf1a91f459cd02dd10f2adc82c70e92772fd2c1d170b6a6f53ba330bf49", changed: 1426 },
+        "w1280-dpr2-s0.8": { v138Size: "734x88", kitSize: "734x88", v138Sha256: "59963449407e3e1f975ce955944df3fe5d6ba288ac4f24f5eb229c82b999e3a9", kitSha256: "8308874d14f59ae88bac972f7db2e7a53e7a8636221479926aeb1e894f1e9209", changed: 2103 },
+        "w1440-dpr1-s0.8": { v138Size: "367x44", kitSize: "367x44", v138Sha256: "f5c5dc283e26432d9aa0874596429f749c288ec75e6ca1d0b4084772cde161e5", kitSha256: "cce13b5b2fb41c16fa23e3831c81507587ea2d9af68c152f955946306e4a1456", changed: 612 },
+        "w1440-dpr1.25-s0.8": { v138Size: "459x55", kitSize: "459x55", v138Sha256: "f2118eb7fe206264bcad1a96bb5df5c8b8112d207423f91eb5e58003afae5060", kitSha256: "1fac32aa67de0d0004ee9a1d922e520066d6b5a1e5d17f887a1f351b9cc3d9cb", changed: 1054 },
+        "w1440-dpr1.5-s0.8": { v138Size: "551x66", kitSize: "551x66", v138Sha256: "2e27f8162e7462867a995c7e759efaa83774345bb5ac9c3e96b7cfac93492bb2", kitSha256: "01b2cbf1a91f459cd02dd10f2adc82c70e92772fd2c1d170b6a6f53ba330bf49", changed: 1426 },
+        "w1440-dpr2-s0.8": { v138Size: "734x88", kitSize: "734x88", v138Sha256: "59963449407e3e1f975ce955944df3fe5d6ba288ac4f24f5eb229c82b999e3a9", kitSha256: "8308874d14f59ae88bac972f7db2e7a53e7a8636221479926aeb1e894f1e9209", changed: 2103 },
+        "w412-dpr1-s0.8": { v138Size: "366x44", kitSize: "366x44", v138Sha256: "2406c503df70f6c38f71268563612ebde7f6adc7b0323cafaf0cf9be21c0ffb0", kitSha256: "bb3ae4dbb42fb566ea140ae18c09eaaadc0c4149610b0f01bc3336bf11c92a32", changed: 612 },
+        "w412-dpr1.25-s0.8": { v138Size: "458x55", kitSize: "458x55", v138Sha256: "923b2841be71787aea24a68996b3787dbd9df94e52cb8147463f08d9a8302d55", kitSha256: "63a05ff38be569f0114c95eef617ca91000d0c9689bc376a6da2daf54046cc80", changed: 1053 },
+        "w412-dpr1.5-s0.8": { v138Size: "549x66", kitSize: "549x66", v138Sha256: "26136deff2a6a72e0ec8b7ffdb3938755d6cf54a90380bccc120c65840a48799", kitSha256: "acf5bb5746cd4d9360bc3e14001be893bc8d93ceb7629227bb719af65b0bcb09", changed: 1425 },
+        "w412-dpr2-s0.8": { v138Size: "732x88", kitSize: "732x88", v138Sha256: "4e5918f318d391b27981e9a467c0d213de36847709b87123ba4913da51bc9a97", kitSha256: "77eae91c48339ee2a1ae9fd7958fa8c33da993b8c4831f0c37575a69b614f6bd", changed: 2103 },
+        "w412-touch-dpr1-s0.8": { v138Size: "370x44", kitSize: "370x44", v138Sha256: "4649b017f04829d9944f22df32b7230cf162f1876d1d0449352a6895b1a60a69", kitSha256: "66eb82259b4c21855e735ed07a0c0e51a4f89714c75c7ca6079e59541bfaedb0", changed: 507 },
+        "w412-touch-dpr1.25-s0.8": { v138Size: "463x55", kitSize: "463x55", v138Sha256: "eafcc4dba7a29d6e3fceb4dd864dac3fc364e376edd8c18357bed6166be39565", kitSha256: "72b5003c4205116f6e60d98d1048794f7f3b1be4d80016f377b5169c9aac645e", changed: 789 },
+        "w412-touch-dpr1.5-s0.8": { v138Size: "555x66", kitSize: "555x66", v138Sha256: "cad3dfa382353e3ae1768009affbf35c51117371b08746d1c932a11d6e5cb376", kitSha256: "b01f40326983291b63a48e996ab3dff72444756f60bfe72858a210138b2f6821", changed: 1111 },
+        "w412-touch-dpr2-s0.8": { v138Size: "740x88", kitSize: "740x88", v138Sha256: "98fe58145ec1c6e21238e5cede0cada9caa9f941ebcc92b96e3c6e65d572bbcb", kitSha256: "151de88c3b05f9356112009e8bdc596812f2adb1aef0ca75c2d92f08aefb4e62", changed: 1674 },
+};
+
+const ROUTE_NAVIGATING_S08_PIXELS = {
+        "w1024-dpr1-s0.8": { v138Size: "357x44", kitSize: "357x44", v138Sha256: "d102d2b6905ef004c15961657a1c3779270ac80f15b275267fa11cd1ad87ee27", kitSha256: "6b9411ed48bd137d41f5a3ec149bebcf425c6749e587c9f06faa4d3ca566cf7c", changed: 1517 },
+        "w1024-dpr1.25-s0.8": { v138Size: "446x55", kitSize: "446x55", v138Sha256: "9f99f350765e3e504acf89b18186287797467f952988b95e8600af84b8a00b88", kitSha256: "475c33d27b2c2f07039ee7ff09cd33d2359c33a49e5ec0ed4919f1be5419a714", changed: 2617 },
+        "w1024-dpr1.5-s0.8": { v138Size: "536x66", kitSize: "536x66", v138Sha256: "b543564b4c5aa03319d01409bc0dd4e72a7336bbfc9947c27ea31b4d213048ab", kitSha256: "2921012de115e41ced4ad41b96ec07fc8c67cb1f3da65315f7fcc8f0f09e6235", changed: 3302 },
+        "w1024-dpr2-s0.8": { v138Size: "714x88", kitSize: "714x88", v138Sha256: "4b5b807022fe708bdcc7f4dfe1cdc3b1978203184745c51c924e57e3ebddbe42", kitSha256: "5520ba69db1ec50d3058aebcfbdb7a1ad8e5827c92f8db8aede43261baf94dd6", changed: 5700 },
+        "w1280-dpr1-s0.8": { v138Size: "367x44", kitSize: "367x44", v138Sha256: "63dba0fed1be45107bb637d0d0b58c69f3f47b4787f45a471ddc2a4554d3606e", kitSha256: "6b2989a1cd151f06cfd5b345b94a0621212ef86aa05e2af6a7590f6c0e7a7d34", changed: 1549 },
+        "w1280-dpr1.25-s0.8": { v138Size: "459x55", kitSize: "459x55", v138Sha256: "149288a7d608c2269d0b373a9ddb517bfa87d50881bd9c666775bc9a379c2a30", kitSha256: "6af83612f77fb0505f823fc6086b08fe7517a009672a1efa8faa86d4795e0f1f", changed: 2675 },
+        "w1280-dpr1.5-s0.8": { v138Size: "551x66", kitSize: "551x66", v138Sha256: "be0307758d16197cd59a3c6e09aeece84f189c5e541468fe43a9d3a6658fb3d6", kitSha256: "0c29468d6d405d514f9911cc44245f6a21459318a4464667144c99ef6dc16763", changed: 3374 },
+        "w1280-dpr2-s0.8": { v138Size: "734x88", kitSize: "734x88", v138Sha256: "cb41f19db4a23638342db2607ede49802b66a47c2cfaf9aa2ceead02c4c1c4fc", kitSha256: "3590459e28353c4f465b8bd10c3f93ae3ac529e80e37ac7d5249923ec06508c4", changed: 5828 },
+        "w1440-dpr1-s0.8": { v138Size: "367x44", kitSize: "367x44", v138Sha256: "63dba0fed1be45107bb637d0d0b58c69f3f47b4787f45a471ddc2a4554d3606e", kitSha256: "6b2989a1cd151f06cfd5b345b94a0621212ef86aa05e2af6a7590f6c0e7a7d34", changed: 1549 },
+        "w1440-dpr1.25-s0.8": { v138Size: "459x55", kitSize: "459x55", v138Sha256: "149288a7d608c2269d0b373a9ddb517bfa87d50881bd9c666775bc9a379c2a30", kitSha256: "6af83612f77fb0505f823fc6086b08fe7517a009672a1efa8faa86d4795e0f1f", changed: 2675 },
+        "w1440-dpr1.5-s0.8": { v138Size: "551x66", kitSize: "551x66", v138Sha256: "be0307758d16197cd59a3c6e09aeece84f189c5e541468fe43a9d3a6658fb3d6", kitSha256: "0c29468d6d405d514f9911cc44245f6a21459318a4464667144c99ef6dc16763", changed: 3374 },
+        "w1440-dpr2-s0.8": { v138Size: "734x88", kitSize: "734x88", v138Sha256: "cb41f19db4a23638342db2607ede49802b66a47c2cfaf9aa2ceead02c4c1c4fc", kitSha256: "3590459e28353c4f465b8bd10c3f93ae3ac529e80e37ac7d5249923ec06508c4", changed: 5828 },
+        "w412-dpr1-s0.8": { v138Size: "366x44", kitSize: "366x44", v138Sha256: "d341d016fdbbf5f9057818abeef254e9c320778a5084ef4d4de61c4bdc8d2a4d", kitSha256: "18d94c362295c98ab9bdc3bdf81f138eb3472d01dac71f8e619a9f17584e85cf", changed: 1545 },
+        "w412-dpr1.25-s0.8": { v138Size: "458x55", kitSize: "458x55", v138Sha256: "4fe911d7dd56903f34a7fdf70ad3eb4ea66a1764920fc0e2a3e6675ce579054d", kitSha256: "8b3d500209f0292463d3cf0beceaa5e3282547738e9741640464b1c899e20a67", changed: 2669 },
+        "w412-dpr1.5-s0.8": { v138Size: "549x66", kitSize: "549x66", v138Sha256: "a735473361ca524292d41a220c9906441c50bcba92c1949df8c100aa53c14feb", kitSha256: "bc387243fe7080c86960e78f24a53d928e15969529f9d6ccabab7d3782be1c47", changed: 3364 },
+        "w412-dpr2-s0.8": { v138Size: "732x88", kitSize: "732x88", v138Sha256: "d6d0cc788aa649c243dcd1e2d709f8b04e2f0494fead7101848aa1ecc27e928c", kitSha256: "329a1953e7b6d983465b7c7900ee2f5f030596fe1d95fca374ed6e559285232e", changed: 5816 },
+        "w412-touch-dpr1-s0.8": { v138Size: "370x44", kitSize: "370x44", v138Sha256: "4afe6c5cf99bba556f970a8441c5cff1affde9932566024e550be3f186147c24", kitSha256: "94471633f35f2768935d2b544555a298710a37ced6667a384f509350bea78c09", changed: 1557 },
+        "w412-touch-dpr1.25-s0.8": { v138Size: "463x55", kitSize: "463x55", v138Sha256: "c2f3a1dd80db37988d77f1b5c5c1aa5936d0eae65920d7c45c8c78e72d257a67", kitSha256: "a85faa43699bbc2027f10518d6a144fc5d6ede1a30b21719d98656ae168f94e9", changed: 2693 },
+        "w412-touch-dpr1.5-s0.8": { v138Size: "555x66", kitSize: "555x66", v138Sha256: "ee75dd4f1b4208a6a5fa79be4f9dfde53a285e76c2efa9a8c98e3177237cb1e4", kitSha256: "5310922a4e6e0f9f2434d76b2271974a904bb331eceb6061b8c308b6ad179c7f", changed: 3391 },
+        "w412-touch-dpr2-s0.8": { v138Size: "740x88", kitSize: "740x88", v138Sha256: "459e1fdc4db467aa3d2fa5bd134fa9b053ebc613ba8a423211ed939b1ecbbad0", kitSha256: "e03d6a572236dab62f5b349b0989dbbc38ac9cc328f7225f167e89f9ebc82c96", changed: 5864 },
+};
+
 export function buildAppBarAllow(packageVersion) {
   const version = String(packageVersion ?? "").trim();
   if (!PRERELEASE_RE.test(version)) {
@@ -322,6 +394,33 @@ export function buildAppBarAllow(packageVersion) {
       state: "route-navigating",
       count: Object.keys(ROUTE_NAVIGATING_PIXELS).length,
       pixels: ROUTE_NAVIGATING_PIXELS,
+    },
+    {
+      id: "a86-1-a84-1-idle-s0-8-pixels",
+      ruling: `${A86_1}; ${A84_1_RULING}`,
+      cause: `${A86_1_CAUSE}. ${A84_1_CAUSE}`,
+      removalTrigger: 319,
+      state: "idle",
+      count: Object.keys(IDLE_S08_PIXELS).length,
+      pixels: IDLE_S08_PIXELS,
+    },
+    {
+      id: "a86-1-a84-1-focus-s0-8-pixels",
+      ruling: `${A86_1}; ${A84_1_RULING}`,
+      cause: `${A86_1_CAUSE}. ${A84_1_FOCUS_CAUSE}`,
+      removalTrigger: 319,
+      state: "focus",
+      count: Object.keys(FOCUS_S08_PIXELS).length,
+      pixels: FOCUS_S08_PIXELS,
+    },
+    {
+      id: "a86-1-a84-1-a84-2-route-navigating-s0-8-pixels",
+      ruling: `${A86_1}; ${A84_1_AND_2_RULING}`,
+      cause: `${A86_1_CAUSE}. ${A84_1_AND_2_CAUSE}`,
+      removalTrigger: 319,
+      state: "route-navigating",
+      count: Object.keys(ROUTE_NAVIGATING_S08_PIXELS).length,
+      pixels: ROUTE_NAVIGATING_S08_PIXELS,
     },
   ];
 }
