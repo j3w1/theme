@@ -353,7 +353,7 @@ test(
     variants: ["default", "opacity", "swatches-only"],
     note: "Analyst A97: (1) Open picker popover (SV pad, thumb, hint, Hue, Opacity, picker Hex) is reported apart as 'not compared yet: tool limit (#451)' and verified against values measured in Chromium (1440x900, getComputedStyle + getBoundingClientRect) on pinned docs-site-v1.38.html (sha256 84219155..., #j3colorfield, lines 748, 1237, 1404-1407, 1555-1557, 4841) after clicking .j3-open-picker; #451 reruns it. (2) swatchesOnly and closed-field #rrggbbaa output have 'no v1.38 reference' (A47.2, spec/components/j3colorfield.md) and reuse only approved v5 roles and sizes measured on #j3colorfield. No manual screen reader claim.",
   }),
-  async ({ page }) => {
+  async ({ page }, testInfo) => {
     const root = await fixture(page);
 
     // Open #cf-opacity (initial #f73f35, matching v1.38 Default state whose opened picker renders SV, hint, Hue, Opacity (%) and Hex).
@@ -432,11 +432,13 @@ test(
       color: V138.text,
     });
 
-    // v1.38 .j3-color-picker .j3-range (line 1407; both Hue and Opacity (%) rendered in v1.38 open picker)
+    // v1.38 .j3-color-picker .j3-range (line 1407; both Hue and Opacity (%) rendered in v1.38 open picker;
+    // at <= 400 px viewports j3range.css wraps name + 4 px gap + 24 px track = 46 px)
     const ranges = picker.locator(".j3-range");
     await expect(ranges).toHaveCount(2);
     for (let i = 0; i < 2; i++) {
-      expect((await ranges.nth(i).boundingBox()).height).toBe(24);
+      expect((await ranges.nth(i).locator(".j3-range-track").boundingBox()).height).toBe(24);
+      expect((await ranges.nth(i).boundingBox()).height).toBe(testInfo.project.name === "narrow" ? 46 : 24);
       expect(await styleOf(ranges.nth(i), ["font-size", "line-height", "color"])).toEqual({
         "font-size": "12px",
         "line-height": "18px",
