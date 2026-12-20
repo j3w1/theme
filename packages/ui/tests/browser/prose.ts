@@ -50,6 +50,21 @@ createApp(() => [
       select(h("p", { id: "dir-p" }, ["Fixed ", h("code", { id: "dir-p-code" }, "INV-9"), " ", h("strong", { id: "dir-p-strong" }, "due")]), false),
       h("ul", { id: "dir-plain-ul" }, [h("li", "item")]),
       select(h("ul", { id: "dir-ul" }, [h("li", "item")]), "all"),
+      select(h("code", { id: "dir-direct-code" }, "DIRECT-1"), "all"),
+      h("p", { id: "dir-links-p" }, [
+        h("a", { id: "dir-plain-link", href: "#dir-plain" }, "Plain link"),
+        " ",
+        select(h("a", { id: "dir-selectable-link", href: "#dir-sel" }, "Directive link"), false),
+        " ",
+        h("a", { id: "dir-plain-code-link", href: "#dir-code-link" }, [h("code", { id: "dir-linked-code" }, "token")]),
+      ]),
+      h("ul", { id: "dir-links-ul" }, [
+        h("li", [
+          h("a", { id: "dir-li-plain-link", href: "#dir-li-plain" }, "List plain"),
+          " ",
+          select(h("a", { id: "dir-li-selectable-link", href: "#dir-li-sel" }, "List directive"), "all"),
+        ]),
+      ]),
     ];
   })),
   // The same button outside any prose, for comparison: a J3Button root marks itself only with data-j3-selectable.

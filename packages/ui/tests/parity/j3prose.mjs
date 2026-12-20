@@ -10,7 +10,7 @@
 // 1 capture w412-touch-dpr2-s0.8 varies in whole-pixel placement between runs and stays unpinned per A54)
 // has equal computed values except the 2 CSS px root height from v1.38's .component-doc .source margin reset (A25.3(a) / A15).
 const card = "#states .state-render";
-const A25_3A_CAUSE = "v1.38's docs page resets .component-doc .source margin to 0 (html:5662), which is docs-page layout (A15); the kit keeps the component's 14 px 0 margin (html:409), so the Markdown root is 2 CSS px taller";
+const A25_3A_CAUSE = "v1.38's docs page resets .component-doc .source margin to 0 (html:5663), which is docs-page layout (A15); the kit keeps the component's 14 px 0 margin (html:411), so the Markdown root is 2 CSS px taller";
 const kit = "#parity .j3-prose";
 
 // A25.3(a,c): integer DPR 1 and 2 captures where every pixel above the fenced code block is 0 changed and every pixel

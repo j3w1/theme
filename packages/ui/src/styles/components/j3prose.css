@@ -59,14 +59,16 @@
     line-height: calc(1.384615rem * 0.8125);
   }
   /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. Ruling A23: a component placed
-     in the prose is never styled by it, so its root takes the gap only where it sets no margin of its own. A kit
-     component root carries data-j3-cmp; J3Button's root carries none, so it is named by its own class. The
-     v-j3-selectable directive marks plain elements too, so its attribute never ends the prose. */
-  .j3-prose > * + :not([data-j3-cmp], .j3-button) { margin-block-start: var(--_j3-prose-flow); }
-  .j3-prose > :first-child:not([data-j3-cmp], .j3-button) { margin-block-start: 0; }
-  :where(.j3-prose > * + :is([data-j3-cmp], .j3-button)) { margin-block-start: var(--_j3-prose-flow); }
+     in the prose is never styled by it, neither its root margin nor its internals. A kit component root carries
+     data-j3-cmp; J3Button and J3CopyButton carry none, so they are named by their classes. The prose's own scroll
+     areas (.j3-prose-table, .j3-prose-code-scroll) remain prose content. The v-j3-selectable directive marks plain
+     elements too, so its attribute never ends the prose. */
+  .j3-prose > * + :not([data-j3-cmp], .j3-button, .j3-copy-button),
+  .j3-prose > * + .j3-prose-table { margin-block-start: var(--_j3-prose-flow); }
+  .j3-prose > :first-child:not([data-j3-cmp], .j3-button, .j3-copy-button),
+  .j3-prose > :first-child.j3-prose-table { margin-block-start: 0; }
 
-  @scope (.j3-prose) to (:is([data-j3-cmp], .j3-button):not(.j3-prose-table, .j3-prose-code-scroll)) {
+  @scope (.j3-prose) to (:is([data-j3-cmp], .j3-button, .j3-copy-button):not(.j3-prose-table, .j3-prose-code-scroll)) {
     /* The scope ends at every component root but the prose's own scroll areas (ruling A23), so a slotted component's
        headings, paragraphs and parts keep their own look. */
     :scope.j3-prose :is(p, li, blockquote) {
@@ -137,7 +139,7 @@
     }
     :scope.j3-prose blockquote > * + * { margin-block-start: var(--_j3-prose-flow); }
     /* Inline code: the bright chip on the inline tint with a 1 px inset frame, which keeps the text's advance. */
-    :scope.j3-prose :not(pre) > code {
+    :scope.j3-prose code:not(pre code) {
       display: inline;
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
@@ -155,9 +157,9 @@
       word-break: keep-all;
       overflow-wrap: break-word;
     }
-    :scope.j3-prose a :not(pre) > code { padding: 0; background: none; box-shadow: none; color: inherit; }
+    :scope.j3-prose a[href] code:not(pre code) { padding: 0; background: none; box-shadow: none; color: inherit; }
     /* Links (rule link text): v5 link red with a one-screen-pixel underline at 60 %, full red on hover and focus. */
-    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])) {
+    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]) {
       --_j3-prose-ink: color-mix(in srgb, var(--_j3-prose-link) 60%, transparent);
       inline-size: fit-content;
       padding-block: 0.2em;
@@ -165,13 +167,13 @@
       text-decoration: none;
       outline: 0;
     }
-    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
-    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])):active { opacity: 0.8; }
-    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])):focus-visible {
+    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
+    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]):active { opacity: 0.8; }
+    :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]):focus-visible {
       outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus);
       outline-offset: 2px;
     }
-    :scope.j3-prose :is(a[href]:not([class]), .j3-prose-ink) {
+    :scope.j3-prose :is(a[href]:is(:not([class]), [class="j3-selectable"]), .j3-prose-ink) {
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
       padding-block: 0.2em;
@@ -183,7 +185,7 @@
     }
     /* v1.38 html:5340-5346. Paragraph and list links drop block padding and move the underline on phones and narrow viewports. */
     @media (pointer: coarse), (max-width: 800px) {
-      :scope.j3-prose :is(p, li) a[href]:is(.j3-prose-link, :not([class])),
+      :scope.j3-prose :is(p, li) a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]),
       :scope.j3-prose :is(p, li) a[href].j3-prose-link .j3-prose-ink {
         display: inline;
         vertical-align: baseline;
@@ -211,7 +213,7 @@
       }
     }
     @media (forced-colors: active) {
-      :scope.j3-prose a[href]:is(.j3-prose-link, :not([class])) { --_j3-prose-ink: LinkText; }
+      :scope.j3-prose a[href]:is(.j3-prose-link, :not([class]), [class="j3-selectable"]) { --_j3-prose-ink: LinkText; }
     }
     /* Tables (rule table lines): ui text, one header line, hairlines between short bodies, zebra from 6 rows. */
     :scope.j3-prose table {

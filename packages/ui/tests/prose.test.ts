@@ -1,11 +1,11 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, withDirectives } from "vue";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Prose, J3Provider } from "../src/index";
+import UI, { J3Button, J3CopyButton, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../src/index";
 import { safeUrl } from "../src/primitives/url";
 import { HOSTILE, SAMPLE } from "./prose-samples";
 
@@ -196,4 +196,376 @@ it("J3Prose draws the fenced-code title bar on the D-060 strip role, never the p
   const rule = css.slice(from, css.indexOf("}", from));
   expect(rule).toContain("background: var(--color-v5-strip);");
   expect(rule).not.toContain("--color-v5-hover");
+});
+
+interface ParsedRule {
+  selector: string;
+  body: string;
+  scope?: { root: string; limit?: string };
+  media?: string;
+}
+
+/** Splits a CSS selector list or argument list on top-level commas, respecting parentheses and quotes. */
+function splitTopLevel(input: string, sep = ","): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote) {
+      if (ch === "\\" ) { i++; continue; }
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === "(" || ch === "[") depth++;
+    else if (ch === ")" || ch === "]") depth--;
+    else if (ch === sep && depth === 0) {
+      parts.push(input.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const tail = input.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+/** Parses j3prose.css into flat rules with their enclosing @scope and @media headers. */
+function parseProseCss(): ParsedRule[] {
+  const raw = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/components/j3prose.css"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules: ParsedRule[] = [];
+  function walk(text: string, ctx: { scope?: { root: string; limit?: string }; media?: string }) {
+    let i = 0;
+    while (i < text.length) {
+      while (i < text.length && /\s/.test(text[i])) i++;
+      if (i >= text.length) break;
+      const start = i;
+      let quote = "";
+      let paren = 0;
+      while (i < text.length) {
+        const ch = text[i];
+        if (quote) { if (ch === "\\") { i += 2; continue; } if (ch === quote) quote = ""; i++; continue; }
+        if (ch === '"' || ch === "'") { quote = ch; i++; continue; }
+        if (ch === "(" || ch === "[") paren++;
+        else if (ch === ")" || ch === "]") paren--;
+        else if ((ch === "{" || ch === ";") && paren === 0) break;
+        i++;
+      }
+      if (i >= text.length) break;
+      const header = text.slice(start, i).trim();
+      if (text[i] === ";") { i++; continue; }
+      let depth = 1;
+      const bodyStart = ++i;
+      while (i < text.length && depth > 0) {
+        const ch = text[i];
+        if (quote) { if (ch === "\\") { i += 2; continue; } if (ch === quote) quote = ""; i++; continue; }
+        if (ch === '"' || ch === "'") { quote = ch; i++; continue; }
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        i++;
+      }
+      const body = text.slice(bodyStart, i - 1).trim();
+      if (header.startsWith("@layer")) {
+        walk(body, ctx);
+      } else if (header.startsWith("@media")) {
+        walk(body, { ...ctx, media: header.slice("@media".length).trim() });
+      } else if (header.startsWith("@scope")) {
+        const rest = header.slice("@scope".length).trim();
+        const toIdx = rest.indexOf(") to (");
+        const scope = toIdx >= 0
+          ? { root: rest.slice(1, toIdx).trim(), limit: rest.slice(toIdx + ") to (".length, -1).trim() }
+          : { root: rest.slice(1, -1).trim() };
+        walk(body, { ...ctx, scope });
+      } else if (header && !header.startsWith("@")) {
+        rules.push({ selector: header, body, ...ctx });
+      }
+    }
+  }
+  walk(raw, {});
+  return rules;
+}
+
+/** Exact Selectors Level 4 matcher supporting combinators inside :is/:where/:not, :scope, and pseudo-class states. */
+function matchesComplex(el: Element, selectorList: string, opts: { scopeRoot?: Element; pseudos?: Set<string> } = {}): boolean {
+  return splitTopLevel(selectorList, ",").some((sel) => matchesSingleComplex(el, sel, opts));
+}
+
+function tokenizeComplex(sel: string): Array<{ type: "comb"; value: " " | ">" | "+" } | { type: "compound"; value: string }> {
+  const tokens: Array<{ type: "comb"; value: " " | ">" | "+" } | { type: "compound"; value: string }> = [];
+  let i = 0;
+  const n = sel.length;
+  const pushComb = (c: " " | ">" | "+") => {
+    const prev = tokens[tokens.length - 1];
+    if (!prev) return;
+    if (prev.type === "comb") { if (c !== " ") prev.value = c; }
+    else tokens.push({ type: "comb", value: c });
+  };
+  while (i < n) {
+    if (/\s/.test(sel[i])) {
+      while (i < n && /\s/.test(sel[i])) i++;
+      pushComb(" ");
+      continue;
+    }
+    if (sel[i] === ">" || sel[i] === "+") {
+      pushComb(sel[i] as ">" | "+");
+      i++;
+      continue;
+    }
+    const start = i;
+    let depth = 0;
+    let quote = "";
+    while (i < n) {
+      const ch = sel[i];
+      if (quote) { if (ch === "\\") { i += 2; continue; } if (ch === quote) quote = ""; i++; continue; }
+      if (ch === '"' || ch === "'") { quote = ch; i++; continue; }
+      if (ch === "(" || ch === "[") depth++;
+      else if (ch === ")" || ch === "]") depth--;
+      else if (depth === 0 && (/\s/.test(ch) || ch === ">" || ch === "+")) break;
+      i++;
+    }
+    tokens.push({ type: "compound", value: sel.slice(start, i) });
+  }
+  if (tokens[tokens.length - 1]?.type === "comb") tokens.pop();
+  return tokens;
+}
+
+function matchesSingleComplex(el: Element, sel: string, opts: { scopeRoot?: Element; pseudos?: Set<string> }): boolean {
+  const tokens = tokenizeComplex(sel.trim());
+  if (!tokens.length) return false;
+  const check = (node: Element, idx: number): boolean => {
+    const tok = tokens[idx];
+    if (tok.type !== "compound" || !matchesCompound(node, tok.value, opts)) return false;
+    if (idx === 0) return true;
+    const comb = tokens[idx - 1];
+    if (comb.type !== "comb") return false;
+    if (comb.value === ">") return node.parentElement ? check(node.parentElement, idx - 2) : false;
+    if (comb.value === "+") return node.previousElementSibling ? check(node.previousElementSibling, idx - 2) : false;
+    for (let p = node.parentElement; p; p = p.parentElement) {
+      if (check(p, idx - 2)) return true;
+    }
+    return false;
+  };
+  return check(el, tokens.length - 1);
+}
+
+function matchesCompound(el: Element, compound: string, opts: { scopeRoot?: Element; pseudos?: Set<string> }): boolean {
+  let i = 0;
+  const n = compound.length;
+  while (i < n) {
+    if (compound[i] === "*") { i++; continue; }
+    if (compound[i] === ".") {
+      const start = ++i;
+      while (i < n && /[A-Za-z0-9_-]/.test(compound[i])) i++;
+      if (!el.classList.contains(compound.slice(start, i))) return false;
+      continue;
+    }
+    if (compound[i] === "[") {
+      const start = ++i;
+      let quote = "";
+      while (i < n && (quote || compound[i] !== "]")) {
+        if (quote) { if (compound[i] === quote) quote = ""; }
+        else if (compound[i] === '"' || compound[i] === "'") quote = compound[i];
+        i++;
+      }
+      const expr = compound.slice(start, i).trim();
+      i++;
+      const eq = expr.indexOf("=");
+      if (eq < 0) {
+        if (!el.hasAttribute(expr)) return false;
+      } else {
+        const attr = expr.slice(0, eq).trim();
+        const val = expr.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+        if (el.getAttribute(attr) !== val) return false;
+      }
+      continue;
+    }
+    if (compound[i] === ":") {
+      if (compound[i + 1] === ":") return false; // pseudo-element rule does not match an element directly
+      const start = ++i;
+      while (i < n && /[A-Za-z0-9_-]/.test(compound[i])) i++;
+      const name = compound.slice(start, i);
+      let arg: string | null = null;
+      if (compound[i] === "(") {
+        let depth = 1;
+        const argStart = ++i;
+        let quote = "";
+        while (i < n && depth > 0) {
+          const ch = compound[i];
+          if (quote) { if (ch === quote) quote = ""; }
+          else if (ch === '"' || ch === "'") quote = ch;
+          else if (ch === "(") depth++;
+          else if (ch === ")") depth--;
+          i++;
+        }
+        arg = compound.slice(argStart, i - 1).trim();
+      }
+      if (name === "scope") {
+        if (opts.scopeRoot && el !== opts.scopeRoot) return false;
+      } else if (name === "first-child") {
+        if (el.previousElementSibling !== null) return false;
+      } else if (name === "last-child") {
+        if (el.nextElementSibling !== null) return false;
+      } else if (name === "is" || name === "where") {
+        if (!arg || !matchesComplex(el, arg, opts)) return false;
+      } else if (name === "not") {
+        if (!arg || matchesComplex(el, arg, opts)) return false;
+      } else if (name === "hover" || name === "focus" || name === "focus-visible" || name === "active") {
+        if (!opts.pseudos?.has(name)) return false;
+      } else {
+        return false;
+      }
+      continue;
+    }
+    const start = i;
+    while (i < n && /[A-Za-z0-9_-]/.test(compound[i])) i++;
+    const tag = compound.slice(start, i);
+    if (!tag || el.tagName.toLowerCase() !== tag.toLowerCase()) return false;
+  }
+  return true;
+}
+
+/** Returns all rules in j3prose.css matching `el` under the optional media and pseudo-class filters. */
+function matchingProseRules(
+  el: Element,
+  rules: ParsedRule[],
+  opts: { media?: string; pseudos?: string[] } = {},
+): ParsedRule[] {
+  const pseudos = new Set(opts.pseudos ?? []);
+  return rules.filter((rule) => {
+    if ((rule.media ?? undefined) !== opts.media) return false;
+    if (rule.scope) {
+      let scopeRoot: Element | null = null;
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        if (matchesComplex(node, rule.scope.root)) { scopeRoot = node; break; }
+      }
+      if (!scopeRoot) return false;
+      if (rule.scope.limit) {
+        for (let node: Element | null = el; node && node !== scopeRoot; node = node.parentElement) {
+          if (matchesComplex(node, rule.scope.limit, { scopeRoot })) return false;
+        }
+      }
+      return matchesComplex(el, rule.selector, { scopeRoot, pseudos });
+    }
+    return matchesComplex(el, rule.selector, { pseudos });
+  });
+}
+
+it("excludes nested J3Button and component roots from prose flow margins while keeping prose tables (A23, finding 1)", async () => {
+  const rules = parseProseCss();
+  const wrapper = mount(() => h("div", [
+    h(J3Prose, { id: "nested-prose" }, () => [
+      h("p", { id: "lead" }, "Lead paragraph."),
+      h(J3Button, { id: "nested-btn", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
+      h(J3CopyButton, { id: "nested-copy", value: "pnpm add @j3w1/ui" }),
+      h(J3Stack, { id: "nested-stack" }, () => h("p", "Stack text.")),
+      h("p", { id: "after" }, "After components."),
+    ]),
+    h(J3Prose, { id: "md-table-prose", markdown: "Intro.\n\n| A | B |\n| --- | --- |\n| 1 | 2 |" }),
+    h(J3Button, { id: "outside-btn", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
+  ]), { global: { plugins: [UI] } });
+  const marginRules = (el: Element) => matchingProseRules(el, rules).filter((r) => /\bmargin/.test(r.body));
+  const nestedBtn = wrapper.element.querySelector("#nested-btn")!;
+  const outsideBtn = wrapper.element.querySelector("#outside-btn")!;
+  expect(marginRules(nestedBtn)).toEqual(marginRules(outsideBtn));
+  expect(marginRules(nestedBtn)).toEqual([]);
+  expect(marginRules(wrapper.element.querySelector("#nested-copy")!)).toEqual([]);
+  expect(marginRules(wrapper.element.querySelector("#nested-stack")!)).toEqual([]);
+  // Component internals remain outside the @scope boundary.
+  expect(matchingProseRules(nestedBtn.querySelector("strong")!, rules)).toEqual([]);
+  expect(matchingProseRules(nestedBtn.querySelector("code")!, rules)).toEqual([]);
+  expect(matchingProseRules(wrapper.element.querySelector("#nested-copy code")!, rules)).toEqual([]);
+  // Prose siblings and Markdown tables still receive the 12 px flow margin.
+  expect(marginRules(wrapper.element.querySelector("#after")!).some((r) => r.body.includes("margin-block-start: var(--_j3-prose-flow)"))).toBe(true);
+  expect(marginRules(wrapper.element.querySelector("#md-table-prose .j3-prose-table")!).some((r) => r.body.includes("margin-block-start: var(--_j3-prose-flow)"))).toBe(true);
+  wrapper.unmount();
+});
+
+it("keeps prose link styling, underline, A14 focus ring and phone rules on v-j3-selectable slotted links (finding 2)", async () => {
+  const rules = parseProseCss();
+  const select = (node: ReturnType<typeof h>, value: unknown) => withDirectives(node, [[vJ3Selectable, value]]);
+  const tree = () => h(J3Prose, null, () => [
+    h("p", [
+      h("a", { id: "plain-a", href: "#plain" }, "Plain"),
+      " ",
+      select(h("a", { id: "dir-a", href: "#dir" }, "Dir"), false),
+      " ",
+      select(h("a", { id: "custom-a", class: "custom-card-link", href: "#custom" }, "Custom"), false),
+      " ",
+      select(h("a", { id: "md-dir-a", class: "j3-prose-link", href: "#md" }, [h("span", { class: "j3-prose-ink" }, "MD")]), false),
+    ]),
+    h("ul", [
+      h("li", [
+        h("a", { id: "li-plain-a", href: "#li-plain" }, "Plain"),
+        " ",
+        select(h("a", { id: "li-dir-a", href: "#li-dir" }, "Dir"), "all"),
+      ]),
+    ]),
+  ]);
+  const ssrHtml = await renderToString(createSSRApp(tree).use(UI));
+  expect(ssrHtml).toContain('class="j3-selectable" data-j3-selectable="false"');
+  const wrapper = mount(tree, { global: { plugins: [UI] } });
+  const plainA = wrapper.element.querySelector("#plain-a")!;
+  const dirA = wrapper.element.querySelector("#dir-a")!;
+  const customA = wrapper.element.querySelector("#custom-a")!;
+  const mdDirA = wrapper.element.querySelector("#md-dir-a")!;
+  const liPlainA = wrapper.element.querySelector("#li-plain-a")!;
+  const liDirA = wrapper.element.querySelector("#li-dir-a")!;
+  expect(dirA.getAttribute("class")).toBe("j3-selectable");
+  // Rest, hover, active, A14 focus-visible, phone/narrow media and forced-colors all match identically.
+  for (const state of [
+    {},
+    { pseudos: ["hover"] },
+    { pseudos: ["focus"] },
+    { pseudos: ["active"] },
+    { pseudos: ["focus-visible"] },
+    { media: "(pointer: coarse), (max-width: 800px)" },
+    { media: "(forced-colors: active)" },
+  ]) {
+    expect(matchingProseRules(dirA, rules, state), JSON.stringify(state)).toEqual(matchingProseRules(plainA, rules, state));
+  }
+  expect(matchingProseRules(dirA, rules).some((r) => r.body.includes("color: var(--_j3-prose-link)"))).toBe(true);
+  expect(matchingProseRules(dirA, rules).some((r) => r.body.includes("background-image: linear-gradient"))).toBe(true);
+  expect(matchingProseRules(dirA, rules, { pseudos: ["focus-visible"] }).some((r) => r.body.includes("outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus)"))).toBe(true);
+  expect(matchingProseRules(dirA, rules, { media: "(pointer: coarse), (max-width: 800px)" }).some((r) => r.body.includes("padding: 0"))).toBe(true);
+  expect(matchingProseRules(liDirA, rules, { media: "(pointer: coarse), (max-width: 800px)" })).toEqual(
+    matchingProseRules(liPlainA, rules, { media: "(pointer: coarse), (max-width: 800px)" }),
+  );
+  // A custom-classed link with v-j3-selectable is not hijacked; a Markdown .j3-prose-link with v-j3-selectable is not double-underlined.
+  expect(matchingProseRules(customA, rules)).toEqual([]);
+  expect(matchingProseRules(mdDirA, rules).some((r) => r.body.includes("background-image: linear-gradient"))).toBe(false);
+  wrapper.unmount();
+});
+
+it("applies the inline code chip to a direct v-j3-selectable code child and clears it inside a plain anchor (v1.38 html:3181, 3197; finding 3)", async () => {
+  const rules = parseProseCss();
+  const select = (node: ReturnType<typeof h>, value: unknown) => withDirectives(node, [[vJ3Selectable, value]]);
+  const tree = () => h(J3Prose, null, () => [
+    select(h("code", { id: "direct-code" }, "INV-123"), "all"),
+    h("p", [
+      h("a", { id: "plain-anchor", href: "#ref" }, [h("code", { id: "linked-code" }, "token")]),
+      " ",
+      select(h("a", { id: "dir-anchor", href: "#ref2" }, [h("code", { id: "dir-linked-code" }, "token2")]), false),
+    ]),
+    h("pre", [h("code", { id: "pre-code" }, "const x = 1;")]),
+  ]);
+  const ssrHtml = await renderToString(createSSRApp(tree).use(UI));
+  expect(ssrHtml).toContain('<code id="direct-code" class="j3-selectable" data-j3-selectable="all">INV-123</code>');
+  const wrapper = mount(tree, { global: { plugins: [UI] } });
+  const directCode = wrapper.element.querySelector("#direct-code")!;
+  const linkedCode = wrapper.element.querySelector("#linked-code")!;
+  const dirLinkedCode = wrapper.element.querySelector("#dir-linked-code")!;
+  const preCode = wrapper.element.querySelector("#pre-code")!;
+  const hasChip = (el: Element) => matchingProseRules(el, rules).some((r) => r.body.includes("box-shadow: inset 0 0 0 var(--_j3-prose-ring) var(--_j3-prose-code-frame)"));
+  const hasReset = (el: Element) => matchingProseRules(el, rules).some((r) => r.body.includes("padding: 0; background: none; box-shadow: none; color: inherit;"));
+  expect(hasChip(directCode)).toBe(true);
+  expect(hasReset(directCode)).toBe(false);
+  expect(hasChip(linkedCode)).toBe(true);
+  expect(hasReset(linkedCode)).toBe(true);
+  expect(hasChip(dirLinkedCode)).toBe(true);
+  expect(hasReset(dirLinkedCode)).toBe(true);
+  expect(hasChip(preCode)).toBe(false);
+  expect(hasReset(preCode)).toBe(false);
+  wrapper.unmount();
 });

@@ -277,20 +277,20 @@ test("J3Prose never styles a real J3Button placed inside it: its strong and code
     "padding-top", "padding-left", "margin-top", "margin-bottom", "max-width"];
   const read = (locator) => locator.evaluate((el, names) => Object.fromEntries(names.map(name => [name, getComputedStyle(el).getPropertyValue(name)])), props);
   for (const part of ["strong", "code"]) expect(await read(inside.locator(part)), part).toEqual(await read(outside.locator(part)));
-  const rootProps = ["padding-top", "padding-left", "height", "font-size", "line-height", "color", "background-color"];
+  const rootProps = ["padding-top", "padding-left", "margin-top", "margin-right", "margin-bottom", "margin-left", "height", "font-size", "line-height", "color", "background-color"];
   const readRoot = (locator) => locator.evaluate((el, names) => Object.fromEntries(names.map(name => [name, getComputedStyle(el).getPropertyValue(name)])), rootProps);
   expect(await readRoot(inside)).toEqual(await readRoot(outside));
 });
 
 test("J3Prose still styles its own slotted HTML that uses the v-j3-selectable directive (A23)", verification({
   component: "j3prose", category: "structure",
-  states: ["standard"], variants: ["slot", "selectable-directive"],
-  note: "Chromium computed style: a code, a paragraph and a list in the default slot that carry the public v-j3-selectable directive (class j3-selectable, data-j3-selectable) take exactly the prose look of the same elements without it: the inline code chip, the strong colour, the 72ch measure, the list inset and the flow margin. Only a component root stops the prose.",
+  states: ["standard", "hover", "focus-visible"], variants: ["slot", "selectable-directive"],
+  note: "Chromium computed style: a code (nested or direct child), a paragraph, a list and a slotted link in the default slot that carry the public v-j3-selectable directive (class j3-selectable, data-j3-selectable) take exactly the prose look of the same elements without it: the inline code chip, the strong colour, the 72ch measure, the list inset, the flow margin, and the link colour, underline, hover and A14 focus ring. A code child directly inside a slotted plain anchor clears the chip (v1.38 html:3181, 3197). Only a component root stops the prose.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const props = ["color", "background-color", "box-shadow", "padding-left", "padding-top", "font-size", "line-height", "font-weight",
     "margin-top", "max-width"];
-  const read = (id) => root.locator(`#${id}`).evaluate((el, names) => Object.fromEntries(names.map(name => [name, getComputedStyle(el).getPropertyValue(name)])), props);
+  const read = (id, list = props) => root.locator(`#${id}`).evaluate((el, names) => Object.fromEntries(names.map(name => [name, getComputedStyle(el).getPropertyValue(name)])), list);
   await expect(root.locator("#dir-code")).toHaveAttribute("data-j3-selectable", "all");
   await expect(root.locator("#dir-p")).toHaveAttribute("data-j3-selectable", "false");
   const plainCode = await read("dir-plain-code");
@@ -299,6 +299,29 @@ test("J3Prose still styles its own slotted HTML that uses the v-j3-selectable di
   expect.soft(await read("dir-p-strong"), "strong in a paragraph with the directive").toEqual(await read("dir-plain-strong"));
   expect.soft(await read("dir-p"), "paragraph with the directive").toEqual(await read("dir-second-p"));
   expect.soft(await read("dir-ul"), "list with the directive").toEqual(await read("dir-plain-ul"));
+  // Direct code child marked with v-j3-selectable takes the inline code chip (v1.38 html:3181).
+  const chipProps = ["color", "background-color", "box-shadow", "padding-left", "padding-top", "font-size", "line-height", "font-weight", "border-top-left-radius"];
+  expect.soft(await read("dir-direct-code", chipProps), "direct code child with the directive").toEqual(await read("dir-plain-code", chipProps));
+  // Code directly inside a slotted plain anchor clears the chip (v1.38 html:3197).
+  const linkedCode = root.locator("#dir-linked-code");
+  const linkColor = await colour(root, "--color-v5-link");
+  for (const [property, value] of [["padding-top", "0px"], ["padding-left", "0px"], ["background-color", "rgba(0, 0, 0, 0)"], ["box-shadow", "none"], ["color", linkColor]]) {
+    await expect.soft(linkedCode, `linked code ${property}`).toHaveCSS(property, value);
+  }
+  // Slotted link with v-j3-selectable keeps prose link styling, underline, hover and A14 focus ring.
+  const linkProps = ["color", "text-decoration-line", "padding-top", "padding-bottom", "background-image", "background-size", "background-position"];
+  expect.soft(await read("dir-selectable-link", linkProps), "directive link rest").toEqual(await read("dir-plain-link", linkProps));
+  const dirLink = root.locator("#dir-selectable-link");
+  await dirLink.hover();
+  expect.soft(await css(dirLink, "background-image"), "directive link hover").toBe(`linear-gradient(${linkColor} 0px, ${linkColor} 1px, rgba(0, 0, 0, 0) 1px)`);
+  await page.mouse.move(0, 0);
+  await root.locator("#dir-plain-link").focus();
+  await page.keyboard.press("Tab");
+  await expect.soft(dirLink, "directive link keyboard focus").toBeFocused();
+  for (const [property, value] of [["outline-style", "solid"], ["outline-width", "1px"], ["outline-offset", "2px"],
+    ["outline-color", await colour(root, "--color-v5-focus")]]) {
+    await expect.soft(dirLink, `directive link focus-visible ${property}`).toHaveCSS(property, value);
+  }
 });
 
 test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hover and focus, ↗ on external links", verification({
@@ -530,6 +553,13 @@ test.describe("J3Prose phone table", () => {
       await expect.soft(plain, `slot padding-top at ${width}`).toHaveCSS("padding-top", "0px");
       await expect.soft(plain, `slot padding-bottom at ${width}`).toHaveCSS("padding-bottom", "0px");
       await expect.soft(plain, `slot background-position at ${width}`).toHaveCSS("background-position", "1.625px calc(100% + 7px)");
+      for (const id of ["dir-selectable-link", "dir-li-selectable-link"]) {
+        const dirLink = root.locator(`#${id}`);
+        await expect.soft(dirLink, `${id} padding-top at ${width}`).toHaveCSS("padding-top", "0px");
+        await expect.soft(dirLink, `${id} padding-bottom at ${width}`).toHaveCSS("padding-bottom", "0px");
+        await expect.soft(dirLink, `${id} overflow-wrap at ${width}`).toHaveCSS("overflow-wrap", "anywhere");
+        await expect.soft(dirLink, `${id} background-position at ${width}`).toHaveCSS("background-position", "1.625px calc(100% + 7px)");
+      }
     }
   });
 });
