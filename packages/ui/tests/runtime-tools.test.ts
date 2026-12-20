@@ -627,6 +627,23 @@ describe("C6-07 a2 review regressions (deep JSON, APG tree, focus recovery, coll
     expect(emptyRootRow.find(".j3-json-count").element.textContent).toBe(" 0 keys");
     expect(emptyRootRow.find(".j3-json-all button.j3-button").text()).toContain("Copy $");
 
+    // Emptying a branch while its disclosure toggle is focused restores focus to the surviving row (a4.1).
+    const shrinking = mount(J3JsonViewer, {
+      attachTo: document.body,
+      props: { value: { config: { count: 2 } }, expandDepth: 2 },
+    });
+    const configToggle = shrinking.find('[data-j3-json-path=\'$["config"]\'] button.j3-json-toggle');
+    (configToggle.element as HTMLButtonElement).focus();
+    expect(document.activeElement).toBe(configToggle.element);
+    await shrinking.setProps({ value: { config: {} } });
+    await nextTick();
+    await nextTick();
+    const survivingConfig = shrinking.find('[data-j3-json-path=\'$["config"]\']');
+    expect(survivingConfig.find("button.j3-json-toggle").exists()).toBe(false);
+    expect(document.activeElement).toBe(survivingConfig.element);
+    expect(survivingConfig.attributes("tabindex")).toBe("0");
+    shrinking.unmount();
+
     wrapper.unmount();
   });
 

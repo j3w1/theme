@@ -108,6 +108,18 @@ watch(
           rowElements.get(fallback)?.focus();
         });
       }
+      return;
+    }
+
+    // If focus sat on a descendant control (such as a disclosure button) that unmounts when the
+    // surviving row becomes an empty container or leaf, restore focus to the surviving row (a4.1).
+    if (focusedRowEl && focusedPath && focused instanceof HTMLElement && focused !== focusedRowEl) {
+      void nextTick(() => {
+        if (!focused.isConnected) {
+          activePath.value = focusedPath;
+          rowElements.get(focusedPath)?.focus();
+        }
+      });
     }
   },
   { flush: "pre" },
