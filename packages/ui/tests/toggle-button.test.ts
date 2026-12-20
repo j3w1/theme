@@ -6,7 +6,12 @@ import { createSSRApp, h, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { expect, it, vi } from "vitest";
 import { J3Button, J3ButtonGroup, J3Provider, J3ToggleButton } from "../src/index";
-import ToggleExample from "../examples/J3ToggleButton.vue";
+import type { Component } from "vue";
+
+// The published example imports the package by name; vitest.config.ts maps that name to the source. Loading it by a
+// computed path keeps this project's type check from resolving the name, which needs the built package.
+const exampleFile = "../examples/J3ToggleButton.vue";
+const loadExample = async () => ((await import(/* @vite-ignore */ exampleFile)) as { default: Component }).default;
 
 it("reports the next pressed value before click and lets the parent control it", async () => {
   const events: unknown[] = [];
@@ -48,7 +53,7 @@ it("binds v-model and prefers the slot, retaining J3Button levels and icon sizin
 });
 
 it("updates a pre-existing polite status outside the loading toggle in the published example", async () => {
-  const example = mount(ToggleExample);
+  const example = mount(await loadExample());
   const status = example.get('[role="status"]');
   expect(status.attributes("aria-live")).toBe("polite");
   expect(status.text()).toBe("");
