@@ -174,11 +174,33 @@ test("J3Select A70.1 allows only the hover fill on a pointing device", async () 
   const spec = await loadComponent("j3select");
   assert.equal(spec.states.hover?.drive, "hover");
   const fill = { part: "trigger", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgb(0, 0, 0)" };
-  const result = (state, difference) => judge([capture(state, [difference])], spec.allow, [state]).pass;
+  const pinFor = ({ profile: p }) => spec.allow.find(entry => entry.pixels)?.pixels[`w${p.width}${p.touch ? "-touch" : ""}-dpr${p.dpr}-s${p.scale}`];
+  const result = (state, difference) => {
+    const shot = capture(state, [difference]);
+    return judge([{ ...shot, pixels: { ...pinFor(shot) } }], spec.allow, [state]).pass;
+  };
   assert.equal(result("hover", fill), true);
   assert.equal(result("default", fill), false);
   assert.equal(result("hover", { ...fill, property: "border-top-color" }), false);
   assert.equal(result("hover", { ...fill, kit: "rgb(13, 7, 7)" }), false);
+});
+
+test("J3Select A70.1 hover crops pass only with their exact pins (#420)", async () => {
+  const spec = await loadComponent("j3select");
+  const entry = spec.allow.find(item => item.pixels);
+  assert.equal(entry.id, "a70-1-trigger-hover-fill-pixels");
+  assert.equal(entry.removalTrigger, "permanent");
+  assert.equal(Object.keys(entry.pixels).length, 80);
+  assert.ok(Object.keys(entry.pixels).every(name => !name.includes("-touch")));
+  const fill = { part: "trigger", property: "background-color", v138: "rgb(13, 7, 7)", kit: "rgb(0, 0, 0)" };
+  const at = (name, pixels, extra = {}) => {
+    const [, width, dpr, scale] = /^w(\d+)-dpr([\d.]+)-s([\d.]+)$/.exec(name);
+    return judge([{ state: "hover", profile: { width: +width, touch: false, dpr: +dpr, scale: +scale }, differences: [fill], pixels: { ...pixels, ...extra } }], spec.allow, ["hover"]);
+  };
+  for (const [name, pin] of Object.entries(entry.pixels)) assert.equal(at(name, pin).pass, true, name);
+  const [name, pin] = Object.entries(entry.pixels)[0];
+  assert.equal(at(name, pin, { changed: pin.changed + 1 }).pass, false);
+  assert.equal(at(name, pin, { kitSha256: "f".repeat(64) }).pass, false);
 });
 
 test("every committed parity description is valid, and an allowance must name its ruling", async () => {
