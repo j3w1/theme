@@ -75,7 +75,9 @@ const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
 const title = `${pkg.name} ${pkg.version}`;
 
 test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
-  const { components } = await readJson("exports/ui/components.json");
+  const catalogue = await readJson("exports/ui/components.json");
+  assert.equal(catalogue.version, pkg.version, "components.json top-level version must match @j3w1/ui package version (A49.3)");
+  const { components } = catalogue;
   assert.deepEqual(components.map((item) => item.name), names);
   const api = await readText("exports/ui/api.md");
   for (const item of components) {

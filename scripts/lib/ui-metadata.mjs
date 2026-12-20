@@ -327,7 +327,7 @@ export const uiMetadataGenerator = {
     const components = await loadComponents(manifest);
     const twins = await Promise.all(components.map((item) => twin(item, manifest.version)));
     const outputs = {
-      "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: manifest.version, components }),
+      "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: ui.version, components }),
       "exports/ui/focus.md": focusTable(manifest.version),
       "exports/ui/api.md": [
         `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${manifest.version}`, "",
@@ -341,7 +341,7 @@ export const uiMetadataGenerator = {
     for (const component of components) {
       const { id, name, keyboard, accessibility, docsUrl } = component;
       const contract = schema.parse({
-        schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: manifest.version, component,
+        schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: ui.version, component,
       });
       outputs[`exports/ui/contracts/${id}.json`] = stableJson(contract);
       outputs[`exports/ui/briefs/${id}.md`] = [
