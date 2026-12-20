@@ -100,6 +100,9 @@ export const focusRings = {
   J3ButtonGroup: [
     { part: "Each enabled button, including a busy button or toggle", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
   ],
+  J3Select: [
+    { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
+  ],
   // v1.38 html:1451+late focus rule (.btn.j3-clock:focus-visible, outline-offset 2px), measured on the real J3TimePicker.
   J3TimePicker: [
     { part: "The time trigger button", selector: "button.j3-time-picker-trigger", ring: { offset: 2 } },

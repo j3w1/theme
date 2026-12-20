@@ -32,6 +32,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3copybutton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3copybutton.md)
 - [j3togglebutton brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3togglebutton.md)
 - [j3buttongroup brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3buttongroup.md)
+- [j3select brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3select.md)
 - [j3timepicker brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3timepicker.md)
 - [j3virtuallist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3virtuallist.md)
 - [j3status brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3status.md)

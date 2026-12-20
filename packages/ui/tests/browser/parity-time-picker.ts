@@ -43,16 +43,25 @@ if (input) {
           "div",
           {
             class: "parity-ex-group",
-            style: "display: block; min-width: 0; font: 400 calc(1rem * 0.8125) / 1.6 var(--v5-type-mono)",
+            style: "position: relative; display: block; min-width: 0",
           },
           [
             h(
-              "small",
+              "div",
               {
                 style:
-                  "font-size: calc(0.846154rem * 0.8125); line-height: calc(1.230769rem * 0.8125); color: var(--color-v5-subtle); margin-bottom: 6px",
+                  "position: absolute; bottom: 100%; left: 0; right: 0; font: 400 calc(1rem * 0.8125) / 1.6 var(--v5-type-mono)",
               },
-              heading,
+              [
+                h(
+                  "small",
+                  {
+                    style:
+                      "font-size: calc(0.846154rem * 0.8125); line-height: calc(1.230769rem * 0.8125); color: var(--color-v5-subtle); margin-bottom: 6px",
+                  },
+                  heading,
+                ),
+              ],
             ),
             h(J3TimePicker, props),
           ],
