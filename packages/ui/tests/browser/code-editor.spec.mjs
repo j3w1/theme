@@ -1,0 +1,222 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const V138 = {
+  canvas: "rgb(0, 0, 0)",
+  hover: "rgb(13, 7, 7)",
+  toolFrame: "rgb(31, 18, 18)",
+  track: "rgb(36, 20, 20)",
+  line: "rgb(72, 43, 43)",
+  select: "rgb(66, 15, 12)",
+  edge: "rgb(152, 111, 114)",
+  subtle: "rgb(189, 120, 125)",
+  muted: "rgb(212, 134, 139)",
+  text: "rgb(233, 148, 153)",
+  bright: "rgb(255, 162, 167)",
+  heading: "rgb(244, 238, 238)",
+  active: "rgb(229, 57, 53)",
+  danger: "rgb(240, 113, 120)",
+  gold: "rgb(242, 198, 114)",
+  sky: "rgb(130, 180, 255)",
+};
+
+const fixture = async (page) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/code-editor.ts").then(() => undefined));
+  const root = page.locator("#code-editor-fixture");
+  await expect(root.locator("#ce-editable")).toBeVisible();
+  return root;
+};
+
+const styleOf = (locator, properties) =>
+  locator.evaluate((el, properties) => {
+    const style = getComputedStyle(el);
+    return Object.fromEntries(properties.map((name) => [name, style.getPropertyValue(name)]));
+  }, properties);
+
+test("J3CodeEditor matches v1.38 computed styles for Editable, Read-only, active line, markers, indent guides and focus frame", verification({
+  component: "j3codeeditor",
+  category: "appearance",
+  states: ["editable", "readonly", "disabled", "focus"],
+  variants: ["unwrapped", "wrapped", "markers"],
+  note: "Chromium computed styles for J3CodeEditor inventory states (C6 row 12): 12/20 px D-061 mono rows, active-line lift, gutter marks, wavy/dotted underlines, Read-only lock tag, no resize grip, and active-red focus frame without outline.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const editable = root.locator("#ce-editable");
+  const view = editable.locator(".j3-code-editor-view");
+
+  expect(await styleOf(view, [
+    "background-color", "border-top-width", "border-top-color", "border-radius",
+  ])).toEqual({
+    "background-color": V138.canvas,
+    "border-top-width": "1px",
+    "border-top-color": V138.edge,
+    "border-radius": "0px",
+  });
+
+  const viewport = view.locator(".j3-scroll-area-viewport");
+  expect(await styleOf(viewport, ["height", "resize"])).toEqual({
+    height: "128px",
+    resize: "none",
+  });
+
+  const textarea = editable.locator("textarea.j3-code-editor-input");
+  expect(await styleOf(textarea, [
+    "font-size", "line-height", "padding-left", "padding-right", "resize", "caret-color",
+  ])).toEqual({
+    "font-size": "12px",
+    "line-height": "20px",
+    "padding-left": "48px",
+    "padding-right": "16px",
+    resize: "none",
+    "caret-color": V138.bright,
+  });
+
+  // Active line lift, marker gutter colours, underline styles and indent guide colour.
+  await expect(editable.locator(".j3-code-editor-row--active")).toHaveCSS("background-color", V138.hover);
+  await expect(editable.locator(".j3-code-editor-line-num--warning .j3-code-editor-gutter-mark")).toHaveCSS("color", V138.gold);
+  await expect(editable.locator(".j3-code-editor-line-num--error .j3-code-editor-gutter-mark")).toHaveCSS("color", V138.danger);
+  await expect(editable.locator(".j3-code-editor-line-num--info .j3-code-editor-gutter-mark")).toHaveCSS("color", V138.sky);
+  await expect(editable.locator(".j3-code-editor-row--error .j3-code-editor-code-text")).toHaveCSS("text-decoration-style", "wavy");
+  await expect(editable.locator(".j3-code-editor-row--warning .j3-code-editor-code-text")).toHaveCSS("text-decoration-style", "wavy");
+  await expect(editable.locator(".j3-code-editor-row--info .j3-code-editor-code-text")).toHaveCSS("text-decoration-style", "dotted");
+  await expect(editable.locator(".j3-code-editor-indent").first()).toHaveCSS("color", V138.line);
+
+  // Focusing the textarea turns the editor frame active red with no outline.
+  await textarea.scrollIntoViewIfNeeded();
+  await textarea.focus();
+  await expect(view).toHaveCSS("border-top-color", V138.active);
+  await expect(textarea).toHaveCSS("outline-style", "none");
+
+  // Read-only state keeps canvas background and shows muted Read-only badge.
+  const readonly = root.locator("#ce-readonly");
+  await expect(readonly.locator(".j3-code-editor-readonly")).toContainText("Read-only");
+  await expect(readonly.locator(".j3-code-editor-readonly")).toHaveCSS("color", V138.muted);
+  await expect(readonly.locator(".j3-code-editor-view")).toHaveCSS("background-color", V138.canvas);
+
+  // Disabled state fades editor view to 0.38 opacity.
+  await expect(root.locator("#ce-disabled .j3-code-editor-view")).toHaveCSS("opacity", "0.38");
+});
+
+test("J3EditorSearch matches v1.38 computed styles for Matches found, Replace open and Zero matches", verification({
+  component: "j3editorsearch",
+  category: "appearance",
+  states: ["matches-found", "zero-matches", "replace-open"],
+  variants: ["find-only", "find-and-replace"],
+  note: "Chromium computed styles for J3EditorSearch inventory states (C6 row 13): canvas fill, 3 px padding with flush 30 x 30 px close cell, D-062 pressed mode fill, subtle count vs bold danger No results, and active-red zero-match field frame.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const found = root.locator("#es-found");
+
+  expect(await styleOf(found, [
+    "background-color", "padding-top", "padding-left", "padding-right", "border-top-width", "border-top-color", "border-radius",
+  ])).toEqual({
+    "background-color": V138.canvas,
+    "padding-top": "3px",
+    "padding-left": "3px",
+    "padding-right": "31px",
+    "border-top-width": "1px",
+    "border-top-color": V138.toolFrame,
+    "border-radius": "0px",
+  });
+
+  // Pressed mode button uses D-062 select fill and bold heading ink; unpressed uses muted ink.
+  const aa = found.locator('button[aria-label="Match case"]');
+  const ab = found.locator('button[aria-label="Whole words"]');
+  expect(await styleOf(aa, ["background-color", "color", "font-weight"])).toEqual({
+    "background-color": V138.select,
+    color: V138.heading,
+    "font-weight": "700",
+  });
+  await expect(ab).toHaveCSS("color", V138.muted);
+
+  const count = found.locator(".j3-editor-search-count");
+  await expect(count).toHaveText("3 of 12");
+  await expect(count).toHaveCSS("color", V138.subtle);
+  await expect(count).toHaveCSS("font-size", "11px");
+
+  const close = found.locator(".j3-editor-search-close");
+  expect(await styleOf(close, ["position", "top", "right", "width", "height"])).toEqual({
+    position: "absolute",
+    top: "0px",
+    right: "0px",
+    width: "30px",
+    height: "30px",
+  });
+
+  // Zero matches state shows bold danger "No results" and active-red border on the Find box.
+  const zero = root.locator("#es-zero");
+  const zeroCount = zero.locator(".j3-editor-search-count");
+  await expect(zeroCount).toHaveText("No results");
+  await expect(zeroCount).toHaveCSS("color", V138.danger);
+  await expect(zeroCount).toHaveCSS("font-weight", "700");
+  await expect(zero.locator(".j3-text-field-box").first()).toHaveCSS("border-top-color", V138.active);
+});
+
+test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/Shift+Enter navigation and Escape dismissal", verification({
+  component: "j3codeeditor",
+  category: "keyboard",
+  states: ["find-open", "find-closed", "saved"],
+  variants: ["j3codeeditor", "j3editorsearch"],
+  note: "Chromium keyboard journeys: Ctrl+S emits save, Find button opens and focuses J3EditorSearch, Enter/Shift+Enter jump matches in textarea, and Escape closes the search bar.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const editable = root.locator("#ce-editable");
+  const textarea = editable.locator("textarea.j3-code-editor-input");
+
+  // Ctrl+S emits save.
+  await textarea.scrollIntoViewIfNeeded();
+  await textarea.click();
+  await page.keyboard.press("Control+s");
+  await expect(root.locator("#ce-save-status")).toHaveText(/^1:\d+$/);
+
+  // Open inline search, type query, jump with Enter and close with Escape.
+  const findBtn = editable.locator("button.j3-code-editor-find-btn");
+  await findBtn.scrollIntoViewIfNeeded();
+  await findBtn.click();
+  const search = editable.locator('[data-j3-cmp="J3EditorSearch"]');
+  await expect(search).toBeVisible();
+  const searchInput = search.locator("input").first();
+  await expect(searchInput).toBeFocused();
+  await searchInput.fill("val");
+  await expect(search.locator(".j3-editor-search-count")).toHaveText("1 of 2");
+  await page.keyboard.press("Enter");
+  await expect(search.locator(".j3-editor-search-count")).toHaveText("2 of 2");
+  await expect(textarea).toBeFocused();
+
+  // Escape inside Find closes inline search.
+  await searchInput.focus();
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveCount(0);
+});
+
+test("J3CodeEditor and J3EditorSearch hydrate from SSR cleanly and have zero horizontal overflow at 1440 and 412", verification({
+  component: "j3editorsearch",
+  category: "reflow",
+  states: ["hydrated"],
+  variants: ["1440", "412"],
+  note: "Chromium SSR hydration without console errors/warnings plus zero horizontal overflow at 1440 px and 412 px.",
+}), async ({ page }) => {
+  const issues = [];
+  page.on("pageerror", (err) => issues.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" || msg.type() === "warning") issues.push(msg.text());
+  });
+
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/code-editor-ssr.ts").then(() => undefined));
+  await page.evaluate(() => window.hydrate());
+  expect(issues).toEqual([]);
+
+  await expect(page.locator("#ssr-ce-editable .j3-code-editor-row--error")).toBeVisible();
+  await expect(page.locator("#ssr-ce-readonly .j3-code-editor-readonly")).toContainText("Read-only");
+  await expect(page.locator("#ssr-es-found .j3-editor-search-count")).toHaveText("3 of 12");
+  await expect(page.locator("#ssr-es-zero .j3-editor-search-count")).toHaveText("No results");
+
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    await fixture(page);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `overflow at ${width}px`).toBeLessThanOrEqual(0);
+  }
+});

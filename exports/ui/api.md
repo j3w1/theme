@@ -916,3 +916,63 @@ Import from `@j3w1/ui`.
 | Slot | Props |
 | --- | --- |
 | `line` | `scope: { line: J3TerminalLine; index: number }` |
+
+## J3CodeEditor
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `language` | `string` | No | — |
+| `label` | `string` | No | — |
+| `readonly` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `rows` | `number` | No | `8` |
+| `markers` | `J3CodeEditorMarkers` | No | — |
+| `activeLine` | `number` | No | — |
+| `wrap` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `toolbar` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `save` | `value: string` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3EditorSearch
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `count` | `number` | No | `0` |
+| `index` | `number` | No | `0` |
+| `replaceText` | `string` | No | — |
+| `replaceOpen` | `boolean` | No | `false` |
+| `modes` | `readonly J3EditorSearchMode[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `update:replaceText` | `value: string` |
+| `update:replaceOpen` | `open: boolean` |
+| `next` | — |
+| `previous` | — |
+| `close` | — |
+| `options` | `modes: J3EditorSearchMode[]` |
+| `replace` | `text: string` |
+| `replace-all` | `text: string` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |

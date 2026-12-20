@@ -2449,6 +2449,11 @@
       "surface": "interface-colours",
       "reason": "color.v5.terminal-text: ChatGPT has no setting for this accepted 5.0 colour role."
     },
+    "color.v5.tool-frame": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.tool-frame: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
     "color.v5.sky": {
       "state": "unsupported",
       "surface": "interface-colours",

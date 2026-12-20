@@ -94,6 +94,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   // C6 components (C5/C6 coordinator).
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
   J3Terminal: 10 * 1024, // measured 8520 B (+10 % = 9372 B, next KiB; includes J3ScrollArea)
+  J3CodeEditor: 23 * 1024, // measured 20497 B (+10 % = 22547 B, next KiB; includes J3EditorSearch, J3Button, J3CopyButton, J3TextField, J3Icon and J3ScrollArea; Shiki excluded)
+  J3EditorSearch: 12 * 1024, // measured 10869 B (+10 % = 11956 B, next KiB; includes J3Button, J3TextField and J3Icon)
 };
 
 const COMPACT_DENSITY = {
@@ -552,6 +554,8 @@ export default defineConfig({
       <!-- C6 components (C5/C6 coordinator). -->
       <J3DiffView label="Token diff" language="css" :lines="[{ kind: 'remove', line: 13, text: '--thumb: 6px;', mark: '6px' }, { kind: 'add', line: 13, text: '--thumb: 4px;', mark: '4px' }]" split />
       <J3Terminal label="Build output" :height="120" cursor running="Running checks" :lines="[{ prompt: { branch: 'main' }, cmd: 'pnpm test' }, { parts: [['ok', 'ok']] }, { progress: 75, label: 'Pack', detail: '1.2 s' }, { blank: true }, { level: 'ok', text: 'Done' }]" />
+      <J3CodeEditor model-value="const x = 42;" language="ts" label="clamp.ts" :rows="4" :active-line="1" :markers="{ 1: 'info' }" @save="(value: string) => value.length" />
+      <J3EditorSearch model-value="radius" :count="12" :index="2" :modes="['Aa']" replace-text="border-radius" replace-open @replace="(text: string) => text.length" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -636,6 +640,8 @@ import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3Barco
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
 import type { J3TerminalLine, J3TerminalProps, J3TerminalTone } from "@j3w1/ui";
+import type { J3CodeEditorMarker, J3CodeEditorMarkers, J3CodeEditorProps } from "@j3w1/ui";
+import type { J3EditorSearchMode, J3EditorSearchProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -815,6 +821,15 @@ export const terminalLine: J3TerminalLine = { parts: [["done", terminalTone]] };
 export const terminalProps: J3TerminalProps = { lines: ["$ pnpm test", terminalLine], label: "Session", height: 240, cursor: true, running: "Running checks", selectable: false };
 // @ts-expect-error J3Terminal height is a number.
 export const invalidTerminalHeight: J3TerminalProps = { height: "240px" };
+export const editorMarker: J3CodeEditorMarker = "warning";
+export const editorMarkers: J3CodeEditorMarkers = { 3: editorMarker, 4: "error", 5: "info" };
+export const codeEditorProps: J3CodeEditorProps = { modelValue: "const x = 42;", language: "ts", label: "clamp.ts", readonly: false, disabled: false, rows: 8, markers: editorMarkers, activeLine: 2, wrap: false, selectable: true };
+// @ts-expect-error J3CodeEditor marker severities are a closed list.
+export const invalidEditorMarker: J3CodeEditorMarkers = { 1: "critical" };
+export const searchMode: J3EditorSearchMode = ".*";
+export const editorSearchProps: J3EditorSearchProps = { modelValue: "radius", count: 12, index: 2, replaceText: "border-radius", replaceOpen: true, modes: ["Aa", searchMode], selectable: false };
+// @ts-expect-error J3EditorSearch modes are a closed list.
+export const invalidSearchMode: J3EditorSearchProps = { modes: ["regex"] };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

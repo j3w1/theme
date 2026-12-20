@@ -38,6 +38,8 @@ import { platformMarkMetadata } from "../../packages/ui/src/metadata/marks.ts";
 import { barcodeMetadata } from "../../packages/ui/src/metadata/barcode.ts";
 // C6 components: metadata imports (C5/C6 coordinator).
 import { diffViewMetadata, terminalMetadata } from "../../packages/ui/src/metadata/devtools.ts";
+import { codeEditorMetadata } from "../../packages/ui/src/metadata/code-editor.ts";
+import { editorSearchMetadata } from "../../packages/ui/src/metadata/editor-search.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 import { buildPagesExport, getComponentPageText, loadPageText, renderComponentTwinText } from "./ui-page-text.mjs";
 
@@ -283,6 +285,16 @@ const records = [
     name: "J3Terminal", ...terminalMetadata,
     keyboard: "Scrolls inside J3ScrollArea: when lines overflow height (default 240 px), the viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Transcript lines add no tab stops of their own.",
     accessibility: "Renders a read-only command session transcript inside J3ScrollArea on v5 canvas with a 1 px v5 track frame, 10 / 12 px padding, 12 px content end gutter and tabular 12 / 18 px mono lines (D-061 rem products). Supports plain strings, structured shell prompts (user, path, branch, $ sigil and command), inline ANSI and session tones drawn directly from approved v5 colour roles (no Shiki), determinate inline progress bars (120 x 6 px), blank spacer lines, 7 ch severity level columns with an 8 px end margin, and an optional trailing block cursor (hidden from assistive technology). When running is provided, draws a 3 px indeterminate progressbar inside the bottom edge with role progressbar and aria-label set to running; under prefers-reduced-motion or a provider with motion reduce, the bar becomes a static 100 % bar at 60 % opacity. The scrolling region is named by label (default \"Terminal\"). Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3CodeEditor", ...codeEditorMetadata,
+    keyboard: "Tab moves through toolbar actions (any toolbar slot controls, Find, Copy source) and into the editable textarea. Pressing Find toggles the inline J3EditorSearch bar and moves focus to the Find input; inside search, Enter jumps to the next match and selects it in the textarea, Shift+Enter jumps to the previous match, and Escape closes the bar. Control or Command plus S inside the textarea prevents browser save and emits save with the current source string.",
+    accessibility: "Pairs an aria-hidden painted code overlay with a native spellcheck-off textarea inside J3ScrollArea named by label (default \"Source\"). Uses approved v5 roles on true-black canvas with a 1 px v5 edge border that turns v5 active red on focus (no outline, no resize grip), tabular 12 / 20 px mono rows (D-061 rem products), active-line lift on v5 hover, 36 px gutter line numbers with severity markers (× error in danger, ! warning in gold, i info in sky, ▾ block-open fold mark) paired with wavy or dotted line underlines, and quiet leading-space indent guides in v5 line colour. Read-only mode shows the Read-only lock tag and prevents edits and replacements while keeping syntax colours and copy; disabled mode fades the editor view to 38 % with the disabled border and not-allowed cursor. Syntax highlighting loads lazily through the @j3w1/ui/code registry without bundling Shiki into the main entry, rendering plain text immediately on SSR and fallback. Selection defaults to on for editor content while toolbar chrome stays non-selectable.",
+  },
+  {
+    name: "J3EditorSearch", ...editorSearchMetadata,
+    keyboard: "Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and Escape emits close.",
+    accessibility: "Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 30 x 30 px top-right close button (40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query has zero matches, the Find box border turns v5 active red and the polite live match counter announces \"No results\" in bold danger text instead of \"X of Y\". Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous, Next, Replace and All disable cleanly when count is zero. Selection defaults to off for bar chrome while the inputs remain selectable.",
   },
 ];
 

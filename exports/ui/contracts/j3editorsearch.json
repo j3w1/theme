@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3editorsearch",
+    "name": "J3EditorSearch",
+    "import": "@j3w1/ui",
+    "group": "Developer tools > Code",
+    "props": {
+      "modelValue": {
+        "type": "string",
+        "required": false
+      },
+      "count": {
+        "type": "number",
+        "required": false,
+        "default": 0
+      },
+      "index": {
+        "type": "number",
+        "required": false,
+        "default": 0
+      },
+      "replaceText": {
+        "type": "string",
+        "required": false
+      },
+      "replaceOpen": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "modes": {
+        "type": "readonly J3EditorSearchMode[]",
+        "required": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: string"
+        ]
+      },
+      "update:replaceText": {
+        "payload": [
+          "value: string"
+        ]
+      },
+      "update:replaceOpen": {
+        "payload": [
+          "open: boolean"
+        ]
+      },
+      "next": {
+        "payload": []
+      },
+      "previous": {
+        "payload": []
+      },
+      "close": {
+        "payload": []
+      },
+      "options": {
+        "payload": [
+          "modes: J3EditorSearchMode[]"
+        ]
+      },
+      "replace": {
+        "payload": [
+          "text: string"
+        ]
+      },
+      "replace-all": {
+        "payload": [
+          "text: string"
+        ]
+      }
+    },
+    "methods": {
+      "focus": {
+        "parameters": [],
+        "returns": "void"
+      }
+    },
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-canvas",
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-money-out",
+      "--color-v5-muted",
+      "--color-v5-on-hover",
+      "--color-v5-on-press",
+      "--color-v5-select",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--color-v5-tool-frame",
+      "--v5-motion-motion-ease",
+      "--v5-motion-quick",
+      "--v5-size-hair",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-type-mono"
+    ],
+    "purpose": "Move between matches without replacing the current document.",
+    "usage": "Enter advances and Shift with Enter moves back. The parent supplies the match count and zero-based position.",
+    "onPhones": "Match and replace actions wrap below the query when the row is full.",
+    "doAndDont": {
+      "do": [
+        "Dock J3EditorSearch at the top-right of the editor without shifting document line numbers."
+      ],
+      "dont": [
+        "Don’t use browser",
+        "window.find()",
+        "chrome when editing inside J3CodeEditor."
+      ]
+    },
+    "states": [
+      "Matches found",
+      "Zero matches"
+    ],
+    "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3diffview"
+    ],
+    "change": null,
+    "keyboard": "Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and Escape emits close.",
+    "accessibility": "Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 30 x 30 px top-right close button (40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query has zero matches, the Find box border turns v5 active red and the polite live match counter announces \"No results\" in bold danger text instead of \"X of Y\". Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous, Next, Replace and All disable cleanly when count is zero. Selection defaults to off for bar chrome while the inputs remain selectable.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3editorsearch/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3editorsearch.md"
+  }
+}

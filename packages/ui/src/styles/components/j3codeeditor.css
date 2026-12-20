@@ -1,0 +1,247 @@
+/* J3CodeEditor: editable source view matching v1.38 final cascade (A15) on approved v5 roles,
+   D-061 rem products (12 / 20 px mono rows), active-line lift, gutter markers + wavy/dotted
+   underlines, leading-space indent guides, no resize grip, and lazy Shiki syntax variables. */
+@layer j3.components {
+  :where(.j3-code-editor[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-code-editor[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-code-editor[data-j3-selectable="all"]) { user-select: all; }
+
+  .j3-code-editor {
+    --j3-code-background: transparent;
+    --j3-code-foreground: var(--color-v5-syntax-plain);
+    --j3-code-token-constant: var(--color-v5-syntax-number);
+    --j3-code-token-string: var(--color-v5-syntax-string);
+    --j3-code-token-string-expression: var(--color-v5-syntax-string);
+    --j3-code-token-comment: var(--color-v5-syntax-comment);
+    --j3-code-token-keyword: var(--color-v5-syntax-keyword);
+    --j3-code-token-parameter: var(--color-v5-syntax-property);
+    --j3-code-token-function: var(--color-v5-syntax-function);
+    --j3-code-token-punctuation: var(--color-v5-syntax-punctuation);
+    --j3-code-token-link: var(--color-v5-sky);
+    --j3-code-token-inserted: var(--color-v5-green);
+    --j3-code-token-deleted: var(--color-v5-danger);
+    --j3-code-token-changed: var(--color-v5-gold);
+    display: grid;
+    align-content: start;
+    align-items: start;
+    gap: var(--v5-size-gap);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
+  }
+
+  .j3-code-editor .j3-code-editor-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
+  }
+
+  .j3-code-editor .j3-code-editor-toolbar > .j3-button {
+    margin-block: 0;
+  }
+
+  .j3-code-editor .j3-code-editor-readonly {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-code-editor .j3-code-editor-view {
+    min-width: 0;
+    max-width: 100%;
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    border-radius: 0;
+    background-color: var(--color-v5-canvas);
+    transition: border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-code-editor .j3-code-editor-view:has(.j3-code-editor-input:focus) {
+    border-color: var(--color-v5-active);
+    outline: 0;
+  }
+
+  .j3-code-editor.j3-code-editor--disabled .j3-code-editor-view {
+    opacity: var(--v5-state-disabled-opacity);
+    border-color: var(--color-v5-disabled-border);
+    cursor: not-allowed;
+  }
+
+  .j3-code-editor .j3-code-editor-view > .j3-scroll-area-viewport {
+    height: var(--_j3-editor-height, 168px);
+    min-height: var(--_j3-editor-height, 168px);
+    max-height: none;
+    overflow-x: hidden;
+    resize: none;
+  }
+
+  .j3-code-editor .j3-code-editor-view > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .j3-code-editor .j3-code-editor-surface {
+    position: relative;
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-code-editor .j3-code-editor-input,
+  .j3-code-editor .j3-code-editor-paint {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--v5-size-space-4) var(--v5-size-space-16) var(--v5-size-space-4) 48px;
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.538462rem * 0.8125) var(--v5-type-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+    tab-size: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .j3-code-editor .j3-code-editor-input {
+    position: relative;
+    z-index: 1;
+    display: block;
+    field-sizing: content;
+    height: auto;
+    min-height: var(--_j3-editor-height, 168px);
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    resize: none;
+    overflow: hidden;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--color-v5-bright);
+    box-shadow: none;
+    outline: none;
+    user-select: text;
+  }
+
+  .j3-code-editor .j3-code-editor-input:focus,
+  .j3-code-editor .j3-code-editor-input:focus-visible {
+    outline: 0;
+    outline-offset: 0;
+    box-shadow: none;
+  }
+
+  .j3-code-editor .j3-code-editor-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .j3-code-editor .j3-code-editor-input::selection {
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-code-editor .j3-code-editor-paint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    color: var(--color-v5-syntax-plain);
+  }
+
+  .j3-code-editor:not(.j3-code-editor--wrapped) .j3-code-editor-view > .j3-scroll-area-viewport {
+    overflow-x: auto;
+  }
+
+  .j3-code-editor:not(.j3-code-editor--wrapped) .j3-code-editor-view > .j3-scroll-area-viewport > .j3-scroll-area-content,
+  .j3-code-editor:not(.j3-code-editor--wrapped) .j3-code-editor-surface {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .j3-code-editor:not(.j3-code-editor--wrapped) :is(.j3-code-editor-input, .j3-code-editor-paint) {
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .j3-code-editor:not(.j3-code-editor--wrapped) .j3-code-editor-input {
+    width: auto;
+    min-width: 100%;
+    max-width: none;
+  }
+
+  .j3-code-editor .j3-code-editor-row {
+    position: relative;
+    min-height: 20px;
+  }
+
+  .j3-code-editor .j3-code-editor-row--active {
+    background-color: var(--color-v5-hover);
+  }
+
+  .j3-code-editor .j3-code-editor-line-num {
+    position: absolute;
+    right: calc(100% + 8px);
+    display: inline-flex;
+    justify-content: flex-end;
+    gap: var(--v5-size-space-4);
+    width: 36px;
+    min-width: 36px;
+    color: var(--color-v5-subtle);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .j3-code-editor .j3-code-editor-line-num--error { color: var(--color-v5-danger); }
+  .j3-code-editor .j3-code-editor-line-num--warning { color: var(--color-v5-gold); }
+
+  .j3-code-editor .j3-code-editor-gutter-mark {
+    width: 10px;
+    min-width: 0.8em;
+    color: var(--color-v5-muted);
+    font-style: normal;
+    text-align: center;
+  }
+
+  .j3-code-editor .j3-code-editor-line-num--error .j3-code-editor-gutter-mark { color: var(--color-v5-money-out); }
+  .j3-code-editor .j3-code-editor-line-num--warning .j3-code-editor-gutter-mark { color: var(--color-v5-gold); }
+  .j3-code-editor .j3-code-editor-line-num--info .j3-code-editor-gutter-mark { color: var(--color-v5-sky); }
+
+  .j3-code-editor .j3-code-editor-row--error .j3-code-editor-code-text {
+    text-decoration: underline wavy var(--color-v5-money-out);
+    text-underline-offset: 3px;
+  }
+
+  .j3-code-editor .j3-code-editor-row--warning .j3-code-editor-code-text {
+    text-decoration: underline wavy var(--color-v5-gold);
+    text-underline-offset: 3px;
+  }
+
+  .j3-code-editor .j3-code-editor-row--info .j3-code-editor-code-text {
+    text-decoration: underline dotted var(--color-v5-sky);
+    text-underline-offset: 3px;
+  }
+
+  .j3-code-editor .j3-code-editor-indent {
+    color: var(--color-v5-line);
+  }
+
+  .j3-code-editor .j3-code-editor-indent::before {
+    content: attr(data-dots);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-code-editor .j3-code-editor-view { transition: none; }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-code-editor .j3-code-editor-view { transition: none; }
+}

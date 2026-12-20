@@ -45,5 +45,7 @@
   { "id": "j3platformmark", "group": "Text and content > Icons and marks", "route": "/components/j3platformmark/" },
   { "id": "j3barcodelabel", "group": "Documents and media > Media", "route": "/components/j3barcodelabel/" },
   { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },
-  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" }
+  { "id": "j3terminal", "group": "Developer tools > Runtime", "route": "/components/j3terminal/" },
+  { "id": "j3codeeditor", "group": "Developer tools > Code", "route": "/components/j3codeeditor/" },
+  { "id": "j3editorsearch", "group": "Developer tools > Code", "route": "/components/j3editorsearch/" }
 ]

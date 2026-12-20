@@ -1,0 +1,396 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { mount } from "@vue/test-utils";
+import { createSSRApp, h } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import UI, {
+  J3CodeEditor,
+  J3EditorSearch,
+  J3Provider,
+  type J3CodeEditorMarkers,
+  type J3EditorSearchMode,
+} from "../src/index";
+import { registerCodeHighlighter } from "../src/primitives/code-registry";
+import { setDiffHighlighter } from "../src/primitives/diff";
+import {
+  findEditorMatches,
+  replaceAllEditorRanges,
+  replaceEditorRange,
+  sliceLeadingTokens,
+} from "../src/metadata/code-editor";
+
+afterEach(() => {
+  setDiffHighlighter(null);
+});
+
+const flushAsync = async () => {
+  for (let i = 0; i < 6; i += 1) await Promise.resolve();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+describe("J3EditorSearch", () => {
+  it("renders Matches found and Zero matches inventory states with live count, mode toggles and disabled controls", async () => {
+    const found = mount(J3EditorSearch, {
+      props: { modelValue: "radius", count: 12, index: 2, modes: ["Aa"] },
+    });
+
+    expect(found.attributes("data-j3-cmp")).toBe("J3EditorSearch");
+    expect(found.attributes("data-j3-selectable")).toBe("false");
+    expect(found.classes()).not.toContain("j3-editor-search--empty");
+    expect(found.classes()).not.toContain("j3-editor-search--open");
+
+    const count = found.find(".j3-editor-search-count");
+    expect(count.attributes("aria-live")).toBe("polite");
+    expect(count.text()).toBe("3 of 12");
+    expect(count.classes()).not.toContain("j3-editor-search-count--none");
+
+    const modeButtons = found.findAll(".j3-editor-search-mode");
+    expect(modeButtons.map((b) => b.text())).toEqual(["Aa", "ab", ".*"]);
+    expect(modeButtons[0].attributes("aria-pressed")).toBe("true");
+    expect(modeButtons[1].attributes("aria-pressed")).toBe("false");
+    expect(modeButtons[2].attributes("aria-pressed")).toBe("false");
+
+    const prev = found.find('button[aria-label="Previous match"]');
+    const next = found.find('button[aria-label="Next match"]');
+    expect(prev.attributes("disabled")).toBeUndefined();
+    expect(next.attributes("disabled")).toBeUndefined();
+
+    const zero = mount(J3EditorSearch, {
+      props: { modelValue: "nothing", count: 0, index: 0, modes: [] },
+    });
+    expect(zero.classes()).toContain("j3-editor-search--empty");
+    const zeroCount = zero.find(".j3-editor-search-count");
+    expect(zeroCount.text()).toBe("No results");
+    expect(zeroCount.classes()).toContain("j3-editor-search-count--none");
+    expect(zero.find('button[aria-label="Previous match"]').attributes("disabled")).toBeDefined();
+    expect(zero.find('button[aria-label="Next match"]').attributes("disabled")).toBeDefined();
+
+    // Empty query with zero count shows "0 of 0", not danger "No results".
+    const empty = mount(J3EditorSearch, {
+      props: { modelValue: "", count: 0, index: 0 },
+    });
+    expect(empty.classes()).not.toContain("j3-editor-search--empty");
+    expect(empty.find(".j3-editor-search-count").text()).toBe("0 of 0");
+  });
+
+  it("toggles replace row with aria-expanded and aria-controls, emits replace events, and disables replace at count 0", async () => {
+    const wrapper = mount(J3EditorSearch, {
+      props: { modelValue: "radius", count: 4, index: 0, replaceText: "border-radius" },
+    });
+
+    const toggle = wrapper.find("button.j3-editor-search-toggle");
+    expect(toggle.text()).toBe("▶");
+    expect(toggle.attributes("aria-expanded")).toBe("false");
+    expect(toggle.attributes("aria-controls")).toBeUndefined();
+    expect(wrapper.find(".j3-editor-search-replace-row").exists()).toBe(false);
+
+    await toggle.trigger("click");
+    expect(toggle.text()).toBe("▼");
+    expect(toggle.attributes("aria-expanded")).toBe("true");
+    const row = wrapper.find(".j3-editor-search-replace-row");
+    expect(row.exists()).toBe(true);
+    expect(toggle.attributes("aria-controls")).toBe(row.attributes("id"));
+    expect(wrapper.emitted("update:replaceOpen")).toEqual([[true]]);
+
+    const replaceInput = row.find("input");
+    await replaceInput.setValue("corner-radius");
+    expect(wrapper.emitted("update:replaceText")).toEqual([["corner-radius"]]);
+
+    const actions = row.findAll("button.j3-editor-search-action");
+    expect(actions.map((b) => b.text())).toEqual(["Replace", "All"]);
+    await actions[0].trigger("click");
+    await actions[1].trigger("click");
+    expect(wrapper.emitted("replace")).toEqual([["corner-radius"]]);
+    expect(wrapper.emitted("replace-all")).toEqual([["corner-radius"]]);
+
+    // When count drops to 0, Replace and All become disabled.
+    await wrapper.setProps({ count: 0 });
+    expect(actions[0].attributes("disabled")).toBeDefined();
+    expect(actions[1].attributes("disabled")).toBeDefined();
+  });
+
+  it("handles keyboard journeys (Enter, Shift+Enter, Escape) and emits option toggles", async () => {
+    const wrapper = mount(J3EditorSearch, {
+      props: { modelValue: "val", count: 3, index: 1, modes: ["Aa"], replaceOpen: true, replaceText: "next" },
+    });
+
+    const inputs = wrapper.findAll("input");
+    const findInput = inputs[0];
+    const replaceInput = inputs[1];
+
+    await findInput.trigger("keydown", { key: "Enter" });
+    await findInput.trigger("keydown", { key: "Enter", shiftKey: true });
+    await findInput.trigger("keydown", { key: "Escape" });
+    expect(wrapper.emitted("next")).toHaveLength(1);
+    expect(wrapper.emitted("previous")).toHaveLength(1);
+    expect(wrapper.emitted("close")).toHaveLength(1);
+
+    await replaceInput.trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("replace")).toEqual([["next"]]);
+
+    // Toggling modes emits updated mode array.
+    const wholeWord = wrapper.find('button[aria-label="Whole words"]');
+    await wholeWord.trigger("click");
+    const regex = wrapper.find('button[aria-label="Regular expression"]');
+    await regex.trigger("click");
+    const matchCase = wrapper.find('button[aria-label="Match case"]');
+    await matchCase.trigger("click");
+    expect(wrapper.emitted("options")).toEqual([
+      [["Aa", "ab"]],
+      [["Aa", "ab", ".*"]],
+      [["ab", ".*"]],
+    ]);
+
+    await wrapper.find('button[aria-label="Close search"]').trigger("click");
+    expect(wrapper.emitted("close")).toHaveLength(2);
+  });
+
+  it("forwards selectable prop and renders SSR HTML deterministically", async () => {
+    const selectableOn = mount(J3EditorSearch, {
+      props: { modelValue: "radius", count: 2, index: 0, selectable: true },
+    });
+    expect(selectableOn.attributes("data-j3-selectable")).toBe("true");
+    // Chrome buttons remain non-selectable.
+    expect(selectableOn.find("button.j3-editor-search-mode").attributes("data-j3-selectable")).toBe("false");
+
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () =>
+          h(J3EditorSearch, { modelValue: "radius", count: 12, index: 2, modes: ["Aa"], replaceOpen: true, replaceText: "border-radius" }),
+        ),
+      ).use(UI),
+    );
+    expect(html).toContain('data-j3-cmp="J3EditorSearch"');
+    expect(html).toContain("3 of 12");
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain("Replace");
+  });
+});
+
+describe("J3CodeEditor", () => {
+  it("renders Editable and Read-only inventory states with markers, fold marks, active line, indent guides and toolbar slot", () => {
+    const sample = [
+      "export function clamp(n: number) {",
+      "  const val = Math.max(0, n);",
+      "  if (val < 0) return 0;",
+      "  return unknownSym;",
+      "  // info note",
+      "}",
+    ].join("\n");
+    const markers: J3CodeEditorMarkers = { 3: "warning", 4: "error", 5: "info" };
+
+    const editable = mount(J3CodeEditor, {
+      props: { modelValue: sample, language: "ts", label: "clamp.ts", rows: 6, activeLine: 2, markers },
+      slots: { toolbar: () => h("span", { class: "custom-tool" }, "TS") },
+    });
+
+    expect(editable.attributes("data-j3-cmp")).toBe("J3CodeEditor");
+    expect(editable.attributes("data-j3-selectable")).toBe("true");
+    expect(editable.classes()).not.toContain("j3-code-editor--readonly");
+    expect(editable.find(".j3-code-editor-label").text()).toBe("clamp.ts");
+    expect(editable.find(".j3-code-editor-readonly").exists()).toBe(false);
+    expect(editable.find(".custom-tool").text()).toBe("TS");
+    expect(editable.find("button.j3-code-editor-find-btn").attributes("data-j3-selectable")).toBe("false");
+    expect(editable.find(".j3-copy-button").attributes("data-j3-selectable")).toBe("false");
+
+    const paint = editable.find(".j3-code-editor-paint");
+    expect(paint.attributes("aria-hidden")).toBe("true");
+    const rows = paint.findAll(".j3-code-editor-row");
+    expect(rows).toHaveLength(6);
+
+    // Line 1 opens a block with '{' -> fold mark '▾'.
+    expect(rows[0].find(".j3-code-editor-gutter-mark").text()).toBe("▾");
+    // Line 2 is active and has 2-space indent guide.
+    expect(rows[1].classes()).toContain("j3-code-editor-row--active");
+    expect(rows[1].find(".j3-code-editor-indent").attributes("data-dots")).toBe("··");
+    // Line 3 warning, line 4 error, line 5 info.
+    expect(rows[2].classes()).toContain("j3-code-editor-row--warning");
+    expect(rows[2].find(".j3-code-editor-gutter-mark").text()).toBe("!");
+    expect(rows[3].classes()).toContain("j3-code-editor-row--error");
+    expect(rows[3].find(".j3-code-editor-gutter-mark").text()).toBe("×");
+    expect(rows[4].classes()).toContain("j3-code-editor-row--info");
+    expect(rows[4].find(".j3-code-editor-gutter-mark").text()).toBe("i");
+
+    const ta = editable.find("textarea.j3-code-editor-input");
+    expect(ta.attributes("spellcheck")).toBe("false");
+    expect(ta.attributes("aria-label")).toBe("clamp.ts");
+    expect(ta.attributes("readonly")).toBeUndefined();
+
+    // Read-only state shows lock tag and sets native readonly.
+    const readonly = mount(J3CodeEditor, {
+      props: { modelValue: "// read-only view\nconst x = 42;", language: "js", label: "Source", rows: 2, readonly: true },
+    });
+    expect(readonly.classes()).toContain("j3-code-editor--readonly");
+    expect(readonly.find(".j3-code-editor-readonly").text()).toContain("Read-only");
+    expect(readonly.find("textarea.j3-code-editor-input").attributes("readonly")).toBeDefined();
+    editable.unmount();
+    readonly.unmount();
+  });
+
+  it("emits update:modelValue on input and save on Ctrl/Cmd+S, and tracks caret active line", async () => {
+    const wrapper = mount(J3CodeEditor, {
+      props: { modelValue: "line 1\nline 2", label: "notes.ts", activeLine: 1 },
+    });
+
+    const ta = wrapper.find("textarea.j3-code-editor-input");
+    const preventDefault = vi.fn();
+    await ta.trigger("keydown", { key: "s", ctrlKey: true, preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("save")).toEqual([["line 1\nline 2"]]);
+
+    const preventMeta = vi.fn();
+    await ta.trigger("keydown", { key: "S", metaKey: true, preventDefault: preventMeta });
+    expect(preventMeta).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("save")).toHaveLength(2);
+
+    // Caret moving to line 2 shifts active row from line 1 to line 2.
+    const el = ta.element as HTMLTextAreaElement;
+    el.selectionStart = 8;
+    await ta.trigger("keyup");
+    const rows = wrapper.findAll(".j3-code-editor-row");
+    expect(rows[0].classes()).not.toContain("j3-code-editor-row--active");
+    expect(rows[1].classes()).toContain("j3-code-editor-row--active");
+
+    await ta.setValue("line 1\nline 2 edited");
+    expect(wrapper.emitted("update:modelValue")).toEqual([["line 1\nline 2 edited"]]);
+  });
+
+  it("integrates J3EditorSearch for find, selection jump, mode switches, regex safety, and replace / replace-all", async () => {
+    const wrapper = mount(J3CodeEditor, {
+      props: { modelValue: "const foo = 1;\nconst Foo = foo + 2;\nconst foobar = 3;", label: "calc.ts" },
+    });
+
+    expect(wrapper.findComponent(J3EditorSearch).exists()).toBe(false);
+    await wrapper.find("button.j3-code-editor-find-btn").trigger("click");
+    const search = wrapper.findComponent(J3EditorSearch);
+    expect(search.exists()).toBe(true);
+
+    // Case-insensitive search finds 4 matches ("foo", "Foo", "foo", "foo" in "foobar").
+    await search.find("input").setValue("foo");
+    expect(search.find(".j3-editor-search-count").text()).toBe("1 of 4");
+
+    // Match case ("Aa") narrows to 3 matches.
+    await search.find('button[aria-label="Match case"]').trigger("click");
+    expect(search.find(".j3-editor-search-count").text()).toBe("1 of 3");
+
+    // Whole words ("ab") narrows to 2 matches.
+    await search.find('button[aria-label="Whole words"]').trigger("click");
+    expect(search.find(".j3-editor-search-count").text()).toBe("1 of 2");
+
+    // Next jump selects the second match in the textarea.
+    const ta = wrapper.find("textarea.j3-code-editor-input").element as HTMLTextAreaElement;
+    const setSel = vi.spyOn(ta, "setSelectionRange");
+    await search.find('button[aria-label="Next match"]').trigger("click");
+    expect(search.find(".j3-editor-search-count").text()).toBe("2 of 2");
+    expect(setSel).toHaveBeenCalledWith(27, 30);
+
+    // Regex mode with invalid pattern never throws and shows "No results".
+    await search.find('button[aria-label="Regular expression"]').trigger("click");
+    await search.find("input").setValue("[unclosed");
+    expect(search.find(".j3-editor-search-count").text()).toBe("No results");
+
+    // Valid regex + replace single match and replace-all.
+    await search.find("input").setValue("foo");
+    await search.find("button.j3-editor-search-toggle").trigger("click");
+    const replaceInput = search.find(".j3-editor-search-replace-row input");
+    await replaceInput.setValue("bar");
+    await search.findAll("button.j3-editor-search-action")[0].trigger("click");
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([
+      "const bar = 1;\nconst Foo = foo + 2;\nconst foobar = 3;",
+    ]);
+
+    await search.findAll("button.j3-editor-search-action")[1].trigger("click");
+    expect(wrapper.emitted("update:modelValue")?.[1]).toEqual([
+      "const bar = 1;\nconst Foo = bar + 2;\nconst foobar = 3;",
+    ]);
+
+    // Read-only editor blocks replace mutations.
+    await wrapper.setProps({ readonly: true });
+    const emittedBefore = wrapper.emitted("update:modelValue")?.length ?? 0;
+    await search.findAll("button.j3-editor-search-action")[0].trigger("click");
+    await search.findAll("button.j3-editor-search-action")[1].trigger("click");
+    expect(wrapper.emitted("update:modelValue")?.length ?? 0).toBe(emittedBefore);
+
+    // Escape closes the search bar.
+    await search.find("input").trigger("keydown", { key: "Escape" });
+    expect(wrapper.findComponent(J3EditorSearch).exists()).toBe(false);
+  });
+
+  it("highlights lazily via code-registry while preserving indent guides, skips plain languages, and clears stale tokens", async () => {
+    const calls: Array<{ code: string; lang?: string }> = [];
+    registerCodeHighlighter(async (code, lang) => {
+      calls.push({ code, lang });
+      return {
+        lang: lang ?? "text",
+        fallback: false,
+        html: '<pre class="shiki"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">  const</span><span style="color:var(--j3-code-foreground)"> x = </span><span style="color:var(--j3-code-token-constant)">42</span></span></code></pre>',
+      };
+    });
+
+    const wrapper = mount(J3CodeEditor, {
+      props: { modelValue: "  const x = 42", language: "ts", label: "x.ts" },
+    });
+
+    // Synchronous initial render is plain text with indent guide intact.
+    expect(wrapper.find(".j3-code-editor-indent").attributes("data-dots")).toBe("··");
+    expect(wrapper.find(".j3-code-editor-code-text").text()).toBe("const x = 42");
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll(".j3-code-editor-code-text span[style]").length).toBeGreaterThan(0);
+    }, { timeout: 2000 });
+    expect(calls).toEqual([{ code: "  const x = 42", lang: "ts" }]);
+    // Leading 2 spaces stripped from the first token so indent-guide + tokens align 1:1.
+    expect(wrapper.find(".j3-code-editor-indent").attributes("data-dots")).toBe("··");
+    expect(wrapper.find(".j3-code-editor-code-text").text()).toBe("const x = 42");
+    expect(wrapper.findAll(".j3-code-editor-code-text span[style]")[0].attributes("style")).toContain("--j3-code-token-keyword");
+
+    // Plain language skips highlighter calls.
+    wrapper.unmount();
+    const plainLoader = vi.fn(async () => null);
+    setDiffHighlighter(plainLoader);
+    const plain = mount(J3CodeEditor, { props: { modelValue: "hello", language: "text", label: "notes.txt" } });
+    await flushAsync();
+    expect(plainLoader).not.toHaveBeenCalled();
+    plain.unmount();
+
+    // Pure helpers handle edge cases cleanly.
+    expect(findEditorMatches("aaa", "a*", [".*"] as J3EditorSearchMode[])).toEqual([[0, 3]]);
+    expect(findEditorMatches("hello", "(", [".*"] as J3EditorSearchMode[])).toEqual([]);
+    expect(replaceEditorRange("abc", [1, 1], "X")).toBe("aXc");
+    expect(replaceAllEditorRanges("a1b1c", [[1, 1], [3, 1]], "$&")).toBe("a$&b$&c");
+    expect(sliceLeadingTokens([{ text: "  " }, { text: "const", style: "var(--j3-code-token-keyword)" }], "  const", 2)).toEqual([
+      { text: "const", style: "var(--j3-code-token-keyword)" },
+    ]);
+  });
+
+  it("renders SSR HTML deterministically and excludes shiki from the built main bundle", async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () =>
+          h(J3CodeEditor, {
+            modelValue: "export const n = 1;\n  return n;",
+            language: "ts",
+            label: "ssr.ts",
+            readonly: true,
+            activeLine: 2,
+            markers: { 2: "error" },
+          }),
+        ),
+      ).use(UI),
+    );
+    expect(html).toContain('data-j3-cmp="J3CodeEditor"');
+    expect(html).toContain("Read-only");
+    expect(html).toContain('data-dots="··"');
+    expect(html).toContain("j3-code-editor-row--error");
+    expect(html).toContain("j3-code-editor-row--active");
+
+    const distIndex = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/index.js");
+    if (existsSync(distIndex)) {
+      const bundle = readFileSync(distIndex, "utf8");
+      expect(bundle).not.toMatch(/shiki/i);
+    }
+  });
+});

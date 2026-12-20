@@ -26,6 +26,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3DiffView, J3Terminal } from "../../src/index";
+import { J3CodeEditor, J3EditorSearch } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -111,5 +112,16 @@ createApp(() => [
     label: "Build log",
     height: 120,
     lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
+  })),
+  box("J3CodeEditor", h(J3CodeEditor, {
+    label: "clamp.ts",
+    rows: 4,
+    modelValue: "const x = 42;\nreturn x;",
+  })),
+  box("J3EditorSearch", h(J3EditorSearch, {
+    modelValue: "radius",
+    count: 12,
+    index: 2,
+    modes: ["Aa"],
   })),
 ]).use(UI).mount(target);

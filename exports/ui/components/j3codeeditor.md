@@ -1,0 +1,149 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3CodeEditor
+
+Theme 5.0.0-alpha.0 · Developer tools > Code
+
+[Documentation](https://j3w1.github.io/theme/components/j3codeeditor/)
+
+Edit a small source file while keeping search and copy nearby.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3CodeEditor, type J3CodeEditorMarkers } from "@j3w1/ui";
+
+const source = ref([
+  "export function clamp(n: number, lo: number, hi: number) {",
+  "  const val = Math.min(hi, Math.max(lo, n));",
+  "  if (Number.isNaN(val)) return lo; // warning",
+  "  return unknownSym; // error",
+  "  // info hint",
+  "}",
+].join("\n"));
+
+const markers: J3CodeEditorMarkers = {
+  3: "warning",
+  4: "error",
+  5: "info",
+};
+</script>
+
+<template>
+  <J3CodeEditor
+    v-model="source"
+    language="ts"
+    label="clamp.ts"
+    :rows="7"
+    :active-line="2"
+    :markers="markers"
+  />
+</template>
+```
+
+## Usage
+
+Use Find to step through matches. Control or Command plus S emits save with the current source. The parent handles persistence.
+
+### Do and don't
+
+- Do: Pair J3CodeEditor with J3EditorSearch and J3Diagnostics for complete code workflows.
+- Don't: Don’t inject light editor themes or dim grey comments below 4.50:1 contrast.
+
+### On phones
+
+Lines stay whole. Swipe sideways for long ones and scroll down for longer files.
+
+## States
+
+- Editable (#000)
+- Read-only
+
+## Keyboard
+
+Tab moves through toolbar actions (any toolbar slot controls, Find, Copy source) and into the editable textarea. Pressing Find toggles the inline J3EditorSearch bar and moves focus to the Find input; inside search, Enter jumps to the next match and selects it in the textarea, Shift+Enter jumps to the previous match, and Escape closes the bar. Control or Command plus S inside the textarea prevents browser save and emits save with the current source string.
+
+## Accessibility
+
+Pairs an aria-hidden painted code overlay with a native spellcheck-off textarea inside J3ScrollArea named by label (default "Source"). Uses approved v5 roles on true-black canvas with a 1 px v5 edge border that turns v5 active red on focus (no outline, no resize grip), tabular 12 / 20 px mono rows (D-061 rem products), active-line lift on v5 hover, 36 px gutter line numbers with severity markers (× error in danger, ! warning in gold, i info in sky, ▾ block-open fold mark) paired with wavy or dotted line underlines, and quiet leading-space indent guides in v5 line colour. Read-only mode shows the Read-only lock tag and prevents edits and replacements while keeping syntax colours and copy; disabled mode fades the editor view to 38 % with the disabled border and not-allowed cursor. Syntax highlighting loads lazily through the @j3w1/ui/code registry without bundling Shiki into the main entry, rendering plain text immediately on SSR and fallback. Selection defaults to on for editor content while toolbar chrome stays non-selectable.
+
+## Focus ring
+
+- The Find toggle button in the toolbar: J3Button's ring.
+- The Copy source button in the toolbar: J3Button's ring.
+- The editable source textarea: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `language` | `string` | No | — |
+| `label` | `string` | No | — |
+| `readonly` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `rows` | `number` | No | `8` |
+| `markers` | `J3CodeEditorMarkers` | No | — |
+| `activeLine` | `number` | No | — |
+| `wrap` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `toolbar` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `save` | `value: string` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-disabled-border`
+- `--color-v5-edge`
+- `--color-v5-gold`
+- `--color-v5-green`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-select`
+- `--color-v5-sky`
+- `--color-v5-subtle`
+- `--color-v5-syntax-comment`
+- `--color-v5-syntax-function`
+- `--color-v5-syntax-keyword`
+- `--color-v5-syntax-number`
+- `--color-v5-syntax-plain`
+- `--color-v5-syntax-property`
+- `--color-v5-syntax-punctuation`
+- `--color-v5-syntax-string`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- J3Code
+- [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)

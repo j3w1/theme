@@ -72,6 +72,7 @@ ordered by topic.
 | D-067 | color.v5.diff-word-add | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-068 | color.v5.diff-word-remove | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-069 | color.v5.terminal-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A41) |
+| D-075 | color.v5.tool-frame | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A72) |
 
 ### Typography and density
 
@@ -1560,3 +1561,14 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 `e94a5c9d49a06e0a03600cd47868d0127480b12bbae4e8a63028b9588d2410ea`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A41).
+
+## D-075 color.v5.tool-frame
+
+**Decision.** `color.v5.tool-frame` = `#1f1212`, the decorative 1 px outer
+frame border on compact tool bars (`J3EditorSearch` `.j3-find` and `J3Toolbar`
+`.j3-row.toolbar`) on `color.v5.canvas` (`#000000`, decorative `1.15:1`).
+Source: `design/docs-site-v1.38.html:841` (`.j3-find`) and `:769`
+(`.j3-row.toolbar`). Census v18 row 109 (`VALUE-CENSUS-v18.md`, sha256
+`2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A72).

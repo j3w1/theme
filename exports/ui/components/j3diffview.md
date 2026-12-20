@@ -111,5 +111,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - J3Code
-- J3CodeEditor
-- J3EditorSearch
+- [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
+- [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
