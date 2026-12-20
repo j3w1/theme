@@ -442,3 +442,81 @@ it("J3InlineEdit: moves focus on delayed controlled transitions and programmatic
   expect(document.activeElement).toBe(outside);
   wrapper.unmount();
 });
+
+it("J3InlineEdit: preserves shadow-root focus transitions and yields to same-update sibling focus handoff (a5.1, a5.2)", async () => {
+  // a5.1: inside an open ShadowRoot, focus transfers work for click/Escape and controlled prop toggles without stealing shadow sibling focus
+  const shadowHost = document.body.appendChild(document.createElement("div"));
+  const shadowRoot = shadowHost.attachShadow({ mode: "open" });
+  const shadowMount = shadowRoot.appendChild(document.createElement("div"));
+  const shadowEditing = ref(false);
+  const ShadowApp = defineComponent(() => () => h("div", [
+    h("button", { id: "shadow-outside", type: "button" }, "Shadow outside"),
+    h(J3InlineEdit, {
+      label: "Shadow name",
+      modelValue: "Release",
+      editing: shadowEditing.value,
+      "onUpdate:editing": (next: boolean) => { shadowEditing.value = next; },
+    }),
+  ]));
+  const shadowWrapper = mount(ShadowApp, { attachTo: shadowMount });
+  const shadowTrigger = shadowRoot.querySelector<HTMLButtonElement>("button.j3-inline-edit-trigger")!;
+  shadowTrigger.focus();
+  expect(shadowRoot.activeElement).toBe(shadowTrigger);
+
+  await shadowWrapper.get("button.j3-inline-edit-trigger").trigger("click");
+  await nextTick();
+  expect(shadowEditing.value).toBe(true);
+  const shadowInput = shadowRoot.querySelector<HTMLInputElement>("input")!;
+  expect(shadowRoot.activeElement).toBe(shadowInput);
+
+  await shadowWrapper.get("input").trigger("keydown", { key: "Escape" });
+  await nextTick();
+  expect(shadowEditing.value).toBe(false);
+  expect(shadowRoot.activeElement).toBe(shadowRoot.querySelector("button.j3-inline-edit-trigger"));
+
+  // Controlled external prop changes inside shadow root move focus while focused inside, preserve sibling focus when outside
+  shadowEditing.value = true;
+  await nextTick();
+  expect(shadowRoot.activeElement).toBe(shadowRoot.querySelector("input"));
+  shadowEditing.value = false;
+  await nextTick();
+  expect(shadowRoot.activeElement).toBe(shadowRoot.querySelector("button.j3-inline-edit-trigger"));
+
+  const shadowOutside = shadowRoot.querySelector<HTMLButtonElement>("#shadow-outside")!;
+  shadowOutside.focus();
+  shadowEditing.value = true;
+  await nextTick();
+  expect(shadowRoot.activeElement).toBe(shadowOutside);
+  shadowWrapper.unmount();
+  shadowHost.remove();
+
+  // a5.2: closing the focused editor while revealing a sibling button whose function ref focuses it in the same Vue update
+  const stepEditing = ref(true);
+  const showContinue = ref(false);
+  const SiblingApp = defineComponent(() => () => h("div", [
+    h(J3InlineEdit, {
+      label: "Step",
+      modelValue: "Release",
+      editing: stepEditing.value,
+      "onUpdate:editing": (next: boolean) => {
+        stepEditing.value = next;
+        if (!next) showContinue.value = true;
+      },
+    }),
+    showContinue.value
+      ? h("button", {
+          id: "continue-btn",
+          type: "button",
+          ref: (el: unknown) => { (el as HTMLButtonElement | null)?.focus(); },
+        }, "Continue")
+      : null,
+  ]));
+  const siblingWrapper = mount(SiblingApp, { attachTo: document.body });
+  (siblingWrapper.get("input").element as HTMLInputElement).focus();
+  await siblingWrapper.get("input").trigger("keydown", { key: "Escape" });
+  await nextTick();
+  expect(stepEditing.value).toBe(false);
+  expect(siblingWrapper.find("#continue-btn").exists()).toBe(true);
+  expect(document.activeElement).toBe(siblingWrapper.get("#continue-btn").element);
+  siblingWrapper.unmount();
+});

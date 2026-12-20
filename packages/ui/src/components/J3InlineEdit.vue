@@ -38,54 +38,119 @@ const opener = useTemplateRef<{ focus(): void }>("opener");
 const input = useTemplateRef<{ focus(): void }>("input");
 let pendingFocus: "input" | "opener" | null = null;
 let pendingRenderFocus: "input" | "opener" | null = null;
+let outsideTargets: Array<Document | ShadowRoot> = [];
+
+function ancestorRoots(node: Element | null): Array<Document | ShadowRoot> {
+  const roots = new Set<Document | ShadowRoot>();
+  let current: Element | null = node;
+  while (current) {
+    const rootNode = current.getRootNode();
+    if (rootNode && "activeElement" in rootNode) {
+      roots.add(rootNode as Document | ShadowRoot);
+    }
+    const shadow = rootNode && rootNode.nodeType === 11 && "host" in rootNode
+      ? (rootNode as ShadowRoot)
+      : null;
+    current = current.assignedSlot ?? current.parentElement ?? shadow?.host ?? null;
+  }
+  const doc = node?.ownerDocument ?? (typeof document !== "undefined" ? document : null);
+  if (doc) roots.add(doc);
+  return [...roots];
+}
+
+function deepestActiveElement(): Element | null {
+  const node = root.value;
+  const doc = node?.ownerDocument ?? (typeof document !== "undefined" ? document : null);
+  let active: Element | null = doc?.activeElement ?? null;
+  const rootNode = node?.getRootNode();
+  if (rootNode && "activeElement" in rootNode) {
+    const localActive = (rootNode as Document | ShadowRoot).activeElement;
+    if (localActive) active = localActive;
+  }
+  while (active?.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active;
+}
 
 function isFocusInside(): boolean {
-  if (typeof document === "undefined" || !root.value || !document.activeElement) return false;
-  return root.value.contains(document.activeElement);
+  const active = deepestActiveElement();
+  return Boolean(root.value && active && root.value.contains(active));
 }
 
 function isFocusOutside(): boolean {
-  if (typeof document === "undefined" || !root.value) return false;
-  const active = document.activeElement;
-  return Boolean(active && active !== document.body && active !== document.documentElement && !root.value.contains(active));
+  const node = root.value;
+  if (!node) return false;
+  const active = deepestActiveElement();
+  const doc = node.ownerDocument ?? (typeof document !== "undefined" ? document : null);
+  return Boolean(active && active !== doc?.body && active !== doc?.documentElement && !node.contains(active));
+}
+
+function isEventInsideRoot(event: Event): boolean {
+  if (!root.value) return false;
+  if (typeof event.composedPath === "function") {
+    const path = event.composedPath();
+    if (path.length) return path.includes(root.value);
+  }
+  return typeof Node !== "undefined" && event.target instanceof Node && root.value.contains(event.target);
 }
 
 function onOutsideInteraction(event: Event) {
-  const target = event.target;
-  if (!(target instanceof Node) || !root.value?.contains(target)) {
+  if (!isEventInsideRoot(event)) {
     clearPendingFocus();
+    pendingRenderFocus = null;
+  }
+}
+
+function stopListeningOutside() {
+  for (const target of outsideTargets) {
+    target.removeEventListener("focusin", onOutsideInteraction, true);
+    target.removeEventListener("pointerdown", onOutsideInteraction, true);
+  }
+  outsideTargets = [];
+}
+
+function listenOutside() {
+  stopListeningOutside();
+  outsideTargets = ancestorRoots(root.value);
+  for (const target of outsideTargets) {
+    target.addEventListener("focusin", onOutsideInteraction, true);
+    target.addEventListener("pointerdown", onOutsideInteraction, true);
   }
 }
 
 function clearPendingFocus() {
   pendingFocus = null;
-  if (typeof document !== "undefined") {
-    document.removeEventListener("focusin", onOutsideInteraction, true);
-    document.removeEventListener("pointerdown", onOutsideInteraction, true);
-  }
+  stopListeningOutside();
 }
 
 function armPendingFocus(target: "input" | "opener") {
   pendingFocus = target;
-  if (typeof document !== "undefined") {
-    document.addEventListener("focusin", onOutsideInteraction, true);
-    document.addEventListener("pointerdown", onOutsideInteraction, true);
-  }
+  listenOutside();
 }
 
-onBeforeUnmount(clearPendingFocus);
+onBeforeUnmount(() => {
+  pendingRenderFocus = null;
+  clearPendingFocus();
+});
 
 watch(isEditing, active => {
   if (active) draft.value = currentValue.value;
   const target = active ? "input" : "opener";
-  // Before Vue unmounts the old branch, preserve focus if it was inside or armed by an action without moving outside.
-  pendingRenderFocus = isFocusInside() || (pendingFocus === target && !isFocusOutside()) ? target : null;
-  clearPendingFocus();
+  // Before Vue unmounts the old branch, capture whether focus was inside (including shadow roots) or armed by an action.
+  const shouldMove = isFocusInside() || (pendingFocus === target && !isFocusOutside());
+  pendingFocus = null;
+  pendingRenderFocus = shouldMove ? target : null;
+  if (shouldMove) listenOutside();
+  else stopListeningOutside();
 }, { flush: "pre" });
 
 watch(isEditing, active => {
   const target = pendingRenderFocus;
   pendingRenderFocus = null;
+  stopListeningOutside();
+  // Recheck outside focus after the patch so a same-update sibling focus handoff is never overridden.
+  if (!target || isFocusOutside()) return;
   if (active && target === "input") input.value?.focus();
   else if (!active && target === "opener" && !locked.value) opener.value?.focus();
 }, { flush: "post" });
