@@ -1,0 +1,12 @@
+@layer j3.components {
+  .j3-stack,
+  .j3-grid {
+    display: grid;
+    align-content: start;
+    align-items: start;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .j3-grid > * { min-width: 0; }
+}

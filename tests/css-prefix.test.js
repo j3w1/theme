@@ -360,8 +360,20 @@ const collectLayers = (css) => {
   return layers;
 };
 
+const readExpandedUiStyles = async (rel = "packages/ui/src/styles/index.css") => {
+  const text = await readText(rel);
+  const dir = rel.slice(0, rel.lastIndexOf("/") + 1);
+  const out = [];
+  for (const line of text.split("\n")) {
+    const m = line.match(/^@import\s+["'](\.\/[^"']+)["'];\s*$/);
+    if (m) out.push(await readExpandedUiStyles(`${dir}${m[1].slice(2)}`));
+    else out.push(line);
+  }
+  return out.join("\n");
+};
+
 test("packages/ui/src/styles/index.css uses @layer j3.* in order, .j3- prefixes on every selector, inactive-window selection, and zero colour literals", async () => {
-  const css = await readText("packages/ui/src/styles/index.css");
+  const css = await readExpandedUiStyles("packages/ui/src/styles/index.css");
   assert.deepEqual(collectLayers(css), EXPECTED_LAYERS);
   assert.deepEqual(findPrefixViolations(css), []);
   assert.match(css, /var\(--selection-inactive\)/, "index.css must include inactive-window selection using --selection-inactive");
