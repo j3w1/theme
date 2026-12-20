@@ -192,4 +192,9 @@ it("keeps class and style on the root and gives every other attribute to the che
 it("keeps a consumer's aria-invalid and aria-required on the checkbox (#219 review a4 A-3)", () => {
   const wrapper = mount(J3Checkbox, { props: { label: "Agree" }, attrs: { "aria-invalid": "true", "aria-required": "true" } });
   expect(wrapper.get("button").attributes()).toMatchObject({ "aria-invalid": "true", "aria-required": "true" });
+  // The field's invalid and required states win over a consumer's false values.
+  const conflict = mount(() => h(J3Field, { label: "Terms", error: "Accept the terms.", required: true }, () => [
+    h(J3Checkbox, { label: "I accept", "aria-invalid": "false", "aria-required": "false" }),
+  ]));
+  expect(conflict.get("button").attributes()).toMatchObject({ "aria-invalid": "true", "aria-required": "true" });
 });

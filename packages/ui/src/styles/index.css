@@ -958,7 +958,6 @@
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
   }
-  /* While loading, the polite status named Saving beside the switch: announced, never drawn or laid out. */
   @keyframes j3-switch-turn { to { transform: rotate(1turn); } }
   /* The same selector as the busy rule it cancels, so it wins on specificity as well as order. */
   @media (prefers-reduced-motion: reduce) {

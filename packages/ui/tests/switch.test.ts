@@ -139,7 +139,7 @@ it("keeps its own state when unbound and follows the parent when bound, as defin
   expect(bound.get("button").attributes("aria-checked")).toBe("true");
 });
 
-it("is one root, the switch button, so v-show, Transition and a template ref reach it (#219 review a4 F1)", async () => {
+it("is one root, the switch button, so v-show and a template ref reach it (#219 review a4 F1)", async () => {
   const shown = ref(true);
   const switchRef = ref<InstanceType<typeof J3Switch> | null>(null);
   const wrapper = mount(() => withDirectives(h(J3Switch, { ref: switchRef, label: "Auto-save", loading: true }), [[vShow, shown.value]]));
@@ -159,4 +159,9 @@ it("keeps a consumer's aria-invalid and aria-required, and joins its aria-descri
   expect(ids).toHaveLength(2);
   expect(ids[1]).toBe("note");
   expect(inField.find(`#${ids[0]}`).text()).toContain("Saved on change.");
+  // The field's invalid and required states win over a consumer's false values.
+  const conflict = mount(() => h(J3Field, { label: "Sync", error: "Turn sync on.", required: true }, () => [
+    h(J3Switch, { "aria-invalid": "false", "aria-required": "false" }),
+  ]));
+  expect(conflict.get("button").attributes()).toMatchObject({ "aria-invalid": "true", "aria-required": "true" });
 });
