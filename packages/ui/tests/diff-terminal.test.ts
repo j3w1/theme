@@ -154,7 +154,7 @@ describe("J3DiffView", () => {
     const styled = wrapper.findAll(".j3-diff-text span[style]");
     expect(styled.some((node) => (node.attributes("style") ?? "").includes("--j3-code-token-keyword"))).toBe(true);
     expect(wrapper.find("mark.j3-diff-word").text()).toBe("42");
-    expect(wrapper.find("mark.j3-diff-word span[style]").attributes("style")).toContain("--j3-code-token-constant");
+    expect(wrapper.findAll("mark.j3-diff-word span[style]")).toHaveLength(0);
     expect(wrapper.find(".j3-diff-text").text()).toBe("const count = 42;");
     wrapper.unmount();
 
@@ -192,7 +192,70 @@ describe("J3DiffView", () => {
     await vi.waitFor(() => {
       expect(fallback.findAll(".j3-diff-text span[style]").length).toBeGreaterThan(0);
     }, { timeout: 2000 });
-    expect(fallback.find("mark.j3-diff-word span[style]").attributes("style")).toContain("--j3-code-token-constant");
+    expect(fallback.find("mark.j3-diff-word").text()).toBe("1");
+    expect(fallback.findAll("mark.j3-diff-word span[style]")).toHaveLength(0);
+    fallback.unmount();
+  });
+
+  it("clears stale syntax tokens immediately while a replacement highlight is pending and keeps heading contrast inside word marks", async () => {
+    let resolveReplacement: ((result: { lang: string; fallback: boolean; html: string }) => void) | null = null;
+    let callCount = 0;
+    setDiffHighlighter(async () => async (code, lang) => {
+      callCount += 1;
+      if (callCount === 1) {
+        return {
+          lang: lang ?? "js",
+          fallback: false,
+          html: '<pre class="shiki j3w1-css-vars"><code><span class="line"><span style="color:var(--j3-code-token-comment)">// keep old note</span></span></code></pre>',
+        };
+      }
+      return new Promise((resolve) => {
+        resolveReplacement = resolve;
+      });
+    });
+
+    const wrapper = mount(J3DiffView, {
+      props: {
+        language: "js",
+        lines: [{ kind: "remove", line: 1, text: "// keep old note", mark: "old" }],
+      },
+    });
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll(".j3-diff-text span[style]").length).toBeGreaterThan(0);
+    }, { timeout: 2000 });
+
+    // Muted comment tokens keep syntax colour outside <mark>, never inside <mark> (heading contrast on D-067/D-068).
+    expect(wrapper.findAll(".j3-diff-text span[style]").some((n) => (n.attributes("style") ?? "").includes("--j3-code-token-comment"))).toBe(true);
+    expect(wrapper.find("mark.j3-diff-word").text()).toBe("old");
+    expect(wrapper.findAll("mark.j3-diff-word span[style]")).toHaveLength(0);
+    expect(wrapper.find(".j3-diff-text").text()).toBe("// keep old note");
+
+    // Replacing lines while the second highlight request is still pending clears stale tokens immediately.
+    await wrapper.setProps({
+      lines: [{ kind: "add", line: 1, text: "return nextValue;", mark: "nextValue" }],
+    });
+    expect(wrapper.find(".j3-diff-text").text()).toBe("return nextValue;");
+    expect(wrapper.find("mark.j3-diff-word").text()).toBe("nextValue");
+    expect(wrapper.findAll(".j3-diff-text span[style]")).toHaveLength(0);
+
+    // Resolving the replacement highlight applies the new tokens and still keeps <mark> free of inline overrides.
+    await vi.waitFor(() => {
+      expect(resolveReplacement).not.toBeNull();
+    }, { timeout: 2000 });
+    resolveReplacement!({
+      lang: "js",
+      fallback: false,
+      html: '<pre class="shiki j3w1-css-vars"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">return</span><span style="color:var(--j3-code-foreground)"> </span><span style="color:var(--j3-code-token-variable)">nextValue</span><span style="color:var(--j3-code-foreground)">;</span></span></code></pre>',
+    });
+    await vi.waitFor(() => {
+      expect(wrapper.findAll(".j3-diff-text span[style]").length).toBeGreaterThan(0);
+    }, { timeout: 2000 });
+    expect(wrapper.find(".j3-diff-text").text()).toBe("return nextValue;");
+    expect(wrapper.find("mark.j3-diff-word").text()).toBe("nextValue");
+    expect(wrapper.findAll("mark.j3-diff-word span[style]")).toHaveLength(0);
+    expect(wrapper.findAll(".j3-diff-text span[style]").some((n) => (n.attributes("style") ?? "").includes("--j3-code-token-keyword"))).toBe(true);
+    wrapper.unmount();
   });
 
   it("renders SSR HTML deterministically with plain text and default label", async () => {
