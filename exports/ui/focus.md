@@ -51,6 +51,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RangeSlider | The lower handle (whose border clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3RangeSlider | The upper handle (whose border clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Multiselect | The multiple selection trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3TagInput | Each tag's remove button (when populated and editable) | 1 px solid v5 focus red, 0 px outside its edge |
+| J3TagInput | The input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3InlineEdit | The read-mode edit trigger | J3Button's ring |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Prose | A Markdown link | 1 px solid v5 focus red, 2 px outside its edge |
