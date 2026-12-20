@@ -1,9 +1,10 @@
 // Pure parts of the v1.38 parity tool (scripts/tooling/parity.mjs): arguments, the reference and output
 // refusals, value comparison, the allow-list and the summary. No browser here, so the root tests can run it.
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseAst } from "vite";
 
 export const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 export const REFERENCE_SHA256 = "84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10";
@@ -119,24 +120,60 @@ export function readReference(file) {
 // cannot be complete, so the tool takes the component's declared props from its generated contract
 // (exports/ui/contracts/<id>.json) and refuses every other key. id is the one attribute a description may set: the
 // kit's hook (a class hook is refused). A copy name is a declared prop, or slot (the default slot's text).
-// A component's own fixture (parity-text.ts and the like) may take inputs of its own, which it consumes before it
-// mounts the component; it names them in its source as `export const parityInputs = ["v138Class", ...]`, reviewed
-// with the fixture. A description key is a declared prop, the id hook or one of those inputs, nothing else. Every
-// value a description passes is data: no function, no class instance and no Vue internal (__v_ key) at any depth, so a
-// VNode-shaped object cannot mount an element, and the slot is text (#214 review a5).
-/** The inputs a fixture names in its own source; [] when it names none. */
-export const fixtureInputs = fixture => {
-  const file = path.join(repoRoot, "packages/ui", fixture);
-  if (!existsSync(file)) throw new Refusal(`The kit fixture ${fixture} does not exist`);
-  const found = /export const parityInputs\s*=\s*\[([^\]]*)\]/.exec(readFileSync(file, "utf8"));
-  if (!found) return [];
-  const names = [...found[1].matchAll(/["']([^"']*)["']/g)].map(match => match[1]);
-  const bad = names.filter(name => !/^[A-Za-z][A-Za-z0-9]*$/.test(name));
-  if (bad.length) throw new Refusal(`The kit fixture ${fixture} names inputs that are not plain names: ${bad.join(", ")}`);
+// A component's own fixture (parity-text.ts and the like) may take inputs of its own. It declares them in its source as
+// one top-level `export const parityInputs = ["v138Class", ...]` of string literals, read from the parsed module (a
+// comment or a string does not count), reviewed with the fixture. A description key is a declared prop, the id hook
+// or one of those inputs. The tool hands the inputs to the fixture apart from the props (input.inputs), so an input
+// never reaches the component through the props a fixture forwards. An input is a plain name that is not a binding
+// Vue or the DOM gives meaning to. Every value a description passes is data: no function, no class instance, no
+// accessor, no cycle and no Vue internal (__v_ key) at any depth, so a VNode-shaped object cannot mount an element,
+// and the slot is text (#214 reviews a5 and a6).
+const RESERVED_INPUTS = ["style", "class", "className", "key", "ref", "id", "slot", "is", "innerHTML", "outerHTML", "innerText", "textContent"];
+const inputName = name => /^[a-z][A-Za-z0-9]*$/.test(name) && !RESERVED_INPUTS.includes(name) && !/^on/i.test(name);
+/** The inputs a fixture declares in its own source; [] when it declares none. */
+export const fixtureInputs = (fixture, root = path.join(repoRoot, "packages/ui")) => {
+  const file = path.join(root, fixture);
+  let source;
+  try {
+    if (!statSync(file).isFile()) throw new Error("not a file");
+    source = readFileSync(file, "utf8");
+  } catch { throw new Refusal(`The kit fixture ${fixture} is not a readable file`); }
+  let program;
+  try { program = parseAst(source, { lang: /\.tsx?$/.test(file) ? "ts" : "js" }); } catch (error) {
+    throw new Refusal(`The kit fixture ${fixture} does not parse (${String(error.message).split("\n")[0]})`);
+  }
+  const refuse = why => { throw new Refusal(`The kit fixture ${fixture} ${why}`); };
+  const declarations = [];
+  for (const node of program.body) {
+    if (node.type !== "ExportNamedDeclaration") continue;
+    if ((node.specifiers ?? []).some(spec => (spec.exported?.name ?? spec.exported?.value) === "parityInputs")) {
+      refuse("must declare parityInputs as export const parityInputs = [...]");
+    }
+    for (const declaration of node.declaration?.declarations ?? []) {
+      if (declaration.id?.name === "parityInputs") declarations.push({ kind: node.declaration.kind, init: declaration.init });
+    }
+  }
+  if (!declarations.length) return [];
+  if (declarations.length > 1) refuse("declares parityInputs more than once");
+  const [{ kind, init }] = declarations;
+  if (kind !== "const" || init?.type !== "ArrayExpression" ||
+    !init.elements.every(element => element?.type === "Literal" && typeof element.value === "string")) {
+    refuse("must declare parityInputs as a const array of string literals");
+  }
+  const names = init.elements.map(element => element.value);
+  const bad = names.filter(name => !inputName(name));
+  if (bad.length) refuse(`declares inputs that are reserved or not plain names: ${bad.join(", ")}`);
   return names;
 };
-export const declaredProps = componentName => {
-  const file = path.join(repoRoot, "exports/ui/contracts", `${String(componentName).toLowerCase()}.json`);
+/** A merged kit input split into the component's props and the fixture's own inputs. */
+export const splitInputs = (merged, inputs) => {
+  const props = {};
+  const own = {};
+  for (const [key, value] of Object.entries(merged)) (inputs.includes(key) ? own : props)[key] = value;
+  return { props, inputs: own };
+};
+export const declaredProps = (componentName, root = repoRoot) => {
+  const file = path.join(root, "exports/ui/contracts", `${String(componentName).toLowerCase()}.json`);
   if (!existsSync(file)) return null;
   let contract;
   try { contract = JSON.parse(readFileSync(file, "utf8")).component; } catch (error) {
@@ -145,19 +182,25 @@ export const declaredProps = componentName => {
   if (contract?.name !== componentName) return null;
   return new Set(Object.keys(contract.props ?? {}));
 };
-/** The path of the first value in a description's input that is not plain data, or null. */
-export const notData = (value, where) => {
+/** The path of the first value in a description's input that is not plain data, and why, or null. */
+export const notData = (value, where, seen = new Set()) => {
   if (value === null || ["string", "number", "boolean"].includes(typeof value)) return null;
-  if (Array.isArray(value)) {
-    for (const [index, item] of value.entries()) { const found = notData(item, `${where}[${index}]`); if (found) return found; }
-    return null;
-  }
-  if (!plain(value)) return where;
-  for (const [key, item] of Object.entries(value)) {
-    if (key.startsWith("__v")) return `${where}.${key}`;
-    const found = notData(item, `${where}.${key}`);
-    if (found) return found;
-  }
+  if (typeof value !== "object") return `${where} is not plain data`;
+  if (seen.has(value)) return `${where} is cyclic`;
+  const array = Array.isArray(value);
+  if (array ? Object.getPrototypeOf(value) !== Array.prototype : !plain(value)) return `${where} is not plain data`;
+  seen.add(value);
+  try {
+    for (const key of Reflect.ownKeys(value)) {
+      if (array && key === "length") continue;
+      const at = array ? `${where}[${String(key)}]` : `${where}.${String(key)}`;
+      if (typeof key !== "string" || (array && !/^(0|[1-9][0-9]*)$/.test(key)) || key.startsWith("__v")) return `${at} is not plain data`;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!("value" in descriptor)) return `${at} is an accessor, not plain data`;
+      const found = notData(descriptor.value, at, seen);
+      if (found) return found;
+    }
+  } finally { seen.delete(value); }
   return null;
 };
 export const undeclaredKeys = (props, declared, extra = ["id"]) => Object.keys(props).filter(key => !extra.includes(key) && !declared.has(key));
@@ -187,13 +230,15 @@ export function validateComponent(spec, id) {
   const declared = declaredProps(spec.kit.component);
   if (!declared) fail(`kit.component ${spec.kit.component} has no contract in exports/ui/contracts (none named ${spec.kit.component}); run pnpm run generate`);
   const inputs = fixtureInputs(spec.kit.fixture);
+  const both = inputs.filter(name => declared.has(name));
+  if (both.length) fail(`the kit fixture's parityInputs ${both.join(", ")} are also ${spec.kit.component} props`);
   const undeclared = (where, props, extra = ["id"]) => {
     const keys = undeclaredKeys(props, declared, [...extra, ...inputs]);
     if (keys.length) {
       fail(`${where} ${keys.join(", ")} are not ${spec.kit.component} props: a description sets only declared props, an id hook and its fixture's parityInputs (a prop added since the last pnpm run generate needs it)`);
     }
   };
-  const data = (where, value) => { const found = notData(value, where); if (found) fail(`${found} is not plain data`); };
+  const data = (where, value) => { const found = notData(value, where); if (found) fail(found); };
   data("kit.props", spec.kit.props ?? {});
   data("kit.copy", spec.kit.copy ?? {});
   if (spec.kit.slot !== undefined && typeof spec.kit.slot !== "string") fail("kit.slot must be a string, the default slot's text");
@@ -204,6 +249,7 @@ export function validateComponent(spec, id) {
   if (spec.kit.copy !== undefined && !plain(spec.kit.copy)) fail("kit.copy must be a plain object");
   undeclared("kit.copy", spec.kit.copy ?? {}, ["slot"]);
   for (const [name, copy] of Object.entries(spec.kit.copy ?? {})) {
+    if (!plain(copy)) fail(`kit.copy.${name} must be a plain object naming a part`);
     if (!spec.parts[copy.part] || (typeof copy.attribute !== "string" && copy.text !== true)) {
       fail(`kit.copy.${name} names no part attribute or text`);
     }

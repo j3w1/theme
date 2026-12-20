@@ -15,7 +15,7 @@ import { PNG } from "pngjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
   captureFacts, checkOutput, compareValues, driveOf, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, MARGIN, matrixName,
-  parseArgs, profileName, profiles, readReference, Refusal, REFERENCE_SHA256, repoRoot, summaryMarkdown, targetOf, wholePixelShift,
+  parseArgs, profileName, profiles, readReference, Refusal, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summaryMarkdown, targetOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -387,11 +387,12 @@ async function captureKit(browser, { origin, fonts, component, state, profile, a
     await page.addStyleTag({ content: KIT_MOTION_CSS });
     // The state's props over kit.props, then the copied values; one named slot becomes the default slot's text.
     const { slot = component.kit.slot, ...copied } = copy;
-    const props = kitProps(component, state, copied);
+    // A fixture's own inputs travel apart from the props, so a fixture that forwards its props cannot pass one on.
+    const { props, inputs } = splitInputs(kitProps(component, state, copied), fixtureInputs(component.kit.fixture));
     await page.evaluate(async ({ input, fixture }) => {
       window.parityInput = input;
       await import(fixture);
-    }, { input: { component: component.kit.component, props, slot, at, scroller, width }, fixture: component.kit.fixture });
+    }, { input: { component: component.kit.component, props, inputs, slot, at, scroller, width }, fixture: component.kit.fixture });
     await page.locator('#parity[data-parity-ready="true"]').waitFor({ state: "attached", timeout: 15_000 });
     await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
     const root = await prepare(page, profile.scale);

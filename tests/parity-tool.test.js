@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
-  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, fixtureInputs, wholePixelShift,
+  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
   wholePixelStep,
 } from "../scripts/tooling/parity-lib.mjs";
 
@@ -356,7 +356,7 @@ test("a description passes only plain data: a slot is text, and no value holds a
   // v138Class); the same data rule holds for them, and any other key is still refused.
   assert.deepEqual(fixtureInputs("/tests/browser/parity-text.ts"), ["v138Class"]);
   assert.deepEqual(fixtureInputs("/tests/browser/parity.ts"), []);
-  assert.throws(() => fixtureInputs("/tests/browser/parity-none.ts"), /The kit fixture \/tests\/browser\/parity-none.ts does not exist/);
+  assert.throws(() => fixtureInputs("/tests/browser/parity-none.ts"), /The kit fixture \/tests\/browser\/parity-none.ts is not a readable file/);
   const own = field();
   own.kit.fixture = "/tests/browser/parity-text.ts";
   own.kit.copy.v138Class = { part: "root", attribute: "class" };
@@ -383,6 +383,54 @@ test("the contract is the named component's own, read whole; a copy names a decl
     broken.kit.copy = copy;
     assert.throws(() => validateComponent(broken, "j3field"), /kit.copy must be a plain object/, String(copy));
   }
+});
+
+test("a fixture declares its inputs as one real export of plain names, and they never travel with the props (#214 review a6)", t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "parity-fixtures-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const fixture = (name, source) => { writeFileSync(path.join(root, name), source); return `/${name}`; };
+  // Only a real top-level export counts: a comment or a string that looks like one does not.
+  assert.deepEqual(fixtureInputs(fixture("comment.ts", '// export const parityInputs = ["cell"];\n/* export const parityInputs = ["cell"]; */\nconst a: string = "export const parityInputs = [\'cell\']";\nexport {};\n'), root), []);
+  assert.deepEqual(fixtureInputs(fixture("real.ts", 'const cell: number = 1;\nexport const parityInputs = ["cell", "caseCell"];\n'), root), ["cell", "caseCell"]);
+  // Binding names Vue or the DOM give meaning to are refused, as are prefixed or odd names.
+  for (const name of ["style", "class", "className", "onClick", "onpointerrawupdate", "key", "ref", "id", "slot", "innerHTML", "textContent", "^style", ".style", "data-x", "Cell"]) {
+    assert.throws(() => fixtureInputs(fixture("bad.ts", `export const parityInputs = [${JSON.stringify(name)}];\n`), root), /reserved or not plain names/, name);
+  }
+  // The declaration is one const array of string literals.
+  for (const source of ['export let parityInputs = ["cell"];', 'const names = ["cell"];\nexport const parityInputs = names;', 'export const parityInputs = [`cell`];',
+    'export const parityInputs = ["cell", ...["first"]];']) {
+    assert.throws(() => fixtureInputs(fixture("shape.ts", `${source}\n`), root), /const array of string literals/, source);
+  }
+  assert.throws(() => fixtureInputs(fixture("specifier.ts", 'const parityInputs = ["style"];\nexport { parityInputs };\n'), root), /must declare parityInputs as export const/);
+  assert.throws(() => fixtureInputs(fixture("broken.ts", "export const = ;\n"), root), /does not parse/);
+  assert.throws(() => fixtureInputs("/", root), /is not a readable file/);
+  // The tool hands inputs to the fixture apart from the props.
+  assert.deepEqual(splitInputs({ id: "k", label: "Name", cell: { x: 1 } }, ["cell"]), { props: { id: "k", label: "Name" }, inputs: { cell: { x: 1 } } });
+});
+
+test("plain data has no cycle, accessor or exotic array, and a malformed copy or contract is refused, not a crash (#214 review a6)", t => {
+  const cyclic = { a: 1 };
+  cyclic.self = cyclic;
+  assert.equal(notData({ label: cyclic }, "kit.props"), "kit.props.label.self is cyclic");
+  const shared = { x: 1 };
+  assert.equal(notData({ a: shared, b: shared }, "kit.props"), null);
+  assert.equal(notData(Object.defineProperty({}, "label", { get: () => "x", enumerable: true }), "kit.props"), "kit.props.label is an accessor, not plain data");
+  class List extends Array {}
+  assert.equal(notData({ items: List.from(["a"]) }, "kit.props"), "kit.props.items is not plain data");
+  assert.equal(notData({ items: Object.assign(["a"], { style: "x" }) }, "kit.props"), "kit.props.items[style] is not plain data");
+  assert.equal(notData({ [Symbol("x")]: 1 }, "kit.props"), "kit.props.Symbol(x) is not plain data");
+  const spec = field();
+  spec.kit.props = { id: "parity-field", label: cyclic };
+  assert.throws(() => validateComponent(spec, "j3field"), /kit.props.label.self is cyclic/);
+  const nullCopy = field();
+  nullCopy.kit.copy.label = null;
+  assert.throws(() => validateComponent(nullCopy, "j3field"), /kit.copy.label must be a plain object naming a part/);
+  // A contract that does not parse is a refusal that names the regeneration.
+  const root = mkdtempSync(path.join(os.tmpdir(), "parity-contracts-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "exports/ui/contracts"), { recursive: true });
+  writeFileSync(path.join(root, "exports/ui/contracts/j3field.json"), "{ not json");
+  assert.throws(() => declaredProps("J3Field", root), error => error instanceof Refusal && /does not parse .*run pnpm run generate/.test(error.message));
 });
 
 test("pixel pins are strict: no null or empty pixels, no scope that contradicts a pin, kitSha256 in every pin (#214, #193 a4)", async () => {
