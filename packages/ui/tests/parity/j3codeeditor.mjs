@@ -75,11 +75,11 @@ export default {
     {
       id: "a78-code-editor-toolbar-button-label",
       kind: "named",
-      ruling: "Analyst A78 (#430): J3Button omits v1.38's <span class=label> wrapper, causing sub-pixel icon edge diffs on the toolbar Find button and adjacent Copy icon until C1 lands #430",
-      cause: "J3Button label span missing until #430: 16 toolbar captures in hosted run 50656259371 differ by sub-pixel icon edge anti-aliasing around the Find J3Button (15 readonly captures at dpr 1.25 s1.3 and dpr 1.5 s0.8/s1 with 21–26 pixels on the search icon circular edge, plus 1 editable capture at w412-dpr1-s1 with 4 pixels on the left edge of the copy icon at x=140 y=14..17); values and rects match.",
+      ruling: "Analyst A78 (#430): J3Button omits v1.38's <span class=label> wrapper, causing sub-pixel icon edge diffs on the toolbar Find button until C1 lands #430",
+      cause: "J3Button label span missing until #430: 15 readonly captures in hosted run 50666372363 (dpr 1.25 s1.3 and dpr 1.5 s0.8/s1; 21–26 pixels, max delta 7 on the Find button search icon edge) differ while all 100 editable captures and all 200 Shiki syntax-highlighted paint layers match v1.38.",
       removalTrigger: 430,
-      scope: { states: ["editable", "readonly"], dprs: [1, 1.25, 1.5], scales: [0.8, 1, 1.3] },
-      count: 16,
+      scope: { states: ["readonly"], dprs: [1.25, 1.5], scales: [0.8, 1, 1.3] },
+      count: 15,
     },
   ],
 };
