@@ -23,6 +23,36 @@ const forwardDisabled = computed(() => currentIndex.value < 0 || props.disabled)
 const body = useTemplateRef<HTMLDivElement>("body");
 const actions = useTemplateRef<HTMLDivElement>("actions");
 
+function parentAcrossShadow(el: Element): Element | null {
+  if (el.parentElement) return el.parentElement;
+  const node = el.getRootNode();
+  return "host" in node && node.host instanceof Element ? node.host : null;
+}
+
+function isUnavailableAction(action: HTMLElement): boolean {
+  const explicitTab = action.getAttribute("tabindex");
+  const hasNonNegativeTab = explicitTab !== null && Number.parseInt(explicitTab, 10) >= 0;
+  if (explicitTab !== null && !hasNonNegativeTab) return true;
+  if (action.matches(":disabled")) return true;
+  if (!hasNonNegativeTab) {
+    if (action.tagName === "DETAILS" && action.querySelector(":scope > summary")) return true;
+    if (action.tagName === "SUMMARY" && (action.parentElement?.tagName !== "DETAILS" || action !== action.parentElement.querySelector(":scope > summary"))) return true;
+    if (action.hasAttribute("contenteditable")) {
+      const ce = action.getAttribute("contenteditable")!.toLowerCase();
+      if (!["", "true", "plaintext-only"].includes(ce)
+        && !action.matches('button, input:not([type="hidden"]), select, textarea, a[href], area[href], summary, details, audio[controls], video[controls], iframe')) {
+        return true;
+      }
+    }
+  }
+  for (let cur: Element | null = action; cur; cur = parentAcrossShadow(cur)) {
+    if (cur.hasAttribute("hidden") || cur.getAttribute("aria-disabled") === "true") return true;
+    const parent = cur.parentElement;
+    if (parent?.tagName === "DETAILS" && !parent.hasAttribute("open") && cur !== parent.querySelector(":scope > summary")) return true;
+  }
+  return false;
+}
+
 // Capture focus before native disabled takes it away. A busy primary stays focusable.
 watch([backDisabled, forwardDisabled], async () => {
   const row = actions.value;
@@ -66,12 +96,25 @@ watch([backDisabled, forwardDisabled], async () => {
       && (doc.activeElement === doc.body || doc.activeElement === null || ("host" in root && doc.activeElement === root.host)));
   if (!stayedOrLost) return;
   const available = row.querySelectorAll<HTMLElement>(
-    'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary, [tabindex]:not([tabindex^="-"])',
+    'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], area[href], summary, details, [contenteditable]:not([contenteditable="false"]), audio[controls], video[controls], iframe, [tabindex]:not([tabindex^="-"])',
   );
   for (const action of available) {
-    if (action.tabIndex < 0 || action.matches(':disabled, [aria-disabled="true"], [hidden], [inert], [inert] *')) continue;
-    action.focus();
-    if (root.activeElement === action) return;
+    if (isUnavailableAction(action)) continue;
+    let focusedAny = false;
+    const onFocus = () => { focusedAny = true; };
+    for (const targetRoot of roots) {
+      targetRoot.addEventListener("focus", onFocus, true);
+      targetRoot.addEventListener("focusin", onFocus, true);
+    }
+    try {
+      action.focus();
+    } finally {
+      for (const targetRoot of roots) {
+        targetRoot.removeEventListener("focus", onFocus, true);
+        targetRoot.removeEventListener("focusin", onFocus, true);
+      }
+    }
+    if (focusedAny || root.activeElement === action) return;
   }
   body.value?.focus();
 });

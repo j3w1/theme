@@ -273,3 +273,93 @@ it("maps the body fallback focus-visible ring to Highlight in forced-colors mode
   expect(bodyEntry?.ring).toEqual({ offset: -1 });
   expect(bodyEntry?.tabStop).toBe(false);
 });
+
+it("hands focus to native details disclosure, contenteditable host, and area[href] actions without explicit tabindex (a6.1)", async () => {
+  for (const [label, renderSlot, selector] of [
+    ["details without summary", () => h("details", "More info"), "details"],
+    ["contenteditable host", () => h("div", { contenteditable: "true" }, "Notes"), '[contenteditable="true"]'],
+    ["area[href]", () => h("map", { name: "act" }, [h("area", { href: "#help", alt: "Help" })]), "area[href]"],
+  ] as const) {
+    const wizard = mount(J3Wizard, {
+      attachTo: document.body,
+      props: { steps, modelValue: 1, disabled: true },
+      slots: { actions: renderSlot },
+    });
+    const back = wizard.findAll("button")[0].element;
+    const target = wizard.get(selector).element as HTMLElement;
+    back.focus();
+    await wizard.setProps({ modelValue: 0 });
+    await nextTick();
+    expect(document.activeElement, label).toBe(target);
+    wizard.unmount();
+  }
+});
+
+it("skips a slotted action inside an aria-disabled group and falls back to the body (a6.2)", async () => {
+  const wizard = mount(J3Wizard, {
+    attachTo: document.body,
+    props: { steps, modelValue: 1, disabled: true },
+    slots: {
+      actions: () => h("div", { role: "group", "aria-disabled": "true" }, [
+        h("select", [h("option", "Option A")]),
+      ]),
+    },
+  });
+  const back = wizard.findAll("button")[0].element;
+  const body = wizard.get(".j3-wizard-body").element;
+  back.focus();
+  await wizard.setProps({ modelValue: 0 });
+  await nextTick();
+  expect(document.activeElement).toBe(body);
+  wizard.unmount();
+});
+
+it("does not skip enabled wizard buttons inside an open dialog nested under an inert ancestor (a6.3)", async () => {
+  const inertWrap = document.createElement("div");
+  inertWrap.setAttribute("inert", "");
+  const dialog = document.createElement("dialog");
+  inertWrap.appendChild(dialog);
+  document.body.appendChild(inertWrap);
+  dialog.showModal();
+  const wizard = mount(J3Wizard, {
+    attachTo: dialog,
+    props: { steps, modelValue: 1 },
+  });
+  const [back, next] = wizard.findAll("button").map(b => b.element);
+  // Simulate browser modal focusability (Happy DOM marks inert descendants unfocusable even inside showModal):
+  // verify J3Wizard does not pre-reject Back with an [inert] * selector before calling Back.focus().
+  const focusSpy = vi.spyOn(back, "focus").mockImplementation(() => {
+    Object.defineProperty(document, "activeElement", { configurable: true, value: back });
+  });
+  Object.defineProperty(document, "activeElement", { configurable: true, value: next });
+  await wizard.setProps({ disabled: true });
+  await nextTick();
+  expect(focusSpy).toHaveBeenCalledTimes(1);
+  delete (document as unknown as Record<string, unknown>).activeElement;
+  wizard.unmount();
+  inertWrap.remove();
+});
+
+it("preserves focus when a fallback action's focus handler redirects focus elsewhere (a6.4)", async () => {
+  const outside = document.createElement("button");
+  outside.textContent = "Outside target";
+  document.body.appendChild(outside);
+  const wizard = mount(J3Wizard, {
+    attachTo: document.body,
+    props: { steps, modelValue: 1, disabled: true },
+    slots: {
+      actions: () => h("input", {
+        type: "image",
+        alt: "Redirect",
+        onFocus() { outside.focus(); },
+      }),
+    },
+  });
+  const back = wizard.findAll("button")[0].element;
+  back.focus();
+  await wizard.setProps({ modelValue: 0 });
+  await nextTick();
+  expect(document.activeElement).toBe(outside);
+  wizard.unmount();
+  outside.remove();
+});
