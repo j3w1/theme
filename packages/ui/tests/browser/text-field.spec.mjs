@@ -385,7 +385,14 @@ test("J3Textarea shows exactly rows lines, wraps and scrolls longer text inside 
   // Caret is on the last line (above textarea's 4 px bottom padding); verify the last line sits inside the visible viewport.
   expect(afterType.scrollTop + afterType.clientHeight).toBeGreaterThanOrEqual(afterType.scrollHeight - afterType.padBottom - 1);
   for (let i = 0; i < 13; i += 1) await page.keyboard.press("ArrowUp");
-  await expect.poll(() => caretViewport.evaluate(el => el.scrollTop)).toBeLessThanOrEqual(4);
+  // Caret is back on line 1; Chromium reveals the caret box (top of line 1 sits below padding-top + half-leading).
+  await expect.poll(() => caretViewport.evaluate(el => {
+    const area = el.querySelector("textarea");
+    const style = getComputedStyle(area);
+    const padTop = parseFloat(style.paddingTop);
+    const halfLeading = Math.max(0, (parseFloat(style.lineHeight) - parseFloat(style.fontSize)) / 2);
+    return el.scrollTop <= padTop + halfLeading + 1 && area.selectionStart <= 6;
+  })).toBe(true);
 });
 
 test("Keyboard journey: Tab in and out, typing, Shift+Tab, a disabled field skipped, a read-only field focusable", verification({
