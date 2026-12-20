@@ -297,15 +297,13 @@ test(
     await page.keyboard.press("Enter");
     const filter = root.locator("#tp-focus input.j3-time-filter");
     await expect(filter).toBeFocused();
-    expect(await styleOf(filter, ["outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
-      "outline-width": "1px",
-      "outline-style": "solid",
-      "outline-color": V138.focus,
-      "outline-offset": "-1px",
-    });
+    await expect(filter).toHaveCSS("outline-width", "1px");
+    await expect(filter).toHaveCSS("outline-style", "solid");
+    await expect(filter).toHaveCSS("outline-color", V138.focus);
+    await expect(filter).toHaveCSS("outline-offset", "-1px");
     await filter.click();
     await expect(filter).toBeFocused();
-    expect(await filter.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none");
+    await expect(filter).toHaveCSS("outline-style", "none");
 
     // Tabbing from filter to an open option draws the 1 px solid v5 focus ring at -1 px offset.
     await page.keyboard.press("Tab");
@@ -316,12 +314,10 @@ test(
     }
     expect(activeRole).toBe("option");
     const focusedOpt = root.locator('#tp-focus [role="option"]:focus');
-    expect(await styleOf(focusedOpt, ["outline-width", "outline-style", "outline-color", "outline-offset"])).toEqual({
-      "outline-width": "1px",
-      "outline-style": "solid",
-      "outline-color": V138.focus,
-      "outline-offset": "-1px",
-    });
+    await expect(focusedOpt).toHaveCSS("outline-width", "1px");
+    await expect(focusedOpt).toHaveCSS("outline-style", "solid");
+    await expect(focusedOpt).toHaveCSS("outline-color", V138.focus);
+    await expect(focusedOpt).toHaveCSS("outline-offset", "-1px");
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
 

@@ -538,13 +538,12 @@ function updateEnd(value: string): void {
           <div class="j3-time-filter-wrap">
             <input
               type="text"
-              class="j3-time-filter"
+              :class="['j3-time-filter', { 'j3-time-filter--pointer': filterPointerFocus }]"
               :value="query"
               :placeholder="mode === 'duration' ? 'Filter duration…' : 'Jump (22, 10p)…'"
               :aria-label="mode === 'duration' ? 'Filter duration' : 'Filter time'"
               :aria-controls="ids.listbox"
               :aria-activedescendant="hi >= 0 && hi < filteredOpts.length ? `${own}-opt-${hi}` : undefined"
-              :data-pointer-focus="filterPointerFocus ? 'true' : undefined"
               @pointerdown="filterPointerFocus = true"
               @mousedown="filterPointerFocus = true"
               @blur="filterPointerFocus = false"

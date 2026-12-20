@@ -152,7 +152,7 @@
     background-color: var(--color-v5-raised);
     color: var(--color-v5-heading);
     font: 400 calc(0.923077rem * 0.8125) / calc(1.692308rem * 0.8125) var(--v5-type-mono);
-    outline: 0;
+    outline: none;
     user-select: text;
   }
   .j3-time-picker .j3-time-filter::placeholder {
@@ -161,7 +161,7 @@
   .j3-time-picker .j3-time-filter:focus {
     border-color: var(--color-v5-active);
   }
-  .j3-time-picker .j3-time-filter:focus-visible:not([data-pointer-focus="true"]) {
+  .j3-time-picker .j3-time-filter:focus-visible:not(.j3-time-filter--pointer) {
     border-color: var(--color-v5-active);
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
@@ -222,9 +222,9 @@
     text-align: start;
     cursor: pointer;
     appearance: none;
-    outline: 0;
+    outline: none;
   }
-  .j3-time-picker .j3-time-opt:focus:not(:focus-visible) { outline: 0; }
+  .j3-time-picker .j3-time-opt:focus:not(:focus-visible) { outline: none; }
   .j3-time-picker .j3-time-opt:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
