@@ -31,6 +31,7 @@ const names = [
   "J3CopyButton",
   "J3ToggleButton", "J3ButtonGroup",
   "J3Select",
+  "J3TimePicker",
   "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
   // C2 components (C2 coordinator).
   "J3Text", "J3RelativeTime",
@@ -76,6 +77,7 @@ const requiredTokens = {
   J3ToggleButton: ["--color-v5-line", "--color-v5-text", "--color-v5-select", "--color-v5-selected", "--color-v5-heading", "--color-v5-on-hover", "--color-v5-on-press"],
   J3ButtonGroup: ["--color-v5-structure", "--color-v5-canvas", "--v5-state-disabled-opacity", "--v5-type-font-panel"],
   J3Select: ["--color-v5-text", "--color-v5-edge", "--color-v5-active", "--color-v5-muted", "--color-v5-danger", "--color-v5-focus", "--color-v5-selected", "--v5-type-font-ui", "--v5-size-control-height", "--v5-state-disabled-opacity"],
+  J3TimePicker: ["--color-v5-canvas", "--color-v5-edge", "--color-v5-active", "--color-v5-control", "--color-v5-focus", "--color-v5-hover", "--color-v5-selected", "--color-v5-raised", "--color-v5-line", "--color-v5-frame-hover", "--color-v5-primary", "--color-v5-toggle-rest", "--color-v5-data-rule", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-heading", "--color-v5-text", "--color-v5-rose", "--color-v5-muted", "--color-v5-subtle", "--color-v5-danger", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-control-height", "--v5-size-option-height", "--v5-size-gutter", "--v5-type-font-ui", "--v5-type-mono"], // C1 row 21
   J3VirtualList: ["--v5-size-space-8", "--v5-size-hair", "--color-v5-hairline", "--color-v5-zebra", "--color-v5-muted"], // C0 row 10
   J3Status: ["--color-v5-status-quiet", "--color-v5-status-ok", "--v5-type-font-ui", "--v5-motion-progress-slide"], // C0 row 9
   J3Thumbnail: ["--v5-size-hair", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-muted", "--v5-type-font-caption", "--color-v5-disabled-border", "--v5-state-disabled-opacity"], // C0 row 13
@@ -231,6 +233,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3CopyButton",
     "J3ToggleButton", "J3ButtonGroup",
     "J3Select",
+    "J3TimePicker",
   ];
   const c2 = [
     // C2 components (C2 coordinator).
