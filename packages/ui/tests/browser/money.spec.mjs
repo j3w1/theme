@@ -1,0 +1,392 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const V138 = {
+  moneyIn: "rgb(130, 217, 160)",
+  moneyOut: "rgb(240, 113, 120)",
+  moneyNeutral: "rgb(244, 238, 238)",
+  moneyNote: "rgb(176, 111, 115)",
+  rose: "rgb(233, 148, 153)",
+  violet: "rgb(217, 166, 255)",
+  heading: "rgb(244, 238, 238)",
+  line: "rgb(72, 43, 43)",
+  hover: "rgb(13, 7, 7)",
+  black: "rgb(0, 0, 0)",
+};
+
+const fixture = async (page) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/money.ts").then(() => undefined));
+  const root = page.locator("#money");
+  await expect(root.locator("#m-inflow")).toBeVisible();
+  return root;
+};
+
+const styleOf = (locator, properties) => locator.evaluate((el, properties) => {
+  const style = getComputedStyle(el);
+  return Object.fromEntries(properties.map(name => [name, style.getPropertyValue(name)]));
+}, properties);
+
+const box = locator => locator.evaluate(el => {
+  const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+  return { left, top, right, bottom, width, height };
+});
+
+test("J3Money renders all four inventory states at v1.38 computed colours, sizes and opacity", verification({
+  component: "j3money", category: "appearance",
+  states: ["inflow", "outflow", "zero", "disabled"], variants: ["list", "signed"],
+  note: "Chromium computed style for all four C3 row 37 inventory states (Inflow, Outflow, Zero/neutral, Disabled 38%) against v1.38 final cascade (A15) and approved v5 money roles. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const props = ["display", "font-size", "line-height", "font-weight", "font-variant-numeric", "color", "opacity"];
+
+  expect(await styleOf(root.locator("#m-inflow"), props)).toEqual({
+    display: "flex", "font-size": "14px", "line-height": "18px", "font-weight": "700",
+    "font-variant-numeric": "tabular-nums", color: V138.moneyIn, opacity: "1",
+  });
+  expect(await styleOf(root.locator("#m-outflow"), props)).toEqual({
+    display: "flex", "font-size": "14px", "line-height": "18px", "font-weight": "700",
+    "font-variant-numeric": "tabular-nums", color: V138.moneyOut, opacity: "1",
+  });
+  expect(await styleOf(root.locator("#m-zero"), props)).toEqual({
+    display: "flex", "font-size": "14px", "line-height": "18px", "font-weight": "700",
+    "font-variant-numeric": "tabular-nums", color: V138.moneyNeutral, opacity: "1",
+  });
+  expect(await styleOf(root.locator("#m-disabled"), props)).toEqual({
+    display: "flex", "font-size": "14px", "line-height": "18px", "font-weight": "700",
+    "font-variant-numeric": "tabular-nums", color: V138.moneyNote, opacity: "0.38",
+  });
+
+  await expect(root.locator("#m-inflow .j3-money-num")).toHaveText("+$1,240.00");
+  await expect(root.locator("#m-outflow .j3-money-num")).toHaveText("−$318.50");
+  await expect(root.locator("#m-zero .j3-money-num")).toHaveText("$0.00");
+  await expect(root.locator("#m-disabled .j3-money-num")).toHaveText("+$120.00");
+
+  // Decimals are 0.72em (10.08px at 14px list size) and 700 weight.
+  await expect(root.locator("#m-inflow .j3-money-dec")).toHaveCSS("font-size", "10.08px");
+  await expect(root.locator("#m-inflow .j3-money-dec")).toHaveCSS("font-weight", "700");
+});
+
+test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 600 ms flash work in Chromium", verification({
+  component: "j3money", category: "appearance",
+  states: ["row", "list", "card", "hero", "masked", "flash"], variants: ["code", "change", "sparkline", "reduced-motion"],
+  note: "Chromium computed values for row/list/card/hero sizes (D-061), unit code chip sizing/frame (VALUE-CENSUS rows 33-36), width-preserving mask, hero change pill + sparkline, and 600 ms change flash skipped under provider motion=reduce.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await expect(root.locator("#m-row")).toHaveCSS("font-size", "12px");
+  await expect(root.locator("#m-row")).toHaveCSS("line-height", "16px");
+  await expect(root.locator("#m-card")).toHaveCSS("font-size", "20px");
+  await expect(root.locator("#m-card")).toHaveCSS("line-height", "24px");
+  await expect(root.locator("#m-hero .j3-money")).toHaveCSS("font-size", "32px");
+  await expect(root.locator("#m-hero .j3-money")).toHaveCSS("line-height", "36px");
+
+  // Unit code chip on list and hero.
+  const listChip = root.locator("#m-list-code .j3-money-code");
+  await expect(listChip).toHaveText("USD");
+  await expect(listChip).toHaveCSS("border-top-width", "1px");
+  await expect(listChip).toHaveCSS("border-top-color", V138.line);
+  await expect(listChip).toHaveCSS("color", V138.rose);
+  await expect(listChip).toHaveCSS("background-color", V138.black);
+
+  // Hero has change pill and sparkline.
+  await expect(root.locator("#m-hero .j3-change-pill .j3-change-pill-text")).toHaveText("¥1,240.00 (2.40%)");
+  await expect(root.locator("#m-hero .j3-mini-spark")).toBeVisible();
+
+  // Masked preserves exact width of unmasked equivalent.
+  const maskedBox = await box(root.locator("#m-masked"));
+  const unmaskedBox = await box(root.locator("#m-unmasked"));
+  expect(Math.abs(maskedBox.width - unmaskedBox.width)).toBeLessThanOrEqual(0.5);
+  await expect(root.locator("#m-masked .j3-money-num")).toHaveCSS("visibility", "hidden");
+  await expect(root.locator("#m-masked .j3-money-mask")).toHaveText("••••");
+
+  // PEN uses S/ symbol.
+  await expect(root.locator("#m-pen .j3-money-sym")).toHaveText("S/");
+
+  // Flash applies on amount change and skips under provider motion="reduce".
+  await page.evaluate(() => {
+    window.setLiveAmount(250);
+    window.setReducedAmount(250);
+  });
+  await expect(root.locator("#m-live")).toHaveClass(/j3-money--flash-up/);
+  await expect(root.locator("#m-reduced")).not.toHaveClass(/j3-money--flash-up/);
+});
+
+test("J3CurrencyCoin renders all three inventory states and stays fixed-pixel under 2x text scaling (A16)", verification({
+  component: "j3currencycoin", category: "appearance",
+  states: ["single", "pair", "code-fallback"], variants: ["24px", "32px", "text-scale-2x"],
+  note: "Chromium computed geometry and colours for C3 row 38 inventory states (Single USD 24px, Pair USD/CNY 24px, Code fallback XTS/XXX 32px), verifying circular 1:1 marks, -4px pair overlap with 2px canvas cut ring, and fixed-pixel sprite invariance under 200% root text scaling per C3-04 slice ruling and A16.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const usd = root.locator("#c-usd .j3-currency-coin-mark");
+  expect(await styleOf(usd, ["width", "height", "font-size", "border-top-left-radius", "border-top-width", "color"])).toEqual({
+    width: "24px", height: "24px", "font-size": "12px", "border-top-left-radius": "50%", "border-top-width": "1px", color: V138.moneyIn,
+  });
+
+  // Pair: base coin has z-index 1 and 2px canvas box-shadow; quote overlaps by -4px.
+  const pairBase = root.locator("#c-pair .j3-currency-coin-mark").nth(0);
+  const pairQuote = root.locator("#c-pair .j3-currency-coin-mark").nth(1);
+  await expect(pairBase).toHaveCSS("z-index", "1");
+  await expect(pairBase).toHaveCSS("box-shadow", "rgb(0, 0, 0) 0px 0px 0px 2px");
+  await expect(pairQuote).toHaveCSS("margin-inline-start", "-4px");
+  await expect(pairQuote).toHaveCSS("color", V138.moneyOut);
+  expect((await box(root.locator("#c-pair"))).width).toBe(44);
+
+  // Code fallback XTS / XXX at 32px.
+  const fb0 = root.locator("#c-fallback .j3-currency-coin-mark").nth(0);
+  const fb1 = root.locator("#c-fallback .j3-currency-coin-mark").nth(1);
+  await expect(fb0).toHaveText("XTS");
+  await expect(fb1).toHaveText("XXX");
+  await expect(fb0).toHaveCSS("width", "32px");
+  await expect(fb0).toHaveCSS("height", "32px");
+  await expect(fb0).toHaveCSS("font-size", "10px");
+  await expect(fb0).toHaveCSS("color", V138.rose);
+
+  // Scale root font-size to 200%: coins stay fixed-pixel sprites (A16 / C3-04 slice ruling).
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  await expect(usd).toHaveCSS("width", "24px");
+  await expect(usd).toHaveCSS("height", "24px");
+  await expect(usd).toHaveCSS("font-size", "12px");
+  await expect(pairQuote).toHaveCSS("margin-inline-start", "-4px");
+  await expect(fb0).toHaveCSS("width", "32px");
+  await expect(fb0).toHaveCSS("font-size", "10px");
+});
+
+test("J3Money and J3CurrencyCoin have zero horizontal overflow at 1440 px and 412 px", verification({
+  component: "j3money", category: "reflow",
+  states: ["default"], variants: ["1440px", "412px"],
+  note: "Chromium document scrollWidth <= clientWidth check at 1440px desktop and 412px phone viewports covering both J3Money (including hero with change pill and sparkline) and J3CurrencyCoin.",
+}), async ({ page }) => {
+  await fixture(page);
+  for (const width of [1440, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `viewport ${width}px`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero mismatch warnings", verification({
+  component: "j3money", category: "rendering",
+  states: ["inflow", "hero", "pair"], variants: ["ssr", "hydration"],
+  note: "Chromium SSR renderToString followed by createSSRApp client hydration for J3Money (inflow + hero) and J3CurrencyCoin (pair), asserting zero Vue hydration mismatch warnings.",
+}), async ({ page }) => {
+  const warnings = [];
+  page.on("console", message => { if (["warning", "error"].includes(message.type())) warnings.push(message.text()); });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
+  await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveText("+$1,240.00");
+  await expect(page.locator("#ssr-coin")).toHaveAttribute("aria-label", "USD to CNY currency pair");
+  await page.evaluate(() => window.hydrate());
+  await page.waitForFunction(() => window.ssrHydrated === true);
+  await expect(page.locator("#ssr-hero .j3-change-pill .j3-change-pill-text")).toHaveText("¥1,240.00 (2.40%)");
+  expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
+});
+
+test("a2.1/a4.1: SSR + client hydration with exported J3_PRIVACY_KEY (masked and unmasked)", verification({
+  component: "j3money", category: "rendering",
+  states: ["masked", "hero"], variants: ["ssr", "hydration", "injected-privacy"],
+  note: "Chromium SSR renderToString + client hydration proving exported J3_PRIVACY_KEY=ref(true) omits clear digits and hero change pills in server HTML, exposes 'masked amount' before and after hydration with zero Vue mismatch warnings, and J3_PRIVACY_KEY=ref(false) renders and hydrates clear amounts and hero change pills cleanly. Global session-storage privacy mode is split to #312 (C3-04b).",
+}), async ({ page }) => {
+  const warnings = [];
+  page.on("console", message => { if (["warning", "error"].includes(message.type())) warnings.push(message.text()); });
+
+  // (a) Exported J3_PRIVACY_KEY=ref(true) masks server HTML and hydrates cleanly with zero clear digits or mismatches.
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => { window.providePrivacy = true; });
+  await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
+  const injectedHtml = await page.evaluate(() => window.ssrHtml);
+  expect(injectedHtml).toContain("••••");
+  expect(injectedHtml).not.toContain("1,240");
+  expect(injectedHtml).not.toContain("1,234,567");
+  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: masked amount");
+  expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
+  await page.evaluate(() => window.hydrate());
+  await page.waitForFunction(() => window.ssrHydrated === true);
+  await expect(page.locator("#ssr-inflow")).toHaveClass(/j3-money--masked/);
+  await expect(page.locator("#ssr-inflow")).toHaveAttribute("data-money", "neutral");
+  await expect(page.locator("#ssr-inflow .j3-money-mask")).toHaveText("••••");
+  await expect(page.locator("#ssr-hero .j3-money-mask")).toHaveText("••••");
+  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: masked amount");
+  expect(await page.locator("#ssr-hero .j3-change-pill").count()).toBe(0);
+  expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
+
+  // (b) Exported J3_PRIVACY_KEY=ref(false) renders and hydrates clear amounts and hero change pills with zero mismatches.
+  warnings.length = 0;
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => { window.providePrivacy = false; });
+  await page.evaluate(() => import("/tests/browser/money-ssr.ts").then(() => undefined));
+  await page.evaluate(() => window.hydrate());
+  await page.waitForFunction(() => window.ssrHydrated === true);
+  await expect(page.locator("#ssr-inflow")).not.toHaveClass(/j3-money--masked/);
+  await expect(page.locator("#ssr-inflow .j3-money-num")).toHaveCSS("visibility", "visible");
+  await expect(page.locator("#ssr-inflow")).toMatchAriaSnapshot("- text: plus 1,240.00 US dollars");
+  await expect(page.locator("#ssr-hero .j3-change-pill .j3-change-pill-text")).toHaveText("¥1,240.00 (2.40%)");
+  expect(warnings.filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
+});
+
+test("a2.2/a7.3: J3Money (including outflow per A42) and J3CurrencyCoin pass axe-core with zero violations and exact screen-reader text", verification({
+  component: "j3money", category: "axe",
+  states: ["inflow", "outflow", "zero", "disabled", "masked", "hero"], variants: ["axe", "change-pill"],
+  note: "Automated Chromium axe-core scan covering unmasked (#m-inflow, #m-outflow, #m-zero), masked (#m-masked), disabled (#m-disabled), hero up/down change pills (#m-hero, #m-hero-down), and J3CurrencyCoin (#coin-states) with all rules enabled (including color-contrast on #m-outflow with Analyst A42 77% outflow decimals = 4.58:1 >= 4.5:1), plus all non-contrast ARIA/HTML rules across the entire #money fixture. Asserts exact .j3-money-sr accessible text and no prohibited aria-label on span.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const fullAxe = await new AxeBuilder({ page })
+    .include("#m-inflow")
+    .include("#m-outflow")
+    .include("#m-zero")
+    .include("#m-disabled")
+    .include("#m-masked")
+    .include("#m-hero")
+    .include("#m-hero-down")
+    .include("#coin-states")
+    .analyze();
+  expect(fullAxe.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.html) }))).toEqual([]);
+
+  const ariaAxe = await new AxeBuilder({ page }).include("#money").disableRules(["color-contrast"]).analyze();
+  expect(ariaAxe.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.html) }))).toEqual([]);
+
+  await expect(root.locator("#m-inflow")).not.toHaveAttribute("aria-label", /.*/);
+  await expect(root.locator("#m-inflow .j3-money-sr")).toHaveText("plus 1,240.00 US dollars");
+  await expect(root.locator("#m-inflow .j3-money-num")).toHaveAttribute("aria-hidden", "true");
+
+  await expect(root.locator("#m-masked")).not.toHaveAttribute("aria-label", /.*/);
+  await expect(root.locator("#m-masked .j3-money-sr")).toHaveText("masked amount");
+  await expect(root.locator("#m-masked .j3-money-mask")).toHaveAttribute("aria-hidden", "true");
+
+  await expect(root.locator("#m-disabled")).not.toHaveAttribute("aria-label", /.*/);
+  await expect(root.locator("#m-disabled .j3-money-sr")).toHaveText("plus 120.00 US dollars");
+
+  const downPill = root.locator("#m-hero-down .j3-change-pill");
+  await expect(downPill).not.toHaveAttribute("aria-label", /.*/);
+  await expect(downPill.locator(".j3-change-arrow")).toHaveAttribute("aria-hidden", "true");
+  expect(await downPill.locator(".j3-money-sr").evaluate(el => el.textContent)).toBe("Down ");
+  await expect(downPill.locator(".j3-change-pill-text")).toHaveText("$120.00 (4.20%)");
+  await expect(downPill).toHaveText("Down $120.00 (4.20%)");
+
+  // Accessibility-tree assertions for spoken amount and hero change pill (a4.5).
+  await expect(root.locator("#m-inflow")).toMatchAriaSnapshot("- text: plus 1,240.00 US dollars");
+  await expect(root.locator("#m-masked")).toMatchAriaSnapshot("- text: masked amount");
+  await expect(downPill).toMatchAriaSnapshot("- text: Down $120.00 (4.20%)");
+});
+
+test("a2.5: J3Money keeps sign < symbol < integer < fraction left-to-right inside dir=rtl while preserving host RTL for code", verification({
+  component: "j3money", category: "appearance",
+  states: ["outflow"], variants: ["rtl", "code"],
+  note: "Chromium geometry check inside <div dir=rtl> verifying LTR isolation for −$318.50 digits and preserved RTL flow for the surrounding .j3-money-code chip.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const sign = await box(root.locator("#m-rtl .j3-money-sign"));
+  const sym = await box(root.locator("#m-rtl .j3-money-sym"));
+  const int = await box(root.locator("#m-rtl .j3-money-int"));
+  const dec = await box(root.locator("#m-rtl .j3-money-dec"));
+  expect(sign.left).toBeLessThan(sym.left);
+  expect(sym.left).toBeLessThan(int.left);
+  expect(int.left).toBeLessThan(dec.left);
+
+  // Host RTL direction preserved for the unit code chip (appears inline-end, i.e., to the left of the value).
+  const val = await box(root.locator("#m-rtl .j3-money-val"));
+  const code = await box(root.locator("#m-rtl .j3-money-code"));
+  expect(code.right).toBeLessThanOrEqual(val.left + 0.5);
+});
+
+test("a2.6: masked short JPY ¥0 contains •••• completely inside .j3-money-val without left overflow", verification({
+  component: "j3money", category: "appearance",
+  states: ["masked"], variants: ["jpy-zero"],
+  note: "Chromium bounding-box check on masked JPY 0 verifying .j3-money-mask painted text and box never overflow .j3-money-val.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const valRect = await box(root.locator("#m-masked-jpy .j3-money-val"));
+  const maskRect = await root.locator("#m-masked-jpy .j3-money-mask").evaluate(el => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const { left, right, width } = r.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return {
+      left: Math.min(left, box.left),
+      right: Math.max(right, box.right),
+      width: Math.max(width, box.width),
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    };
+  });
+  expect(maskRect.left).toBeGreaterThanOrEqual(valRect.left - 0.5);
+  expect(maskRect.right).toBeLessThanOrEqual(valRect.right + 0.5);
+  expect(maskRect.scrollWidth).toBeLessThanOrEqual(maskRect.clientWidth + 0.5);
+});
+
+test("a2.7: wide hero change pill reflows inside 320 px at 200% text scale with zero horizontal overflow", verification({
+  component: "j3money", category: "reflow",
+  states: ["hero"], variants: ["320px", "text-scale-2x", "change-pill"],
+  note: "Chromium reflow check for a wide hero change pill ($10,000,000.00 (12.40%)) inside a 320 px container at 200% root text scale (32px).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  const wrap = root.locator("#m-hero-reflow-wrap");
+  const pill = root.locator("#m-hero-reflow .j3-change-pill");
+  const overflow = await wrap.evaluate(el => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  const wrapRect = await box(wrap);
+  const pillRect = await box(pill);
+  expect(pillRect.right).toBeLessThanOrEqual(wrapRect.right + 0.5);
+});
+
+test("a2.9/a4.2/a4.4: ancestor [aria-disabled=true] dims inflow, code chip hover applies v5-hover (including disabled), and masking/disabling interrupts live flash immediately", verification({
+  component: "j3money", category: "appearance",
+  states: ["disabled", "hover", "masked", "flash"], variants: ["ancestor-disabled", "code", "disabled-code", "flash-interrupt"],
+  note: "Chromium computed-style parity check against v1.38 final cascade for [aria-disabled=true] .j3-money[data-money], .j3-money-code:hover (enabled and disabled), and immediate flash suppression (background transparent, transition none) when masked or disabled mid-flash.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const ancestorDisabled = root.locator("#m-disabled-ancestor-inflow");
+  await expect(ancestorDisabled).toHaveAttribute("data-money", "in");
+  await expect(ancestorDisabled).toHaveCSS("color", V138.moneyNote);
+
+  const chip = root.locator("#m-list-code .j3-money-code");
+  await chip.hover();
+  await expect(chip).toHaveCSS("background-color", V138.hover);
+
+  // a4.4: disabled J3Money code chip keeps v1.38 .j3-chip.unit hover fill on hover-capable pointers.
+  const disabledChip = root.locator("#m-disabled-code .j3-money-code");
+  await disabledChip.hover();
+  await expect(disabledChip).toHaveCSS("background-color", V138.hover);
+
+  // a4.2: masking or disabling during a live flash clears computed background-color immediately (no 600 ms fade).
+  const live = root.locator("#m-live");
+  await page.evaluate(() => window.setLiveAmount(200));
+  await expect(live).toHaveClass(/j3-money--flash-up/);
+  const flashBg = await live.evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(flashBg).not.toBe("rgba(0, 0, 0, 0)");
+  await page.evaluate(() => window.setLiveMasked(true));
+  await expect(live).toHaveCSS("transition-property", "none");
+  await expect(live).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  await page.evaluate(() => { window.setLiveMasked(false); });
+  await page.evaluate(() => window.setLiveAmount(50));
+  await expect(live).toHaveClass(/j3-money--flash-down/);
+  await page.evaluate(() => window.setLiveDisabled(true));
+  await expect(live).toHaveCSS("transition-property", "none");
+  await expect(live).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  // a7.2: switching a live-flashing amount to NaN suppresses fade transition and tint immediately.
+  await page.evaluate(() => { window.setLiveDisabled(false); });
+  await page.evaluate(() => window.setLiveAmount(300));
+  await expect(live).toHaveClass(/j3-money--flash-up/);
+  await page.evaluate(() => window.setLiveAmount(Number.NaN));
+  await expect(live).toHaveClass(/j3-money--no-flash/);
+  await expect(live).toHaveCSS("transition-property", "none");
+  await expect(live).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  // a7.1: .j3-currency-coin selection rules work even on a bare root outside J3Provider.
+  const bareCoinUserSelect = await page.evaluate(() => {
+    const el = document.createElement("span");
+    el.className = "j3-currency-coin";
+    el.dataset.j3Selectable = "all";
+    document.body.appendChild(el);
+    const allVal = getComputedStyle(el).userSelect;
+    el.dataset.j3Selectable = "false";
+    const noneVal = getComputedStyle(el).userSelect;
+    el.remove();
+    return { allVal, noneVal };
+  });
+  expect(bareCoinUserSelect).toEqual({ allVal: "all", noneVal: "none" });
+});
