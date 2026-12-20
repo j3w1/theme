@@ -1,5 +1,5 @@
 import { createApp, h, withDirectives } from "vue";
-import UI, { J3Button, J3Prose, J3Stack, vJ3Selectable } from "../../src/index";
+import UI, { J3Button, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../../src/index";
 import { HOSTILE, SAMPLE } from "../prose-samples";
 
 // One J3Prose per inventory state (C2 row 7: Standard (68 ch), Compact (cards)), the v1.38 Markdown sample, the parts
@@ -26,7 +26,7 @@ const target = document.body.appendChild(document.createElement("section"));
 target.id = "prose";
 document.getElementById("app")?.setAttribute("hidden", "");
 const box = (id: string, child: unknown, style = "") => h("div", { id, style: `margin: 0 0 24px; ${style}` }, [child as never]);
-createApp(() => [
+createApp(() => h(J3Provider, null, () => [
   box("standard-box", h(J3Prose, { id: "standard" }, () => "Review the latest draft before sending it to your supplier.")),
   box("compact-box", h(J3Prose, { id: "compact", compact: true }, () => "Review the latest draft before sending it to your supplier.")),
   box("sample-box", h(J3Prose, { id: "sample", markdown: SAMPLE })),
@@ -70,4 +70,4 @@ createApp(() => [
   // The same button outside any prose, for comparison: a J3Button root marks itself only with data-j3-selectable.
   box("button-box", h(J3Button, { id: "plain-button", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")])),
   box("hostile-box", h(J3Prose, { id: "hostile", markdown: HOSTILE })),
-]).use(UI).mount(target);
+])).use(UI).mount(target);
