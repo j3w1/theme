@@ -480,6 +480,7 @@
         "--v5-size-control-icon-gap",
         "--v5-size-control-padding",
         "--v5-size-hair",
+        "--v5-size-icon-size",
         "--v5-state-disabled-opacity",
         "--v5-type-font-ui"
       ],
@@ -808,11 +809,13 @@
         "--color-v5-edge",
         "--color-v5-green",
         "--color-v5-hairline",
+        "--color-v5-heading",
         "--color-v5-rose",
         "--color-v5-text",
         "--font-weight-regular",
         "--v5-motion-motion-fast",
         "--v5-size-hair",
+        "--v5-size-icon-size",
         "--v5-size-space-6",
         "--v5-type-font-panel",
         "--v5-type-mono"
@@ -2476,6 +2479,137 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3barcodelabel.md"
     },
     {
+      "name": "J3Code",
+      "props": {
+        "text": {
+          "required": false,
+          "type": "string"
+        },
+        "lang": {
+          "required": false,
+          "type": "string"
+        },
+        "language": {
+          "required": false,
+          "type": "string"
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Example"
+        },
+        "lineNumbers": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "highlights": {
+          "required": false,
+          "type": "readonly number[]"
+        },
+        "tabs": {
+          "required": false,
+          "type": "readonly J3CodeTab[]"
+        },
+        "inline": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "copyable": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
+        "wrap": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "default": {
+          "props": []
+        }
+      },
+      "events": {
+        "copy": {
+          "payload": [
+            "value: string"
+          ]
+        },
+        "error": {
+          "payload": [
+            "error: unknown"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "In block mode, Tab moves through the active header tab (when tabs are provided; ArrowLeft, ArrowRight, Home and End switch tabs with roving tabindex), the header action buttons (wrap, expand/collapse or fullscreen, and copy), the scrolling viewport when lines overflow, and the footer fold button on blocks over 20 lines. Inside the header strip, tabs and icon buttons draw a 1 px solid v5 focus ring 3 px inside their edge; Escape closes the fullscreen dialog and restores focus to the fullscreen toggle. In inline mode, a copyable chip is one tab stop (Enter and Space copy it; a mouse click never shows a focus ring) drawing a 1 px solid v5 focus ring 2 px outside its edge.",
+      "accessibility": "Renders either a framed code block (default) or a compact inline copyable code chip (inline true). Block mode sits on v5 code-surface in a 1 px v5 line frame with a v5 strip header bearing an inset 1-device-pixel v5 title-line rule, language prefix and label in v5 subtle, optional default slot content, optional tablist with role tabpanel on the pre block, optional 3 ch non-selectable line numbers in v5 hint, highlighted lines on v5 selected, wrap toggle (aria-pressed), fold/expand toggle (aria-expanded), native fullscreen dialog toggle (showModal with Escape cancel handling and focus restore), J3CopyButton forwarding copy and error events, and J3ScrollArea scrolling (horizontal normally, both axes in fullscreen). Blocks over 20 lines fold to 16 lines (328 px, overflow clip) with a fade gradient over the last line only when wrapped and a secondary button toggling Show all N lines and Show less. Inline mode renders a code chip on v5 code-surface with a 1 px v5 inline-frame hairline, 2 px radius, 0.1 em / 0.3 em padding and wbr break opportunities after /, ., _ and -; clicking or pressing Enter or Space copies (preserving drag selection and suppressing copy inside links, buttons or beside an adjacent J3CopyButton), announces Copied or Copy failed in the shared polite status region, and displays a top-layer confirmation popup held for 1.2 s that hides on scroll and fades without moving under reduced motion. Syntax highlighting is loaded lazily through @j3w1/ui/code mapped onto approved v5 syntax roles (never bundling Shiki into the main entry); text, omitted or unknown languages, SSR and environments without Shiki render plain text immediately without flashing stale tokens. Selection follows the provider and defaults to on for content.",
+      "id": "j3code",
+      "group": "Developer tools > Code",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-backdrop",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-code-surface",
+        "--color-v5-danger",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-hint",
+        "--color-v5-hover",
+        "--color-v5-inline-frame",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-selected",
+        "--color-v5-sky",
+        "--color-v5-strip",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-syntax-bracket",
+        "--color-v5-syntax-comment",
+        "--color-v5-syntax-function",
+        "--color-v5-syntax-keyword",
+        "--color-v5-syntax-number",
+        "--color-v5-syntax-operator",
+        "--color-v5-syntax-plain",
+        "--color-v5-syntax-property",
+        "--color-v5-syntax-punctuation",
+        "--color-v5-syntax-string",
+        "--color-v5-syntax-tag",
+        "--color-v5-syntax-type",
+        "--color-v5-text",
+        "--color-v5-title-line",
+        "--font-weight-regular",
+        "--v5-motion-copy-hold",
+        "--v5-motion-motion-fast",
+        "--v5-size-hair",
+        "--v5-size-icon-size",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-inline",
+        "--v5-type-font-lead",
+        "--v5-type-leading-reading",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3code/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3code.md"
+    },
+    {
       "name": "J3DiffView",
       "props": {
         "lines": {
@@ -2531,14 +2665,18 @@
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-sky",
+        "--color-v5-syntax-bracket",
         "--color-v5-syntax-comment",
         "--color-v5-syntax-function",
         "--color-v5-syntax-keyword",
         "--color-v5-syntax-number",
+        "--color-v5-syntax-operator",
         "--color-v5-syntax-plain",
         "--color-v5-syntax-property",
         "--color-v5-syntax-punctuation",
         "--color-v5-syntax-string",
+        "--color-v5-syntax-tag",
+        "--color-v5-syntax-type",
         "--color-v5-text",
         "--color-v5-track",
         "--v5-size-gap",

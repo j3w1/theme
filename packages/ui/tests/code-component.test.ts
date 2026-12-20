@@ -1,0 +1,510 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { mount } from "@vue/test-utils";
+import { createSSRApp, h } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import UI, {
+  J3Code,
+  J3CopyButton,
+  J3Provider,
+  type J3CodeTab,
+} from "../src/index";
+import { registerCodeHighlighter, registerCodeHighlighterLoader } from "../src/primitives/code-registry";
+
+const flushAsync = async () => {
+  for (let i = 0; i < 6; i += 1) await Promise.resolve();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+const originalClipboard = navigator.clipboard;
+
+function mockClipboard(impl: (value: string) => Promise<void>) {
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: vi.fn(impl) },
+  });
+}
+
+afterEach(() => {
+  registerCodeHighlighterLoader(null);
+  document.body.replaceChildren();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: originalClipboard,
+  });
+});
+
+describe("J3Code block mode", () => {
+  it("renders rest state with header strip, language prefix, label, default slot, line numbers and highlighted lines", () => {
+    const wrapper = mount(J3Code, {
+      props: {
+        lang: "ts",
+        language: "TypeScript",
+        label: "dispatch.ts",
+        text: "const a = 1;\nconst b = 2;\nconst c = 3;",
+        lineNumbers: true,
+        highlights: [2],
+      },
+      slots: {
+        default: () => h("span", { class: "slot-extra" }, "v5"),
+      },
+    });
+
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3Code");
+    expect(wrapper.attributes("data-lang")).toBe("ts");
+    expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+    expect(wrapper.classes()).toContain("j3-code");
+    expect(wrapper.find(".j3-code-label").text()).toBe("TypeScript · dispatch.ts");
+    expect(wrapper.find(".slot-extra").text()).toBe("v5");
+
+    const lines = wrapper.findAll(".j3-code-line");
+    expect(lines).toHaveLength(3);
+    expect(lines[0].attributes("data-number")).toBe("1");
+    expect(lines[1].attributes("data-number")).toBe("2");
+    expect(lines[1].classes()).toContain("j3-code-line--highlighted");
+    expect(lines[0].classes()).not.toContain("j3-code-line--highlighted");
+    expect(lines[2].attributes("data-number")).toBe("3");
+
+    // Not folded (<= 20 lines): fullscreen button present, fold controls absent.
+    expect(wrapper.find(".j3-code-fold-controls").exists()).toBe(false);
+    expect(wrapper.find(".j3-code-expand").exists()).toBe(false);
+    expect(wrapper.find(".j3-code-screen").exists()).toBe(true);
+    expect(wrapper.find(".j3-copy-button").exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("folds blocks over 20 lines and expands/collapses via header and footer toggles", async () => {
+    const text = Array.from({ length: 25 }, (_, i) => `const line${i + 1} = ${i + 1};`).join("\n");
+    const wrapper = mount(J3Code, {
+      props: { label: "routes.ts", lang: "ts", text, lineNumbers: true },
+    });
+
+    expect(wrapper.classes()).toContain("j3-code--folded");
+    expect(wrapper.find(".j3-code-fold").text()).toBe("Show all 25 lines");
+    expect(wrapper.find(".j3-code-expand").attributes("aria-expanded")).toBe("false");
+    // Collapsed expand icon uses v1.38's exact chevron path.
+    expect(wrapper.find(".j3-code-expand path").attributes("d")).toBe("M4.5 6.2L8 9.8l3.5-3.6");
+    // Fullscreen toggle is hidden while folded.
+    expect(wrapper.find(".j3-code-screen").exists()).toBe(false);
+
+    await wrapper.find(".j3-code-fold").trigger("click");
+    expect(wrapper.classes()).not.toContain("j3-code--folded");
+    expect(wrapper.find(".j3-code-fold").text()).toBe("Show less");
+    expect(wrapper.find(".j3-code-expand").attributes("aria-expanded")).toBe("true");
+    expect(wrapper.find(".j3-code-screen").exists()).toBe(true);
+
+    // Header collapse toggle folds back.
+    await wrapper.find(".j3-code-expand").trigger("click");
+    expect(wrapper.classes()).toContain("j3-code--folded");
+    expect(wrapper.find(".j3-code-fold").text()).toBe("Show all 25 lines");
+    wrapper.unmount();
+  });
+
+  it("switches tabs via click and roving tabindex keyboard navigation (ArrowLeft/ArrowRight/Home/End)", async () => {
+    const tabs: J3CodeTab[] = [
+      { label: "Script", lang: "ts", text: "const x = 1;", highlights: [1] },
+      { label: "Template", lang: "vue", text: "<section>Hi</section>" },
+      { label: "Style", lang: "css", text: ".box { display: flex; }" },
+    ];
+    const wrapper = mount(J3Code, {
+      props: { label: "Pickup.vue", language: "Vue", tabs },
+      attachTo: document.body,
+    });
+
+    const buttons = wrapper.findAll('[role="tab"]');
+    expect(buttons).toHaveLength(3);
+    expect(buttons[0].attributes("aria-selected")).toBe("true");
+    expect(buttons[0].attributes("tabindex")).toBe("0");
+    expect(buttons[1].attributes("tabindex")).toBe("-1");
+    expect(wrapper.attributes("data-lang")).toBe("ts");
+    expect(wrapper.find("pre").attributes("role")).toBe("tabpanel");
+    expect(wrapper.find(".j3-code-line").classes()).toContain("j3-code-line--highlighted");
+
+    const tablist = wrapper.find('[role="tablist"]');
+    await tablist.trigger("keydown", { key: "ArrowRight" });
+    expect(buttons[1].attributes("aria-selected")).toBe("true");
+    expect(buttons[1].attributes("tabindex")).toBe("0");
+    expect(document.activeElement).toBe(buttons[1].element);
+    expect(wrapper.attributes("data-lang")).toBe("vue");
+    expect(wrapper.find("pre").text()).toContain("<section>Hi</section>");
+
+    await tablist.trigger("keydown", { key: "End" });
+    expect(buttons[2].attributes("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(buttons[2].element);
+    expect(wrapper.attributes("data-lang")).toBe("css");
+
+    await tablist.trigger("keydown", { key: "Home" });
+    expect(buttons[0].attributes("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(buttons[0].element);
+
+    await tablist.trigger("keydown", { key: "ArrowLeft" });
+    expect(buttons[2].attributes("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(buttons[2].element);
+    wrapper.unmount();
+  });
+
+  it("toggles wrap state and opens/closes native fullscreen dialog with focus restore", async () => {
+    const wrapper = mount(J3Code, {
+      props: { label: "config.ts", text: "export const ok = true;" },
+      attachTo: document.body,
+    });
+
+    const wrapBtn = wrapper.find(".j3-code-wrap");
+    expect(wrapBtn.attributes("aria-pressed")).toBe("false");
+    expect(wrapper.classes()).not.toContain("j3-code--wrapped");
+
+    await wrapBtn.trigger("click");
+    expect(wrapBtn.attributes("aria-pressed")).toBe("true");
+    expect(wrapper.classes()).toContain("j3-code--wrapped");
+
+    // Open fullscreen dialog.
+    const showModalSpy = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    });
+    const closeSpy = vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    });
+    const proto = HTMLDialogElement.prototype as HTMLDialogElement;
+    const prevShowModal = proto.showModal;
+    const prevClose = proto.close;
+    proto.showModal = showModalSpy;
+    proto.close = closeSpy;
+    try {
+      await wrapper.find(".j3-code-screen").trigger("click");
+      await flushAsync();
+      expect(wrapper.element.tagName).toBe("DIALOG");
+      expect(wrapper.classes()).toContain("j3-code--wide");
+      expect(wrapper.attributes("aria-label")).toBe("config.ts");
+      expect(showModalSpy).toHaveBeenCalledTimes(1);
+      expect(wrapper.find(".j3-code-screen").attributes("aria-expanded")).toBe("true");
+      expect(wrapper.find(".j3-code-screen").attributes("aria-label")).toBe("Exit full screen");
+      expect(document.activeElement).toBe(wrapper.find(".j3-code-screen").element);
+
+      // Cancel event closes dialog and restores focus to .j3-code-screen.
+      await wrapper.trigger("cancel");
+      await flushAsync();
+      expect(closeSpy).toHaveBeenCalledTimes(1);
+      expect(wrapper.element.tagName).toBe("DIV");
+      expect(wrapper.classes()).not.toContain("j3-code--wide");
+      expect(document.activeElement).toBe(wrapper.find(".j3-code-screen").element);
+    } finally {
+      proto.showModal = prevShowModal;
+      proto.close = prevClose;
+      wrapper.unmount();
+    }
+  });
+
+  it("forwards copy and error events from J3CopyButton and omits copy button when copyable=false", async () => {
+    mockClipboard(async () => {});
+    const okWrapper = mount(J3Code, {
+      props: { label: "snippet.ts", text: "const copied = 1;" },
+      attachTo: document.body,
+    });
+    await okWrapper.find(".j3-copy-button button").trigger("click");
+    await flushAsync();
+    expect(okWrapper.emitted("copy")).toEqual([["const copied = 1;"]]);
+    expect(okWrapper.find(".j3-copy-button").classes()).toContain("j3-copy-button--copied");
+    okWrapper.unmount();
+
+    const err = new Error("denied");
+    mockClipboard(async () => { throw err; });
+    const failWrapper = mount(J3Code, {
+      props: { label: "snippet.ts", text: "const copied = 2;" },
+      attachTo: document.body,
+    });
+    await failWrapper.find(".j3-copy-button button").trigger("click");
+    await flushAsync();
+    expect(failWrapper.emitted("error")).toEqual([[err]]);
+    expect(failWrapper.find(".j3-copy-button").classes()).toContain("j3-copy-button--error");
+    failWrapper.unmount();
+
+    const noCopy = mount(J3Code, {
+      props: { label: "readonly.txt", text: "hello", copyable: false },
+    });
+    expect(noCopy.find(".j3-copy-button").exists()).toBe(false);
+    noCopy.unmount();
+  });
+
+  it("highlights lazily through code-registry, skips plain languages, and prevents stale token flashes", async () => {
+    let resolveSecond: ((res: { lang: string; fallback: boolean; html: string }) => void) | null = null;
+    let calls = 0;
+    registerCodeHighlighter(async (_code, lang) => {
+      calls += 1;
+      if (calls === 1) {
+        return {
+          lang: lang ?? "ts",
+          fallback: false,
+          html: '<pre class="shiki j3w1-css-vars"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">const</span><span style="color:var(--j3-code-foreground)"> first = </span><span style="color:var(--j3-code-token-constant)">1</span><span style="color:var(--j3-code-foreground)">;</span></span></code></pre>',
+        };
+      }
+      return new Promise((resolve) => {
+        resolveSecond = resolve;
+      });
+    });
+
+    const wrapper = mount(J3Code, {
+      props: {
+        label: "race.ts",
+        tabs: [
+          { label: "One", lang: "ts", text: "const first = 1;" },
+          { label: "Two", lang: "ts", text: "return second;" },
+        ],
+      },
+    });
+
+    // Synchronous initial render is plain text immediately.
+    expect(wrapper.find(".j3-code-line").text()).toBe("const first = 1;");
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll(".j3-code-line span[style]").length).toBeGreaterThan(0);
+    }, { timeout: 2000 });
+    expect(wrapper.findAll(".j3-code-line span[style]").some((n) => (n.attributes("style") ?? "").includes("--j3-code-token-keyword"))).toBe(true);
+
+    // Switching tabs clears stale tokens immediately while second highlight is pending.
+    await wrapper.findAll('[role="tab"]')[1].trigger("click");
+    expect(wrapper.find(".j3-code-line").text()).toBe("return second;");
+    expect(wrapper.findAll(".j3-code-line span[style]")).toHaveLength(0);
+
+    await vi.waitFor(() => {
+      expect(resolveSecond).not.toBeNull();
+    }, { timeout: 2000 });
+    resolveSecond!({
+      lang: "ts",
+      fallback: false,
+      html: '<pre class="shiki j3w1-css-vars"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">return</span><span style="color:var(--j3-code-foreground)"> second;</span></span></code></pre>',
+    });
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll(".j3-code-line span[style]").length).toBeGreaterThan(0);
+    }, { timeout: 2000 });
+    expect(wrapper.find(".j3-code-line").text()).toBe("return second;");
+    wrapper.unmount();
+
+    // Plain language never calls highlighter.
+    const spy = vi.fn(async () => ({ lang: "text", fallback: true, html: "" }));
+    registerCodeHighlighter(spy);
+    const plain = mount(J3Code, {
+      props: { label: "note.txt", lang: "text", text: "plain output" },
+    });
+    await flushAsync();
+    expect(spy).not.toHaveBeenCalled();
+    expect(plain.findAll(".j3-code-line span[style]")).toHaveLength(0);
+    plain.unmount();
+  });
+});
+
+describe("J3Code inline mode", () => {
+  it("inserts <wbr> breaks after / . _ - and copies on click/Enter/Space with top-layer popup and live region", async () => {
+    mockClipboard(async () => {});
+    const wrapper = mount(J3Code, {
+      props: { inline: true, text: "packages/ui/src/code_chip-1.ts" },
+      attachTo: document.body,
+    });
+
+    expect(wrapper.element.tagName).toBe("CODE");
+    expect(wrapper.classes()).toContain("j3-code");
+    expect(wrapper.classes()).toContain("j3-code--inline");
+    expect(wrapper.attributes("role")).toBe("button");
+    expect(wrapper.attributes("tabindex")).toBe("0");
+    expect(wrapper.attributes("data-path")).toBe("true");
+    expect(wrapper.findAll("wbr").length).toBeGreaterThanOrEqual(5);
+    expect(wrapper.text()).toBe("packages/ui/src/code_chip-1.ts");
+
+    await wrapper.trigger("click");
+    await flushAsync();
+    expect(wrapper.emitted("copy")).toEqual([["packages/ui/src/code_chip-1.ts"]]);
+
+    const popup = document.body.querySelector(".j3-code--copy-result");
+    expect(popup).not.toBeNull();
+    expect(popup?.textContent).toContain("Copied");
+    expect(popup?.getAttribute("data-result")).toBe("success");
+
+    // Scrolling hides the popup immediately.
+    window.dispatchEvent(new Event("scroll"));
+    await flushAsync();
+    expect(document.body.querySelector(".j3-code--copy-result")).toBeNull();
+
+    // Keyboard Enter also copies and clears pointer-focus marker.
+    await wrapper.trigger("pointerdown", { clientX: 10, clientY: 10 });
+    expect(wrapper.attributes("data-pointer-focus")).toBe("");
+    await wrapper.trigger("keydown", { key: "Enter" });
+    await flushAsync();
+    expect(wrapper.attributes("data-pointer-focus")).toBeUndefined();
+    expect(wrapper.emitted("copy")).toHaveLength(2);
+
+    // Keyboard Space copies.
+    await wrapper.trigger("keydown", { key: " " });
+    await flushAsync();
+    expect(wrapper.emitted("copy")).toHaveLength(3);
+    wrapper.unmount();
+  });
+
+  it("shows Copy failed popup on error, respects reduced motion, and does not copy on drag-select", async () => {
+    const err = new Error("blocked");
+    mockClipboard(async () => { throw err; });
+    const wrapper = mount(
+      {
+        render: () =>
+          h(J3Provider, { motion: "reduce" }, () =>
+            h(J3Code, { inline: true, text: "collect(1)" }),
+          ),
+      },
+      { attachTo: document.body },
+    );
+
+    const chip = wrapper.find("code.j3-code--inline");
+
+    // Drag > 4px does NOT trigger copy.
+    await chip.trigger("pointerdown", { clientX: 10, clientY: 10 });
+    await chip.trigger("click", { detail: 1, clientX: 30, clientY: 10 });
+    await flushAsync();
+    expect(document.body.querySelector(".j3-code--copy-result")).toBeNull();
+
+    // Single click triggers copy failure popup with reduced-motion flag.
+    await chip.trigger("pointerdown", { clientX: 10, clientY: 10 });
+    await chip.trigger("click", { detail: 1, clientX: 11, clientY: 10 });
+    await flushAsync();
+    const popup = document.body.querySelector(".j3-code--copy-result");
+    expect(popup).not.toBeNull();
+    expect(popup?.textContent).toContain("Copy failed");
+    expect(popup?.getAttribute("data-result")).toBe("error");
+    expect(popup?.getAttribute("data-reduced")).toBe("true");
+    wrapper.unmount();
+  });
+
+  it("never copies inside a/button or when paired with an adjacent J3CopyButton", async () => {
+    const write = vi.fn(async () => {});
+    mockClipboard(write);
+
+    const inLink = mount(
+      {
+        render: () => h("a", { href: "#x" }, [h(J3Code, { inline: true, text: "count" })]),
+      },
+      { attachTo: document.body },
+    );
+    await flushAsync();
+    const linkChip = inLink.find("code.j3-code--inline");
+    expect(linkChip.attributes("role")).toBeUndefined();
+    expect(linkChip.attributes("tabindex")).toBeUndefined();
+    await linkChip.trigger("click");
+    await flushAsync();
+    expect(write).not.toHaveBeenCalled();
+    inLink.unmount();
+
+    const paired = mount(
+      {
+        render: () =>
+          h("div", [
+            h(J3Code, { inline: true, text: "token-name" }),
+            h(J3CopyButton, { text: "token-name", label: "Copy token" }),
+          ]),
+      },
+      { attachTo: document.body },
+    );
+    await flushAsync();
+    const pairedChip = paired.find("code.j3-code--inline");
+    expect(pairedChip.attributes("role")).toBeUndefined();
+    expect(pairedChip.attributes("tabindex")).toBeUndefined();
+    await pairedChip.trigger("click");
+    await flushAsync();
+    expect(write).not.toHaveBeenCalled();
+    paired.unmount();
+  });
+
+  it("renders SSR HTML deterministically for block and inline J3Code", async () => {
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () => [
+          h(J3Code, {
+            lang: "ts",
+            language: "TypeScript",
+            label: "ssr.ts",
+            text: "const ssr = true;",
+            lineNumbers: true,
+          }),
+          h(J3Code, { inline: true, text: "packages/ui/src/index.ts" }),
+        ]),
+      ).use(UI),
+    );
+    expect(html).toContain('data-j3-cmp="J3Code"');
+    expect(html).toContain("<span>TypeScript · </span>ssr.ts");
+    expect(html).toContain("const ssr = true;");
+    expect(html).toContain("j3-code--inline");
+    expect(html).toContain("<wbr>");
+  });
+
+  it("auto-dismisses the inline copy popup after 1.2s hold + fades and keeps only one popup at a time", async () => {
+    vi.useFakeTimers();
+    mockClipboard(async () => {});
+    const wrapper = mount(
+      {
+        render: () =>
+          h("div", [
+            h(J3Code, { inline: true, text: "first-token" }),
+            h(J3Code, { inline: true, text: "second-token" }),
+          ]),
+      },
+      { attachTo: document.body },
+    );
+
+    const chips = wrapper.findAll("code.j3-code--inline");
+    await chips[0].trigger("click");
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.body.querySelectorAll(".j3-code--copy-result")).toHaveLength(1);
+
+    // Clicking a second chip replaces the first popup (never two popups at once).
+    await chips[1].trigger("click");
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.body.querySelectorAll(".j3-code--copy-result")).toHaveLength(1);
+
+    // After 1200ms hold + 2 * 100ms motion-fast = 1400ms, the popup dismisses.
+    vi.advanceTimersByTime(1450);
+    await Promise.resolve();
+    expect(document.body.querySelectorAll(".j3-code--copy-result")).toHaveLength(0);
+    wrapper.unmount();
+  });
+
+  it("wires lazy code-registry registration to mounted J3Code and keeps Shiki 100% out of dist/index.js", async () => {
+    const wrapper = mount(J3Code, {
+      props: {
+        lang: "ts",
+        label: "shiki.ts",
+        text: "const count: number = 18;",
+      },
+    });
+    // Without a registered highlighter, renders plain text immediately.
+    expect(wrapper.findAll(".j3-code-line span[style]")).toHaveLength(0);
+    expect(wrapper.find(".j3-code-line").text()).toBe("const count: number = 18;");
+
+    // Late registration through code-registry reactively highlights already-mounted J3Code.
+    registerCodeHighlighter(async (_code, lang) => ({
+      lang: lang ?? "ts",
+      fallback: false,
+      html: '<pre class="shiki j3w1-css-vars"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">const</span><span style="color:var(--j3-code-foreground)"> count</span><span style="color:var(--j3-code-token-operator)">:</span><span style="color:var(--j3-code-token-type)"> number</span><span style="color:var(--j3-code-token-operator)"> =</span><span style="color:var(--j3-code-token-constant)"> 18</span><span style="color:var(--j3-code-token-operator)">;</span></span></code></pre>',
+    }));
+
+    await vi.waitFor(() => {
+      expect(wrapper.findAll(".j3-code-line span[style]").length).toBeGreaterThan(0);
+    }, { timeout: 2000 });
+    const styles = wrapper.findAll(".j3-code-line span[style]").map((n) => n.attributes("style") ?? "");
+    expect(styles.some((s) => s.includes("--j3-code-token-keyword"))).toBe(true);
+    expect(styles.some((s) => s.includes("--j3-code-token-constant"))).toBe(true);
+    expect(wrapper.find(".j3-code-line").text()).toBe("const count: number = 18;");
+    wrapper.unmount();
+
+    const distIndex = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/index.js");
+    if (existsSync(distIndex)) {
+      const bundle = readFileSync(distIndex, "utf8");
+      expect(bundle).not.toMatch(/shiki/i);
+      expect(bundle).toContain("J3Code");
+    }
+  });
+});

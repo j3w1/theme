@@ -1,8 +1,34 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { highlightCode, isShikiAvailable } from "../src/code";
+import { getCodeHighlighterLoader } from "../src/primitives/code-registry";
+import { parseShikiHtmlLines } from "../src/primitives/code-highlight";
 
 describe("@j3w1/ui/code optional Shiki subpath", () => {
+  it("auto-registers highlightCode with code-registry and emits role-mapped CSS variables without hex literals", async () => {
+    const loader = getCodeHighlighterLoader();
+    expect(loader).not.toBeNull();
+    expect(await loader!()).toBe(highlightCode);
+
+    const source = 'const count: number = 18;\n// comment\nfunction run(x: string) { return "ok"; }';
+    const result = await highlightCode(source, "ts");
+    expect(result.usedShiki).toBe(true);
+    expect(result.fallback).toBe(false);
+    expect(result.html).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(result.html).toContain("--j3-code-token-keyword");
+    expect(result.html).toContain("--j3-code-token-constant");
+    expect(result.html).toContain("--j3-code-token-type");
+    expect(result.html).toContain("--j3-code-token-comment");
+    expect(result.html).toContain("--j3-code-token-string");
+    expect(result.html).toContain("--j3-code-token-bracket");
+    expect(result.html).toContain("--j3-code-token-operator");
+
+    const parsed = parseShikiHtmlLines(result.html, source.split("\n"));
+    expect(parsed).not.toBeNull();
+    expect(parsed!).toHaveLength(3);
+    expect(parsed![1].some((t) => t.italic && t.color === "var(--j3-code-token-comment)")).toBe(true);
+  });
+
   it("highlights supported languages with Shiki when installed", async () => {
     expect(await isShikiAvailable()).toBe(true);
     const result = await highlightCode("const count: number = 1;", "ts");

@@ -61,11 +61,13 @@ Import from `@j3w1/ui`.
 - `--color-v5-edge`
 - `--color-v5-green`
 - `--color-v5-hairline`
+- `--color-v5-heading`
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--font-weight-regular`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
+- `--v5-size-icon-size`
 - `--v5-size-space-6`
 - `--v5-type-font-panel`
 - `--v5-type-mono`

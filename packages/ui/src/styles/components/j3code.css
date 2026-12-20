@@ -1,0 +1,534 @@
+/* J3Code: framed code blocks and inline copyable code chips (RULEBOOK §6, §7) with lazy Shiki
+   CSS-variable syntax bindings mapped onto approved v5 syntax roles and D-061 rem products. */
+@layer j3.components {
+  .j3-code {
+    --j3-code-background: transparent;
+    --j3-code-foreground: var(--color-v5-syntax-plain);
+    --j3-code-token-constant: var(--color-v5-syntax-number);
+    --j3-code-token-string: var(--color-v5-syntax-string);
+    --j3-code-token-string-expression: var(--color-v5-syntax-string);
+    --j3-code-token-comment: var(--color-v5-syntax-comment);
+    --j3-code-token-keyword: var(--color-v5-syntax-keyword);
+    --j3-code-token-parameter: var(--color-v5-syntax-property);
+    --j3-code-token-property: var(--color-v5-syntax-property);
+    --j3-code-token-function: var(--color-v5-syntax-function);
+    --j3-code-token-type: var(--color-v5-syntax-type);
+    --j3-code-token-tag: var(--color-v5-syntax-tag);
+    --j3-code-token-bracket: var(--color-v5-syntax-bracket);
+    --j3-code-token-operator: var(--color-v5-syntax-operator);
+    --j3-code-token-punctuation: var(--color-v5-syntax-punctuation);
+    --j3-code-token-link: var(--color-v5-sky);
+    --j3-code-token-inserted: var(--color-v5-green);
+    --j3-code-token-deleted: var(--color-v5-danger);
+    --j3-code-token-changed: var(--color-v5-gold);
+  }
+
+  .j3-code:not(.j3-code--inline) {
+    display: block;
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background-color: var(--color-v5-code-surface);
+    color: var(--color-v5-text);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.538462rem * 0.8125) var(--v5-type-mono);
+    letter-spacing: normal;
+    box-shadow: none;
+  }
+
+  .j3-code > .j3-code-bar {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-4) var(--v5-size-space-12);
+    min-height: 28px;
+    padding: var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-12);
+    border: 0;
+    background-color: var(--color-v5-strip);
+    color: var(--color-v5-subtle);
+    font: 400 calc(0.923077rem * 0.8125) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    user-select: none;
+  }
+
+  /* Inset 1-device-pixel header hairline (v1.38 foundations rules). */
+  .j3-code > .j3-code-bar::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    bottom: 0;
+    left: var(--v5-size-space-12);
+    right: var(--v5-size-space-12);
+    height: var(--v5-size-hair);
+    background-color: var(--color-v5-title-line);
+  }
+
+  @media (min-resolution: 2dppx) {
+    .j3-code > .j3-code-bar::after {
+      transform: scaleY(0.5);
+      transform-origin: center bottom;
+    }
+  }
+
+  @media (min-resolution: 3dppx) {
+    .j3-code > .j3-code-bar::after {
+      transform: scaleY(0.3334);
+      transform-origin: center bottom;
+    }
+  }
+
+  .j3-code > .j3-code-bar > .j3-code-label {
+    margin-right: auto;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-code .j3-code-tabs,
+  .j3-code .j3-code-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: none;
+    max-width: 100%;
+  }
+
+  .j3-code .j3-code-tabs {
+    gap: 0 var(--v5-size-space-4);
+  }
+
+  .j3-code .j3-code-actions {
+    gap: 0 var(--v5-size-space-8);
+    margin-left: auto;
+  }
+
+  .j3-code .j3-code-tab {
+    height: 20px;
+    min-height: 20px;
+    padding: 0 var(--v5-size-space-6);
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-muted);
+    font: inherit;
+    cursor: pointer;
+    outline: 0;
+    transition: color var(--v5-motion-motion-fast), background-color var(--v5-motion-motion-fast);
+  }
+
+  .j3-code .j3-code-tab[aria-selected="true"] {
+    background-color: var(--color-v5-selected);
+    color: var(--color-v5-heading);
+    box-shadow: inset 0 -1px var(--color-v5-active);
+  }
+
+  @media (hover: hover) {
+    .j3-code .j3-code-tab:not([aria-selected="true"]):hover {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-code .j3-code-tab:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+  }
+
+  /* Compact 20 px header icon actions with 14 px icons and inset -3 px focus ring (v1.38 renovation rules). */
+  .j3-code .j3-code-actions .j3-button--icon-only,
+  .j3-code .j3-code-actions .j3-copy-button--icon > button {
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    min-height: 20px;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background-color: transparent;
+  }
+
+  .j3-code .j3-code-actions .j3-button--icon-only svg,
+  .j3-code .j3-code-actions .j3-copy-button--icon svg {
+    width: var(--v5-size-icon-size);
+    height: var(--v5-size-icon-size);
+  }
+
+  .j3-code .j3-code-actions > .j3-button:not(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]),
+  .j3-code .j3-code-actions > .j3-button:not(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) svg,
+  .j3-code .j3-code-actions .j3-copy-button:not(.j3-copy-button--result) > .j3-button:not(:hover, :focus-visible),
+  .j3-code .j3-code-actions .j3-copy-button:not(.j3-copy-button--result) > .j3-button:not(:hover, :focus-visible) svg {
+    color: var(--color-v5-text);
+  }
+
+  @media (hover: hover) {
+    .j3-code .j3-code-actions > .j3-button:hover,
+    .j3-code .j3-code-actions > .j3-button:hover svg,
+    .j3-code .j3-code-actions .j3-copy-button:not(.j3-copy-button--result) > .j3-button:hover,
+    .j3-code .j3-code-actions .j3-copy-button:not(.j3-copy-button--result) > .j3-button:hover svg {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-code .j3-code-actions > .j3-button:is(:focus-visible, [aria-pressed="true"], [aria-expanded="true"]),
+  .j3-code .j3-code-actions > .j3-button:is(:focus-visible, [aria-pressed="true"], [aria-expanded="true"]) svg,
+  .j3-code .j3-code-actions .j3-copy-button:not(.j3-copy-button--result) > .j3-button:focus-visible,
+  .j3-code .j3-code-actions .j3-copy-button:not(.j3-copy-button--result) > .j3-button:focus-visible svg {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-code .j3-code-bar .j3-button:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 600px) {
+    .j3-code .j3-code-tabs {
+      order: 3;
+      width: 100%;
+    }
+
+    .j3-code > .j3-code-bar:has(.j3-code-actions) > .j3-code-label {
+      max-width: calc(100% - 100px);
+    }
+  }
+
+  /* Scroll surface and code body. */
+  .j3-code .j3-code-scroll > .j3-scroll-area-viewport {
+    height: auto;
+  }
+
+  .j3-code .j3-code-scroll > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    min-width: 100%;
+    padding: 0;
+    font: inherit;
+  }
+
+  .j3-code.j3-code--wrapped .j3-code-scroll > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    width: 100%;
+  }
+
+  .j3-code:not(.j3-code--wrapped) .j3-code-scroll > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    width: max-content;
+  }
+
+  .j3-code:not(.j3-code--wrapped) .j3-code-scroll:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    padding-bottom: var(--v5-size-space-4);
+  }
+
+  .j3-code pre {
+    display: block;
+    margin: 0;
+    padding: var(--v5-size-space-8) 0;
+    border: 0;
+    background-color: transparent;
+    overflow: visible;
+    font: inherit;
+    color: inherit;
+    white-space: pre;
+  }
+
+  .j3-code pre > code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-v5-syntax-plain);
+    font: inherit;
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
+  .j3-code.j3-code--wrapped pre > code {
+    width: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-code .j3-code-line {
+    display: flex;
+    align-items: baseline;
+    min-height: 20px;
+    padding: 0 var(--v5-size-space-12);
+    line-height: calc(1.538462rem * 0.8125);
+  }
+
+  .j3-code .j3-code-line > span {
+    min-width: 0;
+  }
+
+  .j3-code .j3-code-line[data-number]::before {
+    content: attr(data-number);
+    flex: none;
+    width: 3ch;
+    margin-right: var(--v5-size-space-16);
+    text-align: right;
+    color: var(--color-v5-hint);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  .j3-code .j3-code-line--highlighted {
+    background-color: var(--color-v5-selected);
+    box-shadow: none;
+  }
+
+  .j3-code .j3-code-line span::selection {
+    color: currentColor;
+  }
+
+  /* Folding (> 20 lines folds to 16 lines = 328 px, fade over last line only when wrapped). */
+  .j3-code.j3-code--folded pre {
+    max-height: 328px;
+    overflow: clip;
+    padding-bottom: 0;
+  }
+
+  .j3-code .j3-code-fold-controls {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  .j3-code.j3-code--folded.j3-code--wrapped .j3-code-fold-controls {
+    margin-top: -20px;
+    min-height: 44px;
+    background: linear-gradient(transparent, var(--color-v5-code-surface) 20px);
+  }
+
+  .j3-code .j3-code-fold {
+    position: relative;
+  }
+
+  /* Fullscreen native <dialog>. */
+  dialog.j3-code.j3-code--wide {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0;
+    width: 100dvw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  dialog.j3-code:not([open]) {
+    display: none;
+  }
+
+  dialog.j3-code::backdrop {
+    background-color: var(--color-v5-backdrop);
+  }
+
+  dialog.j3-code > .j3-code-bar {
+    flex: none;
+  }
+
+  dialog.j3-code > .j3-code-scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  dialog.j3-code > .j3-code-scroll > .j3-scroll-area-viewport {
+    height: 100%;
+    max-height: none;
+  }
+
+  dialog.j3-code pre {
+    font-size: var(--v5-type-font-lead);
+    line-height: var(--v5-type-leading-reading);
+  }
+
+  dialog.j3-code pre .j3-code-line {
+    line-height: var(--v5-type-leading-reading);
+  }
+
+  /* Inline mode (RULEBOOK §6). */
+  code.j3-code.j3-code--inline {
+    display: inline;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    align-self: start;
+    justify-self: start;
+    flex: none;
+    width: fit-content;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    padding: 0.1em 0.3em;
+    border: 0;
+    border-radius: 2px;
+    line-height: inherit;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-inline);
+    font-weight: var(--font-weight-regular);
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    background-color: var(--color-v5-code-surface);
+    color: var(--color-v5-bright);
+    vertical-align: baseline;
+    box-shadow: inset 0 0 0 var(--v5-size-hair) var(--color-v5-inline-frame);
+    transition:
+      color var(--v5-motion-motion-fast),
+      background-color var(--v5-motion-motion-fast),
+      box-shadow var(--v5-motion-motion-fast);
+  }
+
+  code.j3-code.j3-code--inline[data-copy-chip] {
+    cursor: copy;
+  }
+
+  @media (hover: hover) {
+    code.j3-code.j3-code--inline[data-copy-chip]:hover {
+      box-shadow: inset 0 0 0 var(--v5-size-hair) var(--color-v5-structure);
+    }
+  }
+
+  code.j3-code.j3-code--inline[data-copy-chip]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  code.j3-code.j3-code--inline[data-copy-chip][data-pointer-focus]:focus,
+  code.j3-code.j3-code--inline[data-copy-chip]:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  a[href] code.j3-code.j3-code--inline {
+    background: none;
+    color: inherit;
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+    cursor: inherit;
+  }
+
+  /* Top-layer inline copy confirmation popup. */
+  .j3-code--copy-result {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    z-index: 2147483646;
+    pointer-events: none;
+    user-select: none;
+    box-sizing: border-box;
+    width: max-content;
+    height: max-content;
+    padding: var(--v5-size-space-4) var(--v5-size-space-6);
+    background-color: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-hairline);
+    border-radius: 2px;
+    color: var(--color-v5-heading);
+    font: 400 var(--v5-type-font-caption) / calc(1.076923rem * 0.8125) var(--v5-type-mono);
+    white-space: nowrap;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    animation: j3-code-copy-result calc(var(--v5-motion-copy-hold) + 2 * var(--v5-motion-motion-fast)) linear forwards;
+  }
+
+  .j3-code--copy-result:popover-open {
+    display: inline-flex;
+  }
+
+  .j3-code--copy-result::backdrop {
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .j3-code--copy-result svg {
+    color: var(--color-v5-green);
+  }
+
+  .j3-code--copy-result[data-result="error"] svg {
+    color: var(--color-v5-danger);
+  }
+
+  @supports not selector(:popover-open) {
+    .j3-code--copy-result {
+      display: inline-flex;
+    }
+  }
+
+  @keyframes j3-code-copy-result {
+    from {
+      opacity: 0;
+      transform: translateY(var(--_j3-copy-rise, 4px));
+      animation-timing-function: ease-out;
+    }
+
+    7.142857%,
+    92.857143% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes j3-code-copy-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+
+    7.142857%,
+    92.857143% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-code *,
+    code.j3-code.j3-code--inline {
+      transition: none;
+      animation: none;
+    }
+
+    .j3-code--copy-result {
+      animation-name: j3-code-copy-fade;
+    }
+  }
+
+  .j3-provider[data-j3-motion="reduce"] .j3-code *,
+  .j3-provider[data-j3-motion="reduce"] code.j3-code.j3-code--inline {
+    transition: none;
+    animation: none;
+  }
+
+  .j3-code--copy-result[data-reduced="true"] {
+    animation-name: j3-code-copy-fade;
+  }
+
+  .j3-code-live {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    contain: strict;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-code .j3-code-tab:focus-visible,
+    .j3-code .j3-code-bar .j3-button:focus-visible,
+    code.j3-code.j3-code--inline[data-copy-chip]:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

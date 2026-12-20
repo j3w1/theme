@@ -17,7 +17,8 @@
     "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/code.js"
   ],
   "exports": {
     ".": {
