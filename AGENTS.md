@@ -73,9 +73,9 @@ card `oq-43c4a5d4`, Telegram update 250261403):
    gate (`release-gate` on pull requests, `release-gate (non-PR)` on
    `workflow_dispatch` / push runs) is green on the exact head. Run the P5
    v1.38 parity matrix hosted via `.github/workflows/parity.yml`
-   (`workflow_dispatch`, inputs `components`, `ref`, `scales`, `states`; never
+   (`workflow_dispatch`, inputs `components`, `ref`, `scales`; never
    a required gate) and download its artifacts (`parity-report.json`,
-   `summary.json`, per-capture diffs, `allowances.json`) with
+   `summary.json`, per-capture `diff.png`, `allowances.json`) with
    `gh run download` instead of running parity locally.
 3. **Local browser debugging:** run a local browser test only to debug one
    failing spec, niced and with one worker (`nice -n 10 ... --workers=1`).

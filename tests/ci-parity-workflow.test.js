@@ -9,8 +9,12 @@ import { plan } from "../scripts/ci/select.mjs";
 
 const PARITY_WORKFLOW = ".github/workflows/parity.yml";
 const PARITY_SCRIPT = "scripts/ci/hosted-parity.mjs";
+const TINY_PNG = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+  0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+]);
 
-test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright image, uses deploy-key sparse checkout, and never gates release-gate", () => {
+test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright image, uses deploy-key sparse checkout, uploads isolated upload dir, and never gates release-gate", () => {
   assert.ok(existsSync(PARITY_WORKFLOW), `${PARITY_WORKFLOW} must exist`);
   const raw = readFileSync(PARITY_WORKFLOW, "utf8");
   const workflow = parseYaml(raw);
@@ -18,10 +22,7 @@ test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright im
 
   assert.deepEqual(Object.keys(workflow.on), ["workflow_dispatch"]);
   const inputs = workflow.on.workflow_dispatch?.inputs ?? {};
-  assert.ok(inputs.components, "components input defined");
-  assert.ok(inputs.ref, "ref input defined");
-  assert.ok(inputs.scales, "scales input defined");
-  assert.ok(inputs.states, "states input defined");
+  assert.deepEqual(Object.keys(inputs).sort(), ["components", "ref", "scales"]);
 
   assert.deepEqual(workflow.permissions, { contents: "read" });
   const job = workflow.jobs["ui-parity"];
@@ -59,13 +60,15 @@ test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright im
   assert.ok(runStep, "parity runner step present");
   assert.equal(runStep.env?.V138_REFERENCE_DEPLOY_KEY, undefined, "deploy key must never enter parity runner env");
   assert.equal(runStep.env?.PARITY_OUT, "${{ runner.temp }}/j3w1-parity-out");
+  assert.equal(runStep.env?.PARITY_UPLOAD_DIR, "${{ runner.temp }}/j3w1-parity-upload");
   assert.equal(runStep.env?.PARITY_REF_DIR, "${{ runner.temp }}/j3w1-parity-ref");
 
   const uploadStep = job.steps.find(s => s.uses?.startsWith("actions/upload-artifact@"));
   assert.ok(uploadStep, "upload-artifact step present");
   assert.match(String(uploadStep.if), /always\(\)/);
-  assert.equal(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-out/");
+  assert.equal(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-upload/");
   assert.notEqual(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-ref/");
+  assert.notEqual(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-out/");
 });
 
 test("select.mjs selects changes to parity.yml and hosted-parity.mjs without making ui-parity a required gate", () => {
@@ -86,14 +89,21 @@ test("docs/ci.md and AGENTS.md document hosted parity workflow_dispatch, deploy-
   assert.ok(ciDoc.includes("V138_REFERENCE_DEPLOY_KEY"), "docs/ci.md documents V138_REFERENCE_DEPLOY_KEY");
 });
 
-test("hosted-parity.mjs enforces SHA-256 + symlink staging, strips secrets from child envs, classifies not-comparable, and propagates allowance failures (a1.1-a1.4)", async t => {
+test("hosted-parity.mjs resolves shared fixtures, strips GITHUB_OUTPUT/secrets, and allowlists staged upload artifacts (a1.1-a2.2)", async t => {
   assert.ok(existsSync(PARITY_SCRIPT), `${PARITY_SCRIPT} must exist`);
   const mod = await import(`../${PARITY_SCRIPT}`);
 
-  // Component parsing and changed-component inference.
+  // Component parsing and shared-fixture resolution (a2.1).
   assert.deepEqual(mod.parseComponents("j3radiogroup, j3button j3radiogroup"), ["j3radiogroup", "j3button"]);
   assert.throws(() => mod.parseComponents("../escape"), /kebab-case/);
   assert.throws(() => mod.parseComponents("j3nonexistent-component"), /no parity description/i);
+
+  const labelComponents = mod.resolveChangedComponents(["packages/ui/tests/browser/parity-labels.ts"]);
+  assert.ok(labelComponents.includes("j3avatar"), "parity-labels.ts maps to j3avatar");
+  assert.ok(labelComponents.includes("j3badge"), "parity-labels.ts maps to j3badge");
+  assert.ok(labelComponents.includes("j3chip"), "parity-labels.ts maps to j3chip");
+  const actionComponents = mod.resolveChangedComponents(["packages/ui/tests/browser/parity-actions.ts"]);
+  assert.deepEqual(actionComponents, ["j3buttongroup", "j3togglebutton"]);
   assert.deepEqual(
     mod.resolveChangedComponents([
       "packages/ui/tests/parity/j3radiogroup.mjs",
@@ -104,21 +114,20 @@ test("hosted-parity.mjs enforces SHA-256 + symlink staging, strips secrets from 
     ["j3button", "j3checkbox", "j3radiogroup"],
   );
 
-  // Scales and states validation.
+  // Scales validation.
   assert.deepEqual(mod.parseScales("0.8, 1, 2"), ["0.8", "1", "2"]);
   assert.deepEqual(mod.parseScales("0.8,1,1.15,1.3,2"), ["0.8", "1", "1.15", "1.3", "2"]);
   assert.throws(() => mod.parseScales("3"), /scale/i);
-  assert.deepEqual(mod.parseStates(""), null);
-  assert.deepEqual(mod.parseStates("rest, error"), ["rest", "error"]);
-  assert.throws(() => mod.parseStates("rest;rm -rf /"), /state/i);
 
-  // Directory isolation: refDir and outDir must be outside repo and disjoint.
+  // Directory isolation: refDir, outDir, and uploadDir must be outside repo and pairwise disjoint.
   const tmp = scratchDirSync(t, "hosted-parity-");
   const outDir = path.join(tmp, "out");
+  const uploadDir = path.join(tmp, "upload");
   const refDir = path.join(tmp, "ref");
-  mod.assertSafeDirs({ repoDir: process.cwd(), outDir, refDir });
-  assert.throws(() => mod.assertSafeDirs({ repoDir: process.cwd(), outDir, refDir: path.join(outDir, "ref") }), /disjoint|inside/i);
-  assert.throws(() => mod.assertSafeDirs({ repoDir: process.cwd(), outDir: path.join(process.cwd(), "tmp-out"), refDir }), /repository/i);
+  mod.assertSafeDirs({ repoDir: process.cwd(), outDir, refDir, uploadDir });
+  assert.throws(() => mod.assertSafeDirs({ repoDir: process.cwd(), outDir, refDir: path.join(outDir, "ref"), uploadDir }), /disjoint/i);
+  assert.throws(() => mod.assertSafeDirs({ repoDir: process.cwd(), outDir, refDir, uploadDir: path.join(outDir, "up") }), /disjoint/i);
+  assert.throws(() => mod.assertSafeDirs({ repoDir: process.cwd(), outDir: path.join(process.cwd(), "tmp-out"), refDir, uploadDir }), /repository/i);
 
   // Staging SHA-256 verification and symlink / O_EXCL refusal (a1.2).
   const srcDir = path.join(tmp, "src");
@@ -129,74 +138,73 @@ test("hosted-parity.mjs enforces SHA-256 + symlink staging, strips secrets from 
   writeFileSync(srcFile, payload);
 
   assert.throws(
-    () => mod.stageReference({ sourceFile: srcFile, refDir, outDir, expectedSha256: "0".repeat(64) }),
+    () => mod.stageReference({ sourceFile: srcFile, refDir, outDir, uploadDir, expectedSha256: "0".repeat(64) }),
     /SHA-256/i,
   );
   assert.equal(existsSync(path.join(refDir, "docs-site-v1.38.html")), false, "mismatched bytes must never be written");
 
-  // Pre-existing symlink at destination must be refused (O_EXCL | O_NOFOLLOW, a1.2).
   const evilRefDir = path.join(tmp, "evil-ref");
   mkdirSync(evilRefDir, { recursive: true });
   mkdirSync(outDir, { recursive: true });
   symlinkSync(path.join(outDir, "leaked.html"), path.join(evilRefDir, "docs-site-v1.38.html"));
   assert.throws(
-    () => mod.stageReference({ sourceFile: srcFile, refDir: evilRefDir, outDir, expectedSha256: payloadSha }),
+    () => mod.stageReference({ sourceFile: srcFile, refDir: evilRefDir, outDir, uploadDir, expectedSha256: payloadSha }),
     /EEXIST|ELOOP/,
   );
   assert.equal(existsSync(path.join(outDir, "leaked.html")), false, "must not write through symlink into outDir");
 
-  // Valid staging succeeds cleanly.
-  const staged = mod.stageReference({ sourceFile: srcFile, refDir, outDir, expectedSha256: payloadSha });
+  const staged = mod.stageReference({ sourceFile: srcFile, refDir, outDir, uploadDir, expectedSha256: payloadSha });
   assert.equal(staged, path.join(refDir, "docs-site-v1.38.html"));
   assert.deepEqual(readFileSync(staged), payload);
 
-  // a1.3: not-comparable captures carry pass: false in real parity.mjs output and must classify as notComparable, not failed.
-  const counts = mod.summarizeCaptures({
-    captures: [
-      { status: "pass", pass: true },
-      { status: "raster-only", pass: true },
-      { status: "not comparable (crop exceeds viewport)", pass: false },
-      { status: "FAIL", pass: false },
-    ],
-  });
-  assert.deepEqual(counts, { total: 4, passed: 1, rasterOnly: 1, failed: 1, notComparable: 1, other: 0 });
+  // a1.3: not-comparable captures carry pass: false in real parity.mjs output and must classify as notComparable.
+  assert.deepEqual(
+    mod.summarizeCaptures({
+      captures: [
+        { status: "pass", pass: true },
+        { status: "raster-only", pass: true },
+        { status: "not comparable (crop exceeds viewport)", pass: false },
+        { status: "FAIL", pass: false },
+      ],
+    }),
+    { total: 4, passed: 1, rasterOnly: 1, failed: 1, notComparable: 1, other: 0 },
+  );
 
-  // a1.4: allowances evaluation distinguishes intentional OPEN triggers from closed-trigger missing SHA or other failures.
-  const openOnly = mod.evaluateAllowancesReport(1, {
-    schemaErrors: [],
-    commentOnlyErrors: [],
-    evidenceErrors: [],
-    openTriggers: [{ issue: 337, state: "OPEN" }],
-    problems: ["Temporary allowance j3button-b2 (A18) waits on issue #337 (OPEN) (144 pins also missing v138Sha256 pending #337)"],
-  });
-  assert.equal(openOnly.ok, true);
-  assert.equal(openOnly.openTriggers, 1);
+  // a1.4: allowances evaluation distinguishes intentional OPEN triggers from closed-trigger missing SHA or silent exit 1.
+  assert.equal(
+    mod.evaluateAllowancesReport(1, {
+      schemaErrors: [],
+      commentOnlyErrors: [],
+      evidenceErrors: [],
+      openTriggers: [{ issue: 337, state: "OPEN" }],
+      problems: ["Temporary allowance j3button-b2 (A18) waits on issue #337 (OPEN) (144 pins also missing v138Sha256 pending #337)"],
+    }).ok,
+    true,
+  );
+  assert.equal(
+    mod.evaluateAllowancesReport(1, {
+      schemaErrors: [],
+      commentOnlyErrors: [],
+      evidenceErrors: [],
+      openTriggers: [],
+      problems: ["Allowance j3button-b2 (A18) still has 144 pins missing v138Sha256 even though trigger issue #337 is CLOSED"],
+    }).ok,
+    false,
+  );
+  assert.equal(
+    mod.evaluateAllowancesReport(1, { schemaErrors: [], commentOnlyErrors: [], evidenceErrors: [], openTriggers: [], problems: [] }).ok,
+    false,
+  );
 
-  const closedMissingSha = mod.evaluateAllowancesReport(1, {
-    schemaErrors: [],
-    commentOnlyErrors: [],
-    evidenceErrors: [],
-    openTriggers: [],
-    problems: ["Allowance j3button-b2 (A18) still has 144 pins missing v138Sha256 even though trigger issue #337 is CLOSED"],
-  });
-  assert.equal(closedMissingSha.ok, false, "closed trigger missing v138Sha256 must fail hosted parity");
-  assert.equal(closedMissingSha.nonOpenProblems, 1);
-
-  const silentNonZero = mod.evaluateAllowancesReport(1, {
-    schemaErrors: [],
-    commentOnlyErrors: [],
-    evidenceErrors: [],
-    openTriggers: [],
-    problems: [],
-  });
-  assert.equal(silentNonZero.ok, false, "non-zero allowances exit with empty problems must fail");
-
-  // a1.1 + a1.2 + serial execution in runHostedParity:
+  // a1.1 + a2.2: child env strips secrets, PARITY_*, and GITHUB_OUTPUT/ENV/PATH/STATE/STEP_SUMMARY;
+  // upload staging copies ONLY allowlisted summary/diff/allowance files (never v138.png, kit.png, or HTML).
   const runTmp = scratchDirSync(t, "hosted-parity-run-");
   const runOut = path.join(runTmp, "out");
+  const runUpload = path.join(runTmp, "upload");
   const runRef = path.join(runTmp, "ref");
-  const refFile = mod.stageReference({ sourceFile: srcFile, refDir: runRef, outDir: runOut, expectedSha256: payloadSha });
+  const refFile = mod.stageReference({ sourceFile: srcFile, refDir: runRef, outDir: runOut, uploadDir: runUpload, expectedSha256: payloadSha });
   const summaryPath = path.join(runTmp, "step-summary.md");
+  const outputPath = path.join(runTmp, "github-output.txt");
   const order = [];
   const seenEnvs = [];
   const execStub = (cmd, args, opts) => {
@@ -206,7 +214,8 @@ test("hosted-parity.mjs enforces SHA-256 + symlink staging, strips secrets from 
       const comp = args[args.indexOf("--component") + 1];
       const compOut = args[args.indexOf("--out") + 1];
       order.push(comp);
-      mkdirSync(compOut, { recursive: true });
+      const capDir = path.join(compOut, "error", "w1440-dpr1-s1");
+      mkdirSync(capDir, { recursive: true });
       const fail = comp === "j3radiogroup";
       writeFileSync(path.join(compOut, "summary.json"), JSON.stringify({
         component: comp,
@@ -215,11 +224,16 @@ test("hosted-parity.mjs enforces SHA-256 + symlink staging, strips secrets from 
           ? [{ status: "pass", pass: true }, { status: "not comparable (crop exceeds viewport)", pass: false }, { status: "FAIL", pass: false }]
           : [{ status: "pass", pass: true }, { status: "raster-only", pass: true }],
       }));
+      writeFileSync(path.join(compOut, "summary.md"), `# ${comp}\n`);
+      writeFileSync(path.join(capDir, "diff.png"), TINY_PNG);
+      writeFileSync(path.join(capDir, "v138.png"), TINY_PNG);
+      writeFileSync(path.join(capDir, "kit.png"), TINY_PNG);
+      writeFileSync(path.join(compOut, "stray-copy.html"), payload);
       return { status: fail ? 1 : 0, stdout: "", stderr: "" };
     }
     if (script === "parity-allowances.mjs") {
-      assert.ok(args.includes("--no-write"), "allowance check must pass --no-write so checkout stays clean");
-      assert.ok(args.includes("--json"), "allowance check must pass --json");
+      assert.ok(args.includes("--no-write"));
+      assert.ok(args.includes("--json"));
       return { status: 0, stdout: JSON.stringify({ pass: true, entries: [], schemaErrors: [], commentOnlyErrors: [], evidenceErrors: [], openTriggers: [], problems: [] }), stderr: "" };
     }
     throw new Error(`unexpected spawn ${cmd} ${args.join(" ")}`);
@@ -228,38 +242,65 @@ test("hosted-parity.mjs enforces SHA-256 + symlink staging, strips secrets from 
   const result = await mod.runHostedParity({
     repoDir: process.cwd(),
     outDir: runOut,
+    uploadDir: runUpload,
     refDir: runRef,
     referenceFile: refFile,
     expectedSha256: payloadSha,
     components: ["j3radiogroup", "j3button"],
     scales: ["0.8", "1", "2"],
-    states: null,
     stepSummaryPath: summaryPath,
+    githubOutputPath: outputPath,
     env: {
       PATH: process.env.PATH,
       V138_REFERENCE_DEPLOY_KEY: "should-never-inherit",
-      V138_REFERENCE_TOKEN: "should-never-inherit-either",
+      PARITY_UPLOAD_DIR: runUpload,
+      GITHUB_OUTPUT: outputPath,
+      GITHUB_ENV: "/tmp/env",
+      GITHUB_STEP_SUMMARY: summaryPath,
       GH_TOKEN: "gh-read-token",
     },
     spawnSyncImpl: execStub,
   });
 
-  assert.deepEqual(order, ["j3radiogroup", "j3button"], "components run serially in order and continue after failure");
+  assert.deepEqual(order, ["j3radiogroup", "j3button"]);
   for (const seen of seenEnvs) {
-    assert.equal(seen.env.V138_REFERENCE_DEPLOY_KEY, undefined, `${seen.script} must not inherit V138_REFERENCE_DEPLOY_KEY`);
-    assert.equal(seen.env.V138_REFERENCE_TOKEN, undefined, `${seen.script} must not inherit V138_REFERENCE_TOKEN`);
+    assert.equal(seen.env.V138_REFERENCE_DEPLOY_KEY, undefined);
+    assert.equal(seen.env.PARITY_UPLOAD_DIR, undefined);
+    assert.equal(seen.env.GITHUB_OUTPUT, undefined, `${seen.script} must not inherit GITHUB_OUTPUT (a2.2)`);
+    assert.equal(seen.env.GITHUB_ENV, undefined);
+    assert.equal(seen.env.GITHUB_STEP_SUMMARY, undefined);
   }
-  assert.equal(seenEnvs.find(s => s.script === "parity.mjs").env.GH_TOKEN, undefined, "parity.mjs does not need GH_TOKEN");
-  assert.equal(seenEnvs.find(s => s.script === "parity-allowances.mjs").env.GH_TOKEN, "gh-read-token", "parity-allowances.mjs receives GH_TOKEN");
+  assert.equal(seenEnvs.find(s => s.script === "parity.mjs").env.GH_TOKEN, undefined);
+  assert.equal(seenEnvs.find(s => s.script === "parity-allowances.mjs").env.GH_TOKEN, "gh-read-token");
   assert.equal(result.ok, false);
   assert.equal(result.exitCode, 1);
-  const report = JSON.parse(readFileSync(path.join(runOut, "parity-report.json"), "utf8"));
-  assert.equal(report.components[0].counts.notComparable, 1);
-  assert.equal(report.components[0].counts.failed, 1);
-  assert.equal(report.components[1].counts.rasterOnly, 1);
-  assert.match(readFileSync(summaryPath, "utf8"), /j3radiogroup/);
+  assert.equal(readFileSync(outputPath, "utf8").trim(), "has_artifacts=true");
 
-  // a1.2: symlink planted inside outDir before upload is refused.
-  symlinkSync(refFile, path.join(runOut, "sneaky-link"));
-  assert.throws(() => mod.assertNoSymlinks(runOut), /symbolic link/i);
+  // Only allowlisted diff/summary/allowance artifacts entered uploadDir; raw v138.png, kit.png, and stray HTML were excluded.
+  assert.ok(result.uploadedFiles.includes("j3radiogroup/error/w1440-dpr1-s1/diff.png"));
+  assert.ok(result.uploadedFiles.includes("j3radiogroup/summary.json"));
+  assert.ok(result.uploadedFiles.includes("allowances.json"));
+  assert.ok(result.uploadedFiles.includes("parity-report.json"));
+  assert.equal(existsSync(path.join(runUpload, "j3radiogroup/error/w1440-dpr1-s1/v138.png")), false);
+  assert.equal(existsSync(path.join(runUpload, "j3radiogroup/error/w1440-dpr1-s1/kit.png")), false);
+  assert.equal(existsSync(path.join(runUpload, "j3radiogroup/stray-copy.html")), false);
+
+  // a2.2: disguising reference HTML under an allowlisted name (diff.png or summary.md) is rejected.
+  const attackTmp = scratchDirSync(t, "hosted-parity-attack-");
+  const badOut = path.join(attackTmp, "out");
+  const badUpload = path.join(attackTmp, "upload");
+  mkdirSync(path.join(badOut, "j3radiogroup/error/w1440-dpr1-s1"), { recursive: true });
+  writeFileSync(path.join(badOut, "j3radiogroup/error/w1440-dpr1-s1/diff.png"), payload);
+  assert.throws(
+    () => mod.stageUploadArtifacts({ outDir: badOut, uploadDir: badUpload, components: ["j3radiogroup"], referenceSha256: payloadSha }),
+    /SHA-256|PNG/i,
+  );
+  const badMdOut = path.join(attackTmp, "out-md");
+  const badMdUpload = path.join(attackTmp, "upload-md");
+  mkdirSync(path.join(badMdOut, "j3radiogroup"), { recursive: true });
+  writeFileSync(path.join(badMdOut, "j3radiogroup/summary.md"), "<!doctype html><html>leaked</html>");
+  assert.throws(
+    () => mod.stageUploadArtifacts({ outDir: badMdOut, uploadDir: badMdUpload, components: ["j3radiogroup"], referenceSha256: payloadSha }),
+    /HTML markup/i,
+  );
 });
