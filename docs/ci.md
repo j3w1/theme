@@ -109,15 +109,19 @@ Warp-only selection on `linux-ports`. Empty shards and shards with zero
 passes fail. The file partition test compares full coverage to the root glob.
 `pnpm test` still runs the complete root suite.
 
-Run `pnpm run test:all` for the active Linux suites. The four native runner
-jobs require `windows-latest`. Local runs can skip platform-specific tests
+`pnpm run test:all` remains the defined whole-suite command in `package.json`
+for the active Linux suites, while hosted CI (PR selection and
+`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
+or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
+jobs require `windows-latest`. Local unit runs can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
 `node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
-comparison in [visual.mjs](../scripts/ci/visual.mjs). To render the synthetic
-fixtures, run `pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs`
+comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
+fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
+run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
 with the same Playwright Chromium installed by `ui-browser`. This exercises
 only the harness. Activate each ported check with its batch.
 
@@ -224,7 +228,7 @@ Until the portal is replaced, the workflow and
 `pnpm run test:all` exclude the following suites.
 
 - `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
-- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`, `validation-recovery.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
+- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
 
 Both active configs (`packages/ui/playwright.config.mjs` and
 `playwright.ui.config.mjs`) use the list reporter. All four active specs

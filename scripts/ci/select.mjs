@@ -145,14 +145,16 @@ const corePaths = [
   /^(?:README|AGENTS|CLAUDE|CHANGELOG|LICENSE)\.md$/,
   /^(?:docs|agents|spec)\/.+\.(?:md|html|json)$/,
   /^packages\/ui\/(?:src\/|tests\/|README\.md$|LICENSE\.md$)/,
+  /^site\/(?:\.vitepress|lib|pages)\//,
   /^site\/src\/(?:components|pages|layouts|styles\/components)\//,
+  /^scripts\/site-routes\.mjs$/,
   /^exports\/(?:token-tables|ui)\//,
-  /^exports\/(?:components\/|forms\/|patterns\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|task-inputs|token-usage|contrast)\.json|contrast\.md)$)/,
-  /^schemas\/(?:component|doc|form-schema|pattern|playground|recipe|release-comparison|task-kit)\.mjs$/,
-  /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|form-definition|form-pattern|recipe-dependencies|release-(?:catalogue|comparison|migration)|task-inputs|task-kit-request)\.schema\.json$/,
+  /^exports\/(?:components\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|token-usage|contrast)\.json|contrast\.md)$)/,
+  /^schemas\/(?:component|doc|playground|recipe|release-comparison)\.mjs$/,
+  /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|recipe-dependencies|release-(?:catalogue|comparison|migration))\.schema\.json$/,
   /^scripts\/tooling\/(?:cli|static-server)\.mjs$/,
   /^tests\/browser\/components\/[^/]+\.spec\.js$/,
-  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|form-builder|form-model|foundation-selection|hex-literals|manifest|private-material|readable-heritage|recipes|references|release-comparison|site-source|spec-prose|specimen-markup)\.test\.js$/,
+  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-source|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
 ];
 
 function portsFor(file, controls, reasons) {

@@ -23,6 +23,9 @@ import { wizardMetadata } from "../../packages/ui/src/metadata/wizard.ts";
 import { relativeTimeMetadata, textMetadata } from "../../packages/ui/src/metadata/text.ts";
 // C3 components: metadata imports (C3 coordinator).
 import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/src/metadata/labels.ts";
+import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
+import { currencyCoinMetadata, moneyMetadata } from "../../packages/ui/src/metadata/money.ts";
+import { emptyStateMetadata, errorStateMetadata, waitStateMetadata } from "../../packages/ui/src/metadata/states.ts";
 import { pruneOrphans, readJson, readText, stableJson, writeOrCheck } from "./fs.mjs";
 
 const layoutKeyboard = "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.";
@@ -149,6 +152,51 @@ const records = [
     name: "J3Avatar", ...avatarMetadata,
     keyboard: "The avatar adds no tab stop.",
     accessibility: "Renders a circular span sized in rem from size (default 28 px) so it scales with root text size; draws a 1 px v5 line frame on v5 canvas with bold 12 / 12 px v5 heading initials (first two characters of name, or ? when unset). An informative portrait requires name (or an explicit aria-label or aria-labelledby): with name or presence it exposes role img and aria-label combining them with a middot (e.g. Ana · online), with only caller aria-label or aria-labelledby it exposes role img with that caller name, and without any name it is hidden from assistive technology as decorative (aria-hidden true, no role img). When src is provided it renders a covering image with empty alt and falls back to initials if the image fails to load (including a server-rendered image that already failed before hydration), resetting when src changes. Optional presence renders an 8 px bottom-right dot framed by a 1 px v5 canvas cutout ring, distinguished by both colour and shape: online filled v5 green, away half v5 gold, busy v5 danger with a horizontal v5 canvas bar, and offline a hollow v5 muted ring. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Skeleton", ...skeletonMetadata,
+    keyboard: "The placeholder adds no tab stop.",
+    accessibility: "Exposes role status with aria-label (default \"Loading\") to name the loading region while reserving the height of upcoming content. Draws 10 px pill lines in v1.38's repeating widths (86 %, 100 %, 67 %, 73 %) separated by 7 px gaps, and an optional 28 px circular avatar placeholder hidden from assistive technology with an 8 px gap. Uses color.v5.skeleton (#160b0b, D-057) as the base with one synchronized color.v5.track (#241414) sweep band locked to the block's inline-size container over a 2 s linear cycle (1.6 s sweep from 0 % to 80 %, then 0.4 s rest); under prefers-reduced-motion or a provider with motion reduce the sweep stops and leaves a static base. Empty data is never shown as a skeleton. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3LoadingIndicator", ...loadingIndicatorMetadata,
+    keyboard: "The indicator adds no tab stop.",
+    accessibility: "Exposes role status with a decorative spinning ring (aria-hidden) and a visible text label (default \"Loading\"); pass an empty string for icon-only placement inside a busy toast or control that supplies its own name. The ring draws a solid color.v5.accent top arc on color.v5.track sides, turning once every v5.motion-busy-turn (650 ms), at 16 px (default md), 12 px inline (sm, 1.5 px stroke) or 24 px block (lg), paired with v5.type.font-ui (11.5 px) text on 1.5 leading in v5 text rose with an 8 px gap. Under prefers-reduced-motion or a provider with motion reduce the ring stops turning and stays static. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Progress", ...progressMetadata,
+    keyboard: "The progress bar adds no tab stop. When items includes a failed entry, its Retry J3Button is one tab stop and activates with Enter or Space.",
+    accessibility: "Renders a native progressbar role with aria-label (label, else caption, else \"Progress\"), aria-valuemin 0 and aria-valuemax (normalized positive max defaulting to 100, or item count when items are given). When a finite value or items array (including an empty array as 0/0) is provided, aria-valuenow reports the clamped value and the 3 px pill fill in color.v5.accent on color.v5.track clamps to 0–100 % with tabular readout text; without value or items, it runs an indeterminate 30 % bar sliding over v5.motion-progress-slide (1.1 s) and exposes loadingText (default \"Loading\") via aria-valuetext and the visible readout. Under prefers-reduced-motion or a provider with motion reduce, the indeterminate bar stops centred and determinate transitions stop. caption switches to a 416 px grid with a 12 / 18 px heading row and 12 / 16 px tabular readout (aria-hidden so screen readers read the progressbar values once). Passing items renders per-item status rows with a Retry J3Button on failed items that emits retry(item), or the #item slot. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3RouteProgress", ...routeProgressMetadata,
+    keyboard: "The progress bar adds no tab stop and takes no pointer events.",
+    accessibility: "Draws a 2 px line in color.v5.accent pinned at top 40 px under the app bar (or inline at bottom 0 of a positioned host) with zero layout shift. The inner bar exposes role progressbar with aria-label (default \"Page loading\"), aria-valuemin 0 and aria-valuemax 100, setting aria-hidden true on the bar alone and omitting aria-valuenow while idle; a sibling role status polite live region stays outside the progressbar and remains exposed to assistive technology in every phase. Starting via loading, state \"loading\" or positive progress trickles from 14 % to 90 % every 180 ms (or holds explicit progress) and acquires reference-counted aria-busy true on the containing main or main[data-page] when not inline only if the host has not already set aria-busy, releasing only its own mark. Finishing fills to 100 %, releases aria-busy, announces \"Loaded\" in the live region, and fades in place over 200 ms; state \"error\" turns the fill color.v5.danger through the fade, releases aria-busy, and announces \"Navigation failed\". Under prefers-reduced-motion or a provider with motion reduce (including mid-route changes), trickle stops at a static 48 % and transitions disable. All timers, media listeners and aria-busy clean up on unmount and no timers start on the server. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3Money", ...moneyMetadata,
+    keyboard: "The amount adds no tab stop.",
+    accessibility: "Formats a monetary balance or movement in one consistent convention across every locale: comma thousands with no spaces, dot decimals, S/ for Peruvian soles (PEN), a true minus sign (−) and the sign before the currency symbol, with the numeric run isolated left-to-right so RTL containers keep host direction on the unit code or note. Movements never rely on colour alone: inflows carry a + sign in v5 money-in green, outflows a − sign in v5 money-out red, and zero, neutral, balance, category and masked amounts stay neutral in v5 money-neutral without a plus sign; directly disabled amounts render in v5 money-note at 38 % opacity with aria-disabled, while figures inside an aria-disabled ancestor shift to v5 money-note without adding a local opacity or aria-disabled attribute. Every figure exposes its spoken wording (or \"masked amount\" when masked) through visually hidden screen-reader text with aria-hidden on the visual digits and mask, never through a prohibited aria-label on a bare span. Four sizes follow v1.38 on D-061 rem scales with weight 700 and tabular figures: row 12 / 16 px, list 14 / 18 px (default), card 20 / 24 px and hero 32 / 36 px (−0.02em tracking); decimals sit at 0.72em in 75 % of the amount's colour mixed with canvas (77 % on outflow per A42 / D-048 to meet 4.5:1 contrast), aligned to the top on card and hero. code adds a non-interactive unit chip sized with clamp(caption, 0.70em, 15 px) and centred on the digits (hovering takes v5 hover); masked (or an injected Ref<boolean> provided under the exported J3_PRIVACY_KEY) hides the digits behind width-preserving dots (••••) sized via CSS grid so short figures never overflow, omitting clear amounts and change pills from both server HTML and hydrated DOM deterministically. Amount changes hold a 22 % money tint for 600 ms and then ease out over 600 ms once the flash class clears (matching v1.38; no --v5-motion-flash-hold token exists yet), suppressing both tint and transition immediately when masked or disabled, and skipping under non-finite values, prefers-reduced-motion or provider motion reduce. At hero size, change renders a wrapping J3Status change pill with one decorative arrow, visually hidden direction text (Up, Down or Unchanged) and unsigned magnitudes (hidden while masked or non-finite), and sparkline renders a compact SVG trend line from finite points. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3CurrencyCoin", ...currencyCoinMetadata,
+    keyboard: "The currency mark adds no tab stop.",
+    accessibility: "Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Every hairline ring and foreground derives from approved v5 colour roles with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.",
+  },
+  {
+    name: "J3EmptyState", ...emptyStateMetadata,
+    keyboard: "Standard empty states add no tab stops of their own; controls placed in the actions slot keep their own keyboard behaviour and focus order. In the inline form, the optional details toggle draws a 1 px solid v5 focus ring 1 px inside its edge (Highlight under forced colours) and optional Retry and Dismiss buttons are native J3Button tab stops.",
+    accessibility: "Exposed with role status (or alert when an inline empty state carries a danger state). The standard form (inline false) uses title, message or the default slot, actions slot and selectable to render v1.38's three-track action card (32 px decorative file icon hidden from assistive technology and tight-cropped on mount, bold heading title at 13 / 16 px, supporting caption or default slot at 11 / 16 px, and an actions slot in the trailing column that moves under the copy at 479 px and narrower) on the v5 canvas with a 1 px v5 line frame, 12 px padding and square corners; hovering brightens the frame to v5 structure and lifts the icon in v5 active unless reduced motion is set. The compact inline form (inline true) additionally applies state, details (private inline disclosure swapped for J3Disclosure when C2-10 lands), retry and closable on a frameless 56 px row with 4 / 8 px padding showing a wrapping J3Status chip, optional message, details disclosure, Retry button and Dismiss button. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3ErrorState", ...errorStateMetadata,
+    keyboard: "Tab moves through Retry, any actions-slot controls, the Show details / Hide details toggle and Dismiss in source order. Enter and Space activate each button; toggling details updates aria-expanded and reveals or hides the linked details block.",
+    accessibility: "Always exposed with role alert when displaying an error so assistive technology announces it. Also acts as a client-side Vue 3 onErrorCaptured error boundary: any error thrown by a descendant in the default slot on the client is captured (stopping propagation to app.config.errorHandler), emits error, renders the block error fallback exposing the error message, stack in details (unless details prop is explicitly passed, including details=\"\" to suppress details), and Retry, and recovers via Retry or the exposed reset() method; during SSR, child errors propagate to the server error handler rather than being suppressed without a fallback. With boundary true, healthy default-slot children render transparently with no error chrome until a descendant throws. The block form (inline false, and any captured boundary error) applies title, message or default slot, details, retry, closable, boundary and actions slot, centred vertically and horizontally within a 32ch copy measure (decision 287 / Analyst A35), rendering a 16 px decorative danger warning triangle with a soft v5 accent drop shadow, bold heading title at 13 / 20 px (defaulting to \"Couldn’t finish\"), rose message or default slot at 13 / 18 px, a primary Retry button, optional actions slot, a tertiary Show details / Hide details toggle wired to the details pre block with aria-expanded and aria-controls (and a rotating triangle indicator that turns v5 active when open), and an optional Dismiss button labelled \"Dismiss\". Technical details live in their own full-width left-aligned black monospace pre block with a 1 px v5 track frame at 12 / 18 px, never inside the message prose. The inline form (inline true, when no boundary error is captured) renders one frameless 24 px quiet line with a 14 px danger warning icon, danger title (falling back to the default slot or message when title is omitted, else \"Couldn’t finish\"), muted middot separator hidden from assistive technology, heading-ink tertiary Retry button, actions slot and optional Dismiss button; both block and inline layouts always render the danger warning icon, and details apply to the block form and to captured boundary errors. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3WaitState", ...waitStateMetadata,
+    keyboard: "Adds no tab stop when rendered without actions or details. Optional details toggle, Retry and Dismiss buttons are reachable by Tab and activated with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
+    accessibility: "Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the wrapping status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure (decision 287). Optional technical details currently render through a private internal inline toggle (not exported) that matches v1.38's disclosure layout (11.5 px / 1.6 mono inline code inside the indented disclosure body) and will be swapped for J3Disclosure when the C2-10 slice lands. Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.",
   },
 ];
 
@@ -299,12 +347,12 @@ export const uiMetadataGenerator = {
   name: "ui metadata",
   async run({ manifest, check }) {
     const components = await loadComponents(manifest);
-    const twins = await Promise.all(components.map((item) => twin(item, manifest.version)));
+    const twins = await Promise.all(components.map((item) => twin(item, ui.version)));
     const outputs = {
-      "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: manifest.version, components }),
-      "exports/ui/focus.md": focusTable(manifest.version),
+      "exports/ui/components.json": stableJson({ schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: ui.version, components }),
+      "exports/ui/focus.md": focusTable(ui.version),
       "exports/ui/api.md": [
-        `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${manifest.version}`, "",
+        `# ${ui.name} ${ui.version} — Component API`, "", `Theme ${ui.version}`, "",
         ...components.flatMap((item) => [`## ${item.name}`, "", apiSection(item)]),
       ].join("\n"),
       ...Object.fromEntries(components.map(({ id }, index) => [twinPath(id), twins[index]])),
@@ -315,11 +363,11 @@ export const uiMetadataGenerator = {
     for (const component of components) {
       const { id, name, keyboard, accessibility, docsUrl } = component;
       const contract = schema.parse({
-        schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: manifest.version, component,
+        schemaVersion: 1, package: { name: ui.name, version: ui.version }, version: ui.version, component,
       });
       outputs[`exports/ui/contracts/${id}.json`] = stableJson(contract);
       outputs[`exports/ui/briefs/${id}.md`] = [
-        `# ${ui.name} ${ui.version} — ${name} brief`, "", `Theme ${manifest.version} · ${component.group}`, "",
+        `# ${ui.name} ${ui.version} — ${name} brief`, "", `Theme ${ui.version} · ${component.group}`, "",
         `Import ${code(name)} from ${code(component.import)}.`, "",
         keyboard, "", accessibility, "",
         `[Example and API](../components/${id}.md) · [JSON contract](../contracts/${id}.json) · [Documentation](${docsUrl})`, "",

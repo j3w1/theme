@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — focus rings
 
-Theme 4.0.0
+Theme 5.0.0-alpha.0
 
 A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
 
@@ -36,3 +36,19 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Chip | The remove button (when removable is set) | 1 px solid v5 focus red, 0 px outside its edge |
 | J3Avatar | none | no focusable element of its own |
+| J3Skeleton | none | no focusable element of its own |
+| J3LoadingIndicator | none | no focusable element of its own |
+| J3Progress | The retry button on a failed item | J3Button's ring |
+| J3RouteProgress | none | no focusable element of its own |
+| J3Money | none | no focusable element of its own |
+| J3CurrencyCoin | none | no focusable element of its own |
+| J3EmptyState | The inline details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3EmptyState | The inline Retry button | J3Button's ring |
+| J3EmptyState | The inline Dismiss button | J3Button's ring |
+| J3ErrorState | The Retry button (primary J3Button) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3ErrorState | The inline Retry button (tertiary J3Button) | J3Button's ring |
+| J3ErrorState | The Show details toggle button | J3Button's ring |
+| J3ErrorState | The Dismiss button | J3Button's ring |
+| J3WaitState | The details toggle button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3WaitState | The Retry button | J3Button's ring |
+| J3WaitState | The Dismiss button | J3Button's ring |

@@ -1,6 +1,6 @@
 # @j3w1/ui 5.0.0-alpha.0 — Component API
 
-Theme 4.0.0
+Theme 5.0.0-alpha.0
 
 ## J3Provider
 
@@ -436,3 +436,175 @@ Import from `@j3w1/ui`.
 | `size` | `number` | No | `28` |
 | `presence` | `"online" \| "away" \| "busy" \| "offline"` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
+
+## J3Skeleton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `lines` | `number` | No | `3` |
+| `avatar` | `boolean` | No | `false` |
+| `label` | `string` | No | `"Loading"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3LoadingIndicator
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Loading"` |
+| `size` | `"sm" \| "md" \| "lg"` | No | `"md"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Progress
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `value` | `number` | No | — |
+| `max` | `number` | No | `100` |
+| `unit` | `string` | No | `"%"` |
+| `items` | `readonly J3ProgressItem[]` | No | — |
+| `caption` | `string` | No | — |
+| `loadingText` | `string` | No | `"Loading"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ProgressItem; index: number }` |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | `item: J3ProgressItem` |
+
+## J3RouteProgress
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `loading` | `boolean` | No | `false` |
+| `state` | `"idle" \| "loading" \| "finish" \| "error"` | No | — |
+| `label` | `string` | No | `"Page loading"` |
+| `inline` | `boolean` | No | `false` |
+| `progress` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Money
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `amount` | `number` | No | — |
+| `currency` | `string` | No | `"USD"` |
+| `locale` | `string` | No | — |
+| `kind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — |
+| `size` | `"row" \| "list" \| "card" \| "hero"` | No | `"list"` |
+| `note` | `string` | No | — |
+| `code` | `boolean` | No | `false` |
+| `masked` | `boolean` | No | `false` |
+| `tint` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `signed` | `boolean` | No | `false` |
+| `flash` | `boolean` | No | `false` |
+| `change` | `J3MoneyChange` | No | — |
+| `sparkline` | `readonly number[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3CurrencyCoin
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `code` | `string` | No | `"USD"` |
+| `quote` | `string` | No | — |
+| `size` | `number` | No | `24` |
+| `showCode` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3EmptyState
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"idle"` |
+| `inline` | `boolean` | No | `false` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+
+## J3ErrorState
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"error"` |
+| `inline` | `boolean` | No | `false` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+| `boundary` | `boolean` | No | `false` |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
+| `error` | `err: unknown` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `reset` | — | `void` |
+
+## J3WaitState
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` |
+| `inline` | `boolean` | No | `false` |
+| `closable` | `boolean` | No | `false` |
+| `details` | `string` | No | — |
+| `retry` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `close` | — |
+| `retry` | — |
