@@ -267,24 +267,33 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `update:modelValue` | `value: string \| number` |
 
-## J3CopyButton
+## J3FileInput
 
 Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
-| `text` | `string` | No | — |
-| `value` | `string \| number` | No | — |
-| `label` | `string` | No | `"Copy"` |
-| `showLabel` | `boolean` | No | `false` |
+| `modelValue` | `J3FileInputFile[]` | No | — |
+| `label` | `string` | No | — |
 | `disabled` | `boolean` | No | `false` |
-| `state` | `"copied" \| "error"` | No | — |
+| `readonly` | `boolean` | No | `false` |
+| `required` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `accept` | `string` | No | — |
+| `maxBytes` | `number` | No | — |
+| `maxFiles` | `number` | No | — |
+| `hint` | `string` | No | — |
+| `dragging` | `boolean` | No | `false` |
+| `multiple` | `boolean` | No | `false` |
+| `progress` | `readonly number[]` | No | — |
+| `compact` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Event | Payload |
 | --- | --- |
-| `copy` | `value: string` |
-| `error` | `error: unknown` |
+| `update:modelValue` | `files: J3FileInputFile[]` |
+| `reject` | `file: File` |
+| `remove` | `file: J3FileInputFile` |
 
 ## J3VirtualList
 
@@ -415,6 +424,44 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `time` | `string \| number \| Date` | Yes | — |
 | `selectable` | `boolean \| "all"` | No | — |
+
+## J3Page
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `compact` | `boolean` | No | `false` |
+| `height` | `number \| string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `header` | — |
+| `actions` | — |
+| `footer` | — |
+
+## J3PageHeader
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `count` | `string \| number` | No | — |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+| `leading` | — |
 
 ## J3Badge
 
