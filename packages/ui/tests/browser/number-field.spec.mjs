@@ -377,6 +377,32 @@ test("J3NumberField wheel takes one focused vertical step and leaves scrolling a
   await expect(readonly).toHaveValue("5");
 });
 
+for (const [gesture, deltaX, deltaY, shift, prevented, expected] of [
+  ["horizontal drift", 120, 1, false, false, "5"],
+  ["Shift+wheel", 0, 120, true, false, "5"],
+  ["vertical with drift", 1, -120, false, true, "6"],
+]) {
+  test(`J3NumberField focused wheel handles ${gesture}`, verification({
+    component: "j3numberfield", category: "rendering",
+    states: ["focus"], variants: [gesture],
+    note: "Trusted Chromium wheel over a focused input. Checks cancellation and the bound value, without physical trackpad hardware.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const input = root.locator(".j-workers input");
+    await input.focus();
+    await input.hover();
+    await root.evaluate(el => {
+      el.addEventListener("wheel", event => { el.dataset.prevented = String(event.defaultPrevented); }, { once: true });
+    });
+    if (shift) await page.keyboard.down("Shift");
+    await page.mouse.wheel(deltaX, deltaY);
+    if (shift) await page.keyboard.up("Shift");
+    await expect(root).toHaveAttribute("data-prevented", /true|false/);
+    expect([await root.getAttribute("data-prevented"), await root.locator("#workers-value").textContent()])
+      .toEqual([String(prevented), expected]);
+  });
+}
+
 test("J3NumberField native submission blocks invalid drafts until corrected", verification({
   component: "j3numberfield", category: "keyboard",
   states: ["invalid", "filled"], variants: ["native-form"],
@@ -398,6 +424,22 @@ test("J3NumberField native submission blocks invalid drafts until corrected", ve
   await input.fill("8");
   expect(await input.evaluate(el => el.checkValidity())).toBe(true);
   await input.press("Enter");
+  await expect(form.locator("output")).toHaveText("8");
+});
+
+test("J3NumberField updates native validity before a synchronous submit in the validity listener", verification({
+  component: "j3numberfield", category: "rendering",
+  states: ["invalid", "filled"], variants: ["native-form"],
+  note: "Chromium requestSubmit inside onValidity, with the named input's submitted FormData after correction.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const form = root.locator("form");
+  await form.evaluate(el => { el.dataset.submitOnValidity = ""; });
+  const input = form.locator("input");
+  await input.fill("11");
+  expect(await form.locator("output").textContent()).toBe("");
+  await expect(form.getByRole("alert")).toBeVisible();
+  await input.fill("8");
   await expect(form.locator("output")).toHaveText("8");
 });
 

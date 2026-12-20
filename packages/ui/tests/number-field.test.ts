@@ -252,16 +252,26 @@ it("J3NumberField renders the same ids on the server and hydrates without mismat
 
 it("keeps exact J3NumberField and J3SearchField rem products and type tokens (D-061)", () => {
   const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
-  const rules = [...css.matchAll(/\n  ([^{\n]*\.j3-(?:number|search)-field[^{]*)\{([^}]*)\}/g)].map(match => match[2]);
+  const rules = [...css.matchAll(/\n  ([^{\n]*\.j3-(?:number|search)-field[^{]*)\{([^}]*)\}/g)];
   expect(rules.length).toBeGreaterThan(10);
-  const text = rules.flatMap(body => body.match(/(?:^|[\s;])(?:font|font-size|line-height):[^;]+;/g) ?? []);
+  const text = rules.flatMap(([, , body]) => body.match(/(?:^|[\s;])(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(text.length).toBeGreaterThanOrEqual(6);
   for (const declaration of text) {
     expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
     expect(declaration, declaration).not.toMatch(/(?:^|[\s:])[\d.]+rem\b/);
   }
-  for (const size of ["1.384615", "0.923077", "1.692308", "1.230769"]) {
-    expect(text.join(" ")).toContain("calc(" + size + "rem * 0.8125)");
+  // Several selectors share the same product. Check each one even when the others still match.
+  const line = "line-height: calc(1.384615rem * 0.8125);";
+  for (const [selector, declaration] of [
+    [".j3-number-field", "font: 400 var(--v5-type-font-ui) / calc(1.384615rem * 0.8125) var(--v5-type-mono);"],
+    [".j3-number-field > .j3-number-field-label", "font-size: calc(0.923077rem * 0.8125);"],
+    [".j3-number-field > .j3-number-field-box", line],
+    [".j3-number-field .j3-number-field-step", "line-height: calc(1.692308rem * 0.8125);"],
+    [".j3-search-field > .j3-text-field-box", line],
+    [".j3-search-field .j3-search-field-count", "line-height: calc(1.230769rem * 0.8125);"],
+  ]) {
+    const rule = rules.find(([, name]) => name.trim() === selector);
+    expect(rule?.[2], selector).toContain(declaration);
   }
   expect(text.filter(line => line.includes("var(--v5-type-font-panel)"))).toHaveLength(2);
 });

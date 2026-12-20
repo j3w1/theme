@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, useModel, useTemplateRef, watch, watchEffect } from "vue";
+import { computed, onUnmounted, ref, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   gridPoint, groupDraft, numberFieldDefaults, numberText,
@@ -55,9 +55,10 @@ watch(value, next => {
   if (next !== read.value) draft.value = numberText(next);
   problem.value = false;
 });
-watch(valid, next => emit("validity", next), { flush: "sync" });
-watchEffect(() => {
-  input.value?.setCustomValidity(configurationError.value ?? (valid.value ? "" : rangeMessage.value));
+watch([valid, input, configurationError, rangeMessage], ([next, el, error, range], [previous]) => {
+  // A validity listener can call form.requestSubmit() before it returns.
+  el?.setCustomValidity(error ?? (next ? "" : range));
+  if (next !== previous) emit("validity", next);
 }, { flush: "sync" });
 
 let before: string | undefined;
@@ -87,7 +88,8 @@ function adjust(direction: number, large = false) {
   set(point(numberText(value.value), direction * (large ? 10 : 1)));
 }
 function wheel(event: WheelEvent) {
-  if (locked.value || event.ctrlKey || !event.deltaY || !(event.currentTarget as HTMLElement).matches(":focus-within")) return;
+  if (locked.value || event.ctrlKey || event.shiftKey || !event.deltaY) return;
+  if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || !(event.currentTarget as HTMLElement).matches(":focus-within")) return;
   event.preventDefault();
   adjust(event.deltaY < 0 ? 1 : -1);
 }

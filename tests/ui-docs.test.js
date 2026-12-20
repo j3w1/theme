@@ -63,6 +63,11 @@ test("every inventory entry rejects missing required tokens", async () => {
 const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
 const title = `${pkg.name} ${pkg.version}`;
 
+test("J3NumberField documents the limit on grids with an unrepresentable last step", async () => {
+  const { component } = await readJson("exports/ui/contracts/j3numberfield.json");
+  assert.match(component.keyboard, /last step.*#326/);
+});
+
 test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
   const { components } = await readJson("exports/ui/components.json");
   assert.deepEqual(components.map((item) => item.name), names);
