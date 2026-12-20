@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 51,
+    "shippedComponents": 52,
     "pages": 41,
     "total": 194
   },
@@ -3624,9 +3624,9 @@
         "j3toolbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3tabs/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3tabs.md"
     },
     {
       "id": "j3taginput",

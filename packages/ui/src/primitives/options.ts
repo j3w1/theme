@@ -82,10 +82,13 @@ export function useChoiceFocus<T extends J3ChoiceItem>(
       const root = group.value;
       if (!root) return;
       const { activeElement, body } = root.ownerDocument;
-      // Recover only when the patch left focus on the document fallback; any live
-      // focus, inside the group or outside it, was assigned after the patch. A body
-      // the page focused on purpose (tabindex -1) matches :focus; the fallback does not.
-      if (activeElement && activeElement !== body) return;
+      // Recover when the patch left focus on the document fallback or on a button
+      // inside the group that just became disabled; any other live focus was assigned
+      // after the patch. A body the page focused on purpose (tabindex -1) matches :focus;
+      // the fallback does not.
+      const disabledHere =
+        activeElement instanceof HTMLButtonElement && activeElement.disabled && root.contains(activeElement);
+      if (activeElement && activeElement !== body && !disabledHere) return;
       // A page can remove its body between the patch and this callback; then there is nothing to recover.
       if (!body || body.matches(":focus")) return;
       const target = enabled.value.find(item => optionValue(item) === key) ?? stop.value;
