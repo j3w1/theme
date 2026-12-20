@@ -2647,6 +2647,18 @@
           }
         }
       },
+      "data-rule": {
+        "$value": "{color.primitive.ramp.wine-300}",
+        "$description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rule, viewer dividers, and .j3-stat/.j3-chart base borders); separate from color.v5.track (progress/slider rails and skeleton sweep) at the same hex (D-073).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-073"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",

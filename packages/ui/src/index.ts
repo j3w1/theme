@@ -34,6 +34,9 @@ import J3Progress from "./components/J3Progress.vue";
 import J3RouteProgress from "./components/J3RouteProgress.vue";
 import J3Money from "./components/J3Money.vue";
 import J3CurrencyCoin from "./components/J3CurrencyCoin.vue";
+import J3Stat from "./components/J3Stat.vue";
+import J3StatList from "./components/J3StatList.vue";
+import J3DescriptionList from "./components/J3DescriptionList.vue";
 
 export { J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Provider, J3ScrollArea, J3Stack, J3Status, J3Thumbnail, J3Tooltip, J3Popover, J3VirtualList };
 // C1 components: one export statement each, with its types (C1 coordinator).
@@ -66,6 +69,18 @@ export { J3_PRIVACY_KEY } from "./primitives/money";
 export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
 export { J3CurrencyCoin };
 export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
+export { J3Stat };
+export type { J3StatProps, J3StatResolvedTone, J3StatSlots, J3StatTone } from "./components/J3Stat.vue";
+export { J3StatList };
+export type { J3StatListItem, J3StatListProps, J3StatListTone } from "./components/J3StatList.vue";
+export { J3DescriptionList };
+export type {
+  J3DescriptionListItem,
+  J3DescriptionListItems,
+  J3DescriptionListNormalizedItem,
+  J3DescriptionListProps,
+  J3DescriptionListSlots,
+} from "./components/J3DescriptionList.vue";
 export type { J3IconProps } from "./components/J3Icon.vue";
 export type { J3KbdProps, J3KbdVariant } from "./components/J3Kbd.vue";
 export type { J3MatchProps } from "./components/J3Match.vue";
@@ -120,6 +135,9 @@ export const components: {
   readonly J3RouteProgress: typeof J3RouteProgress;
   readonly J3Money: typeof J3Money;
   readonly J3CurrencyCoin: typeof J3CurrencyCoin;
+  readonly J3Stat: typeof J3Stat;
+  readonly J3StatList: typeof J3StatList;
+  readonly J3DescriptionList: typeof J3DescriptionList;
 } = {
   J3Button,
   J3Cluster,
@@ -153,6 +171,9 @@ export const components: {
   J3RouteProgress,
   J3Money,
   J3CurrencyCoin,
+  J3Stat,
+  J3StatList,
+  J3DescriptionList,
 };
 
 export function install(app: App, options?: J3Config): void {
@@ -209,5 +230,8 @@ declare module "vue" {
     J3RouteProgress: typeof J3RouteProgress;
     J3Money: typeof J3Money;
     J3CurrencyCoin: typeof J3CurrencyCoin;
+    J3Stat: typeof J3Stat;
+    J3StatList: typeof J3StatList;
+    J3DescriptionList: typeof J3DescriptionList;
   }
 }

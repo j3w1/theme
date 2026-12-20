@@ -27,5 +27,8 @@
   { "id": "j3progress", "group": "Feedback > Progress", "route": "/components/j3progress/" },
   { "id": "j3routeprogress", "group": "Feedback > Progress", "route": "/components/j3routeprogress/" },
   { "id": "j3money", "group": "Finance > Amounts", "route": "/components/j3money/" },
-  { "id": "j3currencycoin", "group": "Finance > Amounts", "route": "/components/j3currencycoin/" }
+  { "id": "j3currencycoin", "group": "Finance > Amounts", "route": "/components/j3currencycoin/" },
+  { "id": "j3stat", "group": "Data display > Values", "route": "/components/j3stat/" },
+  { "id": "j3statlist", "group": "Data display > Values", "route": "/components/j3statlist/" },
+  { "id": "j3descriptionlist", "group": "Data display > Lists", "route": "/components/j3descriptionlist/" }
 ]

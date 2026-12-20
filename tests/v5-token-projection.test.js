@@ -111,7 +111,13 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // D-069 adds J3Terminal's plain output line and root text colour (A41, value
   // census v14 row 103; docs-site-v1.38.html line 577).
   const d069 = { "--terminal-text": "#f6c1c3" };
-  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069)]) {
+  // D-073 adds the quiet 1 px structural rule inside data displays, finance
+  // and viewers (A45, value census v16 row 107; docs-site-v1.38.html lines
+  // 4038, 4204, etc.). It aliases the same ramp step as --track (wine-300)
+  // but is its own role so rails/skeletons and data rules can change separately.
+  const d073 = { "--data-rule": "var(--wine-300)" };
+  assert.equal(root["--track"], d073["--data-rule"]);
+  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d073)]) {
     assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
   }
   // D-056 writes the ten frozen px font sizes in rem so they follow the
@@ -122,7 +128,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     return [name, `${v138Product(rem)}rem`];
   }));
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069 };
+  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d073 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

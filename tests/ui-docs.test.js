@@ -18,6 +18,7 @@ const names = [
   "J3Badge", "J3Chip", "J3Avatar",
   "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
   "J3Money", "J3CurrencyCoin",
+  "J3Stat", "J3StatList", "J3DescriptionList",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -52,6 +53,9 @@ const requiredTokens = {
   J3RouteProgress: ["--v5-motion-collapse-time", "--v5-motion-motion-ease", "--color-v5-accent", "--v5-motion-motion-regular", "--v5-motion-motion-fast", "--color-v5-danger"], // C3 row 31
   J3Money: ["--color-v5-money-neutral", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label", "--color-v5-money-note", "--color-v5-canvas", "--color-v5-surface", "--color-v5-hover", "--color-v5-line", "--color-v5-text", "--v5-type-font-lead", "--v5-type-font-caption", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6"], // C3 row 37
   J3CurrencyCoin: ["--v5-size-hair", "--color-v5-line", "--color-v5-rose", "--color-v5-canvas", "--color-v5-money-in", "--color-v5-accent", "--color-v5-money-out", "--color-v5-violet", "--color-v5-bright", "--color-v5-heading"], // C3 row 38
+  J3Stat: ["--v5-size-space-4", "--v5-size-space-12", "--v5-size-hair", "--v5-size-gap", "--color-v5-text", "--color-v5-canvas", "--color-v5-line", "--color-v5-active", "--color-v5-money-out", "--color-v5-money-in", "--color-v5-money-label", "--color-v5-heading", "--color-v5-danger", "--color-v5-gold", "--color-v5-green", "--color-v5-status-info", "--color-v5-muted"], // C3 row 4
+  J3StatList: ["--v5-size-gap", "--v5-size-space-12", "--v5-size-space-8", "--v5-size-space-6", "--v5-size-space-10", "--v5-size-hair", "--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--color-v5-heading", "--color-v5-title-line", "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label", "--color-v5-gold", "--v5-type-font-h2", "--v5-type-leading-heading"], // C3 row 5
+  J3DescriptionList: ["--v5-size-space-8", "--v5-size-space-16", "--v5-size-space-10", "--v5-size-space-12", "--v5-size-hair", "--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--color-v5-muted"], // C3 row 9
 };
 
 function assertTokens(name, tokens) {
@@ -124,6 +128,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
     "J3Money", "J3CurrencyCoin",
+    "J3Stat", "J3StatList", "J3DescriptionList",
   ];
   const listed = [...c0, ...c1, ...c2, ...c3].sort();
   assert.deepEqual(Object.keys(focusRings).sort(), listed);

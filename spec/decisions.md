@@ -72,6 +72,7 @@ ordered by topic.
 | D-067 | color.v5.diff-word-add | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-068 | color.v5.diff-word-remove | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A39) |
 | D-069 | color.v5.terminal-text | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A41) |
+| D-073 | color.v5.data-rule | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look, Analyst A45) |
 
 ### Typography and density
 
@@ -1560,3 +1561,22 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 `e94a5c9d49a06e0a03600cd47868d0127480b12bbae4e8a63028b9588d2410ea`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A41).
+
+## D-073 color.v5.data-rule
+
+**Decision.** `color.v5.data-rule` = ramp step `wine-300` (`#241414`): the quiet
+1 px structural rule inside data displays, finance and viewers — including
+`J3StatList` group-break dividers (`design/docs-site-v1.38.html:4204`), the
+shared finance empty-state hairline (`:4038`), `J3Ledger` (`:4111`),
+`J3Reconcile` (`:4131`), `J3StackBar` empty (`:3972`), viewer rules
+(`:4290–:4419`), and data-display base borders where v1.38 borrowed `--track`
+(`.j3-stat`, `.j3-chart:not(.compact)`). `color.v5.track` keeps its meaning: the
+rail of progress bars and sliders and the skeleton sweep. Same hex, two
+meanings, two roles (rule 212). Decorative structural line (`1.20:1` on
+`color.v5.canvas` `#000000`), waived in `spec/contrast.json` because the
+surrounding text, spacing and card framing carry structure and meaning.
+Numbering leaves D-070..D-072 for the C4 messaging roles (Analyst A43). Census
+v16 row 107 (`VALUE-CENSUS-v16.md`, sha256
+`dcf4312e2ce7531f2e75fcdc9305e04a159e5d9447e097310981103634128197`).
+
+**Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A45).

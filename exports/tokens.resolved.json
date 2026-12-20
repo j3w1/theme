@@ -10481,6 +10481,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.data-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#241414"
+          },
+          "css": "#241414",
+          "aliasOf": "color.primitive.ramp.wine-300",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rule, viewer dividers, and .j3-stat/.j3-chart base borders); separate from color.v5.track (progress/slider rails and skeleton sweep) at the same hex (D-073).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-073",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -25622,6 +25646,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-069",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.data-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#241414"
+          },
+          "css": "#241414",
+          "aliasOf": "color.primitive.ramp.wine-300",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rule, viewer dividers, and .j3-stat/.j3-chart base borders); separate from color.v5.track (progress/slider rails and skeleton sweep) at the same hex (D-073).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-073",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -40845,6 +40893,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-069",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.data-rule": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#241414"
+          },
+          "css": "#241414",
+          "aliasOf": "color.primitive.ramp.wine-300",
+          "description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rule, viewer dividers, and .j3-stat/.j3-chart base borders); separate from color.v5.track (progress/slider rails and skeleton sweep) at the same hex (D-073).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-073",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

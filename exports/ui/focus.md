@@ -40,3 +40,6 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RouteProgress | none | no focusable element of its own |
 | J3Money | none | no focusable element of its own |
 | J3CurrencyCoin | none | no focusable element of its own |
+| J3Stat | none | no focusable element of its own |
+| J3StatList | none | no focusable element of its own |
+| J3DescriptionList | none | no focusable element of its own |

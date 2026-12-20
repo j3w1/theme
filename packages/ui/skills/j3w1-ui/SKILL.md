@@ -40,5 +40,8 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3routeprogress brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3routeprogress.md)
 - [j3money brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3money.md)
 - [j3currencycoin brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3currencycoin.md)
+- [j3stat brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3stat.md)
+- [j3statlist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3statlist.md)
+- [j3descriptionlist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3descriptionlist.md)
 
 Run `j3w1-ui check` before finishing consumer work (available from 5.0.0).

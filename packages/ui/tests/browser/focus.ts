@@ -12,6 +12,7 @@ import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
+import { J3DescriptionList, J3Stat, J3StatList } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -58,4 +59,7 @@ createApp(() => [
   box("J3RouteProgress", h("div", { style: "position: relative; height: 8px" }, [h(J3RouteProgress, { inline: true, progress: 54 })])),
   box("J3Money", h(J3Money, { amount: 1240, signed: true })),
   box("J3CurrencyCoin", h(J3CurrencyCoin, { code: "USD", quote: "CNY", size: 24 })),
+  box("J3Stat", h(J3Stat, { framed: true, label: "Components", value: 70 })),
+  box("J3StatList", h(J3StatList, { title: "Treasury snapshot", items: [{ label: "Available cash", amount: 84240.5, currency: "USD", kind: "balance", code: true }] })),
+  box("J3DescriptionList", h(J3DescriptionList, { items: { Commit: "cd721daf", Status: "✓ verified" }, selectable: "all" })),
 ]).use(UI).mount(target);

@@ -70,6 +70,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RouteProgress: 4 * 1024, // measured 3255 B
   J3Money: 6 * 1024, // measured 5330 B
   J3CurrencyCoin: 3 * 1024, // measured 2273 B
+  J3Stat: 12 * 1024, // measured 10343 B (+10 % = 11378 B, next KiB; composes J3Icon, J3Status, J3Money, J3Skeleton)
+  J3StatList: 7 * 1024, // measured 6414 B (+10 % = 7056 B, next KiB; composes J3Money and J3Skeleton)
+  J3DescriptionList: 3 * 1024, // measured 2392 B (+10 % = 2632 B, next KiB; composes J3Skeleton)
 };
 
 const COMPACT_DENSITY = {
@@ -362,6 +365,11 @@ export default defineConfig({
       <J3Money :amount="1240" signed code />
       <J3Money :amount="1234567.89" currency="CNY" size="hero" kind="balance" code :change="{ pct: 2.4, amount: 1240 }" :sparkline="[118200, 121300, 126480.5]" />
       <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
+      <J3Stat framed label="Components" :value="70" detail="+12%" />
+      <J3StatList title="Treasury snapshot" :items="[{ label: 'Available cash', amount: 84240.5, currency: 'USD', kind: 'balance', code: true, group: 'liquidity' }, { label: 'Open items', value: '2 awaiting', tone: 'warn', group: 'ops' }]" />
+      <J3DescriptionList :items="{ Commit: 'cd721daf', Status: '✓ verified' }" selectable="all">
+        <template #value="{ item }">{{ item.value }}</template>
+      </J3DescriptionList>
     </J3Stack>
   </J3Provider>
 </template>
@@ -426,6 +434,9 @@ import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
 import { J3_PRIVACY_KEY } from "@j3w1/ui";
 import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
 import type { J3CurrencyCoinProps } from "@j3w1/ui";
+import type { J3StatProps, J3StatTone } from "@j3w1/ui";
+import type { J3StatListItem, J3StatListProps, J3StatListTone } from "@j3w1/ui";
+import type { J3DescriptionListItem, J3DescriptionListProps } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -530,6 +541,19 @@ export const giantMoney: J3MoneyProps = { amount: 100, size: "xl" };
 export const coinProps: J3CurrencyCoinProps = { code: "USD", quote: "CNY", size: 24, showCode: false };
 // @ts-expect-error J3CurrencyCoin size is a number.
 export const textCoinSize: J3CurrencyCoinProps = { code: "USD", size: "24px" };
+export const statTone: J3StatTone = "warn";
+export const statProps: J3StatProps = { label: "Components", value: 70, detail: "+12%", tone: statTone, framed: true, loading: false };
+// @ts-expect-error J3Stat framed is a boolean.
+export const badStatFramed: J3StatProps = { label: "Components", framed: "yes" };
+export const statListTone: J3StatListTone = "warn";
+export const statListItem: J3StatListItem = { label: "Cash", amount: 84240.5, currency: "USD", kind: "balance", code: true, group: "liquidity", tone: statListTone };
+export const statListProps: J3StatListProps = { title: "Treasury snapshot", items: [statListItem], loading: false, empty: "No figures yet" };
+// @ts-expect-error J3StatList tone is a closed list.
+export const badStatListTone: J3StatListItem = { label: "Cash", value: "10", tone: "blue" };
+export const descriptionListItem: J3DescriptionListItem = { label: "Commit", value: "cd721daf" };
+export const descriptionListProps: J3DescriptionListProps = { items: [descriptionListItem], loading: false, selectable: "all" };
+// @ts-expect-error J3DescriptionList loading is a boolean.
+export const badDescriptionLoading: J3DescriptionListProps = { loading: "yes" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

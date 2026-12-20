@@ -2425,6 +2425,11 @@
       "surface": "outside-claude",
       "reason": "color.v5.terminal-text: accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.data-rule": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.data-rule: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-claude",

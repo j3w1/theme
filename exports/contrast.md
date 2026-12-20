@@ -102,6 +102,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 diff added word mark: heading on diff-word-add (D-067) | — | text | `color.v5.heading` #f4eeee | `color.v5.diff-word-add` #1f5a32 | 7.13 | 4.5 | pass |
 | v5 diff removed word mark: heading on diff-word-remove (D-068) | — | text | `color.v5.heading` #f4eeee | `color.v5.diff-word-remove` #7a1f1c | 8.97 | 4.5 | pass |
 | v5 terminal output text: terminal-text on canvas (D-069) | — | text | `color.v5.terminal-text` #f6c1c3 | `color.v5.canvas` #000000 | 13.34 | 4.5 | pass |
+| v5 data rule on canvas (decorative; D-073) | — | ui | `color.v5.data-rule` #241414 | `color.v5.canvas` #000000 | 1.19 | 3 | waived: color.v5.data-rule is a quiet 1 px decorative structural rule inside data displays, finance and viewers (J3StatList group breaks and empty hairlines, ledger/reconcile rules, stackbar empty rules and viewer dividers); the surrounding text, spacing and card framing carry structure and meaning, so the rule is never the only boundary or channel (D-073) |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 tooltip frame: control on the canvas surface (J3Tooltip, overlay look) | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 popover text: text on the canvas surface (J3Popover, overlay look) | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 4.5 | pass |

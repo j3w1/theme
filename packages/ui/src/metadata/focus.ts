@@ -86,6 +86,9 @@ export const focusRings = {
   J3RouteProgress: [],
   J3Money: [],
   J3CurrencyCoin: [],
+  J3Stat: [],
+  J3StatList: [],
+  J3DescriptionList: [],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;
