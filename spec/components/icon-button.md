@@ -65,7 +65,7 @@ portability:
     - Qt QToolButton with autoRaise; checkable for the toggle.
     - "Terminal UI: a single glyph in brackets; toggled inverted."
 fixtures: [FX-320, FX-ZOOM-200, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [button, toolbar, tooltip, segmented-control]
+related: [button, toolbar, tooltip]
 specimens: [filterable-table, i3-window-frame]
 keywords: [icon, button, toggle, toolbar, aria-pressed, ghost]
 sources: [j3w1-web]

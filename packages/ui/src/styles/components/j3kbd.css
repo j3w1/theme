@@ -1,0 +1,56 @@
+@layer j3.components {
+  /* J3Kbd, the keycaps rule: one minimal black key; pressed lights the legend red with a faint glare. */
+  .j3-kbd {
+    /* The two keycap colours (D-053). */
+    --_j3-key-pressed: var(--color-v5-key-legend-pressed);
+    --_j3-key-lit-edge: var(--color-v5-key-lit-edge);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: var(--v5-size-key-radius);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-caption) / 0.9999998125rem var(--v5-type-mono);
+    transition: color var(--v5-motion-motion-fast) ease-out, text-shadow var(--v5-motion-motion-fast) ease-out,
+      box-shadow var(--v5-motion-motion-fast) ease-out, border-color var(--v5-motion-motion-fast) ease-out;
+  }
+  .j3-kbd:not(.j3-kbd--lit):is(:active, .j3-kbd--pressed) {
+    transform: translateY(1px);
+    border-color: var(--color-v5-control);
+    background: var(--color-v5-canvas);
+    color: var(--_j3-key-pressed);
+    text-shadow: 0 0 4px color-mix(in srgb, var(--color-v5-accent) 70.2%, transparent), 0 0 1px var(--color-v5-danger);
+    box-shadow: 0 0 2px 1px color-mix(in srgb, var(--color-v5-active) 25.1%, transparent);
+  }
+  /* The opt-in showcase key (v1.38 lit key, html:798: 0.923077rem * 0.8125 and 1.384615rem * 0.8125, D-061). */
+  .j3-kbd--lit {
+    border-color: color-mix(in srgb, var(--color-v5-accent) 60%, transparent);
+    border-bottom: 2px solid var(--_j3-key-lit-edge);
+    background: var(--color-v5-cap);
+    color: var(--color-v5-ember);
+    font-size: 0.7500000625rem;
+    font-weight: inherit;
+    line-height: 1.1249996875rem;
+    text-shadow: 0 0 5px color-mix(in srgb, var(--color-v5-accent) 40%, transparent);
+    box-shadow: inset 0 0 5px color-mix(in srgb, var(--color-v5-accent) 16.9%, transparent),
+      0 2px 4px color-mix(in srgb, var(--color-v5-accent) 26.7%, transparent);
+  }
+  .j3-kbd--lit:is(:active, .j3-kbd--pressed) {
+    transform: translateY(1px);
+    border-color: var(--color-v5-keyword);
+    color: var(--color-v5-keyword);
+  }
+  /* Reduced motion: colour only, with no glow, glare or sink. */
+  /* Each selector matches the specificity of the pressed rule it overrides. */
+  @media (prefers-reduced-motion: reduce) {
+    .j3-kbd:not(.j3-kbd--lit):is(:active, .j3-kbd--pressed) { transform: none; text-shadow: none; box-shadow: none; }
+    .j3-kbd--lit:is(:active, .j3-kbd--pressed) { transform: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-kbd:not(.j3-kbd--lit):is(:active, .j3-kbd--pressed) { transform: none; text-shadow: none; box-shadow: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-kbd--lit:is(:active, .j3-kbd--pressed) { transform: none; }
+}

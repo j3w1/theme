@@ -242,7 +242,7 @@ it("keeps the open groups and the scroll position per history entry only under a
 });
 
 it("writes every J3SidebarNav text size and line height as v1.38's rem times 0.8125 (D-061)", () => {
-  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/index.css"), "utf8");
+  const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/components/j3sidebarnav.css"), "utf8");
   const rules = [...css.matchAll(/\n {2,4}([^{}\n]*\.j3-sidebar-nav[^{}\n]*)\{([^}]*)\}/g)].map((match) => match[2]);
   expect(rules.length).toBeGreaterThan(10);
   const text = rules.flatMap((body) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);

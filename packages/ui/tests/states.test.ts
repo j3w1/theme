@@ -1,9 +1,7 @@
+import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Button, J3EmptyState, J3ErrorState, J3Provider, J3WaitState } from "../src/index";
 import { stateRole, stateTone } from "../src/metadata/states";
@@ -224,10 +222,9 @@ it("all three state components render deterministic SSR HTML and hydrate without
   app.unmount();
 });
 
-const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
 
 it("C3 state styles use approved tokens only (no literal colours, no px font-size or line-height, no tokens under motion-reduce provider, forced-colors Highlight on private toggles)", () => {
-  const css = repoFile("packages/ui/src/styles/index.css");
+  const css = readUiStyles();
   const start = css.indexOf("/* C3 components (C3 coordinator):");
   expect(start).toBeGreaterThan(-1);
   const block = css.slice(start).replace(/\/\*[\s\S]*?\*\//g, "");

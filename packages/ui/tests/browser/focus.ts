@@ -6,14 +6,22 @@ import UI, {
 // C1 components: one import statement each (C1 coordinator).
 import { J3Field, J3Fieldset } from "../../src/index";
 import { J3Checkbox, J3Switch } from "../../src/index";
+import { J3RadioGroup, J3Segmented } from "../../src/index";
+import { J3FileInput } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3SidebarNav } from "../../src/index";
+import { J3Page, J3PageHeader } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
 import { J3CurrencyCoin, J3Money } from "../../src/index";
 import { J3EmptyState, J3ErrorState, J3WaitState } from "../../src/index";
+// C5 components: one import statement each (C5 coordinator).
+import { J3PlatformMark } from "../../src/index";
+import { J3BarcodeLabel } from "../../src/index";
+// C6 components: one import statement each (C5/C6 coordinator).
+import { J3DiffView, J3Terminal } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -47,6 +55,10 @@ createApp(() => [
   box("J3Fieldset", h(J3Fieldset, { legend: "Release target" }, () => h("span", "Deploy docs"))),
   box("J3Checkbox", h(J3Checkbox, { label: "Wrap long lines" })),
   box("J3Switch", h(J3Switch, { label: "Auto-save", modelValue: true })),
+  // Each group is one tab stop: the chosen option; the disabled option and the others are skipped.
+  box("J3RadioGroup", h(J3RadioGroup, { legend: "Sort order", modelValue: "Oldest first", items: ["Newest first", "Oldest first", { label: "Manual order (locked)", disabled: true }] })),
+  box("J3Segmented", h(J3Segmented, { label: "View", modelValue: "New", items: ["All", "New", { label: "Changed", disabled: true }] })),
+  box("J3FileInput", h(J3FileInput, { label: "Attachment", modelValue: [new File([], "release-notes-for-the-current-version.txt")], "onUpdate:modelValue": () => {} })),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -56,6 +68,9 @@ createApp(() => [
     h(J3SidebarNav, { label: "Views", items: ["Overview"] }),
     h(J3SidebarNav, { label: "Pages", groups: [{ id: "docs", label: "Docs", items: [{ label: "Tokens", href: "#tokens" }] }] }),
   ]),
+  // A page with a height and enough content that its scroll area scrolls, so the viewport is its one tab stop.
+  box("J3Page", h(J3Page, { title: "Batch review", height: 120, role: "region", "aria-label": "Batch review" }, () => lines)),
+  box("J3PageHeader", h(J3PageHeader, { title: "Shipments", level: 2 })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -72,4 +87,22 @@ createApp(() => [
     h(J3ErrorState, { title: "Could not load metrics", inline: true, retry: true }),
   ]),
   box("J3WaitState", h(J3WaitState, { title: "Awaiting confirmation", message: "Lin is reviewing the shipment.", state: "waiting", details: "job_id=4471", retry: true, closable: true })),
+  // C5 components (C5 coordinator).
+  box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
+  box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
+  // C6 components (C5/C6 coordinator).
+  box("J3DiffView", h(J3DiffView, {
+    label: "Release diff",
+    style: "max-height: 120px",
+    lines: Array.from({ length: 20 }, (_, index) => ({
+      kind: index % 3 === 0 ? ("add" as const) : index % 3 === 1 ? ("remove" as const) : ("context" as const),
+      line: index + 1,
+      text: `const line_${index + 1} = ${index + 1};`,
+    })),
+  })),
+  box("J3Terminal", h(J3Terminal, {
+    label: "Build log",
+    height: 120,
+    lines: Array.from({ length: 20 }, (_, index) => ({ level: "ok", text: `Checked step ${index + 1}` })),
+  })),
 ]).use(UI).mount(target);
