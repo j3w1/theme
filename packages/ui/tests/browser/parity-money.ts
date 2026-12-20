@@ -2,8 +2,10 @@ import { createApp, h, nextTick } from "vue";
 import UI, { J3CurrencyCoin, J3Money, J3Provider } from "../../src/index";
 
 // Kit side of J3Money and J3CurrencyCoin v1.38 parity descriptions (tests/parity/j3money.mjs, j3currencycoin.mjs).
-// Exports parityInputs for P5 (#221) contract verification.
-export const parityInputs = [
+// Declares no custom parityInputs (all specimen props are static here); kept P5-compatible (#221).
+export const parityInputs: readonly string[] = [];
+
+const SPECIMENS = [
   { id: "pm-inflow", component: "J3Money", props: { amount: 1240, signed: true } },
   { id: "pm-outflow", component: "J3Money", props: { amount: -318.5, signed: true } },
   { id: "pm-zero", component: "J3Money", props: { amount: 0, signed: true } },
@@ -20,7 +22,7 @@ if (input.component !== "J3Money" && input.component !== "J3CurrencyCoin") {
   throw new Error(`parity-money.ts renders J3Money or J3CurrencyCoin, not ${input.component}`);
 }
 
-const specimens = () => parityInputs
+const specimens = () => SPECIMENS
   .filter(entry => entry.component === input.component)
   .map(entry => entry.component === "J3Money"
     ? h("div", [h(J3Money, { id: entry.id, ...entry.props })])
