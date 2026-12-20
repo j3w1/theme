@@ -443,7 +443,7 @@
     border-radius: var(--v5-size-key-radius);
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-caption) / 1rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-caption) / 0.9999998125rem var(--v5-type-mono);
     transition: color var(--v5-motion-motion-fast) ease-out, text-shadow var(--v5-motion-motion-fast) ease-out,
       box-shadow var(--v5-motion-motion-fast) ease-out, border-color var(--v5-motion-motion-fast) ease-out;
   }
@@ -523,9 +523,9 @@
   .j3-status--plain { padding: 0; background: none; }
   .j3-status--boxed { background: none; box-shadow: inset 0 0 0 var(--v5-size-hair) currentColor; }
   .j3-status--solid { background: var(--_j3-solid); }
-  /* The glyph follows the chip's text size: 9 px at the chip's 11.5 px text, 8 px at sm's 11 px. */
-  .j3-status-glyph { flex: none; width: auto; height: calc(9em / 11.5); aspect-ratio: 1; }
-  .j3-status--sm .j3-status-glyph { height: calc(8em / 11); }
+  /* v1.38 sizes the glyph in root rem (A34): 9 px at default, 8 px at sm (D-061). */
+  .j3-status-glyph { flex: none; width: auto; height: calc(0.6923077rem * 0.8125); aspect-ratio: 1; }
+  .j3-status--sm .j3-status-glyph { height: calc(0.6153846rem * 0.8125); }
   .j3-status-count { font-weight: 700; line-height: 1; }
   /* Presence: an 8 px dot told apart by shape (filled, half, bar, hollow ring). */
   .j3-status-presence {
@@ -593,7 +593,7 @@
     width: 100px;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
     text-align: center;
   }
 }
@@ -618,10 +618,10 @@
     color: var(--color-v5-heading);
     box-shadow: none;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.7500000625rem;
     font-weight: 400;
     font-style: normal;
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
     letter-spacing: normal;
     text-transform: none;
     white-space: normal;
@@ -680,7 +680,7 @@
     box-shadow: none;
     font: inherit;
     font-size: var(--v5-type-font-ui);
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
     outline: none;
   }
   .j3-popover > .j3-popover-panel:not(:popover-open) { display: none; }
@@ -755,7 +755,7 @@
     border: 0;
     background: none;
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / 1.1249996875rem var(--v5-type-mono);
   }
   .j3-field > .j3-field-head {
     display: flex;
@@ -769,7 +769,7 @@
   .j3-field .j3-field-counter {
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
     font-variant-numeric: tabular-nums;
   }
   .j3-field .j3-field-counter--over { color: var(--color-v5-danger); }
@@ -778,7 +778,7 @@
     margin: 0;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
-    line-height: 1rem;
+    line-height: 0.9999998125rem;
   }
   .j3-field > .j3-field-error { display: block; margin: 0; color: var(--color-v5-danger); }
 }
@@ -798,12 +798,12 @@
     border-radius: 0;
     background: var(--color-v5-canvas);
     color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-panel) / 1.125rem var(--v5-type-mono);
+    font: 400 var(--v5-type-font-panel) / 1.1249996875rem var(--v5-type-mono);
   }
   .j3-fieldset > .j3-fieldset-legend {
     padding: 0 var(--v5-size-space-4);
     color: var(--color-v5-heading);
-    font-size: 0.75rem;
+    font-size: 0.7500000625rem;
     font-weight: 700;
   }
   .j3-fieldset:disabled { border-color: var(--color-v5-disabled-border); }
@@ -818,8 +818,8 @@
    from where they sit. The normal tone is the rest body in v5 text rose, except that a normal heading takes v5
    heading, the same ink as bright; violet is v5 violet, and the status tones colour any kind: ok v5 green, warn v5 gold, danger
    v5 danger, info v5 sky, quiet v5 muted. These are v1.38's final cascade (A15), measured in Chromium at 1440 px in the
-   page's 13 / 18 px body; the text browser spec pins the measured values. Text sizes and line heights are rem (px / 16,
-   D-056). truncate is nowrap, hidden, ellipsis, min-width 0. */
+   page's 13 / 18 px body; the text browser spec pins the measured values. Text sizes and line heights are rem
+   (v1.38 rem * 0.8125, D-061). truncate is nowrap, hidden, ellipsis, min-width 0. */
 @layer j3.components {
   .j3-text { margin: 0; color: var(--color-v5-text); }
   .j3-text:is(h1, h2, h3, h4) { font-weight: 700; line-height: var(--v5-type-leading-heading); }
@@ -827,7 +827,7 @@
   h2.j3-text { font-size: var(--v5-type-font-h2); }
   h3.j3-text { font-size: var(--v5-type-font-h3); }
   h4.j3-text { font-size: var(--v5-type-font-h4); }
-  small.j3-text { font-size: var(--v5-type-font-caption); line-height: 1rem; }
+  small.j3-text { font-size: var(--v5-type-font-caption); line-height: 0.9999998125rem; }
   strong.j3-text { font-weight: 700; }
   em.j3-text { font-style: italic; }
   .j3-text:is(code, pre) { font-family: var(--v5-type-mono); }
@@ -847,16 +847,16 @@
    cascade (A15), measured in Chromium at 1440 px including the late pin block (line 800 of the pinned v1.38 docs page): the time is
    v5 text rose at 12 / 18 px, weight 400, tabular figures, with a 1 px v5 time-rule line under it (D-059) (19 px tall
    with the rule) and no padding; keyboard focus draws the 1 px solid v5 focus ring 2 px outside its edge, never after
-   a mouse press. The text browser spec pins the measured values. Its text size and line height are rem (12 / 16 and
-   18 / 16, D-056), written as J3Tooltip's 12 px is, since 12 px has no v5 type role. */
+   a mouse press. The text browser spec pins the measured values. Its text size and line height are rem (0.923077rem * 0.8125
+   and 1.384615rem * 0.8125, D-061), written as J3Tooltip's 12 px is, since 12 px has no v5 type role. */
 @layer j3.components {
   .j3-relative-time > .j3-relative-time-label {
     padding: 0;
     border-bottom: var(--v5-size-hair) solid var(--color-v5-time-rule);
     color: var(--color-v5-text);
-    font-size: 0.75rem;
+    font-size: 0.7500000625rem;
     font-weight: 400;
-    line-height: 1.125rem;
+    line-height: 1.1249996875rem;
     font-variant-numeric: tabular-nums;
     outline: 0;
   }
