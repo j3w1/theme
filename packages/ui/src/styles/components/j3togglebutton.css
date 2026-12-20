@@ -1,0 +1,70 @@
+/* J3ToggleButton (A15). Keep J3Button's sizes, icon, busy arc, row colours and keyboard outline. */
+@layer j3.components {
+  .j3-toggle-button:focus-visible { outline-offset: var(--v5-size-hair); }
+
+  .j3-button.j3-toggle-button[aria-pressed="false"]:not(:disabled) {
+    background-color: var(--color-v5-canvas);
+    border-color: var(--color-v5-line);
+    color: var(--color-v5-text);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .j3-button.j3-toggle-button.j3-button--danger[aria-pressed="false"]:not(:disabled) { color: var(--color-v5-danger); }
+  .j3-button.j3-toggle-button[aria-pressed="false"]:disabled { color: var(--color-v5-muted); }
+  .j3-button.j3-toggle-button[aria-pressed="true"]:disabled { color: var(--color-v5-heading); }
+
+  /* The on face's hover and press are D-062's roles (A27 R1), as J3Segmented's chosen thumb. */
+  .j3-button.j3-toggle-button[aria-pressed="true"]:not(:disabled, .j3-button--primary) {
+    --_j3-on: var(--color-v5-select);
+    --_j3-on-hover: var(--color-v5-on-hover);
+    --_j3-on-press: var(--color-v5-on-press);
+    background-color: var(--_j3-on);
+    border-color: var(--_j3-on);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-button.j3-toggle-button.j3-button--danger[aria-pressed="true"]:not(:disabled) {
+    --_j3-on: var(--color-v5-control);
+    --_j3-on-hover: var(--color-v5-primary-hover);
+    --_j3-on-press: var(--color-v5-primary);
+  }
+
+  .j3-toggle-button.j3-button--primary[aria-pressed="true"]:not(:disabled) {
+    color: var(--color-v5-heading);
+  }
+  .j3-toggle-button.j3-button--primary[aria-pressed="true"]:not(:disabled, :active, :hover, .j3-button-group > *) {
+    background-color: var(--color-v5-hover);
+  }
+
+  @media (hover: hover) {
+    .j3-button.j3-toggle-button[aria-pressed="false"]:hover:not(:disabled) { background-color: var(--color-v5-selected); }
+    .j3-button.j3-toggle-button[aria-pressed="true"]:hover:not(:disabled, .j3-button--primary) {
+      --_j3-on: var(--_j3-on-hover);
+    }
+  }
+
+  .j3-button.j3-toggle-button[aria-pressed="true"]:active:not(:disabled, .j3-button--primary, [data-j3-press-cancelled]) {
+    --_j3-on: var(--_j3-on-press);
+  }
+
+  @media (forced-colors: active) {
+    /* Keep selection visible even without a label. System colours supersede all level and pointer colours. */
+    .j3-toggle-button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      border-color: Highlight !important;
+      color: HighlightText !important;
+    }
+    .j3-toggle-button[aria-pressed="true"] > :is(.j3-icon, .j3-button-arc) { color: inherit !important; }
+    .j3-toggle-button[aria-pressed="true"]:disabled {
+      background-color: GrayText !important;
+      border-color: GrayText !important;
+      color: Canvas !important;
+      opacity: 1;
+    }
+    .j3-button.j3-toggle-button[aria-pressed="true"]:disabled > * { opacity: 1; }
+    /* The standalone Highlight ring sits outside the fill. The inset ring sits on Highlight itself. */
+    .j3-button-group > .j3-toggle-button[aria-pressed="true"]:focus-visible { outline-color: HighlightText; }
+  }
+}

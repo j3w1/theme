@@ -1,12 +1,10 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, h, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { expect, it, vi } from "vitest";
 import { J3Button, J3ButtonGroup, J3Provider, J3ToggleButton } from "../src/index";
 import type { Component } from "vue";
+import { readUiStyles } from "./helpers/styles";
 
 // The published example imports the package by name; vitest.config.ts maps that name to the source. Loading it by a
 // computed path keeps this project's type check from resolving the name, which needs the built package.
@@ -109,7 +107,7 @@ it("hydrates a pressed toggle in a named group with disabled and busy members", 
 });
 
 it("keeps toggle and group text scalable, including inherited button rules (D-056, D-061)", () => {
-  const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/index.css"), "utf8");
+  const css = readUiStyles();
   for (const name of ["toggle-button", "button-group", "button"]) {
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector]) => selector.includes(".j3-" + name));
     expect(rules.length).toBeGreaterThan(0);
