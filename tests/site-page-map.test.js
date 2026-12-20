@@ -1114,7 +1114,7 @@ test("A48.4 rejects component-parity summaries, all-error baselines, and mismatc
   );
   assert.throws(() => loadPreviousPageSummary(mismatchSummary), (err) => {
     assert.ok(err instanceof Refusal);
-    assert.match(err.message, /disagree in length/i);
+    assert.match(err.message, /disagree/i);
     return true;
   });
 
@@ -1162,4 +1162,76 @@ test("A48.4 rejects component-parity summaries, all-error baselines, and mismatc
   assert.equal(diffRes.changedInsideScrollLayer, 1);
   assert.equal(diffRes.changedOutsideScrollLayer, 1);
   assert.equal(diffRes.maxChannelDelta, 255);
+});
+
+test("A48.4 rejects equal-length disagreeing capture arrays; A52 resolves exact JSON key/item lines and exhausted-budget promises never trigger unhandled rejections (a4.1, a4.2, a4.3, a4.4)", async (t) => {
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const { findJsonArrayItemLine, findJsonKeyLine } = await import("../scripts/tooling/page-check.mjs");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-a4-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+  // a4.2: equal-length arrays where pageCompare.captures is valid but top-level captures disagrees MUST be refused.
+  const validPageCap = {
+    state: "page",
+    status: "raster-only",
+    rasterOnly: true,
+    pass: true,
+    profile: { width: 1440, touch: false, dpr: 1.25, scale: 1 },
+    differences: [],
+    rectDeltas: [],
+    allowed: [],
+    unexpected: [],
+    facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 3 },
+    pixels: { changed: 25, maxChannelDelta: 3, v138Size: "1800x1125", kitSize: "1800x1125" },
+  };
+  const errPageCap = { ...validPageCap, error: "errored top-level copy" };
+  const disagreePath = path.join(dir, "disagree.json");
+  await fs.writeFile(
+    disagreePath,
+    JSON.stringify({
+      ok: true,
+      mode: "page",
+      component: "introduction",
+      environment: { browser: "136.0.7103.25" },
+      captures: [errPageCap],
+      pageCompare: { pass: true, captures: [validPageCap] },
+    }),
+  );
+  assert.throws(() => loadPreviousPageSummary(disagreePath), (err) => {
+    assert.ok(err instanceof Refusal);
+    assert.match(err.message, /disagree/i);
+    return true;
+  });
+
+  // a4.3: findJsonKeyLine resolves numeric site.url on its own line (line 4), not parent "site" (line 2).
+  const numericUrlJson = '{\n  "site": {\n    "base": "/theme/",\n    "url": 123\n  }\n}';
+  const siteIdx = numericUrlJson.indexOf('"site"');
+  assert.equal(findJsonKeyLine(numericUrlJson, "url", 2, siteIdx), 4);
+
+  // a4.3: findJsonArrayItemLine resolves components: [null] item 0 on line 3 and item 1 on line 4.
+  const badCompsJson = '{\n  "components": [\n    null,\n    { "id": "bad" }\n  ]\n}';
+  assert.equal(findJsonArrayItemLine(badCompsJson, "components", 0), 3);
+  assert.equal(findJsonArrayItemLine(badCompsJson, "components", 1), 4);
+
+  // a4.1: verify no + 1 overflow/single-viewport shortcut remains in page-check.mjs.
+  const binSrc = await fs.readFile(PAGE_CHECK_BIN, "utf8");
+  assert.doesNotMatch(binSrc, /clientHeight\s*\+\s*1/);
+
+  // a4.4: exhausted-budget withDeadline observes an already-started rejecting promise safely.
+  let unhandled = false;
+  const onUnhandled = () => {
+    unhandled = true;
+  };
+  process.on("unhandledRejection", onUnhandled);
+  try {
+    await assert.rejects(
+      () => withDeadline(Promise.reject(new Error("late failure")), 0, "exhausted-op"),
+      /Deadline exceeded before exhausted-op/,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(unhandled, false);
+  } finally {
+    process.off("unhandledRejection", onUnhandled);
+  }
 });

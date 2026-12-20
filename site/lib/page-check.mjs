@@ -5,13 +5,13 @@
 
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { PNG } from "pngjs";
 import {
   compareValues,
   DEFAULT_WIDTHS,
   DPRS,
   judge,
-  loadPreviousSummary,
   NOT_COMPARABLE_OVERFLOW,
   profileName,
   Refusal,
@@ -275,9 +275,9 @@ export function loadPreviousPageSummary(previousArg) {
   if (hasPageCompare && !pageCompareCaptures) {
     throw fileRefusal(`Cannot read --previous ${file}: pageCompare.captures must be an array`, file, 1);
   }
-  if (pageCompareCaptures && topLevelCaptures && pageCompareCaptures.length !== topLevelCaptures.length) {
+  if (pageCompareCaptures && topLevelCaptures && !isDeepStrictEqual(pageCompareCaptures, topLevelCaptures)) {
     throw fileRefusal(
-      `Cannot read --previous ${file}: captures and pageCompare.captures disagree in length`,
+      `Cannot read --previous ${file}: top-level captures and pageCompare.captures disagree`,
       file,
       1,
     );
@@ -312,15 +312,8 @@ export function loadPreviousPageSummary(previousArg) {
     );
   }
 
-  // If P5 native shape with top-level component & captures, validate via P5's loader too.
-  if (typeof parsed.component === "string" && Array.isArray(parsed.captures) && parsed.captures.length > 0) {
-    try {
-      return loadPreviousSummary(file);
-    } catch (error) {
-      throw fileRefusal(error.message, file, 1);
-    }
-  }
-
+  // Normalize and validate the ONE authoritative captures array directly through P5's
+  // summarizeRasterOnly() without rereading an alternate copy from disk (a4.2).
   const normalized = {
     component,
     environment: parsed.environment,
@@ -461,6 +454,8 @@ export function resolveScrollLayerFlag({
  */
 export async function withDeadline(promise, remainingMs, label) {
   if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+    // Observe an already-started promise so a late rejection cannot become unhandled (a4.4).
+    Promise.resolve(promise).catch(() => {});
     throw new Error(`Deadline exceeded before ${label}`);
   }
   let timer;

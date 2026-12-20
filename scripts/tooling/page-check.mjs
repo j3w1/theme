@@ -58,11 +58,68 @@ function displayPath(filePath) {
   return resolved.split(path.sep).join("/");
 }
 
-/** Find the 1-based line number of a JSON key in source text (fallback 1). */
-function findJsonKeyLine(text, key) {
-  const idx = text.indexOf(`"${key}"`);
-  if (idx === -1) return 1;
+/** Find the 1-based line number of a JSON key in source text (fallback fallbackLine). */
+export function findJsonKeyLine(text, key, fallbackLine = 1, fromIndex = 0) {
+  const idx = text.indexOf(`"${key}"`, fromIndex);
+  if (idx === -1) return fallbackLine;
   return text.slice(0, idx).split("\n").length;
+}
+
+/** Find the 1-based line number of the Nth top-level element of a JSON array property. */
+export function findJsonArrayItemLine(text, arrayKey, targetIndex) {
+  const keyIdx = text.indexOf(`"${arrayKey}"`);
+  if (keyIdx === -1) return 1;
+  const openIdx = text.indexOf("[", keyIdx);
+  if (openIdx === -1) return findJsonKeyLine(text, arrayKey, 1);
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  let currentItem = 0;
+  let itemStart = -1;
+  for (let i = openIdx + 1; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      if (depth === 0 && itemStart === -1) itemStart = i;
+      inString = true;
+      continue;
+    }
+    if (ch === "{" || ch === "[") {
+      if (depth === 0 && itemStart === -1) itemStart = i;
+      depth += 1;
+      continue;
+    }
+    if (ch === "}" || ch === "]") {
+      if (depth === 0) break;
+      depth -= 1;
+      continue;
+    }
+    if (depth === 0 && ch === ",") {
+      if (currentItem === targetIndex && itemStart !== -1) {
+        return text.slice(0, itemStart).split("\n").length;
+      }
+      currentItem += 1;
+      itemStart = -1;
+      continue;
+    }
+    if (depth === 0 && itemStart === -1 && !/\s/.test(ch)) {
+      itemStart = i;
+    }
+  }
+  if (currentItem === targetIndex && itemStart !== -1) {
+    return text.slice(0, itemStart).split("\n").length;
+  }
+  return text.slice(0, openIdx).split("\n").length;
 }
 
 /**
@@ -87,26 +144,121 @@ function readRepoJsonInput(relPath, deps) {
   return readRepoJsonInputWithText(relPath, deps).data;
 }
 
-function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
-  const manifest = readRepoJsonInput("fonts/manifest.json", { fileRefusal, jsonErrorLine });
-  const files = new Map();
-  for (const file of manifest.families.flatMap((family) => family.files)) {
-    const fontRel = `fonts/${file.path}`;
-    let bytes;
-    try {
-      bytes = readFileSync(path.join(repoRoot, "fonts", file.path));
-    } catch (error) {
-      throw fileRefusal(`Cannot read ${fontRel}: ${error.message}`, fontRel, 1);
-    }
-    assert.equal(sha(bytes), file.sha256, `${file.path} differs from fonts/manifest.json`);
-    files.set(file.path, { bytes, type: file.format === "woff2" ? "font/woff2" : "font/ttf" });
+/**
+ * Validate a component contract JSON file before handing it to P5 loadComponent/declaredProps (a4.3).
+ */
+function validateComponentContractJson(contractRel, expectedComponentName, { fileRefusal, jsonErrorLine }) {
+  const { data, text } = readRepoJsonInputWithText(contractRel, { fileRefusal, jsonErrorLine });
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw fileRefusal(`Invalid ${contractRel}: expected a JSON object`, contractRel, 1);
   }
-  const css = readFileSync(path.join(repoRoot, "fonts/fonts.css"));
-  const urls = [...css.toString().matchAll(/url\("\.\/([^"]+)"\)/g)].map((m) => m[1]);
-  assert.ok(urls.length && urls.every((u) => files.has(u)), "fonts/fonts.css names a file outside the manifest");
+  if (!data.component || typeof data.component !== "object" || Array.isArray(data.component)) {
+    throw fileRefusal(
+      `Invalid ${contractRel}: component must be an object`,
+      contractRel,
+      findJsonKeyLine(text, "component", 1),
+    );
+  }
+  const compLine = findJsonKeyLine(text, "component", 1);
+  const compIdx = Math.max(0, text.indexOf('"component"'));
+  if (
+    typeof data.component.name !== "string" ||
+    !data.component.name ||
+    (expectedComponentName && data.component.name !== expectedComponentName)
+  ) {
+    throw fileRefusal(
+      expectedComponentName
+        ? `Invalid ${contractRel}: component.name is ${JSON.stringify(data.component.name)}, expected ${JSON.stringify(expectedComponentName)}`
+        : `Invalid ${contractRel}: component.name must be a non-empty string`,
+      contractRel,
+      findJsonKeyLine(text, "name", compLine, compIdx),
+    );
+  }
+  if (
+    data.component.props !== undefined &&
+    (typeof data.component.props !== "object" || data.component.props === null || Array.isArray(data.component.props))
+  ) {
+    throw fileRefusal(
+      `Invalid ${contractRel}: component.props must be an object`,
+      contractRel,
+      findJsonKeyLine(text, "props", compLine, compIdx),
+    );
+  }
+  return data;
+}
+
+function realFonts(repoRoot, { fileRefusal, jsonErrorLine }) {
+  const manifestInput = readRepoJsonInputWithText("fonts/manifest.json", { fileRefusal, jsonErrorLine });
+  const manifest = manifestInput.data;
+  if (!manifest || typeof manifest !== "object" || !Array.isArray(manifest.families)) {
+    throw fileRefusal(
+      "Invalid fonts/manifest.json: families must be an array",
+      "fonts/manifest.json",
+      findJsonKeyLine(manifestInput.text, "families", 1),
+    );
+  }
+  const files = new Map();
+  for (let fi = 0; fi < manifest.families.length; fi += 1) {
+    const family = manifest.families[fi];
+    if (!family || typeof family !== "object" || !Array.isArray(family.files)) {
+      throw fileRefusal(
+        `Invalid fonts/manifest.json: families[${fi}].files must be an array`,
+        "fonts/manifest.json",
+        findJsonArrayItemLine(manifestInput.text, "families", fi),
+      );
+    }
+    for (const file of family.files) {
+      if (!file || typeof file !== "object" || typeof file.path !== "string" || typeof file.sha256 !== "string") {
+        throw fileRefusal(
+          `Invalid fonts/manifest.json: families[${fi}].files entry must define string path and sha256`,
+          "fonts/manifest.json",
+          findJsonArrayItemLine(manifestInput.text, "families", fi),
+        );
+      }
+      const fontRel = `fonts/${file.path}`;
+      let bytes;
+      try {
+        bytes = readFileSync(path.join(repoRoot, "fonts", file.path));
+      } catch (error) {
+        throw fileRefusal(`Cannot read ${fontRel}: ${error.message}`, fontRel, 1);
+      }
+      if (sha(bytes) !== file.sha256) {
+        throw fileRefusal(
+          `${file.path} differs from fonts/manifest.json`,
+          "fonts/manifest.json",
+          findJsonKeyLine(manifestInput.text, file.path, 1),
+        );
+      }
+      files.set(file.path, { bytes, type: file.format === "woff2" ? "font/woff2" : "font/ttf" });
+    }
+  }
+  let css;
+  try {
+    css = readFileSync(path.join(repoRoot, "fonts/fonts.css"));
+  } catch (error) {
+    throw fileRefusal(`Cannot read fonts/fonts.css: ${error.message}`, "fonts/fonts.css", 1);
+  }
+  const cssText = css.toString("utf8");
+  const urlMatches = [...cssText.matchAll(/url\("\.\/([^"]+)"\)/g)];
+  if (!urlMatches.length) {
+    throw fileRefusal("fonts/fonts.css declares no local font URLs", "fonts/fonts.css", 1);
+  }
+  for (const match of urlMatches) {
+    if (!files.has(match[1])) {
+      const line = cssText.slice(0, match.index ?? 0).split("\n").length;
+      throw fileRefusal(
+        `fonts/fonts.css names a file outside fonts/manifest.json: ${match[1]}`,
+        "fonts/fonts.css",
+        line,
+      );
+    }
+  }
+  const urls = urlMatches.map((m) => m[1]);
   const listing = urls.map((u) => `${u} ${sha(files.get(u).bytes)}`).join("\n");
-  const families = [...new Set([...css.toString().matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]))];
-  assert.ok(families.length, "fonts/fonts.css declares no font family");
+  const families = [...new Set([...cssText.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]))];
+  if (!families.length) {
+    throw fileRefusal("fonts/fonts.css declares no font family", "fonts/fonts.css", 1);
+  }
   return { css, files, families, digest: sha(`${sha(css)}\n${listing}`) };
 }
 
@@ -400,7 +552,7 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
       let scroller = null;
       for (let node = root?.parentElement; node && node !== document.body; node = node.parentElement) {
         const st = getComputedStyle(node);
-        if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight) {
           scroller = node;
           break;
         }
@@ -457,8 +609,8 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
     "measure-scroll-height",
   );
 
-  // If everything fits in one viewport and is not truncated, take one clean screenshot.
-  if (scrollInfo.clampedHeight <= scrollInfo.clientHeight + 1 && !scrollInfo.truncated) {
+  // If everything strictly fits in one viewport and is not truncated, take one clean screenshot (a4.1).
+  if (scrollInfo.clampedHeight <= scrollInfo.clientHeight && !scrollInfo.truncated) {
     const png = await withDeadline(
       page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
       remaining(),
@@ -520,7 +672,7 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
         const root = document.querySelector(sel);
         for (let node = root?.parentElement; node && node !== document.body; node = node.parentElement) {
           const st = getComputedStyle(node);
-          if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+          if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight) {
             node.scrollTop = y;
             return node.scrollTop;
           }
@@ -537,7 +689,7 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
         const root = document.querySelector(sel);
         for (let node = root?.parentElement; node && node !== document.body; node = node.parentElement) {
           const st = getComputedStyle(node);
-          if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+          if (/(auto|scroll|overlay)/.test(st.overflowY) && node.scrollHeight > node.clientHeight) {
             return node.scrollTop;
           }
         }
@@ -559,12 +711,17 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
   const firstImg = PNG.sync.read(firstPng);
   tiles.push({ png: firstPng, offsetX: 0, offsetY: 0, cropTop: 0 });
 
+  // Unified device-pixel coordinate system for coverage, output height, and scroll-layer bounds (a4.1).
   const tileStepCss = scrollInfo.clipHeight;
+  const viewportWidthDev = firstImg.width;
+  const viewportHeightDev = firstImg.height;
   const clipXDev = Math.round(scrollInfo.clipX * dpr);
   const clipYDev = Math.round(scrollInfo.clipY * dpr);
+  const clipWidthDev = Math.round(scrollInfo.clipWidth * dpr);
   const clipHeightDev = Math.round(scrollInfo.clipHeight * dpr);
   const targetScrollDeviceHeight = Math.round(scrollInfo.clampedHeight * dpr);
   const fullScrollDeviceHeight = Math.round(scrollInfo.scrollHeight * dpr);
+  const outputDeviceHeight = Math.max(viewportHeightDev, clipYDev + targetScrollDeviceHeight);
 
   let prevActualScroll = actualStartScroll;
   let scrollGap = actualStartScroll > 0;
@@ -650,16 +807,15 @@ async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, wi
     coverageError = `Inner scroll capture covered ${coveredRowsDevice} of ${fullScrollDeviceHeight} device rows`;
   }
 
-  const totalCssHeight = Math.max(scrollInfo.viewportHeight, scrollInfo.clipY + scrollInfo.clampedHeight);
-  const stitched = stitchVerticalPngs(tiles, Math.round(totalCssHeight * dpr), {
-    width: Math.round(scrollInfo.viewportWidth * dpr),
+  const stitched = stitchVerticalPngs(tiles, outputDeviceHeight, {
+    width: viewportWidthDev,
     fillRgba: scrollInfo.fillRgba,
   });
 
   const scrollLayerRect = {
     x: clipXDev,
     y: clipYDev,
-    width: Math.round(scrollInfo.clipWidth * dpr),
+    width: clipWidthDev,
     height: targetScrollDeviceHeight,
   };
 
@@ -1522,16 +1678,24 @@ export async function run(argv) {
   const remaining = () => Math.max(0, deadline - Date.now());
   const cleanupTimeoutMs = Math.min(5_000, Math.max(250, options.timeout));
 
-  // Stage 2: pre-parse AND structurally validate repo JSON inputs BEFORE importing
-  // routes.mjs / page-map.mjs so malformed theme.json (including missing/invalid site.url),
-  // packages/ui/package.json, or exports/ui/components.json report exact file & line (a2.8, a3.5).
+  // Stage 2: pre-parse AND structurally validate all consumed repo JSON fields BEFORE importing
+  // routes.mjs / page-map.mjs so malformed theme.json, packages/ui/package.json, or
+  // exports/ui/components.json report exact file path and offending key/row line (a2.8, a3.5, a4.3).
   const manifestInput = readRepoJsonInputWithText("theme.json", { fileRefusal, jsonErrorLine });
   const manifest = manifestInput.data;
-  if (!manifest || typeof manifest !== "object" || typeof manifest.site?.url !== "string") {
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
+    throw fileRefusal("Invalid theme.json: expected a JSON object", "theme.json", 1);
+  }
+  const siteLine = findJsonKeyLine(manifestInput.text, "site", 1);
+  const siteIdx = Math.max(0, manifestInput.text.indexOf('"site"'));
+  if (!manifest.site || typeof manifest.site !== "object" || Array.isArray(manifest.site)) {
+    throw fileRefusal("Invalid theme.json: site must be an object", "theme.json", siteLine);
+  }
+  if (typeof manifest.site.url !== "string") {
     throw fileRefusal(
       "Invalid theme.json: site.url must be a valid URL string",
       "theme.json",
-      findJsonKeyLine(manifestInput.text, "site"),
+      findJsonKeyLine(manifestInput.text, "url", siteLine, siteIdx),
     );
   }
   try {
@@ -1540,24 +1704,27 @@ export async function run(argv) {
     throw fileRefusal(
       `Invalid site.url in theme.json: ${error.message}`,
       "theme.json",
-      findJsonKeyLine(manifestInput.text, "url"),
+      findJsonKeyLine(manifestInput.text, "url", siteLine, siteIdx),
     );
   }
-  if (typeof manifest.site?.base !== "string") {
+  if (typeof manifest.site.base !== "string") {
     throw fileRefusal(
       "Invalid theme.json: site.base must be a string",
       "theme.json",
-      findJsonKeyLine(manifestInput.text, "base"),
+      findJsonKeyLine(manifestInput.text, "base", siteLine, siteIdx),
     );
   }
 
   const uiPkgInput = readRepoJsonInputWithText("packages/ui/package.json", { fileRefusal, jsonErrorLine });
   const uiPkg = uiPkgInput.data;
-  if (!uiPkg || typeof uiPkg !== "object" || typeof uiPkg.version !== "string" || !uiPkg.version) {
+  if (!uiPkg || typeof uiPkg !== "object" || Array.isArray(uiPkg)) {
+    throw fileRefusal("Invalid packages/ui/package.json: expected a JSON object", "packages/ui/package.json", 1);
+  }
+  if (typeof uiPkg.version !== "string" || !uiPkg.version) {
     throw fileRefusal(
       "Invalid packages/ui/package.json: version must be a non-empty string",
       "packages/ui/package.json",
-      findJsonKeyLine(uiPkgInput.text, "version"),
+      findJsonKeyLine(uiPkgInput.text, "version", 1),
     );
   }
 
@@ -1567,8 +1734,47 @@ export async function run(argv) {
     throw fileRefusal(
       "Invalid exports/ui/components.json: components must be an array",
       "exports/ui/components.json",
-      findJsonKeyLine(componentsInput.text, "components"),
+      findJsonKeyLine(componentsInput.text, "components", 1),
     );
+  }
+  for (let i = 0; i < componentsExport.components.length; i += 1) {
+    const comp = componentsExport.components[i];
+    const itemLine = findJsonArrayItemLine(componentsInput.text, "components", i);
+    if (!comp || typeof comp !== "object" || Array.isArray(comp)) {
+      throw fileRefusal(
+        `Invalid exports/ui/components.json: components[${i}] must be an object`,
+        "exports/ui/components.json",
+        itemLine,
+      );
+    }
+    if (typeof comp.id !== "string" || !/^j3[a-z0-9]+$/.test(comp.id)) {
+      throw fileRefusal(
+        `Invalid exports/ui/components.json: components[${i}].id must match /^j3[a-z0-9]+$/`,
+        "exports/ui/components.json",
+        itemLine,
+      );
+    }
+    if (typeof comp.name !== "string" || !comp.name) {
+      throw fileRefusal(
+        `Invalid exports/ui/components.json: components[${i}].name must be a non-empty string`,
+        "exports/ui/components.json",
+        itemLine,
+      );
+    }
+    if (typeof comp.group !== "string" || !comp.group) {
+      throw fileRefusal(
+        `Invalid exports/ui/components.json: components[${i}].group must be a non-empty string`,
+        "exports/ui/components.json",
+        itemLine,
+      );
+    }
+    if (typeof comp.docsUrl !== "string" || typeof comp.markdownUrl !== "string") {
+      throw fileRefusal(
+        `Invalid exports/ui/components.json: components[${i}] must define string docsUrl and markdownUrl`,
+        "exports/ui/components.json",
+        itemLine,
+      );
+    }
   }
 
   const [parityLib, pageMapMod, routesMod, visualMod, parityMod, staticServerMod, pngjsMod] =
@@ -1676,20 +1882,33 @@ export async function run(argv) {
 
   if (runLeakCheck) {
     componentSpecFile = `packages/ui/tests/parity/${componentId}.mjs`;
-    // Pre-parse exports/ui/contracts/<componentId>.json before P5 loadComponent() so any
-    // syntax error in the contract JSON preserves its exact file path and line (a3.5).
-    const contractRel = `exports/ui/contracts/${componentId}.json`;
-    if (existsSync(path.join(REPO_ROOT, contractRel))) {
-      readRepoJsonInput(contractRel, { fileRefusal, jsonErrorLine });
+    // Inspect the parity description's declared kit.component FIRST so we pre-parse AND
+    // structurally validate its exact exports/ui/contracts/<kit>.json BEFORE P5 loadComponent()
+    // runs (preserving contract file path & line for syntax or component.name defects, a4.3).
+    const specAbsPath = path.join(REPO_ROOT, componentSpecFile);
+    let expectedKitComponent = null;
+    if (existsSync(specAbsPath)) {
+      let rawSpecMod;
+      try {
+        rawSpecMod = await import(pathToFileURL(specAbsPath).href);
+      } catch (error) {
+        throw fileRefusal(error.message, componentSpecFile, 1);
+      }
+      const rawSpec = rawSpecMod?.default;
+      if (typeof rawSpec?.kit?.component === "string" && rawSpec.kit.component) {
+        expectedKitComponent = rawSpec.kit.component;
+      }
+    }
+    const targetContractRel = expectedKitComponent
+      ? `exports/ui/contracts/${expectedKitComponent.toLowerCase()}.json`
+      : `exports/ui/contracts/${componentId}.json`;
+    if (existsSync(path.join(REPO_ROOT, targetContractRel))) {
+      validateComponentContractJson(targetContractRel, expectedKitComponent, { fileRefusal, jsonErrorLine });
     }
     try {
       componentSpec = await loadComponent(componentId);
     } catch (error) {
       throw fileRefusal(error.message, componentSpecFile, 1);
-    }
-    const kitContractRel = `exports/ui/contracts/${String(componentSpec.kit?.component ?? "").toLowerCase()}.json`;
-    if (kitContractRel !== contractRel && existsSync(path.join(REPO_ROOT, kitContractRel))) {
-      readRepoJsonInput(kitContractRel, { fileRefusal, jsonErrorLine });
     }
     componentDeclared = declaredProps(componentSpec.kit.component);
     const stateKeys = Object.keys(componentSpec.states);
