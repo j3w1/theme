@@ -354,22 +354,23 @@ function isValidRepoName(repoName) {
 
 async function fetchIssueStateRest(issueNumber, { repoName, fetchImpl, env, timeoutMs = GITHUB_REST_TIMEOUT_MS }) {
   const token = String(env?.GH_TOKEN ?? "").trim();
+  const safeIssue = Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
   if (!isValidRepoName(repoName)) {
     return {
-      issue: issueNumber,
+      issue: safeIssue,
       state: "ERROR",
       title: null,
       url: null,
-      error: redactToken(`invalid repo name: ${String(repoName)}`, token),
+      error: "invalid repo name",
     };
   }
-  if (!Number.isInteger(issueNumber) || issueNumber <= 0) {
+  if (safeIssue === null) {
     return {
-      issue: issueNumber,
+      issue: null,
       state: "ERROR",
       title: null,
       url: null,
-      error: redactToken(`invalid issue number: ${String(issueNumber)}`, token),
+      error: "invalid issue number",
     };
   }
   if (typeof fetchImpl !== "function") {
@@ -433,6 +434,7 @@ export async function defaultCheckIssueState(
     timeoutMs = GITHUB_REST_TIMEOUT_MS,
   } = {},
 ) {
+  const safeIssue = Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
   try {
     const raw = execFile(
       "gh",
@@ -441,7 +443,7 @@ export async function defaultCheckIssueState(
     );
     const parsed = JSON.parse(raw);
     return {
-      issue: issueNumber,
+      issue: safeIssue,
       state: String(parsed?.state ?? "UNKNOWN").toUpperCase(),
       title: typeof parsed?.title === "string" ? parsed.title : null,
       url: typeof parsed?.url === "string" ? parsed.url : null,
@@ -453,7 +455,7 @@ export async function defaultCheckIssueState(
     const token = String(env?.GH_TOKEN ?? "").trim();
     const stderr = redactToken(error?.stderr ?? error?.message ?? "", token);
     return {
-      issue: issueNumber,
+      issue: safeIssue,
       state: "ERROR",
       title: null,
       url: null,

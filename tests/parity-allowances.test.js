@@ -833,11 +833,11 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
     });
     assert.equal(badRepo.state, "ERROR");
     assert.match(badRepo.error, /invalid repo/i);
-    assert.equal(badRepo.error.includes(secretToken), false);
+    assert.equal(JSON.stringify(badRepo).includes(secretToken), false);
   }
   assert.equal(fetchCalled, 0);
 
-  // 6b. Invalid issue numbers (0, negative, float, token-bearing string) are rejected before calling fetch, with token redacted.
+  // 6b. Invalid issue numbers (0, negative, float, token-bearing string) are rejected before calling fetch, with whole result sanitized.
   for (const badIssue of [0, -5, 1.5, "296", secretToken]) {
     const badNum = await defaultCheckIssueState(badIssue, {
       repoName: "j3w1/theme",
@@ -848,9 +848,10 @@ test("defaultCheckIssueState falls back to Node fetch GitHub REST with GH_TOKEN 
       },
       env: { GH_TOKEN: secretToken },
     });
+    assert.equal(badNum.issue, null);
     assert.equal(badNum.state, "ERROR");
     assert.match(badNum.error, /invalid issue number/i);
-    assert.equal(badNum.error.includes(secretToken), false);
+    assert.equal(JSON.stringify(badNum).includes(secretToken), false);
   }
   assert.equal(fetchCalled, 0);
 
